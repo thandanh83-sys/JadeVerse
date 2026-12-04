@@ -33,5 +33,5 @@ test("PWA shortcut counts match the author and work catalogues", async () => {
   assert.equal(authorNode.recordCount, authors.length);
   assert.equal(workNode.recordCount, works.length);
   assert.equal(manifest.shortcuts[0].description, "Tra cứu danh mục " + works.length + " tác phẩm văn học");
-  assert.ok(manifest.shortcuts[1].description.includes(works.length >= 0 ? authors.length + " tác giả" : ""));
+  assert.ok(manifest.shortcuts[1].description.includes(authors.length + " tác giả"));
 });
