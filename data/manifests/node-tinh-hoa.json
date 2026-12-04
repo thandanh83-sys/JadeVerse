@@ -2,17 +2,15 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-tinh-hoa",
   "label": "Máy Con — Tinh Hoa",
-  "description": "Chuyên trách 114 tác phẩm văn học tiêu biểu (Tinh Hoa). Từ kiệt tác trung đại (Truyện Kiều, Lục Vân Tiên), văn xuôi hiện thực (Chí Phèo, Số Đỏ, Tắt Đèn), đến thơ kháng chiến (Tây Tiến, Đồng Chí) và các tác phẩm thế giới (Tam Quốc, Hamlet). Node này cũng quản lý dữ liệu tác phẩm liên quan.",
+  "description": "Chuyên trách 110 tác phẩm văn học tiêu biểu (Tinh Hoa). Từ kiệt tác trung đại (Truyện Kiều, Lục Vân Tiên), văn xuôi hiện thực (Chí Phèo, Số Đỏ, Tắt Đèn), đến thơ kháng chiến (Tây Tiến, Đồng Chí) và các tác phẩm thế giới (Tam Quốc, Hamlet). Node này cũng quản lý dữ liệu tác phẩm liên quan.",
   "parent": "mother-00",
   "version": "1.0.0",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
   "lastUpdate": "2026-11-21T00:00:00Z",
-  
   "endpoint": "../data-tac-pham.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
-  
   "capabilities": [
     "works-index",
     "related-works",
@@ -23,28 +21,44 @@
     "by-era",
     "by-author"
   ],
-  
-  "recordCount": 114,
+  "recordCount": 110,
   "recordSchema": {
-    "fields": ["id", "title", "author", "desc", "loai_hinh", "the_loai", "era", "script"],
-    "required": ["id", "title", "author"],
+    "fields": [
+      "id",
+      "title",
+      "author",
+      "desc",
+      "loai_hinh",
+      "the_loai",
+      "era",
+      "script",
+      "cam_xuc",
+      "tags",
+      "traditionalAttribution"
+    ],
+    "required": [
+      "id",
+      "title",
+      "author"
+    ],
     "idPattern": "^[a-z0-9-]+$"
   },
-  
   "detailEndpoint": {
     "basePath": "../tac-pham/",
     "urlTemplate": "../tac-pham/{id}.json",
     "contentField": "content",
     "fallbackContent": "Nội dung đang được Văn Đạo hiệu đính."
   },
-  
   "samples": [
     {
       "id": "truyen-kieu",
       "title": "Truyện Kiều",
       "author": "Nguyễn Du",
       "loai_hinh": "thi-ca",
-      "the_loai": ["Truyện thơ Nôm", "Lục bát"],
+      "the_loai": [
+        "Truyện thơ Nôm",
+        "Lục bát"
+      ],
       "era": "TK 19"
     },
     {
@@ -52,7 +66,9 @@
       "title": "Chí Phèo",
       "author": "Nam Cao",
       "loai_hinh": "van-xuoi",
-      "the_loai": ["Truyện ngắn"],
+      "the_loai": [
+        "Truyện ngắn"
+      ],
       "era": "1941"
     },
     {
@@ -60,60 +76,140 @@
       "title": "Tây Tiến",
       "author": "Quang Dũng",
       "loai_hinh": "thi-ca",
-      "the_loai": ["Thơ tự do"],
+      "the_loai": [
+        "Thơ tự do"
+      ],
       "era": "1948"
     }
   ],
-  
   "loaiHinhGroups": [
-    { "loaiHinh": "thi-ca", "count": 38, "label": "Thi ca" },
-    { "loaiHinh": "van-xuoi", "count": 32, "label": "Văn xuôi" },
-    { "loaiHinh": "van-hoc-dan-gian", "count": 15, "label": "Văn học dân gian" },
-    { "loaiHinh": "ky-khao-cuu", "count": 4, "label": "Ký & Khảo cứu" },
-    { "loaiHinh": "kich-san-khau", "count": 2, "label": "Kịch & Sân khấu" },
-    { "loaiHinh": "mo-rong", "count": 3, "label": "Sáng tạo mở rộng" },
-    { "loaiHinh": "van-hoc-tre-em", "count": 1, "label": "Thiếu nhi" }
+    {
+      "loaiHinh": "ky-khao-cuu",
+      "count": 5,
+      "label": "Ký & Khảo cứu"
+    },
+    {
+      "loaiHinh": "van-xuoi",
+      "count": 36,
+      "label": "Văn xuôi"
+    },
+    {
+      "loaiHinh": "thi-ca",
+      "count": 36,
+      "label": "Thi ca"
+    },
+    {
+      "loaiHinh": "mo-rong",
+      "count": 5,
+      "label": "Sáng tạo Mở rộng"
+    },
+    {
+      "loaiHinh": "van-hoc-dan-gian",
+      "count": 22,
+      "label": "Văn học Dân gian"
+    },
+    {
+      "loaiHinh": "van-hoc-tre-em",
+      "count": 4,
+      "label": "Thiếu nhi & Đồng thoại"
+    },
+    {
+      "loaiHinh": "kich-san-khau",
+      "count": 2,
+      "label": "Kịch & Sân khấu"
+    }
   ],
-  
   "eraGroups": [
-    { "era": "Thời Hùng Vương", "count": 8 },
-    { "era": "Nhà Lý - Trần", "count": 3 },
-    { "era": "TK 16-17", "count": 2 },
-    { "era": "TK 18-19", "count": 12 },
-    { "era": "TK 19", "count": 15 },
-    { "era": "TK 20", "count": 40 },
-    { "era": "TK 20-21", "count": 10 },
-    { "era": "Không rõ", "count": 5 }
+    {
+      "era": "Thời Hùng Vương",
+      "count": 8
+    },
+    {
+      "era": "Nhà Lý - Trần",
+      "count": 3
+    },
+    {
+      "era": "TK 16-17",
+      "count": 2
+    },
+    {
+      "era": "TK 18-19",
+      "count": 12
+    },
+    {
+      "era": "TK 19",
+      "count": 15
+    },
+    {
+      "era": "TK 20",
+      "count": 40
+    },
+    {
+      "era": "TK 20-21",
+      "count": 10
+    },
+    {
+      "era": "Không rõ",
+      "count": 5
+    }
   ],
-  
   "topGenres": [
-    { "genre": "Truyện ngắn", "count": 25 },
-    { "genre": "Thơ Mới", "count": 12 },
-    { "genre": "Thơ Đường luật", "count": 10 },
-    { "genre": "Truyện chương hồi", "count": 5 },
-    { "genre": "Thất ngôn bát cú", "count": 8 },
-    { "genre": "Ca dao", "count": 6 },
-    { "genre": "Cổ tích", "count": 5 }
+    {
+      "genre": "Truyện ngắn",
+      "count": 23
+    },
+    {
+      "genre": "Tiểu thuyết",
+      "count": 9
+    },
+    {
+      "genre": "Truyền thuyết",
+      "count": 9
+    },
+    {
+      "genre": "Thơ tự do",
+      "count": 8
+    },
+    {
+      "genre": "Thơ Mới",
+      "count": 8
+    },
+    {
+      "genre": "Thơ Đường luật",
+      "count": 7
+    },
+    {
+      "genre": "Thất ngôn bát cú",
+      "count": 6
+    },
+    {
+      "genre": "Cổ tích",
+      "count": 5
+    },
+    {
+      "genre": "Văn chính luận",
+      "count": 4
+    },
+    {
+      "genre": "Thơ chữ Hán",
+      "count": 4
+    }
   ],
-  
   "cacheConfig": {
     "ttl": 600000,
     "staleWhileRevalidate": true,
     "persist": true
   },
-  
   "fallbackTo": "mother-00",
   "fallbackStrategy": "local-app-data",
-  
   "health": {
     "endpointCheck": "../data-tac-pham.json",
     "expectedMinSize": 8000,
     "checkDetailFiles": false
   },
-  
   "metadata": {
     "language": "vi",
-    "totalDetailFiles": 114,
+    "totalDetailFiles": 110,
     "detailFilesDirectory": "../tac-pham/",
     "avgContentSize": 4200,
     "lastMaintenanceCheck": "2026-11-21T00:00:00Z"
