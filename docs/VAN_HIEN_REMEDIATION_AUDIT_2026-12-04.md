@@ -168,3 +168,58 @@ Workflow:
 - Chưa có kiểm thử end-to-end toàn bộ thao tác trên iOS/Android, bàn phím, screen reader và nhiều trình duyệt.
 - Kiểm thử logic không xác nhận độ đúng của toàn bộ dữ liệu văn học; những mục profile-only vẫn cần được bổ sung bản ghi có nguồn.
 - OM-0 vẫn chưa có checkpoint đã huấn luyện và đánh giá độc lập. Các thay đổi này cải thiện ứng dụng dữ liệu/định tuyến/render, không biến model khởi tạo ngẫu nhiên thành mô hình AI có năng lực.
+
+
+## 9. Kiểm toán hồi quy, điều hướng tác giả–tác phẩm và đồng bộ dữ liệu
+
+### 9.1. Các hồi quy do đợt sửa trước gây ra và đã khắc phục
+
+Kiểm tra lại luồng thực tế đã phát hiện ba lỗi do các thay đổi trước đó tạo ra:
+
+1. Bộ đếm request toàn cục trong `MasterAI.processQuery` khiến truy vấn ở khung tìm kiếm này có thể hủy kết quả của khung tìm kiếm khác, để lại trạng thái loading. Đã chuyển sang theo dõi request riêng theo từng output container bằng `WeakMap`.
+2. Phần hiển thị tác phẩm trên hồ sơ tác giả gọi `normalizeRouteText` nhưng thiếu import trong `render.js`, gây `ReferenceError` khi mở hồ sơ tác giả. Đã bổ sung import và kiểm thử bằng dữ liệu thật.
+3. `ContentManager.load` chỉ trả lại nội dung văn bản, làm mất trường `works` trong JSON chi tiết tác giả. Đã giữ nguyên metadata chi tiết khi tải để phần điều hướng có thể đọc danh sách tác phẩm có cấu trúc.
+
+Ngoài ra, GraphEngine lưu tác phẩm của tác giả trong `graph.works`, trong khi renderer chỉ đọc `graph.relatedWorks`. Đã sửa renderer để dùng đúng danh sách tác phẩm của tác giả; các tác phẩm có bản ghi riêng trở thành thẻ điều hướng, còn mục chỉ được nhắc trong tiểu sử hiển thị rõ là chưa có trang chi tiết.
+
+### 9.2. Đồng bộ kho dữ liệu
+
+Đã đối chiếu index, thư mục detail và quan hệ tác giả–tác phẩm:
+
+- 80 hồ sơ tác giả và 80 file chi tiết.
+- 114 tác phẩm và 114 file chi tiết.
+- Không còn file tác giả/tác phẩm mồ côi trong phép đối chiếu index–detail.
+- Không còn ID trong index bị thiếu file chi tiết.
+- Đã đưa các file tác phẩm bị bỏ khỏi index trở lại danh mục: Chiếu Dời Đô, Cô Tô, Đăm Săn, Hoàng Hạc Lâu, Mặt Đường Khát Vọng; Tĩnh Dạ Tứ đã được phục hồi ở đợt trước.
+- Đã cấu trúc danh sách tác phẩm trong hồ sơ Lý Bạch, Lý Công Uẩn, Nguyễn Tuân và Nguyễn Khoa Điềm để UI có thể phân biệt mục có trang riêng với mục chỉ được nhắc trong hồ sơ.
+- Đã loại hai file chi tiết tác giả trùng ID mồ côi của Dante và Shakespeare vì nội dung đã có trong file canonical.
+- Đã sửa quốc tịch bị ghi sai của Dante Alighieri và Nguyễn Khoa Điềm trong index/detail.
+- Đồng bộ manifest: 80 tác giả, 114 tác phẩm, 18 lý thuyết, 19 thể loại; tổng 231 bản ghi.
+
+Ba nhãn tác giả trong danh mục tác phẩm vẫn chưa có hồ sơ cá nhân: “Dân gian”, “Dân gian Ê-đê” là nhãn tập thể; “Thôi Hiệu” hiện chưa có hồ sơ tác giả riêng. Không tự tạo tiểu sử khi chưa có nguồn kiểm chứng.
+
+### 9.3. Kiểm thử tích hợp
+
+Commit mã và dữ liệu được kiểm thử: `488d00621a8e2f020d603dd2d448fd3b50061c6f`.
+
+- Local assistant runtime: 4/4.
+- Author-to-work routing: 6/6.
+- Production author-work integration: 6/6.
+- System question matrix: 7/7.
+- Security/resilience: 15/15.
+- Tổng: **38/38 test pass**.
+- Validate Runtime: success.
+- Validate Data: success.
+- Deploy GitHub Pages: success.
+
+Workflow:
+- Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47337806345
+- Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47337806449
+- Pages: https://github.com/thandanh83-sys/van_hien/actions/runs/47337806301
+
+### 9.4. Những phần chưa thể tuyên bố hoàn tất
+
+- Validator vẫn ghi nhận 98 cảnh báo dữ liệu không chặn deploy, chủ yếu là trường metadata tùy chọn còn thiếu và một số quan hệ tác giả tập thể/chưa có hồ sơ. Không tự điền cảm xúc, thẻ hoặc tiểu sử khi thiếu căn cứ.
+- Kiểm thử đã xác minh dữ liệu sản xuất, đồ thị quan hệ và HTML thẻ điều hướng; chưa có browser E2E để xác nhận thao tác cuộn thực tế trên mọi trình duyệt/thiết bị.
+- README và một số chú thích cũ vẫn dùng tên Văn Đạo/Ngọc Thanh trong khi giao diện có nhãn Văn Hiến. Đây là điểm chưa đồng nhất tài liệu/nhận diện, chưa thay hàng loạt vì cần chốt tên sản phẩm chính thức.
+- OM-0 vẫn chưa có checkpoint được huấn luyện và đánh giá độc lập; các sửa chữa này không chứng minh mô hình đã có năng lực sinh ngôn ngữ như một LLM đã huấn luyện.
