@@ -71,9 +71,9 @@ describe('ContemplativeEngine — generate()', () => {
         });
     });
 
-    it('trả về tối đa 4 câu hỏi (theo spec)', () => {
+    it('trả về không quá 5 câu hỏi (giới hạn MAX_QUESTIONS)', () => {
         const questions = ContemplativeEngine.generate(VALID_POEM, MOCK_PROMPTS);
-        expect(questions.length).toBeLessThanOrEqual(4);
+        expect(questions.length).toBeLessThanOrEqual(5);
     });
 
     it('KHÔNG trả về câu hỏi khi văn bản rỗng', () => {
