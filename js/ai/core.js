@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - CORE MODULE (js/ai/core.js)
  * Vị trí: js/ai/core.js
- * Version: 4.2.0 (Deep Poetic Fortune & Lazy-Load Dictionary)
+ * Version: 4.2.1 (Complete Dictionary Group Index)
  * ==========================================================
  * CHỨC NĂNG:
  * - Quản lý bộ nhớ đệm kết quả AI (CoreCache).
@@ -30,6 +30,8 @@ export const DICTIONARY_GROUPS = Object.freeze({
     anDu:         'Ẩn dụ',
     soSanh:       'So sánh',
     tuTaoCanh:    'Từ tạo cảnh',
+    tuBieuThaiDo: 'Biểu thái độ',
+    tuCo:         'Biện pháp tu từ',
     thanhNgu:     'Thành ngữ',
     thuatNguThiPhap: 'Thuật ngữ thi pháp'
 });
@@ -125,7 +127,7 @@ export const FORTUNE_MAP = Object.freeze(
 // =====================================================================
 const CACHE_LIMIT = 200;
 const resultCache = new Map();
-export const CACHE_VERSION = 'v4.2.0';
+export const CACHE_VERSION = 'v4.2.1';
 
 export const CoreCache = {
     set(key, value) {
