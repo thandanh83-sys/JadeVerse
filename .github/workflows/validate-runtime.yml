@@ -107,12 +107,12 @@ jobs:
             for (const entry of readdirSync(directory)) {
               const path = resolve(directory, entry);
               if (statSync(path).isDirectory()) walk(path);
-              else if (/\\.(?:js|mjs)$/.test(path)) files.push(path);
+              else if (/\.(?:js|mjs)$/.test(path)) files.push(path);
             }
           };
           for (const root of roots) if (existsSync(root)) walk(root);
 
-          const pattern = /(?:\\bfrom\\s*|\\bimport\\s*\\(\\s*|\\bimport\\s*)["'](\\.{1,2}\\/[^"']+)["']/g;
+          const pattern = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)["'](\.{1,2}\/[^"']+)["']/g;
           const errors = [];
           let checked = 0;
           for (const file of files) {
