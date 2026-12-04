@@ -15,8 +15,12 @@ on:
   pull_request:
     paths:
       - "runtime/**"
+      - "js/ai/**"
+      - "js/network/**"
       - "tests/assistant-runtime.test.mjs"
+      - "tests/author-work-routing.test.mjs"
       - "data/ai/**"
+      - "data/tac-gia/**"
       - ".github/workflows/validate-runtime.yml"
   workflow_dispatch:
 
