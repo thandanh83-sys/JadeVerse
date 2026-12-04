@@ -62,7 +62,7 @@ describe('InsightValidator — validateEvidence', () => {
         const insight = { quote: INVALID_QUOTE, content: 'Đẹp' };
         const result = InsightValidator.validateEvidence(insight, ORIGINAL_TEXT);
         expect(result.valid).toBe(false);
-        expect(result.reason).toContain('không khớp');
+        expect(result.reason).toContain('không nằm trong văn bản gốc');
     });
 
     it('chấp nhận insight không có quote (chỉ content)', () => {
