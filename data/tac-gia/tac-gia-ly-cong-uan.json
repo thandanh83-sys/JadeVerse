@@ -12,5 +12,13 @@
   "tags": [
     "thiên nhiên",
     "lịch sử"
+  ],
+  "works": [
+    {
+      "id": "chieu-doi-do",
+      "title": "Chiếu Dời Đô",
+      "type": "Chiếu / Văn chính luận",
+      "recordStatus": "catalogued"
+    }
   ]
 }
