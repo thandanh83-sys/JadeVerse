@@ -5,8 +5,12 @@ on:
     branches: ["main"]
     paths:
       - "runtime/**"
+      - "js/ai/**"
+      - "js/network/**"
       - "tests/assistant-runtime.test.mjs"
+      - "tests/author-work-routing.test.mjs"
       - "data/ai/**"
+      - "data/tac-gia/**"
       - ".github/workflows/validate-runtime.yml"
   pull_request:
     paths:
@@ -35,6 +39,8 @@ jobs:
           python-version: "3.12"
       - name: Test local assistant loop
         run: node --test tests/assistant-runtime.test.mjs
+      - name: Test author-to-work routing and retrieval
+        run: node --experimental-default-type=module --test tests/author-work-routing.test.mjs
       - name: Compile native model sources
         run: python -m compileall -q runtime/model
       - name: Check native model CLI
