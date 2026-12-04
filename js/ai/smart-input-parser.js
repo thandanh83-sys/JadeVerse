@@ -2,7 +2,7 @@
  * ==========================================================
  * NGỌC THANH - SMART INPUT PARSER (BỘ GIẢI MÃ OMNIBOX)
  * Vị trí: js/ai/smart-input-parser.js
- * Version: 2.2.0 (Omnibox Routing & Core Keyword Extraction)
+ * Version: 2.3.0 (Author-Work Routing & Safe Fallback)
  * ==========================================================
  * TRIẾT LÝ THIẾT KẾ:
  * 1. Phân luồng thông minh (Omnibox Routing):
@@ -33,6 +33,12 @@ const SEMANTIC_DICTIONARY = {
   
   // 2. Từ điển ý định (Intent)
   intents: {
+    // Truy vấn quan hệ tác giả -> tác phẩm phải được xử lý xác định, không chạy pipeline phân tích.
+    'list-author-works': [
+      'co nhung tac pham gi', 'co nhung tac pham nao',
+      'nhung tac pham cua', 'liet ke tac pham', 'tac pham nao cua',
+      'viet nhung tac pham gi', 'viet nhung gi'
+    ],
     // Factoid: Trả lời ngắn gọn, chính xác (KHÔNG chạy Pipeline)
     'factoid': [
       'ai viet', 'tac gia cua', 'cua ai', 'la ai', 'tom tat', 'noi dung chinh', 
@@ -78,10 +84,8 @@ export const SmartInputParser = {
       }
     }
 
-    // Nếu là câu dài (>= 5 từ) hoặc có dấu '?' mà chưa rõ ý định -> Tự động nâng cấp thành Analyze
-    if (detectedIntent === 'search' && (wordCount >= 5 || cleanText.includes('?'))) {
-      detectedIntent = 'analyze';
-    }
+    // Không suy diễn ý định chỉ từ độ dài câu hoặc dấu hỏi.
+    // Câu chưa phân loại phải ở chế độ search để tránh biến truy vấn dữ kiện thành phân tích tác phẩm.
 
     // -----------------------------------------------------------------
     // 3. NHẬN DIỆN CẢM XÚC ẨN (MOOD)
@@ -100,8 +104,12 @@ export const SmartInputParser = {
     // Loại bỏ các từ đệm, từ hỏi để tìm kiếm chính xác hơn.
     // Danh sách này đã được viết KHÔNG DẤU để khớp với normText.
     const stopWords = [
-      'phan tich', 'cam nhan', 'tim giup', 'co bai nao', 've', 'cua', 'tac pham', 
-      'bai tho', 'goi y', 'hay', 'cho toi', 'ai viet', 'tac gia cua', 'cua ai', 
+      'co nhung tac pham gi', 'co nhung tac pham nao',
+      'liet ke tac pham cua', 'liet ke tac pham',
+      'nhung tac pham cua', 'tac pham nao cua',
+      'viet nhung tac pham gi', 'viet nhung gi',
+      'phan tich', 'cam nhan', 'tim giup', 'co bai nao', 've', 'cua', 'tac pham',
+      'bai tho', 'goi y', 'hay', 'cho toi', 'ai viet', 'tac gia cua', 'cua ai',
       'tom tat', 'noi dung chinh', 'la gi', 'la ai', 'giup toi', 'hay la',
       'nhu the nao', 'the nao', 'ra sao', 'tai sao', 'vi sao'
     ];
@@ -132,7 +140,7 @@ export const SmartInputParser = {
       
       // Các cờ (flags) tiện ích cho MasterAI
       isDeepQuery: ['analyze', 'compare', 'recommend'].includes(detectedIntent),
-      isFactoid: detectedIntent === 'factoid'
+      isFactoid: ['factoid', 'list-author-works'].includes(detectedIntent)
     };
   }
 };
