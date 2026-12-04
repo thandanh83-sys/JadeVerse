@@ -16,6 +16,7 @@ on:
       - "js/ai/**"
       - "js/network/**"
       - "tests/assistant-runtime.test.mjs"
+      - "tests/routing-contract.test.mjs"
       - "tests/assertions.mjs"
       - "tests/memory-routing.test.mjs"
       - "tests/literary-engine.test.js"
@@ -48,6 +49,7 @@ on:
       - "js/ai/**"
       - "js/network/**"
       - "tests/assistant-runtime.test.mjs"
+      - "tests/routing-contract.test.mjs"
       - "tests/assertions.mjs"
       - "tests/memory-routing.test.mjs"
       - "tests/literary-engine.test.js"
@@ -103,6 +105,8 @@ jobs:
         run: node --experimental-default-type=module --test tests/contemplative-engine.test.js
       - name: Test conversational memory and entity routing
         run: node --experimental-default-type=module --test tests/memory-routing.test.mjs
+      - name: Test the single active input routing contract
+        run: node --experimental-default-type=module --test tests/routing-contract.test.mjs
       - name: Test GoiMoAgent evidence validation and quick comments
         run: node --experimental-default-type=module --test tests/goi-mo-agent.test.mjs
       - name: Check static site metadata consistency
