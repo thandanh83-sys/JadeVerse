@@ -413,7 +413,7 @@ export async function ensureAccordionContent(details) {
         if (data.content && data.content.trim()) {
             contentDiv.innerHTML = sanitizeHTML(formatContent(String(data.content)));
             highlightSymbolsInContent(contentDiv);
-            appendRelatedSection(contentDiv, item, group);
+            appendRelatedSection(contentDiv, item, group, data);
         } else {
             contentDiv.innerHTML = `<p style="text-align:center;padding:30px;font-style:italic;">Nội dung đang được Văn Đạo hiệu đính.</p>`;
         }
@@ -724,8 +724,12 @@ export function findRelatedWorks(current, limit = 5) {
     const graph = DataHub.getGraph(current.id);
     if (!graph) return [];
 
-    const related = Array.isArray(graph.relatedWorks) ? graph.relatedWorks : [];
-    // Không tạo gợi ý ngẫu nhiên khi chưa có quan hệ dữ liệu đủ căn cứ.
+    const group = DataHub.getMetadata(current.id)?.group || current._group;
+    // Với hồ sơ tác giả, graph.works là danh sách tác phẩm của chính tác giả.
+    // Với hồ sơ tác phẩm, graph.relatedWorks là các tác phẩm có quan hệ.
+    const related = group === 'ky-tai'
+        ? (Array.isArray(graph.works) ? graph.works : [])
+        : (Array.isArray(graph.relatedWorks) ? graph.relatedWorks : []);
     return related.slice(0, limit);
 }
 
@@ -754,76 +758,111 @@ export function findRelatedAuthors(current, limit = 4) {
  * - Riêng .work-related-author vẫn giữ data-route-group="ky-tai" để click
  *   vào tên tác giả thì điều hướng đến tác giả (không phải tác phẩm).
  */
-export function appendRelatedSection(container, item, group) {
+export function appendRelatedSection(container, item, group, detail = null) {
     if (container.querySelector('.related-section')) return;
 
-    const relatedWorks = findRelatedWorks(item, 5);
-    const relatedAuthors = findRelatedAuthors(item, 4);
-    if (!relatedWorks.length && !relatedAuthors.length) return;
+    let relatedWorks = findRelatedWorks(item, 50);
+    const relatedAuthors = group === 'ky-tai' ? [] : findRelatedAuthors(item, 4);
+    const profileOnlyWorks = [];
+
+    // Hồ sơ tác giả có thể ghi nhận tác phẩm chưa có bản ghi độc lập.
+    // Chỉ những tác phẩm có ID trong danh mục mới được tạo liên kết điều hướng.
+    if (group === 'ky-tai' && Array.isArray(detail?.works)) {
+        const seen = new Set(relatedWorks.map(work => normalizeRouteText(work.title)));
+        for (const rawEntry of detail.works) {
+            const entry = typeof rawEntry === 'string' ? { title: rawEntry } : rawEntry;
+            if (!entry || typeof entry.title !== 'string' || !entry.title.trim()) continue;
+
+            const aliases = Array.isArray(entry.aliases) ? entry.aliases : [];
+            const candidates = [entry.title, ...aliases].map(normalizeRouteText);
+            let catalogued = null;
+
+            if (typeof entry.id === 'string') {
+                const byId = DataHub.getMetadata(entry.id);
+                if (byId?.group === 'tinh-hoa') catalogued = byId.data;
+            }
+            if (!catalogued) {
+                catalogued = (APP_DATA.WORKS_DATA || []).find(work =>
+                    work && candidates.some(name =>
+                        name === normalizeRouteText(work.title)
+                        || name === normalizeRouteText(work.id)
+                    )
+                ) || null;
+            }
+
+            const displayKey = normalizeRouteText(catalogued?.title || entry.title);
+            if (seen.has(displayKey)) continue;
+            seen.add(displayKey);
+
+            if (catalogued) {
+                relatedWorks.push(catalogued);
+            } else {
+                profileOnlyWorks.push({
+                    title: entry.title.trim(),
+                    type: typeof entry.type === 'string' ? entry.type : '',
+                    status: 'profile-only'
+                });
+            }
+        }
+    }
+
+    relatedWorks = relatedWorks.slice(0, 50);
+    if (!relatedWorks.length && !profileOnlyWorks.length && !relatedAuthors.length) return;
 
     const section = document.createElement('div');
     section.className = 'related-section';
-
     let html = '';
 
-    // =====================================================================
-    // TÁC GIẢ LIÊN QUAN (Button — cả nút click được)
-    // =====================================================================
     if (relatedAuthors.length > 0) {
         html += `
             <div class="related-block">
                 <div class="related-title">Tác giả liên quan</div>
                 <div class="related-grid author-grid">
-                    ${relatedAuthors.map(a => {
-                        const authorName = (a.title || a.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
+                    ${relatedAuthors.map(author => {
+                        const authorName = (author.title || author.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim();
                         return `
                             <button type="button" class="related-card author-related-card"
                                 data-route-encyclopedia="true"
-                                data-route-id="${escapeHTML(a.id)}"
+                                data-route-id="${escapeHTML(author.id)}"
                                 data-route-group="ky-tai"
                                 data-route-title="${escapeHTML(authorName)}">
                                 <div class="author-related-name">${escapeHTML(authorName)}</div>
-                                ${a._reason ? `<div class="author-related-reason">${escapeHTML(a._reason)}</div>` : ''}
-                            </button>
-                        `;
+                                ${author._reason ? `<div class="author-related-reason">${escapeHTML(author._reason)}</div>` : ''}
+                            </button>`;
                     }).join('')}
                 </div>
-            </div>
-        `;
+            </div>`;
     }
 
-    // =====================================================================
-    // TÁC PHẨM LIÊN QUAN (Div — TOÀN BỘ card đều click được)
-    // =====================================================================
-    if (relatedWorks.length > 0) {
+    if (relatedWorks.length > 0 || profileOnlyWorks.length > 0) {
+        const isAuthorProfile = group === 'ky-tai';
         html += `
             <div class="related-block">
-                <div class="related-title">Tác phẩm liên quan</div>
+                <div class="related-title">${isAuthorProfile ? 'Tác phẩm của tác giả' : 'Tác phẩm liên quan'}</div>
                 <div class="related-grid">
-                    ${relatedWorks.map(w => `
-                        <div class="related-card work-related-card"
+                    ${relatedWorks.map(work => `
+                        <button type="button" class="related-card work-related-card"
                             data-route-encyclopedia="true"
-                            data-route-id="${escapeHTML(w.id)}"
+                            data-route-id="${escapeHTML(work.id)}"
                             data-route-group="tinh-hoa"
-                            data-route-title="${escapeHTML(w.title)}"
-                            data-route-author="${escapeHTML(w.author || '')}">
-                            <div class="work-related-title">
-                                ${escapeHTML(w.title)}
-                            </div>
+                            data-route-title="${escapeHTML(work.title)}"
+                            data-route-author="${escapeHTML(work.author || '')}">
+                            <div class="work-related-title">${escapeHTML(work.title)}</div>
                             <div class="work-related-meta">
-                                <span class="work-related-author"
-                                    data-route-encyclopedia="true"
-                                    data-route-group="ky-tai"
-                                    data-route-title="${escapeHTML(w.author || '')}">
-                                    ${escapeHTML(w.author || 'Vô danh')}
-                                </span>
-                                <span class="work-related-reason">${escapeHTML(w._reason || '')}</span>
+                                <span class="work-related-author">${escapeHTML(work.author || 'Vô danh')}</span>
+                                <span class="work-related-reason">${isAuthorProfile ? 'Mở hồ sơ tác phẩm' : escapeHTML(work._reason || '')}</span>
                             </div>
-                        </div>
-                    `).join('')}
+                        </button>`).join('')}
+                    ${profileOnlyWorks.map(work => `
+                        <div class="related-card work-related-card is-profile-only" aria-disabled="true">
+                            <div class="work-related-title">${escapeHTML(work.title)}</div>
+                            <div class="work-related-meta">
+                                <span class="work-related-author">${escapeHTML(work.type || 'Tác phẩm')}</span>
+                                <span class="work-related-reason">Chỉ được ghi nhận trong hồ sơ tác giả; chưa có trang chi tiết</span>
+                            </div>
+                        </div>`).join('')}
                 </div>
-            </div>
-        `;
+            </div>`;
     }
 
     section.innerHTML = html;
