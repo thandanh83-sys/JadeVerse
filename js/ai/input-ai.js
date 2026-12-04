@@ -2,8 +2,13 @@
  * ==========================================================
  * VĂN ĐẠO AI - INPUT AI (js/ai/input-ai.js)
  * Vị trí: js/ai/input-ai.js
- * Version: 11.0.0 (Context-Aware Semantic Router)
+ * Version: 11.0.0 (Legacy Context-Aware Diagnostic Router)
  * ==========================================================
+ * TRẠNG THÁI:
+ * - Bộ phân tích tương thích/diagnostic; không phải router của luồng UI chính.
+ * - Luồng hỏi đáp production dùng SmartInputParser qua MasterAI.
+ * - Giữ lại API này cho audit và các consumer cũ trong thời gian chuyển đổi.
+ *
  * TRIẾT LÝ:
  * - Không chỉ nhận diện từ khóa, mà hiểu ý định (Intent).
  * - Tích hợp MemoryEngine để giải quyết đại từ (nó, ông ấy, tác phẩm này).
@@ -110,6 +115,7 @@ function classifyIntent(text, entities) {
 // PHẦN 3: INPUT AI - BỘ ĐIỀU PHỐI CHÍNH
 // =====================================================================
 
+/** @deprecated Use MasterAI.parseIntent() for production request routing. */
 export const InputAI = {
     version: '11.0.0',
 
