@@ -2,7 +2,7 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-tinh-hoa",
   "label": "Máy Con — Tinh Hoa",
-  "description": "Chuyên trách 95 tác phẩm văn học tiêu biểu (Tinh Hoa). Từ kiệt tác trung đại (Truyện Kiều, Lục Vân Tiên), văn xuôi hiện thực (Chí Phèo, Số Đỏ, Tắt Đèn), đến thơ kháng chiến (Tây Tiến, Đồng Chí) và các tác phẩm thế giới (Tam Quốc, Hamlet). Node này cũng quản lý dữ liệu tác phẩm liên quan.",
+  "description": "Chuyên trách 108 tác phẩm văn học tiêu biểu (Tinh Hoa). Từ kiệt tác trung đại (Truyện Kiều, Lục Vân Tiên), văn xuôi hiện thực (Chí Phèo, Số Đỏ, Tắt Đèn), đến thơ kháng chiến (Tây Tiến, Đồng Chí) và các tác phẩm thế giới (Tam Quốc, Hamlet). Node này cũng quản lý dữ liệu tác phẩm liên quan.",
   "parent": "mother-00",
   "version": "1.0.0",
   "schemaVersion": 1,
@@ -24,7 +24,7 @@
     "by-author"
   ],
   
-  "recordCount": 95,
+  "recordCount": 108,
   "recordSchema": {
     "fields": ["id", "title", "author", "desc", "loai_hinh", "the_loai", "era", "script"],
     "required": ["id", "title", "author"],
@@ -113,7 +113,7 @@
   
   "metadata": {
     "language": "vi",
-    "totalDetailFiles": 95,
+    "totalDetailFiles": 108,
     "detailFilesDirectory": "../tac-pham/",
     "avgContentSize": 4200,
     "lastMaintenanceCheck": "2026-11-21T00:00:00Z"
