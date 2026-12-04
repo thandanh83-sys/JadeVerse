@@ -57,7 +57,9 @@ export const LiteratureAgent = {
         }
 
         // Bước 3: Nếu DataHub không tìm thấy, dùng Search Engine làm phương án dự phòng
-        const top = VDSearchEngine.search(input).find(r => r.group === 'tinh-hoa');
+        const top = VDSearchEngine.search(input).find(r =>
+            r.group === 'tinh-hoa' && Number.isFinite(r.score) && r.score >= 800
+        );
         if (top) {
             resolved = await resolveAndFetch(top.id);
             if (resolved) {
