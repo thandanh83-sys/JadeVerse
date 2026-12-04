@@ -2,7 +2,7 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-tinh-hoa",
   "label": "Máy Con — Tinh Hoa",
-  "description": "Chuyên trách 94 bản ghi tác phẩm văn học tiêu biểu (Tinh Hoa). Từ kiệt tác trung đại (Truyện Kiều, Lục Vân Tiên), văn xuôi hiện thực (Chí Phèo, Số Đỏ, Tắt Đèn), đến thơ kháng chiến (Tây Tiến, Đồng Chí) và các tác phẩm thế giới (Tam Quốc, Hamlet). Node này cũng quản lý dữ liệu tác phẩm liên quan.",
+  "description": "Chuyên trách 94 bản ghi tác phẩm văn học. Index là danh sách tra cứu nhẹ; nội dung chi tiết được lưu theo ID và chỉ thêm dữ kiện có nguồn đối chiếu.",
   "parent": "mother-00",
   "version": "1.0.0",
   "schemaVersion": 1,
@@ -38,7 +38,10 @@
       "recordType",
       "parentWorkId",
       "aliases",
-      "sourceReferences"
+      "sourceReferences",
+      "publicationDate",
+      "authorshipStatus",
+      "attributionNote"
     ],
     "required": [
       "id",
@@ -99,13 +102,18 @@
     },
     {
       "loaiHinh": "mo-rong",
-      "count": 4,
+      "count": 1,
       "label": "Sáng tạo Mở rộng"
     },
     {
       "loaiHinh": "thi-ca",
       "count": 31,
       "label": "Thi ca"
+    },
+    {
+      "loaiHinh": "van-chinh-luan",
+      "count": 3,
+      "label": "Văn chính luận"
     },
     {
       "loaiHinh": "van-hoc-dan-gian",
@@ -124,6 +132,10 @@
     }
   ],
   "eraGroups": [
+    {
+      "era": "1010",
+      "count": 1
+    },
     {
       "era": "1862",
       "count": 1
@@ -218,7 +230,7 @@
     },
     {
       "era": "1971",
-      "count": 2
+      "count": 3
     },
     {
       "era": "1976",
@@ -250,7 +262,7 @@
     },
     {
       "era": "Không rõ",
-      "count": 19
+      "count": 17
     },
     {
       "era": "Nhà Lê sơ",
@@ -337,6 +349,14 @@
     {
       "genre": "Truyện chương hồi",
       "count": 3
+    },
+    {
+      "genre": "Thơ chữ Hán",
+      "count": 3
+    },
+    {
+      "genre": "Thơ trữ tình",
+      "count": 3
     }
   ],
   "cacheConfig": {
@@ -356,6 +376,7 @@
     "totalDetailFiles": 94,
     "detailFilesDirectory": "../tac-pham/",
     "avgContentSize": 4200,
-    "lastMaintenanceCheck": "2026-11-21T00:00:00Z"
+    "lastMaintenanceCheck": "2026-12-04",
+    "sourceCoverage": 10
   }
 }

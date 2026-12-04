@@ -49,7 +49,7 @@ Văn Đạo 4.0.0 vận hành dựa trên 3 trụ cột:
 
 ## III. KIẾN TRÚC HỆ THỐNG (8 TẦNG NGÔI ĐỀN)
 
-1. **Tầng 1 — GitHub Actions (Người gác cổng):** 5 workflow tự động (Tách dữ liệu, điền nội dung, deploy, kiểm tra).
+1. **Tầng 1 — GitHub Actions (Người gác cổng):** workflow kiểm tra dữ liệu/runtime, deploy, tách dữ liệu; audit nội dung và metadata là các job chỉ đọc.
 2. **Tầng 2 — Python Tools (Người thợ):** Script tách file Master thành hàng ngàn file JSON nhỏ.
 3. **Tầng 3 — Data (Máu):** Tách biệt Index (nhẹ) và Detail (nặng). Chứa Manifests của mạng lưới.
 4. **Tầng 4 — DataHub & Network (Hệ thần kinh):**
@@ -202,3 +202,10 @@ Hướng dẫn cài đặt, preflight, huấn luyện và chạy: [runtime/READM
 Registry, prompt/skill tham khảo và provenance đã được hợp nhất tại [data/ai/capability-catalog.json](data/ai/capability-catalog.json). Các bot còn trạng thái draft chỉ là tài liệu tham khảo, không được tự động kích hoạt.
 
 **Giới hạn nền tảng:** website GitHub Pages không thể tự khởi chạy tiến trình Python cục bộ. Runtime hiện là CLI cục bộ; chưa kết nối trực tiếp vào giao diện web. Âm thanh, hình ảnh, video và Hybrid-MoE chưa được bật.
+
+
+## Kiểm toán dữ liệu và provenance
+
+Danh mục hiện tại có 82 tác giả, 94 tác phẩm, 24 mục từ điển thể loại và 18 quyển lý thuyết. Dữ liệu được kiểm tra cấu trúc/ID/index-detail bằng `tools/validate_data.py` và `tests/data-quality-contract.test.mjs`.
+
+Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền không được tự động suy ra từ từ khóa. Công cụ `tools/enrich_metadata.py` và `tools/auto_fill_content.py` chỉ báo cáo những trường còn thiếu; chúng không sửa dữ liệu. Xem [báo cáo kiểm toán dữ liệu](docs/DATA_AUDIT_2026-12-04.md) để biết nguồn, khoảng trống và giới hạn xác minh.

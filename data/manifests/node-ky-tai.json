@@ -2,7 +2,7 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-ky-tai",
   "label": "Máy Con — Kỳ Tài",
-  "description": "Chuyên trách 82 hồ sơ tác giả văn học Việt Nam và thế giới. Từ các nhà thơ trung đại (Nguyễn Du, Hồ Xuân Hương), thời Thơ Mới (Xuân Diệu, Hàn Mặc Tử), đến văn xuôi hiện đại (Nam Cao, Vũ Trọng Phụng) và các tác gia thế giới.",
+  "description": "Chuyên trách 82 hồ sơ tác giả, liên kết với các tác phẩm và nguồn tham khảo đã ghi nhận. Các trường tiểu sử, thời đại và phong cách còn thiếu được giữ rõ là chưa xác định, không tự suy diễn.",
   "parent": "mother-00",
   "version": "1.0.0",
   "schemaVersion": 1,
@@ -83,112 +83,118 @@
   ],
   "eraGroups": [
     {
-      "era": "Thời Hồng Bàng",
-      "count": 0
+      "era": "Chưa xác định",
+      "count": 60
     },
     {
-      "era": "TK 10-15",
-      "count": 5
+      "era": "Cuối thế kỷ XVIII – đầu thế kỷ XIX",
+      "count": 1
     },
     {
-      "era": "TK 16-17",
-      "count": 3
+      "era": "NHÀ LÊ",
+      "count": 1
     },
     {
-      "era": "TK 18-19",
-      "count": 12
+      "era": "NHÀ LÝ",
+      "count": 2
     },
     {
-      "era": "TK 19",
+      "era": "NHÀ NGUYỄN",
+      "count": 1
+    },
+    {
+      "era": "NHÀ TRẦN",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ 6",
+      "count": 2
+    },
+    {
+      "era": "THẾ KỶ 8",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ VIII (704?–754)",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XIX",
+      "count": 2
+    },
+    {
+      "era": "THẾ KỶ XVI",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XVIII",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XX",
       "count": 8
-    },
-    {
-      "era": "TK 20",
-      "count": 35
-    },
-    {
-      "era": "TK 20-21",
-      "count": 10
-    },
-    {
-      "era": "Đương đại",
-      "count": 5
     }
   ],
   "nationalityGroups": [
     {
-      "nationality": "Việt Nam",
-      "count": 45
-    },
-    {
-      "nationality": "Nga",
-      "count": 5
-    },
-    {
-      "nationality": "Pháp",
-      "count": 4
-    },
-    {
       "nationality": "Anh",
-      "count": 3
+      "count": 1
     },
     {
-      "nationality": "Mỹ",
-      "count": 2
+      "nationality": "Áo-Hung (Bohemia, nay thuộc Cộng hòa Séc)",
+      "count": 1
     },
     {
       "nationality": "Ấn Độ",
-      "count": 2
+      "count": 1
     },
     {
-      "nationality": "Đức",
-      "count": 2
+      "nationality": "Colombia",
+      "count": 1
     },
     {
       "nationality": "Đan Mạch",
       "count": 1
     },
     {
+      "nationality": "Đức",
+      "count": 2
+    },
+    {
+      "nationality": "Hy Lạp",
+      "count": 2
+    },
+    {
+      "nationality": "Mỹ",
+      "count": 1
+    },
+    {
+      "nationality": "Nga",
+      "count": 4
+    },
+    {
       "nationality": "Nhật Bản",
       "count": 1
     },
     {
-      "nationality": "Khác",
-      "count": 5
+      "nationality": "Nhiều quốc gia",
+      "count": 1
+    },
+    {
+      "nationality": "Pháp",
+      "count": 4
     },
     {
       "nationality": "Trung Quốc",
       "count": 11
-    }
-  ],
-  "genreGroups": [
-    {
-      "genre": "Thơ trung đại",
-      "count": 12
     },
     {
-      "genre": "Thơ Mới",
-      "count": 8
+      "nationality": "Việt Nam",
+      "count": 50
     },
     {
-      "genre": "Thơ kháng chiến",
-      "count": 5
-    },
-    {
-      "genre": "Văn xuôi hiện thực",
-      "count": 10
-    },
-    {
-      "genre": "Văn xuôi lãng mạn",
-      "count": 4
-    },
-    {
-      "genre": "Văn học nước ngoài",
-      "count": 25
-    },
-    {
-      "genre": "Khác",
-      "count": 14
+      "nationality": "Ý",
+      "count": 1
     }
   ],
   "recentAdditions": [
@@ -217,6 +223,97 @@
     "totalDetailFiles": 82,
     "detailFilesDirectory": "../tac-gia/",
     "avgContentSize": 3500,
-    "lastMaintenanceCheck": "2026-11-21T00:00:00Z"
-  }
+    "lastMaintenanceCheck": "2026-12-04",
+    "sourceCoverage": 4
+  },
+  "tagGroups": [
+    {
+      "tag": "nông thôn",
+      "count": 50
+    },
+    {
+      "tag": "gia đình",
+      "count": 42
+    },
+    {
+      "tag": "thiên nhiên",
+      "count": 37
+    },
+    {
+      "tag": "cách mạng",
+      "count": 19
+    },
+    {
+      "tag": "chiến tranh",
+      "count": 19
+    },
+    {
+      "tag": "xã hội",
+      "count": 18
+    },
+    {
+      "tag": "văn hóa",
+      "count": 17
+    },
+    {
+      "tag": "tình yêu",
+      "count": 16
+    },
+    {
+      "tag": "lịch sử",
+      "count": 14
+    },
+    {
+      "tag": "phụ nữ",
+      "count": 7
+    },
+    {
+      "tag": "bi kịch",
+      "count": 6
+    },
+    {
+      "tag": "cổ tích",
+      "count": 6
+    },
+    {
+      "tag": "tôn giáo",
+      "count": 6
+    },
+    {
+      "tag": "ngụ ngôn",
+      "count": 3
+    },
+    {
+      "tag": "thành thị",
+      "count": 3
+    },
+    {
+      "tag": "trào phúng",
+      "count": 3
+    },
+    {
+      "tag": "tuổi trẻ",
+      "count": 2
+    },
+    {
+      "tag": "hoài niệm",
+      "count": 1
+    },
+    {
+      "tag": "thất ngôn luật thi",
+      "count": 1
+    },
+    {
+      "tag": "thơ Đường",
+      "count": 1
+    },
+    {
+      "tag": "truyện ngắn",
+      "count": 1
+    },
+    {
+      "tag": "văn học hiện thực",
+      "count": 1
+    }
+  ]
 }

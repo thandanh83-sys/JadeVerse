@@ -2,7 +2,7 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-the-loai",
   "label": "Máy Con — Thể Loại",
-  "description": "Chuyên trách Từ điển Thể loại (20 thể loại). Chứa định nghĩa chi tiết, đặc điểm thi pháp, lịch sử hình thành và các tác phẩm tiêu biểu cho từng thể loại. Từ Thơ Lục Bát, Thơ Đường Luật, Truyện Ngắn, đến Truyền Thuyết và Cổ Tích.",
+  "description": "Chuyên trách Từ điển Thể loại (24 mục). Chứa định nghĩa, phân loại và liên kết ID tới tác phẩm, tác giả hoặc lý thuyết.",
   "parent": "mother-00",
   "version": "1.0.0",
   "schemaVersion": 1,
@@ -18,7 +18,7 @@
     "route",
     "related-genres"
   ],
-  "recordCount": 20,
+  "recordCount": 24,
   "recordSchema": {
     "fields": [
       "id",
@@ -63,19 +63,9 @@
   ],
   "parentGroups": [
     {
-      "parent": "thi-ca",
-      "count": 8,
-      "label": "Thi ca"
-    },
-    {
-      "parent": "van-xuoi",
-      "count": 4,
-      "label": "Văn xuôi"
-    },
-    {
-      "parent": "van-chinh-luan",
+      "parent": "kich-san-khau",
       "count": 1,
-      "label": "Văn chính luận"
+      "label": "Kịch & Sân khấu"
     },
     {
       "parent": "ky-khao-cuu",
@@ -83,21 +73,76 @@
       "label": "Ký & Khảo cứu"
     },
     {
-      "parent": "van-hoc-dan-gian",
-      "count": 4,
-      "label": "Văn học dân gian"
+      "parent": "thi-ca",
+      "count": 9,
+      "label": "Thi ca"
     },
     {
-      "parent": "kich-san-khau",
-      "count": 1,
-      "label": "Kịch & Sân khấu"
+      "parent": "van-chinh-luan",
+      "count": 3,
+      "label": "Văn chính luận"
+    },
+    {
+      "parent": "van-hoc-dan-gian",
+      "count": 5,
+      "label": "Văn học Dân gian"
+    },
+    {
+      "parent": "van-xuoi",
+      "count": 4,
+      "label": "Văn xuôi"
     }
   ],
   "classificationGroups": [
     {
-      "classification": "the-tho-truyen-thong",
+      "classification": "hinh-thuc-tho-quoc-te",
+      "count": 2,
+      "label": "Hình thức thơ quốc tế"
+    },
+    {
+      "classification": "the-loai",
       "count": 3,
-      "label": "Thể thơ truyền thống"
+      "label": "Thể loại chung"
+    },
+    {
+      "classification": "the-loai-chinh-luan",
+      "count": 2,
+      "label": "Thể loại chính luận"
+    },
+    {
+      "classification": "the-loai-co-dien",
+      "count": 1,
+      "label": "Thể loại cổ điển"
+    },
+    {
+      "classification": "the-loai-dac-thu",
+      "count": 1,
+      "label": "Thể loại đặc thù"
+    },
+    {
+      "classification": "the-loai-dan-gian",
+      "count": 5,
+      "label": "Thể loại dân gian"
+    },
+    {
+      "classification": "the-loai-kich",
+      "count": 1,
+      "label": "Thể loại kịch"
+    },
+    {
+      "classification": "the-loai-ky",
+      "count": 2,
+      "label": "Thể ký"
+    },
+    {
+      "classification": "the-loai-nghi-le",
+      "count": 1,
+      "label": "Văn tế và nghi lễ"
+    },
+    {
+      "classification": "the-loai-tru-tinh",
+      "count": 2,
+      "label": "Thể loại trữ tình"
     },
     {
       "classification": "the-tho-hien-dai",
@@ -105,24 +150,14 @@
       "label": "Thể thơ hiện đại"
     },
     {
-      "classification": "the-loai-dan-gian",
-      "count": 4,
-      "label": "Thể loại dân gian"
-    },
-    {
-      "classification": "hinh-thuc-tho-quoc-te",
+      "classification": "the-tho-truyen-thong",
       "count": 2,
-      "label": "Thơ quốc tế"
+      "label": "Thể thơ truyền thống"
     },
     {
       "classification": "trao-luu-van-hoc",
       "count": 1,
       "label": "Trào lưu văn học"
-    },
-    {
-      "classification": "the-loai",
-      "count": 2,
-      "label": "Thể loại chung"
     }
   ],
   "crossReferences": {
@@ -145,6 +180,6 @@
   "metadata": {
     "language": "vi",
     "hasEnglishTranslation": true,
-    "lastMaintenanceCheck": "2026-11-21T00:00:00Z"
+    "lastMaintenanceCheck": "2026-12-04"
   }
 }

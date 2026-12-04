@@ -96,7 +96,7 @@
     "title": "Bình Ngô Đại Cáo",
     "author": "Nguyễn Trãi",
     "desc": "Bản tuyên ngôn độc lập, áng văn chính luận mẫu mực.",
-    "loai_hinh": "mo-rong",
+    "loai_hinh": "van-chinh-luan",
     "the_loai": [
       "Cáo",
       "Văn chính luận"
@@ -136,6 +136,10 @@
       "nông thôn",
       "bi kịch",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-cong-hoan-1903-1977/",
+      "https://www.emiclib.com/Item/ItemDetail/1114862"
     ]
   },
   {
@@ -196,9 +200,9 @@
   },
   {
     "id": "ca-dao-than-than",
-    "title": "Ca Dao Thân Thân",
+    "title": "Ca Dao Than Thân",
     "author": "Dân gian",
-    "desc": "Tiếng lòng đau xót của người phụ nữ trong xã hội phong kiến.",
+    "desc": "Ca dao than thân phản ánh nỗi niềm, thân phận và tiếng nói của người bình dân, đặc biệt là người phụ nữ trong xã hội cũ.",
     "loai_hinh": "van-hoc-dan-gian",
     "the_loai": [
       "Ca dao"
@@ -210,10 +214,8 @@
       "trữ tình"
     ],
     "tags": [
-      "ngụ ngôn",
       "xã hội",
-      "phụ nữ",
-      "gia đình"
+      "phụ nữ"
     ],
     "recordType": "collection"
   },
@@ -262,6 +264,9 @@
       "tình yêu",
       "gia đình",
       "xã hội"
+    ],
+    "sourceReferences": [
+      "https://www.sggp.org.vn/ba-doan-thi-diem-la-dich-gia-cua-chinh-phu-ngam-post127908.html"
     ]
   },
   {
@@ -336,7 +341,7 @@
     "title": "Chiếu Dời Đô",
     "author": "Lý Công Uẩn",
     "desc": "Bài chiếu trình bày tầm nhìn dời đô từ Hoa Lư về Đại La và khát vọng xây dựng quốc gia thịnh trị.",
-    "loai_hinh": "mo-rong",
+    "loai_hinh": "van-chinh-luan",
     "the_loai": [
       "Chiếu",
       "Văn chính luận"
@@ -346,10 +351,13 @@
       "nhiệt huyết"
     ],
     "tags": [
-      "thiên nhiên",
-      "tôn giáo",
+      "lịch sử",
       "văn hóa",
-      "lịch sử"
+      "thành thị"
+    ],
+    "era": "1010",
+    "sourceReferences": [
+      "https://hannom.vass.gov.vn/nghien-cuu-van-ban/ve-bai-thien-do-chieu-trong-dai-viet-su-ky-toan-thu-va-cac-tai-lieu-lien-quan-tap-chi-han-nom-so-4-101-2010-tr-21-29-506648"
     ]
   },
   {
@@ -502,7 +510,7 @@
     "script": "Quốc ngữ",
     "tags": [
       "thiên nhiên",
-      "gia đình"
+      "văn hóa"
     ]
   },
   {
@@ -587,8 +595,7 @@
     ],
     "tags": [
       "thiên nhiên",
-      "tình yêu",
-      "nông thôn"
+      "hoài niệm"
     ]
   },
   {
@@ -642,7 +649,7 @@
     "title": "Hịch Tướng Sĩ",
     "author": "Trần Quốc Tuấn",
     "desc": "Lời kêu gọi chống giặc, khơi dậy lòng yêu nước.",
-    "loai_hinh": "mo-rong",
+    "loai_hinh": "van-chinh-luan",
     "the_loai": [
       "Hịch",
       "Văn chính luận"
@@ -655,8 +662,8 @@
     ],
     "tags": [
       "chiến tranh",
-      "nông thôn",
-      "cách mạng"
+      "lịch sử",
+      "văn hóa"
     ]
   },
   {
@@ -702,6 +709,9 @@
       "nông thôn",
       "văn hóa",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/Tuyen-Tap-Truyen-Ngan-Thach-Lam---Thach-Lam-b8168d5e-a405-4d21-840b-df0fe76c1315.pdf"
     ]
   },
   {
@@ -770,7 +780,12 @@
       "tình yêu"
     ],
     "authorshipStatus": "disputed",
-    "attributionNote": "Tập thơ được phát hiện năm 1964 và tư liệu gắn với tên Xuân Hương. Tuy vậy, tác giả đích thực vẫn là vấn đề học thuật còn tranh luận; có nghiên cứu ủng hộ việc quy tập thơ cho Hồ Xuân Hương nhưng không nên coi đó là kết luận tuyệt đối."
+    "attributionNote": "Tập thơ được phát hiện năm 1964 và tư liệu gắn với tên Xuân Hương. Tuy vậy, tác giả đích thực vẫn là vấn đề học thuật còn tranh luận; có nghiên cứu ủng hộ việc quy tập thơ cho Hồ Xuân Hương nhưng không nên coi đó là kết luận tuyệt đối.",
+    "sourceReferences": [
+      "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/KhoSachOnline.Com-ho-xuan-huong-tho-va-doi-pdf-3e2a55a6-c877-4f8f-bb26-456f9cc25cce.pdf",
+      "https://scholar.dlu.edu.vn/thuvienso/bitstream/DLU123456789/264576/1/83476-673-189319-1-10-20230912.pdf",
+      "https://hannom.vass.gov.vn/tong-muc-luc/8-vai-y-kien-ve-viec-phien-am-luu-huong-ky-tbhnh-2011-506881"
+    ]
   },
   {
     "id": "luc-van-tien",
@@ -835,9 +850,15 @@
       "trữ tình"
     ],
     "tags": [
-      "gia đình",
-      "tuổi trẻ"
-    ]
+      "tuổi trẻ",
+      "lịch sử",
+      "cách mạng"
+    ],
+    "era": "1971",
+    "sourceReferences": [
+      "https://www.vietnamplus.vn/doc-truong-ca-mat-duong-khat-vong-cua-nha-tho-nguyen-khoa-diem/690328.vnp"
+    ],
+    "publicationDate": "1974-01"
   },
   {
     "id": "mot-nguoi-ha-noi",
@@ -884,7 +905,14 @@
       "cách mạng",
       "lịch sử"
     ],
-    "traditionalAttribution": "Tác phẩm thường được truyền thống gắn với Lý Thường Kiệt; danh tính tác giả chưa được xác định chắc chắn."
+    "traditionalAttribution": "Truyền thống gắn bài thơ với Lý Thường Kiệt; sự quy thuộc này chưa phải kết luận văn bản học được xác nhận.",
+    "authorshipStatus": "disputed",
+    "attributionNote": "Tác phẩm thường được truyền thống gắn với Lý Thường Kiệt, nhưng các tư liệu hiện có chưa xác định chắc chắn danh tính tác giả. Nên ghi tác giả là Khuyết danh và trình bày tên Lý Thường Kiệt dưới dạng truyền thống quy thuộc, không khẳng định.",
+    "sourceReferences": [
+      "https://www.sggp.org.vn/nam-quoc-son-ha-ai-la-tac-gia-post173902.html",
+      "https://hannom.vass.gov.vn/web/tchn/DATA1/0201v.htm",
+      "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/V%C4%83n-h%E1%BB%8Dc-Vi%E1%BB%87t-Nam-trung-%C4%91%E1%BA%A1i/p/nen-chon-tac-pham-nao-la-som-nhat-cua-van-hoc-trung-dai-viet-nam-378"
+    ]
   },
   {
     "id": "nguoi-lai-do-song-da",
@@ -1659,6 +1687,9 @@
       "gia đình",
       "văn hóa",
       "tuổi trẻ"
+    ],
+    "sourceReferences": [
+      "https://thuvienso.laocai.gov.vn/chi-tiet-tin-tuc/-/view-article/1/1648337551144/1648519943620"
     ]
   },
   {
@@ -1699,8 +1730,8 @@
     ],
     "tags": [
       "thiên nhiên",
-      "tình yêu",
-      "nông thôn"
+      "quê hương",
+      "hoài niệm"
     ]
   },
   {
@@ -1971,8 +2002,8 @@
     ],
     "tags": [
       "chiến tranh",
-      "nông thôn",
-      "văn hóa"
+      "văn hóa",
+      "cộng đồng"
     ]
   },
   {

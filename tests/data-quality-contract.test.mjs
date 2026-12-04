@@ -2,51 +2,184 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
-const json = async p => JSON.parse(await readFile(new URL("../" + p, import.meta.url), "utf8"));
-const normalize = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 
-test("active catalogue counts and identifiers are stable", async () => {
- const [a,w,g]=await Promise.all([json("data/data-tac-gia.json"),json("data/data-tac-pham.json"),json("data/data-tu-dien-the-loai.json")]);
- assert.equal(a.length,81);assert.equal(w.length,110);assert.equal(g.length,20);
- for(const rows of [a,w,g])assert.equal(new Set(rows.map(x=>x.id)).size,rows.length);
- for(const rows of [a,w])assert.equal(new Set(rows.map(x=>normalize(x.title))).size,rows.length);
+const json = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
+const normalize = value => String(value ?? "").normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+  .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+test("active catalogues have unique identifiers and normalized titles", async () => {
+  const [authors, works, genres] = await Promise.all([
+    json("data/data-tac-gia.json"), json("data/data-tac-pham.json"), json("data/data-tu-dien-the-loai.json")
+  ]);
+  assert.equal(authors.length, 82);
+  assert.equal(works.length, 94);
+  assert.equal(genres.length, 24);
+  for (const rows of [authors, works, genres]) {
+    assert.equal(new Set(rows.map(row => row.id)).size, rows.length);
+  }
+  for (const rows of [authors, works]) {
+    assert.equal(new Set(rows.map(row => normalize(row.title))).size, rows.length);
+  }
 });
-test("every active author and work detail file matches its index",async()=>{
- const [a,w,af,wf]=await Promise.all([json("data/data-tac-gia.json"),json("data/data-tac-pham.json"),readdir(new URL("../data/tac-gia/",import.meta.url)),readdir(new URL("../data/tac-pham/",import.meta.url))]);
- const aset=new Set(af.filter(x=>x.endsWith(".json")).map(x=>x.slice(0,-5))),wset=new Set(wf.filter(x=>x.endsWith(".json")).map(x=>x.slice(0,-5)));
- assert.deepEqual(a.filter(x=>!aset.has(x.id)),[]);assert.deepEqual(w.filter(x=>!wset.has(x.id)),[]);
- assert.deepEqual([...aset].filter(id=>!a.some(x=>x.id===id)),[]);assert.deepEqual([...wset].filter(id=>!w.some(x=>x.id===id)),[]);
- for(const row of a){const d=await json("data/tac-gia/"+row.id+".json");assert.equal(d.id,row.id);assert.equal(d.title,row.title);assert.equal(d.nationality,row.nationality,row.id);}
- for(const row of w){const d=await json("data/tac-pham/"+row.id+".json");assert.equal(d.id,row.id);assert.equal(d.title,row.title);assert.equal(d.author,row.author,row.id);}
+
+test("every active author and work detail file matches its index and provenance", async () => {
+  const [authors, works, authorFiles, workFiles] = await Promise.all([
+    json("data/data-tac-gia.json"), json("data/data-tac-pham.json"),
+    readdir(new URL("../data/tac-gia/", import.meta.url)),
+    readdir(new URL("../data/tac-pham/", import.meta.url))
+  ]);
+  const authorIds = new Set(authorFiles.filter(name => name.endsWith(".json")).map(name => name.slice(0, -5)));
+  const workIds = new Set(workFiles.filter(name => name.endsWith(".json")).map(name => name.slice(0, -5)));
+  assert.deepEqual(authors.filter(row => !authorIds.has(row.id)), []);
+  assert.deepEqual(works.filter(row => !workIds.has(row.id)), []);
+  assert.deepEqual([...authorIds].filter(id => !authors.some(row => row.id === id)), []);
+  assert.deepEqual([...workIds].filter(id => !works.some(row => row.id === id)), []);
+
+  for (const row of authors) {
+    const detail = await json("data/tac-gia/" + row.id + ".json");
+    assert.equal(detail.id, row.id);
+    assert.equal(detail.title, row.title);
+    assert.equal(detail.nationality, row.nationality, row.id);
+    assert.deepEqual(detail.sourceReferences || [], row.sourceReferences || [], row.id + " sourceReferences");
+  }
+  for (const row of works) {
+    const detail = await json("data/tac-pham/" + row.id + ".json");
+    assert.equal(detail.id, row.id);
+    assert.equal(detail.title, row.title);
+    assert.equal(detail.author, row.author, row.id);
+    assert.deepEqual(detail.sourceReferences || [], row.sourceReferences || [], row.id + " sourceReferences");
+  }
 });
-test("genre links resolve only to the corresponding record collections",async()=>{
- const [g,c,a,w,t]=await Promise.all([json("data/data-tu-dien-the-loai.json"),json("data/data-the-loai.json"),json("data/data-tac-gia.json"),json("data/data-tac-pham.json"),json("data/data-ly-thuyet.json")]);
- const as=new Set(a.map(x=>x.id)),ws=new Set(w.map(x=>x.id)),ts=new Set(t.map(x=>x.id));
- for(const x of g){assert.ok(c[x.parent],x.id);for(const id of x.related||[])assert.ok(ws.has(id),x.id+":"+id);for(const id of x.relatedAuthors||[])assert.ok(as.has(id),x.id+":"+id);for(const id of x.relatedTheory||[])assert.ok(ts.has(id),x.id+":"+id);}
+
+test("source references are explicit absolute web URLs", async () => {
+  const [authors, works] = await Promise.all([
+    json("data/data-tac-gia.json"), json("data/data-tac-pham.json")
+  ]);
+  for (const row of [...authors, ...works]) {
+    if (row.sourceReferences === undefined) continue;
+    assert.ok(Array.isArray(row.sourceReferences), row.id);
+    assert.equal(new Set(row.sourceReferences).size, row.sourceReferences.length, row.id);
+    for (const url of row.sourceReferences) {
+      assert.match(url, /^https?:\/\//, row.id + " source URL");
+    }
+  }
 });
-test("manifest totals and PWA shortcut counts match current catalogues",async()=>{
- const [m,a,w,g,t,p]=await Promise.all([json("data/manifests/index.json"),json("data/manifests/node-ky-tai.json"),json("data/manifests/node-tinh-hoa.json"),json("data/manifests/node-the-loai.json"),json("data/manifests/node-triet-thuyet.json"),json("manifest.json")]);
- assert.equal(m.metadata.totalRecords,229);assert.equal(a.recordCount,81);assert.equal(w.recordCount,110);assert.equal(g.recordCount,20);assert.equal(t.recordCount,18);
- assert.equal(p.shortcuts[0].description,"Tra cứu danh mục 110 tác phẩm văn học");assert.ok(p.shortcuts[1].description.includes("81 tác giả"));
+
+test("every work author is a known profile or an explicit collective attribution", async () => {
+  const [authors, works] = await Promise.all([
+    json("data/data-tac-gia.json"), json("data/data-tac-pham.json")
+  ]);
+  const names = new Set(authors.map(row => normalize(row.title.replace(/^Chân Dung Tác Giả:\s*/i, ""))));
+  const collective = new Set(["dân gian", "dân gian ê đê", "khuyết danh", "nhiều tác giả"].map(normalize));
+  for (const work of works) {
+    assert.ok(names.has(normalize(work.author)) || collective.has(normalize(work.author)), work.id + ": " + work.author);
+  }
 });
-test("offline data revision tokens are valid Git blob IDs for current bytes",async()=>{
- const m=await json("data/manifests/data-version.json");assert.equal(m.hashAlgorithm,"git-blob-sha1");
- assert.ok(m.files["./data/data-tac-gia.json"]);assert.ok(m.files["./data/data-tac-pham.json"]);
- for(const [path,expected] of Object.entries(m.files)){const bytes=await readFile(new URL("../"+path.replace(/^\.\//,""),import.meta.url));const header=Buffer.from("blob "+bytes.length+"\0");const actual=createHash("sha1").update(Buffer.concat([header,bytes])).digest("hex");assert.equal(actual,expected,path);}
+
+test("genre links resolve only to existing record collections", async () => {
+  const [genres, categories, authors, works, theory] = await Promise.all([
+    json("data/data-tu-dien-the-loai.json"), json("data/data-the-loai.json"),
+    json("data/data-tac-gia.json"), json("data/data-tac-pham.json"), json("data/data-ly-thuyet.json")
+  ]);
+  const authorIds = new Set(authors.map(row => row.id));
+  const workIds = new Set(works.map(row => row.id));
+  const theoryIds = new Set(theory.map(row => row.id));
+  for (const genre of genres) {
+    assert.ok(categories[genre.parent], genre.id);
+    for (const id of genre.related || []) assert.ok(workIds.has(id), genre.id + ":" + id);
+    for (const id of genre.relatedAuthors || []) assert.ok(authorIds.has(id), genre.id + ":" + id);
+    for (const id of genre.relatedTheory || []) assert.ok(theoryIds.has(id), genre.id + ":" + id);
+  }
 });
-test("unverified work records are archived and excluded from active index",async()=>{
- const w=await json("data/data-tac-pham.json"),active=new Set(w.map(x=>x.id)),files=(await readdir(new URL("../data/tac-pham-chua-xac-minh/",import.meta.url))).filter(x=>x.endsWith(".json")).sort();
- assert.deepEqual(files,["cay-lua-con-dao.json","thoi-xa.json","to-lam.json","trai-tim-dung-cam.json"]);
- for(const f of files){const d=await json("data/tac-pham-chua-xac-minh/"+f);assert.equal(d.reviewStatus,"needs-source");assert.equal(d.activeInCatalogue,false);assert.ok(!active.has(d.id));}
+
+test("manifest totals and PWA shortcuts match current catalogues", async () => {
+  const [index, authorsNode, worksNode, genresNode, theoryNode, manifest, authors, works, genres, theory] = await Promise.all([
+    json("data/manifests/index.json"), json("data/manifests/node-ky-tai.json"),
+    json("data/manifests/node-tinh-hoa.json"), json("data/manifests/node-the-loai.json"),
+    json("data/manifests/node-triet-thuyet.json"), json("manifest.json"),
+    json("data/data-tac-gia.json"), json("data/data-tac-pham.json"),
+    json("data/data-tu-dien-the-loai.json"), json("data/data-ly-thuyet.json")
+  ]);
+  assert.equal(index.metadata.totalRecords, authors.length + works.length + genres.length + theory.length);
+  assert.equal(authorsNode.recordCount, authors.length);
+  assert.equal(worksNode.recordCount, works.length);
+  assert.equal(genresNode.recordCount, genres.length);
+  assert.equal(theoryNode.recordCount, theory.length);
+  assert.equal(authorsNode.metadata.totalDetailFiles, authors.length);
+  assert.equal(worksNode.metadata.totalDetailFiles, works.length);
+  assert.equal(authorsNode.eraGroups.reduce((sum, row) => sum + row.count, 0), authors.length);
+  assert.equal(authorsNode.nationalityGroups.reduce((sum, row) => sum + row.count, 0), authors.length);
+  assert.equal(worksNode.loaiHinhGroups.reduce((sum, row) => sum + row.count, 0), works.length);
+  assert.equal(genresNode.parentGroups.reduce((sum, row) => sum + row.count, 0), genres.length);
+  assert.equal(genresNode.classificationGroups.reduce((sum, row) => sum + row.count, 0), genres.length);
+  for (const field of ["publicationDate", "authorshipStatus", "attributionNote"]) {
+    assert.ok(worksNode.recordSchema.fields.includes(field), "missing work schema field: " + field);
+  }
+  assert.ok(Array.isArray(authorsNode.tagGroups), "author tag groups must be explicit");
+  assert.ok(manifest.shortcuts[0].description.includes(String(works.length)));
+  assert.ok(manifest.shortcuts[0].description.includes("tác phẩm"));
+  assert.ok(manifest.shortcuts[1].description.includes(authors.length + " tác giả"));
 });
-test("random quote renderer skips quote records marked as needing source review",async()=>{
- const [q,main]=await Promise.all([json("data/data-danh-ngon.json"),readFile(new URL("../js/main.js",import.meta.url),"utf8")]);
- assert.ok(q.filter(x=>x.verificationStatus==="needs-source").length>=10);
- assert.match(main,/filter\(quote\s*=>\s*quote\s*&&\s*quote\.verificationStatus\s*!==\s*'needs-source'\)/);
- assert.ok(q.some(x=>x.author==="Will Durant"&&x.verificationStatus==="translated-paraphrase"));
+
+test("offline revision tokens are valid Git blob IDs for current bytes", async () => {
+  const manifest = await json("data/manifests/data-version.json");
+  assert.equal(manifest.hashAlgorithm, "git-blob-sha1");
+  assert.ok(manifest.files["./data/data-tac-gia.json"]);
+  assert.ok(manifest.files["./data/data-tac-pham.json"]);
+  for (const [path, expected] of Object.entries(manifest.files)) {
+    const bytes = await readFile(new URL("../" + path.replace(/^\.\//, ""), import.meta.url));
+    const header = Buffer.from("blob " + bytes.length + "\0");
+    const actual = createHash("sha1").update(Buffer.concat([header, bytes])).digest("hex");
+    assert.equal(actual, expected, path);
+  }
 });
-test("all contemplative dimensions have three questions and precache is complete",async()=>{
- const [p,s]=await Promise.all([json("data/contemplative-prompts.json"),json("data/manifests/static-assets.json")]);
- for(const [k,v] of Object.entries(p)){if(k.startsWith("_"))continue;assert.equal(v.questions.length,3,k);}
- assert.ok(s.json_data.includes("./data/contemplative-prompts.json"));
+
+test("archived records have valid review states and are excluded from active catalogue", async () => {
+  const works = await json("data/data-tac-pham.json");
+  const active = new Set(works.map(row => row.id));
+  const folder = new URL("../data/tac-pham-chua-xac-minh/", import.meta.url);
+  const files = (await readdir(folder)).filter(name => name.endsWith(".json")).sort();
+  const allowed = new Set(["needs-source", "duplicate-record", "reclassified-as-dictionary-entry"]);
+  assert.equal(files.length, 20);
+  const archivedIds = new Set();
+  for (const file of files) {
+    const item = await json("data/tac-pham-chua-xac-minh/" + file);
+    assert.ok(allowed.has(item.reviewStatus), file);
+    assert.equal(item.activeInCatalogue, false, file);
+    assert.ok(item.id && !active.has(item.id), file);
+    assert.ok(!archivedIds.has(item.id), "duplicate archive id: " + item.id);
+    archivedIds.add(item.id);
+    assert.ok(typeof item.auditReason === "string" && item.auditReason.trim(), file);
+    if (item.reviewStatus === "duplicate-record") {
+      assert.ok(typeof item.duplicateOf === "string" && active.has(item.duplicateOf), file);
+    } else if (item.reviewStatus === "reclassified-as-dictionary-entry") {
+      assert.ok(typeof item.reclassifiedTo === "string", file);
+      const target = item.reclassifiedTo.split("#")[0];
+      await readFile(new URL("../" + target, import.meta.url));
+    }
+  }
+});
+
+test("quote records carry an explicit verification state and unverified items stay hidden", async () => {
+  const [quotes, main] = await Promise.all([
+    json("data/data-danh-ngon.json"), readFile(new URL("../js/main.js", import.meta.url), "utf8")
+  ]);
+  const allowed = new Set(["needs-source", "translated-paraphrase", "original-in-repository", "verified"]);
+  for (const quote of quotes) assert.ok(allowed.has(quote.verificationStatus), quote.text);
+  assert.ok(quotes.filter(quote => quote.verificationStatus === "needs-source").length >= 65);
+  assert.ok(quotes.filter(quote => quote.verificationStatus === "original-in-repository" && quote.author === "Văn Đạo").length >= 4);
+  assert.ok(quotes.some(quote => quote.author === "Will Durant" && quote.verificationStatus === "translated-paraphrase"));
+  assert.match(main, /filter\(quote\s*=>\s*quote\s*&&\s*quote\.verificationStatus\s*!==\s*'needs-source'\)/);
+});
+
+test("all contemplative dimensions have three questions and precache is complete", async () => {
+  const [prompts, staticAssets] = await Promise.all([
+    json("data/contemplative-prompts.json"), json("data/manifests/static-assets.json")
+  ]);
+  for (const [key, value] of Object.entries(prompts)) {
+    if (key.startsWith("_")) continue;
+    assert.equal(value.questions.length, 3, key);
+  }
+  assert.ok(staticAssets.json_data.includes("./data/contemplative-prompts.json"));
 });

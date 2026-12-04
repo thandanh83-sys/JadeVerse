@@ -273,5 +273,50 @@
     "related": [
       "ong-gia-va-bien-ca"
     ]
+  },
+  {
+    "id": "chieu",
+    "name": "Chiếu",
+    "name_en": "Royal Edict",
+    "parent": "van-chinh-luan",
+    "classification": "the-loai-chinh-luan",
+    "description": "Thể văn bản do vua ban, dùng để công bố quyết định, chủ trương hoặc trình bày quan điểm của triều đình; có lập luận và tính công bố trước quốc gia.",
+    "related": [
+      "chieu-doi-do"
+    ]
+  },
+  {
+    "id": "su-thi",
+    "name": "Sử thi",
+    "name_en": "Epic",
+    "parent": "van-hoc-dan-gian",
+    "classification": "the-loai-dan-gian",
+    "description": "Tác phẩm tự sự quy mô lớn, thường kể về người anh hùng và biến cố có ý nghĩa đối với cộng đồng; trong truyền thống dân gian có thể được lưu truyền bằng diễn xướng.",
+    "related": [
+      "dam-san"
+    ]
+  },
+  {
+    "id": "truong-ca",
+    "name": "Trường ca",
+    "name_en": "Long Narrative Poem",
+    "parent": "thi-ca",
+    "classification": "the-loai-tru-tinh",
+    "description": "Tác phẩm thơ có quy mô dài, triển khai chủ đề qua nhiều phần hoặc chương; có thể kết hợp tự sự, trữ tình và suy tưởng.",
+    "related": [
+      "mat-duong-khat-vong",
+      "dat-nuoc"
+    ]
+  },
+  {
+    "id": "van-te",
+    "name": "Văn tế",
+    "name_en": "Funeral Oration",
+    "parent": "van-chinh-luan",
+    "classification": "the-loai-nghi-le",
+    "description": "Thể văn dùng trong nghi lễ tưởng niệm hoặc truy điệu người đã mất; có thể kết hợp kể công trạng, bộc lộ tình cảm và nêu ý nghĩa của người được tưởng niệm.",
+    "related": [
+      "van-te-nghia-si-can-giuoc"
+    ]
   }
 ]

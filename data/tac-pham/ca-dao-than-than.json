@@ -1,8 +1,8 @@
 {
   "id": "ca-dao-than-than",
-  "title": "Ca Dao Thân Thân",
+  "title": "Ca Dao Than Thân",
   "author": "Dân gian",
-  "desc": "Tiếng lòng đau xót của người phụ nữ trong xã hội phong kiến.",
+  "desc": "Ca dao than thân phản ánh nỗi niềm, thân phận và tiếng nói của người bình dân, đặc biệt là người phụ nữ trong xã hội cũ.",
   "loai_hinh": "van-hoc-dan-gian",
   "the_loai": [
     "Ca dao"
@@ -15,10 +15,8 @@
     "trữ tình"
   ],
   "tags": [
-    "ngụ ngôn",
     "xã hội",
-    "phụ nữ",
-    "gia đình"
+    "phụ nữ"
   ],
   "recordType": "collection"
 }

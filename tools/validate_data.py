@@ -65,6 +65,14 @@ def catalog(label, index_path, detail_dir, required):
     details = {p.stem: p for p in detail_dir.glob("*.json")} if detail_dir.exists() else {}
     if not detail_dir.exists(): ERRORS.append(f"Missing detail folder: {detail_dir.relative_to(ROOT)}")
     for rid, row in by_id.items():
+        if "sourceReferences" in row:
+            refs = row.get("sourceReferences")
+            if not str_list(refs):
+                ERRORS.append(f"{label} {rid}: sourceReferences must be an array of non-empty strings")
+            else:
+                if len(set(refs)) != len(refs): ERRORS.append(f"{label} {rid}: duplicate sourceReferences")
+                for url in refs:
+                    if not re.match(r"^https?://", url): ERRORS.append(f"{label} {rid}: invalid source URL {url!r}")
         path = details.get(rid)
         if path is None:
             ERRORS.append(f"{label} index id has no detail JSON: {rid}")
@@ -78,6 +86,8 @@ def catalog(label, index_path, detail_dir, required):
                 ERRORS.append(f"{label} index/detail mismatch: {rid}.{field}")
         if label == "Works" and detail.get("author") != row.get("author"):
             ERRORS.append(f"Work author mismatch between index/detail: {rid}")
+        if (detail.get("sourceReferences") or []) != (row.get("sourceReferences") or []):
+            ERRORS.append(f"{label} sourceReferences mismatch between index/detail: {rid}")
         if label == "Authors" and detail.get("nationality") != row.get("nationality"):
             ERRORS.append(f"Author nationality mismatch between index/detail: {rid}")
     for rid in sorted(set(details) - set(by_id)):
@@ -156,17 +166,43 @@ def validate_auxiliary():
     quotes = load(DATA / "data-danh-ngon.json")
     if not isinstance(quotes, list): ERRORS.append("data-danh-ngon.json must be an array")
     else:
+        quote_states = {"needs-source", "translated-paraphrase", "original-in-repository", "verified"}
         for i, q in enumerate(quotes):
             if not isinstance(q, dict) or not all(isinstance(q.get(k), str) and q[k].strip() for k in ("text", "author", "source")):
                 ERRORS.append(f"Quote row {i} needs non-empty text/author/source")
+                continue
+            if q.get("verificationStatus") not in quote_states:
+                ERRORS.append(f"Quote row {i} has missing/unknown verificationStatus")
+            if q.get("verificationStatus") == "original-in-repository" and q.get("author") != "Văn Đạo":
+                ERRORS.append(f"Quote row {i}: original-in-repository is reserved for Văn Đạo original text")
     archive = DATA / "tac-pham-chua-xac-minh"
     active = {x.get("id") for x in load(DATA / "data-tac-pham.json") or [] if isinstance(x, dict)}
     if archive.exists():
+        allowed_statuses = {"needs-source", "duplicate-record", "reclassified-as-dictionary-entry"}
         for path in archive.glob("*.json"):
             item = load(path)
-            if not isinstance(item, dict) or item.get("reviewStatus") != "needs-source" or item.get("activeInCatalogue") is not False:
-                ERRORS.append(f"Archived record lacks review status: {path.name}")
-            elif item.get("id") in active: ERRORS.append(f"Unverified work remains active: {item.get('id')}")
+            if not isinstance(item, dict):
+                ERRORS.append(f"Archived record is not an object: {path.name}")
+                continue
+            status = item.get("reviewStatus")
+            if status not in allowed_statuses:
+                ERRORS.append(f"Archived record has invalid review status: {path.name}")
+            if item.get("activeInCatalogue") is not False:
+                ERRORS.append(f"Archived record must be inactive: {path.name}")
+            if item.get("id") in active:
+                ERRORS.append(f"Archived record remains active: {item.get('id')}")
+            if not isinstance(item.get("auditReason"), str) or not item["auditReason"].strip():
+                ERRORS.append(f"Archived record needs an auditReason: {path.name}")
+            if status == "duplicate-record":
+                if not isinstance(item.get("duplicateOf"), str) or item["duplicateOf"] not in active:
+                    ERRORS.append(f"Archived duplicate points to a missing canonical work: {path.name}")
+            if status == "reclassified-as-dictionary-entry":
+                target = item.get("reclassifiedTo")
+                if not isinstance(target, str) or not target.startswith("data/"):
+                    ERRORS.append(f"Reclassified record needs a data/ target: {path.name}")
+                else:
+                    target_path = ROOT / target.split("#", 1)[0]
+                    if not target_path.is_file(): ERRORS.append(f"Reclassified target does not exist: {path.name} -> {target}")
 
 def main():
     print("Văn Đạo — data integrity validation (read-only)")

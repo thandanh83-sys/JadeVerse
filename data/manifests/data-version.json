@@ -1,18 +1,18 @@
 {
-  "version": "1.1.4",
+  "version": "1.1.5",
   "updatedAt": "2026-12-04",
   "hashAlgorithm": "git-blob-sha1",
   "description": "Git blob SHA-1 revision tokens for offline delta updates; not a runtime SHA-256 checksum.",
   "files": {
-    "./data/data-danh-ngon.json": "4c83f0324b80558febc4955dfc4158632519fc12",
+    "./data/data-danh-ngon.json": "0806c1717c0974041f5d2ad2423475806e97184a",
     "./data/data-ly-thuyet.json": "f0d8ea45edf8fad3f28d60f889c0ff30a403a6f4",
     "./data/data-the-loai.json": "5ddd5202ceb610ce90eea4c3c93320e0e3ec14ab",
-    "./data/data-tu-dien-the-loai.json": "e39860f369a13262b893d4d5f05dc89a164a24a8",
+    "./data/data-tu-dien-the-loai.json": "2a5841e45d90327379289333703e7139a14f48df",
     "./data/data-loi-binh.json": "54802e456dbe2bba14f01b9f5dfdeeb7c9c0ec98",
     "./data/data-van-khi.json": "ab7b73c9fe6d272cc5d0f30432d16cd6576983ad",
     "./data/contemplative-prompts.json": "b282818a5ff7e6db200eb8a72a96af7823c18f9a",
-    "./data/data-tac-gia.json": "915b0bd96a329eb72bafc9a030cebaed0d2ced50",
-    "./data/data-tac-pham.json": "d00d0c2acbc4bad6e28632385da833d1dc358bb6",
+    "./data/data-tac-gia.json": "4d3f083c8544a838346ae9b298705f27b5aeaecd",
+    "./data/data-tac-pham.json": "5e2dfdf25d78b1668e7f2ace4a224d8c3fd6bb14",
     "./data/tu-dien/symbols.json": "a2bb0bcb92d59ea8f8fecccc69767419687e1101",
     "./data/tu-dien/dien-tich.json": "7b1d7280a414056b4f80e6d4fcd016dd86b36c2d",
     "./data/tu-dien/han-viet.json": "68df7ccc7b134ea10d19f3f7298085ef40c5eefb"

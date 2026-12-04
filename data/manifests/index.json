@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
-  "updatedAt": "2026-12-04T00:00:00Z",
+  "updatedAt": "2026-12-04T23:59:00Z",
   "locale": "vi-VN",
   "routing": {
     "triet-thuyet": "node-triet-thuyet",
@@ -68,7 +68,7 @@
       "status": "online",
       "priority": 2,
       "critical": false,
-      "recordCount": 20,
+      "recordCount": 24,
       "icon": "tag",
       "color": "#b89a64"
     }
@@ -91,7 +91,7 @@
   },
   "metadata": {
     "totalNodes": 4,
-    "totalRecords": 214,
+    "totalRecords": 218,
     "totalGroups": 4,
     "appVersion": "1.0.0",
     "maintainer": "Văn Đạo"

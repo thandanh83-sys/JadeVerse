@@ -1,3 +1,33 @@
+# Nhật ký rà soát và khắc phục Văn Hiến
+
+> Cập nhật trực tiếp trên `main` ngày 04/12/2026. Các số liệu trong các đoạn lịch sử bên dưới có thể phản ánh snapshot của commit cũ; dùng mục “Snapshot hiện tại” này làm số liệu mới nhất.
+
+## Snapshot hiện tại — 04/12/2026
+
+- Danh mục: 82 tác giả, 94 tác phẩm, 24 mục từ điển thể loại, 18 quyển lý thuyết; tổng 218 bản ghi.
+- 82 hồ sơ tác giả chi tiết và 94 hồ sơ tác phẩm chi tiết đã được rà soát về ID, filename và cấu trúc index/detail.
+- Nguồn: 4/82 tác giả và 10/94 tác phẩm có `sourceReferences` trong index. Phần lớn dữ kiện chưa được xác minh độc lập.
+- 75 danh ngôn có trạng thái: 70 cần nguồn, 4 trùng nguyên văn trong nội dung lý thuyết nội bộ, 1 bản dịch/diễn ý.
+- 20 hồ sơ ngoài danh mục: 18 cần nguồn, 1 bản ghi trùng và 1 điển tích đã phân loại lại.
+- Các khoảng trống metadata chính: 60 tác giả chưa có era, 9 thiếu style; 4 tác phẩm chưa có era, 16 thiếu cam_xuc.
+- Công cụ enrich/fill được chuyển sang chế độ chỉ đọc; scripts tách dữ liệu giữ lại Master và từ chối ID trùng/lỗi.
+- Chi tiết và giới hạn nguồn: xem [DATA_AUDIT_2026-12-04.md](DATA_AUDIT_2026-12-04.md).
+
+### Xác minh có nguồn
+- Chiếu Dời Đô: Viện Nghiên cứu Hán Nôm xác nhận văn bản gắn với sự kiện dời đô năm 1010 và Lý Thái Tổ; bài nghiên cứu cũng đối chiếu các dị bản. https://hannom.vass.gov.vn/nghien-cuu-van-ban/ve-bai-thien-do-chieu-trong-dai-viet-su-ky-toan-thu-va-cac-tai-lieu-lien-quan-tap-chi-han-nom-so-4-101-2010-tr-21-29-506648
+- Mặt Đường Khát Vọng: VietnamPlus xác nhận trường ca gồm 9 chương, hoàn thành tháng 12/1971 và xuất bản tháng 01/1974. https://www.vietnamplus.vn/doc-truong-ca-mat-duong-khat-vong-cua-nha-tho-nguyen-khoa-diem/690328.vnp
+- Nam Quốc Sơn Hà: giữ Khuyết danh; lưu Lý Thường Kiệt như truyền thống quy thuộc có tranh luận, không khẳng định chắc chắn. https://hannom.vass.gov.vn/web/tchn/DATA1/0201v.htm
+
+## Nguyên tắc kiểm toán được áp dụng
+
+1. Chỉ sửa thuộc tính khi có nguồn hoặc lỗi cấu trúc/ngữ nghĩa rõ; không tự điền trường thiếu bằng heuristic.
+2. Phân biệt `needs-source`, `duplicate-record` và `reclassified-as-dictionary-entry`; mỗi loại phải có lý do và trạng thái hoạt động phù hợp.
+3. Đồng bộ metadata và nguồn giữa index/detail; offline data-version dùng đúng Git blob SHA-1.
+4. Các công cụ tự động chỉ báo cáo thiếu sót. Không sinh nội dung mẫu, không suy đoán quốc tịch/thời đại/phong cách, không tự commit file dữ liệu.
+5. CI xanh chỉ xác nhận các hợp đồng kỹ thuật được kiểm thử, không có nghĩa mọi nhận định văn học đã được chứng minh.
+
+---
+
 # Văn Hiến — kiểm toán lỗi và kế hoạch khắc phục
 
 Ngày rà soát: 2026-12-04  

@@ -9,7 +9,19 @@
     "trữ tình"
   ],
   "tags": [
-    "gia đình",
-    "tuổi trẻ"
-  ]
+    "tuổi trẻ",
+    "lịch sử",
+    "cách mạng"
+  ],
+  "desc": "Trường ca suy tư về đất nước, nhân dân và trách nhiệm của tuổi trẻ trước vận mệnh dân tộc.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Trường ca"
+  ],
+  "script": "Quốc ngữ",
+  "era": "1971",
+  "sourceReferences": [
+    "https://www.vietnamplus.vn/doc-truong-ca-mat-duong-khat-vong-cua-nha-tho-nguyen-khoa-diem/690328.vnp"
+  ],
+  "publicationDate": "1974-01"
 }
