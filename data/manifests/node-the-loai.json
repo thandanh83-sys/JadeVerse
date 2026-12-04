@@ -2,7 +2,7 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-the-loai",
   "label": "Máy Con — Thể Loại",
-  "description": "Chuyên trách Từ điển Thể loại (24 mục). Chứa định nghĩa, phân loại và liên kết ID tới tác phẩm, tác giả hoặc lý thuyết.",
+  "description": "Chuyên trách Từ điển Thể loại (24 mục). Lưu định nghĩa, phân loại, liên kết ID và nguồn tham khảo khi có.",
   "parent": "mother-00",
   "version": "1.0.0",
   "schemaVersion": 1,
@@ -78,8 +78,13 @@
       "label": "Thi ca"
     },
     {
+      "parent": "van-ban-chuc-nang",
+      "count": 2,
+      "label": "Văn bản chức năng (hành chính và nghi lễ)"
+    },
+    {
       "parent": "van-chinh-luan",
-      "count": 3,
+      "count": 1,
       "label": "Văn chính luận"
     },
     {
@@ -100,13 +105,18 @@
       "label": "Hình thức thơ quốc tế"
     },
     {
+      "classification": "hinh-thuc-tho-quy-mo-lon",
+      "count": 1,
+      "label": "Hình thức thơ quy mô lớn"
+    },
+    {
       "classification": "the-loai",
       "count": 3,
       "label": "Thể loại chung"
     },
     {
       "classification": "the-loai-chinh-luan",
-      "count": 2,
+      "count": 1,
       "label": "Thể loại chính luận"
     },
     {
@@ -141,7 +151,7 @@
     },
     {
       "classification": "the-loai-tru-tinh",
-      "count": 2,
+      "count": 1,
       "label": "Thể loại trữ tình"
     },
     {
@@ -158,6 +168,11 @@
       "classification": "trao-luu-van-hoc",
       "count": 1,
       "label": "Trào lưu văn học"
+    },
+    {
+      "classification": "van-ban-chuc-nang-hanh-chinh",
+      "count": 1,
+      "label": "Văn bản chức năng hành chính"
     }
   ],
   "crossReferences": {

@@ -6,8 +6,8 @@
   "files": {
     "./data/data-danh-ngon.json": "0806c1717c0974041f5d2ad2423475806e97184a",
     "./data/data-ly-thuyet.json": "f0d8ea45edf8fad3f28d60f889c0ff30a403a6f4",
-    "./data/data-the-loai.json": "5ddd5202ceb610ce90eea4c3c93320e0e3ec14ab",
-    "./data/data-tu-dien-the-loai.json": "2a5841e45d90327379289333703e7139a14f48df",
+    "./data/data-the-loai.json": "1da6fb1cdf1f97f241ff477c95159f005dc2f5f5",
+    "./data/data-tu-dien-the-loai.json": "f3c6dc947760527fb25d6eb06bff64c0ef4f2c61",
     "./data/data-loi-binh.json": "54802e456dbe2bba14f01b9f5dfdeeb7c9c0ec98",
     "./data/data-van-khi.json": "ab7b73c9fe6d272cc5d0f30432d16cd6576983ad",
     "./data/contemplative-prompts.json": "b282818a5ff7e6db200eb8a72a96af7823c18f9a",

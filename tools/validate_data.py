@@ -113,6 +113,14 @@ def validate_genres(categories, works, authors, theory):
             if not isinstance(values, list): ERRORS.append(f"Genre {gid}.{key} must be an array"); continue
             for target in values:
                 if target not in targets: ERRORS.append(f"Genre {gid} has dangling {label} link {target!r}")
+        if "sourceReferences" in g:
+            refs = g.get("sourceReferences")
+            if not str_list(refs) or not refs:
+                ERRORS.append(f"Genre {gid}: sourceReferences must be a non-empty array of strings")
+            else:
+                if len(set(refs)) != len(refs): ERRORS.append(f"Genre {gid}: duplicate sourceReferences")
+                for url in refs:
+                    if not re.match(r"^https?://", url): ERRORS.append(f"Genre {gid}: invalid source URL {url!r}")
     return rows
 
 def validate_manifests(authors, works, genres, theory):
