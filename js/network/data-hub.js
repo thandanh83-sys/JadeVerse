@@ -91,20 +91,26 @@ const SourceManager = {
         const url = IDRouter.getDetailUrl(id, meta.group);
         if (!url) return meta.data;
 
+        let timer = null;
         try {
-            const res = await fetch(url);
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            if (controller) timer = setTimeout(() => controller.abort(), 10000);
+            const res = await fetch(url, controller ? { signal: controller.signal } : {});
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const detail = await res.json();
+            if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
+                throw new Error('Dữ liệu chi tiết không hợp lệ');
+            }
             this.detailCache.set(id, detail);
             return detail;
         } catch (err) {
-            console.warn(`[SOURCE] Offline: Không tải được "${id}". Dùng tạm Metadata.`);
-            const fallback = {
+            console.warn(`[SOURCE] Không tải được "${id}". Dùng metadata tạm thời; lần sau sẽ thử lại.`, err?.message || err);
+            return {
                 ...meta.data,
                 content: meta.data.desc || meta.data.description || 'Nội dung đang được cập nhật (Offline).'
             };
-            this.detailCache.set(id, fallback);
-            return fallback;
+        } finally {
+            if (timer !== null) clearTimeout(timer);
         }
     },
 
@@ -305,10 +311,10 @@ export const DataHub = {
      * @returns {Array} Mảng các tác phẩm.
      */
     getWorksByMood: (mood) => {
-        if (!mood) return [];
+        if (typeof mood !== 'string' || !mood.trim()) return [];
         const normalizedMood = normalizeRouteText(mood);
         return APP_DATA.WORKS_DATA.filter(w => {
-            const moods = w.cam_xuc || [];
+            const moods = Array.isArray(w.cam_xuc) ? w.cam_xuc : [];
             return moods.some(m => normalizeRouteText(m).includes(normalizedMood));
         });
     },
@@ -319,10 +325,10 @@ export const DataHub = {
      * @returns {Array} Mảng các tác phẩm.
      */
     getWorksByTag: (tag) => {
-        if (!tag) return [];
+        if (typeof tag !== 'string' || !tag.trim()) return [];
         const normalizedTag = normalizeRouteText(tag);
         return APP_DATA.WORKS_DATA.filter(w => {
-            const tags = w.tags || [];
+            const tags = Array.isArray(w.tags) ? w.tags : [];
             return tags.some(t => normalizeRouteText(t).includes(normalizedTag));
         });
     },
@@ -333,11 +339,11 @@ export const DataHub = {
      * @returns {Array} Mảng các tác giả.
      */
     getAuthorsByNationality: (nationality) => {
-        if (!nationality) return [];
+        if (typeof nationality !== 'string' || !nationality.trim()) return [];
         const normalizedNat = normalizeRouteText(nationality);
-        return APP_DATA.AUTHOR_DATA.filter(a => {
-            return normalizeRouteText(a.nationality || '').includes(normalizedNat);
-        });
+        return APP_DATA.AUTHOR_DATA.filter(a =>
+            normalizeRouteText(a.nationality || '').includes(normalizedNat)
+        );
     },
 
     /**
@@ -346,10 +352,10 @@ export const DataHub = {
      * @returns {Array} Mảng các tác giả.
      */
     getAuthorsByStyle: (style) => {
-        if (!style) return [];
+        if (typeof style !== 'string' || !style.trim()) return [];
         const normalizedStyle = normalizeRouteText(style);
         return APP_DATA.AUTHOR_DATA.filter(a => {
-            const styles = a.style || [];
+            const styles = Array.isArray(a.style) ? a.style : [];
             return styles.some(s => normalizeRouteText(s).includes(normalizedStyle));
         });
     },
@@ -358,6 +364,7 @@ export const DataHub = {
     // Các hàm tiện ích khác
     // =================================================================
     getWorksByGenre: (genreName) => {
+        if (typeof genreName !== 'string' || !genreName.trim()) return [];
         return APP_DATA.WORKS_DATA.filter(w => {
             const wGenres = Array.isArray(w.the_loai) ? w.the_loai : (w.the_loai ? [w.the_loai] : []);
             return wGenres.some(g => normalizeRouteText(g) === normalizeRouteText(genreName));
