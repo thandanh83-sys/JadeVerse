@@ -98,16 +98,15 @@ jobs:
         run: python tools/split_authors.py
 
       # -----------------------------------------------------------------
-      # BƯỚC 5: LÁ CHẮN CHỐNG VÒNG LẶP (BẢO HIỂM KÉP)
+      # BƯỚC 5: GIỮ NGUYÊN FILE MASTER NGUỒN
       # -----------------------------------------------------------------
-      # Script Python đã có lệnh unlink() để xóa file Master. Tuy nhiên, nếu 
-      # vì lý do nào đó (file bị khóa, lỗi quyền), file Master vẫn còn sót lại.
-      # Khi bot commit, file Master này lại kích hoạt chính nó chạy lại -> 
-      # Vòng lặp vô tận (Infinite Loop).
-      # Lệnh "rm -f" dưới đây là lá chắn cuối cùng, đảm bảo file Master 
-      # BỊ XÓA TUYỆT ĐỐI trước khi commit.
-      - name: 5. Force remove master file (Chống vòng lặp)
-        run: rm -f data/data-tac-gia-master.json
+      - name: 5. Preserve master source (Không xóa dữ liệu gốc)
+        run: |
+          if [ -f data/data-tac-gia-master.json ]; then
+            echo "Master source is preserved: data/data-tac-gia-master.json"
+          else
+            echo "No master source exists; no source file was deleted."
+          fi
 
       # -----------------------------------------------------------------
       # BƯỚC 6: KIỂM TRA XEM CÓ SỰ THAY ĐỔI NÀO KHÔNG
