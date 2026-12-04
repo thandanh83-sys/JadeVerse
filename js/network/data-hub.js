@@ -280,7 +280,7 @@ export const DataHub = {
         let authorName = '';
         if (target.group === 'ky-tai') {
             const authorMeta = SourceManager.getMetadata(target.id);
-            authorName = authorMeta?.data?.title?.replace(/^Chân Dung Tác Giả:\\s*/i, '').trim() || '';
+            authorName = authorMeta?.data?.title?.replace(/^Chân Dung Tác Giả:\s*/i, '').trim() || '';
         } else if (target.group === 'tinh-hoa') {
             const workMeta = SourceManager.getMetadata(target.id);
             authorName = workMeta?.data?.author || '';
