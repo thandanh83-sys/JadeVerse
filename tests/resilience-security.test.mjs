@@ -7,6 +7,7 @@ import { APP_DATA, STATE } from "../js/config.js";
 import { DataHub } from "../js/network/data-hub.js";
 import { MasterAI } from "../js/ai/master.js";
 import { OutputAI } from "../js/ai/output-ai.js";
+import { renderContemplativeQuestions } from "../js/render.js";
 
 test("HTML sanitizer escapes markup when no browser DOM is available", () => {
   const dirty = '<script>alert(1)</script><img src=x onerror=alert(2)>';
@@ -160,4 +161,15 @@ test("MasterAI does not render stale responses after a newer question", async ()
     OutputAI.renderLoading = originalLoading;
     OutputAI.render = originalRender;
   }
+});
+
+test("render helpers escape untrusted contemplative prompt content", () => {
+  const html = renderContemplativeQuestions([
+    null,
+    { quote: '<img src=x onerror=alert(1)>', question: '<script>alert(1)</script>' }
+  ]);
+  assert.ok(!html.includes("<script"));
+  assert.ok(!html.includes("<img"));
+  assert.ok(html.includes("&lt;script&gt;"));
+  assert.ok(html.includes("&lt;img"));
 });
