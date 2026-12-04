@@ -27,6 +27,7 @@
     "./js/ai/contemplative-engine.js",
     "./js/ai/core.js",
     "./js/ai/dialogue-engine.js",
+    "./js/ai/html-sanitizer.js",
     "./js/ai/identity.js",
     "./js/ai/input-ai.js",
     "./js/ai/literary-engine.js",
