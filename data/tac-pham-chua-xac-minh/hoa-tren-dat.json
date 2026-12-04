@@ -17,5 +17,8 @@
     "thiên nhiên",
     "nông thôn",
     "gia đình"
-  ]
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa có nguồn xuất bản hoặc mục lục thư viện chứng minh nhan đề này thuộc Tô Hoài; mô tả hiện tại chung chung và không kèm văn bản."
 }

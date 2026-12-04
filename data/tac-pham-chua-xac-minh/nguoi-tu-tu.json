@@ -14,5 +14,9 @@
     "thiên nhiên",
     "xã hội",
     "cách mạng"
-  ]
+  ],
+  "reviewStatus": "duplicate-record",
+  "activeInCatalogue": false,
+  "auditReason": "Bản ghi mô tả chính văn là 'Chữ người tử tù' và tự ghi 'Người tử tù' là tên gọi của cùng truyện; đây không phải tác phẩm độc lập. Nhan đề xuất bản đầu là 'Giòng chữ cuối cùng' (1939), sau đó tác giả đổi thành 'Chữ người tử tù' (1940).",
+  "duplicateOf": "chu-nguoi-tu-tu"
 }

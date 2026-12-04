@@ -92,27 +92,6 @@
     ]
   },
   {
-    "id": "binh-minh-tren-canh-dong",
-    "title": "Bình Minh Trên Cánh Đồng",
-    "author": "Lưu Quang Vũ",
-    "desc": "Tác phẩm ca ngợi vẻ đẹp của lao động và con người thời kỳ đổi mới.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1980",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "nhiệt huyết"
-    ],
-    "tags": [
-      "tình yêu",
-      "nông thôn",
-      "gia đình",
-      "cách mạng"
-    ]
-  },
-  {
     "id": "binh-ngo-dai-cao",
     "title": "Bình Ngô Đại Cáo",
     "author": "Nguyễn Trãi",
@@ -217,7 +196,7 @@
   },
   {
     "id": "ca-dao-than-than",
-    "title": "Ca Dao Than Thân",
+    "title": "Ca Dao Thân Thân",
     "author": "Dân gian",
     "desc": "Tiếng lòng đau xót của người phụ nữ trong xã hội phong kiến.",
     "loai_hinh": "van-hoc-dan-gian",
@@ -235,7 +214,8 @@
       "xã hội",
       "phụ nữ",
       "gia đình"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "ca-dao-tinh-yeu",
@@ -256,7 +236,8 @@
       "tình yêu",
       "gia đình",
       "văn hóa"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "chinh-phu-ngam-khuc",
@@ -416,6 +397,13 @@
       "gia đình",
       "xã hội",
       "cách mạng"
+    ],
+    "aliases": [
+      "Giòng chữ cuối cùng",
+      "Người tử tù"
+    ],
+    "sourceReferences": [
+      "https://vnexpress.net/van-de-van-ban-cua-truyen-ngan-chu-nguoi-tu-tu-1972309.html"
     ]
   },
   {
@@ -518,27 +506,6 @@
     ]
   },
   {
-    "id": "dong-song-xanh",
-    "title": "Dòng Sông Xanh",
-    "author": "Nguyễn Bính",
-    "desc": "Khúc hát quê hương và tình yêu đôi lứa dân dã.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ Mới"
-    ],
-    "era": "1940",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "hoài niệm"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "tình yêu",
-      "nông thôn",
-      "gia đình"
-    ]
-  },
-  {
     "id": "de-men-phieu-luu-ky",
     "title": "Dế Mèn Phiêu Lưu Ký",
     "author": "Tô Hoài",
@@ -583,27 +550,6 @@
     ]
   },
   {
-    "id": "giot-sau",
-    "title": "Giọt Sầu",
-    "author": "Tản Đà",
-    "desc": "Nỗi buồn của một hồn thơ lãng mạn trước thời cuộc.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ Mới",
-      "Thất ngôn bát cú"
-    ],
-    "era": "1920",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "cô đơn",
-      "hào hoa"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "gia đình"
-    ]
-  },
-  {
     "id": "hamlet",
     "title": "Hamlet",
     "author": "William Shakespeare",
@@ -621,49 +567,6 @@
     "tags": [
       "gia đình",
       "bi kịch",
-      "lịch sử"
-    ]
-  },
-  {
-    "id": "hoa-tren-dat",
-    "title": "Hoa Trên Đất",
-    "author": "Tô Hoài",
-    "desc": "Câu chuyện về sự đổi thay của miền núi sau cách mạng.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1950",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "trữ tình"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "hoan-chau",
-    "title": "Hoàn Châu",
-    "author": "Nguyễn Trãi",
-    "desc": "Khúc ngâm hoài niệm về quê hương và triều đại xưa.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ chữ Hán"
-    ],
-    "era": "Nhà Lê sơ",
-    "script": "Chữ Hán",
-    "cam_xuc": [
-      "bi tráng",
-      "hoài niệm",
-      "nhiệt huyết",
-      "trữ tình"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "nông thôn",
       "lịch sử"
     ]
   },
@@ -731,7 +634,8 @@
       "cổ tích",
       "thiên nhiên",
       "lịch sử"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "hich-tuong-si",
@@ -801,28 +705,6 @@
     ]
   },
   {
-    "id": "kiep-lieu",
-    "title": "Kiếp Liễu",
-    "author": "Dân gian",
-    "desc": "Thân phận trôi nổi của người phụ nữ trong xã hội phong kiến.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Ca dao"
-    ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
-    "cam_xuc": [
-      "bi thương"
-    ],
-    "tags": [
-      "văn hóa",
-      "ngụ ngôn",
-      "thiên nhiên",
-      "phụ nữ",
-      "xã hội"
-    ]
-  },
-  {
     "id": "lang",
     "title": "Làng",
     "author": "Kim Lân",
@@ -844,27 +726,6 @@
       "cách mạng",
       "tình yêu",
       "nông thôn"
-    ]
-  },
-  {
-    "id": "lang-du",
-    "title": "Lãng Du",
-    "author": "Nguyễn Bính",
-    "desc": "Tâm hồn phóng khoáng của người nghệ sĩ lang bạt.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ Mới"
-    ],
-    "era": "1940",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "hào hoa",
-      "trữ tình"
-    ],
-    "tags": [
-      "tình yêu",
-      "nông thôn",
-      "gia đình"
     ]
   },
   {
@@ -890,31 +751,6 @@
     ]
   },
   {
-    "id": "long-thuong-tuong",
-    "title": "Lòng Thương Tưởng",
-    "author": "Nguyễn Tuân",
-    "desc": "Những câu chuyện về sự tàn nhẫn của con người trong xã hội cũ.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1940",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "trào phúng",
-      "bi thương",
-      "trữ tình"
-    ],
-    "tags": [
-      "trào phúng",
-      "gia đình",
-      "thiên nhiên",
-      "xã hội",
-      "cách mạng",
-      "tình yêu"
-    ]
-  },
-  {
     "id": "luu-huong-ky",
     "title": "Lưu Hương Ký",
     "author": "Hồ Xuân Hương",
@@ -935,32 +771,6 @@
     ],
     "authorshipStatus": "disputed",
     "attributionNote": "Tập thơ được phát hiện năm 1964 và tư liệu gắn với tên Xuân Hương. Tuy vậy, tác giả đích thực vẫn là vấn đề học thuật còn tranh luận; có nghiên cứu ủng hộ việc quy tập thơ cho Hồ Xuân Hương nhưng không nên coi đó là kết luận tuyệt đối."
-  },
-  {
-    "id": "loi-ru-cua-me",
-    "title": "Lời Ru Của Mẹ",
-    "author": "Nguyễn Duy",
-    "desc": "Tình mẫu tử thiêng liêng và nỗi nhớ quê hương.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ trữ tình"
-    ],
-    "era": "1990",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "hoài niệm",
-      "hào hùng",
-      "trữ tình"
-    ],
-    "tags": [
-      "gia đình",
-      "văn hóa",
-      "chiến tranh",
-      "phụ nữ",
-      "cách mạng",
-      "tình yêu",
-      "nông thôn"
-    ]
   },
   {
     "id": "luc-van-tien",
@@ -984,26 +794,6 @@
       "tình yêu",
       "gia đình",
       "văn hóa"
-    ]
-  },
-  {
-    "id": "muoi-cua-nghe",
-    "title": "Muối Của Nghề",
-    "author": "Tô Hoài",
-    "desc": "Bài học về sự tận tụy và trách nhiệm với công việc.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1960",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "bi tráng"
-    ],
-    "tags": [
-      "ngụ ngôn",
-      "gia đình",
-      "xã hội"
     ]
   },
   {
@@ -1116,23 +906,6 @@
       "thiên nhiên",
       "lịch sử",
       "nông thôn"
-    ]
-  },
-  {
-    "id": "nguoi-tu-tu",
-    "title": "Người Tử Tù",
-    "author": "Nguyễn Tuân",
-    "desc": "Sự chiến thắng của cái đẹp và lòng nhân ái.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1940",
-    "script": "Quốc ngữ",
-    "tags": [
-      "thiên nhiên",
-      "xã hội",
-      "cách mạng"
     ]
   },
   {
@@ -1379,27 +1152,6 @@
     ]
   },
   {
-    "id": "sieu-nhan-va-nhung-nguoi-kho",
-    "title": "Siêu Nhân Và Những Người Khó",
-    "author": "Nguyễn Tuân",
-    "desc": "Tác phẩm trào phúng sâu sắc của Nguyễn Tuân.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1930",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "trào phúng"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "trào phúng",
-      "gia đình",
-      "xã hội"
-    ]
-  },
-  {
     "id": "song",
     "title": "Sóng",
     "author": "Xuân Quỳnh",
@@ -1486,26 +1238,6 @@
       "nông thôn",
       "văn hóa",
       "lịch sử"
-    ]
-  },
-  {
-    "id": "su-tich-chuon-chuon",
-    "title": "Sự Tích Chuồn Chuồn",
-    "author": "Dân gian",
-    "desc": "Bài học về sự chăm chỉ và lòng biết ơn.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Truyền thuyết"
-    ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
-    "cam_xuc": [
-      "bi tráng"
-    ],
-    "tags": [
-      "ngụ ngôn",
-      "phụ nữ",
-      "gia đình"
     ]
   },
   {
@@ -1650,7 +1382,8 @@
       "nông thôn",
       "cách mạng",
       "lịch sử"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "tho-moi-tuyen-tap",
@@ -1672,7 +1405,8 @@
       "tình yêu",
       "gia đình",
       "cách mạng"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "tho-nguyen-binh-ve-que-huong",
@@ -1693,7 +1427,8 @@
       "nông thôn",
       "văn hóa",
       "gia đình"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "thach-sanh",
@@ -1749,7 +1484,8 @@
       "cổ tích",
       "thiên nhiên",
       "lịch sử"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "truyen-cay-khe",
@@ -1794,27 +1530,6 @@
     ]
   },
   {
-    "id": "truyen-mua",
-    "title": "Truyện Mùa",
-    "author": "Tô Hoài",
-    "desc": "Bức tranh sinh hoạt phong phú của làng quê Bắc Bộ.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1950",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "trữ tình"
-    ],
-    "tags": [
-      "tình yêu",
-      "nông thôn",
-      "văn hóa",
-      "gia đình"
-    ]
-  },
-  {
     "id": "truyen-ngan-nam-cao",
     "title": "Truyện Ngắn Nam Cao",
     "author": "Nam Cao",
@@ -1833,7 +1548,8 @@
       "nông thôn",
       "tôn giáo",
       "gia đình"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "truyen-ngu-ngon-viet-nam",
@@ -1852,7 +1568,8 @@
     "tags": [
       "ngụ ngôn",
       "gia đình"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "tuoi-tho-tho",
@@ -1873,29 +1590,6 @@
       "tình yêu",
       "nông thôn",
       "gia đình"
-    ]
-  },
-  {
-    "id": "tai-ong-that-ma",
-    "title": "Tái Ông Thất Mã",
-    "author": "Hoài Nam Tử",
-    "desc": "Triết lý họa phúc khôn lường.",
-    "loai_hinh": "mo-rong",
-    "the_loai": [
-      "Điển tích",
-      "Ngụ ngôn"
-    ],
-    "era": "Thời Tây Hán",
-    "script": "Chữ Hán",
-    "cam_xuc": [
-      "bi thương",
-      "triết lý"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "ngụ ngôn",
-      "gia đình",
-      "xã hội"
     ]
   },
   {
@@ -2080,7 +1774,8 @@
       "nông thôn",
       "tôn giáo",
       "gia đình"
-    ]
+    ],
+    "recordType": "collection"
   },
   {
     "id": "tu-tinh",
@@ -2236,28 +1931,6 @@
     ]
   },
   {
-    "id": "an-may",
-    "title": "Ăn Mày",
-    "author": "Nam Cao",
-    "desc": "Số phận của những con người cùng khổ trong xã hội cũ.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1943",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "bi thương",
-      "nhiệt huyết",
-      "trữ tình"
-    ],
-    "tags": [
-      "xã hội",
-      "tình yêu",
-      "gia đình"
-    ]
-  },
-  {
     "id": "day-thon-vi-da",
     "title": "Đây Thôn Vĩ Dạ",
     "author": "Hàn Mặc Tử",
@@ -2325,7 +1998,9 @@
       "gia đình",
       "văn hóa",
       "tuổi trẻ"
-    ]
+    ],
+    "recordType": "excerpt",
+    "parentWorkId": "mat-duong-khat-vong"
   },
   {
     "id": "dong-chi",

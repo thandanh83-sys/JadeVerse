@@ -23,5 +23,8 @@
     "cách mạng",
     "tình yêu",
     "nông thôn"
-  ]
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa tìm được nguồn thư mục hoặc toàn văn xác nhận nhan đề này là bài thơ của Nguyễn Duy; mô tả hiện tại khái quát về tình mẫu tử, không có văn bản đối chiếu."
 }

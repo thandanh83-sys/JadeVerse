@@ -18,5 +18,8 @@
     "nông thôn",
     "văn hóa",
     "gia đình"
-  ]
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa xác định được ấn bản hoặc mục lục thư viện cho nhan đề này của Tô Hoài; mô tả hiện tại chung chung, không có dẫn chứng từ văn bản."
 }

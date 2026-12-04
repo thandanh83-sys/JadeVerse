@@ -19,5 +19,9 @@
     "ngụ ngôn",
     "gia đình",
     "xã hội"
-  ]
+  ],
+  "reviewStatus": "reclassified-as-dictionary-entry",
+  "activeInCatalogue": false,
+  "auditReason": "Đây là một điển tích trong Hoài Nam Tử, không phải tác phẩm văn học độc lập thuộc danh mục tác phẩm. Nội dung/ý nghĩa đã có trong từ điển điển tích.",
+  "reclassifiedTo": "data/tu-dien/dien-tich.json#/dienTich/tái ông thất mã"
 }

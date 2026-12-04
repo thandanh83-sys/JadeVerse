@@ -18,5 +18,8 @@
     "tình yêu",
     "nông thôn",
     "gia đình"
-  ]
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa có nguồn thư mục hoặc toàn văn xác nhận đây là bài thơ của Nguyễn Bính; mô tả hiện tại quá khái quát để xác thực nhan đề và thể loại."
 }

@@ -18,5 +18,8 @@
     "trào phúng",
     "gia đình",
     "xã hội"
-  ]
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa tìm được nguồn thư viện/ấn bản đáng tin xác nhận nhan đề và tác quyền; nhan đề hiện có dấu hiệu sai chép hoặc không đầy đủ."
 }
