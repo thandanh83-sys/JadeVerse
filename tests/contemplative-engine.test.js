@@ -17,37 +17,8 @@
  * ==========================================================
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-
-// Mock LiteraryEngine để test ContemplativeEngine độc lập
-vi.mock('../js/ai/literary-engine.js', () => ({
-    LiteraryEngine: {
-        analyzeContext: vi.fn((text) => {
-            if (!text || typeof text !== 'string' || text.length < 10) {
-                return { isValid: false };
-            }
-            return {
-                isValid: true,
-                coreLine: 'Quạt giấy khép lại mùa thi',
-                coreIndex: 0,
-                totalLines: 2,
-                context: {
-                    prevLine: null,
-                    nextLine: 'Áo dài bay giữa kinh kỳ sắc xuân',
-                    positionText: 'câu 1/2'
-                },
-                prosody: {
-                    bang: 5,
-                    trac: 2,
-                    total: 7,
-                    rhythmType: 'gentle'
-                },
-                rhyme: {
-                    hasRhyme: true,
-                    details: 'Âm "thi" vần với "ky"'
-                }
-            };
-        })
+import { describe, it } from 'node:test';
+import { expect } from       })
     }
 }));
 
