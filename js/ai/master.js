@@ -347,10 +347,20 @@ async function handleFactoid(parsedInput) {
  * @returns {Promise<Object>} Kết quả chuẩn
  */
 async function internalHandle(rawQuery) {
+    const safeQuery = String(rawQuery ?? '').trim();
+    if (!safeQuery) {
+        return {
+            answer: 'Hãy nhập câu hỏi trước khi tra cứu.',
+            detail: '',
+            source: 'empty',
+            meta: []
+        };
+    }
+
     // -----------------------------------------------------------------
     // BƯỚC 1: Phân tích input
     // -----------------------------------------------------------------
-    const parsed = SmartInputParser.parse(rawQuery);
+    const parsed = SmartInputParser.parse(safeQuery);
     debugLog('Parsed Input:', parsed);
 
     // -----------------------------------------------------------------
@@ -359,7 +369,7 @@ async function internalHandle(rawQuery) {
     if (parsed.isFactoid) {
         const factoidResult = await handleFactoid(parsed);
         if (factoidResult) {
-            MemoryEngine.saveTurn(rawQuery, factoidResult);
+            MemoryEngine.saveTurn(safeQuery, factoidResult);
             return factoidResult;
         }
     }
@@ -370,7 +380,7 @@ async function internalHandle(rawQuery) {
     if (parsed.isDeepQuery) {
         const pipelineResult = await runMultiPerspectivePipeline(parsed);
         if (pipelineResult) {
-            MemoryEngine.saveTurn(rawQuery, pipelineResult);
+            MemoryEngine.saveTurn(safeQuery, pipelineResult);
             return pipelineResult;
         }
     }
@@ -421,7 +431,7 @@ async function internalHandle(rawQuery) {
         commentary = `Ta đã tìm thấy <b>${results.length} áng văn</b> hữu duyên với từ khóa của bạn. ${commonThread}`;
     } else {
         // Không có bằng chứng phù hợp: từ chối đoán thay vì gợi ý ngẫu nhiên một tác phẩm không liên quan.
-        commentary = `Chưa tìm thấy dữ liệu đủ phù hợp để trả lời câu hỏi: <i>"${escapeHTML(rawQuery)}"</i>. Hệ thống không tự chọn tác phẩm khác để thay thế.`;
+        commentary = `Chưa tìm thấy dữ liệu đủ phù hợp để trả lời câu hỏi: <i>"${escapeHTML(safeQuery)}"</i>. Hệ thống không tự chọn tác phẩm khác để thay thế.`;
         results = [];
     }
 
@@ -433,7 +443,7 @@ async function internalHandle(rawQuery) {
         source: 'agent-guided-search',
         meta: results.slice(0, 5)
     };
-    MemoryEngine.saveTurn(rawQuery, finalResult);
+    MemoryEngine.saveTurn(safeQuery, finalResult);
     return finalResult;
 }
 
