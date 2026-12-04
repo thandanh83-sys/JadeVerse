@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Read-only structural and cross-reference validator for Văn Đạo data."""
 from __future__ import annotations
-import hashlib, json, re, sys, unicodedata
+import hashlib, json, re, unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
