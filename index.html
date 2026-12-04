@@ -493,7 +493,7 @@
         }
 
         window.addEventListener('load', () => {
-            const swUrl = './sw.js?v=15.0.1';
+            const swUrl = './sw.js?v=15.0.2';
 
             navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' }).then(reg => {
                 reg.update().catch(() => {});
