@@ -38,6 +38,8 @@ Hồ sơ Nguyễn Du nêu rõ năm đầu mục sáng tác: *Thanh Hiên thi t�
 
 Công cụ `tools/validate_data.py` đã được bổ sung cảnh báo về độ phủ quan hệ tác giả → tác phẩm. Cảnh báo không tự động biến thành lỗi chặn deploy vì một số tác giả có thể chưa được nhập tác phẩm.
 
+Lần chạy CI sau khi bổ sung kiểm tra quan hệ ghi nhận **104 cảnh báo dữ liệu tổng cộng**. Các cảnh báo hiện có bao gồm thiếu metadata như `cam_xuc`/`tags`, tệp chi tiết mồ côi không có trong index và độ phủ quan hệ tác giả–tác phẩm. CI vẫn qua vì chưa phát hiện lỗi cấu trúc chặn deploy; điều đó không có nghĩa dữ liệu đã đầy đủ.
+
 ## 4. Thành phần OpenMind có thể tái sử dụng
 
 Đã kiểm tra các phần mã thuộc OpenMind:
