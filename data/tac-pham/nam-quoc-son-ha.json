@@ -1,7 +1,7 @@
 {
   "id": "nam-quoc-son-ha",
   "title": "Nam Quốc Sơn Hà",
-  "author": "Lý Thường Kiệt",
+  "author": "Khuyết danh",
   "desc": "Bản tuyên ngôn độc lập đầu tiên, khẳng định chủ quyền dân tộc.",
   "loai_hinh": "thi-ca",
   "the_loai": [
@@ -10,7 +10,7 @@
   ],
   "era": "Nhà Lý",
   "script": "Chữ Hán",
-  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Bài thơ ra đời trong bối cảnh cuộc kháng chiến chống quân Tống xâm lược lần thứ hai (1075-1077). Tương truyền, Lý Thường Kiệt cho người đọc bài thơ này trong đền thờ Trương Hống, Trương Hát bên bờ sông Như Nguyệt để khích lệ tinh thần quân sĩ.</p><h4>II. Giá trị nội dung</h4><p>Bài thơ là lời khẳng định đanh thép về chủ quyền lãnh thổ (Nam quốc, sơn hà) và quyền tự chủ của dân tộc. Hai câu đầu nêu cao chân lý: Đất nước ta là của vua Nam, điều đó đã được định rõ ở sách trời. Hai câu sau là lời cảnh báo, khẳng định ý chí quyết tâm bảo vệ độc lập, khiến kẻ thù (nghịch lỗ) phải chuốc lấy thất bại.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ thất ngôn tứ tuyệt Đường luật chặt chẽ, giọng điệu hào hùng, đanh thép. Ngôn ngữ hàm súc, sử dụng hình ảnh mang tính biểu tượng cao (sách trời - thiên thư). Lối nói khẳng định dứt khoát, tạo nên sức mạnh của một bản tuyên ngôn.</p>",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Bài thơ ra đời trong bối cảnh cuộc kháng chiến chống quân Tống xâm lược lần thứ hai (1075-1077). Truyền thống thường kể rằng bài thơ được đọc trong cuộc kháng chiến chống Tống trên sông Như Nguyệt và gắn với Lý Thường Kiệt; tuy nhiên, không có căn cứ đủ chắc chắn để xác quyết danh tính tác giả.</p><h4>II. Giá trị nội dung</h4><p>Bài thơ là lời khẳng định đanh thép về chủ quyền lãnh thổ (Nam quốc, sơn hà) và quyền tự chủ của dân tộc. Hai câu đầu nêu cao chân lý: Đất nước ta là của vua Nam, điều đó đã được định rõ ở sách trời. Hai câu sau là lời cảnh báo, khẳng định ý chí quyết tâm bảo vệ độc lập, khiến kẻ thù (nghịch lỗ) phải chuốc lấy thất bại.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ thất ngôn tứ tuyệt Đường luật chặt chẽ, giọng điệu hào hùng, đanh thép. Ngôn ngữ hàm súc, sử dụng hình ảnh mang tính biểu tượng cao (sách trời - thiên thư). Lối nói khẳng định dứt khoát, tạo nên sức mạnh của một bản tuyên ngôn.</p>",
   "cam_xuc": [
     "bi tráng",
     "hào hùng"
@@ -20,5 +20,9 @@
     "chiến tranh",
     "cách mạng",
     "lịch sử"
+  ],
+  "traditionalAttribution": "Tác phẩm thường được truyền thống gắn với Lý Thường Kiệt; danh tính tác giả chưa được xác định chắc chắn.",
+  "sourceReferences": [
+    "https://www.sggp.org.vn/nam-quoc-son-ha-ai-la-tac-gia-post173902.html"
   ]
 }

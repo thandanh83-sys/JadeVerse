@@ -1090,7 +1090,7 @@
   {
     "id": "nam-quoc-son-ha",
     "title": "Nam Quốc Sơn Hà",
-    "author": "Lý Thường Kiệt",
+    "author": "Khuyết danh",
     "desc": "Bản tuyên ngôn độc lập đầu tiên, khẳng định chủ quyền dân tộc.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1108,7 +1108,8 @@
       "chiến tranh",
       "cách mạng",
       "lịch sử"
-    ]
+    ],
+    "traditionalAttribution": "Tác phẩm thường được truyền thống gắn với Lý Thường Kiệt; danh tính tác giả chưa được xác định chắc chắn."
   },
   {
     "id": "nguoi-lai-do-song-da",
@@ -1417,10 +1418,11 @@
     "id": "song",
     "title": "Sóng",
     "author": "Xuân Quỳnh",
-    "desc": "Khát vọng tình yêu mãnh liệt và sự thủy chung.",
+    "desc": "Bài thơ năm chữ viết năm 1967, diễn tả những cung bậc của tình yêu qua hình tượng sóng và em.",
     "loai_hinh": "thi-ca",
     "the_loai": [
-      "Thơ Mới"
+      "Thơ năm chữ",
+      "Thơ trữ tình"
     ],
     "era": "1967",
     "script": "Quốc ngữ",
@@ -2289,8 +2291,7 @@
     "desc": "Ca ngợi ý chí kiên cường của con người trước thiên nhiên.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
-      "Truyện ngắn",
-      "Tiểu thuyết"
+      "Truyện vừa"
     ],
     "era": "1952",
     "script": "Tiếng Anh",
@@ -2334,7 +2335,7 @@
     "loai_hinh": "thi-ca",
     "the_loai": [
       "Thơ Mới",
-      "Thất ngôn bát cú"
+      "Thơ bảy chữ"
     ],
     "era": "1938",
     "script": "Quốc ngữ",
