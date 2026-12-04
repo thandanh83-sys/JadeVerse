@@ -116,7 +116,9 @@ jobs:
           const errors = [];
           let checked = 0;
           for (const file of files) {
-            const source = readFileSync(file, "utf8");
+            const source = readFileSync(file, "utf8")
+              .replace(/\/\*[\s\S]*?\*\//g, "")
+              .replace(/^\s*\/\/.*$/gm, "");
             for (const match of source.matchAll(pattern)) {
               const specifier = match[1].split(/[?#]/, 1)[0];
               const target = resolve(dirname(file), specifier);
