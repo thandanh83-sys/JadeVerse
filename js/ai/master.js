@@ -440,6 +440,8 @@ async function internalHandle(rawQuery) {
 // =====================================================================
 // PHẦN 7: PUBLIC API — MASTER AI
 // =====================================================================
+let activeRequestId = 0;
+
 export const MasterAI = {
     // ---- Phiên bản ----
     version: MASTER_VERSION,
@@ -483,6 +485,7 @@ export const MasterAI = {
      * @returns {Promise<{ type: string }>}
      */
     async processQuery(inputElement, container) {
+        const requestId = ++activeRequestId;
         if (!inputElement || typeof inputElement.value !== 'string') {
             return { type: 'empty' };
         }
@@ -501,6 +504,8 @@ export const MasterAI = {
 
         // Xử lý
         const result = await this.dispatch(text);
+        // Ignore stale responses when a newer question has already started.
+        if (requestId !== activeRequestId) return { type: 'superseded' };
 
         // Render kết quả
         if (container) {
@@ -529,13 +534,14 @@ export const MasterAI = {
      */
     validate() {
         const errors = [];
-        if (!AgentRegistry || AgentRegistry.getAllAgentKeys().length === 0) {
-            errors.push('Không có Agent nào được đăng ký.');
-        }
+        const keys = AgentRegistry && typeof AgentRegistry.getAllAgentKeys === 'function'
+            ? AgentRegistry.getAllAgentKeys()
+            : [];
+        if (!keys.length) errors.push('Không có Agent nào được đăng ký.');
         return {
             ok: errors.length === 0,
             version: MASTER_VERSION,
-            totalAgents: AgentRegistry.getAllAgentKeys ? AgentRegistry.getAllAgentKeys().length : 0,
+            totalAgents: keys.length,
             errors
         };
     }
