@@ -413,47 +413,10 @@ AgentRegistry.validate = function () {
 };
 
 // =====================================================================
-// PHẦN 7: GHI CHÚ CHO NGƯỜI BẢO TRÌ
-// =====================================================================
 /**
- * SAU KHI DÙNG index.js v8.0.0, CÁC FILE SAU CẦN ĐƯỢC CẬP NHẬT:
- *
- * 1. js/ai/master.js
- *    - Dòng `AgentMap['praiser']`  → `AgentMap['khuc-tan-thuong']`
- *    - Dòng `AgentMap['critic']`   → `AgentMap['goi-mo']`
- *
- * 2. js/ai/agents/fortune.js
- *    - Import `PraiserAgent`       → `KhucTanThuongAgent`
- *    - Import `CriticAgent`        → `GoiMoAgent`
- *
- * 3. js/ai/agents/analysis.js
- *    - Import `PraiserAgent`       → `KhucTanThuongAgent`
- *    - Import `CriticAgent`        → `GoiMoAgent`
- *
- * 4. js/ai.js
- *    - Bỏ export `PraiserAgent`, `CriticAgent`
- *    - Thêm export `KhucTanThuongAgent`, `GoiMoAgent`
- *
- * 5. js/ai/nlp/intent-definitions.js
- *    - Đổi agent cho `praise-work` từ `'praiser'` → `'khuc-tan-thuong'`
- *    - Đổi agent cho `criticize-work` từ `'critic'` → `'goi-mo'`
- *    - (Hoặc đổi key `criticize-work` → `open-depth`)
- *
- * 6. js/ai/nlp/language-signals.js
- *    - Đổi `criticize` → `open-depth` (nếu đổi key intent)
- *
- * 7. js/audit.js
- *    - Đổi test case `criticize-work` → `open-depth`
- *
- * 8. data/manifests/agents-manifest.json
- *    - Chạy: `python tools/update_manifests.py` để tự động cập nhật.
- *
- * 9. data/manifests/static-assets.json
- *    - Chạy: `python tools/update_manifests.py` để tự động cập nhật.
- *
- * 10. sw.js
- *    - Tăng `CACHE_VERSION` (VD: v14.2.0 → v15.0.0).
- *    - Vì đây là thay đổi lớn (breaking change).
- *
- * =====================================================================
+ * Ghi chú bảo trì:
+ * - Khi thêm agent, import module và thêm đối tượng vào AGENT_CLASSES.
+ * - Mỗi agent phải khai báo agentInfo; AgentRegistry.validate() kiểm tra
+ *   capability có trỏ tới method đang tồn tại hay không.
+ * - Manifest agent được đồng bộ từ thư mục js/ai/agents bởi workflow.
  */
