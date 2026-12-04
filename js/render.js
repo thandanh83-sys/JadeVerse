@@ -38,7 +38,7 @@
  */
 
 import { APP_DATA, STATE, ICONS, ITEMS_PER_PAGE, ENCY_ITEMS_PER_PAGE } from './config.js';
-import { escapeHTML, normalizeRouteId, highlightText, formatContent, removeAccents } from './utils.js';
+import { escapeHTML, normalizeRouteId, normalizeRouteText, highlightText, formatContent, removeAccents } from './utils.js';
 import { VDSearchEngine } from './search.js';
 import { DataHub } from './network/data-hub.js';
 import { sanitizeHTML } from './ai/html-sanitizer.js';
