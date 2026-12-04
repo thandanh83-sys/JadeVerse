@@ -19,7 +19,7 @@
   {
     "id": "tac-gia-albert-camus",
     "title": "Chân Dung Tác Giả: Albert Camus",
-    "era": "NĂM 1957",
+    "era": "THẾ KỶ XX",
     "nationality": "Pháp",
     "style": [
       "văn phong giản dị",
@@ -65,7 +65,7 @@
   {
     "id": "tac-gia-anh-em-grimm",
     "title": "Chân Dung Tác Giả: Anh em Grimm",
-    "nationality": "Anh",
+    "nationality": "Đức",
     "tags": [
       "gia đình",
       "tôn giáo",
@@ -124,25 +124,8 @@
       "nông thôn",
       "văn hóa",
       "phụ nữ"
-    ]
-  },
-  {
-    "id": "tac-gia-chinh-huu",
-    "title": "Chân Dung Tác Giả: Chính Hữu",
-    "nationality": "Pháp",
-    "style": [
-      "thơ ông mộc mạc",
-      "giản dị nhưng giàu cảm xúc",
-      "thể hiện tình đồng đội và tinh thần chiến đấu quả cảm",
-      "ngôn ngữ thơ chân thực",
-      "giàu hình ảnh"
     ],
-    "tags": [
-      "thiên nhiên",
-      "chiến tranh",
-      "nông thôn",
-      "cách mạng"
-    ]
+    "nationality": "Việt Nam"
   },
   {
     "id": "tac-gia-che-lan-vien",
@@ -162,6 +145,34 @@
     ]
   },
   {
+    "id": "tac-gia-chinh-huu",
+    "title": "Chân Dung Tác Giả: Chính Hữu",
+    "nationality": "Việt Nam",
+    "style": [
+      "thơ ông mộc mạc",
+      "giản dị nhưng giàu cảm xúc",
+      "thể hiện tình đồng đội và tinh thần chiến đấu quả cảm",
+      "ngôn ngữ thơ chân thực",
+      "giàu hình ảnh"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "chiến tranh",
+      "nông thôn",
+      "cách mạng"
+    ]
+  },
+  {
+    "id": "tac-gia-dang-tran-con",
+    "title": "Chân Dung Tác Giả: Đặng Trần Côn",
+    "era": "THẾ KỶ XVIII",
+    "nationality": "Việt Nam",
+    "tags": [
+      "nông thôn",
+      "phụ nữ"
+    ]
+  },
+  {
     "id": "tac-gia-dante-alighieri",
     "title": "Chân Dung Tác Giả: Dante Alighieri",
     "nationality": "Ý",
@@ -178,10 +189,25 @@
     ]
   },
   {
+    "id": "tac-gia-do-phu",
+    "title": "Chân Dung Tác Giả: Đỗ Phủ",
+    "nationality": "Trung Quốc",
+    "style": [
+      "thơ ông hiện thực sâu sắc",
+      "phản ánh nỗi khổ của nhân dân và sự suy vong của xã hội phong kiến",
+      "ông được xem là nhà thơ của nhân dân",
+      "luôn đồng cảm với những mảnh đời bất hạnh"
+    ],
+    "tags": [
+      "xã hội",
+      "lịch sử"
+    ]
+  },
+  {
     "id": "tac-gia-ernest-hemingway",
     "title": "Chân Dung Tác Giả: Ernest Hemingway",
     "era": "THẾ KỶ XX",
-    "nationality": "Anh",
+    "nationality": "Mỹ",
     "style": [
       "văn phong của ông nổi tiếng với \"nguyên lý tảng băng trôi\" (iceberg theory): ngôn từ ngắn gọn",
       "giản dị",
@@ -199,7 +225,7 @@
     "id": "tac-gia-franz-kafka",
     "title": "Chân Dung Tác Giả: Franz Kafka",
     "era": "THẾ KỶ XX",
-    "nationality": "Mỹ",
+    "nationality": "Áo-Hung (Bohemia, nay thuộc Cộng hòa Séc)",
     "style": [
       "văn phong kỳ ảo",
       "phi lý",
@@ -233,7 +259,7 @@
     "id": "tac-gia-gabriel-garcia-marquez",
     "title": "Chân Dung Tác Giả: Gabriel García Márquez",
     "era": "THẾ KỶ XX",
-    "nationality": "Trung Quốc",
+    "nationality": "Colombia",
     "style": [
       "đại diện cho chủ nghĩa hiện thực huyền ảo",
       "kết hợp hài hòa giữa những điều kỳ diệu",
@@ -249,6 +275,22 @@
     ]
   },
   {
+    "id": "tac-gia-han-mac-tu",
+    "title": "Chân Dung Tác Giả: Hàn Mặc Tử",
+    "nationality": "Việt Nam",
+    "style": [
+      "thơ ông là sự kết hợp kỳ lạ giữa tâm hồn trong trẻo và thế giới u uất",
+      "đau đớn",
+      "ngôn từ giàu hình ảnh và màu sắc",
+      "mang đậm phong cách tượng trưng và siêu thực"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "nông thôn",
+      "bi kịch"
+    ]
+  },
+  {
     "id": "tac-gia-hans-christian-andersen",
     "title": "Chân Dung Tác Giả: Hans Christian Andersen",
     "nationality": "Đan Mạch",
@@ -259,21 +301,41 @@
     ]
   },
   {
-    "id": "tac-gia-homer",
-    "title": "Chân Dung Tác Giả: Homer",
-    "era": "THẾ KỶ 8",
-    "nationality": "Hy Lạp",
+    "id": "tac-gia-ho-chi-minh",
+    "title": "Chân Dung Tác Giả: Hồ Chí Minh",
+    "nationality": "Việt Nam",
     "style": [
-      "sử dụng thể thơ lục bát anh hùng (hexameter)",
-      "ngôn ngữ giàu hình ảnh",
-      "tính sử thi cao",
-      "ca ngợi vẻ đẹp của con người",
-      "lòng dũng cảm và số phận con người dưới sự chi phối của các vị thần"
+      "đa dạng",
+      "sâu sắc",
+      "từ những áng văn chính luận hùng hồn đến những vần thơ đường luật thâm trầm",
+      "giàu triết lý",
+      "văn phong của người luôn giản dị"
     ],
     "tags": [
-      "cổ tích",
-      "gia đình",
-      "thành thị"
+      "văn hóa",
+      "chiến tranh",
+      "thiên nhiên",
+      "cách mạng",
+      "nông thôn"
+    ]
+  },
+  {
+    "id": "tac-gia-ho-xuan-huong",
+    "title": "Chân Dung Tác Giả: Hồ Xuân Hương",
+    "nationality": "Việt Nam",
+    "style": [
+      "ngôn ngữ sắc sảo",
+      "tinh tế",
+      "sử dụng nhiều ẩn dụ",
+      "đả kích sâu cay nhưng cũng đầy trữ tình",
+      "thơ bà là tiếng nói đấu tranh mạnh mẽ cho quyền sống và khát vọng hạnh phúc của người phụ nữ trong xã hội phong kiến"
+    ],
+    "tags": [
+      "trào phúng",
+      "ngụ ngôn",
+      "xã hội",
+      "phụ nữ",
+      "nông thôn"
     ]
   },
   {
@@ -301,57 +363,21 @@
     ]
   },
   {
-    "id": "tac-gia-han-mac-tu",
-    "title": "Chân Dung Tác Giả: Hàn Mặc Tử",
-    "nationality": "Việt Nam",
+    "id": "tac-gia-homer",
+    "title": "Chân Dung Tác Giả: Homer",
+    "era": "THẾ KỶ 8",
+    "nationality": "Hy Lạp",
     "style": [
-      "thơ ông là sự kết hợp kỳ lạ giữa tâm hồn trong trẻo và thế giới u uất",
-      "đau đớn",
-      "ngôn từ giàu hình ảnh và màu sắc",
-      "mang đậm phong cách tượng trưng và siêu thực"
+      "sử dụng thể thơ lục bát anh hùng (hexameter)",
+      "ngôn ngữ giàu hình ảnh",
+      "tính sử thi cao",
+      "ca ngợi vẻ đẹp của con người",
+      "lòng dũng cảm và số phận con người dưới sự chi phối của các vị thần"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "bi kịch"
-    ]
-  },
-  {
-    "id": "tac-gia-ho-chi-minh",
-    "title": "Chân Dung Tác Giả: Hồ Chí Minh",
-    "nationality": "Anh",
-    "style": [
-      "đa dạng",
-      "sâu sắc",
-      "từ những áng văn chính luận hùng hồn đến những vần thơ đường luật thâm trầm",
-      "giàu triết lý",
-      "văn phong của người luôn giản dị"
-    ],
-    "tags": [
-      "văn hóa",
-      "chiến tranh",
-      "thiên nhiên",
-      "cách mạng",
-      "nông thôn"
-    ]
-  },
-  {
-    "id": "tac-gia-ho-xuan-huong",
-    "title": "Chân Dung Tác Giả: Hồ Xuân Hương",
-    "nationality": "Anh",
-    "style": [
-      "ngôn ngữ sắc sảo",
-      "tinh tế",
-      "sử dụng nhiều ẩn dụ",
-      "đả kích sâu cay nhưng cũng đầy trữ tình",
-      "thơ bà là tiếng nói đấu tranh mạnh mẽ cho quyền sống và khát vọng hạnh phúc của người phụ nữ trong xã hội phong kiến"
-    ],
-    "tags": [
-      "trào phúng",
-      "ngụ ngôn",
-      "xã hội",
-      "phụ nữ",
-      "nông thôn"
+      "cổ tích",
+      "gia đình",
+      "thành thị"
     ]
   },
   {
@@ -388,6 +414,18 @@
     ]
   },
   {
+    "id": "tac-gia-khong-tu",
+    "title": "Chân Dung Tác Giả: Khổng Tử",
+    "nationality": "Trung Quốc",
+    "tags": [
+      "gia đình",
+      "văn hóa",
+      "tôn giáo",
+      "xã hội",
+      "tuổi trẻ"
+    ]
+  },
+  {
     "id": "tac-gia-khuat-nguyen",
     "title": "Chân Dung Tác Giả: Khuất Nguyên",
     "nationality": "Trung Quốc",
@@ -400,18 +438,6 @@
     ],
     "tags": [
       "thiên nhiên"
-    ]
-  },
-  {
-    "id": "tac-gia-khong-tu",
-    "title": "Chân Dung Tác Giả: Khổng Tử",
-    "nationality": "Trung Quốc",
-    "tags": [
-      "gia đình",
-      "văn hóa",
-      "tôn giáo",
-      "xã hội",
-      "tuổi trẻ"
     ]
   },
   {
@@ -445,26 +471,6 @@
       "thiên nhiên",
       "văn hóa",
       "lịch sử"
-    ]
-  },
-  {
-    "id": "tac-gia-leo-tolstoy",
-    "title": "Chân Dung Tác Giả: Leo Tolstoy",
-    "nationality": "Nga",
-    "style": [
-      "phản ánh toàn cảnh xã hội nga với những vấn đề về chiến tranh",
-      "tình yêu và đạo đức",
-      "văn ông chân thực",
-      "tỉ mỉ",
-      "có khả năng phân tích tâm lý nhân vật cực kỳ sâu sắc"
-    ],
-    "tags": [
-      "gia đình",
-      "chiến tranh",
-      "cổ tích",
-      "xã hội",
-      "tình yêu",
-      "nông thôn"
     ]
   },
   {
@@ -516,6 +522,44 @@
     ]
   },
   {
+    "id": "tac-gia-leo-tolstoy",
+    "title": "Chân Dung Tác Giả: Leo Tolstoy",
+    "nationality": "Nga",
+    "style": [
+      "phản ánh toàn cảnh xã hội nga với những vấn đề về chiến tranh",
+      "tình yêu và đạo đức",
+      "văn ông chân thực",
+      "tỉ mỉ",
+      "có khả năng phân tích tâm lý nhân vật cực kỳ sâu sắc"
+    ],
+    "tags": [
+      "gia đình",
+      "chiến tranh",
+      "cổ tích",
+      "xã hội",
+      "tình yêu",
+      "nông thôn"
+    ]
+  },
+  {
+    "id": "tac-gia-luu-quang-vu",
+    "title": "Chân Dung Tác Giả: Lưu Quang Vũ",
+    "nationality": "Việt Nam",
+    "style": [
+      "kịch của ông mang tính triết lý sâu sắc",
+      "đề cập đến những vấn đề nóng bỏng của xã hội đương thời",
+      "thơ ông nồng nàn",
+      "tha thiết",
+      "giàu hình ảnh"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "nông thôn",
+      "xã hội",
+      "cách mạng"
+    ]
+  },
+  {
     "id": "tac-gia-ly-bach",
     "title": "Chân Dung Tác Giả: Lý Bạch",
     "nationality": "Trung Quốc",
@@ -543,7 +587,8 @@
     "tags": [
       "thiên nhiên",
       "lịch sử"
-    ]
+    ],
+    "nationality": "Việt Nam"
   },
   {
     "id": "tac-gia-ly-thuong-kiet",
@@ -559,24 +604,6 @@
     "tags": [
       "chiến tranh",
       "nông thôn",
-      "cách mạng"
-    ]
-  },
-  {
-    "id": "tac-gia-luu-quang-vu",
-    "title": "Chân Dung Tác Giả: Lưu Quang Vũ",
-    "nationality": "Việt Nam",
-    "style": [
-      "kịch của ông mang tính triết lý sâu sắc",
-      "đề cập đến những vấn đề nóng bỏng của xã hội đương thời",
-      "thơ ông nồng nàn",
-      "tha thiết",
-      "giàu hình ảnh"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "xã hội",
       "cách mạng"
     ]
   },
@@ -600,7 +627,7 @@
   {
     "id": "tac-gia-nam-cao",
     "title": "Chân Dung Tác Giả: Nam Cao",
-    "era": "NĂM 1951",
+    "era": "THẾ KỶ XX",
     "nationality": "Việt Nam",
     "style": [
       "ngòi bút lạnh lùng",
@@ -618,21 +645,34 @@
     ]
   },
   {
-    "id": "tac-gia-nguyen-hong",
-    "title": "Chân Dung Tác Giả: Nguyên Hồng",
+    "id": "tac-gia-ngo-tat-to",
+    "title": "Chân Dung Tác Giả: Ngô Tất Tố",
+    "nationality": "Việt Nam",
     "style": [
-      "văn phong tràn đầy cảm xúc",
-      "mãnh liệt",
-      "đôi khi dữ dội",
-      "ông có biệt tài miêu tả những rung động tinh tế trong tâm hồn con người",
-      "đặc biệt là trẻ em và phụ nữ"
+      "ngòi bút hiện thực sắc sảo",
+      "phơi bày bộ mặt tàn ác của giai cấp thống trị phong kiến và nỗi khổ của người nông dân dưới chế độ sưu thuế hà khắc"
     ],
     "tags": [
-      "gia đình",
-      "thiên nhiên",
       "xã hội",
-      "phụ nữ",
-      "nông thôn"
+      "nông thôn",
+      "văn hóa"
+    ]
+  },
+  {
+    "id": "tac-gia-ngo-thua-an",
+    "title": "Chân Dung Tác Giả: Ngô Thừa Ân",
+    "nationality": "Trung Quốc",
+    "style": [
+      "ngòi bút phong phú",
+      "giàu trí tưởng tượng",
+      "tác phẩm mang đậm triết lý nhân sinh",
+      "ca ngợi trí tuệ",
+      "lòng dũng cảm và tinh thần đoàn kết"
+    ],
+    "tags": [
+      "văn hóa",
+      "gia đình",
+      "tôn giáo"
     ]
   },
   {
@@ -656,7 +696,7 @@
     "id": "tac-gia-nguyen-binh-khiem",
     "title": "Chân Dung Tác Giả: Nguyễn Bỉnh Khiêm",
     "era": "THẾ KỶ XVI",
-    "nationality": "Anh",
+    "nationality": "Việt Nam",
     "style": [
       "thơ ông mang đậm tính triết lý",
       "thể hiện tư tưởng nhập thế và xuất thế của nho gia",
@@ -668,10 +708,31 @@
     ]
   },
   {
+    "id": "tac-gia-nguyen-cong-hoan",
+    "title": "Chân Dung Tác Giả: Nguyễn Công Hoan",
+    "era": "THẾ KỶ XX",
+    "nationality": "Việt Nam",
+    "style": [
+      "hiện thực phê phán, thường hướng tới những nghịch cảnh và bất công trong xã hội thuộc địa nửa phong kiến",
+      "sở trường truyện ngắn với tình huống giàu kịch tính, kết cấu chặt và giọng trào phúng",
+      "ngôn ngữ kể chuyện linh hoạt, khắc họa sắc nét những mâu thuẫn xã hội"
+    ],
+    "tags": [
+      "văn học hiện thực",
+      "truyện ngắn",
+      "xã hội",
+      "nông thôn"
+    ],
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-cong-hoan-1903-1977/",
+      "https://www.emiclib.com/Item/ItemDetail/1114862"
+    ]
+  },
+  {
     "id": "tac-gia-nguyen-cong-tru",
     "title": "Chân Dung Tác Giả: Nguyễn Công Trứ",
     "era": "NHÀ NGUYỄN",
-    "nationality": "Nga",
+    "nationality": "Việt Nam",
     "style": [
       "thơ ông thể hiện triết lý sống phóng khoáng",
       "ý chí lập công danh",
@@ -685,9 +746,26 @@
     ]
   },
   {
+    "id": "tac-gia-nguyen-dinh-chieu",
+    "title": "Chân Dung Tác Giả: Nguyễn Đình Chiểu",
+    "era": "THẾ KỶ XIX",
+    "nationality": "Việt Nam",
+    "style": [
+      "thơ văn ông mang đậm tính nhân đạo",
+      "ca ngợi đạo lý làm người và lòng yêu nước",
+      "ngôn ngữ mộc mạc",
+      "bình dị nhưng đầy cảm xúc và sức mạnh",
+      "dễ đi vào lòng người dân nam bộ"
+    ],
+    "tags": [
+      "nông thôn",
+      "gia đình"
+    ]
+  },
+  {
     "id": "tac-gia-nguyen-du",
     "title": "Chân Dung Tác Giả: Nguyễn Du",
-    "era": "NHÀ TÂY SƠN",
+    "era": "Cuối thế kỷ XVIII – đầu thế kỷ XIX",
     "nationality": "Việt Nam",
     "style": [
       "thơ nguyễn du mang nặng tư tưởng nhân đạo sâu sắc",
@@ -743,6 +821,25 @@
     ]
   },
   {
+    "id": "tac-gia-nguyen-hong",
+    "title": "Chân Dung Tác Giả: Nguyên Hồng",
+    "style": [
+      "văn phong tràn đầy cảm xúc",
+      "mãnh liệt",
+      "đôi khi dữ dội",
+      "ông có biệt tài miêu tả những rung động tinh tế trong tâm hồn con người",
+      "đặc biệt là trẻ em và phụ nữ"
+    ],
+    "tags": [
+      "gia đình",
+      "thiên nhiên",
+      "xã hội",
+      "phụ nữ",
+      "nông thôn"
+    ],
+    "nationality": "Việt Nam"
+  },
+  {
     "id": "tac-gia-nguyen-huy-tuong",
     "title": "Chân Dung Tác Giả: Nguyễn Huy Tưởng",
     "nationality": "Việt Nam",
@@ -757,6 +854,22 @@
       "nông thôn",
       "gia đình",
       "lịch sử"
+    ]
+  },
+  {
+    "id": "tac-gia-nguyen-khai",
+    "title": "Chân Dung Tác Giả: Nguyễn Khải",
+    "era": "THẾ KỶ XX",
+    "nationality": "Việt Nam",
+    "style": [
+      "ngòi bút sắc sảo",
+      "luôn khám phá những vẻ đẹp bình dị của con người trong cuộc sống đời thường",
+      "văn ông giàu tính triết lý",
+      "chiêm nghiệm"
+    ],
+    "tags": [
+      "nông thôn",
+      "gia đình"
     ]
   },
   {
@@ -796,22 +909,6 @@
     ]
   },
   {
-    "id": "tac-gia-nguyen-khai",
-    "title": "Chân Dung Tác Giả: Nguyễn Khải",
-    "era": "THẾ KỶ XX",
-    "nationality": "Việt Nam",
-    "style": [
-      "ngòi bút sắc sảo",
-      "luôn khám phá những vẻ đẹp bình dị của con người trong cuộc sống đời thường",
-      "văn ông giàu tính triết lý",
-      "chiêm nghiệm"
-    ],
-    "tags": [
-      "nông thôn",
-      "gia đình"
-    ]
-  },
-  {
     "id": "tac-gia-nguyen-minh-chau",
     "title": "Chân Dung Tác Giả: Nguyễn Minh Châu",
     "nationality": "Việt Nam",
@@ -832,7 +929,7 @@
   {
     "id": "tac-gia-nguyen-quang-sang",
     "title": "Chân Dung Tác Giả: Nguyễn Quang Sáng",
-    "nationality": "Pháp",
+    "nationality": "Việt Nam",
     "style": [
       "văn ông mộc mạc",
       "giản dị",
@@ -852,7 +949,7 @@
   {
     "id": "tac-gia-nguyen-trai",
     "title": "Chân Dung Tác Giả: Nguyễn Trãi",
-    "nationality": "Anh",
+    "nationality": "Việt Nam",
     "style": [
       "văn chương nguyễn trãi kết hợp nhuần nhuyễn giữa tư tưởng nhân nghĩa nho giáo và tình yêu thiên nhiên",
       "quê hương",
@@ -889,61 +986,14 @@
     ]
   },
   {
-    "id": "tac-gia-nguyen-dinh-chieu",
-    "title": "Chân Dung Tác Giả: Nguyễn Đình Chiểu",
-    "era": "THẾ KỶ XIX",
-    "nationality": "Pháp",
-    "style": [
-      "thơ văn ông mang đậm tính nhân đạo",
-      "ca ngợi đạo lý làm người và lòng yêu nước",
-      "ngôn ngữ mộc mạc",
-      "bình dị nhưng đầy cảm xúc và sức mạnh",
-      "dễ đi vào lòng người dân nam bộ"
-    ],
-    "tags": [
-      "nông thôn",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "tac-gia-ngo-thua-an",
-    "title": "Chân Dung Tác Giả: Ngô Thừa Ân",
-    "nationality": "Trung Quốc",
-    "style": [
-      "ngòi bút phong phú",
-      "giàu trí tưởng tượng",
-      "tác phẩm mang đậm triết lý nhân sinh",
-      "ca ngợi trí tuệ",
-      "lòng dũng cảm và tinh thần đoàn kết"
-    ],
-    "tags": [
-      "văn hóa",
-      "gia đình",
-      "tôn giáo"
-    ]
-  },
-  {
-    "id": "tac-gia-ngo-tat-to",
-    "title": "Chân Dung Tác Giả: Ngô Tất Tố",
-    "nationality": "Anh",
-    "style": [
-      "ngòi bút hiện thực sắc sảo",
-      "phơi bày bộ mặt tàn ác của giai cấp thống trị phong kiến và nỗi khổ của người nông dân dưới chế độ sưu thuế hà khắc"
-    ],
-    "tags": [
-      "xã hội",
-      "nông thôn",
-      "văn hóa"
-    ]
-  },
-  {
     "id": "tac-gia-nhieu-tac-gia",
-    "title": "Chân Dung Tác Giả: Nhiều tác giả"
+    "title": "Chân Dung Tác Giả: Nhiều tác giả",
+    "nationality": "Nhiều quốc gia"
   },
   {
     "id": "tac-gia-pham-tien-duat",
     "title": "Chân Dung Tác Giả: Phạm Tiến Duật",
-    "nationality": "Nga",
+    "nationality": "Việt Nam",
     "style": [
       "thơ ông giàu chất hiện thực",
       "tinh nghịch và ngang tàng",
@@ -961,7 +1011,7 @@
   {
     "id": "tac-gia-quang-dung",
     "title": "Chân Dung Tác Giả: Quang Dũng",
-    "nationality": "Pháp",
+    "nationality": "Việt Nam",
     "style": [
       "thơ ông vừa lãng mạn hào hoa",
       "vừa bi tráng",
@@ -978,7 +1028,7 @@
   {
     "id": "tac-gia-rabindranath-tagore",
     "title": "Chân Dung Tác Giả: Rabindranath Tagore",
-    "nationality": "Anh",
+    "nationality": "Ấn Độ",
     "style": [
       "thơ ông giàu chất trữ tình",
       "kết hợp hài hòa giữa triết lý phương đông và tình yêu nhân loại",
@@ -993,9 +1043,52 @@
     ]
   },
   {
+    "id": "tac-gia-tan-da",
+    "title": "Chân Dung Tác Giả: Tản Đà",
+    "nationality": "Việt Nam",
+    "tags": [
+      "nông thôn",
+      "gia đình"
+    ]
+  },
+  {
+    "id": "tac-gia-tao-tuyet-can",
+    "title": "Chân Dung Tác Giả: Tào Tuyết Cần",
+    "nationality": "Trung Quốc",
+    "style": [
+      "ngòi bút tinh tế",
+      "đi sâu vào tâm lý nhân vật và phản ánh sự suy vong của xã hội phong kiến",
+      "tác phẩm của ông được đánh giá là một \"bách khoa toàn thư\" về đời sống văn hóa",
+      "xã hội thời bấy giờ"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "gia đình",
+      "văn hóa",
+      "xã hội"
+    ]
+  },
+  {
+    "id": "tac-gia-thach-lam",
+    "title": "Chân Dung Tác Giả: Thạch Lam",
+    "nationality": "Việt Nam",
+    "style": [
+      "văn phong nhẹ nhàng",
+      "tinh tế",
+      "giàu chất thơ",
+      "ông đi sâu vào thế giới nội tâm của những con người nhỏ bé",
+      "nghèo khổ nhưng giàu lòng tự trọng"
+    ],
+    "tags": [
+      "nông thôn",
+      "gia đình",
+      "thành thị"
+    ]
+  },
+  {
     "id": "tac-gia-thanh-hai",
     "title": "Chân Dung Tác Giả: Thanh Hải",
-    "nationality": "Pháp",
+    "nationality": "Việt Nam",
     "style": [
       "thơ ông giàu cảm xúc",
       "tha thiết",
@@ -1028,23 +1121,6 @@
     ]
   },
   {
-    "id": "tac-gia-thach-lam",
-    "title": "Chân Dung Tác Giả: Thạch Lam",
-    "nationality": "Việt Nam",
-    "style": [
-      "văn phong nhẹ nhàng",
-      "tinh tế",
-      "giàu chất thơ",
-      "ông đi sâu vào thế giới nội tâm của những con người nhỏ bé",
-      "nghèo khổ nhưng giàu lòng tự trọng"
-    ],
-    "tags": [
-      "nông thôn",
-      "gia đình",
-      "thành thị"
-    ]
-  },
-  {
     "id": "tac-gia-the-lu",
     "title": "Chân Dung Tác Giả: Thế Lữ",
     "nationality": "Việt Nam",
@@ -1056,40 +1132,6 @@
     "tags": [
       "nông thôn",
       "lịch sử"
-    ]
-  },
-  {
-    "id": "tac-gia-tran-quoc-tuan",
-    "title": "Chân Dung Tác Giả: Trần Quốc Tuấn",
-    "era": "NHÀ TRẦN",
-    "nationality": "Việt Nam",
-    "style": [
-      "văn chương của ông mang đậm tính chính luận",
-      "lập luận sắc bén",
-      "giọng điệu thống thiết và hùng hồn",
-      "ông có biệt tài khích lệ tinh thần chiến đấu và khơi dậy lòng tự hào dân tộc"
-    ],
-    "tags": [
-      "gia đình",
-      "văn hóa",
-      "lịch sử"
-    ]
-  },
-  {
-    "id": "tac-gia-tao-tuyet-can",
-    "title": "Chân Dung Tác Giả: Tào Tuyết Cần",
-    "nationality": "Trung Quốc",
-    "style": [
-      "ngòi bút tinh tế",
-      "đi sâu vào tâm lý nhân vật và phản ánh sự suy vong của xã hội phong kiến",
-      "tác phẩm của ông được đánh giá là một \"bách khoa toàn thư\" về đời sống văn hóa",
-      "xã hội thời bấy giờ"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "gia đình",
-      "văn hóa",
-      "xã hội"
     ]
   },
   {
@@ -1108,6 +1150,23 @@
     ]
   },
   {
+    "id": "tac-gia-to-huu",
+    "title": "Chân Dung Tác Giả: Tố Hữu",
+    "era": "THẾ KỶ XX",
+    "nationality": "Việt Nam",
+    "style": [
+      "thơ ông mang đậm tính chính trị và khuynh hướng sử thi",
+      "thể hiện lý tưởng cộng sản và tình yêu quê hương tha thiết",
+      "giọng thơ vừa hào hùng vừa trữ tình"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "tình yêu",
+      "nông thôn",
+      "cách mạng"
+    ]
+  },
+  {
     "id": "tac-gia-to-thuc",
     "title": "Chân Dung Tác Giả: Tô Thức",
     "nationality": "Trung Quốc",
@@ -1123,29 +1182,20 @@
     ]
   },
   {
-    "id": "tac-gia-tan-da",
-    "title": "Chân Dung Tác Giả: Tản Đà",
-    "nationality": "Việt Nam",
-    "tags": [
-      "nông thôn",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "tac-gia-to-huu",
-    "title": "Chân Dung Tác Giả: Tố Hữu",
-    "era": "THẾ KỶ XX",
+    "id": "tac-gia-tran-quoc-tuan",
+    "title": "Chân Dung Tác Giả: Trần Quốc Tuấn",
+    "era": "NHÀ TRẦN",
     "nationality": "Việt Nam",
     "style": [
-      "thơ ông mang đậm tính chính trị và khuynh hướng sử thi",
-      "thể hiện lý tưởng cộng sản và tình yêu quê hương tha thiết",
-      "giọng thơ vừa hào hùng vừa trữ tình"
+      "văn chương của ông mang đậm tính chính luận",
+      "lập luận sắc bén",
+      "giọng điệu thống thiết và hùng hồn",
+      "ông có biệt tài khích lệ tinh thần chiến đấu và khơi dậy lòng tự hào dân tộc"
     ],
     "tags": [
-      "thiên nhiên",
-      "tình yêu",
-      "nông thôn",
-      "cách mạng"
+      "gia đình",
+      "văn hóa",
+      "lịch sử"
     ]
   },
   {
@@ -1167,7 +1217,7 @@
   {
     "id": "tac-gia-vien-phuong",
     "title": "Chân Dung Tác Giả: Viễn Phương",
-    "nationality": "Pháp",
+    "nationality": "Việt Nam",
     "style": [
       "thơ ông giàu cảm xúc",
       "tha thiết",
@@ -1272,31 +1322,6 @@
       "thiên nhiên",
       "cách mạng",
       "nông thôn"
-    ]
-  },
-  {
-    "id": "tac-gia-dang-tran-con",
-    "title": "Chân Dung Tác Giả: Đặng Trần Côn",
-    "era": "THẾ KỶ XVIII",
-    "nationality": "Anh",
-    "tags": [
-      "nông thôn",
-      "phụ nữ"
-    ]
-  },
-  {
-    "id": "tac-gia-do-phu",
-    "title": "Chân Dung Tác Giả: Đỗ Phủ",
-    "nationality": "Trung Quốc",
-    "style": [
-      "thơ ông hiện thực sâu sắc",
-      "phản ánh nỗi khổ của nhân dân và sự suy vong của xã hội phong kiến",
-      "ông được xem là nhà thơ của nhân dân",
-      "luôn đồng cảm với những mảnh đời bất hạnh"
-    ],
-    "tags": [
-      "xã hội",
-      "lịch sử"
     ]
   }
 ]
