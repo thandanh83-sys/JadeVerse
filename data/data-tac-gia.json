@@ -1166,6 +1166,10 @@
       "nông thôn",
       "gia đình",
       "thành thị"
+    ],
+    "era": "THẾ KỶ XX",
+    "sourceReferences": [
+      "https://nvsk.vnanet.vn/print/thach-lam-1910-1942-172960.vna"
     ]
   },
   {
@@ -1184,6 +1188,10 @@
       "tình yêu",
       "nông thôn",
       "cách mạng"
+    ],
+    "era": "THẾ KỶ XX",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-tho-thanh-hai-1930-1980/"
     ]
   },
   {
@@ -1201,6 +1209,10 @@
       "thiên nhiên",
       "nông thôn",
       "gia đình"
+    ],
+    "era": "THẾ KỶ XX",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-2-giai-thuong-nha-nuoc/nha-tho-thanh-tinh-1911-1988/"
     ]
   },
   {
@@ -1215,6 +1227,10 @@
     "tags": [
       "nông thôn",
       "lịch sử"
+    ],
+    "era": "THẾ KỶ XX",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-tho-the-lu-1907-1989/"
     ]
   },
   {
