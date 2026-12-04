@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { DICTIONARY_GROUPS } from "../js/ai/core.js";
+import { DICTIONARY_GROUPS, getDictionaryIndex, invalidateDictionaryIndex } from "../js/ai/core.js";
+import { APP_DATA } from "../js/config.js";
 
 const json = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
 const normalize = value => String(value ?? "").normalize("NFD")
@@ -127,6 +128,51 @@ async function listJsonFiles(directory) {
   }));
   return nested.flat();
 }
+
+test("dictionary lazy loading retries a failed group and does not cache a partial index", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalDictionary = APP_DATA.DICTIONARY_DATA;
+  let denyDienTichOnce = true;
+  let dienTichRequests = 0;
+  APP_DATA.DICTIONARY_DATA = { symbols: {}, dienTich: {} };
+  invalidateDictionaryIndex();
+
+  globalThis.fetch = async url => {
+    const target = String(url);
+    if (target.includes("symbols.json")) {
+      return { ok: true, json: () => json("data/tu-dien/symbols.json") };
+    }
+    if (target.includes("dien-tich.json")) {
+      dienTichRequests += 1;
+      if (denyDienTichOnce) {
+        denyDienTichOnce = false;
+        throw new Error("simulated temporary dictionary fetch failure");
+      }
+      return { ok: true, json: () => json("data/tu-dien/dien-tich.json") };
+    }
+    throw new Error("Unexpected dictionary request: " + target);
+  };
+
+  try {
+    const first = await getDictionaryIndex();
+    assert.ok(first.length > 0, "available dictionary groups should still be returned");
+    assert.ok(!first.some(item => item.groupKey === "thanhNgu"));
+
+    const second = await getDictionaryIndex();
+    assert.ok(second.some(item => item.groupKey === "tuBieuThaiDo"));
+    assert.ok(second.some(item => item.groupKey === "tuCo"));
+    assert.ok(second.some(item => item.groupKey === "thanhNgu"));
+    assert.ok(dienTichRequests >= 2, "missing dictionary source should be retried");
+
+    const third = await getDictionaryIndex();
+    assert.strictEqual(third, second, "complete index should be cached");
+    assert.equal(dienTichRequests, 2, "complete dictionary should not be fetched again");
+  } finally {
+    globalThis.fetch = originalFetch;
+    APP_DATA.DICTIONARY_DATA = originalDictionary;
+    invalidateDictionaryIndex();
+  }
+});
 
 test("all JSON files in the data tree parse successfully", async () => {
   const paths = await listJsonFiles("data");
