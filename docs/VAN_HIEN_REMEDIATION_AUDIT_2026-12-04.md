@@ -126,3 +126,45 @@ Các lỗi parser và routing nói trên đã được sửa; bộ kiểm thử 
 - https://github.com/thandanh83-sys/van_hien/actions/runs/47329971517
 
 Lưu ý: đây là kiểm thử logic parser, DataHub, KnowledgeAgent và đường dispatch có fixture/mock có kiểm soát. Chưa phải kiểm thử end-to-end trên trình duyệt thật, chưa đánh giá chất lượng mô hình sinh, và không chứng minh dữ liệu toàn bộ thư viện văn học đã đúng/đủ.
+
+
+## 8. Đợt kiểm thử mở rộng và sửa lỗi tiếp theo
+
+Đợt này mở rộng từ định tuyến câu hỏi sang các đường đi thực tế của giao diện, bộ nhớ, dữ liệu, tìm kiếm và ngoại tuyến.
+
+### 8.1. Các lỗi bổ sung đã phát hiện và xử lý
+
+- **HTML/XSS ở nhiều điểm hiển thị:** không chỉ câu trả lời của OutputAI, mà cả nội dung chi tiết bách khoa, câu hỏi chiêm nghiệm, lời bình do agent tạo, thẻ tác phẩm và thông báo lỗi tìm kiếm đều có đường đưa dữ liệu động vào HTML. Đã thêm `js/ai/html-sanitizer.js` với allowlist thẻ; loại bỏ phần tử thực thi và thuộc tính không được phép; chỉ giữ liên kết có giao thức an toàn. Những trường chỉ cần văn bản được escape hoặc đưa vào `textContent`.
+- **Bộ lọc danh mục:** giá trị danh mục/thể loại được mã hóa trước khi đưa vào inline handler; nhãn hiển thị được escape.
+- **Dữ liệu chi tiết ngoại tuyến:** fallback tạm thời không còn được cache như dữ liệu thật, vì vậy lần truy cập sau có thể thử tải lại.
+- **Dữ liệu không đúng kiểu:** các truy vấn mood/tag/style/genre và bộ chọn trường của DataHub có guard cho dữ liệu null, chuỗi thay vì mảng, hoặc selector không hợp lệ.
+- **Bộ nhớ:** xử lý JSON hỏng, lịch sử cũ có bản ghi null, storage bị chặn/hết quota; giới hạn kích thước và số lượng dữ liệu được lưu. Lỗi bộ nhớ không còn làm hỏng lượt trả lời.
+- **Yêu cầu rỗng và gửi liên tiếp:** dispatch rỗng trả thông báo riêng thay vì tìm kiếm rộng; phản hồi cũ bị bỏ qua khi người dùng đã gửi câu hỏi mới hơn.
+- **Ngoại tuyến:** bộ tải phân biệt completed/partial/failed/cancelled, tính cả lỗi ghi Cache API và không đánh dấu phiên bản hoàn tất nếu có tệp lỗi. Timer retry được dọn trong `finally`.
+- **Gợi ý liên quan:** bỏ cơ chế chọn tác phẩm ngẫu nhiên khi không có quan hệ dữ liệu đủ căn cứ.
+- **Precache:** thêm sanitizer vào danh sách fallback của Service Worker; kiểm thử bảo đảm file này có trong cả fallback và manifest tĩnh.
+
+### 8.2. Kiểm thử
+
+Commit mã nguồn được kiểm tra: `894b866613e385c830832123bf221a0549987f46`.
+
+- Local assistant runtime: 4/4.
+- Author-to-work routing: 6/6.
+- System question matrix: 7/7.
+- Security/resilience suite: 14/14.
+- Tổng: **31/31 test pass**.
+- Validate Runtime: success.
+- Validate Data: success.
+- Deploy GitHub Pages: kiểm tra trạng thái theo workflow run của commit trên.
+
+Workflow:
+- Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47332971776
+- Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47332971732
+- Pages: https://github.com/thandanh83-sys/van_hien/actions/runs/47332971580
+
+### 8.3. Giới hạn còn lại
+
+- Test sanitizer chạy trong Node xác minh nhánh fallback escape; nhánh DOMParser allowlist trên trình duyệt chưa có browser E2E test chuyên biệt.
+- Chưa có kiểm thử end-to-end toàn bộ thao tác trên iOS/Android, bàn phím, screen reader và nhiều trình duyệt.
+- Kiểm thử logic không xác nhận độ đúng của toàn bộ dữ liệu văn học; những mục profile-only vẫn cần được bổ sung bản ghi có nguồn.
+- OM-0 vẫn chưa có checkpoint đã huấn luyện và đánh giá độc lập. Các thay đổi này cải thiện ứng dụng dữ liệu/định tuyến/render, không biến model khởi tạo ngẫu nhiên thành mô hình AI có năng lực.
