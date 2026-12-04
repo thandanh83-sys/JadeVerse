@@ -300,7 +300,9 @@ async function handleFactoid(parsedInput) {
     // 5.1. Phân loại câu hỏi
     // -----------------------------------------------------------------
     try {
-        if (norm.includes('ai viet') || norm.includes('tac gia') || norm.includes('cua ai')) {
+        if (parsed.intent === 'list-author-works') {
+            result = await AgentMap['knowledge'].listAuthorWorks(keyword);
+        } else if (norm.includes('ai viet') || norm.includes('tac gia') || norm.includes('cua ai')) {
             result = await AgentMap['literature'].findAuthor(keyword);
         } else if (norm.includes('tom tat') || norm.includes('noi dung')) {
             result = await AgentMap['literature'].summarize(keyword);
@@ -417,19 +419,9 @@ async function internalHandle(rawQuery) {
         }
         commentary = `Ta đã tìm thấy <b>${results.length} áng văn</b> hữu duyên với từ khóa của bạn. ${commonThread}`;
     } else {
-        // Không có kết quả → gợi ý ngẫu nhiên
-        const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA.slice() : [];
-        works.sort(() => 0.5 - Math.random());
-        const fallbackWork = works[0];
-
-        if (fallbackWork) {
-            commentary = `Tàng thư chưa ghi chép trực tiếp về <i>"${escapeHTML(rawQuery)}"</i>. `
-                + `Tuy nhiên, hữu duyên thiên lý, mời bạn thử chiêm nghiệm `
-                + `<b>"${escapeHTML(fallbackWork.title)}"</b> của ${escapeHTML(fallbackWork.author)}.`;
-            results = [fallbackWork];
-        } else {
-            commentary = `Không tìm thấy kết quả nào phù hợp.`;
-        }
+        // Không có bằng chứng phù hợp: từ chối đoán thay vì gợi ý ngẫu nhiên một tác phẩm không liên quan.
+        commentary = `Chưa tìm thấy dữ liệu đủ phù hợp để trả lời câu hỏi: <i>"${escapeHTML(rawQuery)}"</i>. Hệ thống không tự chọn tác phẩm khác để thay thế.`;
+        results = [];
     }
 
     // -----------------------------------------------------------------
