@@ -561,12 +561,7 @@ export const KhucTanThuongAgent = {
  * Metadata tự mô tả của KhucTanThuongAgent.
  *
  * Được đọc bởi AgentRegistry trong index.js để tự động đăng ký.
- * Key 'khuc-tan-thuong' THAY THẾ hoàn toàn 'praiser' cũ.
- *
- * LƯU Ý: Các file sau cần được cập nhật để dùng key mới:
- * - js/ai/master.js (dòng `AgentMap['praiser']`)
- * - js/ai/agents/fortune.js (dòng `PraiserAgent`)
- * - js/ai/agents/analysis.js (dòng `PraiserAgent`)
+ * Key 'khuc-tan-thuong' là định danh đang dùng trong AgentMap và intent registry.
  */
 KhucTanThuongAgent.agentInfo = {
     // ---- Định danh ----
@@ -600,25 +595,9 @@ KhucTanThuongAgent.agentInfo = {
 };
 
 // ==========================================================
-// GHI CHÚ CHO NGƯỜI BẢO TRÌ
-// ==========================================================
 /**
- * SAU KHI DÙNG khuc-tan-thuong.js v4.1.0:
- *
- * 1. Đây là file HOÀN CHỈNH — không bị cắt.
- *    Đã có đầy đủ `agentInfo` ở cuối.
- *
- * 2. Kiểm tra nhanh trong Console (F12):
- *    import { KhucTanThuongAgent } from './js/ai/agents/khuc-tan-thuong.js';
- *    console.log(KhucTanThuongAgent.agentInfo.key);  // → 'khuc-tan-thuong'
- *    console.log(KhucTanThuongAgent.agentInfo.capabilities);  // → { praise-work: 'analyze', ... }
- *
- * 3. File này THAY THẾ hoàn toàn `praiser.js`. Sau khi thay:
- *    - Xóa: js/ai/agents/praiser.js
- *    - Kiểm tra: AgentRegistry.validate() phải pass với 11 agents.
- *
- * 4. Triết lý cốt lõi:
- *    - "Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."
- *    - Chỉ chiêm nghiệm, gợi mở, tôn vinh.
- *    - Không bao giờ chấm điểm, xếp hạng, phán xét.
+ * Ghi chú bảo trì:
+ * - Agent này được đăng ký qua AgentRegistry trong ./index.js.
+ * - Giữ key và các capability đồng bộ với intent-definitions.js.
+ * - Không cần module legacy praiser.js; bộ test runtime kiểm tra registry.
  */
