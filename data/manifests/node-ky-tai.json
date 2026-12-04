@@ -2,7 +2,7 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-ky-tai",
   "label": "Máy Con — Kỳ Tài",
-  "description": "Chuyên trách 78 hồ sơ tác giả văn học Việt Nam và thế giới. Từ các nhà thơ trung đại (Nguyễn Du, Hồ Xuân Hương), thời Thơ Mới (Xuân Diệu, Hàn Mặc Tử), đến văn xuôi hiện đại (Nam Cao, Vũ Trọng Phụng) và các tác gia thế giới.",
+  "description": "Chuyên trách 80 hồ sơ tác giả văn học Việt Nam và thế giới. Từ các nhà thơ trung đại (Nguyễn Du, Hồ Xuân Hương), thời Thơ Mới (Xuân Diệu, Hàn Mặc Tử), đến văn xuôi hiện đại (Nam Cao, Vũ Trọng Phụng) và các tác gia thế giới.",
   "parent": "mother-00",
   "version": "1.0.0",
   "schemaVersion": 1,
@@ -24,7 +24,7 @@
     "by-nationality"
   ],
   
-  "recordCount": 78,
+  "recordCount": 80,
   "recordSchema": {
     "fields": ["id", "title", "content"],
     "required": ["id", "title"],
@@ -127,7 +127,7 @@
   
   "metadata": {
     "language": "vi",
-    "totalDetailFiles": 78,
+    "totalDetailFiles": 80,
     "detailFilesDirectory": "../tac-gia/",
     "avgContentSize": 3500,
     "lastMaintenanceCheck": "2026-11-21T00:00:00Z"
