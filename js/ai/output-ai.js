@@ -69,30 +69,32 @@ import { sanitizeHTML } from './html-sanitizer.js';
  */
 const SOURCE_LABELS = Object.freeze({
     // ---- Core ----
-    'local-data':           'Dữ liệu cục bộ',
-    'dictionary':           'Từ điển',
-    'search-engine':        'Tìm kiếm',
-    'agent-guided-search':  'Tìm kiếm gợi mở',
-    'factoid':              'Tra cứu nhanh',
-    'smart-recommendation': 'Gợi ý',
+const SOURCE_LABELS = Object.freeze({
+    // ---- Data & Core ----
+    'local-data':           'Mộc',
+    'dictionary':           'Mộc',
+    'search-engine':        'Mộc',
+    'agent-guided-search':  'Mộc',
+    'factoid':              'Mộc',
+    'smart-recommendation': 'Mộc',
 
     // ---- AI Agents ----
-    'analysis':        'Phân tích',
-    'master-pipeline': 'Hội đồng chuyên gia',
-    'character':       'Nhân vật',
-    'comparison':      'So sánh',
-    'history':         'Lịch sử',
-    'knowledge':       'Tri thức',
-    'literature':      'Văn học',
-    'poetics':         'Thi pháp',
-    'translation':     'Dịch thuật',
-    'fortune':         'Vận khí',
-    'khuc-tan-thuong': 'Khúc Tán Thưởng',
-    'goi-mo':          'Lời Gợi Mở',
+    'analysis':        'Mộc',
+    'master-pipeline': 'Mộc',
+    'character':       'Mộc',
+    'comparison':      'Mộc',
+    'history':         'Mộc',
+    'knowledge':       'Mộc',
+    'literature':      'Mộc',
+    'poetics':         'Mộc',
+    'translation':     'Mộc',
+    'fortune':         'Mộc',
+    'khuc-tan-thuong': 'Mộc',
+    'goi-mo':          'Mộc',
 
     // ---- Fallback ----
-    'error': 'Chưa rõ',
-    'unknown': 'Tri thức'
+    'error':   'Mộc',
+    'unknown': 'Mộc'
 });
 
 /**
