@@ -178,6 +178,7 @@ const FALLBACK_ASSETS = [
     './js/ai/input-ai.js',
     './js/ai/master.js',
     './js/ai/output-ai.js',
+    './js/ai/html-sanitizer.js',
     './js/ai/smart-input-parser.js',
     './js/ai/literary-engine.js',
     './js/ai/memory-engine.js',
