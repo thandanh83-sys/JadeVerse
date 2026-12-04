@@ -168,6 +168,7 @@ vandao/
 │   ├── insight-validator.test.js
 │   ├── contemplative-engine.test.js
 │   ├── goi-mo-agent.test.mjs
+│   ├── routing-contract.test.mjs
 │   ├── site-metadata.test.mjs
 │   └── assertions.mjs           # Assertion helpers, no third-party test dependency
 │
