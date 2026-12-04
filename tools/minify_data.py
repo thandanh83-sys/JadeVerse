@@ -15,6 +15,8 @@ TRIẾT LÝ THIẾT KẾ:
 =====================================================================
 """
 
+import argparse
+import hashlib
 import os
 import sys
 import json
@@ -44,55 +46,79 @@ def print_header():
     print(f"{C_TEAL}====================================================================={C_RESET}")
     print(f"{C_GRAY}  Thư mục làm việc: {ROOT_DIR}{C_RESET}\n")
 
-def minify_file(filepath):
-    """Đọc, nén và ghi đè file JSON."""
+def minify_file(filepath, write=False):
+    """Đọc và kiểm tra JSON; chỉ ghi khi người vận hành truyền --write."""
     try:
-        # 1. Đọc dữ liệu gốc
-        with open(filepath, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-        
-        # 2. Ghi đè với separators=(',', ':') để xóa mọi khoảng trắng thừa
-        with open(filepath, 'w', encoding='utf-8') as f:
-            json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
-        
+        data = json.loads(filepath.read_text(encoding="utf-8"))
+        minified = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        if write:
+            filepath.write_text(minified, encoding="utf-8")
+        else:
+            print(f"  {C_GRAY}[DRY-RUN]{C_RESET} {filepath.relative_to(ROOT_DIR)}")
         return True
-    except json.JSONDecodeError as e:
-        print(f"  {C_RED}[LỖI JSON]{C_RESET} File {filepath.name}: {e}")
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        print(f"  {C_RED}[LỖI]{C_RESET} Không thể xử lý {filepath.name}: {exc}")
         return False
-    except Exception as e:
-        print(f"  {C_RED}[LỖI]{C_RESET} Không thể xử lý {filepath.name}: {e}")
-        return False
+
+
+def refresh_offline_revision_tokens():
+    """Đồng bộ Git blob SHA-1 sau khi dữ liệu được ghi lại."""
+    manifest_path = DATA_DIR / "manifests" / "data-version.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    files = manifest.get("files")
+    if not isinstance(files, dict):
+        raise ValueError("data-version.json must contain a files object")
+
+    for relative_path in files:
+        target = ROOT_DIR / relative_path.removeprefix("./")
+        raw = target.read_bytes()
+        header = b"blob " + str(len(raw)).encode("ascii") + b"\\0"
+        files[relative_path] = hashlib.sha1(header + raw).hexdigest()
+
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
 
 def main():
+    parser = argparse.ArgumentParser(description="Minify JSON data without changing its meaning.")
+    parser.add_argument(
+        "--write",
+        action="store_true",
+        help="Apply minification. Without this flag the tool is read-only.",
+    )
+    args = parser.parse_args()
+
     print_header()
-    
     if not DATA_DIR.exists():
         print(f"{C_RED}[LỖI]{C_RESET} Thư mục 'data/' không tồn tại.")
-        sys.exit(1)
+        return 1
 
-    # Quét TẤT CẢ file .json trong thư mục data/ (bao gồm cả thư mục con)
-    json_files = list(DATA_DIR.rglob("*.json"))
-    
-    if not json_files:
-        print(f"{C_GOLD}[CẢNH BÁO]{C_RESET} Không tìm thấy file JSON nào trong thư mục data/.")
-        sys.exit(0)
+    json_files = sorted(DATA_DIR.rglob("*.json"))
+    targets = [path for path in json_files if "manifests" not in path.parts]
+    if not targets:
+        print(f"{C_GOLD}[CẢNH BÁO]{C_RESET} Không tìm thấy file JSON nào cần xử lý.")
+        return 0
 
-    print(f"{C_GOLD}> Đang nén {len(json_files)} file JSON...{C_RESET}")
-    
+    mode = "WRITE" if args.write else "READ-ONLY DRY-RUN"
+    print(f"{C_GOLD}> {mode}: {len(targets)} file JSON sẽ được kiểm tra.{C_RESET}")
     success_count = 0
-    for file_path in json_files:
-        # Bỏ qua các file manifest vì bot update_manifests.py đã xử lý
-        # (hoặc nén luôn cũng không sao, nhưng thường manifest cần dễ đọc)
-        if "manifests" in str(file_path):
-            continue
-            
-        if minify_file(file_path):
+    for file_path in targets:
+        if minify_file(file_path, write=args.write):
             success_count += 1
 
-    print(f"\n{C_TEAL}====================================================================={C_RESET}")
-    print(f"{C_GREEN}[THÀNH CÔNG]{C_RESET} Đã nén xong {success_count}/{len(json_files)} file JSON.")
-    print(f"{C_GRAY}[GHI CHÚ]{C_RESET} Các file này sẽ giúp trang web tải nhanh hơn đáng kể.")
-    print(f"{C_TEAL}====================================================================={C_RESET}\n")
+    if args.write and success_count == len(targets):
+        try:
+            refresh_offline_revision_tokens()
+            print(f"{C_GREEN}[OK]{C_RESET} Đã cập nhật Git blob SHA-1 trong data-version.json.")
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            print(f"{C_RED}[LỖI]{C_RESET} Không thể cập nhật data-version.json: {exc}")
+            return 1
+
+    print(f"\n{C_GREEN}[KẾT QUẢ]{C_RESET} {success_count}/{len(targets)} file JSON hợp lệ.")
+    if not args.write:
+        print(f"{C_GRAY}Không có tệp nào bị thay đổi. Dùng --write để xác nhận ghi dữ liệu.{C_RESET}")
+    return 0 if success_count == len(targets) else 1
 
 if __name__ == "__main__":
     main()
