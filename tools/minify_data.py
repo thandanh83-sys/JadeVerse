@@ -101,24 +101,28 @@ def main():
         return 0
 
     mode = "WRITE" if args.write else "READ-ONLY DRY-RUN"
-    print(f"{C_GOLD}> {mode}: {len(targets)} file JSON sẽ được kiểm tra.{C_RESET}")
-    success_count = 0
-    for file_path in targets:
-        if minify_file(file_path, write=args.write):
-            success_count += 1
+    print(f"{C_GOLD}> {mode}: kiểm tra trước {len(targets)} file JSON.{C_RESET}")
+    valid_count = sum(1 for file_path in targets if minify_file(file_path, write=False))
+    if valid_count != len(targets):
+        print(f"{C_RED}[DỪNG]{C_RESET} Có JSON lỗi; không ghi bất kỳ file nào.")
+        return 1
 
-    if args.write and success_count == len(targets):
+    if args.write:
+        written_count = sum(1 for file_path in targets if minify_file(file_path, write=True))
         try:
+            # Refresh hashes even after a partial write failure so the manifest
+            # describes the bytes that are actually present on disk.
             refresh_offline_revision_tokens()
-            print(f"{C_GREEN}[OK]{C_RESET} Đã cập nhật Git blob SHA-1 trong data-version.json.")
+            print(f"{C_GREEN}[OK]{C_RESET} Đã đồng bộ Git blob SHA-1 trong data-version.json.")
         except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
             print(f"{C_RED}[LỖI]{C_RESET} Không thể cập nhật data-version.json: {exc}")
             return 1
+        print(f"{C_GREEN}[KẾT QUẢ]{C_RESET} Đã ghi {written_count}/{len(targets)} file JSON.")
+        return 0 if written_count == len(targets) else 1
 
-    print(f"\n{C_GREEN}[KẾT QUẢ]{C_RESET} {success_count}/{len(targets)} file JSON hợp lệ.")
-    if not args.write:
-        print(f"{C_GRAY}Không có tệp nào bị thay đổi. Dùng --write để xác nhận ghi dữ liệu.{C_RESET}")
-    return 0 if success_count == len(targets) else 1
+    print(f"{C_GREEN}[KẾT QUẢ]{C_RESET} {valid_count}/{len(targets)} file JSON hợp lệ.")
+    print(f"{C_GRAY}Không có tệp nào bị thay đổi. Dùng --write để xác nhận ghi dữ liệu.{C_RESET}")
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
