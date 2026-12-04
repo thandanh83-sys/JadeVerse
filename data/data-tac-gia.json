@@ -511,6 +511,10 @@
       "nông thôn",
       "văn hóa",
       "gia đình"
+    ],
+    "era": "THẾ KỶ XX–XXI",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-van-kim-lan-1921-2007/"
     ]
   },
   {
@@ -901,7 +905,11 @@
       "phụ nữ",
       "nông thôn"
     ],
-    "nationality": "Việt Nam"
+    "nationality": "Việt Nam",
+    "era": "THẾ KỶ XX",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-hong-1918-1982/"
+    ]
   },
   {
     "id": "tac-gia-nguyen-huy-tuong",
@@ -1366,6 +1374,10 @@
       "cách mạng",
       "tình yêu",
       "nông thôn"
+    ],
+    "era": "THẾ KỶ XX–XXI",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-van-vien-phuong-1928-2005/"
     ]
   },
   {
@@ -1422,6 +1434,10 @@
       "thiên nhiên",
       "tình yêu",
       "nông thôn"
+    ],
+    "era": "THẾ KỶ XX",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-tho-xuan-dieu-1917-1985/"
     ]
   },
   {
