@@ -71,26 +71,26 @@ export const ENCY_ITEMS_PER_PAGE = 20;
 export const APP_DATA = {
     // ---- Nhóm Lý thuyết & Tác giả ----
     THEORY_DATA: [],       // 18 quyển lý thuyết (Quyển 0 → XVII)
-    AUTHOR_DATA: [],       // 80 tác giả (Kỳ Tài)
+    AUTHOR_DATA: [],       // 82 tác giả (Kỳ Tài)
 
     // ---- Nhóm Tác phẩm ----
-    WORKS_DATA: [],        // 114 tác phẩm (Tinh Hoa)
+    WORKS_DATA: [],        // 94 tác phẩm (Tinh Hoa)
 
     // ---- Nhóm Danh ngôn & Lời bình ----
-    QUOTES_DATA: [],       // 70+ danh ngôn văn học
+    QUOTES_DATA: [],       // 75 danh ngôn văn học (có trạng thái xác minh)
     COMMENTARY_DATA: {},   // Lời bình theo 6 mức vận khí (data-loi-binh.json)
 
     // ---- Nhóm Từ điển (RAM) ----
-    // [LƯU Ý v4.2.0] Chỉ chứa Symbols và Điển tích.
-    // Hán Việt được xử lý riêng qua IndexedDB (dictionary-db.js)
+    // Các nhóm trong symbols.json và dien-tich.json được nạp lazy vào RAM.
+    // Hán Việt được xử lý riêng qua IndexedDB (dictionary-db.js).
     DICTIONARY_DATA: {
         symbols: {},       // Biểu tượng, tu từ, từ gợi hình/âm
         dienTich: {}       // Điển tích (Sân Lai, Ngưu Lang...)
     },
 
     // ---- Nhóm Thể loại ----
-    CATEGORY_NAMES: {},    // 16 thể loại chính (key-value)
-    THE_LOAI_DATA: [],     // 20 thể loại từ điển (có mô tả chi tiết)
+    CATEGORY_NAMES: {},    // 17 nhóm phân loại chính (key-value)
+    THE_LOAI_DATA: [],     // 24 mục từ điển thể loại (có mô tả chi tiết)
 
     // ---- Nhóm Vận khí ----
     FORTUNE_CONFIG: {},    // Cấu hình 6 mức vận khí
