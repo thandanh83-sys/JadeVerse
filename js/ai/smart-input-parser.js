@@ -47,8 +47,8 @@ const SEMANTIC_DICTIONARY = {
       'bao nhieu cau', 'nam nao', 'thoi nao', 'the loai gi'
     ],
     // Deep Query: Kích hoạt Hội đồng chuyên gia (Pipeline)
-    'analyze': ['phan tich', 'cam nhan', 'binh giang', 'y nghia', 'nghe thuat', 'danh gia', 'binh luan', 'mo bai'],
-    'compare': ['so sanh', 'khac gi', 'giong gi', 'dat canh', 'doi chieu'],
+    'compare': ['so sanh', 'khac gi', 'giong gi', 'dat canh', 'doi chieu', 'diem giong va khac', 'dat canh nhau', 'tuong dong', 'khac biet'],
+    'analyze': ['phan tich', 'cam nhan', 'binh giang', 'y nghia', 'nghe thuat', 'danh gia', 'binh luan', 'mo bai', 'lam ro', 'phan biet', 'chung minh', 'ket luan', 'vi sao', 'tai sao'],
     'recommend': ['goi y', 'tim giup', 'co bai nao', 'doc gi', 'tac pham nao', 'tuong tu', 'gioi thieu'],
     'fortune': ['gieo que', 'ngau nhien', 'chon giup', 'tam su', 'met moi', 'chan', 'boi']
   }
