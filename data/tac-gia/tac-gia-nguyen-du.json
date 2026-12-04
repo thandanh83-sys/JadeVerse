@@ -17,5 +17,40 @@
     "xã hội",
     "lịch sử",
     "nông thôn"
+  ],
+  "works": [
+    {
+      "id": "thanh-hien-thi-tap",
+      "title": "Thanh Hiên thi tập",
+      "type": "Tập thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "id": "nam-trung-tap-ngam",
+      "title": "Nam trung tạp ngâm",
+      "type": "Tập thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "id": "bac-hanh-tap-luc",
+      "title": "Bắc hành tạp lục",
+      "type": "Tập thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "id": "truyen-kieu",
+      "title": "Đoạn trường tân thanh",
+      "aliases": [
+        "Truyện Kiều"
+      ],
+      "type": "Truyện thơ Nôm",
+      "recordStatus": "catalogued"
+    },
+    {
+      "id": "van-chieu-hon",
+      "title": "Văn chiêu hồn",
+      "type": "Tác phẩm chữ Nôm",
+      "recordStatus": "profile-only"
+    }
   ]
 }
