@@ -6,6 +6,7 @@ import { DataHub } from "../js/network/data-hub.js";
 import { KnowledgeAgent } from "../js/ai/agents/knowledge.js";
 import { AgentMap } from "../js/ai/agents/index.js";
 import { MasterAI } from "../js/ai/master.js";
+import { MemoryEngine } from "../js/ai/memory-engine.js";
 
 const author = {
   id: "tac-gia-nguyen-du",
@@ -115,7 +116,7 @@ test("KnowledgeAgent: merges author profile and catalog, deduplicates aliases an
     assert.equal((result.answer.match(/Truyện Kiều/g) || []).length, 1);
     assert.equal(result.meta.length, 2);
     assert.match(result.detail, /2 tác phẩm có bản ghi riêng/);
-    assert.match(result.detail, /3 tên tác phẩm chỉ được nêu trong hồ sơ/);
+    assert.match(result.detail, /4 tên tác phẩm chỉ được nêu trong hồ sơ/);
   } finally {
     globalThis.fetch = previousFetch;
     DataHub.clearCache();
@@ -135,6 +136,7 @@ test("MasterAI: author-work question is dispatched to KnowledgeAgent, not litera
   const originalList = AgentMap.knowledge.listAuthorWorks;
   const originalFind = AgentMap.literature.findAuthor;
   const originalSummarize = AgentMap.literature.summarize;
+  const originalSaveTurn = MemoryEngine.saveTurn;
   let received = null;
   AgentMap.knowledge.listAuthorWorks = async input => {
     received = input;
@@ -146,6 +148,7 @@ test("MasterAI: author-work question is dispatched to KnowledgeAgent, not litera
   AgentMap.literature.summarize = async () => {
     throw new Error("Wrong route: summarize called");
   };
+  MemoryEngine.saveTurn = () => {};
   try {
     const result = await MasterAI.dispatch("Nguyễn Du có những tác phẩm gì?");
     assert.equal(received, "nguyen du");
@@ -155,5 +158,6 @@ test("MasterAI: author-work question is dispatched to KnowledgeAgent, not litera
     AgentMap.knowledge.listAuthorWorks = originalList;
     AgentMap.literature.findAuthor = originalFind;
     AgentMap.literature.summarize = originalSummarize;
+    MemoryEngine.saveTurn = originalSaveTurn;
   }
 });
