@@ -16,5 +16,35 @@
     "thiên nhiên",
     "cách mạng",
     "nông thôn"
+  ],
+  "works": [
+    {
+      "id": "co-to",
+      "title": "Cô Tô",
+      "type": "Ký / Tùy bút",
+      "recordStatus": "catalogued"
+    },
+    {
+      "id": "nguoi-lai-do-song-da",
+      "title": "Người Lái Đò Sông Đà",
+      "type": "Tùy bút",
+      "recordStatus": "catalogued"
+    },
+    {
+      "id": "chu-nguoi-tu-tu",
+      "title": "Chữ Người Tử Tù",
+      "type": "Truyện ngắn",
+      "recordStatus": "catalogued"
+    },
+    {
+      "title": "Vang bóng một thời",
+      "type": "Tập truyện",
+      "recordStatus": "profile-only"
+    },
+    {
+      "title": "Tùy bút kháng chiến",
+      "type": "Tập tùy bút",
+      "recordStatus": "profile-only"
+    }
   ]
 }
