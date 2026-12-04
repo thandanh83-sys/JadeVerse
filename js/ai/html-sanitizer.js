@@ -64,6 +64,6 @@ export function sanitizeHTML(value) {
     copyNode(parsed.body, output);
     return output.innerHTML;
   } catch {
-    return escapeHTML(input).replace(/\\n/g, '<br>');
+    return escapeHTML(input).replace(/\n/g, '<br>');
   }
 }
