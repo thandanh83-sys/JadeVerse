@@ -1,303 +1,193 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-=====================================================================
-VĂN ĐẠO ENGINE - TOOL: VALIDATE DATA (NGƯỜI GÁC CỔNG DỮ LIỆU)
-=====================================================================
-Tác giả: Văn Đạo
-
-TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
-1. Người Gác Cổng (The Gatekeeper): Script này KHÔNG có quyền ghi (write).
-   Nó chỉ đọc (read) và kiểm tra. Mục đích là ngăn chặn dữ liệu lỗi 
-   (JSON hỏng, thiếu ID, đứt gãy liên kết) trước khi chúng được deploy.
-2. Sự toàn vẹn của mạng lưới: Kiểm tra chéo giữa Index (Danh mục) và 
-   Detail (Chi tiết). Đảm bảo mọi ID trong danh mục đều có file tương ứng.
-3. [MỚI v3.0.0] Kiểm tra Siêu dữ liệu (Metadata):
-   Cảnh báo nếu file JSON thiếu các trường ngữ nghĩa phục vụ AI
-   (cam_xuc, tags, era, nationality, style).
-4. Trung thực tuyệt đối: Phân biệt rõ LỖI (Error - làm sập bot) và 
-   CẢNH BÁO (Warning - không làm sập nhưng cần chú ý). 
-=====================================================================
-"""
-
-import os
-import sys
-import json
-import re
-import unicodedata
+"""Read-only structural and cross-reference validator for Văn Đạo data."""
+from __future__ import annotations
+import hashlib, json, re, sys, unicodedata
 from pathlib import Path
 
-# =====================================================================
-# I. CẤU HÌNH MÀU SẮC TERMINAL
-# =====================================================================
-C_TEAL = "\033[96m"
-C_GOLD = "\033[93m"
-C_GRAY = "\033[90m"
-C_GREEN = "\033[92m"
-C_RED = "\033[91m"
-C_RESET = "\033[0m"
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+ERRORS, WARNINGS = [], []
 
-# =====================================================================
-# II. CẤU HÌNH ĐƯỜNG DẪN
-# =====================================================================
-ROOT_DIR = Path(__file__).parent.parent
-os.chdir(ROOT_DIR)
-
-DATA_DIR = ROOT_DIR / "data"
-WORKS_DIR = DATA_DIR / "tac-pham"
-AUTHORS_DIR = DATA_DIR / "tac-gia"
-WORKS_INDEX = DATA_DIR / "data-tac-pham.json"
-AUTHORS_INDEX = DATA_DIR / "data-tac-gia.json"
-
-def print_header():
-    print(f"\n{C_TEAL}====================================================================={C_RESET}")
-    print(f"{C_GOLD}  VĂN ĐẠO ENGINE - KIỂM TRA TOÀN VẸN DỮ LIỆU{C_RESET}")
-    print(f"{C_TEAL}====================================================================={C_RESET}")
-    print(f"{C_GRAY}  Thư mục làm việc: {ROOT_DIR}{C_RESET}\n")
-
-def load_json_safe(path):
-    """Đọc file JSON một cách an toàn, trả về (data, error)"""
-    if not path.exists():
-        return None, "File không tồn tại"
+def load(path):
     try:
-        with open(path, 'r', encoding='utf-8') as f:
-            return json.load(f), None
-    except json.JSONDecodeError as e:
-        return None, f"Lỗi cú pháp JSON: {e}"
-    except Exception as e:
-        return None, f"Lỗi không xác định: {e}"
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        ERRORS.append(f"Missing file: {path.relative_to(ROOT)}")
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        ERRORS.append(f"Invalid JSON in {path.relative_to(ROOT)}: {exc}")
+    return None
 
-def validate_index_file(index_path, name, required_fields):
-    """Kiểm tra tính toàn vẹn của file Danh mục (Index) và Siêu dữ liệu."""
-    errors = []
-    warnings = []
-    
-    data, err = load_json_safe(index_path)
-    if err:
-        errors.append(f"[{name}] File Index lỗi: {err}")
-        return errors, warnings, []
-
-    if not isinstance(data, list):
-        errors.append(f"[{name}] File Index không phải là mảng (Array).")
-        return errors, warnings, []
-
-    seen_ids = set()
-    for item in data:
-        item_id = item.get('id')
-        
-        # 1. Kiểm tra trường bắt buộc cơ bản (ID, Title)
-        for field in required_fields:
-            if not item.get(field):
-                if field == 'id':
-                    errors.append(f"[{name}] Có item thiếu 'id' (Title: {item.get('title', 'Không rõ')})")
-                else:
-                    warnings.append(f"[{name}] Item '{item_id}' thiếu trường '{field}'")
-        
-        # 2. [MỚI] Kiểm tra Siêu dữ liệu (Metadata)
-        if name == "Tác Phẩm":
-            if 'cam_xuc' not in item:
-                warnings.append(f"[{name}] '{item_id}' thiếu 'cam_xuc' (Cảm xúc).")
-            if 'tags' not in item:
-                warnings.append(f"[{name}] '{item_id}' thiếu 'tags' (Thẻ ngữ nghĩa).")
-        elif name == "Tác Giả":
-            if 'era' not in item:
-                warnings.append(f"[{name}] '{item_id}' thiếu 'era' (Thời đại).")
-            if 'nationality' not in item:
-                warnings.append(f"[{name}] '{item_id}' thiếu 'nationality' (Quốc tịch).")
-            if 'style' not in item:
-                warnings.append(f"[{name}] '{item_id}' thiếu 'style' (Phong cách).")
-            if 'tags' not in item:
-                warnings.append(f"[{name}] '{item_id}' thiếu 'tags' (Thẻ ngữ nghĩa).")
-
-        # 3. Kiểm tra trùng lặp ID
-        if item_id:
-            if item_id in seen_ids:
-                errors.append(f"[{name}] Phát hiện ID trùng lặp trong Index: '{item_id}'")
-            seen_ids.add(item_id)
-            
-    return errors, warnings, list(seen_ids)
-
-def validate_detail_folder(folder_path, index_ids, name):
-    """Kiểm tra các file JSON chi tiết và đối chiếu với Index"""
-    errors = []
-    warnings = []
-    
-    if not folder_path.exists():
-        warnings.append(f"[{name}] Thư mục chi tiết không tồn tại: {folder_path.name}")
-        return errors, warnings
-
-    files = list(folder_path.glob("*.json"))
-    if not files:
-        warnings.append(f"[{name}] Không có file JSON nào trong thư mục chi tiết.")
-        return errors, warnings
-
-    detail_ids = set()
-    
-    for f in files:
-        # 1. Kiểm tra cú pháp file
-        data, err = load_json_safe(f)
-        if err:
-            errors.append(f"[{name}] File '{f.name}' lỗi cú pháp: {err}")
-            continue
-
-        # 2. Kiểm tra sự khớp nhau giữa Tên file và ID bên trong
-        file_id = f.stem
-        data_id = data.get('id')
-        
-        if not data_id:
-            errors.append(f"[{name}] File '{f.name}' thiếu trường 'id' bên trong.")
-        elif data_id != file_id:
-            errors.append(f"[{name}] Tên file '{f.name}' không khớp với 'id' bên trong ('{data_id}').")
-            
-        detail_ids.add(file_id)
-
-        # 3. Kiểm tra file có nằm trong Index không
-        if index_ids and file_id not in index_ids:
-            warnings.append(f"[{name}] File '{f.name}' có tồn tại nhưng không có trong Index (Mồ côi).")
-
-    # 4. Đối chiếu ngược: ID trong Index có file chi tiết không?
-    if index_ids:
-        for idx_id in index_ids:
-            if idx_id not in detail_ids:
-                warnings.append(f"[{name}] ID '{idx_id}' có trong Index nhưng thiếu file JSON chi tiết (Đứt gãy liên kết).")
-
-    return errors, warnings
-
-def normalize_relation_name(value):
-    """Chuẩn hóa tên tiếng Việt để đối chiếu quan hệ tác giả - tác phẩm."""
+def norm(value):
     text = unicodedata.normalize("NFD", str(value or "").lower())
-    text = "".join(char for char in text if unicodedata.category(char) != "Mn")
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
+def str_list(value):
+    return isinstance(value, list) and all(isinstance(x, str) and x.strip() for x in value)
 
-def validate_author_work_relations():
-    """Báo cáo quan hệ tác giả - tác phẩm chưa có bản ghi cấu trúc."""
-    warnings = []
-    works, works_error = load_json_safe(WORKS_INDEX)
-    authors, authors_error = load_json_safe(AUTHORS_INDEX)
-    if works_error or authors_error or not isinstance(works, list) or not isinstance(authors, list):
-        return warnings
-
-    author_by_name = {
-        normalize_relation_name(
-            (item.get("title") or "").replace("Chân Dung Tác Giả:", "").strip()
-        ): item
-        for item in authors if isinstance(item, dict)
-    }
-    work_author_names = {
-        normalize_relation_name(item.get("author"))
-        for item in works if isinstance(item, dict) and item.get("author")
-    }
-
-    collective_labels = {"dan gian", "nhieu tac gia", "vo danh", "khuyet danh"}
-    unindexed_names = sorted(
-        name for name in work_author_names
-        if name not in author_by_name and name not in collective_labels
-    )
-    if unindexed_names:
-        warnings.append(
-            "[Quan hệ Tác giả - Tác phẩm] Có "
-            f"{len(unindexed_names)} tên tác giả trong danh mục tác phẩm chưa có hồ sơ tác giả: "
-            + ", ".join(unindexed_names[:10])
-        )
-
-    authors_without_works = []
-    for normalized_name, author in author_by_name.items():
-        if normalized_name in work_author_names:
+def catalog(label, index_path, detail_dir, required):
+    rows = load(index_path)
+    if not isinstance(rows, list):
+        ERRORS.append(f"{label} index must be a JSON array")
+        return [], {}
+    by_id, titles = {}, {}
+    for n, row in enumerate(rows):
+        if not isinstance(row, dict):
+            ERRORS.append(f"{label} row {n} is not an object")
             continue
-        author_id = author.get("id")
-        detail, detail_error = load_json_safe(AUTHORS_DIR / f"{author_id}.json")
-        profile_works = detail.get("works") if isinstance(detail, dict) else None
-        if not detail_error and isinstance(profile_works, list) and profile_works:
+        rid = row.get("id")
+        if not isinstance(rid, str) or not re.fullmatch(r"[a-z0-9-]+", rid):
+            ERRORS.append(f"{label} row {n} has invalid id: {rid!r}")
             continue
-        authors_without_works.append(author.get("title") or author_id)
+        if rid in by_id:
+            ERRORS.append(f"{label} duplicate id: {rid}")
+        by_id[rid] = row
+        for field in required:
+            if not isinstance(row.get(field), str) or not row[field].strip():
+                ERRORS.append(f"{label} {rid}: missing/invalid {field}")
+        title = norm(row.get("title"))
+        if title in titles:
+            ERRORS.append(f"{label} duplicate normalized title: {rid} / {titles[title]}")
+        elif title:
+            titles[title] = rid
+        for field in ("tags", "style", "cam_xuc", "the_loai"):
+            if field in row and not str_list(row[field]):
+                ERRORS.append(f"{label} {rid}: {field} must be an array of strings")
+        if label == "Authors":
+            if not row.get("era"): WARNINGS.append(f"Author {rid} has no era")
+            if not row.get("style"): WARNINGS.append(f"Author {rid} has no style metadata")
+        if label == "Works":
+            if not str_list(row.get("the_loai")): ERRORS.append(f"Work {rid}: the_loai must be a non-empty string array")
+            for field in ("era", "cam_xuc", "tags"):
+                if not row.get(field): WARNINGS.append(f"Work {rid} has no {field} metadata")
 
-    if authors_without_works:
-        warnings.append(
-            "[Quan hệ Tác giả - Tác phẩm] Có "
-            f"{len(authors_without_works)}/{len(author_by_name)} hồ sơ chưa có bản ghi tác phẩm "
-            "liên kết hoặc danh sách tác phẩm có cấu trúc."
-        )
-    if work_author_names & collective_labels:
-        warnings.append(
-            "[Quan hệ Tác giả - Tác phẩm] Có tác phẩm ghi tác giả tập thể/khuyết danh; "
-            "các nhãn này không được liên kết tới hồ sơ cá nhân."
-        )
-    return warnings
+    details = {p.stem: p for p in detail_dir.glob("*.json")} if detail_dir.exists() else {}
+    if not detail_dir.exists(): ERRORS.append(f"Missing detail folder: {detail_dir.relative_to(ROOT)}")
+    for rid, row in by_id.items():
+        path = details.get(rid)
+        if path is None:
+            ERRORS.append(f"{label} index id has no detail JSON: {rid}")
+            continue
+        detail = load(path)
+        if not isinstance(detail, dict):
+            ERRORS.append(f"{label} detail is not an object: {path.name}")
+            continue
+        for field in ("id", "title"):
+            if detail.get(field) != row.get(field):
+                ERRORS.append(f"{label} index/detail mismatch: {rid}.{field}")
+        if label == "Works" and detail.get("author") != row.get("author"):
+            ERRORS.append(f"Work author mismatch between index/detail: {rid}")
+        if label == "Authors" and detail.get("nationality") != row.get("nationality"):
+            ERRORS.append(f"Author nationality mismatch between index/detail: {rid}")
+    for rid in sorted(set(details) - set(by_id)):
+        WARNINGS.append(f"{label} detail file is not indexed: {rid}")
+    return rows, by_id
 
+def validate_genres(categories, works, authors, theory):
+    rows = load(DATA / "data-tu-dien-the-loai.json")
+    if not isinstance(categories, dict): ERRORS.append("data-the-loai.json must be an object"); categories = {}
+    if not isinstance(rows, list): ERRORS.append("data-tu-dien-the-loai.json must be an array"); return []
+    theory_ids = {x.get("id") for x in theory if isinstance(x, dict)}
+    seen = set()
+    for i, g in enumerate(rows):
+        if not isinstance(g, dict): ERRORS.append(f"Genre row {i} is not an object"); continue
+        gid = g.get("id")
+        if not isinstance(gid, str) or not gid: ERRORS.append(f"Genre row {i} has no id"); continue
+        if gid in seen: ERRORS.append(f"Duplicate genre id: {gid}")
+        seen.add(gid)
+        if not g.get("name") or not g.get("description"): ERRORS.append(f"Genre {gid} missing name/description")
+        if g.get("parent") not in categories: ERRORS.append(f"Genre {gid} has unknown parent {g.get('parent')!r}")
+        for key, targets, label in (("related", works, "work"), ("relatedAuthors", authors, "author"), ("relatedTheory", theory_ids, "theory")):
+            values = g.get(key, [])
+            if not isinstance(values, list): ERRORS.append(f"Genre {gid}.{key} must be an array"); continue
+            for target in values:
+                if target not in targets: ERRORS.append(f"Genre {gid} has dangling {label} link {target!r}")
+    return rows
+
+def validate_manifests(authors, works, genres, theory):
+    index = load(DATA / "manifests/index.json")
+    expected = {"node-ky-tai": len(authors), "node-tinh-hoa": len(works), "node-the-loai": len(genres), "node-triet-thuyet": len(theory)}
+    if not isinstance(index, dict): ERRORS.append("manifests/index.json must be an object"); return
+    nodes = {n.get("id"): n for n in index.get("nodes", []) if isinstance(n, dict)}
+    for node_id, count in expected.items():
+        node = nodes.get(node_id)
+        if not node: ERRORS.append(f"Manifest index missing {node_id}"); continue
+        if node.get("recordCount") != count: ERRORS.append(f"Index manifest count mismatch {node_id}: {node.get('recordCount')} != {count}")
+        detail = load(DATA / f"manifests/{node_id}.json")
+        if isinstance(detail, dict) and detail.get("recordCount") != count:
+            ERRORS.append(f"Node manifest count mismatch {node_id}: {detail.get('recordCount')} != {count}")
+    total = sum(expected.values())
+    if index.get("metadata", {}).get("totalRecords") != total: ERRORS.append(f"Manifest totalRecords mismatch: {index.get('metadata', {}).get('totalRecords')} != {total}")
+    static = load(DATA / "manifests/static-assets.json")
+    if not isinstance(static, dict): ERRORS.append("static-assets.json must be an object"); return
+    for group, members in static.items():
+        if not isinstance(members, list): continue
+        for item in members:
+            if not isinstance(item, str): ERRORS.append(f"static-assets.{group} contains non-string path"); continue
+            if item != "./" and not (ROOT / item.removeprefix("./")).exists(): ERRORS.append(f"Missing static asset: {item}")
+    if "./data/contemplative-prompts.json" not in static.get("json_data", []):
+        ERRORS.append("static-assets.json omits contemplative-prompts.json")
+
+def validate_offline_versions():
+    manifest = load(DATA / "manifests/data-version.json")
+    if not isinstance(manifest, dict): ERRORS.append("data-version.json must be an object"); return
+    if manifest.get("hashAlgorithm") != "git-blob-sha1": ERRORS.append("data-version hashAlgorithm must be git-blob-sha1")
+    files = manifest.get("files")
+    if not isinstance(files, dict) or not files: ERRORS.append("data-version files must be a non-empty object"); return
+    for rel, expected in files.items():
+        path = ROOT / str(rel).removeprefix("./")
+        if not path.is_file(): ERRORS.append(f"Offline manifest references missing file: {rel}"); continue
+        raw = path.read_bytes()
+        actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+        if actual != expected: ERRORS.append(f"Stale offline revision token: {rel}")
+
+def validate_auxiliary():
+    prompts = load(DATA / "contemplative-prompts.json")
+    if not isinstance(prompts, dict): ERRORS.append("contemplative-prompts.json must be an object")
+    else:
+        for key, value in prompts.items():
+            if key.startswith("_"): continue
+            if not isinstance(value, dict) or not isinstance(value.get("questions"), list) or len(value["questions"]) != 3:
+                ERRORS.append(f"Prompt dimension {key} must contain exactly 3 questions")
+    fortune = load(DATA / "data-van-khi.json")
+    if isinstance(fortune, dict) and set(fortune.get("config", {})) != set(fortune.get("advice", {})):
+        ERRORS.append("Vận khí config/advice keys are inconsistent")
+    quotes = load(DATA / "data-danh-ngon.json")
+    if not isinstance(quotes, list): ERRORS.append("data-danh-ngon.json must be an array")
+    else:
+        for i, q in enumerate(quotes):
+            if not isinstance(q, dict) or not all(isinstance(q.get(k), str) and q[k].strip() for k in ("text", "author", "source")):
+                ERRORS.append(f"Quote row {i} needs non-empty text/author/source")
+    archive = DATA / "tac-pham-chua-xac-minh"
+    active = {x.get("id") for x in load(DATA / "data-tac-pham.json") or [] if isinstance(x, dict)}
+    if archive.exists():
+        for path in archive.glob("*.json"):
+            item = load(path)
+            if not isinstance(item, dict) or item.get("reviewStatus") != "needs-source" or item.get("activeInCatalogue") is not False:
+                ERRORS.append(f"Archived record lacks review status: {path.name}")
+            elif item.get("id") in active: ERRORS.append(f"Unverified work remains active: {item.get('id')}")
 
 def main():
-    print_header()
-    
-    all_errors = []
-    all_warnings = []
-
-    # -----------------------------------------------------------------
-    # PHẦN 1: KIỂM TRA TÁC PHẨM
-    # -----------------------------------------------------------------
-    print(f"{C_GOLD}> KIỂM TRA DỮ LIỆU TÁC PHẨM...{C_RESET}")
-    works_errors, works_warnings, works_ids = validate_index_file(
-        WORKS_INDEX, "Tác Phẩm", required_fields=['id', 'title']
-    )
-    detail_errors, detail_warnings = validate_detail_folder(
-        WORKS_DIR, works_ids, "Tác Phẩm"
-    )
-    all_errors.extend(works_errors + detail_errors)
-    all_warnings.extend(works_warnings + detail_warnings)
-
-    # -----------------------------------------------------------------
-    # PHẦN 2: KIỂM TRA TÁC GIẢ
-    # -----------------------------------------------------------------
-    print(f"{C_GOLD}> KIỂM TRA DỮ LIỆU TÁC GIẢ...{C_RESET}")
-    authors_errors, authors_warnings, authors_ids = validate_index_file(
-        AUTHORS_INDEX, "Tác Giả", required_fields=['id', 'title']
-    )
-    detail_errors, detail_warnings = validate_detail_folder(
-        AUTHORS_DIR, authors_ids, "Tác Giả"
-    )
-    all_errors.extend(authors_errors + detail_errors)
-    all_warnings.extend(authors_warnings + detail_warnings)
-
-    # Kiểm tra độ phủ quan hệ tác giả -> tác phẩm.
-    all_warnings.extend(validate_author_work_relations())
-
-    # -----------------------------------------------------------------
-    # PHẦN 3: IN BÁO CÁO TỔNG KẾT
-    # -----------------------------------------------------------------
-    print(f"\n{C_TEAL}====================================================================={C_RESET}")
-    print(f"{C_GOLD}  BÁO CÁO TỔNG KẾT (AUDIT REPORT){C_RESET}")
-    print(f"{C_TEAL}====================================================================={C_RESET}")
-
-    if not all_errors and not all_warnings:
-        print(f"{C_GREEN}[HOÀN HẢO] Mạng lưới tri thức toàn vẹn 100%.{C_RESET}")
-        print(f"  - Mọi file JSON đều hợp lệ.")
-        print(f"  - Mọi Index và Detail đều khớp nhau.")
-        print(f"  - Không có ID trùng lặp hay mồ côi.")
-        print(f"  - Đầy đủ siêu dữ liệu (cam_xuc, tags, era, v.v.)\n")
-        sys.exit(0)
-
-    if all_errors:
-        print(f"{C_RED}[LỖI NGHIÊM TRỌNG] Có {len(all_errors)} lỗi cần sửa ngay:{C_RESET}")
-        for err in all_errors:
-            print(f"  {C_RED}x{C_RESET} {err}")
-        print(f"\n{C_RED}DỮ LIỆU KHÔNG HỢP LỆ. BOT SẼ DỪNG LẠI.{C_RESET}\n")
-
-    if all_warnings:
-        print(f"{C_GOLD}[CẢNH BÁO] Có {len(all_warnings)} vấn đề nhỏ (Không chặn deploy):{C_RESET}")
-        # Chỉ in 20 cảnh báo đầu tiên để tránh làm ngập log
-        for warn in all_warnings[:20]:
-            print(f"  {C_GOLD}!{C_RESET} {warn}")
-        if len(all_warnings) > 20:
-            print(f"  {C_GRAY}... và {len(all_warnings) - 20} cảnh báo khác.{C_RESET}")
-        print(f"\n{C_GRAY}(Bạn nên chạy tool enrich_metadata.py để bổ sung siêu dữ liệu.){C_RESET}\n")
-
-    # Nếu có lỗi nghiêm trọng, thoát với mã 1 để GitHub Actions báo đỏ
-    if all_errors:
-        sys.exit(1)
-    
-    # Nếu chỉ có cảnh báo, vẫn cho phép qua (exit 0)
-    print(f"{C_GREEN}[CHẤP NHẬN] Dữ liệu có cảnh báo nhưng không có lỗi nghiêm trọng. Cho phép deploy.{C_RESET}\n")
-    sys.exit(0)
+    print("Văn Đạo — data integrity validation (read-only)")
+    works, work_ids = catalog("Works", DATA / "data-tac-pham.json", DATA / "tac-pham", ("id", "title", "author", "desc", "loai_hinh"))
+    authors, author_ids = catalog("Authors", DATA / "data-tac-gia.json", DATA / "tac-gia", ("id", "title", "nationality"))
+    theory = load(DATA / "data-ly-thuyet.json")
+    if not isinstance(theory, list): ERRORS.append("data-ly-thuyet.json must be an array"); theory = []
+    for i, row in enumerate(theory):
+        if not isinstance(row, dict) or not row.get("id") or not row.get("title") or not isinstance(row.get("content"), str):
+            ERRORS.append(f"Theory row {i} needs id/title/content")
+    categories = load(DATA / "data-the-loai.json")
+    genres = validate_genres(categories, work_ids, author_ids, theory)
+    validate_manifests(authors, works, genres, theory)
+    validate_offline_versions()
+    validate_auxiliary()
+    print(f"Active records: {len(works)} works, {len(authors)} authors, {len(genres)} genres, {len(theory)} theory volumes")
+    print(f"Errors: {len(ERRORS)} | Warnings: {len(WARNINGS)}")
+    for message in ERRORS: print("ERROR:", message)
+    for message in WARNINGS[:30]: print("WARN:", message)
+    if len(WARNINGS) > 30: print(f"WARN: ... {len(WARNINGS)-30} additional warnings")
+    return 1 if ERRORS else 0
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

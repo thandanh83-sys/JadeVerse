@@ -111,6 +111,8 @@ jobs:
               sys.exit("❌ REGRESSION: js_ai KHÔNG chứa file trong /js/ai/nlp/.")
           if "literary-engine.js" not in ai_files:
               sys.exit("❌ REGRESSION: js_ai KHÔNG chứa literary-engine.js.")
+          if "./data/contemplative-prompts.json" not in static_data["json_data"]:
+              sys.exit("❌ REGRESSION: json_data KHÔNG chứa contemplative-prompts.json.")
 
           if "agents" not in agents_data or not agents_data["agents"]:
               sys.exit("❌ agents-manifest.json rỗng hoặc thiếu key 'agents'.")

@@ -169,7 +169,7 @@ def build_static_assets(agents: List[str]) -> Dict[str, List[str]]:
         "js_ai":          build_js_ai(),              # Đã fix
         "js_agents":      build_js_agents(agents),
         "js_network":     scan_glob("js/network", "*.js"),
-        "json_data":      scan_glob("data", "data-*.json"),
+        "json_data":      sorted(set(scan_glob("data", "data-*.json") + ["./data/contemplative-prompts.json"])),
         "json_manifests": build_json_manifests(),
         "assets":         scan_glob("assets", "*", recursive=True),
     }

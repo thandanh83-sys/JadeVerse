@@ -24,3 +24,9 @@ jobs:
         run: |
           echo "Bắt đầu kiểm tra tính toàn vẹn dữ liệu..."
           python tools/validate_data.py
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run data quality contract tests
+        run: node --test tests/data-quality-contract.test.mjs
