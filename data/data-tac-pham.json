@@ -393,6 +393,11 @@
       "xã hội",
       "cách mạng",
       "nông thôn"
+    ],
+    "sourceReferences": [
+      "https://dt.gov.vn/data/chi-pheo",
+      "https://vnexpress.net/5-cau-do-ve-nhan-vat-chi-pheo-4261024-p9.html",
+      "https://books.google.com/books/about/Ch%C3%AD_Ph%C3%A8o.html?id=Myns0AEACAAJ"
     ]
   },
   {
@@ -927,7 +932,9 @@
     "tags": [
       "trào phúng",
       "tình yêu"
-    ]
+    ],
+    "authorshipStatus": "disputed",
+    "attributionNote": "Tập thơ được phát hiện năm 1964 và tư liệu gắn với tên Xuân Hương. Tuy vậy, tác giả đích thực vẫn là vấn đề học thuật còn tranh luận; có nghiên cứu ủng hộ việc quy tập thơ cho Hồ Xuân Hương nhưng không nên coi đó là kết luận tuyệt đối."
   },
   {
     "id": "loi-ru-cua-me",
