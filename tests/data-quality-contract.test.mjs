@@ -61,7 +61,7 @@ test("source references are explicit absolute web URLs", async () => {
     assert.ok(Array.isArray(row.sourceReferences), row.id);
     assert.equal(new Set(row.sourceReferences).size, row.sourceReferences.length, row.id);
     for (const url of row.sourceReferences) {
-      assert.match(url, /^https?:\/\//, row.id + " source URL");
+      assert.ok(url.startsWith("http://") || url.startsWith("https://"), row.id + " source URL");
     }
   }
 });
@@ -92,7 +92,7 @@ test("genre links resolve only to existing record collections", async () => {
     for (const id of genre.relatedTheory || []) assert.ok(theoryIds.has(id), genre.id + ":" + id);
     if (genre.sourceReferences !== undefined) {
       assert.ok(Array.isArray(genre.sourceReferences) && genre.sourceReferences.length > 0, genre.id);
-      for (const url of genre.sourceReferences) assert.match(url, /^https?:\\/\\//, genre.id + " source URL");
+      for (const url of genre.sourceReferences) assert.ok(url.startsWith("http://") || url.startsWith("https://"), genre.id + " source URL");
     }
   }
   for (const id of ["chieu", "su-thi", "truong-ca", "van-te"]) {
