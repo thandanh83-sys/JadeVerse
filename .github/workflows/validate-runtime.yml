@@ -10,6 +10,7 @@ on:
       - "tests/assistant-runtime.test.mjs"
       - "tests/author-work-routing.test.mjs"
       - "tests/system-question-matrix.test.mjs"
+      - "tests/resilience-security.test.mjs"
       - "data/ai/**"
       - "data/tac-gia/**"
       - ".github/workflows/validate-runtime.yml"
@@ -49,6 +50,8 @@ jobs:
         run: node --experimental-default-type=module --test tests/author-work-routing.test.mjs
       - name: Test diverse question matrix and end-to-end routing
         run: node --experimental-default-type=module --test tests/system-question-matrix.test.mjs
+      - name: Test security and resilience regression cases
+        run: node --experimental-default-type=module --test tests/resilience-security.test.mjs
       - name: Compile native model sources
         run: python -m compileall -q runtime/model
       - name: Check native model CLI
