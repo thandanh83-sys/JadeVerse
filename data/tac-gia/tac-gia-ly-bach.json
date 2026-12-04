@@ -12,5 +12,28 @@
   ],
   "tags": [
     "thiên nhiên"
+  ],
+  "works": [
+    {
+      "id": "tinh-da-tu",
+      "title": "Tĩnh Dạ Tứ",
+      "type": "Thơ ngũ ngôn tứ tuyệt",
+      "recordStatus": "catalogued"
+    },
+    {
+      "title": "Tương tiến tửu",
+      "type": "Thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "title": "Hành lộ nan",
+      "type": "Thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "title": "Hoàng Hạc lâu tống Mạnh Hạo Nhiên chi Quảng Lăng",
+      "type": "Thơ chữ Hán",
+      "recordStatus": "profile-only"
+    }
   ]
 }
