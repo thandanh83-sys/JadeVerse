@@ -368,7 +368,7 @@ export const ContentManager = (() => {
     async function load(item, group, signal) {
         try {
             const detail = await DataHub.getDetail(item.id);
-            return { content: detail.content || detail.description || '' };
+            return { ...detail, content: detail.content || detail.description || '' };
         } catch (err) {
             if (err.name === 'AbortError') console.log(`[CONTENT] Huỷ tải: ${item.id}`);
             throw err;
