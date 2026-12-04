@@ -48,8 +48,9 @@ test("author-work question is classified as a factoid and extracts only the auth
 });
 
 test("unknown long questions are not automatically sent to literary analysis", () => {
-  const parsed = SmartInputParser.parse("Nguyễn Du có những tác phẩm nào được ghi chép trong thư mục?");
-  assert.notEqual(parsed.intent, "analyze");
+  const parsed = SmartInputParser.parse("Xin cho biết thông tin tổng quan về một nhà văn trong lịch sử văn học Việt Nam?");
+  assert.equal(parsed.intent, "search");
+  assert.equal(parsed.isDeepQuery, false);
 });
 
 test("DataHub resolves author-to-work relations without accent-sensitive string matching", () => {
