@@ -56,6 +56,7 @@
 import { escapeHTML } from '../utils.js';
 import { DialogueEngine } from './dialogue-engine.js';
 import { Identity } from './identity.js';
+import { sanitizeHTML } from './html-sanitizer.js';
 
 // =====================================================================
 // PHẦN 1: HẰNG SỐ & HELPER NỘI BỘ
@@ -282,15 +283,22 @@ export const OutputAI = {
         // -----------------------------------------------------------------
         // BƯỚC 3: Format nội dung (HTML vs plain text)
         // -----------------------------------------------------------------
-        const isHtml = /<[a-z][\s\S]*>/i.test(String(answerRaw));
-        const formattedAnswer = isHtml
-            ? String(answerRaw)
-            : escapeHTML(answerRaw).replace(/\n/g, '<br>');
+        const answerText = String(answerRaw);
+        const answerIsHtml = /<[a-z][\s\S]*>/i.test(answerText);
+        const formattedAnswer = answerIsHtml
+            ? sanitizeHTML(answerText)
+            : escapeHTML(answerText).replace(/\n/g, '<br>');
 
-        const detailRaw = result.detail || '';
+        const detailRaw = result.detail == null ? '' : String(result.detail);
+        const detailIsHtml = /<[a-z][\s\S]*>/i.test(detailRaw);
         const formattedDetail = detailRaw
-            ? (isHtml ? String(detailRaw) : escapeHTML(detailRaw).replace(/\n/g, '<br>'))
+            ? (detailIsHtml ? sanitizeHTML(detailRaw) : escapeHTML(detailRaw).replace(/\n/g, '<br>'))
             : '';
+
+        // Dialogue text may contain data derived from user input or retrieved records.
+        const safeIntro = sanitizeHTML(dialogue.intro || '');
+        const safeFollowUp = sanitizeHTML(dialogue.followUp || '');
+        const safeOutro = sanitizeHTML(dialogue.outro || '');
 
         // -----------------------------------------------------------------
         // BƯỚC 4: Meta list (cơ duyên gặp gỡ)
@@ -309,7 +317,7 @@ export const OutputAI = {
 
                 <div class="ask-query">Hỏi: "${escapeHTML(query || '')}"</div>
 
-                ${dialogue.intro ? `<div class="ask-intro">${dialogue.intro}</div>` : ''}
+                ${safeIntro ? `<div class="ask-intro">${safeIntro}</div>` : ''}
 
                 <div class="ask-answer">
                     ${formattedAnswer}
@@ -326,9 +334,9 @@ export const OutputAI = {
 
                 ${metaListHtml}
 
-                ${dialogue.followUp || ''}
+                ${safeFollowUp}
 
-                ${dialogue.outro ? `<div class="ask-outro">${dialogue.outro}</div>` : ''}
+                ${safeOutro ? `<div class="ask-outro">${safeOutro}</div>` : ''}
             </div>
         `;
 
