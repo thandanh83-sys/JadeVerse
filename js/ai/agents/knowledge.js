@@ -144,6 +144,10 @@ export const KnowledgeAgent = {
             const key = normalizeRouteText(title);
             if (seen.has(key)) continue;
             seen.add(key);
+            if (linked) {
+                seen.add(normalizeRouteText(linked.title));
+                (entry.aliases || []).forEach(alias => seen.add(normalizeRouteText(alias)));
+            }
             listed.push(title);
         }
 
