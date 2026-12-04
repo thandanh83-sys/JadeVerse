@@ -88,6 +88,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check syntax of all JavaScript modules
+        shell: bash
+        run: |
+          find js tests runtime -type f \\( -name '*.js' -o -name '*.mjs' \\) -print0 |
+            while IFS= read -r -d '' file; do
+              node --experimental-default-type=module --check "$file"
+            done
       - name: Test local assistant loop
         run: node --test tests/assistant-runtime.test.mjs
       - name: Test author-to-work routing and retrieval
