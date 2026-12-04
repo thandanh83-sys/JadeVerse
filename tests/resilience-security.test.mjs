@@ -1,0 +1,129 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { sanitizeHTML } from "../js/ai/html-sanitizer.js";
+import { MemoryEngine } from "../js/ai/memory-engine.js";
+import { SmartInputParser } from "../js/ai/smart-input-parser.js";
+import { APP_DATA, STATE } from "../js/config.js";
+import { DataHub } from "../js/network/data-hub.js";
+import { MasterAI } from "../js/ai/master.js";
+
+test("HTML sanitizer escapes markup when no browser DOM is available", () => {
+  const dirty = '<script>alert(1)</script><img src=x onerror=alert(2)>';
+  const safe = sanitizeHTML(dirty);
+  assert.ok(!safe.includes("<script"));
+  assert.ok(!safe.includes("<img"));
+  assert.ok(safe.includes("&lt;script&gt;"));
+  assert.ok(safe.includes("&lt;img"));
+});
+
+test("HTML sanitizer safely handles nulls and multiline plain text", () => {
+  assert.equal(sanitizeHTML(null), "");
+  assert.equal(sanitizeHTML("dòng một\ndòng hai"), "dòng một<br>dòng hai");
+});
+
+test("memory engine tolerates malformed persisted JSON", () => {
+  const previous = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem() { return "{not-json"; },
+    setItem() {}
+  };
+  try {
+    assert.deepEqual(MemoryEngine.getData(), { history: [], lessons: [], gaps: [] });
+    assert.equal(MemoryEngine.saveTurn("câu hỏi", { answer: "đáp án", meta: {} }), true);
+  } finally {
+    if (previous === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previous;
+  }
+});
+
+test("memory engine never breaks answering when browser storage is blocked", () => {
+  const previous = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem() { throw new Error("storage blocked"); },
+    setItem() { throw new Error("quota exceeded"); }
+  };
+  try {
+    assert.equal(MemoryEngine.saveTurn("q", { answer: "a", meta: [] }), false);
+    assert.equal(MemoryEngine.learnLesson("topic", "lesson"), false);
+    assert.equal(MemoryEngine.logKnowledgeGap("unknown"), false);
+    assert.deepEqual(MemoryEngine.getData(), { history: [], lessons: [], gaps: [] });
+  } finally {
+    if (previous === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previous;
+  }
+});
+
+test("parser bounds oversized input and accepts non-string input safely", () => {
+  const huge = SmartInputParser.parse("x".repeat(12000));
+  assert.equal(huge.raw.length, 5000);
+  assert.doesNotThrow(() => SmartInputParser.parse({ unexpected: true }));
+  assert.doesNotThrow(() => SmartInputParser.parse(null));
+});
+
+test("DataHub semantic filters tolerate malformed optional fields", () => {
+  const previousWorks = APP_DATA.WORKS_DATA;
+  const previousAuthors = APP_DATA.AUTHOR_DATA;
+  APP_DATA.WORKS_DATA = [
+    { id: "work-string-mood", cam_xuc: "buồn", tags: "chiến tranh" },
+    { id: "work-valid", cam_xuc: ["buồn"], tags: ["chiến tranh"] }
+  ];
+  APP_DATA.AUTHOR_DATA = [
+    { id: "author-string-style", style: "trào phúng" },
+    { id: "author-valid", style: ["trào phúng"] }
+  ];
+  try {
+    assert.deepEqual(DataHub.getWorksByMood("buồn").map(item => item.id), ["work-valid"]);
+    assert.deepEqual(DataHub.getWorksByTag("chiến tranh").map(item => item.id), ["work-valid"]);
+    assert.deepEqual(DataHub.getAuthorsByStyle("trào phúng").map(item => item.id), ["author-valid"]);
+    assert.deepEqual(DataHub.getWorksByGenre(null), []);
+    assert.deepEqual(DataHub.getWorksByMood({}), []);
+  } finally {
+    APP_DATA.WORKS_DATA = previousWorks;
+    APP_DATA.AUTHOR_DATA = previousAuthors;
+    DataHub.clearCache();
+  }
+});
+
+test("DataHub retries a failed detail request instead of caching offline fallback", async () => {
+  const previousWorks = APP_DATA.WORKS_DATA;
+  const previousIndex = STATE.GLOBAL_INDEX;
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  const previousFetch = globalThis.fetch;
+  const work = { id: "retry-work", title: "Tác phẩm thử", desc: "Mô tả tạm", author: "Tác giả" };
+  APP_DATA.WORKS_DATA = [work];
+  STATE.GLOBAL_INDEX = new Map([[work.id, { id: work.id, group: "tinh-hoa", data: work }]]);
+  STATE.GLOBAL_RECORDS = [{ id: work.id, group: "tinh-hoa", data: work }];
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    if (calls === 1) throw new Error("offline");
+    return { ok: true, async json() { return { id: work.id, content: "Nội dung đã tải lại" }; } };
+  };
+  DataHub.clearCache();
+  try {
+    const fallback = await DataHub.getDetail(work.id);
+    assert.equal(fallback.content, "Mô tả tạm");
+    const recovered = await DataHub.getDetail(work.id);
+    assert.equal(recovered.content, "Nội dung đã tải lại");
+    assert.equal(calls, 2);
+  } finally {
+    globalThis.fetch = previousFetch;
+    APP_DATA.WORKS_DATA = previousWorks;
+    STATE.GLOBAL_INDEX = previousIndex;
+    STATE.GLOBAL_RECORDS = previousRecords;
+    DataHub.clearCache();
+  }
+});
+
+test("MasterAI contains internal dispatch failures and returns a stable result shape", async () => {
+  const originalParse = SmartInputParser.parse;
+  SmartInputParser.parse = () => { throw new Error("simulated parser failure"); };
+  try {
+    const result = await MasterAI.dispatch("câu hỏi");
+    assert.equal(result.source, "error");
+    assert.equal(typeof result.answer, "string");
+    assert.deepEqual(result.meta, []);
+  } finally {
+    SmartInputParser.parse = originalParse;
+  }
+});
