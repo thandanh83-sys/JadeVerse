@@ -1,44 +1,35 @@
-name: Normalize Data
+name: Audit Data Structure
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: normalize-data-main
+  group: audit-data-main
   cancel-in-progress: false
 
 jobs:
-  normalize:
+  audit:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
         with:
           ref: main
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
 
-      - name: Normalize JSON structure
+      - name: Check audit tool syntax
+        run: python -m py_compile tools/normalize_all.py tools/validate_data.py
+
+      - name: Run read-only detail structure audit
         run: python tools/normalize_all.py
 
-      - name: Validate normalized data
+      - name: Run read-only data integrity validation
         run: python tools/validate_data.py
-
-      - name: Commit structural repairs when needed
-        run: |
-          if git diff --quiet -- data/tac-pham data/tac-gia; then
-            echo "No structural repairs were needed."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/tac-pham data/tac-gia
-          git commit -m "chore(data): normalize JSON structure"
-          git push origin main
