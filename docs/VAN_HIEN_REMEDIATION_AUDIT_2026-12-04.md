@@ -87,3 +87,42 @@ Bộ kiểm thử mới bao phủ:
 6. Tác giả không có trong dữ liệu phải được báo không tìm thấy, không trả tác phẩm ngẫu nhiên.
 
 CI cần chạy lại sau mỗi thay đổi. Một test pass chỉ xác nhận hành vi được kiểm thử, không chứng minh chất lượng mô hình hoặc toàn bộ ứng dụng đã hoàn thiện.
+
+
+## 7. Ma trận kiểm thử câu hỏi bổ sung
+
+Đã thêm `tests/system-question-matrix.test.mjs` và gắn vào workflow `validate-runtime.yml`.
+
+Phạm vi kiểm thử:
+
+- 10 cách diễn đạt câu hỏi liệt kê tác phẩm của tác giả, gồm câu hỏi trực tiếp, yêu cầu liệt kê, yêu cầu kể tên và cách nói tự nhiên.
+- 8 lớp truy vấn: tìm tác giả, tìm tác giả tác phẩm, tóm tắt, phân tích, so sánh, gợi ý, tìm kiếm đơn và câu hỏi dài chưa rõ intent.
+- Đầu vào rỗng và chỉ có khoảng trắng.
+- DataHub nhận tên có dấu, ID, truy vấn ngược từ tác phẩm; từ chối tên gần giống nhưng không khớp.
+- KnowledgeAgent hợp nhất hồ sơ và danh mục, loại trùng bí danh, tách rõ tác phẩm có bản ghi riêng và tên chỉ có trong hồ sơ.
+- Tác giả không tồn tại phải trả lời không tìm thấy, không được lấy tác phẩm của người khác.
+- MasterAI.dispatch phải định tuyến câu hỏi tác giả → tác phẩm tới KnowledgeAgent, không gọi nhầm LiteratureAgent.
+
+### Lỗi thực tế phát hiện trong lần chạy đầu
+
+1. `handleFactoid()` đọc nhầm biến `parsed` không tồn tại trong scope; sửa thành `parsedInput`.
+2. Parser giữ lại từ đệm trong “Cho tôi biết tác phẩm của Nguyễn Du” và “Tác giả của Chí Phèo”.
+3. Parser giữ cụm “kể tên” và “so sánh” trong core keyword.
+4. Parser xóa cụm “bài thơ” khỏi truy vấn gợi ý, làm mất ràng buộc thể loại.
+5. Câu mở đầu “Xin cho biết” chưa được chuẩn hóa.
+6. Kiểm thử dispatcher cần cô lập MemoryEngine vì môi trường CI Node không có `localStorage`; đây là điều chỉnh harness, không thay đổi hành vi lưu trữ trên trình duyệt.
+
+Các lỗi parser và routing nói trên đã được sửa; bộ kiểm thử mới chạy thành công.
+
+### Kết quả CI tại commit `a738940a232de5a91ee98f73ced0d6c0bf53a6c0`
+
+- Runtime checks: **success**.
+- Data validation: **success**.
+- GitHub Pages deployment: **success**.
+
+Đường dẫn kiểm tra:
+- https://github.com/thandanh83-sys/van_hien/actions/runs/47329971589
+- https://github.com/thandanh83-sys/van_hien/actions/runs/47329971519
+- https://github.com/thandanh83-sys/van_hien/actions/runs/47329971517
+
+Lưu ý: đây là kiểm thử logic parser, DataHub, KnowledgeAgent và đường dispatch có fixture/mock có kiểm soát. Chưa phải kiểm thử end-to-end trên trình duyệt thật, chưa đánh giá chất lượng mô hình sinh, và không chứng minh dữ liệu toàn bộ thư viện văn học đã đúng/đủ.
