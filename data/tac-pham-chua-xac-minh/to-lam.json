@@ -15,5 +15,8 @@
     "gia đình",
     "văn hóa",
     "xã hội"
-  ]
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa tìm được căn cứ thư mục đáng tin cậy cho nhan đề và mô tả đang gán cho Tô Hoài; cần có ấn bản hoặc nguồn xuất bản để xác nhận."
 }

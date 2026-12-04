@@ -458,28 +458,6 @@
     ]
   },
   {
-    "id": "cay-lua-con-dao",
-    "title": "Cây Lúa Còn Dao",
-    "author": "Nguyễn Bính",
-    "desc": "Sự gắn bó giữa con người và đồng quê Việt Nam.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ Mới"
-    ],
-    "era": "1940",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "bi tráng",
-      "trữ tình"
-    ],
-    "tags": [
-      "tình yêu",
-      "nông thôn",
-      "văn hóa",
-      "gia đình"
-    ]
-  },
-  {
     "id": "cay-tre-tram-dot",
     "title": "Cây Tre Trăm Đốt",
     "author": "Dân gian",
@@ -1748,24 +1726,6 @@
     ]
   },
   {
-    "id": "thoi-xa",
-    "title": "Thỏi Xà",
-    "author": "Dân gian",
-    "desc": "Sự tích về loài rắn và bài học về lòng tham.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Cổ tích"
-    ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
-    "tags": [
-      "ngụ ngôn",
-      "gia đình",
-      "văn hóa",
-      "cổ tích"
-    ]
-  },
-  {
     "id": "truyen-thuyet-den-hung",
     "title": "Truyền Thuyết Đền Hùng",
     "author": "Dân gian",
@@ -1884,25 +1844,6 @@
     ],
     "tags": [
       "ngụ ngôn",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "trai-tim-dung-cam",
-    "title": "Trái Tim Dũng Cảm",
-    "author": "Ernest Hemingway",
-    "desc": "Câu chuyện về lòng dũng cảm của người lính trong chiến tranh.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1925",
-    "script": "Tiếng Anh",
-    "cam_xuc": [
-      "bi thương"
-    ],
-    "tags": [
-      "chiến tranh",
       "gia đình"
     ]
   },
@@ -2094,24 +2035,6 @@
       "nông thôn",
       "gia đình",
       "phụ nữ"
-    ]
-  },
-  {
-    "id": "to-lam",
-    "title": "Tố Lam",
-    "author": "Tô Hoài",
-    "desc": "Cuộc sống lao động của người dân miền núi Tây Bắc.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Tiểu thuyết"
-    ],
-    "era": "1960",
-    "script": "Quốc ngữ",
-    "tags": [
-      "thiên nhiên",
-      "gia đình",
-      "văn hóa",
-      "xã hội"
     ]
   },
   {

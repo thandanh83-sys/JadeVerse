@@ -19,5 +19,8 @@
     "nông thôn",
     "văn hóa",
     "gia đình"
-  ]
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Hồ sơ tự ghi rằng tên có thể là dị bản hoặc tên gọi khác nhưng không xác định được văn bản, tuyển tập hay nguồn thư mục. Không đủ căn cứ để hiển thị như tác phẩm đã xác minh."
 }

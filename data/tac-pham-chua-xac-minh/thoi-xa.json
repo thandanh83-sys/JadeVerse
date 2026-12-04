@@ -15,5 +15,8 @@
     "gia đình",
     "văn hóa",
     "cổ tích"
-  ]
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Hồ sơ tự mô tả đây có thể là dị bản hoặc truyền thuyết nhưng không xác định được nguồn truyện, địa phương lưu truyền hay văn bản đối chiếu."
 }
