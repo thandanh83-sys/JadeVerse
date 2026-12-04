@@ -300,7 +300,7 @@ async function handleFactoid(parsedInput) {
     // 5.1. Phân loại câu hỏi
     // -----------------------------------------------------------------
     try {
-        if (parsed.intent === 'list-author-works') {
+        if (parsedInput.intent === 'list-author-works') {
             result = await AgentMap['knowledge'].listAuthorWorks(keyword);
         } else if (norm.includes('ai viet') || norm.includes('tac gia') || norm.includes('cua ai')) {
             result = await AgentMap['literature'].findAuthor(keyword);
