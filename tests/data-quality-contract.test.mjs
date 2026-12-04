@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { DICTIONARY_GROUPS } from "../js/ai/core.js";
 
 const json = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
 const normalize = value => String(value ?? "").normalize("NFD")
@@ -98,6 +99,41 @@ test("genre links resolve only to existing record collections", async () => {
   for (const id of ["chieu", "su-thi", "truong-ca", "van-te"]) {
     const item = genres.find(genre => genre.id === id);
     assert.ok(item?.sourceReferences?.length, "new genre must have sources: " + id);
+  }
+});
+
+
+test("every on-disk dictionary group is searchable through the RAM dictionary index", async () => {
+  const [symbols, allusions] = await Promise.all([
+    json("data/tu-dien/symbols.json"),
+    json("data/tu-dien/dien-tich.json")
+  ]);
+  for (const key of Object.keys(symbols)) {
+    assert.ok(DICTIONARY_GROUPS[key], "symbols.json group is not indexed: " + key);
+  }
+  for (const key of Object.keys(allusions)) {
+    assert.ok(DICTIONARY_GROUPS[key], "dien-tich.json group is not indexed: " + key);
+  }
+  assert.ok(DICTIONARY_GROUPS.hanViet, "Hán Việt must remain registered for the IndexedDB lookup path");
+  assert.equal(new Set(Object.keys(DICTIONARY_GROUPS)).size, Object.keys(DICTIONARY_GROUPS).length);
+});
+
+async function listJsonFiles(directory) {
+  const entries = await readdir(new URL("../" + directory + "/", import.meta.url), { withFileTypes: true });
+  const nested = await Promise.all(entries.map(async entry => {
+    const child = directory + "/" + entry.name;
+    if (entry.isDirectory()) return listJsonFiles(child);
+    return entry.isFile() && entry.name.endsWith(".json") ? [child] : [];
+  }));
+  return nested.flat();
+}
+
+test("all JSON files in the data tree parse successfully", async () => {
+  const paths = await listJsonFiles("data");
+  assert.ok(paths.length > 0, "data tree should contain JSON files");
+  for (const path of paths) {
+    const content = await readFile(new URL("../" + path, import.meta.url), "utf8");
+    assert.doesNotThrow(() => JSON.parse(content), path);
   }
 });
 
