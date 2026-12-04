@@ -613,6 +613,11 @@
       "nông thôn",
       "xã hội",
       "cách mạng"
+    ],
+    "era": "THẾ KỶ XX",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-tho-luu-quang-vu-1948-1988/",
+      "https://luutru.gov.vn/cong-bo-gioi-thieu-tai-lieu/doi-net-ve-cuoc-doi-va-tac-pham-cua-nha-viet-kich-luu-quang-vu.htm"
     ]
   },
   {
@@ -1085,6 +1090,10 @@
       "chiến tranh",
       "nông thôn",
       "cách mạng"
+    ],
+    "era": "THẾ KỶ XX–XXI",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/nha-tho-pham-tien-duat-1941-2007/"
     ]
   },
   {
@@ -1102,6 +1111,10 @@
       "chiến tranh",
       "nông thôn",
       "cách mạng"
+    ],
+    "era": "THẾ KỶ XX",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-tho-quang-dung-1921-1988/"
     ]
   },
   {
@@ -1447,6 +1460,10 @@
       "thiên nhiên",
       "cách mạng",
       "nông thôn"
+    ],
+    "era": "THẾ KỶ XX–XXI",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-2-giai-thuong-nha-nuoc/nha-tho-y-phuong-1948-2022/"
     ]
   }
 ]
