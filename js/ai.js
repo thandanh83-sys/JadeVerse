@@ -151,40 +151,11 @@ export const AI_PHILOSOPHY = Object.freeze({
 });
 
 // =====================================================================
-// GHI CHÚ CHO NGƯỜI BẢO TRÌ
-// =====================================================================
 /**
- * SAU KHI DÙNG ai.js v5.0.0, CÁC FILE SAU CẦN ĐƯỢC CẬP NHẬT:
- *
- * 1. js/main.js
- *    - Đã sửa trong bản v7.0.0 (import KhucTanThuongAgent + GoiMoAgent)
- *
- * 2. js/ai/agents/analysis.js
- *    - Cần sửa: import KhucTanThuongAgent + GoiMoAgent
- *               thay PraiserAgent + CriticAgent
- *
- * 3. js/ai/master.js
- *    - Cần sửa: AgentMap['praiser'] → AgentMap['khuc-tan-thuong']
- *               AgentMap['critic']  → AgentMap['goi-mo']
- *
- * 4. js/ai/nlp/intent-definitions.js
- *    - Cần sửa: agent 'praiser' → 'khuc-tan-thuong'
- *               agent 'critic'  → 'goi-mo'
- *               (hoặc đổi key 'criticize-work' → 'open-depth')
- *
- * 5. js/ai/nlp/language-signals.js
- *    - Cần sửa: 'criticize' → 'open-depth' (nếu đổi key)
- *
- * 6. js/audit.js
- *    - Cần sửa: test case 'criticize-work' → 'open-depth'
- *
- * 7. Xóa 2 files cũ:
- *    - js/ai/agents/praiser.js
- *    - js/ai/agents/critic.js
- *
- * 8. Chạy: python tools/update_manifests.py
- *
- * 9. Tăng CACHE_VERSION trong sw.js: v14.2.0 → v15.0.0
- *
- * =====================================================================
+ * Ghi chú bảo trì:
+ * - Agent được đăng ký tập trung tại ./ai/agents/index.js.
+ * - MasterAI.parseIntent() là đường định tuyến sản xuất; InputAI được giữ
+ *   cho tương thích và chẩn đoán.
+ * - Khi sửa mã được precache, đồng bộ CACHE_VERSION trong sw.js với URL
+ *   đăng ký Service Worker trong index.html rồi chạy lại CI.
  */
