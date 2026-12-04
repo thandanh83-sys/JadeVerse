@@ -192,7 +192,7 @@ const difficultyMatrix = [
       "Phân tích các chi tiết có thể kiểm chứng trong văn bản, phân biệt điều tác phẩm trực tiếp khẳng định với cách diễn giải của người đọc.",
       "Phân tích nghịch lý giữa khát vọng sống lương thiện và cơ chế xã hội đẩy nhân vật vào tha hóa; đánh giá vai trò của diễn biến tâm lý.",
       "Phân tích sự tương tác giữa ngôn ngữ nhân vật, giọng kể và khoảng cách trần thuật trong việc tạo nên sắc thái mỉa mai và xót thương.",
-      "So sánh hình tượng nhân vật với chủ đề tác phẩm, đồng thời chỉ ra giới hạn của một cách đọc chỉ dựa trên hoàn cảnh lịch sử.",
+      "Phân tích hình tượng nhân vật trong quan hệ với chủ đề tác phẩm, đồng thời chỉ ra giới hạn của một cách đọc chỉ dựa trên hoàn cảnh lịch sử.",
       "Phân tích cách hình thức thể loại chi phối nhịp kể, tổ chức thời gian và khả năng biểu đạt xung đột nội tâm.",
       "Tách luận điểm, dẫn chứng và suy luận khi đánh giá giá trị nhân đạo; không dùng nhận định khái quát thay cho chứng cứ văn bản.",
       "Đánh giá nhiều cách diễn giải có thể có về một chi tiết nghệ thuật, chỉ ra cách nào được văn bản hỗ trợ tốt hơn và vì sao.",
