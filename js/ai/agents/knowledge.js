@@ -102,30 +102,74 @@ export const KnowledgeAgent = {
     async listAuthorWorks(input) {
         const target = DataHub.resolveIdFromQuery(input);
         let authorId = target?.id;
-        
+
         if (target && target.group === 'tinh-hoa') {
-            const graph = DataHub.getGraph(target.id);
-            if (graph && graph.author) authorId = graph.author.id;
+            const work = DataHub.getMetadata(target.id)?.data;
+            const authorTarget = work?.author ? DataHub.resolveIdFromQuery(work.author) : null;
+            authorId = authorTarget?.group === 'ky-tai' ? authorTarget.id : null;
         }
 
         const meta = DataHub.getMetadata(authorId);
         if (!meta || meta.group !== 'ky-tai') {
-            return { answer: `Không tìm thấy tác giả "${input}".`, source: 'knowledge' };
+            return { answer: `Không tìm thấy tác giả "${input}".`, source: 'knowledge', meta: [] };
         }
 
-        const graph = DataHub.getGraph(authorId);
-        const works = graph ? graph.works : [];
-        const authorName = meta.data.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-
-        if (works.length === 0) {
-            return { answer: `Chưa có tác phẩm nào của ${authorName} trong hệ thống.`, source: 'knowledge' };
+        const authorName = meta.data.title.replace(/^Chân Dung Tác Giả:\\s*/i, '').trim();
+        const linkedWorks = DataHub.getWorksByAuthor(authorId);
+        let detail = {};
+        try {
+            detail = await DataHub.getDetail(authorId);
+        } catch (error) {
+            console.warn('[KNOWLEDGE] Không tải được hồ sơ tác giả:', error);
         }
 
+        const profileWorks = Array.isArray(detail?.works) ? detail.works : [];
+        const listed = [];
+        const seen = new Set();
+
+        for (const item of profileWorks) {
+            const entry = typeof item === 'string' ? { title: item } : item;
+            if (!entry || typeof entry.title !== 'string' || !entry.title.trim()) continue;
+
+            const linked = (entry.id && linkedWorks.find(work => work.id === entry.id))
+                || linkedWorks.find(work =>
+                    normalizeRouteText(work.title) === normalizeRouteText(entry.title)
+                    || (Array.isArray(entry.aliases) && entry.aliases.some(alias =>
+                        normalizeRouteText(alias) === normalizeRouteText(work.title)
+                    ))
+                );
+            const title = linked && normalizeRouteText(linked.title) !== normalizeRouteText(entry.title)
+                ? `${linked.title} (${entry.title})`
+                : (linked?.title || entry.title.trim());
+            const key = normalizeRouteText(title);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            listed.push(title);
+        }
+
+        for (const work of linkedWorks) {
+            const key = normalizeRouteText(work.title);
+            if (!seen.has(key)) {
+                seen.add(key);
+                listed.push(work.title);
+            }
+        }
+
+        if (listed.length === 0) {
+            return {
+                answer: `Chưa có tác phẩm nào của ${authorName} được ghi nhận trong dữ liệu hiện tại.`,
+                detail: 'Không có bản ghi tác phẩm liên kết hoặc danh mục tác phẩm trong hồ sơ tác giả.',
+                source: 'knowledge',
+                meta: []
+            };
+        }
+
+        const profileOnlyCount = Math.max(0, listed.length - linkedWorks.length);
         return {
-            answer: `Tác giả ${authorName} có ${works.length} tác phẩm:`,
-            detail: 'Nhấn vào từng tác phẩm để xem chi tiết.',
+            answer: `Theo hồ sơ và danh mục hiện có, các tác phẩm được ghi nhận của ${authorName}: ${listed.join('; ')}.`,
+            detail: `${linkedWorks.length} tác phẩm có bản ghi riêng trong danh mục; ${profileOnlyCount} tên tác phẩm chỉ được nêu trong hồ sơ tác giả. Đây không phải xác nhận rằng danh sách đã bao quát toàn bộ sự nghiệp sáng tác.`,
             source: 'knowledge',
-            meta: works
+            meta: linkedWorks
         };
     },
 
