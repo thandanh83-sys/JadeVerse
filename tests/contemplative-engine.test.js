@@ -18,10 +18,7 @@
  */
 
 import { describe, it } from 'node:test';
-import { expect } from       })
-    }
-}));
-
+import { expect } from './assertions.mjs';
 import { ContemplativeEngine } from '../js/ai/contemplative-engine.js';
 
 // =====================================================================
