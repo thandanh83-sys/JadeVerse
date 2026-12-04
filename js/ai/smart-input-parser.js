@@ -36,8 +36,10 @@ const SEMANTIC_DICTIONARY = {
     // Truy vấn quan hệ tác giả -> tác phẩm phải được xử lý xác định, không chạy pipeline phân tích.
     'list-author-works': [
       'co nhung tac pham gi', 'co nhung tac pham nao',
-      'nhung tac pham cua', 'liet ke tac pham', 'tac pham nao cua',
-      'viet nhung tac pham gi', 'viet nhung gi'
+      'cac tac pham cua', 'nhung tac pham cua', 'tac pham cua',
+      'liet ke tac pham', 'tac pham nao cua',
+      'sang tac nhung tac pham nao', 'viet nhung tac pham nao',
+      'viet nhung tac pham gi', 'sang tac nhung gi', 'viet nhung gi'
     ],
     // Factoid: Trả lời ngắn gọn, chính xác (KHÔNG chạy Pipeline)
     'factoid': [
@@ -105,8 +107,9 @@ export const SmartInputParser = {
     const stopWords = [
       'co nhung tac pham gi', 'co nhung tac pham nao',
       'liet ke tac pham cua', 'liet ke tac pham',
-      'nhung tac pham cua', 'tac pham nao cua',
-      'viet nhung tac pham gi', 'viet nhung gi',
+      'cac tac pham cua', 'nhung tac pham cua', 'tac pham nao cua', 'tac pham cua',
+      'sang tac nhung tac pham nao', 'viet nhung tac pham nao',
+      'viet nhung tac pham gi', 'sang tac nhung gi', 'viet nhung gi',
       'phan tich', 'cam nhan', 'tim giup', 'co bai nao', 've', 'cua', 'tac pham',
       'bai tho', 'goi y', 'hay', 'cho toi', 'ai viet', 'tac gia cua', 'cua ai',
       'tom tat', 'noi dung chinh', 'la gi', 'la ai', 'giup toi', 'hay la',
