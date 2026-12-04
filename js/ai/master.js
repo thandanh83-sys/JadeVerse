@@ -450,7 +450,7 @@ async function internalHandle(rawQuery) {
 // =====================================================================
 // PHẦN 7: PUBLIC API — MASTER AI
 // =====================================================================
-let activeRequestId = 0;
+const requestVersions = new WeakMap();
 
 export const MasterAI = {
     // ---- Phiên bản ----
@@ -495,13 +495,20 @@ export const MasterAI = {
      * @returns {Promise<{ type: string }>}
      */
     async processQuery(inputElement, container) {
-        const requestId = ++activeRequestId;
         if (!inputElement || typeof inputElement.value !== 'string') {
             return { type: 'empty' };
         }
 
         const text = inputElement.value.trim();
         if (!text) return { type: 'empty' };
+
+        // Track requests per output container. A request in the encyclopedia
+        // must not cancel a separate request in the main search panel.
+        const canTrackRequest = container && typeof container === 'object';
+        const requestId = canTrackRequest
+            ? (requestVersions.get(container) || 0) + 1
+            : 0;
+        if (canTrackRequest) requestVersions.set(container, requestId);
 
         // Hiển thị loading
         if (container) {
@@ -515,7 +522,7 @@ export const MasterAI = {
         // Xử lý
         const result = await this.dispatch(text);
         // Ignore stale responses when a newer question has already started.
-        if (requestId !== activeRequestId) return { type: 'superseded' };
+        if (canTrackRequest && requestVersions.get(container) !== requestId) return { type: 'superseded' };
 
         // Render kết quả
         if (container) {
