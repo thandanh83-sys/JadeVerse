@@ -139,8 +139,8 @@
   {
     "id": "buoc-duong-cung",
     "title": "Bước Đường Cùng",
-    "author": "Nguyên Hồng",
-    "desc": "Hành trình đấu tranh của người nông dân chống áp bức.",
+    "author": "Nguyễn Công Hoan",
+    "desc": "Tiểu thuyết hiện thực phê phán xuất bản năm 1938, phản ánh thân phận người nông dân trước áp bức của địa chủ và cường hào.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
       "Tiểu thuyết"
@@ -796,10 +796,10 @@
     ]
   },
   {
-    "id": "hoi-cho",
-    "title": "Hội Chợ",
+    "id": "duyen-so",
+    "title": "Duyên Số",
     "author": "Thạch Lam",
-    "desc": "Không gian nhộn nhịp của phiên chợ quê và tâm hồn người.",
+    "desc": "Truyện ngắn đặt cuộc trò chuyện về tình yêu, hôn nhân và duyên số vào trung tâm câu chuyện.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
       "Truyện ngắn"
@@ -1999,13 +1999,13 @@
   {
     "id": "tinh-nghia-thay-tro",
     "title": "Tình Nghĩa Thầy Trò",
-    "author": "Tô Hoài",
-    "desc": "Câu chuyện cảm động về tình cảm thầy trò nơi thôn dã.",
+    "author": "Nhiều tác giả",
+    "desc": "Tuyển tập gồm nhiều truyện ngắn khai thác tình cảm thầy trò và truyền thống tôn sư trọng đạo.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
-      "Truyện ngắn"
+      "Tuyển tập truyện ngắn"
     ],
-    "era": "1950",
+    "era": "Không rõ",
     "script": "Quốc ngữ",
     "cam_xuc": [
       "triết lý"
