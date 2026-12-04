@@ -173,3 +173,37 @@ test("render helpers escape untrusted contemplative prompt content", () => {
   assert.ok(html.includes("&lt;script&gt;"));
   assert.ok(html.includes("&lt;img"));
 });
+
+test("DataHub entity lookup treats invalid field selectors as a full-record request", async () => {
+  const previousIndex = STATE.GLOBAL_INDEX;
+  const work = { id: "entity-fields", title: "Bản ghi kiểm thử" };
+  STATE.GLOBAL_INDEX = new Map([[work.id, { id: work.id, group: "tinh-hoa", data: work }]]);
+  DataHub.clearCache();
+  try {
+    assert.equal(await DataHub.getEntity(work.id, null), work);
+    assert.equal(await DataHub.getEntity(work.id, "title"), work);
+  } finally {
+    STATE.GLOBAL_INDEX = previousIndex;
+    DataHub.clearCache();
+  }
+});
+
+test("memory resolves a recent entity pronoun without crashing on old records", () => {
+  const previous = globalThis.localStorage;
+  let saved = JSON.stringify({
+    history: [{ query: "Truyện Kiều là gì?", entities: ["truyen-kieu"] }, null],
+    lessons: [],
+    gaps: []
+  });
+  globalThis.localStorage = {
+    getItem() { return saved; },
+    setItem(_key, value) { saved = value; }
+  };
+  try {
+    assert.equal(MemoryEngine.resolveContext("noi dung do")?.targetEntity, "truyen-kieu");
+    assert.equal(MemoryEngine.resolveContext("câu hỏi mới"), null);
+  } finally {
+    if (previous === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previous;
+  }
+});
