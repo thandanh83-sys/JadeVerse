@@ -48,6 +48,7 @@
 // PHẦN 1: IMPORTS
 // =====================================================================
 import { SmartInputParser } from './smart-input-parser.js';
+import { EntityExtractor } from './nlp/entity-extractor.js';
 import { AgentMap, AgentRegistry } from './agents/index.js';
 import { MemoryEngine } from './memory-engine.js';
 import { Identity } from './identity.js';
@@ -361,6 +362,20 @@ async function internalHandle(rawQuery) {
     // BƯỚC 1: Phân tích input
     // -----------------------------------------------------------------
     const parsed = SmartInputParser.parse(safeQuery);
+
+    // Resolve references such as "tác phẩm này" against the previous turn.
+    // SmartInputParser remains the single production intent classifier; memory
+    // only supplies the missing entity name to the selected handler.
+    const context = MemoryEngine.resolveContext(parsed.normalized);
+    if (context && context.targetEntity) {
+        const resolvedEntity = EntityExtractor.resolveEntity(context.targetEntity);
+        if (resolvedEntity) {
+            parsed.coreKeyword = resolvedEntity.name;
+            parsed.resolvedEntity = resolvedEntity;
+            debugLog('Resolved conversational entity:', resolvedEntity);
+        }
+    }
+
     debugLog('Parsed Input:', parsed);
 
     // -----------------------------------------------------------------
