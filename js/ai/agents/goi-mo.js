@@ -45,6 +45,25 @@
 import { LiteraryEngine } from '../literary-engine.js';
 import { escapeHTML } from '../../utils.js';
 
+function normalizeEvidenceText(value) {
+    return String(value ?? '')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&#x27;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&amp;/gi, '&')
+        .normalize('NFC')
+        .toLowerCase()
+        .replace(/[ \t\r\n]+/g, ' ')
+        .trim();
+}
+
+function normalizeEvidenceQuote(value) {
+    return normalizeEvidenceText(value)
+        .replace(/^["“”'‘’]+|["“”'‘’]+$/g, '')
+        .trim();
+}
+
 // ==========================================================
 // PHẦN 1: AGENT CHÍNH
 // ==========================================================
@@ -248,40 +267,48 @@ export const GoiMoAgent = {
         }
 
         // -----------------------------------------------------------------
-        // RULE 2: Phải có trích dẫn cụ thể
+        // RULE 2: Mọi trích dẫn phải được đối chiếu với văn bản gốc
         // -----------------------------------------------------------------
-        const hasQuote = /\*\*[^*]+\*\*|"[^"]{3,}"/.test(commentary);
-        if (!hasQuote) {
+        const normalizedOriginal = normalizeEvidenceText(originalText);
+        const quoteMatches = [...commentary.matchAll(/[*][*]([^*]+)[*][*]|"([^"]{3,})"/g)];
+        const verifiedQuote = quoteMatches
+            .map(match => normalizeEvidenceQuote(match[1] || match[2]))
+            .find(quote => quote && normalizedOriginal.includes(quote));
+
+        if (verifiedQuote) {
+            return { valid: true, commentary };
+        }
+
+        // -----------------------------------------------------------------
+        // RULE 3: Không có trích dẫn thì chỉ tự chèn câu trung tâm đã xác minh
+        // -----------------------------------------------------------------
+        if (quoteMatches.length === 0) {
             const safeCoreLine = coreLine ? escapeHTML(coreLine) : '';
-            const injected = safeCoreLine
-                ? commentary + ` Nhìn lại câu **"${safeCoreLine}"**, ta tự hỏi...`
-                : commentary + ' (Lưu ý: lời gợi mở cần gắn với câu thơ cụ thể.)';
+            const normalizedCoreLine = normalizeEvidenceQuote(safeCoreLine);
+            if (normalizedOriginal && normalizedCoreLine && normalizedOriginal.includes(normalizedCoreLine)) {
+                return {
+                    valid: true,
+                    commentary: commentary + ` Nhìn lại câu **"${safeCoreLine}"**, ta tự hỏi...`,
+                    reason: 'quote_injected'
+                };
+            }
             return {
-                valid: true,
-                commentary: injected,
-                reason: 'quote_injected'
+                valid: false,
+                commentary: 'Ta chưa thể xác nhận câu thơ trung tâm trong văn bản gốc, nên sẽ không dùng câu đó làm dẫn chứng. Mời Bạn kiểm tra lại văn bản.',
+                reason: 'missing_source_evidence'
             };
         }
 
-        // -----------------------------------------------------------------
-        // RULE 3: Trích dẫn phải nằm trong văn bản gốc
-        // -----------------------------------------------------------------
-        const quoteMatch = commentary.match(/\*\*([^*]+)\*\*|"([^"]{3,})"/);
-        if (quoteMatch) {
-            const quote = quoteMatch[1] || quoteMatch[2];
-            const normalizedOriginal = originalText.toLowerCase().replace(/\s+/g, ' ');
-            const normalizedQuote = quote.toLowerCase().replace(/\s+/g, ' ');
-            if (normalizedOriginal && !normalizedOriginal.includes(normalizedQuote)) {
-                console.warn(
-                    `[GOI-MO] Trích dẫn "${quote}" không khớp văn bản gốc.`
-                );
-            }
-        }
+        // Có trích dẫn nhưng không có trích dẫn nào khớp nguồn: từ chối.
+        return {
+            valid: false,
+            commentary: 'Ta chưa thể xác nhận câu trích dẫn trong văn bản gốc, nên không dùng nó làm căn cứ. Mời Bạn kiểm tra lại đoạn văn bản.',
+            reason: 'quote_not_in_source'
+        };
 
         // -----------------------------------------------------------------
-        // PASS
+        // END VALIDATION
         // -----------------------------------------------------------------
-        return { valid: true, commentary };
     },
 
     // =================================================================
@@ -521,10 +548,8 @@ export const GoiMoAgent = {
  * Được đọc bởi AgentRegistry trong index.js để tự động đăng ký.
  * Key 'goi-mo' THAY THẾ hoàn toàn 'critic' cũ.
  *
- * LƯU Ý: Các file sau cần được cập nhật để dùng key mới:
- * - js/ai/master.js (dòng `AgentMap['critic']`)
- * - js/ai/agents/fortune.js (dòng `CriticAgent`)
- * - js/ai/agents/analysis.js (dòng `CriticAgent`)
+ * AgentRegistry và các bộ điều phối tiêu thụ metadata qua key 'goi-mo'.
+ * Khi thay đổi key hoặc method, cần cập nhật capability và các consumer tương ứng.
  */
 GoiMoAgent.agentInfo = {
     // ---- Định danh ----
