@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { APP_DATA, STATE } from "../js/config.js";
 import { DataHub } from "../js/network/data-hub.js";
 import { KnowledgeAgent } from "../js/ai/agents/knowledge.js";
@@ -281,6 +281,63 @@ test("restored author profiles expose their catalogue works in both lookup and n
     globalThis.fetch = previousFetch;
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
+    APP_DATA.AUTHOR_DATA = previousAuthors;
+    APP_DATA.WORKS_DATA = previousWorks;
+    STATE.GLOBAL_INDEX = previousIndex;
+    STATE.GLOBAL_RECORDS = previousRecords;
+    DataHub.clearCache();
+  }
+});
+
+test("all author/work index records have detail files and reciprocal graph links", async () => {
+  const [authors, works, authorFiles, workFiles] = await Promise.all([
+    readJson("../data/data-tac-gia.json"),
+    readJson("../data/data-tac-pham.json"),
+    readdir(new URL("../data/tac-gia/", import.meta.url)),
+    readdir(new URL("../data/tac-pham/", import.meta.url))
+  ]);
+  const authorFileIds = new Set(authorFiles.filter(name => name.endsWith(".json")).map(name => name.slice(0, -5)));
+  const workFileIds = new Set(workFiles.filter(name => name.endsWith(".json")).map(name => name.slice(0, -5)));
+  assert.deepEqual([...new Set(authors.map(item => item.id))].filter(id => !authorFileIds.has(id)), []);
+  assert.deepEqual([...new Set(works.map(item => item.id))].filter(id => !workFileIds.has(id)), []);
+  assert.deepEqual([...authorFileIds].filter(id => !authors.some(item => item.id === id)), []);
+  assert.deepEqual([...workFileIds].filter(id => !works.some(item => item.id === id)), []);
+
+  const previousAuthors = APP_DATA.AUTHOR_DATA;
+  const previousWorks = APP_DATA.WORKS_DATA;
+  const previousIndex = STATE.GLOBAL_INDEX;
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  APP_DATA.AUTHOR_DATA = authors;
+  APP_DATA.WORKS_DATA = works;
+  STATE.GLOBAL_INDEX = new Map();
+  STATE.GLOBAL_RECORDS = [
+    ...authors.map(data => ({ id: data.id, group: "ky-tai", data })),
+    ...works.map(data => ({ id: data.id, group: "tinh-hoa", data }))
+  ];
+  for (const record of STATE.GLOBAL_RECORDS) {
+    if (!STATE.GLOBAL_INDEX.has(record.id)) STATE.GLOBAL_INDEX.set(record.id, record);
+  }
+  DataHub.clearCache();
+
+  try {
+    const authorByName = new Map(authors.map(author => [
+      normalize((author.title || "").replace(/^Chân Dung Tác Giả:\\s*/i, "")),
+      author
+    ]));
+    for (const author of authors) {
+      const authorName = normalize((author.title || "").replace(/^Chân Dung Tác Giả:\\s*/i, ""));
+      const expected = works.filter(work => normalize(work.author) === authorName).map(work => work.id).sort();
+      const graph = DataHub.getGraph(author.id);
+      const actual = (graph?.works || []).map(work => work.id).sort();
+      assert.deepEqual(actual, expected, `author graph mismatch: ${author.title}`);
+    }
+
+    for (const work of works) {
+      const expectedAuthor = authorByName.get(normalize(work.author));
+      const graph = DataHub.getGraph(work.id);
+      assert.equal(graph?.author?.id || null, expectedAuthor?.id || null, `work graph mismatch: ${work.title}`);
+    }
+  } finally {
     APP_DATA.AUTHOR_DATA = previousAuthors;
     APP_DATA.WORKS_DATA = previousWorks;
     STATE.GLOBAL_INDEX = previousIndex;
