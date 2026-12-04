@@ -212,3 +212,79 @@ test("Lý Bạch's orphaned poem is indexed and navigable from the author profil
     DataHub.clearCache();
   }
 });
+
+test("restored author profiles expose their catalogue works in both lookup and navigation", async () => {
+  const [authors, works, lyCongUan, nguyenTuan, nguyenKhoaDiem] = await Promise.all([
+    readJson("../data/data-tac-gia.json"),
+    readJson("../data/data-tac-pham.json"),
+    readJson("../data/tac-gia/tac-gia-ly-cong-uan.json"),
+    readJson("../data/tac-gia/tac-gia-nguyen-tuan.json"),
+    readJson("../data/tac-gia/tac-gia-nguyen-khoa-diem.json")
+  ]);
+  const previousAuthors = APP_DATA.AUTHOR_DATA;
+  const previousWorks = APP_DATA.WORKS_DATA;
+  const previousIndex = STATE.GLOBAL_INDEX;
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  const previousFetch = globalThis.fetch;
+  const previousDocument = globalThis.document;
+  const profiles = new Map([
+    ["tac-gia-ly-cong-uan", lyCongUan],
+    ["tac-gia-nguyen-tuan", nguyenTuan],
+    ["tac-gia-nguyen-khoa-diem", nguyenKhoaDiem]
+  ]);
+
+  APP_DATA.AUTHOR_DATA = authors;
+  APP_DATA.WORKS_DATA = works;
+  STATE.GLOBAL_INDEX = new Map();
+  STATE.GLOBAL_RECORDS = [
+    ...authors.map(data => ({ id: data.id, group: "ky-tai", data })),
+    ...works.map(data => ({ id: data.id, group: "tinh-hoa", data }))
+  ];
+  for (const record of STATE.GLOBAL_RECORDS) {
+    if (!STATE.GLOBAL_INDEX.has(record.id)) STATE.GLOBAL_INDEX.set(record.id, record);
+  }
+  globalThis.fetch = async url => {
+    const id = [...profiles.keys()].find(key => String(url).endsWith(`${key}.json`));
+    assert.ok(id, `unexpected detail request: ${url}`);
+    return { ok: true, async json() { return profiles.get(id); } };
+  };
+  globalThis.document = {
+    createElement(tagName) { return { tagName, className: "", innerHTML: "" }; }
+  };
+  DataHub.clearCache();
+
+  try {
+    const scenarios = [
+      { authorId: "tac-gia-ly-cong-uan", query: "Lý Công Uẩn", workId: "chieu-doi-do", title: "Chiếu Dời Đô" },
+      { authorId: "tac-gia-nguyen-tuan", query: "Nguyễn Tuân", workId: "co-to", title: "Cô Tô" },
+      { authorId: "tac-gia-nguyen-khoa-diem", query: "Nguyễn Khoa Điềm", workId: "mat-duong-khat-vong", title: "Mặt Đường Khát Vọng" }
+    ];
+    for (const scenario of scenarios) {
+      DataHub.clearCache();
+      const result = await KnowledgeAgent.listAuthorWorks(scenario.query);
+      assert.ok(result.answer.includes(scenario.title), `missing ${scenario.title} in ${scenario.query} result`);
+      assert.ok(result.meta.some(work => work.id === scenario.workId));
+      let appended = null;
+      const container = {
+        querySelector() { return null; },
+        appendChild(node) { appended = node; }
+      };
+      appendRelatedSection(
+        container,
+        authors.find(author => author.id === scenario.authorId),
+        "ky-tai",
+        profiles.get(scenario.authorId)
+      );
+      assert.match(appended.innerHTML, new RegExp(`data-route-id="${scenario.workId}"`));
+    }
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    APP_DATA.AUTHOR_DATA = previousAuthors;
+    APP_DATA.WORKS_DATA = previousWorks;
+    STATE.GLOBAL_INDEX = previousIndex;
+    STATE.GLOBAL_RECORDS = previousRecords;
+    DataHub.clearCache();
+  }
+});
