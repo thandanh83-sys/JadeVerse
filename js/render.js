@@ -41,22 +41,30 @@ import { APP_DATA, STATE, ICONS, ITEMS_PER_PAGE, ENCY_ITEMS_PER_PAGE } from './c
 import { escapeHTML, normalizeRouteId, highlightText, formatContent, removeAccents } from './utils.js';
 import { VDSearchEngine } from './search.js';
 import { DataHub } from './network/data-hub.js';
+import { sanitizeHTML } from './ai/html-sanitizer.js';
+
+const encodeInlineArg = value => encodeURIComponent(String(value ?? '')).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 
 // =====================================================================
 // MODULE 1: LAZY LOAD (TỐI ƯU HIỆU NĂNG CUỘN)
 // =====================================================================
 export const PerformanceEngine = (() => {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { rootMargin: "0px 0px 400px 0px", threshold: 0.01 });
+    const observer = typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: "0px 0px 400px 0px", threshold: 0.01 })
+        : null;
 
     return {
-        observe: (sel) => document.querySelectorAll(sel).forEach(el => observer.observe(el))
+        observe: (sel) => {
+            if (!observer || typeof document === 'undefined') return;
+            document.querySelectorAll(sel).forEach(el => observer.observe(el));
+        }
     };
 })();
 
@@ -157,7 +165,7 @@ export function renderContemplativeQuestions(questions) {
             ${fleuronSvg}
             <div style="flex: 1;">
                 ${q.quote ? `<div style="font-style: italic; color: var(--accent-text); margin-bottom: 6px;">“${escapeHTML(q.quote)}”</div>` : ''}
-                <div>${q.question}</div>
+                <div>${sanitizeHTML(q.question || '')}</div>
             </div>
         </div>
     `).join('');
@@ -215,11 +223,12 @@ export function renderSkeleton(count = 3) {
 
 export function initMainFilters() {
     const mainBar = document.getElementById('main-filter-bar');
-    if (!mainBar || !APP_DATA.WORKS_DATA.length) return;
+    if (!mainBar || !Array.isArray(APP_DATA.WORKS_DATA) || !APP_DATA.WORKS_DATA.length) return;
 
     let html = `<button class="filter-btn active" onclick="window.filterMainCategory('all', this)">Tất cả</button>`;
-    Object.keys(APP_DATA.CATEGORY_NAMES).forEach(cat => {
-        html += `<button class="filter-btn" onclick="window.filterMainCategory('${cat}', this)">${APP_DATA.CATEGORY_NAMES[cat]}</button>`;
+    Object.keys(APP_DATA.CATEGORY_NAMES || {}).forEach(cat => {
+        const encodedCategory = encodeInlineArg(cat);
+        html += `<button class="filter-btn" onclick="window.filterMainCategory(decodeURIComponent('${encodedCategory}'), this)">${escapeHTML(APP_DATA.CATEGORY_NAMES[cat])}</button>`;
     });
     mainBar.innerHTML = html;
 }
@@ -241,7 +250,7 @@ export function filterMainCategory(category, btnElement) {
         return;
     }
 
-    const itemsInCat = APP_DATA.WORKS_DATA.filter(i => i.loai_hinh === category);
+    const itemsInCat = (APP_DATA.WORKS_DATA || []).filter(i => i && i.loai_hinh === category);
     const uniqueGenres = new Set();
     itemsInCat.forEach(i => {
         if (Array.isArray(i.the_loai)) i.the_loai.forEach(g => uniqueGenres.add(g));
@@ -253,7 +262,8 @@ export function filterMainCategory(category, btnElement) {
         subBar.style.display = 'flex';
         let html = `<button class="filter-btn active" onclick="window.filterSubGenre('all', this)" style="padding:6px 16px;font-size:0.8rem;">Tất cả thể loại</button>`;
         Array.from(uniqueGenres).sort().forEach(g => {
-            html += `<button class="filter-btn" onclick="window.filterSubGenre('${g}', this)" style="padding:6px 16px;font-size:0.8rem;">${g}</button>`;
+            const encodedGenre = encodeInlineArg(g);
+            html += `<button class="filter-btn" onclick="window.filterSubGenre(decodeURIComponent('${encodedGenre}'), this)" style="padding:6px 16px;font-size:0.8rem;">${escapeHTML(g)}</button>`;
         });
         subBar.innerHTML = html;
     }
@@ -274,14 +284,18 @@ export function renderHeritage() {
     const keyword = searchInput ? searchInput.value.toLowerCase().trim() : '';
     if (!grid) return;
 
-    let data = APP_DATA.WORKS_DATA;
+    let data = Array.isArray(APP_DATA.WORKS_DATA)
+        ? APP_DATA.WORKS_DATA.filter(item => item && typeof item === 'object')
+        : [];
     if (STATE.currentMainCat !== 'all') data = data.filter(i => i.loai_hinh === STATE.currentMainCat);
-    if (STATE.currentGenre !== 'all') data = data.filter(i => i.the_loai?.includes(STATE.currentGenre));
+    if (STATE.currentGenre !== 'all') data = data.filter(i =>
+        Array.isArray(i.the_loai) ? i.the_loai.includes(STATE.currentGenre) : i.the_loai === STATE.currentGenre
+    );
     if (keyword) {
         data = data.filter(i =>
-            i.title.toLowerCase().includes(keyword) ||
-            i.author.toLowerCase().includes(keyword) ||
-            (i.desc && i.desc.toLowerCase().includes(keyword))
+            String(i.title || '').toLowerCase().includes(keyword) ||
+            String(i.author || '').toLowerCase().includes(keyword) ||
+            String(i.desc || '').toLowerCase().includes(keyword)
         );
     }
 
@@ -316,18 +330,21 @@ export function renderHeritage() {
     const paged = data.slice((STATE.currentPage - 1) * ITEMS_PER_PAGE, STATE.currentPage * ITEMS_PER_PAGE);
 
     grid.innerHTML = paged.map(item => {
-        const tags = Array.isArray(item.the_loai) ? item.the_loai.map(g => `<span class="h-tag">${g}</span>`).join(' ') : '';
-        const btn = item.id ? `<button type="button" class="detail-btn" data-route-encyclopedia="true" data-route-id="${escapeHTML(item.id)}" data-route-group="tinh-hoa" data-route-title="${escapeHTML(item.title)}" data-route-author="${escapeHTML(item.author || '')}">Chi tiết ${ICONS.arrowRight}</button>` : '';
+        const tags = Array.isArray(item.the_loai) ? item.the_loai.map(g => `<span class="h-tag">${escapeHTML(g)}</span>`).join(' ') : '';
+        const safeId = escapeHTML(item.id || '');
+        const safeTitle = escapeHTML(item.title || '');
+        const safeAuthor = escapeHTML(item.author || '');
+        const btn = item.id ? `<button type="button" class="detail-btn" data-route-encyclopedia="true" data-route-id="${safeId}" data-route-group="tinh-hoa" data-route-title="${safeTitle}" data-route-author="${safeAuthor}">Chi tiết ${ICONS.arrowRight}</button>` : '';
         return `
-        <div class="heritage-card" id="heritage-${escapeHTML(normalizeRouteId(item.id))}" data-item-id="${escapeHTML(item.id)}" data-group="tinh-hoa">
+        <div class="heritage-card" id="heritage-${escapeHTML(normalizeRouteId(item.id || ''))}" data-item-id="${safeId}" data-group="tinh-hoa">
             <div style="display:flex;flex-wrap:wrap;margin-bottom:10px;">${tags}</div>
-            <h3>${item.title}</h3>
-            <div class="h-author">${ICONS.pen} ${item.author}</div>
-            <p>${item.desc || ''}</p>
+            <h3>${safeTitle}</h3>
+            <div class="h-author">${ICONS.pen} ${safeAuthor}</div>
+            <p>${escapeHTML(item.desc || '')}</p>
             <div class="h-meta">
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                    <span>${ICONS.clock} ${item.era || 'Mọi thời đại'}</span>
-                    <span>${ICONS.scroll} ${item.script || 'Đa dạng'}</span>
+                    <span>${ICONS.clock} ${escapeHTML(item.era || 'Mọi thời đại')}</span>
+                    <span>${ICONS.scroll} ${escapeHTML(item.script || 'Đa dạng')}</span>
                 </div>
                 ${btn}
             </div>
@@ -391,7 +408,7 @@ export async function ensureAccordionContent(details) {
         if (!details.isConnected || !details.open || details.dataset.id !== itemId) return;
 
         if (data.content && data.content.trim()) {
-            contentDiv.innerHTML = formatContent(data.content);
+            contentDiv.innerHTML = sanitizeHTML(formatContent(String(data.content)));
             highlightSymbolsInContent(contentDiv);
             appendRelatedSection(contentDiv, item, group);
         } else {
@@ -502,10 +519,13 @@ export function filterEncyclopediaGroup(group, btnElement) {
 export function renderEncyclopediaList(dataToRender, isSearchMode = false, tokens = []) {
     const container = document.getElementById('encyclopedia-container');
     if (!container) return;
-    STATE.currentEncyDataForRender = dataToRender;
+    const records = Array.isArray(dataToRender)
+        ? dataToRender.filter(item => item && typeof item === 'object')
+        : [];
+    STATE.currentEncyDataForRender = records;
     container.dataset.searchMode = isSearchMode ? 'true' : 'false';
 
-    if (!dataToRender?.length) {
+    if (!records.length) {
         container.innerHTML = `<p style="text-align:center;padding:40px;color:var(--text-muted);">Không có dữ liệu.</p>`;
         document.getElementById('encyclopedia-pagination')?.replaceChildren();
         container.dataset.renderedGroup = STATE.currentEncyGroup;
@@ -513,14 +533,14 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
         return;
     }
 
-    const totalPages = Math.ceil(dataToRender.length / ENCY_ITEMS_PER_PAGE);
+    const totalPages = Math.ceil(records.length / ENCY_ITEMS_PER_PAGE);
     if (STATE.currentEncyPage > totalPages) STATE.currentEncyPage = totalPages;
     if (STATE.currentEncyPage < 1) STATE.currentEncyPage = 1;
-    const pagedData = dataToRender.slice((STATE.currentEncyPage - 1) * ENCY_ITEMS_PER_PAGE, STATE.currentEncyPage * ENCY_ITEMS_PER_PAGE);
+    const pagedData = records.slice((STATE.currentEncyPage - 1) * ENCY_ITEMS_PER_PAGE, STATE.currentEncyPage * ENCY_ITEMS_PER_PAGE);
 
     container.innerHTML = pagedData.map(item => {
         const group = item._group || STATE.currentEncyGroup;
-        let displayTitle = item.title || item.name;
+        let displayTitle = String(item.title || item.name || 'Không có tiêu đề');
         let badge = '';
 
         if (isSearchMode) {
@@ -532,10 +552,11 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
         }
 
         const safeDomId = `ency-${group}-${normalizeRouteId(item.id).replace(/[^a-z0-9_-]/g, '-')}`;
+        const safeTitleHtml = isSearchMode ? displayTitle : escapeHTML(displayTitle);
         return `
         <div class="accordion-item" id="${escapeHTML(safeDomId)}" data-id="${escapeHTML(item.id)}" data-item-id="${escapeHTML(item.id)}" data-group="${escapeHTML(group)}">
             <details data-id="${escapeHTML(item.id)}" data-item-id="${escapeHTML(item.id)}" data-group="${escapeHTML(group)}">
-                <summary><span class="summary-title">${displayTitle} ${badge}</span>${ICONS.chevron}</summary>
+                <summary><span class="summary-title">${safeTitleHtml} ${badge}</span>${ICONS.chevron}</summary>
                 <div class="accordion-content"></div>
             </details>
         </div>`;
@@ -656,7 +677,8 @@ export function findSymbols(text) {
 
 export function highlightSymbolsInContent(container) {
     if (!container?.firstChild) return;
-    const keywords = Object.keys(APP_DATA.DICTIONARY_DATA.symbols || {}).concat(Object.keys(APP_DATA.DICTIONARY_DATA.dienTich || {}));
+    const dictionary = APP_DATA.DICTIONARY_DATA || {};
+    const keywords = Object.keys(dictionary.symbols || {}).concat(Object.keys(dictionary.dienTich || {}));
     if (!keywords.length) return;
     keywords.sort((a, b) => b.length - a.length);
     const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(${keywords.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
@@ -698,12 +720,8 @@ export function findRelatedWorks(current, limit = 5) {
     const graph = DataHub.getGraph(current.id);
     if (!graph) return [];
 
-    let related = graph.relatedWorks || [];
-    if (related.length === 0) {
-        const others = APP_DATA.WORKS_DATA.filter(w => w.id !== current.id);
-        others.sort(() => 0.5 - Math.random());
-        related = others.slice(0, limit).map(w => ({ ...w, _reason: "Gợi ý ngẫu nhiên" }));
-    }
+    const related = Array.isArray(graph.relatedWorks) ? graph.relatedWorks : [];
+    // Không tạo gợi ý ngẫu nhiên khi chưa có quan hệ dữ liệu đủ căn cứ.
     return related.slice(0, limit);
 }
 
