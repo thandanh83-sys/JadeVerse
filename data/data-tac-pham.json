@@ -413,6 +413,27 @@
     ]
   },
   {
+    "id": "chieu-doi-do",
+    "title": "Chiếu Dời Đô",
+    "author": "Lý Công Uẩn",
+    "desc": "Bài chiếu trình bày tầm nhìn dời đô từ Hoa Lư về Đại La và khát vọng xây dựng quốc gia thịnh trị.",
+    "loai_hinh": "mo-rong",
+    "the_loai": [
+      "Chiếu",
+      "Văn chính luận"
+    ],
+    "script": "Chữ Hán",
+    "cam_xuc": [
+      "nhiệt huyết"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "tôn giáo",
+      "văn hóa",
+      "lịch sử"
+    ]
+  },
+  {
     "id": "chinh-phu-ngam-khuc",
     "title": "Chinh Phụ Ngâm",
     "author": "Đặng Trần Côn",
@@ -495,6 +516,22 @@
     ]
   },
   {
+    "id": "co-to",
+    "title": "Cô Tô",
+    "author": "Nguyễn Tuân",
+    "desc": "Tùy bút miêu tả vẻ đẹp biển đảo Cô Tô và nhịp sống lao động của người dân sau cơn bão.",
+    "loai_hinh": "ky-khao-cuu",
+    "the_loai": [
+      "Ký",
+      "Tùy bút"
+    ],
+    "script": "Quốc ngữ",
+    "tags": [
+      "thiên nhiên",
+      "gia đình"
+    ]
+  },
+  {
     "id": "cung-oan-ngam-khuc",
     "title": "Cung Oán Ngâm Khúc",
     "author": "Nguyễn Gia Thiều",
@@ -560,6 +597,27 @@
       "tình yêu",
       "nông thôn",
       "gia đình"
+    ]
+  },
+  {
+    "id": "dam-san",
+    "title": "Đăm Săn",
+    "author": "Dân gian Ê-đê",
+    "desc": "Sử thi Ê-đê ca ngợi người anh hùng, sức mạnh cộng đồng và khát vọng hòa bình.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Sử thi",
+      "Anh hùng ca"
+    ],
+    "script": "Truyền miệng",
+    "cam_xuc": [
+      "hào hùng",
+      "nhiệt huyết"
+    ],
+    "tags": [
+      "chiến tranh",
+      "nông thôn",
+      "văn hóa"
     ]
   },
   {
@@ -776,6 +834,27 @@
       "thiên nhiên",
       "nông thôn",
       "lịch sử"
+    ]
+  },
+  {
+    "id": "hoang-hac-lau",
+    "title": "Hoàng Hạc Lâu",
+    "author": "Thôi Hiệu",
+    "desc": "Bài thơ Đường luật gợi nỗi hoài cổ và nhớ quê hương qua cảnh lầu Hoàng Hạc.",
+    "loai_hinh": "thi-ca",
+    "the_loai": [
+      "Thơ Đường luật",
+      "Thất ngôn bát cú"
+    ],
+    "script": "Chữ Hán",
+    "cam_xuc": [
+      "triết lý",
+      "hoài niệm"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "tình yêu",
+      "nông thôn"
     ]
   },
   {
@@ -1050,6 +1129,26 @@
     "tags": [
       "trào phúng",
       "tình yêu"
+    ]
+  },
+  {
+    "id": "mat-duong-khat-vong",
+    "title": "Mặt Đường Khát Vọng",
+    "author": "Nguyễn Khoa Điềm",
+    "desc": "Trường ca suy tư về đất nước, nhân dân và trách nhiệm của tuổi trẻ trước vận mệnh dân tộc.",
+    "loai_hinh": "thi-ca",
+    "the_loai": [
+      "Trường ca"
+    ],
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "triết lý",
+      "nhiệt huyết",
+      "trữ tình"
+    ],
+    "tags": [
+      "gia đình",
+      "tuổi trẻ"
     ]
   },
   {
