@@ -16,6 +16,11 @@ on:
       - "js/ai/**"
       - "js/network/**"
       - "tests/assistant-runtime.test.mjs"
+      - "tests/site-metadata.test.mjs"
+      - "tests/goi-mo-agent.test.mjs"
+      - "data/manifests/index.json"
+      - "manifest.json"
+      - "index.html"
       - "tests/author-work-routing.test.mjs"
       - "tests/author-work-integration.test.mjs"
       - "tests/system-question-matrix.test.mjs"
@@ -37,6 +42,12 @@ on:
       - "js/ai/**"
       - "js/network/**"
       - "tests/assistant-runtime.test.mjs"
+      - "tests/author-work-integration.test.mjs"
+      - "tests/site-metadata.test.mjs"
+      - "tests/goi-mo-agent.test.mjs"
+      - "data/manifests/index.json"
+      - "manifest.json"
+      - "index.html"
       - "tests/author-work-routing.test.mjs"
       - "tests/system-question-matrix.test.mjs"
       - "tests/resilience-security.test.mjs"
@@ -72,6 +83,10 @@ jobs:
         run: node --experimental-default-type=module --test tests/system-question-matrix.test.mjs
       - name: Test security and resilience regression cases
         run: node --experimental-default-type=module --test tests/resilience-security.test.mjs
+      - name: Test GoiMoAgent evidence validation and quick comments
+        run: node --experimental-default-type=module --test tests/goi-mo-agent.test.mjs
+      - name: Check static site metadata consistency
+        run: node --test tests/site-metadata.test.mjs
       - name: Compile native model sources
         run: python -m compileall -q runtime/model
       - name: Check native model CLI
