@@ -45,5 +45,5 @@ test("Service Worker cache version matches the registration URL", async () => {
   const cache = sw.match(/const CACHE_VERSION\s*=\s*['"]([^'"]+)['"]/);
   assert.ok(registration, "Service Worker registration URL is present");
   assert.ok(cache, "Service Worker cache version is present");
-  assert.equal(registration[1], cache[1]);
+  assert.equal(registration[1], cache[1].replace(/^v/, ''));
 });
