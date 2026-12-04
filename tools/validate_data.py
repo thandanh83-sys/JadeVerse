@@ -147,10 +147,13 @@ def validate_manifests(authors, works, genres, theory):
         },
     }
     for node_id, contract in schema_contracts.items():
-        node = nodes.get(node_id)
-        if not node:
+        if node_id not in nodes:
             continue
-        schema = node.get("recordSchema")
+        node_manifest = load(DATA / f"manifests/{node_id}.json")
+        if not isinstance(node_manifest, dict):
+            ERRORS.append(f"Node manifest {node_id} must be a JSON object")
+            continue
+        schema = node_manifest.get("recordSchema")
         if not isinstance(schema, dict):
             ERRORS.append(f"Node manifest {node_id} has no recordSchema object")
             continue
