@@ -1,3 +1,5 @@
+import { normalizeRouteText } from '../utils.js';
+
 /**
  * Văn Hiến — local conversation memory.
  * Storage is best-effort: private browsing, quota limits or disabled storage
@@ -50,7 +52,7 @@ export const MemoryEngine = {
   },
 
   resolveContext(cleanQuery, options = {}) {
-    const query = asText(cleanQuery, 5000);
+    const query = normalizeRouteText(asText(cleanQuery, 5000));
     const data = this._loadData();
     if (!data.history.length) return null;
     // In the render phase the current turn has already been persisted by
