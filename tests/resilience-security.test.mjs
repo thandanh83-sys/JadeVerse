@@ -215,3 +215,34 @@ test("offline precache manifests include the new sanitizer dependency", async ()
   assert.match(sw, /\.\/js\/ai\/html-sanitizer\.js/);
   assert.ok(manifest.js_ai.includes("./js/ai/html-sanitizer.js"));
 });
+
+test("independent search panels do not cancel one another's requests", async () => {
+  const originalDispatch = MasterAI.dispatch;
+  const originalLoading = OutputAI.renderLoading;
+  const originalRender = OutputAI.render;
+  const pending = new Map();
+  const rendered = [];
+  MasterAI.dispatch = query => new Promise(resolve => pending.set(query, resolve));
+  OutputAI.renderLoading = () => {};
+  OutputAI.render = (container, result) => rendered.push([container.id, result.answer]);
+  try {
+    const mainPanel = { id: "main-panel" };
+    const encyclopediaPanel = { id: "encyclopedia-panel" };
+    const first = MasterAI.processQuery({ value: "tìm tác phẩm" }, mainPanel);
+    const second = MasterAI.processQuery({ value: "tìm tác giả" }, encyclopediaPanel);
+    pending.get("tìm tác giả")({ answer: "kết quả tác giả", meta: [] });
+    pending.get("tìm tác phẩm")({ answer: "kết quả tác phẩm", meta: [] });
+    assert.deepEqual(await Promise.all([first, second]), [
+      { type: "answered" },
+      { type: "answered" }
+    ]);
+    assert.deepEqual(rendered.sort((a, b) => a[0].localeCompare(b[0])), [
+      ["encyclopedia-panel", "kết quả tác giả"],
+      ["main-panel", "kết quả tác phẩm"]
+    ]);
+  } finally {
+    MasterAI.dispatch = originalDispatch;
+    OutputAI.renderLoading = originalLoading;
+    OutputAI.render = originalRender;
+  }
+});
