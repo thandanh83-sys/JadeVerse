@@ -39,16 +39,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function fetchWithRetry(url, attempts = CONFIG.RETRY_PER_FILE) {
     for (let i = 0; i <= attempts; i++) {
+        let timer = null;
         try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), CONFIG.TIMEOUT);
-            const res = await fetch(url, { signal: controller.signal });
-            clearTimeout(timer);
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            if (controller) timer = setTimeout(() => controller.abort(), CONFIG.TIMEOUT);
+            const res = await fetch(url, controller ? { signal: controller.signal } : {});
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res;
         } catch (err) {
             if (i === attempts) return null;
             await sleep(CONFIG.RETRY_DELAY * (i + 1));
+        } finally {
+            if (timer !== null) clearTimeout(timer);
         }
     }
     return null;
@@ -140,20 +142,27 @@ async function getFilesToDownload() {
     const res = await fetch(VERSION_URL, { cache: 'no-store' });
     if (!res.ok) throw new Error('Không thể tải data-version.json');
     const serverManifest = await res.json();
+    if (!serverManifest || !serverManifest.files || typeof serverManifest.files !== 'object' || Array.isArray(serverManifest.files)) {
+        throw new Error('Manifest dữ liệu không hợp lệ.');
+    }
 
     let localManifest = { files: {} };
     try {
         const saved = localStorage.getItem(LOCAL_VERSION_KEY);
-        if (saved) localManifest = JSON.parse(saved);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.files && typeof parsed.files === 'object' && !Array.isArray(parsed.files)) {
+                localManifest = parsed;
+            }
+        }
     } catch (e) {}
 
     const queue = [];
 
     for (const [url, hash] of Object.entries(serverManifest.files)) {
-        const localHash = localManifest.files ? localManifest.files[url] : null;
-        if (hash !== localHash) {
-            queue.push({ url, hash });
-        }
+        if (typeof url !== 'string' || !url.trim() || typeof hash !== 'string' || !hash.trim()) continue;
+        const localHash = localManifest.files[url];
+        if (hash !== localHash) queue.push({ url, hash });
     }
 
     return { queue, serverManifest };
@@ -187,39 +196,40 @@ export async function downloadAllOffline(progressCallback) {
             const batch = queue.slice(i, i + CONFIG.BATCH_SIZE);
             let batchSuccess = 0;
 
-            await Promise.allSettled(
+            const batchResults = await Promise.allSettled(
                 batch.map(async (item) => {
                     const res = await fetchWithRetry(item.url, CONFIG.RETRY_PER_FILE);
-                    if (res && res.ok) {
-                        await cache.put(item.url, res.clone());
-                        
-                        // XỬ LÝ ĐẶC BIỆT CHO TỪ ĐIỂN HÁN VIỆT
-                        if (item.url.includes('han-viet.json')) {
-                            try {
-                                const jsonData = await res.clone().json();
-                                const flatData = jsonData.hanViet || jsonData;
-                                await DictionaryDB.importData(flatData);
-                                console.log(`[OFFLINE] Đã nạp từ điển Hán Việt vào IndexedDB.`);
-                            } catch (e) {
-                                console.error(`[OFFLINE] Lỗi nạp Hán Việt vào DB:`, e);
-                            }
-                        }
+                    if (!res || !res.ok) throw new Error(`Không tải được ${item.url}`);
+                    await cache.put(item.url, res.clone());
 
-                        batchSuccess++;
-                        return { ok: true, item };
-                    } else {
-                        failedFiles++;
-                        return { ok: false, item };
+                    // XỬ LÝ ĐẶC BIỆT CHO TỪ ĐIỂN HÁN VIỆT
+                    if (item.url.includes('han-viet.json')) {
+                        try {
+                            const jsonData = await res.clone().json();
+                            const flatData = jsonData.hanViet || jsonData;
+                            await DictionaryDB.importData(flatData);
+                            console.log('[OFFLINE] Đã nạp từ điển Hán Việt vào IndexedDB.');
+                        } catch (e) {
+                            console.error('[OFFLINE] Lỗi nạp Hán Việt vào DB:', e);
+                        }
                     }
+
+                    batchSuccess++;
+                    return item;
                 })
             );
+            failedFiles += batchResults.filter(result => result.status === 'rejected').length;
 
             completedFiles += batchSuccess;
             const processedFiles = Math.min(i + batch.length, totalFiles);
             const percent = Math.round((processedFiles / totalFiles) * 100);
 
             if (typeof progressCallback === 'function') {
-                progressCallback(percent, completedFiles, totalFiles, failedFiles);
+                try {
+                    progressCallback(percent, completedFiles, totalFiles, failedFiles);
+                } catch (callbackError) {
+                    console.warn('[OFFLINE] Callback tiến trình bị lỗi:', callbackError);
+                }
             }
 
             await sleep(CONFIG.YIELD_DELAY);
@@ -229,13 +239,18 @@ export async function downloadAllOffline(progressCallback) {
             localStorage.setItem(LOCAL_VERSION_KEY, JSON.stringify(serverManifest));
         }
 
+        const status = isCancelled ? 'cancelled' : (failedFiles > 0 ? (completedFiles > 0 ? 'partial' : 'failed') : 'completed');
         return {
-            success: true,
-            status: isCancelled ? 'cancelled' : 'completed',
+            success: status === 'completed',
+            status,
             total: totalFiles,
             completed: completedFiles,
             failed: failedFiles,
-            message: isCancelled ? `Đã hủy. Hoàn thành: ${completedFiles}/${totalFiles}` : `Hoàn tất ${completedFiles} file mới.`
+            message: status === 'completed'
+                ? `Hoàn tất ${completedFiles} file mới.`
+                : status === 'cancelled'
+                    ? `Đã hủy. Hoàn thành ${completedFiles}/${totalFiles}; lỗi ${failedFiles} file.`
+                    : `Tải chưa hoàn tất: ${completedFiles}/${totalFiles} thành công, ${failedFiles} lỗi.`
         };
 
     } catch (error) {
