@@ -381,6 +381,7 @@ async function internalHandle(rawQuery) {
     let results = [];
     try {
         results = VDSearchEngine.search(parsed.coreKeyword)
+            .filter(r => Number.isFinite(r.score) && r.score >= 500)
             .map(r => DataHub.getMetadata(r.id)?.data)
             .filter(Boolean);
     } catch (err) {
