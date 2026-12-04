@@ -54,7 +54,7 @@ export const MemoryEngine = {
     const data = this._loadData();
     if (!data.history.length) return null;
     const lastTurn = data.history[data.history.length - 1];
-    if (/(^|\\s)(no|ong ay|ba ay|tac pham nay|tac gia nay|bai tho nay|noi dung do)(?=\\s|$)/.test(query)) {
+    if (/(^|\s)(no|ong ay|ba ay|tac pham nay|tac gia nay|bai tho nay|noi dung do)(?=\s|$)/.test(query)) {
       if (Array.isArray(lastTurn.entities) && lastTurn.entities.length) {
         return {
           targetEntity: lastTurn.entities[0],
@@ -77,9 +77,9 @@ export const MemoryEngine = {
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return emptyData();
       return {
-        history: Array.isArray(parsed.history) ? parsed.history.slice(-MAX_HISTORY) : [],
-        lessons: Array.isArray(parsed.lessons) ? parsed.lessons.slice(-MAX_LESSONS) : [],
-        gaps: Array.isArray(parsed.gaps) ? parsed.gaps.slice(-MAX_GAPS) : []
+        history: Array.isArray(parsed.history) ? parsed.history.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_HISTORY) : [],
+        lessons: Array.isArray(parsed.lessons) ? parsed.lessons.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_LESSONS) : [],
+        gaps: Array.isArray(parsed.gaps) ? parsed.gaps.filter(item => typeof item === 'string').slice(-MAX_GAPS) : []
       };
     } catch {
       return emptyData();
