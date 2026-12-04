@@ -151,41 +151,64 @@ export const STATE = {
 // =====================================================================
 
 /**
- * Tự động tải 2 file từ điển (symbols, dien-tich) vào RAM.
- * 
- * [QUAN TRỌNG v4.2.0]:
- * - KHÔNG tải `han-viet.json` ở đây.
- * - File `han-viet.json` (file lớn nhất) đã được đẩy vào IndexedDB
- *   thông qua `js/offline.js` và `js/network/dictionary-db.js`.
- * - Điều này giúp giảm hàng MB RAM, tránh crash trên thiết bị yếu.
+ * Nạp symbols.json và dien-tich.json vào RAM theo từng nhóm đã sẵn sàng.
+ * Hán Việt được nạp riêng vào IndexedDB để tránh giữ toàn bộ từ điển lớn trong RAM.
+ * Nếu một file lỗi, nhóm còn lại vẫn được giữ; lần gọi sau chỉ thử lại nhóm thiếu.
  *
  * @returns {Promise<Object>} APP_DATA.DICTIONARY_DATA
  */
-export async function lazyLoadDictionary() {
-    // Nếu đã tải rồi (có dữ liệu) thì bỏ qua
-    if (APP_DATA.DICTIONARY_DATA.symbols && Object.keys(APP_DATA.DICTIONARY_DATA.symbols).length > 0) {
-        return APP_DATA.DICTIONARY_DATA;
-    }
+let dictionaryLoadPromise = null;
 
-    try {
-        const [symbols, dienTich] = await Promise.all([
-            fetch('./data/tu-dien/symbols.json').then(r => r.json()).catch(() => ({})),
-            fetch('./data/tu-dien/dien-tich.json').then(r => r.json()).catch(() => ({}))
-            // [ĐÃ XÓA] fetch('./data/tu-dien/han-viet.json') 
+function hasDictionaryGroup(data, key) {
+    const value = data?.[key];
+    return Boolean(value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0);
+}
+
+export async function lazyLoadDictionary() {
+    const current = APP_DATA.DICTIONARY_DATA || {};
+    const needsSymbols = !hasDictionaryGroup(current, 'symbols');
+    const needsDienTich = !hasDictionaryGroup(current, 'dienTich');
+
+    if (!needsSymbols && !needsDienTich) return current;
+    if (dictionaryLoadPromise) return dictionaryLoadPromise;
+
+    dictionaryLoadPromise = (async () => {
+        const [symbolsResult, dienTichResult] = await Promise.allSettled([
+            needsSymbols
+                ? fetch('./data/tu-dien/symbols.json').then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status} khi tải symbols.json`);
+                    return response.json();
+                })
+                : Promise.resolve(null),
+            needsDienTich
+                ? fetch('./data/tu-dien/dien-tich.json').then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status} khi tải dien-tich.json`);
+                    return response.json();
+                })
+                : Promise.resolve(null)
         ]);
 
-        // Gộp vào APP_DATA.DICTIONARY_DATA
-        APP_DATA.DICTIONARY_DATA = {
-            ...APP_DATA.DICTIONARY_DATA,
-            ...symbols,
-            ...dienTich
-        };
+        const next = { ...(APP_DATA.DICTIONARY_DATA || {}) };
+        if (symbolsResult.status === 'fulfilled' && symbolsResult.value && typeof symbolsResult.value === 'object' && !Array.isArray(symbolsResult.value)) {
+            Object.assign(next, symbolsResult.value);
+        } else if (symbolsResult.status === 'rejected') {
+            console.warn('[DICT] Không tải được symbols.json; sẽ thử lại ở lần gọi sau:', symbolsResult.reason);
+        }
 
-        console.log("[DICT] Đã tải Symbols & Điển tích vào RAM (Hán Việt dùng IndexedDB).");
-        return APP_DATA.DICTIONARY_DATA;
-    } catch (e) {
-        console.warn(`[DICT] Lỗi tải từ điển:`, e);
-        return APP_DATA.DICTIONARY_DATA;
+        if (dienTichResult.status === 'fulfilled' && dienTichResult.value && typeof dienTichResult.value === 'object' && !Array.isArray(dienTichResult.value)) {
+            Object.assign(next, dienTichResult.value);
+        } else if (dienTichResult.status === 'rejected') {
+            console.warn('[DICT] Không tải được dien-tich.json; sẽ thử lại ở lần gọi sau:', dienTichResult.reason);
+        }
+
+        APP_DATA.DICTIONARY_DATA = next;
+        return next;
+    })();
+
+    try {
+        return await dictionaryLoadPromise;
+    } finally {
+        dictionaryLoadPromise = null;
     }
 }
 
