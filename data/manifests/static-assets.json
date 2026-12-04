@@ -62,7 +62,6 @@
     "./js/network/index.js"
   ],
   "json_data": [
-    "./data/contemplative-prompts.json",
     "./data/data-danh-ngon.json",
     "./data/data-loi-binh.json",
     "./data/data-ly-thuyet.json",
