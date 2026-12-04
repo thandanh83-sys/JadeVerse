@@ -128,6 +128,47 @@ def validate_manifests(authors, works, genres, theory):
     expected = {"node-ky-tai": len(authors), "node-tinh-hoa": len(works), "node-the-loai": len(genres), "node-triet-thuyet": len(theory)}
     if not isinstance(index, dict): ERRORS.append("manifests/index.json must be an object"); return
     nodes = {n.get("id"): n for n in index.get("nodes", []) if isinstance(n, dict)}
+    schema_contracts = {
+        "node-ky-tai": {
+            "required": {"id", "title", "nationality"},
+            "declared_fields": {"sourceReferences"},
+        },
+        "node-tinh-hoa": {
+            "required": {"id", "title", "author", "desc", "loai_hinh", "the_loai"},
+            "declared_fields": set(),
+        },
+        "node-the-loai": {
+            "required": {"id", "name", "parent", "description"},
+            "declared_fields": set(),
+        },
+        "node-triet-thuyet": {
+            "required": {"id", "title", "content"},
+            "declared_fields": set(),
+        },
+    }
+    for node_id, contract in schema_contracts.items():
+        node = nodes.get(node_id)
+        if not node:
+            continue
+        schema = node.get("recordSchema")
+        if not isinstance(schema, dict):
+            ERRORS.append(f"Node manifest {node_id} has no recordSchema object")
+            continue
+        required = schema.get("required")
+        fields = schema.get("fields")
+        if not isinstance(required, list) or set(required) != contract["required"]:
+            ERRORS.append(
+                f"Node manifest {node_id} required fields mismatch: "
+                f"expected {sorted(contract['required'])}, got {required!r}"
+            )
+        if not isinstance(fields, list):
+            ERRORS.append(f"Node manifest {node_id} recordSchema.fields must be an array")
+            continue
+        missing_declared = (contract["required"] | contract["declared_fields"]) - set(fields)
+        if missing_declared:
+            ERRORS.append(
+                f"Node manifest {node_id} does not declare fields: {sorted(missing_declared)}"
+            )
     for node_id, count in expected.items():
         node = nodes.get(node_id)
         if not node: ERRORS.append(f"Manifest index missing {node_id}"); continue
