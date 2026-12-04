@@ -151,7 +151,7 @@ const GraphEngine = {
             if (authorName) {
                 const authorRecord = APP_DATA.AUTHOR_DATA.find(a => {
                     const cleanTitle = a.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-                    return cleanTitle.toLowerCase() === authorName.toLowerCase();
+                    return normalizeRouteText(cleanTitle) === normalizeRouteText(authorName);
                 });
                 if (authorRecord) {
                     edges.push({ from: `work:${id}`, relation: 'written_by', to: `author:${authorRecord.id}`, source: 'local-data', confidence: 1.0 });
@@ -176,7 +176,9 @@ const GraphEngine = {
         }
         else if (meta.group === 'ky-tai') {
             const authorName = item.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-            const works = APP_DATA.WORKS_DATA.filter(w => w.author && w.author.toLowerCase().trim() === authorName.toLowerCase());
+            const works = APP_DATA.WORKS_DATA.filter(w =>
+                w.author && normalizeRouteText(w.author) === normalizeRouteText(authorName)
+            );
             works.forEach(w => {
                 edges.push({ from: `author:${id}`, relation: 'wrote', to: `work:${w.id}`, source: 'local-data', confidence: 1.0 });
             });
@@ -263,6 +265,34 @@ export const DataHub = {
     getGraph: (id) => {
         if (!Validator.isValidId(id)) return null;
         return GraphEngine.getGraph(id);
+    },
+
+    /**
+     * Truy vấn ngược tác giả -> tác phẩm từ danh mục cấu trúc.
+     * Chấp nhận tên/ID tác giả hoặc một tác phẩm để lần ngược về tác giả.
+     * Không dùng fuzzy search nên không ghép nhầm tác giả gần tên.
+     */
+    getWorksByAuthor: (query) => {
+        if (!query || typeof query !== 'string') return [];
+        const target = IDRouter.resolveIdFromQuery(query.trim());
+        if (!target) return [];
+
+        let authorName = '';
+        if (target.group === 'ky-tai') {
+            const authorMeta = SourceManager.getMetadata(target.id);
+            authorName = authorMeta?.data?.title?.replace(/^Chân Dung Tác Giả:\\s*/i, '').trim() || '';
+        } else if (target.group === 'tinh-hoa') {
+            const workMeta = SourceManager.getMetadata(target.id);
+            authorName = workMeta?.data?.author || '';
+        } else {
+            return [];
+        }
+
+        if (!authorName) return [];
+        const normalizedAuthor = normalizeRouteText(authorName);
+        return APP_DATA.WORKS_DATA.filter(work =>
+            work.author && normalizeRouteText(work.author) === normalizedAuthor
+        );
     },
 
     // =================================================================
