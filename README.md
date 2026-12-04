@@ -24,7 +24,7 @@ Bước sang phiên bản **v4.0.0 (Contemplative Edition)**, Văn Đạo đã t
 
 Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), Văn Đạo chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi AI Agents đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
-Toàn bộ hệ thống chạy 100% bằng Vanilla JavaScript, không framework, không thư viện ngoài, đảm bảo tốc độ tải trang tức thì và bảo mật tuyệt đối.
+Giao diện PWA tiếp tục chạy bằng Vanilla JavaScript, không cần framework hoặc dịch vụ AI bên ngoài. Runtime mô hình bản địa là tiến trình cục bộ riêng dùng Node.js và Python/PyTorch; GitHub Pages không thể tự khởi chạy tiến trình này trong trình duyệt.
 
 ---
 
@@ -57,7 +57,7 @@ Văn Đạo 4.0.0 vận hành dựa trên 3 trụ cột:
    - **VDBus:** Giao tiếp thời gian thực (BroadcastChannel).
 5. **Tầng 5 — HTML (Khung xương):** Cấu trúc PWA, Splash Screen, các View.
 6. **Tầng 6 — CSS (Da thịt):** Giao diện Bạch Ngọc, 5 file chuyên biệt.
-7. **Tầng 7 — Multi-Agent AI (Bộ não):** Kiến trúc đa tác tử (11 agents).
+7. **Tầng 7 — Trí tuệ thống nhất:** Một mô hình sinh duy nhất Mộc (OM-0); các module chuyên môn hiện có là năng lực xác định, không phải mô hình sinh độc lập.
 8. **Tầng 8 — Service Worker (Bộ nhớ):** Hybrid Caching, quản lý Offline.
 
 ---
@@ -85,6 +85,7 @@ vandao/
 │   └── reader.css               # Trang chủ, Đọc bài, Thi pháp
 │
 ├── data/                        # TẦNG DỮ LIỆU
+│   ├── ai/                      # Registry, prompt/skill và provenance hợp nhất
 │   ├── manifests/               # Bản đồ mạng lưới (index + static-assets)
 │   ├── tac-gia/                 # Hàng trăm file JSON chi tiết tác giả
 │   ├── tac-pham/                # Hàng trăm file JSON chi tiết tác phẩm
@@ -142,6 +143,11 @@ vandao/
 │   ├── ai.js                    # Facade AI (v5.0.0)
 │   └── main.js                  # Entry point (v7.0.0)
 │
+├── runtime/                    # RUNTIME AI BẢN ĐỊA
+│   ├── assistant.mjs            # Một vòng hội thoại Mộc + memory cục bộ
+│   ├── model/                   # OM-0, worker, training và preflight
+│   └── requirements.txt         # PyTorch cho runtime bản địa
+│
 ├── tools/                       # TẦNG PYTHON
 │   ├── split_works.py
 │   ├── split_authors.py
@@ -163,3 +169,20 @@ vandao/
 ├── requirements.txt             # 📝 Cẩm nang bảo trì + 12 Quy tắc vàng
 ├── package.json                 # (Tùy chọn) Vitest config
 └── README.md                    # 📖 Tài liệu bạn đang đọc
+
+
+---
+
+## V. RUNTIME AI BẢN ĐỊA — VĂN HIẾN
+
+- **Mộc (OM-0)** là mô hình sinh duy nhất trong runtime bản địa.
+- Các module trong `js/ai/agents/` tiếp tục làm năng lực xử lý văn học xác định; chúng không gọi mô hình sinh riêng.
+- Node.js giao tiếp với worker Python qua stdin/stdout; không mở HTTP inference server và không gọi API AI bên ngoài.
+- Ký ức cục bộ được lưu tại `~/.van-hien/memory.json`; dữ liệu riêng tư và checkpoint được loại khỏi Git.
+- Mã nguồn mô hình đã được đưa vào `runtime/model/`; checkpoint chưa được huấn luyện/đánh giá không được xem là mô hình sẵn sàng.
+
+Hướng dẫn cài đặt, preflight, huấn luyện và chạy: [runtime/README.md](runtime/README.md).
+
+Registry, prompt/skill tham khảo và provenance đã được hợp nhất tại [data/ai/capability-catalog.json](data/ai/capability-catalog.json). Các bot còn trạng thái draft chỉ là tài liệu tham khảo, không được tự động kích hoạt.
+
+**Giới hạn nền tảng:** website GitHub Pages không thể tự khởi chạy tiến trình Python cục bộ. Runtime hiện là CLI cục bộ; chưa kết nối trực tiếp vào giao diện web. Âm thanh, hình ảnh, video và Hybrid-MoE chưa được bật.

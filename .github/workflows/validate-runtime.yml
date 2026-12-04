@@ -1,0 +1,43 @@
+name: Validate Văn Hiến native runtime
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "runtime/**"
+      - "tests/assistant-runtime.test.mjs"
+      - "data/ai/**"
+      - ".github/workflows/validate-runtime.yml"
+  pull_request:
+    paths:
+      - "runtime/**"
+      - "tests/assistant-runtime.test.mjs"
+      - "data/ai/**"
+      - ".github/workflows/validate-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test local assistant loop
+        run: node --test tests/assistant-runtime.test.mjs
+      - name: Compile native model sources
+        run: python -m compileall -q runtime/model
+      - name: Check native model CLI
+        run: python runtime/model/openmind_lm.py --help
+      - name: Validate imported capability catalog
+        run: python -c "import json; json.load(open('data/ai/capability-catalog.json', encoding='utf-8'))"

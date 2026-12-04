@@ -248,3 +248,12 @@ data/tac-gia-master.bak
 *.7z
 *.iso
 *.dmg
+
+# Văn Hiến native AI runtime: keep private model weights and corpora out of Git
+artifacts/
+training-data/local/
+training-data/private/
+*.pt
+*.pth
+*.safetensors
+.van-hien/
