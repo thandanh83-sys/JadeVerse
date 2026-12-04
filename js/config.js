@@ -71,10 +71,10 @@ export const ENCY_ITEMS_PER_PAGE = 20;
 export const APP_DATA = {
     // ---- Nhóm Lý thuyết & Tác giả ----
     THEORY_DATA: [],       // 18 quyển lý thuyết (Quyển 0 → XVII)
-    AUTHOR_DATA: [],       // 78 tác giả (Kỳ Tài)
+    AUTHOR_DATA: [],       // 80 tác giả (Kỳ Tài)
 
     // ---- Nhóm Tác phẩm ----
-    WORKS_DATA: [],        // 95 tác phẩm (Tinh Hoa)
+    WORKS_DATA: [],        // 114 tác phẩm (Tinh Hoa)
 
     // ---- Nhóm Danh ngôn & Lời bình ----
     QUOTES_DATA: [],       // 70+ danh ngôn văn học

@@ -25,7 +25,7 @@ export const LiteraryEngine = {
      * @returns {Object} Gói ngữ cảnh (Context Package).
      */
     analyzeContext(rawText, workTitle = '') {
-        if (!rawText || typeof rawText !== 'string') {
+        if (typeof rawText !== 'string' || !rawText.trim()) {
             return this._getEmptyPackage();
         }
 

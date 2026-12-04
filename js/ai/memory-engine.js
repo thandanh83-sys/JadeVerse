@@ -1,3 +1,5 @@
+import { normalizeRouteText } from '../utils.js';
+
 /**
  * Văn Hiến — local conversation memory.
  * Storage is best-effort: private browsing, quota limits or disabled storage
@@ -49,11 +51,15 @@ export const MemoryEngine = {
     return this._saveData(data);
   },
 
-  resolveContext(cleanQuery) {
-    const query = asText(cleanQuery, 5000);
+  resolveContext(cleanQuery, options = {}) {
+    const query = normalizeRouteText(asText(cleanQuery, 5000));
     const data = this._loadData();
     if (!data.history.length) return null;
-    const lastTurn = data.history[data.history.length - 1];
+    // In the render phase the current turn has already been persisted by
+    // MasterAI. Skip it so dialogue context always refers to the prior turn.
+    const offset = options && options.excludeLatest === true ? 2 : 1;
+    const lastTurn = data.history[data.history.length - offset];
+    if (!lastTurn) return null;
     if (/(^|\s)(no|ong ay|ba ay|tac pham nay|tac gia nay|bai tho nay|noi dung do)(?=\s|$)/.test(query)) {
       if (Array.isArray(lastTurn.entities) && lastTurn.entities.length) {
         return {

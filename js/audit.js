@@ -287,36 +287,48 @@ export async function auditAIPipeline() {
                 continue;
             }
 
+            // InputAI is retained as a diagnostic classifier. The live UI route
+            // is MasterAI.parseIntent() -> SmartInputParser -> MasterAI.dispatch().
+            const productionRoute = MasterAI.parseIntent(tc.input);
             const isIntentCorrect = intent.type === tc.expectedType;
+
+            // Always exercise the actual production dispatcher. Never let the
+            // legacy diagnostic parser decide whether a request is dispatched.
             let result = null;
             let isOutputOk = false;
+            try {
+                result = await MasterAI.dispatch(tc.input);
+            } catch (err) {
+                result = { answer: `Lỗi dispatch: ${err.message}`, source: 'error' };
+            }
 
-            if (intent.type !== 'search') {
-                try {
-                    result = await MasterAI.dispatch(tc.input);
-                } catch (err) {
-                    result = { answer: `Lỗi dispatch: ${err.message}`, source: 'error' };
-                }
-
-                try {
-                    OutputAI.render(dummyContainer, result, tc.input);
-                    isOutputOk = dummyContainer.innerHTML.includes(tc.expectedKeyword);
-                } catch (e) {
-                    isOutputOk = false;
-                }
+            try {
+                OutputAI.render(dummyContainer, result, tc.input);
+                isOutputOk = dummyContainer.innerHTML.includes(tc.expectedKeyword);
+            } catch (e) {
+                isOutputOk = false;
             }
 
             const combinedResult = result
                 ? [result.answer || '', result.detail || '', ...(result.meta || []).map(m => m.title || m.name || '')].join(' ')
                 : '';
             const isResultOk = combinedResult.includes(tc.expectedKeyword);
+            const auditRow = {
+                question: tc.input,
+                diagnosticIntent: intent.type,
+                productionIntent: productionRoute.intent,
+                resultOk: isResultOk,
+                renderedOk: isOutputOk
+            };
+            results.push(auditRow);
 
             if (!isIntentCorrect || !isResultOk || !isOutputOk) {
                 failedCases.push({
                     'Câu hỏi': tc.input,
-                    'Intent dự kiến': tc.expectedType,
-                    'Intent thực tế': intent.type,
-                    'Khớp Type': isIntentCorrect ? 'ĐÚNG' : 'SAI',
+                    'Intent diagnostic dự kiến': tc.expectedType,
+                    'InputAI': intent.type,
+                    'MasterAI active route': productionRoute.intent,
+                    'Khớp Type diagnostic': isIntentCorrect ? 'ĐÚNG' : 'SAI',
                     'Khớp Data': isResultOk ? 'ĐÚNG' : 'SAI',
                     'Render HTML': isOutputOk ? 'ĐÚNG' : 'SAI'
                 });

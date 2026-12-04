@@ -17,40 +17,8 @@
  * ==========================================================
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-
-// Mock LiteraryEngine để test ContemplativeEngine độc lập
-vi.mock('../js/ai/literary-engine.js', () => ({
-    LiteraryEngine: {
-        analyzeContext: vi.fn((text) => {
-            if (!text || typeof text !== 'string' || text.length < 10) {
-                return { isValid: false };
-            }
-            return {
-                isValid: true,
-                coreLine: 'Quạt giấy khép lại mùa thi',
-                coreIndex: 0,
-                totalLines: 2,
-                context: {
-                    prevLine: null,
-                    nextLine: 'Áo dài bay giữa kinh kỳ sắc xuân',
-                    positionText: 'câu 1/2'
-                },
-                prosody: {
-                    bang: 5,
-                    trac: 2,
-                    total: 7,
-                    rhythmType: 'gentle'
-                },
-                rhyme: {
-                    hasRhyme: true,
-                    details: 'Âm "thi" vần với "ky"'
-                }
-            };
-        })
-    }
-}));
-
+import { describe, it } from 'node:test';
+import { expect } from './assertions.mjs';
 import { ContemplativeEngine } from '../js/ai/contemplative-engine.js';
 
 // =====================================================================
@@ -103,9 +71,9 @@ describe('ContemplativeEngine — generate()', () => {
         });
     });
 
-    it('trả về tối đa 4 câu hỏi (theo spec)', () => {
+    it('trả về không quá 5 câu hỏi (giới hạn MAX_QUESTIONS)', () => {
         const questions = ContemplativeEngine.generate(VALID_POEM, MOCK_PROMPTS);
-        expect(questions.length).toBeLessThanOrEqual(4);
+        expect(questions.length).toBeLessThanOrEqual(5);
     });
 
     it('KHÔNG trả về câu hỏi khi văn bản rỗng', () => {

@@ -157,18 +157,34 @@ vandao/
 │   ├── update_manifests.py
 │   └── validate_data.py
 │
-├── tests/                       # TẦNG KIỂM THỬ (Vitest)
+├── tests/                       # TẦNG KIỂM THỬ (Node.js built-in test runner)
+│   ├── assistant-runtime.test.mjs
+│   ├── author-work-routing.test.mjs
+│   ├── author-work-integration.test.mjs
+│   ├── system-question-matrix.test.mjs
+│   ├── resilience-security.test.mjs
+│   ├── memory-routing.test.mjs
 │   ├── literary-engine.test.js
 │   ├── insight-validator.test.js
 │   ├── contemplative-engine.test.js
-│   └── goi-mo-agent.test.js
+│   ├── goi-mo-agent.test.mjs
+│   ├── routing-contract.test.mjs
+│   ├── site-metadata.test.mjs
+│   └── assertions.mjs           # Assertion helpers, no third-party test dependency
 │
 ├── index.html                   # 🏗️ TẦNG 5: KHUNG XƯƠNG
 ├── manifest.json                # 📱 Cấu hình PWA
 ├── sw.js                        # 💾 TẦNG 8: SERVICE WORKER
 ├── requirements.txt             # 📝 Cẩm nang bảo trì + 12 Quy tắc vàng
-├── package.json                 # (Tùy chọn) Vitest config
 └── README.md                    # 📖 Tài liệu bạn đang đọc
+
+
+### Kiểm thử JavaScript
+
+Repository dùng `node:test` và `node:assert` có sẵn trong Node.js 22; không cần `package.json`, Vitest hay dependency chỉ để chạy test. Chạy toàn bộ suite bằng các lệnh trong `.github/workflows/validate-runtime.yml`.
+
+Luồng định tuyến production là `ask-dao.js → MasterAI → SmartInputParser → handler/agent`. `InputAI` là parser tương thích/diagnostic được giữ lại cho `auditAIPipeline()`; nó không quyết định route của giao diện chính. Xem [docs/AI_ROUTING_ARCHITECTURE.md](docs/AI_ROUTING_ARCHITECTURE.md).
+
 
 
 ---

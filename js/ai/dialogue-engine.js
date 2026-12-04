@@ -100,13 +100,13 @@ export const DialogueEngine = {
      */
     processConversation(query, result) {
         // 1. Kiểm tra ngữ cảnh từ ký ức
-        const context = MemoryEngine.resolveContext(query);
+        const context = MemoryEngine.resolveContext(query, { excludeLatest: true });
         const hasContext = !!context;
         
-        // 2. Lưu vào ký ức (Memory Engine)
-        MemoryEngine.saveTurn(query, result);
+        // MasterAI owns persistence. Rendering must not save the same turn again.
+        // The current turn is already in memory, so inspect the previous one only.
 
-        // 3. Nếu AI không trả lời được, ghi nhận khoảng trống tri thức
+        // 2. Nếu AI không trả lời được, ghi nhận khoảng trống tri thức
         if (result.source === 'error' || (result.source === 'search-engine' && result.answer.includes('Không tìm thấy'))) {
             MemoryEngine.logKnowledgeGap(query);
         }

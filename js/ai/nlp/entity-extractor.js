@@ -14,6 +14,27 @@ import { normalizeRouteText } from '../../utils.js';
 
 export const EntityExtractor = {
     /**
+     * Resolve a stored entity ID to the current indexed metadata.
+     * Returns null when the entity has been removed or is not indexed.
+     * @param {string} id
+     * @returns {{ id: string, group: string, name: string } | null}
+     */
+    resolveEntity(id) {
+        if (typeof id !== 'string' || !id.trim()) return null;
+        const meta = DataHub.getMetadata(id.trim());
+        if (!meta || !meta.data) return null;
+
+        const rawName = meta.data.title || meta.data.name;
+        if (typeof rawName !== 'string' || !rawName.trim()) return null;
+        const name = meta.group === 'ky-tai'
+            ? rawName.replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
+            : rawName.trim();
+        if (!name) return null;
+
+        return { id: meta.id, group: meta.group, name };
+    },
+
+    /**
      * Tìm kiếm thực thể dựa trên văn bản.
      * @param {string} text - Câu đã được chuẩn hóa.
      * @returns {Array} Mảng các thực thể tìm thấy: { id, group, name }
