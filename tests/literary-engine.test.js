@@ -27,7 +27,8 @@
  * ==========================================================
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it } from 'node:test';
+import { expect } from './assertions.mjs';
 import { LiteraryEngine } from '../js/ai/literary-engine.js';
 
 // =====================================================================
