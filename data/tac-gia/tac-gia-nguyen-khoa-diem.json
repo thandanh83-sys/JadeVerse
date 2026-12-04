@@ -15,5 +15,23 @@
     "thiên nhiên",
     "cách mạng",
     "nông thôn"
+  ],
+  "works": [
+    {
+      "id": "mat-duong-khat-vong",
+      "title": "Mặt Đường Khát Vọng",
+      "type": "Trường ca",
+      "recordStatus": "catalogued"
+    },
+    {
+      "title": "Đất ngoại ô",
+      "type": "Tập thơ",
+      "recordStatus": "profile-only"
+    },
+    {
+      "title": "Ngôi nhà có ngọn lửa ấm",
+      "type": "Tập thơ",
+      "recordStatus": "profile-only"
+    }
   ]
 }
