@@ -89,8 +89,8 @@ export const APP_DATA = {
     },
 
     // ---- Nhóm Thể loại ----
-    CATEGORY_NAMES: {},    // 15 thể loại chính (key-value)
-    THE_LOAI_DATA: [],     // 19 thể loại từ điển (có mô tả chi tiết)
+    CATEGORY_NAMES: {},    // 16 thể loại chính (key-value)
+    THE_LOAI_DATA: [],     // 20 thể loại từ điển (có mô tả chi tiết)
 
     // ---- Nhóm Vận khí ----
     FORTUNE_CONFIG: {},    // Cấu hình 6 mức vận khí

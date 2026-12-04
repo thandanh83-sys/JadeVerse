@@ -3,31 +3,31 @@
   "short_name": "Văn Đạo",
   "description": "Không gian chiêm nghiệm văn học, thi pháp và tinh hoa tri thức nhân loại. Không chấm điểm — Mỗi bài thơ đều có hồn, nét đẹp riêng.",
   "version": "4.0.0",
-
   "id": "./?source=pwa",
   "start_url": "./?source=pwa",
   "scope": "./",
-
   "display": "standalone",
   "display_override": [
     "window-controls-overlay",
     "standalone",
     "minimal-ui"
   ],
-
   "orientation": "portrait-primary",
   "background_color": "#f7fcf9",
   "theme_color": "#f7fcf9",
   "lang": "vi",
   "dir": "ltr",
-  "categories": ["books", "education", "literature", "reference"],
+  "categories": [
+    "books",
+    "education",
+    "literature",
+    "reference"
+  ],
   "prefer_related_applications": false,
-
   "launch_handler": {
     "client_mode": "navigate-existing"
   },
   "handle_links": "preferred",
-
   "icons": [
     {
       "src": "assets/web-app-manifest-192x192.png",
@@ -60,7 +60,6 @@
       "purpose": "any"
     }
   ],
-
   "screenshots": [
     {
       "src": "assets/khung.jpg",
@@ -84,12 +83,11 @@
       "label": "Không gian đọc Văn Đạo trên máy tính"
     }
   ],
-
   "shortcuts": [
     {
       "name": "Văn Hiến (Tác phẩm)",
       "short_name": "Văn Hiến",
-      "description": "Tra cứu danh mục 114 tác phẩm văn học",
+      "description": "Tra cứu danh mục 110 tác phẩm văn học",
       "url": "./index.html?tab=heritage&source=shortcut",
       "icons": [
         {
@@ -102,7 +100,7 @@
     {
       "name": "Bách Khoa & Hỏi Đạo",
       "short_name": "Bách Khoa",
-      "description": "Hệ thống tri thức: 18 quyển lý thuyết, 80 tác giả, Hỏi Đạo AI",
+      "description": "Hệ thống tri thức: 18 quyển lý thuyết, 81 tác giả, Hỏi Đạo AI",
       "url": "./index.html?tab=encyclopedia&source=shortcut",
       "icons": [
         {
@@ -126,9 +124,7 @@
       ]
     }
   ],
-
   "related_applications": [],
-
   "edge_side_panel": {
     "preferred_width": 480
   }

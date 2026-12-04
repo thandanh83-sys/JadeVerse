@@ -1,77 +1,392 @@
 [
-  { "text": "Văn học là nhân học.", "author": "M. Gorky", "source": "Bàn về văn học" },
-  { "text": "Thơ là tiếng nói của tâm hồn, là sự thăng hoa của cảm xúc.", "author": "Khuyết danh", "source": "Ca dao - Tục ngữ / Phổ biến" },
-  { "text": "Học nhi thời tập chi, bất diệc duyệt hồ.", "author": "Khổng Tử", "source": "Luận Ngữ - Thiên Học Nhi" },
-  { "text": "Thi trung hữu họa, thi trung hữu nhạc.", "author": "Cổ nhân", "source": "Ý niệm thẩm mỹ Á Đông truyền thống" },
-  { "text": "Học rộng để nhìn thấy nhiều chân trời, học sâu để hiểu được bản chất, cảm thụ tinh tế để nhận ra vẻ đẹp.", "author": "Văn Đạo", "source": "Tuyên ngôn Văn Đạo - Quyển 0" },
-  { "text": "Nho gia là đạo lý để bước vào đời; Đạo gia là một tâm thế để đi qua đời.", "author": "Văn Đạo", "source": "Tuyên ngôn Văn Đạo - Quyển 0" },
-  { "text": "Tri thức giúp câu thơ có chiều sâu; cảm xúc giúp câu thơ có linh hồn; sự tiết chế giúp câu thơ sống lâu trong lòng người đọc.", "author": "Văn Đạo", "source": "Tuyên ngôn Văn Đạo - Quyển 0" },
-  { "text": "Nước tĩnh in bóng trăng ngà, vườn văn mở lối hương trà đợi ai.", "author": "Văn Đạo", "source": "Văn Đạo thi tập (Sáng tác nguyên bản)" },
-  { "text": "Điều đáng quý nhất ở một thi nhân không phải là họ nhìn thấy bao nhiêu điều trong một ánh trăng, mà là họ có thể khiến người đọc nhìn thấy một ánh trăng chưa từng được cảm nhận theo cách ấy.", "author": "Văn Đạo", "source": "Tuyên ngôn Văn Đạo - Quyển 0" },
-  { "text": "Nhất tự vi sư, bán tự vi sư.", "author": "Thành ngữ Hán Việt", "source": "Thành ngữ cổ" },
-  { "text": "Dù khó khăn đến đâu cũng phải tiếp tục thi đua dạy tốt và học tốt.", "author": "Hồ Chí Minh", "source": "Thư gửi các cán bộ, cô giáo, thầy giáo, công nhân viên, học sinh, sinh viên" },
-  { "text": "Người thầy giáo tốt – thầy giáo xứng đáng là thầy giáo – là người vẻ vang nhất.", "author": "Hồ Chí Minh", "source": "Bài nói tại Đại hội thi đua dạy tốt, học tốt" },
-  { "text": "Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ một phần lớn ở công học tập của các em.", "author": "Hồ Chí Minh", "source": "Thư gửi học sinh nhân ngày khai trường (1945)" },
-  { "text": "Người thầy vĩ đại tạo nên những học trò biết vươn lên và sáng tạo.", "author": "Albert Einstein", "source": "Phát biểu về giáo dục" },
-  { "text": "Dưới ánh mặt trời, không có nghề nào cao quý hơn nghề dạy học.", "author": "Comenxki", "source": "Lý luận dạy học vĩ đại (Didactica Magna)" },
-  { "text": "Một người thầy giỏi giống như ngọn nến – đốt cháy chính mình để soi sáng đường cho những người khác.", "author": "Khuyết danh", "source": "Danh ngôn giáo dục phổ biến" },
-  { "text": "Nghệ thuật tối thượng của người thầy là đánh thức niềm vui trong sự sáng tạo biểu đạt và tri thức.", "author": "Albert Einstein", "source": "Các bài viết về giáo dục" },
-  { "text": "Học tập trở thành cuộc tìm kiếm kho báu của mỗi cá nhân, với sự truyền cảm hứng, dẫn dắt của thầy cô... 'Học ít, hiểu nhiều' là hiển nhiên.", "author": "Trương Gia Bình", "source": "Phát biểu về nền tảng giáo dục VioEdu" },
-  { "text": "Học tập là hạt giống của kiến thức, kiến thức là hạt giống của hạnh phúc.", "author": "Ngạn ngữ Gruzia", "source": "Ngạn ngữ dân gian" },
-  { "text": "Chúng ta hãy nhớ rằng một đứa trẻ, một giáo viên, một quyển sách và một cái bút có thể thay đổi cả thế giới.", "author": "Malala Yousafzai", "source": "Bài phát biểu tại Liên Hợp Quốc (2013)" },
-  { "text": "Đọc một cuốn sách hay giống như trò chuyện với những bộ óc vĩ đại nhất của các thế kỷ đã qua.", "author": "René Descartes", "source": "Thư từ và trước tác" },
-  { "text": "Sách là ngọn đèn bất diệt của trí tuệ con người.", "author": "A. Uxinxki", "source": "Văn học Nga thế kỷ 19" },
-  { "text": "Văn chương bất hủ là văn chương viết bằng máu và nước mắt.", "author": "Nam Cao", "source": "Đời thừa / Phát biểu văn học" },
-  { "text": "Thơ ca là âm nhạc của tâm hồn.", "author": "Voltaire", "source": "Bàn về thi ca" },
-  { "text": "Ngôn từ là áo xiêm của tư tưởng.", "author": "Samuel Johnson", "source": "Prefaces, Biographical and Critical, to the Works of the English Poets (1779)" },
-  { "text": "Chữ tâm kia mới bằng ba chữ tài.", "author": "Nguyễn Du", "source": "Truyện Kiều" },
-  { "text": "Thi dĩ ngôn chí.", "author": "Thượng Thư", "source": "Thượng Thư - Thuấn Điển" },
-  { "text": "Ôn cố nhi tri tân, khả dĩ vi sư hĩ.", "author": "Khổng Tử", "source": "Luận Ngữ - Thiên Vi Chính" },
-  { "text": "Học nhi bất tư tắc võng, tư nhi bất học tắc đãi.", "author": "Khổng Tử", "source": "Luận Ngữ - Thiên Vi Chính" },
-  { "text": "Tri chi vi tri chi, bất tri vi bất tri, thị tri dã.", "author": "Khổng Tử", "source": "Luận Ngữ - Thiên Vi Chính" },
-  { "text": "Đại âm hi thanh, đại tượng vô hình.", "author": "Lão Tử", "source": "Đạo Đức Kinh - Chương 41" },
-  { "text": "Thượng thiện nhược thủy. Thủy thiện lợi vạn vật nhi bất tranh.", "author": "Lão Tử", "source": "Đạo Đức Kinh - Chương 8" },
-  { "text": "Tri nhân giả trí, tự tri giả minh.", "author": "Lão Tử", "source": "Đạo Đức Kinh - Chương 33" },
-  { "text": "Nhất hoa nhất thế giới, nhất diệp nhất bồ đề.", "author": "Kinh Hoa Nghiêm", "source": "Kinh điển Phật giáo Đại thừa" },
-  { "text": "Ngôn ngữ là nhà của hiện hữu.", "author": "Martin Heidegger", "source": "Thư về chủ nghĩa nhân văn" },
-  { "text": "Thơ là sự biểu hiện tự phát của tình cảm mạnh mẽ, nó bắt nguồn từ cảm xúc được tĩnh lặng hồi tưởng.", "author": "William Wordsworth", "source": "Lời tựa cho Bản tình ca trữ tình (Lyrical Ballads, 1800)" },
-  { "text": "Văn học không chỉ là tấm gương phản chiếu hiện thực mà còn là ngọn đuốc soi đường cho nhân loại.", "author": "Khuyết danh", "source": "Lý luận văn học hiện đại" },
-  { "text": "Cái đẹp là sự rực sáng của chân lý.", "author": "Plato", "source": "Các tác phẩm triết học" },
-  { "text": "Mỗi bài thơ hay là một cách nhìn mới mẻ về thế giới.", "author": "Khuyết danh", "source": "Phê bình văn học" },
-  { "text": "Hãy học cách lắng nghe tiếng nói của thiên nhiên, vì vạn vật đều có linh hồn.", "author": "Văn Đạo", "source": "Tuyên ngôn Văn Đạo - Quyển III" },
-  { "text": "Đừng biến kho điển tích thành nơi phô diễn kiến thức. Một ánh trăng đúng chỗ đôi khi có sức gợi hơn mười điển cố được đặt cạnh nhau.", "author": "Văn Đạo", "source": "Tuyên ngôn Văn Đạo - Quyển 0" },
-  { "text": "Văn chương là nghệ thuật của ngôn từ, nhưng trên hết, nó là nghệ thuật của tấm lòng.", "author": "Khuyết danh", "source": "Tâm lý học văn học" },
-  { "text": "Thơ hay là thơ chạm đến được phần sâu kín nhất trong tâm hồn con người.", "author": "Khuyết danh", "source": "Cảm thụ văn học" },
-  { "text": "Kẻ thù lớn nhất của tri thức không phải là sự ngu dốt, mà là sự kiêu ngạo của trí tuệ.", "author": "Khuyết danh", "source": "Triết lý giáo dục" },
-  { "text": "Tĩnh lặng là cội nguồn của mọi sáng tạo tinh thần.", "author": "Văn Đạo", "source": "Tuyên ngôn Văn Đạo - Quyển II" },
-  { "text": "Tri chi giả bất như hiếu chi giả, hiếu chi giả bất như lạc chi giả.", "author": "Khổng Tử", "source": "Luận Ngữ - Ung Dã" },
-  { "text": "Tam nhân hành, tất hữu ngã sư yên.", "author": "Khổng Tử", "source": "Luận Ngữ - Thuật Nhi" },
-  { "text": "Kiến hiền tư tề yên, kiến bất hiền nhi nội tự tỉnh dã.", "author": "Khổng Tử", "source": "Luận Ngữ - Lý Nhân" },
-  { "text": "Tuế hàn, nhiên hậu tri tùng bách chi hậu điêu dã.", "author": "Khổng Tử", "source": "Luận Ngữ - Tử Hãn" },
-  { "text": "Thệ giả như tư phù, bất xả trú dạ.", "author": "Khổng Tử", "source": "Luận Ngữ - Tử Hãn" },
-  { "text": "Tri giả lạc thủy, nhân giả lạc sơn.", "author": "Khổng Tử", "source": "Luận Ngữ - Ung Dã" },
-  { "text": "Bất hoạn nhân chi bất kỷ tri, hoạn bất tri nhân dã.", "author": "Khổng Tử", "source": "Luận Ngữ - Học Nhi" },
-  { "text": "Quân tử hòa nhi bất đồng, tiểu nhân đồng nhi bất hòa.", "author": "Khổng Tử", "source": "Luận Ngữ - Tử Lộ" },
-  { "text": "Kỷ sở bất dục, vật thi ư nhân.", "author": "Khổng Tử", "source": "Luận Ngữ - Vệ Linh Công" },
-  { "text": "Công dục thiện kỳ sự, tất tiên lợi kỳ khí.", "author": "Khổng Tử", "source": "Luận Ngữ - Vệ Linh Công" },
-  { "text": "Chất thắng văn tắc dã, văn thắng chất tắc sử, văn chất bân bân, nhiên hậu quân tử.", "author": "Khổng Tử", "source": "Luận Ngữ - Ung Dã" },
-  { "text": "Học nhi bất yếm, hối nhân bất quyện.", "author": "Khổng Tử", "source": "Luận Ngữ - Thuật Nhi" },
-  { "text": "Tri túc bất nhục, tri chỉ bất đãi.", "author": "Lão Tử", "source": "Đạo Đức Kinh - Chương 44" },
-  { "text": "Thiên lý chi hành, thủy ư túc hạ.", "author": "Lão Tử", "source": "Đạo Đức Kinh - Chương 64" },
-  { "text": "Đại trực nhược khuất, đại xảo nhược chuyết, đại biện nhược nột.", "author": "Lão Tử", "source": "Đạo Đức Kinh - Chương 45" },
-  { "text": "Phản giả đạo chi động, nhược giả đạo chi dụng.", "author": "Lão Tử", "source": "Đạo Đức Kinh - Chương 40" },
-  { "text": "Vi học nhật ích, vi đạo nhật tổn.", "author": "Lão Tử", "source": "Đạo Đức Kinh - Chương 48" },
-  { "text": "Thiên hạ nan sự, tất tác ư dị; thiên hạ đại sự, tất tác ư tế.", "author": "Lão Tử", "source": "Đạo Đức Kinh - Chương 63" },
-  { "text": "Chữ tài chữ mệnh khéo là ghét nhau.", "author": "Nguyễn Du", "source": "Truyện Kiều" },
-  { "text": "Sống đã, rồi hãy viết.", "author": "Nam Cao", "source": "Giăng sáng / Đời thừa" },
-  { "text": "Nghệ thuật không cần phải là ánh trăng lừa dối, nghệ thuật có thể chỉ là tiếng đau khổ kia, thoát ra từ những kiếp lầm than.", "author": "Nam Cao", "source": "Giăng sáng" },
-  { "text": "Thơ là tiếng nói của con người, của dân tộc, của thời đại.", "author": "Tố Hữu", "source": "Phát biểu về thơ" },
-  { "text": "Hãy sống như thể bạn sẽ chết ngày mai. Hãy học như thể bạn sẽ sống mãi mãi.", "author": "Mahatma Gandhi", "source": "Danh ngôn sống" },
-  { "text": "Bạn không thể bắt đầu viết một cuốn tiểu thuyết và hy vọng nó sẽ hoàn hảo ngay từ câu đầu tiên. Bạn phải viết, viết và viết.", "author": "Ernest Hemingway", "source": "Về nghề viết" },
-  { "text": "Một cuốn sách hay là một cuốn sách mở ra cánh cửa của những giấc mơ.", "author": "Khuyết danh", "source": "Danh ngôn văn học" },
-  { "text": "Hoa sen mọc từ bùn lầy nhưng vẫn tỏa hương thơm ngát. Văn học chân chính nảy nở từ hiện thực trần trụi và vươn tới ánh sáng của chân - thiện - mỹ.", "author": "Văn Đạo", "source": "Tuyên ngôn Văn Đạo - Quyển II" },
-  { "text": "Thời gian trôi qua, nhưng những áng văn bất hủ thì mãi trường tồn cùng năm tháng.", "author": "Khuyết danh", "source": "Cảm nhận văn chương" },
-  { "text": "Nếu tôi biết được bạn là ai, tôi sẽ biết bạn sẽ trở thành người như thế nào.", "author": "Khổng Tử", "source": "Luận Ngữ" },
-  { "text": "Một con người có thể bị tước đi mọi thứ, trừ điều cuối cùng là quyền lựa chọn thái độ sống của mình.", "author": "Viktor Frankl", "source": "Đi tìm lẽ sống" },
-  { "text": "Chúng ta là những gì chúng ta lặp đi lặp lại. Vì vậy, sự hoàn hảo không phải là một hành động mà là một thói quen.", "author": "Aristotle", "source": "Triết học đạo đức" }
+  {
+    "text": "Văn học là nhân học.",
+    "author": "M. Gorky",
+    "source": "Bàn về văn học"
+  },
+  {
+    "text": "Thơ là tiếng nói của tâm hồn, là sự thăng hoa của cảm xúc.",
+    "author": "Khuyết danh",
+    "source": "Ca dao - Tục ngữ / Phổ biến",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Học nhi thời tập chi, bất diệc duyệt hồ.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Thiên Học Nhi"
+  },
+  {
+    "text": "Thi trung hữu họa, thi trung hữu nhạc.",
+    "author": "Cổ nhân",
+    "source": "Ý niệm thẩm mỹ Á Đông truyền thống"
+  },
+  {
+    "text": "Học rộng để nhìn thấy nhiều chân trời, học sâu để hiểu được bản chất, cảm thụ tinh tế để nhận ra vẻ đẹp.",
+    "author": "Văn Đạo",
+    "source": "Tuyên ngôn Văn Đạo - Quyển 0"
+  },
+  {
+    "text": "Nho gia là đạo lý để bước vào đời; Đạo gia là một tâm thế để đi qua đời.",
+    "author": "Văn Đạo",
+    "source": "Tuyên ngôn Văn Đạo - Quyển 0"
+  },
+  {
+    "text": "Tri thức giúp câu thơ có chiều sâu; cảm xúc giúp câu thơ có linh hồn; sự tiết chế giúp câu thơ sống lâu trong lòng người đọc.",
+    "author": "Văn Đạo",
+    "source": "Tuyên ngôn Văn Đạo - Quyển 0"
+  },
+  {
+    "text": "Nước tĩnh in bóng trăng ngà, vườn văn mở lối hương trà đợi ai.",
+    "author": "Văn Đạo",
+    "source": "Văn Đạo thi tập (Sáng tác nguyên bản)"
+  },
+  {
+    "text": "Điều đáng quý nhất ở một thi nhân không phải là họ nhìn thấy bao nhiêu điều trong một ánh trăng, mà là họ có thể khiến người đọc nhìn thấy một ánh trăng chưa từng được cảm nhận theo cách ấy.",
+    "author": "Văn Đạo",
+    "source": "Tuyên ngôn Văn Đạo - Quyển 0"
+  },
+  {
+    "text": "Nhất tự vi sư, bán tự vi sư.",
+    "author": "Thành ngữ Hán Việt",
+    "source": "Thành ngữ cổ"
+  },
+  {
+    "text": "Dù khó khăn đến đâu cũng phải tiếp tục thi đua dạy tốt và học tốt.",
+    "author": "Hồ Chí Minh",
+    "source": "Thư gửi các cán bộ, cô giáo, thầy giáo, công nhân viên, học sinh, sinh viên"
+  },
+  {
+    "text": "Người thầy giáo tốt – thầy giáo xứng đáng là thầy giáo – là người vẻ vang nhất.",
+    "author": "Hồ Chí Minh",
+    "source": "Bài nói tại Đại hội thi đua dạy tốt, học tốt"
+  },
+  {
+    "text": "Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ một phần lớn ở công học tập của các em.",
+    "author": "Hồ Chí Minh",
+    "source": "Thư gửi học sinh nhân ngày khai trường (1945)"
+  },
+  {
+    "text": "Người thầy vĩ đại tạo nên những học trò biết vươn lên và sáng tạo.",
+    "author": "Albert Einstein",
+    "source": "Phát biểu về giáo dục",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Dưới ánh mặt trời, không có nghề nào cao quý hơn nghề dạy học.",
+    "author": "Comenxki",
+    "source": "Lý luận dạy học vĩ đại (Didactica Magna)",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Một người thầy giỏi giống như ngọn nến – đốt cháy chính mình để soi sáng đường cho những người khác.",
+    "author": "Khuyết danh",
+    "source": "Danh ngôn giáo dục phổ biến"
+  },
+  {
+    "text": "Nghệ thuật tối thượng của người thầy là đánh thức niềm vui trong sự sáng tạo biểu đạt và tri thức.",
+    "author": "Albert Einstein",
+    "source": "Các bài viết về giáo dục",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Học tập trở thành cuộc tìm kiếm kho báu của mỗi cá nhân, với sự truyền cảm hứng, dẫn dắt của thầy cô... 'Học ít, hiểu nhiều' là hiển nhiên.",
+    "author": "Trương Gia Bình",
+    "source": "Phát biểu về nền tảng giáo dục VioEdu",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Học tập là hạt giống của kiến thức, kiến thức là hạt giống của hạnh phúc.",
+    "author": "Ngạn ngữ Gruzia",
+    "source": "Ngạn ngữ dân gian"
+  },
+  {
+    "text": "Chúng ta hãy nhớ rằng một đứa trẻ, một giáo viên, một quyển sách và một cái bút có thể thay đổi cả thế giới.",
+    "author": "Malala Yousafzai",
+    "source": "Bài phát biểu tại Liên Hợp Quốc (2013)"
+  },
+  {
+    "text": "Đọc một cuốn sách hay giống như trò chuyện với những bộ óc vĩ đại nhất của các thế kỷ đã qua.",
+    "author": "René Descartes",
+    "source": "Thư từ và trước tác",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Sách là ngọn đèn bất diệt của trí tuệ con người.",
+    "author": "A. Uxinxki",
+    "source": "Văn học Nga thế kỷ 19",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Văn chương bất hủ là văn chương viết bằng máu và nước mắt.",
+    "author": "Nam Cao",
+    "source": "Đời thừa / Phát biểu văn học",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Thơ ca là âm nhạc của tâm hồn.",
+    "author": "Voltaire",
+    "source": "Bàn về thi ca",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Ngôn từ là áo xiêm của tư tưởng.",
+    "author": "Samuel Johnson",
+    "source": "Prefaces, Biographical and Critical, to the Works of the English Poets (1779)"
+  },
+  {
+    "text": "Chữ tâm kia mới bằng ba chữ tài.",
+    "author": "Nguyễn Du",
+    "source": "Truyện Kiều"
+  },
+  {
+    "text": "Thi dĩ ngôn chí.",
+    "author": "Thượng Thư",
+    "source": "Thượng Thư - Thuấn Điển"
+  },
+  {
+    "text": "Ôn cố nhi tri tân, khả dĩ vi sư hĩ.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Thiên Vi Chính"
+  },
+  {
+    "text": "Học nhi bất tư tắc võng, tư nhi bất học tắc đãi.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Thiên Vi Chính"
+  },
+  {
+    "text": "Tri chi vi tri chi, bất tri vi bất tri, thị tri dã.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Thiên Vi Chính"
+  },
+  {
+    "text": "Đại âm hi thanh, đại tượng vô hình.",
+    "author": "Lão Tử",
+    "source": "Đạo Đức Kinh - Chương 41"
+  },
+  {
+    "text": "Thượng thiện nhược thủy. Thủy thiện lợi vạn vật nhi bất tranh.",
+    "author": "Lão Tử",
+    "source": "Đạo Đức Kinh - Chương 8"
+  },
+  {
+    "text": "Tri nhân giả trí, tự tri giả minh.",
+    "author": "Lão Tử",
+    "source": "Đạo Đức Kinh - Chương 33"
+  },
+  {
+    "text": "Nhất hoa nhất thế giới, nhất diệp nhất bồ đề.",
+    "author": "Kinh Hoa Nghiêm",
+    "source": "Kinh điển Phật giáo Đại thừa"
+  },
+  {
+    "text": "Ngôn ngữ là nhà của hiện hữu.",
+    "author": "Martin Heidegger",
+    "source": "Thư về chủ nghĩa nhân văn"
+  },
+  {
+    "text": "Thơ là sự biểu hiện tự phát của tình cảm mạnh mẽ, nó bắt nguồn từ cảm xúc được tĩnh lặng hồi tưởng.",
+    "author": "William Wordsworth",
+    "source": "Lời tựa cho Bản tình ca trữ tình (Lyrical Ballads, 1800)"
+  },
+  {
+    "text": "Văn học không chỉ là tấm gương phản chiếu hiện thực mà còn là ngọn đuốc soi đường cho nhân loại.",
+    "author": "Khuyết danh",
+    "source": "Lý luận văn học hiện đại"
+  },
+  {
+    "text": "Cái đẹp là sự rực sáng của chân lý.",
+    "author": "Plato",
+    "source": "Các tác phẩm triết học",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Mỗi bài thơ hay là một cách nhìn mới mẻ về thế giới.",
+    "author": "Khuyết danh",
+    "source": "Phê bình văn học"
+  },
+  {
+    "text": "Hãy học cách lắng nghe tiếng nói của thiên nhiên, vì vạn vật đều có linh hồn.",
+    "author": "Văn Đạo",
+    "source": "Tuyên ngôn Văn Đạo - Quyển III"
+  },
+  {
+    "text": "Đừng biến kho điển tích thành nơi phô diễn kiến thức. Một ánh trăng đúng chỗ đôi khi có sức gợi hơn mười điển cố được đặt cạnh nhau.",
+    "author": "Văn Đạo",
+    "source": "Tuyên ngôn Văn Đạo - Quyển 0"
+  },
+  {
+    "text": "Văn chương là nghệ thuật của ngôn từ, nhưng trên hết, nó là nghệ thuật của tấm lòng.",
+    "author": "Khuyết danh",
+    "source": "Tâm lý học văn học"
+  },
+  {
+    "text": "Thơ hay là thơ chạm đến được phần sâu kín nhất trong tâm hồn con người.",
+    "author": "Khuyết danh",
+    "source": "Cảm thụ văn học"
+  },
+  {
+    "text": "Kẻ thù lớn nhất của tri thức không phải là sự ngu dốt, mà là sự kiêu ngạo của trí tuệ.",
+    "author": "Khuyết danh",
+    "source": "Triết lý giáo dục",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Tĩnh lặng là cội nguồn của mọi sáng tạo tinh thần.",
+    "author": "Văn Đạo",
+    "source": "Tuyên ngôn Văn Đạo - Quyển II"
+  },
+  {
+    "text": "Tri chi giả bất như hiếu chi giả, hiếu chi giả bất như lạc chi giả.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Ung Dã"
+  },
+  {
+    "text": "Tam nhân hành, tất hữu ngã sư yên.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Thuật Nhi"
+  },
+  {
+    "text": "Kiến hiền tư tề yên, kiến bất hiền nhi nội tự tỉnh dã.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Lý Nhân"
+  },
+  {
+    "text": "Tuế hàn, nhiên hậu tri tùng bách chi hậu điêu dã.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Tử Hãn"
+  },
+  {
+    "text": "Thệ giả như tư phù, bất xả trú dạ.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Tử Hãn"
+  },
+  {
+    "text": "Tri giả lạc thủy, nhân giả lạc sơn.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Ung Dã"
+  },
+  {
+    "text": "Bất hoạn nhân chi bất kỷ tri, hoạn bất tri nhân dã.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Học Nhi"
+  },
+  {
+    "text": "Quân tử hòa nhi bất đồng, tiểu nhân đồng nhi bất hòa.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Tử Lộ"
+  },
+  {
+    "text": "Kỷ sở bất dục, vật thi ư nhân.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Vệ Linh Công"
+  },
+  {
+    "text": "Công dục thiện kỳ sự, tất tiên lợi kỳ khí.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Vệ Linh Công"
+  },
+  {
+    "text": "Chất thắng văn tắc dã, văn thắng chất tắc sử, văn chất bân bân, nhiên hậu quân tử.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Ung Dã"
+  },
+  {
+    "text": "Học nhi bất yếm, hối nhân bất quyện.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ - Thuật Nhi"
+  },
+  {
+    "text": "Tri túc bất nhục, tri chỉ bất đãi.",
+    "author": "Lão Tử",
+    "source": "Đạo Đức Kinh - Chương 44"
+  },
+  {
+    "text": "Thiên lý chi hành, thủy ư túc hạ.",
+    "author": "Lão Tử",
+    "source": "Đạo Đức Kinh - Chương 64"
+  },
+  {
+    "text": "Đại trực nhược khuất, đại xảo nhược chuyết, đại biện nhược nột.",
+    "author": "Lão Tử",
+    "source": "Đạo Đức Kinh - Chương 45"
+  },
+  {
+    "text": "Phản giả đạo chi động, nhược giả đạo chi dụng.",
+    "author": "Lão Tử",
+    "source": "Đạo Đức Kinh - Chương 40"
+  },
+  {
+    "text": "Vi học nhật ích, vi đạo nhật tổn.",
+    "author": "Lão Tử",
+    "source": "Đạo Đức Kinh - Chương 48"
+  },
+  {
+    "text": "Thiên hạ nan sự, tất tác ư dị; thiên hạ đại sự, tất tác ư tế.",
+    "author": "Lão Tử",
+    "source": "Đạo Đức Kinh - Chương 63"
+  },
+  {
+    "text": "Chữ tài chữ mệnh khéo là ghét nhau.",
+    "author": "Nguyễn Du",
+    "source": "Truyện Kiều"
+  },
+  {
+    "text": "Sống đã, rồi hãy viết.",
+    "author": "Nam Cao",
+    "source": "Giăng sáng / Đời thừa",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Nghệ thuật không cần phải là ánh trăng lừa dối, nghệ thuật có thể chỉ là tiếng đau khổ kia, thoát ra từ những kiếp lầm than.",
+    "author": "Nam Cao",
+    "source": "Giăng sáng"
+  },
+  {
+    "text": "Thơ là tiếng nói của con người, của dân tộc, của thời đại.",
+    "author": "Tố Hữu",
+    "source": "Phát biểu về thơ"
+  },
+  {
+    "text": "Hãy sống như thể bạn sẽ chết ngày mai. Hãy học như thể bạn sẽ sống mãi mãi.",
+    "author": "Mahatma Gandhi",
+    "source": "Danh ngôn sống",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Bạn không thể bắt đầu viết một cuốn tiểu thuyết và hy vọng nó sẽ hoàn hảo ngay từ câu đầu tiên. Bạn phải viết, viết và viết.",
+    "author": "Ernest Hemingway",
+    "source": "Về nghề viết"
+  },
+  {
+    "text": "Một cuốn sách hay là một cuốn sách mở ra cánh cửa của những giấc mơ.",
+    "author": "Khuyết danh",
+    "source": "Danh ngôn văn học"
+  },
+  {
+    "text": "Hoa sen mọc từ bùn lầy nhưng vẫn tỏa hương thơm ngát. Văn học chân chính nảy nở từ hiện thực trần trụi và vươn tới ánh sáng của chân - thiện - mỹ.",
+    "author": "Văn Đạo",
+    "source": "Tuyên ngôn Văn Đạo - Quyển II"
+  },
+  {
+    "text": "Thời gian trôi qua, nhưng những áng văn bất hủ thì mãi trường tồn cùng năm tháng.",
+    "author": "Khuyết danh",
+    "source": "Cảm nhận văn chương"
+  },
+  {
+    "text": "Nếu tôi biết được bạn là ai, tôi sẽ biết bạn sẽ trở thành người như thế nào.",
+    "author": "Khổng Tử",
+    "source": "Luận Ngữ",
+    "verificationStatus": "needs-source"
+  },
+  {
+    "text": "Một con người có thể bị tước đi mọi thứ, trừ điều cuối cùng là quyền lựa chọn thái độ sống của mình.",
+    "author": "Viktor Frankl",
+    "source": "Đi tìm lẽ sống"
+  },
+  {
+    "text": "Chúng ta là kết quả của những gì ta thường xuyên làm; vì vậy, đức hạnh không phải một hành động đơn lẻ mà là thói quen.",
+    "author": "Will Durant",
+    "source": "The Story of Philosophy (1926), đoạn tóm lược đạo đức Aristotle",
+    "verificationStatus": "translated-paraphrase"
+  }
 ]

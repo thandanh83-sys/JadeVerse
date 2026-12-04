@@ -555,16 +555,19 @@ async function loadAllData() {
 
 function renderRandomQuote() {
     const c = document.getElementById('daily-quote-container');
-    if (!c || APP_DATA.QUOTES_DATA.length === 0) return;
+    // Chỉ hiển thị câu nói chưa bị đánh dấu cần nguồn kiểm chứng.
+    const eligibleQuotes = (Array.isArray(APP_DATA.QUOTES_DATA) ? APP_DATA.QUOTES_DATA : [])
+        .filter(quote => quote && quote.verificationStatus !== 'needs-source');
+    if (!c || eligibleQuotes.length === 0) return;
 
     c.style.opacity = 0;
     setTimeout(() => {
         let newIndex;
         do {
-            newIndex = Math.floor(Math.random() * APP_DATA.QUOTES_DATA.length);
-        } while (APP_DATA.QUOTES_DATA.length > 1 && newIndex === STATE.currentQuoteIndex);
+            newIndex = Math.floor(Math.random() * eligibleQuotes.length);
+        } while (eligibleQuotes.length > 1 && newIndex === STATE.currentQuoteIndex);
         STATE.currentQuoteIndex = newIndex;
-        const quote = APP_DATA.QUOTES_DATA[STATE.currentQuoteIndex];
+        const quote = eligibleQuotes[STATE.currentQuoteIndex];
 
         c.innerHTML = `<p class="quote-text">${quote.text}</p><p class="quote-author">${quote.author}</p>`;
         c.style.opacity = 1;
