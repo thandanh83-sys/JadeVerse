@@ -13,9 +13,9 @@ const DROP_CONTENT_TAGS = new Set([
 
 function safeHref(value) {
   const href = String(value || '').trim();
-  if (!href || /[\\u0000-\\u001f\\u007f]/.test(href)) return '';
+  if (!href || /[\u0000-\u001f\u007f]/.test(href)) return '';
   if (/^(https?:|mailto:)/i.test(href)) return href;
-  if (/^(\\/|\\.\\.?\\/|#)/.test(href)) return href;
+  if (/^(\/(?!\/)|\.{1,2}\/|#)/.test(href)) return href;
   return '';
 }
 
@@ -27,7 +27,7 @@ export function sanitizeHTML(value) {
   const input = String(value ?? '');
   if (!input) return '';
   if (typeof DOMParser === 'undefined' || typeof document === 'undefined') {
-    return escapeHTML(input).replace(/\\n/g, '<br>');
+    return escapeHTML(input).replace(/\n/g, '<br>');
   }
 
   try {
