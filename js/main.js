@@ -44,6 +44,7 @@
 
 import { APP_DATA, STATE, ICONS, isContemplativeReady } from './config.js';
 import { debounce, escapeHTML, showAlert, showConfirm } from './utils.js';
+import { sanitizeHTML } from './ai/html-sanitizer.js';
 import {
     switchView, toggleMobileMenu, gotoEncyclopediaById, setCancelSearch
 } from './router.js';
@@ -373,6 +374,9 @@ async function executePipeline() {
     const tier3 = renderContemplativeQuestions(contemplativeQuestions);
 
     // Tầng 4: Khúc Tán Thưởng
+    const safePraise = sanitizeHTML(praise.commentary || 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.');
+    const safeGoiMo = sanitizeHTML(goiMo.commentary || 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.');
+
     const tier4 = `
         <div style="background: #ffffff; padding: 18px; border-radius: 10px; border-left: 4px solid var(--accent); box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;">
@@ -382,7 +386,7 @@ async function executePipeline() {
                 ${renderCopyButton(praise.commentary || '', 'Chép')}
             </div>
             <p style="font-style: italic; color: var(--text-main); line-height: 1.7; margin-bottom: 0; font-size: 1.05rem;">
-                ${praise.commentary || 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.'}
+                ${safePraise}
             </p>
         </div>
     `;
@@ -397,7 +401,7 @@ async function executePipeline() {
                 ${renderCopyButton(goiMo.commentary || '', 'Chép')}
             </div>
             <p style="font-style: italic; color: var(--text-main); line-height: 1.7; margin-bottom: 0; font-size: 1.05rem;">
-                ${goiMo.commentary || 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.'}
+                ${safeGoiMo}
             </p>
         </div>
     `;
