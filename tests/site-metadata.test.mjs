@@ -35,3 +35,15 @@ test("PWA shortcut counts match the author and work catalogues", async () => {
   assert.equal(manifest.shortcuts[0].description, "Tra cứu danh mục " + works.length + " tác phẩm văn học");
   assert.ok(manifest.shortcuts[1].description.includes(authors.length + " tác giả"));
 });
+
+test("Service Worker cache version matches the registration URL", async () => {
+  const [html, sw] = await Promise.all([
+    readText("../index.html"),
+    readText("../sw.js")
+  ]);
+  const registration = html.match(/const swUrl = ['"]\.\/sw\.js\?v=([^'"]+)['"]/);
+  const cache = sw.match(/const CACHE_VERSION\s*=\s*['"]([^'"]+)['"]/);
+  assert.ok(registration, "Service Worker registration URL is present");
+  assert.ok(cache, "Service Worker cache version is present");
+  assert.equal(registration[1], cache[1].replace(/^v/, ''));
+});
