@@ -42,7 +42,13 @@ export async function handleSmartSearch(options) {
 
     } catch (err) {
         console.error('[SMART SEARCH UI] Lỗi:', err);
-        container.innerHTML = `<div class="ask-result ask-error"><div class="ask-answer">Đã xảy ra lỗi: ${err.message}</div></div>`;
+        const errorCard = document.createElement('div');
+        errorCard.className = 'ask-result ask-error';
+        const errorText = document.createElement('div');
+        errorText.className = 'ask-answer';
+        errorText.textContent = `Đã xảy ra lỗi: ${String(err?.message || 'Không rõ nguyên nhân')}`;
+        errorCard.appendChild(errorText);
+        container.replaceChildren(errorCard);
         if (filterBar) filterBar.style.display = 'none';
         if (pagination) pagination.style.display = 'none';
     }
