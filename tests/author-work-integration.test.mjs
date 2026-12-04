@@ -152,3 +152,63 @@ test("production work-to-author graph resolves Truyện Kiều back to Nguyễn 
     DataHub.clearCache();
   }
 });
+
+test("Lý Bạch's orphaned poem is indexed and navigable from the author profile", async () => {
+  const [authors, works, authorDetail] = await Promise.all([
+    readJson("../data/data-tac-gia.json"),
+    readJson("../data/data-tac-pham.json"),
+    readJson("../data/tac-gia/tac-gia-ly-bach.json")
+  ]);
+  const previousAuthors = APP_DATA.AUTHOR_DATA;
+  const previousWorks = APP_DATA.WORKS_DATA;
+  const previousIndex = STATE.GLOBAL_INDEX;
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  const previousFetch = globalThis.fetch;
+  const previousDocument = globalThis.document;
+
+  APP_DATA.AUTHOR_DATA = authors;
+  APP_DATA.WORKS_DATA = works;
+  STATE.GLOBAL_INDEX = new Map();
+  STATE.GLOBAL_RECORDS = [
+    ...authors.map(data => ({ id: data.id, group: "ky-tai", data })),
+    ...works.map(data => ({ id: data.id, group: "tinh-hoa", data }))
+  ];
+  for (const record of STATE.GLOBAL_RECORDS) {
+    if (!STATE.GLOBAL_INDEX.has(record.id)) STATE.GLOBAL_INDEX.set(record.id, record);
+  }
+  globalThis.fetch = async url => {
+    assert.match(String(url), /tac-gia-ly-bach\.json$/);
+    return { ok: true, async json() { return authorDetail; } };
+  };
+  DataHub.clearCache();
+
+  try {
+    const result = await KnowledgeAgent.listAuthorWorks("Lý Bạch");
+    for (const title of ["Tĩnh Dạ Tứ", "Tương tiến tửu", "Hành lộ nan", "Hoàng Hạc lâu tống Mạnh Hạo Nhiên chi Quảng Lăng"]) {
+      assert.ok(result.answer.includes(title), `missing Lý Bạch work: ${title}`);
+    }
+    assert.ok(result.meta.some(work => work.id === "tinh-da-tu"));
+
+    let appended = null;
+    globalThis.document = {
+      createElement(tagName) { return { tagName, className: "", innerHTML: "" }; }
+    };
+    const container = {
+      querySelector() { return null; },
+      appendChild(node) { appended = node; }
+    };
+    appendRelatedSection(container, authors.find(a => a.id === "tac-gia-ly-bach"), "ky-tai", authorDetail);
+    assert.match(appended.innerHTML, /data-route-id="tinh-da-tu"/);
+    assert.match(appended.innerHTML, /Tương tiến tửu/);
+    assert.match(appended.innerHTML, /Chỉ được ghi nhận trong hồ sơ tác giả/);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    APP_DATA.AUTHOR_DATA = previousAuthors;
+    APP_DATA.WORKS_DATA = previousWorks;
+    STATE.GLOBAL_INDEX = previousIndex;
+    STATE.GLOBAL_RECORDS = previousRecords;
+    DataHub.clearCache();
+  }
+});
