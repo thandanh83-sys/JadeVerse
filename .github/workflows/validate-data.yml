@@ -23,14 +23,7 @@ jobs:
           python-version: "3.10"
 
       - name: Check Python tool syntax
-        run: |
-          python -m py_compile \
-            tools/validate_data.py \
-            tools/normalize_all.py \
-            tools/auto_fill_content.py \
-            tools/enrich_metadata.py \
-            tools/split_authors.py \
-            tools/split_works.py
+        run: python -m py_compile tools/*.py
 
       - name: Run read-only detail structure audit
         run: python tools/normalize_all.py
