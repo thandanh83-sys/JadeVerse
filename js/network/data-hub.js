@@ -313,7 +313,8 @@ export const DataHub = {
     getWorksByMood: (mood) => {
         if (typeof mood !== 'string' || !mood.trim()) return [];
         const normalizedMood = normalizeRouteText(mood);
-        return APP_DATA.WORKS_DATA.filter(w => {
+        return (APP_DATA.WORKS_DATA || []).filter(w => {
+            if (!w || typeof w !== 'object') return false;
             const moods = Array.isArray(w.cam_xuc) ? w.cam_xuc : [];
             return moods.some(m => normalizeRouteText(m).includes(normalizedMood));
         });
@@ -327,7 +328,8 @@ export const DataHub = {
     getWorksByTag: (tag) => {
         if (typeof tag !== 'string' || !tag.trim()) return [];
         const normalizedTag = normalizeRouteText(tag);
-        return APP_DATA.WORKS_DATA.filter(w => {
+        return (APP_DATA.WORKS_DATA || []).filter(w => {
+            if (!w || typeof w !== 'object') return false;
             const tags = Array.isArray(w.tags) ? w.tags : [];
             return tags.some(t => normalizeRouteText(t).includes(normalizedTag));
         });
@@ -341,7 +343,7 @@ export const DataHub = {
     getAuthorsByNationality: (nationality) => {
         if (typeof nationality !== 'string' || !nationality.trim()) return [];
         const normalizedNat = normalizeRouteText(nationality);
-        return APP_DATA.AUTHOR_DATA.filter(a =>
+        return (APP_DATA.AUTHOR_DATA || []).filter(a => a && typeof a === 'object' &&
             normalizeRouteText(a.nationality || '').includes(normalizedNat)
         );
     },
@@ -354,7 +356,8 @@ export const DataHub = {
     getAuthorsByStyle: (style) => {
         if (typeof style !== 'string' || !style.trim()) return [];
         const normalizedStyle = normalizeRouteText(style);
-        return APP_DATA.AUTHOR_DATA.filter(a => {
+        return (APP_DATA.AUTHOR_DATA || []).filter(a => {
+            if (!a || typeof a !== 'object') return false;
             const styles = Array.isArray(a.style) ? a.style : [];
             return styles.some(s => normalizeRouteText(s).includes(normalizedStyle));
         });
@@ -365,7 +368,8 @@ export const DataHub = {
     // =================================================================
     getWorksByGenre: (genreName) => {
         if (typeof genreName !== 'string' || !genreName.trim()) return [];
-        return APP_DATA.WORKS_DATA.filter(w => {
+        return (APP_DATA.WORKS_DATA || []).filter(w => {
+            if (!w || typeof w !== 'object') return false;
             const wGenres = Array.isArray(w.the_loai) ? w.the_loai : (w.the_loai ? [w.the_loai] : []);
             return wGenres.some(g => normalizeRouteText(g) === normalizeRouteText(genreName));
         });
