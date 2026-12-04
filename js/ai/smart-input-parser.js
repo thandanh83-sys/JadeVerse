@@ -61,7 +61,7 @@ export const SmartInputParser = {
    * @returns {Object} Kết quả phân tích: { raw, normalized, coreKeyword, intent, mood, isDeepQuery, isFactoid }
    */
   parse(rawInput) {
-    const cleanText = String(rawInput || '').trim();
+    const cleanText = String(rawInput ?? '').trim().slice(0, 5000);
     if (!cleanText) {
       return { 
         raw: '', normalized: '', coreKeyword: '', 
