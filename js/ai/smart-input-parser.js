@@ -69,7 +69,6 @@ export const SmartInputParser = {
 
     // 1. Chuẩn hóa văn bản (Xóa dấu, lowercase)
     const normText = normalizeRouteText(cleanText);
-    const wordCount = cleanText.split(/\s+/).filter(Boolean).length;
 
     // -----------------------------------------------------------------
     // 2. NHẬN DIỆN Ý ĐỊNH (INTENT)
