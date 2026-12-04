@@ -1,6 +1,6 @@
 {
   "id": "ca-dao-than-than",
-  "title": "Ca Dao Than Thân",
+  "title": "Ca Dao Thân Thân",
   "author": "Dân gian",
   "desc": "Tiếng lòng đau xót của người phụ nữ trong xã hội phong kiến.",
   "loai_hinh": "van-hoc-dan-gian",
@@ -19,5 +19,6 @@
     "xã hội",
     "phụ nữ",
     "gia đình"
-  ]
+  ],
+  "recordType": "collection"
 }
