@@ -7,7 +7,7 @@
   "version": "1.0.0",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
-  "lastUpdate": "2026-11-21T00:00:00Z",
+  "lastUpdate": "2026-12-05",
   "endpoint": "../data-tac-gia.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
@@ -29,11 +29,13 @@
       "era",
       "nationality",
       "style",
-      "tags"
+      "tags",
+      "sourceReferences"
     ],
     "required": [
       "id",
-      "title"
+      "title",
+      "nationality"
     ],
     "idPattern": "^tac-gia-[a-z0-9-]+$",
     "titlePattern": "^Chân Dung Tác Giả: "
