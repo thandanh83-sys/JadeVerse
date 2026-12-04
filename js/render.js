@@ -152,7 +152,10 @@ export function showToast(message, type = 'success', duration = 2500) {
  * Render câu hỏi chiêm nghiệm (thay thế hoàn toàn điểm số).
  */
 export function renderContemplativeQuestions(questions) {
-    if (!Array.isArray(questions) || questions.length === 0) {
+    const safeQuestions = Array.isArray(questions)
+        ? questions.filter(question => question && typeof question === 'object')
+        : [];
+    if (safeQuestions.length === 0) {
         return `<p style="font-style: italic; color: var(--text-muted); text-align: center; padding: 20px 0;">
             Chưa có gợi mở nào. Mời Bạn đọc chậm lại và tự cảm nhận.
         </p>`;
@@ -160,7 +163,7 @@ export function renderContemplativeQuestions(questions) {
 
     const fleuronSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-gold); flex-shrink: 0; margin-top: 4px;" aria-hidden="true"><path d="M12 2C9 5 6 8 6 12s3 7 6 10c3-3 6-6 6-10s-3-7-6-10z"></path><path d="M12 2v20"></path></svg>`;
 
-    return questions.map(q => `
+    return safeQuestions.map(q => `
         <div class="contemplative-question" style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgba(46, 139, 87, 0.15); line-height: 1.7;">
             ${fleuronSvg}
             <div style="flex: 1;">
@@ -250,7 +253,7 @@ export function filterMainCategory(category, btnElement) {
         return;
     }
 
-    const itemsInCat = (APP_DATA.WORKS_DATA || []).filter(i => i && i.loai_hinh === category);
+    const itemsInCat = (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).filter(i => i && i.loai_hinh === category);
     const uniqueGenres = new Set();
     itemsInCat.forEach(i => {
         if (Array.isArray(i.the_loai)) i.the_loai.forEach(g => uniqueGenres.add(g));
@@ -572,8 +575,8 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
 export function renderEncyclopedia() {
     let data = [];
     if (STATE.currentEncyGroup === 'triet-thuyet') data = APP_DATA.THEORY_DATA.map(i => ({ ...i, _group: 'triet-thuyet' }));
-    else if (STATE.currentEncyGroup === 'ky-tai') data = APP_DATA.AUTHOR_DATA.map(i => ({ ...i, _group: 'ky-tai' }));
-    else if (STATE.currentEncyGroup === 'tinh-hoa') data = APP_DATA.WORKS_DATA.map(i => ({ ...i, _group: 'tinh-hoa' }));
+    else if (STATE.currentEncyGroup === 'ky-tai') data = (APP_DATA.AUTHOR_DATA || []).map(i => ({ ...i, _group: 'ky-tai' }));
+    else if (STATE.currentEncyGroup === 'tinh-hoa') data = (APP_DATA.WORKS_DATA || []).map(i => ({ ...i, _group: 'tinh-hoa' }));
     sortEncyData(data, STATE.currentEncyGroup);
     renderEncyclopediaList(data, false);
 }
@@ -597,6 +600,7 @@ export function searchEncyclopedia() {
     const results = VDSearchEngine.search(kw);
     if (!results.length) {
         const emptyContainer = document.getElementById('encyclopedia-container');
+        if (!emptyContainer) return;
         emptyContainer.dataset.searchMode = 'true';
 
         const isQuestion = /[?]|\b(la ai|la gi|the nao|tai sao|nhu the nao|ai viet)\b/i.test(kw);
