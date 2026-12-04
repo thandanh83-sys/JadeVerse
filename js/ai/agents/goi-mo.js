@@ -54,7 +54,7 @@ function normalizeEvidenceText(value) {
         .replace(/&amp;/gi, '&')
         .normalize('NFC')
         .toLowerCase()
-        .replace(/\\s+/g, ' ')
+        .replace(/[ \t\r\n]+/g, ' ')
         .trim();
 }
 
@@ -270,7 +270,7 @@ export const GoiMoAgent = {
         // RULE 2: Mọi trích dẫn phải được đối chiếu với văn bản gốc
         // -----------------------------------------------------------------
         const normalizedOriginal = normalizeEvidenceText(originalText);
-        const quoteMatches = [...commentary.matchAll(/\\*\\*([^*]+)\\*\\*|"([^"]{3,})"/g)];
+        const quoteMatches = [...commentary.matchAll(/[*][*]([^*]+)[*][*]|"([^"]{3,})"/g)];
         const verifiedQuote = quoteMatches
             .map(match => normalizeEvidenceQuote(match[1] || match[2]))
             .find(quote => quote && normalizedOriginal.includes(quote));
@@ -307,11 +307,8 @@ export const GoiMoAgent = {
         };
 
         // -----------------------------------------------------------------
-        // PASS
+        // END VALIDATION
         // -----------------------------------------------------------------
-        // PASS
-        // -----------------------------------------------------------------
-        return { valid: true, commentary };
     },
 
     // =================================================================
