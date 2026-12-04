@@ -55,6 +55,7 @@ export { MasterAI, AIDispatcher } from './ai/master.js';
 // =====================================================================
 // 2. BỘ XỬ LÝ ĐẦU VÀO & ĐẦU RA (INPUT/OUTPUT AI)
 // =====================================================================
+// Compatibility/diagnostic parser only; production routing is MasterAI.parseIntent().
 export { InputAI } from './ai/input-ai.js';
 export { OutputAI } from './ai/output-ai.js';
 
