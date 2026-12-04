@@ -4,6 +4,14 @@ on:
   push:
     branches: ["main"]
     paths:
+      - "js/render.js"
+      - "js/router.js"
+      - "js/main.js"
+      - "js/ask-dao.js"
+      - "js/config.js"
+      - "data/data-tac-gia.json"
+      - "data/data-tac-pham.json"
+      - "data/tac-pham/**"
       - "runtime/**"
       - "js/ai/**"
       - "js/network/**"
@@ -17,6 +25,14 @@ on:
       - ".github/workflows/validate-runtime.yml"
   pull_request:
     paths:
+      - "js/render.js"
+      - "js/router.js"
+      - "js/main.js"
+      - "js/ask-dao.js"
+      - "js/config.js"
+      - "data/data-tac-gia.json"
+      - "data/data-tac-pham.json"
+      - "data/tac-pham/**"
       - "runtime/**"
       - "js/ai/**"
       - "js/network/**"
