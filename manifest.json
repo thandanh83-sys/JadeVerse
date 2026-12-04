@@ -87,7 +87,7 @@
     {
       "name": "Văn Hiến (Tác phẩm)",
       "short_name": "Văn Hiến",
-      "description": "Tra cứu danh mục 110 tác phẩm văn học",
+      "description": "Tra cứu danh mục 94 tác phẩm và bản ghi văn học",
       "url": "./index.html?tab=heritage&source=shortcut",
       "icons": [
         {
@@ -100,7 +100,7 @@
     {
       "name": "Bách Khoa & Hỏi Đạo",
       "short_name": "Bách Khoa",
-      "description": "Hệ thống tri thức: 18 quyển lý thuyết, 81 tác giả, Hỏi Đạo AI",
+      "description": "Hệ thống tri thức: 18 quyển lý thuyết, 82 tác giả, Hỏi Đạo AI",
       "url": "./index.html?tab=encyclopedia&source=shortcut",
       "icons": [
         {

@@ -46,7 +46,7 @@
       "status": "online",
       "priority": 1,
       "critical": true,
-      "recordCount": 81,
+      "recordCount": 82,
       "icon": "user",
       "color": "#8bb8a8"
     },
@@ -57,7 +57,7 @@
       "status": "online",
       "priority": 1,
       "critical": true,
-      "recordCount": 110,
+      "recordCount": 94,
       "icon": "star",
       "color": "#d4c4a8"
     },
@@ -91,7 +91,7 @@
   },
   "metadata": {
     "totalNodes": 4,
-    "totalRecords": 229,
+    "totalRecords": 214,
     "totalGroups": 4,
     "appVersion": "1.0.0",
     "maintainer": "Văn Đạo"
