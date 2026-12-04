@@ -81,14 +81,22 @@ export const KnowledgeAgent = {
             ? detail.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').substring(0, 250) + '...'
             : (meta.data.desc || 'Chưa có tiểu sử chi tiết.');
 
-        const graph = DataHub.getGraph(authorId);
-        const works = graph ? graph.works : [];
+        const linkedWorks = DataHub.getWorksByAuthor(authorId);
+        const profileWorks = Array.isArray(detail?.works) ? detail.works : [];
+        const knownTitles = new Set();
+
+        profileWorks.forEach(item => {
+            const entry = typeof item === 'string' ? { title: item } : item;
+            if (entry?.title) knownTitles.add(normalizeRouteText(entry.title));
+            (entry?.aliases || []).forEach(alias => knownTitles.add(normalizeRouteText(alias)));
+        });
+        linkedWorks.forEach(work => knownTitles.add(normalizeRouteText(work.title)));
 
         return {
             answer: summary,
-            detail: `Tác giả ${authorName} có ${works.length} tác phẩm trong hệ thống.`,
+            detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên tác phẩm của ${authorName}; ${linkedWorks.length} tác phẩm có bản ghi riêng trong danh mục.`,
             source: 'knowledge',
-            meta: works.slice(0, 5)
+            meta: linkedWorks.slice(0, 5)
         };
     },
 
