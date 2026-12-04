@@ -321,11 +321,11 @@ test("all author/work index records have detail files and reciprocal graph links
 
   try {
     const authorByName = new Map(authors.map(author => [
-      normalize((author.title || "").replace(/^Chân Dung Tác Giả:\\s*/i, "")),
+      normalize((author.title || "").replace(/^Chân Dung Tác Giả:\s*/i, "")),
       author
     ]));
     for (const author of authors) {
-      const authorName = normalize((author.title || "").replace(/^Chân Dung Tác Giả:\\s*/i, ""));
+      const authorName = normalize((author.title || "").replace(/^Chân Dung Tác Giả:\s*/i, ""));
       const expected = works.filter(work => normalize(work.author) === authorName).map(work => work.id).sort();
       const graph = DataHub.getGraph(author.id);
       const actual = (graph?.works || []).map(work => work.id).sort();
