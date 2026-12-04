@@ -23,6 +23,8 @@ TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
 import os
 import sys
 import json
+import re
+import unicodedata
 from pathlib import Path
 
 # =====================================================================
@@ -161,6 +163,69 @@ def validate_detail_folder(folder_path, index_ids, name):
 
     return errors, warnings
 
+def normalize_relation_name(value):
+    """Chuẩn hóa tên tiếng Việt để đối chiếu quan hệ tác giả - tác phẩm."""
+    text = unicodedata.normalize("NFD", str(value or "").lower())
+    text = "".join(char for char in text if unicodedata.category(char) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
+def validate_author_work_relations():
+    """Báo cáo quan hệ tác giả - tác phẩm chưa có bản ghi cấu trúc."""
+    warnings = []
+    works, works_error = load_json_safe(WORKS_INDEX)
+    authors, authors_error = load_json_safe(AUTHORS_INDEX)
+    if works_error or authors_error or not isinstance(works, list) or not isinstance(authors, list):
+        return warnings
+
+    author_by_name = {
+        normalize_relation_name(
+            (item.get("title") or "").replace("Chân Dung Tác Giả:", "").strip()
+        ): item
+        for item in authors if isinstance(item, dict)
+    }
+    work_author_names = {
+        normalize_relation_name(item.get("author"))
+        for item in works if isinstance(item, dict) and item.get("author")
+    }
+
+    collective_labels = {"dan gian", "nhieu tac gia", "vo danh", "khuyet danh"}
+    unindexed_names = sorted(
+        name for name in work_author_names
+        if name not in author_by_name and name not in collective_labels
+    )
+    if unindexed_names:
+        warnings.append(
+            "[Quan hệ Tác giả - Tác phẩm] Có "
+            f"{len(unindexed_names)} tên tác giả trong danh mục tác phẩm chưa có hồ sơ tác giả: "
+            + ", ".join(unindexed_names[:10])
+        )
+
+    authors_without_works = []
+    for normalized_name, author in author_by_name.items():
+        if normalized_name in work_author_names:
+            continue
+        author_id = author.get("id")
+        detail, detail_error = load_json_safe(AUTHORS_DIR / f"{author_id}.json")
+        profile_works = detail.get("works") if isinstance(detail, dict) else None
+        if not detail_error and isinstance(profile_works, list) and profile_works:
+            continue
+        authors_without_works.append(author.get("title") or author_id)
+
+    if authors_without_works:
+        warnings.append(
+            "[Quan hệ Tác giả - Tác phẩm] Có "
+            f"{len(authors_without_works)}/{len(author_by_name)} hồ sơ chưa có bản ghi tác phẩm "
+            "liên kết hoặc danh sách tác phẩm có cấu trúc."
+        )
+    if work_author_names & collective_labels:
+        warnings.append(
+            "[Quan hệ Tác giả - Tác phẩm] Có tác phẩm ghi tác giả tập thể/khuyết danh; "
+            "các nhãn này không được liên kết tới hồ sơ cá nhân."
+        )
+    return warnings
+
+
 def main():
     print_header()
     
@@ -192,6 +257,9 @@ def main():
     )
     all_errors.extend(authors_errors + detail_errors)
     all_warnings.extend(authors_warnings + detail_warnings)
+
+    # Kiểm tra độ phủ quan hệ tác giả -> tác phẩm.
+    all_warnings.extend(validate_author_work_relations())
 
     # -----------------------------------------------------------------
     # PHẦN 3: IN BÁO CÁO TỔNG KẾT
