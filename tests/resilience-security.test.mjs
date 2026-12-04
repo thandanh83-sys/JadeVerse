@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { sanitizeHTML } from "../js/ai/html-sanitizer.js";
 import { MemoryEngine } from "../js/ai/memory-engine.js";
 import { SmartInputParser } from "../js/ai/smart-input-parser.js";
@@ -206,4 +207,11 @@ test("memory resolves a recent entity pronoun without crashing on old records", 
     if (previous === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = previous;
   }
+});
+
+test("offline precache manifests include the new sanitizer dependency", async () => {
+  const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+  const manifest = JSON.parse(await readFile(new URL("../data/manifests/static-assets.json", import.meta.url), "utf8"));
+  assert.match(sw, /\.\/js\/ai\/html-sanitizer\.js/);
+  assert.ok(manifest.js_ai.includes("./js/ai/html-sanitizer.js"));
 });
