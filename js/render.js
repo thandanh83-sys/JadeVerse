@@ -413,10 +413,12 @@ export async function ensureAccordionContent(details) {
         if (data.content && data.content.trim()) {
             contentDiv.innerHTML = sanitizeHTML(formatContent(String(data.content)));
             highlightSymbolsInContent(contentDiv);
-            appendRelatedSection(contentDiv, item, group, data);
         } else {
             contentDiv.innerHTML = `<p style="text-align:center;padding:30px;font-style:italic;">Nội dung đang được Văn Đạo hiệu đính.</p>`;
         }
+        // Works metadata is independent of biography prose: show the author
+        // catalogue even when the profile has no long-form content.
+        appendRelatedSection(contentDiv, item, group, data);
         contentDiv.dataset.contentLoaded = 'true';
     } catch (err) {
         if (err.name === 'AbortError') return;
@@ -782,7 +784,7 @@ export function appendRelatedSection(container, item, group, detail = null) {
                 if (byId?.group === 'tinh-hoa') catalogued = byId.data;
             }
             if (!catalogued) {
-                catalogued = (APP_DATA.WORKS_DATA || []).find(work =>
+                catalogued = (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).find(work =>
                     work && candidates.some(name =>
                         name === normalizeRouteText(work.title)
                         || name === normalizeRouteText(work.id)
