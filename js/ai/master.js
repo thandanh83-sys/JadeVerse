@@ -461,7 +461,17 @@ export const MasterAI = {
      * @returns {Promise<Object>}
      */
     async dispatch(rawQuery) {
-        return await internalHandle(rawQuery);
+        try {
+            return await internalHandle(String(rawQuery ?? ''));
+        } catch (err) {
+            errorLog('Lỗi điều phối câu hỏi:', err);
+            return {
+                answer: 'Hệ thống chưa thể xử lý câu hỏi này do một thành phần nội bộ gặp lỗi.',
+                detail: 'Có thể thử lại sau khi tải lại trang. Nội dung câu hỏi không bị thay thế bằng một đáp án suy đoán.',
+                source: 'error',
+                meta: []
+            };
+        }
     },
 
     /**
@@ -490,7 +500,7 @@ export const MasterAI = {
         }
 
         // Xử lý
-        const result = await internalHandle(text);
+        const result = await this.dispatch(text);
 
         // Render kết quả
         if (container) {
@@ -498,12 +508,14 @@ export const MasterAI = {
                 OutputAI.render(container, result, text);
             } catch (err) {
                 errorLog('Lỗi render kết quả:', err);
-                // Fallback render nếu OutputAI lỗi
-                container.innerHTML = `
-                    <div class="ask-result ask-error">
-                        <div class="ask-answer">${escapeHTML(result.answer || 'Đã xảy ra lỗi.')}</div>
-                    </div>
-                `;
+                // Fallback an toàn nếu OutputAI lỗi.
+                const fallback = document.createElement('div');
+                fallback.className = 'ask-result ask-error';
+                const answer = document.createElement('div');
+                answer.className = 'ask-answer';
+                answer.textContent = result.answer || 'Đã xảy ra lỗi.';
+                fallback.appendChild(answer);
+                container.replaceChildren(fallback);
             }
         }
 
