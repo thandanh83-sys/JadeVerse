@@ -41,6 +41,8 @@ def inspect_directory(directory: Path) -> tuple[int, int]:
             print(f"[ERROR] {path.relative_to(ROOT)}: expected a JSON object")
             continue
         if "content" not in item:
+            missing_or_short += 1
+            print(f"[MISSING-CONTENT] {path.relative_to(ROOT)}")
             continue
         content = clean_text(item.get("content"))
         is_placeholder = any(marker in content.casefold() for marker in PLACEHOLDER_MARKERS)
