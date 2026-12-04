@@ -53,6 +53,19 @@ test("unknown long questions are not automatically sent to literary analysis", (
   assert.equal(parsed.isDeepQuery, false);
 });
 
+test("common author-work phrasings all resolve to the author name", () => {
+  const questions = [
+    "Các tác phẩm của Nguyễn Du",
+    "Liệt kê tác phẩm của Nguyễn Du",
+    "Nguyễn Du sáng tác những tác phẩm nào?"
+  ];
+  for (const question of questions) {
+    const parsed = SmartInputParser.parse(question);
+    assert.equal(parsed.intent, "list-author-works", question);
+    assert.equal(parsed.coreKeyword, "nguyen du", question);
+  }
+});
+
 test("DataHub resolves author-to-work relations without accent-sensitive string matching", () => {
   installFixture();
   assert.deepEqual(DataHub.getWorksByAuthor("tac-gia-nguyen-du").map(item => item.id), ["truyen-kieu"]);
