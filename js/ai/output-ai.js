@@ -274,6 +274,10 @@ export const OutputAI = {
             };
         }
 
+        if (!dialogue || typeof dialogue !== 'object') {
+            dialogue = { intro: '', followUp: '', outro: '' };
+        }
+
         // -----------------------------------------------------------------
         // BƯỚC 2: Nhãn nguồn (source label)
         // -----------------------------------------------------------------
