@@ -72,7 +72,7 @@ def refresh_offline_revision_tokens():
     for relative_path in files:
         target = ROOT_DIR / relative_path.removeprefix("./")
         raw = target.read_bytes()
-        header = b"blob " + str(len(raw)).encode("ascii") + b"\\0"
+        header = b"blob " + str(len(raw)).encode("ascii") + b"\0"
         files[relative_path] = hashlib.sha1(header + raw).hexdigest()
 
     manifest_path.write_text(
