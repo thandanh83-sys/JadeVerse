@@ -145,7 +145,11 @@
       "văn hóa",
       "phụ nữ"
     ],
-    "nationality": "Việt Nam"
+    "nationality": "Việt Nam",
+    "era": "THẾ KỶ XIX–XX",
+    "sourceReferences": [
+      "https://cailuongmuseum.com/nghe-si-vo-dien/cao-van-lau"
+    ]
   },
   {
     "id": "tac-gia-che-lan-vien",
@@ -162,6 +166,10 @@
       "thiên nhiên",
       "nông thôn",
       "cách mạng"
+    ],
+    "era": "THẾ KỶ XX",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-tho-che-lan-vien-1920-1989/"
     ]
   },
   {
@@ -180,6 +188,10 @@
       "chiến tranh",
       "nông thôn",
       "cách mạng"
+    ],
+    "era": "THẾ KỶ XX–XXI",
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-tho-chinh-huu-1926-2007-2/"
     ]
   },
   {
@@ -206,6 +218,10 @@
       "cách mạng",
       "gia đình",
       "lịch sử"
+    ],
+    "era": "THẾ KỶ XIII–XIV",
+    "sourceReferences": [
+      "https://www.poetryfoundation.org/poets/dante-alighieri"
     ]
   },
   {
