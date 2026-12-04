@@ -117,6 +117,7 @@ const SourceManager = {
     async getEntity(id, fields = []) {
         const meta = this.getMetadata(id);
         if (!meta) return null;
+        if (!Array.isArray(fields)) fields = [];
         if (fields.length === 0) return meta.data;
 
         const result = {};
@@ -296,8 +297,8 @@ export const DataHub = {
 
         if (!authorName) return [];
         const normalizedAuthor = normalizeRouteText(authorName);
-        return APP_DATA.WORKS_DATA.filter(work =>
-            work.author && normalizeRouteText(work.author) === normalizedAuthor
+        return (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).filter(work =>
+            work && work.author && normalizeRouteText(work.author) === normalizedAuthor
         );
     },
 
