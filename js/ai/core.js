@@ -156,20 +156,21 @@ let dictionaryIndexCache = null;
 
 export async function getDictionaryIndex() {
     if (dictionaryIndexCache) return dictionaryIndexCache;
-    
-    // [QUAN TRỌNG] Phải chờ tải xong từ điển (Lazy Load) trước khi xây dựng Index
+
+    // Chỉ cache index khi cả hai nguồn RAM (symbols.json và dien-tich.json)
+    // đã nạp đủ các nhóm được khai báo; tránh giữ vĩnh viễn index một phần.
     await lazyLoadDictionary();
 
     const dict = APP_DATA.DICTIONARY_DATA || {};
-    dictionaryIndexCache = [];
+    const entries = [];
 
     for (const [key, label] of Object.entries(DICTIONARY_GROUPS)) {
         const group = dict[key];
-        if (!group || typeof group !== 'object') continue;
+        if (!group || typeof group !== 'object' || Array.isArray(group)) continue;
 
         for (const [keyword, value] of Object.entries(group)) {
-            if (!value || typeof value !== 'object') continue;
-            dictionaryIndexCache.push({
+            if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+            entries.push({
                 ...value,
                 keyword,
                 normalizedKeyword: normalizeRouteText(keyword),
@@ -178,7 +179,15 @@ export async function getDictionaryIndex() {
             });
         }
     }
-    return dictionaryIndexCache;
+
+    const ramGroups = Object.keys(DICTIONARY_GROUPS).filter(key => key !== 'hanViet');
+    const allGroupsReady = ramGroups.every(key => {
+        const group = dict[key];
+        return Boolean(group && typeof group === 'object' && !Array.isArray(group) && Object.keys(group).length > 0);
+    });
+    if (allGroupsReady && entries.length > 0) dictionaryIndexCache = entries;
+
+    return entries;
 }
 
 export function invalidateDictionaryIndex() {
