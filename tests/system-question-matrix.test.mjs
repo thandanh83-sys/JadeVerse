@@ -71,7 +71,7 @@ test("parser: core query classes remain distinct", () => {
     ["So sánh Truyện Kiều và Chí Phèo", "compare", "truyen kieu va chi pheo"],
     ["Gợi ý cho tôi một bài thơ buồn", "recommend", "mot bai tho buon"],
     ["Truyện Kiều", "search", "truyen kieu"],
-    ["Xin cho biết thông tin tổng quan về một nhà văn trong lịch sử văn học Việt Nam?", "search", "xin cho biet thong tin tong quan mot nha van trong lich su van hoc viet nam"]
+    ["Xin cho biết thông tin tổng quan về một nhà văn trong lịch sử văn học Việt Nam?", "search", "thong tin tong quan mot nha van trong lich su van hoc viet nam"]
   ];
   for (const [question, intent, keyword] of cases) {
     const parsed = SmartInputParser.parse(question);
