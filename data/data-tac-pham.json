@@ -23,6 +23,28 @@
     ]
   },
   {
+    "id": "an-may",
+    "title": "Ăn Mày",
+    "author": "Nam Cao",
+    "desc": "Số phận của những con người cùng khổ trong xã hội cũ.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Truyện ngắn"
+    ],
+    "era": "1943",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "bi thương",
+      "nhiệt huyết",
+      "trữ tình"
+    ],
+    "tags": [
+      "xã hội",
+      "tình yêu",
+      "gia đình"
+    ]
+  },
+  {
     "id": "ba-nguoi-linh-ngu",
     "title": "Ba Người Lính Ngự Lâm",
     "author": "Alexandre Dumas",
@@ -69,6 +91,19 @@
     ]
   },
   {
+    "id": "ban-den-choi-nha",
+    "title": "Bạn Đến Chơi Nhà",
+    "author": "Nguyễn Khuyến",
+    "desc": "Tình bạn thân thiết và sự hóm hỉnh của nhà thơ.",
+    "loai_hinh": "thi-ca",
+    "the_loai": [
+      "Thơ Đường luật",
+      "Thất ngôn bát cú"
+    ],
+    "era": "TK 19",
+    "script": "Chữ Nôm"
+  },
+  {
     "id": "banh-troi-nuoc",
     "title": "Bánh Trôi Nước",
     "author": "Hồ Xuân Hương",
@@ -89,6 +124,49 @@
       "ngụ ngôn",
       "phụ nữ",
       "xã hội"
+    ]
+  },
+  {
+    "id": "ben-que",
+    "title": "Bến Quê",
+    "author": "Nguyễn Minh Châu",
+    "desc": "Chiêm nghiệm về cuộc đời và những giá trị bình dị.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Truyện ngắn"
+    ],
+    "era": "1985",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "triết lý",
+      "trữ tình"
+    ],
+    "tags": [
+      "ngụ ngôn",
+      "nông thôn",
+      "gia đình",
+      "cách mạng"
+    ]
+  },
+  {
+    "id": "bi-vo",
+    "title": "Bỉ Vỏ",
+    "author": "Nguyên Hồng",
+    "desc": "Bức tranh xã hội đen tối của những người cùng khổ.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Tiểu thuyết"
+    ],
+    "era": "1938",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "bi thương"
+    ],
+    "tags": [
+      "xã hội",
+      "gia đình",
+      "cách mạng",
+      "thành thị"
     ]
   },
   {
@@ -160,62 +238,6 @@
     ]
   },
   {
-    "id": "ban-den-choi-nha",
-    "title": "Bạn Đến Chơi Nhà",
-    "author": "Nguyễn Khuyến",
-    "desc": "Tình bạn thân thiết và sự hóm hỉnh của nhà thơ.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ Đường luật",
-      "Thất ngôn bát cú"
-    ],
-    "era": "TK 19",
-    "script": "Chữ Nôm"
-  },
-  {
-    "id": "ben-que",
-    "title": "Bến Quê",
-    "author": "Nguyễn Minh Châu",
-    "desc": "Chiêm nghiệm về cuộc đời và những giá trị bình dị.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1985",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "triết lý",
-      "trữ tình"
-    ],
-    "tags": [
-      "ngụ ngôn",
-      "nông thôn",
-      "gia đình",
-      "cách mạng"
-    ]
-  },
-  {
-    "id": "bi-vo",
-    "title": "Bỉ Vỏ",
-    "author": "Nguyên Hồng",
-    "desc": "Bức tranh xã hội đen tối của những người cùng khổ.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Tiểu thuyết"
-    ],
-    "era": "1938",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "bi thương"
-    ],
-    "tags": [
-      "xã hội",
-      "gia đình",
-      "cách mạng",
-      "thành thị"
-    ]
-  },
-  {
     "id": "ca-dao-than-than",
     "title": "Ca Dao Than Thân",
     "author": "Dân gian",
@@ -259,28 +281,68 @@
     ]
   },
   {
-    "id": "chinh-phu-ngam-khuc",
-    "title": "Chinh Phụ Ngâm",
-    "author": "Đặng Trần Côn",
-    "desc": "Khúc ngâm bi tráng về nỗi sầu của người vợ có chồng đi chinh chiến.",
+    "id": "cay-lua-con-dao",
+    "title": "Cây Lúa Còn Dao",
+    "author": "Nguyễn Bính",
+    "desc": "Sự gắn bó giữa con người và đồng quê Việt Nam.",
     "loai_hinh": "thi-ca",
     "the_loai": [
-      "Ngâm khúc",
-      "Song thất lục bát"
+      "Thơ Mới"
     ],
-    "era": "TK 18",
-    "script": "Chữ Hán / Chữ Nôm",
+    "era": "1940",
+    "script": "Quốc ngữ",
     "cam_xuc": [
-      "cô đơn",
-      "nhiệt huyết",
-      "u uất",
+      "bi tráng",
       "trữ tình"
     ],
     "tags": [
-      "chiến tranh",
       "tình yêu",
+      "nông thôn",
+      "văn hóa",
+      "gia đình"
+    ]
+  },
+  {
+    "id": "cay-tre-tram-dot",
+    "title": "Cây Tre Trăm Đốt",
+    "author": "Dân gian",
+    "desc": "Ca ngợi trí tuệ và lòng nhân hậu của người lao động nghèo.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Cổ tích"
+    ],
+    "era": "Không rõ",
+    "script": "Truyền miệng",
+    "cam_xuc": [
+      "nhiệt huyết"
+    ],
+    "tags": [
+      "nông thôn",
+      "gia đình"
+    ]
+  },
+  {
+    "id": "chi-pheo",
+    "title": "Chí Phèo",
+    "author": "Nam Cao",
+    "desc": "Bi kịch bị cự tuyệt quyền làm người của người nông dân bị tha hóa.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Truyện ngắn"
+    ],
+    "era": "1941",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "bi thương",
+      "nhiệt huyết",
+      "trữ tình"
+    ],
+    "tags": [
       "gia đình",
-      "xã hội"
+      "bi kịch",
+      "xã hội",
+      "cách mạng",
+      "nông thôn"
     ]
   },
   {
@@ -351,27 +413,28 @@
     ]
   },
   {
-    "id": "chi-pheo",
-    "title": "Chí Phèo",
-    "author": "Nam Cao",
-    "desc": "Bi kịch bị cự tuyệt quyền làm người của người nông dân bị tha hóa.",
-    "loai_hinh": "van-xuoi",
+    "id": "chinh-phu-ngam-khuc",
+    "title": "Chinh Phụ Ngâm",
+    "author": "Đặng Trần Côn",
+    "desc": "Khúc ngâm bi tráng về nỗi sầu của người vợ có chồng đi chinh chiến.",
+    "loai_hinh": "thi-ca",
     "the_loai": [
-      "Truyện ngắn"
+      "Ngâm khúc",
+      "Song thất lục bát"
     ],
-    "era": "1941",
-    "script": "Quốc ngữ",
+    "era": "TK 18",
+    "script": "Chữ Hán / Chữ Nôm",
     "cam_xuc": [
-      "bi thương",
+      "cô đơn",
       "nhiệt huyết",
+      "u uất",
       "trữ tình"
     ],
     "tags": [
+      "chiến tranh",
+      "tình yêu",
       "gia đình",
-      "bi kịch",
-      "xã hội",
-      "cách mạng",
-      "nông thôn"
+      "xã hội"
     ]
   },
   {
@@ -412,6 +475,26 @@
     ]
   },
   {
+    "id": "con-co-be-ban-diem",
+    "title": "Cô Bé Bán Diêm",
+    "author": "Hans Christian Andersen",
+    "desc": "Bi kịch đau lòng về cô bé nghèo trong đêm giao thừa.",
+    "loai_hinh": "van-hoc-tre-em",
+    "the_loai": [
+      "Truyện cổ tích"
+    ],
+    "era": "TK 19",
+    "script": "Tiếng Đan Mạch",
+    "cam_xuc": [
+      "trữ tình"
+    ],
+    "tags": [
+      "xã hội",
+      "tình yêu",
+      "gia đình"
+    ]
+  },
+  {
     "id": "cung-oan-ngam-khuc",
     "title": "Cung Oán Ngâm Khúc",
     "author": "Nguyễn Gia Thiều",
@@ -437,64 +520,25 @@
     ]
   },
   {
-    "id": "cay-lua-con-dao",
-    "title": "Cây Lúa Còn Dao",
-    "author": "Nguyễn Bính",
-    "desc": "Sự gắn bó giữa con người và đồng quê Việt Nam.",
-    "loai_hinh": "thi-ca",
+    "id": "de-men-phieu-luu-ky",
+    "title": "Dế Mèn Phiêu Lưu Ký",
+    "author": "Tô Hoài",
+    "desc": "Truyện đồng thoại, giáo dục lý tưởng hòa bình và lòng vị tha.",
+    "loai_hinh": "van-hoc-tre-em",
     "the_loai": [
-      "Thơ Mới"
+      "Đồng thoại",
+      "Tiểu thuyết"
     ],
-    "era": "1940",
+    "era": "1941",
     "script": "Quốc ngữ",
-    "cam_xuc": [
-      "bi tráng",
-      "trữ tình"
-    ],
-    "tags": [
-      "tình yêu",
-      "nông thôn",
-      "văn hóa",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "cay-tre-tram-dot",
-    "title": "Cây Tre Trăm Đốt",
-    "author": "Dân gian",
-    "desc": "Ca ngợi trí tuệ và lòng nhân hậu của người lao động nghèo.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Cổ tích"
-    ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
     "cam_xuc": [
       "nhiệt huyết"
     ],
     "tags": [
-      "nông thôn",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "con-co-be-ban-diem",
-    "title": "Cô Bé Bán Diêm",
-    "author": "Hans Christian Andersen",
-    "desc": "Bi kịch đau lòng về cô bé nghèo trong đêm giao thừa.",
-    "loai_hinh": "van-hoc-tre-em",
-    "the_loai": [
-      "Truyện cổ tích"
-    ],
-    "era": "TK 19",
-    "script": "Tiếng Đan Mạch",
-    "cam_xuc": [
-      "trữ tình"
-    ],
-    "tags": [
-      "xã hội",
+      "ngụ ngôn",
       "tình yêu",
-      "gia đình"
+      "gia đình",
+      "tuổi trẻ"
     ]
   },
   {
@@ -519,25 +563,90 @@
     ]
   },
   {
-    "id": "de-men-phieu-luu-ky",
-    "title": "Dế Mèn Phiêu Lưu Ký",
-    "author": "Tô Hoài",
-    "desc": "Truyện đồng thoại, giáo dục lý tưởng hòa bình và lòng vị tha.",
-    "loai_hinh": "van-hoc-tre-em",
+    "id": "dat-nuoc",
+    "title": "Đất Nước",
+    "author": "Nguyễn Khoa Điềm",
+    "desc": "Tư tưởng Đất nước của nhân dân, sự thức tỉnh của tuổi trẻ.",
+    "loai_hinh": "thi-ca",
     "the_loai": [
-      "Đồng thoại",
-      "Tiểu thuyết"
+      "Trường ca",
+      "Thơ tự do"
     ],
-    "era": "1941",
+    "era": "1971",
     "script": "Quốc ngữ",
     "cam_xuc": [
-      "nhiệt huyết"
+      "hào hoa",
+      "bi thương",
+      "nhiệt huyết",
+      "triết lý",
+      "trữ tình"
     ],
     "tags": [
-      "ngụ ngôn",
-      "tình yêu",
       "gia đình",
+      "văn hóa",
       "tuổi trẻ"
+    ]
+  },
+  {
+    "id": "day-thon-vi-da",
+    "title": "Đây Thôn Vĩ Dạ",
+    "author": "Hàn Mặc Tử",
+    "desc": "Bức tranh xứ Huế thơ mộng và nỗi niềm thi sĩ.",
+    "loai_hinh": "thi-ca",
+    "the_loai": [
+      "Thơ Mới",
+      "Thất ngôn bát cú"
+    ],
+    "era": "1938",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "cô đơn",
+      "thanh cao",
+      "trữ tình"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "tình yêu",
+      "nông thôn",
+      "gia đình"
+    ]
+  },
+  {
+    "id": "dong-chi",
+    "title": "Đồng Chí",
+    "author": "Chính Hữu",
+    "desc": "Bài thơ hay nhất về tình đồng đội trong kháng chiến chống Pháp.",
+    "loai_hinh": "thi-ca",
+    "the_loai": [
+      "Thơ tự do"
+    ],
+    "era": "1948",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "hào hùng"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "chiến tranh",
+      "nông thôn",
+      "cách mạng"
+    ]
+  },
+  {
+    "id": "ech-ngoi-day-gieng",
+    "title": "Ếch Ngồi Đáy Giếng",
+    "author": "Dân gian",
+    "desc": "Phê phán thói tự phụ, hiểu biết hạn hẹp.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Ngụ ngôn"
+    ],
+    "era": "Không rõ",
+    "script": "Truyền miệng",
+    "tags": [
+      "ngụ ngôn",
+      "gia đình",
+      "xã hội"
     ]
   },
   {
@@ -602,6 +711,28 @@
       "gia đình",
       "bi kịch",
       "lịch sử"
+    ]
+  },
+  {
+    "id": "hich-tuong-si",
+    "title": "Hịch Tướng Sĩ",
+    "author": "Trần Quốc Tuấn",
+    "desc": "Lời kêu gọi chống giặc, khơi dậy lòng yêu nước.",
+    "loai_hinh": "mo-rong",
+    "the_loai": [
+      "Hịch",
+      "Văn chính luận"
+    ],
+    "era": "Nhà Trần",
+    "script": "Chữ Hán",
+    "cam_xuc": [
+      "hào hùng",
+      "nhiệt huyết"
+    ],
+    "tags": [
+      "chiến tranh",
+      "nông thôn",
+      "cách mạng"
     ]
   },
   {
@@ -674,44 +805,25 @@
     ]
   },
   {
-    "id": "huyen-thoai-thoi-hung-vuong",
-    "title": "Huyền Thoại Thời Hùng Vương",
-    "author": "Dân gian",
-    "desc": "Tổng hợp các truyền thuyết về buổi đầu dựng nước.",
-    "loai_hinh": "van-hoc-dan-gian",
+    "id": "hoi-cho",
+    "title": "Hội Chợ",
+    "author": "Thạch Lam",
+    "desc": "Không gian nhộn nhịp của phiên chợ quê và tâm hồn người.",
+    "loai_hinh": "van-xuoi",
     "the_loai": [
-      "Truyền thuyết"
+      "Truyện ngắn"
     ],
-    "era": "Thời Hùng Vương",
-    "script": "Truyền miệng",
-    "tags": [
-      "gia đình",
-      "văn hóa",
-      "cổ tích",
-      "thiên nhiên",
-      "lịch sử"
-    ]
-  },
-  {
-    "id": "hich-tuong-si",
-    "title": "Hịch Tướng Sĩ",
-    "author": "Trần Quốc Tuấn",
-    "desc": "Lời kêu gọi chống giặc, khơi dậy lòng yêu nước.",
-    "loai_hinh": "mo-rong",
-    "the_loai": [
-      "Hịch",
-      "Văn chính luận"
-    ],
-    "era": "Nhà Trần",
-    "script": "Chữ Hán",
+    "era": "1930",
+    "script": "Quốc ngữ",
     "cam_xuc": [
-      "hào hùng",
-      "nhiệt huyết"
+      "hào hoa",
+      "nhiệt huyết",
+      "trữ tình"
     ],
     "tags": [
-      "chiến tranh",
       "nông thôn",
-      "cách mạng"
+      "văn hóa",
+      "gia đình"
     ]
   },
   {
@@ -738,25 +850,22 @@
     ]
   },
   {
-    "id": "hoi-cho",
-    "title": "Hội Chợ",
-    "author": "Thạch Lam",
-    "desc": "Không gian nhộn nhịp của phiên chợ quê và tâm hồn người.",
-    "loai_hinh": "van-xuoi",
+    "id": "huyen-thoai-thoi-hung-vuong",
+    "title": "Huyền Thoại Thời Hùng Vương",
+    "author": "Dân gian",
+    "desc": "Tổng hợp các truyền thuyết về buổi đầu dựng nước.",
+    "loai_hinh": "van-hoc-dan-gian",
     "the_loai": [
-      "Truyện ngắn"
+      "Truyền thuyết"
     ],
-    "era": "1930",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "hào hoa",
-      "nhiệt huyết",
-      "trữ tình"
-    ],
+    "era": "Thời Hùng Vương",
+    "script": "Truyền miệng",
     "tags": [
-      "nông thôn",
+      "gia đình",
       "văn hóa",
-      "gia đình"
+      "cổ tích",
+      "thiên nhiên",
+      "lịch sử"
     ]
   },
   {
@@ -874,26 +983,6 @@
     ]
   },
   {
-    "id": "luu-huong-ky",
-    "title": "Lưu Hương Ký",
-    "author": "Hồ Xuân Hương",
-    "desc": "Tập thơ chữ Hán thể hiện tình cảm và tâm sự thầm kín của nữ sĩ.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ chữ Hán"
-    ],
-    "era": "TK 18-19",
-    "script": "Chữ Hán",
-    "cam_xuc": [
-      "trào phúng",
-      "trữ tình"
-    ],
-    "tags": [
-      "trào phúng",
-      "tình yêu"
-    ]
-  },
-  {
     "id": "loi-ru-cua-me",
     "title": "Lời Ru Của Mẹ",
     "author": "Nguyễn Duy",
@@ -944,45 +1033,22 @@
     ]
   },
   {
-    "id": "muoi-cua-nghe",
-    "title": "Muối Của Nghề",
-    "author": "Tô Hoài",
-    "desc": "Bài học về sự tận tụy và trách nhiệm với công việc.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1960",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "bi tráng"
-    ],
-    "tags": [
-      "ngụ ngôn",
-      "gia đình",
-      "xã hội"
-    ]
-  },
-  {
-    "id": "mua-xuan-nho-nho",
-    "title": "Mùa Xuân Nho Nhỏ",
-    "author": "Thanh Hải",
-    "desc": "Khát vọng cống hiến một mùa xuân nhỏ cho đất nước.",
+    "id": "luu-huong-ky",
+    "title": "Lưu Hương Ký",
+    "author": "Hồ Xuân Hương",
+    "desc": "Tập thơ chữ Hán thể hiện tình cảm và tâm sự thầm kín của nữ sĩ.",
     "loai_hinh": "thi-ca",
     "the_loai": [
-      "Thơ tự do"
+      "Thơ chữ Hán"
     ],
-    "era": "1980",
-    "script": "Quốc ngữ",
+    "era": "TK 18-19",
+    "script": "Chữ Hán",
     "cam_xuc": [
-      "nhiệt huyết",
+      "trào phúng",
       "trữ tình"
     ],
     "tags": [
-      "gia đình",
-      "văn hóa",
-      "ngụ ngôn",
-      "thiên nhiên",
+      "trào phúng",
       "tình yêu"
     ]
   },
@@ -1010,6 +1076,49 @@
     ]
   },
   {
+    "id": "mua-xuan-nho-nho",
+    "title": "Mùa Xuân Nho Nhỏ",
+    "author": "Thanh Hải",
+    "desc": "Khát vọng cống hiến một mùa xuân nhỏ cho đất nước.",
+    "loai_hinh": "thi-ca",
+    "the_loai": [
+      "Thơ tự do"
+    ],
+    "era": "1980",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "nhiệt huyết",
+      "trữ tình"
+    ],
+    "tags": [
+      "gia đình",
+      "văn hóa",
+      "ngụ ngôn",
+      "thiên nhiên",
+      "tình yêu"
+    ]
+  },
+  {
+    "id": "muoi-cua-nghe",
+    "title": "Muối Của Nghề",
+    "author": "Tô Hoài",
+    "desc": "Bài học về sự tận tụy và trách nhiệm với công việc.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Truyện ngắn"
+    ],
+    "era": "1960",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "bi tráng"
+    ],
+    "tags": [
+      "ngụ ngôn",
+      "gia đình",
+      "xã hội"
+    ]
+  },
+  {
     "id": "nam-quoc-son-ha",
     "title": "Nam Quốc Sơn Hà",
     "author": "Lý Thường Kiệt",
@@ -1030,6 +1139,26 @@
       "chiến tranh",
       "cách mạng",
       "lịch sử"
+    ]
+  },
+  {
+    "id": "nang-bach-tuyet",
+    "title": "Nàng Bạch Tuyết",
+    "author": "Anh em Grimm",
+    "desc": "Câu chuyện cổ tích kinh điển về lòng ghen tị và tình yêu chân chính.",
+    "loai_hinh": "van-hoc-tre-em",
+    "the_loai": [
+      "Truyện cổ tích"
+    ],
+    "era": "TK 19",
+    "script": "Tiếng Đức",
+    "cam_xuc": [
+      "nhiệt huyết"
+    ],
+    "tags": [
+      "tình yêu",
+      "gia đình",
+      "cổ tích"
     ]
   },
   {
@@ -1092,6 +1221,29 @@
     ]
   },
   {
+    "id": "nho-dong",
+    "title": "Nhớ Đồng",
+    "author": "Tố Hữu",
+    "desc": "Tình cảm thủy chung, son sắt với quê hương và đồng đội.",
+    "loai_hinh": "thi-ca",
+    "the_loai": [
+      "Thơ trữ tình"
+    ],
+    "era": "1950",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "hoài niệm",
+      "trữ tình"
+    ],
+    "tags": [
+      "gia đình",
+      "chiến tranh",
+      "thiên nhiên",
+      "cách mạng",
+      "nông thôn"
+    ]
+  },
+  {
     "id": "nho-rung",
     "title": "Nhớ Rừng",
     "author": "Thế Lữ",
@@ -1113,29 +1265,6 @@
       "thiên nhiên",
       "gia đình",
       "xã hội"
-    ]
-  },
-  {
-    "id": "nho-dong",
-    "title": "Nhớ Đồng",
-    "author": "Tố Hữu",
-    "desc": "Tình cảm thủy chung, son sắt với quê hương và đồng đội.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ trữ tình"
-    ],
-    "era": "1950",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "hoài niệm",
-      "trữ tình"
-    ],
-    "tags": [
-      "gia đình",
-      "chiến tranh",
-      "thiên nhiên",
-      "cách mạng",
-      "nông thôn"
     ]
   },
   {
@@ -1209,26 +1338,6 @@
     ]
   },
   {
-    "id": "nang-bach-tuyet",
-    "title": "Nàng Bạch Tuyết",
-    "author": "Anh em Grimm",
-    "desc": "Câu chuyện cổ tích kinh điển về lòng ghen tị và tình yêu chân chính.",
-    "loai_hinh": "van-hoc-tre-em",
-    "the_loai": [
-      "Truyện cổ tích"
-    ],
-    "era": "TK 19",
-    "script": "Tiếng Đức",
-    "cam_xuc": [
-      "nhiệt huyết"
-    ],
-    "tags": [
-      "tình yêu",
-      "gia đình",
-      "cổ tích"
-    ]
-  },
-  {
     "id": "noi-voi-con",
     "title": "Nói Với Con",
     "author": "Y Phương",
@@ -1245,6 +1354,28 @@
     "tags": [
       "tình yêu",
       "nông thôn",
+      "gia đình"
+    ]
+  },
+  {
+    "id": "ong-gia-va-bien-ca",
+    "title": "Ông Già Và Biển Cả",
+    "author": "Ernest Hemingway",
+    "desc": "Ca ngợi ý chí kiên cường của con người trước thiên nhiên.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Truyện ngắn",
+      "Tiểu thuyết"
+    ],
+    "era": "1952",
+    "script": "Tiếng Anh",
+    "cam_xuc": [
+      "triết lý",
+      "nhiệt huyết"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "ngụ ngôn",
       "gia đình"
     ]
   },
@@ -1363,24 +1494,6 @@
     ]
   },
   {
-    "id": "son-tinh-thuy-tinh",
-    "title": "Sơn Tinh Thủy Tinh",
-    "author": "Dân gian",
-    "desc": "Ca ngợi công cuộc trị thủy và bảo vệ đất nước chống thiên tai.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Truyền thuyết"
-    ],
-    "era": "Thời Hùng Vương",
-    "script": "Truyền miệng",
-    "tags": [
-      "thiên nhiên",
-      "cổ tích",
-      "gia đình",
-      "lịch sử"
-    ]
-  },
-  {
     "id": "so-do",
     "title": "Số Đỏ",
     "author": "Vũ Trọng Phụng",
@@ -1404,6 +1517,24 @@
     ]
   },
   {
+    "id": "son-tinh-thuy-tinh",
+    "title": "Sơn Tinh Thủy Tinh",
+    "author": "Dân gian",
+    "desc": "Ca ngợi công cuộc trị thủy và bảo vệ đất nước chống thiên tai.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Truyền thuyết"
+    ],
+    "era": "Thời Hùng Vương",
+    "script": "Truyền miệng",
+    "tags": [
+      "thiên nhiên",
+      "cổ tích",
+      "gia đình",
+      "lịch sử"
+    ]
+  },
+  {
     "id": "su-tich-banh-chung-banh-giay",
     "title": "Sự Tích Bánh Chưng Bánh Giầy",
     "author": "Dân gian",
@@ -1424,6 +1555,24 @@
     ]
   },
   {
+    "id": "su-tich-ca-voi",
+    "title": "Sự Tích Cá Voi",
+    "author": "Dân gian",
+    "desc": "Niềm tin và tín ngưỡng của ngư dân miền biển.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Truyền thuyết"
+    ],
+    "era": "Không rõ",
+    "script": "Truyền miệng",
+    "tags": [
+      "thiên nhiên",
+      "gia đình",
+      "văn hóa",
+      "cổ tích"
+    ]
+  },
+  {
     "id": "su-tich-chuon-chuon",
     "title": "Sự Tích Chuồn Chuồn",
     "author": "Dân gian",
@@ -1441,24 +1590,6 @@
       "ngụ ngôn",
       "phụ nữ",
       "gia đình"
-    ]
-  },
-  {
-    "id": "su-tich-ca-voi",
-    "title": "Sự Tích Cá Voi",
-    "author": "Dân gian",
-    "desc": "Niềm tin và tín ngưỡng của ngư dân miền biển.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Truyền thuyết"
-    ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
-    "tags": [
-      "thiên nhiên",
-      "gia đình",
-      "văn hóa",
-      "cổ tích"
     ]
   },
   {
@@ -1503,6 +1634,29 @@
     ]
   },
   {
+    "id": "tai-ong-that-ma",
+    "title": "Tái Ông Thất Mã",
+    "author": "Hoài Nam Tử",
+    "desc": "Triết lý họa phúc khôn lường.",
+    "loai_hinh": "mo-rong",
+    "the_loai": [
+      "Điển tích",
+      "Ngụ ngôn"
+    ],
+    "era": "Thời Tây Hán",
+    "script": "Chữ Hán",
+    "cam_xuc": [
+      "bi thương",
+      "triết lý"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "ngụ ngôn",
+      "gia đình",
+      "xã hội"
+    ]
+  },
+  {
     "id": "tam-quoc-dien-nghia",
     "title": "Tam Quốc Diễn Nghĩa",
     "author": "La Quán Trung",
@@ -1521,24 +1675,103 @@
     ]
   },
   {
-    "id": "thu-dieu",
-    "title": "Thu Điếu",
-    "author": "Nguyễn Khuyến",
-    "desc": "Thể thất ngôn bát cú, khắc họa bức tranh mùa thu làng quê Bắc Bộ.",
+    "id": "tat-den",
+    "title": "Tắt Đèn",
+    "author": "Ngô Tất Tố",
+    "desc": "Bản cáo trạng đanh thép về chế độ sưu thuế và nỗi khổ người nông dân.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Tiểu thuyết"
+    ],
+    "era": "1939",
+    "script": "Quốc ngữ",
+    "tags": [
+      "xã hội",
+      "nông thôn",
+      "gia đình",
+      "phụ nữ"
+    ]
+  },
+  {
+    "id": "tam-cam",
+    "title": "Tấm Cám",
+    "author": "Dân gian",
+    "desc": "Hành trình đấu tranh giành hạnh phúc, thể hiện khát vọng công lý.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Cổ tích"
+    ],
+    "era": "Không rõ",
+    "script": "Truyền miệng",
+    "tags": [
+      "phụ nữ",
+      "gia đình",
+      "cổ tích"
+    ]
+  },
+  {
+    "id": "tay-du-ky",
+    "title": "Tây Du Ký",
+    "author": "Ngô Thừa Ân",
+    "desc": "Hành trình thỉnh kinh của thầy trò Đường Tăng.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Truyện chương hồi",
+      "Thần thoại"
+    ],
+    "era": "Nhà Minh",
+    "script": "Chữ Hán",
+    "cam_xuc": [
+      "trào phúng",
+      "nhiệt huyết"
+    ],
+    "tags": [
+      "trào phúng",
+      "gia đình",
+      "tôn giáo",
+      "thiên nhiên",
+      "lịch sử"
+    ]
+  },
+  {
+    "id": "tay-tien",
+    "title": "Tây Tiến",
+    "author": "Quang Dũng",
+    "desc": "Hình tượng người lính hào hoa, bi tráng giữa núi rừng Tây Bắc.",
     "loai_hinh": "thi-ca",
     "the_loai": [
-      "Thơ Đường luật",
-      "Thất ngôn bát cú"
+      "Thơ tự do"
     ],
-    "era": "TK 19",
-    "script": "Chữ Nôm",
+    "era": "1948",
+    "script": "Quốc ngữ",
     "cam_xuc": [
-      "cô đơn",
-      "u uất"
+      "bi tráng",
+      "bi thương",
+      "hào hoa",
+      "trữ tình"
     ],
     "tags": [
       "thiên nhiên",
-      "nông thôn"
+      "chiến tranh",
+      "nông thôn",
+      "gia đình"
+    ]
+  },
+  {
+    "id": "thach-sanh",
+    "title": "Thạch Sanh",
+    "author": "Dân gian",
+    "desc": "Người hùng diệt chằn tinh, đại bàng, ca ngợi cái thiện thắng cái ác.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Cổ tích"
+    ],
+    "era": "Không rõ",
+    "script": "Truyền miệng",
+    "tags": [
+      "xã hội",
+      "gia đình",
+      "lịch sử"
     ]
   },
   {
@@ -1561,6 +1794,44 @@
       "cổ tích",
       "nông thôn",
       "lịch sử"
+    ]
+  },
+  {
+    "id": "thay-boi-xem-voi",
+    "title": "Thầy Bói Xem Voi",
+    "author": "Dân gian",
+    "desc": "Bài học về nhận thức phiến diện, chủ quan.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Ngụ ngôn"
+    ],
+    "era": "Không rõ",
+    "script": "Truyền miệng",
+    "cam_xuc": [
+      "trào phúng"
+    ],
+    "tags": [
+      "ngụ ngôn",
+      "trào phúng",
+      "gia đình"
+    ]
+  },
+  {
+    "id": "thoi-xa",
+    "title": "Thỏi Xà",
+    "author": "Dân gian",
+    "desc": "Sự tích về loài rắn và bài học về lòng tham.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Cổ tích"
+    ],
+    "era": "Không rõ",
+    "script": "Truyền miệng",
+    "tags": [
+      "ngụ ngôn",
+      "gia đình",
+      "văn hóa",
+      "cổ tích"
     ]
   },
   {
@@ -1631,77 +1902,145 @@
     ]
   },
   {
-    "id": "thach-sanh",
-    "title": "Thạch Sanh",
-    "author": "Dân gian",
-    "desc": "Người hùng diệt chằn tinh, đại bàng, ca ngợi cái thiện thắng cái ác.",
-    "loai_hinh": "van-hoc-dan-gian",
+    "id": "thu-dieu",
+    "title": "Thu Điếu",
+    "author": "Nguyễn Khuyến",
+    "desc": "Thể thất ngôn bát cú, khắc họa bức tranh mùa thu làng quê Bắc Bộ.",
+    "loai_hinh": "thi-ca",
     "the_loai": [
-      "Cổ tích"
+      "Thơ Đường luật",
+      "Thất ngôn bát cú"
     ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
+    "era": "TK 19",
+    "script": "Chữ Nôm",
+    "cam_xuc": [
+      "cô đơn",
+      "u uất"
+    ],
     "tags": [
-      "xã hội",
-      "gia đình",
-      "lịch sử"
+      "thiên nhiên",
+      "nông thôn"
     ]
   },
   {
-    "id": "thay-boi-xem-voi",
-    "title": "Thầy Bói Xem Voi",
-    "author": "Dân gian",
-    "desc": "Bài học về nhận thức phiến diện, chủ quan.",
-    "loai_hinh": "van-hoc-dan-gian",
+    "id": "tinh-da-tu",
+    "title": "Tĩnh Dạ Tứ",
+    "author": "Lý Bạch",
+    "desc": "Bài thơ Đường thể hiện khoảnh khắc ngắm trăng và nỗi nhớ quê hương của Lý Bạch.",
+    "loai_hinh": "thi-ca",
     "the_loai": [
-      "Ngụ ngôn"
+      "Thơ Đường luật",
+      "Ngũ ngôn tứ tuyệt"
     ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
+    "script": "Chữ Hán",
     "cam_xuc": [
-      "trào phúng"
+      "hoài niệm"
     ],
     "tags": [
-      "ngụ ngôn",
-      "trào phúng",
+      "thiên nhiên",
+      "tình yêu",
+      "nông thôn"
+    ]
+  },
+  {
+    "id": "tinh-nghia-thay-tro",
+    "title": "Tình Nghĩa Thầy Trò",
+    "author": "Tô Hoài",
+    "desc": "Câu chuyện cảm động về tình cảm thầy trò nơi thôn dã.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Truyện ngắn"
+    ],
+    "era": "1950",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "triết lý"
+    ],
+    "tags": [
+      "thiên nhiên",
+      "gia đình",
+      "văn hóa",
+      "tuổi trẻ"
+    ]
+  },
+  {
+    "id": "to-lam",
+    "title": "Tố Lam",
+    "author": "Tô Hoài",
+    "desc": "Cuộc sống lao động của người dân miền núi Tây Bắc.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Tiểu thuyết"
+    ],
+    "era": "1960",
+    "script": "Quốc ngữ",
+    "tags": [
+      "thiên nhiên",
+      "gia đình",
+      "văn hóa",
+      "xã hội"
+    ]
+  },
+  {
+    "id": "toi-ac-va-hinh-phat",
+    "title": "Tội Ác Và Hình Phạt",
+    "author": "Fyodor Dostoevsky",
+    "desc": "Cuộc đấu tranh nội tâm của kẻ giết người và sự chuộc tội.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Tiểu thuyết tâm lý"
+    ],
+    "era": "1866",
+    "script": "Tiếng Nga",
+    "cam_xuc": [
+      "triết lý",
+      "trữ tình"
+    ],
+    "tags": [
+      "tình yêu",
+      "gia đình",
+      "tuổi trẻ"
+    ]
+  },
+  {
+    "id": "toi-di-hoc",
+    "title": "Tôi Đi Học",
+    "author": "Thanh Tịnh",
+    "desc": "Kỷ niệm trong trẻo của ngày đầu tiên đến trường.",
+    "loai_hinh": "van-xuoi",
+    "the_loai": [
+      "Truyện ngắn"
+    ],
+    "era": "1941",
+    "script": "Quốc ngữ",
+    "cam_xuc": [
+      "hào hoa",
+      "trữ tình"
+    ],
+    "tags": [
+      "tình yêu",
+      "nông thôn",
+      "tuổi trẻ",
       "gia đình"
     ]
   },
   {
-    "id": "thoi-xa",
-    "title": "Thỏi Xà",
-    "author": "Dân gian",
-    "desc": "Sự tích về loài rắn và bài học về lòng tham.",
-    "loai_hinh": "van-hoc-dan-gian",
+    "id": "trai-tim-dung-cam",
+    "title": "Trái Tim Dũng Cảm",
+    "author": "Ernest Hemingway",
+    "desc": "Câu chuyện về lòng dũng cảm của người lính trong chiến tranh.",
+    "loai_hinh": "van-xuoi",
     "the_loai": [
-      "Cổ tích"
+      "Truyện ngắn"
     ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
-    "tags": [
-      "ngụ ngôn",
-      "gia đình",
-      "văn hóa",
-      "cổ tích"
-    ]
-  },
-  {
-    "id": "truyen-thuyet-den-hung",
-    "title": "Truyền Thuyết Đền Hùng",
-    "author": "Dân gian",
-    "desc": "Sự tích về các vị vua Hùng và lòng tự hào dân tộc.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Truyền thuyết"
+    "era": "1925",
+    "script": "Tiếng Anh",
+    "cam_xuc": [
+      "bi thương"
     ],
-    "era": "Thời Hùng Vương",
-    "script": "Truyền miệng",
     "tags": [
-      "gia đình",
-      "văn hóa",
-      "cổ tích",
-      "thiên nhiên",
-      "lịch sử"
+      "chiến tranh",
+      "gia đình"
     ]
   },
   {
@@ -1808,21 +2147,38 @@
     ]
   },
   {
-    "id": "trai-tim-dung-cam",
-    "title": "Trái Tim Dũng Cảm",
-    "author": "Ernest Hemingway",
-    "desc": "Câu chuyện về lòng dũng cảm của người lính trong chiến tranh.",
-    "loai_hinh": "van-xuoi",
+    "id": "truyen-thuyet-den-hung",
+    "title": "Truyền Thuyết Đền Hùng",
+    "author": "Dân gian",
+    "desc": "Sự tích về các vị vua Hùng và lòng tự hào dân tộc.",
+    "loai_hinh": "van-hoc-dan-gian",
     "the_loai": [
-      "Truyện ngắn"
+      "Truyền thuyết"
     ],
-    "era": "1925",
-    "script": "Tiếng Anh",
-    "cam_xuc": [
-      "bi thương"
-    ],
+    "era": "Thời Hùng Vương",
+    "script": "Truyền miệng",
     "tags": [
-      "chiến tranh",
+      "gia đình",
+      "văn hóa",
+      "cổ tích",
+      "thiên nhiên",
+      "lịch sử"
+    ]
+  },
+  {
+    "id": "tuc-ngu-ve-thien-nhien",
+    "title": "Tục Ngữ Về Thiên Nhiên",
+    "author": "Dân gian",
+    "desc": "Kho tàng tri thức về thời tiết, mùa màng, kinh nghiệm sống.",
+    "loai_hinh": "van-hoc-dan-gian",
+    "the_loai": [
+      "Tục ngữ"
+    ],
+    "era": "Không rõ",
+    "script": "Truyền miệng",
+    "tags": [
+      "nông thôn",
+      "tôn giáo",
       "gia đình"
     ]
   },
@@ -1844,211 +2200,6 @@
       "ngụ ngôn",
       "tình yêu",
       "nông thôn",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "tai-ong-that-ma",
-    "title": "Tái Ông Thất Mã",
-    "author": "Hoài Nam Tử",
-    "desc": "Triết lý họa phúc khôn lường.",
-    "loai_hinh": "mo-rong",
-    "the_loai": [
-      "Điển tích",
-      "Ngụ ngôn"
-    ],
-    "era": "Thời Tây Hán",
-    "script": "Chữ Hán",
-    "cam_xuc": [
-      "bi thương",
-      "triết lý"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "ngụ ngôn",
-      "gia đình",
-      "xã hội"
-    ]
-  },
-  {
-    "id": "tay-du-ky",
-    "title": "Tây Du Ký",
-    "author": "Ngô Thừa Ân",
-    "desc": "Hành trình thỉnh kinh của thầy trò Đường Tăng.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện chương hồi",
-      "Thần thoại"
-    ],
-    "era": "Nhà Minh",
-    "script": "Chữ Hán",
-    "cam_xuc": [
-      "trào phúng",
-      "nhiệt huyết"
-    ],
-    "tags": [
-      "trào phúng",
-      "gia đình",
-      "tôn giáo",
-      "thiên nhiên",
-      "lịch sử"
-    ]
-  },
-  {
-    "id": "tay-tien",
-    "title": "Tây Tiến",
-    "author": "Quang Dũng",
-    "desc": "Hình tượng người lính hào hoa, bi tráng giữa núi rừng Tây Bắc.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ tự do"
-    ],
-    "era": "1948",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "bi tráng",
-      "bi thương",
-      "hào hoa",
-      "trữ tình"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "chiến tranh",
-      "nông thôn",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "tinh-nghia-thay-tro",
-    "title": "Tình Nghĩa Thầy Trò",
-    "author": "Tô Hoài",
-    "desc": "Câu chuyện cảm động về tình cảm thầy trò nơi thôn dã.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1950",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "triết lý"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "gia đình",
-      "văn hóa",
-      "tuổi trẻ"
-    ]
-  },
-  {
-    "id": "toi-di-hoc",
-    "title": "Tôi Đi Học",
-    "author": "Thanh Tịnh",
-    "desc": "Kỷ niệm trong trẻo của ngày đầu tiên đến trường.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1941",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "hào hoa",
-      "trữ tình"
-    ],
-    "tags": [
-      "tình yêu",
-      "nông thôn",
-      "tuổi trẻ",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "tam-cam",
-    "title": "Tấm Cám",
-    "author": "Dân gian",
-    "desc": "Hành trình đấu tranh giành hạnh phúc, thể hiện khát vọng công lý.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Cổ tích"
-    ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
-    "tags": [
-      "phụ nữ",
-      "gia đình",
-      "cổ tích"
-    ]
-  },
-  {
-    "id": "tat-den",
-    "title": "Tắt Đèn",
-    "author": "Ngô Tất Tố",
-    "desc": "Bản cáo trạng đanh thép về chế độ sưu thuế và nỗi khổ người nông dân.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Tiểu thuyết"
-    ],
-    "era": "1939",
-    "script": "Quốc ngữ",
-    "tags": [
-      "xã hội",
-      "nông thôn",
-      "gia đình",
-      "phụ nữ"
-    ]
-  },
-  {
-    "id": "to-lam",
-    "title": "Tố Lam",
-    "author": "Tô Hoài",
-    "desc": "Cuộc sống lao động của người dân miền núi Tây Bắc.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Tiểu thuyết"
-    ],
-    "era": "1960",
-    "script": "Quốc ngữ",
-    "tags": [
-      "thiên nhiên",
-      "gia đình",
-      "văn hóa",
-      "xã hội"
-    ]
-  },
-  {
-    "id": "toi-ac-va-hinh-phat",
-    "title": "Tội Ác Và Hình Phạt",
-    "author": "Fyodor Dostoevsky",
-    "desc": "Cuộc đấu tranh nội tâm của kẻ giết người và sự chuộc tội.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Tiểu thuyết tâm lý"
-    ],
-    "era": "1866",
-    "script": "Tiếng Nga",
-    "cam_xuc": [
-      "triết lý",
-      "trữ tình"
-    ],
-    "tags": [
-      "tình yêu",
-      "gia đình",
-      "tuổi trẻ"
-    ]
-  },
-  {
-    "id": "tuc-ngu-ve-thien-nhien",
-    "title": "Tục Ngữ Về Thiên Nhiên",
-    "author": "Dân gian",
-    "desc": "Kho tàng tri thức về thời tiết, mùa màng, kinh nghiệm sống.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Tục ngữ"
-    ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
-    "tags": [
-      "nông thôn",
-      "tôn giáo",
       "gia đình"
     ]
   },
@@ -2077,27 +2228,6 @@
     ]
   },
   {
-    "id": "vieng-lang-bac",
-    "title": "Viếng Lăng Bác",
-    "author": "Viễn Phương",
-    "desc": "Lòng thành kính và biết ơn vô hạn đối với Bác Hồ.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ trữ tình",
-      "Thơ 8 chữ"
-    ],
-    "era": "1976",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "trữ tình"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "ngụ ngôn",
-      "gia đình"
-    ]
-  },
-  {
     "id": "van-te-nghia-si-can-giuoc",
     "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
     "author": "Nguyễn Đình Chiểu",
@@ -2120,27 +2250,24 @@
     ]
   },
   {
-    "id": "vu-nhu-to",
-    "title": "Vũ Như Tô",
-    "author": "Nguyễn Huy Tưởng",
-    "desc": "Bi kịch về người nghệ sĩ giữa dòng xoáy lịch sử.",
-    "loai_hinh": "kich-san-khau",
+    "id": "vieng-lang-bac",
+    "title": "Viếng Lăng Bác",
+    "author": "Viễn Phương",
+    "desc": "Lòng thành kính và biết ơn vô hạn đối với Bác Hồ.",
+    "loai_hinh": "thi-ca",
     "the_loai": [
-      "Bi kịch",
-      "Kịch lịch sử"
+      "Thơ trữ tình",
+      "Thơ 8 chữ"
     ],
-    "era": "1941",
+    "era": "1976",
     "script": "Quốc ngữ",
     "cam_xuc": [
-      "bi tráng",
-      "bi thương",
-      "triết lý"
+      "trữ tình"
     ],
     "tags": [
       "thiên nhiên",
-      "gia đình",
-      "bi kịch",
-      "lịch sử"
+      "ngụ ngôn",
+      "gia đình"
     ]
   },
   {
@@ -2185,134 +2312,27 @@
     ]
   },
   {
-    "id": "ong-gia-va-bien-ca",
-    "title": "Ông Già Và Biển Cả",
-    "author": "Ernest Hemingway",
-    "desc": "Ca ngợi ý chí kiên cường của con người trước thiên nhiên.",
-    "loai_hinh": "van-xuoi",
+    "id": "vu-nhu-to",
+    "title": "Vũ Như Tô",
+    "author": "Nguyễn Huy Tưởng",
+    "desc": "Bi kịch về người nghệ sĩ giữa dòng xoáy lịch sử.",
+    "loai_hinh": "kich-san-khau",
     "the_loai": [
-      "Truyện ngắn",
-      "Tiểu thuyết"
+      "Bi kịch",
+      "Kịch lịch sử"
     ],
-    "era": "1952",
-    "script": "Tiếng Anh",
-    "cam_xuc": [
-      "triết lý",
-      "nhiệt huyết"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "ngụ ngôn",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "an-may",
-    "title": "Ăn Mày",
-    "author": "Nam Cao",
-    "desc": "Số phận của những con người cùng khổ trong xã hội cũ.",
-    "loai_hinh": "van-xuoi",
-    "the_loai": [
-      "Truyện ngắn"
-    ],
-    "era": "1943",
+    "era": "1941",
     "script": "Quốc ngữ",
     "cam_xuc": [
+      "bi tráng",
       "bi thương",
-      "nhiệt huyết",
-      "trữ tình"
-    ],
-    "tags": [
-      "xã hội",
-      "tình yêu",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "day-thon-vi-da",
-    "title": "Đây Thôn Vĩ Dạ",
-    "author": "Hàn Mặc Tử",
-    "desc": "Bức tranh xứ Huế thơ mộng và nỗi niềm thi sĩ.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ Mới",
-      "Thất ngôn bát cú"
-    ],
-    "era": "1938",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "cô đơn",
-      "thanh cao",
-      "trữ tình"
+      "triết lý"
     ],
     "tags": [
       "thiên nhiên",
-      "tình yêu",
-      "nông thôn",
-      "gia đình"
-    ]
-  },
-  {
-    "id": "dat-nuoc",
-    "title": "Đất Nước",
-    "author": "Nguyễn Khoa Điềm",
-    "desc": "Tư tưởng Đất nước của nhân dân, sự thức tỉnh của tuổi trẻ.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Trường ca",
-      "Thơ tự do"
-    ],
-    "era": "1971",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "hào hoa",
-      "bi thương",
-      "nhiệt huyết",
-      "triết lý",
-      "trữ tình"
-    ],
-    "tags": [
       "gia đình",
-      "văn hóa",
-      "tuổi trẻ"
-    ]
-  },
-  {
-    "id": "dong-chi",
-    "title": "Đồng Chí",
-    "author": "Chính Hữu",
-    "desc": "Bài thơ hay nhất về tình đồng đội trong kháng chiến chống Pháp.",
-    "loai_hinh": "thi-ca",
-    "the_loai": [
-      "Thơ tự do"
-    ],
-    "era": "1948",
-    "script": "Quốc ngữ",
-    "cam_xuc": [
-      "hào hùng"
-    ],
-    "tags": [
-      "thiên nhiên",
-      "chiến tranh",
-      "nông thôn",
-      "cách mạng"
-    ]
-  },
-  {
-    "id": "ech-ngoi-day-gieng",
-    "title": "Ếch Ngồi Đáy Giếng",
-    "author": "Dân gian",
-    "desc": "Phê phán thói tự phụ, hiểu biết hạn hẹp.",
-    "loai_hinh": "van-hoc-dan-gian",
-    "the_loai": [
-      "Ngụ ngôn"
-    ],
-    "era": "Không rõ",
-    "script": "Truyền miệng",
-    "tags": [
-      "ngụ ngôn",
-      "gia đình",
-      "xã hội"
+      "bi kịch",
+      "lịch sử"
     ]
   }
 ]
