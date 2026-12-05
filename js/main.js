@@ -1,3 +1,857 @@
+/**
+ * ==========================================================
+ * VĂN ĐẠO — MAIN ENTRY POINT
+ * Vị trí: js/main.js
+ * Version: 7.2.0 (Silent Mộc & Splash Interaction)
+ * ==========================================================
+ */
+
+// =====================================================================
+// 1. IMPORTS
+// =====================================================================
+
+import { APP_DATA, STATE, ICONS, isContemplativeReady } from './config.js';
+import { debounce, escapeHTML, showAlert, showConfirm } from './utils.js';
+import { sanitizeHTML } from './ai/html-sanitizer.js';
+import { getRecommendationWorks, formatWorkAttribution } from './ai/work-policy.js';
+import {
+    switchView, toggleMobileMenu, gotoEncyclopediaById, setCancelSearch
+} from './router.js';
+import {
+    initMainFilters, renderHeritage, searchEncyclopedia,
+    bindEncyclopediaEvents, filterEncyclopediaGroup,
+    filterMainCategory, filterSubGenre, renderEncyclopedia,
+    changePage, findSymbols,
+    showToast, renderContemplativeQuestions, renderCopyButton, renderSkeleton
+} from './render.js';
+import { triggerAsyncSearchIndex } from './search.js';
+import {
+    downloadAllOffline, clearOfflineData, cancelDownload, checkStorageSize
+} from './offline.js';
+import {
+    AIDispatcher, analyzeWork, calculateFortune, synthesizeDynamicFortune,
+    MasterAI, OutputAI, LiteraryEngine, Identity
+} from './ai.js';
+
+import { KhucTanThuongAgent } from './ai/agents/khuc-tan-thuong.js';
+import { GoiMoAgent } from './ai/agents/goi-mo.js';
+
+import { runFullDiagnosis } from './audit.js';
+import { bootstrapNetwork, DataHub, AgentRegistry } from './network/index.js';
+import { handleSmartSearch, resetSearchState } from './ask-dao.js';
+
+// =====================================================================
+// 2. HELPER: SVG SPARKLE ICON
+// =====================================================================
+function sparkleSvg(size = 12, color = 'currentColor') {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-right:6px; flex-shrink:0;" aria-hidden="true" focusable="false"><path d="M12 2v6M12 16v6M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M2 12h6M16 12h6M4.93 19.07l4.24-4.24M14.83 9.17l4.24-4.24"/></svg>`;
+}
+
+// =====================================================================
+// 3. HIỆU ỨNG NỀN (CANVAS SÓNG NƯỚC & HẠT SƯƠNG)
+// =====================================================================
+function initWaterCanvas() {
+    const canvas = document.getElementById('water-canvas');
+    if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = canvas.getContext('2d');
+    let ripples = [], animating = false;
+
+    const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+    resize(); addEventListener('resize', resize);
+
+    const createRipple = (x, y) => {
+        if (ripples.length > 15) return;
+        const color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8bb8a8';
+        ripples.push({ x, y, r: 0, maxR: 30 + Math.random() * 20, a: 0.8, color });
+        if (!animating) { animating = true; requestAnimationFrame(animate); }
+    };
+
+    const animate = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = ripples.length - 1; i >= 0; i--) {
+            const p = ripples[i];
+            p.r += 1.2; p.a -= 0.02;
+            if (p.a <= 0 || p.r > p.maxR) { ripples.splice(i, 1); continue; }
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.strokeStyle = p.color; ctx.globalAlpha = p.a; ctx.lineWidth = 0.8; ctx.stroke();
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.6, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fff'; ctx.globalAlpha = p.a * 0.4; ctx.lineWidth = 0.5; ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        if (ripples.length) requestAnimationFrame(animate); else animating = false;
+    };
+
+    addEventListener('touchstart', e => { const t = e.touches[0]; if (t) createRipple(t.clientX, t.clientY); }, { passive: true });
+    addEventListener('mousedown', e => { if (matchMedia('(pointer: fine)').matches) createRipple(e.clientX, e.clientY); }, { passive: true });
+}
+
+function initDewdrops() {
+    const container = document.getElementById('dewdrop-container');
+    if (!container || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    for (let i = 0; i < 20; i++) {
+        const d = document.createElement('div');
+        d.className = 'dewdrop';
+        const size = Math.random() * 3 + 3;
+        const dur = Math.random() * 20 + 25;
+        const delay = -(Math.random() * dur);
+        d.style.cssText = `width: ${size}px; height: ${size}px; left: ${Math.random() * 100}vw; animation-duration: ${dur}s; animation-delay: ${delay}s;`;
+        container.appendChild(d);
+    }
+}
+
+// =====================================================================
+// 4. THI PHÁP HỌC (POETRY ANALYZER)
+// =====================================================================
+const POETRY_ANALYZER = (() => {
+    function getTone(s) {
+        const nfd = s.normalize('NFD');
+        return (nfd.includes('\u0301') || nfd.includes('\u0303') || nfd.includes('\u0309') || nfd.includes('\u0323')) ? 'T' : 'B';
+    }
+
+    function getRhymePart(word) {
+        if (!word) return '';
+        const decomposed = word.toLowerCase().normalize('NFD');
+        const clean = decomposed.replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC');
+        const vowels = 'aăâeêioôơuưy';
+        const pattern = new RegExp(`[${vowels}]+[^${vowels}]*$`, 'u');
+        const match = clean.match(pattern);
+        return match ? match[0] : clean.slice(-2);
+    }
+
+    function analyzeBangTrac(text) {
+        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length);
+        return lines.map((line, i) => {
+            const syl = line.match(/[\p{L}\p{N}]+/gu) || [];
+            return {
+                lineNum: i + 1,
+                text: line,
+                count: syl.length,
+                pattern: syl.map(getTone).join(' - '),
+                lastSyllable: syl[syl.length - 1] || ''
+            };
+        });
+    }
+
+    function detectForm(lines) {
+        const counts = lines.map(line => line.count);
+        const n = counts.length;
+        if (!n) return { form: 'Chưa xác định', confidence: 'thấp', note: 'Không có câu thơ để phân tích.' };
+
+        const uniform = counts.every(count => count === counts[0]);
+        const c = counts[0];
+
+        if (n === 2 && c === 7) return { form: 'Thất ngôn (2 câu)', confidence: 'trung bình', note: '2 câu × 7 tiếng' };
+        if (n === 4 && c === 7) return { form: 'Có dạng thất ngôn tứ tuyệt', confidence: 'trung bình', note: '4 câu × 7 tiếng' };
+        if (n === 8 && c === 7) return { form: 'Có dạng thất ngôn bát cú', confidence: 'trung bình', note: '8 câu × 7 tiếng' };
+
+        if (n >= 2 && counts[0] === 6 && counts[1] === 8) {
+            const strict = n % 2 === 0 && counts.every((value, index) => value === (index % 2 === 0 ? 6 : 8));
+            if (strict) return { form: 'Có dạng lục bát', confidence: 'trung bình', note: 'Luân phiên 6-8 đều' };
+            return { form: 'Hình thức sáu-tám (biến thể)', confidence: 'trung bình', note: 'Có câu 6-8' };
+        }
+        if (!uniform) return { form: 'Thơ tự do hoặc biến thể', confidence: 'thấp', note: `Số tiếng: ${counts.join(' - ')}` };
+        return { form: `Thơ ${c} tiếng`, confidence: 'trung bình', note: `${n} câu × ${c} tiếng` };
+    }
+
+    function checkRhymeDetails(lines) {
+        const result = { chan: [], lung: [], lien: [], cach: [] };
+        const lastSyl = lines.map(l => l.lastSyllable);
+        const rhymeParts = lastSyl.map(getRhymePart);
+
+        for (let i = 0; i < lines.length; i++)
+            for (let j = i + 1; j < lines.length; j++) {
+                const match = rhymeParts[i] === rhymeParts[j] && rhymeParts[i] !== '';
+                result.chan.push({ text: `Câu ${i + 1} & Câu ${j + 1} ("${lastSyl[i]}" - "${lastSyl[j]}")`, isMatch: match, rhyme: rhymeParts[i] });
+            }
+
+        for (let i = 0; i < lines.length - 1; i++) {
+            const ep = rhymeParts[i];
+            const nw = lines[i + 1].text.match(/[\p{L}\p{N}]+/gu) || [];
+            for (let k = 0; k < nw.length - 1; k++) {
+                if (getRhymePart(nw[k]) === ep && ep !== '') {
+                    result.lung.push({ text: `Cuối câu ${i + 1} vần với chữ ${k + 1} câu ${i + 2} ("${nw[k]}")`, isMatch: true, rhyme: ep });
+                }
+            }
+        }
+
+        for (let i = 0; i < lines.length - 1; i += 2) {
+            const m = rhymeParts[i] === rhymeParts[i + 1] && rhymeParts[i] !== '';
+            result.lien.push({ text: `Câu ${i + 1} & Câu ${i + 2}`, isMatch: m, rhyme: rhymeParts[i] });
+        }
+
+        for (let i = 0; i < lines.length - 2; i += 2) {
+            const m = rhymeParts[i] === rhymeParts[i + 2] && rhymeParts[i] !== '';
+            result.cach.push({ text: `Câu ${i + 1} & Câu ${i + 3}`, isMatch: m, rhyme: rhymeParts[i] });
+        }
+
+        return { lastSyllables: lastSyl, rhymeParts, details: result };
+    }
+
+    function generateReport(text) {
+        const bangTrac = analyzeBangTrac(text);
+        if (!bangTrac.length) return null;
+        const form = detectForm(bangTrac);
+        const rhymes = checkRhymeDetails(bangTrac);
+        const symbols = findSymbols(text);
+        return { bangTrac, form, rhymes, symbols };
+    }
+
+    return { generateReport };
+})();
+
+// =====================================================================
+// 5. EXECUTE PIPELINE — Phân tích Thi Pháp Học
+// =====================================================================
+async function executePipeline() {
+    const input = document.getElementById('analyze-input') || document.getElementById('poemInput');
+    const panel = document.getElementById('analyze-result') || document.getElementById('results-panel');
+    if (!input || !panel) return;
+
+    const raw = input.value;
+    if (!raw.trim()) {
+        panel.innerHTML = `
+            <div class="result-step" style="border-left-color:var(--accent-gold);">
+                <p style="font-style:italic;color:var(--text-muted);text-align:center;">
+                    Mời Bạn nhập một bài thơ — ta sẽ cùng ngắm.
+                </p>
+            </div>
+        `;
+        return;
+    }
+
+    const report = POETRY_ANALYZER.generateReport(raw);
+    if (!report) { panel.innerHTML = ''; return; }
+
+    const workName = 'Bài thơ của Bạn';
+    let praise = { commentary: '' };
+    let goiMo = { commentary: '' };
+
+    try { praise = KhucTanThuongAgent.analyze(raw, workName); }
+    catch (err) { praise.commentary = 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.'; }
+
+    try { goiMo = GoiMoAgent.analyze(raw, workName); }
+    catch (err) { goiMo.commentary = 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.'; }
+
+    let contemplativeQuestions = [];
+    try {
+        const mod = await import('./ai/contemplative-engine.js');
+        if (mod && mod.ContemplativeEngine) {
+            const prompts = APP_DATA.CONTEMPLATIVE_PROMPTS || {};
+            contemplativeQuestions = mod.ContemplativeEngine.generate(raw, prompts) || [];
+        }
+    } catch (err) { console.info('[MAIN] ContemplativeEngine chưa sẵn sàng:', err); }
+
+    const tier0 = `
+        <div style="margin-bottom: 20px; padding: 15px; background: rgba(139,184,168,0.05); border-radius: 8px; border: 1px dashed var(--border-color);">
+            <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; font-family: var(--font-body); font-weight: bold;">Bài thơ của Bạn</div>
+            <div style="font-style: italic; line-height: 1.8; white-space: pre-wrap; color: var(--text-main); font-size: 1.1rem;">${escapeHTML(raw)}</div>
+        </div>
+    ` + report.bangTrac.map(l =>
+        `<div class="line-row" style="border-bottom:none!important;padding:8px 0;">
+            <span style="color:var(--text-muted);font-size:0.85rem;min-width:30px;">${String(l.lineNum).padStart(2, '0')}</span>
+            <span style="flex:1;text-align:center;padding:0 10px;">${escapeHTML(l.text)}</span>
+            <span class="pattern-text">${escapeHTML(l.pattern)}</span>
+        </div>`
+    ).join('');
+
+    const renderRhyme = (title, arr, color) => {
+        const matches = arr.filter(i => i.isMatch);
+        const groups = {};
+        matches.forEach(i => {
+            if (!groups[i.rhyme]) groups[i.rhyme] = { cauSet: new Set(), wordSet: new Set() };
+            (i.text.match(/Câu \d+/g) || []).forEach(n => groups[i.rhyme].cauSet.add(n.replace('Câu ', '')));
+            (i.text.match(/"([^"]+)"/g) || []).forEach(w => groups[i.rhyme].wordSet.add(w.replace(/"/g, '')));
+        });
+        const list = Object.entries(groups).map(([r, d]) =>
+            `<li style="margin-bottom:12px;display:flex;justify-content:space-between;padding:12px 16px;background:rgba(139,184,168,0.06);border-radius:10px;flex-wrap:wrap;gap:16px;">
+                <span style="flex:1;min-width:220px;line-height:1.5;">Câu ${Array.from(d.cauSet).sort((a, b) => a - b).join(', ')}</span>
+                <span style="color:${color};font-weight:700;">${ICONS.check} cùng vần [${escapeHTML(r)}]</span>
+            </li>`
+        ).join('');
+        return `<div style="margin-bottom:24px;">
+            <strong style="display:block;margin-bottom:12px;color:${color};font-size:0.85rem;text-transform:uppercase;">${title}</strong>
+            <ul style="padding-left:0;list-style:none;margin:0;">${list}</ul>
+        </div>`;
+    };
+
+    const hChan = report.rhymes.details.chan.some(r => r.isMatch);
+    const hLung = report.rhymes.details.lung.some(r => r.isMatch);
+    const hLien = report.rhymes.details.lien.some(r => r.isMatch);
+    const hCach = report.rhymes.details.cach.some(r => r.isMatch);
+    let rhymeHtml = '';
+    if (hChan) rhymeHtml += renderRhyme('1. Vần chân', report.rhymes.details.chan, 'var(--accent)');
+    if (hLung) rhymeHtml += renderRhyme('2. Vần lưng', report.rhymes.details.lung, 'var(--accent-gold)');
+    if (hLien) rhymeHtml += renderRhyme('3. Vần liền', report.rhymes.details.lien, 'var(--text-main)');
+    if (hCach) rhymeHtml += renderRhyme('4. Vần cách', report.rhymes.details.cach, 'var(--text-muted)');
+    if (!hChan && !hLung && !hLien && !hCach) {
+        rhymeHtml = `<p style="font-style:italic;color:var(--text-muted);padding:15px 0;text-align:center;">Chưa tìm thấy vần rõ ràng — đây có thể là thơ tự do.</p>`;
+    }
+
+    const tier1 = `
+        <div style="margin-bottom:20px;">
+            <strong>Thể thơ:</strong> ${escapeHTML(report.form.form)}
+            <span style="color:var(--text-muted);font-size:0.85rem;"> — ${escapeHTML(report.form.note)}</span>
+        </div>
+        ${rhymeHtml}
+    `;
+
+    const tier2 = !report.symbols.length
+        ? `<p style="font-style:italic;color:var(--text-muted);">Không phát hiện biểu tượng đặc biệt.</p>`
+        : report.symbols.map(s => `<div class="symbol-row" style="padding:8px 0;">
+            <span class="symbol-keyword">${escapeHTML(s.keyword)}</span>
+            <span class="symbol-meaning"><em style="font-size:0.8rem;">[${escapeHTML(s.type)}]</em> ${escapeHTML(s.mean)}</span>
+        </div>`).join('');
+
+    const tier3 = renderContemplativeQuestions(contemplativeQuestions);
+
+    const safePraise = sanitizeHTML(praise.commentary || 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.');
+    const safeGoiMo = sanitizeHTML(goiMo.commentary || 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.');
+
+    const tier4 = `
+        <div style="background: #ffffff; padding: 18px; border-radius: 10px; border-left: 4px solid var(--accent); box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:6px; font-weight:700; color: var(--accent-text); text-transform:uppercase; font-size:0.8rem;">
+                    ${sparkleSvg(12, 'var(--accent-text)')} Khúc Tán Thưởng
+                </div>
+                ${renderCopyButton(praise.commentary || '', 'Chép')}
+            </div>
+            <p style="font-style: italic; color: var(--text-main); line-height: 1.7; margin-bottom: 0; font-size: 1.05rem;">
+                ${safePraise}
+            </p>
+        </div>
+    `;
+
+    const tier5 = `
+        <div style="background: #ffffff; padding: 18px; border-radius: 10px; border-left: 4px solid #a36b6b; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:6px; font-weight:700; color: #a36b6b; text-transform:uppercase; font-size:0.8rem;">
+                    ${sparkleSvg(12, '#a36b6b')} Lời Gợi Mở
+                </div>
+                ${renderCopyButton(goiMo.commentary || '', 'Chép')}
+            </div>
+            <p style="font-style: italic; color: var(--text-main); line-height: 1.7; margin-bottom: 0; font-size: 1.05rem;">
+                ${safeGoiMo}
+            </p>
+        </div>
+    `;
+
+    panel.innerHTML = `
+        <div class="result-step" style="border-left-color: var(--text-muted);">
+            <div class="step-title">Thanh điệu &amp; Nhịp điệu</div>
+            ${tier0}
+        </div>
+        <div class="result-step" style="border-left-color: var(--accent);">
+            <div class="step-title">Thể thơ &amp; Vần</div>
+            ${tier1}
+        </div>
+        <div class="result-step" style="border-left-color: var(--accent-gold);">
+            <div class="step-title">Biểu tượng &amp; Điển tích</div>
+            ${tier2}
+        </div>
+        <div class="result-step" style="border-left-color: #8b5a2b;">
+            <div class="step-title">Gợi mở chiêm nghiệm</div>
+            ${tier3}
+        </div>
+        <div class="result-step" style="border-left-color: var(--accent-text); background: #ffffff !important; box-shadow: 0 10px 30px rgba(26, 82, 50, 0.08);">
+            <div class="step-title">Góc Nhìn Từ Văn Đạo</div>
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
+                ${tier4}
+                ${tier5}
+            </div>
+        </div>
+    `;
+}
+
+// =====================================================================
+// 6. LOAD DATA (PROGRESSIVE LOADING)
+// =====================================================================
+const safeFetch = async (url, fallback = []) => {
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+    } catch (e) {
+        console.warn(`[SYSTEM] Lỗi tải file ${url}:`, e);
+        return fallback;
+    }
+};
+
+function buildGlobalIndex() {
+    STATE.GLOBAL_INDEX.clear();
+    STATE.GLOBAL_INDEX_BY_KEY.clear();
+    STATE.GLOBAL_RECORDS.length = 0;
+
+    const addToIndex = (arr, group) => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+            if (!item?.id) return;
+            if (!item?.title && !item?.name) return;
+
+            const key = `${group}:${item.id}`;
+            const record = { key, id: item.id, group, type: group, data: item };
+            if (STATE.GLOBAL_INDEX_BY_KEY.has(key)) return;
+            STATE.GLOBAL_INDEX_BY_KEY.set(key, record);
+            STATE.GLOBAL_RECORDS.push(record);
+            if (!STATE.GLOBAL_INDEX.has(item.id)) STATE.GLOBAL_INDEX.set(item.id, record);
+        });
+    };
+
+    addToIndex(APP_DATA.THEORY_DATA, 'triet-thuyet');
+    addToIndex(APP_DATA.AUTHOR_DATA, 'ky-tai');
+    addToIndex(APP_DATA.WORKS_DATA, 'tinh-hoa');
+    addToIndex(APP_DATA.THE_LOAI_DATA, 'the-loai');
+}
+
+async function loadAllData() {
+    try {
+        const [quotes, works] = await Promise.all([
+            safeFetch('./data/data-danh-ngon.json', []),
+            safeFetch('./data/data-tac-pham.json', [])
+        ]);
+
+        APP_DATA.QUOTES_DATA = Array.isArray(quotes) ? quotes : [];
+        APP_DATA.WORKS_DATA = Array.isArray(works) ? works : [];
+
+        initMainFilters();
+        if (APP_DATA.QUOTES_DATA.length > 0) {
+            renderRandomQuote();
+            if (STATE.quoteIntervalId) clearInterval(STATE.quoteIntervalId);
+            STATE.quoteIntervalId = setInterval(renderRandomQuote, 6000);
+        } else {
+            const qContainer = document.getElementById('daily-quote-container');
+            if (qContainer) qContainer.innerHTML = `<p style="text-align:center; font-style:italic; color:var(--text-muted); padding: 20px;">Không có dữ liệu danh ngôn.</p>`;
+        }
+
+        const scheduleBackgroundTask = typeof window !== 'undefined'
+            && typeof window.requestIdleCallback === 'function'
+            ? callback => window.requestIdleCallback(callback, { timeout: 1500 })
+            : callback => setTimeout(callback, 0);
+
+        await new Promise(resolveBackgroundLoad => {
+            scheduleBackgroundTask(async () => {
+                try {
+                    console.log("[SYSTEM] Bắt đầu tải dữ liệu tầng 2 (Background)...");
+                    const results = await Promise.all([
+                        safeFetch('./data/data-ly-thuyet.json', []),
+                        safeFetch('./data/data-tac-gia.json', []),
+                        safeFetch('./data/data-loi-binh.json', {}),
+                        safeFetch('./data/data-the-loai.json', {}),
+                        safeFetch('./data/data-van-khi.json', { config: {}, advice: {} }),
+                        safeFetch('./data/data-tu-dien-the-loai.json', []),
+                        safeFetch('./data/contemplative-prompts.json', {})
+                    ]);
+
+                    const asArray = value => Array.isArray(value) ? value : [];
+                    const asObject = value =>
+                        value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+                    const fortuneData = asObject(results[4]);
+
+                    APP_DATA.THEORY_DATA = asArray(results[0]);
+                    APP_DATA.AUTHOR_DATA = asArray(results[1]);
+                    APP_DATA.COMMENTARY_DATA = asObject(results[2]);
+                    APP_DATA.CATEGORY_NAMES = asObject(results[3]);
+                    APP_DATA.FORTUNE_CONFIG = asObject(fortuneData.config);
+                    APP_DATA.FORTUNE_ADVICE = asObject(fortuneData.advice);
+                    APP_DATA.THE_LOAI_DATA = asArray(results[5]);
+                    APP_DATA.CONTEMPLATIVE_PROMPTS = asObject(results[6]);
+
+                    initMainFilters();
+                    buildGlobalIndex();
+                    await bootstrapNetwork();
+                    renderEncyclopedia();
+                    refreshNetworkStatus();
+                    triggerAsyncSearchIndex();
+
+                    if (isContemplativeReady()) {
+                        const dimCount = Object.keys(APP_DATA.CONTEMPLATIVE_PROMPTS).filter(k => !k.startsWith('_')).length;
+                        console.log(`[SYSTEM] Contemplative Prompts: ${dimCount} chiều kích đã sẵn sàng.`);
+                    } else {
+                        console.info(`[SYSTEM] Contemplative Prompts chưa sẵn sàng — dùng câu hỏi cơ bản.`);
+                    }
+                    console.log("[SYSTEM] Đã tải xong toàn bộ dữ liệu ngầm.");
+                } catch (backgroundError) {
+                    console.error("[SYSTEM] Không thể hoàn tất tải dữ liệu nền:", backgroundError);
+                } finally {
+                    resolveBackgroundLoad();
+                }
+            });
+        });
+
+    } catch (err) {
+        console.error("[SYSTEM] Lỗi nghiêm trọng khi tải dữ liệu:", err);
+    } finally {
+        initWaterCanvas();
+        initDewdrops();
+    }
+}
+
+function renderRandomQuote() {
+    const c = document.getElementById('daily-quote-container');
+    const eligibleQuotes = (Array.isArray(APP_DATA.QUOTES_DATA) ? APP_DATA.QUOTES_DATA : [])
+        .filter(quote =>
+            quote && typeof quote === 'object' && !Array.isArray(quote)
+            && typeof quote.text === 'string' && quote.text.trim()
+            && quote.verificationStatus !== 'needs-source'
+        );
+    if (!c || eligibleQuotes.length === 0) return;
+
+    c.style.opacity = 0;
+    setTimeout(() => {
+        let newIndex;
+        do {
+            newIndex = Math.floor(Math.random() * eligibleQuotes.length);
+        } while (eligibleQuotes.length > 1 && newIndex === STATE.currentQuoteIndex);
+        STATE.currentQuoteIndex = newIndex;
+        const quote = eligibleQuotes[STATE.currentQuoteIndex];
+
+        const author = typeof quote.author === 'string' && quote.author.trim()
+            ? quote.author
+            : 'Khuyết danh';
+        c.innerHTML = `<p class="quote-text">${escapeHTML(quote.text)}</p><p class="quote-author">${escapeHTML(author)}</p>`;
+        c.style.opacity = 1;
+    }, 500);
+}
+
+// =====================================================================
+// 7. BÓI THƠ (FATE MODAL) — Silent Mộc Integration
+// =====================================================================
+async function randomPoem() {
+    const validWorks = getRecommendationWorks(APP_DATA.WORKS_DATA)
+        .filter(work => work.recordType !== 'collection');
+    if (!validWorks.length) {
+        return showAlert('Kho tác phẩm chưa có nội dung đủ để tạo gợi ý đọc.', 'Thông báo');
+    }
+
+    const overlay = document.getElementById('fate-modal-overlay');
+    const loadingEl = document.getElementById('fate-loading');
+    const resultEl = document.getElementById('fate-result');
+    const badge = document.getElementById('fate-badge');
+    const titleEl = document.getElementById('fate-title');
+    const excerptEl = document.getElementById('fate-excerpt');
+    const commentaryEl = document.getElementById('fate-commentary');
+    const gotoBtn = document.getElementById('fate-goto-btn');
+
+    if (!overlay || !resultEl) return;
+
+    overlay.style.display = 'flex';
+    void overlay.offsetWidth;
+    overlay.classList.add('show');
+
+    loadingEl?.classList.remove('hidden');
+    resultEl.classList.remove('show');
+
+    const randomWork = validWorks[Math.floor(Math.random() * validWorks.length)];
+
+    // Tải nội dung chi tiết (nếu có)
+    let fullContent = typeof randomWork.content === 'string' ? randomWork.content : '';
+    try {
+        const detail = await DataHub.getDetail(randomWork.id);
+        if (typeof detail?.content === 'string' && detail.content.trim()) {
+            fullContent = detail.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+    } catch (e) {
+        console.warn("Không tải được chi tiết:", e);
+    }
+
+    const enhancedWork = { ...randomWork, content: fullContent };
+
+    // Tính vận khí + tổng hợp 3 góc nhìn (Logic tĩnh)
+    const analysis = analyzeWork(enhancedWork);
+    const fortuneKey = calculateFortune();
+    const aiResult = synthesizeDynamicFortune(enhancedWork, fortuneKey, analysis);
+    const fortuneInfo = aiResult.fortuneInfo || {};
+    const safeFortuneColor = /^#[0-9a-f]{3,8}$/i.test(String(fortuneInfo.color || ''))
+        ? fortuneInfo.color
+        : 'var(--accent-gold)';
+    const attributionLabel = formatWorkAttribution(randomWork);
+    const attributionNote = randomWork.authorshipStatus === 'disputed'
+        ? String(randomWork.attributionNote || 'Tác quyền của bản ghi còn có ý kiến khác nhau.')
+        : '';
+
+    loadingEl?.classList.add('hidden');
+    resultEl.classList.add('show');
+
+    // Cập nhật badge vận khí
+    if (badge) {
+        badge.textContent = `Vận khí: ${fortuneInfo.name || 'Bình hòa'}`;
+        badge.style.color = safeFortuneColor;
+        badge.style.borderColor = safeFortuneColor;
+    }
+
+    // Cập nhật tiêu đề
+    if (titleEl) {
+        titleEl.innerHTML = `
+            <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 8px; font-family: var(--font-body); text-transform: uppercase; letter-spacing: 2px;">Bạn đã bốc được</span>
+            ${escapeHTML(randomWork.title || '')}
+            <span style="font-size: 1rem; color: var(--accent-text); display: block; margin-top: 5px; font-family: var(--font-body); font-style: italic;">— ${escapeHTML(attributionLabel)} —</span>
+            ${attributionNote ? `<span class="attribution-note">${escapeHTML(attributionNote)}</span>` : ''}
+        `;
+    }
+
+    // Cập nhật trích đoạn
+    if (excerptEl) {
+        const excerpt = randomWork.desc || randomWork.description || (fullContent ? fullContent.substring(0, 100) + '...' : '');
+        excerptEl.textContent = `“${excerpt}”`;
+    }
+
+    // Cập nhật phần bình luận (3 góc nhìn cũ + Mộc AI chạy ngầm)
+    if (commentaryEl) {
+        const goiMoText = aiResult.goiMoCommentary || aiResult.criticCommentary || '';
+
+        commentaryEl.innerHTML = `
+            <div style="margin-bottom:18px; color:var(--accent-text); font-style:italic; line-height:1.8;">
+                ${sanitizeHTML(aiResult.bridgeText || '')}
+            </div>
+            <div style="margin-bottom:18px; padding:15px; border-radius:10px; background:rgba(139,184,168,0.07);">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; color:${safeFortuneColor}; text-transform:uppercase; font-size:0.8rem;">
+                    ${sparkleSvg(12, safeFortuneColor)} Lời bình
+                </div>
+                <p style="margin:0; line-height:1.8;">${sanitizeHTML(aiResult.fortuneReflection || '')}</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+                <div style="background: rgba(139, 184, 168, 0.05); padding: 12px 15px; border-radius: 8px; border-left: 3px solid var(--accent);">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
+                        <div style="font-weight:700; color: var(--accent-text); text-transform:uppercase; font-size:0.75rem;">
+                            ${sparkleSvg(11, 'var(--accent-text)')} Khúc Tán Thưởng
+                        </div>
+                        ${renderCopyButton(aiResult.praiseCommentary || '', 'Chép')}
+                    </div>
+                    <p style="margin:0; line-height:1.6; font-size:0.95rem;">${sanitizeHTML(aiResult.praiseCommentary || '')}</p>
+                </div>
+                <div style="background: rgba(163, 107, 107, 0.05); padding: 12px 15px; border-radius: 8px; border-left: 3px solid #a36b6b;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
+                        <div style="font-weight:700; color: #a36b6b; text-transform:uppercase; font-size:0.75rem;">
+                            ${sparkleSvg(11, '#a36b6b')} Lời Gợi Mở
+                        </div>
+                        ${renderCopyButton(goiMoText, 'Chép')}
+                    </div>
+                    <p style="margin:0; line-height:1.6; font-size:0.95rem;">${sanitizeHTML(goiMoText)}</p>
+                </div>
+            </div>
+            <div style="background:rgba(139,184,168,0.05); padding:15px; border-radius:8px; border-left:3px solid ${safeFortuneColor}; font-size:0.95rem; line-height:1.7;">
+                <div style="font-weight:700; color:var(--accent-text); margin-bottom:10px; text-transform:uppercase; font-size:0.8rem;">
+                    ${sparkleSvg(12, 'var(--accent-text)')} Lời khuyên
+                </div>
+                ${sanitizeHTML(aiResult.adviceHtml || '')}
+            </div>
+            
+            <!-- KHỐI MỘC AI CHẠY NGẦM -->
+            <div id="fate-ai-advice" style="margin-top: 20px; padding: 15px; background: #ffffff; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(46,139,87,0.05);">
+                <div style="font-weight: 700; color: var(--accent-text); margin-bottom: 8px; text-transform: uppercase; font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
+                    ${sparkleSvg(12, 'var(--accent-text)')} Mộc Chiêm Nghiệm
+                </div>
+                <div id="fate-ai-text" style="font-style: italic; line-height: 1.6; color: var(--text-main); font-size: 0.95rem;">
+                    <span class="spinner" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 8px; border-width: 2px;"></span> Đang kết nối tâm thức...
+                </div>
+            </div>
+        `;
+    }
+
+    // Nút "Đọc toàn bộ tác phẩm"
+    if (gotoBtn) {
+        gotoBtn.innerHTML = `Đọc toàn bộ tác phẩm ${ICONS.arrowRight}`;
+        gotoBtn.onclick = () => {
+            overlay.classList.remove('show');
+            setTimeout(() => { overlay.style.display = 'none'; }, 300);
+            gotoEncyclopediaById({
+                id: randomWork.id,
+                group: 'tinh-hoa',
+                title: randomWork.title,
+                author: randomWork.author
+            });
+        };
+    }
+
+    // =========================================================
+    // KÍCH HOẠT MỘC AI CHẠY NGẦM
+    // =========================================================
+    const aiTextEl = document.getElementById('fate-ai-text');
+    if (aiTextEl) {
+        try {
+            const { getSharedMocAI } = await import('./runtime/llm-client.js');
+            const moc = getSharedMocAI();
+
+            await moc.init((progress) => {
+                if (aiTextEl && progress.total) {
+                    const percent = Math.round((progress.loaded / progress.total) * 100);
+                    aiTextEl.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 8px; border-width: 2px;"></span> Mộc đang tải não bộ (${percent}%)...`;
+                }
+            });
+
+            const prompt = `Bạn là Mộc, một bậc hiền triết uyên bác. Hãy đọc bài thơ "${randomWork.title}" của tác giả "${randomWork.author}" và khí vận hôm nay là "${fortuneInfo.name || 'Bình hòa'}".
+Hãy viết một đoạn văn ngắn (dưới 100 chữ), đưa ra:
+1. Một lời khuyên hành động cho ngày hôm nay.
+2. Một điều nên tránh để giữ bình an.
+Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thích dài dòng, đi thẳng vào vấn đề.`;
+
+            let generatedText = '';
+            aiTextEl.innerHTML = ''; // Xóa spinner
+            
+            await moc.generate(prompt, (token) => {
+                generatedText += token;
+                if (aiTextEl) {
+                    aiTextEl.textContent = generatedText;
+                }
+            });
+
+        } catch (error) {
+            console.error('[MỘC] Lỗi khi viết lời khuyên:', error);
+            if (aiTextEl) {
+                aiTextEl.textContent = 'Mộc đang bận chiêm nghiệm, xin hãy thử lại sau.';
+                aiTextEl.style.color = 'var(--color-error)';
+            }
+        }
+    }
+}
+
+// =====================================================================
+// 8. TRIGGER SMART SEARCH
+// =====================================================================
+window.triggerSmartSearch = (inputId, containerId, filterBarId, paginationId) => {
+    const config = {
+        inputId, containerId, filterBarId, paginationId,
+        fallbackRenderFn: () => { STATE.currentPage = 1; renderHeritage(); }
+    };
+    handleSmartSearch(config);
+};
+
+// =====================================================================
+// 9. MẠNG LƯỚI TRI THỨC (NETWORK STATUS)
+// =====================================================================
+function refreshNetworkStatus() {
+    const nodesEl = document.querySelector('.network-nodes');
+    if (!nodesEl) return;
+    const nodes = [
+        { label: 'Triết Thuyết', records: APP_DATA.THEORY_DATA },
+        { label: 'Kỳ Tài', records: APP_DATA.AUTHOR_DATA },
+        { label: 'Tinh Hoa', records: APP_DATA.WORKS_DATA },
+        { label: 'Thể Loại', records: APP_DATA.THE_LOAI_DATA }
+    ];
+    nodesEl.innerHTML = nodes.map(node => {
+        const ready = Array.isArray(node.records) && node.records.length > 0;
+        const status = ready ? 'online' : 'offline';
+        const statusText = ready ? 'Sẵn sàng' : 'Không tải được';
+        return `<div class="network-node-row"><span class="network-node-label">${node.label}</span><span class="network-node-status ${status}">${statusText}</span></div>`;
+    }).join('');
+}
+
+// =====================================================================
+// 10. XUẤT CÁC HÀM RA WINDOW TOÀN CỤC
+// =====================================================================
+window.executePipeline = executePipeline;
+window.randomPoem = randomPoem;
+window.switchView = switchView;
+window.toggleMobileMenu = toggleMobileMenu;
+window.gotoEncyclopediaById = gotoEncyclopediaById;
+window.filterMainCategory = filterMainCategory;
+window.filterSubGenre = filterSubGenre;
+window.filterEncyclopediaGroup = filterEncyclopediaGroup;
+window.searchEncyclopedia = searchEncyclopedia;
+window.changePage = changePage;
+window.audit = runFullDiagnosis;
+
+window.handleSearchInput = function (inputId = 'encyclopedia-search', btnId = 'clear-search-btn') {
+    const input = document.getElementById(inputId);
+    const clearBtn = document.getElementById(btnId);
+    if (!input || !clearBtn) return;
+    if (input.value.length > 0) clearBtn.classList.add('show');
+    else clearBtn.classList.remove('show');
+};
+
+window.clearSearch = function (inputId = 'encyclopedia-search', btnId = 'clear-search-btn', type = 'encyclopedia') {
+    const input = document.getElementById(inputId);
+    const clearBtn = document.getElementById(btnId);
+    if (!input) return;
+
+    input.value = '';
+    if (clearBtn) clearBtn.classList.remove('show');
+
+    import('./ask-dao.js').then(m => {
+        if (type === 'heritage') {
+            m.resetSearchState({
+                inputId: inputId,
+                containerId: 'heritage-grid',
+                btnId: btnId,
+                filterBarId: 'main-filter-bar',
+                paginationId: 'pagination-container',
+                fallbackRenderFn: () => { STATE.currentPage = 1; renderHeritage(); }
+            });
+        } else {
+            m.resetSearchState({
+                inputId: inputId,
+                containerId: 'encyclopedia-container',
+                btnId: btnId,
+                filterBarId: 'encyclopedia-filter-bar',
+                paginationId: 'encyclopedia-pagination',
+                fallbackRenderFn: renderEncyclopedia
+            });
+        }
+    });
+};
+
+function initServiceWorkerUpdates() {
+    if (!('serviceWorker' in navigator)) return;
+
+    const banner = document.getElementById('update-banner');
+    const updateButton = document.getElementById('update-btn');
+    const dismissButton = document.getElementById('dismiss-btn');
+    let registration = null;
+    let waitingWorker = null;
+    let wasControlled = Boolean(navigator.serviceWorker.controller);
+    let reloadPending = false;
+
+    const showBanner = worker => {
+        if (!worker || !wasControlled || !banner) return;
+        waitingWorker = worker;
+        banner.classList.add('show');
+        banner.setAttribute('aria-hidden', 'false');
+    };
+
+    const observeRegistration = currentRegistration => {
+        registration = currentRegistration;
+        if (registration.waiting) showBanner(registration.waiting);
+
+        registration.addEventListener('updatefound', () => {
+            const installing = registration.installing;
+            if (!installing) return;
+
+            installing.addEventListener('statechange', () => {
+                if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                    showBanner(registration.waiting || installing);
+                }
+            });
+        });
+    };
+
+    updateButton?.addEventListener('click', () => {
+        if (!waitingWorker || updateButton.disabled) return;
+        updateButton.disabled = true;
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    });
+
+    dismissButton?.addEventListener('click', () => {
+        banner?.classList.remove('show');
+        banner?.setAttribute('aria-hidden', 'true');
+    });
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!wasControlled) {
+            wasControlled = true;
+            if (registration?.waiting) showBanner(registration.waiting);
+            return;
+        }
+        if (reloadPending) return;
+        reloadPending = true;
+        window.location.reload();
+    });
+
+    navigator.serviceWorker.register('./sw.js?v=1.3.2')
+        .then(observeRegistration)
+        .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
+}
+
 // =====================================================================
 // 11. KHỞI CHẠY (BOOTSTRAP) VÀ GẮN SỰ KIỆN
 // =====================================================================
@@ -12,8 +866,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     initServiceWorkerUpdates();
 
-    // 11.1. Bói Thơ (Random bài thơ + Khí vận + Mộc chiêm nghiệm)
-    // Gắn cả 2 nút vào chung một hàm xử lý
+    // 11.1. Bói Thơ (Gọi chung một hàm randomPoem)
     document.getElementById('draw-literary-fate-btn')?.addEventListener('click', randomPoem);
     document.getElementById('btn-daily-poem')?.addEventListener('click', randomPoem);
 
@@ -61,10 +914,38 @@ document.addEventListener('DOMContentLoaded', async () => {
         qc.classList.add('show');
     }
 
+    // 11.2.2. Xử lý thời gian chờ màn hình Splash (Cơ chế chạm 3 lần để tua nhanh)
     const minSplash = 4000;
     const remaining = Math.max(0, minSplash - (Date.now() - t0));
-    if (status) status.textContent = "Sẵn sàng trải nghiệm...";
-    await new Promise(r => setTimeout(r, remaining));
+
+    if (remaining > 0) {
+        if (status) status.textContent = "Sẵn sàng trải nghiệm... (Chạm 3 lần để bỏ qua)";
+        
+        await new Promise(resolve => {
+            let tapCount = 0;
+            const requiredTaps = 3;
+            const timer = setTimeout(finish, remaining);
+
+            function finish() {
+                clearTimeout(timer);
+                document.removeEventListener('click', handleTap);
+                document.removeEventListener('touchstart', handleTap);
+                resolve();
+            }
+
+            function handleTap() {
+                if (!document.getElementById('jade-splash')) return;
+                tapCount++;
+                if (status) status.textContent = `Đang đẩy nhanh... (${tapCount}/${requiredTaps})`;
+                if (tapCount >= requiredTaps) finish();
+            }
+
+            document.addEventListener('click', handleTap);
+            document.addEventListener('touchstart', handleTap);
+        });
+    } else {
+        if (status) status.textContent = "Sẵn sàng trải nghiệm...";
+    }
 
     if (splash) {
         const silkOverlay = document.getElementById('silkTransition');
