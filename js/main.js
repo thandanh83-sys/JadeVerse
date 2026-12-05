@@ -586,7 +586,10 @@ function renderRandomQuote() {
 // 7. BÓI THƠ (FATE MODAL) — v7.0.0 Contemplative
 // =====================================================================
 async function randomPoem() {
-    const validWorks = APP_DATA.WORKS_DATA.filter(work => work && work.id);
+    const validWorks = (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [])
+        .filter(work => work && work.id
+            && work.authorshipStatus !== 'unverified'
+            && work.recordType !== 'collection');
     if (!validWorks.length) {
         return showAlert('Kho tác phẩm chưa có nội dung đủ để tạo gợi ý đọc.', 'Thông báo');
     }
