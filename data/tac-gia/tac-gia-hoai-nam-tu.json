@@ -1,6 +1,12 @@
 {
   "id": "tac-gia-hoai-nam-tu",
-  "title": "Chân Dung Tác Giả: Hoài Nam Tử",
-  "content": "<h4>Tiểu sử</h4><p>Hoài Nam Tử (Lưu An, 179 TCN – 122 TCN) là một nhà tư tưởng, nhà văn thời Tây Hán (Trung Quốc), cháu nội của Hán Cao Tổ Lưu Bang. Ông chủ biên tác phẩm <b>Hoài Nam Tử</b> (còn gọi là <i>Hoài Nam Hồng Liệt</i>), một bộ sách triết học đồ sộ tổng hợp tư tưởng Đạo gia, Nho gia và Âm Dương gia. Trong đó có chứa điển tích nổi tiếng <i>Tái Ông thất mã</i>.</p>",
-  "nationality": "Trung Quốc"
+  "title": "Chân Dung Tác Giả: Lưu An (Hoài Nam Vương)",
+  "content": "<h4>I. Tiểu sử</h4><p>Lưu An (179–122 TCN), Hoài Nam Vương, là một vương hầu và người bảo trợ học thuật thời Tây Hán. Ông gắn với việc hình thành bộ sách <i>Hoài Nam Tử</i>, một công trình tổng hợp triết học và tri thức được biên soạn trong môi trường học giả tại triều đình Hoài Nam. Không nên xem Lưu An là tác giả duy nhất của toàn bộ văn bản: nghiên cứu hiện đại cho rằng nhiều học giả cùng tham gia biên soạn, còn vai trò cụ thể của Lưu An vẫn được thảo luận.</p><h4>II. Di sản</h4><p><i>Hoài Nam Tử</i> là bộ sách quan trọng của thời Tây Hán, kết hợp nhiều truyền thống tư tưởng và bàn về chính trị, vũ trụ, tự nhiên, lịch sử và đời sống con người.</p>",
+  "nationality": "Trung Quốc",
+  "era": "TÂY HÁN (THẾ KỶ II TCN)",
+  "sourceReferences": [
+    "https://www.cambridge.org/core/journals/early-china/article/abs/study-of-yao-lue-a-sumary-of-the-essentials-the-huainanzi-from-the-point-of-view-of-the-postface/AC3513083FE6783A037A2D98CA93AE02",
+    "https://digitalhumanities.hkust.edu.hk/a-hyperlinked-edition-of-the-huainanzi/",
+    "https://www.tandfonline.com/doi/full/10.1080/02549948.2016.1259836"
+  ]
 }
