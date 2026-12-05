@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Regression tests for OM-0 model configuration validation."""
 
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from runtime.model.om0_model import ByteTokenizer, ModelConfig
 

@@ -840,4 +840,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Repair: enforce strict integer types for vocabulary size, context length, model width, layer count, and attention-head count; enforce finite non-boolean numeric types for dropout, RMSNorm epsilon, and RoPE theta; preserve existing range and architecture constraints.
 - Regression coverage: new `tests/test_om0_model_validation.py` exercises valid defaults/RoPE-GQA configuration, invalid float/boolean integer fields, invalid optional KV-head count, non-finite numeric values, and numeric ranges.
 - CI: `Validate Data` now runs the OM-0 configuration regression suite.
-- Direct-to-main implementation commit: `93df30fbe488db70dcd0a23c2c00c939452ac67b`. A follow-up cleanup removes a no-op test statement before CI completion; both commits remain on `main` and no PR/branch is created.
+- Direct-to-main implementation commit: `93df30fbe488db70dcd0a23c2c00c939452ac67b`; follow-up cleanup commit: `ae6ba4cb61a279809538cab5e4ada212853ae4a1`.
+- First Validate Data run failed because the new test script did not add the repository root to Python's import path (`ModuleNotFoundError: runtime`). The test was corrected to insert the repository root into `sys.path`; a new commit is being pushed and must pass a fresh CI run before this batch is considered validated.
