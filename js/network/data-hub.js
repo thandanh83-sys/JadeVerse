@@ -121,19 +121,27 @@ const SourceManager = {
         if (fields.length === 0) return meta.data;
 
         const result = {};
-        let needDetail = false;
+        const missingFields = [];
 
         fields.forEach(field => {
+            if (typeof field !== 'string' || !field) return;
             if (meta.data[field] !== undefined) {
                 result[field] = meta.data[field];
-            } else if (field === 'content') {
-                needDetail = true;
+            } else {
+                missingFields.push(field);
             }
         });
 
-        if (needDetail) {
+        // Chi tiết tác giả/tác phẩm chứa nhiều trường không nằm trong index
+        // (content, works, bibliography...). Nạp detail một lần và trả mọi
+        // trường được yêu cầu thay vì chỉ hỗ trợ riêng content.
+        if (missingFields.length > 0) {
             const detail = await this.getDetail(id);
-            if (detail && detail.content) result.content = detail.content;
+            if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
+                missingFields.forEach(field => {
+                    if (detail[field] !== undefined) result[field] = detail[field];
+                });
+            }
         }
         return result;
     }
