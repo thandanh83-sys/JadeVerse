@@ -5,6 +5,7 @@ import { KnowledgeAgent } from "../js/ai/agents/knowledge.js";
 import { LiteratureAgent } from "../js/ai/agents/literature.js";
 import { HistoryAgent } from "../js/ai/agents/history.js";
 import { ComparisonAgent } from "../js/ai/agents/comparison.js";
+import { OutputAI } from "../js/ai/output-ai.js";
 import { DataHub } from "../js/network/data-hub.js";
 
 const unverifiedWork = {
@@ -108,4 +109,10 @@ test("COMPARISON — author/work relationship is qualified when attribution is u
   );
   assert.match(result.answer, /chưa được xác minh/);
   assert.doesNotMatch(result.answer, /là tác giả của tác phẩm/);
+});
+
+test("OUTPUT — result cards label unverified attribution instead of asserting an author", () => {
+  assert.match(OutputAI._resolveMetaSubText(unverifiedWork), /quy thuộc tác giả chưa xác minh/);
+  assert.match(OutputAI._resolveMetaSubText({ id: "collection-1", recordType: "collection" }), /nhóm chủ đề/);
+  assert.match(OutputAI._resolveMetaSubText({ id: "genre-1", verificationStatus: "needs-source" }), /chờ nguồn kiểm chứng/);
 });
