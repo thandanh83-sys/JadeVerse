@@ -405,8 +405,12 @@ export const ContentManager = (() => {
 const accordionAbortControllers = new Map();
 
 export function findEncyclopediaItem(id, group) {
+    if (typeof id !== 'string' || !id.trim()) return null;
     const meta = DataHub.getMetadata(id);
-    return meta ? meta.data : null;
+    if (!meta || (group && meta.group !== group)) return null;
+    return meta.data && typeof meta.data === 'object' && !Array.isArray(meta.data)
+        ? meta.data
+        : null;
 }
 
 /**
@@ -414,18 +418,19 @@ export function findEncyclopediaItem(id, group) {
  * Dữ liệu chi tiết được ưu tiên hơn index; mọi nội dung văn bản đều escape.
  */
 export function renderQuoteProvenance(quote = {}) {
+    const record = quote && typeof quote === 'object' && !Array.isArray(quote) ? quote : {};
     const statusLabels = {
         'verified': 'Đã kiểm chứng',
         'original-in-repository': 'Nội dung gốc trong kho',
         'translated-paraphrase': 'Diễn giải / chuyển ngữ',
         'source-listed-unreviewed': 'Nguồn đã liệt kê, chưa rà soát'
     };
-    const status = statusLabels[quote.verificationStatus] || '';
-    const source = typeof quote.source === 'string' && quote.source.trim()
-        ? `<span class="quote-source">Nguồn: ${escapeHTML(quote.source)}</span>`
+    const status = statusLabels[record.verificationStatus] || '';
+    const source = typeof record.source === 'string' && record.source.trim()
+        ? `<span class="quote-source">Nguồn: ${escapeHTML(record.source)}</span>`
         : '';
-    const note = typeof quote.verificationNote === 'string' && quote.verificationNote.trim()
-        ? `<span class="quote-verification-note">${escapeHTML(quote.verificationNote)}</span>`
+    const note = typeof record.verificationNote === 'string' && record.verificationNote.trim()
+        ? `<span class="quote-verification-note">${escapeHTML(record.verificationNote)}</span>`
         : '';
     if (!status && !source && !note) return '';
     return `<div class="quote-provenance">${status ? `<span class="quote-verification-status">${escapeHTML(status)}</span>` : ''}${source}${note}</div>`;
@@ -903,9 +908,10 @@ export function highlightSymbolsInContent(container) {
 }
 
 export function findRelatedWorks(current, limit = 5) {
-    if (!current || !current.id) return [];
+    if (!current || typeof current !== 'object' || Array.isArray(current)
+        || typeof current.id !== 'string' || !current.id.trim()) return [];
     const graph = DataHub.getGraph(current.id);
-    if (!graph) return [];
+    if (!graph || typeof graph !== 'object' || Array.isArray(graph)) return [];
 
     const group = DataHub.getMetadata(current.id)?.group || current._group;
     // Với hồ sơ tác giả, graph.works là danh sách tác phẩm của chính tác giả.
@@ -913,16 +919,27 @@ export function findRelatedWorks(current, limit = 5) {
     const related = group === 'ky-tai'
         ? (Array.isArray(graph.works) ? graph.works : [])
         : (Array.isArray(graph.relatedWorks) ? graph.relatedWorks : []);
-    return related.slice(0, limit);
+    const safeLimit = Number.isFinite(limit) ? Math.max(0, Math.min(50, Math.floor(limit))) : 5;
+    return related.filter(work =>
+        work && typeof work === 'object' && !Array.isArray(work)
+        && typeof work.id === 'string' && work.id.trim()
+        && ((typeof work.title === 'string' && work.title.trim())
+            || (typeof work.name === 'string' && work.name.trim()))
+    ).slice(0, safeLimit);
 }
 
 export function findRelatedAuthors(current, limit = 4) {
-    if (!current || !current.id) return [];
+    if (!current || typeof current !== 'object' || Array.isArray(current)
+        || typeof current.id !== 'string' || !current.id.trim()) return [];
     const graph = DataHub.getGraph(current.id);
-    if (!graph) return [];
+    if (!graph || typeof graph !== 'object' || Array.isArray(graph)) return [];
 
-    if (graph.author) {
-        return [{ ...graph.author, _reason: "Tác giả của tác phẩm" }];
+    const author = graph.author;
+    if (author && typeof author === 'object' && !Array.isArray(author)
+        && typeof author.id === 'string' && author.id.trim()
+        && ((typeof author.title === 'string' && author.title.trim())
+            || (typeof author.name === 'string' && author.name.trim()))) {
+        return [{ ...author, _reason: "Tác giả của tác phẩm" }];
     }
     // Related works are rendered by findRelatedWorks(); never label or route
     // those work records as author profiles.
@@ -1003,7 +1020,8 @@ export function appendRelatedSection(container, item, group, detail = null) {
                 <div class="related-title">Tác giả liên quan</div>
                 <div class="related-grid author-grid">
                     ${relatedAuthors.map(author => {
-                        const authorName = (author.title || author.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim();
+                        const authorTitle = typeof author.title === 'string' ? author.title : '';
+                        const authorName = (authorTitle || (typeof author.name === 'string' ? author.name : '')).replace(/^Chân Dung Tác Giả:\\s*/i, '').trim();
                         return `
                             <button type="button" class="related-card author-related-card"
                                 data-route-encyclopedia="true"
