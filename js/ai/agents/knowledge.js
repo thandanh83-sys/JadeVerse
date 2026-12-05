@@ -141,7 +141,7 @@ export const KnowledgeAgent = {
         profileWorks.forEach(item => {
             const entry = typeof item === 'string' ? { title: item } : item;
             if (entry?.title) knownTitles.add(normalizeRouteText(entry.title));
-            (entry?.aliases || []).forEach(alias => knownTitles.add(normalizeRouteText(alias)));
+            (Array.isArray(entry?.aliases) ? entry.aliases : []).forEach(alias => knownTitles.add(normalizeRouteText(alias)));
         });
         linkedWorks.forEach(work => knownTitles.add(normalizeRouteText(work.title)));
 
@@ -215,7 +215,7 @@ export const KnowledgeAgent = {
             seen.add(key);
             if (linked) {
                 seen.add(normalizeRouteText(linked.title));
-                (entry.aliases || []).forEach(alias => seen.add(normalizeRouteText(alias)));
+                (Array.isArray(entry.aliases) ? entry.aliases : []).forEach(alias => seen.add(normalizeRouteText(alias)));
             }
             listed.push(title);
         }
