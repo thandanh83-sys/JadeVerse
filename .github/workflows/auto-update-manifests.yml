@@ -11,7 +11,7 @@ on:
       - 'js/**'
       - 'css/**'
       - 'assets/**'
-      - 'data/data-*.json'
+      - 'data/**'
       - 'data/tac-gia/**'
       - 'data/tac-pham/**'
       - 'data/tu-dien/**'
@@ -19,6 +19,7 @@ on:
       - 'data/manifests/index.json'
       - 'data/manifests/node-*.json'
       - 'tools/update_manifests.py'
+      - 'tools/build_data_map.py'
       - 'sw.js'
   workflow_dispatch:
     inputs:
@@ -72,7 +73,16 @@ jobs:
           python -m py_compile "${{ env.SCRIPT_PATH }}"
           echo "✅ Cú pháp hợp lệ."
 
-      - name: '5. Run Update Manifests Script'
+      - name: '5. Build complete data-system map'
+        run: |
+          python -m py_compile tools/build_data_map.py
+          if [ "${{ github.event.inputs.dry_run || 'false' }}" != "true" ]; then
+            python tools/build_data_map.py
+          else
+            python tools/build_data_map.py --check || echo "Map will be regenerated outside dry-run."
+          fi
+
+      - name: '6. Run Update Manifests Script'
         id: run-script
         run: |
           DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
@@ -82,7 +92,7 @@ jobs:
             python "${{ env.SCRIPT_PATH }}" --verbose
           fi
 
-      - name: '6. Verify manifest output (Regression Guard)'
+      - name: '7. Verify manifest output (Regression Guard)'
         if: github.event.inputs.dry_run != 'true'
         run: |
           python3 - <<'PY'
@@ -92,8 +102,9 @@ jobs:
           STATIC = Path("data/manifests/static-assets.json")
           AGENTS = Path("data/manifests/agents-manifest.json")
           DATA_VERSION = Path("data/manifests/data-version.json")
+          SYSTEM_MAP = Path("data/manifests/system-map.json")
 
-          if not STATIC.exists() or not AGENTS.exists() or not DATA_VERSION.exists():
+          if not STATIC.exists() or not AGENTS.exists() or not DATA_VERSION.exists() or not SYSTEM_MAP.exists():
               sys.exit("❌ THIẾU FILE MANIFEST")
 
           try:
@@ -139,7 +150,7 @@ jobs:
           print(f"\n✅ Manifest hợp lệ 100%.")
           PY
 
-      - name: '7. Check for changes'
+      - name: '8. Check for changes'
         id: git-check
         if: github.event.inputs.dry_run != 'true'
         run: |
@@ -149,7 +160,7 @@ jobs:
             echo "changes=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: '8. Print diff'
+      - name: '9. Print diff'
         if: |
           github.event.inputs.dry_run != 'true' &&
           steps.git-check.outputs.changes == 'true'
@@ -157,7 +168,7 @@ jobs:
           git diff --stat
           git diff "${{ env.STATIC_MANIFEST }}" | head -n 80
 
-      - name: '9. Commit and Push'
+      - name: '10. Commit and Push'
         if: |
           github.event.inputs.dry_run != 'true' &&
           steps.git-check.outputs.changes == 'true'
@@ -185,7 +196,7 @@ jobs:
           echo "Unable to push manifest update after five attempts."
           exit 1
 
-      - name: '10. Summary'
+      - name: '11. Summary'
         if: always()
         run: |
           {

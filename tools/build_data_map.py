@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Build a complete, machine-readable file and record graph for data/."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import unicodedata
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+OUTPUT = DATA / "manifests" / "system-map.json"
+SCHEMA_VERSION = 1
+
+
+def norm(value: object) -> str:
+    text = unicodedata.normalize("NFD", str(value or "").lower())
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
+def load_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Cannot read {path.relative_to(ROOT)}: {exc}") from exc
+
+
+def category_for(path: Path) -> str:
+    rel = path.relative_to(DATA).as_posix()
+    if rel == "manifests/system-map.json":
+        return "generated-map"
+    if rel.startswith("manifests/"):
+        return "manifest"
+    if rel.startswith("ai/"):
+        return "ai-catalog"
+    if rel.startswith("tac-gia/"):
+        return "author-detail"
+    if rel.startswith("tac-pham/"):
+        return "work-detail"
+    if rel.startswith("tac-pham-chua-xac-minh/"):
+        return "unverified-archive"
+    if rel.startswith("tu-dien/"):
+        return "dictionary"
+    if rel.startswith("data-"):
+        stem = path.stem
+        return {
+            "data-tac-gia": "author-catalog",
+            "data-tac-pham": "work-catalog",
+            "data-ly-thuyet": "theory-catalog",
+            "data-the-loai": "genre-category-catalog",
+            "data-tu-dien-the-loai": "genre-dictionary",
+            "data-danh-ngon": "quotes",
+            "data-loi-binh": "commentary",
+            "data-van-khi": "fortune",
+        }.get(stem, "catalog-or-auxiliary")
+    return "auxiliary"
+
+
+def file_id(path: str) -> str:
+    return "file:./" + path
+
+
+def record_type_for(path: str) -> str:
+    return {
+        "data/data-tac-gia.json": "author",
+        "data/data-tac-pham.json": "work",
+        "data/data-ly-thuyet.json": "theory",
+        "data/data-tu-dien-the-loai.json": "genre",
+        "data/data-the-loai.json": "genre-category",
+    }.get(path, Path(path).parent.name or "data-record")
+
+
+def record_id(kind: str, rid: str) -> str:
+    return f"record:{kind}:{rid}"
+
+
+def build_map() -> dict:
+    paths = sorted(
+        p for p in DATA.rglob("*")
+        if p.is_file() and p != OUTPUT
+        and not p.name.startswith(".")
+        and not p.name.endswith((".tmp", ".bak", ".swp", "~"))
+    )
+    files = []
+    file_by_path = {}
+    parsed = {}
+    records = []
+    record_lookup = {}
+    edges = []
+    unresolved = []
+    directories = set()
+
+    def add_edge(source: str, target: str, relation: str, field: str):
+        edges.append({
+            "from": source, "to": target, "relation": relation, "field": field
+        })
+
+    for path in paths:
+        rel = path.relative_to(ROOT).as_posix()
+        fid = file_id(rel)
+        raw = path.read_bytes()
+        entry = {
+            "id": fid,
+            "path": "./" + rel,
+            "category": category_for(path),
+            "format": path.suffix.lstrip(".").lower() or "binary",
+            "bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        }
+        if path.suffix.lower() == ".json":
+            value = load_json(path)
+            parsed[rel] = value
+            entry["rootType"] = "array" if isinstance(value, list) else type(value).__name__
+            entry["topLevelKeys"] = sorted(value.keys()) if isinstance(value, dict) else []
+            rows = value if isinstance(value, list) else []
+            if isinstance(value, dict) and rel == "data/data-the-loai.json":
+                rows = [{"id": key, "label": val} for key, val in value.items()]
+            entry["recordCount"] = sum(isinstance(row, dict) for row in rows)
+            ids = [row.get("id") for row in rows if isinstance(row, dict) and isinstance(row.get("id"), str)]
+            entry["recordIds"] = ids
+        files.append(entry)
+        file_by_path[rel] = entry
+
+    # Create record nodes for every top-level identified row in catalogues and archives.
+    for rel, value in parsed.items():
+        rows = value if isinstance(value, list) else []
+        if isinstance(value, dict) and rel == "data/data-the-loai.json":
+            rows = [{"id": key, "label": val} for key, val in value.items()]
+        kind = record_type_for(rel)
+        for index, row in enumerate(rows):
+            if not isinstance(row, dict):
+                continue
+            rid = row.get("id")
+            if not isinstance(rid, str) or not rid:
+                continue
+            key = record_id(kind, rid)
+            if key in record_lookup:
+                unresolved.append({
+                    "type": "duplicate-record-id", "id": rid,
+                    "files": [record_lookup[key]["sourceFile"], "./" + rel]
+                })
+                continue
+            label = row.get("title") or row.get("name") or row.get("label") or rid
+            node = {
+                "id": key,
+                "recordType": kind,
+                "recordId": rid,
+                "label": str(label),
+                "sourceFile": "./" + rel,
+                "fields": sorted(row.keys()),
+            }
+            records.append(node)
+            record_lookup[key] = node
+            add_edge(key, file_id(rel), "stored-in", "sourceFile")
+
+    # Pair each active catalogue record with its detail file using its canonical ID.
+    for kind, folder in (("author", "tac-gia"), ("work", "tac-pham")):
+        for node in [r for r in records if r["recordType"] == kind]:
+            rel = f"data/{folder}/{node['recordId']}.json"
+            if rel in file_by_path:
+                add_edge(node["id"], file_id(rel), "has-detail", "id")
+            else:
+                unresolved.append({
+                    "type": "missing-detail-file", "record": node["id"],
+                    "expectedPath": "./" + rel
+                })
+
+    # Build normalized author-name lookup for work -> author edges.
+    author_names = {}
+    for rel, value in parsed.items():
+        if rel != "data/data-tac-gia.json" or not isinstance(value, list):
+            continue
+        for row in value:
+            if not isinstance(row, dict):
+                continue
+            name = str(row.get("title") or "")
+            name = re.sub(r"^Chân Dung Tác Giả:\s*", "", name, flags=re.I).strip()
+            if name:
+                author_names[norm(name)] = record_id("author", row["id"])
+
+    works = parsed.get("data/data-tac-pham.json", [])
+    for row in works if isinstance(works, list) else []:
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+            continue
+        source = record_id("work", row["id"])
+        author = row.get("author")
+        if row.get("authorshipStatus") == "unverified":
+            continue
+        target = author_names.get(norm(author))
+        if target:
+            add_edge(source, target, "authored-by", "author")
+        elif author:
+            unresolved.append({
+                "type": "unresolved-author-name", "record": source,
+                "value": str(author)
+            })
+
+    # Genre relations are ID-based and must remain explicit.
+    genre_rows = parsed.get("data/data-tu-dien-the-loai.json", [])
+    for row in genre_rows if isinstance(genre_rows, list) else []:
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+            continue
+        source = record_id("genre", row["id"])
+        for field, target_kind, relation in (
+            ("related", "work", "related-work"),
+            ("relatedAuthors", "author", "related-author"),
+            ("relatedTheory", "theory", "related-theory"),
+        ):
+            values = row.get(field, [])
+            if not isinstance(values, list):
+                unresolved.append({"type": "invalid-reference-list", "record": source, "field": field})
+                continue
+            for target_id in values:
+                target = record_id(target_kind, str(target_id))
+                if target in record_lookup:
+                    add_edge(source, target, relation, field)
+                else:
+                    unresolved.append({
+                        "type": "dangling-record-reference", "record": source,
+                        "field": field, "targetId": target_id
+                    })
+
+    # Genre parent categories and work genre labels.
+    category_values = parsed.get("data/data-the-loai.json", {})
+    if isinstance(category_values, dict):
+        category_ids = set(category_values)
+        genre_name_lookup = {}
+        for row in genre_rows if isinstance(genre_rows, list) else []:
+            if isinstance(row, dict) and row.get("id"):
+                genre_name_lookup[norm(row.get("name"))] = record_id("genre", row["id"])
+        for row in genre_rows if isinstance(genre_rows, list) else []:
+            if not isinstance(row, dict) or not row.get("id"):
+                continue
+            parent = row.get("parent")
+            if parent in category_ids:
+                add_edge(record_id("genre", row["id"]), record_id("genre-category", parent), "belongs-to-category", "parent")
+            else:
+                unresolved.append({
+                    "type": "unknown-genre-parent", "record": record_id("genre", row["id"]),
+                    "value": parent
+                })
+        for row in works if isinstance(works, list) else []:
+            if not isinstance(row, dict) or not row.get("id"):
+                continue
+            values = row.get("the_loai", [])
+            if isinstance(values, str):
+                values = [values]
+            for value in values if isinstance(values, list) else []:
+                target = genre_name_lookup.get(norm(value))
+                if target:
+                    add_edge(record_id("work", row["id"]), target, "classified-as", "the_loai")
+
+    # Resolve file references declared by the system manifests.
+    manifest_index = parsed.get("data/manifests/index.json")
+    if isinstance(manifest_index, dict):
+        for node in manifest_index.get("nodes", []):
+            if not isinstance(node, dict):
+                continue
+            manifest = node.get("manifest")
+            if isinstance(manifest, str):
+                target_path = (Path("data/manifests") / manifest).as_posix()
+                target_path = str(Path(target_path))
+                if target_path in file_by_path:
+                    add_edge(file_id("data/manifests/index.json"), file_id(target_path), "routes-to-manifest", "nodes[].manifest")
+                else:
+                    unresolved.append({"type": "missing-manifest-target", "value": manifest})
+    for rel, value in parsed.items():
+        if not rel.startswith("data/manifests/") or not isinstance(value, dict):
+            continue
+        source = file_id(rel)
+        endpoint = value.get("endpoint")
+        if isinstance(endpoint, str):
+            target_path = (Path(rel).parent / endpoint).as_posix()
+            if target_path in file_by_path:
+                add_edge(source, file_id(target_path), "loads-index", "endpoint")
+            else:
+                unresolved.append({"type": "missing-endpoint", "file": "./" + rel, "value": endpoint})
+        detail = value.get("detailEndpoint")
+        if isinstance(detail, dict):
+            base = detail.get("basePath")
+            if isinstance(base, str):
+                directory = (Path(rel).parent / base).as_posix().rstrip("/")
+                directories.add(directory)
+                add_edge(source, "dir:./" + directory, "loads-detail-directory", "detailEndpoint.basePath")
+        if rel.endswith("/index.json"):
+            routing = value.get("routing", {})
+            if isinstance(routing, dict):
+                manifest_by_node = {
+                    n.get("id"): n.get("manifest") for n in value.get("nodes", [])
+                    if isinstance(n, dict)
+                }
+                for route, node_id in routing.items():
+                    if node_id not in manifest_by_node:
+                        unresolved.append({"type": "unresolved-route", "route": route, "nodeId": node_id})
+    static = parsed.get("data/manifests/static-assets.json")
+    if isinstance(static, dict):
+        for group, members in static.items():
+            if not isinstance(members, list):
+                continue
+            for item in members:
+                if isinstance(item, str):
+                    target_path = item.removeprefix("./")
+                    if target_path.startswith("data/") and target_path in file_by_path:
+                        add_edge(file_id("data/manifests/static-assets.json"), file_id(target_path), "includes-data-asset", group)
+    versions = parsed.get("data/manifests/data-version.json")
+    if isinstance(versions, dict) and isinstance(versions.get("files"), dict):
+        for item in versions["files"]:
+            target_path = item.removeprefix("./")
+            if target_path in file_by_path:
+                add_edge(file_id("data/manifests/data-version.json"), file_id(target_path), "tracks-revision-of", "files")
+            else:
+                unresolved.append({"type": "missing-versioned-file", "value": item})
+
+    # Keep graph output deterministic and easy to diff.
+    edges = sorted(edges, key=lambda x: (x["from"], x["relation"], x["to"], x["field"]))
+    records.sort(key=lambda x: x["id"])
+    unresolved.sort(key=lambda x: json.dumps(x, ensure_ascii=False, sort_keys=True))
+    category_counts = Counter(item["category"] for item in files)
+    record_counts = Counter(item["recordType"] for item in records)
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "mapVersion": "1.0.0",
+        "generatedOn": date.today().isoformat(),
+        "description": "Complete inventory and relationship graph for every file under data/. The generated map excludes itself to avoid a self-referential hash.",
+        "scope": {
+            "root": "./data/",
+            "includesAllFiles": True,
+            "selfFileExcluded": "./data/manifests/system-map.json",
+            "recordNodes": "All top-level JSON records with canonical IDs, including archived records and category keys.",
+        },
+        "summary": {
+            "fileCount": len(files),
+            "recordCount": len(records),
+            "edgeCount": len(edges),
+            "directoryCount": len(directories),
+            "unresolvedReferenceCount": len(unresolved),
+            "filesByCategory": dict(sorted(category_counts.items())),
+            "recordsByType": dict(sorted(record_counts.items())),
+        },
+        "files": files,
+        "directories": [{"id": "dir:./" + p, "path": "./" + p + "/"} for p in sorted(directories)],
+        "records": records,
+        "edges": edges,
+        "unresolvedReferences": unresolved,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build or verify the complete data-system map.")
+    parser.add_argument("--check", action="store_true", help="Fail if the committed map is stale.")
+    args = parser.parse_args()
+    generated = build_map()
+    serialized = json.dumps(generated, ensure_ascii=False, indent=2) + "\n"
+    if args.check:
+        if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != serialized:
+            print("ERROR: data/manifests/system-map.json is missing or stale; run python tools/build_data_map.py")
+            return 1
+        print(f"OK: {generated['summary']['fileCount']} files, {generated['summary']['recordCount']} records, {generated['summary']['edgeCount']} edges.")
+        return 0
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(serialized, encoding="utf-8")
+    print(f"Generated {OUTPUT.relative_to(ROOT)}")
+    print(json.dumps(generated["summary"], ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
