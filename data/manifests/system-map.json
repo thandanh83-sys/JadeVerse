@@ -14,7 +14,7 @@
     "recordCount": 235,
     "edgeCount": 890,
     "directoryCount": 2,
-    "unresolvedReferenceCount": 24,
+    "unresolvedReferenceCount": 23,
     "filesByCategory": {
       "ai-catalog": 1,
       "author-catalog": 1,
@@ -478,7 +478,8 @@
       "category": "manifest",
       "format": "json",
       "bytes": 19661,
-      "sha256": "53997ebe0f40f5fe36d37a889d8399a240fc05c1166cd4b21550f22d7cfacf57",
+      "sha256": null,
+      "hashNote": "Content hash omitted to avoid a cycle: data-version.json tracks system-map.json, while this map inventories data-version.json.",
       "rootType": "dict",
       "topLevelKeys": [
         "description",
@@ -14847,123 +14848,142 @@
   ],
   "unresolvedReferences": [
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:ca-dao-than-than",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:ca-dao-tinh-yeu",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:cay-tre-tram-dot",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:con-rong-chau-tien",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:dam-san",
-      "value": "Dân gian Ê-đê"
+      "value": "Dân gian Ê-đê",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:ech-ngoi-day-gieng",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:huyen-thoai-thoi-hung-vuong",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:nam-quoc-son-ha",
-      "value": "Khuyết danh"
+      "value": "Khuyết danh",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:son-tinh-thuy-tinh",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:su-tich-banh-chung-banh-giay",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:su-tich-ca-voi",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:su-tich-dua-hau",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:su-tich-trau-cau",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:tam-cam",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:thach-sanh",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:thanh-giong",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:thay-boi-xem-voi",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:tho-moi-tuyen-tap",
-      "value": "Nhiều tác giả"
+      "value": "Nhiều tác giả",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:tinh-nghia-thay-tro",
-      "value": "Nhiều tác giả"
+      "value": "Nhiều tác giả",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:truyen-cay-khe",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:truyen-ngu-ngon-viet-nam",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:truyen-thuyet-den-hung",
-      "value": "Dân gian"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     },
     {
-      "type": "unresolved-author-name",
+      "type": "collective-or-anonymous-attribution",
       "record": "record:work:tuc-ngu-ve-thien-nhien",
-      "value": "Dân gian"
-    },
-    {
-      "type": "missing-versioned-file",
-      "value": "./data/manifests/system-map.json"
+      "value": "Dân gian",
+      "resolution": "Intentional non-individual attribution; no individual author edge is created."
     }
   ]
 }
