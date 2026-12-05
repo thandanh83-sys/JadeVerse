@@ -12,6 +12,7 @@ import { SmartInputParser } from "../js/ai/smart-input-parser.js";
 import { APP_DATA, STATE } from "../js/config.js";
 import { DataHub } from "../js/network/data-hub.js";
 import { MasterAI } from "../js/ai/master.js";
+import { AgentMap, AgentRegistry } from "../js/ai/agents/index.js";
 import { OutputAI } from "../js/ai/output-ai.js";
 import { renderContemplativeQuestions } from "../js/render.js";
 
@@ -396,4 +397,85 @@ test("NLP vocabulary builder tolerates malformed global records", () => {
     invalidateVocabulary();
     buildVocabulary();
   }
+});
+
+
+test("MasterAI normalizes malformed meta returned by an otherwise valid agent result", async () => {
+  const originalParse = SmartInputParser.parse;
+  const originalHandler = AgentMap.knowledge.findAuthorsByNationality;
+  SmartInputParser.parse = () => ({
+    raw: "tìm tác giả",
+    normalized: "tim tac gia",
+    coreKeyword: "Việt Nam",
+    facetQuery: "Việt Nam",
+    intent: "find-authors-by-nationality",
+    isFactoid: true,
+    isDeepQuery: false
+  });
+  AgentMap.knowledge.findAuthorsByNationality = async () => ({
+    answer: "Đã tìm thấy tác giả.",
+    detail: "Kết quả kiểm thử",
+    source: "knowledge",
+    meta: { id: "not-an-array" },
+    extra: "field is preserved"
+  });
+  try {
+    const result = await MasterAI.dispatch("tìm tác giả");
+    assert.equal(result.answer, "Đã tìm thấy tác giả.");
+    assert.deepEqual(result.meta, []);
+    assert.equal(result.extra, "field is preserved");
+  } finally {
+    SmartInputParser.parse = originalParse;
+    AgentMap.knowledge.findAuthorsByNationality = originalHandler;
+  }
+});
+
+test("MasterAI rejects array values as standard agent result objects", async () => {
+  const originalParse = SmartInputParser.parse;
+  const originalHandler = AgentMap.knowledge.findAuthorsByNationality;
+  SmartInputParser.parse = () => ({
+    raw: "tìm tác giả",
+    normalized: "tim tac gia",
+    coreKeyword: "Việt Nam",
+    facetQuery: "Việt Nam",
+    intent: "find-authors-by-nationality",
+    isFactoid: true,
+    isDeepQuery: false
+  });
+  const malformed = [];
+  malformed.answer = "Không phải object kết quả chuẩn.";
+  malformed.meta = [];
+  AgentMap.knowledge.findAuthorsByNationality = async () => malformed;
+  try {
+    const result = await MasterAI.dispatch("tìm tác giả");
+    assert.equal(result.source, "error");
+    assert.match(result.answer, /không xác định/);
+    assert.deepEqual(result.meta, []);
+  } finally {
+    SmartInputParser.parse = originalParse;
+    AgentMap.knowledge.findAuthorsByNationality = originalHandler;
+  }
+});
+
+test("MasterAI.validate checks actual agent registry integrity", () => {
+  const key = "__review_invalid_agent__";
+  const previous = AgentRegistry.agents[key];
+  AgentRegistry.agents[key] = {
+    key,
+    capabilities: {},
+    canRead: [],
+    canDelegate: [],
+    specialDetector: null
+  };
+  try {
+    const result = MasterAI.validate();
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some(error => error.includes(key)));
+  } finally {
+    if (previous === undefined) delete AgentRegistry.agents[key];
+    else AgentRegistry.agents[key] = previous;
+  }
+
+  const healthy = MasterAI.validate();
+  assert.equal(healthy.ok, true, healthy.errors.join("; "));
 });
