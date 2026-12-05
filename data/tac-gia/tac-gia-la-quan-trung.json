@@ -1,7 +1,7 @@
 {
   "id": "tac-gia-la-quan-trung",
   "title": "Chân Dung Tác Giả: La Quán Trung",
-  "content": "<h4>I. Tiểu sử</h4><p>La Quán Trung (1330-1400) là nhà văn Trung Quốc thời nhà Minh. Ông là người có tài năng văn chương xuất chúng và am hiểu sâu sắc về lịch sử, chính trị.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Tam quốc diễn nghĩa</i> - Bộ tiểu thuyết chương hồi vĩ đại nhất của văn học Trung Hoa, kể về cục diện Tam quốc phân tranh (Ngụy - Thục - Ngô).</p><h4>III. Phong cách</h4><p>Ngòi bút tài hoa, khắc họa thành công các nhân vật lịch sử và những mưu mô chính trị - quân sự. Tác phẩm của ông mang đậm tính sử thi và triết lý về nhân sinh, thời cuộc.</p><h4>IV. Vị trí</h4><p>Một trong tứ đại danh tác của văn học Trung Quốc cổ điển, nhà văn có ảnh hưởng lớn đến văn học và văn hóa châu Á.</p>",
+  "content": "<h4>I. Tiểu sử</h4><p>La Quán Trung (1330-1400) là nhà văn Trung Quốc thời nhà Minh. Tên La Quán Trung thường được gắn với tiểu thuyết <i>Tam quốc diễn nghĩa</i>; tư liệu tiểu sử về ông còn hạn chế.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Tam quốc diễn nghĩa</i> - tiểu thuyết lịch sử chương hồi nổi tiếng của văn học Trung Hoa, kể về cục diện Tam quốc phân tranh (Ngụy - Thục - Ngô).</p><h4>III. Phong cách</h4><p>Ngòi bút tài hoa, khắc họa thành công các nhân vật lịch sử và những mưu mô chính trị - quân sự. Tác phẩm của ông mang đậm tính sử thi và triết lý về nhân sinh, thời cuộc.</p><h4>IV. Vị trí</h4><p>Một trong tứ đại danh tác của văn học Trung Quốc cổ điển, nhà văn có ảnh hưởng lớn đến văn học và văn hóa châu Á.</p>",
   "nationality": "Trung Quốc",
   "style": [
     "ngòi bút tài hoa",
@@ -13,5 +13,8 @@
     "thiên nhiên",
     "văn hóa",
     "lịch sử"
+  ],
+  "sourceReferences": [
+    "https://www.ucpress.edu/book/9780520225039/three-kingdoms"
   ]
 }
