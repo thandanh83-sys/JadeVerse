@@ -463,8 +463,9 @@
       "path": "./data/manifests/agents-manifest.json",
       "category": "manifest",
       "format": "json",
-      "bytes": 208,
-      "sha256": "6b5cd8e0219630115d9d18291cc90c4c4895c386dd190877aad055c69fc2045a",
+      "bytes": null,
+      "sha256": null,
+      "hashNote": "Content metadata omitted because this generated manifest is rewritten later in the same automation pipeline.",
       "rootType": "dict",
       "topLevelKeys": [
         "agents"
@@ -477,9 +478,9 @@
       "path": "./data/manifests/data-version.json",
       "category": "manifest",
       "format": "json",
-      "bytes": 19661,
+      "bytes": null,
       "sha256": null,
-      "hashNote": "Content hash omitted to avoid a cycle: data-version.json tracks system-map.json, while this map inventories data-version.json.",
+      "hashNote": "Content metadata omitted because this generated manifest is rewritten later in the same automation pipeline.",
       "rootType": "dict",
       "topLevelKeys": [
         "description",
@@ -674,8 +675,9 @@
       "path": "./data/manifests/static-assets.json",
       "category": "manifest",
       "format": "json",
-      "bytes": 2675,
-      "sha256": "c06f9a27add6cdc59a17e5a3539834a1ebb6196f75b220b7f65beef542511a71",
+      "bytes": null,
+      "sha256": null,
+      "hashNote": "Content metadata omitted because this generated manifest is rewritten later in the same automation pipeline.",
       "rootType": "dict",
       "topLevelKeys": [
         "assets",
