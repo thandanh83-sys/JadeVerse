@@ -32,10 +32,10 @@
       "kết hợp tự sự với suy tư triết học"
     ],
     "tags": [
-      "triết học",
       "chủ nghĩa phi lý",
-      "tự do",
+      "triết học",
       "đạo đức",
+      "tự do",
       "văn học Pháp"
     ],
     "sourceReferences": [
@@ -55,8 +55,8 @@
       "đưa ngôn ngữ đời thường vào thơ ca"
     ],
     "tags": [
-      "gia đình",
-      "cổ tích"
+      "lãng mạn",
+      "văn học Nga"
     ],
     "era": "THẾ KỶ XVIII–XIX",
     "sourceReferences": [
@@ -74,10 +74,11 @@
       "kết hợp nhân vật hư cấu với bối cảnh lịch sử"
     ],
     "tags": [
+      "tiểu thuyết",
+      "văn học Pháp",
       "tiểu thuyết lịch sử",
       "phiêu lưu",
-      "tình bạn",
-      "văn học Pháp"
+      "tình bạn"
     ],
     "era": "THẾ KỶ XIX",
     "sourceReferences": [
@@ -91,9 +92,9 @@
     "title": "Chân Dung Tác Giả: Anh em Grimm",
     "nationality": "Đức",
     "tags": [
-      "gia đình",
-      "tôn giáo",
-      "cổ tích"
+      "văn học dân gian",
+      "văn hóa",
+      "văn học Đức"
     ],
     "sourceReferences": [
       "https://www.goethe.de/lrn/prj/mlg/mad/gri/de8832539.htm",
@@ -111,7 +112,10 @@
     "title": "Chân Dung Tác Giả: Antoine de Saint-Exupéry",
     "nationality": "Pháp",
     "tags": [
-      "tình yêu"
+      "ngụ ngôn",
+      "triết học",
+      "biểu tượng",
+      "văn học Pháp"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -136,8 +140,8 @@
       "ông ít miêu tả những biến cố lớn mà tập trung vào những chi tiết nhỏ bé để khắc họa chân dung con người và xã hội"
     ],
     "tags": [
-      "xã hội",
-      "gia đình"
+      "triết học",
+      "văn học Nga"
     ],
     "era": "THẾ KỶ XIX–XX",
     "sourceReferences": [
@@ -157,7 +161,7 @@
       "điêu luyện"
     ],
     "tags": [
-      "nông thôn"
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://scov.gov.vn/van-hoa-viet-nam/van-hoc/ba-huyen-thanh-quan-nu-si-noi-tieng-dat-kinh-ky.html",
@@ -174,9 +178,8 @@
     ],
     "tags": [
       "đờn ca tài tử",
-      "âm nhạc truyền thống",
       "vọng cổ",
-      "văn hóa Nam Bộ"
+      "văn học Việt Nam"
     ],
     "nationality": "Việt Nam",
     "era": "THẾ KỶ XX",
@@ -198,9 +201,8 @@
       "ông được mệnh danh là \"người làm vườn trong vườn thơ\" với những câu thơ mang tầm khái quát lớn"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "cách mạng"
+      "triết học",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -218,10 +220,10 @@
       "tập trung vào tình đồng đội và tình yêu đất nước"
     ],
     "tags": [
-      "thơ kháng chiến",
       "người lính",
-      "tình đồng đội",
-      "lịch sử"
+      "văn học Việt Nam",
+      "thơ kháng chiến",
+      "tình đồng đội"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -236,9 +238,9 @@
     "nationality": "Việt Nam",
     "tags": [
       "ngâm khúc",
+      "văn học Việt Nam",
       "văn học trung đại",
       "chữ Hán",
-      "chiến tranh",
       "tâm trạng người chinh phụ"
     ],
     "sourceReferences": [
@@ -263,10 +265,10 @@
       "xây dựng hình ảnh và ẩn dụ có hệ thống"
     ],
     "tags": [
-      "thơ sử thi",
-      "văn học Trung đại",
       "triết học",
-      "thần học",
+      "biểu tượng",
+      "văn hóa",
+      "thơ tự sự",
       "văn học Ý"
     ],
     "era": "THẾ KỶ XIII–XIV (TRUNG ĐẠI MUỘN)",
@@ -287,8 +289,8 @@
       "luôn đồng cảm với những mảnh đời bất hạnh"
     ],
     "tags": [
-      "xã hội",
-      "lịch sử"
+      "hiểu thực",
+      "văn học Trung Quốc"
     ],
     "era": "THẾ KỶ VIII",
     "sourceReferences": [
@@ -308,9 +310,7 @@
       "ông ca ngợi lòng dũng cảm"
     ],
     "tags": [
-      "thiên nhiên",
-      "chiến tranh",
-      "gia đình"
+      "văn học Mỹ"
     ],
     "sourceReferences": [
       "https://www.nobelprize.org/prizes/literature/1954/hemingway/biographical/",
@@ -330,9 +330,8 @@
       "bi kịch để phản ánh sự bế tắc của con người"
     ],
     "tags": [
-      "xã hội",
-      "gia đình",
-      "bi kịch"
+      "kịch",
+      "chủ nghĩa phi lý"
     ],
     "sourceReferences": [
       "https://kafkamuseum.cz/en/biography",
@@ -350,11 +349,11 @@
       "tổ chức cốt truyện giàu xung đột đạo đức"
     ],
     "tags": [
-      "tiểu thuyết tâm lý",
-      "văn học Nga",
-      "triết học",
+      "tâm lý",
       "đạo đức",
-      "đức tin"
+      "đức tin",
+      "tự do",
+      "văn học Nga"
     ],
     "sourceReferences": [
       "https://www.penguinrandomhouse.com/authors/7324/fyodor-dostoevsky/",
@@ -375,10 +374,9 @@
       "chiến tranh và tình yêu"
     ],
     "tags": [
-      "thiên nhiên",
-      "chiến tranh",
-      "tình yêu",
-      "gia đình"
+      "hiện thực huyền ảo",
+      "hiểu thực",
+      "chiến tranh"
     ],
     "sourceReferences": [
       "https://www.cervantes.es/bibliotecas_documentacion_espanol/creadores/garcia_marquez_gabriel.htm",
@@ -396,9 +394,9 @@
       "mang đậm phong cách tượng trưng và siêu thực"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "bi kịch"
+      "tượng trưng",
+      "siêu thực",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://hongduc.edu.vn/wp-content/uploads/2020/03/Day-thon-vi-da-Han-Mac-Tu.pdf"
@@ -410,9 +408,8 @@
     "title": "Chân Dung Tác Giả: Hans Christian Andersen",
     "nationality": "Đan Mạch",
     "tags": [
-      "ngụ ngôn",
-      "gia đình",
-      "cổ tích"
+      "truyện cổ tích",
+      "văn học Đan Mạch"
     ],
     "era": "THẾ KỶ XIX",
     "sourceReferences": [
@@ -437,11 +434,10 @@
       "văn phong của người luôn giản dị"
     ],
     "tags": [
-      "văn hóa",
-      "chiến tranh",
-      "thiên nhiên",
-      "cách mạng",
-      "nông thôn"
+      "thơ Đường",
+      "triết học",
+      "văn chính luận",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://hochiminh.vn/book/cuoc-doi-su-nghiep/bien-nien-tieu-su-ho-chi-minh/ho-chi-minh-tieu-su-bao-tang-ho-chi-minh-nxb-chinh-tri-quoc-gia-ha-noi-nam-2008-20?categoryId=102001151",
@@ -460,11 +456,10 @@
       "thể hiện tiếng nói và thân phận người phụ nữ"
     ],
     "tags": [
-      "thơ Nôm",
-      "văn học trung đại",
-      "phụ nữ",
       "trào phúng",
-      "thân phận con người"
+      "phụ nữ",
+      "văn học dân gian",
+      "văn học Việt Nam"
     ],
     "era": "CUỐI THẾ KỶ XVIII – ĐẦU THẾ KỶ XIX (TIỂU SỬ CÒN KHOẢNG TRỐNG)",
     "sourceReferences": [
@@ -504,11 +499,10 @@
       "lịch sử và địa lý"
     ],
     "tags": [
+      "bút ký",
+      "quê hương",
       "văn hóa",
-      "thiên nhiên",
-      "lịch sử",
-      "tình yêu",
-      "nông thôn"
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -528,9 +522,8 @@
       "lòng dũng cảm và số phận con người dưới sự chi phối của các vị thần"
     ],
     "tags": [
-      "cổ tích",
-      "gia đình",
-      "thành thị"
+      "sử thi",
+      "văn học Hy Lạp cổ đại"
     ],
     "sourceReferences": [
       "https://academic.oup.com/reference/62365/reference-article-abstract/554615572",
@@ -549,9 +542,9 @@
       "giọng thơ nhẹ nhàng"
     ],
     "tags": [
+      "triết học",
       "thiên nhiên",
-      "nông thôn",
-      "gia đình"
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -569,11 +562,11 @@
       "quan tâm đến tri thức, tự nhiên và trách nhiệm đạo đức"
     ],
     "tags": [
-      "văn học Đức",
-      "Khai sáng",
-      "chủ nghĩa cổ điển Weimar",
+      "tiểu thuyết",
       "kịch",
-      "triết học"
+      "lãng mạn",
+      "đạo đức",
+      "Sturm und Drang"
     ],
     "sourceReferences": [
       "https://www.poetryfoundation.org/poets/johann-wolfgang-von-goethe",
@@ -612,7 +605,8 @@
       "sử dụng nhiều điển tích và biểu tượng"
     ],
     "tags": [
-      "thiên nhiên"
+      "biểu tượng",
+      "văn học Trung Quốc"
     ],
     "sourceReferences": [
       "https://artsandculture.google.com/entity/qu-yuan/m02xgl8?hl=en"
@@ -631,9 +625,8 @@
       "đậm chất khẩu ngữ"
     ],
     "tags": [
-      "nông thôn",
-      "văn hóa",
-      "gia đình"
+      "tâm lý",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -651,9 +644,9 @@
       "thời cuộc"
     ],
     "tags": [
-      "thiên nhiên",
-      "văn hóa",
-      "lịch sử"
+      "sử thi",
+      "triết học",
+      "văn học Trung Quốc"
     ],
     "sourceReferences": [
       "https://uw.manifoldapp.org/read/the-scholar-and-the-state-fiction-as-political-discourse-in-late-imperial-china-a1419098-d7a3-4ac1-b2ae-84a90423e4cf/section/b3e11c4a-05ea-47a2-85be-e76ab1dc5d6a",
@@ -692,10 +685,8 @@
       "lối kể chuyện hóm hỉnh"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "tôn giáo",
-      "xã hội"
+      "hiểu thực",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://hatinh.gov.vn/vi/bai-viet/tieu-su-hai-thuong-lan-ong-le-huu-trac",
@@ -715,11 +706,9 @@
       "đặc biệt là thế giới nội tâm của người phụ nữ"
     ],
     "tags": [
-      "chiến tranh",
-      "bi kịch",
+      "người lính",
       "phụ nữ",
-      "cách mạng",
-      "nông thôn"
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -738,12 +727,10 @@
       "có khả năng phân tích tâm lý nhân vật cực kỳ sâu sắc"
     ],
     "tags": [
-      "gia đình",
+      "tâm lý",
       "chiến tranh",
-      "cổ tích",
-      "xã hội",
-      "tình yêu",
-      "nông thôn"
+      "đạo đức",
+      "văn học Nga"
     ],
     "sourceReferences": [
       "https://tolstoyarchive.org/Biography/Biography.html"
@@ -762,10 +749,9 @@
       "giàu hình ảnh"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "xã hội",
-      "cách mạng"
+      "kịch",
+      "triết học",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -785,7 +771,7 @@
       "sông dài"
     ],
     "tags": [
-      "thiên nhiên"
+      "văn học Trung Quốc"
     ],
     "sourceReferences": [
       "https://www.poetryfoundation.org/poets/li-po"
@@ -803,8 +789,8 @@
       "thể hiện tư tưởng nhân văn và tầm nhìn chiến lược"
     ],
     "tags": [
-      "thiên nhiên",
-      "lịch sử"
+      "văn chính luận",
+      "văn học Việt Nam"
     ],
     "nationality": "Việt Nam",
     "sourceReferences": [
@@ -825,9 +811,7 @@
       "đanh thép"
     ],
     "tags": [
-      "chiến tranh",
-      "nông thôn",
-      "cách mạng"
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://www.sggp.org.vn/nam-quoc-son-ha-ai-la-tac-gia-post173902.html"
@@ -845,9 +829,9 @@
       "giọt sương"
     ],
     "tags": [
+      "triết học",
       "thiên nhiên",
-      "gia đình",
-      "tôn giáo"
+      "văn học Nhật Bản"
     ],
     "sourceReferences": [
       "https://poets.org/poet/matsuo-basho"
@@ -866,12 +850,10 @@
       "ông được coi là bậc thầy của truyện ngắn hiện thực và tâm lý"
     ],
     "tags": [
-      "gia đình",
-      "chiến tranh",
-      "xã hội",
-      "cách mạng",
-      "tình yêu",
-      "nông thôn"
+      "truyện ngắn",
+      "hiểu thực",
+      "tâm lý",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nam-cao-1917-1951/",
@@ -888,9 +870,8 @@
       "phơi bày bộ mặt tàn ác của giai cấp thống trị phong kiến và nỗi khổ của người nông dân dưới chế độ sưu thuế hà khắc"
     ],
     "tags": [
-      "xã hội",
-      "nông thôn",
-      "văn hóa"
+      "hiểu thực",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-ngo-tat-to-1893-1954/"
@@ -909,9 +890,8 @@
       "lòng dũng cảm và tinh thần đoàn kết"
     ],
     "tags": [
-      "văn hóa",
-      "gia đình",
-      "tôn giáo"
+      "triết học",
+      "văn học Trung Quốc"
     ],
     "sourceReferences": [
       "https://www.nlb.gov.sg/main/about-us/press-room-and-publications/media-releases/2025/-/media/1D48ACCB11944ACC92054DCA9916B377.ashx",
@@ -931,9 +911,8 @@
       "cây đa"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "gia đình"
+      "văn học dân gian",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -952,7 +931,9 @@
       "hòa hợp với thiên nhiên"
     ],
     "tags": [
-      "nông thôn"
+      "triết học",
+      "thiên nhiên",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://hannom.vass.gov.vn/web/tchn/DATA1/0101v.htm",
@@ -970,10 +951,11 @@
       "ngôn ngữ kể chuyện linh hoạt, khắc họa sắc nét những mâu thuẫn xã hội"
     ],
     "tags": [
-      "văn học hiện thực",
       "truyện ngắn",
-      "xã hội",
-      "nông thôn"
+      "kịch",
+      "trào phúng",
+      "hiểu thực",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-cong-hoan-1903-1977/",
@@ -993,8 +975,8 @@
       "ngang tàng"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn"
+      "triết học",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://www.ussh.vnu.edu.vn/vi/news/tin-hoat-dong/danh-nhan-nguyen-cong-tru-cuoc-doi-va-su-nghiep-5527.html",
@@ -1014,8 +996,8 @@
       "dễ đi vào lòng người dân nam bộ"
     ],
     "tags": [
-      "nông thôn",
-      "gia đình"
+      "nhân đạo",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://baotangvanhoc.vn/cau-chuyen-nha-van/tho-van-nguyen-dinh-chieu-trong-bao-tang-van-hoc-viet-nam/",
@@ -1035,11 +1017,9 @@
       "điêu luyện"
     ],
     "tags": [
-      "gia đình",
-      "văn hóa",
-      "xã hội",
-      "lịch sử",
-      "nông thôn"
+      "nhân đạo",
+      "tâm lý",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://hannom.vass.gov.vn/web/tchn/DATA1/0201v.htm",
@@ -1059,11 +1039,10 @@
       "quê hương và những ký ức tuổi thơ"
     ],
     "tags": [
+      "quê hương",
       "gia đình",
-      "chiến tranh",
-      "thiên nhiên",
-      "cách mạng",
-      "nông thôn"
+      "văn học dân gian",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://vanvn.vn/nha-tho-nguyen-duy-toi-viet-bang-cai-tinh-cai-hon-cua-dan/",
@@ -1083,11 +1062,8 @@
       "giàu nhạc điệu"
     ],
     "tags": [
-      "gia đình",
-      "xã hội",
       "phụ nữ",
-      "lịch sử",
-      "nông thôn"
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://hannom.vass.gov.vn/web/tchn/DATA1/9502v.htm",
@@ -1105,11 +1081,8 @@
       "đặc biệt là trẻ em và phụ nữ"
     ],
     "tags": [
-      "gia đình",
-      "thiên nhiên",
-      "xã hội",
       "phụ nữ",
-      "nông thôn"
+      "văn học Việt Nam"
     ],
     "nationality": "Việt Nam",
     "era": "THẾ KỶ XX",
@@ -1128,10 +1101,9 @@
       "giàu tính triết lý và nhân văn"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "gia đình",
-      "lịch sử"
+      "kịch",
+      "triết học",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1150,8 +1122,8 @@
       "chiêm nghiệm"
     ],
     "tags": [
-      "nông thôn",
-      "gia đình"
+      "triết học",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-van-nguyen-khai-1930-2008/",
@@ -1169,11 +1141,8 @@
       "ông có nhiều đóng góp quan trọng trong việc thể hiện tư tưởng \"đất nước của nhân dân\""
     ],
     "tags": [
-      "gia đình",
-      "chiến tranh",
-      "thiên nhiên",
-      "cách mạng",
-      "nông thôn"
+      "triết học",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -1192,10 +1161,10 @@
       "ông có biệt tài về thơ trào phúng"
     ],
     "tags": [
-      "xã hội",
-      "tình yêu",
-      "nông thôn",
-      "trào phúng"
+      "trào phúng",
+      "hiểu thực",
+      "thiên nhiên",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XIX–XX",
     "sourceReferences": [
@@ -1213,11 +1182,9 @@
       "đa chiều và luôn hướng tới những giá trị nhân bản"
     ],
     "tags": [
-      "gia đình",
-      "chiến tranh",
-      "thiên nhiên",
-      "cách mạng",
-      "nông thôn"
+      "triết học",
+      "đạo đức",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1236,12 +1203,8 @@
       "con người và chiến tranh ở miền nam"
     ],
     "tags": [
-      "gia đình",
       "chiến tranh",
-      "thiên nhiên",
-      "cách mạng",
-      "tình yêu",
-      "nông thôn"
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -1260,12 +1223,11 @@
       "tinh tế (thơ trữ tình)"
     ],
     "tags": [
-      "gia đình",
-      "văn hóa",
+      "thơ trữ tình",
+      "văn chính luận",
+      "quê hương",
       "thiên nhiên",
-      "lịch sử",
-      "tình yêu",
-      "nông thôn"
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XIV–XV",
     "sourceReferences": [
@@ -1284,11 +1246,8 @@
       "ông là bậc thầy của thể loại tùy bút"
     ],
     "tags": [
-      "gia đình",
-      "chiến tranh",
-      "thiên nhiên",
-      "cách mạng",
-      "nông thôn"
+      "tùy bút",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1326,10 +1285,8 @@
       "khẩu ngữ để khắc họa chân thực cuộc sống chiến trường"
     ],
     "tags": [
-      "thiên nhiên",
-      "chiến tranh",
-      "nông thôn",
-      "cách mạng"
+      "hiểu thực",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -1347,10 +1304,8 @@
       "mang đậm phong cách tài hoa của một nghệ sĩ đa tài"
     ],
     "tags": [
-      "thiên nhiên",
-      "chiến tranh",
-      "nông thôn",
-      "cách mạng"
+      "lãng mạn",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1369,9 +1324,8 @@
       "gợi cảm giác thanh tao"
     ],
     "tags": [
-      "thiên nhiên",
-      "tình yêu",
-      "văn hóa"
+      "triết học",
+      "văn học Ấn Độ"
     ],
     "sourceReferences": [
       "https://www.nobelprize.org/prizes/literature/1913/tagore/biographical/",
@@ -1384,8 +1338,9 @@
     "title": "Chân Dung Tác Giả: Tản Đà",
     "nationality": "Việt Nam",
     "tags": [
-      "nông thôn",
-      "gia đình"
+      "lãng mạn",
+      "văn học dân gian",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XIX–XX",
     "sourceReferences": [
@@ -1410,10 +1365,9 @@
       "xã hội thời bấy giờ"
     ],
     "tags": [
-      "thiên nhiên",
-      "gia đình",
+      "tâm lý",
       "văn hóa",
-      "xã hội"
+      "văn học Trung Quốc"
     ],
     "sourceReferences": [
       "https://open.lib.umn.edu/redchamber/chapter/authorship/",
@@ -1433,9 +1387,7 @@
       "nghèo khổ nhưng giàu lòng tự trọng"
     ],
     "tags": [
-      "nông thôn",
-      "gia đình",
-      "thành thị"
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1454,10 +1406,8 @@
       "giọng thơ trong sáng"
     ],
     "tags": [
-      "chiến tranh",
-      "tình yêu",
-      "nông thôn",
-      "cách mạng"
+      "quê hương",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1476,9 +1426,9 @@
       "tình cảm gia đình và vẻ đẹp của quê hương"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn",
-      "gia đình"
+      "quê hương",
+      "gia đình",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1495,8 +1445,10 @@
       "ông có công lớn trong việc hiện đại hóa thơ ca và sân khấu việt nam"
     ],
     "tags": [
-      "nông thôn",
-      "lịch sử"
+      "sân khấu",
+      "lãng mạn",
+      "tự do",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1514,10 +1466,9 @@
       "bài Hoàng Hạc Lâu kết hợp cảnh vật cụ thể với cảm giác vắng bóng và hoài niệm"
     ],
     "tags": [
-      "thơ Đường",
-      "thất ngôn luật thi",
-      "thiên nhiên",
-      "hoài niệm"
+      "quê hương",
+      "thời gian",
+      "văn học Trung Quốc"
     ],
     "sourceReferences": [
       "https://learninglab.si.edu/resources/view/7420435",
@@ -1536,8 +1487,8 @@
       "với khả năng quan sát và miêu tả tâm lý nhân vật độc đáo"
     ],
     "tags": [
-      "thiên nhiên",
-      "nông thôn"
+      "tâm lý",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -1556,11 +1507,9 @@
       "giọng thơ giàu tính truyền cảm"
     ],
     "tags": [
-      "thơ ca cách mạng",
-      "lịch sử",
-      "cộng đồng",
-      "quê hương",
-      "văn hóa"
+      "sử thi",
+      "văn học dân gian",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://tohuu.org/tu-lieu",
@@ -1580,7 +1529,9 @@
       "với những vần thơ mang tầm vũ trụ và tư tưởng tự do"
     ],
     "tags": [
-      "văn hóa"
+      "triết học",
+      "tự do",
+      "văn học Trung Quốc"
     ],
     "sourceReferences": [
       "https://academic.oup.com/reference/62338/reference-article-abstract/554181683",
@@ -1600,9 +1551,8 @@
       "ông có biệt tài khích lệ tinh thần chiến đấu và khơi dậy lòng tự hào dân tộc"
     ],
     "tags": [
-      "gia đình",
-      "văn hóa",
-      "lịch sử"
+      "văn chính luận",
+      "văn học Việt Nam"
     ],
     "sourceReferences": [
       "https://ninhbinh.nssc.gov.vn/hung-dao-dai-vuong-tran-quoc-tuan/",
@@ -1621,8 +1571,8 @@
       "vừa giàu hình ảnh và cảm xúc"
     ],
     "tags": [
-      "tình yêu",
-      "xã hội"
+      "nhân đạo",
+      "văn học Pháp"
     ],
     "sourceReferences": [
       "https://poets.org/poet/victor-hugo"
@@ -1641,12 +1591,9 @@
       "giọng thơ trong sáng"
     ],
     "tags": [
-      "chiến tranh",
-      "thiên nhiên",
-      "tuổi trẻ",
-      "cách mạng",
-      "tình yêu",
-      "nông thôn"
+      "quê hương",
+      "văn học Việt Nam",
+      "tuổi trẻ"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
@@ -1665,10 +1612,7 @@
     ],
     "tags": [
       "trào phúng",
-      "thành thị",
-      "xã hội",
-      "lịch sử",
-      "nông thôn"
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1687,9 +1631,8 @@
     ],
     "tags": [
       "kịch",
-      "bi kịch",
-      "hài kịch",
-      "sonnet",
+      "sân khấu",
+      "đạo đức",
       "văn học Anh"
     ],
     "sourceReferences": [
@@ -1710,11 +1653,9 @@
       "vận động từ cái tôi cá nhân đến cảm hứng cộng đồng"
     ],
     "tags": [
-      "Thơ Mới",
-      "thơ tình",
+      "thiên nhiên",
       "thời gian",
-      "tình yêu",
-      "văn học Việt Nam hiện đại"
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1735,11 +1676,9 @@
       "day dứt"
     ],
     "tags": [
-      "gia đình",
-      "thiên nhiên",
       "phụ nữ",
-      "tình yêu",
-      "nông thôn"
+      "gia đình",
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
@@ -1758,12 +1697,9 @@
       "quê hương và lòng tự hào dân tộc"
     ],
     "tags": [
+      "quê hương",
       "gia đình",
-      "văn hóa",
-      "chiến tranh",
-      "thiên nhiên",
-      "cách mạng",
-      "nông thôn"
+      "văn học Việt Nam"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
