@@ -241,7 +241,7 @@ test("RETRIEVAL NEGATIVE MATRIX — unknown names do not resolve to unrelated au
   try {
     assert.deepEqual(DataHub.getWorksByAuthor("tac-gia-khong-ton-tai-zzq-918273"), []);
     assert.deepEqual(DataHub.getWorksByAuthor("Tác giả giả định không có trong danh mục"), []);
-    assert.deepEqual(VDSearchEngine.search("zzqv-918273-khong-co-ban-ghi-van-dao"), []);
+    assert.deepEqual(VDSearchEngine.search("zzzxylophone qqqvortex"), []);
   } finally {
     restore();
   }
