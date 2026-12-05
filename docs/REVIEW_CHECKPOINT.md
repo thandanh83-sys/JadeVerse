@@ -1150,3 +1150,11 @@ Không thay đổi corpus hoặc checkpoint thật.
 - `data/data-danh-ngon.json` không bị sửa. Bộ lọc loại câu có trạng thái `needs-source` vẫn được giữ nguyên.
 
 Không thêm giao diện hay nội dung mới.
+
+## Batch 28 — Đổi màu hai nút trang chủ theo bảng Colorxs (2026-12-05)
+
+- `css/reader.css`: nút “Khám Phá Tuyệt Tác” dùng Aero Blue `#C0E8D5`; nút “Một Bài Thơ Cho Hôm Nay” dùng Parchment `#F1E9D2`. Chỉnh màu hover/viền theo các sắc gần trong cùng bảng màu.
+- Giữ nguyên kích thước, padding, kiểu chữ, bo góc, bố cục và hiệu ứng hiện tại.
+- `tests/ui-contract.test.mjs`: thêm kiểm thử khóa màu nền và màu hover hai nút.
+- Biểu tượng SVG hình dấu đô-la trên nút “Một Bài Thơ Cho Hôm Nay” chưa được thay vì trang Pngtree chỉ định không truy xuất được chi tiết và ảnh tìm kiếm trả về không cùng mã tài nguyên. Không thay bằng ảnh khác.
+- Không thay đổi file dữ liệu hoặc các phần giao diện khác.

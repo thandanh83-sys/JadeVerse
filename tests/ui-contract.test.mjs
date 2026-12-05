@@ -113,3 +113,17 @@ test("the removed footer is absent from the page and its stylesheet", async () =
   assert.doesNotMatch(html, /<footer\b|class="app-footer"/i);
   assert.doesNotMatch(css, /\.app-footer|\.footer-grid|\.footer-col|\.footer-bottom/);
 });
+
+
+test("hero action buttons use the selected Colorxs jade and beige shades", async () => {
+  const [html, css] = await Promise.all([
+    read("../index.html"),
+    read("../css/reader.css")
+  ]);
+  assert.match(html, /class="btn-hero-primary"[^>]*>Khám Phá Tuyệt Tác</);
+  assert.match(html, /class="btn-hero-secondary" id="btn-daily-poem"/);
+  assert.match(css, /\.btn-hero-primary\s*\{[^}]*background:\s*#C0E8D5/i);
+  assert.match(css, /\.btn-hero-secondary\s*\{[^}]*background:\s*#F1E9D2/i);
+  assert.match(css, /\.btn-hero-primary:hover[\s\S]*?background-color:\s*#A0D6B4/i);
+  assert.match(css, /\.btn-hero-secondary:hover[\s\S]*?background-color:\s*#E3DAC9/i);
+});

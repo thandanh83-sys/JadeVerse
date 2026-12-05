@@ -87,40 +87,40 @@
 }
 
 /* ---------------------------------------------------------------------
-   NÚT 1: KHÁM PHÁ TUYỆT TÁC (Màu Xanh Mint Ngọc - #DCFFF0)
+   NÚT 1: KHÁM PHÁ TUYỆT TÁC (Aero Blue - #C0E8D5)
    --------------------------------------------------------------------- */
 .btn-hero-primary {
     padding: 14px 32px;
-    background: #DCFFF0;
-    border-color: #B5ECD1; /* Viền mint đậm hơn để tạo khối */
-    color: #1a5232; /* Chữ xanh ngọc đậm để đảm bảo độ tương phản */
-    box-shadow: 0 4px 15px rgba(220, 255, 240, 0.4);
+    background: #C0E8D5;
+    border-color: #8DD9CC;
+    color: #1a5232;
+    box-shadow: 0 4px 15px rgba(192, 232, 213, 0.4);
 }
 .btn-hero-primary:hover,
 .btn-hero-primary:focus-visible {
-    background-color: #C5F7DF; /* Mint đậm lên khi hover */
-    border-color: #9DE5C2;
+    background-color: #A0D6B4;
+    border-color: #8DD9CC;
     color: #112a20;
-    box-shadow: 0 8px 20px rgba(220, 255, 240, 0.6);
+    box-shadow: 0 8px 20px rgba(192, 232, 213, 0.6);
     transform: translateY(-3px);
 }
 
 /* ---------------------------------------------------------------------
-   NÚT 2: MỘT BÀI THƠ CHO HÔM NAY (Màu Vàng Cát Nhạt - #FFF0DC)
+   NÚT 2: MỘT BÀI THƠ CHO HÔM NAY (Parchment - #F1E9D2)
    --------------------------------------------------------------------- */
 .btn-hero-secondary {
     padding: 13px 24px;
-    background: #FFF0DC;
-    border-color: #F5DDB8; /* Viền cát đậm hơn */
-    color: #1a5232; /* Giữ chữ xanh ngọc đậm để đồng bộ */
-    box-shadow: 0 4px 15px rgba(255, 240, 220, 0.5);
+    background: #F1E9D2;
+    border-color: #E3DAC9;
+    color: #1a5232;
+    box-shadow: 0 4px 15px rgba(241, 233, 210, 0.5);
 }
 .btn-hero-secondary:hover,
 .btn-hero-secondary:focus-visible {
-    background-color: #FFE6C4; /* Cát đậm lên khi hover */
-    border-color: #F0CFA0;
+    background-color: #E3DAC9;
+    border-color: #D2B48C;
     color: #112a20;
-    box-shadow: 0 8px 20px rgba(255, 240, 220, 0.7);
+    box-shadow: 0 8px 20px rgba(241, 233, 210, 0.7);
     transform: translateY(-3px);
 }
 
