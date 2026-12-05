@@ -57,6 +57,7 @@ import { DataHub } from '../network/data-hub.js';
 import { VDSearchEngine } from '../search.js';
 import { escapeHTML } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
+import { sanitizeHTML } from './html-sanitizer.js';
 
 // Lazy model: no Worker or model download until a question has retrieved evidence.
 const BrowserRagEngine = new RagEngine();
@@ -258,17 +259,17 @@ async function runMultiPerspectivePipeline(parsedInput) {
 
     // 4.5.1. Phân tích thi pháp
     report += `<div style="margin-bottom: 15px;">`
-        + `<b>1. Phân tích Thi pháp:</b><br>${(analysis && analysis.answer) || 'Cần thêm thời gian.'}`
+        + `<b>1. Phân tích Thi pháp:</b><br>${sanitizeHTML((analysis && analysis.answer) || 'Cần thêm thời gian.')}`
         + `</div>`;
 
     // 4.5.2. Khúc Tán Thưởng (thay "Vẻ đẹp Tán thưởng")
     report += `<div style="margin-bottom: 15px;">`
-        + `<b>2. Khúc Tán Thưởng:</b><br>${(praise && praise.commentary) || 'Cần thêm thời gian.'}`
+        + `<b>2. Khúc Tán Thưởng:</b><br>${sanitizeHTML((praise && praise.commentary) || 'Cần thêm thời gian.')}`
         + `</div>`;
 
     // 4.5.3. Lời Gợi Mở (thay "Góc nhìn Phản biện")
     report += `<div style="margin-bottom: 15px;">`
-        + `<b>3. Lời Gợi Mở:</b><br>${(goiMo && goiMo.commentary) || 'Cần thêm thời gian.'}`
+        + `<b>3. Lời Gợi Mở:</b><br>${sanitizeHTML((goiMo && goiMo.commentary) || 'Cần thêm thời gian.')}`
         + `</div>`;
 
     // 4.5.4. Liên kết cảm xúc (nếu có)
