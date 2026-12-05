@@ -42,7 +42,7 @@ const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
 const DATA_CACHE    = `vandao-data-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `vandao-runtime-${CACHE_VERSION}`;
-const OFFLINE_CACHE = 'vandao-core-v1.3.0';
+const OFFLINE_CACHE = 'vandao-core-v1.3.1';
 
 const NETWORK_TIMEOUT = 4000; // 4 giây
 const MANIFEST_URL = './data/manifests/static-assets.json';
