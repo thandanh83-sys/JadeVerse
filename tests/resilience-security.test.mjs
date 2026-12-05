@@ -14,7 +14,7 @@ import { preprocessText, isStopword, filterStopwords, invalidateVocabulary, buil
 import { removeAccents, escapeHTML, highlightText, formatContent, showConfirm, showAlert } from "../js/utils.js";
 import { MemoryEngine } from "../js/ai/memory-engine.js";
 import { SmartInputParser } from "../js/ai/smart-input-parser.js";
-import { APP_DATA, STATE } from "../js/config.js";
+import { APP_DATA, STATE, getRandomContemplativeQuestion, isContemplativeReady, listContemplativeDimensions } from "../js/config.js";
 import { DataHub } from "../js/network/data-hub.js";
 import { MasterAI } from "../js/ai/master.js";
 import { AgentMap, AgentRegistry } from "../js/ai/agents/index.js";
@@ -1091,5 +1091,37 @@ test("VDBus request handlers receive request context and destroy settles pending
   } finally {
     if (previous) Object.defineProperty(globalThis, "BroadcastChannel", previous);
     else delete globalThis.BroadcastChannel;
+  }
+});
+
+
+test("config contemplative helpers ignore malformed and empty prompt entries", () => {
+  const previous = APP_DATA.CONTEMPLATIVE_PROMPTS;
+  try {
+    APP_DATA.CONTEMPLATIVE_PROMPTS = {
+      _schema: "test-schema",
+      valid: {
+        name: "Chiều kích hợp lệ",
+        questions: ["Một câu hỏi hợp lệ?", "   ", null, { text: "invalid" }]
+      },
+      invalid: { name: {}, questions: [null, {}, 42] },
+      empty: { name: "Rỗng", questions: [] },
+      malformed: []
+    };
+
+    assert.equal(isContemplativeReady(), true);
+    assert.equal(getRandomContemplativeQuestion("valid"), "Một câu hỏi hợp lệ?");
+    assert.equal(getRandomContemplativeQuestion("invalid"), null);
+    assert.equal(getRandomContemplativeQuestion("missing"), null);
+    assert.equal(getRandomContemplativeQuestion(null), null);
+    assert.deepEqual(listContemplativeDimensions(), [
+      { key: "valid", name: "Chiều kích hợp lệ", count: 1 }
+    ]);
+
+    APP_DATA.CONTEMPLATIVE_PROMPTS = { invalid: { questions: [null, "   "] } };
+    assert.equal(isContemplativeReady(), false);
+    assert.deepEqual(listContemplativeDimensions(), []);
+  } finally {
+    APP_DATA.CONTEMPLATIVE_PROMPTS = previous;
   }
 });
