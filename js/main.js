@@ -506,7 +506,15 @@ async function loadAllData() {
         // -------------------------------------------------------------
         // TẦNG 2: NON-CRITICAL (Tải ngầm — không chặn UI)
         // -------------------------------------------------------------
-        requestIdleCallback(async () => {
+        // Safari và một số môi trường WebView chưa hỗ trợ requestIdleCallback.
+        // Luôn có fallback để dữ liệu tầng 2 (tác giả, lý thuyết, thể loại, lời bình)
+        // không bị bỏ tải sau khi tầng 1 đã hiển thị.
+        const scheduleBackgroundTask = typeof window !== 'undefined'
+            && typeof window.requestIdleCallback === 'function'
+            ? window.requestIdleCallback.bind(window)
+            : callback => setTimeout(callback, 0);
+
+        scheduleBackgroundTask(async () => {
             console.log("[SYSTEM] Bắt đầu tải dữ liệu tầng 2 (Background)...");
             const results = await Promise.all([
                 safeFetch('./data/data-ly-thuyet.json', []),
