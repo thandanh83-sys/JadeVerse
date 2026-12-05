@@ -735,3 +735,16 @@ test("DataHub graph building ignores malformed catalogue rows and optional metad
     DataHub.clearCache();
   }
 });
+
+
+test("main entry point escapes splash quotes and normalizes loaded JSON payloads", async () => {
+  const main = await readFile(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.match(main, /escapeHTML\(quote\.text\)/);
+  assert.match(main, /escapeHTML\(author\)/);
+  assert.ok(!main.includes("${q.text}"));
+  assert.ok(!main.includes("${q.author}"));
+  assert.match(main, /APP_DATA\.QUOTES_DATA = Array\.isArray\(quotes\) \? quotes : \[\]/);
+  assert.match(main, /APP_DATA\.WORKS_DATA = Array\.isArray\(works\) \? works : \[\]/);
+  assert.match(main, /const asObject = value =>/);
+  assert.match(main, /catch \(backgroundError\)/);
+});
