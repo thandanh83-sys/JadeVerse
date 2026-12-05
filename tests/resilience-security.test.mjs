@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { sanitizeHTML } from "../js/ai/html-sanitizer.js";
+import { EntityExtractor } from "../js/ai/nlp/entity-extractor.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
 import { DialogueEngine } from "../js/ai/dialogue-engine.js";
@@ -754,4 +755,42 @@ test("main poetry report escapes classifier metadata derived from input analysis
   const main = await readFile(new URL("../js/main.js", import.meta.url), "utf8");
   assert.ok(main.includes("${escapeHTML(report.form.form)}"));
   assert.ok(main.includes("${escapeHTML(report.form.note)}"));
+});
+
+
+test("entity extractor normalizes names and ignores malformed lookup records", () => {
+  const previousResolve = DataHub.resolveIdFromQuery;
+  const previousMetadata = DataHub.getMetadata;
+  try {
+    DataHub.resolveIdFromQuery = query => query === "nguyen du"
+      ? { id: "entity-author-test", group: "ky-tai" }
+      : null;
+    DataHub.getMetadata = id => id === "entity-author-test"
+      ? {
+          id,
+          group: "ky-tai",
+          data: {
+            title: { malformed: true },
+            name: "Chân Dung Tác Giả: Nguyễn Du"
+          }
+        }
+      : null;
+
+    assert.deepEqual(EntityExtractor.extract("nguyen du"), [{
+      id: "entity-author-test",
+      group: "ky-tai",
+      name: "Nguyễn Du"
+    }]);
+    assert.deepEqual(EntityExtractor.resolveEntity("entity-author-test"), {
+      id: "entity-author-test",
+      group: "ky-tai",
+      name: "Nguyễn Du"
+    });
+    assert.deepEqual(EntityExtractor.extract(null), []);
+    assert.deepEqual(EntityExtractor.extract("   "), []);
+    assert.equal(EntityExtractor.resolveEntity("missing-entity"), null);
+  } finally {
+    DataHub.resolveIdFromQuery = previousResolve;
+    DataHub.getMetadata = previousMetadata;
+  }
 });
