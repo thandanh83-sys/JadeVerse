@@ -48,8 +48,11 @@ const IDRouter = {
             const item = record.data;
             const title = normalizeRouteText(item.title || item.name || '');
             const alias = normalizeRouteText(item.title ? item.title.replace(/^Chân Dung Tác Giả:\s*/i, '') : '');
+            const alternateNames = Array.isArray(item.aliases)
+                ? item.aliases.map(value => normalizeRouteText(value))
+                : [];
             
-            if (title === normalizedQuery || alias === normalizedQuery) {
+            if (title === normalizedQuery || alias === normalizedQuery || alternateNames.includes(normalizedQuery)) {
                 return { id: record.id, group: record.group };
             }
         }
@@ -206,8 +209,9 @@ const GraphEngine = {
     getGraph(id) {
         const edges = this.getStructuredGraph(id);
         const meta = SourceManager.getMetadata(id);
-        if (!meta || edges.length === 0) return null;
+        if (!meta) return null;
 
+        // A profile may not yet have a standalone work record. Return a stable empty graph.
         const graph = { author: null, works: [], genres: [], relatedWorks: [] };
 
         if (meta.group === 'tinh-hoa') {
