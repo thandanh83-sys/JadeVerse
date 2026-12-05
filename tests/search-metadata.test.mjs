@@ -72,6 +72,8 @@ test("SEARCH — concurrent index builds share completion and empty datasets bec
 
 test("SEARCH — semantic index ignores non-string optional metadata", async () => {
   const previousRecords = STATE.GLOBAL_RECORDS;
+  const previousIndex = STATE.GLOBAL_INDEX;
+  const previousByKey = STATE.GLOBAL_INDEX_BY_KEY;
   const record = {
     key: "test:malformed-optional-fields",
     id: "test-malformed-optional-fields",
@@ -90,12 +92,16 @@ test("SEARCH — semantic index ignores non-string optional metadata", async () 
   };
   try {
     STATE.GLOBAL_RECORDS = [null, record, { key: "bad", data: null }];
+    STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+    STATE.GLOBAL_INDEX_BY_KEY = new Map([[record.key, record]]);
     await VDSearchEngine.buildIndexAsync();
     assert.equal(VDSearchEngine.getIndexStatus(), true);
     assert.equal(VDSearchEngine.search("Nhan đề thay thế")[0]?.id, record.id);
     assert.equal(VDSearchEngine.search("trầm lắng")[0]?.id, record.id);
   } finally {
     STATE.GLOBAL_RECORDS = previousRecords;
+    STATE.GLOBAL_INDEX = previousIndex;
+    STATE.GLOBAL_INDEX_BY_KEY = previousByKey;
     await VDSearchEngine.buildIndexAsync();
   }
 });
