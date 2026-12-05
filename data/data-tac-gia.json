@@ -303,6 +303,10 @@
       "xã hội",
       "gia đình",
       "bi kịch"
+    ],
+    "sourceReferences": [
+      "https://kafkamuseum.cz/en/biography",
+      "https://www.goethe.de/ins/et/en/m/kul/sup/short-biography-of-franz-kafka.html"
     ]
   },
   {
@@ -319,6 +323,10 @@
     "tags": [
       "gia đình",
       "bi kịch"
+    ],
+    "sourceReferences": [
+      "https://www.penguinrandomhouse.com/authors/7324/fyodor-dostoevsky/",
+      "https://assets.cambridge.org/97805213/86012/frontmatter/9780521386012_frontmatter.pdf"
     ]
   },
   {
@@ -338,6 +346,10 @@
       "chiến tranh",
       "tình yêu",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://www.cervantes.es/bibliotecas_documentacion_espanol/creadores/garcia_marquez_gabriel.htm",
+      "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/131470"
     ]
   },
   {
@@ -354,6 +366,9 @@
       "thiên nhiên",
       "nông thôn",
       "bi kịch"
+    ],
+    "sourceReferences": [
+      "https://hongduc.edu.vn/wp-content/uploads/2020/03/Day-thon-vi-da-Han-Mac-Tu.pdf"
     ]
   },
   {
@@ -387,6 +402,10 @@
       "thiên nhiên",
       "cách mạng",
       "nông thôn"
+    ],
+    "sourceReferences": [
+      "https://hochiminh.vn/book/cuoc-doi-su-nghiep/bien-nien-tieu-su-ho-chi-minh/ho-chi-minh-tieu-su-bao-tang-ho-chi-minh-nxb-chinh-tri-quoc-gia-ha-noi-nam-2008-20?categoryId=102001151",
+      "https://khcn.tphcm.gov.vn/khong-gian-van-hoa-ho-chi-minh/gioi-thieu/tieu-su"
     ]
   },
   {
@@ -443,7 +462,7 @@
   {
     "id": "tac-gia-homer",
     "title": "Chân Dung Tác Giả: Homer",
-    "era": "THẾ KỶ 8",
+    "era": "KHOẢNG THẾ KỶ VIII–VII TCN (niên đại và tác giả còn tranh luận)",
     "nationality": "Hy Lạp",
     "style": [
       "sử dụng nhịp dactylic hexameter đặc trưng của sử thi Hy Lạp",
@@ -456,6 +475,9 @@
       "cổ tích",
       "gia đình",
       "thành thị"
+    ],
+    "sourceReferences": [
+      "https://academic.oup.com/reference/62365/reference-article-abstract/554615572"
     ]
   },
   {
@@ -493,7 +515,11 @@
       "bi kịch",
       "gia đình",
       "văn hóa"
-    ]
+    ],
+    "sourceReferences": [
+      "https://www.poetryfoundation.org/poets/johann-wolfgang-von-goethe"
+    ],
+    "era": "THẾ KỶ XVIII–XIX"
   },
   {
     "id": "tac-gia-khong-tu",
@@ -505,6 +531,9 @@
       "tôn giáo",
       "xã hội",
       "tuổi trẻ"
+    ],
+    "sourceReferences": [
+      "https://plato.stanford.edu/entries/Confucius/"
     ]
   },
   {
@@ -562,12 +591,15 @@
   {
     "id": "tac-gia-lao-tu",
     "title": "Chân Dung Tác Giả: Lão Tử",
-    "era": "THẾ KỶ 6",
+    "era": "TRUYỀN THỐNG ĐẶT VÀO THẾ KỶ VI TCN; NIÊN ĐẠI CHƯA XÁC ĐỊNH",
     "nationality": "Trung Quốc",
     "tags": [
       "tôn giáo",
       "văn hóa",
       "cổ tích"
+    ],
+    "sourceReferences": [
+      "https://plato.stanford.edu/entries/laozi/"
     ]
   },
   {
@@ -683,7 +715,12 @@
       "thiên nhiên",
       "lịch sử"
     ],
-    "nationality": "Việt Nam"
+    "nationality": "Việt Nam",
+    "sourceReferences": [
+      "https://scov.gov.vn/dat-nuoc-con-nguoi/con-nguoi-viet-nam/ly-cong-uan-974-1028-.html",
+      "https://chat.bvhttdl.gov.vn/lam-ro-gia-tri-lich-su-van-hoa-va-tam-voc-thoi-dai-cua-danh-nhan-ly-cong-uan.htm",
+      "https://vjol.info.vn/ncpt-hue/en/article/view/8731/"
+    ]
   },
   {
     "id": "tac-gia-ly-thuong-kiet",
@@ -740,6 +777,11 @@
       "cách mạng",
       "tình yêu",
       "nông thôn"
+    ],
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nam-cao-1917-1951/",
+      "https://cdt.gov.vn/data/nam-cao-va-su-nghiep-van-chuong",
+      "https://nvsk.vnanet.vn/nam-cao-6714.vna"
     ]
   },
   {
