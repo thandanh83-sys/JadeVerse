@@ -1,5 +1,5 @@
 {
-  "version": "1.2.5",
+  "version": "1.2.6",
   "updatedAt": "2026-12-05",
   "hashAlgorithm": "git-blob-sha1",
   "description": "Git blob SHA-1 revision tokens for offline delta updates. Covers every non-AI file under data/ except this self-referential manifest.",
@@ -11,7 +11,7 @@
     "./data/data-tac-gia.json": "ef8de6b39e3e0cabfe06fafe39e6c2e8a9e577fd",
     "./data/data-tac-pham.json": "31fb6a61cca9157d932cd365245099500510a917",
     "./data/data-the-loai.json": "1da6fb1cdf1f97f241ff477c95159f005dc2f5f5",
-    "./data/data-tu-dien-the-loai.json": "62be6bd73c0cbea58a9544e896c4a51fb5dbc609",
+    "./data/data-tu-dien-the-loai.json": "a1b6223855fd0f0e7dcd9c2db83a502491529b6f",
     "./data/data-van-khi.json": "1e4f370ab32d86f9d431341b85c31071b6b3c21d",
     "./data/manifests/agents-manifest.json": "2f920bad671784c2b5003129645c7a941dd73529",
     "./data/manifests/index.json": "bd0cea84e0c1bf35fd41a77717ff76e8f4f4eaad",
