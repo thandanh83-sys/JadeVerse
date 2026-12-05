@@ -18,7 +18,10 @@ const fixtureRecords = [
       author: "Nguyễn Du",
       desc: "Truyện thơ Nôm về thân phận con người và khát vọng công lý.",
       tags: ["truyện thơ", "lục bát", "thân phận", "công lý"],
-      cam_xuc: ["bi thương", "nhân đạo"]
+      cam_xuc: ["bi thương", "nhân đạo"],
+      the_loai: ["Truyện thơ Nôm", "Lục bát"],
+      era: "đầu thế kỷ XIX",
+      script: "Chữ Nôm"
     }
   },
   {
@@ -41,7 +44,9 @@ const fixtureRecords = [
     data: {
       id: "author-nguyen-du",
       title: "Chân Dung Tác Giả: Nguyễn Du",
-      nationality: "Việt Nam"
+      nationality: "Việt Nam",
+      era: "thế kỷ XVIII–XIX",
+      style: ["thơ trữ tình", "tự sự", "ngôn ngữ tinh luyện"]
     }
   }
 ];
@@ -113,7 +118,14 @@ test("SEARCH STRESS — multi-token, author, tag and mood retrieval", async t =>
     ["tha hóa", "work-chi-pheo"],
     ["quyền làm người", "work-chi-pheo"],
     ["xót xa", "work-chi-pheo"],
-    ["bi kịch", "work-chi-pheo"]
+    ["bi kịch", "work-chi-pheo"],
+    ["chữ nôm", "work-truyen-kieu"],
+    ["đầu thế kỷ xix", "work-truyen-kieu"],
+    ["truyện thơ nôm", "work-truyen-kieu"],
+    ["thơ trữ tình", "author-nguyen-du"],
+    ["ngôn ngữ tinh luyện", "author-nguyen-du"],
+    ["thế kỷ xviii", "author-nguyen-du"],
+    ["việt nam", "author-nguyen-du"]
   ];
   try {
     for (const [query, expectedId] of cases) {
