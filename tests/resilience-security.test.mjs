@@ -530,7 +530,7 @@ test("router skips malformed global records and resolves only valid encyclopedia
     { id: author.id, group: "ky-tai", data: author }
   ];
   try {
-    const resolved = resolveEncyclopediaTarget({ group: "ky-tai", title: "Nguyễn Du" });
+    const resolved = resolveEncyclopediaTarget({ group: "ky-tai", id: author.id });
     assert.equal(resolved.ok, true);
     assert.equal(resolved.record.id, author.id);
     assert.deepEqual(getRecordsForGroup("ky-tai"), [author]);
