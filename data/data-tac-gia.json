@@ -618,7 +618,12 @@
       "nông thôn",
       "tôn giáo",
       "xã hội"
-    ]
+    ],
+    "sourceReferences": [
+      "https://hatinh.gov.vn/vi/bai-viet/tieu-su-hai-thuong-lan-ong-le-huu-trac",
+      "https://thuvienhungyen.vn/thu-muc-toan-van/gioi-thieu-thu-muc-toan-van-chuyen-de-hai-thuong-lan-ong-le-huu-trac-1724-1791.html"
+    ],
+    "era": "THẾ KỶ XVIII"
   },
   {
     "id": "tac-gia-le-minh-khue",
@@ -699,7 +704,11 @@
     ],
     "tags": [
       "thiên nhiên"
-    ]
+    ],
+    "sourceReferences": [
+      "https://www.poetryfoundation.org/poets/li-po"
+    ],
+    "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)"
   },
   {
     "id": "tac-gia-ly-cong-uan",
@@ -757,7 +766,11 @@
       "thiên nhiên",
       "gia đình",
       "tôn giáo"
-    ]
+    ],
+    "sourceReferences": [
+      "https://poets.org/poet/matsuo-basho"
+    ],
+    "era": "THẾ KỶ XVII"
   },
   {
     "id": "tac-gia-nam-cao",
@@ -796,7 +809,11 @@
       "xã hội",
       "nông thôn",
       "văn hóa"
-    ]
+    ],
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-ngo-tat-to-1893-1954/"
+    ],
+    "era": "THẾ KỶ XX"
   },
   {
     "id": "tac-gia-ngo-thua-an",
@@ -849,6 +866,10 @@
     ],
     "tags": [
       "nông thôn"
+    ],
+    "sourceReferences": [
+      "https://hannom.vass.gov.vn/web/tchn/DATA1/0101v.htm",
+      "https://nomfoundation.org/Conf2006/PHChau_NgBinhKhiem.pdf"
     ]
   },
   {
@@ -904,6 +925,10 @@
     "tags": [
       "nông thôn",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://baotangvanhoc.vn/cau-chuyen-nha-van/tho-van-nguyen-dinh-chieu-trong-bao-tang-van-hoc-viet-nam/",
+      "https://www.nguyendinhchieu.vn/ndc.nsf/DynamicPage.xsp?pagename=cuoc-doi-su-nghiep&seoname=nguyen-dinh-chieu-tieu-su"
     ]
   },
   {
