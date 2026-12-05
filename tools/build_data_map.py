@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import posixpath
 import re
 import unicodedata
 from collections import Counter
@@ -264,8 +265,7 @@ def build_map() -> dict:
                 continue
             manifest = node.get("manifest")
             if isinstance(manifest, str):
-                target_path = (Path("data/manifests") / manifest).as_posix()
-                target_path = str(Path(target_path))
+                target_path = posixpath.normpath((Path("data/manifests") / manifest).as_posix())
                 if target_path in file_by_path:
                     add_edge(file_id("data/manifests/index.json"), file_id(target_path), "routes-to-manifest", "nodes[].manifest")
                 else:
@@ -276,7 +276,7 @@ def build_map() -> dict:
         source = file_id(rel)
         endpoint = value.get("endpoint")
         if isinstance(endpoint, str):
-            target_path = (Path(rel).parent / endpoint).as_posix()
+            target_path = posixpath.normpath((Path(rel).parent / endpoint).as_posix())
             if target_path in file_by_path:
                 add_edge(source, file_id(target_path), "loads-index", "endpoint")
             else:
@@ -285,7 +285,7 @@ def build_map() -> dict:
         if isinstance(detail, dict):
             base = detail.get("basePath")
             if isinstance(base, str):
-                directory = (Path(rel).parent / base).as_posix().rstrip("/")
+                directory = posixpath.normpath((Path(rel).parent / base).as_posix()).rstrip("/")
                 directories.add(directory)
                 add_edge(source, "dir:./" + directory, "loads-detail-directory", "detailEndpoint.basePath")
         if rel.endswith("/index.json"):

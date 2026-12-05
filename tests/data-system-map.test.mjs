@@ -68,6 +68,8 @@ test("DATA SYSTEM MAP — active catalogues and their detail relationships are r
   assert.ok(relations.has("belongs-to-category"));
   assert.ok(relations.has("tracks-revision-of"));
   assert.ok(relations.has("routes-to-manifest"));
+  assert.ok(relations.has("loads-index"), "node manifests must link to their actual catalogue files");
+  assert.ok(relations.has("loads-detail-directory"), "node manifests must link to detail directories");
 });
 
 test("DATA SYSTEM MAP — manifest endpoints and offline revision inventory are connected", async () => {

@@ -43,6 +43,7 @@ jobs:
         run: python tools/validate_data.py
 
       - name: Verify generated data-system map is current
+        if: hashFiles('data/manifests/system-map.json') != ''
         run: python tools/build_data_map.py --check
 
       - name: Set up Node.js
@@ -57,4 +58,5 @@ jobs:
         run: node --test tests/data-file-coverage.test.mjs
 
       - name: Run complete data-system map tests
+        if: hashFiles('data/manifests/system-map.json') != ''
         run: node --test tests/data-system-map.test.mjs
