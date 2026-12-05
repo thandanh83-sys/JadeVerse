@@ -29,11 +29,19 @@ export function buildVocabulary() {
         fallback.forEach(w => tempSet.add(w));
     } else {
         STATE.GLOBAL_RECORDS.forEach(record => {
-            const item = record.data;
-            if (item.title) tempSet.add(basicNormalize(item.title));
-            if (item.name) tempSet.add(basicNormalize(item.name));
-            if (item.author) tempSet.add(basicNormalize(item.author));
-            if (Array.isArray(item.the_loai)) item.the_loai.forEach(g => tempSet.add(basicNormalize(g)));
+            const item = record.data || {};
+            const addTerms = value => {
+                const values = Array.isArray(value) ? value : [value];
+                values.forEach(term => {
+                    if (typeof term === 'string' && term.trim()) tempSet.add(basicNormalize(term));
+                });
+            };
+            [
+                item.title, item.name, item.author, item.era, item.nationality,
+                item.script, item.loai_hinh, item.recordType, item.authorshipStatus,
+                item.verificationStatus, item.the_loai, item.cam_xuc, item.tags,
+                item.style, item.aliases
+            ].forEach(addTerms);
         });
     }
     vocabularySet = tempSet;
