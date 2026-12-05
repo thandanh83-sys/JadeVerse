@@ -174,19 +174,29 @@ export const ComparisonAgent = {
             const authorName = getAuthorName(authorRecord, authorFallback);
             const workName = String(workRecord.title || (isWork1 ? name1 : name2) || 'tác phẩm');
             const authorCandidates = getAuthorNames(workRecord.author);
-            const isMatch = workRecord.authorshipStatus !== 'unverified'
-                && authorCandidates.includes(normalizeRouteText(authorName));
+            const isMatch = authorCandidates.includes(normalizeRouteText(authorName));
+            const attributionStatus = workRecord.authorshipStatus;
+            const attributionNote = typeof workRecord.attributionNote === 'string'
+                ? workRecord.attributionNote.trim()
+                : '';
 
-            const relationText = workRecord.authorshipStatus === 'unverified'
-                ? `Chưa thể xác nhận "${escapeHTML(authorName)}" là tác giả của "${escapeHTML(workName)}" vì quy thuộc của bản ghi chưa được xác minh.`
-                : isMatch
+            let relationText;
+            if (attributionStatus === 'unverified') {
+                relationText = `Chưa thể xác nhận "${escapeHTML(authorName)}" là tác giả của "${escapeHTML(workName)}" vì quy thuộc của bản ghi chưa được xác minh.`;
+                detail = attributionNote || 'Quy thuộc tác giả chưa được xác minh.';
+            } else if (attributionStatus === 'disputed') {
+                relationText = isMatch
+                    ? `Bản ghi hiện gắn "${escapeHTML(authorName)}" với tác phẩm "${escapeHTML(workName)}" theo truyền thống quy thuộc, nhưng tác quyền còn tranh luận; không thể xem đây là kết luận chắc chắn.`
+                    : `Tác quyền của "${escapeHTML(workName)}" còn tranh luận và dữ liệu hiện có không xác nhận mối liên hệ trực tiếp với "${escapeHTML(authorName)}".`;
+                detail = attributionNote || 'Tác quyền của bản ghi còn có ý kiến khác nhau; cần giữ nguyên trạng thái tranh luận.';
+            } else {
+                relationText = isMatch
                     ? `Có, "${escapeHTML(authorName)}" được ghi nhận là tác giả của tác phẩm "${escapeHTML(workName)}".`
                     : `Chưa tìm thấy liên kết tác giả trực tiếp giữa "${escapeHTML(authorName)}" và "${escapeHTML(workName)}" trong dữ liệu hiện có.`;
+                detail = 'Kết luận dựa trên trường tác giả của bản ghi tác phẩm; không suy diễn từ tên gần giống.';
+            }
 
-            answer += `• **Mối quan hệ:** ${relationText}\n`;
-            detail = workRecord.authorshipStatus === 'unverified'
-                ? (workRecord.attributionNote || 'Quy thuộc tác giả chưa được xác minh.')
-                : 'Kết luận dựa trên trường tác giả của bản ghi tác phẩm; không suy diễn từ tên gần giống.';
+            answer += `• **Mối quan hệ:** ${relationText}\\n`;
         }
 
         return {
