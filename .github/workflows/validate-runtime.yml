@@ -33,6 +33,7 @@ on:
       - "tests/system-question-matrix.test.mjs"
       - "tests/search-qa-stress.test.mjs"
       - "tests/history-agent.test.mjs"
+      - "tests/data-hub-detail.test.mjs"
       - "tests/resilience-security.test.mjs"
       - "data/ai/**"
       - "data/tac-gia/**"
@@ -153,6 +154,8 @@ jobs:
         run: node --experimental-default-type=module --test tests/search-qa-stress.test.mjs
       - name: Test historical author/work ID integration
         run: node --experimental-default-type=module --test tests/history-agent.test.mjs
+      - name: Test DataHub detail-field retrieval
+        run: node --experimental-default-type=module --test tests/data-hub-detail.test.mjs
       - name: Test security and resilience regression cases
         run: node --experimental-default-type=module --test tests/resilience-security.test.mjs
       - name: Test LiteraryEngine
