@@ -166,6 +166,8 @@ vandao/
 │   ├── search-qa-stress.test.mjs
 │   ├── history-agent.test.mjs
 │   ├── data-hub-detail.test.mjs
+│   ├── data-hub-metadata.test.mjs
+│   ├── search-metadata.test.mjs
 │   ├── render-metadata.test.mjs
 │   ├── author-facets.test.mjs
 │   ├── data-file-coverage.test.mjs
@@ -218,10 +220,10 @@ Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền kh
 
 ### Tích hợp dữ liệu vào hệ thống
 
-- **Tìm kiếm:** lập chỉ mục tên, bí danh, tác giả, mô tả, thể loại, thời đại, chữ viết, quốc tịch, phong cách, cảm xúc và thẻ.
-- **Hồ sơ chi tiết:** DataHub lấy các trường bổ sung từ file detail; giao diện hiển thị thời đại, quốc tịch, phong cách, thể loại, sắc thái và các liên kết nguồn tham khảo.
+- **Tìm kiếm:** lập chỉ mục tên, bí danh/nhan đề khác, tác giả, mô tả, thể loại, thời đại, chữ viết, quốc tịch, phong cách, cảm xúc, thẻ và ghi chú quy thuộc/kiểm chứng.
+- **Hồ sơ chi tiết:** DataHub lấy các trường bổ sung từ file detail; giao diện hiển thị thời đại, quốc tịch, phong cách, thể loại, sắc thái, nhan đề khác, trạng thái quy thuộc/kiểm chứng và liên kết nguồn. Danh ngôn đủ điều kiện hiển thị cũng kèm nguồn và ghi chú provenance.
 - **Truy vấn AI:** KnowledgeAgent hỗ trợ lọc tác giả theo quốc tịch và phong cách; HistoryAgent dùng ID thật trong danh mục khi trả kết quả tác giả theo thời đại.
 - **Import/offline:** `tools/update_manifests.py` tạo lại static-assets và đồng bộ Git blob SHA-1 trong `data/manifests/data-version.json`. Bộ tải offline chỉ tải các file có revision token thay đổi; file detail tác giả/tác phẩm cũng nằm trong manifest này.
 - **Service Worker:** cache version được tăng khi có thay đổi cần cài lại worker, tránh giữ module cũ trong cache.
 
-Các kiểm thử tích hợp tương ứng nằm trong `tests/search-qa-stress.test.mjs`, `tests/history-agent.test.mjs`, `tests/data-hub-detail.test.mjs`, `tests/render-metadata.test.mjs` và `tests/author-facets.test.mjs`.
+Các kiểm thử tích hợp tương ứng nằm trong `tests/search-qa-stress.test.mjs`, `tests/search-metadata.test.mjs`, `tests/history-agent.test.mjs`, `tests/data-hub-detail.test.mjs`, `tests/data-hub-metadata.test.mjs`, `tests/render-metadata.test.mjs` và `tests/author-facets.test.mjs`.
