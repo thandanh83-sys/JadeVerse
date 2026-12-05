@@ -1,0 +1,85 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { APP_DATA, STATE } from "../js/config.js";
+import { DataHub } from "../js/network/data-hub.js";
+
+test("DATA HUB — alternate work titles resolve to the canonical record ID", () => {
+  const previous = {
+    records: STATE.GLOBAL_RECORDS,
+    index: STATE.GLOBAL_INDEX,
+    byKey: STATE.GLOBAL_INDEX_BY_KEY
+  };
+  const work = {
+    id: "work-alias-test",
+    title: "Chữ Người Tử Tù",
+    aliases: ["Giòng chữ cuối cùng", "Người tử tù"]
+  };
+  const record = {
+    key: "tinh-hoa:work-alias-test",
+    id: work.id,
+    group: "tinh-hoa",
+    type: "tinh-hoa",
+    data: work
+  };
+  STATE.GLOBAL_RECORDS = [record];
+  STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+  STATE.GLOBAL_INDEX_BY_KEY = new Map([[record.key, record]]);
+  DataHub.clearCache();
+  try {
+    assert.deepEqual(DataHub.resolveIdFromQuery("Giòng chữ cuối cùng"), {
+      id: "work-alias-test",
+      group: "tinh-hoa"
+    });
+    assert.deepEqual(DataHub.resolveIdFromQuery("Người tử tù"), {
+      id: "work-alias-test",
+      group: "tinh-hoa"
+    });
+  } finally {
+    STATE.GLOBAL_RECORDS = previous.records;
+    STATE.GLOBAL_INDEX = previous.index;
+    STATE.GLOBAL_INDEX_BY_KEY = previous.byKey;
+    DataHub.clearCache();
+  }
+});
+
+test("DATA HUB — author with no catalogued works still returns a stable empty graph", () => {
+  const previous = {
+    authors: APP_DATA.AUTHOR_DATA,
+    works: APP_DATA.WORKS_DATA,
+    records: STATE.GLOBAL_RECORDS,
+    index: STATE.GLOBAL_INDEX,
+    byKey: STATE.GLOBAL_INDEX_BY_KEY
+  };
+  const author = {
+    id: "author-without-works",
+    title: "Chân Dung Tác Giả: Tác giả chưa có tác phẩm độc lập"
+  };
+  const record = {
+    key: "ky-tai:author-without-works",
+    id: author.id,
+    group: "ky-tai",
+    type: "ky-tai",
+    data: author
+  };
+  APP_DATA.AUTHOR_DATA = [author];
+  APP_DATA.WORKS_DATA = [];
+  STATE.GLOBAL_RECORDS = [record];
+  STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+  STATE.GLOBAL_INDEX_BY_KEY = new Map([[record.key, record]]);
+  DataHub.clearCache();
+  try {
+    assert.deepEqual(DataHub.getGraph(author.id), {
+      author: null,
+      works: [],
+      genres: [],
+      relatedWorks: []
+    });
+  } finally {
+    APP_DATA.AUTHOR_DATA = previous.authors;
+    APP_DATA.WORKS_DATA = previous.works;
+    STATE.GLOBAL_RECORDS = previous.records;
+    STATE.GLOBAL_INDEX = previous.index;
+    STATE.GLOBAL_INDEX_BY_KEY = previous.byKey;
+    DataHub.clearCache();
+  }
+});
