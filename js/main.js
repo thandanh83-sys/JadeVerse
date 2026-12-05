@@ -647,7 +647,7 @@ async function randomPoem() {
                 <div style="font-weight:700; color:var(--accent-text); margin-bottom:10px; text-transform:uppercase; font-size:0.8rem;">
                     ${sparkleSvg(12, 'var(--accent-text)')} Lời khuyên
                 </div>
-                ${sanitizeHTML(aiResult.adviceHtml || '')}
+                ${sanitizeHTML(aiResult.adviceHtml || '').replace(/(Nên|Tránh):/gi, '<strong style="color: var(--accent-text);">$1:</strong>')}
             </div>
             
             <!-- KHỐI MỘC AI CHẠY NGẦM -->
