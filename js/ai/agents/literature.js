@@ -26,6 +26,7 @@ import { APP_DATA } from '../../config.js';
 import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
 import { resolveAndFetch } from '../core.js';
+import { normalizeRouteText } from '../../utils.js';
 
 function authorshipLabel(work) {
     if (work?.authorshipStatus === 'unverified') {
@@ -59,7 +60,7 @@ export const LiteratureAgent = {
      * @returns {Promise<Object>} { ok, record, detail }
      */
     async getWorkInfo(input) {
-        if (!input) return { ok: false };
+        if (typeof input !== 'string' || !input.trim()) return { ok: false };
 
         // Bước 1: Thử resolve trực tiếp bằng ID (Nếu input là ID)
         let resolved = await resolveAndFetch(input);
@@ -77,7 +78,7 @@ export const LiteratureAgent = {
         }
 
         // Bước 3: Nếu DataHub không tìm thấy, dùng Search Engine làm phương án dự phòng
-        const top = VDSearchEngine.search(input).find(r =>
+        const top = VDSearchEngine.search(input.trim()).find(r =>
             r.group === 'tinh-hoa' && Number.isFinite(r.score) && r.score >= 800
         );
         if (top) {
@@ -135,7 +136,7 @@ export const LiteratureAgent = {
             
             // 2. Nếu có nội dung chi tiết (từ DataHub), dùng nó để tóm tắt
             if (workInfo.detail && workInfo.detail.content) {
-                const plainText = workInfo.detail.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                const plainText = String(workInfo.detail.content).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
                 if (plainText.length > 50) {
                     summaryText = plainText.substring(0, 300) + '...';
                 }
@@ -161,7 +162,11 @@ export const LiteratureAgent = {
      * @returns {Promise<Object>}
      */
     async search(query) {
-        const results = VDSearchEngine.search(query);
+        if (typeof query !== 'string' || !query.trim()) {
+            return { answer: 'Vui lòng nhập nội dung cần tìm.', source: 'search-engine', meta: [] };
+        }
+
+        const results = VDSearchEngine.search(query.trim());
         if (results.length > 0) {
             const topResults = results.slice(0, 5).map(r => {
                 const idx = APP_DATA.WORKS_DATA.find(w => w.id === r.id) || APP_DATA.AUTHOR_DATA.find(a => a.id === r.id);
@@ -187,13 +192,29 @@ export const LiteratureAgent = {
      * @returns {Promise<Object>}
      */
     async recommend(genre) {
+        if (genre !== undefined && genre !== null && typeof genre !== 'string') {
+            return { answer: 'Thể loại cần gợi ý phải là văn bản.', source: 'local-data', meta: [] };
+        }
+
         let works = Array.isArray(APP_DATA.WORKS_DATA)
-            ? APP_DATA.WORKS_DATA.filter(work => work && work.authorshipStatus !== 'unverified')
+            ? APP_DATA.WORKS_DATA.filter(work =>
+                work && typeof work === 'object'
+                && work.authorshipStatus !== 'unverified'
+                && work.recordType !== 'collection'
+            )
             : [];
-        
-        if (genre) {
-            const q = genre.toLowerCase();
-            works = works.filter(w => (w.the_loai && w.the_loai.join(' ').toLowerCase().includes(q)));
+
+        const normalizedGenre = normalizeRouteText(genre || '');
+        if (normalizedGenre) {
+            works = works.filter(work => {
+                const genres = Array.isArray(work.the_loai)
+                    ? work.the_loai
+                    : (typeof work.the_loai === 'string' ? [work.the_loai] : []);
+                return genres.some(value =>
+                    typeof value === 'string'
+                    && normalizeRouteText(value).includes(normalizedGenre)
+                );
+            });
         }
         
         // Fisher-Yates shuffle (Xáo trộn ngẫu nhiên)
@@ -225,8 +246,17 @@ export const LiteratureAgent = {
      * @returns {Promise<Object>}
      */
     async defineGenre(input) {
+        if (typeof input !== 'string' || !input.trim()) {
+            return { answer: 'Vui lòng nhập tên hoặc ID thể loại cần tra cứu.', source: 'local-data', meta: [] };
+        }
+
+        const query = normalizeRouteText(input);
+        if (!query) {
+            return { answer: 'Vui lòng nhập tên thể loại gồm chữ hoặc số.', source: 'local-data', meta: [] };
+        }
+
         // 1. Thử resolve bằng ID (Nếu input là ID như 'tho-luc-bat')
-        const resolved = await resolveAndFetch(input);
+        const resolved = await resolveAndFetch(input.trim());
         if (resolved && resolved.group === 'the-loai') {
             const caveat = verificationCaveat(resolved.record);
             return {
@@ -239,7 +269,9 @@ export const LiteratureAgent = {
 
         // 2. Nếu không phải ID, tìm theo Tên
         const genres = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
-        const genre = genres.find(g => g.name.toLowerCase().includes(input.toLowerCase()));
+        const genre = genres.find(g =>
+            typeof g?.name === 'string' && normalizeRouteText(g.name).includes(query)
+        );
         
         if (genre) {
             const caveat = verificationCaveat(genre);
