@@ -15,8 +15,26 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
 CHECKS = {
-    "works": ("cam_xuc", "tags", "era", "sourceReferences"),
+    # cam_xuc is intentionally omitted: it is an editorial interpretation, not a factual field.
+    "works": ("tags", "era", "sourceReferences"),
     "authors": ("era", "style", "tags", "sourceReferences"),
+}
+
+NON_APPLICABLE = {
+    "authors": {
+        "era": {"tac-gia-nhieu-tac-gia"},
+        "style": {
+            "tac-gia-dang-tran-con",
+            "tac-gia-hoai-nam-tu",
+            "tac-gia-khong-tu",
+            "tac-gia-lao-tu",
+            "tac-gia-nhieu-tac-gia",
+        },
+    },
+    "works": {
+        # Bibliographic identity not confirmed; no source is fabricated.
+        "sourceReferences": {"tuoi-tho-tho"},
+    },
 }
 
 
@@ -32,11 +50,18 @@ def read_array(path: Path) -> list[dict]:
 
 def report(label: str, rows: list[dict], fields: tuple[str, ...]) -> None:
     print(f"\n{label}: {len(rows)} records")
+    scope = "authors" if label == "Authors" else "works"
     for field in fields:
-        missing = [row.get("id", "<no-id>") for row in rows if not row.get(field)]
+        excluded = NON_APPLICABLE.get(scope, {}).get(field, set())
+        missing = [row.get("id", "<no-id>") for row in rows if not row.get(field) and row.get("id") not in excluded]
+        intentionally_unfilled = [row.get("id", "<no-id>") for row in rows if not row.get(field) and row.get("id") in excluded]
         print(f"  {field}: {len(missing)} missing")
         for record_id in missing:
             print(f"    - {record_id}")
+        if intentionally_unfilled:
+            print(f"  {field}: {len(intentionally_unfilled)} intentionally unfilled (not applicable or not verified)")
+            for record_id in intentionally_unfilled:
+                print(f"    - {record_id}")
 
 
 def main() -> int:
