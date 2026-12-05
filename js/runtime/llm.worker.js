@@ -1,7 +1,6 @@
 /**
  * Browser-local Mộc inference worker.
- * Wllama is pinned to 4.0.0; model weights are fetched from Hugging Face
- * on the first user request and cached by Wllama in browser storage.
+ * Có cơ chế abort: khi nhận yêu cầu mới, dừng ngay yêu cầu cũ.
  */
 const WLLAMA_VERSION = '4.0.0';
 const WLLAMA_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.0.0/esm/index.js';
@@ -28,7 +27,11 @@ const SYSTEM_PROMPT = [
 
 let engine = null;
 let loadingPromise = null;
+
+// Trạng thái generation
 let generating = false;
+let currentGenId = null;
+let shouldAbort = false;
 
 function post(id, type, payload = {}) {
     self.postMessage({ id, type, payload });
@@ -74,7 +77,7 @@ async function loadModel(id) {
     }
 }
 
-async function generate(id, instruction) {
+async function generate(id, instruction, genId) {
     if (typeof instruction !== 'string' || !instruction.trim()) {
         throw Object.assign(
             new TypeError('Yêu cầu tạo văn bản phải là chuỗi không rỗng.'),
@@ -82,10 +85,22 @@ async function generate(id, instruction) {
         );
     }
     if (!engine) throw Object.assign(new Error('Mộc chưa nạp mô hình.'), { code: 'MOC_NOT_READY' });
-    if (generating) throw Object.assign(new Error('Mộc đang xử lý một yêu cầu khác.'), { code: 'MOC_BUSY' });
+
+    // Nếu đang có generation khác chạy, yêu cầu nó dừng ngay
+    if (generating) {
+        shouldAbort = true;
+        // Đợi generation cũ dừng (tối đa 5s)
+        const startWait = Date.now();
+        while (generating && Date.now() - startWait < 5000) {
+            await new Promise(r => setTimeout(r, 30));
+        }
+    }
 
     generating = true;
+    currentGenId = genId;
+    shouldAbort = false;
     let fullText = '';
+
     try {
         const [systemTokens, userTokens] = await Promise.all([
             engine.tokenize(SYSTEM_PROMPT, { parseSpecial: false }),
@@ -97,7 +112,7 @@ async function generate(id, instruction) {
         const inputTokens = systemTokens.length + userTokens.length + chatTemplateReserve;
         if (inputTokens + responseReserve > contextLimit) {
             throw Object.assign(
-                new Error(`Prompt cần khoảng ${inputTokens + responseReserve} token, vượt giới hạn ${contextLimit} token của mô hình. Hãy thu hẹp câu hỏi hoặc lượng dữ liệu tra cứu.`),
+                new Error(`Prompt cần khoảng ${inputTokens + responseReserve} token, vượt giới hạn ${contextLimit} token của mô hình.`),
                 { code: 'MOC_CONTEXT_LIMIT' }
             );
         }
@@ -115,14 +130,27 @@ async function generate(id, instruction) {
         });
 
         for await (const chunk of stream) {
+            // Kiểm tra abort mỗi khi có chunk mới
+            if (shouldAbort || currentGenId !== genId) {
+                throw Object.assign(new Error('Đã hủy do có yêu cầu mới'), { code: 'MOC_CANCELLED' });
+            }
+            
             const piece = chunk?.choices?.[0]?.delta?.content;
             if (typeof piece !== 'string' || !piece) continue;
             fullText += piece;
             post(id, 'token', { piece });
         }
+        
+        // Kiểm tra lần cuối
+        if (shouldAbort || currentGenId !== genId) {
+            throw Object.assign(new Error('Đã hủy do có yêu cầu mới'), { code: 'MOC_CANCELLED' });
+        }
+        
         post(id, 'done', { text: fullText });
     } finally {
         generating = false;
+        currentGenId = null;
+        shouldAbort = false;
     }
 }
 
@@ -130,7 +158,7 @@ self.addEventListener('message', (event) => {
     const message = event.data || {};
     const { id, type } = message;
 
-    // [CƠ CHẾ NGẦM] Lắng nghe nhịp tim từ Client để không bị trình duyệt ngủ đông
+    // Nhịp tim
     if (type === 'keep-alive') {
         self.postMessage({ type: 'pong' });
         return;
@@ -140,13 +168,14 @@ self.addEventListener('message', (event) => {
         && message.payload !== null && !Array.isArray(message.payload)
         ? message.payload
         : {};
+    
     if (!Number.isSafeInteger(id)) return;
 
     const task = type === 'init'
         ? loadModel(id)
         : type === 'generate'
-            ? generate(id, payload.instruction)
-            : Promise.reject(Object.assign(new Error('Loại yêu cầu Mộc không hợp lệ.'), { code: 'MOC_INVALID_REQUEST' }));
+            ? generate(id, payload.instruction, payload.genId)
+            : Promise.reject(Object.assign(new Error('Loại yêu cầu không hợp lệ.'), { code: 'MOC_INVALID_REQUEST' }));
 
     Promise.resolve(task).catch((error) => {
         post(id, 'error', {
