@@ -343,3 +343,16 @@ describe('LiteraryEngine — Idempotence', () => {
         expect(FIXTURES.lucBat).toBe(original);
     });
 });
+
+
+describe('LiteraryEngine — Source-preserving fallback evidence', () => {
+    it('keeps a fallback core-line excerpt verbatim when all source lines exceed the preferred length', () => {
+        const sourceLine = 'Trong buổi chiều rất dài, người lữ khách chậm rãi đi qua cánh đồng rộng lớn.';
+        const ctx = LiteraryEngine.analyzeContext(sourceLine);
+
+        expect(ctx.isValid).toBe(true);
+        expect(sourceLine).toContain(ctx.coreLine);
+        expect(ctx.coreLine.endsWith('...')).toBe(false);
+        expect(ctx.coreLine.length).toBeLessThanOrEqual(45);
+    });
+});
