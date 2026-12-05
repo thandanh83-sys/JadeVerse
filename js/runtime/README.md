@@ -1,0 +1,32 @@
+# Mộc — browser-local inference runtime
+
+Mộc uses one pretrained GGUF model through the official Wllama WebAssembly runtime.
+
+## Pinned components
+
+- Engine: \`@wllama/wllama@4.0.0\`, loaded as an ES module from jsDelivr. Upstream license: MIT.
+- Model: \`Qwen/Qwen2.5-0.5B-Instruct-GGUF\`
+- Model file: \`qwen2.5-0.5b-instruct-q4_k_m.gguf\`
+- Model file size reported by Hugging Face: 491,400,032 bytes (about 491 MB).
+- Model repository license tag: Apache-2.0.
+
+## Runtime behavior
+
+1. The page does not create a Worker or download model weights during startup.
+2. Clicking **Một Bài Thơ Cho Hôm Nay** dynamically imports the small client module.
+3. The client creates a module Worker. Only then does the Worker import Wllama and load the model.
+4. Wllama downloads the GGUF from Hugging Face and caches model data in browser storage (\`allowOffline: true\`).
+5. Generation uses Wllama's OpenAI-compatible \`createChatCompletion()\` streaming API. The response is sent to the existing quote elements using \`textContent\`.
+
+No inference API, API key, Python process or server-side model is used. Model inference runs on the visitor's device. The first use requires an internet connection and about 491 MB of model transfer unless the model is already cached. The Wllama package and WASM binary are pinned to jsDelivr 4.0.0 and are fetched when the Worker starts.
+
+## Git and storage policy
+
+The GGUF weight file is intentionally **not committed** to this repository. A nearly 500 MB model would make normal source checkout, history and deployment unnecessarily large. The browser fetches it from the official Hugging Face model repository and lets Wllama manage its local cache. \`assets/models/README.md\` records this choice.
+
+## Device and browser notes
+
+- Use the site over HTTPS (GitHub Pages) or localhost; \`file://\` is not supported.
+- Wllama uses WebGPU when available and a WebAssembly CPU path otherwise.
+- GitHub Pages does not provide custom COOP/COEP headers, so cross-origin-isolated multi-thread mode must not be assumed. This small model is configured with a 2,048-token context to reduce memory use.
+- Performance and availability vary by browser, device memory, GPU support and available storage. The 0.5B model is a lightweight starting point, not a guarantee of expert-level literary reasoning.

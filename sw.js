@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — SERVICE WORKER
  * Vị trí: sw.js
- * Version: 1.0.3 (Hero button palette and cache refresh)
+ * Version: 1.1.0 (Browser-local Mộc inference runtime)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -13,7 +13,7 @@
  *    - Bổ sung sẵn các file cấu hình cho Runtime LLM (wllama/WebLLM).
  *
  * 2. TỰ ĐỘNG DỌN DẸP (Auto-Cleanup):
- *    - Khi activate, tự động xóa sạch mọi cache cũ không thuộc v1.0.0.
+ *    - Khi activate, tự động xóa sạch mọi cache cũ không thuộc phiên bản hiện tại.
  *    - Đảm bảo không bao giờ bị kẹt file JS/CSS cũ.
  *
  * 3. FAIL-SAFE (Chống sập):
@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.0.3';
+const CACHE_VERSION = 'v1.1.0';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;

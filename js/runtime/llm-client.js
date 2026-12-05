@@ -1,0 +1,144 @@
+/**
+ * Lazy client for the browser-local Mộc model.
+ * The Worker (and therefore Wllama, WASM and model download) starts only
+ * when the user explicitly requests a generated response.
+ */
+export class MocAI {
+    constructor({ WorkerClass = globalThis.Worker, workerUrl = new URL('./llm.worker.js', import.meta.url) } = {}) {
+        if (typeof WorkerClass !== 'function') {
+            throw new Error('Trình duyệt này không hỗ trợ Web Worker.');
+        }
+        this.WorkerClass = WorkerClass;
+        this.workerUrl = workerUrl;
+        this.worker = null;
+        this.ready = false;
+        this._nextId = 1;
+        this._pending = new Map();
+        this._initPromise = null;
+    }
+
+    init(onProgress) {
+        if (this.ready) return Promise.resolve(true);
+        if (this._initPromise) return this._initPromise;
+
+        try {
+            this.worker = new this.WorkerClass(this.workerUrl, {
+                type: 'module',
+                name: 'van-hien-moc'
+            });
+        } catch (error) {
+            return Promise.reject(error);
+        }
+
+        this.worker.onmessage = (event) => this._handleMessage(event.data);
+        this.worker.onerror = (event) => {
+            const error = new Error(event?.message || 'Mộc Worker gặp lỗi.');
+            this._failWorker(error);
+        };
+        this.worker.onmessageerror = () => {
+            this._failWorker(new Error('Không đọc được dữ liệu phản hồi từ Mộc Worker.'));
+        };
+
+        const promise = this._request('init', {}, { onProgress })
+            .then(() => {
+                this.ready = true;
+                return true;
+            })
+            .catch((error) => {
+                this.ready = false;
+                this.worker?.terminate();
+                this.worker = null;
+                throw error;
+            })
+            .finally(() => {
+                if (this._initPromise === promise) this._initPromise = null;
+            });
+
+        this._initPromise = promise;
+        return promise;
+    }
+
+    generate(instruction, onToken) {
+        if (!this.ready || !this.worker) {
+            return Promise.reject(Object.assign(
+                new Error('Mộc chưa sẵn sàng. Hãy khởi tạo mô hình trước.'),
+                { code: 'MOC_NOT_READY' }
+            ));
+        }
+        if (typeof instruction !== 'string' || !instruction.trim() || instruction.length > 12000) {
+            return Promise.reject(new TypeError('Yêu cầu sáng tác không hợp lệ.'));
+        }
+        return this._request('generate', { instruction: instruction.trim() }, { onToken });
+    }
+
+    _request(type, payload, callbacks = {}) {
+        if (!this.worker) return Promise.reject(new Error('Mộc Worker chưa được tạo.'));
+        const id = this._nextId++;
+        return new Promise((resolve, reject) => {
+            this._pending.set(id, {
+                resolve,
+                reject,
+                onProgress: callbacks.onProgress,
+                onToken: callbacks.onToken
+            });
+            try {
+                this.worker.postMessage({ id, type, payload });
+            } catch (error) {
+                this._pending.delete(id);
+                reject(error);
+            }
+        });
+    }
+
+    _handleMessage(message) {
+        const { id, type, payload = {} } = message || {};
+        const pending = this._pending.get(id);
+        if (!pending) return;
+
+        if (type === 'progress') {
+            try { pending.onProgress?.(payload); } catch (error) {
+                console.warn('[MỘC] Progress callback failed:', error);
+            }
+            return;
+        }
+
+        if (type === 'token') {
+            try { pending.onToken?.(payload.piece || ''); } catch (error) {
+                this._pending.delete(id);
+                pending.reject(error);
+            }
+            return;
+        }
+
+        this._pending.delete(id);
+        if (type === 'ready') {
+            pending.resolve(true);
+        } else if (type === 'done') {
+            pending.resolve(typeof payload.text === 'string' ? payload.text : '');
+        } else if (type === 'error') {
+            pending.reject(Object.assign(
+                new Error(payload.message || 'Mộc gặp lỗi khi xử lý.'),
+                { code: payload.code || 'MOC_RUNTIME_ERROR' }
+            ));
+        }
+    }
+
+    _failWorker(error) {
+        this.ready = false;
+        for (const pending of this._pending.values()) pending.reject(error);
+        this._pending.clear();
+        this.worker?.terminate();
+        this.worker = null;
+        this._initPromise = null;
+    }
+
+    dispose() {
+        const error = new Error('Mộc đã được đóng.');
+        for (const pending of this._pending.values()) pending.reject(error);
+        this._pending.clear();
+        this.worker?.terminate();
+        this.worker = null;
+        this.ready = false;
+        this._initPromise = null;
+    }
+}

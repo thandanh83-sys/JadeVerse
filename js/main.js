@@ -819,8 +819,59 @@ window.clearSearch = function (inputId = 'encyclopedia-search', btnId = 'clear-s
 // 11. KHỞI CHẠY (BOOTSTRAP) VÀ GẮN SỰ KIỆN
 // =====================================================================
 document.addEventListener('DOMContentLoaded', async () => {
-    // 11.1. Sự kiện Bói Thơ
+    // 11.1. Bói thơ cổ điển và sáng tác mới bằng Mộc
     document.getElementById('draw-literary-fate-btn')?.addEventListener('click', randomPoem);
+
+    const dailyPoemButton = document.getElementById('btn-daily-poem');
+    let dailyPoemRuntime = null;
+
+    dailyPoemButton?.addEventListener('click', async () => {
+        const quoteContainer = document.getElementById('quote-text');
+        const authorContainer = document.getElementById('quote-author');
+        if (!quoteContainer || !authorContainer || dailyPoemButton.disabled) return;
+
+        dailyPoemButton.disabled = true;
+        dailyPoemButton.setAttribute('aria-busy', 'true');
+        authorContainer.textContent = '';
+        quoteContainer.textContent = 'Đang đánh thức Mộc... Lần đầu cần tải mô hình khoảng 491 MB.';
+
+        try {
+            if (!dailyPoemRuntime) {
+                const { MocAI } = await import('./runtime/llm-client.js');
+                dailyPoemRuntime = new MocAI();
+            }
+
+            await dailyPoemRuntime.init(({ loaded, total }) => {
+                if (Number.isFinite(total) && total > 0 && Number.isFinite(loaded)) {
+                    const percent = Math.min(100, Math.round((loaded / total) * 100));
+                    quoteContainer.textContent = \`Đang tải bộ não Mộc... \${percent}%\`;
+                } else {
+                    quoteContainer.textContent = 'Đang tải bộ não Mộc...';
+                }
+            });
+
+            quoteContainer.textContent = 'Mộc đang sáng tác...';
+            let generatedText = '';
+            await dailyPoemRuntime.generate(
+                'Hãy sáng tác một bài thơ nguyên tác bằng tiếng Việt gồm đúng bốn câu, chủ đề tĩnh tại và vẻ đẹp đời thường. Dùng ngôn ngữ tự nhiên, hình ảnh gợi cảm và nhịp điệu hài hòa. Không mô phỏng hay trích dẫn tác phẩm có sẵn. Không nhận là tác giả có thật. Chỉ xuất bài thơ, không giải thích.',
+                (piece) => {
+                    generatedText += piece;
+                    quoteContainer.textContent = generatedText;
+                }
+            );
+
+            if (!generatedText.trim()) throw new Error('Mộc không tạo được nội dung.');
+            quoteContainer.textContent = generatedText.trim();
+            authorContainer.textContent = 'Mộc · Sáng tác mới';
+        } catch (error) {
+            console.error('[MỘC] Không thể hoàn tất sáng tác:', error);
+            quoteContainer.textContent = 'Mộc chưa thể tải mô hình hoặc hoàn tất sáng tác. Hãy kiểm tra kết nối rồi thử lại.';
+            authorContainer.textContent = '';
+        } finally {
+            dailyPoemButton.disabled = false;
+            dailyPoemButton.removeAttribute('aria-busy');
+        }
+    });
     document.getElementById('fate-close-btn')?.addEventListener('click', () => {
         const o = document.getElementById('fate-modal-overlay');
         o.classList.remove('show');

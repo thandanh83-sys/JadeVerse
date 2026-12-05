@@ -170,6 +170,8 @@ jobs:
 
       - name: Test local assistant loop
         run: node --test tests/assistant-runtime.test.mjs
+      - name: Test browser-local Mộc runtime
+        run: node --test tests/moc-browser-runtime.test.mjs
       - name: Test author-to-work routing and retrieval
         run: node --experimental-default-type=module --test tests/author-work-routing.test.mjs
       - name: Test production author-work data and navigation
