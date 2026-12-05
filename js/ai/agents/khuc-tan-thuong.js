@@ -264,10 +264,29 @@ export const KhucTanThuongAgent = {
             const cleaned = sentences
                 .filter(s => !judgmentalWords.some(w => s.toLowerCase().includes(w)))
                 .join(' ');
+            const normalizedOriginal = normalizeEvidenceText(originalText);
+            const remainingQuotes = [...cleaned.matchAll(/\*\*([^*]+)\*\*|"([^"]{3,})"/g)];
+            const hasVerifiedRemainingQuote = remainingQuotes.some(match => {
+                const quote = normalizeEvidenceQuote(match[1] || match[2]);
+                return quote && normalizedOriginal.includes(quote);
+            });
+            if (hasVerifiedRemainingQuote) {
+                return { valid: true, commentary: cleaned, reason: 'judgmental_removed' };
+            }
+
+            const normalizedCoreLine = normalizeEvidenceQuote(coreLine);
+            if (normalizedOriginal && normalizedCoreLine && normalizedOriginal.includes(normalizedCoreLine)) {
+                return {
+                    valid: true,
+                    commentary: cleaned + ' Câu thơ **"' + escapeHTML(coreLine) + '"** đã chạm vào ta.',
+                    reason: 'quote_reinserted_after_filter'
+                };
+            }
+
             return {
-                valid: cleaned.length > 20,
-                commentary: cleaned,
-                reason: 'judgmental_removed'
+                valid: false,
+                commentary: 'Ta chưa thể giữ lại dẫn chứng đã xác minh sau khi lọc nội dung không phù hợp. Mời Bạn kiểm tra lại văn bản.',
+                reason: 'evidence_removed_with_judgment'
             };
         }
 
