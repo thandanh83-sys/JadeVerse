@@ -201,7 +201,7 @@ export const KnowledgeAgent = {
             return { answer: `Không tìm thấy tác giả "${input}".`, source: 'knowledge', meta: [] };
         }
 
-        const authorName = meta.data.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
+        const authorName = authorDisplayName(meta.data, input);
         const linkedWorks = DataHub.getWorksByAuthor(authorId);
         let detail = {};
         try {
