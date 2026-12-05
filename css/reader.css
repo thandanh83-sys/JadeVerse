@@ -202,6 +202,18 @@
 .accordion-content h4 { font-family: var(--font-body); color: var(--accent-text); margin: 20px 0 10px; font-size: 1rem; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid rgba(139, 184, 168, 0.2); padding-bottom: 5px; text-align: left; text-transform: uppercase; }
 .accordion-content ul, .accordion-content ol { padding-left: 20px; margin-bottom: 15px; }
 .accordion-content li { margin-bottom: 6px; }
+
+.record-metadata { margin: 24px 0 8px; padding: 18px; border: 1px solid var(--border-color); border-radius: 12px; background: rgba(139,184,168,0.045); text-align: left; }
+.record-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 20px; margin: 0; }
+.record-meta-item { min-width: 0; }
+.record-meta-item dt, .record-meta-heading { margin: 0 0 5px; color: var(--text-muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.record-meta-item dd { margin: 0; color: var(--text-main); font-size: 0.9rem; line-height: 1.55; overflow-wrap: anywhere; }
+.record-meta-sources { margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(139,184,168,0.3); }
+.record-meta-sources ul { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+.record-meta-sources li { margin: 0; }
+.record-meta-sources a { color: var(--accent-text); font-size: 0.78rem; text-decoration: underline; text-decoration-color: rgba(139,184,168,0.45); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.record-meta-sources a:hover { color: var(--accent-hover); }
+
 .accordion-content blockquote { font-family: var(--font-body); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding: 15px; font-style: italic; margin: 20px 0; background: rgba(139, 184, 168, 0.05); text-align: center; font-size: 1.2rem; border-radius: 8px; }
 
 /* =====================================================================
