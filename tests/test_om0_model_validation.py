@@ -8,7 +8,6 @@ from runtime.model.om0_model import ByteTokenizer, ModelConfig
 
 class ModelConfigValidationTests(unittest.TestCase):
     def test_default_and_rope_gqa_configs_are_valid(self):
-        self.assertIs(ModelConfig().validate(), None) if False else None
         self.assertEqual(ModelConfig().validate().vocab_size, ByteTokenizer.VOCAB_SIZE)
         config = ModelConfig(
             max_seq_len=128,
