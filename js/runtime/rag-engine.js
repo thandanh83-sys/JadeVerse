@@ -255,7 +255,8 @@ export class RagEngine {
         onProgress,
         onToken,
         retrievalQuery = '',
-        conversationContext = ''
+        conversationContext = '',
+        resolveConversationContext
     } = {}) {
         const text = String(question ?? '').trim();
         if (!text) return { answer: 'Hãy nhập câu hỏi trước khi tra cứu.', source: 'moc-rag-empty', meta: [] };
@@ -263,6 +264,11 @@ export class RagEngine {
         this._askActive = true;
         let meta = [];
         try {
+            if (typeof resolveConversationContext === 'function') {
+                const resolvedContext = resolveConversationContext() || {};
+                retrievalQuery = resolvedContext.retrievalQuery || retrievalQuery;
+                conversationContext = resolvedContext.conversationContext || conversationContext;
+            }
             onProgress?.({ stage: 'retrieval', message: 'Mộc đang tra cứu kho dữ liệu Văn Hiến...' });
             const retrieved = await this.retrieve(text, { queryHint: retrievalQuery });
             const records = retrieved.records;
