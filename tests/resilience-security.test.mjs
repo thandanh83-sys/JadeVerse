@@ -1013,3 +1013,83 @@ test("poetics special detector matches complete concepts, not common isolated wo
   assert.equal(detect("dinh nghia luc bat"), "define-term");
   assert.equal(detect(null), null);
 });
+
+
+test("VDBus request handlers receive request context and destroy settles pending requests", async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "BroadcastChannel");
+  class FakeBroadcastChannel {
+    static instances = [];
+    constructor(name) {
+      this.name = name;
+      this.sent = [];
+      this.onmessage = null;
+      this.closed = false;
+      FakeBroadcastChannel.instances.push(this);
+    }
+    postMessage(message) { this.sent.push(message); }
+    receive(message) { this.onmessage?.({ data: message }); }
+    close() { this.closed = true; }
+  }
+
+  try {
+    Object.defineProperty(globalThis, "BroadcastChannel", {
+      configurable: true,
+      writable: true,
+      value: FakeBroadcastChannel
+    });
+
+    const { VDBus, MESSAGE_TYPES } = await import("../js/network/bus.js?request-context-regression");
+    const channel = FakeBroadcastChannel.instances[0];
+    assert.ok(channel);
+    assert.equal(VDBus.isActive, true);
+
+    let receivedContext = null;
+    const unsubscribe = VDBus.subscribe("ECHO", (data, from, context) => {
+      receivedContext = { data, from, context };
+      context.respond({ echoed: data.value });
+    });
+
+    channel.receive({
+      type: "ECHO",
+      data: { value: "van-hien" },
+      from: "peer-node",
+      to: VDBus.nodeId,
+      requestId: "peer-request-1"
+    });
+
+    assert.equal(receivedContext.from, "peer-node");
+    assert.equal(receivedContext.context.requestId, "peer-request-1");
+    assert.equal(receivedContext.context.isRequest, true);
+    assert.deepEqual(channel.sent.at(-1), {
+      type: "response",
+      data: { echoed: "van-hien" },
+      from: VDBus.nodeId,
+      to: "peer-node",
+      requestId: "peer-request-1",
+      isResponse: true
+    });
+
+    channel.receive({
+      type: MESSAGE_TYPES.PING,
+      data: {},
+      from: "peer-node",
+      to: VDBus.nodeId,
+      requestId: "peer-ping-1"
+    });
+    assert.equal(channel.sent.at(-1).isResponse, true);
+    assert.equal(channel.sent.at(-1).requestId, "peer-ping-1");
+    assert.equal(channel.sent.at(-1).to, "peer-node");
+
+    const pending = VDBus.request("WAIT", {}, "peer-node", 10000);
+    assert.equal(VDBus.debug().pendingRequests, 1);
+    VDBus.destroy();
+    assert.equal(await pending, null);
+    assert.equal(VDBus.isActive, false);
+    assert.equal(VDBus.debug().pendingRequests, 0);
+    assert.equal(channel.closed, true);
+    unsubscribe();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "BroadcastChannel", previous);
+    else delete globalThis.BroadcastChannel;
+  }
+});
