@@ -477,9 +477,8 @@
     "title": "Chân Dung Tác Giả: Lưu An (Hoài Nam Vương)",
     "nationality": "Trung Quốc",
     "sourceReferences": [
-      "https://www.cambridge.org/core/journals/early-china/article/abs/study-of-yao-lue-a-sumary-of-the-essentials-the-huainanzi-from-the-point-of-view-of-the-postface/AC3513083FE6783A037A2D98CA93AE02",
-      "https://digitalhumanities.hkust.edu.hk/a-hyperlinked-edition-of-the-huainanzi/",
-      "https://www.tandfonline.com/doi/full/10.1080/02549948.2016.1259836"
+      "https://www.britannica.com/topic/Huainanzi",
+      "https://plato.stanford.edu/entries/daoism/"
     ],
     "era": "TÂY HÁN (THẾ KỶ II TCN)",
     "style": [
@@ -518,7 +517,7 @@
   {
     "id": "tac-gia-homer",
     "title": "Chân Dung Tác Giả: Homer",
-    "era": "KHOẢNG THẾ KỶ VIII–VII TCN (niên đại và tác giả còn tranh luận)",
+    "era": "HY LẠP CỔ ĐẠI (NIÊN ĐẠI HOMER CHƯA XÁC ĐỊNH; THƯỜNG ƯỚC ĐOÁN THẾ KỶ VIII–VII TCN)",
     "nationality": "Hy Lạp",
     "style": [
       "sử dụng nhịp dactylic hexameter đặc trưng của sử thi Hy Lạp",
@@ -533,7 +532,8 @@
       "thành thị"
     ],
     "sourceReferences": [
-      "https://academic.oup.com/reference/62365/reference-article-abstract/554615572"
+      "https://academic.oup.com/reference/62365/reference-article-abstract/554615572",
+      "https://www.cambridge.org/core/books/abs/cambridge-companion-to-homer/homeric-question/EBCC00C36D9FB778900190C7B8D7BA2E"
     ]
   },
   {
@@ -591,7 +591,8 @@
       "luân lý"
     ],
     "sourceReferences": [
-      "https://plato.stanford.edu/entries/Confucius/"
+      "https://plato.stanford.edu/archives/spr2024/entries/confucius/",
+      "https://www.britannica.com/biography/Confucius"
     ],
     "era": "XUÂN THU (THẾ KỶ VI–V TCN)",
     "style": [
@@ -654,14 +655,15 @@
       "lịch sử"
     ],
     "sourceReferences": [
-      "https://www.ucpress.edu/book/9780520225039/three-kingdoms"
+      "https://uw.manifoldapp.org/read/the-scholar-and-the-state-fiction-as-political-discourse-in-late-imperial-china-a1419098-d7a3-4ac1-b2ae-84a90423e4cf/section/b3e11c4a-05ea-47a2-85be-e76ab1dc5d6a",
+      "https://www.britannica.com/biography/Luo-Guanzhong"
     ],
-    "era": "CUỐI NGUYÊN – ĐẦU MINH (THẾ KỶ XIV; NIÊN ĐẠI CÒN TRANH LUẬN)"
+    "era": "CUỐI NGUYÊN – ĐẦU MINH (THẾ KỶ XIV; NIÊN ĐẠI TIỂU SỬ CÒN TRANH LUẬN)"
   },
   {
     "id": "tac-gia-lao-tu",
     "title": "Chân Dung Tác Giả: Lão Tử",
-    "era": "TRUYỀN THỐNG ĐẶT VÀO THẾ KỶ VI TCN; NIÊN ĐẠI CHƯA XÁC ĐỊNH",
+    "era": "TRUYỀN THỐNG GẮN VỚI THẾ KỶ VI TCN; VĂN BẢN HÌNH THÀNH QUA NHIỀU GIAI ĐOẠN",
     "nationality": "Trung Quốc",
     "tags": [
       "Đạo gia",
@@ -670,7 +672,8 @@
       "tư tưởng cổ đại"
     ],
     "sourceReferences": [
-      "https://plato.stanford.edu/entries/laozi/"
+      "https://plato.stanford.edu/entries/laozi/",
+      "https://plato.stanford.edu/archives/fall2024/entries/daoism-religion/"
     ],
     "style": [
       "Không áp dụng: hồ sơ thuộc nhân vật tư tưởng hoặc mục từ tập thể, không có phong cách sáng tác cá nhân để xác định."
@@ -910,10 +913,10 @@
       "tôn giáo"
     ],
     "sourceReferences": [
-      "https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf",
-      "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf"
+      "https://www.nlb.gov.sg/main/about-us/press-room-and-publications/media-releases/2025/-/media/1D48ACCB11944ACC92054DCA9916B377.ashx",
+      "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf#page=41"
     ],
-    "era": "NHÀ MINH (THẾ KỶ XVI; NIÊN ĐẠI TIỂU SỬ CÒN TRANH LUẬN)"
+    "era": "NHÀ MINH (THẾ KỶ XVI; NIÊN ĐẠI TIỂU SỬ VÀ TÁC QUYỀN CÒN TRANH LUẬN)"
   },
   {
     "id": "tac-gia-nguyen-binh",
