@@ -82,7 +82,8 @@
     "./data/manifests/node-the-loai.json",
     "./data/manifests/node-tinh-hoa.json",
     "./data/manifests/node-triet-thuyet.json",
-    "./data/manifests/static-assets.json"
+    "./data/manifests/static-assets.json",
+    "./data/manifests/system-map.json"
   ],
   "assets": [
     "./assets/apple-touch-icon.png",
