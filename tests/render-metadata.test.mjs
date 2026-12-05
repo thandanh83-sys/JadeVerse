@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors, findRelatedWorks, findEncyclopediaItem, renderCopyButton, renderSkeleton, renderContemplativeQuestions, romanToInt, sortEncyData } from "../js/render.js";
+import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors, findRelatedWorks, findEncyclopediaItem, renderCopyButton, renderSkeleton, renderContemplativeQuestions, romanToInt, sortEncyData, renderPagination, changePage } from "../js/render.js";
 import { DataHub } from "../js/network/data-hub.js";
+import { STATE } from "../js/config.js";
 
 test("RENDER — author profile exposes era, nationality, style, tags and sources safely", () => {
   const html = renderRecordMetadata({
@@ -188,5 +189,45 @@ test("RENDER — related records reject malformed authors, works and mismatched 
   } finally {
     DataHub.getGraph = previousGraph;
     DataHub.getMetadata = previousMetadata;
+  }
+});
+
+
+test("PAGINATION — only allowlisted targets reach inline handlers", () => {
+  const previousDocument = globalThis.document;
+  const previousPage = STATE.currentPage;
+  const calls = [];
+  const pagination = {
+    innerHTML: "initial",
+    replaceChildren() { calls.push("clear"); this.innerHTML = ""; }
+  };
+  globalThis.document = {
+    getElementById(id) {
+      return id === "pagination-container" ? pagination : null;
+    }
+  };
+
+  try {
+    const attackId = "pagination-container');alert(1);//";
+    const attackType = "heritage');alert(2);//";
+    renderPagination(4, attackId, attackType);
+
+    assert.ok(pagination.innerHTML.includes("window.changePage"));
+    assert.ok(pagination.innerHTML.includes("'pagination-container', 'heritage'"));
+    assert.ok(!pagination.innerHTML.includes(attackId));
+    assert.ok(!pagination.innerHTML.includes(attackType));
+
+    renderPagination("4);alert(1)//", "pagination-container", "heritage");
+    assert.ok(calls.includes("clear"));
+
+    const before = STATE.currentPage;
+    changePage(0, "pagination-container", "heritage");
+    changePage("NaN", "pagination-container", "heritage");
+    changePage(1, "x');alert(1)//", "unknown");
+    assert.equal(STATE.currentPage, before);
+  } finally {
+    STATE.currentPage = previousPage;
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
   }
 });
