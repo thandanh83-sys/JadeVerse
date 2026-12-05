@@ -135,6 +135,29 @@ test("MasterAI resolves a Vietnamese follow-up using the previous turn's entity"
   }
 });
 
+test("MemoryEngine resolves common Vietnamese follow-up references", () => {
+  const restoreStorage = installStorage();
+  try {
+    MemoryEngine.saveTurn("Truyện Kiều", {
+      answer: "Đã tra cứu Truyện Kiều.",
+      source: "test",
+      meta: [work]
+    });
+
+    for (const query of [
+      "Tác phẩm đó của ai?",
+      "Bài thơ ấy thuộc thể loại nào?",
+      "Nội dung vừa nêu có ý nghĩa gì?",
+      "Tác giả nói trên là ai?"
+    ]) {
+      const context = MemoryEngine.resolveContext(query);
+      assert.equal(context?.targetEntity, "truyen-kieu", "follow-up not resolved: " + query);
+    }
+  } finally {
+    restoreStorage();
+  }
+});
+
 test("DialogueEngine reads the previous turn and does not persist the current turn twice", () => {
   installFixture();
   const restoreStorage = installStorage();
