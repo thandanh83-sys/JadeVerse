@@ -106,14 +106,17 @@ def build_map() -> dict:
         rel = path.relative_to(ROOT).as_posix()
         fid = file_id(rel)
         raw = path.read_bytes()
+        is_revision_manifest = rel == "data/manifests/data-version.json"
         entry = {
             "id": fid,
             "path": "./" + rel,
             "category": category_for(path),
             "format": path.suffix.lstrip(".").lower() or "binary",
             "bytes": len(raw),
-            "sha256": hashlib.sha256(raw).hexdigest(),
+            "sha256": None if is_revision_manifest else hashlib.sha256(raw).hexdigest(),
         }
+        if is_revision_manifest:
+            entry["hashNote"] = "Content hash omitted to avoid a cycle: data-version.json tracks system-map.json, while this map inventories data-version.json."
         if path.suffix.lower() == ".json":
             value = load_json(path)
             parsed[rel] = value
@@ -197,10 +200,17 @@ def build_map() -> dict:
         if target:
             add_edge(source, target, "authored-by", "author")
         elif author:
-            unresolved.append({
-                "type": "unresolved-author-name", "record": source,
-                "value": str(author)
-            })
+            attribution = norm(author)
+            if attribution in {norm("Dân gian"), norm("Dân gian Ê-đê"), norm("Khuyết danh"), norm("Nhiều tác giả")}:
+                unresolved.append({
+                    "type": "collective-or-anonymous-attribution", "record": source,
+                    "value": str(author), "resolution": "Intentional non-individual attribution; no individual author edge is created."
+                })
+            else:
+                unresolved.append({
+                    "type": "unresolved-author-name", "record": source,
+                    "value": str(author)
+                })
 
     # Genre relations are ID-based and must remain explicit.
     genre_rows = parsed.get("data/data-tu-dien-the-loai.json", [])
@@ -314,7 +324,7 @@ def build_map() -> dict:
             target_path = item.removeprefix("./")
             if target_path in file_by_path:
                 add_edge(file_id("data/manifests/data-version.json"), file_id(target_path), "tracks-revision-of", "files")
-            else:
+            elif target_path != "data/manifests/system-map.json":
                 unresolved.append({"type": "missing-versioned-file", "value": item})
 
     # Keep graph output deterministic and easy to diff.
