@@ -10,7 +10,9 @@
       "truyen-kieu",
       "luc-van-tien",
       "ca-dao-than-than"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "tho-duong-luat",
@@ -28,7 +30,9 @@
     ],
     "relatedTheory": [
       "quyen-iv"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "tho-tu-do",
@@ -45,7 +49,9 @@
     ],
     "relatedTheory": [
       "quyen-iv"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "tho-moi",
@@ -62,7 +68,9 @@
     ],
     "relatedTheory": [
       "quyen-ix"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "truyen-tho-nom",
@@ -77,7 +85,9 @@
     ],
     "relatedTheory": [
       "quyen-iv"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "ngam-khuc",
@@ -89,7 +99,9 @@
     "related": [
       "chinh-phu-ngam-khuc",
       "cung-oan-ngam-khuc"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "truyen-ngan",
@@ -107,7 +119,9 @@
     ],
     "relatedTheory": [
       "quyen-iv"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "tieu-thuyet",
@@ -121,7 +135,9 @@
       "tat-den",
       "toi-ac-va-hinh-phat",
       "chien-tranh-va-hoa-binh"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "truyen-chuong-hoi",
@@ -134,7 +150,9 @@
       "tam-quoc-dien-nghia",
       "tay-du-ky",
       "hong-lau"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "cao-hich",
@@ -149,19 +167,23 @@
     ],
     "relatedTheory": [
       "quyen-iv"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "but-ky",
     "name": "Bút Ký",
-    "name_en": "Essay",
+    "name_en": "Literary Nonfiction",
     "parent": "ky-khao-cuu",
     "classification": "the-loai-ky",
     "description": "Thể ký ghi chép những sự việc, con người có thật nhưng giàu chất trữ tình. Thể hiện cái tôi cá nhân tinh tế và những rung cảm sâu sắc trước vẻ đẹp của cuộc sống.",
     "related": [
       "ai-da-dat-ten-cho-dong-song",
       "nguoi-lai-do-song-da"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "hoi-ky",
@@ -172,7 +194,9 @@
     "description": "Tác phẩm tự sự ghi lại những sự kiện có thật trong quá khứ của chính tác giả. Mang tính xác thực cao, thường chứa đựng những chiêm nghiệm nhân sinh.",
     "related": [
       "nhung-ngay-tho-au"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "truyen-thuyet",
@@ -186,7 +210,9 @@
       "son-tinh-thuy-tinh",
       "su-tich-dua-hau",
       "con-rong-chau-tien"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "co-tich",
@@ -200,7 +226,9 @@
       "thach-sanh",
       "cay-tre-tram-dot",
       "truyen-cay-khe"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "ngu-ngon",
@@ -212,7 +240,9 @@
     "related": [
       "ech-ngoi-day-gieng",
       "thay-boi-xem-voi"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "ca-dao-tuc-ngu",
@@ -225,7 +255,9 @@
       "ca-dao-than-than",
       "ca-dao-tinh-yeu",
       "tuc-ngu-ve-thien-nhien"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "bi-kich",
@@ -237,7 +269,9 @@
     "related": [
       "hamlet",
       "vu-nhu-to"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "tho-sonnet",
@@ -249,7 +283,9 @@
     "related": [],
     "relatedAuthors": [
       "tac-gia-william-shakespeare"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "tho-haiku",
@@ -261,7 +297,9 @@
     "related": [],
     "relatedAuthors": [
       "tac-gia-matsuo-basho"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "truyen-vua",
@@ -272,7 +310,9 @@
     "description": "Hình thức tự sự có dung lượng ở khoảng giữa truyện ngắn và tiểu thuyết, thường tập trung vào một tuyến truyện chính với nhân vật và xung đột được phát triển sâu hơn truyện ngắn.",
     "related": [
       "ong-gia-va-bien-ca"
-    ]
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
   },
   {
     "id": "chieu",
@@ -287,7 +327,9 @@
     "sourceReferences": [
       "https://js.vnu.edu.vn/SSH/article/download/3191/2793",
       "https://hannom.vass.gov.vn/nghien-cuu-van-ban/ve-bai-thien-do-chieu-trong-dai-viet-su-ky-toan-thu-va-cac-tai-lieu-lien-quan-tap-chi-han-nom-so-4-101-2010-tr-21-29-506648"
-    ]
+    ],
+    "verificationStatus": "source-listed-unreviewed",
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ."
   },
   {
     "id": "su-thi",
@@ -302,7 +344,9 @@
     "sourceReferences": [
       "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/p/199",
       "https://www.vanhoahoc.edu.vn/nghien-cuu/van-hoa-viet-nam/van-hoa-cac-dan-toc-thieu-so/686-nguyen-xuan-kinh-qua-trinh-suu-tam-va-nhan-thuc-ly-luan-doi-voi-su-thi-viet-nam.html"
-    ]
+    ],
+    "verificationStatus": "source-listed-unreviewed",
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ."
   },
   {
     "id": "truong-ca",
@@ -319,7 +363,9 @@
       "https://journal.hcmue.edu.vn/index.php/hcmuejos/article/download/1505/1496",
       "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/V%C4%83n-h%E1%BB%8Dc-d%C3%A2n-gian/p/qua-trinh-suu-tam-va-nhan-thuc-ly-luan-doi-voi-su-thi-o-viet-nam-219",
       "https://vanvn.vn/dau-hoi-truong-ca-trong-van-hoc-viet/"
-    ]
+    ],
+    "verificationStatus": "source-listed-unreviewed",
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ."
   },
   {
     "id": "van-te",
@@ -334,6 +380,8 @@
     "sourceReferences": [
       "https://hannom.vass.gov.vn/nghien-cuu-van-ban/mot-so-suy-nghi-ve-van-te-viet-nam-thoi-trung-dai-tap-chi-han-nom-so-5-84-2007-tr-52-58-506159",
       "https://js.vnu.edu.vn/SSH/article/download/3191/2793"
-    ]
+    ],
+    "verificationStatus": "source-listed-unreviewed",
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ."
   }
 ]
