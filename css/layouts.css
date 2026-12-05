@@ -2,7 +2,7 @@
  * ==========================================================
  * NGỌC THANH - LAYOUTS CSS (css/layouts.css)
  * Vị trí: css/layouts.css
- * Version: 3.0.0 (Ngọc Thanh Ultimate Layout)
+ * Version: 3.1.0 (Fix modal dialog layout & close button)
  * ==========================================================
  * CHỨC NĂNG:
  * - Khung xương: Splash, Silk Transition, Navbar, Container.
@@ -136,7 +136,10 @@ dialog::backdrop {
     -webkit-backdrop-filter: blur(8px); 
 }
 
-/* --- Settings Modal (Giao diện mới) --- */
+/* --- Settings Modal (Giao diện mới) ---
+   [FIX BUG #1] Thêm flex-direction: column + align-items: stretch
+   để các con (h2, div) xếp DỌC và chiếm toàn bộ chiều ngang.
+   justify-content: flex-start để nội dung bắt đầu từ trên cùng. */
 #settings-modal { 
     position: relative; width: 90vw; max-width: 480px; max-height: 90vh; 
     overflow-y: auto; background: rgba(255, 255, 255, 0.98); 
@@ -148,21 +151,32 @@ dialog::backdrop {
     padding: 35px 30px; 
     scrollbar-width: thin; 
     animation: dialogFadeIn 0.3s ease forwards; 
+    /* [FIX BUG #1] */
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
 }
 
-/* Nút X đóng */
+/* [FIX BUG #2] Thêm position: absolute, border: none, border-radius: 50%,
+   cursor: pointer, z-index để nút × nằm đúng góc phải trên và bấm được. */
 #btn-close-settings {
+    position: absolute;
     top: 20px;
     right: 20px;
     font-size: 1.5rem;
     color: var(--text-muted);
     background: rgba(0,0,0,0.03);
+    border: none;
+    border-radius: 50%;
     width: 32px;
     height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
     transition: all 0.3s ease;
+    z-index: 10;
+    line-height: 1;
 }
 #btn-close-settings:hover {
     background: rgba(46, 139, 87, 0.1);
@@ -191,8 +205,10 @@ dialog::backdrop {
     display: block;
 }
 
-/* Khối Tủ Sách Offline */
-#settings-modal > div:nth-child(2) > div {
+/* Khối Tủ Sách Offline
+   [FIX BUG #4] Đổi selector từ div:nth-child(2) (không khớp gì)
+   sang div > div:nth-child(2) (khớp div Tủ Sách trong wrapper). */
+#settings-modal > div > div:nth-child(2) {
     background: #fcfdfc;
     border: 1px solid rgba(46, 139, 87, 0.15);
     border-radius: 16px;
@@ -200,7 +216,7 @@ dialog::backdrop {
     box-shadow: inset 0 2px 10px rgba(46, 139, 87, 0.02);
     transition: all 0.3s ease;
 }
-#settings-modal > div:nth-child(2) > div:hover {
+#settings-modal > div > div:nth-child(2):hover {
     box-shadow: 0 8px 25px rgba(46, 139, 87, 0.06);
     border-color: rgba(46, 139, 87, 0.3);
 }
@@ -391,7 +407,10 @@ dialog::backdrop {
     border-color: #c0392b !important;
 }
 
-/* --- Custom Alert/Confirm Modal --- */
+/* --- Custom Alert/Confirm Modal ---
+   [FIX BUG #1] Thêm flex-direction: column + align-items: stretch
+   để h3, p, div (chứa 2 nút) xếp DỌC và full width.
+   justify-content: center để nội dung ngắn vẫn nằm giữa modal. */
 #custom-modal {
     background: #ffffff; 
     border: 1px solid var(--border-color);
@@ -402,6 +421,10 @@ dialog::backdrop {
     padding: 24px; 
     text-align: center;
     animation: dialogFadeIn 0.3s ease forwards;
+    /* [FIX BUG #1] */
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
 }
 
 #custom-modal-title { font-family: var(--font-calligraphy); font-size: 2rem; color: var(--accent-text); margin: 0 0 15px; }
