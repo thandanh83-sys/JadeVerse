@@ -169,8 +169,13 @@ export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', ana
     // -----------------------------------------------------------------
     // BƯỚC 5: Xây dựng cầu nối (bridge text)
     // -----------------------------------------------------------------
-    const bridgeText = `Trong kho tàng văn học, Bạn gặp được tác phẩm "${work.title || 'này'}". `
-                     + `Đây là một cơ duyên. Dưới đây là đôi lời chiêm nghiệm dành riêng cho Bạn hôm nay:`;
+    const workLabel = work.recordType === 'collection' ? 'nhóm chủ đề / tuyển tập' : 'bản ghi tác phẩm';
+    const attributionCaveat = work.authorshipStatus === 'unverified'
+        ? ' Lưu ý: nhan đề và quy thuộc tác giả của bản ghi này chưa được xác minh.'
+        : '';
+    const bridgeText = `Trong kho tàng văn học, Bạn gặp ${workLabel} "${work.title || 'này'}".`
+                     + attributionCaveat
+                     + ` Đây là một cơ duyên. Dưới đây là đôi lời chiêm nghiệm dành riêng cho Bạn hôm nay:`;
 
     // -----------------------------------------------------------------
     // BƯỚC 6: Xây dựng HTML cho phần Nên/Tránh
