@@ -123,7 +123,7 @@ export const HistoryAgent = {
         }
 
         const names = authors.map(author =>
-            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
         );
 
         return {
@@ -163,7 +163,7 @@ export const HistoryAgent = {
         const { group, record } = resolved;
         const isAuthor = group === 'ky-tai';
         const authorName = isAuthor
-            ? String(record.title || record.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+            ? String(record.title || record.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
             : '';
         const linkedWorks = isAuthor ? DataHub.getWorksByAuthor(record.id) : [];
         const eras = new Set();
