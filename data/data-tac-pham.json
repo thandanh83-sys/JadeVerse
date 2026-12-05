@@ -891,11 +891,11 @@
       "tình yêu"
     ],
     "authorshipStatus": "disputed",
-    "attributionNote": "Tập thơ được phát hiện năm 1964 và tư liệu gắn với tên Xuân Hương. Tuy vậy, tác giả đích thực vẫn là vấn đề học thuật còn tranh luận; có nghiên cứu ủng hộ việc quy tập thơ cho Hồ Xuân Hương nhưng không nên coi đó là kết luận tuyệt đối.",
+    "attributionNote": "Tập thơ được phát hiện năm 1964; lời tựa và tư liệu gắn với tên Xuân Hương. Tuy nhiên, tác quyền toàn tập và một số bài cụ thể vẫn được nghiên cứu, tranh luận. Con số 24 bài Hán và 28 bài Nôm là cách thống kê thường được dẫn, không đồng nghĩa mọi văn bản đã có bản phiên âm thống nhất.",
     "sourceReferences": [
-      "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/KhoSachOnline.Com-ho-xuan-huong-tho-va-doi-pdf-3e2a55a6-c877-4f8f-bb26-456f9cc25cce.pdf",
-      "https://scholar.dlu.edu.vn/thuvienso/bitstream/DLU123456789/264576/1/83476-673-189319-1-10-20230912.pdf",
-      "https://hannom.vass.gov.vn/tong-muc-luc/8-vai-y-kien-ve-viec-phien-am-luu-huong-ky-tbhnh-2011-506881"
+      "https://hannom.vass.gov.vn/tong-muc-luc/8-vai-y-kien-ve-viec-phien-am-luu-huong-ky-tbhnh-2011-506881",
+      "https://khoavanhoc-ngonngu.edu.vn/home/index.php?Itemid=153&catid=65%3Ahan-nom&id=4638&lang=en&option=com_content&view=article",
+      "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/KhoSachOnline.Com-ho-xuan-huong-tho-va-doi-pdf-3e2a55a6-c877-4f8f-bb26-456f9cc25cce.pdf#page=38"
     ]
   },
   {
@@ -1595,9 +1595,9 @@
   },
   {
     "id": "tho-che-lan-vien",
-    "title": "Thơ Chế Lan Viên",
+    "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
     "author": "Chế Lan Viên",
-    "desc": "Tuyển tập những vần thơ suy tưởng và triết lý sâu sắc.",
+    "desc": "Mục tuyển chọn các sáng tác của Chế Lan Viên qua nhiều giai đoạn; không mặc nhiên là nhan đề của một ấn bản duy nhất.",
     "loai_hinh": "thi-ca",
     "the_loai": [
       "Thơ hiện đại"
@@ -1611,15 +1611,17 @@
       "nhiệt huyết"
     ],
     "tags": [
-      "tình yêu",
-      "nông thôn",
-      "cách mạng",
-      "lịch sử"
+      "thơ Việt Nam hiện đại",
+      "thơ suy tưởng",
+      "biểu tượng",
+      "Điêu tàn",
+      "văn học cách mạng"
     ],
     "recordType": "collection",
     "sourceReferences": [
       "https://tracuuthuvien.angiang.gov.vn/Item/ItemDetail/108058",
-      "https://opac.hnue.edu.vn/Results.aspx?f=tacgia&v=Ch%E1%BA%BF+Lan+Vi%C3%AAn"
+      "https://opac.hnue.edu.vn/Results.aspx?f=tacgia&v=Ch%E1%BA%BF+Lan+Vi%C3%AAn",
+      "https://dev.tailieu.vn/doc/ve-tap-tho-dieu-tan-cua-che-lan-vien-500788.html"
     ]
   },
   {
@@ -1652,7 +1654,7 @@
   },
   {
     "id": "tho-nguyen-binh-ve-que-huong",
-    "title": "Thơ Nguyễn Bính về quê hương (tuyển chọn theo chủ đề)",
+    "title": "Thơ Nguyễn Bính về quê hương (mục tuyển chọn theo chủ đề)",
     "author": "Nguyễn Bính",
     "desc": "Tuyển tập những bài thơ đậm chất đồng quê, dân dã.",
     "loai_hinh": "thi-ca",
@@ -1665,13 +1667,15 @@
       "trữ tình"
     ],
     "tags": [
-      "tình yêu",
-      "nông thôn",
-      "văn hóa",
-      "gia đình"
+      "thơ Việt Nam hiện đại",
+      "quê hương",
+      "văn hóa làng quê",
+      "phong tục",
+      "thơ lục bát"
     ],
     "recordType": "collection",
     "sourceReferences": [
+      "https://journal.hcmue.edu.vn/index.php/hcmuejos/article/download/90/82/91#page=1",
       "https://www.emiclib.com/Item/SearchAdvanced?AuthorIds=9210&ItemTypeIds=1&KeywordIds=1154"
     ]
   },
@@ -2082,9 +2086,11 @@
     "era": "Không rõ",
     "script": "Truyền miệng",
     "tags": [
-      "nông thôn",
-      "tôn giáo",
-      "gia đình"
+      "tục ngữ",
+      "tri thức dân gian",
+      "thời tiết",
+      "mùa vụ",
+      "nông nghiệp"
     ],
     "recordType": "collection",
     "sourceReferences": [
