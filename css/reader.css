@@ -90,31 +90,45 @@
 
 .btn-hero-primary {
     padding: 14px 32px;
-    background: #4f8069;
-    border: 1px solid #4f8069;
+    background: var(--accent);
+    border: 1px solid var(--accent);
     color: #ffffff;
-    box-shadow: 0 5px 14px rgba(55, 103, 79, 0.14);
+    box-shadow: 0 5px 14px rgba(46, 139, 87, 0.14);
 }
-.btn-hero-primary:hover {
-    background: #3f6f59;
-    border-color: #3f6f59;
+.btn-hero-primary:hover,
+.btn-hero-primary:focus-visible {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
     color: #ffffff;
-    box-shadow: 0 7px 18px rgba(55, 103, 79, 0.18);
+    box-shadow: 0 7px 18px rgba(30, 102, 64, 0.18);
 }
 
-/* Nút phụ dùng nền xanh ngọc sương và viền ngọc trầm, không còn ánh vàng */
+/* Nút phụ: nền trắng ngọc, viền và chữ Ngọc Thanh */
 .btn-hero-secondary {
     padding: 13px 24px;
-    background: #edf4ef;
-    border: 1px solid #a8c1b2;
-    color: #315d49;
-    box-shadow: 0 4px 10px rgba(55, 103, 79, 0.07);
+    background: var(--bg-base);
+    border: 1px solid var(--accent);
+    color: var(--accent-text);
+    box-shadow: 0 4px 10px rgba(46, 139, 87, 0.07);
 }
-.btn-hero-secondary:hover {
-    background: #e2eee6;
-    border-color: #789f89;
-    color: #294f3e;
-    box-shadow: 0 6px 15px rgba(55, 103, 79, 0.12);
+.btn-hero-secondary:hover,
+.btn-hero-secondary:focus-visible {
+    background: rgba(46, 139, 87, 0.10);
+    border-color: var(--accent-hover);
+    color: var(--accent-hover);
+    box-shadow: 0 6px 15px rgba(46, 139, 87, 0.12);
+}
+
+/* iOS Safari: không để trạng thái chạm giữ lại màu mặc định của trình duyệt */
+.btn-hero-primary:active,
+.btn-hero-secondary:active {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #ffffff;
+}
+.btn-hero-primary:focus:not(:focus-visible),
+.btn-hero-secondary:focus:not(:focus-visible) {
+    outline: none;
 }
 .btn-hero-secondary svg { transition: transform 0.6s ease; }
 .btn-hero-secondary:hover svg { transform: rotate(180deg); }
