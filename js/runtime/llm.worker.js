@@ -81,6 +81,23 @@ async function generate(id, instruction) {
     generating = true;
     let fullText = '';
     try {
+        // Character limits are not a reliable proxy for token count, especially
+        // for Vietnamese text. Reserve room for the chat template and answer.
+        const [systemTokens, userTokens] = await Promise.all([
+            engine.tokenize(SYSTEM_PROMPT, { parseSpecial: false }),
+            engine.tokenize(String(instruction ?? ''), { parseSpecial: false })
+        ]);
+        const contextLimit = 2048;
+        const responseReserve = 256;
+        const chatTemplateReserve = 96;
+        const inputTokens = systemTokens.length + userTokens.length + chatTemplateReserve;
+        if (inputTokens + responseReserve > contextLimit) {
+            throw Object.assign(
+                new Error(`Prompt cần khoảng ${inputTokens + responseReserve} token, vượt giới hạn ${contextLimit} token của mô hình. Hãy thu hẹp câu hỏi hoặc lượng dữ liệu tra cứu.`),
+                { code: 'MOC_CONTEXT_LIMIT' }
+            );
+        }
+
         const stream = await engine.createChatCompletion({
             messages: [
                 { role: 'system', content: SYSTEM_PROMPT },
