@@ -27,6 +27,26 @@ import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
 import { resolveAndFetch } from '../core.js';
 
+function authorshipLabel(work) {
+    if (work?.authorshipStatus === 'unverified') {
+        return `Bản ghi hiện gắn với tên ${work.author || 'chưa rõ tác giả'}, nhưng quy thuộc tác giả chưa được xác minh.`;
+    }
+    if (work?.recordType === 'collection') {
+        return 'Đây là bản ghi nhóm chủ đề / tuyển tập, không phải một tác phẩm đơn lẻ.';
+    }
+    return `Tác giả: ${work?.author || 'Không rõ'}.`;
+}
+
+function verificationCaveat(record) {
+    if (record?.verificationStatus === 'needs-source') {
+        return record.verificationNote || 'Thông tin này chưa có nguồn kiểm chứng đầy đủ.';
+    }
+    if (record?.verificationStatus === 'source-listed-unreviewed') {
+        return record.verificationNote || 'Nguồn đã được liệt kê nhưng chưa được rà soát.';
+    }
+    return '';
+}
+
 export const LiteratureAgent = {
     // =================================================================
     // 1. LẤY THÔNG TIN CƠ BẢN VÀ CHI TIẾT CỦA TÁC PHẨM
@@ -85,11 +105,11 @@ export const LiteratureAgent = {
         
         if (workInfo.ok) {
             const work = workInfo.record;
-            return { 
-                answer: `Tác giả: ${work.author || 'Không rõ'}`, 
-                detail: `Tác phẩm: "${work.title}"`, 
-                source: 'local-data', 
-                meta: [work] 
+            return {
+                answer: authorshipLabel(work),
+                detail: `Bản ghi: "${work.title}"`,
+                source: 'local-data',
+                meta: [work]
             };
         }
         return { answer: `Không tìm thấy tác phẩm "${input}".`, source: 'local-data' };
@@ -123,7 +143,7 @@ export const LiteratureAgent = {
 
             return { 
                 answer: summaryText, 
-                detail: `Tác phẩm: "${work.title}" của ${work.author}`, 
+                detail: `Tác phẩm: "${work.title}". ${authorshipLabel(work)}`,
                 source: 'local-data', 
                 meta: [work] 
             };
@@ -206,11 +226,12 @@ export const LiteratureAgent = {
         // 1. Thử resolve bằng ID (Nếu input là ID như 'tho-luc-bat')
         const resolved = await resolveAndFetch(input);
         if (resolved && resolved.group === 'the-loai') {
-            return { 
-                answer: resolved.record.description || 'Thể loại này chưa có mô tả chi tiết.', 
-                detail: `Thể loại: ${resolved.record.name}`, 
-                source: 'local-data', 
-                meta: [resolved.record] 
+            const caveat = verificationCaveat(resolved.record);
+            return {
+                answer: [resolved.record.description || 'Thể loại này chưa có mô tả chi tiết.', caveat].filter(Boolean).join(' '),
+                detail: `Thể loại: ${resolved.record.name}${caveat ? ' · Chưa được xác minh đầy đủ' : ''}`,
+                source: 'local-data',
+                meta: [resolved.record]
             };
         }
 
@@ -219,11 +240,12 @@ export const LiteratureAgent = {
         const genre = genres.find(g => g.name.toLowerCase().includes(input.toLowerCase()));
         
         if (genre) {
-            return { 
-                answer: genre.description || 'Thể loại này chưa có mô tả chi tiết.', 
-                detail: `Thể loại: ${genre.name}`, 
-                source: 'local-data', 
-                meta: [genre] 
+            const caveat = verificationCaveat(genre);
+            return {
+                answer: [genre.description || 'Thể loại này chưa có mô tả chi tiết.', caveat].filter(Boolean).join(' '),
+                detail: `Thể loại: ${genre.name}${caveat ? ' · Chưa được xác minh đầy đủ' : ''}`,
+                source: 'local-data',
+                meta: [genre]
             };
         }
         return { answer: 'Thể loại không có trong từ điển.', source: 'local-data' };
