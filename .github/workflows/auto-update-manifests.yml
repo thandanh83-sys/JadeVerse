@@ -109,6 +109,10 @@ jobs:
           ai_files = " ".join(static_data["js_ai"])
           if "/js/ai/nlp/" not in ai_files:
               sys.exit("❌ REGRESSION: js_ai KHÔNG chứa file trong /js/ai/nlp/.")
+          if "/js/ai/validators/" not in ai_files:
+              sys.exit("❌ REGRESSION: js_ai KHÔNG chứa file trong /js/ai/validators/.")
+          if "insight-validator.js" not in ai_files:
+              sys.exit("❌ REGRESSION: js_ai KHÔNG chứa insight-validator.js.")
           if "literary-engine.js" not in ai_files:
               sys.exit("❌ REGRESSION: js_ai KHÔNG chứa literary-engine.js.")
           if "./data/contemplative-prompts.json" not in static_data["json_data"]:
