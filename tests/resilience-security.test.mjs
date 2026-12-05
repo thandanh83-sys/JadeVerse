@@ -6,6 +6,7 @@ import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
 import { DialogueEngine } from "../js/ai/dialogue-engine.js";
 import { VDSearchEngine } from "../js/search.js";
+import { preprocessText, isStopword, filterStopwords, invalidateVocabulary, buildVocabulary } from "../js/ai/nlp-tools.js";
 import { MemoryEngine } from "../js/ai/memory-engine.js";
 import { SmartInputParser } from "../js/ai/smart-input-parser.js";
 import { APP_DATA, STATE } from "../js/config.js";
@@ -369,5 +370,30 @@ test("search engine skips malformed records and handles string-valued metadata i
     STATE.GLOBAL_RECORDS = previousRecords;
     STATE.GLOBAL_INDEX_BY_KEY = previousIndex;
     await VDSearchEngine.buildIndexAsync();
+  }
+});
+
+
+test("Vietnamese NLP normalization preserves uppercase Đ and removes accented stopwords", () => {
+  assert.equal(preprocessText("Đặng"), "dang");
+  assert.equal(isStopword("là"), true);
+  assert.equal(isStopword("VÀ"), true);
+  assert.equal(isStopword("những"), true);
+  assert.equal(isStopword(null), true);
+  assert.deepEqual(filterStopwords(["là", "đẹp", "và", 42, "", "thơ"]), ["đẹp", "thơ"]);
+  assert.equal(preprocessText("tcs"), "tuy but song huong");
+});
+
+test("NLP vocabulary builder tolerates malformed global records", () => {
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  STATE.GLOBAL_RECORDS = [null, {}, { data: null }, { data: "not-an-object" }];
+  try {
+    invalidateVocabulary();
+    assert.doesNotThrow(() => buildVocabulary());
+    assert.doesNotThrow(() => preprocessText("tac gia"));
+  } finally {
+    STATE.GLOBAL_RECORDS = previousRecords;
+    invalidateVocabulary();
+    buildVocabulary();
   }
 });
