@@ -169,7 +169,7 @@ export const LiteraryEngine = {
 
         return {
             hasRhyme,
-            details: hasRhyme ? \`Phần vần "\${w1}" tương ứng với "\${w2}"\` : ''
+            details: hasRhyme ? 'Phần vần "' + w1 + '" tương ứng với "' + w2 + '"' : ''
         };
     },
 

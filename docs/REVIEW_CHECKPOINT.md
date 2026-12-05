@@ -982,4 +982,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Confirmed defect: rhyme detection treated any shared final character as a rhyme. This produced false positives such as `sông` and `đường`, which share a final consonant but have different Vietnamese rhyme nuclei.
 - Repair: compare a conservatively extracted Vietnamese rhyme portion after removing tone marks while preserving vowel-quality marks; handle common onset spellings and the `qu/gi` orthographic cases. No rhyme is claimed when no vowel nucleus can be extracted.
 - Regression coverage: negative shared-coda cases and positive examples across different onsets (`người/cười`, `quạt/mát`, `giếng/tiếng`, `quyết/tuyết`).
-- Implementation and tests are committed directly to `main`; CI verification is pending.
+- Initial implementation commit: `1beba0524c7160ec7ebeb6d3842f023884db85c6`. Its first native-runtime workflow failed at the JavaScript syntax check because the inserted template literal was over-escaped.
+- Follow-up correction: replace the escaped template literal with ordinary string concatenation in the rhyme detail field. The corrected commit is being pushed directly to `main`; CI must pass before the batch is complete.
