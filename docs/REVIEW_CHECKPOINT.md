@@ -199,3 +199,103 @@ CI caught one failed assertion on intermediate commit `ee99c454378c75ed959aacceb
 4. Fix confirmed defects in small batches, add regression tests, and commit each stable batch directly to `main`.
 5. Update this checkpoint with completed paths, exact commit SHA, workflow run IDs and conclusions.
 6. Never claim all files have been reviewed until every tracked file has been covered.
+
+
+## Completed batch: search reliability, DataHub validation and UI safety
+
+Code checkpoint before this checkpoint-document update:
+- `dbce5614bdfa2c8de539d42be8e9a70b77b39c65`
+- Recursive tree: 374 entries / 349 blobs, `truncated=false`.
+- All changes in this batch were committed directly to `main`; no PRs were created.
+
+### Files read and reviewed in this batch
+
+Complete source reads:
+- `js/search.js`
+- `js/main.js`
+- `js/router.js`
+- `js/ask-dao.js`
+
+Focused source sections reviewed and changed:
+- `js/network/data-hub.js`
+- `js/render.js`
+
+Regression-test files updated or reviewed for this batch:
+- `tests/search-metadata.test.mjs`
+- `tests/resilience-security.test.mjs`
+- `tests/data-quality-contract.test.mjs`
+- `tests/render-metadata.test.mjs`
+
+This is still an incremental audit. The full contents of every repository file have not been individually reviewed.
+
+### Confirmed findings and repairs
+
+1. Search index readiness and concurrent builds — `js/search.js`
+   - Search-index construction ran asynchronously in chunks, while the encyclopedia search path could query before construction completed.
+   - Added a shared in-flight build promise so concurrent callers await the same build.
+   - Made empty datasets settle into a ready state.
+   - Made the build entry point return an awaitable result.
+   - Encyclopedia search now waits for the index and ignores stale responses after a newer query or category navigation.
+   - Hardened index construction, scoring, optional metadata handling and result lookup for malformed records.
+   - Added regression tests for concurrent builds, empty datasets and mixed-type metadata.
+
+2. DataHub record and graph validation — `js/network/data-hub.js`
+   - ID/name resolution previously assumed all global index records and data fields had valid object/string shapes.
+   - Hardened metadata lookup, direct ID resolution, alias matching and malformed-record skipping.
+   - Hardened graph construction against missing/non-array catalogues, malformed author/work records and invalid optional genre/mood/tag fields.
+   - Hardened semantic filters so invalid metadata values are ignored without discarding valid matches.
+   - Added regression tests for malformed index records and graph rows.
+
+3. Accordion detail cancellation — `js/render.js` and `js/network/data-hub.js`
+   - Forwarded the caller's `AbortSignal` into detail fetching.
+   - Normalized abort errors rather than mutating potentially immutable error objects.
+   - Validated malformed detail payloads and invalid content records.
+   - Added cancellation and malformed-payload regression tests.
+
+4. Main entry point HTML safety and defensive loading — `js/main.js`
+   - Found unescaped quote text and author values inserted into the splash-screen HTML.
+   - Escaped both values and filtered malformed quote records before rendering.
+   - Escaped poetry-classification form and note values before inserting report HTML.
+   - Normalized top-level JSON payloads to the expected array/object shapes before assigning them to application state.
+   - Added a catch for failures in the asynchronous background-loading callback while still resolving the loading promise in `finally`.
+   - Added regression contracts for quote rendering, data-shape validation and escaped classification metadata.
+
+5. Render helper input validation — `js/render.js`
+   - Filtered contemplative prompt entries to valid objects with non-empty string questions.
+   - Escaped copy-button labels.
+   - Bounded skeleton counts and handled invalid Roman-numeral inputs.
+   - Added malformed-input and helper regression tests.
+
+6. Routing and smart-search review
+   - Read `js/router.js` and `js/ask-dao.js` in full.
+   - No change was made to these two files in this batch; any future edits require a separately confirmed defect and regression test.
+
+### Relevant commits
+
+- Search index concurrency and async search: `bd584d0d25f2f5a93f4ea52db5048933562b6c66`, `5bceb7a8d115f032bc8eda970cba37ae863bd11a`, `88b84b6ce4a24811379049736fc05b2d1e80916a`, `cba80f8d2bd01439f7284148dfb9f2999265ecf9`, `3725ba3976a722e457bef64f7d69eb0194b11496`.
+- DataHub validation and graph handling: `166ad35fc54b5684dfb88e6f8fdfd873f18e9c90`, `c73daf7ec81631ce20f0e9eb1310ed87558bcf7d`, `238168c0b37239f6a40d301ab8149f0e5215cd32`, `c11d53a0e4cdce1807bc71efb22cf344f27b9040`.
+- Detail cancellation and payload validation: `0720054a2febac0890430f741683618916a510f7`, `70781bc29ff207efdf33fd6f1cfc8ccacbe01c9d`, `06a1b58d1cb07aec28dd653d8d94150bd01cb804`.
+- Search test fixture and result lookup corrections: `5ccb870c973e26a8e8880563dd972d90473ca4ae`.
+- Main entry point safety/loading: `72beb922c072b9adff9123417a89fdbb7919e347`, `c71ec6205353e754decb52a74d3524b55326eaea`, `985e0746348429d3094f0ae72594d4193d05474a`, `ea62929ed93c50e116b1b26a6a78372688a8d186`, `fa0d9ebf5640b893470d882e91d1b417866009aa`.
+- Render helper validation and malformed-entry tests: `14c1e4d962d917c8a987358934917dfb64b380de`, `53332b3de6c214ebb22505acb52e8295065ceafb`, `dbce5614bdfa2c8de539d42be8e9a70b77b39c65`.
+
+### Validation at code checkpoint `dbce5614bdfa2c8de539d42be8e9a70b77b39c65`
+
+- Runtime validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47496729967
+- Data validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47496729962
+- A subsequent data validation run for the same SHA: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47496734509
+- GitHub Pages deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47496729980
+
+CI caught intermediate test-contract issues during this batch:
+- Search regression test exposed an invalid assumption about result lookup and malformed metadata; search lookup and test fixtures were corrected.
+- Existing data-quality contract expected the old, weaker quote filter; it was updated to assert the stricter behavior.
+- A malformed-title sorting test expectation was corrected to match the comparator's empty-name ordering.
+- The final runtime, data and deployment workflows listed above passed on the current code checkpoint.
+
+### Next audit work
+
+- Continue with remaining JavaScript modules not yet individually read.
+- Continue the full JSON catalogue audit: IDs, schemas, references, duplicates, provenance and verification status.
+- Review Python tools, workflows, service worker/offline caching, HTML/CSS/assets and user-facing content.
+- Compare test coverage against production behavior.
+- Do not mark the repository-wide audit complete until every tracked file has been reviewed and logged.
