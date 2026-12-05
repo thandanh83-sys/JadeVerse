@@ -5,6 +5,7 @@ import { sanitizeHTML } from "../js/ai/html-sanitizer.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
 import { DialogueEngine } from "../js/ai/dialogue-engine.js";
+import { VDSearchEngine } from "../js/search.js";
 import { MemoryEngine } from "../js/ai/memory-engine.js";
 import { SmartInputParser } from "../js/ai/smart-input-parser.js";
 import { APP_DATA, STATE } from "../js/config.js";
@@ -340,5 +341,33 @@ test("dialogue engine tolerates null and malformed agent results", () => {
     assert.equal(typeof conversation.intro, "string");
     assert.equal(typeof conversation.followUp, "string");
     assert.equal(typeof conversation.outro, "string");
+  }
+});
+
+
+test("search engine skips malformed records and handles string-valued metadata in semantic fallback", async () => {
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  const previousIndex = STATE.GLOBAL_INDEX_BY_KEY;
+  const record = {
+    key: "test:string-metadata",
+    id: "test-string-metadata",
+    group: "tinh-hoa",
+    data: {
+      id: "test-string-metadata",
+      title: "Bản ghi kiểm thử",
+      tags: "văn học",
+      cam_xuc: "trầm lắng",
+      aliases: "bản ghi thử"
+    }
+  };
+  STATE.GLOBAL_RECORDS = [null, { key: "invalid:no-data", data: null }, record];
+  STATE.GLOBAL_INDEX_BY_KEY = new Map([[record.key, record]]);
+  try {
+    await VDSearchEngine.buildIndexAsync();
+    assert.deepEqual(VDSearchEngine.search("từ khóa hoàn toàn không tồn tại"), []);
+  } finally {
+    STATE.GLOBAL_RECORDS = previousRecords;
+    STATE.GLOBAL_INDEX_BY_KEY = previousIndex;
+    await VDSearchEngine.buildIndexAsync();
   }
 });
