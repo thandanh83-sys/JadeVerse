@@ -33,7 +33,7 @@ export const KnowledgeAgent = {
             return { answer: `Chưa tìm thấy tác giả có quốc tịch "${nationality}".`, source: 'knowledge', meta: [] };
         }
         const names = authors.map(author =>
-            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
         );
         return {
             answer: `Tìm thấy ${authors.length} tác giả có thông tin quốc tịch phù hợp với "${nationality}": ${names.join(', ')}.`,
@@ -55,7 +55,7 @@ export const KnowledgeAgent = {
             return { answer: `Chưa tìm thấy hồ sơ tác giả có mô tả phong cách "${style}".`, source: 'knowledge', meta: [] };
         }
         const names = authors.map(author =>
-            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
         );
         return {
             answer: `Tìm thấy ${authors.length} tác giả có mô tả phong cách phù hợp với "${style}": ${names.join(', ')}.`,
