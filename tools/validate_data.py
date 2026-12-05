@@ -77,7 +77,9 @@ def catalog(label, index_path, detail_dir, required):
             if not row.get("style") and rid not in NON_APPLICABLE_AUTHOR_STYLE:
                 WARNINGS.append(f"Author {rid} has no style metadata")
         if label == "Works":
-            if not str_list(row.get("the_loai")): ERRORS.append(f"Work {rid}: the_loai must be a non-empty string array")
+            # [FIX] Mảng rỗng phải bị bắt lỗi (str_list([]) trả về True do all() rỗng)
+            if not str_list(row.get("the_loai")) or not row.get("the_loai"):
+                ERRORS.append(f"Work {rid}: the_loai must be a non-empty string array")
             # Emotional tone is an editorial interpretation, not a factual completeness requirement.
             for field in ("era", "tags"):
                 if not row.get(field): WARNINGS.append(f"Work {rid} has no {field} metadata")
@@ -155,8 +157,9 @@ def validate_genres(categories, works, authors, theory):
                     ERRORS.append(f"Genre {gid} has dangling {label} link {target!r}")
         if "sourceReferences" in g:
             refs = g.get("sourceReferences")
-            if not str_list(refs) or not refs:
-                ERRORS.append(f"Genre {gid}: sourceReferences must be a non-empty array of strings")
+            # [FIX] Đồng bộ với Works: cho phép mảng rỗng (không có nguồn trích dẫn)
+            if not str_list(refs):
+                ERRORS.append(f"Genre {gid}: sourceReferences must be an array of non-empty strings")
             else:
                 if len(set(refs)) != len(refs): ERRORS.append(f"Genre {gid}: duplicate sourceReferences")
                 for url in refs:
@@ -241,7 +244,10 @@ def validate_manifests(authors, works, genres, theory):
     static = load(DATA / "manifests/static-assets.json")
     if not isinstance(static, dict): ERRORS.append("static-assets.json must be an object"); return
     for group, members in static.items():
-        if not isinstance(members, list): continue
+        if not isinstance(members, list):
+            # [FIX] Không bỏ qua âm thầm — cảnh báo để phát hiện lỗi cấu trúc
+            WARNINGS.append(f"static-assets.{group} is not an array")
+            continue
         for item in members:
             if not isinstance(item, str): ERRORS.append(f"static-assets.{group} contains non-string path"); continue
             if item != "./" and not (ROOT / item.removeprefix("./")).exists(): ERRORS.append(f"Missing static asset: {item}")
