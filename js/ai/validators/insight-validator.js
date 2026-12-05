@@ -120,7 +120,7 @@ function extractQuote(insight) {
     if (insight.quote && typeof insight.quote === 'string') return insight.quote.trim();
 
     // Fallback: tìm **...** hoặc "..." trong content
-    const content = insight.content || '';
+    const content = typeof insight.content === 'string' ? insight.content : '';
     const boldMatch = content.match(/\*\*([^*]+)\*\*/);
     if (boldMatch) return boldMatch[1].trim();
 
@@ -148,7 +148,7 @@ export const InsightValidator = {
      */
     validateEvidence(insight, originalText) {
         // GUARD: insight không hợp lệ
-        if (!insight || typeof insight !== 'object') {
+        if (!insight || typeof insight !== 'object' || Array.isArray(insight)) {
             return {
                 valid: false,
                 reason: 'insight không hợp lệ (null hoặc không phải object).',
@@ -206,7 +206,14 @@ export const InsightValidator = {
             };
         }
 
-        const content = insight.content || '';
+        if (insight.content != null && typeof insight.content !== 'string') {
+            return {
+                valid: false,
+                reason: 'Trường content phải là văn bản.',
+                suggestion: 'Chuyển content thành chuỗi trước khi kiểm tra.'
+            };
+        }
+        const content = typeof insight.content === 'string' ? insight.content : '';
         if (!content.trim()) {
             // Content rỗng → không có gì để phán xét
             return { valid: true };
@@ -248,7 +255,14 @@ export const InsightValidator = {
             };
         }
 
-        const content = insight.content || '';
+        if (insight.content != null && typeof insight.content !== 'string') {
+            return {
+                valid: false,
+                reason: 'Trường content phải là văn bản.',
+                suggestion: 'Chuyển content thành chuỗi trước khi kiểm tra.'
+            };
+        }
+        const content = typeof insight.content === 'string' ? insight.content : '';
         if (!content.trim()) {
             return { valid: true };
         }
@@ -339,7 +353,7 @@ export const InsightValidator = {
         }
 
         // 4. Đánh dấu isContemplative (khuyến khích dùng từ gợi mở)
-        const content = insight.content || '';
+        const content = typeof insight.content === 'string' ? insight.content : '';
         const hasContemplativePhrase = findFirstWord(content, CONTEMPLATIVE_PHRASES) !== null;
 
         // 5. Đánh dấu hasQuote
@@ -386,7 +400,9 @@ export const InsightValidator = {
                 failures: result.failures,
                 isContemplative: result.isContemplative,
                 hasQuote: result.hasQuote,
-                content: insight && insight.content ? insight.content.substring(0, 80) + '...' : ''
+                content: insight && typeof insight.content === 'string'
+                    ? insight.content.slice(0, 80) + (insight.content.length > 80 ? '...' : '')
+                    : ''
             };
         });
 
