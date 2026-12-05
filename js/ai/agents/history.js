@@ -42,32 +42,45 @@ export const HistoryAgent = {
         const normalizedQuery = normalizeRouteText(eraQuery);
         
         // Lọc tác phẩm dựa trên trường 'era' (Thời kỳ)
-        const works = APP_DATA.WORKS_DATA.filter(w => {
-            if (!w.era) return false;
+        const worksData = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        const matchedWorks = worksData.filter(w => {
+            if (!w?.era) return false;
             const wEra = normalizeRouteText(w.era);
             // Khớp chính xác hoặc chứa từ khóa (VD: "Lê" khớp với "Nhà Lê sơ")
             return wEra.includes(normalizedQuery) || normalizedQuery.includes(wEra);
         });
+        const works = matchedWorks.filter(work => work.authorshipStatus !== 'unverified');
+        const unverifiedWorks = matchedWorks.filter(work => work.authorshipStatus === 'unverified');
 
-        if (works.length === 0) {
-            return { 
-                answer: `Không tìm thấy tác phẩm nào thuộc thời kỳ "${eraQuery}" trong kho tàng Văn Đạo.`, 
-                source: 'history' 
+        if (matchedWorks.length === 0) {
+            return {
+                answer: `Không tìm thấy tác phẩm nào thuộc thời kỳ "${eraQuery}" trong kho tàng Văn Đạo.`,
+                source: 'history',
+                meta: []
             };
         }
 
-        // Sắp xếp theo tên A-Z
-        works.sort((a, b) => a.title.localeCompare(b.title));
-        
-        // Lấy tối đa 10 tác phẩm để hiển thị lên UI
+        works.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'vi'));
         const topWorks = works.slice(0, 10);
         const titles = topWorks.map(w => w.title).join(' · ');
+        const caution = unverifiedWorks.length
+            ? ` Có ${unverifiedWorks.length} bản ghi khớp thời kỳ nhưng chưa xác minh nhan đề/quy thuộc; cần đối chiếu trước khi dùng như dữ kiện.`
+            : '';
+
+        if (works.length === 0) {
+            return {
+                answer: `Có ${unverifiedWorks.length} bản ghi khớp thời kỳ "${eraQuery}", nhưng chưa đủ căn cứ xác nhận.`,
+                detail: unverifiedWorks.map(work => work.attributionNote || work.title).join(' '),
+                source: 'history',
+                meta: unverifiedWorks.slice(0, 10)
+            };
+        }
 
         return {
-            answer: `Thời kỳ "${eraQuery}" có ${works.length} tác phẩm tiêu biểu. Có thể kể đến: ${titles}.`,
-            detail: 'Dựa trên dữ liệu niên đại của tác phẩm.',
+            answer: `Thời kỳ "${eraQuery}" có ${works.length} tác phẩm có thông tin quy thuộc không bị đánh dấu chưa xác minh. Có thể kể đến: ${titles}.`,
+            detail: `Dựa trên trường niên đại trong danh mục.${caution}`,
             source: 'history',
-            meta: topWorks // Trả về mảng object để UI render nút bấm
+            meta: topWorks
         };
     },
 
@@ -162,6 +175,14 @@ export const HistoryAgent = {
 
         const { group, record } = resolved;
         const isAuthor = group === 'ky-tai';
+        if (!isAuthor && record.authorshipStatus === 'unverified') {
+            return {
+                answer: `Bản ghi "${record.title || idOrName}" có thông tin thời kỳ "${record.era || 'chưa rõ'}", nhưng nhan đề và quy thuộc tác giả chưa được xác minh.`,
+                detail: record.attributionNote || 'Không đủ căn cứ để dùng mốc thời gian này như dữ kiện đã xác nhận.',
+                source: 'history',
+                meta: [record]
+            };
+        }
         const authorName = isAuthor
             ? String(record.title || record.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
             : '';
