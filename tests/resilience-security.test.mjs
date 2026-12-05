@@ -8,6 +8,7 @@ import { EntityExtractor } from "../js/ai/nlp/entity-extractor.js";
 import { PoeticsAgent } from "../js/ai/agents/poetics.js";
 import { ComparisonAgent } from "../js/ai/agents/comparison.js";
 import { AnalysisAgent, analyzeWork } from "../js/ai/agents/analysis.js";
+import { TranslationAgent } from "../js/ai/agents/translation.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { GoiMoAgent } from "../js/ai/agents/goi-mo.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
@@ -1219,4 +1220,25 @@ test("praise and open-depth validators retain verified evidence after filtering"
   );
   assert.equal(rejectedOpen.valid, false);
   assert.equal(rejectedOpen.reason, "evidence_removed_with_judgment");
+});
+
+
+test("translation agent labels entity output as simulated", () => {
+  const work = TranslationAgent._translateEntity({
+    group: "tinh-hoa",
+    record: {
+      title: "Truyện Kiều",
+      author: "Nguyễn Du",
+      the_loai: ["Truyện thơ Nôm"]
+    }
+  });
+  assert.match(work.answer, /chuyển ngữ mô phỏng/i);
+  assert.match(work.detail, /không phải bản dịch đầy đủ/i);
+
+  const author = TranslationAgent._translateEntity({
+    group: "ky-tai",
+    record: { title: "Chân Dung Tác Giả: Nguyễn Du" }
+  });
+  assert.match(author.answer, /chuyển ngữ mô phỏng/i);
+  assert.match(author.detail, /không phải bản dịch tác phẩm/i);
 });
