@@ -136,8 +136,9 @@ export class MocAI {
             try {
                 pending.onToken?.(payload.piece || '');
             } catch (error) {
-                this._pending.delete(id);
-                pending.reject(error);
+                // UI callback failures must not cancel the in-flight Worker
+                // generation or release the shared queue while the model is busy.
+                console.warn('[MỘC] Token callback failed:', error);
             }
             return;
         }
