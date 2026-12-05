@@ -187,7 +187,9 @@ export const LiteratureAgent = {
      * @returns {Promise<Object>}
      */
     async recommend(genre) {
-        let works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        let works = Array.isArray(APP_DATA.WORKS_DATA)
+            ? APP_DATA.WORKS_DATA.filter(work => work && work.authorshipStatus !== 'unverified')
+            : [];
         
         if (genre) {
             const q = genre.toLowerCase();
