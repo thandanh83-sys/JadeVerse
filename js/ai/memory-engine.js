@@ -60,7 +60,7 @@ export const MemoryEngine = {
     const offset = options && options.excludeLatest === true ? 2 : 1;
     const lastTurn = data.history[data.history.length - offset];
     if (!lastTurn) return null;
-    if (/(^|\s)(no|ong ay|ba ay|tac pham nay|tac gia nay|bai tho nay|noi dung do)(?=\s|$)/.test(query)) {
+    if (/(^|\s)(no|ong ay|ba ay|co ay|anh ay|chi ay|tac pham (?:nay|do|ay|vua neu|noi tren)|tac gia (?:nay|do|ay|vua neu|noi tren)|bai tho (?:nay|do|ay|vua neu|noi tren)|noi dung (?:nay|do|ay|vua neu|noi tren)|van ban (?:nay|do|ay)|nhan vat (?:nay|do|ay)|nguoi (?:nay|do|ay))(?=\s|$)/.test(query)) {
       if (Array.isArray(lastTurn.entities) && lastTurn.entities.length) {
         return {
           targetEntity: lastTurn.entities[0],
