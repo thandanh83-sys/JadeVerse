@@ -157,7 +157,7 @@
 # - Thêm dimension mới vào `data/contemplative-prompts.json`.
 # - Nếu dimension cần xử lý đặc biệt (VD: cần quote), sửa `ContemplativeEngine._generateFromStructure()`.
 # - Nếu thêm quy tắc validation mới (VD: "không dùng từ 'xấu'"), sửa `InsightValidator.validateTone()`.
-# - Chạy test: `npm test` để đảm bảo không vỡ test cũ.
+# - Chạy các lệnh kiểm thử Node.js được khai báo trong `.github/workflows/validate-runtime.yml` (dùng `node --test` hoặc `node --experimental-default-type=module --test` theo từng file). Repository không khai báo `package.json`, vì vậy không dùng lệnh `npm test`.
 
 # ---------------------------------------------------------------------
 # [QUY TẮC 11] KHÔNG BAO GIỜ ĐỂ AI TỰ CHẤM ĐIỂM MÀ KHÔNG CÓ RUBRIC
