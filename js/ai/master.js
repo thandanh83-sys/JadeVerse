@@ -88,6 +88,7 @@ function errorLog(...args) {
 function isStandardResult(obj) {
     return obj !== null
         && typeof obj === 'object'
+        && !Array.isArray(obj)
         && typeof obj.answer === 'string'
         && obj.answer.length > 0;
 }
@@ -99,6 +100,7 @@ function isStandardResult(obj) {
 function isThematicResult(obj) {
     return obj !== null
         && typeof obj === 'object'
+        && !Array.isArray(obj)
         && typeof obj.commentary === 'string'
         && obj.commentary.length > 0;
 }
@@ -123,11 +125,11 @@ function adaptThematicResult(raw, sourceKey) {
 function normalizeResult(raw, sourceKey) {
     if (isStandardResult(raw)) {
         return {
+            ...raw,
             answer: raw.answer,
             detail: raw.detail || '',
             source: raw.source || sourceKey || 'unknown',
-            meta: Array.isArray(raw.meta) ? raw.meta : [],
-            ...raw
+            meta: Array.isArray(raw.meta) ? raw.meta : []
         };
     }
     if (isThematicResult(raw)) {
@@ -633,11 +635,31 @@ export const MasterAI = {
         const keys = AgentRegistry && typeof AgentRegistry.getAllAgentKeys === 'function'
             ? AgentRegistry.getAllAgentKeys()
             : [];
-        if (!keys.length) errors.push('Không có Agent nào được đăng ký.');
+
+        if (!Array.isArray(keys) || keys.length === 0) {
+            errors.push('Không có Agent nào được đăng ký.');
+        } else if (typeof AgentRegistry.validate === 'function') {
+            try {
+                const registryResult = AgentRegistry.validate();
+                if (!registryResult || !Array.isArray(registryResult.invalid)) {
+                    errors.push('AgentRegistry trả về kết quả kiểm định không hợp lệ.');
+                } else {
+                    for (const key of registryResult.invalid) {
+                        const reason = registryResult.reasons?.[key] || 'Không rõ nguyên nhân.';
+                        errors.push(`Agent "${key}": ${reason}`);
+                    }
+                }
+            } catch (err) {
+                errors.push(`Không thể kiểm định AgentRegistry: ${err?.message || 'lỗi không xác định'}`);
+            }
+        } else {
+            errors.push('AgentRegistry không cung cấp hàm validate().');
+        }
+
         return {
             ok: errors.length === 0,
             version: MASTER_VERSION,
-            totalAgents: keys.length,
+            totalAgents: Array.isArray(keys) ? keys.length : 0,
             errors
         };
     }
