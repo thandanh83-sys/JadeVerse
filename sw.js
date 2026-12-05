@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — SERVICE WORKER
  * Vị trí: sw.js
- * Version: 1.0.0 (Bản phát hành ổn định đầu tiên - Bạch Ngọc Foundation)
+ * Version: 1.0.2 (Settings network layout refresh)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.0.1';
+const CACHE_VERSION = 'v1.0.2';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;

@@ -79,7 +79,7 @@
     <link rel="stylesheet" href="css/variables.css">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/layouts.css">
+    <link rel="stylesheet" href="css/layouts.css?v=settings-network-v2">
     <link rel="stylesheet" href="css/reader.css?v=ngoc-thanh-2">
 </head>
 <body>
@@ -480,7 +480,7 @@
         }
 
         window.addEventListener('load', () => {
-            const swUrl = './sw.js?v=1.0.0';
+            const swUrl = './sw.js?v=1.0.2';
 
             navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' }).then(reg => {
                 reg.update().catch(() => {});

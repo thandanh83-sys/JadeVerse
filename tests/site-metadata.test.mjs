@@ -115,3 +115,25 @@ test("all catalogue pagination surfaces show exactly five records per page", () 
   assert.equal(ITEMS_PER_PAGE, 5, "Văn Hiến work catalogue page size");
   assert.equal(ENCY_ITEMS_PER_PAGE, 5, "Đại Bách Khoa catalogue page size");
 });
+
+
+test("settings network panel has four consistently highlighted rows with right-aligned statuses", async () => {
+  const [html, main, css, sw] = await Promise.all([
+    readText("../index.html"),
+    readText("../js/main.js"),
+    readText("../css/layouts.css"),
+    readText("../sw.js")
+  ]);
+
+  assert.ok(html.includes('href="css/layouts.css?v=settings-network-v2"'));
+  assert.ok(html.includes("const swUrl = './sw.js?v=1.0.2';"));
+  assert.ok(!/thực thể trong mạng lưới|network-summary-text|network-refresh-btn|network-refresh|network-dots/i.test(html + main));
+  assert.ok(!/\\.network-summary|\\.network-summary-text|\\.network-dot|\\.network-timestamp|\\.network-refresh/.test(css));
+  assert.ok(css.includes("grid-template-columns: minmax(0, 1fr) auto !important"));
+  assert.ok(css.includes("background: rgba(139, 184, 168, 0.11) !important"));
+  assert.ok(css.includes(".network-node-label::before") && css.includes("content: none !important"));
+  assert.ok(main.includes("label: 'Triết Thuyết'") && main.includes("label: 'Kỳ Tài'"));
+  assert.ok(main.includes("label: 'Tinh Hoa'") && main.includes("label: 'Thể Loại'"));
+  assert.ok(main.includes("return `<div class=\\"network-node-row\\"><span class=\\"network-node-label\\">${node.label}</span><span class=\\"network-node-status ${status}\\">${statusText}</span></div>`;"));
+  assert.ok(sw.includes("const CACHE_VERSION = 'v1.0.2';"));
+});
