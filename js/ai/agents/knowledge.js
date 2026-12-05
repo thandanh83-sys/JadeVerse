@@ -5,7 +5,7 @@
  * Version: 2.2.0 (Author Nationality & Style Queries)
  * ==========================================================
  * CHỨC NĂNG:
- * - Xử lý các truy vấn về mối quan hệ (Tác giả - Tác phẩm - Thể loại).
+ * - Xử lý quan hệ Tác giả - Tác phẩm - Thể loại và lọc tác giả theo quốc tịch/phong cách.
  * - Nhận diện câu hỏi dạng "X là ai" nếu X là Tác giả.
  * - Sử dụng DataHub để truy xuất dữ liệu (Offline-First).
  * 
@@ -286,7 +286,7 @@ KnowledgeAgent.agentInfo = {
     // ---- Định danh ----
     key: 'knowledge',
     name: 'Tri Thức AI',
-    description: 'Chuyên trách Mạng lưới liên kết (Tác giả - Tác phẩm - Thể loại).',
+    description: 'Chuyên trách liên kết tác giả - tác phẩm - thể loại và truy vấn tác giả theo quốc tịch, phong cách.',
 
     // ---- Năng lực (task -> method) ----
     capabilities: {
