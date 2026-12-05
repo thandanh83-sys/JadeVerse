@@ -155,7 +155,10 @@ export function showToast(message, type = 'success', duration = 2500) {
  */
 export function renderContemplativeQuestions(questions) {
     const safeQuestions = Array.isArray(questions)
-        ? questions.filter(question => question && typeof question === 'object')
+        ? questions.filter(question =>
+            question && typeof question === 'object' && !Array.isArray(question)
+            && typeof question.question === 'string' && question.question.trim()
+        )
         : [];
     if (safeQuestions.length === 0) {
         return `<p style="font-style: italic; color: var(--text-muted); text-align: center; padding: 20px 0;">
@@ -206,7 +209,7 @@ export function renderCopyButton(textToCopy, label = 'Chép') {
                     gap: 4px;
                     float: right;
                 ">
-            ${penSvg} ${label}
+            ${penSvg} ${escapeHTML(label)}
         </button>
     `;
 }
@@ -215,7 +218,8 @@ export function renderCopyButton(textToCopy, label = 'Chép') {
  * Render Skeleton loading (style Bạch Ngọc).
  */
 export function renderSkeleton(count = 3) {
-    const items = Array.from({ length: count }, () => `
+    const safeCount = Number.isFinite(count) ? Math.max(0, Math.min(12, Math.floor(count))) : 3;
+    const items = Array.from({ length: safeCount }, () => `
         <div class="skeleton-bach-ngoc" style="height: 180px; border-radius: var(--radius-card); margin-bottom: 12px;"></div>
     `).join('');
 
@@ -588,27 +592,46 @@ export function bindEncyclopediaEvents() {
 
 export function romanToInt(roman) {
     if (roman === '0') return 0;
+    if (typeof roman !== 'string') return 999;
+
+    const s = roman.trim().toLowerCase();
+    if (!/^[ivxlcdm]+$/.test(s)) return 999;
+
     const map = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
     let num = 0;
-    const s = roman.toLowerCase();
     for (let i = 0; i < s.length; i++) {
-        const cur = map[s[i]], nxt = map[s[i + 1]];
-        if (nxt && cur < nxt) { num += nxt - cur; i++; } else num += cur;
+        const current = map[s[i]];
+        const next = map[s[i + 1]] || 0;
+        if (next > current) {
+            num += next - current;
+            i++;
+        } else {
+            num += current;
+        }
     }
     return num;
 }
 
 export function sortEncyData(data, group) {
-    return data.sort((a, b) => {
+    if (!Array.isArray(data)) return [];
+    const records = data.filter(item =>
+        item && typeof item === 'object' && !Array.isArray(item)
+    );
+    return records.sort((a, b) => {
         if (group === 'triet-thuyet') {
             const getNum = id => {
-                const m = id.match(/quyen-([ivxlcdm0-9]+)/i);
-                return m ? romanToInt(m[1]) : 999;
+                if (typeof id !== 'string') return 999;
+                const match = id.match(/quyen-([ivxlcdm0-9]+)/i);
+                return match ? romanToInt(match[1]) : 999;
             };
             return getNum(a.id) - getNum(b.id);
         }
-        const clean = t => t.replace(/^(Quyển [IVXLCDM]+\.|Chân Dung Tác Giả:)\s*/i, '').toLowerCase();
-        return clean(a.title || a.name || '').localeCompare(clean(b.title || b.name || ''));
+        const clean = value => (typeof value === 'string' ? value : '')
+            .replace(/^(Quyển [IVXLCDM]+\.|Chân Dung Tác Giả:)\s*/i, '')
+            .toLocaleLowerCase('vi');
+        const titleA = typeof a.title === 'string' ? a.title : a.name;
+        const titleB = typeof b.title === 'string' ? b.title : b.name;
+        return clean(titleA).localeCompare(clean(titleB), 'vi');
     });
 }
 
@@ -635,7 +658,10 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
     const container = document.getElementById('encyclopedia-container');
     if (!container) return;
     const records = Array.isArray(dataToRender)
-        ? dataToRender.filter(item => item && typeof item === 'object')
+        ? dataToRender.filter(item =>
+            item && typeof item === 'object' && !Array.isArray(item)
+            && typeof item.id === 'string' && item.id.trim()
+        )
         : [];
     STATE.currentEncyDataForRender = records;
     container.dataset.searchMode = isSearchMode ? 'true' : 'false';
@@ -689,13 +715,27 @@ export function renderEncyclopedia() {
     encyclopediaSearchSequence += 1;
     let data = [];
     if (STATE.currentEncyGroup === 'triet-thuyet') {
-        data = (APP_DATA.THEORY_DATA || []).map(i => ({ ...i, _group: 'triet-thuyet' }));
+        data = (Array.isArray(APP_DATA.THEORY_DATA) ? APP_DATA.THEORY_DATA : [])
+            .filter(item => item && typeof item === 'object' && !Array.isArray(item))
+            .map(item => ({ ...item, _group: 'triet-thuyet' }));
     } else if (STATE.currentEncyGroup === 'ky-tai') {
-        data = (APP_DATA.AUTHOR_DATA || []).map(i => ({ ...i, _group: 'ky-tai' }));
+        data = (Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [])
+            .filter(item => item && typeof item === 'object' && !Array.isArray(item))
+            .map(item => ({ ...item, _group: 'ky-tai' }));
     } else if (STATE.currentEncyGroup === 'tinh-hoa') {
-        data = (APP_DATA.WORKS_DATA || []).map(i => ({ ...i, _group: 'tinh-hoa' }));
+        data = (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [])
+            .filter(item => item && typeof item === 'object' && !Array.isArray(item))
+            .map(item => ({ ...item, _group: 'tinh-hoa' }));
     } else if (STATE.currentEncyGroup === 'the-loai') {
-        data = (APP_DATA.THE_LOAI_DATA || []).map(i => ({ ...i, title: i.title || i.name, _group: 'the-loai' }));
+        data = (Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [])
+            .filter(item => item && typeof item === 'object' && !Array.isArray(item))
+            .map(item => ({
+                ...item,
+                title: typeof item.title === 'string' && item.title.trim()
+                    ? item.title
+                    : (typeof item.name === 'string' ? item.name : ''),
+                _group: 'the-loai'
+            }));
     }
     sortEncyData(data, STATE.currentEncyGroup);
     renderEncyclopediaList(data, false);
