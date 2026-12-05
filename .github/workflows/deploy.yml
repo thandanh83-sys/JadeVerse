@@ -78,8 +78,7 @@ jobs:
       # -----------------------------------------------------------------
       # Chạy script minify_data.py để giảm 40-50% dung lượng file JSON
       # trước khi đẩy lên mạng. Giúp web tải nhanh hơn.
-      - name: '3. Minify JSON Data (Tối ưu dung lượng)'
-        run: python tools/minify_data.py
+
 
       # -----------------------------------------------------------------
       # BƯỚC 4: VERIFY ENVIRONMENT (Kiểm tra môi trường)
