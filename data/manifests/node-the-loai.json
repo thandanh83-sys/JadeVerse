@@ -4,7 +4,7 @@
   "label": "Máy Con — Thể Loại",
   "description": "Chuyên trách Từ điển Thể loại (24 mục). Lưu định nghĩa, phân loại, liên kết ID và nguồn tham khảo khi có.",
   "parent": "mother-00",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
   "lastUpdate": "2026-12-05",
@@ -29,7 +29,9 @@
       "description",
       "related",
       "relatedAuthors",
-      "relatedTheory"
+      "relatedTheory",
+      "verificationStatus",
+      "verificationNote"
     ],
     "required": [
       "id",

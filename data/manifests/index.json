@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
-  "updatedAt": "2026-12-04T23:59:00Z",
+  "updatedAt": "2026-12-05T00:00:00Z",
   "locale": "vi-VN",
   "routing": {
     "triet-thuyet": "node-triet-thuyet",
