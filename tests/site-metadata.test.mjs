@@ -50,23 +50,26 @@ test("Service Worker cache version matches the registration URL", async () => {
 });
 
 
-test("project release version is consistent across the app and PWA", async () => {
-  const [version, manifest, html, offline] = await Promise.all([
+test("project release and cache versions are consistent across the app and PWA", async () => {
+  const [version, manifest, html, offline, sw] = await Promise.all([
     readText("../VERSION"),
     readJson("../manifest.json"),
     readText("../index.html"),
-    readText("../js/offline.js")
+    readText("../js/offline.js"),
+    readText("../sw.js")
   ]);
   const release = version.trim();
   const appVersion = html.match(/window\.VD_APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
   const swRegistration = html.match(/const swUrl = ['"]\.\/sw\.js\?v=([^'"]+)['"]/);
+  const swCache = sw.match(/const CACHE_VERSION\s*=\s*['"]v?([^'"]+)['"]/);
   const offlineCache = offline.match(/const CACHE_NAME\s*=\s*['"]vandao-core-v([^'"]+)['"]/);
   assert.equal(release, "1.0.0");
   assert.equal(manifest.version, release);
   assert.ok(appVersion, "application version is present");
   assert.equal(appVersion[1], release);
   assert.ok(swRegistration, "service worker registration version is present");
-  assert.equal(swRegistration[1], release);
+  assert.ok(swCache, "service worker cache version is present");
+  assert.equal(swRegistration[1], swCache[1]);
   assert.ok(offlineCache, "offline core cache version is present");
   assert.equal(offlineCache[1], release);
 });
