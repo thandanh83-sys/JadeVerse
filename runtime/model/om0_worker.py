@@ -18,6 +18,11 @@ from om0_training import _choose_device, load_model  # noqa: E402
 MAX_LINE_BYTES = 1_100_000
 
 
+def _finish_reason(generated_token_ids: list[int]) -> str:
+    """Report whether generation ended on EOS or exhausted its token budget."""
+    return "stop" if ByteTokenizer.EOS_ID in generated_token_ids else "length"
+
+
 def build_prompt(messages: list[dict[str, str]]) -> str:
     sections = []
     for index, message in enumerate(messages):
@@ -81,14 +86,15 @@ def run(checkpoint: str, requested_device: str) -> int:
                     temperature=float(temperature),
                     top_k=40,
                 )
-            answer = tokenizer.decode(output[0, len(prompt_ids):].tolist())
+            generated_token_ids = output[0, len(prompt_ids):].tolist()
+            answer = tokenizer.decode(generated_token_ids)
             print(json.dumps({
                 "id": request_id,
                 "ok": True,
                 "model": "openmind-om0",
                 "display_name": "Mộc",
                 "text": answer,
-                "finish_reason": "stop",
+                "finish_reason": _finish_reason(generated_token_ids),
                 "usage": {
                     "prompt_tokens": len(prompt_ids),
                     "completion_tokens": int(output.size(1) - len(prompt_ids)),

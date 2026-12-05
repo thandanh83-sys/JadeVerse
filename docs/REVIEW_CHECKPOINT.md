@@ -843,3 +843,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Direct-to-main implementation commit: `93df30fbe488db70dcd0a23c2c00c939452ac67b`; follow-up cleanup commit: `ae6ba4cb61a279809538cab5e4ada212853ae4a1`.
 - CI repair history: initial test runs failed because the script did not add the repository root to Python's import path (`ModuleNotFoundError: runtime`). This was corrected by inserting the repository root into `sys.path`; the corrected commit is `292cf47e9d7a0077d4f8d3647beff5450bcbadae`.
 - Final verification for `292cf47e9d7a0077d4f8d3647beff5450bcbadae`: Validate Data `47511039565` — success; Validate Văn Hiến native runtime `47511039642` — success; Deploy to GitHub Pages `47511039623` — success. Earlier failed runs were not hidden; this batch is considered validated only after the corrected commit passed all three workflows.
+
+
+## Batch 4 — OM-0 worker completion semantics
+
+- Review base: `main` at `e825d6e4c0eed846727d17be989964f7da0c47e5`; Batch 3 checkpoint workflows Validate Data and Deploy both succeeded.
+- File reviewed in this batch: `runtime/model/om0_worker.py` (full file), with its protocol consumer `runtime/assistant.mjs` checked for response handling.
+- Confirmed defect: every successful worker response reported `finish_reason: "stop"`, including generations that ended because `max_new_tokens` was exhausted. This made the protocol's completion metadata inaccurate.
+- Repair: derive the finish reason from the generated token sequence: EOS means `stop`; otherwise generation ended at its token budget and reports `length`.
+- Regression coverage: new `tests/test_om0_worker_protocol.py` covers EOS, token-budget exhaustion, and an empty generated sequence. The Validate Data workflow runs this suite.
+- This batch's direct-to-main commit and CI verification are pending.
