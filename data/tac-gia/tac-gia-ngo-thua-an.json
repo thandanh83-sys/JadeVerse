@@ -1,7 +1,7 @@
 {
   "id": "tac-gia-ngo-thua-an",
   "title": "Chân Dung Tác Giả: Ngô Thừa Ân",
-  "content": "<h4>I. Tiểu sử</h4><p>Ngô Thừa Ân (1500-1582) là nhà văn Trung Quốc thời nhà Minh. Ông xuất thân trong một gia đình làm quan nhỏ, từng đỗ tiến sĩ và làm quan nhưng sau đó bị cách chức vì tính tình ngay thẳng.</p><h4>II. Sự nghiệp sáng tác</h4><p>Tác phẩm tiêu biểu: <i>Tây du ký</i> - Bộ tiểu thuyết chương hồi kỳ ảo nổi tiếng nhất về hành trình thỉnh kinh của thầy trò Đường Tăng, ca ngợi tinh thần đấu tranh chống lại cái ác.</p><h4>III. Phong cách</h4><p>Ngòi bút phong phú, giàu trí tưởng tượng. Tác phẩm mang đậm triết lý nhân sinh, ca ngợi trí tuệ, lòng dũng cảm và tinh thần đoàn kết.</p><h4>IV. Vị trí</h4><p>Một trong tứ đại danh tác của văn học Trung Quốc cổ điển, nhà văn có ảnh hưởng sâu rộng đến văn học và văn hóa châu Á.</p>",
+  "content": "<h4>I. Tiểu sử</h4><p>Ngô Thừa Ân (thường được ghi khoảng 1500–1582) là một học giả và nhà văn thời Minh; các chi tiết tiểu sử của ông còn hạn chế. Ông xuất thân trong một gia đình làm quan nhỏ, từng đỗ tiến sĩ và làm quan nhưng sau đó bị cách chức vì tính tình ngay thẳng.</p><h4>II. Sự nghiệp sáng tác</h4><p>Tác phẩm tiêu biểu: <i>Tây du ký</i> - tiểu thuyết chương hồi kỳ ảo nổi tiếng về hành trình thỉnh kinh của thầy trò Đường Tăng; tác phẩm thường được quy cho Ngô Thừa Ân, nhưng lịch sử văn bản và vấn đề tác giả từng gây tranh luận, ca ngợi tinh thần đấu tranh chống lại cái ác.</p><h4>III. Phong cách</h4><p>Ngòi bút phong phú, giàu trí tưởng tượng. Tác phẩm mang đậm triết lý nhân sinh, ca ngợi trí tuệ, lòng dũng cảm và tinh thần đoàn kết.</p><h4>IV. Vị trí</h4><p>Một trong tứ đại danh tác của văn học Trung Quốc cổ điển, nhà văn có ảnh hưởng sâu rộng đến văn học và văn hóa châu Á.</p>",
   "nationality": "Trung Quốc",
   "style": [
     "ngòi bút phong phú",
@@ -14,5 +14,9 @@
     "văn hóa",
     "gia đình",
     "tôn giáo"
+  ],
+  "sourceReferences": [
+    "https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf",
+    "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf"
   ]
 }
