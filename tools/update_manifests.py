@@ -4,7 +4,7 @@
 =====================================================================
 VĂN ĐẠO ENGINE - TOOL: AUTO UPDATE MANIFESTS (FULL AUTOMATION)
 Tên file: tools/update_manifests.py
-Version: 3.0.1 (Fixed Recursive Scan for AI/NLP)
+Version: 3.0.2 (Include Validators in Offline Manifest)
 =====================================================================
 Tác giả: Văn Đạo
 
