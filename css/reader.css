@@ -388,6 +388,7 @@
     .related-grid { grid-template-columns: 1fr; }
     .work-related-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
     .work-related-reason { text-align: left; }
+}
    
 /* =====================================================================
    TUYỆT CHIÊU GHI ĐÈ: ÉP 2 NÚT TRANG CHỦ THÀNH XANH NGỌC THANH NHẠT
@@ -424,5 +425,4 @@
 #btn-daily-poem svg {
     stroke: var(--accent, #2e8b57) !important;
     color: var(--accent, #2e8b57) !important;
-}
 }
