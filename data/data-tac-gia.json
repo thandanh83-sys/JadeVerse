@@ -107,7 +107,14 @@
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
-      "https://catalogue.bnf.fr/ark:/12148/cb11923342r"
+      "https://www.lepetitprince.com/en/the-book/",
+      "https://www.antoinedesaintexupery.org/ouvrage/le-petit-prince-1943/",
+      "https://www.themorgan.org/collection/little-prince"
+    ],
+    "style": [
+      "văn xuôi giàu chất thơ và triết lý",
+      "sử dụng ngụ ngôn và biểu tượng",
+      "đề cao tình bạn, trách nhiệm và lòng trắc ẩn"
     ]
   },
   {
@@ -327,7 +334,8 @@
     "sourceReferences": [
       "https://www.penguinrandomhouse.com/authors/7324/fyodor-dostoevsky/",
       "https://assets.cambridge.org/97805213/86012/frontmatter/9780521386012_frontmatter.pdf"
-    ]
+    ],
+    "era": "THẾ KỶ XIX (ĐẾ QUỐC NGA)"
   },
   {
     "id": "tac-gia-gabriel-garcia-marquez",
@@ -369,7 +377,8 @@
     ],
     "sourceReferences": [
       "https://hongduc.edu.vn/wp-content/uploads/2020/03/Day-thon-vi-da-Han-Mac-Tu.pdf"
-    ]
+    ],
+    "era": "THẾ KỶ XX"
   },
   {
     "id": "tac-gia-hans-christian-andersen",
@@ -382,7 +391,13 @@
     ],
     "era": "THẾ KỶ XIX",
     "sourceReferences": [
-      "https://www.kb.dk/en/inspiration/hans-christian-andersens-manuscripts-and-letters/life-hans-christian-andersen"
+      "https://www.kb.dk/en/inspiration/hans-christian-andersens-manuscripts-and-letters/life-hans-christian-andersen",
+      "https://www.andersen-award.com/about-h-c-andersen/"
+    ],
+    "style": [
+      "truyện cổ tích văn học",
+      "kết hợp tưởng tượng, hài hước và suy tư nghiêm túc",
+      "quan tâm đến thân phận con người và những người yếu thế"
     ]
   },
   {
@@ -406,7 +421,8 @@
     "sourceReferences": [
       "https://hochiminh.vn/book/cuoc-doi-su-nghiep/bien-nien-tieu-su-ho-chi-minh/ho-chi-minh-tieu-su-bao-tang-ho-chi-minh-nxb-chinh-tri-quoc-gia-ha-noi-nam-2008-20?categoryId=102001151",
       "https://khcn.tphcm.gov.vn/khong-gian-van-hoa-ho-chi-minh/gioi-thieu/tieu-su"
-    ]
+    ],
+    "era": "THẾ KỶ XX"
   },
   {
     "id": "tac-gia-ho-xuan-huong",
@@ -540,7 +556,8 @@
     ],
     "sourceReferences": [
       "https://plato.stanford.edu/entries/Confucius/"
-    ]
+    ],
+    "era": "XUÂN THU (THẾ KỶ VI–V TCN)"
   },
   {
     "id": "tac-gia-khuat-nguyen",
@@ -558,7 +575,8 @@
     ],
     "sourceReferences": [
       "https://artsandculture.google.com/entity/qu-yuan/m02xgl8?hl=en"
-    ]
+    ],
+    "era": "CHIẾN QUỐC (THẾ KỶ IV–III TCN)"
   },
   {
     "id": "tac-gia-kim-lan",
@@ -598,7 +616,8 @@
     ],
     "sourceReferences": [
       "https://www.ucpress.edu/book/9780520225039/three-kingdoms"
-    ]
+    ],
+    "era": "CUỐI NGUYÊN – ĐẦU MINH (THẾ KỶ XIV; NIÊN ĐẠI CÒN TRANH LUẬN)"
   },
   {
     "id": "tac-gia-lao-tu",
@@ -681,7 +700,8 @@
     ],
     "sourceReferences": [
       "https://tolstoyarchive.org/Biography/Biography.html"
-    ]
+    ],
+    "era": "THẾ KỶ XIX – ĐẦU THẾ KỶ XX"
   },
   {
     "id": "tac-gia-luu-quang-vu",
@@ -849,7 +869,8 @@
     "sourceReferences": [
       "https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf",
       "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf"
-    ]
+    ],
+    "era": "NHÀ MINH (THẾ KỶ XVI; NIÊN ĐẠI TIỂU SỬ CÒN TRANH LUẬN)"
   },
   {
     "id": "tac-gia-nguyen-binh",
@@ -1000,7 +1021,8 @@
     "sourceReferences": [
       "https://vanvn.vn/nha-tho-nguyen-duy-toi-viet-bang-cai-tinh-cai-hon-cua-dan/",
       "https://www.thivien.net/Nguy%E1%BB%85n-Duy/author-LcnJKYyCSQXVWOfCdaW6uA"
-    ]
+    ],
+    "era": "THẾ KỶ XX–XXI"
   },
   {
     "id": "tac-gia-nguyen-gia-thieu",
@@ -1228,8 +1250,12 @@
   },
   {
     "id": "tac-gia-nhieu-tac-gia",
-    "title": "Chân Dung Tác Giả: Nhiều tác giả",
-    "nationality": "Nhiều quốc gia"
+    "title": "Nhiều tác giả (mục từ tập thể)",
+    "nationality": "Nhiều quốc gia",
+    "sourceReferences": [
+      "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid",
+      "https://thanhdiavietnamhoc.com/day-hoc-ca-dao-trong-moi-quan-he-voi-van-hoa-dan-gian/"
+    ]
   },
   {
     "id": "tac-gia-pham-tien-duat",
@@ -1293,7 +1319,8 @@
     "sourceReferences": [
       "https://www.nobelprize.org/prizes/literature/1913/tagore/biographical/",
       "https://tagoreprize.com/rabindranath-tagore-bio/"
-    ]
+    ],
+    "era": "THẾ KỶ XIX–XX"
   },
   {
     "id": "tac-gia-tan-da",
@@ -1305,7 +1332,14 @@
     ],
     "era": "THẾ KỶ XIX–XX",
     "sourceReferences": [
-      "https://hanoi.nssc.gov.vn/tan-da/"
+      "https://hanoi.nssc.gov.vn/tan-da/",
+      "https://daotao.ued.udn.vn/wp-content/uploads/2023/04/TOAN-VAN-LUAN-AN-pdf-bao-ve-cap-truong.pdf#page=145",
+      "https://daotao.ued.udn.vn/wp-content/uploads/2023/04/Tom-tat-luan-an-pdf-bao-ve-cap-truong.pdf#page=22"
+    ],
+    "style": [
+      "phong cách giao thời giữa văn học trung đại và hiện đại",
+      "chất lãng mạn, trữ tình, hóm hỉnh và tài tử",
+      "kết hợp thi liệu dân gian với thể thơ truyền thống"
     ]
   },
   {
@@ -1327,7 +1361,8 @@
     "sourceReferences": [
       "https://open.lib.umn.edu/redchamber/chapter/authorship/",
       "https://researchportalplus.anu.edu.au/en/publications/cao-xueqin/"
-    ]
+    ],
+    "era": "NHÀ THANH (THẾ KỶ XVIII)"
   },
   {
     "id": "tac-gia-thach-lam",
@@ -1491,7 +1526,8 @@
     "sourceReferences": [
       "https://academic.oup.com/reference/62338/reference-article-abstract/554181683",
       "https://sowen.scholars.harvard.edu/sites/g/files/omnuum3386/files/sowen/files/owen_stephen_-_an_anthology_of_chinese_literature_-_beginnings_to_1911.pdf#page=707"
-    ]
+    ],
+    "era": "NHÀ TỐNG (THẾ KỶ XI)"
   },
   {
     "id": "tac-gia-tran-quoc-tuan",
@@ -1531,7 +1567,8 @@
     ],
     "sourceReferences": [
       "https://poets.org/poet/victor-hugo"
-    ]
+    ],
+    "era": "THẾ KỶ XIX"
   },
   {
     "id": "tac-gia-vien-phuong",
@@ -1599,7 +1636,8 @@
     "sourceReferences": [
       "https://www.folger.edu/explore/shakespeares-life/",
       "https://shakespearedocumented.folger.edu/node/12"
-    ]
+    ],
+    "era": "THẾ KỶ XVI–XVII"
   },
   {
     "id": "tac-gia-xuan-dieu",
