@@ -68,8 +68,6 @@ import { sanitizeHTML } from './html-sanitizer.js';
  * bằng nhãn thân thiện (VD: 'Hội đồng chuyên gia').
  */
 const SOURCE_LABELS = Object.freeze({
-    // ---- Core ----
-const SOURCE_LABELS = Object.freeze({
     // ---- Data & Core ----
     'local-data':           'Mộc',
     'dictionary':           'Mộc',
