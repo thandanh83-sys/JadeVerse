@@ -36,3 +36,66 @@ test("SEARCH — alternate titles and provenance metadata are searchable", () =>
     STATE.GLOBAL_INDEX_BY_KEY = previous.byKey;
   }
 });
+
+
+test("SEARCH — concurrent index builds share completion and empty datasets become ready", async () => {
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  try {
+    STATE.GLOBAL_RECORDS = Array.from({ length: 121 }, (_, index) => ({
+      key: "test:concurrent-" + index,
+      id: "test-concurrent-" + index,
+      group: "tinh-hoa",
+      data: {
+        id: "test-concurrent-" + index,
+        title: "Tác phẩm kiểm thử " + index,
+        desc: "Nội dung dùng để kiểm tra tiến trình xây dựng chỉ mục."
+      }
+    }));
+
+    const results = await Promise.all([
+      VDSearchEngine.buildIndexAsync(),
+      VDSearchEngine.buildIndexAsync(),
+      VDSearchEngine.buildIndexAsync(),
+      VDSearchEngine.buildIndexAsync()
+    ]);
+    assert.deepEqual(results, [true, true, true, true]);
+    assert.equal(VDSearchEngine.getIndexStatus(), true);
+
+    STATE.GLOBAL_RECORDS = [];
+    assert.equal(await VDSearchEngine.buildIndexAsync(), true);
+    assert.equal(VDSearchEngine.getIndexStatus(), true);
+  } finally {
+    STATE.GLOBAL_RECORDS = previousRecords;
+    await VDSearchEngine.buildIndexAsync();
+  }
+});
+
+test("SEARCH — semantic index ignores non-string optional metadata", async () => {
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  const record = {
+    key: "test:malformed-optional-fields",
+    id: "test-malformed-optional-fields",
+    group: "tinh-hoa",
+    data: {
+      id: "test-malformed-optional-fields",
+      title: "Tác phẩm an toàn",
+      author: {},
+      desc: ["không phải chuỗi"],
+      tags: ["thiên nhiên", null, {}],
+      cam_xuc: [42, "trầm lắng"],
+      the_loai: [null, "truyện ngắn"],
+      style: { unexpected: true },
+      aliases: [false, "Nhan đề thay thế"]
+    }
+  };
+  try {
+    STATE.GLOBAL_RECORDS = [null, record, { key: "bad", data: null }];
+    await VDSearchEngine.buildIndexAsync();
+    assert.equal(VDSearchEngine.getIndexStatus(), true);
+    assert.equal(VDSearchEngine.search("Nhan đề thay thế")[0]?.id, record.id);
+    assert.equal(VDSearchEngine.search("trầm lắng")[0]?.id, record.id);
+  } finally {
+    STATE.GLOBAL_RECORDS = previousRecords;
+    await VDSearchEngine.buildIndexAsync();
+  }
+});
