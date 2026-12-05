@@ -927,12 +927,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         qc.classList.add('show');
     }
 
-    // 11.2.2. Xử lý thời gian chờ màn hình Splash (Cơ chế chạm 3 lần để tua nhanh)
+        // 11.2.2. Xử lý thời gian chờ màn hình Splash (Cơ chế chạm 3 lần chạy ngầm)
     const minSplash = 4000;
     const remaining = Math.max(0, minSplash - (Date.now() - t0));
 
     if (remaining > 0) {
-        if (status) status.textContent = "Sẵn sàng trải nghiệm... (Chạm 3 lần để bỏ qua)";
+        if (status) status.textContent = "Sẵn sàng trải nghiệm...";
         
         await new Promise(resolve => {
             let tapCount = 0;
@@ -949,7 +949,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             function handleTap() {
                 if (!document.getElementById('jade-splash')) return;
                 tapCount++;
-                if (status) status.textContent = `Đang đẩy nhanh... (${tapCount}/${requiredTaps})`;
+                // Đã xóa dòng cập nhật text hiển thị số lần chạm
                 if (tapCount >= requiredTaps) finish();
             }
 
@@ -958,20 +958,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     } else {
         if (status) status.textContent = "Sẵn sàng trải nghiệm...";
-    }
-
-    if (splash) {
-        const silkOverlay = document.getElementById('silkTransition');
-        if (silkOverlay) {
-            silkOverlay.classList.remove('entering', 'leaving', 'active');
-            void silkOverlay.offsetWidth;
-            silkOverlay.classList.add('active', 'entering');
-        }
-        splash.classList.add('leaving');
-        setTimeout(() => { splash.remove(); }, 500);
-        setTimeout(() => {
-            if (silkOverlay) silkOverlay.classList.remove('active', 'entering');
-        }, 1000);
     }
 
     // 11.3. Khôi phục bản nháp
