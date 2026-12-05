@@ -2,22 +2,22 @@
   {
     "id": "tac-gia-aesop",
     "title": "Chân Dung Tác Giả: Aesop",
-    "era": "KHOẢNG THẾ KỶ VI TCN (niên đại không chắc chắn)",
+    "era": "HY LẠP CỔ ĐẠI (NIÊN ĐẠI TRUYỀN THỐNG; TIỂU SỬ CHƯA XÁC ĐỊNH)",
     "nationality": "Hy Lạp",
     "style": [
-      "truyện ngắn gọn",
-      "súc tích",
-      "giàu tính ẩn dụ",
-      "nhân vật chính thường là các loài vật được nhân cách hóa",
-      "đại diện cho các tính cách con người"
+      "truyện ngụ ngôn ngắn gọn, thường kết thúc bằng bài học",
+      "dùng nhân vật loài vật để phản chiếu hành vi con người",
+      "kho truyện được lưu truyền và biên tập qua nhiều thế kỷ"
     ],
     "tags": [
       "ngụ ngôn",
-      "gia đình"
+      "văn học Hy Lạp cổ đại",
+      "đạo đức",
+      "truyện dân gian"
     ],
     "sourceReferences": [
-      "https://www.getty.edu/vow/ULANFullDisplay?find=500017787&nation=&role=&subjectid=500094170",
-      "https://exhibitions.ed.ac.uk/exhibitions/aesops-fables/aesop"
+      "https://exhibitions.ed.ac.uk/exhibitions/aesops-fables/aesop",
+      "https://www.britannica.com/biography/Aesop"
     ]
   },
   {
@@ -344,15 +344,17 @@
     "title": "Chân Dung Tác Giả: Fyodor Dostoevsky",
     "nationality": "Nga",
     "style": [
-      "đi sâu vào thế giới nội tâm đen tối và hành trình sám hối của con người",
-      "ông đặt ra những câu hỏi triết học lớn về thượng đế",
-      "tự do",
-      "tội ác và sự cứu rỗi",
-      "văn phong dữ dội"
+      "phân tích tâm lý nhân vật nhiều tầng",
+      "xây dựng đối thoại giữa các hệ tư tưởng",
+      "khai thác tội lỗi, tự do, đức tin và trách nhiệm",
+      "tổ chức cốt truyện giàu xung đột đạo đức"
     ],
     "tags": [
-      "gia đình",
-      "bi kịch"
+      "tiểu thuyết tâm lý",
+      "văn học Nga",
+      "triết học",
+      "đạo đức",
+      "đức tin"
     ],
     "sourceReferences": [
       "https://www.penguinrandomhouse.com/authors/7324/fyodor-dostoevsky/",
@@ -1674,21 +1676,22 @@
     "title": "Chân Dung Tác Giả: William Shakespeare",
     "nationality": "Anh",
     "style": [
-      "ngôn ngữ của shakespeare vô cùng phong phú",
-      "sáng tạo",
-      "ông đã đóng góp hàng ngàn từ mới vào tiếng anh",
-      "ông là bậc thầy trong việc khắc họa tâm lý con người",
-      "đi sâu vào những góc tối của lòng tham"
+      "xây dựng xung đột kịch và nhân vật đa chiều",
+      "khai thác độc thoại nội tâm và đối thoại giàu hàm ý",
+      "kết hợp thơ, ngôn ngữ sân khấu và chất liệu lịch sử",
+      "đặt vấn đề về quyền lực, công lý và đạo đức"
     ],
     "tags": [
-      "tình yêu",
-      "gia đình",
+      "kịch",
       "bi kịch",
-      "lịch sử"
+      "hài kịch",
+      "sonnet",
+      "văn học Anh"
     ],
     "sourceReferences": [
       "https://www.folger.edu/explore/shakespeares-life/",
-      "https://shakespearedocumented.folger.edu/node/12"
+      "https://www.folger.edu/explore/shakespeares-works/frequently-asked-questions/",
+      "https://www.folger.edu/explore/shakespeares-works/shakespeares-sonnets/about-shakespeares-sonnets/"
     ],
     "era": "THẾ KỶ XVI–XVII"
   },
@@ -1697,19 +1700,23 @@
     "title": "Chân Dung Tác Giả: Xuân Diệu",
     "nationality": "Việt Nam",
     "style": [
-      "đề cao khát vọng sống mãnh liệt",
-      "giao cảm với thiên nhiên và tình yêu cuồng nhiệt",
-      "ông đem đến một quan niệm sống mới mẻ",
-      "hiện đại cho thơ ca việt nam"
+      "cảm thức mạnh về thời gian và tuổi trẻ",
+      "giọng thơ giàu cảm xúc, nhịp điệu linh hoạt",
+      "khai thác tình yêu, thiên nhiên và khát vọng sống",
+      "vận động từ cái tôi cá nhân đến cảm hứng cộng đồng"
     ],
     "tags": [
-      "thiên nhiên",
+      "Thơ Mới",
+      "thơ tình",
+      "thời gian",
       "tình yêu",
-      "nông thôn"
+      "văn học Việt Nam hiện đại"
     ],
     "era": "THẾ KỶ XX",
     "sourceReferences": [
-      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-tho-xuan-dieu-1917-1985/"
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-tho-xuan-dieu-1917-1985/",
+      "https://nvsk.vnanet.vn/xuan-dieu-6492.vna",
+      "https://vanvn.vn/khanh-thanh-nha-luu-niem-ong-hoang-tho-tinh-xuan-dieu-tai-binh-dinh/"
     ]
   },
   {
