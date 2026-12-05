@@ -9,6 +9,7 @@ import { PoeticsAgent } from "../js/ai/agents/poetics.js";
 import { ComparisonAgent } from "../js/ai/agents/comparison.js";
 import { AnalysisAgent, analyzeWork } from "../js/ai/agents/analysis.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
+import { GoiMoAgent } from "../js/ai/agents/goi-mo.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
 import { DialogueEngine } from "../js/ai/dialogue-engine.js";
 import { VDSearchEngine } from "../js/search.js";
@@ -1184,4 +1185,38 @@ test("analysis agent normalizes malformed work records and preserves the themes 
     the_loai: "Văn xuôi"
   }).themes, ["Văn xuôi"]);
   assert.equal(typeof AnalysisAgent.analyze, "function");
+});
+
+
+test("praise and open-depth validators retain verified evidence after filtering", () => {
+  const source = "Câu thơ gốc nằm trong văn bản này, vẫn còn nguyên văn.";
+  const coreLine = "Câu thơ gốc nằm trong văn bản này";
+  const commentary = 'Câu **"' + coreLine + '"** dở. Một đoạn gợi mở đủ dài vẫn còn lại sau khi lọc câu không phù hợp.';
+
+  const praise = KhucTanThuongAgent._validatePraise(commentary, source, coreLine);
+  assert.equal(praise.valid, true);
+  assert.equal(praise.reason, "quote_reinserted_after_filter");
+  assert.ok(praise.commentary.includes(coreLine));
+
+  const open = GoiMoAgent._validateOpen(commentary, source, coreLine);
+  assert.equal(open.valid, true);
+  assert.equal(open.reason, "quote_reinserted_after_filter");
+  assert.ok(open.commentary.includes(coreLine));
+
+  const ungrounded = 'Câu **"Câu không tồn tại trong nguồn"** dở. Một đoạn gợi mở đủ dài vẫn còn lại sau khi lọc câu không phù hợp.';
+  const rejectedPraise = KhucTanThuongAgent._validatePraise(
+    ungrounded,
+    "Văn bản gốc hoàn toàn khác.",
+    "Câu không tồn tại trong nguồn"
+  );
+  assert.equal(rejectedPraise.valid, false);
+  assert.equal(rejectedPraise.reason, "evidence_removed_with_judgment");
+
+  const rejectedOpen = GoiMoAgent._validateOpen(
+    ungrounded,
+    "Văn bản gốc hoàn toàn khác.",
+    "Câu không tồn tại trong nguồn"
+  );
+  assert.equal(rejectedOpen.valid, false);
+  assert.equal(rejectedOpen.reason, "evidence_removed_with_judgment");
 });
