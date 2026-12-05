@@ -1011,7 +1011,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 1000);
     }
 
-    // 11.3. Khôi phục bản nháp
+    // 11.. Khôi phục bản nháp
     const draft = localStorage.getItem('vandao_draft_poem');
     if (draft) {
         const pi = document.getElementById('analyze-input') || document.getElementById('poemInput');
