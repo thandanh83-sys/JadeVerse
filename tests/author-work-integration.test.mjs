@@ -326,7 +326,9 @@ test("all author/work index records have detail files and reciprocal graph links
     ]));
     for (const author of authors) {
       const authorName = normalize((author.title || "").replace(/^Chân Dung Tác Giả:\s*/i, ""));
-      const expected = works.filter(work => normalize(work.author) === authorName).map(work => work.id).sort();
+      const expected = works.filter(work =>
+        work.authorshipStatus !== 'unverified' && normalize(work.author) === authorName
+      ).map(work => work.id).sort();
       const graph = DataHub.getGraph(author.id);
       const actual = (graph?.works || []).map(work => work.id).sort();
       assert.deepEqual(actual, expected, `author graph mismatch: ${author.title}`);
