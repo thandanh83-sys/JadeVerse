@@ -479,7 +479,16 @@
       "https://digitalhumanities.hkust.edu.hk/a-hyperlinked-edition-of-the-huainanzi/",
       "https://www.tandfonline.com/doi/full/10.1080/02549948.2016.1259836"
     ],
-    "era": "TÂY HÁN (THẾ KỶ II TCN)"
+    "era": "TÂY HÁN (THẾ KỶ II TCN)",
+    "style": [
+      "Không áp dụng: hồ sơ thuộc nhân vật tư tưởng hoặc mục từ tập thể, không có phong cách sáng tác cá nhân để xác định."
+    ],
+    "tags": [
+      "Tây Hán",
+      "Hoài Nam Tử",
+      "triết học Trung Quốc",
+      "lịch sử tư tưởng"
+    ]
   },
   {
     "id": "tac-gia-hoang-phu-ngoc-tuong",
@@ -574,16 +583,18 @@
     "title": "Chân Dung Tác Giả: Khổng Tử",
     "nationality": "Trung Quốc",
     "tags": [
-      "gia đình",
-      "văn hóa",
-      "tôn giáo",
-      "xã hội",
-      "tuổi trẻ"
+      "Nho gia",
+      "triết học Trung Quốc",
+      "giáo dục",
+      "luân lý"
     ],
     "sourceReferences": [
       "https://plato.stanford.edu/entries/Confucius/"
     ],
-    "era": "XUÂN THU (THẾ KỶ VI–V TCN)"
+    "era": "XUÂN THU (THẾ KỶ VI–V TCN)",
+    "style": [
+      "Không áp dụng: hồ sơ thuộc nhân vật tư tưởng hoặc mục từ tập thể, không có phong cách sáng tác cá nhân để xác định."
+    ]
   },
   {
     "id": "tac-gia-khuat-nguyen",
@@ -651,12 +662,16 @@
     "era": "TRUYỀN THỐNG ĐẶT VÀO THẾ KỶ VI TCN; NIÊN ĐẠI CHƯA XÁC ĐỊNH",
     "nationality": "Trung Quốc",
     "tags": [
-      "tôn giáo",
-      "văn hóa",
-      "cổ tích"
+      "Đạo gia",
+      "triết học Trung Quốc",
+      "Đạo Đức Kinh",
+      "tư tưởng cổ đại"
     ],
     "sourceReferences": [
       "https://plato.stanford.edu/entries/laozi/"
+    ],
+    "style": [
+      "Không áp dụng: hồ sơ thuộc nhân vật tư tưởng hoặc mục từ tập thể, không có phong cách sáng tác cá nhân để xác định."
     ]
   },
   {
@@ -1281,6 +1296,16 @@
     "sourceReferences": [
       "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid",
       "https://thanhdiavietnamhoc.com/day-hoc-ca-dao-trong-moi-quan-he-voi-van-hoa-dan-gian/"
+    ],
+    "era": "Không áp dụng – mục từ tập thể",
+    "style": [
+      "Không áp dụng – mục từ tập thể, không đại diện cho một tác giả cá nhân"
+    ],
+    "tags": [
+      "nhiều tác giả",
+      "tuyển tập",
+      "hợp tuyển",
+      "văn học dân gian"
     ]
   },
   {
