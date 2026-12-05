@@ -1,12 +1,15 @@
 {
   "id": "tac-gia-lao-tu",
   "title": "Chân Dung Tác Giả: Lão Tử",
-  "content": "<h4>I. Tiểu sử</h4><p>Lão Tử (khoảng thế kỷ 6 TCN) là triết gia Trung Quốc cổ đại, người sáng lập Đạo gia. Có nhiều truyền thuyết về cuộc đời ông, trong đó có truyền thuyết ông cưỡi trâu xanh đi về phía Tây và để lại <i>Đạo Đức Kinh</i>.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Đạo Đức Kinh</i> - Tác phẩm triết học kinh điển của Đạo gia, gồm 81 chương.</p><h4>III. Tư tưởng</h4><p>Cốt lõi tư tưởng của Lão Tử là Vô vi (không làm gì trái tự nhiên), Tự nhiên, Tiêu dao, Thượng thiện nhược thủy (Điều thiện cao nhất giống như nước). Ông đề cao sự tĩnh lặng, khiêm nhường và hòa hợp với tự nhiên.</p><h4>IV. Vị trí</h4><p>Một trong những triết gia vĩ đại nhất của nhân loại, người đặt nền móng cho tư tưởng Đạo gia, có ảnh hưởng sâu sắc đến văn hóa phương Đông.</p>",
-  "era": "THẾ KỶ 6",
+  "content": "<h4>I. Tiểu sử</h4><p>Lão Tử là nhân vật trung tâm của truyền thống Đạo gia Trung Quốc. Theo truyền thống, ông sống vào khoảng thế kỷ VI TCN và được xem là tác giả <i>Đạo Đức Kinh</i>; tuy nhiên, sự tồn tại lịch sử của ông, niên đại và quá trình hình thành văn bản này vẫn còn được giới nghiên cứu tranh luận.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Đạo Đức Kinh</i> - Tác phẩm triết học kinh điển của Đạo gia, gồm 81 chương.</p><h4>III. Tư tưởng</h4><p>Cốt lõi tư tưởng của Lão Tử là Vô vi (không làm gì trái tự nhiên), Tự nhiên, Tiêu dao, Thượng thiện nhược thủy (Điều thiện cao nhất giống như nước). Ông đề cao sự tĩnh lặng, khiêm nhường và hòa hợp với tự nhiên.</p><h4>IV. Vị trí</h4><p>Tên Lão Tử và <i>Đạo Đức Kinh</i> có ảnh hưởng sâu rộng đến lịch sử tư tưởng Trung Quốc và các truyền thống Đạo gia.</p>",
+  "era": "TRUYỀN THỐNG ĐẶT VÀO THẾ KỶ VI TCN; NIÊN ĐẠI CHƯA XÁC ĐỊNH",
   "nationality": "Trung Quốc",
   "tags": [
     "tôn giáo",
     "văn hóa",
     "cổ tích"
+  ],
+  "sourceReferences": [
+    "https://plato.stanford.edu/entries/laozi/"
   ]
 }
