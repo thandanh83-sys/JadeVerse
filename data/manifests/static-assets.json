@@ -21,7 +21,9 @@
     "./js/render.js",
     "./js/router.js",
     "./js/search.js",
-    "./js/utils.js"
+    "./js/utils.js",
+    "./js/runtime/llm-client.js",
+    "./js/runtime/llm.worker.js"
   ],
   "js_ai": [
     "./js/ai/contemplative-engine.js",

@@ -88,10 +88,12 @@ test("Wllama integration uses the pinned v4 chat API and the published GGUF", as
 test("daily poem is connected to the existing button without unsafe HTML rendering", async () => {
   const main = await readFile(new URL("../js/main.js", import.meta.url), "utf8");
   const assets = JSON.parse(await readFile(new URL("../data/manifests/static-assets.json", import.meta.url), "utf8"));
+  const manifestBuilder = await readFile(new URL("../tools/update_manifests.py", import.meta.url), "utf8");
   assert.match(main, /getElementById\('btn-daily-poem'\)/);
   assert.match(main, /new MocAI\(\)/);
   assert.match(main, /quoteContainer\.textContent\s*=/);
   assert.ok(assets.js_core.includes("./js/runtime/llm-client.js"));
   assert.ok(assets.js_core.includes("./js/runtime/llm.worker.js"));
+  assert.match(manifestBuilder, /scan_glob\("js\/runtime", "\*\.js", recursive=True\)/);
   assert.ok(!assets.assets.some(path => path.endsWith(".gguf")));
 });
