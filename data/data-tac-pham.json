@@ -265,7 +265,10 @@
       "gia đình",
       "văn hóa"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-278046.html"
+    ]
   },
   {
     "id": "chinh-phu-ngam-khuc",
@@ -708,7 +711,11 @@
       "thiên nhiên",
       "lịch sử"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://www.emiclib.com/Item/ItemDetail/1844535",
+      "https://www.emiclib.com/Item/ItemDetail/1844536"
+    ]
   },
   {
     "id": "hich-tuong-si",
@@ -1348,6 +1355,10 @@
       "cổ tích",
       "gia đình",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-860038.html",
+      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-911001.html"
     ]
   },
   {
@@ -1394,6 +1405,10 @@
       "nông thôn",
       "văn hóa",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-910999.html",
+      "https://ttvanhoavathuvien.hanoi.gov.vn/thu-muc-sach-chi-tiet/gioi-thieu-cuon-sach-%E2%80%9Csu-tich-banh-chung-banh-giay-va-nhung-truyen-co-tich-khac%E2%80%9D-1202d31377ab4640a8bc7b1a4a5c3f6c.html"
     ]
   },
   {
@@ -1433,6 +1448,9 @@
       "cổ tích",
       "gia đình",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://scov.gov.vn/que-huong/goc-thieu-nhi/su-tich-dua-hau.html"
     ]
   },
   {
@@ -1453,6 +1471,10 @@
       "gia đình",
       "văn hóa",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-113832.html",
+      "https://libol.hnue.edu.vn/Detail.aspx?id=68836"
     ]
   },
   {
@@ -1521,6 +1543,10 @@
       "cổ tích",
       "nông thôn",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://library.fpt.edu.vn/SearchBook/Detail?detail_id=19123",
+      "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/798917?siteid=2"
     ]
   },
   {
@@ -1631,6 +1657,10 @@
       "ngụ ngôn",
       "trào phúng",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://mntuoithantien.hanoi.edu.vn/goc-tho-truyen/truyen-ngu-ngon-thay-boi-xem-voi/ctmb/20135/132696",
+      "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/603351"
     ]
   },
   {
@@ -1651,7 +1681,11 @@
       "thiên nhiên",
       "lịch sử"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://www.emiclib.com/Item/ItemDetail/1844535",
+      "https://www.emiclib.com/Item/ItemDetail/1844536"
+    ]
   },
   {
     "id": "truyen-cay-khe",
@@ -1745,7 +1779,11 @@
       "ngụ ngôn",
       "gia đình"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/603351",
+      "https://lib.qnu.edu.vn/TraCuuTaiLieuTruyenThong2KetQuaTimKiem.aspx?KeyWord=Ng%E1%BB%A5+ng%C3%B4n"
+    ]
   },
   {
     "id": "tuoi-tho-tho",
