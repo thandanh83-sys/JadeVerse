@@ -526,7 +526,7 @@ test("router skips malformed global records and resolves only valid encyclopedia
     null,
     { id: "bad-no-data", group: "ky-tai", data: null },
     { id: "bad-data-array", group: "ky-tai", data: [] },
-    { id: "bad-id", group: "ky-tai", data: author },
+    { group: "ky-tai", data: author },
     { id: author.id, group: "ky-tai", data: author }
   ];
   try {
