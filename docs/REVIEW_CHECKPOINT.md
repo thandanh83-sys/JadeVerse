@@ -1097,3 +1097,9 @@ Không chỉnh sửa bất kỳ file nào trong `data/`.
 - `runtime/model/om0_model.py`: từ chối Boolean giả dạng token ID; kiểm tra ID nằm trong vocabulary; xử lý rõ special tokens khi decode; kiểm tra batch/sequence, dtype và miền token ở forward; kiểm tra kiểu, miền và tính hữu hạn của tham số generate.
 - `tests/test_om0_model_validation.py`: bổ sung hồi quy cho Boolean token IDs, ID vượt vocabulary, special-token decoding, tham số generate không hợp lệ và token đầu vào ngoài miền.
 - Không thay đổi trọng số, checkpoint hoặc dữ liệu huấn luyện.
+
+## Batch 22 — Kiểm tra an toàn tham số CLI huấn luyện OM-0 (2026-12-05)
+
+- `runtime/model/openmind_lm.py`: kiểm tra tính hữu hạn và miền của learning rate, gradient clipping, RoPE theta, dropout; xác thực kích thước, số bước, batch, heads; ngăn output ghi đè corpus, manifest, checkpoint hoặc dữ liệu đánh giá.
+- `tests/test_om0_model_validation.py`: thêm kiểm thử tham số không hữu hạn, kích thước sai và va chạm đường dẫn đầu ra.
+- Không thay đổi dữ liệu hoặc checkpoint.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import math
 from pathlib import Path
 if __package__:
     from .om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION
@@ -35,6 +36,46 @@ def evaluate_command(args):
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(rendered + "\n", encoding="utf-8")
     return result
+
+
+def _reject_output_overwrite(output: str | Path | None, inputs: list[str | Path | None]) -> None:
+    if not output:
+        return
+    output_path = Path(output).expanduser().resolve()
+    for input_value in inputs:
+        if input_value is None:
+            continue
+        input_path = Path(input_value).expanduser().resolve()
+        if output_path == input_path:
+            raise SystemExit(f"output path must not overwrite an input file: {input_path}")
+
+
+def validate_train_args(args):
+    if args.steps < 1 or args.batch_size < 1 or args.grad_accumulation < 1 or args.eval_every < 1:
+        raise SystemExit("steps, batch-size, grad-accumulation and eval-every must be positive")
+    if args.seq_len is not None and args.seq_len < 8:
+        raise SystemExit("sequence length must be at least 8")
+    if args.d_model < 16 or args.layers < 1 or args.heads < 1:
+        raise SystemExit("d-model must be >= 16 and layers/heads must be positive")
+    if args.kv_heads < 1 or args.heads % args.kv_heads:
+        raise SystemExit("kv-heads must be positive and divide heads")
+    finite_positive = {
+        "learning-rate": args.learning_rate,
+        "grad-clip": args.grad_clip,
+        "rope-theta": args.rope_theta,
+    }
+    for label, value in finite_positive.items():
+        if not math.isfinite(value) or value <= 0:
+            raise SystemExit(f"{label} must be a finite positive number")
+    if not math.isfinite(args.dropout) or not 0 <= args.dropout < 1:
+        raise SystemExit("dropout must be finite and in [0, 1)")
+    _reject_output_overwrite(args.output, [args.data, args.manifest])
+    return args
+
+
+def validate_evaluate_args(args):
+    _reject_output_overwrite(args.output, [args.checkpoint, args.data, args.manifest])
+    return args
 
 
 def build_parser():
@@ -97,14 +138,9 @@ def build_parser():
 def main(argv: list[str] | None = None):
     args = build_parser().parse_args(argv)
     if args.command == "train":
-        if args.steps < 1 or args.batch_size < 1 or args.grad_accumulation < 1 or args.eval_every < 1:
-            raise SystemExit("steps, batch-size, grad-accumulation and eval-every must be positive")
-        if (args.seq_len is not None and args.seq_len < 8) or args.grad_clip <= 0 or args.learning_rate <= 0:
-            raise SystemExit("sequence length, grad-clip and learning-rate must be positive")
-        if args.kv_heads < 1 or args.heads % args.kv_heads:
-            raise SystemExit("kv-heads must be positive and divide heads")
-        if args.rope_theta <= 0:
-            raise SystemExit("rope-theta must be positive")
+        validate_train_args(args)
+    elif args.command == "evaluate":
+        validate_evaluate_args(args)
     args.handler(args)
 
 if __name__ == "__main__":

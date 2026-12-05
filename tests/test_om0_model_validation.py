@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from runtime.model.om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch
+from runtime.model.openmind_lm import validate_evaluate_args, validate_train_args
 
 
 class ModelConfigValidationTests(unittest.TestCase):
@@ -103,6 +104,67 @@ class ModelConfigValidationTests(unittest.TestCase):
         invalid_ids = torch.tensor([[ByteTokenizer.VOCAB_SIZE]], dtype=torch.long)
         with self.assertRaises(ValueError):
             model(invalid_ids)
+
+
+    def _train_args(self, **overrides):
+        from types import SimpleNamespace
+        values = {
+            "steps": 10,
+            "batch_size": 2,
+            "grad_accumulation": 1,
+            "eval_every": 5,
+            "seq_len": 32,
+            "d_model": 32,
+            "layers": 2,
+            "heads": 4,
+            "kv_heads": 2,
+            "learning_rate": 3e-4,
+            "grad_clip": 1.0,
+            "rope_theta": 10000.0,
+            "dropout": 0.1,
+            "output": "artifacts/model.pt",
+            "data": "corpus.txt",
+            "manifest": "manifest.json",
+        }
+        values.update(overrides)
+        return SimpleNamespace(**values)
+
+    def test_training_cli_rejects_non_finite_numeric_options(self):
+        for option, value in (
+            ("learning_rate", float("nan")),
+            ("grad_clip", float("inf")),
+            ("rope_theta", float("-inf")),
+            ("dropout", float("nan")),
+        ):
+            with self.subTest(option=option):
+                with self.assertRaises(SystemExit):
+                    validate_train_args(self._train_args(**{option: value}))
+
+    def test_training_cli_rejects_invalid_dimensions_and_steps(self):
+        for option, value in (
+            ("steps", 0),
+            ("batch_size", 0),
+            ("d_model", 8),
+            ("layers", 0),
+            ("heads", 0),
+            ("kv_heads", 0),
+            ("seq_len", 7),
+        ):
+            with self.subTest(option=option):
+                with self.assertRaises((SystemExit, ZeroDivisionError)):
+                    validate_train_args(self._train_args(**{option: value}))
+
+    def test_training_and_evaluation_outputs_cannot_overwrite_inputs(self):
+        with self.assertRaisesRegex(SystemExit, "must not overwrite"):
+            validate_train_args(self._train_args(output="corpus.txt"))
+        from types import SimpleNamespace
+        with self.assertRaisesRegex(SystemExit, "must not overwrite"):
+            validate_evaluate_args(SimpleNamespace(
+                output="checkpoint.pt",
+                checkpoint="checkpoint.pt",
+                data="evaluation.txt",
+                manifest=None,
+            ))
 
     def test_numeric_ranges_are_enforced(self):
         invalid_configs = (
