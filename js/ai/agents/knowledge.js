@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - KNOWLEDGE AGENT (js/ai/agents/knowledge.js)
  * Vị trí: js/ai/agents/knowledge.js
- * Version: 2.1.0 (Special Detector for Author)
+ * Version: 2.2.0 (Author Nationality & Style Queries)
  * ==========================================================
  * CHỨC NĂNG:
  * - Xử lý các truy vấn về mối quan hệ (Tác giả - Tác phẩm - Thể loại).
