@@ -43,10 +43,10 @@ function installFixture() {
   };
 }
 
-test("HISTORY — era author results use canonical indexed IDs", () => {
+test("HISTORY — era author results use canonical indexed IDs", async () => {
   const restore = installFixture();
   try {
-    const result = HistoryAgent.findAuthorsByEra("thế kỷ xviii");
+    const result = await HistoryAgent.findAuthorsByEra("thế kỷ xviii");
     assert.equal(result.meta.length, 1);
     assert.equal(result.meta[0].id, "author-real-42");
     assert.equal(result.meta[0].id.startsWith("tac-gia-nguyen-du"), false);
