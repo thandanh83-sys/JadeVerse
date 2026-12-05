@@ -576,7 +576,8 @@
     ],
     "sourceReferences": [
       "https://trithuc.itrithuc.vn/index.php?com=articles&fun=print&id=54231&language=vi"
-    ]
+    ],
+    "era": "VĂN HỌC VIỆT NAM HIỆN ĐẠI (THẾ KỶ XX)"
   },
   {
     "id": "de-men-phieu-luu-ky",
@@ -676,7 +677,8 @@
     ],
     "sourceReferences": [
       "https://vi.wikisource.org/wiki/Ho%C3%A0ng_H%E1%BA%A1c_l%C3%A2u_%28Th%C3%B4i_Hi%E1%BB%87u%2C_T%E1%BA%A3n_%C4%90%C3%A0_d%E1%BB%8Bch%29"
-    ]
+    ],
+    "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)"
   },
   {
     "id": "hoang-tu-be",
@@ -1980,7 +1982,8 @@
     ],
     "sourceReferences": [
       "https://vi.wikisource.org/wiki/T%C4%A9nh_d%E1%BA%A1_t%E1%BB%A9"
-    ]
+    ],
+    "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)"
   },
   {
     "id": "tam-cam",
@@ -2302,7 +2305,8 @@
     "sourceReferences": [
       "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/579877",
       "https://www.emiclib.com/Item/ItemDetail/1236381"
-    ]
+    ],
+    "era": "SỬ THI TRUYỀN MIỆNG Ê ĐÊ; NIÊN ĐẠI HÌNH THÀNH KHÔNG XÁC ĐỊNH"
   },
   {
     "id": "dat-nuoc",
