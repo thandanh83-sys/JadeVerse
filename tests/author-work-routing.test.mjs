@@ -105,3 +105,88 @@ test("unknown author requests abstain instead of returning unrelated works", asy
   assert.match(result.answer, /Không tìm thấy tác giả/);
   assert.deepEqual(result.meta, []);
 });
+
+
+test("KnowledgeAgent explores genre records and includes only linked catalogue works", async () => {
+  installFixture();
+  const genre = {
+    id: "genre-test",
+    name: "Thể loại kiểm thử",
+    description: "Mô tả thể loại kiểm thử.",
+    verificationStatus: "needs-source",
+    verificationNote: "Mô tả cần nguồn học thuật.",
+    related: ["truyen-kieu", "missing-work"]
+  };
+  const genreRow = {
+    id: genre.id,
+    group: "the-loai",
+    data: genre,
+    key: "the-loai:" + genre.id
+  };
+  STATE.GLOBAL_INDEX.set(genre.id, genreRow);
+  STATE.GLOBAL_INDEX_BY_KEY.set(genreRow.key, genreRow);
+  STATE.GLOBAL_RECORDS.push(genreRow);
+  DataHub.clearCache();
+
+  const result = await KnowledgeAgent.exploreEntity("Thể loại kiểm thử");
+  assert.match(result.answer, /Thể loại kiểm thử/);
+  assert.match(result.detail, /Mô tả cần nguồn học thuật/);
+  assert.deepEqual(result.meta.map(item => item.id), ["truyen-kieu"]);
+});
+
+test("KnowledgeAgent returns null when a resolved record is missing from the canonical index", async () => {
+  installFixture();
+  const previousIndex = STATE.GLOBAL_INDEX;
+  STATE.GLOBAL_INDEX = new Map();
+  DataHub.clearCache();
+  try {
+    assert.equal(await KnowledgeAgent.exploreEntity("Truyện Kiều"), null);
+  } finally {
+    STATE.GLOBAL_INDEX = previousIndex;
+    DataHub.clearCache();
+  }
+});
+
+test("KnowledgeAgent safely handles author records with name-only metadata and non-text detail content", async () => {
+  const previous = {
+    authors: APP_DATA.AUTHOR_DATA,
+    works: APP_DATA.WORKS_DATA,
+    index: STATE.GLOBAL_INDEX,
+    byKey: STATE.GLOBAL_INDEX_BY_KEY,
+    records: STATE.GLOBAL_RECORDS,
+    fetch: globalThis.fetch
+  };
+  const authorRecord = {
+    id: "author-name-only",
+    group: "ky-tai",
+    data: { id: "author-name-only", name: "Tác giả chỉ có tên", desc: "Tiểu sử dự phòng." },
+    key: "ky-tai:author-name-only"
+  };
+  APP_DATA.AUTHOR_DATA = [authorRecord.data];
+  APP_DATA.WORKS_DATA = [];
+  STATE.GLOBAL_INDEX = new Map([[authorRecord.id, authorRecord]]);
+  STATE.GLOBAL_INDEX_BY_KEY = new Map([[authorRecord.key, authorRecord]]);
+  STATE.GLOBAL_RECORDS = [authorRecord];
+  globalThis.fetch = async () => ({
+    ok: true,
+    async json() { return { id: authorRecord.id, content: { unexpected: true }, works: [] }; }
+  });
+  DataHub.clearCache();
+  try {
+    const info = await KnowledgeAgent.getAuthorInfo("Tác giả chỉ có tên");
+    assert.equal(info.answer, "Tiểu sử dự phòng.");
+    assert.match(info.detail, /Tác giả chỉ có tên/);
+
+    const list = await KnowledgeAgent.listAuthorWorks("Tác giả chỉ có tên");
+    assert.match(list.answer, /Tác giả chỉ có tên/);
+    assert.match(list.answer, /Chưa có tác phẩm nào/);
+  } finally {
+    globalThis.fetch = previous.fetch;
+    APP_DATA.AUTHOR_DATA = previous.authors;
+    APP_DATA.WORKS_DATA = previous.works;
+    STATE.GLOBAL_INDEX = previous.index;
+    STATE.GLOBAL_INDEX_BY_KEY = previous.byKey;
+    STATE.GLOBAL_RECORDS = previous.records;
+    DataHub.clearCache();
+  }
+});

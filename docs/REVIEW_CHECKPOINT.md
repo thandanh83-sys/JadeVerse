@@ -929,3 +929,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - No additional confirmed defect requiring a code change was established in these fully read source files during this pass. No source files were changed in this review-only batch.
 - Partial reads, not marked complete: `tests/search-qa-stress.test.mjs` and `tests/resilience-security.test.mjs`.
 - Remaining review work: finish the partial test files; continue through remaining AI agents, network modules, UI modules, styles, HTML, workflows, tools, and the complete JSON/data provenance audit. Repository-wide review remains incomplete.
+
+
+## Batch 11 — KnowledgeAgent record-shape and genre exploration
+
+- Review base: `main` at `739f337a002b1570002db0ca6f72f1a9c7d27f5e`; Batch 10 review checkpoint Deploy succeeded.
+- Files reviewed in this batch: complete `js/ai/agents/knowledge.js`, complete `tests/author-work-routing.test.mjs`, `js/ai/agents/index.js` (reviewed in full), and the genre dictionary data shape.
+- Confirmed defects: author profile methods assumed every author record had a string `title` and every detail `content` field was a string; malformed but structurally accepted metadata could throw. `exploreEntity` also dereferenced missing metadata and returned an empty answer for supported genre records despite the agent declaring genre-reading capability.
+- Repair: normalize author display names from `title` or `name`; accept only string biography/detail fields; guard missing canonical metadata; support genre records with their description, verification note, and linked catalogue works; return `null` for unsupported groups so another handler can respond.
+- Regression coverage: added name-only author records, malformed detail content, missing-index metadata, and genre exploration cases.
+- Implementation and tests are committed directly to `main`; CI verification is pending.

@@ -20,6 +20,24 @@
 import { DataHub } from '../../network/data-hub.js';
 import { normalizeRouteText } from '../../utils.js';
 
+function authorDisplayName(record, fallback = '') {
+    const rawName = [record?.title, record?.name]
+        .find(value => typeof value === 'string' && value.trim());
+    const name = rawName
+        ? rawName.replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+        : '';
+    return name || (typeof fallback === 'string' ? fallback.trim() : '');
+}
+
+function plainDetailText(value, maxLength = 250) {
+    if (typeof value !== 'string') return '';
+    const text = value.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();
+    if (!text) return '';
+    return text.length > maxLength
+        ? text.slice(0, maxLength).trimEnd() + '…'
+        : text;
+}
+
 export const KnowledgeAgent = {
     /**
      * Tìm tác giả theo quốc tịch lấy trực tiếp từ metadata đã lập chỉ mục.
@@ -127,12 +145,12 @@ export const KnowledgeAgent = {
         }
 
         const detail = await DataHub.getDetail(authorId);
-        const authorName = meta.data.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
+        const authorName = authorDisplayName(meta.data, input);
         
-        // Trích xuất văn bản ngắn gọn
-        let summary = detail.content
-            ? detail.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').substring(0, 250) + '...'
-            : (meta.data.desc || 'Chưa có tiểu sử chi tiết.');
+        // Trích xuất văn bản ngắn gọn, chỉ xử lý nội dung văn bản đã xác nhận kiểu.
+        const detailSummary = plainDetailText(detail?.content);
+        const profileSummary = typeof meta.data.desc === 'string' ? plainDetailText(meta.data.desc) : '';
+        const summary = detailSummary || profileSummary || 'Chưa có tiểu sử chi tiết.'
 
         const linkedWorks = DataHub.getWorksByAuthor(authorId);
         const profileWorks = Array.isArray(detail?.works) ? detail.works : [];
@@ -258,33 +276,65 @@ export const KnowledgeAgent = {
         if (!target) return null; // Trả về null để MasterAI chuyển cho Agent khác
 
         const meta = DataHub.getMetadata(target.id);
+        if (!meta?.data || typeof meta.data !== 'object' || Array.isArray(meta.data)) return null;
         const graph = DataHub.getGraph(target.id);
-        
+        if (!graph || typeof graph !== 'object') return null;
+
         let answer = '';
         let detail = '';
         let metaList = [];
 
         if (target.group === 'tinh-hoa') {
             const work = meta.data;
-            const authorName = graph.author ? graph.author.title.replace(/^Chân Dung Tác Giả:\s*/i, '') : (work.author || 'Khuyết danh');
-            const genres = graph.genres.join(', ') || 'Chưa rõ';
-            
+            const workTitle = typeof work.title === 'string' && work.title.trim()
+                ? work.title.trim()
+                : (typeof work.name === 'string' && work.name.trim() ? work.name.trim() : target.id);
+            const authorName = graph.author
+                ? authorDisplayName(graph.author, work.author || 'Khuyết danh')
+                : (typeof work.author === 'string' && work.author.trim() ? work.author.trim() : 'Khuyết danh');
+            const genres = Array.isArray(graph.genres) ? graph.genres.join(', ') : '';
+            const safeGenres = genres || 'Chưa rõ';
+
             answer = work.authorshipStatus === 'unverified'
-                ? `Bản ghi "${work.title}" hiện gắn với tên "${authorName}", nhưng quy thuộc tác giả chưa được xác minh.`
+                ? `Bản ghi "${workTitle}" hiện gắn với tên "${authorName}", nhưng quy thuộc tác giả chưa được xác minh.`
                 : work.recordType === 'collection'
-                    ? `"${work.title}" là bản ghi nhóm chủ đề / tuyển tập trong kho dữ liệu.`
-                    : `Tác phẩm "${work.title}" do ${authorName} sáng tác.`;
-            detail = `Thể loại: ${genres}. Thời kỳ: ${work.era || 'Không rõ'}.${work.attributionNote ? ' ' + work.attributionNote : ''}`;
-            
+                    ? `"${workTitle}" là bản ghi nhóm chủ đề / tuyển tập trong kho dữ liệu.`
+                    : `Tác phẩm "${workTitle}" do ${authorName} sáng tác.`;
+            detail = `Thể loại: ${safeGenres}. Thời kỳ: ${typeof work.era === 'string' && work.era.trim() ? work.era : 'Không rõ'}.${typeof work.attributionNote === 'string' && work.attributionNote.trim() ? ' ' + work.attributionNote.trim() : ''}`;
+
             if (graph.author) metaList.push(graph.author);
-            metaList = metaList.concat(graph.works.slice(0, 3));
-            
+            if (Array.isArray(graph.works)) metaList = metaList.concat(graph.works.slice(0, 3));
+
         } else if (target.group === 'ky-tai') {
             const author = meta.data;
-            const authorName = author.title.replace(/^Chân Dung Tác Giả:\s*/i, '');
+            const authorName = authorDisplayName(author, input);
             answer = `Hồ sơ tác giả: ${authorName}.`;
-            detail = `Có ${graph.works.length} tác phẩm được lưu trữ.`;
-            metaList = graph.works.slice(0, 4);
+            const works = Array.isArray(graph.works) ? graph.works : [];
+            detail = `Có ${works.length} tác phẩm được lưu trữ.`;
+            metaList = works.slice(0, 4);
+
+        } else if (target.group === 'the-loai') {
+            const genre = meta.data;
+            const genreName = [genre.name, genre.title]
+                .find(value => typeof value === 'string' && value.trim()) || target.id;
+            const description = typeof genre.description === 'string' && genre.description.trim()
+                ? genre.description.trim()
+                : (typeof genre.desc === 'string' ? genre.desc.trim() : '');
+            answer = `Thể loại: ${genreName}.`;
+            detail = description;
+            if (typeof genre.verificationNote === 'string' && genre.verificationNote.trim()) {
+                detail += (detail ? ' ' : '') + genre.verificationNote.trim();
+            }
+            const relatedIds = Array.isArray(genre.related)
+                ? genre.related.filter(id => typeof id === 'string' && id.trim())
+                : [];
+            metaList = relatedIds
+                .map(id => DataHub.getMetadata(id))
+                .filter(record => record?.group === 'tinh-hoa' && record.data)
+                .slice(0, 5)
+                .map(record => record.data);
+        } else {
+            return null;
         }
 
         return {
