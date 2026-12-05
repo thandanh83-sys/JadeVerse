@@ -973,3 +973,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Repair: append an actual newline character and add a regression assertion that rejects the literal escape sequence.
 - Direct-to-main implementation commit: `f3882678a11a0fe7704093e43a3eb87a3f614f74`.
 - Final verification for that commit: Validate Data `47513055289` — success; Validate Văn Hiến native runtime `47513055295` — success; Deploy to GitHub Pages `47513055290` — success; Auto Update Manifests `47513055279` — success. The comparison formatting regression test passed.
+
+
+## Batch 15 — LiteraryEngine Vietnamese rhyme matching
+
+- Review base: `main` at `bc507e860109f5bd570898102001270c3aab1ac8`; Batch 14 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/ai/literary-engine.js`, complete `tests/literary-engine.test.js`, complete `js/ai/nlp-tools.js`, and the contemplative/praise agent implementations and tests.
+- Confirmed defect: rhyme detection treated any shared final character as a rhyme. This produced false positives such as `sông` and `đường`, which share a final consonant but have different Vietnamese rhyme nuclei.
+- Repair: compare a conservatively extracted Vietnamese rhyme portion after removing tone marks while preserving vowel-quality marks; handle common onset spellings and the `qu/gi` orthographic cases. No rhyme is claimed when no vowel nucleus can be extracted.
+- Regression coverage: negative shared-coda cases and positive examples across different onsets (`người/cười`, `quạt/mát`, `giếng/tiếng`, `quyết/tuyết`).
+- Implementation and tests are committed directly to `main`; CI verification is pending.

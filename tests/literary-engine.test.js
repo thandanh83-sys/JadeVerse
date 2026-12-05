@@ -356,3 +356,22 @@ describe('LiteraryEngine — Source-preserving fallback evidence', () => {
         expect(ctx.coreLine.length).toBeLessThanOrEqual(45);
     });
 });
+
+
+describe('LiteraryEngine — Vietnamese rhyme quality', () => {
+    it('does not treat words with only the same final consonant as rhyming', () => {
+        expect(LiteraryEngine._findRhyme('sông', 'đường').hasRhyme).toBe(false);
+        expect(LiteraryEngine._findRhyme('bàn', 'sân').hasRhyme).toBe(false);
+    });
+
+    it('recognizes matching Vietnamese rhyme nuclei across different onsets', () => {
+        expect(LiteraryEngine._findRhyme('người', 'cười').hasRhyme).toBe(true);
+        expect(LiteraryEngine._findRhyme('quạt', 'mát').hasRhyme).toBe(true);
+        expect(LiteraryEngine._findRhyme('giếng', 'tiếng').hasRhyme).toBe(true);
+        expect(LiteraryEngine._findRhyme('quyết', 'tuyết').hasRhyme).toBe(true);
+    });
+
+    it('does not report a rhyme when a syllable has no vowel nucleus', () => {
+        expect(LiteraryEngine._findRhyme('b', 'c').hasRhyme).toBe(false);
+    });
+});

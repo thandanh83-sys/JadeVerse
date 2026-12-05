@@ -16,6 +16,37 @@
 
 import { isStopword } from './nlp-tools.js';
 
+function normalizeVietnameseRime(syllable) {
+    let normalized = String(syllable ?? '')
+        .normalize('NFD')
+        .toLowerCase()
+        // Remove tone marks but preserve vowel-quality marks (circumflex, breve, horn).
+        .replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '')
+        .replace(/đ/g, 'd');
+
+    const onsets = [
+        'ngh', 'ng', 'gh', 'ch', 'kh', 'ph', 'th', 'tr', 'nh',
+        'qu', 'gi',
+        'b', 'c', 'd', 'g', 'h', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'x'
+    ];
+    const onset = onsets.find(prefix => normalized.startsWith(prefix));
+
+    if (onset === 'qu') {
+        const remainder = normalized.slice(2);
+        // In quy/quyết, u belongs to the rhyme; in quạt/quê, qu is the onset.
+        normalized = /^[iy]/.test(remainder) ? normalized.slice(1) : remainder;
+    } else if (onset === 'gi') {
+        const remainder = normalized.slice(2);
+        // In giếng/gì, i belongs to the rhyme; in già/gió, gi is the onset.
+        normalized = !remainder || /^[ei]/.test(remainder) ? normalized.slice(1) : remainder;
+    } else if (onset) {
+        normalized = normalized.slice(onset.length);
+    }
+
+    if (!/[aeiouy]/.test(normalized)) return '';
+    return normalized.replace(/y$/g, 'i');
+}
+
 export const LiteraryEngine = {
     /**
      * Bóc tách gói ngữ cảnh từ văn bản thô.
@@ -122,23 +153,23 @@ export const LiteraryEngine = {
      */
     _findRhyme(line1, line2) {
         if (!line1 || !line2) return { hasRhyme: false, details: '' };
-        
-        const getLastSyllable = (l) => {
-            const words = l.match(/[\p{L}\p{N}]+/gu) || [];
+
+        const getLastSyllable = line => {
+            const words = line.match(/[\p{L}\p{N}]+/gu) || [];
             return words[words.length - 1] || '';
         };
 
         const w1 = getLastSyllable(line1);
         const w2 = getLastSyllable(line2);
-        
         if (!w1 || !w2) return { hasRhyme: false, details: '' };
 
-        const normalize = (w) => w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        const hasRhyme = normalize(w1) === normalize(w2) || normalize(w1).slice(-1) === normalize(w2).slice(-1);
+        const rime1 = normalizeVietnameseRime(w1);
+        const rime2 = normalizeVietnameseRime(w2);
+        const hasRhyme = Boolean(rime1 && rime2 && rime1 === rime2);
 
-        return { 
-            hasRhyme, 
-            details: hasRhyme ? `Âm "${w1}" vần với "${w2}"` : '' 
+        return {
+            hasRhyme,
+            details: hasRhyme ? \`Phần vần "\${w1}" tương ứng với "\${w2}"\` : ''
         };
     },
 
