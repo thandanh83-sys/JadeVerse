@@ -106,17 +106,21 @@ def build_map() -> dict:
         rel = path.relative_to(ROOT).as_posix()
         fid = file_id(rel)
         raw = path.read_bytes()
-        is_revision_manifest = rel == "data/manifests/data-version.json"
+        generated_manifest = rel in {
+            "data/manifests/agents-manifest.json",
+            "data/manifests/static-assets.json",
+            "data/manifests/data-version.json",
+        }
         entry = {
             "id": fid,
             "path": "./" + rel,
             "category": category_for(path),
             "format": path.suffix.lstrip(".").lower() or "binary",
-            "bytes": len(raw),
-            "sha256": None if is_revision_manifest else hashlib.sha256(raw).hexdigest(),
+            "bytes": None if generated_manifest else len(raw),
+            "sha256": None if generated_manifest else hashlib.sha256(raw).hexdigest(),
         }
-        if is_revision_manifest:
-            entry["hashNote"] = "Content hash omitted to avoid a cycle: data-version.json tracks system-map.json, while this map inventories data-version.json."
+        if generated_manifest:
+            entry["hashNote"] = "Content metadata omitted because this generated manifest is rewritten later in the same automation pipeline."
         if path.suffix.lower() == ".json":
             value = load_json(path)
             parsed[rel] = value
