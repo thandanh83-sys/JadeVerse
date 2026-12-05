@@ -416,7 +416,7 @@ export const ContemplativeEngine = {
             questions.push({
                 dimension: dimensionKey,
                 quote: null,
-                question: question
+                question: question.trim()
             });
         }
 
@@ -452,7 +452,7 @@ export const ContemplativeEngine = {
         const dimension = prompts[dimensionKey];
         const questions = getValidQuestions(dimension);
         if (!questions.length) return null;
-        return pickRandom(questions);
+        return pickRandom(questions)?.trim() || null;
     },
 
     /**
@@ -469,7 +469,7 @@ export const ContemplativeEngine = {
             .filter(key => hasValidQuestions(prompts[key]))
             .map(key => ({
                 key,
-                name: prompts[key].name || key
+                name: typeof prompts[key].name === 'string' && prompts[key].name.trim() ? prompts[key].name.trim() : key
             }));
     },
 
