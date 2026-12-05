@@ -1,8 +1,8 @@
 {
   "id": "tac-gia-aesop",
   "title": "Chân Dung Tác Giả: Aesop",
-  "content": "<h4>I. Tiểu sử</h4><p>Aesop (khoảng thế kỷ 6 TCN) là nhà văn Hy Lạp cổ đại. Tương truyền ông là một người nô lệ, thông minh và có tài kể chuyện.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Ngụ ngôn Aesop</i> - Tập truyện ngụ ngôn nổi tiếng thế giới, mượn chuyện loài vật để gửi gắm bài học đạo lý (như <i>Thỏ và Rùa</i>, <i>Chó sói và Cừu</i>).</p><h4>III. Phong cách</h4><p>Truyện ngắn gọn, súc tích, giàu tính ẩn dụ. Nhân vật chính thường là các loài vật được nhân cách hóa, đại diện cho các tính cách con người. Kết thúc thường là một bài học đạo đức.</p><h4>IV. Vị trí</h4><p>Được xem là ông tổ của thể loại truyện ngụ ngôn, có ảnh hưởng sâu rộng đến văn học và giáo dục nhân loại.</p>",
-  "era": "THẾ KỶ 6",
+  "content": "<h4>I. Tiểu sử</h4><p>Aesop là nhân vật ngụ ngôn Hy Lạp cổ đại, thường được đặt vào khoảng thế kỷ VI TCN. Tuy nhiên, sự tồn tại lịch sử của ông và các chi tiết tiểu sử vẫn chưa thể xác nhận chắc chắn; không có tác phẩm nguyên bản nào của ông còn được lưu truyền.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Ngụ ngôn Aesop</i> - tên gọi chung của truyền thống truyện ngụ ngôn được gán cho Aesop qua nhiều thế kỷ; nhiều truyện dùng loài vật để gửi gắm bài học đạo lý (như <i>Thỏ và Rùa</i>, <i>Chó sói và Cừu</i>).</p><h4>III. Phong cách</h4><p>Truyện ngắn gọn, súc tích, giàu tính ẩn dụ. Nhân vật chính thường là các loài vật được nhân cách hóa, đại diện cho các tính cách con người. Kết thúc thường là một bài học đạo đức.</p><h4>IV. Vị trí</h4><p>Tên tuổi Aesop gắn liền với truyền thống ngụ ngôn phương Tây; không nên hiểu rằng ông là tác giả xác định của toàn bộ truyện mang tên mình.</p>",
+  "era": "KHOẢNG THẾ KỶ VI TCN (niên đại không chắc chắn)",
   "nationality": "Hy Lạp",
   "style": [
     "truyện ngắn gọn",
@@ -14,5 +14,9 @@
   "tags": [
     "ngụ ngôn",
     "gia đình"
+  ],
+  "sourceReferences": [
+    "https://www.getty.edu/vow/ULANFullDisplay?find=500017787&nation=&role=&subjectid=500094170",
+    "https://exhibitions.ed.ac.uk/exhibitions/aesops-fables/aesop"
   ]
 }
