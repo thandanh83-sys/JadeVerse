@@ -363,6 +363,7 @@
                         <p class="network-loading">Đang kiểm tra dữ liệu...</p>
                     </div>
                 </div>
+            </div>
 
             <!-- Khối Xóa Dữ Liệu -->
             <div style="text-align: center; border-top: 1px dashed var(--border-color); padding-top: 15px;">
@@ -479,7 +480,7 @@
         }
 
         window.addEventListener('load', () => {
-            const swUrl = './sw.js?v=1.0.1';
+            const swUrl = './sw.js?v=1.0.0';
 
             navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' }).then(reg => {
                 reg.update().catch(() => {});
