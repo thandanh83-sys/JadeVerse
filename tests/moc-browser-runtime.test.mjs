@@ -79,6 +79,9 @@ test("Wllama integration uses the pinned v4 chat API and the published GGUF", as
   assert.match(worker, /@wllama\/wllama@4\.0\.0/);
   assert.match(worker, /loadModelFromHF/);
   assert.match(worker, /createChatCompletion/);
+  assert.match(worker, /engine\.tokenize\(SYSTEM_PROMPT/);
+  assert.match(worker, /MOC_CONTEXT_LIMIT/);
+  assert.match(worker, /responseReserve\s*=\s*256/);
   assert.match(worker, /Qwen\/Qwen2\.5-0\.5B-Instruct-GGUF/);
   assert.match(worker, /qwen2\.5-0\.5b-instruct-q4_k_m\.gguf/);
   assert.match(worker, /allowOffline:\s*true/);
@@ -89,11 +92,13 @@ test("daily poem is connected to the existing button without unsafe HTML renderi
   const main = await readFile(new URL("../js/main.js", import.meta.url), "utf8");
   const assets = JSON.parse(await readFile(new URL("../data/manifests/static-assets.json", import.meta.url), "utf8"));
   const manifestBuilder = await readFile(new URL("../tools/update_manifests.py", import.meta.url), "utf8");
+  const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
   assert.match(main, /getElementById\('btn-daily-poem'\)/);
   assert.match(main, /new MocAI\(\)/);
   assert.match(main, /quoteContainer\.textContent\s*=/);
   assert.ok(assets.js_core.includes("./js/runtime/llm-client.js"));
   assert.ok(assets.js_core.includes("./js/runtime/llm.worker.js"));
+  assert.match(serviceWorker, /\.\/js\/runtime\/rag-engine\.js/, "manifest-failure fallback must cache the imported RAG module");
   assert.match(manifestBuilder, /scan_glob\("js\/runtime", "\*\.js", recursive=True\)/);
   assert.ok(!assets.assets.some(path => path.endsWith(".gguf")));
 });
