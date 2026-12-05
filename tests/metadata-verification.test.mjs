@@ -11,6 +11,7 @@ const unverifiedWork = {
   id: "work-attribution-check",
   title: "Tuổi thơ thơ",
   author: "Tố Hữu",
+  era: "1960",
   authorshipStatus: "unverified",
   attributionNote: "Chưa có bản ghi thư mục đáng tin cậy xác nhận quy thuộc."
 };
