@@ -309,8 +309,13 @@ export async function auditAIPipeline() {
                 isOutputOk = false;
             }
 
+            const metaRecords = Array.isArray(result?.meta) ? result.meta : [];
             const combinedResult = result
-                ? [result.answer || '', result.detail || '', ...(result.meta || []).map(m => m.title || m.name || '')].join(' ')
+                ? [result.answer || '', result.detail || '', ...metaRecords.map(record =>
+                    record && typeof record === 'object'
+                        ? (record.title || record.name || '')
+                        : ''
+                )].join(' ')
                 : '';
             const isResultOk = combinedResult.includes(tc.expectedKeyword);
             const auditRow = {
@@ -345,14 +350,38 @@ export async function auditAIPipeline() {
 
     } catch (err) {
         logError(`Lỗi khởi tạo AI: ${err.message}`);
+        failedCases.push({
+            'Câu hỏi': '[Khởi tạo AI Pipeline]',
+            'Lỗi': err instanceof Error ? err.message : String(err)
+        });
     }
     console.groupEnd();
-    return results;
+    return { results, failedCases };
 }
 
 // ==========================================================
 // PHẦN 3: KHÁM TỔNG QUÁT
 // ==========================================================
+
+/**
+ * Count every failed diagnostic section, including the AI pipeline.
+ * Missing or malformed result objects are treated as empty sections.
+ */
+export function countDiagnosisErrors({
+    staticResult = {},
+    networkResult = {},
+    worksResult = {},
+    authorsResult = {},
+    aiResult = {}
+} = {}) {
+    const count = (result, field) => Array.isArray(result?.[field]) ? result[field].length : 0;
+    return count(staticResult, 'missingFiles')
+        + count(networkResult, 'errors')
+        + count(worksResult, 'issues')
+        + count(authorsResult, 'issues')
+        + count(aiResult, 'failedCases');
+}
+
 export async function runFullDiagnosis() {
     console.clear();
     console.log(
@@ -365,13 +394,15 @@ export async function runFullDiagnosis() {
     const worksResult = await auditWorks();
     const authorsResult = await auditAuthors();
     await auditDictionaryDB(); // [MỚI v6.0.0]
-    await auditAIPipeline();
+    const aiResult = await auditAIPipeline();
 
-    const totalErrors =
-        staticResult.missingFiles.length +
-        networkResult.errors.length +
-        worksResult.issues.length +
-        authorsResult.issues.length;
+    const totalErrors = countDiagnosisErrors({
+        staticResult,
+        networkResult,
+        worksResult,
+        authorsResult,
+        aiResult
+    });
 
     console.log("─".repeat(60));
     if (totalErrors === 0) {
