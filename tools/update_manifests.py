@@ -4,7 +4,7 @@
 =====================================================================
 VĂN ĐẠO ENGINE - TOOL: AUTO UPDATE MANIFESTS (FULL AUTOMATION)
 Tên file: tools/update_manifests.py
-Version: 3.0.2 (Include Validators in Offline Manifest)
+Version: 3.0.3 (Synchronize Offline Revision Tokens)
 =====================================================================
 Tác giả: Văn Đạo
 
