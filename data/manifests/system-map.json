@@ -498,7 +498,7 @@
       "category": "manifest",
       "format": "json",
       "bytes": 2420,
-      "sha256": "ce6230f016b39022c71321928cb1ad4ca0f02a00f299bbfecc041cc86c652b14",
+      "sha256": "a16b49e4702b0b2d6d7d6705d8596a67f04d1f7b1461d0438df668fdfcaa2322",
       "rootType": "dict",
       "topLevelKeys": [
         "$schema",
