@@ -166,7 +166,8 @@ const GraphEngine = {
 
         if (meta.group === 'tinh-hoa') {
             const authorName = (item.author || '').trim();
-            if (authorName) {
+            // Không tạo cạnh tác giả cho bản ghi có quy thuộc chưa xác minh.
+            if (authorName && item.authorshipStatus !== 'unverified') {
                 const authorRecord = APP_DATA.AUTHOR_DATA.find(a => {
                     const cleanTitle = a.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
                     return normalizeRouteText(cleanTitle) === normalizeRouteText(authorName);
@@ -195,7 +196,8 @@ const GraphEngine = {
         else if (meta.group === 'ky-tai') {
             const authorName = item.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
             const works = APP_DATA.WORKS_DATA.filter(w =>
-                w.author && normalizeRouteText(w.author) === normalizeRouteText(authorName)
+                w && w.authorshipStatus !== 'unverified'
+                && w.author && normalizeRouteText(w.author) === normalizeRouteText(authorName)
             );
             works.forEach(w => {
                 edges.push({ from: `author:${id}`, relation: 'wrote', to: `work:${w.id}`, source: 'local-data', confidence: 1.0 });
@@ -302,6 +304,7 @@ export const DataHub = {
             authorName = authorMeta?.data?.title?.replace(/^Chân Dung Tác Giả:\s*/i, '').trim() || '';
         } else if (target.group === 'tinh-hoa') {
             const workMeta = SourceManager.getMetadata(target.id);
+            if (workMeta?.data?.authorshipStatus === 'unverified') return [];
             authorName = workMeta?.data?.author || '';
         } else {
             return [];
@@ -310,7 +313,8 @@ export const DataHub = {
         if (!authorName) return [];
         const normalizedAuthor = normalizeRouteText(authorName);
         return (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).filter(work =>
-            work && work.author && normalizeRouteText(work.author) === normalizedAuthor
+            work && work.authorshipStatus !== 'unverified'
+            && work.author && normalizeRouteText(work.author) === normalizedAuthor
         );
     },
 
