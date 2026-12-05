@@ -31,12 +31,15 @@ export const TranslationAgent = {
      * @returns {Promise<Object>} Kết quả chuẩn (answer, detail, source, meta)
      */
     async translate(input) {
-        if (!input) {
-            return { 
-                answer: 'Bạn muốn dịch nội dung nào?', 
-                source: 'translation' 
+        if (typeof input !== 'string' || !input.trim()) {
+            return {
+                answer: 'Bạn muốn dịch nội dung nào?',
+                source: 'translation',
+                meta: []
             };
         }
+
+        input = input.trim();
 
         // Bước 1: Phân tích xem người dùng muốn dịch cái gì
         const target = DataHub.resolveIdFromQuery(input);
@@ -62,7 +65,7 @@ export const TranslationAgent = {
      */
     _translateEntity(resolved) {
         const { group, record } = resolved;
-        const title = record.title || record.name;
+        const title = String(record.title || record.name || '').trim();
         
         // Giả lập dịch dựa trên nhóm thực thể
         let answer = '';
@@ -76,7 +79,10 @@ export const TranslationAgent = {
                 : record.recordType === 'collection'
                     ? 'Đây là bản ghi nhóm chủ đề / tuyển tập, không phải tác phẩm đơn lẻ.'
                     : `Tác giả: ${record.author || 'Không rõ'}.`;
-            detail = `${attribution} Thể loại: ${(record.the_loai || []).join(', ')}.`;
+            const genres = Array.isArray(record.the_loai)
+                ? record.the_loai.filter(value => typeof value === 'string' && value.trim())
+                : (typeof record.the_loai === 'string' && record.the_loai.trim() ? [record.the_loai.trim()] : []);
+            detail = `${attribution} Thể loại: ${genres.join(', ') || 'Chưa rõ'}.`;
         } else if (group === 'ky-tai') {
             const authorName = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
             const fakeEnglishName = this._mockTranslateText(authorName);
@@ -84,9 +90,18 @@ export const TranslationAgent = {
             detail = `Đây là bản dịch tên riêng, không phải bản dịch tác phẩm.`;
         }
 
+        if (!answer) {
+            return {
+                answer: 'Đối tượng đã tìm thấy nhưng hiện chưa hỗ trợ dịch loại dữ liệu này.',
+                detail: `Nhóm dữ liệu: ${group || 'không rõ'}.`,
+                source: 'translation',
+                meta: [record]
+            };
+        }
+
         return {
-            answer: answer,
-            detail: detail,
+            answer,
+            detail,
             source: 'translation',
             meta: [record] // Trả về để UI có thể render nút bấm
         };
@@ -96,8 +111,12 @@ export const TranslationAgent = {
      * Dịch một câu nói tự do của người dùng.
      */
     _translateFreeText(text) {
+        if (typeof text !== 'string' || !text.trim()) {
+            return { answer: 'Vui lòng nhập nội dung cụ thể bạn muốn dịch.', source: 'translation', meta: [] };
+        }
+
         // Loại bỏ các từ khóa ra lệnh (dịch, translate, sang tiếng Anh...)
-        const cleanText = text
+        const cleanText = text.trim()
             .replace(/\b(dịch|translate|sang tiếng anh|sang tiếng việt|giúp tôi|hãy)\b/gi, '')
             .trim();
 
