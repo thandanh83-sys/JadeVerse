@@ -38,7 +38,7 @@ function getAuthorName(record, fallback = '') {
 
 function getAuthorNames(value) {
     return String(value || '')
-        .split(/\s*(?:,|;|&|\bvà\b|\band\b)\s*/i)
+        .split(/\s*,\s*|\s*;\s*|\s*&\s*|\s+(?:và|va|and)\s+/i)
         .map(normalizeRouteText)
         .filter(Boolean);
 }
