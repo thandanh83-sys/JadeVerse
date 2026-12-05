@@ -221,18 +221,21 @@ PoeticsAgent.agentInfo = {
     },
 
     specialDetector: (text) => {
-        if (!text || typeof text !== 'string') return null;
+        if (typeof text !== 'string' || !text.trim()) return null;
 
-        const words = new Set(text.split(' '));
-        const hasAny = (arr) => arr.some(w => words.has(w));
+        const normalized = text.toLocaleLowerCase('vi').replace(/\s+/g, ' ').trim();
+        const hasPhrase = phrases => phrases.some(phrase => normalized.includes(phrase));
 
-        if (hasAny(['bieu', 'tuong', 'hinh', 'anh', 'y', 'nghia'])) {
-            return 'explain-symbol';
-        }
-        if (hasAny(['dien', 'tich', 'co', 'nguon', 'goc'])) {
+        // Match complete semantic phrases. Single tokens such as "có",
+        // "ý", "nghĩa" and "hình" are common in unrelated questions and
+        // must not hijack the diagnostic intent classifier.
+        if (hasPhrase(['điển tích', 'điển cố', 'nguồn gốc điển', 'tích xưa'])) {
             return 'explain-allusion';
         }
-        if (hasAny(['dinh', 'nghia', 'khai', 'niem', 'thuat', 'ngu'])) {
+        if (hasPhrase(['biểu tượng', 'hình tượng', 'ý nghĩa', 'tượng trưng', 'hình ảnh'])) {
+            return 'explain-symbol';
+        }
+        if (hasPhrase(['định nghĩa', 'khái niệm', 'thuật ngữ'])) {
             return 'define-term';
         }
 
