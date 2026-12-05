@@ -80,7 +80,9 @@ export const CharacterAgent = {
     _scanWorksForCharacter(normalizedQuery) {
         const findings = [];
 
-        for (const work of APP_DATA.WORKS_DATA) {
+        const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        for (const work of works) {
+            if (!work || work.authorshipStatus === 'unverified' || work.recordType === 'collection') continue;
             let matched = false;
             let context = '';
 
