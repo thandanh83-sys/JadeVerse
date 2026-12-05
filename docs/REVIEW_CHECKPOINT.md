@@ -786,3 +786,47 @@ The Validate Data job explicitly ran and passed the new `Test Vietnamese text no
 - Do not mark a file complete unless its full current contents have been read from the current `main` revision.
 - Repository-wide review remains incomplete; do not claim every file has been read or every defect resolved.
 
+## Completed batch: browser Mộc Worker protocol validation
+
+Code checkpoint:
+- `36e66bc87bb804719f2eba6cd3240fb6135abf1d`.
+- All work committed directly to `main`; no PR or auxiliary branch was created.
+
+### Complete files read and reviewed
+
+- `js/runtime/llm.worker.js`
+- `tests/moc-browser-runtime.test.mjs`
+
+### Confirmed defect and repair
+
+- The Worker message listener destructured `payload = {}`, which only supplies the default for `undefined`, not explicit `null`.
+- A `generate` message with `payload: null` therefore threw synchronously while reading `payload.instruction`, outside the Promise error handler. The caller received no protocol error response.
+- The listener now accepts only a non-null, non-array object as the payload and otherwise uses an empty object.
+- The generation handler now rejects missing, non-string or whitespace-only instructions with the stable `MOC_INVALID_REQUEST` code before checking model readiness.
+- Added a regression test that executes the Worker message handler in an isolated VM and verifies that both null and missing payloads receive protocol error messages.
+
+### Commit
+
+- `36e66bc87bb804719f2eba6cd3240fb6135abf1d` — `fix: handle malformed browser model worker requests`.
+- Files changed:
+  - `js/runtime/llm.worker.js`
+  - `tests/moc-browser-runtime.test.mjs`
+
+### Validation
+
+All workflows for `36e66bc87bb804719f2eba6cd3240fb6135abf1d` completed successfully:
+
+- Native runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47510102020
+- Auto Update Manifests: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47510101987
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47510101965
+- GitHub Pages deployment: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47510101948
+
+The native runtime workflow explicitly passed the browser-local Mộc runtime regression suite, including the new malformed-payload cases.
+
+### Remaining review work
+
+- Finish the full review of `runtime/model/om0_model.py` and `runtime/model/om0_training.py`; these were inspected in sections, but require another line-by-line pass before being marked complete.
+- Review the remaining Python teacher-data pipeline, Node runtime, JavaScript runtime, service worker, workflows, UI and test files.
+- Continue the complete JSON data audit and verify all references and provenance.
+- Repository-wide audit remains incomplete.
+
