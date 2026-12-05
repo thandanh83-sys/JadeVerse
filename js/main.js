@@ -45,6 +45,7 @@
 import { APP_DATA, STATE, ICONS, isContemplativeReady } from './config.js';
 import { debounce, escapeHTML, showAlert, showConfirm } from './utils.js';
 import { sanitizeHTML } from './ai/html-sanitizer.js';
+import { getRecommendationWorks, formatWorkAttribution } from './ai/work-policy.js';
 import {
     switchView, toggleMobileMenu, gotoEncyclopediaById, setCancelSearch
 } from './router.js';
@@ -586,10 +587,8 @@ function renderRandomQuote() {
 // 7. BÓI THƠ (FATE MODAL) — v7.0.0 Contemplative
 // =====================================================================
 async function randomPoem() {
-    const validWorks = (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [])
-        .filter(work => work && work.id
-            && work.authorshipStatus !== 'unverified'
-            && work.recordType !== 'collection');
+    const validWorks = getRecommendationWorks(APP_DATA.WORKS_DATA)
+        .filter(work => work.recordType !== 'collection');
     if (!validWorks.length) {
         return showAlert('Kho tác phẩm chưa có nội dung đủ để tạo gợi ý đọc.', 'Thông báo');
     }
@@ -631,7 +630,14 @@ async function randomPoem() {
     const analysis = analyzeWork(enhancedWork);
     const fortuneKey = calculateFortune();
     const aiResult = synthesizeDynamicFortune(enhancedWork, fortuneKey, analysis);
-    const fortuneInfo = aiResult.fortuneInfo;
+    const fortuneInfo = aiResult.fortuneInfo || {};
+    const safeFortuneColor = /^#[0-9a-f]{3,8}$/i.test(String(fortuneInfo.color || ''))
+        ? fortuneInfo.color
+        : 'var(--accent-gold)';
+    const attributionLabel = formatWorkAttribution(randomWork);
+    const attributionNote = randomWork.authorshipStatus === 'disputed'
+        ? String(randomWork.attributionNote || 'Tác quyền của bản ghi còn có ý kiến khác nhau.')
+        : '';
 
     loadingEl?.classList.add('hidden');
     resultEl.classList.add('show');
@@ -639,16 +645,17 @@ async function randomPoem() {
     // Cập nhật badge vận khí
     if (badge) {
         badge.textContent = `Vận khí: ${fortuneInfo.name}`;
-        badge.style.color = fortuneInfo.color;
-        badge.style.borderColor = fortuneInfo.color;
+        badge.style.color = safeFortuneColor;
+        badge.style.borderColor = safeFortuneColor;
     }
 
     // Cập nhật tiêu đề
     if (titleEl) {
         titleEl.innerHTML = `
             <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 8px; font-family: var(--font-body); text-transform: uppercase; letter-spacing: 2px;">Bạn đã bốc được</span>
-            ${randomWork.title}
-            <span style="font-size: 1rem; color: var(--accent-text); display: block; margin-top: 5px; font-family: var(--font-body); font-style: italic;">— ${randomWork.author} —</span>
+            ${escapeHTML(randomWork.title || '')}
+            <span style="font-size: 1rem; color: var(--accent-text); display: block; margin-top: 5px; font-family: var(--font-body); font-style: italic;">— ${escapeHTML(attributionLabel)} —</span>
+            ${attributionNote ? `<span class="attribution-note">${escapeHTML(attributionNote)}</span>` : ''}
         `;
     }
 
@@ -664,13 +671,13 @@ async function randomPoem() {
 
         commentaryEl.innerHTML = `
             <div style="margin-bottom:18px; color:var(--accent-text); font-style:italic; line-height:1.8;">
-                ${aiResult.bridgeText}
+                ${sanitizeHTML(aiResult.bridgeText || '')}
             </div>
             <div style="margin-bottom:18px; padding:15px; border-radius:10px; background:rgba(139,184,168,0.07);">
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; color:${fortuneInfo.color}; text-transform:uppercase; font-size:0.8rem;">
-                    ${sparkleSvg(12, fortuneInfo.color)} Lời bình
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; color:${safeFortuneColor}; text-transform:uppercase; font-size:0.8rem;">
+                    ${sparkleSvg(12, safeFortuneColor)} Lời bình
                 </div>
-                <p style="margin:0; line-height:1.8;">${aiResult.fortuneReflection}</p>
+                <p style="margin:0; line-height:1.8;">${sanitizeHTML(aiResult.fortuneReflection || '')}</p>
             </div>
             <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
                 <div style="background: rgba(139, 184, 168, 0.05); padding: 12px 15px; border-radius: 8px; border-left: 3px solid var(--accent);">
@@ -680,7 +687,7 @@ async function randomPoem() {
                         </div>
                         ${renderCopyButton(aiResult.praiseCommentary || '', 'Chép')}
                     </div>
-                    <p style="margin:0; line-height:1.6; font-size:0.95rem;">${aiResult.praiseCommentary}</p>
+                    <p style="margin:0; line-height:1.6; font-size:0.95rem;">${sanitizeHTML(aiResult.praiseCommentary || '')}</p>
                 </div>
                 <div style="background: rgba(163, 107, 107, 0.05); padding: 12px 15px; border-radius: 8px; border-left: 3px solid #a36b6b;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
@@ -689,14 +696,14 @@ async function randomPoem() {
                         </div>
                         ${renderCopyButton(goiMoText, 'Chép')}
                     </div>
-                    <p style="margin:0; line-height:1.6; font-size:0.95rem;">${goiMoText}</p>
+                    <p style="margin:0; line-height:1.6; font-size:0.95rem;">${sanitizeHTML(goiMoText)}</p>
                 </div>
             </div>
-            <div style="background:rgba(139,184,168,0.05); padding:15px; border-radius:8px; border-left:3px solid ${fortuneInfo.color}; font-size:0.95rem; line-height:1.7;">
+            <div style="background:rgba(139,184,168,0.05); padding:15px; border-radius:8px; border-left:3px solid ${safeFortuneColor}; font-size:0.95rem; line-height:1.7;">
                 <div style="font-weight:700; color:var(--accent-text); margin-bottom:10px; text-transform:uppercase; font-size:0.8rem;">
                     ${sparkleSvg(12, 'var(--accent-text)')} Lời khuyên
                 </div>
-                ${aiResult.adviceHtml}
+                ${sanitizeHTML(aiResult.adviceHtml || '')}
             </div>
         `;
     }
