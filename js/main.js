@@ -2,39 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — MAIN ENTRY POINT
  * Vị trí: js/main.js
- * Version: 7.0. (Contemplative UI — No Scorin
- * ==========================================================
- *
- * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
- *
- * 1. KHÔNG CHẤM ĐIỂM (No Scoring):
- *    - Không có UI nào hiển thị điểm số.
- *    - Chỉ có câu hỏi chiêm nghiệm và lời gợi mở.
- *
- * 2. TÁCH BIỆT LOGIC VÀ RENDER:
- *    - main.js: điều phối, nạp dữ liệu, xử lý sự kiện.
- *    - render.js: render UI.
- *    - ai.js: chỉ là facade.
- *
- * 3. GRACEFUL DEGRADATION:
- *    - Nếu ContemplativeEngine chưa sẵn sàng → dùng POETRY_ANALYZER cũ.
- *    - Nếu KhucTanThuongAgent lỗi → fallback câu mặc định.
- *    - Nếu GoiMoAgent lỗi → fallback câu mặc định.
- *
- * 4. TIẾN TRÌNH TẢI (Progressive Loading):
- *    - Tầng 1 (Critical): danh ngôn + tác phẩm → UI hiện ngay.
- *    - Tầng 2 (Background): lý thuyết, tác giả, contemplative...
- *
- * 5. TƯƠNG THÍCH NGƯỢC:
- *    - Tất cả hàm cũ vẫn export ra window.
- *    - `criticCommentary` vẫn được giữ làm alias cho `goiMoCommentary`.
- *
- * LỊCH SỬ PHIÊN BẢN:
- * - v6.1.0: Solid AI UI & Progressive Loading.
- * - v7.0.0: Contemplative UI. Tích hợp ContemplativeEngine,
- *           KhucTanThuongAgent, GoiMoAgent. Bỏ hoàn toàn
- *           CriticAgent/PraiserAgent.
- *
+ * Version: 7.1.0 (Silent Mộc - Fate Modal AI Integration)
  * ==========================================================
  */
 
@@ -54,7 +22,6 @@ import {
     bindEncyclopediaEvents, filterEncyclopediaGroup,
     filterMainCategory, filterSubGenre, renderEncyclopedia,
     changePage, findSymbols,
-    // [v3.0.0 — NEW] Bạch Ngọc UI helpers
     showToast, renderContemplativeQuestions, renderCopyButton, renderSkeleton
 } from './render.js';
 import { triggerAsyncSearchIndex } from './search.js';
@@ -66,7 +33,6 @@ import {
     MasterAI, OutputAI, LiteraryEngine, Identity
 } from './ai.js';
 
-// [v8.0.0 — NEW] Thay PraiserAgent/CriticAgent
 import { KhucTanThuongAgent } from './ai/agents/khuc-tan-thuong.js';
 import { GoiMoAgent } from './ai/agents/goi-mo.js';
 
@@ -238,21 +204,6 @@ const POETRY_ANALYZER = (() => {
 // =====================================================================
 // 5. EXECUTE PIPELINE — Phân tích Thi Pháp Học (v7.0.0)
 // =====================================================================
-/**
- * Pipeline phân tích bài thơ do người dùng nhập.
- *
- * Cấu trúc 5 tầng (KHÔNG chấm điểm):
- * ─────────────────────────────────────────────────────
- * Tầng 0: Thanh điệu & Nhịp điệu (Bằng/Trắc)
- * Tầng 1: Thể thơ & Vần
- * Tầng 2: Biểu tượng & Điển tích
- * Tầng 3: Gợi mở chiêm nghiệm (từ ContemplativeEngine)
- * Tầng 4: Khúc Tán Thưởng (từ KhucTanThuongAgent)
- * Tầng 5: Lời Gợi Mở (từ GoiMoAgent)
- * ─────────────────────────────────────────────────────
- *
- * @returns {Promise<void>}
- */
 async function executePipeline() {
     const input = document.getElementById('analyze-input') || document.getElementById('poemInput');
     const panel = document.getElementById('analyze-result') || document.getElementById('results-panel');
@@ -270,30 +221,19 @@ async function executePipeline() {
         return;
     }
 
-    // ---- Bước 1: Phân tích cấu trúc ----
     const report = POETRY_ANALYZER.generateReport(raw);
     if (!report) { panel.innerHTML = ''; return; }
 
-    // ---- Bước 2: Phân tích cảm thụ (2 agents mới) ----
     const workName = 'Bài thơ của Bạn';
     let praise = { commentary: '' };
     let goiMo = { commentary: '' };
 
-    try {
-        praise = KhucTanThuongAgent.analyze(raw, workName);
-    } catch (err) {
-        console.warn('[MAIN] KhucTanThuongAgent lỗi:', err);
-        praise.commentary = 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.';
-    }
+    try { praise = KhucTanThuongAgent.analyze(raw, workName); }
+    catch (err) { praise.commentary = 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.'; }
 
-    try {
-        goiMo = GoiMoAgent.analyze(raw, workName);
-    } catch (err) {
-        console.warn('[MAIN] GoiMoAgent lỗi:', err);
-        goiMo.commentary = 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.';
-    }
+    try { goiMo = GoiMoAgent.analyze(raw, workName); }
+    catch (err) { goiMo.commentary = 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.'; }
 
-    // ---- Bước 3: Câu hỏi chiêm nghiệm (dynamic import ContemplativeEngine) ----
     let contemplativeQuestions = [];
     try {
         const mod = await import('./ai/contemplative-engine.js');
@@ -301,13 +241,8 @@ async function executePipeline() {
             const prompts = APP_DATA.CONTEMPLATIVE_PROMPTS || {};
             contemplativeQuestions = mod.ContemplativeEngine.generate(raw, prompts) || [];
         }
-    } catch (err) {
-        console.info('[MAIN] ContemplativeEngine chưa sẵn sàng:', err);
-    }
+    } catch (err) { console.info('[MAIN] ContemplativeEngine chưa sẵn sàng:', err); }
 
-    // ---- Bước 4: Xây dựng HTML cho từng tầng ----
-
-    // Tầng 0: Thanh điệu & Nhịp điệu
     const tier0 = `
         <div style="margin-bottom: 20px; padding: 15px; background: rgba(139,184,168,0.05); border-radius: 8px; border: 1px dashed var(--border-color);">
             <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; font-family: var(--font-body); font-weight: bold;">Bài thơ của Bạn</div>
@@ -321,7 +256,6 @@ async function executePipeline() {
         </div>`
     ).join('');
 
-    // Tầng 1: Thể thơ & Vần
     const renderRhyme = (title, arr, color) => {
         const matches = arr.filter(i => i.isMatch);
         const groups = {};
@@ -363,7 +297,6 @@ async function executePipeline() {
         ${rhymeHtml}
     `;
 
-    // Tầng 2: Biểu tượng & Điển tích
     const tier2 = !report.symbols.length
         ? `<p style="font-style:italic;color:var(--text-muted);">Không phát hiện biểu tượng đặc biệt.</p>`
         : report.symbols.map(s => `<div class="symbol-row" style="padding:8px 0;">
@@ -371,10 +304,8 @@ async function executePipeline() {
             <span class="symbol-meaning"><em style="font-size:0.8rem;">[${escapeHTML(s.type)}]</em> ${escapeHTML(s.mean)}</span>
         </div>`).join('');
 
-    // Tầng 3: Gợi mở chiêm nghiệm
     const tier3 = renderContemplativeQuestions(contemplativeQuestions);
 
-    // Tầng 4: Khúc Tán Thưởng
     const safePraise = sanitizeHTML(praise.commentary || 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.');
     const safeGoiMo = sanitizeHTML(goiMo.commentary || 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.');
 
@@ -392,7 +323,6 @@ async function executePipeline() {
         </div>
     `;
 
-    // Tầng 5: Lời Gợi Mở
     const tier5 = `
         <div style="background: #ffffff; padding: 18px; border-radius: 10px; border-left: 4px solid #a36b6b; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;">
@@ -407,28 +337,23 @@ async function executePipeline() {
         </div>
     `;
 
-    // ---- Bước 5: Ghép tất cả vào panel ----
     panel.innerHTML = `
         <div class="result-step" style="border-left-color: var(--text-muted);">
             <div class="step-title">Thanh điệu &amp; Nhịp điệu</div>
             ${tier0}
         </div>
-
         <div class="result-step" style="border-left-color: var(--accent);">
             <div class="step-title">Thể thơ &amp; Vần</div>
             ${tier1}
         </div>
-
         <div class="result-step" style="border-left-color: var(--accent-gold);">
             <div class="step-title">Biểu tượng &amp; Điển tích</div>
             ${tier2}
         </div>
-
         <div class="result-step" style="border-left-color: #8b5a2b;">
             <div class="step-title">Gợi mở chiêm nghiệm</div>
             ${tier3}
         </div>
-
         <div class="result-step" style="border-left-color: var(--accent-text); background: #ffffff !important; box-shadow: 0 10px 30px rgba(26, 82, 50, 0.08);">
             <div class="step-title">Góc Nhìn Từ Văn Đạo</div>
             <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
@@ -442,7 +367,6 @@ async function executePipeline() {
 // =====================================================================
 // 6. LOAD DATA (PROGRESSIVE LOADING)
 // =====================================================================
-
 const safeFetch = async (url, fallback = []) => {
     try {
         const res = await fetch(url);
@@ -482,9 +406,6 @@ function buildGlobalIndex() {
 
 async function loadAllData() {
     try {
-        // -------------------------------------------------------------
-        // TẦNG 1: CRITICAL (Tải ngay để hiển thị UI)
-        // -------------------------------------------------------------
         const [quotes, works] = await Promise.all([
             safeFetch('./data/data-danh-ngon.json', []),
             safeFetch('./data/data-tac-pham.json', [])
@@ -493,7 +414,6 @@ async function loadAllData() {
         APP_DATA.QUOTES_DATA = Array.isArray(quotes) ? quotes : [];
         APP_DATA.WORKS_DATA = Array.isArray(works) ? works : [];
 
-        // Render UI ngay khi có dữ liệu Tầng 1
         initMainFilters();
         if (APP_DATA.QUOTES_DATA.length > 0) {
             renderRandomQuote();
@@ -504,12 +424,6 @@ async function loadAllData() {
             if (qContainer) qContainer.innerHTML = `<p style="text-align:center; font-style:italic; color:var(--text-muted); padding: 20px;">Không có dữ liệu danh ngôn.</p>`;
         }
 
-        // -------------------------------------------------------------
-        // TẦNG 2: NON-CRITICAL (Tải ngầm — không chặn UI)
-        // -------------------------------------------------------------
-        // Safari và một số môi trường WebView chưa hỗ trợ requestIdleCallback.
-        // Luôn có fallback để dữ liệu tầng 2 (tác giả, lý thuyết, thể loại, lời bình)
-        // không bị bỏ tải sau khi tầng 1 đã hiển thị.
         const scheduleBackgroundTask = typeof window !== 'undefined'
             && typeof window.requestIdleCallback === 'function'
             ? callback => window.requestIdleCallback(callback, { timeout: 1500 })
@@ -519,16 +433,15 @@ async function loadAllData() {
             scheduleBackgroundTask(async () => {
                 try {
                     console.log("[SYSTEM] Bắt đầu tải dữ liệu tầng 2 (Background)...");
-            const results = await Promise.all([
-                safeFetch('./data/data-ly-thuyet.json', []),
-                safeFetch('./data/data-tac-gia.json', []),
-                safeFetch('./data/data-loi-binh.json', {}),
-                safeFetch('./data/data-the-loai.json', {}),
-                safeFetch('./data/data-van-khi.json', { config: {}, advice: {} }),
-                safeFetch('./data/data-tu-dien-the-loai.json', []),
-                // [v7.0.0 — NEW] Bộ câu hỏi chiêm nghiệm
-                safeFetch('./data/contemplative-prompts.json', {})
-            ]);
+                    const results = await Promise.all([
+                        safeFetch('./data/data-ly-thuyet.json', []),
+                        safeFetch('./data/data-tac-gia.json', []),
+                        safeFetch('./data/data-loi-binh.json', {}),
+                        safeFetch('./data/data-the-loai.json', {}),
+                        safeFetch('./data/data-van-khi.json', { config: {}, advice: {} }),
+                        safeFetch('./data/data-tu-dien-the-loai.json', []),
+                        safeFetch('./data/contemplative-prompts.json', {})
+                    ]);
 
                     const asArray = value => Array.isArray(value) ? value : [];
                     const asObject = value =>
@@ -544,7 +457,6 @@ async function loadAllData() {
                     APP_DATA.THE_LOAI_DATA = asArray(results[5]);
                     APP_DATA.CONTEMPLATIVE_PROMPTS = asObject(results[6]);
 
-                    // Đồng bộ lại các giao diện phụ thuộc dữ liệu vừa nạp.
                     initMainFilters();
                     buildGlobalIndex();
                     await bootstrapNetwork();
@@ -577,7 +489,6 @@ async function loadAllData() {
 
 function renderRandomQuote() {
     const c = document.getElementById('daily-quote-container');
-    // Chỉ hiển thị câu nói chưa bị đánh dấu cần nguồn kiểm chứng.
     const eligibleQuotes = (Array.isArray(APP_DATA.QUOTES_DATA) ? APP_DATA.QUOTES_DATA : [])
         .filter(quote =>
             quote && typeof quote === 'object' && !Array.isArray(quote)
@@ -604,7 +515,7 @@ function renderRandomQuote() {
 }
 
 // =====================================================================
-// 7. BÓI THƠ (FATE MODAL) — v7.0.0 Contemplative
+// 7. BÓI THƠ (FATE MODAL) — v7.1.0 Silent Mộc Integration
 // =====================================================================
 async function randomPoem() {
     const validWorks = getRecommendationWorks(APP_DATA.WORKS_DATA)
@@ -646,7 +557,7 @@ async function randomPoem() {
 
     const enhancedWork = { ...randomWork, content: fullContent };
 
-    // Tính vận khí + tổng hợp 3 góc nhìn
+    // Tính vận khí + tổng hợp 3 góc nhìn (Logic tĩnh)
     const analysis = analyzeWork(enhancedWork);
     const fortuneKey = calculateFortune();
     const aiResult = synthesizeDynamicFortune(enhancedWork, fortuneKey, analysis);
@@ -664,7 +575,7 @@ async function randomPoem() {
 
     // Cập nhật badge vận khí
     if (badge) {
-        badge.textContent = `Vận khí: ${fortuneInfo.name}`;
+        badge.textContent = `Vận khí: ${fortuneInfo.name || 'Bình hòa'}`;
         badge.style.color = safeFortuneColor;
         badge.style.borderColor = safeFortuneColor;
     }
@@ -685,7 +596,7 @@ async function randomPoem() {
         excerptEl.textContent = `“${excerpt}”`;
     }
 
-    // Cập nhật phần bình luận (3 góc nhìn)
+    // Cập nhật phần bình luận (3 góc nhìn cũ + Mộc AI chạy ngầm)
     if (commentaryEl) {
         const goiMoText = aiResult.goiMoCommentary || aiResult.criticCommentary || '';
 
@@ -725,6 +636,16 @@ async function randomPoem() {
                 </div>
                 ${sanitizeHTML(aiResult.adviceHtml || '')}
             </div>
+            
+            <!-- KHỐI MỘC AI CHẠY NGẦM -->
+            <div id="fate-ai-advice" style="margin-top: 20px; padding: 15px; background: #ffffff; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(46,139,87,0.05);">
+                <div style="font-weight: 700; color: var(--accent-text); margin-bottom: 8px; text-transform: uppercase; font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
+                    ${sparkleSvg(12, 'var(--accent-text)')} Mộc Chiêm Nghiệm
+                </div>
+                <div id="fate-ai-text" style="font-style: italic; line-height: 1.6; color: var(--text-main); font-size: 0.95rem;">
+                    <span class="spinner" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 8px; border-width: 2px;"></span> Đang kết nối tâm thức...
+                </div>
+            </div>
         `;
     }
 
@@ -741,6 +662,51 @@ async function randomPoem() {
                 author: randomWork.author
             });
         };
+    }
+
+    // =========================================================
+    // KÍCH HOẠT MỘC AI CHẠY NGẦM (Silent Mộc)
+    // =========================================================
+    const aiTextEl = document.getElementById('fate-ai-text');
+    if (aiTextEl) {
+        try {
+            // 1. Import động để không làm chậm quá trình tải trang ban đầu
+            const { getSharedMocAI } = await import('./runtime/llm-client.js');
+            const moc = getSharedMocAI();
+
+            // 2. Khởi tạo mô hình (Nếu đã cache OPFS thì sẽ < 1s)
+            await moc.init((progress) => {
+                if (aiTextEl && progress.total) {
+                    const percent = Math.round((progress.loaded / progress.total) * 100);
+                    aiTextEl.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 8px; border-width: 2px;"></span> Mộc đang tải não bộ (${percent}%)...`;
+                }
+            });
+
+            // 3. Xây dựng Prompt (Câu lệnh) cho AI
+            const prompt = `Bạn là Mộc, một bậc hiền triết uyên bác. Hãy đọc bài thơ "${randomWork.title}" của tác giả "${randomWork.author}" và khí vận hôm nay là "${fortuneInfo.name || 'Bình hòa'}".
+Hãy viết một đoạn văn ngắn (dưới 100 chữ), đưa ra:
+1. Một lời khuyên hành động cho ngày hôm nay.
+2. Một điều nên tránh để giữ bình an.
+Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thích dài dòng, đi thẳng vào vấn đề.`;
+
+            // 4. Bắt đầu sinh văn bản và stream ra UI
+            let generatedText = '';
+            aiTextEl.innerHTML = ''; // Xóa spinner
+            
+            await moc.generate(prompt, (token) => {
+                generatedText += token;
+                if (aiTextEl) {
+                    aiTextEl.textContent = generatedText;
+                }
+            });
+
+        } catch (error) {
+            console.error('[MỘC] Lỗi khi viết lời khuyên:', error);
+            if (aiTextEl) {
+                aiTextEl.textContent = 'Mộc đang bận chiêm nghiệm, xin hãy thử lại sau.';
+                aiTextEl.style.color = 'var(--color-error)';
+            }
+        }
     }
 }
 
@@ -1011,7 +977,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 1000);
     }
 
-    // 11.. Khôi phục bản nháp
+    // 11.3. Khôi phục bản nháp
     const draft = localStorage.getItem('vandao_draft_poem');
     if (draft) {
         const pi = document.getElementById('analyze-input') || document.getElementById('poemInput');
@@ -1150,7 +1116,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const progressBar = document.getElementById('offline-progress-bar');
     const progressText = document.getElementById('offline-progress-text');
     const progressPercent = document.getElementById('offline-progress-percent');
-
     const progressTrack = document.getElementById('offline-progress-track');
 
     if (btnOfflineStart) {
@@ -1242,29 +1207,3 @@ document.addEventListener('DOMContentLoaded', async () => {
         'color: #c9a96e; font-style: italic; font-weight: bold; padding: 6px 12px;'
     );
 });
-
-// =====================================================================
-// GHI CHÚ CHO NGƯỜI BẢO TRÌ
-// =====================================================================
-/**
- * SAU KHI DÙNG main.js v7.0.0 (FULL):
- *
- * 1. File này KHÔNG còn bị cắt — đã có đầy đủ:
- *    - 11.8. Nút tải Offline (đầy đủ handlers)
- *    - 11.9. bindEncyclopediaEvents()
- *    - 11.10. Log triết lý Văn Đạo
- *    - Đóng DOMContentLoaded (});
- *
- * 2. Đã tích hợp:
- *    - KhucTanThuongAgent + GoiMoAgent (thay Praiser/Critic)
- *    - ContemplativeEngine (dynamic import, có try/catch)
- *    - renderContemplativeQuestions, renderCopyButton (từ render.js v3.0.0)
- *    - safeFetch('./data/contemplative-prompts.json') (tầng 2)
- *
- * 3. Tương thích ngược:
- *    - Tất cả hàm cũ vẫn export ra window.
- *    - `aiResult.criticCommentary` vẫn được dùng làm fallback cho `goiMoCommentary`.
- *
- * 4. KHÔNG BAO GIỜ thêm hiển thị điểm số vào file này.
- *    Đó là tư duy của Prompt Evaluator, không phải Văn Đạo.
- */
