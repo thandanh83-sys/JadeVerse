@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — MAIN ENTRY POINT
  * Vị trí: js/main.js
- * Version: 7.4.0 (Full Integration & Bug Fixes)
+ * Version: 7.5.0 (Latest Wins Queue & Syntax Fix)
  * ==========================================================
  */
 
@@ -573,7 +573,7 @@ async function randomPoem() {
     loadingEl?.classList.add('hidden');
     resultEl.classList.add('show');
 
-    // Ẩn badge cũ ở trên cùng (vì đã chuyển xuống dưới)
+    // Ẩn badge cũ ở trên cùng
     if (badge) {
         badge.style.display = 'none';
     }
@@ -678,7 +678,7 @@ async function randomPoem() {
     }
 
     // =========================================================
-    // KÍCH HOẠT MỘC AI CHẠY NGẦM
+    // KÍCH HOẠT MỘC AI CHẠY NGẦM (Có cơ chế Latest Wins)
     // =========================================================
     const aiTextEl = document.getElementById('fate-ai-text');
     if (aiTextEl) {
@@ -702,7 +702,7 @@ Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thí
             let generatedText = '';
             aiTextEl.innerHTML = ''; // Xóa spinner
             
-            // generate() giờ trả về string (thành công) hoặc null (bị hủy)
+            // Generate với Latest Wins: trả về string hoặc null (nếu bị hủy)
             const result = await moc.generate(prompt, (token) => {
                 generatedText += token;
                 if (aiTextEl) {
@@ -710,9 +710,16 @@ Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thí
                 }
             });
             
-            // Nếu bị hủy do người dùng nhấn nút khác, không làm gì
+            // Nếu bị hủy do có yêu cầu mới hơn, dừng lại
             if (result === null) {
                 return;
+            }
+
+        } catch (error) {
+            console.error('[MỘC] Lỗi khi viết lời khuyên:', error);
+            if (aiTextEl) {
+                aiTextEl.textContent = 'Mộc đang bận chiêm nghiệm, xin hãy thử lại sau.';
+                aiTextEl.style.color = 'var(--color-error)';
             }
         }
     }
@@ -859,7 +866,7 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.3.4')
+    navigator.serviceWorker.register('./sw.js?v=1.3.6')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }
@@ -869,7 +876,7 @@ function initServiceWorkerUpdates() {
 // =====================================================================
 document.addEventListener('DOMContentLoaded', async () => {
     
-    // [CƠ CHẾ NGẦM 1] Xin quyền lưu trữ vĩnh viễn (Tránh trình duyệt xóa OPFS)
+    // [CƠ CHẾ NGẦM 1] Xin quyền lưu trữ vĩnh viễn
     if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().then(granted => {
             if (granted) console.log("[MỘC] Đã được cấp quyền lưu trữ vĩnh viễn.");
@@ -926,7 +933,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         qc.classList.add('show');
     }
 
-    // 11.2.2. Xử lý thời gian chờ màn hình Splash (Cơ chế chạm 3 lần để tua nhanh)
+    // 11.2.2. Xử lý thời gian chờ màn hình Splash (Cơ chế chạm 3 lần chạy ngầm)
     const minSplash = 4000;
     const remaining = Math.max(0, minSplash - (Date.now() - t0));
 
@@ -980,7 +987,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.removeItem('vandao_draft_poem');
     }
 
-    // 11.3.1. Kết nối giao diện Thi Pháp với pipeline phân tích
+    // 11.3.1. Kết nối giao diện Thi Pháp
     const analyzeButton = document.getElementById('btn-analyze');
     const analyzePanel = document.getElementById('analyze-result') || document.getElementById('results-panel');
     analyzeButton?.addEventListener('click', async () => {
