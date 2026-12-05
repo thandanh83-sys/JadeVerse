@@ -66,8 +66,9 @@
 # ---------------------------------------------------------------------
 # Vấn đề: Service Worker giữ file cũ trong ổ cứng người dùng. Sửa code mà không
 # đổi version thì họ không thấy code mới (gây lỗi trắng trang, mất layout).
-# Cách làm: Mở file sw.js, tìm dòng: `const CACHE_VERSION = 'v1.0.0';`
-# Đổi thành: `const CACHE_VERSION = 'v1.0.1';` (hoặc bất kỳ số nào mới hơn).
+# Cách làm: tăng CACHE_VERSION trong sw.js lên một giá trị mới; đồng bộ
+# tham số phiên bản đăng ký Service Worker trong index.html và CACHE_NAME
+# trong js/offline.js. Chạy lại kiểm tra metadata/runtime trước khi deploy.
 # Khi Test: F12 -> Application -> Service Workers -> Tích "Update on reload" -> Unregister -> Ctrl + F5.
 
 # ---------------------------------------------------------------------
