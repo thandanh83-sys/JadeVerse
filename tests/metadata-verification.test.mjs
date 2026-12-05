@@ -190,3 +190,22 @@ test("POETICS — whitespace and punctuation-only dictionary queries do not retu
   assert.deepEqual(whitespace.meta, []);
   assert.deepEqual(punctuation.meta, []);
 });
+
+
+test("HISTORY — empty normalized era queries do not match every work", async () => {
+  const previousWorks = APP_DATA.WORKS_DATA;
+  APP_DATA.WORKS_DATA = [
+    { id: "work-era-one", title: "Tác phẩm một", era: "thế kỷ XIX" },
+    { id: "work-era-two", title: "Tác phẩm hai", era: "thế kỷ XX" }
+  ];
+  try {
+    const whitespace = await HistoryAgent.findWorksByEra("   ");
+    const punctuation = await HistoryAgent.findWorksByEra("!!!");
+    assert.match(whitespace.answer, /Bạn muốn tìm tác phẩm thuộc thời kỳ nào/);
+    assert.match(punctuation.answer, /gồm chữ hoặc số để tra cứu/);
+    assert.deepEqual(whitespace.meta, []);
+    assert.deepEqual(punctuation.meta, []);
+  } finally {
+    APP_DATA.WORKS_DATA = previousWorks;
+  }
+});
