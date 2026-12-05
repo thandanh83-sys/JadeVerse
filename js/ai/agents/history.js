@@ -32,14 +32,22 @@ export const HistoryAgent = {
      * @returns {Promise<Object>} Kết quả chuẩn (answer, detail, source, meta)
      */
     async findWorksByEra(eraQuery) {
-        if (!eraQuery) {
-            return { 
-                answer: 'Bạn muốn tìm tác phẩm thuộc thời kỳ nào?', 
-                source: 'history' 
+        if (typeof eraQuery !== 'string' || !eraQuery.trim()) {
+            return {
+                answer: 'Bạn muốn tìm tác phẩm thuộc thời kỳ nào?',
+                source: 'history',
+                meta: []
             };
         }
 
         const normalizedQuery = normalizeRouteText(eraQuery);
+        if (!normalizedQuery) {
+            return {
+                answer: 'Vui lòng nhập tên thời kỳ gồm chữ hoặc số để tra cứu.',
+                source: 'history',
+                meta: []
+            };
+        }
         
         // Lọc tác phẩm dựa trên trường 'era' (Thời kỳ)
         const worksData = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
