@@ -84,13 +84,18 @@
     -webkit-user-select: none;
     transition: all 0.3s var(--ease-silk);
     border: 1px solid transparent;
+    box-sizing: border-box;
+    width: 300px;
+    height: 58px;
+    flex: 0 1 300px;
+    padding: 0 18px;
+    white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------
    NÚT 1: KHÁM PHÁ TUYỆT TÁC (Aero Blue - #C0E8D5)
    --------------------------------------------------------------------- */
 .btn-hero-primary {
-    padding: 14px 32px;
     background: #C0E8D5;
     border-color: #8DD9CC;
     color: #1a5232;
@@ -109,7 +114,6 @@
    NÚT 2: MỘT BÀI THƠ CHO HÔM NAY (Parchment - #F1E9D2)
    --------------------------------------------------------------------- */
 .btn-hero-secondary {
-    padding: 13px 24px;
     background: #F1E9D2;
     border-color: #E3DAC9;
     color: #1a5232;
@@ -369,10 +373,12 @@
         gap: 14px; 
     }
     .btn-hero-primary, .btn-hero-secondary {
-        width: 82%; 
-        max-width: 320px; 
-        padding: 14px 24px; 
-        font-size: 0.78rem; 
+        width: min(100%, 320px);
+        max-width: 320px;
+        height: 58px;
+        flex: 0 1 320px;
+        padding: 0 12px;
+        font-size: 0.78rem;
         letter-spacing: 1px;
     }
 

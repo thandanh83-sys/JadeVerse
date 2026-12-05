@@ -141,3 +141,31 @@ test("daily poem button uses the supplied loading spinner within its bounds", as
   assert.equal(spinner.subarray(0, 4).toString("ascii"), "RIFF");
   assert.ok(spinner.length > 1000, "spinner asset is present and non-empty");
 });
+
+
+test("both hero buttons keep equal dimensions without losing either action", async () => {
+  const [html, css, main] = await Promise.all([
+    read("../index.html"),
+    read("../css/reader.css"),
+    read("../js/main.js")
+  ]);
+
+  const sharedButtonRule = css.match(/\.btn-hero-primary,\s*\n\.btn-hero-secondary\s*\{([^}]*)\}/);
+  assert.ok(sharedButtonRule, "both buttons share a base rule");
+  assert.match(sharedButtonRule[1], /width:\s*300px/);
+  assert.match(sharedButtonRule[1], /height:\s*58px/);
+  assert.match(sharedButtonRule[1], /box-sizing:\s*border-box/);
+  assert.match(sharedButtonRule[1], /white-space:\s*nowrap/);
+
+  const mobileRule = css.match(/\.btn-hero-primary,\s*\.btn-hero-secondary\s*\{([^}]*)\}/);
+  assert.ok(mobileRule, "both buttons share the mobile size rule");
+  assert.match(mobileRule[1], /width:\s*min\(100%, 320px\)/);
+  assert.match(mobileRule[1], /height:\s*58px/);
+
+  assert.match(html, /class="btn-hero-primary" onclick="window\.switchView\('heritage'\)">Khám Phá Tuyệt Tác/);
+  assert.match(html, /class="btn-hero-secondary" id="btn-daily-poem"/);
+  assert.match(html, /src="assets\/loading-spinner\.webp"/);
+  assert.match(main, /getElementById\('btn-daily-poem'\)/);
+  assert.match(main, /dailyPoemButton\?\.addEventListener\('click'/);
+  assert.match(main, /dailyPoemRuntime\.generate\(/);
+});

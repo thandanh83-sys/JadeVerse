@@ -1166,3 +1166,12 @@ Không thêm giao diện hay nội dung mới.
 - `tests/ui-contract.test.mjs`: thêm regression test xác nhận markup, kích thước, hiệu ứng và sự tồn tại của asset WebP.
 - Không sửa manifest thủ công; workflow Auto Update Manifests sẽ đăng ký asset mới.
 - Không sửa dữ liệu văn học, màu nền, văn bản hoặc bố cục hai nút.
+
+## Batch 30 — Đồng bộ kích thước hai nút trang chủ, giữ nguyên chức năng (2026-12-05)
+
+- `css/reader.css`: hai nút dùng chung kích thước desktop 300×58 px; cùng box sizing, padding và không xuống dòng. Trên màn hình hẹp, cả hai dùng cùng chiều rộng tối đa 320 px, chiều cao 58 px và co theo khung chứa.
+- Xóa chênh lệch padding riêng trước đây (nút khám phá 14×32 px, nút bài thơ 13×24 px), nguyên nhân làm hai nút khác kích thước.
+- Giữ nguyên màu hai nút, nội dung, ID, biểu tượng `assets/loading-spinner.webp`, hiệu ứng xoay khi hover/focus và mọi handler.
+- `index.html`: không sửa markup hoặc hành động của hai nút.
+- `js/main.js`: không sửa logic; giữ nút khám phá chuyển sang `heritage` và nút bài thơ gọi Mộc tạo thơ.
+- `tests/ui-contract.test.mjs`: thêm regression test khóa kích thước và xác nhận cả hai hành động vẫn được nối.
