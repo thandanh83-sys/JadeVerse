@@ -299,3 +299,130 @@ CI caught intermediate test-contract issues during this batch:
 - Review Python tools, workflows, service worker/offline caching, HTML/CSS/assets and user-facing content.
 - Compare test coverage against production behavior.
 - Do not mark the repository-wide audit complete until every tracked file has been reviewed and logged.
+
+
+## Completed batch: entity extraction, dictionary/offline reliability, diagnostics and network bus
+
+Code checkpoint before this checkpoint-document update:
+- `a4dd23545cbfa089932d6b9c342af3e68a3ea179`
+- Recursive tree: 374 entries / 349 blobs, `truncated=false`.
+- Changes were committed directly to `main`; no PRs were created.
+
+### Complete source files read in this batch
+
+- `js/ai.js`
+- `js/ai/input-ai.js`
+- `js/ai/output-ai.js`
+- `js/ai/work-policy.js`
+- `js/ai/nlp/entity-extractor.js`
+- `js/ai/nlp/intent-definitions.js`
+- `js/ai/nlp/language-signals.js`
+- `js/ai/agents/poetics.js`
+- `js/network/bus.js`
+- `js/network/dictionary-db.js`
+- `js/network/index.js`
+- `js/offline.js`
+- `js/audit.js`
+- `tests/work-policy.test.mjs`
+
+Focused sections were also rechecked in `js/ai/agents/character.js`, `js/ai/agents/knowledge.js`, `js/ai/agents/literature.js`, and `js/ai/agents/poetics.js` to compare special-intent detection behavior. The repository-wide review remains incomplete.
+
+### Confirmed findings and repairs
+
+1. Entity extraction — `js/ai/nlp/entity-extractor.js`
+   - `extract()` previously assumed a string and could throw on malformed public input.
+   - Extracted author names used `meta.data.title` directly, retaining the `Chân Dung Tác Giả:` prefix and diverging from memory-based entity resolution.
+   - A truthy but non-string `title` could hide a valid `name`.
+   - Now validates inputs and metadata, selects the first valid string title/name, strips the author-profile prefix consistently, and routes extraction through the canonical `resolveEntity()` method.
+   - Added regression coverage in `tests/resilience-security.test.mjs`.
+
+2. IndexedDB dictionary — `js/network/dictionary-db.js`
+   - `count()` and `clear()` did not reject on request/transaction errors, which could leave callers waiting indefinitely.
+   - Partial search assumed all stored `normalized` fields and query arguments were strings.
+   - Import could clear existing data before discovering malformed entries.
+   - Added a shared database-open promise, IndexedDB capability checks, version-change cleanup, pre-validation before destructive import, safe field normalization, bounded partial-search limits, and explicit request/transaction error propagation.
+   - Added regression tests for invalid input and failing transactions.
+
+3. Offline dictionary import — `js/offline.js`
+   - A failed Hán Việt IndexedDB import was logged and swallowed. The download could then save the new manifest hash, causing the next update to skip the dictionary permanently.
+   - Import failure now fails that file's batch item. The local version marker is not advanced, allowing a later retry.
+   - Added a regression test proving that a failed dictionary import does not mark the offline data as current.
+
+4. Full-system diagnosis — `js/audit.js`
+   - `runFullDiagnosis()` previously omitted AI pipeline failures from its final error count and could report a healthy system despite failed AI cases.
+   - `auditAIPipeline()` now returns both results and failed cases, records initialization failures, and handles malformed `meta` values safely.
+   - Added `countDiagnosisErrors()` and included AI failures in the overall diagnosis.
+   - Added a regression test for the aggregate error count.
+
+5. Poetics intent detection — `js/ai/agents/poetics.js`
+   - The old special detector matched isolated common tokens such as `co`, `y`, and `nghia`. This could classify unrelated questions as symbol/allusion/term requests before the semantic classifier ran.
+   - Replaced isolated-token checks with complete normalized phrases.
+   - The detector explicitly matches unaccented Vietnamese because `InputAI` passes text through `preprocessText()` before calling special detectors.
+   - Added positive and negative regression cases.
+
+6. Network bus request/response and lifecycle — `js/network/bus.js`
+   - Subscribers received only `(data, from)`, so they could not obtain the `requestId` needed by `respond()`; the advertised request-response API lacked a usable response path.
+   - `ping()` had no built-in responder.
+   - `destroy()` cleared pending request timers without resolving their promises.
+   - Subscribers now receive a backward-compatible third context argument containing `requestId`, `isRequest`, and `respond()`; PING receives an automatic response; request IDs include the node ID; timeouts and destinations are validated; pending promises resolve with `null` on destroy; and the bus rejects new work after shutdown.
+   - Added a fake-BroadcastChannel regression test for request context, PING and shutdown.
+
+### Relevant commits
+
+All changes below were made directly on `main`.
+
+- Entity extraction: `2a901ed06bc2ee0be69a4635c9bec379c44a6caf`.
+- Entity extraction regression tests: `8564d5d7df557ae37c3c6ab7570eb4cf559fabc9`.
+- IndexedDB hardening: `0e63480ee0ec33b7b0d310afce6095ae2fbe741d`.
+- Offline dictionary retry safety: `db4feee15bc3559441580f3bcfcd3a9e52a8ee70`.
+- IndexedDB error-cause propagation: `2f5691be450d24a42f84d81a23712094e17bcced`.
+- Full-diagnosis AI failure accounting: `9901dcb31027984382473808de50754d5e1300a3`.
+- Audit aggregate regression test: `9df89c801174270847df078079df9c4d1a05a5f3`.
+- Poetics phrase-specific detector: `4840803936a156f156928e4ea930b8857f361b2c`.
+- Poetics unaccented-input correction: `9c511d5037ad1b9c59d05a16e5c59eccadbd48e4`.
+- Network bus request/response repair: `92f5690c3affaf5aad4cba15e47aab6724e1f733`.
+- Network bus regression tests: `a4dd23545cbfa089932d6b9c342af3e68a3ea179`.
+
+### CI failures found and corrected during this batch
+
+The requirement is to investigate every failed commit workflow and follow it with a corrective commit; intermediate failures are not treated as completion.
+
+- `6affdc5595b7160333e951848e908b688bdb9f28`: runtime tests exposed a Node test-environment issue when replacing `navigator`, and an IndexedDB error assertion that did not preserve the request error. The test environment was corrected in `387eefd415560fc231bb30789d34f56dd00a2e77`; error propagation and the assertion were corrected in `2f5691be450d24a42f84d81a23712094e17bcced`.
+- `387eefd415560fc231bb30789d34f56dd00a2e77`: runtime test still failed because the IndexedDB count error handler did not forward the original event error. Corrected in `2f5691be450d24a42f84d81a23712094e17bcced`.
+- `d21d984b797445a2ffa7318034d27f18b351b460`: runtime test showed the new Poetics detector used accented phrases although the caller supplies unaccented normalized text. Corrected in `9c511d5037ad1b9c59d05a16e5c59eccadbd48e4`.
+- Earlier render test failure at `ba666654cc1db426f7d3cf5317e6474d0693e21a`: test referenced `STATE` after its import was removed. Corrected by the later render test revision ending at `de90f41aa49603aa99ef15eb5db81cd8a5e1f7fd`.
+
+### Validation
+
+- Entity extraction final test checkpoint `8564d5d7df557ae37c3c6ab7570eb4cf559fabc9`: runtime, data validation and deployment succeeded.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497183795
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497183730
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497183752
+- Dictionary/offline correction `2f5691be450d24a42f84d81a23712094e17bcced`: runtime and data validation succeeded; deployment was superseded by a newer push.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497365198
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497365170
+  - Manifest update: https://github.com/thandanh83-sys/van_hien/actions/runs/47497365225
+- Audit correction `9df89c801174270847df078079df9c4d1a05a5f3`: runtime, data validation and deployment succeeded.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497437082
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497437027
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497436956
+- Poetics correction `9c511d5037ad1b9c59d05a16e5c59eccadbd48e4`: runtime, data validation, deployment and manifest update all succeeded.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497527689
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497527624
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497527621
+  - Manifest update: https://github.com/thandanh83-sys/van_hien/actions/runs/47497527612
+- Bus repair and regression tests, final code checkpoint `a4dd23545cbfa089932d6b9c342af3e68a3ea179`: runtime, data validation and deployment all succeeded.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497612618
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497612620
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497612636
+
+### Remaining repository-wide work
+
+- [ ] Review every remaining JavaScript module and documentation file not yet logged.
+- [ ] Review every JSON data file: IDs, schema, references, duplicates, provenance and verification status.
+- [ ] Review Python tools and generated-data pipelines.
+- [ ] Review all workflows, manifests, service-worker cache and deployment behavior.
+- [ ] Review HTML, CSS, assets and user-facing text.
+- [ ] Verify browser behavior and offline flows beyond unit/CI coverage.
+- [ ] Run the final repository-wide validation and verify the deployed site.
+- Do not mark the repository audit complete until every tracked file has been read and recorded.
