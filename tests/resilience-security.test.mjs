@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { sanitizeHTML } from "../js/ai/html-sanitizer.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
+import { DialogueEngine } from "../js/ai/dialogue-engine.js";
 import { MemoryEngine } from "../js/ai/memory-engine.js";
 import { SmartInputParser } from "../js/ai/smart-input-parser.js";
 import { APP_DATA, STATE } from "../js/config.js";
@@ -322,4 +323,22 @@ test("shared AI text utilities return safe empty results for malformed inputs", 
   assert.equal(extractEntity({ value: "Truyện Kiều" }), "");
   assert.equal(extractEntity("Hãy nói về Truyện Kiều?", [/Hãy nói về/i]), "Truyện Kiều");
   assert.equal(extractEntity("Truyện Kiều?", "not-an-array"), "Truyện Kiều");
+});
+
+
+test("dialogue engine tolerates null and malformed agent results", () => {
+  assert.equal(DialogueEngine.generateFollowUp(null), "");
+  assert.equal(DialogueEngine.generateFollowUp("not-an-object"), "");
+
+  for (const [query, result] of [
+    [null, null],
+    [{ question: "Truyện Kiều" }, "malformed"],
+    ["câu hỏi", { source: "search-engine", answer: null, meta: {} }],
+    ["câu hỏi", { source: "dictionary", answer: 42, meta: "not-an-array" }]
+  ]) {
+    const conversation = DialogueEngine.processConversation(query, result);
+    assert.equal(typeof conversation.intro, "string");
+    assert.equal(typeof conversation.followUp, "string");
+    assert.equal(typeof conversation.outro, "string");
+  }
 });
