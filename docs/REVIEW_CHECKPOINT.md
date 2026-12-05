@@ -961,4 +961,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Confirmed defects: `findAuthorsByEra("!!!")` normalized the query to an empty string and matched every non-empty era via `includes("")`; `findWorksByEra` could also include malformed records whose era normalized to an empty string because of the reverse containment check.
 - Repair: reject empty normalized author-era queries and ignore records whose era has no searchable letters or digits.
 - Regression coverage: added punctuation-only author-era query and malformed era-record cases while preserving valid era matching.
-- Implementation and tests are committed directly to `main`; CI verification is pending.
+- Direct-to-main implementation commit: `2d0a39e7026ac91e114bce83814d18523ad23b95`.
+- Final verification for that commit: Validate Data `47512908065` — success; Validate Văn Hiến native runtime `47512908066` — success; Deploy to GitHub Pages `47512908100` — success; Auto Update Manifests `47512908104` — success. History-agent era regression tests passed.
