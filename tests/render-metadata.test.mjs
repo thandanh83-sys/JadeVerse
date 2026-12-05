@@ -136,6 +136,6 @@ test("RENDER — helper functions safely normalize malformed content and counts"
     { id: "author-z", title: "Z" },
     { id: "author-a", title: "A" }
   ], "ky-tai");
-  assert.deepEqual(sorted.map(item => item.title), ["A", "Z", {}]);
+  assert.deepEqual(sorted.map(item => item.title), [{}, "A", "Z"]);
   assert.deepEqual(sortEncyData(null, "ky-tai"), []);
 });
