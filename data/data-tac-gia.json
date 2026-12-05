@@ -189,11 +189,11 @@
       "văn học Việt Nam"
     ],
     "nationality": "Việt Nam",
-    "era": "THẾ KỶ XX",
+    "era": "THẾ KỶ XX (1892–1976)",
     "sourceReferences": [
       "https://cailuongmuseum.com/nghe-si-vo-dien/cao-van-lau",
-      "https://thanhnien.vn/nhieu-hoat-dong-ky-niem-90-nam-da-co-hoai-lang-185152282.htm",
-      "https://camau.nssc.gov.vn/khu-luu-niem-nhac-si-cao-van-lau/"
+      "https://camau.nssc.gov.vn/khu-luu-niem-nhac-si-cao-van-lau/",
+      "https://thanhnien.vn/nhieu-hoat-dong-ky-niem-90-nam-da-co-hoai-lang-185152282.htm"
     ]
   },
   {
@@ -908,9 +908,11 @@
       "nông thôn"
     ],
     "sourceReferences": [
-      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-ngo-tat-to-1893-1954/"
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-ngo-tat-to-1893-1954/",
+      "https://vanvn.vn/nha-van-ngo-tat-to-nhin-tu-con-so-thong-ke/",
+      "https://www.voer.edu.vn/public/m/ngo-tat-to/d57347e5"
     ],
-    "era": "THẾ KỶ XX"
+    "era": "THẾ KỶ XX (1893 hoặc 1894–1954; nguồn ghi khác nhau)"
   },
   {
     "id": "tac-gia-ngo-thua-an",
@@ -1580,7 +1582,6 @@
     ],
     "sourceReferences": [
       "https://tohuu.org/tu-lieu",
-      "https://btgdv.tuyenquang.gov.vn/tin/khoa-giao-van-hoa-van-nghe/dang-huong-ky-niem-106-nam-ngay-sinh-dong-chi-to-huu",
       "https://daihoidangtoanquoc.vn/ho-so/to-huu-profile314.html"
     ]
   },
