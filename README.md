@@ -86,9 +86,9 @@ vandao/
 │
 ├── data/                        # TẦNG DỮ LIỆU
 │   ├── ai/                      # Registry, prompt/skill và provenance hợp nhất
-│   ├── manifests/               # Bản đồ mạng lưới (index + static-assets)
-│   ├── tac-gia/                 # Hàng trăm file JSON chi tiết tác giả
-│   ├── tac-pham/                # Hàng trăm file JSON chi tiết tác phẩm
+│   ├── manifests/               # Routing, static-assets và data-version cho delta update
+│   ├── tac-gia/                 # 82 hồ sơ JSON chi tiết tác giả
+│   ├── tac-pham/                # 94 hồ sơ JSON chi tiết tác phẩm
 │   ├── tu-dien/                 # symbols.json, dien-tich.json, han-viet.json
 │   ├── data-*.json              # Index & từ điển (danh ngôn, lời bình...)
 │   └── contemplative-prompts.json  # [v4.0.0] 11 chiều kích × 3 câu hỏi
@@ -163,6 +163,12 @@ vandao/
 │   ├── author-work-integration.test.mjs
 │   ├── system-question-matrix.test.mjs
 │   ├── resilience-security.test.mjs
+│   ├── search-qa-stress.test.mjs
+│   ├── history-agent.test.mjs
+│   ├── data-hub-detail.test.mjs
+│   ├── render-metadata.test.mjs
+│   ├── author-facets.test.mjs
+│   ├── data-file-coverage.test.mjs
 │   ├── memory-routing.test.mjs
 │   ├── literary-engine.test.js
 │   ├── insight-validator.test.js
@@ -209,3 +215,13 @@ Registry, prompt/skill tham khảo và provenance đã được hợp nhất t�
 Danh mục hiện tại có 82 tác giả, 94 tác phẩm, 24 mục từ điển thể loại và 18 quyển lý thuyết. Dữ liệu được kiểm tra cấu trúc/ID/index-detail bằng `tools/validate_data.py` và `tests/data-quality-contract.test.mjs`.
 
 Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền không được tự động suy ra từ từ khóa. Công cụ `tools/enrich_metadata.py` và `tools/auto_fill_content.py` chỉ báo cáo những trường còn thiếu; chúng không sửa dữ liệu. Xem [báo cáo kiểm toán dữ liệu](docs/DATA_AUDIT_2026-12-04.md) để biết nguồn, khoảng trống và giới hạn xác minh.
+
+### Tích hợp dữ liệu vào hệ thống
+
+- **Tìm kiếm:** lập chỉ mục tên, bí danh, tác giả, mô tả, thể loại, thời đại, chữ viết, quốc tịch, phong cách, cảm xúc và thẻ.
+- **Hồ sơ chi tiết:** DataHub lấy các trường bổ sung từ file detail; giao diện hiển thị thời đại, quốc tịch, phong cách, thể loại, sắc thái và các liên kết nguồn tham khảo.
+- **Truy vấn AI:** KnowledgeAgent hỗ trợ lọc tác giả theo quốc tịch và phong cách; HistoryAgent dùng ID thật trong danh mục khi trả kết quả tác giả theo thời đại.
+- **Import/offline:** `tools/update_manifests.py` tạo lại static-assets và đồng bộ Git blob SHA-1 trong `data/manifests/data-version.json`. Bộ tải offline chỉ tải các file có revision token thay đổi; file detail tác giả/tác phẩm cũng nằm trong manifest này.
+- **Service Worker:** cache version được tăng khi có thay đổi cần cài lại worker, tránh giữ module cũ trong cache.
+
+Các kiểm thử tích hợp tương ứng nằm trong `tests/search-qa-stress.test.mjs`, `tests/history-agent.test.mjs`, `tests/data-hub-detail.test.mjs`, `tests/render-metadata.test.mjs` và `tests/author-facets.test.mjs`.
