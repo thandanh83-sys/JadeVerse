@@ -249,3 +249,31 @@ describe('ContemplativeEngine — Edge Cases', () => {
         expect(JSON.stringify(MOCK_PROMPTS)).toBe(original);
     });
 });
+
+
+describe('ContemplativeEngine — malformed question corpus', () => {
+    it('ignores non-string and whitespace-only questions consistently', () => {
+        const prompts = {
+            hinh_tuong: {
+                name: 42,
+                questions: [null, {}, 7, '   ', '  Một câu hỏi hợp lệ?  ']
+            },
+            empty_dimension: {
+                name: 'Không hợp lệ',
+                questions: [null, {}, '  ']
+            }
+        };
+
+        const generated = ContemplativeEngine._generateFromCorpusOnly(prompts);
+        expect(generated.length).toBe(1);
+        expect(generated[0].question).toBe('Một câu hỏi hợp lệ?');
+        expect(typeof generated[0].question).toBe('string');
+
+        expect(ContemplativeEngine.getQuestionForDimension(prompts, 'hinh_tuong')).toBe('Một câu hỏi hợp lệ?');
+        expect(ContemplativeEngine.getQuestionForDimension(prompts, 'empty_dimension')).toBeNull();
+        expect(ContemplativeEngine.listDimensions(prompts)).toEqual([
+            { key: 'hinh_tuong', name: 'hinh_tuong' }
+        ]);
+        expect(ContemplativeEngine.countQuestions(prompts)).toBe(1);
+    });
+});
