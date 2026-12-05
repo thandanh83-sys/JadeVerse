@@ -1476,7 +1476,7 @@
     "id": "su-tich-dua-hau",
     "title": "Sự Tích Dưa Hấu",
     "author": "Dân gian",
-    "desc": "Ca ngợi lòng hiếu thảo và sự sáng tạo của Mai An Tiêm.",
+    "desc": "Truyền thuyết về Mai An Tiêm, nhấn mạnh ý chí tự lực, lao động và sự sáng tạo trong hoàn cảnh khó khăn.",
     "loai_hinh": "van-hoc-dan-gian",
     "the_loai": [
       "Truyền thuyết"
@@ -1493,7 +1493,8 @@
       "lịch sử"
     ],
     "sourceReferences": [
-      "https://scov.gov.vn/que-huong/goc-thieu-nhi/su-tich-dua-hau.html"
+      "https://scov.gov.vn/que-huong/goc-thieu-nhi/su-tich-dua-hau.html",
+      "https://vi.wikisource.org/wiki/S%E1%BB%B1_t%C3%ADch_tr%C3%A1i_d%C6%B0a_h%E1%BA%A5u"
     ]
   },
   {
@@ -1625,7 +1626,7 @@
     "id": "tho-moi-tuyen-tap",
     "title": "Thơ Mới Tuyển Tập",
     "author": "Nhiều tác giả",
-    "desc": "Tuyển tập những bài thơ hay nhất của phong trào Thơ Mới.",
+    "desc": "Hợp tuyển thơ thuộc phong trào Thơ Mới (1932–1945); thành phần tác giả và bài thơ phụ thuộc vào ấn bản cụ thể.",
     "loai_hinh": "thi-ca",
     "the_loai": [
       "Thơ Mới"
@@ -1644,8 +1645,9 @@
     ],
     "recordType": "collection",
     "sourceReferences": [
-      "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid",
-      "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/525980"
+      "https://vjol.info.vn/khxhvn/vi/article/view/75835/",
+      "https://js.vhu.edu.vn/index.php/vhujsvn/article/view/355",
+      "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid"
     ]
   },
   {
@@ -1823,7 +1825,7 @@
     "id": "truyen-ngu-ngon-viet-nam",
     "title": "Truyện Ngụ Ngôn Việt Nam",
     "author": "Dân gian",
-    "desc": "Tuyển tập những câu chuyện ngụ ngôn mang bài học đạo đức.",
+    "desc": "Nhóm truyện dân gian dùng tình huống ẩn dụ để gửi gắm bài học về nhận thức và ứng xử.",
     "loai_hinh": "van-hoc-dan-gian",
     "the_loai": [
       "Ngụ ngôn"
@@ -1891,9 +1893,12 @@
       "lịch sử"
     ],
     "sourceReferences": [
+      "https://www.nlb.gov.sg/main/about-us/press-room-and-publications/media-releases/2025/-/media/1D48ACCB11944ACC92054DCA9916B377.ashx",
       "https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf",
-      "https://www.ucpress.edu/book/9780520225039/three-kingdoms"
-    ]
+      "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf#page=41"
+    ],
+    "authorshipStatus": "disputed",
+    "attributionNote": "Tác phẩm thường được quy thuộc cho Ngô Thừa Ân, nhưng chứng cứ văn bản học về tác giả chưa được xem là hoàn toàn dứt khoát. Nên trình bày Ngô Thừa Ân là tác giả theo truyền thống quy thuộc, đồng thời ghi nhận tranh luận học thuật."
   },
   {
     "id": "tay-tien",
@@ -2001,7 +2006,7 @@
     "id": "tam-cam",
     "title": "Tấm Cám",
     "author": "Dân gian",
-    "desc": "Hành trình đấu tranh giành hạnh phúc, thể hiện khát vọng công lý.",
+    "desc": "Truyện cổ tích thần kỳ Việt Nam về khát vọng công lý và hạnh phúc; có nhiều dị bản.",
     "loai_hinh": "van-hoc-dan-gian",
     "the_loai": [
       "Cổ tích"
@@ -2014,7 +2019,8 @@
       "cổ tích"
     ],
     "sourceReferences": [
-      "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/p/257"
+      "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/p/257",
+      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966462.html"
     ]
   },
   {
