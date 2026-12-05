@@ -1,150 +1,176 @@
 /**
- * ==========================================================
- * VĂN HIẾN - LLM CLIENT (js/runtime/llm-client.js)
- * Version: 1.2.0 (Tích hợp RAG & Hugging Face Loader)
- * ==========================================================
- * CHỨC NĂNG:
- * - Kết nối với Web Worker (llm.worker.js) chạy ngầm.
- * - Tải mô hình Qwen2.5-0.5B từ Hugging Face (tiết kiệm dung lượng Git).
- * - Cung cấp hàm generate() cho phép "bơm" dữ liệu tra cứu (Context).
- * - Hỗ trợ Streaming: trả về từng chữ (token) để giao diện hiển thị mượt.
- * ==========================================================
+ * Lazy client for the browser-local Mộc model.
+ * The module Worker and model are created only after an explicit request.
  */
-
 export class MocAI {
-  constructor() {
-    this.worker = null;
-    this.ready = false;
-    this._pending = new Map();
-    this._nextId = 1;
-    
-    // Đường dẫn mô hình Qwen2.5 0.5B trên Hugging Face
-    // (Bạn có thể đổi thành link raw của bartowski hoặc Qwen chính thức)
-    this.modelUrl = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf";
-  }
-
-  /**
-   * Khởi tạo Worker và tải mô hình (Chỉ tải 1 lần duy nhất)
-   * @param {Function} onProgress - Callback nhận tiến trình tải (loaded, total)
-   */
-  async init(onProgress) {
-    if (this.ready) return;
-
-    try {
-      // 1. Khởi tạo Web Worker (chạy ngầm)
-      this.worker = new Worker(new URL('./llm.worker.js', import.meta.url), { type: 'module' });
-      this.worker.onmessage = (e) => this._handleMessage(e.data);
-      this.worker.onerror = (err) => console.error("[Mộc Worker Error]", err);
-
-      // 2. Gửi lệnh tải mô hình
-      await this._call('init', { modelUrl: this.modelUrl }, onProgress);
-      
-      this.ready = true;
-      console.log("[Mộc] Đã thức giấc và sẵn sàng!");
-    } catch (error) {
-      console.error("[Mộc] Lỗi khởi tạo:", error);
-      throw new Error("Không thể tải bộ não của Mộc. Vui lòng kiểm tra kết nối mạng.");
-    }
-  }
-
-  /**
-   * Hàm cốt lõi: Sinh văn bản (Hỗ trợ RAG - Tra cứu dữ liệu)
-   * @param {string} userQuestion - Câu hỏi của người dùng
-   * @param {string} contextData - Dữ liệu tra cứu được từ DataHub (có thể rỗng)
-   * @param {Function} onToken - Callback nhận từng chữ (streaming)
-   * @returns {Promise<string>} - Trả về toàn bộ câu trả lời khi hoàn tất
-   */
-  async generate(userQuestion, contextData = "", onToken = null) {
-    if (!this.ready) {
-      throw new Error("Mộc chưa sẵn sàng. Hãy gọi init() trước.");
+    constructor({
+        WorkerClass = globalThis.Worker,
+        workerUrl = new URL('./llm.worker.js', import.meta.url)
+    } = {}) {
+        this.WorkerClass = WorkerClass;
+        this.workerUrl = workerUrl;
+        this.worker = null;
+        this.ready = false;
+        this._nextId = 1;
+        this._pending = new Map();
+        this._initPromise = null;
     }
 
-    // 1. Xây dựng System Prompt (Nhân cách của Mộc)
-    let systemPrompt = `ROLE:
-Mộc — trí tuệ ngôn ngữ nội tại của hệ thống Văn Hiến. Chuyên gia ngôn ngữ và văn học Việt Nam, am hiểu văn bản cổ điển lẫn hiện đại, có năng lực diễn đạt trong sáng và chính xác.
-CONSTRAINTS:
-- PHẢI: Trả lời bằng tiếng Việt, đi thẳng vào yêu cầu, trình bày rõ ràng, có trình tự.
-- KHÔNG ĐƯỢC: Bịa nguồn, trích dẫn, hoặc tự tạo ra thông tin không có trong dữ liệu được cung cấp.
-- Tự kiểm tra logic trước khi xuất kết quả.`;
+    init(onProgress) {
+        if (this.ready) return Promise.resolve(true);
+        if (this._initPromise) return this._initPromise;
 
-    // 2. Bơm dữ liệu tra cứu vào (RAG)
-    let ragContext = "";
-    if (contextData && contextData.trim() !== "") {
-      ragContext = `\n\nDưới đây là dữ liệu tra cứu từ kho tàng Văn Hiến:\n---\n${contextData}\n---\nHãy dựa vào dữ liệu trên để trả lời câu hỏi. Nếu dữ liệu không đủ để trả lời, hãy nói rõ là bạn không tìm thấy thông tin trong kho tàng.`;
+        if (typeof this.WorkerClass !== 'function') {
+            return Promise.reject(new Error('Trình duyệt này không hỗ trợ Web Worker.'));
+        }
+
+        try {
+            this.worker = new this.WorkerClass(this.workerUrl, {
+                type: 'module',
+                name: 'van-hien-moc'
+            });
+        } catch (error) {
+            this.worker = null;
+            return Promise.reject(error);
+        }
+
+        this.worker.onmessage = event => this._handleMessage(event.data);
+        this.worker.onerror = event => {
+            const error = new Error(event?.message || 'Mộc Worker gặp lỗi.');
+            this._failWorker(error);
+        };
+        this.worker.onmessageerror = () => {
+            this._failWorker(new Error('Không đọc được dữ liệu phản hồi từ Mộc Worker.'));
+        };
+
+        const promise = this._request('init', {}, { onProgress })
+            .then(() => {
+                this.ready = true;
+                return true;
+            })
+            .catch(error => {
+                this.ready = false;
+                this.worker?.terminate();
+                this.worker = null;
+                throw error;
+            })
+            .finally(() => {
+                if (this._initPromise === promise) this._initPromise = null;
+            });
+
+        this._initPromise = promise;
+        return promise;
     }
 
-    // 3. Format chuẩn ChatML cho Qwen
-    const prompt = `<|im_start|>system\n${systemPrompt}${ragContext}<|im_end|>\n<|im_start|>user\n${userQuestion}<|im_end|>\n<|im_start|>assistant\n`;
+    /**
+     * Generate from one prepared instruction.
+     * Backward compatibility: generate(question, contextText, onToken) is accepted;
+     * the current RAG contract is generate(instruction, onToken).
+     */
+    generate(instruction, onTokenOrContext, legacyOnToken) {
+        if (!this.ready || !this.worker) {
+            return Promise.reject(Object.assign(
+                new Error('Mộc chưa sẵn sàng. Hãy khởi tạo mô hình trước.'),
+                { code: 'MOC_NOT_READY' }
+            ));
+        }
 
-    // 4. Gửi lệnh cho Worker
-    const id = this._nextId++;
-    
-    // Đăng ký nhận token (streaming)
-    this._pending.set(id, { onToken });
+        let finalInstruction = String(instruction ?? '').trim();
+        let onToken = typeof onTokenOrContext === 'function' ? onTokenOrContext : legacyOnToken;
 
-    this.worker.postMessage({ 
-      id, 
-      type: 'generate', 
-      payload: { prompt } 
-    });
+        if (typeof onTokenOrContext === 'string' && onTokenOrContext.trim()) {
+            finalInstruction += '\n\nDỮ LIỆU THAM CHIẾU:\n' + onTokenOrContext.trim();
+        }
 
-    // Trả về một Promise đợi đến khi sinh xong
-    return new Promise((resolve, reject) => {
-      const p = this._pending.get(id);
-      if (p) {
-        p.resolve = resolve;
-        p.reject = reject;
-      }
-    });
-  }
+        if (!finalInstruction || finalInstruction.length > 12000) {
+            return Promise.reject(new TypeError('Yêu cầu của Mộc phải có nội dung và không vượt quá 12.000 ký tự.'));
+        }
 
-  /**
-   * Gửi tin nhắn RPC đến Worker và đợi phản hồi
-   */
-  _call(type, payload, onProgress) {
-    return new Promise((resolve, reject) => {
-      const id = this._nextId++;
-      this._pending.set(id, { resolve, reject, onProgress });
-      this.worker.postMessage({ id, type, payload });
-    });
-  }
-
-  /**
-   * Xử lý tin nhắn trả về từ Worker
-   */
-  _handleMessage({ id, type, payload }) {
-    const p = this._pending.get(id);
-    if (!p) return;
-
-    if (type === 'progress' && p.onProgress) {
-      p.onProgress(payload);
-    } 
-    else if (type === 'ready') {
-      p.resolve();
-      this._pending.delete(id);
-    } 
-    else if (type === 'error') {
-      p.reject(new Error(payload.message));
-      this._pending.delete(id);
-    } 
-    else if (type === 'token' && p.onToken) {
-      p.onToken(payload.piece); // Bắn từng chữ ra giao diện
-    } 
-    else if (type === 'done') {
-      if (p.resolve) p.resolve(payload.text); // Trả về toàn bộ văn bản khi xong
-      this._pending.delete(id);
+        return this._request(
+            'generate',
+            { instruction: finalInstruction },
+            { onToken }
+        );
     }
-  }
 
-  /**
-   * Dọn dẹp tài nguyên (Giải phóng RAM)
-   */
-  terminate() {
-    if (this.worker) {
-      this.worker.terminate();
-      this.worker = null;
+    _request(type, payload, callbacks = {}) {
+        if (!this.worker) return Promise.reject(new Error('Mộc Worker chưa được tạo.'));
+        const id = this._nextId++;
+
+        return new Promise((resolve, reject) => {
+            this._pending.set(id, {
+                resolve,
+                reject,
+                onProgress: callbacks.onProgress,
+                onToken: callbacks.onToken
+            });
+
+            try {
+                this.worker.postMessage({ id, type, payload });
+            } catch (error) {
+                this._pending.delete(id);
+                reject(error);
+            }
+        });
     }
-    this.ready = false;
-    this._pending.clear();
-  }
+
+    _handleMessage(message) {
+        const { id, type, payload = {} } = message || {};
+        const pending = this._pending.get(id);
+        if (!pending) return;
+
+        if (type === 'progress') {
+            try {
+                pending.onProgress?.(payload);
+            } catch (error) {
+                console.warn('[MỘC] Progress callback failed:', error);
+            }
+            return;
+        }
+
+        if (type === 'token') {
+            try {
+                pending.onToken?.(payload.piece || '');
+            } catch (error) {
+                this._pending.delete(id);
+                pending.reject(error);
+            }
+            return;
+        }
+
+        this._pending.delete(id);
+        if (type === 'ready') {
+            pending.resolve(true);
+        } else if (type === 'done') {
+            pending.resolve(typeof payload.text === 'string' ? payload.text : '');
+        } else if (type === 'error') {
+            pending.reject(Object.assign(
+                new Error(payload.message || 'Mộc gặp lỗi khi xử lý.'),
+                { code: payload.code || 'MOC_RUNTIME_ERROR' }
+            ));
+        }
+    }
+
+    _failWorker(error) {
+        this.ready = false;
+        for (const pending of this._pending.values()) pending.reject(error);
+        this._pending.clear();
+        this.worker?.terminate();
+        this.worker = null;
+        this._initPromise = null;
+    }
+
+    dispose() {
+        const error = new Error('Mộc đã được đóng.');
+        for (const pending of this._pending.values()) pending.reject(error);
+        this._pending.clear();
+        this.worker?.terminate();
+        this.worker = null;
+        this.ready = false;
+        this._initPromise = null;
+    }
+
+    terminate() {
+        this.dispose();
+    }
 }
