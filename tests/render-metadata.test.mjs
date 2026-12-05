@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors } from "../js/render.js";
+import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors, renderCopyButton, renderSkeleton, renderContemplativeQuestions, romanToInt, sortEncyData } from "../js/render.js";
 import { DataHub } from "../js/network/data-hub.js";
 
 test("RENDER — author profile exposes era, nationality, style, tags and sources safely", () => {
@@ -101,4 +101,41 @@ test("RENDER — related work records are never mislabeled as related authors", 
   } finally {
     DataHub.getGraph = previous;
   }
+});
+
+
+test("RENDER — helper functions safely normalize malformed content and counts", () => {
+  const copyButton = renderCopyButton("nội dung", '<img src=x onerror=alert(1)>');
+  assert.ok(copyButton.includes("&lt;img"));
+  assert.ok(!copyButton.includes("<img"));
+
+  const skeleton = renderSkeleton(100000);
+  assert.equal((skeleton.match(/skeleton-bach-ngoc/g) || []).length, 12);
+  assert.equal((renderSkeleton(Number.NaN).match(/skeleton-bach-ngoc/g) || []).length, 3);
+
+  const questions = renderContemplativeQuestions([
+    null,
+    [],
+    { question: { html: "<script>" } },
+    { question: "   " },
+    { question: "Một câu hỏi hợp lệ?", quote: "<img src=x>" }
+  ]);
+  assert.ok(questions.includes("Một câu hỏi hợp lệ?"));
+  assert.ok(questions.includes("&lt;img"));
+  assert.ok(!questions.includes("<img"));
+
+  assert.equal(romanToInt("IV"), 4);
+  assert.equal(romanToInt("0"), 0);
+  assert.equal(romanToInt(null), 999);
+  assert.equal(romanToInt("not-roman"), 999);
+
+  const sorted = sortEncyData([
+    null,
+    [],
+    { id: 42, title: {} },
+    { id: "author-z", title: "Z" },
+    { id: "author-a", title: "A" }
+  ], "ky-tai");
+  assert.deepEqual(sorted.map(item => item.title), ["A", "Z", {}]);
+  assert.deepEqual(sortEncyData(null, "ky-tai"), []);
 });
