@@ -18,7 +18,7 @@ TARGETS = (
     (DATA_DIR / "tac-pham", "tac-pham"),
     (DATA_DIR / "tac-gia", "tac-gia"),
 )
-ARRAY_FIELDS = ("the_loai", "cam_xuc", "tags", "style", "related")
+ARRAY_FIELDS = ("the_loai", "cam_xuc", "tags", "style", "aliases", "sourceReferences", "related")
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
 
