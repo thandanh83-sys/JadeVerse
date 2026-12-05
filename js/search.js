@@ -55,8 +55,15 @@ export const VDSearchEngine = (() => {
                 const descText = item.desc || item.description || '';
                 const tagsText = Array.isArray(item.tags) ? item.tags.join(' ') : '';
                 const moodText = Array.isArray(item.cam_xuc) ? item.cam_xuc.join(' ') : '';
-                
-                const words = tokenize([titleText, authorText, descText, tagsText, moodText].join(' '));
+                const genresText = Array.isArray(item.the_loai) ? item.the_loai.join(' ') : (item.the_loai || '');
+                const stylesText = Array.isArray(item.style) ? item.style.join(' ') : (item.style || '');
+                const metadataText = [
+                    genresText, stylesText, item.nationality, item.era,
+                    item.script, item.loai_hinh, item.genre, item.category,
+                    item.aliases, item.name
+                ].filter(Boolean).join(' ');
+
+                const words = tokenize([titleText, authorText, descText, tagsText, moodText, metadataText].join(' '));
                 docLengths[key] = Math.max(words.length, 1);
                 
                 words.forEach(w => {
@@ -86,6 +93,13 @@ export const VDSearchEngine = (() => {
             const author = normalizeRouteText(item.author);
             const tags = Array.isArray(item.tags) ? normalizeRouteText(item.tags.join(' ')) : '';
             const mood = Array.isArray(item.cam_xuc) ? normalizeRouteText(item.cam_xuc.join(' ')) : '';
+            const genres = normalizeRouteText(Array.isArray(item.the_loai) ? item.the_loai.join(' ') : (item.the_loai || ''));
+            const styles = normalizeRouteText(Array.isArray(item.style) ? item.style.join(' ') : (item.style || ''));
+            const nationality = normalizeRouteText(item.nationality || '');
+            const era = normalizeRouteText(item.era || '');
+            const script = normalizeRouteText(item.script || '');
+            const form = normalizeRouteText([item.loai_hinh, item.genre, item.category].filter(Boolean).join(' '));
+            const metadata = [genres, styles, nationality, era, script, form].filter(Boolean).join(' ');
             
             let score = 0;
             
@@ -97,11 +111,14 @@ export const VDSearchEngine = (() => {
 
             if (tags.includes(qNorm)) score += 500;
             if (mood.includes(qNorm)) score += 500;
+            if (genres.includes(qNorm) || form.includes(qNorm)) score += 450;
+            if (styles.includes(qNorm)) score += 400;
+            if (nationality.includes(qNorm) || era.includes(qNorm) || script.includes(qNorm)) score += 300;
 
             if (tokens.length > 0) {
                 let matchCount = 0;
                 tokens.forEach(t => {
-                    if (title.includes(t) || titleAlias.includes(t) || tags.includes(t) || mood.includes(t)) matchCount++;
+                    if (title.includes(t) || titleAlias.includes(t) || tags.includes(t) || mood.includes(t) || metadata.includes(t)) matchCount++;
                 });
                 if (matchCount === tokens.length) score += 1500 + (tokens.length * 200);
                 else if (matchCount > 0) score += matchCount * 150;
@@ -142,7 +159,14 @@ export const VDSearchEngine = (() => {
         if (scores.size === 0 && tokens.length > 0) {
             for (const record of STATE.GLOBAL_RECORDS) {
                 const item = record.data;
-                const docText = [item.title, item.desc, item.tags?.join(' '), item.cam_xuc?.join(' ')].filter(Boolean).join(' ');
+                const docText = [
+                    item.title, item.name, item.author, item.desc, item.description,
+                    item.tags?.join(' '), item.cam_xuc?.join(' '),
+                    Array.isArray(item.the_loai) ? item.the_loai.join(' ') : item.the_loai,
+                    Array.isArray(item.style) ? item.style.join(' ') : item.style,
+                    item.nationality, item.era, item.script, item.loai_hinh,
+                    item.genre, item.category, item.aliases
+                ].filter(Boolean).join(' ');
                 const docTokens = tokenize(docText);
                 
                 const simScore = MathUtils.calculateSimilarity(tokens, docTokens);
