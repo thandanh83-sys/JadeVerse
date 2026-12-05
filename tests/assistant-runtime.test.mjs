@@ -185,7 +185,7 @@ test("native worker rejects an in-flight request promptly when its signal is abo
 
   const requestId = child.requests[0].id;
   child.send({id: requestId, ok: true, text: "Phản hồi đến muộn"});
-  await runtime.close();
+  child.kill();
 });
 
 test("native worker close observes an exit that occurs during stdin.end", async () => {
