@@ -188,8 +188,9 @@ test("AUTHOR → WORK GRAPH MATRIX — every author returns exactly the works at
   try {
     for (const author of authors) {
       const name = String(author.title || "").replace(/^Chân Dung Tác Giả:\s*/i, "").trim();
-      const expected = works.filter(work => normalize(work.author) === normalize(name))
-        .map(work => work.id).sort();
+      const expected = works.filter(work =>
+        work.authorshipStatus !== 'unverified' && normalize(work.author) === normalize(name)
+      ).map(work => work.id).sort();
       await t.test(author.id + " — truy vấn bằng tên", () => {
         const actual = DataHub.getWorksByAuthor(name).map(work => work.id).sort();
         assert.deepEqual(actual, expected);
@@ -217,7 +218,9 @@ test("WORK → AUTHOR GRAPH MATRIX — every work resolves to its indexed author
   ]));
   try {
     for (const work of works) {
-      const expected = authorByName.get(normalize(work.author));
+      const expected = work.authorshipStatus === 'unverified'
+        ? undefined
+        : authorByName.get(normalize(work.author));
       await t.test(work.id, () => {
         const graph = DataHub.getGraph(work.id);
         if (expected) {
