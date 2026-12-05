@@ -227,12 +227,20 @@ export async function lazyLoadDictionary() {
  * // → "Hình ảnh nào trong bài khiến Bạn dừng lại lâu nhất?"
  */
 export function getRandomContemplativeQuestion(dimension) {
-    const prompts = APP_DATA.CONTEMPLATIVE_PROMPTS || {};
-    const dim = prompts[dimension];
-    if (!dim || !Array.isArray(dim.questions) || dim.questions.length === 0) {
+    if (typeof dimension !== 'string' || !dimension.trim()) return null;
+    const prompts = APP_DATA.CONTEMPLATIVE_PROMPTS;
+    if (!prompts || typeof prompts !== 'object' || Array.isArray(prompts)) return null;
+
+    const dim = prompts[dimension.trim()];
+    if (!dim || typeof dim !== 'object' || Array.isArray(dim) || !Array.isArray(dim.questions)) {
         return null;
     }
-    return dim.questions[Math.floor(Math.random() * dim.questions.length)];
+
+    const questions = dim.questions.filter(question =>
+        typeof question === 'string' && question.trim()
+    );
+    if (questions.length === 0) return null;
+    return questions[Math.floor(Math.random() * questions.length)];
 }
 
 /**
@@ -247,13 +255,14 @@ export function getRandomContemplativeQuestion(dimension) {
  */
 export function isContemplativeReady() {
     const prompts = APP_DATA.CONTEMPLATIVE_PROMPTS;
-    if (!prompts || typeof prompts !== 'object') return false;
+    if (!prompts || typeof prompts !== 'object' || Array.isArray(prompts)) return false;
 
-    // Đếm số chiều kích có questions
     return Object.keys(prompts).some(key => {
         if (key.startsWith('_')) return false;
         const dim = prompts[key];
-        return dim && Array.isArray(dim.questions) && dim.questions.length > 0;
+        return dim && typeof dim === 'object' && !Array.isArray(dim)
+            && Array.isArray(dim.questions)
+            && dim.questions.some(question => typeof question === 'string' && question.trim());
     });
 }
 
@@ -267,18 +276,27 @@ export function isContemplativeReady() {
  * // → [{ key: 'hinh_tuong', name: 'Hình tượng', count: 3 }, ...]
  */
 export function listContemplativeDimensions() {
-    const prompts = APP_DATA.CONTEMPLATIVE_PROMPTS || {};
+    const prompts = APP_DATA.CONTEMPLATIVE_PROMPTS;
+    if (!prompts || typeof prompts !== 'object' || Array.isArray(prompts)) return [];
+
     return Object.keys(prompts)
         .filter(key => !key.startsWith('_'))
-        .filter(key => {
-            const dim = prompts[key];
-            return dim && Array.isArray(dim.questions) && dim.questions.length > 0;
+        .map(key => {
+            const dimension = prompts[key];
+            if (!dimension || typeof dimension !== 'object' || Array.isArray(dimension)
+                || !Array.isArray(dimension.questions)) return null;
+
+            const questions = dimension.questions.filter(question =>
+                typeof question === 'string' && question.trim()
+            );
+            if (questions.length === 0) return null;
+
+            const name = typeof dimension.name === 'string' && dimension.name.trim()
+                ? dimension.name.trim()
+                : key;
+            return { key, name, count: questions.length };
         })
-        .map(key => ({
-            key,
-            name: prompts[key].name || key,
-            count: prompts[key].questions.length
-        }));
+        .filter(Boolean);
 }
 
 // =====================================================================
