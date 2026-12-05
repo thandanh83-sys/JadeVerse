@@ -1,21 +1,23 @@
 {
   "id": "tac-gia-cao-van-lau",
   "title": "Chân Dung Tác Giả: Cao Văn Lầu",
-  "content": "<h4>I. Tiểu sử</h4><p>Cao Văn Lầu (1892-1976), quê ở Long An. Ông là một nghệ nhân đờn ca tài tử nổi tiếng, được xem là người đặt nền móng cho sân khấu cải lương Nam Bộ.</p><h4>II. Sự nghiệp sáng tác</h4><p>Tác phẩm tiêu biểu: <i>Dạ cổ hoài lang</i> (Vọng cổ đêm khuya nhớ chồng) - một bản đờn ca tài tử bất hủ, được xem là cội nguồn của thể loại vọng cổ Nam Bộ ngày nay.</p><h4>III. Phong cách</h4><p>Ca từ mộc mạc, đậm chất Nam Bộ, thể hiện nỗi nhớ chồng da diết của người vợ khi chồng đi lính xa. Bản nhạc mang âm hưởng buồn thương nhưng giàu tính nhân văn.</p><h4>IV. Vị trí</h4><p>Biểu tượng của âm nhạc truyền thống Nam Bộ, người đặt viên gạch đầu tiên cho sân khấu cải lương.</p>",
+  "content": "<h4>I. Tiểu sử</h4><p>Cao Văn Lầu (1892–1976), thường gọi là Sáu Lầu, sinh tại vùng Thuận Mỹ, tỉnh Gia Định thời bấy giờ (nay thuộc tỉnh Tây Ninh); năm lên bốn tuổi, ông theo gia đình đến Bạc Liêu và gắn bó với vùng đất này. Ông là nhạc sĩ, nhạc sư có đóng góp quan trọng cho nghệ thuật đờn ca tài tử Nam Bộ.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm gắn liền với tên tuổi ông là bản <i>Dạ cổ hoài lang</i>. Nguồn tư liệu hiện ghi thời điểm sáng tác khác nhau: một số nguồn ghi năm 1918, nguồn khác ghi năm 1919. Vì vậy, không nên chốt một năm duy nhất khi chưa đối chiếu bản nhạc và tư liệu gốc. Bản nhạc ban đầu có cấu trúc nhịp đôi, về sau được các nghệ nhân phát triển qua nhiều nhịp, trở thành nền tảng quan trọng cho sự hình thành và phát triển của bài vọng cổ.</p><h4>III. Đặc điểm âm nhạc</h4><p><i>Dạ cổ hoài lang</i> mang sắc thái trữ tình, diễn tả nỗi nhớ thương và tâm sự của người xa cách. Giai điệu và ca từ tạo điều kiện cho người biểu diễn thể hiện cảm xúc sâu lắng; bản nhạc trở thành một dấu mốc quan trọng trong lịch sử đờn ca tài tử và sân khấu cải lương Nam Bộ.</p><h4>IV. Vị trí</h4><p>Cao Văn Lầu được ghi nhận là tác giả <i>Dạ cổ hoài lang</i>, tác phẩm có ảnh hưởng lớn đến sự phát triển của vọng cổ. Không nên gọi ông là người sáng lập duy nhất của sân khấu cải lương, vốn hình thành từ đóng góp của nhiều nghệ nhân và đoàn hát.</p>",
   "style": [
-    "ca từ mộc mạc",
-    "đậm chất nam bộ",
-    "thể hiện nỗi nhớ chồng da diết của người vợ khi chồng đi lính xa",
-    "bản nhạc mang âm hưởng buồn thương nhưng giàu tính nhân văn"
+    "sáng tác gắn với đờn ca tài tử Nam Bộ",
+    "giai điệu trữ tình, giàu sắc thái tự sự",
+    "đặt nền tảng cho sự phát triển của bài vọng cổ"
   ],
   "tags": [
-    "nông thôn",
-    "văn hóa",
-    "phụ nữ"
+    "đờn ca tài tử",
+    "âm nhạc truyền thống",
+    "vọng cổ",
+    "văn hóa Nam Bộ"
   ],
   "nationality": "Việt Nam",
-  "era": "THẾ KỶ XIX–XX",
+  "era": "THẾ KỶ XX",
   "sourceReferences": [
-    "https://cailuongmuseum.com/nghe-si-vo-dien/cao-van-lau"
+    "https://cailuongmuseum.com/nghe-si-vo-dien/cao-van-lau",
+    "https://thanhnien.vn/nhieu-hoat-dong-ky-niem-90-nam-da-co-hoai-lang-185152282.htm",
+    "https://camau.nssc.gov.vn/khu-luu-niem-nhac-si-cao-van-lau/"
   ]
 }

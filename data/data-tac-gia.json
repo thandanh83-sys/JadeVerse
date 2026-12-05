@@ -168,20 +168,22 @@
     "id": "tac-gia-cao-van-lau",
     "title": "Chân Dung Tác Giả: Cao Văn Lầu",
     "style": [
-      "ca từ mộc mạc",
-      "đậm chất nam bộ",
-      "thể hiện nỗi nhớ chồng da diết của người vợ khi chồng đi lính xa",
-      "bản nhạc mang âm hưởng buồn thương nhưng giàu tính nhân văn"
+      "sáng tác gắn với đờn ca tài tử Nam Bộ",
+      "giai điệu trữ tình, giàu sắc thái tự sự",
+      "đặt nền tảng cho sự phát triển của bài vọng cổ"
     ],
     "tags": [
-      "nông thôn",
-      "văn hóa",
-      "phụ nữ"
+      "đờn ca tài tử",
+      "âm nhạc truyền thống",
+      "vọng cổ",
+      "văn hóa Nam Bộ"
     ],
     "nationality": "Việt Nam",
-    "era": "THẾ KỶ XIX–XX",
+    "era": "THẾ KỶ XX",
     "sourceReferences": [
-      "https://cailuongmuseum.com/nghe-si-vo-dien/cao-van-lau"
+      "https://cailuongmuseum.com/nghe-si-vo-dien/cao-van-lau",
+      "https://thanhnien.vn/nhieu-hoat-dong-ky-niem-90-nam-da-co-hoai-lang-185152282.htm",
+      "https://camau.nssc.gov.vn/khu-luu-niem-nhac-si-cao-van-lau/"
     ]
   },
   {
@@ -210,21 +212,21 @@
     "title": "Chân Dung Tác Giả: Chính Hữu",
     "nationality": "Việt Nam",
     "style": [
-      "thơ ông mộc mạc",
-      "giản dị nhưng giàu cảm xúc",
-      "thể hiện tình đồng đội và tinh thần chiến đấu quả cảm",
-      "ngôn ngữ thơ chân thực",
-      "giàu hình ảnh"
+      "thơ cô đọng, hàm súc, giàu sức gợi",
+      "hình ảnh gần gũi với đời sống người lính",
+      "giọng điệu chân thành, trầm tĩnh",
+      "tập trung vào tình đồng đội và tình yêu đất nước"
     ],
     "tags": [
-      "thiên nhiên",
-      "chiến tranh",
-      "nông thôn",
-      "cách mạng"
+      "thơ kháng chiến",
+      "người lính",
+      "tình đồng đội",
+      "lịch sử"
     ],
     "era": "THẾ KỶ XX–XXI",
     "sourceReferences": [
-      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-tho-chinh-huu-1926-2007-2/"
+      "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-tho-chinh-huu-1926-2007-2/",
+      "https://baotangvanhoc.vn/cau-chuyen-nha-van/gia-tung-thuoc-dat-cua-nha-tho-chinh-huu/"
     ]
   },
   {
@@ -233,12 +235,21 @@
     "era": "THẾ KỶ XVIII",
     "nationality": "Việt Nam",
     "tags": [
-      "nông thôn",
-      "phụ nữ"
+      "ngâm khúc",
+      "văn học trung đại",
+      "chữ Hán",
+      "chiến tranh",
+      "tâm trạng người chinh phụ"
     ],
     "sourceReferences": [
       "https://hannom.vass.gov.vn/tong-muc-luc/71-gioi-thieu-mo-tu-lieu-moi-ve-dang-tran-con-tbhnh-2011-tbhnh-2011-506818",
-      "https://www.nomfoundation.org/nom-project/Chinh-Phu-Ngam-Khuc/Chinh-Phu-Ngam-Khuc-Introduction?uiLang=vn"
+      "https://hannom.vass.gov.vn/tong-muc-luc/21-so-luoc-gioi-thieu-chinh-phu-ngam-tap-chu-tbhnh-2012-507069",
+      "https://opac.hnue.edu.vn/Results.aspx?f=tacgia&v=%C4%90%E1%BA%B7ng%2C+Tr%E1%BA%A7n+C%C3%B4n+"
+    ],
+    "style": [
+      "vận dụng thể ngâm khúc để diễn tả tâm trạng",
+      "ngôn ngữ Hán văn giàu hình ảnh ước lệ",
+      "khai thác nỗi cô đơn, nhớ thương và khát vọng đoàn tụ"
     ]
   },
   {
@@ -441,22 +452,22 @@
     "title": "Chân Dung Tác Giả: Hồ Xuân Hương",
     "nationality": "Việt Nam",
     "style": [
-      "ngôn ngữ sắc sảo",
-      "tinh tế",
-      "sử dụng nhiều ẩn dụ",
-      "đả kích sâu cay nhưng cũng đầy trữ tình",
-      "thơ bà là tiếng nói đấu tranh mạnh mẽ cho quyền sống và khát vọng hạnh phúc của người phụ nữ trong xã hội phong kiến"
+      "kết hợp ngôn ngữ dân gian với lối chơi chữ và nhiều tầng nghĩa",
+      "khai thác hình ảnh đời thường để gợi vấn đề xã hội",
+      "đan xen giọng trào phúng, châm biếm và trữ tình",
+      "thể hiện tiếng nói và thân phận người phụ nữ"
     ],
     "tags": [
-      "trào phúng",
-      "ngụ ngôn",
-      "xã hội",
+      "thơ Nôm",
+      "văn học trung đại",
       "phụ nữ",
-      "nông thôn"
+      "trào phúng",
+      "thân phận con người"
     ],
-    "era": "THẾ KỶ XVIII–XIX",
+    "era": "CUỐI THẾ KỶ XVIII – ĐẦU THẾ KỶ XIX (TIỂU SỬ CÒN KHOẢNG TRỐNG)",
     "sourceReferences": [
-      "https://baotangvanhoc.vn/trung-bay/trung-bay-thuong-xuyen/nu-si-ho-xuan-huong/"
+      "https://baotangvanhoc.vn/trung-bay/trung-bay-thuong-xuyen/nu-si-ho-xuan-huong/",
+      "https://file.hstatic.net/200000343865/file/tho_ho_xuan_huong_fd6b908d72034c32bccee7dd00ba358f.pdf#page=3"
     ]
   },
   {
