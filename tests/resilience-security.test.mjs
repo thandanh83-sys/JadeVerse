@@ -715,6 +715,13 @@ test("DataHub graph building ignores malformed catalogue rows and optional metad
       "tag:thien nhien"
     ]);
     assert.deepEqual(DataHub.getStructuredGraph(author.id), []);
+    assert.deepEqual(DataHub.getWorksByAuthor(author.id), []);
+    assert.deepEqual(DataHub.getGraph(author.id), {
+      author: null,
+      works: [],
+      genres: [],
+      relatedWorks: []
+    });
     assert.deepEqual(DataHub.getWorksByMood("trầm lắng").map(record => record.id), [work.id]);
     assert.deepEqual(DataHub.getWorksByTag("thiên nhiên").map(record => record.id), [work.id]);
     assert.deepEqual(DataHub.getAuthorsByNationality("Việt Nam"), []);
