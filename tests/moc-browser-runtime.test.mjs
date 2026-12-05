@@ -89,6 +89,28 @@ test("Mộc streams local model output and reuses the loaded Worker", async () =
 });
 
 
+test("a failing UI token callback does not abandon the active Worker generation", async () => {
+  FakeWorker.instances = [];
+  const moc = new MocAI({ WorkerClass: FakeWorker });
+  await moc.init();
+
+  const originalWarn = console.warn;
+  console.warn = () => {};
+  try {
+    const first = await moc.generate("Yêu cầu thứ nhất.", () => {
+      throw new Error("detached UI");
+    });
+    const second = await moc.generate("Yêu cầu thứ hai.");
+
+    assert.equal(first, "Một vầng trăng yên.");
+    assert.equal(second, "Một vầng trăng yên.");
+    assert.equal(FakeWorker.instances[0].messages.filter(item => item.type === "generate").length, 2);
+  } finally {
+    console.warn = originalWarn;
+    moc.dispose();
+  }
+});
+
 test("Mộc serializes generations from different UI features on one Worker", async () => {
   FakeWorker.instances = [];
   const moc = new MocAI({ WorkerClass: FakeWorker });
