@@ -1056,3 +1056,12 @@ Không chỉnh sửa file trong `data/`.
 - `css/layouts.css`: bổ sung trạng thái hiển thị `.show` cho update banner.
 - `tests/ui-contract.test.mjs`: kiểm thử luồng updatefound/waiting/SKIP_WAITING/controllerchange.
 - Không thay đổi nội dung dữ liệu.
+
+## Batch 20A — Gia cố data-map và Teacher Data Pipeline (2026-12-05)
+
+- `tools/build_data_map.py`: bỏ qua author/genre rows không có ID hợp lệ; không dùng ID rỗng; kiểm tra kiểu parent; kiểm tra kiểu node manifest và đường dẫn revision trước khi xử lý.
+- `runtime/model/teacher_data_pipeline.py`: kiểm tra kiểu decision/reviewer/sample IDs; từ chối ID trùng hoặc sai kiểu; làm sạch file tạm khi ghi/thay thế thất bại; xử lý provenance sai kiểu trong thống kê.
+- `tests/test_python_tooling.py`: thêm kiểm thử hồi quy cho các trường hợp dữ liệu cấu trúc sai và lỗi atomic replace.
+- `.github/workflows/validate-data.yml`: thêm bước chạy bộ kiểm thử mới.
+
+Không sửa dữ liệu hoặc tạo sample mới.

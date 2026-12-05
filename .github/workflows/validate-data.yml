@@ -32,6 +32,8 @@ jobs:
 
       - name: Test Vietnamese text normalization helpers
         run: python tests/test_python_normalization.py
+      - name: Test data-map and teacher-data tooling edge cases
+        run: python tests/test_python_tooling.py
 
       - name: Test OM-0 model configuration validation
         run: python tests/test_om0_model_validation.py

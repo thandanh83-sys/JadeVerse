@@ -201,17 +201,20 @@ def generate_samples(args) -> int:
 
 
 def review_dataset(path: Path, sample_ids: set[str], decision: str, reviewer: str) -> int:
-    if decision not in {"approved", "rejected"}:
+    if not isinstance(decision, str) or decision not in {"approved", "rejected"}:
         raise ValueError("decision must be approved or rejected")
-    if not reviewer.strip():
+    if not isinstance(reviewer, str) or not reviewer.strip():
         raise ValueError("reviewer must not be empty")
-    if not sample_ids:
+    if not isinstance(sample_ids, set) or not sample_ids:
         raise ValueError("at least one sample id is required")
+    if any(not isinstance(sample_id, str) or not sample_id.strip() for sample_id in sample_ids):
+        raise ValueError("sample ids must be non-empty strings")
     if not path.is_file():
         raise FileNotFoundError(path)
 
     rows: list[dict[str, Any]] = []
     matched: set[str] = set()
+    seen_ids: set[str] = set()
     with path.open("r", encoding="utf-8") as handle:
         for line_number, line in enumerate(handle, start=1):
             if not line.strip():
@@ -222,26 +225,38 @@ def review_dataset(path: Path, sample_ids: set[str], decision: str, reviewer: st
                 raise ValueError(f"{path}:{line_number}: invalid JSONL") from error
             if not isinstance(row, dict):
                 raise ValueError(f"{path}:{line_number}: expected a JSON object")
-            if row.get("id") in sample_ids:
+            sample_id = row.get("id")
+            if not isinstance(sample_id, str) or not sample_id.strip():
+                raise ValueError(f"{path}:{line_number}: sample id must be a non-empty string")
+            if sample_id in seen_ids:
+                raise ValueError(f"{path}:{line_number}: duplicate sample id {sample_id}")
+            seen_ids.add(sample_id)
+            if sample_id in sample_ids:
                 if row.get("review_status") != "pending":
-                    raise ValueError(f"{row.get('id')} is not pending review")
+                    raise ValueError(f"{sample_id} is not pending review")
                 row["review_status"] = decision
                 row["reviewed_by"] = reviewer.strip()
                 row["reviewed_at"] = datetime.now(timezone.utc).isoformat()
-                matched.add(row["id"])
+                matched.add(sample_id)
             rows.append(row)
 
     missing = sample_ids - matched
     if missing:
         raise ValueError("Sample ids not found: " + ", ".join(sorted(missing)))
 
-    with tempfile.NamedTemporaryFile(
-        "w", encoding="utf-8", dir=path.parent, prefix=path.name + ".", suffix=".tmp", delete=False
-    ) as temporary:
-        temporary_path = Path(temporary.name)
-        for row in rows:
-            temporary.write(json.dumps(row, ensure_ascii=False) + "\n")
-    temporary_path.replace(path)
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=path.parent, prefix=path.name + ".", suffix=".tmp", delete=False
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            for row in rows:
+                temporary.write(json.dumps(row, ensure_ascii=False) + "\n")
+        temporary_path.replace(path)
+    except Exception:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+        raise
     return len(matched)
 
 
@@ -260,7 +275,9 @@ def dataset_summary(path: Path) -> dict[str, Any]:
             if not isinstance(row, dict):
                 raise ValueError(f"{path}:{line_number}: expected a JSON object")
             counts[str(row.get("review_status", "unknown"))] += 1
-            provenance = row.get("provenance") or {}
+            provenance = row.get("provenance")
+            if not isinstance(provenance, dict):
+                provenance = {}
             teachers[str(provenance.get("teacher_id", "unknown"))] += 1
             if row.get("review_status") == "pending":
                 pending_ids.append(str(row.get("id", "missing-id")))

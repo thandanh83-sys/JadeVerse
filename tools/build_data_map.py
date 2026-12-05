@@ -188,10 +188,13 @@ def build_map() -> dict:
         for row in value:
             if not isinstance(row, dict):
                 continue
+            author_id = row.get("id")
+            if not isinstance(author_id, str) or not author_id.strip():
+                continue
             name = str(row.get("title") or "")
             name = re.sub(r"^Chân Dung Tác Giả:\s*", "", name, flags=re.I).strip()
             if name:
-                author_names[norm(name)] = record_id("author", row["id"])
+                author_names[norm(name)] = record_id("author", author_id)
 
     works = parsed.get("data/data-tac-pham.json", [])
     for row in works if isinstance(works, list) else []:
@@ -248,13 +251,13 @@ def build_map() -> dict:
         category_ids = set(category_values)
         genre_name_lookup = {}
         for row in genre_rows if isinstance(genre_rows, list) else []:
-            if isinstance(row, dict) and row.get("id"):
+            if isinstance(row, dict) and isinstance(row.get("id"), str) and row.get("id").strip():
                 genre_name_lookup[norm(row.get("name"))] = record_id("genre", row["id"])
         for row in genre_rows if isinstance(genre_rows, list) else []:
-            if not isinstance(row, dict) or not row.get("id"):
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
                 continue
             parent = row.get("parent")
-            if parent in category_ids:
+            if isinstance(parent, str) and parent in category_ids:
                 add_edge(record_id("genre", row["id"]), record_id("genre-category", parent), "belongs-to-category", "parent")
             else:
                 unresolved.append({
@@ -306,9 +309,12 @@ def build_map() -> dict:
         if rel.endswith("/index.json"):
             routing = value.get("routing", {})
             if isinstance(routing, dict):
+                manifest_nodes = value.get("nodes", [])
+                if not isinstance(manifest_nodes, list):
+                    manifest_nodes = []
                 manifest_by_node = {
-                    n.get("id"): n.get("manifest") for n in value.get("nodes", [])
-                    if isinstance(n, dict)
+                    n.get("id"): n.get("manifest") for n in manifest_nodes
+                    if isinstance(n, dict) and isinstance(n.get("id"), str)
                 }
                 for route, node_id in routing.items():
                     if node_id not in manifest_by_node:
@@ -326,6 +332,9 @@ def build_map() -> dict:
     versions = parsed.get("data/manifests/data-version.json")
     if isinstance(versions, dict) and isinstance(versions.get("files"), dict):
         for item in versions["files"]:
+            if not isinstance(item, str) or not item.strip():
+                unresolved.append({"type": "invalid-versioned-file", "value": item})
+                continue
             target_path = item.removeprefix("./")
             if target_path in file_by_path:
                 add_edge(file_id("data/manifests/data-version.json"), file_id(target_path), "tracks-revision-of", "files")
