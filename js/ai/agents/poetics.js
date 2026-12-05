@@ -137,11 +137,14 @@ export const PoeticsAgent = {
      * @returns {Promise<Object>}
      */
     async searchDictionary(query) {
-        if (!query || typeof query !== 'string') {
+        if (typeof query !== 'string' || !query.trim()) {
             return { answer: 'Vui lòng nhập từ khóa cần tìm.', source: 'dictionary', meta: [] };
         }
 
         const q = normalizeRouteText(query);
+        if (!q) {
+            return { answer: 'Vui lòng nhập từ khóa có chữ hoặc số để tra cứu.', source: 'dictionary', meta: [] };
+        }
         const results = [];
 
         // 1. Tìm trong RAM trước (Symbols, Điển tích)
