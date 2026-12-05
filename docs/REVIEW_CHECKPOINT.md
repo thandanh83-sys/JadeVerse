@@ -1115,3 +1115,11 @@ Không chỉnh sửa bất kỳ file nào trong `data/`.
 - `runtime/assistant.mjs`: dọn file tạm nếu ghi/rename memory thất bại; kiểm tra AbortSignal sau memory search và sau generation để không ghi nhớ phản hồi đã bị hủy; xác thực memory search trả array; đóng worker nếu khởi tạo assistant thất bại.
 - `tests/assistant-runtime.test.mjs`: thêm kiểm thử hủy trước generation, hủy sau generation và thu hồi worker khi factory khởi tạo lỗi.
 - Không thay đổi dữ liệu hay checkpoint mô hình.
+
+## Batch 24 — Gia cố quyền truy cập corpus và tính toàn vẹn checkpoint OM-0 (2026-12-05)
+
+- `runtime/model/om0_training.py`: chặn symlink corpus trỏ ra ngoài thư mục; kiểm tra size/hash manifest; xác thực teacher_id/profile; kiểm tra training metadata, step count, best loss và fingerprint trong checkpoint; ghi checkpoint qua file tạm cùng thư mục rồi atomic replace.
+- `tests/test_om0_training_integrity.py`: kiểm thử symlink escape, teacher ID sai kiểu, checkpoint metadata hỏng và lỗi ghi checkpoint không làm mất file cũ.
+- `.github/workflows/validate-data.yml`: chạy bộ kiểm thử mới; các fixture chỉ nằm trong thư mục tạm.
+
+Không thay đổi corpus hoặc checkpoint thật.

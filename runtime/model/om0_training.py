@@ -7,6 +7,7 @@ import math
 import random
 import re
 from dataclasses import asdict
+from uuid import uuid4
 from pathlib import Path
 if __package__:
     from .om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, CHECKPOINT_SCHEMA_VERSION, TOKENIZER_VERSION, torch
@@ -63,13 +64,17 @@ def _validate_corpus_manifest(data_path: Path, manifest_path: Path | None = None
         if not isinstance(record, dict) or not isinstance(record.get("path"), str):
             raise ValueError("Dataset manifest contains an invalid file record")
         relative = Path(record["path"])
-        if relative.is_absolute() or ".." in relative.parts:
+        if relative.is_absolute() or not relative.parts or ".." in relative.parts:
             raise ValueError("Dataset manifest file paths must stay inside the corpus directory")
         if relative.as_posix() in declared:
             raise ValueError("Dataset manifest contains duplicate file paths")
         declared[relative.as_posix()] = record
     actual_paths = set()
+    root_resolved = root.resolve()
     for file_path in selected_files:
+        resolved_file = file_path.resolve()
+        if not resolved_file.is_relative_to(root_resolved):
+            raise ValueError("Training files must remain inside the corpus directory")
         try:
             relative = file_path.relative_to(root).as_posix()
         except ValueError as error:
@@ -81,6 +86,10 @@ def _validate_corpus_manifest(data_path: Path, manifest_path: Path | None = None
         payload = file_path.read_bytes()
         expected_size = record.get("size_bytes")
         expected_sha = record.get("git_blob_sha1")
+        if isinstance(expected_size, bool) or not isinstance(expected_size, int) or expected_size < 0:
+            raise ValueError("Dataset manifest contains an invalid file size: " + relative)
+        if not isinstance(expected_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
+            raise ValueError("Dataset manifest contains an invalid git-blob SHA-1: " + relative)
         actual_sha = hashlib.sha1(b"blob " + str(len(payload)).encode("ascii") + b"\0" + payload).hexdigest()
         if expected_size != len(payload) or expected_sha != actual_sha:
             raise ValueError("Dataset file integrity check failed: " + relative)
@@ -97,6 +106,8 @@ def _read_teacher_jsonl_documents(file_path: Path, tokenizer: ByteTokenizer) -> 
         from teacher_data_pipeline import load_teacher_registry
 
     teachers = load_teacher_registry()
+    if not isinstance(teachers, dict):
+        raise ValueError("Native teacher registry must be an object keyed by teacher ID")
     token_documents: list[list[int]] = []
     approved_count = 0
     with file_path.open("r", encoding="utf-8") as handle:
@@ -129,8 +140,10 @@ def _read_teacher_jsonl_documents(file_path: Path, tokenizer: ByteTokenizer) -> 
             if not isinstance(provenance, dict) or provenance.get("source_kind") != "openmind-native-checkpoint":
                 raise ValueError(f"{file_path}:{line_number}: unsupported teacher data provenance")
             teacher_id = provenance.get("teacher_id")
+            if not isinstance(teacher_id, str) or not teacher_id.strip():
+                raise ValueError(f"{file_path}:{line_number}: provenance requires a non-empty teacher_id")
             profile = teachers.get(teacher_id)
-            if not profile or not profile.get("enabled") or not profile.get("distillation_allowed"):
+            if not isinstance(profile, dict) or not profile.get("enabled") or not profile.get("distillation_allowed"):
                 raise ValueError(f"{file_path}:{line_number}: teacher is not approved in the OpenMind native teacher registry")
             if provenance.get("provider") != "openmind-native":
                 raise ValueError(f"{file_path}:{line_number}: only OpenMind native checkpoint samples are accepted")
@@ -239,7 +252,38 @@ def _load_checkpoint_file(checkpoint_path: Path, device):
         raise ValueError("Checkpoint identity or tokenizer version is invalid")
     if not isinstance(checkpoint.get("model_config"), dict) or not isinstance(checkpoint.get("state_dict"), dict):
         raise ValueError("Checkpoint is missing model configuration or weights")
+    training_state = checkpoint.get("training", {})
+    if not isinstance(training_state, dict):
+        raise ValueError("Checkpoint training metadata must be a dictionary")
+    steps = training_state.get("steps", training_state.get("completed_steps", 0))
+    completed_steps = training_state.get("completed_steps", steps)
+    if isinstance(steps, bool) or not isinstance(steps, int) or steps < 0:
+        raise ValueError("Checkpoint training steps must be a non-negative integer")
+    if isinstance(completed_steps, bool) or not isinstance(completed_steps, int) or completed_steps < 0:
+        raise ValueError("Checkpoint completed_steps must be a non-negative integer")
+    best_loss = training_state.get("best_validation_loss", float("inf"))
+    if isinstance(best_loss, bool) or not isinstance(best_loss, (int, float)) or math.isnan(float(best_loss)) or float(best_loss) < 0:
+        raise ValueError("Checkpoint best_validation_loss must be a non-negative number")
+    fingerprint = training_state.get("dataset_fingerprint")
+    if fingerprint is not None and (
+        not isinstance(fingerprint, str) or not re.fullmatch(r"[0-9a-f]{64}", fingerprint)
+    ):
+        raise ValueError("Checkpoint dataset_fingerprint must be a SHA-256 hex string")
     return checkpoint
+
+def _atomic_torch_save(checkpoint: dict, output_path: Path) -> None:
+    """Write a checkpoint to a same-directory temporary file and atomically replace."""
+    _require_torch()
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = output_path.with_name(output_path.name + "." + uuid4().hex + ".tmp")
+    try:
+        torch.save(checkpoint, temporary_path)
+        temporary_path.replace(output_path)
+    except Exception:
+        temporary_path.unlink(missing_ok=True)
+        raise
+
 
 def train(args) -> dict:
     _require_torch()
@@ -311,11 +355,8 @@ def train(args) -> dict:
             for group in optimizer.param_groups:
                 group["lr"] = args.learning_rate
         training_state = resume_checkpoint.get("training", {})
-        start_step = max(0, int(training_state.get("steps", 0)))
-        try:
-            best_validation_loss = float(training_state.get("best_validation_loss", float("inf")))
-        except (TypeError, ValueError):
-            best_validation_loss = float("inf")
+        start_step = training_state.get("steps", training_state.get("completed_steps", 0))
+        best_validation_loss = float(training_state.get("best_validation_loss", float("inf")))
         if training_state.get("dataset_fingerprint") != dataset_fingerprint:
             best_validation_loss = float("inf")
             print("Dataset fingerprint changed or is absent; resetting the previous best validation loss.")
@@ -330,7 +371,7 @@ def train(args) -> dict:
     if resume_checkpoint is not None and Path(args.resume).resolve() != output_path.resolve():
         # Preserve the starting checkpoint at the requested destination even if
         # the new validation loss does not beat the previous run's best value.
-        torch.save(resume_checkpoint, output_path)
+        _atomic_torch_save(resume_checkpoint, output_path)
 
     parameter_count = sum(parameter.numel() for parameter in model.parameters())
     print(
@@ -405,7 +446,7 @@ def train(args) -> dict:
                         "dataset_fingerprint": dataset_fingerprint,
                     },
                 }
-                torch.save(checkpoint, output_path)
+                _atomic_torch_save(checkpoint, output_path)
 
     print("Best checkpoint saved to " + str(output_path))
     return {

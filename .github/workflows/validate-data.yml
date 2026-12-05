@@ -40,6 +40,8 @@ jobs:
 
       - name: Test OM-0 worker protocol
         run: python tests/test_om0_worker_protocol.py
+      - name: Test OM-0 training corpus and checkpoint integrity
+        run: python tests/test_om0_training_integrity.py
 
       - name: Run read-only detail structure audit
         run: python tools/normalize_all.py
