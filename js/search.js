@@ -57,10 +57,12 @@ export const VDSearchEngine = (() => {
                 const moodText = Array.isArray(item.cam_xuc) ? item.cam_xuc.join(' ') : '';
                 const genresText = Array.isArray(item.the_loai) ? item.the_loai.join(' ') : (item.the_loai || '');
                 const stylesText = Array.isArray(item.style) ? item.style.join(' ') : (item.style || '');
+                const aliasesText = Array.isArray(item.aliases) ? item.aliases.join(' ') : (item.aliases || '');
                 const metadataText = [
                     genresText, stylesText, item.nationality, item.era,
                     item.script, item.loai_hinh, item.genre, item.category,
-                    item.aliases, item.name
+                    aliasesText, item.name, item.recordType, item.authorshipStatus,
+                    item.attributionNote, item.verificationStatus, item.verificationNote
                 ].filter(Boolean).join(' ');
 
                 const words = tokenize([titleText, authorText, descText, tagsText, moodText, metadataText].join(' '));
@@ -99,7 +101,12 @@ export const VDSearchEngine = (() => {
             const era = normalizeRouteText(item.era || '');
             const script = normalizeRouteText(item.script || '');
             const form = normalizeRouteText([item.loai_hinh, item.genre, item.category].filter(Boolean).join(' '));
-            const metadata = [genres, styles, nationality, era, script, form].filter(Boolean).join(' ');
+            const aliases = normalizeRouteText(Array.isArray(item.aliases) ? item.aliases.join(' ') : (item.aliases || ''));
+            const provenance = normalizeRouteText([
+                item.recordType, item.authorshipStatus, item.attributionNote,
+                item.verificationStatus, item.verificationNote
+            ].filter(Boolean).join(' '));
+            const metadata = [genres, styles, nationality, era, script, form, aliases, provenance].filter(Boolean).join(' ');
             
             let score = 0;
             
@@ -114,6 +121,8 @@ export const VDSearchEngine = (() => {
             if (genres.includes(qNorm) || form.includes(qNorm)) score += 450;
             if (styles.includes(qNorm)) score += 400;
             if (nationality.includes(qNorm) || era.includes(qNorm) || script.includes(qNorm)) score += 300;
+            if (aliases.includes(qNorm)) score += 900;
+            if (provenance.includes(qNorm)) score += 250;
 
             if (tokens.length > 0) {
                 let matchCount = 0;
@@ -165,7 +174,9 @@ export const VDSearchEngine = (() => {
                     Array.isArray(item.the_loai) ? item.the_loai.join(' ') : item.the_loai,
                     Array.isArray(item.style) ? item.style.join(' ') : item.style,
                     item.nationality, item.era, item.script, item.loai_hinh,
-                    item.genre, item.category, item.aliases
+                    item.genre, item.category, item.aliases,
+                    item.recordType, item.authorshipStatus, item.attributionNote,
+                    item.verificationStatus, item.verificationNote
                 ].filter(Boolean).join(' ');
                 const docTokens = tokenize(docText);
                 
