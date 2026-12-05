@@ -48,6 +48,25 @@
 import { LiteraryEngine } from '../literary-engine.js';
 import { escapeHTML } from '../../utils.js';
 
+function normalizeEvidenceText(value) {
+    return String(value ?? '')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&#x27;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&amp;/gi, '&')
+        .normalize('NFC')
+        .toLowerCase()
+        .replace(/[ \t\r\n]+/g, ' ')
+        .trim();
+}
+
+function normalizeEvidenceQuote(value) {
+    return normalizeEvidenceText(value)
+        .replace(/^["“”'‘’]+|["“”'‘’]+$/g, '')
+        .trim();
+}
+
 // ==========================================================
 // PHẦN 1: AGENT CHÍNH
 // ==========================================================
@@ -253,60 +272,41 @@ export const KhucTanThuongAgent = {
         }
 
         // -----------------------------------------------------------------
-        // RULE 2: Phải có trích dẫn cụ thể (giữa ** hoặc "...")
-        // -----------------------------------------------------------------
-        const hasQuote = /\*\*[^*]+\*\*|"[^"]{3,}"/.test(commentary);
-        if (!hasQuote) {
-            // Tự động chèn coreLine nếu có
-            const safeCoreLine = coreLine ? escapeHTML(coreLine) : '';
-            const injected = safeCoreLine
-                ? commentary + ` Câu thơ **"${safeCoreLine}"** đã chạm vào ta.`
-                : commentary + ' (Lưu ý: lời bình cần gắn với câu thơ cụ thể.)';
-            return {
-                valid: true,
-                commentary: injected,
-                reason: 'quote_injected'
-            };
+        // RULE 2: Mọi trích dẫn phải được đối chiếu với văn bản gốc.
+        const normalizedOriginal = normalizeEvidenceText(originalText);
+        const quoteMatches = [...commentary.matchAll(/\*\*([^*]+)\*\*|"([^"]{3,})"/g)];
+        const verifiedQuote = quoteMatches
+            .map(match => normalizeEvidenceQuote(match[1] || match[2]))
+            .find(quote => quote && normalizedOriginal.includes(quote));
+
+        if (verifiedQuote) {
+            return { valid: true, commentary };
         }
 
-        // -----------------------------------------------------------------
-        // RULE 3: Không được khen sáo rỗng mà không có trích dẫn
-        // -----------------------------------------------------------------
-        const emptyPhrases = [
-            'rất hay', 'rất đẹp', 'tuyệt vời', 'xuất sắc',
-            'đặc sắc', 'ấn tượng', 'sâu sắc', 'tinh tế'
-        ];
-        const hasEmptyPhrase = emptyPhrases.some(p =>
-            lowerCommentary.includes(p)
-        );
-        if (hasEmptyPhrase && !hasQuote) {
+        // RULE 3: Chỉ tự chèn câu trung tâm khi câu đó thực sự nằm trong nguồn.
+        if (quoteMatches.length === 0) {
+            const safeCoreLine = coreLine ? escapeHTML(coreLine) : '';
+            const normalizedCoreLine = normalizeEvidenceQuote(coreLine);
+            if (normalizedOriginal && normalizedCoreLine && normalizedOriginal.includes(normalizedCoreLine)) {
+                return {
+                    valid: true,
+                    commentary: commentary + ' Câu thơ **"' + safeCoreLine + '"** đã chạm vào ta.',
+                    reason: 'quote_injected'
+                };
+            }
             return {
                 valid: false,
-                commentary,
-                reason: 'empty_praise_without_quote'
+                commentary: 'Ta chưa thể xác nhận câu thơ trung tâm trong văn bản gốc, nên sẽ không dùng câu đó làm dẫn chứng. Mời Bạn kiểm tra lại văn bản.',
+                reason: 'missing_source_evidence'
             };
         }
 
-        // -----------------------------------------------------------------
-        // RULE 4: Trích dẫn phải nằm trong văn bản gốc
-        // -----------------------------------------------------------------
-        const quoteMatch = commentary.match(/\*\*([^*]+)\*\*|"([^"]{3,})"/);
-        if (quoteMatch) {
-            const quote = quoteMatch[1] || quoteMatch[2];
-            const normalizedOriginal = originalText.toLowerCase().replace(/\s+/g, ' ');
-            const normalizedQuote = quote.toLowerCase().replace(/\s+/g, ' ');
-            if (normalizedOriginal && !normalizedOriginal.includes(normalizedQuote)) {
-                console.warn(
-                    `[KHÚC-TÁN-THƯỞNG] Trích dẫn "${quote}" không khớp văn bản gốc.`
-                );
-                // Vẫn giữ valid vì người dùng có thể đã dùng quote từ nguồn khác
-            }
-        }
-
-        // -----------------------------------------------------------------
-        // PASS: Lời bình hợp lệ
-        // -----------------------------------------------------------------
-        return { valid: true, commentary };
+        // Có trích dẫn nhưng không trích dẫn nào khớp nguồn: từ chối thay vì chỉ cảnh báo.
+        return {
+            valid: false,
+            commentary: 'Ta chưa thể xác nhận câu trích dẫn trong văn bản gốc, nên không dùng nó làm căn cứ. Mời Bạn kiểm tra lại đoạn văn bản.',
+            reason: 'quote_not_in_source'
+        };
     },
 
     // =================================================================
