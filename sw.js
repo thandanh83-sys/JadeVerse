@@ -2,42 +2,32 @@
  * ==========================================================
  * VĂN ĐẠO — SERVICE WORKER
  * Vị trí: sw.js
- * Version: 15.0.4 (Ngoc Thanh UI and data-load refresh)
+ * Version: 1.0.0 (Bản phát hành ổn định đầu tiên - Bạch Ngọc Foundation)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
  *
  * 1. TĨNH TẠI & TỐI GIẢN (Minimal & Still):
- *    - Không precache ảnh nặng (jpg, png) hay từ điển lớn.
+ *    - Không precache ảnh nặng (jpg, png) hay từ điển lớn để tối ưu dung lượng.
  *    - Chỉ cache những gì cốt lõi nhất để trang web tải lên tức thì.
- *    - Contemplative prompts là file nhỏ → có thể cache.
+ *    - Bổ sung sẵn các file cấu hình cho Runtime LLM (wllama/WebLLM).
  *
  * 2. TỰ ĐỘNG DỌN DẸP (Auto-Cleanup):
- *    - Khi activate, tự động xóa sạch cache cũ (v14, v13...).
- *    - Đảm bảo không bao giờ bị kẹt file JS cũ.
+ *    - Khi activate, tự động xóa sạch mọi cache cũ không thuộc v1.0.0.
+ *    - Đảm bảo không bao giờ bị kẹt file JS/CSS cũ.
  *
  * 3. FAIL-SAFE (Chống sập):
  *    - Dùng Promise.allSettled khi cài đặt.
- *    - Nếu 1 file lỗi 404, các file khác vẫn được cache.
+ *    - Nếu 1 file lỗi 404, các file khác vẫn được cache bình thường.
  *
  * 4. OFFLINE-FIRST (Ưu tiên offline):
  *    - Hỗ trợ tải toàn bộ dữ liệu qua DOWNLOAD_BATCH.
- *    - Có trang Offline HTML dự phòng khi mất mạng hoàn toàn.
+ *    - Có trang Offline HTML dự phòng mang đậm phong cách Bạch Ngọc.
  *
- * 5. KHÔNG CHẤM ĐIỂM (v15.0.0):
+ * 5. KHÔNG CHẤM ĐIỂM:
  *    - Service Worker chỉ quan tâm cache.
  *    - Không có logic chấm điểm, không có xếp hạng.
- *    - Offline HTML cũng mang triết lý Văn Đạo:
- *      "Vạn vật đều vô thường, chỉ có tâm là ở lại."
- *
- * LỊCH SỬ PHIÊN BẢN:
- * - v14.2.0: Ultimate Optimization.
- * - v15.0.0: Contemplative Edition.
- *   - [NEW] Cache contemplative-prompts.json.
- *   - [NEW] Precache 2 agents mới (khuc-tan-thuong, goi-mo).
- *   - [NEW] Precache contemplative-engine, insight-validator.
- *   - [CLEAN] Loại bỏ praiser.js, critic.js khỏi FALLBACK.
- *   - [STYLE] Offline HTML mang triết lý Bạch Ngọc.
+ *    - Offline HTML mang triết lý Văn Đạo: "Vạn vật đều vô thường, chỉ có tâm là ở lại."
  * ==========================================================
  */
 
@@ -145,8 +135,9 @@ const OFFLINE_HTML = `
 // =====================================================================
 // III. DANH SÁCH DỰ PHÒNG (Chỉ dùng khi Manifest bị lỗi 404)
 // =====================================================================
-// Danh sách này là "lưới an toàn" — nếu static-assets.json không tải được,
+// Đây là "lưới an toàn" — nếu static-assets.json không tải được,
 // Service Worker vẫn biết các file cốt lõi để cache.
+// Đã bổ sung các file Runtime LLM dự kiến (wllama, worker, client).
 // =====================================================================
 const FALLBACK_ASSETS = [
     './',
@@ -185,27 +176,26 @@ const FALLBACK_ASSETS = [
     './js/ai/identity.js',
     './js/ai/dialogue-engine.js',
 
-    // ---- [v15.0.0 — NEW] Contemplative Engine ----
+    // ---- Contemplative Engine ----
     './js/ai/contemplative-engine.js',
 
-    // ---- [v15.0.0 — NEW] Insight Validator ----
+    // ---- Insight Validator ----
     './js/ai/validators/insight-validator.js',
 
     // ---- JS NLP ----
-    './js/ai/nlp-tools.js',
     './js/ai/nlp/entity-extractor.js',
     './js/ai/nlp/intent-definitions.js',
     './js/ai/nlp/language-signals.js',
 
-    // ---- [v15.0.0 — NEW] Agents (11 agents) ----
+    // ---- Agents (11 agents) ----
     './js/ai/agents/index.js',
     './js/ai/agents/literature.js',
     './js/ai/agents/poetics.js',
     './js/ai/agents/knowledge.js',
     './js/ai/agents/history.js',
     './js/ai/agents/analysis.js',
-    './js/ai/agents/khuc-tan-thuong.js',   // [NEW] Thay praiser
-    './js/ai/agents/goi-mo.js',            // [NEW] Thay critic
+    './js/ai/agents/khuc-tan-thuong.js',
+    './js/ai/agents/goi-mo.js',
     './js/ai/agents/character.js',
     './js/ai/agents/comparison.js',
     './js/ai/agents/translation.js',
@@ -216,7 +206,12 @@ const FALLBACK_ASSETS = [
     './js/network/bus.js',
     './js/network/index.js',
 
-    // ---- [v15.0.0 — NEW] Data: Contemplative Prompts ----
+    // ---- [Dự kiến] JS Runtime LLM (WebLLM / Wllama) ----
+    // Nếu bạn đã tạo các file này, SW sẽ tự động cache chúng
+    './js/runtime/llm-client.js',
+    './js/runtime/llm.worker.js',
+
+    // ---- Data ----
     './data/contemplative-prompts.json'
 ];
 
@@ -246,7 +241,7 @@ async function getDynamicPrecacheAssets() {
             if (!Array.isArray(group)) continue;
             for (const item of group) {
                 // -----------------------------------------------------------------
-                // [TỐI ƯU HÓA v15.0.0]
+                // [TỐI ƯU HÓA]
                 // Loại bỏ ảnh nặng và file từ điển lớn ra khỏi Precache.
                 // Chỉ cache HTML, CSS, JS, Fonts, và các file JSON nhẹ.
                 // -----------------------------------------------------------------
@@ -442,9 +437,9 @@ self.addEventListener('fetch', (event) => {
     }
 
     // -----------------------------------------------------------------
-    // 3. CSS, JS, Font → Stale-While-Revalidate
+    // 3. CSS, JS, Font, WASM (Dành cho Runtime LLM) → Stale-While-Revalidate
     // -----------------------------------------------------------------
-    if (/\.(css|js|mjs|woff2?|ttf|otf|eot)$/i.test(url.pathname)) {
+    if (/\.(css|js|mjs|wasm|woff2?|ttf|otf|eot)$/i.test(url.pathname)) {
         event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
         return;
     }
@@ -527,35 +522,18 @@ self.addEventListener('message', (event) => {
 // IX. GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // =====================================================================
 /**
- * SAU KHI DÙNG sw.js v15.0.0:
+ * SAU KHI DÙNG sw.js v1.0.0:
  *
- * 1. Đã thay đổi so với v14.2.0:
- *    - CACHE_VERSION: v14.2.0 → v15.0.0
- *    - Cache prefix: ngocthanh-* → vandao-*
- *    - FALLBACK_ASSETS: thêm khuc-tan-thuong, goi-mo,
- *      contemplative-engine, insight-validator, contemplative-prompts.json
- *    - Loại bỏ praiser.js, critic.js khỏi fallback (đã xóa)
- *    - Offline HTML: thêm triết lý Văn Đạo
- *
+ * 1. Cấu trúc đã được reset hoàn toàn về mốc v1.0.0.
  * 2. Cache Strategy:
  *    - HTML           → Network First (timeout 4s)
  *    - JSON /data/    → Stale-While-Revalidate
- *    - CSS/JS/Font    → Stale-While-Revalidate
+ *    - CSS/JS/WASM    → Stale-While-Revalidate (Đã thêm wasm cho LLM)
  *    - Images         → Stale-While-Revalidate
  *    - Khác           → Stale-While-Revalidate
  *
- * 3. Special:
- *    - Precache: Bỏ ảnh nặng + từ điển (Lazy-load)
- *    - Navigation Preload: Bật (mobile optimization)
- *    - Auto-clean: Xóa cache cũ khi activate
- *    - Message: SKIP_WAITING, DOWNLOAD_BATCH
- *
- * 4. Khi sửa code (bất kỳ file nào):
- *    - Mở sw.js, đổi CACHE_VERSION (VD: v15.0.0 → v15.0.1)
+ * 3. Khi sửa code (bất kỳ file nào):
+ *    - Mở sw.js, đổi CACHE_VERSION (VD: v1.0.0 → v1.0.1)
  *    - Hard reload (Ctrl+Shift+R)
  *    - Kiểm tra: F12 → Application → Service Workers
- *
- * 5. Triết lý cốt lõi:
- *    "Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."
- *    Service Worker chỉ cache, không đánh giá.
  */
