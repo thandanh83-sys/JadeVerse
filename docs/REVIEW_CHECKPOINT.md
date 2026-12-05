@@ -941,3 +941,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Initial implementation commit: `b44feef8915991f8f14e52824cf4b2486b528e56`. Its first native-runtime run exposed one remaining direct `meta.data.title.replace()` call in `listAuthorWorks()`, which the new name-only metadata regression test correctly caught.
 - Follow-up repair: replace that final direct title access with the shared `authorDisplayName()` helper. Corrected commit: `ef62ec2c2e1d68a633c459ec034510352700fb98`.
 - Final verification for corrected commit `ef62ec2c2e1d68a633c459ec034510352700fb98`: Validate Data `47512590341` — success; Validate Văn Hiến native runtime `47512590371` — success; Deploy to GitHub Pages `47512590287` — success; Auto Update Manifests `47512590261` — success. The author-work routing regression suite passed after the correction.
+
+
+## Batch 12 — LiteratureAgent recommendation filter validation
+
+- Review base: `main` at `6b342b3c56a45496a3bdbf041f9320a6ce7a8a40`; Batch 11 corrected-code workflows succeeded, and its checkpoint Deploy succeeded.
+- Files reviewed in this batch: complete `js/ai/agents/literature.js`, complete `js/ai/agents/poetics.js`, and the existing author/work routing regression suite.
+- Confirmed defect: `LiteratureAgent.recommend("!!!")` normalized the supplied genre to an empty string and silently treated it as an omitted filter, returning arbitrary recommendations.
+- Repair: distinguish an omitted/blank optional filter from a non-empty value that normalizes to nothing; reject punctuation-only genre filters with a clear validation result.
+- Regression coverage: punctuation-only input is rejected, a valid genre returns only matching works, and omitted genre still permits an unfiltered recommendation.
+- Implementation and tests are committed directly to `main`; CI verification is pending.

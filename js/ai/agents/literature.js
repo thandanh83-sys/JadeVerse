@@ -205,6 +205,13 @@ export const LiteratureAgent = {
             : [];
 
         const normalizedGenre = normalizeRouteText(genre || '');
+        if (typeof genre === 'string' && genre.trim() && !normalizedGenre) {
+            return {
+                answer: 'Tên thể loại phải có chữ hoặc số để lọc tác phẩm.',
+                source: 'local-data',
+                meta: []
+            };
+        }
         if (normalizedGenre) {
             works = works.filter(work => {
                 const genres = Array.isArray(work.the_loai)

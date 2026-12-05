@@ -4,6 +4,7 @@ import { SmartInputParser } from "../js/ai/smart-input-parser.js";
 import { APP_DATA, STATE } from "../js/config.js";
 import { DataHub } from "../js/network/data-hub.js";
 import { KnowledgeAgent } from "../js/ai/agents/knowledge.js";
+import { LiteratureAgent } from "../js/ai/agents/literature.js";
 
 const author = {
   id: "tac-gia-nguyen-du",
@@ -188,5 +189,27 @@ test("KnowledgeAgent safely handles author records with name-only metadata and n
     STATE.GLOBAL_INDEX_BY_KEY = previous.byKey;
     STATE.GLOBAL_RECORDS = previous.records;
     DataHub.clearCache();
+  }
+});
+
+
+test("LiteratureAgent does not treat punctuation-only genre input as an unfiltered recommendation", async () => {
+  const previousWorks = APP_DATA.WORKS_DATA;
+  APP_DATA.WORKS_DATA = [
+    { id: "recommend-poetry", title: "Tập thơ kiểm thử", the_loai: ["Thơ"] },
+    { id: "recommend-prose", title: "Tập văn xuôi kiểm thử", the_loai: ["Văn xuôi"] }
+  ];
+  try {
+    const invalid = await LiteratureAgent.recommend("!!!");
+    assert.match(invalid.answer, /phải có chữ hoặc số/);
+    assert.deepEqual(invalid.meta, []);
+
+    const filtered = await LiteratureAgent.recommend("thơ");
+    assert.deepEqual(filtered.meta.map(item => item.id), ["recommend-poetry"]);
+
+    const unfiltered = await LiteratureAgent.recommend();
+    assert.equal(unfiltered.meta.length, 2);
+  } finally {
+    APP_DATA.WORKS_DATA = previousWorks;
   }
 });
