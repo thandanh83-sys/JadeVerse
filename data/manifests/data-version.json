@@ -1,5 +1,5 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "updatedAt": "2026-12-05",
   "hashAlgorithm": "git-blob-sha1",
   "description": "Git blob SHA-1 revision tokens for offline delta updates. Covers every non-AI file under data/ except this self-referential manifest.",
@@ -9,7 +9,7 @@
     "./data/data-loi-binh.json": "54802e456dbe2bba14f01b9f5dfdeeb7c9c0ec98",
     "./data/data-ly-thuyet.json": "f0d8ea45edf8fad3f28d60f889c0ff30a403a6f4",
     "./data/data-tac-gia.json": "ef8de6b39e3e0cabfe06fafe39e6c2e8a9e577fd",
-    "./data/data-tac-pham.json": "15a182949e12ed3ee92d23105d9d9f173e706884",
+    "./data/data-tac-pham.json": "31fb6a61cca9157d932cd365245099500510a917",
     "./data/data-the-loai.json": "1da6fb1cdf1f97f241ff477c95159f005dc2f5f5",
     "./data/data-tu-dien-the-loai.json": "f3c6dc947760527fb25d6eb06bff64c0ef4f2c61",
     "./data/data-van-khi.json": "ab7b73c9fe6d272cc5d0f30432d16cd6576983ad",
@@ -200,7 +200,7 @@
     "./data/tac-pham/thu-dieu.json": "af1971e8b63535811d2fbcf673b0ff1818df69d8",
     "./data/tac-pham/tieu-doi-xe-khong-kinh.json": "a1e9ca975891f35a9a96f9ca0a3f8ef394a66d19",
     "./data/tac-pham/tinh-da-tu.json": "e4bd5c03aa374690ed8575ca0c0e5457f244cdac",
-    "./data/tac-pham/tinh-nghia-thay-tro.json": "489d917d5d978e8cc82295c6bd4f52920205bfca",
+    "./data/tac-pham/tinh-nghia-thay-tro.json": "69d8dfe6b4bcf6adebeb9089d3c1cd1b1b9f8614",
     "./data/tac-pham/toi-ac-va-hinh-phat.json": "5a42f0db85323f11bd80b42bd21480acf17fd9b0",
     "./data/tac-pham/toi-di-hoc.json": "1986570bb63be394c86b26410fac7b7835fa73d7",
     "./data/tac-pham/truyen-cay-khe.json": "f886055334039cde3ddd0aa02a2d915331956322",
@@ -215,7 +215,7 @@
     "./data/tac-pham/vieng-lang-bac.json": "1efa357e610bde6bd9b1c7ae8f7da2141963f82d",
     "./data/tac-pham/vo-nhat.json": "9acd3d6378152dc71396e43e72a375b3ba47daa2",
     "./data/tac-pham/voi-vang.json": "5a85c87d010c11e1e30764e03afddce159170496",
-    "./data/tac-pham/vu-nhu-to.json": "a8f638301291008e7635cfdbe9309cbeb8d72c8d",
+    "./data/tac-pham/vu-nhu-to.json": "c6117e486c333efc8cdfb2da19b64192c3d83564",
     "./data/tu-dien/dien-tich.json": "7b1d7280a414056b4f80e6d4fcd016dd86b36c2d",
     "./data/tu-dien/han-viet.json": "68df7ccc7b134ea10d19f3f7298085ef40c5eefb",
     "./data/tu-dien/symbols.json": "a2bb0bcb92d59ea8f8fecccc69767419687e1101"
