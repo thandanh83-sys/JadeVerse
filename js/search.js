@@ -21,6 +21,7 @@ export const VDSearchEngine = (() => {
     let docLengths = Object.create(null);    
     let totalDocs = 0;
     let isIndexed = false;
+    let indexBuildPromise = null;
 
     const STOPWORDS = new Set([
         "cua", "va", "la", "co", "trong", "cho", "nhung", "cac", "mot", 
@@ -35,56 +36,86 @@ export const VDSearchEngine = (() => {
     }
 
     async function buildIndexAsync() {
-        invertedIndex = Object.create(null);
-        docLengths = Object.create(null);
-        
-        const entries = Array.isArray(STATE.GLOBAL_RECORDS)
-            ? STATE.GLOBAL_RECORDS.filter(record =>
-                record && typeof record === 'object' && !Array.isArray(record)
-                && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
-                && typeof record.key === 'string' && record.key
-            )
-            : [];
-        totalDocs = entries.length;
-        if (totalDocs === 0) return;
+        if (indexBuildPromise) return indexBuildPromise;
 
-        const CHUNK_SIZE = 50; 
-        
-        for (let i = 0; i < entries.length; i += CHUNK_SIZE) {
-            const chunk = entries.slice(i, i + CHUNK_SIZE);
-            chunk.forEach(record => {
-                const item = record.data;
-                const key = record.key;
-                
-                const titleText = item.title || item.name || '';
-                const authorText = item.author || '';
-                const descText = item.desc || item.description || '';
-                const tagsText = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-                const moodText = Array.isArray(item.cam_xuc) ? item.cam_xuc.join(' ') : '';
-                const genresText = Array.isArray(item.the_loai) ? item.the_loai.join(' ') : (item.the_loai || '');
-                const stylesText = Array.isArray(item.style) ? item.style.join(' ') : (item.style || '');
-                const aliasesText = Array.isArray(item.aliases) ? item.aliases.join(' ') : (item.aliases || '');
-                const metadataText = [
-                    genresText, stylesText, item.nationality, item.era,
-                    item.script, item.loai_hinh, item.genre, item.category,
-                    aliasesText, item.name, item.recordType, item.authorshipStatus,
-                    item.attributionNote, item.verificationStatus, item.verificationNote
-                ].filter(Boolean).join(' ');
+        const buildPromise = (async () => {
+            isIndexed = false;
+            invertedIndex = Object.create(null);
+            docLengths = Object.create(null);
 
-                const words = tokenize([titleText, authorText, descText, tagsText, moodText, metadataText].join(' '));
-                docLengths[key] = Math.max(words.length, 1);
-                
-                words.forEach(w => {
-                    if (!invertedIndex[w]) invertedIndex[w] = Object.create(null);
-                    invertedIndex[w][key] = (invertedIndex[w][key] || 0) + 1;
+            const entries = Array.isArray(STATE.GLOBAL_RECORDS)
+                ? STATE.GLOBAL_RECORDS.filter(record =>
+                    record && typeof record === 'object' && !Array.isArray(record)
+                    && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
+                    && typeof record.key === 'string' && record.key.trim()
+                )
+                : [];
+            totalDocs = entries.length;
+
+            if (totalDocs === 0) {
+                isIndexed = true;
+                return true;
+            }
+
+            const CHUNK_SIZE = 50;
+            for (let i = 0; i < entries.length; i += CHUNK_SIZE) {
+                const chunk = entries.slice(i, i + CHUNK_SIZE);
+                chunk.forEach(record => {
+                    const item = record.data;
+                    const key = record.key;
+
+                    const titleText = typeof item.title === 'string'
+                        ? item.title
+                        : (typeof item.name === 'string' ? item.name : '');
+                    const authorText = typeof item.author === 'string' ? item.author : '';
+                    const descText = typeof item.desc === 'string'
+                        ? item.desc
+                        : (typeof item.description === 'string' ? item.description : '');
+                    const tagsText = Array.isArray(item.tags)
+                        ? item.tags.filter(value => typeof value === 'string').join(' ')
+                        : '';
+                    const moodText = Array.isArray(item.cam_xuc)
+                        ? item.cam_xuc.filter(value => typeof value === 'string').join(' ')
+                        : '';
+                    const genresText = Array.isArray(item.the_loai)
+                        ? item.the_loai.filter(value => typeof value === 'string').join(' ')
+                        : (typeof item.the_loai === 'string' ? item.the_loai : '');
+                    const stylesText = Array.isArray(item.style)
+                        ? item.style.filter(value => typeof value === 'string').join(' ')
+                        : (typeof item.style === 'string' ? item.style : '');
+                    const aliasesText = Array.isArray(item.aliases)
+                        ? item.aliases.filter(value => typeof value === 'string').join(' ')
+                        : (typeof item.aliases === 'string' ? item.aliases : '');
+                    const metadataText = [
+                        genresText, stylesText, item.nationality, item.era,
+                        item.script, item.loai_hinh, item.genre, item.category,
+                        aliasesText, item.name, item.recordType, item.authorshipStatus,
+                        item.attributionNote, item.verificationStatus, item.verificationNote
+                    ].filter(value => typeof value === 'string' && value.trim()).join(' ');
+
+                    const words = tokenize([titleText, authorText, descText, tagsText, moodText, metadataText].join(' '));
+                    docLengths[key] = Math.max(words.length, 1);
+
+                    words.forEach(word => {
+                        if (!invertedIndex[word]) invertedIndex[word] = Object.create(null);
+                        invertedIndex[word][key] = (invertedIndex[word][key] || 0) + 1;
+                    });
                 });
-            });
-            await new Promise(r => setTimeout(r, 0));
-        }
-        isIndexed = true;
-        console.log(`[SEARCH] Đã xây dựng xong Inverted Index cho ${totalDocs} tài liệu.`);
-    }
+                await new Promise(resolve => setTimeout(resolve, 0));
+            }
 
+            isIndexed = true;
+            console.log(\`[SEARCH] Đã xây dựng xong Inverted Index cho \${totalDocs} tài liệu.\`);
+            return true;
+        })();
+
+        indexBuildPromise = buildPromise;
+        try {
+            return await buildPromise;
+        } finally {
+            if (indexBuildPromise === buildPromise) indexBuildPromise = null;
+        }
+    }
     function search(query) {
         const qNorm = normalizeRouteText(query);
         const tokens = tokenize(qNorm);
@@ -214,6 +245,7 @@ export const VDSearchEngine = (() => {
 
 export function triggerAsyncSearchIndex() {
     if (!VDSearchEngine.getIndexStatus()) {
-        VDSearchEngine.buildIndexAsync();
+        return VDSearchEngine.buildIndexAsync();
     }
+    return Promise.resolve(true);
 }
