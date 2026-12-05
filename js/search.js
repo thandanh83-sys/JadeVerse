@@ -117,43 +117,58 @@ export const VDSearchEngine = (() => {
         }
     }
     function search(query) {
+        if (typeof query !== 'string' || !query.trim()) return [];
+
         const qNorm = normalizeRouteText(query);
         const tokens = tokenize(qNorm);
         if (!qNorm) return [];
-        
-        const scores = new Map();
 
-        // TẦNG 1: EXACT MATCH & MULTI-TOKEN
-        const records = Array.isArray(STATE.GLOBAL_RECORDS) ? STATE.GLOBAL_RECORDS : [];
+        const scores = new Map();
+        const records = Array.isArray(STATE.GLOBAL_RECORDS)
+            ? STATE.GLOBAL_RECORDS.filter(record =>
+                record && typeof record === 'object' && !Array.isArray(record)
+                && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
+                && typeof record.key === 'string' && record.key.trim()
+            )
+            : [];
+        const recordsByKey = STATE.GLOBAL_INDEX_BY_KEY instanceof Map
+            ? STATE.GLOBAL_INDEX_BY_KEY
+            : new Map(records.map(record => [record.key, record]));
+
+        const asText = value => typeof value === 'string' ? value : '';
+        const joinText = value => Array.isArray(value)
+            ? value.filter(entry => typeof entry === 'string' && entry.trim()).join(' ')
+            : asText(value);
+
+        // TẦNG 1: EXACT MATCH, TITLE ALIASES AND STRUCTURED METADATA.
         for (const record of records) {
-            if (!record || typeof record !== 'object' || !record.data
-                || typeof record.data !== 'object' || Array.isArray(record.data)
-                || typeof record.key !== 'string' || !record.key) continue;
             const item = record.data;
-            const titleText = item.title || item.name || '';
-            const title = normalizeRouteText(titleText);
+            const title = normalizeRouteText(asText(item.title) || asText(item.name));
             const titleAlias = normalizeRouteText(getRecordTitleAlias(item, record.group));
-            const author = normalizeRouteText(item.author);
-            const tags = Array.isArray(item.tags) ? normalizeRouteText(item.tags.join(' ')) : '';
-            const mood = Array.isArray(item.cam_xuc) ? normalizeRouteText(item.cam_xuc.join(' ')) : '';
-            const genres = normalizeRouteText(Array.isArray(item.the_loai) ? item.the_loai.join(' ') : (item.the_loai || ''));
-            const styles = normalizeRouteText(Array.isArray(item.style) ? item.style.join(' ') : (item.style || ''));
-            const nationality = normalizeRouteText(item.nationality || '');
-            const era = normalizeRouteText(item.era || '');
-            const script = normalizeRouteText(item.script || '');
-            const form = normalizeRouteText([item.loai_hinh, item.genre, item.category].filter(Boolean).join(' '));
-            const aliases = normalizeRouteText(Array.isArray(item.aliases) ? item.aliases.join(' ') : (item.aliases || ''));
+            const author = normalizeRouteText(asText(item.author));
+            const tags = normalizeRouteText(joinText(item.tags));
+            const mood = normalizeRouteText(joinText(item.cam_xuc));
+            const genres = normalizeRouteText(joinText(item.the_loai));
+            const styles = normalizeRouteText(joinText(item.style));
+            const nationality = normalizeRouteText(asText(item.nationality));
+            const era = normalizeRouteText(asText(item.era));
+            const script = normalizeRouteText(asText(item.script));
+            const form = normalizeRouteText([
+                item.loai_hinh, item.genre, item.category
+            ].map(asText).filter(Boolean).join(' '));
+            const aliases = normalizeRouteText(joinText(item.aliases));
             const provenance = normalizeRouteText([
                 item.recordType, item.authorshipStatus, item.attributionNote,
                 item.verificationStatus, item.verificationNote
-            ].filter(Boolean).join(' '));
-            const metadata = [genres, styles, nationality, era, script, form, aliases, provenance].filter(Boolean).join(' ');
-            
+            ].map(asText).filter(Boolean).join(' '));
+            const metadata = [
+                genres, styles, nationality, era, script, form, aliases, provenance
+            ].filter(Boolean).join(' ');
+
             let score = 0;
-            
             if (title === qNorm || titleAlias === qNorm) score += 2000;
             else if (title.includes(qNorm) || titleAlias.includes(qNorm)) score += 800;
-            
+
             if (author && author === qNorm) score += (record.group === 'ky-tai' ? 700 : 300);
             else if (author && author.includes(qNorm)) score += 150;
 
@@ -167,75 +182,62 @@ export const VDSearchEngine = (() => {
 
             if (tokens.length > 0) {
                 let matchCount = 0;
-                tokens.forEach(t => {
-                    if (title.includes(t) || titleAlias.includes(t) || tags.includes(t) || mood.includes(t) || metadata.includes(t)) matchCount++;
-                });
+                for (const token of tokens) {
+                    if (
+                        title.includes(token) || titleAlias.includes(token)
+                        || tags.includes(token) || mood.includes(token) || metadata.includes(token)
+                    ) matchCount += 1;
+                }
                 if (matchCount === tokens.length) score += 1500 + (tokens.length * 200);
                 else if (matchCount > 0) score += matchCount * 150;
             }
-            
+
             if (score > 0) scores.set(record.key, score);
         }
 
-        // TẦNG 2: FUZZY MATCH (TF-IDF)
-        if (isIndexed && tokens.length) {
-            tokens.forEach(w => {
-                const docs = invertedIndex[w];
+        // TẦNG 2: FUZZY MATCH (TF-IDF).
+        if (isIndexed && tokens.length > 0) {
+            tokens.forEach(word => {
+                const docs = invertedIndex[word];
                 if (!docs) return;
-                
+
                 const docCount = Object.keys(docs).length;
                 const idf = Math.log((totalDocs || 1) / Math.max(docCount, 1)) + 1;
-                
                 for (const [key, count] of Object.entries(docs)) {
-                    const record = STATE.GLOBAL_INDEX_BY_KEY.get(key);
-                    if (!record) continue;
-                    
+                    const record = recordsByKey.get(key);
+                    if (!record || !record.data || typeof record.data !== 'object' || Array.isArray(record.data)) continue;
+
                     const tf = count / (docLengths[key] || 1);
                     let score = tf * idf;
-                    
-                    const title = normalizeRouteText(record.data.title || record.data.name || '');
-                    const author = normalizeRouteText(record.data.author);
-                    
-                    if (title.includes(w)) score *= 5;
-                    else if (author.includes(w)) score *= 3;
-                    
+                    const title = normalizeRouteText(asText(record.data.title) || asText(record.data.name));
+                    const author = normalizeRouteText(asText(record.data.author));
+                    if (title.includes(word)) score *= 5;
+                    else if (author.includes(word)) score *= 3;
                     scores.set(key, (scores.get(key) || 0) + score);
                 }
             });
         }
 
-        // TẦNG 3: [MỚI] SEMANTIC MATH FALLBACK (Cosine Similarity)
-        // Nếu không tìm thấy kết quả nào, dùng thuật toán để tìm gần nghĩa
+        // TẦNG 3: COSINE-SIMILARITY FALLBACK.
         if (scores.size === 0 && tokens.length > 0) {
-            for (const record of STATE.GLOBAL_RECORDS) {
-                if (!record || typeof record !== 'object' || !record.data
-                    || typeof record.data !== 'object' || Array.isArray(record.data)
-                    || typeof record.key !== 'string' || !record.key) continue;
+            for (const record of records) {
                 const item = record.data;
-                const tags = Array.isArray(item.tags) ? item.tags.join(' ') : (typeof item.tags === 'string' ? item.tags : '');
-                const moods = Array.isArray(item.cam_xuc) ? item.cam_xuc.join(' ') : (typeof item.cam_xuc === 'string' ? item.cam_xuc : '');
-                const aliases = Array.isArray(item.aliases) ? item.aliases.join(' ') : (typeof item.aliases === 'string' ? item.aliases : '');
                 const docText = [
                     item.title, item.name, item.author, item.desc, item.description,
-                    tags, moods,
-                    Array.isArray(item.the_loai) ? item.the_loai.join(' ') : item.the_loai,
-                    Array.isArray(item.style) ? item.style.join(' ') : item.style,
-                    item.nationality, item.era, item.script, item.loai_hinh,
-                    item.genre, item.category, aliases,
-                    item.recordType, item.authorshipStatus, item.attributionNote,
-                    item.verificationStatus, item.verificationNote
-                ].filter(Boolean).join(' ');
+                    joinText(item.tags), joinText(item.cam_xuc),
+                    joinText(item.the_loai), joinText(item.style), item.nationality,
+                    item.era, item.script, item.loai_hinh, item.genre, item.category,
+                    joinText(item.aliases), item.recordType, item.authorshipStatus,
+                    item.attributionNote, item.verificationStatus, item.verificationNote
+                ].map(asText).filter(Boolean).join(' ');
                 const docTokens = tokenize(docText);
-                
-                const simScore = MathUtils.calculateSimilarity(tokens, docTokens);
-                if (simScore > 0.15) { // Ngưỡng tương đồng tối thiểu 15%
-                    scores.set(record.key, simScore * 1000); // Nhân 1000 để cân bằng điểm
-                }
+                const similarity = MathUtils.calculateSimilarity(tokens, docTokens);
+                if (similarity > 0.15) scores.set(record.key, similarity * 1000);
             }
         }
 
         return Array.from(scores, ([key, score]) => {
-            const record = STATE.GLOBAL_INDEX_BY_KEY.get(key);
+            const record = recordsByKey.get(key);
             return record ? { key, id: record.id, group: record.group, score } : null;
         }).filter(Boolean).sort((a, b) => b.score - a.score);
     }
