@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { ITEMS_PER_PAGE, ENCY_ITEMS_PER_PAGE } from "../js/config.js";
 
 const readText = path => readFile(new URL(path, import.meta.url), "utf8");
 const readJson = async path => JSON.parse(await readText(path));
@@ -107,4 +108,10 @@ test("settings network panel shows group labels and right-aligned load states on
   assert.ok(!/network-summary-text|network-refresh-btn|network-dots/.test(html));
   assert.ok(main.includes("ready ? 'Sẵn sàng' : 'Không tải được'"));
   assert.ok(css.includes("justify-content: space-between") && css.includes(".network-node-status.offline"));
+});
+
+
+test("all catalogue pagination surfaces show exactly five records per page", () => {
+  assert.equal(ITEMS_PER_PAGE, 5, "Văn Hiến work catalogue page size");
+  assert.equal(ENCY_ITEMS_PER_PAGE, 5, "Đại Bách Khoa catalogue page size");
 });

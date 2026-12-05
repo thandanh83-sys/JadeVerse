@@ -55,8 +55,8 @@ export const ICONS = {
 // 2. CẤU HÌNH PHÂN TRANG
 // =====================================================================
 
-export const ITEMS_PER_PAGE = 20;
-export const ENCY_ITEMS_PER_PAGE = 20;
+export const ITEMS_PER_PAGE = 5;
+export const ENCY_ITEMS_PER_PAGE = ITEMS_PER_PAGE;
 
 // =====================================================================
 // 3. DỮ LIỆU TOÀN CỤC (APP_DATA) — Tĩnh, nạp 1 lần từ JSON
