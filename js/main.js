@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — MAIN ENTRY POINT
  * Vị trí: js/main.js
- * Version: 7.3.0 (Silent Mộc, Splash Interaction, Fate Layout Update)
+ * Version: 7.4.0 (Full Integration & Bug Fixes)
  * ==========================================================
  */
 
@@ -642,12 +642,12 @@ async function randomPoem() {
                 </div>
             </div>
             
-            <!-- Lời khuyên (Căn trái) -->
+            <!-- Lời khuyên (Căn trái, in đậm Nên/Tránh) -->
             <div style="background:rgba(139,184,168,0.05); padding:15px; border-radius:8px; border-left:3px solid ${safeFortuneColor}; font-size:0.95rem; line-height:1.7; text-align: left;">
                 <div style="font-weight:700; color:var(--accent-text); margin-bottom:10px; text-transform:uppercase; font-size:0.8rem;">
                     ${sparkleSvg(12, 'var(--accent-text)')} Lời khuyên
                 </div>
-                ${sanitizeHTML(aiResult.adviceHtml || '').replace(/(Nên|Tránh):/gi, '<strong style="color: var(--accent-text);">$1:</strong>')}
+                ${sanitizeHTML(aiResult.adviceHtml || '').replace(/(Nên|Tránh):/gi, '<strong style="color: var(--accent-text); font-weight: 700;">$1:</strong>')}
             </div>
             
             <!-- KHỐI MỘC AI CHẠY NGẦM -->
@@ -860,7 +860,7 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.3.3')
+    navigator.serviceWorker.register('./sw.js?v=1.3.4')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }
@@ -879,7 +879,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     initServiceWorkerUpdates();
 
-    // 11.1. Bói Thơ (Gọi chung một hàm randomPoem)
+    // 11.1. Bói Thơ
     document.getElementById('draw-literary-fate-btn')?.addEventListener('click', randomPoem);
     document.getElementById('btn-daily-poem')?.addEventListener('click', randomPoem);
 
@@ -927,7 +927,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         qc.classList.add('show');
     }
 
-        // 11.2.2. Xử lý thời gian chờ màn hình Splash (Cơ chế chạm 3 lần chạy ngầm)
+    // 11.2.2. Xử lý thời gian chờ màn hình Splash (Cơ chế chạm 3 lần để tua nhanh)
     const minSplash = 4000;
     const remaining = Math.max(0, minSplash - (Date.now() - t0));
 
@@ -949,7 +949,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             function handleTap() {
                 if (!document.getElementById('jade-splash')) return;
                 tapCount++;
-                // Đã xóa dòng cập nhật text hiển thị số lần chạm
                 if (tapCount >= requiredTaps) finish();
             }
 
@@ -958,6 +957,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     } else {
         if (status) status.textContent = "Sẵn sàng trải nghiệm...";
+    }
+
+    if (splash) {
+        const silkOverlay = document.getElementById('silkTransition');
+        if (silkOverlay) {
+            silkOverlay.classList.remove('entering', 'leaving', 'active');
+            void silkOverlay.offsetWidth;
+            silkOverlay.classList.add('active', 'entering');
+        }
+        splash.classList.add('leaving');
+        setTimeout(() => { splash.remove(); }, 500);
+        setTimeout(() => {
+            if (silkOverlay) silkOverlay.classList.remove('active', 'entering');
+        }, 1000);
     }
 
     // 11.3. Khôi phục bản nháp
@@ -1192,8 +1205,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // =====================================================================
     // [CƠ CHẾ NGẦM 2] KÍCH HOẠT PRE-WARMING (Tải ngầm trước)
-    // Đợi 5 giây cho UI hiển thị xong, sau đó âm thầm gọi Mộc tải model.
-    // Khi người dùng bấm nút, model đã sẵn sàng hoặc đang tải dở.
     // =====================================================================
     setTimeout(async () => {
         try {
