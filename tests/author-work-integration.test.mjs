@@ -335,7 +335,9 @@ test("all author/work index records have detail files and reciprocal graph links
     }
 
     for (const work of works) {
-      const expectedAuthor = authorByName.get(normalize(work.author));
+      const expectedAuthor = work.authorshipStatus === 'unverified'
+        ? undefined
+        : authorByName.get(normalize(work.author));
       const graph = DataHub.getGraph(work.id);
       assert.equal(graph?.author?.id || null, expectedAuthor?.id || null, `work graph mismatch: ${work.title}`);
     }
