@@ -564,7 +564,7 @@ export const OutputAI = {
                     text-align: center;
                     line-height: 1.7;
                 ">
-                    ${pronounsSelf} đang lắng nghe và chiêm nghiệm...
+                    ${escapeHTML(pronounsSelf)} đang lắng nghe và chiêm nghiệm...
                 </p>
             </div>
         `;
@@ -592,7 +592,7 @@ export const OutputAI = {
                     Cảnh báo
                 </div>
                 <div class="ask-answer" style="color: #a36b6b; font-style: italic;">
-                    ${humility}
+                    ${escapeHTML(humility)}
                 </div>
                 <div class="ask-detail-box" style="border-left-color: #a36b6b; background: rgba(163, 107, 107, 0.04);">
                     <div class="ask-detail-label" style="color: #a36b6b;">Chi tiết kỹ thuật</div>
@@ -628,7 +628,7 @@ export const OutputAI = {
                 <div class="ask-query">Hỏi: "${escapeHTML(query || '')}"</div>
                 <div class="ask-answer" style="color: var(--text-muted); font-style: italic;">
                     Pháp giới bao la, duyên chưa tụ nên tri thức này hiện chưa hiển lộ.
-                    Mong ${pronounsUser} lượng thứ.
+                    Mong ${escapeHTML(pronounsUser)} lượng thứ.
                 </div>
             </div>
         `;
