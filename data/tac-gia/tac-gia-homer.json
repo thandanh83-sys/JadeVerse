@@ -1,8 +1,8 @@
 {
   "id": "tac-gia-homer",
   "title": "Chân Dung Tác Giả: Homer",
-  "content": "<h4>I. Tiểu sử</h4><p>Homer (khoảng thế kỷ 8 TCN) là nhà thơ Hy Lạp cổ đại, được xem là tác giả của hai bản trường ca vĩ đại nhất của nhân loại. Có nhiều tranh luận về việc liệu ông có thực sự tồn tại hay chỉ là một truyền thuyết.</p><h4>II. Sự nghiệp sáng tác</h4><p>Tác phẩm tiêu biểu: <i>Iliad</i> (kể về cuộc chiến thành Troy) và <i>Odyssey</i> (hành trình trở về của Odysseus). Đây là hai bản trường ca nền tảng của văn học phương Tây.</p><h4>III. Phong cách</h4><p>Sử dụng thể thơ sử thi Hy Lạp, thường theo nhịp dactylic hexameter (lục bộ trường đoản âm). Ngôn ngữ giàu hình ảnh, tính sử thi cao, ca ngợi vẻ đẹp của con người, lòng dũng cảm và số phận con người dưới sự chi phối của các vị thần.</p><h4>IV. Vị trí</h4><p>Được xem là cha đẻ của văn học phương Tây, người đặt nền móng cho thể loại sử thi.</p>",
-  "era": "THẾ KỶ 8",
+  "content": "<h4>I. Tiểu sử</h4><p>Homer là tên được truyền thống gắn với tác giả của hai sử thi Hy Lạp <i>Iliad</i> và <i>Odyssey</i>. Niên đại của ông không rõ; nghiên cứu hiện đại thường đặt thời điểm hình thành các sử thi vào khoảng 750–650 TCN, đồng thời vẫn tranh luận về quá trình sáng tác và truyền tụng. Có nhiều tranh luận về việc liệu ông có thực sự tồn tại hay chỉ là một truyền thuyết.</p><h4>II. Sự nghiệp sáng tác</h4><p>Tác phẩm tiêu biểu: <i>Iliad</i> (kể về cuộc chiến thành Troy) và <i>Odyssey</i> (hành trình trở về của Odysseus). Đây là hai bản trường ca nền tảng của văn học phương Tây.</p><h4>III. Phong cách</h4><p>Sử dụng thể thơ sử thi Hy Lạp, thường theo nhịp dactylic hexameter (lục bộ trường đoản âm). Ngôn ngữ giàu hình ảnh, tính sử thi cao, ca ngợi vẻ đẹp của con người, lòng dũng cảm và số phận con người dưới sự chi phối của các vị thần.</p><h4>IV. Vị trí</h4><p>Hai sử thi gắn với tên Homer là những văn bản nền tảng của văn học Hy Lạp và văn học phương Tây.</p>",
+  "era": "KHOẢNG THẾ KỶ VIII–VII TCN (niên đại và tác giả còn tranh luận)",
   "nationality": "Hy Lạp",
   "style": [
     "sử dụng nhịp dactylic hexameter đặc trưng của sử thi Hy Lạp",
@@ -15,5 +15,8 @@
     "cổ tích",
     "gia đình",
     "thành thị"
+  ],
+  "sourceReferences": [
+    "https://academic.oup.com/reference/62365/reference-article-abstract/554615572"
   ]
 }
