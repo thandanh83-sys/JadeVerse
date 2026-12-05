@@ -45,6 +45,8 @@ export const DialogueEngine = {
      * @returns {string} HTML câu hỏi
      */
     generateFollowUp(result) {
+        if (!result || typeof result !== 'object' || Array.isArray(result)) return '';
+
         // Nếu là câu trả lời lỗi, không hỏi
         if (result.source === 'error') return '';
 
@@ -55,7 +57,7 @@ export const DialogueEngine = {
             contextType = 'analysis-deep';
         } 
         // Nếu có Meta List, dựa vào thực thể đầu tiên để xác định loại câu hỏi
-        else if (result.meta && result.meta.length > 0) {
+        else if (Array.isArray(result.meta) && result.meta.length > 0) {
             const firstMeta = result.meta[0];
             if (String(firstMeta.id).startsWith('tac-gia')) contextType = 'author';
             else if (String(firstMeta.id).startsWith('quyen')) contextType = 'poetics';
@@ -99,22 +101,29 @@ export const DialogueEngine = {
      * @returns {Object} { intro, followUp, outro }
      */
     processConversation(query, result) {
+        const safeQuery = typeof query === 'string' ? query : String(query ?? '');
+        const safeResult = result && typeof result === 'object' && !Array.isArray(result)
+            ? result
+            : { source: 'error', answer: '' };
+
         // 1. Kiểm tra ngữ cảnh từ ký ức
-        const context = MemoryEngine.resolveContext(query, { excludeLatest: true });
+        const context = MemoryEngine.resolveContext(safeQuery, { excludeLatest: true });
         const hasContext = !!context;
-        
+
         // MasterAI owns persistence. Rendering must not save the same turn again.
         // The current turn is already in memory, so inspect the previous one only.
 
         // 2. Nếu AI không trả lời được, ghi nhận khoảng trống tri thức
-        if (result.source === 'error' || (result.source === 'search-engine' && result.answer.includes('Không tìm thấy'))) {
-            MemoryEngine.logKnowledgeGap(query);
+        const answer = typeof safeResult.answer === 'string' ? safeResult.answer : '';
+        if (safeResult.source === 'error'
+            || (safeResult.source === 'search-engine' && answer.includes('Không tìm thấy'))) {
+            MemoryEngine.logKnowledgeGap(safeQuery);
         }
 
-        // 4. Tạo các phần của câu trả lời
+        // 3. Tạo các phần của câu trả lời
         return {
-            intro: this.generateIntro(result.source, hasContext),
-            followUp: this.generateFollowUp(result),
+            intro: this.generateIntro(safeResult.source, hasContext),
+            followUp: this.generateFollowUp(safeResult),
             outro: this.generateOutro()
         };
     }
