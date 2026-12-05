@@ -22,6 +22,50 @@ import { normalizeRouteText } from '../../utils.js';
 
 export const KnowledgeAgent = {
     /**
+     * Tìm tác giả theo quốc tịch lấy trực tiếp từ metadata đã lập chỉ mục.
+     */
+    async findAuthorsByNationality(nationality) {
+        if (typeof nationality !== 'string' || !nationality.trim()) {
+            return { answer: 'Vui lòng nêu quốc tịch cần tra cứu.', source: 'knowledge', meta: [] };
+        }
+        const authors = DataHub.getAuthorsByNationality(nationality.trim());
+        if (!authors.length) {
+            return { answer: `Chưa tìm thấy tác giả có quốc tịch "${nationality}".`, source: 'knowledge', meta: [] };
+        }
+        const names = authors.map(author =>
+            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+        );
+        return {
+            answer: `Tìm thấy ${authors.length} tác giả có thông tin quốc tịch phù hợp với "${nationality}": ${names.join(', ')}.`,
+            detail: 'Kết quả được lọc từ trường nationality trong hồ sơ tác giả.',
+            source: 'knowledge',
+            meta: authors.slice(0, 10)
+        };
+    },
+
+    /**
+     * Tìm tác giả theo phong cách được mô tả trong hồ sơ.
+     */
+    async findAuthorsByStyle(style) {
+        if (typeof style !== 'string' || !style.trim()) {
+            return { answer: 'Vui lòng nêu phong cách văn học cần tra cứu.', source: 'knowledge', meta: [] };
+        }
+        const authors = DataHub.getAuthorsByStyle(style.trim());
+        if (!authors.length) {
+            return { answer: `Chưa tìm thấy hồ sơ tác giả có mô tả phong cách "${style}".`, source: 'knowledge', meta: [] };
+        }
+        const names = authors.map(author =>
+            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+        );
+        return {
+            answer: `Tìm thấy ${authors.length} tác giả có mô tả phong cách phù hợp với "${style}": ${names.join(', ')}.`,
+            detail: 'Kết quả được lọc từ trường style trong hồ sơ tác giả.',
+            source: 'knowledge',
+            meta: authors.slice(0, 10)
+        };
+    },
+
+    /**
      * 1. Tìm tác phẩm liên quan (Cùng tác giả, cùng thể loại)
      * Câu hỏi: "Tác phẩm nào giống Truyện Kiều?", "Truyện Kiều cùng thể loại với bài nào?"
      * 
@@ -249,6 +293,8 @@ KnowledgeAgent.agentInfo = {
         'find-related': 'findRelated',          // "Tác phẩm giống Truyện Kiều?"
         'find-author-info': 'getAuthorInfo',    // "Tiểu sử Nguyễn Du?"
         'list-author-works': 'listAuthorWorks', // "Nguyễn Du có tác phẩm nào?"
+        'find-authors-by-nationality': 'findAuthorsByNationality',
+        'find-authors-by-style': 'findAuthorsByStyle',
         'explore': 'exploreEntity'              // Fallback khám phá thực thể
     },
 
@@ -262,7 +308,9 @@ KnowledgeAgent.agentInfo = {
     intentPatterns: {
         'find-related': ['lien quan', 'giong', 'tuong tu', 'cung the loai', 'cung tac gia'],
         'find-author-info': ['tieu su', 'cuoc doi', 'su nghiep', 'thong tin ve tac gia'],
-        'list-author-works': ['tac pham cua', 'sang tac nhung tac pham nao', 'co nhung tac pham nao', 'liet ke tac pham']
+        'list-author-works': ['tac pham cua', 'sang tac nhung tac pham nao', 'co nhung tac pham nao', 'liet ke tac pham'],
+        'find-authors-by-nationality': ['tac gia viet nam', 'nha van viet nam', 'nha tho viet nam', 'tac gia theo quoc tich'],
+        'find-authors-by-style': ['tac gia theo phong cach', 'tac gia phong cach', 'nha van phong cach', 'nha tho phong cach']
     },
 
     // =================================================================
