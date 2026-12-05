@@ -199,11 +199,17 @@ export function invalidateDictionaryIndex() {
 // =====================================================================
 
 export function countWeightedMatches(text, terms) {
+    if (typeof text !== 'string' || !text || !Array.isArray(terms)) {
+        return { score: 0, hits: [] };
+    }
+
     let remaining = text;
     let score = 0;
     const hits = [];
-    
-    const sortedTerms = [...terms].sort((a, b) => b.t.length - a.t.length);
+
+    const sortedTerms = terms
+        .filter(item => item && typeof item.t === 'string' && item.t.trim() && Number.isFinite(item.w))
+        .sort((a, b) => b.t.length - a.t.length);
 
     for (const item of sortedTerms) {
         const needle = normalizeRouteText(item.t);
@@ -223,8 +229,14 @@ export function countWeightedMatches(text, terms) {
 }
 
 export function extractEntity(input, patternsToRemove = []) {
+    if (typeof input !== 'string') return '';
+
     let clean = input;
-    patternsToRemove.forEach(p => { clean = clean.replace(p, ''); });
+    const patterns = Array.isArray(patternsToRemove) ? patternsToRemove : [];
+    for (const pattern of patterns) {
+        if (typeof pattern !== 'string' && !(pattern instanceof RegExp)) continue;
+        clean = clean.replace(pattern, '');
+    }
     return clean.replace(/[?!.]/g, '').trim();
 }
 
