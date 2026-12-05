@@ -82,41 +82,53 @@ export const HistoryAgent = {
      * @returns {Promise<Object>} 
      */
     async findAuthorsByEra(eraQuery) {
-        if (!eraQuery) {
-            return { answer: 'Bạn muốn tìm tác giả thuộc thời kỳ nào?', source: 'history' };
+        if (!eraQuery || typeof eraQuery !== 'string' || !eraQuery.trim()) {
+            return { answer: 'Bạn muốn tìm tác giả thuộc thời kỳ nào?', source: 'history', meta: [] };
         }
 
         const normalizedQuery = normalizeRouteText(eraQuery);
+        const authorMap = new Map();
 
-        // Lọc tác giả: Duyệt qua tất cả tác phẩm, nếu tác phẩm thuộc thời kỳ, lấy tác giả đó.
-        const authorMap = new Map(); // Dùng Map để tránh trùng lặp tác giả
-        
-        APP_DATA.WORKS_DATA.forEach(w => {
-            if (w.era && normalizeRouteText(w.era).includes(normalizedQuery)) {
-                if (w.author) {
-                    authorMap.set(w.author, { 
-                        id: `tac-gia-${normalizeRouteText(w.author).replace(/\s+/g, '-')}`, 
-                        title: `Chân Dung Tác Giả: ${w.author}`,
-                        authorName: w.author 
-                    });
-                }
+        const addAuthor = author => {
+            if (!author || typeof author.id !== 'string' || !author.id) return;
+            authorMap.set(author.id, author);
+        };
+
+        // Ưu tiên thời đại được ghi trực tiếp trong hồ sơ tác giả.
+        (Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : []).forEach(author => {
+            if (author?.era && normalizeRouteText(author.era).includes(normalizedQuery)) {
+                addAuthor(author);
             }
         });
 
-        const authors = Array.from(authorMap.values());
+        // Bổ sung tác giả có tác phẩm thuộc thời kỳ này, nhưng luôn resolve ID
+        // từ danh mục thật; tuyệt đối không tự dựng slug/ID từ tên tác giả.
+        (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).forEach(work => {
+            if (!work?.era || !normalizeRouteText(work.era).includes(normalizedQuery) || !work.author) return;
+            const target = DataHub.resolveIdFromQuery(work.author);
+            if (!target || target.group !== 'ky-tai') return;
+            const authorMeta = DataHub.getMetadata(target.id);
+            if (authorMeta?.data) addAuthor(authorMeta.data);
+        });
+
+        const authors = Array.from(authorMap.values())
+            .sort((a, b) => String(a.title || a.name || '').localeCompare(String(b.title || b.name || ''), 'vi'));
 
         if (authors.length === 0) {
-            return { 
-                answer: `Không tìm thấy tác giả nào thuộc thời kỳ "${eraQuery}".`, 
-                source: 'history' 
+            return {
+                answer: `Không tìm thấy tác giả nào thuộc thời kỳ "${eraQuery}".`,
+                source: 'history',
+                meta: []
             };
         }
 
-        const names = authors.map(a => a.authorName).join(', ');
+        const names = authors.map(author =>
+            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+        );
 
         return {
-            answer: `Thời kỳ "${eraQuery}" có ${authors.length} tác giả tiêu biểu: ${names}.`,
-            detail: 'Danh sách được tổng hợp từ các tác phẩm cùng thời.',
+            answer: `Thời kỳ "${eraQuery}" có ${authors.length} tác giả được ghi nhận: ${names.join(', ')}.`,
+            detail: 'Danh sách lấy từ hồ sơ tác giả và các tác phẩm có liên kết ID hợp lệ.',
             source: 'history',
             meta: authors
         };
@@ -133,66 +145,57 @@ export const HistoryAgent = {
      * @returns {Promise<Object>}
      */
     async getHistoricalContext(idOrName) {
-        if (!idOrName) {
-            return { answer: 'Vui lòng cung cấp tên tác phẩm hoặc tác giả.', source: 'history' };
+        if (!idOrName || typeof idOrName !== 'string' || !idOrName.trim()) {
+            return { answer: 'Vui lòng cung cấp tên tác phẩm hoặc tác giả.', source: 'history', meta: [] };
         }
 
-        // [SỬA LỖI] Dùng DataHub để dịch Tên thành ID (VD: "Truyện Kiều" -> "truyen-kieu")
-        // Điều này giải quyết lỗi "Không tìm thấy ID Truyện Kiều nào"
-        const target = DataHub.resolveIdFromQuery(idOrName);
-        let idToFetch = target ? target.id : idOrName;
+        const target = DataHub.resolveIdFromQuery(idOrName.trim());
+        const resolved = await resolveAndFetch(target?.id || idOrName.trim());
 
-        // Dùng ID (đã được dịch) để lấy dữ liệu
-        const resolved = await resolveAndFetch(idToFetch);
-        
         if (!resolved) {
-            return { 
-                answer: `Không tìm thấy tư liệu về "${idOrName}" để tra cứu lịch sử.`, 
-                source: 'history' 
+            return {
+                answer: `Không tìm thấy tư liệu về "${idOrName}" để tra cứu lịch sử.`,
+                source: 'history',
+                meta: []
             };
         }
 
         const { group, record } = resolved;
-        let era = '';
+        const isAuthor = group === 'ky-tai';
+        const authorName = isAuthor
+            ? String(record.title || record.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+            : '';
+        const linkedWorks = isAuthor ? DataHub.getWorksByAuthor(record.id) : [];
+        const eras = new Set();
 
-        // Nếu là Tác phẩm, lấy trường 'era'
-        if (group === 'tinh-hoa') {
-            era = record.era || 'Không rõ';
-        } 
-        // Nếu là Tác giả, tìm tác phẩm của họ để suy ra thời đại
-        else if (group === 'ky-tai') {
-            const authorName = record.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-            const works = APP_DATA.WORKS_DATA.filter(w => 
-                w.author && w.author.toLowerCase().trim() === authorName.toLowerCase()
-            );
-            // Lấy thời kỳ của tác phẩm đầu tiên tìm thấy
-            if (works.length > 0 && works[0].era) {
-                era = works[0].era;
-            } else {
-                era = 'Chưa xác định';
-            }
+        if (record.era) eras.add(String(record.era).trim());
+        if (isAuthor && eras.size === 0) {
+            linkedWorks.forEach(work => {
+                if (work?.era) eras.add(String(work.era).trim());
+            });
         }
 
-        // Tìm các tác phẩm cùng thời kỳ (Liên kết ID - ID)
-        let contemporaryWorks = [];
-        if (era && era !== 'Không rõ' && era !== 'Chưa xác định') {
-            contemporaryWorks = APP_DATA.WORKS_DATA.filter(w => 
-                w.id !== record.id && 
-                w.era && 
-                normalizeRouteText(w.era).includes(normalizeRouteText(era))
-            ).slice(0, 5); // Lấy tối đa 5 tác phẩm cùng thời để gợi ý
-        }
+        const era = Array.from(eras).filter(Boolean).join(' / ');
+        const normalizedEras = Array.from(eras).map(normalizeRouteText).filter(Boolean);
+        const contemporaryWorks = normalizedEras.length
+            ? (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).filter(work => {
+                if (!work?.era || work.id === record.id) return false;
+                if (isAuthor && normalizeRouteText(work.author || '') === normalizeRouteText(authorName)) return false;
+                const workEra = normalizeRouteText(work.era);
+                return normalizedEras.some(value => workEra === value || workEra.includes(value) || value.includes(workEra));
+            }).slice(0, 5)
+            : [];
 
-        const title = record.title || record.name;
-        const eraText = era !== 'Không rõ' && era !== 'Chưa xác định' 
-            ? `thuộc thời kỳ **${era}**` 
-            : 'chưa xác định được thời kỳ chính xác';
+        const eraText = era ? `được ghi nhận trong thời kỳ ${era}` : 'chưa xác định được thời kỳ chính xác';
+        const title = isAuthor ? authorName : (record.title || record.name || 'Tác phẩm');
 
         return {
-            answer: `Tác phẩm "${title}" ${eraText}.`,
-            detail: contemporaryWorks.length > 0 
-                ? `Trong cùng thời kỳ này, còn có các tác phẩm: ${contemporaryWorks.map(w => w.title).join(' · ')}`
-                : 'Chưa tìm thấy tác phẩm cùng thời khác.',
+            answer: isAuthor
+                ? `Tác giả "${title}" ${eraText}.`
+                : `Tác phẩm "${title}" ${eraText}.`,
+            detail: contemporaryWorks.length > 0
+                ? `Một số tác phẩm khác cùng thời kỳ: ${contemporaryWorks.map(work => work.title).join(' · ')}`
+                : 'Chưa tìm thấy tác phẩm cùng thời khác trong danh mục hiện tại.',
             source: 'history',
             meta: contemporaryWorks
         };
