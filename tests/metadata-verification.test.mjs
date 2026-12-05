@@ -7,6 +7,7 @@ import { HistoryAgent } from "../js/ai/agents/history.js";
 import { ComparisonAgent } from "../js/ai/agents/comparison.js";
 import { CharacterAgent } from "../js/ai/agents/character.js";
 import { PoeticsAgent } from "../js/ai/agents/poetics.js";
+import { TranslationAgent } from "../js/ai/agents/translation.js";
 import { OutputAI } from "../js/ai/output-ai.js";
 import { DataHub } from "../js/network/data-hub.js";
 
@@ -250,4 +251,84 @@ test("KNOWLEDGE — malformed profile aliases do not break author details or wor
     DataHub.getDetail = original.getDetail;
     DataHub.getWorksByAuthor = original.getWorksByAuthor;
   }
+});
+
+
+test("LITERATURE — invalid genre inputs and malformed genre records are handled safely", async () => {
+  const previous = APP_DATA.THE_LOAI_DATA;
+  APP_DATA.THE_LOAI_DATA = [
+    null,
+    { id: "genre-string-name", name: "Lục bát", description: "Thể thơ dân tộc." },
+    { id: "genre-invalid-name", name: 42, description: "Không hợp lệ." }
+  ];
+  try {
+    for (const input of [null, {}, "   ", "!!!"]) {
+      const result = await LiteratureAgent.defineGenre(input);
+      assert.equal(typeof result.answer, "string");
+      assert.ok(result.answer.length > 0);
+    }
+    const valid = await LiteratureAgent.defineGenre("luc bat");
+    assert.match(valid.answer, /Thể thơ dân tộc/);
+  } finally {
+    APP_DATA.THE_LOAI_DATA = previous;
+  }
+});
+
+test("LITERATURE — recommendation filters malformed metadata without throwing", async () => {
+  const previous = APP_DATA.WORKS_DATA;
+  APP_DATA.WORKS_DATA = [
+    null,
+    { id: "collection", title: "Nhóm chủ đề", recordType: "collection", the_loai: ["Lục bát"] },
+    { id: "unverified", title: "Chưa xác minh", authorshipStatus: "unverified", the_loai: ["Lục bát"] },
+    { id: "malformed", title: "Metadata sai", the_loai: 42 },
+    { id: "valid-string", title: "Bản ghi thể loại dạng chuỗi", the_loai: "Lục bát" }
+  ];
+  try {
+    const result = await LiteratureAgent.recommend("lục bát");
+    assert.deepEqual(result.meta.map(item => item.id), ["valid-string"]);
+    const invalid = await LiteratureAgent.recommend({ genre: "Lục bát" });
+    assert.match(invalid.answer, /phải là văn bản/);
+    assert.deepEqual(invalid.meta, []);
+  } finally {
+    APP_DATA.WORKS_DATA = previous;
+  }
+});
+
+test("LITERATURE — free search validates its input type", async () => {
+  for (const query of [null, {}, "   "]) {
+    const result = await LiteratureAgent.search(query);
+    assert.equal(result.source, "search-engine");
+    assert.match(result.answer, /nhập nội dung cần tìm/);
+    assert.deepEqual(result.meta, []);
+  }
+});
+
+test("TRANSLATION — invalid input is rejected and unsupported entity groups return a clear result", async () => {
+  for (const input of [null, {}, "   "]) {
+    const result = await TranslationAgent.translate(input);
+    assert.match(result.answer, /Bạn muốn dịch nội dung nào/);
+    assert.deepEqual(result.meta, []);
+  }
+
+  const genreResult = TranslationAgent._translateEntity({
+    group: "the-loai",
+    record: { id: "genre-translation", name: "Lục bát", the_loai: "không phải mảng" }
+  });
+  assert.match(genreResult.answer, /chưa hỗ trợ dịch loại dữ liệu này/);
+  assert.equal(genreResult.source, "translation");
+  assert.deepEqual(genreResult.meta.map(item => item.id), ["genre-translation"]);
+});
+
+test("TRANSLATION — malformed genre metadata does not break work entity details", () => {
+  const result = TranslationAgent._translateEntity({
+    group: "tinh-hoa",
+    record: {
+      id: "work-translation",
+      title: "Tác phẩm thử",
+      author: "Tác giả thử",
+      the_loai: "Truyện ngắn"
+    }
+  });
+  assert.match(result.detail, /Truyện ngắn/);
+  assert.match(result.answer, /Bản dịch tiêu đề/);
 });
