@@ -569,7 +569,22 @@ export const MasterAI = {
 
         let result;
         if (useRag) {
+            // The RAG route shares the same conversation memory contract as the
+            // legacy handlers: resolve the previous entity before retrieval,
+            // then persist this result exactly once before OutputAI renders it.
+            const parsedForMemory = SmartInputParser.parse(text);
+            const previousContext = MemoryEngine.resolveContext(parsedForMemory.normalized);
+            const previousEntity = previousContext?.targetEntity
+                ? EntityExtractor.resolveEntity(previousContext.targetEntity)
+                : null;
+            const retrievalQuery = previousEntity?.name || '';
+            const conversationContext = previousEntity
+                ? `Câu hỏi tiếp nối về ${previousEntity.group === 'ky-tai' ? 'tác giả' : 'thực thể tri thức'} "${previousEntity.name}" (ID: ${previousEntity.id}).`
+                : '';
+
             result = await BrowserRagEngine.ask(text, {
+                retrievalQuery,
+                conversationContext,
                 onProgress: (state) => {
                     if (ragView && state?.message) ragView.progress.textContent = state.message;
                 },
@@ -577,6 +592,7 @@ export const MasterAI = {
                     if (ragView && typeof piece === 'string') ragView.answer.textContent += piece;
                 }
             });
+            MemoryEngine.saveTurn(text, result);
         } else {
             result = await this.dispatch(text);
         }
