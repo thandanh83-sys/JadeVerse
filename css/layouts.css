@@ -86,9 +86,11 @@
 /* =====================================================================
    3. NAVBAR & CONTAINER CHÍNH
    ===================================================================== */
+/* Sửa khối .container (Dòng ~80) */
 .container { 
     position: relative; z-index: 10; max-width: 1100px; margin: 0 auto; 
-    padding: calc(110px + env(safe-area-inset-top)) 20px 40px 20px; 
+    /* Tăng từ 110px lên 140px */
+    padding: calc(140px + env(safe-area-inset-top)) 20px 40px 20px; 
 }
 
 .navbar {
@@ -480,8 +482,12 @@ dialog::backdrop {
 /* =====================================================================
    6. RESPONSIVE (MOBILE)
    ===================================================================== */
+/* Và ở phần @media (max-width: 850px) phía cuối file */
 @media (max-width: 850px) {
-    .container { padding: calc(95px + env(safe-area-inset-top)) 16px 40px 16px; }
+    /* Tăng từ 95px lên 125px */
+    .container { padding: calc(125px + env(safe-area-inset-top)) 16px 40px 16px; }
+    /* ... các code khác giữ nguyên ... */
+}
     .navbar { padding: 10px 16px; top: calc(10px + env(safe-area-inset-top)); border-radius: var(--radius-pill); }
     .nav-brand { font-size: 1.3rem; letter-spacing: 3px; }
     .mobile-menu-btn { display: block; }
