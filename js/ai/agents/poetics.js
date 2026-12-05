@@ -229,13 +229,15 @@ PoeticsAgent.agentInfo = {
         // Match complete semantic phrases. Single tokens such as "có",
         // "ý", "nghĩa" and "hình" are common in unrelated questions and
         // must not hijack the diagnostic intent classifier.
-        if (hasPhrase(['điển tích', 'điển cố', 'nguồn gốc điển', 'tích xưa'])) {
+        // InputAI passes text through preprocessText(), which removes
+        // Vietnamese diacritics before invoking special detectors.
+        if (hasPhrase(['dien tich', 'dien co', 'nguon goc dien', 'tich xua'])) {
             return 'explain-allusion';
         }
-        if (hasPhrase(['biểu tượng', 'hình tượng', 'ý nghĩa', 'tượng trưng', 'hình ảnh'])) {
+        if (hasPhrase(['bieu tuong', 'hinh tuong', 'y nghia', 'tuong trung', 'hinh anh'])) {
             return 'explain-symbol';
         }
-        if (hasPhrase(['định nghĩa', 'khái niệm', 'thuật ngữ'])) {
+        if (hasPhrase(['dinh nghia', 'khai niem', 'thuat ngu'])) {
             return 'define-term';
         }
 
