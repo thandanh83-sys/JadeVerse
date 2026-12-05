@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderRecordMetadata } from "../js/render.js";
+import { renderRecordMetadata, renderQuoteProvenance } from "../js/render.js";
 
 test("RENDER — author profile exposes era, nationality, style, tags and sources safely", () => {
   const html = renderRecordMetadata({
@@ -58,4 +58,16 @@ test("RENDER — unverified attribution and collection status are visible withou
   assert.match(html, /Chưa có nguồn kiểm chứng đầy đủ/);
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotMatch(html, /<script>/);
+});
+
+test("RENDER — quote provenance shows source and verification note safely", () => {
+  const html = renderQuoteProvenance({
+    source: "Tuyên ngôn Văn Đạo - Quyển 0",
+    verificationStatus: "original-in-repository",
+    verificationNote: "Nội dung gốc <không sửa> trong kho."
+  });
+  assert.match(html, /Nội dung gốc trong kho/);
+  assert.match(html, /Tuyên ngôn Văn Đạo/);
+  assert.match(html, /&lt;không sửa&gt;/);
+  assert.doesNotMatch(html, /<không sửa>/);
 });
