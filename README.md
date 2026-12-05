@@ -6,9 +6,9 @@
   <h3><i>"Không chấm điểm. Mỗi bài thơ đều có hồn, nét đẹp riêng."</i></h3>
   <p>Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.<br/>Nơi ngôn từ được phân tách, và vẻ đẹp được tôn vinh.</p>
   
-  ![Version](https://img.shields.io/badge/version-1.0.0_(Initial_Release)-8bb8a8?style=for-the-badge)
+  ![Version](https://img.shields.io/badge/version-1.3.0-8bb8a8?style=for-the-badge)
   ![PWA](https://img.shields.io/badge/PWA-Ready-557a6f?style=for-the-badge)
-  ![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-Zero_Dependencies-d4c4a8?style=for-the-badge)
+  ![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-No_Framework-d4c4a8?style=for-the-badge)
   ![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub_Pages-2c3e38?style=for-the-badge)
 </div>
 
@@ -24,7 +24,7 @@ Bước vào phiên bản **v1.0.0 (Initial Release)**, Văn Đạo được ph�
 
 Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), Văn Đạo chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi AI Agents đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
-Giao diện PWA tiếp tục chạy bằng Vanilla JavaScript, không cần framework hoặc dịch vụ AI bên ngoài. Runtime mô hình bản địa là tiến trình cục bộ riêng dùng Node.js và Python/PyTorch; GitHub Pages không thể tự khởi chạy tiến trình này trong trình duyệt.
+Giao diện PWA chạy bằng Vanilla JavaScript. Trên GitHub Pages, Mộc dùng Qwen2.5-0.5B-Instruct-GGUF qua Wllama/WebAssembly trong Web Worker; RAG tra cứu DataHub trước khi sinh câu trả lời. Không gọi API suy luận từ xa. Lần đầu sử dụng cần tải mô hình khoảng 491 MB từ Hugging Face và runtime Wllama/WASM từ jsDelivr. Runtime OM-0 dùng Node.js và Python/PyTorch là prototype native riêng, không phải backend của website.
 
 ---
 
@@ -57,7 +57,7 @@ Văn Đạo v1.0.0 vận hành dựa trên 3 trụ cột:
    - **VDBus:** Giao tiếp thời gian thực (BroadcastChannel).
 5. **Tầng 5 — HTML (Khung xương):** Cấu trúc PWA, Splash Screen, các View.
 6. **Tầng 6 — CSS (Da thịt):** Giao diện Bạch Ngọc, 5 file chuyên biệt.
-7. **Tầng 7 — Trí tuệ thống nhất:** Một mô hình sinh duy nhất Mộc (OM-0); các module chuyên môn hiện có là năng lực xác định, không phải mô hình sinh độc lập.
+7. **Tầng 7 — Trí tuệ thống nhất:** Website dùng Mộc với Qwen2.5-0.5B qua Wllama/WebAssembly và RAG; runtime OM-0 native là prototype độc lập. Các agent/module chuyên môn là năng lực xử lý xác định, không phải mô hình sinh tách biệt.
 8. **Tầng 8 — Service Worker (Bộ nhớ):** Hybrid Caching, quản lý Offline.
 
 ---
@@ -197,20 +197,27 @@ Luồng định tuyến production là `ask-dao.js → MasterAI → SmartInputPa
 
 ---
 
-## V. RUNTIME AI BẢN ĐỊA — VĂN HIẾN
+## V. RUNTIME MÔ HÌNH — WEBSITE VÀ BẢN ĐỊA
 
-- **Mộc (OM-0)** là mô hình sinh duy nhất trong runtime bản địa.
-- Các module trong `js/ai/agents/` tiếp tục làm năng lực xử lý văn học xác định; chúng không gọi mô hình sinh riêng.
-- Node.js giao tiếp với worker Python qua stdin/stdout; không mở HTTP inference server và không gọi API AI bên ngoài.
-- Ký ức cục bộ được lưu tại `~/.van-hien/memory.json`; dữ liệu riêng tư và checkpoint được loại khỏi Git.
-- Mã nguồn mô hình đã được đưa vào `runtime/model/`; checkpoint chưa được huấn luyện/đánh giá không được xem là mô hình sẵn sàng.
+### Website GitHub Pages
 
-Hướng dẫn cài đặt, preflight, huấn luyện và chạy: [runtime/README.md](runtime/README.md).
+- **Mộc** chạy mô hình Qwen2.5-0.5B-Instruct-GGUF qua Wllama 4.0.0/WebAssembly trong Web Worker.
+- **RAG** tra cứu `VDSearchEngine` và `DataHub`, lấy metadata, hồ sơ chi tiết và quan hệ đồ thị trước khi gửi ngữ cảnh cho mô hình.
+- Worker và mô hình chỉ được khởi tạo khi người dùng yêu cầu sinh văn bản hoặc đặt câu hỏi có dữ liệu liên quan.
+- Không có API key, hosted inference API hoặc máy chủ suy luận. Mô hình chạy trên thiết bị người dùng.
+- Lần tải đầu cần internet và khoảng 491 MB trọng số mô hình. Wllama/WASM được tải từ jsDelivr; không bảo đảm toàn bộ runtime có thể khởi động offline chỉ nhờ cache trọng số.
 
-Registry, prompt/skill tham khảo và provenance đã được hợp nhất tại [data/ai/capability-catalog.json](data/ai/capability-catalog.json). Các bot còn trạng thái draft chỉ là tài liệu tham khảo, không được tự động kích hoạt.
+Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 
-**Giới hạn nền tảng:** website GitHub Pages không thể tự khởi chạy tiến trình Python cục bộ. Runtime hiện là CLI cục bộ; chưa kết nối trực tiếp vào giao diện web. Âm thanh, hình ảnh, video và Hybrid-MoE chưa được bật.
+### Runtime OM-0 bản địa
 
+- `runtime/` là prototype Python/Node riêng, có worker/model/preflight và CLI.
+- Đây không phải backend mà website GitHub Pages đang sử dụng và không được khởi chạy từ trình duyệt.
+- Checkpoint chưa được huấn luyện/đánh giá không được xem là mô hình sẵn sàng.
+
+Hướng dẫn runtime native: [runtime/README.md](runtime/README.md).
+
+Registry prompt/skill tham khảo và provenance được hợp nhất tại [data/ai/capability-catalog.json](data/ai/capability-catalog.json). Các bot còn trạng thái draft chỉ là tài liệu tham khảo, không được tự động kích hoạt.
 
 ## Kiểm toán dữ liệu và provenance
 
