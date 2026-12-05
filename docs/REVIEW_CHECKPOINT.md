@@ -874,4 +874,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Confirmed defects: an unrecognized Worker response type removed its pending request without resolving or rejecting it, leaving the caller's promise pending indefinitely; null or malformed payloads could also throw during token handling. The public generation method additionally coerced arbitrary non-string inputs into strings.
 - Repair: validate Worker message envelopes and payload shapes; reject malformed token/completion events and unsupported response types with `MOC_PROTOCOL_ERROR`; accept only string generation instructions; preserve the existing legacy string-context calling convention.
 - Regression coverage: tests exercise null token payloads, unknown protocol events, malformed completion text, and non-string generation input.
-- Implementation and tests are committed directly to `main`; CI verification is pending.
+- Direct-to-main implementation commit: `87a27b1a742ff274e5f600bb5366f91c75f8f0c2`.
+- Final verification for that commit: Validate Data `47511773092` — success; Validate Văn Hiến native runtime `47511773090` — success; Deploy to GitHub Pages `47511773099` — success; Auto Update Manifests `47511773112` — success. The browser-local Mộc protocol regression tests passed in the native-runtime workflow.
