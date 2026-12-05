@@ -2,7 +2,7 @@
  * ==========================================================
  * NGỌC THANH - READER CSS (css/reader.css)
  * Vị trí: css/reader.css
- * Version: 3.2.0 (Light Jade Buttons)
+ * Version: 4.0.0 (Light Jade Buttons Final)
  * ==========================================================
  */
 
@@ -58,9 +58,10 @@
 /* BỐ CỤC NÚT TRÊN PC */
 .hero-actions { display: flex; flex-direction: row; align-items: center; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
 
-/* Cặp nút chủ đạo: Xanh Ngọc Thanh Nhạt */
+/* Cặp nút chủ đạo: Xanh Ngọc Thanh Nhạt (Đồng bộ cả 2 nút) */
 .btn-hero-primary,
-.btn-hero-secondary {
+.btn-hero-secondary,
+.btn-ask-ai {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -76,7 +77,8 @@
     user-select: none;
     -webkit-user-select: none;
     transition: all 0.3s var(--ease-silk);
-    /* Nền trắng ngọc trong suốt + viền xanh mảnh */
+    
+    /* MÀU XANH NGỌC THANH NHẠT */
     background: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
@@ -85,39 +87,38 @@
     box-shadow: 0 4px 10px rgba(46, 139, 87, 0.05);
 }
 
-/* Nút 1: Khám phá tuyệt tác */
-.btn-hero-primary {
-    padding: 14px 32px;
-}
+/* Kích thước nút */
+.btn-hero-primary { padding: 14px 32px; }
+.btn-hero-secondary, .btn-ask-ai { padding: 13px 24px; }
 
-/* Nút 2: Một bài thơ cho hôm nay */
-.btn-hero-secondary {
-    padding: 13px 24px;
-}
-
-/* Hiệu ứng Hover & Focus cho cả 2 nút */
+/* Hiệu ứng Hover */
 .btn-hero-primary:hover,
 .btn-hero-primary:focus-visible,
 .btn-hero-secondary:hover,
-.btn-hero-secondary:focus-visible {
-    background: rgba(46, 139, 87, 0.1); /* Xanh ngọc rất nhạt */
+.btn-hero-secondary:focus-visible,
+.btn-ask-ai:hover,
+.btn-ask-ai:focus-visible {
+    background: rgba(46, 139, 87, 0.12); /* Xanh ngọc nhạt ửng lên */
     border-color: var(--accent-hover);
     color: var(--accent-hover);
     box-shadow: 0 6px 15px rgba(46, 139, 87, 0.15);
     transform: translateY(-2px);
 }
 
-/* iOS Safari: không để trạng thái chạm giữ lại màu mặc định của trình duyệt */
+/* Trạng thái Active */
 .btn-hero-primary:active,
-.btn-hero-secondary:active {
+.btn-hero-secondary:active,
+.btn-ask-ai:active {
     background-color: var(--accent);
     border-color: var(--accent);
     color: #ffffff;
     transform: scale(0.96);
 }
 
-.btn-hero-secondary svg { transition: transform 0.6s ease; }
+/* Icon */
+.btn-hero-secondary svg, .btn-ask-ai svg { transition: transform 0.6s ease; }
 .btn-hero-secondary:hover svg { transform: rotate(180deg); }
+.btn-ask-ai svg { animation: spin 4s linear infinite; }
 
 .hero-visual { flex: 1; display: flex; justify-content: flex-end; }
 .arch-frame { position: relative; width: 340px; height: 440px; border-radius: 180px 180px 24px 24px; padding: 10px; background: var(--card-bg-solid); border: 1px solid var(--border-color); box-shadow: var(--shadow); }
@@ -282,27 +283,12 @@
 .analyze-box button { margin-top: 10px; width: 100%; padding: 14px; background: var(--text-main); color: var(--bg-base); border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: var(--font-body); letter-spacing: 1px; text-transform: uppercase; transition: 0.3s; }
 .analyze-box button:hover { background: var(--accent); color: #fff; }
 
-/* [FIX XUYÊN THẤU] KHỐI KẾT QUẢ (Nền trắng đục 100%, bóng đổ sâu) */
-.result-step { 
-    background: #ffffff; 
-    border-left: 3px solid var(--accent); 
-    border-radius: 8px; 
-    padding: 20px; 
-    margin-bottom: 15px; 
-    box-shadow: 0 8px 25px rgba(26, 82, 50, 0.08); 
-    overflow-x: auto; 
-    font-family: var(--font-body); 
-}
+/* KHỐI KẾT QUẢ */
+.result-step { background: #ffffff; border-left: 3px solid var(--accent); border-radius: 8px; padding: 20px; margin-bottom: 15px; box-shadow: 0 8px 25px rgba(26, 82, 50, 0.08); overflow-x: auto; font-family: var(--font-body); }
 .result-step.tier-0 { border-left-color: var(--text-muted); }
 .result-step.tier-2 { border-left-color: var(--accent-gold); }
 .result-step.tier-3 { border-left-color: #8b5a2b; }
-
-/* Khối Góc nhìn từ Văn Đạo */
-.result-step.tier-4 { 
-    border-left-color: var(--accent-text); 
-    background: #fdfdfd; 
-    box-shadow: 0 10px 30px rgba(26, 82, 50, 0.1);
-}
+.result-step.tier-4 { border-left-color: var(--accent-text); background: #fdfdfd; box-shadow: 0 10px 30px rgba(26, 82, 50, 0.1); }
 
 .tier-label { display: inline-block; font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; padding: 3px 8px; background: var(--card-bg-solid); border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 10px; text-transform: uppercase; }
 .tier-0 .tier-label { color: var(--text-muted); }
@@ -354,7 +340,7 @@
         width: 100%;
         gap: 14px; 
     }
-    .btn-hero-primary, .btn-hero-secondary {
+    .btn-hero-primary, .btn-hero-secondary, .btn-ask-ai {
         width: 82%; 
         max-width: 320px; 
         padding: 14px 24px; 
@@ -388,41 +374,4 @@
     .related-grid { grid-template-columns: 1fr; }
     .work-related-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
     .work-related-reason { text-align: left; }
-}
-   
-/* =====================================================================
-   TUYỆT CHIÊU GHI ĐÈ: ÉP 2 NÚT TRANG CHỦ THÀNH XANH NGỌC THANH NHẠT
-   ===================================================================== */
-.btn-hero-primary, 
-.btn-hero-secondary,
-.btn-ask-ai,
-#btn-daily-poem,
-#btn-explore {
-    background-color: rgba(255, 255, 255, 0.6) !important; /* Nền trắng ngọc trong suốt */
-    border: 1px solid var(--accent, #2e8b57) !important; /* Viền xanh ngọc */
-    color: var(--accent-text, #1a5232) !important; /* Chữ xanh ngọc trầm */
-    box-shadow: 0 4px 10px rgba(46, 139, 87, 0.05) !important;
-    backdrop-filter: blur(4px) !important;
-    -webkit-backdrop-filter: blur(4px) !important;
-    transition: all 0.3s ease !important;
-}
-
-/* Hiệu ứng khi đưa chuột vào (Hover) */
-.btn-hero-primary:hover, 
-.btn-hero-secondary:hover,
-.btn-ask-ai:hover,
-#btn-daily-poem:hover,
-#btn-explore:hover {
-    background-color: rgba(46, 139, 87, 0.12) !important; /* Xanh ngọc nhạt ửng lên */
-    border-color: var(--accent-hover, #1e6640) !important;
-    color: var(--accent-hover, #1e6640) !important;
-    transform: translateY(-2px) !important;
-}
-
-/* Icon ngôi sao (nếu có) cũng phải đổi màu theo */
-.btn-hero-secondary svg,
-.btn-ask-ai svg,
-#btn-daily-poem svg {
-    stroke: var(--accent, #2e8b57) !important;
-    color: var(--accent, #2e8b57) !important;
 }
