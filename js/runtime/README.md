@@ -1,6 +1,6 @@
 # Mộc — browser-local inference runtime
 
-Mộc uses one pretrained GGUF model through the official Wllama WebAssembly runtime.
+Mộc uses one pretrained GGUF model through the official Wllama WebAssembly runtime. The poem generator and RAG question-answering path share one lazy `MocAI` client and one Worker per page; model initialization is reused and all generations are serialized through the client.
 
 ## Pinned components
 
@@ -35,4 +35,4 @@ The GGUF weight file is intentionally **not committed** to this repository. A ne
 
 ## Retrieval-augmented answering
 
-The RAG engine reads only the in-browser catalogue index and DataHub APIs. It does not use mock records, remote search services or a hosted inference API. It retrieves at most five relevant records, loads author/work detail records where available, preserves authorship and verification caveats, and applies an actual model-token budget before generation. Follow-up questions reuse the previous entity from local conversation memory. Requests on one engine are serialized rather than discarded while generation is busy. RAG reduces unsupported answers but cannot guarantee that a language model never hallucinates; generated prose is a synthesis of the cited local records, not an independent source.
+The RAG engine reads only the in-browser catalogue index and DataHub APIs. It does not use mock records, remote search services or a hosted inference API. It retrieves at most five relevant records, loads author/work detail records where available, preserves authorship and verification caveats, and applies an actual model-token budget before generation. Follow-up questions reuse the previous entity from local conversation memory. RAG requests are serialized by the engine, and the shared `MocAI` client also serializes generation across RAG and the daily-poem feature. Concurrent UI features therefore reuse one model Worker instead of loading duplicate model instances. RAG reduces unsupported answers but cannot guarantee that a language model never hallucinates; generated prose is a synthesis of the cited local records, not an independent source.
