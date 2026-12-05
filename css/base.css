@@ -129,7 +129,7 @@ body {
 }
 .skip-link:focus { left: .5rem; }
 
-/* [FIX BUG #3] Bỏ border-radius: 4px để outline ôm theo hình dạng gốc
+/* [FIX] Bỏ border-radius: 4px để outline ôm theo hình dạng gốc
    của element (nút pill, nút tròn, v.v.) thay vì ép thành hình chữ nhật. */
 :focus-visible { 
     outline: 2px solid var(--accent); 
@@ -139,7 +139,7 @@ body {
 /* =====================================================================
    5. HIỆU ỨNG TƯƠNG TÁC & GIẢM CHUYỂN ĐỘNG
    ===================================================================== */
-/* [FIX BUG #5] Bỏ transition !important để không phá transition riêng
+/* [FIX] Bỏ transition !important để không phá transition riêng
    của từng nút (hero buttons có transition 0.3s ease-silk riêng). */
 button:active, .btn:active, .filter-btn:active, .page-btn:active, .nav-btn:active {
     transform: scale(0.95) !important;
