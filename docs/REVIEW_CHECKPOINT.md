@@ -526,3 +526,79 @@ Code checkpoint:
 - [ ] Verify browser behavior and offline flows beyond unit/CI coverage.
 - [ ] Run final full-repository validation and verify deployment.
 - Repository audit is still incomplete; do not describe it as fully reviewed or all defects as resolved.
+
+
+## Completed batch: analysis-agent input contract and disputed-author attribution
+
+Code checkpoint before this checkpoint-document update:
+- `d9168ab3794d4e2c19b250dcb334176412db831c`.
+- Recursive tree at the prior checkpoint: 374 entries / 349 blobs, `truncated=false`.
+- All source and test changes were committed directly to `main`; no PRs were created.
+
+### Complete source files read in this batch
+
+- `js/ai/agents/analysis.js`
+- `js/ai/agents/comparison.js`
+- `js/ai/agents/fortune.js`
+- `js/ai/literary-engine.js`
+- `js/utils.js`
+- `js/ai/agents/index.js`
+
+Focused call-site review:
+- `js/main.js`: the Bói Thơ render path was checked to verify that bridge text, reflections, praise, suggestions and advice are sanitized before insertion into HTML.
+- `js/render.js`: relevant rendering and metadata-handling sections were inspected; the entire file is not yet logged as a complete-file review.
+- `tests/resilience-security.test.mjs`: imports and the new regression tests were reviewed.
+- `tests/literary-engine.test.js`: selected test sections were inspected; not counted as a complete-file review.
+
+### Confirmed findings and repairs
+
+1. Comparison of author and work — `js/ai/agents/comparison.js`
+   - The author/work comparison treated every status except `unverified` as eligible for an affirmative attribution statement.
+   - This incorrectly presented records marked `authorshipStatus: "disputed"` as though the author-work relationship were settled.
+   - The comparison now handles three cases separately:
+     - `unverified`: explicitly says attribution cannot be confirmed.
+     - `disputed`: reports traditional attribution only when the record's author field matches, and explicitly says the attribution remains contested; it preserves `attributionNote` as detail.
+     - Other statuses: retains the direct record-based comparison behavior.
+   - Added regression coverage for disputed and verified author/work pairs.
+
+2. Analysis agent input contract — `js/ai/agents/analysis.js`
+   - `analyzeWork()` accepted arrays as work records because arrays have JavaScript type `object`.
+   - The `themes` field could be returned as a string, object, or array containing invalid values, despite the documented `string[]` contract.
+   - Non-string title/author/description/content values were previously coerced into analysis text by `join()`.
+   - The function now rejects array-shaped work records, builds source text only from non-empty strings, normalizes `the_loai` into a filtered string array, and uses fallback commentary when an agent returns a non-string or blank commentary.
+   - Removed an unused `normalizeRouteText` import.
+   - Added regression tests for malformed objects, arrays, scalar genre values and invalid genre entries.
+
+### Commits
+
+- Disputed authorship handling: `b2d7a35b8c363cae84e39e08789813fb67457b7c`.
+- Initial comparison regression test: `c070aa03e0c9e4cb601dc06a29e7e75462a4c6aa`.
+- Corrected verified-author test fixture after CI exposed that the fixture paired Nguyễn Du with an Ngô Thừa Ân author record: `bcd2dfccd8c6e8be7ab85f5c2511f29406a720d5`.
+- Analysis-agent input normalization: `b46e4fe2f10bd5c85fcf804cc2464ccfc49c4580`.
+- Analysis-agent regression tests: `d9168ab3794d4e2c19b250dcb334176412db831c`.
+
+### CI failures and corrections
+
+- Runtime validation for `c070aa03...` failed only in the new verified-attribution test: its test fixture used the Ngô Thừa Ân author record while asserting a Nguyễn Du/Truyện Kiều match. The production comparison logic was not the cause. The fixture was corrected in `bcd2dfcc...`.
+- Runtime, data validation and deployment all succeeded on `bcd2dfcc...`:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498021287
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498021288
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47498021238
+- On analysis code commit `b46e4fe2...`, runtime and data validation succeeded:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498076781
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498076756
+- On final test commit `d9168ab3...`, runtime, data validation and deployment all succeeded:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498088066
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498088079
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47498088081
+
+### Remaining repository-wide work
+
+- [ ] Continue complete-file review of the remaining JavaScript modules and agents.
+- [ ] Review all JSON data files and manifests for schema, IDs, cross-references, duplicate records, provenance and verification state.
+- [ ] Review Python validation/build tools and generated-data pipelines.
+- [ ] Review workflows, service worker, caching and deployment configuration.
+- [ ] Review remaining HTML, CSS, assets and user-facing copy.
+- [ ] Inspect browser behavior and offline operation beyond CI/unit coverage.
+- [ ] Run final full-repository validation and verify the deployed site.
+- The repository-wide audit remains incomplete. Do not state that all files have been read or that all defects have been fixed until the checklist is fully completed.
