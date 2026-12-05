@@ -260,7 +260,8 @@ test("quote records carry an explicit verification state and unverified items st
   assert.ok(quotes.filter(quote => quote.verificationStatus === "needs-source").length >= 65);
   assert.ok(quotes.filter(quote => quote.verificationStatus === "original-in-repository" && quote.author === "Văn Đạo").length >= 4);
   assert.ok(quotes.some(quote => quote.author === "Will Durant" && quote.verificationStatus === "translated-paraphrase"));
-  assert.match(main, /filter\(quote\s*=>\s*quote\s*&&\s*quote\.verificationStatus\s*!==\s*'needs-source'\)/);
+  assert.ok(main.includes("quote.verificationStatus !== 'needs-source'"));
+  assert.ok(main.includes("typeof quote.text === 'string'"));
 });
 
 test("all contemplative dimensions have three questions and precache is complete", async () => {
