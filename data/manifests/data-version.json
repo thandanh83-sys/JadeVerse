@@ -19,7 +19,7 @@
     "./data/manifests/node-the-loai.json": "b4146d5b66c79f0604d243d5bc1d916d3524cd16",
     "./data/manifests/node-tinh-hoa.json": "b3d17541e933eed3df7c2e37eaba86282b0e9527",
     "./data/manifests/node-triet-thuyet.json": "58e2e86cd5a26912bb02661dc51bac8ab45044d2",
-    "./data/manifests/static-assets.json": "83143918fa4b63a4547bee80dd0d9f4384e6da98",
+    "./data/manifests/static-assets.json": "b54ec6d81b0cf4d511bb3d9d2880f298f05640c6",
     "./data/tac-gia/tac-gia-aesop.json": "99ac2fd8c739b7190be7834b77f324b66709f90f",
     "./data/tac-gia/tac-gia-albert-camus.json": "118562c78a3d348d970658efa317b2dd7786b459",
     "./data/tac-gia/tac-gia-alexander-pushkin.json": "f98aba181f505fb13003a566dbb6dd6bc9a1d14d",

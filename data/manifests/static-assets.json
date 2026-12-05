@@ -40,7 +40,8 @@
     "./js/ai/nlp/language-signals.js",
     "./js/ai/output-ai.js",
     "./js/ai/smart-input-parser.js",
-    "./js/ai/validators/insight-validator.js"
+    "./js/ai/validators/insight-validator.js",
+    "./js/ai/work-policy.js"
   ],
   "js_agents": [
     "./js/ai/agents/analysis.js",
