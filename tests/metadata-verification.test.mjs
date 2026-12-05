@@ -336,3 +336,25 @@ test("TRANSLATION — malformed genre metadata does not break work entity detail
   assert.match(result.answer, /chuyển ngữ mô phỏng tiêu đề/i);
   assert.match(result.detail, /không phải bản dịch đầy đủ/i);
 });
+
+
+test("COMPARISON — author/work relation output ends with a real newline", () => {
+  const author = {
+    id: "author-newline-check",
+    title: "Chân Dung Tác Giả: Nguyễn Du"
+  };
+  const work = {
+    id: "work-newline-check",
+    title: "Truyện Kiều",
+    author: "Nguyễn Du"
+  };
+  const result = ComparisonAgent._buildComparison(
+    { record: author, group: "ky-tai" },
+    { record: work, group: "tinh-hoa" },
+    "Nguyễn Du",
+    "Truyện Kiều"
+  );
+  assert.ok(result.answer.includes("**Mối quan hệ:** Có,"));
+  assert.ok(result.answer.includes("\n"));
+  assert.equal(result.answer.includes("\\n"), false);
+});

@@ -196,7 +196,7 @@ export const ComparisonAgent = {
                 detail = 'Kết luận dựa trên trường tác giả của bản ghi tác phẩm; không suy diễn từ tên gần giống.';
             }
 
-            answer += `• **Mối quan hệ:** ${relationText}\\n`;
+            answer += `• **Mối quan hệ:** ${relationText}\n`;
         }
 
         return {

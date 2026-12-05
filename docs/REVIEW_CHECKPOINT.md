@@ -963,3 +963,12 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Regression coverage: added punctuation-only author-era query and malformed era-record cases while preserving valid era matching.
 - Direct-to-main implementation commit: `2d0a39e7026ac91e114bce83814d18523ad23b95`.
 - Final verification for that commit: Validate Data `47512908065` — success; Validate Văn Hiến native runtime `47512908066` — success; Deploy to GitHub Pages `47512908100` — success; Auto Update Manifests `47512908104` — success. History-agent era regression tests passed.
+
+
+## Batch 14 — ComparisonAgent relation line formatting
+
+- Review base: `main` at `0089dedc4d430aea6bb69fdf387a0b38574c7848`; Batch 13 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/ai/agents/comparison.js` and complete `tests/metadata-verification.test.mjs`; also reviewed `fortune.js` and `translation.js`.
+- Confirmed defect: the author/work comparison branch appended the two-character sequence `\\n` instead of a line break, so the rendered answer could visibly show a backslash and the letter n.
+- Repair: append an actual newline character and add a regression assertion that rejects the literal escape sequence.
+- Implementation and tests are committed directly to `main`; CI verification is pending.
