@@ -230,7 +230,7 @@
   },
   {
     "id": "ca-dao-than-than",
-    "title": "Ca Dao Than Thân",
+    "title": "Ca dao than thân (nhóm chủ đề)",
     "author": "Dân gian",
     "desc": "Ca dao than thân phản ánh nỗi niềm, thân phận và tiếng nói của người bình dân, đặc biệt là người phụ nữ trong xã hội cũ.",
     "loai_hinh": "van-hoc-dan-gian",
@@ -247,7 +247,11 @@
       "xã hội",
       "phụ nữ"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://thanhdiavietnamhoc.com/day-hoc-ca-dao-trong-moi-quan-he-voi-van-hoa-dan-gian/",
+      "https://vjol.info.vn/otn/vi/article/view/118728/"
+    ]
   },
   {
     "id": "ca-dao-tinh-yeu",
@@ -1635,7 +1639,7 @@
   },
   {
     "id": "tho-nguyen-binh-ve-que-huong",
-    "title": "Thơ Nguyễn Bính Về Quê Hương",
+    "title": "Thơ Nguyễn Bính về quê hương (tuyển chọn theo chủ đề)",
     "author": "Nguyễn Bính",
     "desc": "Tuyển tập những bài thơ đậm chất đồng quê, dân dã.",
     "loai_hinh": "thi-ca",
@@ -1653,7 +1657,10 @@
       "văn hóa",
       "gia đình"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://www.emiclib.com/Item/SearchAdvanced?AuthorIds=9210&ItemTypeIds=1&KeywordIds=1154"
+    ]
   },
   {
     "id": "thach-sanh",
@@ -1827,9 +1834,9 @@
   },
   {
     "id": "tuoi-tho-tho",
-    "title": "Tuổi Thơ Thơ",
+    "title": "Tuổi thơ thơ (tên gọi chưa xác minh)",
     "author": "Tố Hữu",
-    "desc": "Tập thơ dành cho thiếu nhi của nhà thơ cách mạng.",
+    "desc": "Chưa có đủ tư liệu thư mục để xác nhận đây là tên một tập thơ độc lập của Tố Hữu.",
     "loai_hinh": "van-hoc-tre-em",
     "the_loai": [
       "Thơ thiếu nhi"
@@ -2043,7 +2050,7 @@
   },
   {
     "id": "tuc-ngu-ve-thien-nhien",
-    "title": "Tục Ngữ Về Thiên Nhiên",
+    "title": "Tục ngữ về thiên nhiên (nhóm chủ đề)",
     "author": "Dân gian",
     "desc": "Kho tàng tri thức về thời tiết, mùa màng, kinh nghiệm sống.",
     "loai_hinh": "van-hoc-dan-gian",
@@ -2057,7 +2064,11 @@
       "tôn giáo",
       "gia đình"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://vsl.ussh.vnu.edu.vn/vi/nghien-cuu-khoa-hoc/cong-trinh-bai-bao/du-bao-thoi-tiet-qua-ca-dao-tuc-ngu-cua-nguoi-viet-dong-bang-bac-bo-16197.html",
+      "https://jol.vn/index.php/ngonngu/vi/article/view/888?articlesBySimilarityPage=1"
+    ]
   },
   {
     "id": "tu-tinh",
@@ -2106,6 +2117,10 @@
       "thiên nhiên",
       "ngụ ngôn",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://sgkvn.com/lop-9-12/giao-duc-viet-nam-5/bai-23-556/van-ban-vieng-lang-bac-2558.html",
+      "https://baigiang.violet.vn/present/vieng-lang-bac-ngu-van-9-4857349.html"
     ]
   },
   {
