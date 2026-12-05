@@ -30,6 +30,9 @@ jobs:
       - name: Check Python tool syntax
         run: python -m py_compile tools/*.py
 
+      - name: Test Vietnamese text normalization helpers
+        run: python tests/test_python_normalization.py
+
       - name: Run read-only detail structure audit
         run: python tools/normalize_all.py
 

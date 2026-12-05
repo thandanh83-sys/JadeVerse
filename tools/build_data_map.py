@@ -21,6 +21,7 @@ SCHEMA_VERSION = 1
 
 def norm(value: object) -> str:
     text = unicodedata.normalize("NFD", str(value or "").lower())
+    text = text.replace("đ", "d")
     text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
