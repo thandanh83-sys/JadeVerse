@@ -228,7 +228,7 @@ const GraphEngine = {
 
             if (graph.genres.length > 0) {
                 graph.relatedWorks = APP_DATA.WORKS_DATA.filter(w => {
-                    if (w.id === id) return false;
+                    if (!w || w.id === id || w.authorshipStatus === 'unverified') return false;
                     const wGenres = Array.isArray(w.the_loai) ? w.the_loai : (w.the_loai ? [w.the_loai] : []);
                     return wGenres.some(g => graph.genres.includes(normalizeRouteText(g)));
                 }).slice(0, 5);
@@ -331,7 +331,7 @@ export const DataHub = {
         if (typeof mood !== 'string' || !mood.trim()) return [];
         const normalizedMood = normalizeRouteText(mood);
         return (APP_DATA.WORKS_DATA || []).filter(w => {
-            if (!w || typeof w !== 'object') return false;
+            if (!w || typeof w !== 'object' || w.authorshipStatus === 'unverified') return false;
             const moods = Array.isArray(w.cam_xuc) ? w.cam_xuc : [];
             return moods.some(m => normalizeRouteText(m).includes(normalizedMood));
         });
@@ -346,7 +346,7 @@ export const DataHub = {
         if (typeof tag !== 'string' || !tag.trim()) return [];
         const normalizedTag = normalizeRouteText(tag);
         return (APP_DATA.WORKS_DATA || []).filter(w => {
-            if (!w || typeof w !== 'object') return false;
+            if (!w || typeof w !== 'object' || w.authorshipStatus === 'unverified') return false;
             const tags = Array.isArray(w.tags) ? w.tags : [];
             return tags.some(t => normalizeRouteText(t).includes(normalizedTag));
         });
@@ -386,7 +386,7 @@ export const DataHub = {
     getWorksByGenre: (genreName) => {
         if (typeof genreName !== 'string' || !genreName.trim()) return [];
         return (APP_DATA.WORKS_DATA || []).filter(w => {
-            if (!w || typeof w !== 'object') return false;
+            if (!w || typeof w !== 'object' || w.authorshipStatus === 'unverified') return false;
             const wGenres = Array.isArray(w.the_loai) ? w.the_loai : (w.the_loai ? [w.the_loai] : []);
             return wGenres.some(g => normalizeRouteText(g) === normalizeRouteText(genreName));
         });
