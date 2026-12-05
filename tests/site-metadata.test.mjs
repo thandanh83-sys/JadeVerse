@@ -51,16 +51,17 @@ test("Service Worker cache version matches the registration URL", async () => {
 
 
 test("project release and cache versions are consistent across the app and PWA", async () => {
-  const [version, manifest, html, offline, sw] = await Promise.all([
+  const [version, manifest, html, main, offline, sw] = await Promise.all([
     readText("../VERSION"),
     readJson("../manifest.json"),
     readText("../index.html"),
+    readText("../js/main.js"),
     readText("../js/offline.js"),
     readText("../sw.js")
   ]);
   const release = version.trim();
   const appVersion = html.match(/window\.VD_APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
-  const swRegistration = html.match(/const swUrl = ['"]\.\/sw\.js\?v=([^'"]+)['"]/);
+  const swRegistration = main.match(/navigator\.serviceWorker\.register\(['"]\.\/sw\.js\?v=([^'"]+)['"]\)/);
   const swCache = sw.match(/const CACHE_VERSION\s*=\s*['"]v?([^'"]+)['"]/);
   const offlineCache = offline.match(/const CACHE_NAME\s*=\s*['"]vandao-core-v([^'"]+)['"]/);
   assert.match(release, /^\d+\.\d+\.\d+$/, "release version uses semantic versioning");

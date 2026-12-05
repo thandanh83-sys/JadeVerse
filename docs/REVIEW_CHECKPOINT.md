@@ -1065,3 +1065,10 @@ Không chỉnh sửa file trong `data/`.
 - `.github/workflows/validate-data.yml`: thêm bước chạy bộ kiểm thử mới.
 
 Không sửa dữ liệu hoặc tạo sample mới.
+
+### Batch 20A.1 — Sửa lỗi CI sau batch Python tooling (2026-12-05)
+
+- `tests/test_python_tooling.py`: thêm repository root vào `sys.path` trước khi import package `tools` và `runtime`.
+- `tests/site-metadata.test.mjs`: kiểm tra URL đăng ký Service Worker tại `js/main.js`, đúng với nơi hiện đang quản lý vòng đời cập nhật.
+- Log CI xác nhận hai lỗi là đường dẫn import của test Python và assertion metadata cũ; đã sửa cả hai.
+- Chờ CI chạy lại để xác nhận.
