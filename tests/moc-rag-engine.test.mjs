@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { RagEngine } from "../js/runtime/rag-engine.js";
 
-function createFixture({ matches = [], records = {} } = {}) {
+function createFixture({ matches = [], records = {}, createMoc: customCreateMoc } = {}) {
   const calls = { init: 0, generate: [], progress: [] };
   const dataHub = {
     resolveIdFromQuery(query) {
@@ -31,7 +31,7 @@ function createFixture({ matches = [], records = {} } = {}) {
       return "Câu trả lời dựa trên dữ liệu. [song]";
     }
   });
-  const engine = new RagEngine({ dataHub, searchEngine, createMoc, minSearchScore: 100 });
+  const engine = new RagEngine({ dataHub, searchEngine, createMoc: customCreateMoc || createMoc, minSearchScore: 100 });
   return { engine, calls };
 }
 
@@ -111,4 +111,110 @@ test("Only question-like inputs enter RAG; plain catalogue names stay on lookup 
   assert.equal(RagEngine.isQuestion("Phân tích bài thơ Sóng"), true);
   assert.equal(RagEngine.isQuestion("Ai là tác giả Truyện Kiều?"), true);
   assert.equal(RagEngine.isQuestion("Truyện Kiều có giá trị như thế nào"), true);
+});
+
+
+test("RAG recognizes common Vietnamese questions without requiring a question mark", () => {
+  assert.equal(RagEngine.isQuestion("Sóng thuộc thể loại nào"), true);
+  assert.equal(RagEngine.isQuestion("Tác phẩm này ra đời khi nào"), true);
+  assert.equal(RagEngine.isQuestion("Nêu chủ đề của Truyện Kiều"), true);
+  assert.equal(RagEngine.isQuestion("Lịch sử văn học Việt Nam"), false);
+});
+
+test("RAG uses a resolved conversation entity as retrieval evidence", async () => {
+  const record = {
+    id: "song",
+    group: "tinh-hoa",
+    data: { id: "song", title: "Sóng", author: "Xuân Quỳnh" },
+    detail: { content: "Bản ghi chi tiết của Sóng." }
+  };
+  const { engine, calls } = createFixture({
+    records: { song: record },
+    matches: [{ id: "song", group: "tinh-hoa", score: 900 }]
+  });
+
+  const result = await engine.ask("Tác phẩm này của ai?", {
+    retrievalQuery: "Sóng",
+    conversationContext: 'Câu hỏi tiếp nối về tác phẩm "Sóng" (ID: song).'
+  });
+
+  assert.equal(result.source, "moc-rag");
+  assert.equal(result.meta[0].id, "song");
+  assert.match(calls.generate[0], /Câu hỏi tiếp nối về tác phẩm "Sóng"/);
+  assert.match(calls.generate[0], /Tác phẩm này của ai/);
+});
+
+test("RAG queues overlapping requests instead of dropping the later question", async () => {
+  const record = {
+    id: "song",
+    group: "tinh-hoa",
+    data: { id: "song", title: "Sóng", author: "Xuân Quỳnh" },
+    detail: { content: "Bản ghi chi tiết của Sóng." }
+  };
+  let releaseFirst;
+  let firstStarted;
+  const firstStartedPromise = new Promise(resolve => { firstStarted = resolve; });
+  const prompts = [];
+  let active = 0;
+  let maxActive = 0;
+
+  const customCreateMoc = () => ({
+    async init() {},
+    async generate(prompt) {
+      prompts.push(prompt);
+      active += 1;
+      maxActive = Math.max(maxActive, active);
+      try {
+        if (prompts.length === 1) {
+          firstStarted();
+          await new Promise(resolve => { releaseFirst = resolve; });
+        }
+        return "Đã tổng hợp từ dữ liệu.";
+      } finally {
+        active -= 1;
+      }
+    }
+  });
+
+  const { engine } = createFixture({
+    records: { song: record },
+    matches: [{ id: "song", group: "tinh-hoa", score: 900 }],
+    createMoc: customCreateMoc
+  });
+
+  const first = engine.ask("Phân tích bài thơ Sóng?");
+  await firstStartedPromise;
+  const second = engine.ask("Tóm tắt nội dung bài thơ Sóng?");
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.equal(prompts.length, 1, "the second generation must wait for the active one");
+  releaseFirst();
+  const results = await Promise.all([first, second]);
+
+  assert.equal(prompts.length, 2);
+  assert.equal(maxActive, 1, "only one model generation may run at a time");
+  assert.ok(results.every(result => result.source === "moc-rag"));
+});
+
+test("RAG keeps retrieved records available when model initialization fails", async () => {
+  const record = {
+    id: "song",
+    group: "tinh-hoa",
+    data: { id: "song", title: "Sóng", author: "Xuân Quỳnh" },
+    detail: { content: "Bản ghi chi tiết của Sóng." }
+  };
+  const customCreateMoc = () => ({
+    async init() { throw new Error("model unavailable"); },
+    async generate() { throw new Error("generation should not start"); }
+  });
+  const { engine } = createFixture({
+    records: { song: record },
+    matches: [{ id: "song", group: "tinh-hoa", score: 900 }],
+    createMoc: customCreateMoc
+  });
+
+  const result = await engine.ask("Phân tích bài thơ Sóng?");
+  assert.equal(result.source, "moc-rag-error");
+  assert.equal(result.meta[0]?.id, "song");
+  assert.match(result.detail, /model unavailable/);
 });
