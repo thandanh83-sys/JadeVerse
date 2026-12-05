@@ -885,4 +885,6 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Confirmed defects: an AbortSignal was checked only before inference, so aborting after a request began left the caller waiting for the model; the shutdown path attached its exit listener after ending stdin, creating a race if the child exited immediately; write failures could leave pending requests unresolved.
 - Repair: attach and clean up per-request abort listeners, reject failed writes, validate worker input availability, observe process exit/close before sending shutdown, and allow a spawn function to be injected for deterministic lifecycle tests.
 - Regression coverage: new fake-child tests cover in-flight cancellation, synchronous exit during stdin shutdown, and generation after stdin closure.
-- Implementation and tests are committed directly to `main`; CI verification is pending.
+- Initial implementation commit: `3719f4ec2cf7aa799e44b714da27fe3f1e2c54b6`. Its first native-runtime run failed because the fake child-process test did not emit an exit event during cleanup; this was a test-harness defect, not a production-code failure.
+- Follow-up test correction: `c2b499ee3aaf9e0f984ad04ee8bbcc052fd7286e`; the abort test now terminates its fake child explicitly.
+- Final verification for corrected commit `c2b499ee3aaf9e0f984ad04ee8bbcc052fd7286e`: Validate Data `47511944290` — success; Validate Văn Hiến native runtime `47511944313` — success; Deploy to GitHub Pages `47511944314` — success. No failing workflow remains for the corrected commit.
