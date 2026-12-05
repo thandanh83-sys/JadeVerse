@@ -388,4 +388,41 @@
     .related-grid { grid-template-columns: 1fr; }
     .work-related-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
     .work-related-reason { text-align: left; }
+   
+/* =====================================================================
+   TUYỆT CHIÊU GHI ĐÈ: ÉP 2 NÚT TRANG CHỦ THÀNH XANH NGỌC THANH NHẠT
+   ===================================================================== */
+.btn-hero-primary, 
+.btn-hero-secondary,
+.btn-ask-ai,
+#btn-daily-poem,
+#btn-explore {
+    background-color: rgba(255, 255, 255, 0.6) !important; /* Nền trắng ngọc trong suốt */
+    border: 1px solid var(--accent, #2e8b57) !important; /* Viền xanh ngọc */
+    color: var(--accent-text, #1a5232) !important; /* Chữ xanh ngọc trầm */
+    box-shadow: 0 4px 10px rgba(46, 139, 87, 0.05) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    transition: all 0.3s ease !important;
+}
+
+/* Hiệu ứng khi đưa chuột vào (Hover) */
+.btn-hero-primary:hover, 
+.btn-hero-secondary:hover,
+.btn-ask-ai:hover,
+#btn-daily-poem:hover,
+#btn-explore:hover {
+    background-color: rgba(46, 139, 87, 0.12) !important; /* Xanh ngọc nhạt ửng lên */
+    border-color: var(--accent-hover, #1e6640) !important;
+    color: var(--accent-hover, #1e6640) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* Icon ngôi sao (nếu có) cũng phải đổi màu theo */
+.btn-hero-secondary svg,
+.btn-ask-ai svg,
+#btn-daily-poem svg {
+    stroke: var(--accent, #2e8b57) !important;
+    color: var(--accent, #2e8b57) !important;
+}
 }
