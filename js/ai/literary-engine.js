@@ -60,9 +60,10 @@ export const LiteraryEngine = {
 
         let coreLine = linesToUse[coreIndex];
         
-        // Nếu không tìm được câu nào phù hợp độ dài, lấy tạm câu đầu và cắt ngắn
+        // Nếu không tìm được câu phù hợp độ dài, lấy một đoạn liên tục
+        // nhưng phải giữ nguyên văn bản nguồn để các validator đối chiếu được.
         if (bestLength === 0) {
-            coreLine = linesToUse[0].substring(0, 45).trim() + '...';
+            coreLine = linesToUse[0].substring(0, 45).trim();
         }
 
         // 4. Lấy ngữ cảnh (câu trước, câu sau)
