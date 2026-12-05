@@ -1072,3 +1072,9 @@ Không sửa dữ liệu hoặc tạo sample mới.
 - `tests/site-metadata.test.mjs`: kiểm tra URL đăng ký Service Worker tại `js/main.js`, đúng với nơi hiện đang quản lý vòng đời cập nhật.
 - Log CI xác nhận hai lỗi là đường dẫn import của test Python và assertion metadata cũ; đã sửa cả hai.
 - Chờ CI chạy lại để xác nhận.
+
+### Batch 20A.2 — Đồng bộ toàn bộ assertion Service Worker metadata (2026-12-05)
+
+- Sửa assertion còn sót trong test `Service Worker cache version matches the registration URL`; cả hai test metadata giờ đều đọc URL đăng ký từ `js/main.js`.
+- Test Python đã được cập nhật `sys.path` ở commit trước.
+- Chạy lại CI để xác nhận hai lỗi đã được xử lý.

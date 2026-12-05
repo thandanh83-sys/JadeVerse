@@ -38,11 +38,11 @@ test("PWA shortcut counts match the author and work catalogues", async () => {
 });
 
 test("Service Worker cache version matches the registration URL", async () => {
-  const [html, sw] = await Promise.all([
-    readText("../index.html"),
+  const [main, sw] = await Promise.all([
+    readText("../js/main.js"),
     readText("../sw.js")
   ]);
-  const registration = html.match(/const swUrl = ['"]\.\/sw\.js\?v=([^'"]+)['"]/);
+  const registration = main.match(/navigator\.serviceWorker\.register\(['"]\.\/sw\.js\?v=([^'"]+)['"]\)/);
   const cache = sw.match(/const CACHE_VERSION\s*=\s*['"]([^'"]+)['"]/);
   assert.ok(registration, "Service Worker registration URL is present");
   assert.ok(cache, "Service Worker cache version is present");
