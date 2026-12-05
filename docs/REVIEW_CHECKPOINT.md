@@ -1019,3 +1019,10 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 **Phạm vi chưa xử lý:** luồng tải offline và update banner; lỗi cache Service Worker; các công cụ Python và workflow; tài liệu/asset; kiểm toán nội dung data.
 
 **Dữ liệu:** 218 file đã được kiểm kê theo đường dẫn; chưa đọc nội dung và chưa chỉnh sửa dữ liệu.
+
+### Batch 17.1 — Đưa kiểm thử UI contract vào CI (2026-12-05)
+
+- Rà soát workflow cho thấy `tests/ui-contract.test.mjs` chưa được gọi trong `validate-runtime.yml`; CI trước đó chưa thực thi các kiểm thử mới của batch 16–17.
+- Chuẩn hóa lại regex trong ba kiểm thử modal/cài đặt/mạng lưới để kiểm tra khoảng trắng và selector đúng cú pháp.
+- Thêm bước chạy `node --test tests/ui-contract.test.mjs` vào workflow.
+- Đây là sửa phần kiểm thử/CI, không thay đổi dữ liệu hay chức năng ứng dụng.

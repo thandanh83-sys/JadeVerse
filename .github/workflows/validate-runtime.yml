@@ -214,6 +214,8 @@ jobs:
         run: node --experimental-default-type=module --test tests/goi-mo-agent.test.mjs
       - name: Check static site metadata consistency
         run: node --test tests/site-metadata.test.mjs
+      - name: Test UI DOM contracts and interactive controls
+        run: node --test tests/ui-contract.test.mjs
       - name: Compile native model sources
         run: python -m compileall -q runtime/model
       - name: Check native model CLI
