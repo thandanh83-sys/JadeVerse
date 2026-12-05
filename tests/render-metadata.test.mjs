@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors, renderCopyButton, renderSkeleton, renderContemplativeQuestions, romanToInt, sortEncyData } from "../js/render.js";
+import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors, findRelatedWorks, findEncyclopediaItem, renderCopyButton, renderSkeleton, renderContemplativeQuestions, romanToInt, sortEncyData } from "../js/render.js";
 import { DataHub } from "../js/network/data-hub.js";
 
 test("RENDER — author profile exposes era, nationality, style, tags and sources safely", () => {
@@ -155,8 +155,6 @@ test("RENDER — quote provenance tolerates null and non-object inputs", () => {
 test("RENDER — related records reject malformed authors, works and mismatched IDs", () => {
   const previousGraph = DataHub.getGraph;
   const previousMetadata = DataHub.getMetadata;
-  const previousGlobalIndex = STATE.GLOBAL_INDEX;
-  const previousGlobalRecords = STATE.GLOBAL_RECORDS;
   const current = { id: "render-current-item", _group: "tinh-hoa" };
 
   try {
@@ -185,10 +183,10 @@ test("RENDER — related records reject malformed authors, works and mismatched 
     assert.deepEqual(findRelatedWorks(current, 0), []);
     assert.deepEqual(findRelatedWorks(null), []);
     assert.deepEqual(findRelatedAuthors({ id: 42 }), []);
+    assert.equal(findEncyclopediaItem(current.id, "ky-tai"), null);
+    assert.deepEqual(findEncyclopediaItem(current.id, "tinh-hoa"), { id: current.id });
   } finally {
     DataHub.getGraph = previousGraph;
     DataHub.getMetadata = previousMetadata;
-    STATE.GLOBAL_INDEX = previousGlobalIndex;
-    STATE.GLOBAL_RECORDS = previousGlobalRecords;
   }
 });
