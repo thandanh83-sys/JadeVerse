@@ -1076,37 +1076,62 @@ export function appendRelatedSection(container, item, group, detail = null) {
 // =====================================================================
 
 export function renderPagination(totalPages, containerId = 'pagination-container', pageType = 'heritage') {
-    const pagContainer = document.getElementById(containerId);
+    const targets = {
+        heritage: 'pagination-container',
+        encyclopedia: 'encyclopedia-pagination'
+    };
+    const safePageType = Object.prototype.hasOwnProperty.call(targets, pageType)
+        ? pageType
+        : 'heritage';
+    const safeContainerId = targets[safePageType];
+    const pagContainer = document.getElementById(safeContainerId);
     if (!pagContainer) return;
-    if (totalPages <= 1) { pagContainer.innerHTML = ''; return; }
 
-    const page = pageType === 'encyclopedia' ? STATE.currentEncyPage : STATE.currentPage;
-    let html = `<button class="page-btn arrow-btn" onclick="window.changePage(${page - 1}, '${containerId}', '${pageType}')" ${page === 1 ? 'disabled' : ''}>←</button>`;
+    const pageCount = Number.isFinite(totalPages)
+        ? Math.max(0, Math.min(5000, Math.floor(totalPages)))
+        : 0;
+    if (pageCount <= 1) {
+        pagContainer.replaceChildren();
+        return;
+    }
 
-    for (let i = 1; i <= totalPages; i++) {
-        if (i === 1 || i === totalPages || (i >= page - 1 && i <= page + 1)) {
-            html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="window.changePage(${i}, '${containerId}', '${pageType}')">${i}</button>`;
+    const requestedPage = safePageType === 'encyclopedia'
+        ? STATE.currentEncyPage
+        : STATE.currentPage;
+    const page = Number.isSafeInteger(requestedPage)
+        ? Math.max(1, Math.min(pageCount, requestedPage))
+        : 1;
+    if (safePageType === 'encyclopedia') STATE.currentEncyPage = page;
+    else STATE.currentPage = page;
+
+    let html = `<button class="page-btn arrow-btn" onclick="window.changePage(${page - 1}, '${safeContainerId}', '${safePageType}')" ${page === 1 ? 'disabled' : ''}>←</button>`;
+
+    for (let i = 1; i <= pageCount; i++) {
+        if (i === 1 || i === pageCount || (i >= page - 1 && i <= page + 1)) {
+            html += `<button class="page-btn ${i === page ? 'active' : ''}" onclick="window.changePage(${i}, '${safeContainerId}', '${safePageType}')">${i}</button>`;
         } else if (i === page - 2 || i === page + 2) {
             html += `<span class="page-ellipsis">...</span>`;
         }
     }
 
-    html += `<button class="page-btn arrow-btn" onclick="window.changePage(${page + 1}, '${containerId}', '${pageType}')" ${page === totalPages ? 'disabled' : ''}>→</button>`;
+    html += `<button class="page-btn arrow-btn" onclick="window.changePage(${page + 1}, '${safeContainerId}', '${safePageType}')" ${page === pageCount ? 'disabled' : ''}>→</button>`;
     pagContainer.innerHTML = html;
 }
 
 export function changePage(page, containerId = 'pagination-container', pageType = 'heritage') {
+    const requestedPage = Number(page);
+    if (!Number.isSafeInteger(requestedPage) || requestedPage < 1) return;
+
     if (pageType === 'encyclopedia') {
-        STATE.currentEncyPage = page;
+        STATE.currentEncyPage = requestedPage;
         renderEncyclopediaList(STATE.currentEncyDataForRender, false);
         document.getElementById('encyclopedia-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-        STATE.currentPage = page;
+    } else if (pageType === 'heritage') {
+        STATE.currentPage = requestedPage;
         renderHeritage();
         document.getElementById('search-input')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 }
-
 // =====================================================================
 // MODULE 8: COPY SECTION HANDLER
 // =====================================================================
