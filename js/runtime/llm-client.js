@@ -76,8 +76,13 @@ export class MocAI {
             ));
         }
 
-        let finalInstruction = String(instruction ?? '').trim();
-        let onToken = typeof onTokenOrContext === 'function' ? onTokenOrContext : legacyOnToken;
+        if (typeof instruction !== 'string') {
+            return Promise.reject(new TypeError('Yêu cầu của Mộc phải là văn bản.'));
+        }
+        let finalInstruction = instruction.trim();
+        let onToken = typeof onTokenOrContext === 'function'
+            ? onTokenOrContext
+            : typeof legacyOnToken === 'function' ? legacyOnToken : undefined;
 
         if (typeof onTokenOrContext === 'string' && onTokenOrContext.trim()) {
             finalInstruction += '\n\nDỮ LIỆU THAM CHIẾU:\n' + onTokenOrContext.trim();
@@ -119,9 +124,22 @@ export class MocAI {
     }
 
     _handleMessage(message) {
-        const { id, type, payload = {} } = message || {};
+        if (!message || typeof message !== 'object' || Array.isArray(message) ||
+            !Number.isSafeInteger(message.id)) return;
+
+        const { id, type } = message;
         const pending = this._pending.get(id);
         if (!pending) return;
+
+        const payload = message.payload;
+        const rejectProtocol = messageText => {
+            this._pending.delete(id);
+            pending.reject(Object.assign(new Error(messageText), { code: 'MOC_PROTOCOL_ERROR' }));
+        };
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+            rejectProtocol('Mộc Worker returned an invalid protocol payload.');
+            return;
+        }
 
         if (type === 'progress') {
             try {
@@ -133,8 +151,12 @@ export class MocAI {
         }
 
         if (type === 'token') {
+            if (typeof payload.piece !== 'string') {
+                rejectProtocol('Mộc Worker returned an invalid token event.');
+                return;
+            }
             try {
-                pending.onToken?.(payload.piece || '');
+                pending.onToken?.(payload.piece);
             } catch (error) {
                 // UI callback failures must not cancel the in-flight Worker
                 // generation or release the shared queue while the model is busy.
@@ -147,11 +169,26 @@ export class MocAI {
         if (type === 'ready') {
             pending.resolve(true);
         } else if (type === 'done') {
-            pending.resolve(typeof payload.text === 'string' ? payload.text : '');
+            if (typeof payload.text !== 'string') {
+                pending.reject(Object.assign(
+                    new Error('Mộc Worker returned an invalid completion event.'),
+                    { code: 'MOC_PROTOCOL_ERROR' }
+                ));
+                return;
+            }
+            pending.resolve(payload.text);
         } else if (type === 'error') {
+            const messageText = typeof payload.message === 'string' && payload.message.trim()
+                ? payload.message
+                : 'Mộc gặp lỗi khi xử lý.';
+            const code = typeof payload.code === 'string' && payload.code.trim()
+                ? payload.code
+                : 'MOC_RUNTIME_ERROR';
+            pending.reject(Object.assign(new Error(messageText), { code }));
+        } else {
             pending.reject(Object.assign(
-                new Error(payload.message || 'Mộc gặp lỗi khi xử lý.'),
-                { code: payload.code || 'MOC_RUNTIME_ERROR' }
+                new Error('Mộc Worker returned an unsupported protocol message.'),
+                { code: 'MOC_PROTOCOL_ERROR' }
             ));
         }
     }

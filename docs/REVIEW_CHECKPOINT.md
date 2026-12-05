@@ -865,3 +865,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Regression tests: invalid store configuration, malformed records, invalid search limits, and retention/character caps were added to `tests/assistant-runtime.test.mjs`. The existing native-runtime workflow already runs this test file.
 - Direct-to-main implementation commit: `5794608e4d4dc6f4975915bcbef3a80a42ba57d2`.
 - Final verification for that commit: Validate Data `47511641310` — success; Validate Văn Hiến native runtime `47511641330` — success; Deploy to GitHub Pages `47511641323` — success. The assistant memory regression suite passed in the native-runtime workflow.
+
+
+## Batch 6 — Browser Mộc client protocol validation
+
+- Review base: `main` at `88c757e7a2561f5bd26b54cb18b685ee3765f874`; Batch 5 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/runtime/llm-client.js`, complete `js/runtime/llm.worker.js`, and complete `tests/moc-browser-runtime.test.mjs`.
+- Confirmed defects: an unrecognized Worker response type removed its pending request without resolving or rejecting it, leaving the caller's promise pending indefinitely; null or malformed payloads could also throw during token handling. The public generation method additionally coerced arbitrary non-string inputs into strings.
+- Repair: validate Worker message envelopes and payload shapes; reject malformed token/completion events and unsupported response types with `MOC_PROTOCOL_ERROR`; accept only string generation instructions; preserve the existing legacy string-context calling convention.
+- Regression coverage: tests exercise null token payloads, unknown protocol events, malformed completion text, and non-string generation input.
+- Implementation and tests are committed directly to `main`; CI verification is pending.

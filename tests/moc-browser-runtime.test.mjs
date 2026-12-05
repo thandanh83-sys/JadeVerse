@@ -197,3 +197,36 @@ test("Mộc Worker returns protocol errors for missing or null generation payloa
   ]);
 });
 
+
+
+test("Mộc rejects malformed Worker protocol messages instead of leaving requests pending", async () => {
+  FakeWorker.instances = [];
+  const moc = new MocAI({ WorkerClass: FakeWorker });
+  await moc.init();
+  const worker = FakeWorker.instances[0];
+
+  const malformedPayload = moc._request("generate", {});
+  const malformedId = worker.messages.at(-1).id;
+  moc._handleMessage({ id: malformedId, type: "token", payload: null });
+  await assert.rejects(malformedPayload, { code: "MOC_PROTOCOL_ERROR" });
+
+  const unknownMessage = moc._request("generate", {});
+  const unknownId = worker.messages.at(-1).id;
+  moc._handleMessage({ id: unknownId, type: "unexpected", payload: {} });
+  await assert.rejects(unknownMessage, { code: "MOC_PROTOCOL_ERROR" });
+
+  const malformedCompletion = moc._request("generate", {});
+  const completionId = worker.messages.at(-1).id;
+  moc._handleMessage({ id: completionId, type: "done", payload: { text: 42 } });
+  await assert.rejects(malformedCompletion, { code: "MOC_PROTOCOL_ERROR" });
+  moc.dispose();
+});
+
+test("Mộc requires a string instruction instead of coercing arbitrary values", async () => {
+  FakeWorker.instances = [];
+  const moc = new MocAI({ WorkerClass: FakeWorker });
+  await moc.init();
+  await assert.rejects(moc.generate({ prompt: "không hợp lệ" }), /phải là văn bản/);
+  assert.equal(FakeWorker.instances[0].messages.filter(item => item.type === "generate").length, 0);
+  moc.dispose();
+});
