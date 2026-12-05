@@ -90,7 +90,7 @@ function expandSmartAbbreviations(text) {
         'ntn': 'nhu the nao', 'mn': 'moi nguoi', 'bt': 'biet',
         'pt': 'phan tich', 'ss': 'so sanh', 'nd': 'noi dung', 'nt': 'nghe thuat',
         'tk': 'truyen kieu', 'tt': 'tay tien', 'cp': 'chi pheo', 'lh': 'lao hac',
-        'dq': 'dong chi', 'tcs': 'tuay but song huong', 'sh': 'song huong'
+        'dq': 'dong chi', 'tcs': 'tuy but song huong', 'sh': 'song huong'
     };
     return text.split(/\s+/).map(word => SHORTCUT_MAP[word] || word).join(' ');
 }
