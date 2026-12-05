@@ -10,6 +10,7 @@ import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
 import { DialogueEngine } from "../js/ai/dialogue-engine.js";
 import { VDSearchEngine } from "../js/search.js";
 import { preprocessText, isStopword, filterStopwords, invalidateVocabulary, buildVocabulary } from "../js/ai/nlp-tools.js";
+import { removeAccents, escapeHTML, highlightText, formatContent, showConfirm, showAlert } from "../js/utils.js";
 import { MemoryEngine } from "../js/ai/memory-engine.js";
 import { SmartInputParser } from "../js/ai/smart-input-parser.js";
 import { APP_DATA, STATE } from "../js/config.js";
@@ -897,5 +898,55 @@ test("offline download does not mark dictionary data current when IndexedDB impo
   } finally {
     DictionaryDB.importData = previousImport;
     for (const name of names) restoreGlobal(name);
+  }
+});
+
+
+test("shared text utilities handle falsy and malformed values without throwing", () => {
+  assert.equal(removeAccents(null), "");
+  assert.equal(removeAccents(0), "0");
+  assert.equal(removeAccents(false), "false");
+  assert.equal(removeAccents({ value: "Đặng" }), "[object Object]");
+
+  assert.equal(escapeHTML(null), "");
+  assert.equal(escapeHTML(0), "0");
+  assert.equal(escapeHTML(false), "false");
+  assert.equal(escapeHTML('<img src=x onerror="alert(1)">'), '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+
+  assert.equal(highlightText("<img>", "img"), "&lt;img&gt;");
+  assert.equal(highlightText("Văn học", [null, {}, " ", "học"]), "Văn <mark>học</mark>");
+  assert.equal(highlightText("Văn học", null), "Văn học");
+  assert.equal(formatContent(null), "");
+  assert.equal(formatContent({ html: "<b>không hợp lệ</b>" }), "");
+});
+
+test("custom modal helpers fall back safely when dialog markup is incomplete", async () => {
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  const calls = [];
+  globalThis.document = {
+    getElementById(id) {
+      return id === "custom-modal-overlay" ? {
+        showModal() { throw new Error("Incomplete modal should not open"); }
+      } : null;
+    }
+  };
+  globalThis.window = {
+    confirm(message) { calls.push(["confirm", message]); return true; },
+    alert(message) { calls.push(["alert", message]); }
+  };
+
+  try {
+    assert.equal(await showConfirm("Xác nhận thử", "Tiêu đề"), true);
+    await showAlert("Thông báo thử", "Tiêu đề");
+    assert.deepEqual(calls, [
+      ["confirm", "Xác nhận thử"],
+      ["alert", "Thông báo thử"]
+    ]);
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
   }
 });
