@@ -568,7 +568,7 @@
     "id": "co-to",
     "title": "Cô Tô",
     "author": "Nguyễn Tuân",
-    "desc": "Tùy bút miêu tả vẻ đẹp biển đảo Cô Tô và nhịp sống lao động của người dân sau cơn bão.",
+    "desc": "Ký về vẻ đẹp biển đảo Cô Tô và nhịp sống lao động của người dân trên đảo.",
     "loai_hinh": "ky-khao-cuu",
     "the_loai": [
       "Ký",
@@ -580,9 +580,10 @@
       "văn hóa"
     ],
     "sourceReferences": [
-      "https://trithuc.itrithuc.vn/index.php?com=articles&fun=print&id=54231&language=vi"
+      "https://trithuc.itrithuc.vn/index.php?com=articles&fun=print&id=54231&language=vi",
+      "https://baotangvanhoc.vn/hien-vat-hinh-anh/hien-vat-len-tieng/ba-toong-xe-dich-cua-nha-van-nguyen-tuan-2/"
     ],
-    "era": "VĂN HỌC VIỆT NAM HIỆN ĐẠI (THẾ KỶ XX)"
+    "era": "1965"
   },
   {
     "id": "de-men-phieu-luu-ky",
@@ -832,14 +833,14 @@
       "trữ tình"
     ],
     "tags": [
-      "gia đình",
-      "chiến tranh",
-      "cách mạng",
-      "tình yêu",
-      "nông thôn"
+      "làng quê",
+      "tình yêu làng",
+      "kháng chiến chống Pháp",
+      "người nông dân"
     ],
     "sourceReferences": [
-      "https://libol.hnue.edu.vn/Results.aspx?f=tacgia&v=Kim+L%C3%A2n+"
+      "https://libol.hnue.edu.vn/Results.aspx?f=tacgia&v=Kim+L%C3%A2n+",
+      "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-van-kim-lan-1921-2007/"
     ]
   },
   {
@@ -1116,22 +1117,23 @@
     "the_loai": [
       "Thơ trữ tình"
     ],
-    "era": "1950",
+    "era": "1939",
     "script": "Quốc ngữ",
     "cam_xuc": [
       "hoài niệm",
-      "trữ tình"
+      "da diết",
+      "khắc khoải"
     ],
     "tags": [
-      "gia đình",
-      "chiến tranh",
-      "thiên nhiên",
+      "quê hương",
+      "nông thôn",
+      "người lao động",
       "cách mạng",
-      "nông thôn"
+      "tự do"
     ],
     "sourceReferences": [
-      "https://thxuanhong.olm.vn/index.php/thu-vien-so/doc-sach/sach.4503063716.4503063716",
-      "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/589669"
+      "https://sachgiaokhoa112.com/storage/images/sach_giao_khoa/lop_11/lop_11_nha_xuat_ban_giao_duc/ngu_van_11_tap_2_nang_cao.pdf#page=90",
+      "https://thcsnguyenthuonghien.olm.vn/index.php/chu-de/nho-dong-phan-1-3686009813"
     ]
   },
   {
@@ -2022,7 +2024,7 @@
     "the_loai": [
       "Tiểu thuyết"
     ],
-    "era": "1939",
+    "era": "1937–1939",
     "script": "Quốc ngữ",
     "tags": [
       "xã hội",
@@ -2031,8 +2033,9 @@
       "phụ nữ"
     ],
     "sourceReferences": [
-      "https://nxbvanhoc.com.vn/tat-den",
-      "https://lib.qnu.edu.vn/TraCuuTaiLieuTruyenThong2KetQuaTimKiem.aspx?Author=Ng%C3%B4+T%E1%BA%A5t+T%E1%BB%91"
+      "https://www.voer.edu.vn/public/m/ngo-tat-to/d57347e5",
+      "https://vi.wikisource.org/wiki/M%E1%BB%A5c_l%E1%BB%A5c%3ATat_den.pdf",
+      "https://lib.hpu.edu.vn/items/f2e1ba60-6c5a-4e2c-9a16-96ee4e86b169"
     ]
   },
   {
@@ -2217,12 +2220,12 @@
     "id": "vo-nhat",
     "title": "Vợ Nhặt",
     "author": "Kim Lân",
-    "desc": "Khát vọng sống và tình người trong nạn đói năm 1945.",
+    "desc": "Truyện ngắn về tình người và khát vọng sống của người lao động trong nạn đói năm 1945.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
       "Truyện ngắn"
     ],
-    "era": "1954",
+    "era": "1954 (viết lại; in trong tập Con chó xấu xí năm 1962)",
     "script": "Quốc ngữ",
     "cam_xuc": [
       "nhiệt huyết",
@@ -2233,9 +2236,11 @@
       "gia đình"
     ],
     "sourceReferences": [
-      "https://nxbhcm.com.vn/83/vo-nhat-tai-ban-4421",
-      "https://nxbvanhoc.com.vn/vo-nhat"
-    ]
+      "https://khcb.tnus.edu.vn/chi-tiet/723-VO-NHAT-VA-CAC-DE-ON-LUYEN",
+      "https://vnexpress.net/tinh-huong-nhat-vo-nam-trong-sang-tac-cua-ai-3693543-p2.html",
+      "https://opac.hnue.edu.vn/Detail.aspx?f=tacgia&id=355&pIdx=1&v=Kim+L%C3%A2n&vt=grid"
+    ],
+    "publicationDate": "1962"
   },
   {
     "id": "ong-gia-va-bien-ca",
