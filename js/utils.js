@@ -31,8 +31,8 @@ export function debounce(func, wait) {
  * 2. Xóa dấu tiếng Việt (VD: "Nguyễn Du" -> "Nguyen Du")
  */
 export function removeAccents(str) {
-    if (!str) return '';
-    return str.normalize('NFD')
+    return String(str ?? '')
+        .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd')
         .replace(/Đ/g, 'D');
@@ -84,7 +84,7 @@ export function getRecordTitleAlias(item, group) {
  * 7. Mã hóa HTML (Chống XSS)
  */
 export function escapeHTML(str) {
-    if (!str) return '';
+    if (str === null || str === undefined) return '';
     return String(str).replace(/[&<>'"]/g, tag => ({ 
         '&': '&amp;', 
         '<': '&lt;', 
@@ -99,12 +99,17 @@ export function escapeHTML(str) {
  * [FIX] Sử dụng Regex word boundary để không bắt nhầm chữ "ai" trong "mai", "hai"
  */
 export function highlightText(text, tokens) {
-    if (!text || !tokens?.length) return escapeHTML(text);
-    
+    const sourceText = String(text ?? '');
+    const sourceTokens = Array.isArray(tokens)
+        ? tokens.filter(token => typeof token === 'string' && token.trim())
+        : [];
+    if (!sourceText || sourceTokens.length === 0) return escapeHTML(sourceText);
+
     // Lọc bỏ các token quá ngắn (1-2 ký tự) nếu nó dễ gây nhiễu (như "ai", "và")
-    const safeTokens = tokens.filter(t => t.length > 1 || t === 'ai'); 
-    
-    let result = escapeHTML(text);
+    const safeTokens = [...new Set(sourceTokens.map(token => token.trim()))]
+        .filter(token => token.length > 1 || token.toLocaleLowerCase('vi') === 'ai');
+
+    let result = escapeHTML(sourceText);
     
     safeTokens.forEach(token => {
         const escapedToken = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -120,7 +125,7 @@ export function highlightText(text, tokens) {
  * 9. Định dạng lại nội dung HTML (Thêm khoảng trống cho dễ đọc)
  */
 export function formatContent(html) {
-    if (!html) return '';
+    if (typeof html !== 'string' || !html) return '';
     let formatted = html.replace(/([IVX]+\.)\s/g, '<br><br><strong style="color:var(--accent-text);">$1</strong> ');
     formatted = formatted.replace(/^<strong>(.*?)<\/strong>/, '$1');
     formatted = formatted.replace(/^<b>(.*?)<\/b>/, '$1');
@@ -143,10 +148,13 @@ export function showConfirm(message, title = 'Xác nhận') {
         const btnCancel = document.getElementById('custom-modal-cancel');
         const btnConfirm = document.getElementById('custom-modal-confirm');
 
-        if (!dialog) return resolve(window.confirm(message));
+        if (!dialog || !titleEl || !msgEl || !btnCancel || !btnConfirm
+            || typeof dialog.showModal !== 'function') {
+            return resolve(typeof window?.confirm === 'function' ? window.confirm(String(message ?? '')) : false);
+        }
 
-        titleEl.textContent = title;
-        msgEl.textContent = message;
+        titleEl.textContent = String(title ?? '');
+        msgEl.textContent = String(message ?? '');
         btnCancel.style.display = 'block';
         btnConfirm.textContent = 'Đồng ý'; 
         
@@ -178,10 +186,14 @@ export function showAlert(message, title = 'Thông báo', autoCloseMs = 0) {
         const btnCancel = document.getElementById('custom-modal-cancel');
         const btnConfirm = document.getElementById('custom-modal-confirm');
 
-        if (!dialog) return resolve(window.alert(message));
+        if (!dialog || !titleEl || !msgEl || !btnCancel || !btnConfirm
+            || typeof dialog.showModal !== 'function') {
+            if (typeof window?.alert === 'function') window.alert(String(message ?? ''));
+            return resolve();
+        }
 
-        titleEl.textContent = title;
-        msgEl.textContent = message;
+        titleEl.textContent = String(title ?? '');
+        msgEl.textContent = String(message ?? '');
         btnCancel.style.display = 'none';
         btnConfirm.textContent = 'Đóng';
         
