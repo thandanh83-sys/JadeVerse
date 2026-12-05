@@ -244,7 +244,12 @@ async function runMultiPerspectivePipeline(parsedInput) {
     // Lưu ý: Labels đã đổi từ "Vẻ đẹp Tán thưởng" / "Góc nhìn Phản biện"
     // sang "Khúc Tán Thưởng" / "Lời Gợi Mở".
     // -----------------------------------------------------------------
-    let report = `Dựa trên tri thức về <b>"${escapeHTML(work.title)}"</b> của ${escapeHTML(work.author)}, `
+    const workAttribution = work.authorshipStatus === 'unverified'
+        ? `Bản ghi "<b>${escapeHTML(work.title)}</b>" hiện gắn với tên "${escapeHTML(work.author || 'chưa rõ tác giả')}", nhưng quy thuộc tác giả chưa được xác minh.`
+        : work.recordType === 'collection'
+            ? `Bản ghi nhóm chủ đề "<b>${escapeHTML(work.title)}</b>" trong kho dữ liệu.`
+            : `Dựa trên tri thức về <b>"${escapeHTML(work.title)}"</b> của ${escapeHTML(work.author || 'tác giả chưa rõ')}`;
+    let report = `${workAttribution}, `
         + `${Identity.pronouns.self} xin dâng lên ${Identity.pronouns.user} vài góc nhìn:\n\n`;
 
     // 4.5.1. Phân tích thi pháp
