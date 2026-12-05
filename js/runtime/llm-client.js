@@ -1,6 +1,5 @@
 /**
- * Cầu nối giao tiếp với Mộc Worker.
- * Đảm bảo chỉ có 1 Worker duy nhất chạy ngầm để tiết kiệm RAM.
+ * Cầu nối giao tiếp với Mộc Worker (Tích hợp Heartbeat)
  */
 export class MocAI {
     constructor() {
@@ -9,13 +8,13 @@ export class MocAI {
         this._nextId = 1;
         this._pending = new Map();
         this._initPromise = null;
+        this._heartbeatInterval = null;
     }
 
     init(onProgress) {
         if (this.ready) return Promise.resolve(true);
         if (this._initPromise) return this._initPromise;
 
-        // Khởi tạo Worker
         this.worker = new Worker(new URL('./llm.worker.js', import.meta.url), {
             type: 'module',
             name: 'moc-worker'
@@ -27,6 +26,7 @@ export class MocAI {
         this._initPromise = this._request('init', {}, { onProgress })
             .then(() => {
                 this.ready = true;
+                this._startHeartbeat(); // Bắt đầu nhịp tim
                 return true;
             })
             .finally(() => {
@@ -36,14 +36,18 @@ export class MocAI {
         return this._initPromise;
     }
 
-    /**
-     * Gửi câu lệnh cho Mộc và nhận chữ (streaming)
-     * @param {string} instruction - Câu lệnh (đã bao gồm dữ liệu RAG)
-     * @param {function} onToken - Hàm callback nhận từng chữ
-     */
+    _startHeartbeat() {
+        if (this._heartbeatInterval) clearInterval(this._heartbeatInterval);
+        // Gửi tín hiệu mỗi 20s để giữ Worker không bị kill
+        this._heartbeatInterval = setInterval(() => {
+            if (this.worker && this.ready) {
+                this.worker.postMessage({ type: 'keep-alive' });
+            }
+        }, 20000);
+    }
+
     generate(instruction, onToken) {
         if (!this.ready) return Promise.reject(new Error('Mộc chưa sẵn sàng.'));
-        
         return this._request('generate', { instruction }, { onToken });
     }
 
@@ -57,6 +61,9 @@ export class MocAI {
 
     _handleMessage(msg) {
         const { id, type, payload } = msg;
+        
+        if (type === 'pong') return; // Bỏ qua phản hồi nhịp tim
+
         const pending = this._pending.get(id);
         if (!pending) return;
 
@@ -77,7 +84,6 @@ export class MocAI {
     }
 }
 
-// Biến toàn cục (Singleton) để không tạo nhiều Worker
 let sharedMocInstance = null;
 export function getSharedMocAI() {
     if (!sharedMocInstance) sharedMocInstance = new MocAI();
