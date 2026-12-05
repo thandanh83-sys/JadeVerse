@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { APP_DATA, STATE } from "../js/config.js";
 import { KnowledgeAgent } from "../js/ai/agents/knowledge.js";
 import { LiteratureAgent } from "../js/ai/agents/literature.js";
+import { HistoryAgent } from "../js/ai/agents/history.js";
+import { ComparisonAgent } from "../js/ai/agents/comparison.js";
 import { DataHub } from "../js/network/data-hub.js";
 
 const unverifiedWork = {
@@ -77,4 +79,32 @@ test("LITERATURE — genre definitions disclose their verification status", asyn
   } finally {
     APP_DATA.THE_LOAI_DATA = previous;
   }
+});
+
+test("HISTORY — an unverified work is not counted as a confirmed work for its era", async () => {
+  const previous = APP_DATA.WORKS_DATA;
+  APP_DATA.WORKS_DATA = [unverifiedWork];
+  try {
+    const result = await HistoryAgent.findWorksByEra("1960");
+    assert.match(result.answer, /chưa đủ căn cứ xác nhận/);
+    assert.equal(result.meta[0].authorshipStatus, "unverified");
+  } finally {
+    APP_DATA.WORKS_DATA = previous;
+  }
+});
+
+test("COMPARISON — author/work relationship is qualified when attribution is unverified", () => {
+  const author = {
+    id: "author-to-huu",
+    title: "Chân Dung Tác Giả: Tố Hữu",
+    nationality: "Việt Nam"
+  };
+  const result = ComparisonAgent._buildComparison(
+    { record: author, group: "ky-tai" },
+    { record: unverifiedWork, group: "tinh-hoa" },
+    "Tố Hữu",
+    "Tuổi thơ thơ"
+  );
+  assert.match(result.answer, /chưa được xác minh/);
+  assert.doesNotMatch(result.answer, /là tác giả của tác phẩm/);
 });
