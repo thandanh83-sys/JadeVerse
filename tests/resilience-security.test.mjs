@@ -748,3 +748,10 @@ test("main entry point escapes splash quotes and normalizes loaded JSON payloads
   assert.match(main, /const asObject = value =>/);
   assert.match(main, /catch \(backgroundError\)/);
 });
+
+
+test("main poetry report escapes classifier metadata derived from input analysis", async () => {
+  const main = await readFile(new URL("../js/main.js", import.meta.url), "utf8");
+  assert.ok(main.includes("${escapeHTML(report.form.form)}"));
+  assert.ok(main.includes("${escapeHTML(report.form.note)}"));
+});
