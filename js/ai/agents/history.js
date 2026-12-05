@@ -117,7 +117,8 @@ export const HistoryAgent = {
         // Bổ sung tác giả có tác phẩm thuộc thời kỳ này, nhưng luôn resolve ID
         // từ danh mục thật; tuyệt đối không tự dựng slug/ID từ tên tác giả.
         (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).forEach(work => {
-            if (!work?.era || !normalizeRouteText(work.era).includes(normalizedQuery) || !work.author) return;
+            if (!work?.era || work.authorshipStatus === 'unverified'
+                || !normalizeRouteText(work.era).includes(normalizedQuery) || !work.author) return;
             const target = DataHub.resolveIdFromQuery(work.author);
             if (!target || target.group !== 'ky-tai') return;
             const authorMeta = DataHub.getMetadata(target.id);
