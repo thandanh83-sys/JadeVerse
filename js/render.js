@@ -45,6 +45,8 @@ import { sanitizeHTML } from './ai/html-sanitizer.js';
 
 const encodeInlineArg = value => encodeURIComponent(String(value ?? '')).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 
+let encyclopediaSearchSequence = 0;
+
 // =====================================================================
 // MODULE 1: LAZY LOAD (TỐI ƯU HIỆU NĂNG CUỘN)
 // =====================================================================
@@ -683,6 +685,8 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
 }
 
 export function renderEncyclopedia() {
+    // Invalidate a pending async search before rendering a selected category.
+    encyclopediaSearchSequence += 1;
     let data = [];
     if (STATE.currentEncyGroup === 'triet-thuyet') {
         data = (APP_DATA.THEORY_DATA || []).map(i => ({ ...i, _group: 'triet-thuyet' }));
@@ -697,7 +701,8 @@ export function renderEncyclopedia() {
     renderEncyclopediaList(data, false);
 }
 
-export function searchEncyclopedia() {
+export async function searchEncyclopedia() {
+    const requestSequence = ++encyclopediaSearchSequence;
     const input = document.getElementById('encyclopedia-search');
     if (!input) return;
     const kw = input.value.trim();
@@ -711,7 +716,29 @@ export function searchEncyclopedia() {
     }
     if (filterBar) filterBar.style.display = 'none';
 
-    if (!VDSearchEngine.getIndexStatus()) VDSearchEngine.buildIndexAsync();
+    try {
+        if (!VDSearchEngine.getIndexStatus()) {
+            await VDSearchEngine.buildIndexAsync();
+        }
+    } catch (error) {
+        if (requestSequence !== encyclopediaSearchSequence) return;
+        const errorContainer = document.getElementById('encyclopedia-container');
+        if (errorContainer) {
+            errorContainer.innerHTML = '<p style="text-align:center;padding:40px;color:var(--text-muted);">Chưa thể lập chỉ mục tìm kiếm. Hãy thử lại.</p>';
+            errorContainer.dataset.searchMode = 'true';
+        }
+        const countEl = document.getElementById('encyclopedia-count');
+        if (countEl) countEl.textContent = 'Chỉ mục tìm kiếm chưa sẵn sàng';
+        const pagEl = document.getElementById('encyclopedia-pagination');
+        if (pagEl) pagEl.replaceChildren();
+        return;
+    }
+
+    // A newer query or category navigation may have superseded this request
+    // while the index was being built.
+    if (requestSequence !== encyclopediaSearchSequence) return;
+    const currentInput = document.getElementById('encyclopedia-search');
+    if (!currentInput || currentInput.value.trim() !== kw) return;
 
     const results = VDSearchEngine.search(kw);
     if (!results.length) {
