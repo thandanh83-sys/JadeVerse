@@ -985,3 +985,21 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Initial implementation commit: `1beba0524c7160ec7ebeb6d3842f023884db85c6`. Its first native-runtime workflow failed at the JavaScript syntax check because the inserted template literal was over-escaped.
 - Follow-up correction: replace the escaped template literal with ordinary string concatenation in the rhyme detail field. Corrected commit: `3b3b6f8b8dee6a6c0469873c713cb76c85b53501`.
 - Final verification for corrected commit `3b3b6f8b8dee6a6c0469873c713cb76c85b53501`: Validate Data `47513414522` — success; Validate Văn Hiến native runtime `47513414513` — success; Deploy to GitHub Pages `47513414535` — success; Auto Update Manifests `47513414501` — success. The updated LiteraryEngine test suite passed.
+
+## Batch 16 — Khôi phục trạng thái đóng modal và DOM contract (2026-12-05)
+
+**Base commit:** `4940443e35968e56b711d23741c5bac3c50ddfe1`
+
+**Phạm vi đã sửa**
+- `index.html`: gắn ID `fate-close-btn` đúng với listener hiện có; bỏ inline handler trùng và dùng nút type=button có nhãn truy cập.
+- `css/reader.css`: lớp phủ Bói Thơ mặc định `display:none` và `pointer-events:none`; chỉ nhận tương tác khi có class `.show`.
+- `js/main.js`: đồng bộ selector cài đặt với `#settings-modal`; truy vấn mạng lưới bằng class `.network-nodes` đang tồn tại trong HTML.
+- `tests/ui-contract.test.mjs`: thêm kiểm thử hồi quy cho lớp phủ, cài đặt và trạng thái mạng.
+
+**Lý do ưu tiên:** lớp phủ trong suốt mặc định đang có thể chặn thao tác trên toàn trang; selector cài đặt và mạng lưới không khớp HTML nên các chức năng tương ứng không chạy.
+
+**Kiểm tra trước khi ghi commit:** xác nhận các đoạn thay thế tồn tại duy nhất; xác nhận HTML/CSS/JavaScript sau sửa cùng dùng một hợp đồng DOM. GitHub Actions sẽ được kiểm tra trên commit sau khi cập nhật main.
+
+**Còn lại trong nhóm giao diện:** khôi phục ô tìm kiếm, bộ lọc và phân trang của Văn Hiến/Bách Khoa; nối nút Thi Pháp với pipeline; hoàn thiện điều khiển tải offline và update banner. Chưa sửa các phần này trong batch 16.
+
+**Dữ liệu:** đã kiểm kê 218 file trong `data/`; chưa đọc nội dung và chưa sửa file dữ liệu. Nội dung data vẫn để giai đoạn cuối.

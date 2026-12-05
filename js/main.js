@@ -759,7 +759,7 @@ window.triggerSmartSearch = (inputId, containerId, filterBarId, paginationId) =>
 // 9. MẠNG LƯỚI TRI THỨC (NETWORK STATUS)
 // =====================================================================
 function refreshNetworkStatus() {
-    const nodesEl = document.getElementById('network-nodes');
+    const nodesEl = document.querySelector('.network-nodes');
     if (!nodesEl) return;
     const nodes = [
         { label: 'Triết Thuyết', records: APP_DATA.THEORY_DATA },
@@ -1035,7 +1035,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     // 11.7. Settings Dialog
-    const settingsDialog = document.getElementById('settings-dialog');
+    const settingsDialog = document.getElementById('settings-modal');
     const btnOpenSettings = document.getElementById('btn-open-settings');
     const btnCloseSettings = document.getElementById('btn-close-settings');
 
