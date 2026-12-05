@@ -15,6 +15,7 @@ import { MasterAI } from "../js/ai/master.js";
 import { AgentMap, AgentRegistry } from "../js/ai/agents/index.js";
 import { OutputAI } from "../js/ai/output-ai.js";
 import { Identity } from "../js/ai/identity.js";
+import { resolveEncyclopediaTarget, getRecordsForGroup, getTheorySectionHeading, gotoEncyclopediaById } from "../js/router.js";
 import { renderContemplativeQuestions } from "../js/render.js";
 
 test("HTML sanitizer escapes markup when no browser DOM is available", () => {
@@ -511,5 +512,59 @@ test("OutputAI escapes mutable identity strings in fallback render states", () =
     Identity.pronouns.self = previous.self;
     Identity.pronouns.user = previous.user;
     Identity.philosophy.humility = previous.humility;
+  }
+});
+
+
+test("router skips malformed global records and resolves only valid encyclopedia data", () => {
+  const previous = STATE.GLOBAL_RECORDS;
+  const author = {
+    id: "tac-gia-nguyen-du-review",
+    title: "Chân Dung Tác Giả: Nguyễn Du"
+  };
+  STATE.GLOBAL_RECORDS = [
+    null,
+    { id: "bad-no-data", group: "ky-tai", data: null },
+    { id: "bad-data-array", group: "ky-tai", data: [] },
+    { id: "bad-id", group: "ky-tai", data: author },
+    { id: author.id, group: "ky-tai", data: author }
+  ];
+  try {
+    const resolved = resolveEncyclopediaTarget({ group: "ky-tai", title: "Nguyễn Du" });
+    assert.equal(resolved.ok, true);
+    assert.equal(resolved.record.id, author.id);
+    assert.deepEqual(getRecordsForGroup("ky-tai"), [author]);
+    assert.deepEqual(getRecordsForGroup({ group: "ky-tai" }), []);
+  } finally {
+    STATE.GLOBAL_RECORDS = previous;
+  }
+});
+
+test("router handles missing global records and malformed theory content", () => {
+  const previous = STATE.GLOBAL_RECORDS;
+  STATE.GLOBAL_RECORDS = null;
+  try {
+    assert.deepEqual(resolveEncyclopediaTarget("Nguyễn Du"), { ok: false, reason: "not-ready" });
+    assert.deepEqual(getRecordsForGroup("ky-tai"), []);
+    assert.equal(getTheorySectionHeading({
+      id: "invalid-theory",
+      group: "triet-thuyet",
+      data: { content: { html: "<h2>1.1. Không hợp lệ</h2>" } }
+    }, "1.1"), "");
+  } finally {
+    STATE.GLOBAL_RECORDS = previous;
+  }
+});
+
+test("router returns a structured failure for null navigation targets", async () => {
+  const previousDocument = globalThis.document;
+  globalThis.document = { getElementById() { return null; } };
+  try {
+    const result = await gotoEncyclopediaById(null);
+    assert.equal(result.ok, false);
+    assert.equal(typeof result.reason, "string");
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
   }
 });
