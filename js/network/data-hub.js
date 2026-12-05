@@ -28,32 +28,57 @@ import { normalizeRouteText } from '../utils.js';
  */
 const IDRouter = {
     getMetadata(id) {
-        if (!id) return null;
-        const record = STATE.GLOBAL_INDEX.get(id);
-        return record ? { id: record.id, group: record.group, data: record.data } : null;
+        if (typeof id !== 'string' || !id.trim()) return null;
+        const index = STATE.GLOBAL_INDEX instanceof Map ? STATE.GLOBAL_INDEX : null;
+        if (!index) return null;
+
+        const record = index.get(id);
+        if (!record || typeof record !== 'object' || Array.isArray(record)
+            || typeof record.id !== 'string' || !record.id.trim()
+            || !['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai'].includes(record.group)
+            || !record.data || typeof record.data !== 'object' || Array.isArray(record.data)) {
+            return null;
+        }
+        return { id: record.id, group: record.group, data: record.data };
     },
 
     resolveIdFromQuery(query) {
-        if (!query) return null;
-        
-        // Thử ID trực tiếp
-        if (STATE.GLOBAL_INDEX.has(query)) {
-            const record = STATE.GLOBAL_INDEX.get(query);
-            return { id: record.id, group: record.group };
+        if (typeof query !== 'string' || !query.trim()) return null;
+        const cleanQuery = query.trim();
+        const index = STATE.GLOBAL_INDEX instanceof Map ? STATE.GLOBAL_INDEX : null;
+
+        // Thử ID trực tiếp, nhưng chỉ nhận bản ghi có cấu trúc hợp lệ.
+        if (index?.has(cleanQuery)) {
+            const record = this.getMetadata(cleanQuery);
+            return record ? { id: record.id, group: record.group } : null;
         }
 
-        // Thử tìm theo tên
-        const normalizedQuery = normalizeRouteText(query);
-        for (const record of STATE.GLOBAL_RECORDS) {
-            const item = record.data;
-            const title = normalizeRouteText(item.title || item.name || '');
-            const alias = normalizeRouteText(item.title ? item.title.replace(/^Chân Dung Tác Giả:\s*/i, '') : '');
+        // Thử tìm theo tên trong các bản ghi hợp lệ.
+        const normalizedQuery = normalizeRouteText(cleanQuery);
+        if (!normalizedQuery || !Array.isArray(STATE.GLOBAL_RECORDS)) return null;
+
+        for (const entry of STATE.GLOBAL_RECORDS) {
+            if (!entry || typeof entry !== 'object' || Array.isArray(entry)
+                || typeof entry.id !== 'string' || !entry.id.trim()
+                || !['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai'].includes(entry.group)
+                || !entry.data || typeof entry.data !== 'object' || Array.isArray(entry.data)) {
+                continue;
+            }
+
+            const item = entry.data;
+            const primaryName = typeof item.title === 'string' && item.title.trim()
+                ? item.title
+                : (typeof item.name === 'string' ? item.name : '');
+            const title = normalizeRouteText(primaryName);
+            const alias = normalizeRouteText(primaryName.replace(/^Chân Dung Tác Giả:\s*/i, ''));
             const alternateNames = Array.isArray(item.aliases)
-                ? item.aliases.map(value => normalizeRouteText(value))
+                ? item.aliases
+                    .filter(value => typeof value === 'string' && value.trim())
+                    .map(value => normalizeRouteText(value))
                 : [];
-            
+
             if (title === normalizedQuery || alias === normalizedQuery || alternateNames.includes(normalizedQuery)) {
-                return { id: record.id, group: record.group };
+                return { id: entry.id, group: entry.group };
             }
         }
         return null;
@@ -196,45 +221,59 @@ const GraphEngine = {
 
         const edges = [];
         const item = meta.data;
+        const authors = Array.isArray(APP_DATA.AUTHOR_DATA)
+            ? APP_DATA.AUTHOR_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
+            : [];
+        const works = Array.isArray(APP_DATA.WORKS_DATA)
+            ? APP_DATA.WORKS_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
+            : [];
 
         if (meta.group === 'tinh-hoa') {
-            const authorName = (item.author || '').trim();
+            const authorName = typeof item.author === 'string' ? item.author.trim() : '';
             // Không tạo cạnh tác giả cho bản ghi có quy thuộc chưa xác minh.
             if (authorName && item.authorshipStatus !== 'unverified') {
-                const authorRecord = APP_DATA.AUTHOR_DATA.find(a => {
-                    const cleanTitle = a.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-                    return normalizeRouteText(cleanTitle) === normalizeRouteText(authorName);
+                const authorRecord = authors.find(record => {
+                    const title = typeof record.title === 'string' ? record.title : '';
+                    const cleanTitle = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
+                    return cleanTitle && normalizeRouteText(cleanTitle) === normalizeRouteText(authorName);
                 });
-                if (authorRecord) {
+                if (authorRecord && typeof authorRecord.id === 'string' && authorRecord.id.trim()) {
                     edges.push({ from: `work:${id}`, relation: 'written_by', to: `author:${authorRecord.id}`, source: 'local-data', confidence: 1.0 });
                 }
             }
-            const genres = Array.isArray(item.the_loai) ? item.the_loai : (item.the_loai ? [item.the_loai] : []);
-            genres.forEach(g => {
-                edges.push({ from: `work:${id}`, relation: 'has_genre', to: `genre:${normalizeRouteText(g)}`, source: 'local-data', confidence: 1.0 });
+
+            const genres = Array.isArray(item.the_loai)
+                ? item.the_loai.filter(value => typeof value === 'string' && value.trim())
+                : (typeof item.the_loai === 'string' && item.the_loai.trim() ? [item.the_loai.trim()] : []);
+            genres.forEach(genre => {
+                const normalized = normalizeRouteText(genre);
+                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_genre', to: `genre:${normalized}`, source: 'local-data', confidence: 1.0 });
             });
-            
-            // [MỚI] Liên kết theo Cảm xúc và Tags
-            if (Array.isArray(item.cam_xuc)) {
-                item.cam_xuc.forEach(m => {
-                    edges.push({ from: `work:${id}`, relation: 'has_mood', to: `mood:${normalizeRouteText(m)}`, source: 'local-data', confidence: 1.0 });
+
+            const moods = Array.isArray(item.cam_xuc) ? item.cam_xuc : [];
+            moods.filter(value => typeof value === 'string' && value.trim()).forEach(mood => {
+                const normalized = normalizeRouteText(mood);
+                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_mood', to: `mood:${normalized}`, source: 'local-data', confidence: 1.0 });
+            });
+            const tags = Array.isArray(item.tags) ? item.tags : [];
+            tags.filter(value => typeof value === 'string' && value.trim()).forEach(tag => {
+                const normalized = normalizeRouteText(tag);
+                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_tag', to: `tag:${normalized}`, source: 'local-data', confidence: 1.0 });
+            });
+        } else if (meta.group === 'ky-tai') {
+            const title = typeof item.title === 'string' ? item.title : '';
+            const authorName = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
+            if (authorName) {
+                const worksByAuthor = works.filter(work =>
+                    work.authorshipStatus !== 'unverified'
+                    && typeof work.author === 'string'
+                    && normalizeRouteText(work.author) === normalizeRouteText(authorName)
+                    && typeof work.id === 'string' && work.id.trim()
+                );
+                worksByAuthor.forEach(work => {
+                    edges.push({ from: `author:${id}`, relation: 'wrote', to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
                 });
             }
-            if (Array.isArray(item.tags)) {
-                item.tags.forEach(t => {
-                    edges.push({ from: `work:${id}`, relation: 'has_tag', to: `tag:${normalizeRouteText(t)}`, source: 'local-data', confidence: 1.0 });
-                });
-            }
-        }
-        else if (meta.group === 'ky-tai') {
-            const authorName = item.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-            const works = APP_DATA.WORKS_DATA.filter(w =>
-                w && w.authorshipStatus !== 'unverified'
-                && w.author && normalizeRouteText(w.author) === normalizeRouteText(authorName)
-            );
-            works.forEach(w => {
-                edges.push({ from: `author:${id}`, relation: 'wrote', to: `work:${w.id}`, source: 'local-data', confidence: 1.0 });
-            });
         }
 
         this.graphCache.set(id, edges);
@@ -363,10 +402,13 @@ export const DataHub = {
     getWorksByMood: (mood) => {
         if (typeof mood !== 'string' || !mood.trim()) return [];
         const normalizedMood = normalizeRouteText(mood);
-        return (APP_DATA.WORKS_DATA || []).filter(w => {
-            if (!w || typeof w !== 'object' || w.authorshipStatus === 'unverified') return false;
-            const moods = Array.isArray(w.cam_xuc) ? w.cam_xuc : [];
-            return moods.some(m => normalizeRouteText(m).includes(normalizedMood));
+        const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        return works.filter(work => {
+            if (!work || typeof work !== 'object' || Array.isArray(work) || work.authorshipStatus === 'unverified') return false;
+            const moods = Array.isArray(work.cam_xuc) ? work.cam_xuc : [];
+            return moods.some(moodValue =>
+                typeof moodValue === 'string' && normalizeRouteText(moodValue).includes(normalizedMood)
+            );
         });
     },
 
@@ -378,10 +420,13 @@ export const DataHub = {
     getWorksByTag: (tag) => {
         if (typeof tag !== 'string' || !tag.trim()) return [];
         const normalizedTag = normalizeRouteText(tag);
-        return (APP_DATA.WORKS_DATA || []).filter(w => {
-            if (!w || typeof w !== 'object' || w.authorshipStatus === 'unverified') return false;
-            const tags = Array.isArray(w.tags) ? w.tags : [];
-            return tags.some(t => normalizeRouteText(t).includes(normalizedTag));
+        const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        return works.filter(work => {
+            if (!work || typeof work !== 'object' || Array.isArray(work) || work.authorshipStatus === 'unverified') return false;
+            const tags = Array.isArray(work.tags) ? work.tags : [];
+            return tags.some(tagValue =>
+                typeof tagValue === 'string' && normalizeRouteText(tagValue).includes(normalizedTag)
+            );
         });
     },
 
@@ -393,8 +438,11 @@ export const DataHub = {
     getAuthorsByNationality: (nationality) => {
         if (typeof nationality !== 'string' || !nationality.trim()) return [];
         const normalizedNat = normalizeRouteText(nationality);
-        return (APP_DATA.AUTHOR_DATA || []).filter(a => a && typeof a === 'object' &&
-            normalizeRouteText(a.nationality || '').includes(normalizedNat)
+        const authors = Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [];
+        return authors.filter(author =>
+            author && typeof author === 'object' && !Array.isArray(author)
+            && typeof author.nationality === 'string'
+            && normalizeRouteText(author.nationality).includes(normalizedNat)
         );
     },
 
@@ -406,10 +454,13 @@ export const DataHub = {
     getAuthorsByStyle: (style) => {
         if (typeof style !== 'string' || !style.trim()) return [];
         const normalizedStyle = normalizeRouteText(style);
-        return (APP_DATA.AUTHOR_DATA || []).filter(a => {
-            if (!a || typeof a !== 'object') return false;
-            const styles = Array.isArray(a.style) ? a.style : [];
-            return styles.some(s => normalizeRouteText(s).includes(normalizedStyle));
+        const authors = Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [];
+        return authors.filter(author => {
+            if (!author || typeof author !== 'object' || Array.isArray(author)) return false;
+            const styles = Array.isArray(author.style) ? author.style : [];
+            return styles.some(styleValue =>
+                typeof styleValue === 'string' && normalizeRouteText(styleValue).includes(normalizedStyle)
+            );
         });
     },
 
@@ -418,10 +469,17 @@ export const DataHub = {
     // =================================================================
     getWorksByGenre: (genreName) => {
         if (typeof genreName !== 'string' || !genreName.trim()) return [];
-        return (APP_DATA.WORKS_DATA || []).filter(w => {
-            if (!w || typeof w !== 'object' || w.authorshipStatus === 'unverified') return false;
-            const wGenres = Array.isArray(w.the_loai) ? w.the_loai : (w.the_loai ? [w.the_loai] : []);
-            return wGenres.some(g => normalizeRouteText(g) === normalizeRouteText(genreName));
+        const normalizedGenre = normalizeRouteText(genreName);
+        if (!normalizedGenre) return [];
+        const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        return works.filter(work => {
+            if (!work || typeof work !== 'object' || Array.isArray(work) || work.authorshipStatus === 'unverified') return false;
+            const genres = Array.isArray(work.the_loai)
+                ? work.the_loai
+                : (typeof work.the_loai === 'string' && work.the_loai.trim() ? [work.the_loai] : []);
+            return genres.some(genre =>
+                typeof genre === 'string' && normalizeRouteText(genre) === normalizedGenre
+            );
         });
     },
 
