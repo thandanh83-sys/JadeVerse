@@ -12,7 +12,10 @@
       "ca-dao-than-than"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "tho-duong-luat",
@@ -32,7 +35,9 @@
       "quyen-iv"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "sourceReferences": []
   },
   {
     "id": "tho-tu-do",
@@ -51,7 +56,9 @@
       "quyen-iv"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "sourceReferences": []
   },
   {
     "id": "tho-moi",
@@ -70,7 +77,9 @@
       "quyen-ix"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "sourceReferences": []
   },
   {
     "id": "truyen-tho-nom",
@@ -87,7 +96,9 @@
       "quyen-iv"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "sourceReferences": []
   },
   {
     "id": "ngam-khuc",
@@ -101,7 +112,10 @@
       "cung-oan-ngam-khuc"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "truyen-ngan",
@@ -121,7 +135,9 @@
       "quyen-iv"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "sourceReferences": []
   },
   {
     "id": "tieu-thuyet",
@@ -137,7 +153,10 @@
       "chien-tranh-va-hoa-binh"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "truyen-chuong-hoi",
@@ -152,7 +171,10 @@
       "hong-lau"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "cao-hich",
@@ -169,7 +191,9 @@
       "quyen-iv"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "sourceReferences": []
   },
   {
     "id": "but-ky",
@@ -183,7 +207,10 @@
       "nguoi-lai-do-song-da"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "hoi-ky",
@@ -196,7 +223,10 @@
       "nhung-ngay-tho-au"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "truyen-thuyet",
@@ -212,7 +242,10 @@
       "con-rong-chau-tien"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "co-tich",
@@ -228,7 +261,10 @@
       "truyen-cay-khe"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "ngu-ngon",
@@ -242,7 +278,10 @@
       "thay-boi-xem-voi"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "ca-dao-tuc-ngu",
@@ -257,7 +296,10 @@
       "tuc-ngu-ve-thien-nhien"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "bi-kich",
@@ -271,7 +313,10 @@
       "vu-nhu-to"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "tho-sonnet",
@@ -285,7 +330,9 @@
       "tac-gia-william-shakespeare"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "tho-haiku",
@@ -299,7 +346,9 @@
       "tac-gia-matsuo-basho"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "truyen-vua",
@@ -312,7 +361,10 @@
       "ong-gia-va-bien-ca"
     ],
     "verificationStatus": "needs-source",
-    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề."
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": [],
+    "sourceReferences": []
   },
   {
     "id": "chieu",
@@ -329,7 +381,9 @@
       "https://hannom.vass.gov.vn/nghien-cuu-van-ban/ve-bai-thien-do-chieu-trong-dai-viet-su-ky-toan-thu-va-cac-tai-lieu-lien-quan-tap-chi-han-nom-so-4-101-2010-tr-21-29-506648"
     ],
     "verificationStatus": "source-listed-unreviewed",
-    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ."
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ.",
+    "relatedAuthors": [],
+    "relatedTheory": []
   },
   {
     "id": "su-thi",
@@ -346,7 +400,9 @@
       "https://www.vanhoahoc.edu.vn/nghien-cuu/van-hoa-viet-nam/van-hoa-cac-dan-toc-thieu-so/686-nguyen-xuan-kinh-qua-trinh-suu-tam-va-nhan-thuc-ly-luan-doi-voi-su-thi-viet-nam.html"
     ],
     "verificationStatus": "source-listed-unreviewed",
-    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ."
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ.",
+    "relatedAuthors": [],
+    "relatedTheory": []
   },
   {
     "id": "truong-ca",
@@ -365,7 +421,9 @@
       "https://vanvn.vn/dau-hoi-truong-ca-trong-van-hoc-viet/"
     ],
     "verificationStatus": "source-listed-unreviewed",
-    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ."
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ.",
+    "relatedAuthors": [],
+    "relatedTheory": []
   },
   {
     "id": "van-te",
@@ -382,6 +440,8 @@
       "https://js.vnu.edu.vn/SSH/article/download/3191/2793"
     ],
     "verificationStatus": "source-listed-unreviewed",
-    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ."
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ.",
+    "relatedAuthors": [],
+    "relatedTheory": []
   }
 ]

@@ -4,7 +4,7 @@
   "label": "Máy Con — Tinh Hoa",
   "description": "Chuyên trách 94 bản ghi tác phẩm văn học. Index là danh sách tra cứu nhẹ; nội dung chi tiết được lưu theo ID và chỉ thêm dữ kiện có nguồn đối chiếu.",
   "parent": "mother-00",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
   "lastUpdate": "2026-12-05",
@@ -168,6 +168,10 @@
       "count": 1
     },
     {
+      "era": "1937–1939",
+      "count": 1
+    },
+    {
       "era": "1938",
       "count": 5
     },
@@ -200,15 +204,11 @@
       "count": 3
     },
     {
-      "era": "1950",
-      "count": 1
-    },
-    {
       "era": "1952",
       "count": 1
     },
     {
-      "era": "1954",
+      "era": "1954 (viết lại; in trong tập Con chó xấu xí năm 1962)",
       "count": 1
     },
     {
@@ -217,6 +217,10 @@
     },
     {
       "era": "1960-1990",
+      "count": 1
+    },
+    {
+      "era": "1965",
       "count": 1
     },
     {
@@ -265,7 +269,11 @@
     },
     {
       "era": "Không rõ",
-      "count": 17
+      "count": 13
+    },
+    {
+      "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)",
+      "count": 2
     },
     {
       "era": "Nhà Lê sơ",
@@ -285,6 +293,10 @@
     },
     {
       "era": "Nhà Trần",
+      "count": 1
+    },
+    {
+      "era": "SỬ THI TRUYỀN MIỆNG Ê ĐÊ; NIÊN ĐẠI HÌNH THÀNH KHÔNG XÁC ĐỊNH",
       "count": 1
     },
     {
@@ -331,14 +343,14 @@
     },
     {
       "genre": "Thơ Đường luật",
-      "count": 7
-    },
-    {
-      "genre": "Thất ngôn bát cú",
-      "count": 5
+      "count": 6
     },
     {
       "genre": "Cổ tích",
+      "count": 5
+    },
+    {
+      "genre": "Thất ngôn bát cú",
       "count": 5
     },
     {
@@ -350,7 +362,7 @@
       "count": 4
     },
     {
-      "genre": "Truyện chương hồi",
+      "genre": "Ngụ ngôn",
       "count": 3
     },
     {
@@ -379,7 +391,7 @@
     "totalDetailFiles": 94,
     "detailFilesDirectory": "../tac-pham/",
     "avgContentSize": 4200,
-    "lastMaintenanceCheck": "2026-12-04",
+    "lastMaintenanceCheck": "2026-12-05",
     "sourceCoverage": 10
   }
 }
