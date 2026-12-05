@@ -209,3 +209,45 @@ test("HISTORY — empty normalized era queries do not match every work", async (
     APP_DATA.WORKS_DATA = previousWorks;
   }
 });
+
+
+test("KNOWLEDGE — malformed profile aliases do not break author details or work lists", async () => {
+  const original = {
+    resolveIdFromQuery: DataHub.resolveIdFromQuery,
+    getMetadata: DataHub.getMetadata,
+    getDetail: DataHub.getDetail,
+    getWorksByAuthor: DataHub.getWorksByAuthor
+  };
+  const author = {
+    id: "author-alias-guard",
+    title: "Chân Dung Tác Giả: Người Viết"
+  };
+  const linkedWork = {
+    id: "work-alias-guard",
+    title: "Tác phẩm kiểm thử",
+    author: "Người Viết"
+  };
+
+  DataHub.resolveIdFromQuery = () => ({ id: author.id, group: "ky-tai" });
+  DataHub.getMetadata = () => ({ id: author.id, group: "ky-tai", data: author });
+  DataHub.getDetail = async () => ({
+    content: "Tiểu sử kiểm thử.",
+    works: [{ id: linkedWork.id, title: linkedWork.title, aliases: "không phải mảng" }]
+  });
+  DataHub.getWorksByAuthor = () => [linkedWork];
+
+  try {
+    const info = await KnowledgeAgent.getAuthorInfo("Người Viết");
+    assert.equal(info.source, "knowledge");
+    assert.match(info.detail, /1 tên tác phẩm/);
+
+    const listed = await KnowledgeAgent.listAuthorWorks("Người Viết");
+    assert.equal(listed.source, "knowledge");
+    assert.match(listed.answer, /Tác phẩm kiểm thử/);
+  } finally {
+    DataHub.resolveIdFromQuery = original.resolveIdFromQuery;
+    DataHub.getMetadata = original.getMetadata;
+    DataHub.getDetail = original.getDetail;
+    DataHub.getWorksByAuthor = original.getWorksByAuthor;
+  }
+});
