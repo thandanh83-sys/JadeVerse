@@ -1123,3 +1123,8 @@ Không chỉnh sửa bất kỳ file nào trong `data/`.
 - `.github/workflows/validate-data.yml`: chạy bộ kiểm thử mới; các fixture chỉ nằm trong thư mục tạm.
 
 Không thay đổi corpus hoặc checkpoint thật.
+
+### Batch 25 — Đồng bộ giới hạn kích thước request của worker (2026-12-05)
+
+- `runtime/model/om0_worker.py`: đưa giới hạn dòng request về đúng 1 MiB như thông báo lỗi.
+- `tests/test_om0_worker_protocol.py`: thêm kiểm thử hằng số giới hạn.

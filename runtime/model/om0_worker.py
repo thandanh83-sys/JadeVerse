@@ -15,7 +15,7 @@ sys.path.insert(0, str(MODEL_DIR))
 from om0_model import ByteTokenizer, torch  # noqa: E402
 from om0_training import _choose_device, load_model  # noqa: E402
 
-MAX_LINE_BYTES = 1_100_000
+MAX_LINE_BYTES = 1024 * 1024
 
 
 def _finish_reason(generated_token_ids: list[int]) -> str:
