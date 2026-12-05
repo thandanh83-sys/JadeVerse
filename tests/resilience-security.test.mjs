@@ -6,6 +6,7 @@ import { DictionaryDB } from "../js/network/dictionary-db.js";
 import { downloadAllOffline } from "../js/offline.js";
 import { EntityExtractor } from "../js/ai/nlp/entity-extractor.js";
 import { PoeticsAgent } from "../js/ai/agents/poetics.js";
+import { ComparisonAgent } from "../js/ai/agents/comparison.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
 import { DialogueEngine } from "../js/ai/dialogue-engine.js";
@@ -1124,4 +1125,40 @@ test("config contemplative helpers ignore malformed and empty prompt entries", (
   } finally {
     APP_DATA.CONTEMPLATIVE_PROMPTS = previous;
   }
+});
+
+
+test("comparison does not present disputed authorship as confirmed", () => {
+  const author = {
+    title: "Chân Dung Tác Giả: Ngô Thừa Ân"
+  };
+  const disputedWork = {
+    title: "Tây Du Ký",
+    author: "Ngô Thừa Ân",
+    authorshipStatus: "disputed",
+    attributionNote: "Tác quyền còn được thảo luận trong nghiên cứu văn bản học."
+  };
+
+  const disputed = ComparisonAgent._buildComparison(
+    { record: author, group: "ky-tai" },
+    { record: disputedWork, group: "tinh-hoa" },
+    "Ngô Thừa Ân",
+    "Tây Du Ký"
+  );
+
+  assert.match(disputed.answer, /theo truyền thống quy thuộc/i);
+  assert.match(disputed.answer, /tác quyền còn tranh luận/i);
+  assert.doesNotMatch(disputed.answer, /Có, "Ngô Thừa Ân" được ghi nhận là tác giả/);
+  assert.equal(disputed.detail, disputedWork.attributionNote);
+
+  const verified = ComparisonAgent._buildComparison(
+    { record: author, group: "ky-tai" },
+    {
+      record: { title: "Truyện Kiều", author: "Nguyễn Du", authorshipStatus: "verified" },
+      group: "tinh-hoa"
+    },
+    "Nguyễn Du",
+    "Truyện Kiều"
+  );
+  assert.match(verified.answer, /Có, "Nguyễn Du" được ghi nhận là tác giả/);
 });
