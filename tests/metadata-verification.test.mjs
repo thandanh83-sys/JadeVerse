@@ -186,10 +186,13 @@ test("CHARACTER — malformed input is rejected and short substrings do not matc
 test("POETICS — whitespace and punctuation-only dictionary queries do not return arbitrary entries", async () => {
   const whitespace = await PoeticsAgent.searchDictionary("   ");
   const punctuation = await PoeticsAgent.searchDictionary("!!!");
+  const punctuationExplanation = await PoeticsAgent.explainSymbol("!!!");
   assert.match(whitespace.answer, /nhập từ khóa cần tìm/);
   assert.match(punctuation.answer, /chữ hoặc số để tra cứu/);
+  assert.match(punctuationExplanation.answer, /chữ hoặc số để tra cứu/);
   assert.deepEqual(whitespace.meta, []);
   assert.deepEqual(punctuation.meta, []);
+  assert.deepEqual(punctuationExplanation.meta, []);
 });
 
 
