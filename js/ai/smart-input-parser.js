@@ -2,7 +2,7 @@
  * ==========================================================
  * NGỌC THANH - SMART INPUT PARSER (BỘ GIẢI MÃ OMNIBOX)
  * Vị trí: js/ai/smart-input-parser.js
- * Version: 2.3.0 (Author-Work Routing & Safe Fallback)
+ * Version: 2.4.0 (Author Metadata Facet Routing)
  * ==========================================================
  * TRIẾT LÝ THIẾT KẾ:
  * 1. Phân luồng thông minh (Omnibox Routing):
