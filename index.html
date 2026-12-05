@@ -55,6 +55,61 @@
     <link rel="stylesheet" href="css/components.css?v=100">
     <link rel="stylesheet" href="css/layouts.css?v=settings-network-v2">
     <link rel="stylesheet" href="css/reader.css?v=102">
+    <style id="hero-buttons-override">
+/* ============================================================
+   TRANG CHỦ — 2 nút CTA
+   Đồng bộ màu trắng + hiệu ứng hover/active với .filter-btn (Văn Hiến)
+   ============================================================ */
+
+/* --- Trạng thái mặc định: nền trắng trong mờ, viền xanh nhạt --- */
+.btn-hero-primary,
+.btn-hero-secondary {
+    background: rgba(255, 255, 255, 0.5) !important;
+    border: 1px solid rgba(46, 139, 87, 0.2) !important;
+    color: var(--text-main) !important;
+    padding: 12px 28px !important;
+    border-radius: var(--radius-pill) !important;
+    cursor: pointer;
+    font-family: var(--font-body) !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase;
+    transition: all 0.3s var(--ease-silk);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* --- Khi di chuột HOẶC khi được chọn: chuyển xanh ngọc nhạt --- */
+.btn-hero-primary:hover,
+.btn-hero-primary.active,
+.btn-hero-secondary:hover,
+.btn-hero-secondary.active {
+    background: rgba(139, 184, 168, 0.14) !important;
+    border-color: var(--accent) !important;
+    color: var(--accent-text) !important;
+    box-shadow: 0 4px 12px rgba(46, 139, 87, 0.10) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* --- Nhấn giữ: lún nhẹ cho có cảm giác --- */
+.btn-hero-primary:active,
+.btn-hero-secondary:active {
+    transform: scale(0.97);
+}
+
+/* --- Giữ spinner bên trong nút phụ (không bị CSS mới phá) --- */
+.btn-hero-secondary .daily-poem-spinner {
+    flex-shrink: 0;
+}
+    </style>
 </head>
 <body>
 
