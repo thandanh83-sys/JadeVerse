@@ -572,19 +572,22 @@ export const MasterAI = {
             // The RAG route shares the same conversation memory contract as the
             // legacy handlers: resolve the previous entity before retrieval,
             // then persist this result exactly once before OutputAI renders it.
-            const parsedForMemory = SmartInputParser.parse(text);
-            const previousContext = MemoryEngine.resolveContext(parsedForMemory.normalized);
-            const previousEntity = previousContext?.targetEntity
-                ? EntityExtractor.resolveEntity(previousContext.targetEntity)
-                : null;
-            const retrievalQuery = previousEntity?.name || '';
-            const conversationContext = previousEntity
-                ? `Câu hỏi tiếp nối về ${previousEntity.group === 'ky-tai' ? 'tác giả' : 'thực thể tri thức'} "${previousEntity.name}" (ID: ${previousEntity.id}).`
-                : '';
-
             result = await BrowserRagEngine.ask(text, {
-                retrievalQuery,
-                conversationContext,
+                // Resolve inside RagEngine's queue so a queued follow-up can
+                // see the response that finished immediately before it.
+                resolveConversationContext: () => {
+                    const parsedForMemory = SmartInputParser.parse(text);
+                    const previousContext = MemoryEngine.resolveContext(parsedForMemory.normalized);
+                    const previousEntity = previousContext?.targetEntity
+                        ? EntityExtractor.resolveEntity(previousContext.targetEntity)
+                        : null;
+                    return {
+                        retrievalQuery: previousEntity?.name || '',
+                        conversationContext: previousEntity
+                            ? `Câu hỏi tiếp nối về ${previousEntity.group === 'ky-tai' ? 'tác giả' : 'thực thể tri thức'} "${previousEntity.name}" (ID: ${previousEntity.id}).`
+                            : ''
+                    };
+                },
                 onProgress: (state) => {
                     if (ragView && state?.message) ragView.progress.textContent = state.message;
                 },
