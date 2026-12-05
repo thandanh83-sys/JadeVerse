@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderRecordMetadata, renderQuoteProvenance } from "../js/render.js";
+import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors } from "../js/render.js";
+import { DataHub } from "../js/network/data-hub.js";
 
 test("RENDER — author profile exposes era, nationality, style, tags and sources safely", () => {
   const html = renderRecordMetadata({
@@ -70,4 +71,34 @@ test("RENDER — quote provenance shows source and verification note safely", ()
   assert.match(html, /Tuyên ngôn Văn Đạo/);
   assert.match(html, /&lt;không sửa&gt;/);
   assert.doesNotMatch(html, /<không sửa>/);
+});
+
+
+test("RENDER — related work records are never mislabeled as related authors", () => {
+  const previous = DataHub.getGraph;
+  try {
+    DataHub.getGraph = () => ({
+      author: null,
+      works: [],
+      genres: ["truyen tho"],
+      relatedWorks: [
+        { id: "related-work", title: "Tác phẩm liên quan", author: "Nguyễn Du" }
+      ]
+    });
+
+    assert.deepEqual(findRelatedAuthors({ id: "current-work" }), []);
+
+    const author = { id: "author-related", title: "Chân Dung Tác Giả: Nguyễn Du" };
+    DataHub.getGraph = () => ({
+      author,
+      works: [],
+      genres: [],
+      relatedWorks: []
+    });
+    assert.deepEqual(findRelatedAuthors({ id: "current-work" }), [
+      { ...author, _reason: "Tác giả của tác phẩm" }
+    ]);
+  } finally {
+    DataHub.getGraph = previous;
+  }
 });
