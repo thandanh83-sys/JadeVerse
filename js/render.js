@@ -884,9 +884,8 @@ export function findRelatedAuthors(current, limit = 4) {
     if (graph.author) {
         return [{ ...graph.author, _reason: "Tác giả của tác phẩm" }];
     }
-    if (graph.relatedWorks && graph.relatedWorks.length > 0) {
-        return graph.relatedWorks.slice(0, limit).map(a => ({ ...a, _reason: "Đồng thời đại" }));
-    }
+    // Related works are rendered by findRelatedWorks(); never label or route
+    // those work records as author profiles.
     return [];
 }
 
