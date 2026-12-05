@@ -314,8 +314,11 @@ export class RagEngine {
             };
         } catch (error) {
             console.error('[RAG] Mộc failed:', error);
+            const contextLimitError = error?.code === 'MOC_CONTEXT_LIMIT';
             return {
-                answer: 'Đã tra cứu được dữ liệu nhưng Mộc chưa thể hoàn tất quá trình sinh câu trả lời. Hãy kiểm tra khả năng tải mô hình và thử lại.',
+                answer: contextLimitError
+                    ? 'Dữ liệu tra cứu và chỉ dẫn vượt quá cửa sổ ngữ cảnh của mô hình nhỏ. Mộc chưa sinh câu trả lời để tránh xử lý thiếu ngữ cảnh.'
+                    : 'Đã tra cứu được dữ liệu nhưng Mộc chưa thể hoàn tất quá trình sinh câu trả lời. Hãy kiểm tra khả năng tải mô hình và thử lại.',
                 detail: cleanText(error?.message || 'Lỗi runtime không xác định.'),
                 source: 'moc-rag-error',
                 meta
