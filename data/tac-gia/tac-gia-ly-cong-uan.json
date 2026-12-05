@@ -21,5 +21,10 @@
       "recordStatus": "catalogued"
     }
   ],
-  "nationality": "Việt Nam"
+  "nationality": "Việt Nam",
+  "sourceReferences": [
+    "https://scov.gov.vn/dat-nuoc-con-nguoi/con-nguoi-viet-nam/ly-cong-uan-974-1028-.html",
+    "https://chat.bvhttdl.gov.vn/lam-ro-gia-tri-lich-su-van-hoa-va-tam-voc-thoi-dai-cua-danh-nhan-ly-cong-uan.htm",
+    "https://vjol.info.vn/ncpt-hue/en/article/view/8731/"
+  ]
 }
