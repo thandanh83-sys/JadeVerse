@@ -157,7 +157,9 @@ test("both hero buttons keep equal dimensions without losing either action", asy
   assert.match(sharedButtonRule[1], /box-sizing:\s*border-box/);
   assert.match(sharedButtonRule[1], /white-space:\s*nowrap/);
 
-  const mobileRule = css.match(/\.btn-hero-primary,\s*\.btn-hero-secondary\s*\{([^}]*)\}/);
+  const mobileSection = css.match(/@media\s*\(max-width:\s*850px\)\s*\{([\s\S]*)$/);
+  assert.ok(mobileSection, "mobile responsive rules exist");
+  const mobileRule = mobileSection[1].match(/\.btn-hero-primary, \.btn-hero-secondary\s*\{([^}]*)\}/);
   assert.ok(mobileRule, "both buttons share the mobile size rule");
   assert.match(mobileRule[1], /width:\s*min\(100%, 320px\)/);
   assert.match(mobileRule[1], /height:\s*58px/);

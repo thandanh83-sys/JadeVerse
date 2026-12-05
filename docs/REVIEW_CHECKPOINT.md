@@ -1175,3 +1175,8 @@ Không thêm giao diện hay nội dung mới.
 - `index.html`: không sửa markup hoặc hành động của hai nút.
 - `js/main.js`: không sửa logic; giữ nút khám phá chuyển sang `heritage` và nút bài thơ gọi Mộc tạo thơ.
 - `tests/ui-contract.test.mjs`: thêm regression test khóa kích thước và xác nhận cả hai hành động vẫn được nối.
+
+### Batch 30A — Siết phạm vi selector kiểm thử responsive (2026-12-05)
+
+- Chỉnh test responsive để chọn đúng rule nằm trong media query mobile, không nhầm với rule cơ sở dùng chung.
+- Không thay đổi CSS, markup hay chức năng giao diện.
