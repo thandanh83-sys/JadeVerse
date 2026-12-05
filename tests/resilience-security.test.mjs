@@ -1152,7 +1152,7 @@ test("comparison does not present disputed authorship as confirmed", () => {
   assert.equal(disputed.detail, disputedWork.attributionNote);
 
   const verified = ComparisonAgent._buildComparison(
-    { record: author, group: "ky-tai" },
+    { record: { title: "Chân Dung Tác Giả: Nguyễn Du" }, group: "ky-tai" },
     {
       record: { title: "Truyện Kiều", author: "Nguyễn Du", authorshipStatus: "verified" },
       group: "tinh-hoa"
