@@ -1,5 +1,5 @@
 /**
- * Cầu nối giao tiếp với Mộc Worker (Tích hợp Heartbeat)
+ * Cầu nối Mộc Worker — Cơ chế "Latest Wins" (Hủy yêu cầu cũ, chỉ chạy cái mới)
  */
 export class MocAI {
     constructor() {
@@ -9,6 +9,7 @@ export class MocAI {
         this._pending = new Map();
         this._initPromise = null;
         this._heartbeatInterval = null;
+        this._currentGenId = 0; // ID của generation mới nhất
     }
 
     init(onProgress) {
@@ -26,7 +27,7 @@ export class MocAI {
         this._initPromise = this._request('init', {}, { onProgress })
             .then(() => {
                 this.ready = true;
-                this._startHeartbeat(); // Bắt đầu nhịp tim
+                this._startHeartbeat();
                 return true;
             })
             .finally(() => {
@@ -38,7 +39,6 @@ export class MocAI {
 
     _startHeartbeat() {
         if (this._heartbeatInterval) clearInterval(this._heartbeatInterval);
-        // Gửi tín hiệu mỗi 20s để giữ Worker không bị kill
         this._heartbeatInterval = setInterval(() => {
             if (this.worker && this.ready) {
                 this.worker.postMessage({ type: 'keep-alive' });
@@ -46,9 +46,36 @@ export class MocAI {
         }, 20000);
     }
 
+    /**
+     * Generate với cơ chế "Latest Wins":
+     * - Mỗi lần gọi tăng genId
+     * - Yêu cầu cũ tự động bị worker dừng
+     * - Token từ yêu cầu cũ bị bỏ qua (không chạy onToken)
+     * @returns {Promise<string|null>} Chữ đầy đủ, hoặc null nếu bị hủy
+     */
     generate(instruction, onToken) {
         if (!this.ready) return Promise.reject(new Error('Mộc chưa sẵn sàng.'));
-        return this._request('generate', { instruction }, { onToken });
+        
+        // Tăng generation ID — yêu cầu cũ sẽ tự động bị đánh dấu hủy
+        const myGenId = ++this._currentGenId;
+        
+        // Wrapper onToken — chỉ nhận token nếu vẫn là gen mới nhất
+        const safeOnToken = (piece) => {
+            if (this._currentGenId === myGenId && onToken) {
+                onToken(piece);
+            }
+        };
+        
+        return this._request(
+            'generate', 
+            { instruction, genId: myGenId }, 
+            { onToken: safeOnToken, genId: myGenId }
+        ).catch(err => {
+            if (err.code === 'MOC_CANCELLED') {
+                return null; // Bị hủy → trả null
+            }
+            throw err;
+        });
     }
 
     _request(type, payload, callbacks = {}) {
@@ -62,7 +89,7 @@ export class MocAI {
     _handleMessage(msg) {
         const { id, type, payload } = msg;
         
-        if (type === 'pong') return; // Bỏ qua phản hồi nhịp tim
+        if (type === 'pong') return;
 
         const pending = this._pending.get(id);
         if (!pending) return;
@@ -78,9 +105,16 @@ export class MocAI {
         }
 
         this._pending.delete(id);
-        if (type === 'ready') pending.resolve(true);
-        else if (type === 'done') pending.resolve(payload.text);
-        else if (type === 'error') pending.reject(new Error(payload.message));
+        
+        if (type === 'ready') {
+            pending.resolve(true);
+        } else if (type === 'done') {
+            pending.resolve(payload.text);
+        } else if (type === 'error') {
+            const err = new Error(payload.message || 'Lỗi không xác định');
+            err.code = payload.code || 'MOC_RUNTIME_ERROR';
+            pending.reject(err);
+        }
     }
 }
 
