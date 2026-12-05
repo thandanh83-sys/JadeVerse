@@ -8,7 +8,6 @@
  * - Khung xương: Splash, Silk Transition, Navbar, Container.
  * - Settings Dialog (Đã tối ưu giao diện tinh tế).
  * - Custom Modal & Update Banner.
- * - Footer 3 cột (Đậm chất văn chương, lấp đầy khoảng trống).
  * ==========================================================
  */
 
@@ -455,121 +454,7 @@ dialog::backdrop {
 #dismiss-btn:hover { color: #fff; transform: rotate(90deg); }
 
 /* =====================================================================
-   6. FOOTER MỚI (ĐẬM CHẤT VĂN CHƯƠNG)
-   ===================================================================== */
-.app-footer {
-    background: linear-gradient(to bottom, rgba(247, 252, 249, 0.9), rgba(240, 248, 244, 0.95));
-    border-top: 1px solid rgba(46, 139, 87, 0.15);
-    padding: 60px 20px 20px 20px;
-    margin-top: 60px;
-    font-family: var(--font-body);
-    position: relative;
-    z-index: 10;
-    box-shadow: 0 -4px 20px rgba(46, 139, 87, 0.03);
-}
-
-.footer-grid {
-    max-width: 1050px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 2fr 1fr 1.5fr;
-    gap: 40px;
-    margin-bottom: 40px;
-}
-
-.footer-col { display: flex; flex-direction: column; }
-
-.footer-brand {
-    font-family: var(--font-body);
-    font-size: 1.8rem;
-    font-weight: 700;
-    letter-spacing: 4px;
-    color: var(--accent-text);
-    margin-bottom: 10px;
-}
-
-.footer-slogan {
-    font-family: var(--font-calligraphy);
-    font-size: 1.6rem;
-    color: var(--accent-gold);
-    margin-bottom: 15px;
-    line-height: 1.2;
-}
-
-.footer-desc {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    line-height: 1.6;
-    max-width: 280px;
-}
-
-.footer-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--text-main);
-    margin-bottom: 20px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    position: relative;
-    padding-bottom: 8px;
-}
-
-.footer-title::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 30px;
-    height: 2px;
-    background: var(--accent-gold);
-    border-radius: 2px;
-}
-
-.footer-links {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.footer-links a {
-    color: var(--text-muted);
-    text-decoration: none;
-    font-size: 0.95rem;
-    transition: all 0.3s ease;
-}
-
-.footer-links a:hover {
-    color: var(--accent-text);
-    padding-left: 5px;
-}
-
-.footer-contact-text { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 8px; }
-.footer-email { font-weight: 700; color: var(--accent-text); margin-bottom: 15px; }
-.footer-socials { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
-.footer-socials span { cursor: pointer; transition: color 0.2s; }
-.footer-socials span:hover { color: var(--accent); }
-
-.footer-bottom {
-    max-width: 1050px;
-    margin: 0 auto;
-    padding-top: 20px;
-    border-top: 1px dashed rgba(46, 139, 87, 0.2);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-}
-
-.footer-license { font-style: italic; opacity: 0.8; }
-
-/* =====================================================================
-   7. RESPONSIVE (MOBILE)
+   6. RESPONSIVE (MOBILE)
    ===================================================================== */
 @media (max-width: 850px) {
     .container { padding: calc(95px + env(safe-area-inset-top)) 16px 40px 16px; }
@@ -588,18 +473,4 @@ dialog::backdrop {
     #update-btn { padding: 6px 12px; font-size: 12px; }
     #dismiss-btn { font-size: 20px; }
 
-    .footer-grid {
-        grid-template-columns: 1fr;
-        gap: 30px;
-        text-align: center;
-    }
-    .footer-title::after {
-        left: 50%;
-        transform: translateX(-50%);
-    }
-    .footer-desc { margin: 0 auto; }
-    .footer-bottom {
-        flex-direction: column;
-        text-align: center;
-    }
 }

@@ -1133,3 +1133,10 @@ Không thay đổi corpus hoặc checkpoint thật.
 
 - Log CI xác nhận lỗi duy nhất là test mới chưa thêm repository root vào `sys.path`.
 - Bổ sung đường dẫn import nhất quán với các test Python khác; không thay đổi runtime.
+
+## Batch 26 — Xóa vùng footer theo yêu cầu (2026-12-05)
+
+- `index.html`: xóa nguyên khối `<footer class="app-footer">...</footer>` đang hiển thị vùng được chỉ trong ảnh.
+- `css/layouts.css`: xóa các quy tắc CSS chỉ phục vụ footer và phần responsive tương ứng; giữ nguyên các quy tắc layout khác.
+- `tests/ui-contract.test.mjs`: thêm kiểm thử bảo đảm footer không xuất hiện lại.
+- Không thêm nội dung thay thế, không thay đổi phần giao diện nào khác và không sửa dữ liệu.

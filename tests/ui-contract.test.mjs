@@ -104,3 +104,12 @@ test("Service Worker update banner is connected to the waiting worker lifecycle"
   assert.match(main, /window\.location\.reload\(\)/);
   assert.match(css, /#update-banner\.show\s*\{/);
 });
+
+test("the removed footer is absent from the page and its stylesheet", async () => {
+  const [html, css] = await Promise.all([
+    read("../index.html"),
+    read("../css/layouts.css")
+  ]);
+  assert.doesNotMatch(html, /<footer\b|class="app-footer"/i);
+  assert.doesNotMatch(css, /\.app-footer|\.footer-grid|\.footer-col|\.footer-bottom/);
+});
