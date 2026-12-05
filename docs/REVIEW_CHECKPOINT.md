@@ -910,3 +910,22 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Regression coverage: added punctuation-only negative cases and valid-query positive cases for all four semantic query methods.
 - Direct-to-main implementation commit: `23c44b8e1d0ed2aa1c25d35e6aef122b844457f5`.
 - Final verification for that commit: Validate Data `47512174075` — success; Validate Văn Hiến native runtime `47512174103` — success; Deploy to GitHub Pages `47512174078` — success; Auto Update Manifests `47512174288` — success. Semantic-query regression tests passed in the native-runtime workflow.
+
+
+## Batch 10 — Search, memory, and presentation review (review-only)
+
+- Review base: `main` at `bd18d26ff5582a25ad1276cfad10a8e006de1d38`; Batch 9 checkpoint Validate Data and Deploy both succeeded.
+- Fully read in this review pass:
+  - `js/search.js`
+  - `js/ai/memory-engine.js`
+  - `js/ai/math-utils.js`
+  - `js/ai/nlp/entity-extractor.js`
+  - `js/ai/master.js` (all sections, read in ranges)
+  - `js/ai/input-ai.js`
+  - `js/ai/html-sanitizer.js`
+  - `js/ai/output-ai.js` (all sections, read in ranges)
+  - `tests/memory-routing.test.mjs`
+  - `tests/search-metadata.test.mjs`
+- No additional confirmed defect requiring a code change was established in these fully read source files during this pass. No source files were changed in this review-only batch.
+- Partial reads, not marked complete: `tests/search-qa-stress.test.mjs` and `tests/resilience-security.test.mjs`.
+- Remaining review work: finish the partial test files; continue through remaining AI agents, network modules, UI modules, styles, HTML, workflows, tools, and the complete JSON/data provenance audit. Repository-wide review remains incomplete.
