@@ -474,6 +474,10 @@
       "cổ tích",
       "thiên nhiên",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://www.emiclib.com/Item/ItemDetail/1844535",
+      "https://www.emiclib.com/Item/ItemDetail/1844536"
     ]
   },
   {
@@ -1113,6 +1117,10 @@
       "thiên nhiên",
       "cách mạng",
       "nông thôn"
+    ],
+    "sourceReferences": [
+      "https://thxuanhong.olm.vn/index.php/thu-vien-so/doc-sach/sach.4503063716.4503063716",
+      "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/589669"
     ]
   },
   {
@@ -1348,6 +1356,11 @@
       "phụ nữ",
       "cách mạng",
       "tình yêu"
+    ],
+    "sourceReferences": [
+      "https://vnexpress.net/5-cau-do-ve-bai-tho-song-4267778-p8.html",
+      "https://tracuu.thuvienquangninh.org.vn/Item/ItemDetail/35483",
+      "https://www.emiclib.com/Item/ItemDetail/61899"
     ]
   },
   {
@@ -1438,6 +1451,10 @@
       "gia đình",
       "văn hóa",
       "cổ tích"
+    ],
+    "sourceReferences": [
+      "https://vjol.info.vn/rsr/vi/article/view/85512/",
+      "https://artstudio.vicast.org.vn/pages/detail/12149/Van-hoa-dan-gian-lang-ven-bien-Thua-Thien-Hue-nhin-tu-tin-nguong--tho-cung-ca-Ong.html"
     ]
   },
   {
@@ -1583,7 +1600,11 @@
       "cách mạng",
       "lịch sử"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://tracuuthuvien.angiang.gov.vn/Item/ItemDetail/108058",
+      "https://opac.hnue.edu.vn/Results.aspx?f=tacgia&v=Ch%E1%BA%BF+Lan+Vi%C3%AAn"
+    ]
   },
   {
     "id": "tho-moi-tuyen-tap",
@@ -1606,7 +1627,11 @@
       "gia đình",
       "cách mạng"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid",
+      "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/525980"
+    ]
   },
   {
     "id": "tho-nguyen-binh-ve-que-huong",
@@ -1770,7 +1795,11 @@
       "tôn giáo",
       "gia đình"
     ],
-    "recordType": "collection"
+    "recordType": "collection",
+    "sourceReferences": [
+      "https://libol.hnue.edu.vn/Detail.aspx?f=tacgia&id=39945&v=Nam+Cao",
+      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-139611.html"
+    ]
   },
   {
     "id": "truyen-ngu-ngon-viet-nam",
@@ -1917,6 +1946,10 @@
       "nông thôn",
       "tuổi trẻ",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://vnexpress.net/ai-la-tac-gia-truyen-ngan-toi-di-hoc-4247997-p2.html",
+      "https://www.emiclib.com/Item/ItemDetail/188006"
     ]
   },
   {
