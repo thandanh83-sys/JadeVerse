@@ -19,7 +19,6 @@
 
 import { APP_DATA } from '../../config.js';
 import { normalizeRouteText } from '../../utils.js';
-import { DataHub } from '../../network/data-hub.js';
 
 export const CharacterAgent = {
     // =================================================================
@@ -33,10 +32,11 @@ export const CharacterAgent = {
      * @returns {Promise<Object>} Kết quả chuẩn (answer, detail, source, meta)
      */
     async getCharacterInfo(input) {
-        if (!input) {
-            return { 
-                answer: 'Bạn muốn tìm hiểu về nhân vật nào?', 
-                source: 'character' 
+        if (typeof input !== 'string' || !input.trim()) {
+            return {
+                answer: 'Bạn muốn tìm hiểu về nhân vật nào?',
+                source: 'character',
+                meta: []
             };
         }
 
@@ -79,7 +79,12 @@ export const CharacterAgent = {
      */
     _scanWorksForCharacter(normalizedQuery) {
         const findings = [];
+        if (typeof normalizedQuery !== 'string' || !normalizedQuery.trim()) return findings;
 
+        const hasNamePhrase = value => {
+            const normalizedText = normalizeRouteText(value);
+            return normalizedText.includes(normalizedQuery);
+        };
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         for (const work of works) {
             if (!work || work.authorshipStatus === 'unverified' || work.recordType === 'collection') continue;
@@ -88,13 +93,13 @@ export const CharacterAgent = {
 
             // 1. Kiểm tra xem tên nhân vật có nằm trong Tiêu đề tác phẩm không
             // (VD: "Chí Phèo" là tên tác phẩm)
-            if (normalizeRouteText(work.title).includes(normalizedQuery)) {
+            if (hasNamePhrase(work.title)) {
                 matched = true;
                 context = `Tác phẩm "${work.title}" được lấy tên theo nhân vật chính.`;
             }
 
             // 2. Kiểm tra trong phần mô tả (desc)
-            if (!matched && work.desc && normalizeRouteText(work.desc).includes(normalizedQuery)) {
+            if (!matched && work.desc && hasNamePhrase(work.desc)) {
                 matched = true;
                 context = `Nhân vật xuất hiện trong tác phẩm "${work.title}".`;
             }
@@ -120,16 +125,16 @@ export const CharacterAgent = {
         let answer = `Nhân vật "${characterName}" là một hình tượng văn học đặc sắc. `;
         
         if (findings.length === 1) {
-            answer += `Nhân vật này gắn liền với tác phẩm "${mainWork.title}" của tác giả ${mainWork.author}. `;
+            answer += `Nhân vật này gắn liền với tác phẩm "${mainWork.title || 'chưa rõ nhan đề'}" của tác giả ${mainWork.author || 'chưa rõ tác giả'}. `;
         } else {
-            answer += `Nhân vật này xuất hiện trong ${findings.length} tác phẩm, tiêu biểu nhất là "${mainWork.title}". `;
+            answer += `Nhân vật này được nhắc đến trong ${findings.length} bản ghi tác phẩm, tiêu biểu là "${mainWork.title || 'chưa rõ nhan đề'}". `;
         }
 
         // Thêm nhận xét văn chương
         answer += `Trong dòng chảy văn học, mỗi nhân vật đều mang một số phận, một tiếng lòng riêng. Để hiểu rõ hơn về "${characterName}", bạn có thể đọc trực tiếp tác phẩm hoặc sử dụng tính năng Phân tích.`;
 
         // Chuẩn bị Detail
-        let detail = `Tác giả: ${mainWork.author}. Thời kỳ: ${mainWork.era || 'Không rõ'}.`;
+        let detail = `Tác giả: ${mainWork.author || 'Chưa rõ'}. Thời kỳ: ${mainWork.era || 'Không rõ'}.`;
         if (otherWorks.length > 0) {
             detail += ` Ngoài ra, tên nhân vật còn xuất hiện trong: ${otherWorks.map(w => w.title).join(', ')}.`;
         }
