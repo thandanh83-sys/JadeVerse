@@ -65,10 +65,14 @@ jobs:
       - name: Check syntax of all JavaScript modules
         shell: bash
         run: |
-          find js tests runtime -type f \( -name '*.js' -o -name '*.mjs' \) -print0 |
-            while IFS= read -r -d '' file; do
-              node --experimental-default-type=module --check "$file"
-            done
+          for dir in js tests runtime; do
+            if [ -d "$dir" ]; then
+              find "$dir" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 |
+                while IFS= read -r -d '' file; do
+                  node --experimental-default-type=module --check "$file"
+                done
+            fi
+          done
             
       - name: Check relative JavaScript module imports
         run: |
