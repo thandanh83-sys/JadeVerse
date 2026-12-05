@@ -1,39 +1,53 @@
-# Văn Hiến — Input Routing and Memory Contract
+# Văn Hiến — Input Routing, RAG and Memory Contract
 
-## Production request path
+## Production website request path
 
-The interactive website has one production intent parser:
+The browser UI enters through:
 
-`ask-dao.js → MasterAI.processQuery() → MasterAI.dispatch() → internalHandle() → SmartInputParser.parse()`
+`ask-dao.js → MasterAI.processQuery() → SmartInputParser / RagEngine`
 
-`MasterAI` is the orchestrator and dispatcher, not a third intent classifier. It selects factoid, deep-query, or search handlers from the result returned by `SmartInputParser`.
+There are two deliberate routes:
 
-After parsing, the active handler may receive a resolved entity name from conversation memory. This enriches the query target; it does not classify the intent a second time.
+1. **Catalogue lookup:** a plain title/name or browse query goes to `MasterAI.dispatch() → internalHandle() → SmartInputParser`, then the existing factoid, deterministic agent, or catalogue-search handler.
+2. **Natural-language question:** a question-like input goes to the browser-local `RagEngine`. It retrieves evidence from `VDSearchEngine` and `DataHub`, loads author/work detail and graph relationships when available, and then asks Mộc to synthesize a response with the retrieved context.
+
+The RAG path is not routed through `MasterAI.dispatch()`; `dispatch()` remains the stable public API for the legacy deterministic handlers. Do not describe it as the only production route.
+
+## Browser model and evidence flow
+
+- The website runtime is `js/runtime/rag-engine.js` + `llm-client.js` + `llm.worker.js`.
+- The worker pins Wllama 4.0.0 and uses Qwen2.5-0.5B-Instruct-GGUF. Model inference runs in the browser through WebAssembly/WebGPU where supported; no hosted inference endpoint or API key is used.
+- The model is initialized lazily after relevant local evidence has been retrieved. An empty retrieval result does not start the model.
+- Retrieval evidence is data, not instructions. The prompt preserves authorship and verification states and asks Mộc not to fill evidence gaps with guesses.
+- Wllama's engine/WASM assets are loaded from jsDelivr and model weights from Hugging Face. A cached model does not by itself guarantee fully offline startup.
+- The native `runtime/` OM-0 CLI is a separate prototype and is not the website's browser inference backend.
 
 ## InputAI status
 
-`InputAI` is a legacy semantic classifier retained for compatibility and diagnostic comparison. It uses its own action/relation definitions, entity extraction and agent special detectors. It is not called by the interactive request path. `auditAIPipeline()` may inspect its output, but it must dispatch the actual request through `MasterAI` and report the production route separately.
+`InputAI` is a legacy semantic classifier retained for compatibility and diagnostic comparison. It uses its own action/relation definitions, entity extraction and agent special detectors. It is not called by the interactive request path. `auditAIPipeline()` may inspect its output, but it must report the actual production route separately.
 
-Do not add new production routing rules to `InputAI`. New intents for the website belong in `SmartInputParser` and their handler in `MasterAI`. If the two parsers are ever merged, do so as a separately reviewed migration with compatibility tests for both APIs.
+Do not add new production routing rules to `InputAI`. New intents for the website belong in `SmartInputParser` and the routing rules in `RagEngine.isQuestion()` or `MasterAI`. Keep catalogue-name lookups distinct from natural-language questions; e.g. a bare title and "Tìm tác giả" must not be treated as generative questions.
 
 ## Conversation memory
 
-- `MasterAI` is the single owner of request persistence.
-- Before dispatch, it asks `MemoryEngine` whether a follow-up phrase refers to an entity from the previous turn.
-- `EntityExtractor.resolveEntity()` resolves the stored ID through `DataHub`; if the record no longer exists, resolution returns `null`.
-- `DialogueEngine` is presentation-only. It may read the previous turn to choose a contextual introduction, but it must not save the current turn again.
-- The dialogue renderer skips the latest stored turn when looking for the previous context, because `MasterAI` has already persisted the current response.
+- `MasterAI` owns persistence for both legacy and browser-RAG turns.
+- Before a RAG retrieval, `MasterAI.processQuery()` resolves a follow-up phrase against the previous turn using `MemoryEngine.resolveContext()` and `EntityExtractor.resolveEntity()`.
+- The resolved entity is supplied as a retrieval hint and explicitly labeled as conversational context; it is not itself evidence. Claims still require retrieved DataHub records.
+- RAG requests on one engine instance are serialized so a second user question is queued rather than rejected while the model is busy.
+- After a RAG result is returned, `MasterAI` stores the turn once. `DialogueEngine` is presentation-only and skips the latest stored turn when looking for previous context.
+- If local storage is unavailable, memory persistence is best-effort and must not prevent answering.
+
+## Output and safety
+
+- Streaming tokens and progress updates are inserted with `textContent`, not interpolated into HTML.
+- Final output is rendered through `OutputAI`, which sanitizes HTML-bearing content.
+- Retrieval failures must not be presented as sourced answers. If the model fails after retrieval, keep retrieved record metadata available to the UI for inspection.
 
 ## Versioning
 
-Module header versions (for example `MASTER_VERSION`, the parser version and the Service Worker cache version) describe different components and are not expected to share one number. The tested integration snapshot is identified by the Git commit SHA associated with the GitHub Actions run. Avoid changing module versions solely to make unrelated component numbers equal.
+Module header versions (for example `MASTER_VERSION`, parser version and Service Worker cache version) describe different components and are not expected to share one number. The tested integration snapshot is identified by the Git commit SHA associated with the GitHub Actions run. Service Worker cache version must still be bumped when a deployment changes cached runtime files.
 
 ## Other review clarifications
 
 - `FORTUNE_LEVELS` in `js/ai/core.js` are weighted divination categories. They are not a score or grade assigned to a poem, so they do not contradict the no-literary-scoring policy.
-- `data/ai/capability-catalog.json` contains discovery/reference records with explicit statuses such as `DISCOVERY_POINTER_ONLY` and draft/review gates. Those paths are not imported by the browser runtime. The active browser agent registry is the 11 local agents listed in `data/manifests/agents-manifest.json`.
-- The capability catalog should not be treated as evidence that every referenced bot or component is executable in Văn Hiến.
-
-## Test policy
-
-All JavaScript test suites use Node's built-in `node:test` runner. There is no test-only Vitest dependency. The runtime workflow runs the routing, memory, author/work, agent, rendering-security, literary-engine, validator and contemplative-engine regression suites.
+- `data/ai/capability-catalog.json` contains discovery/reference records with explicit statuses such as `DISCOVERY_POINTER_ONLY` and draft/review gates. Those paths are not imported by the browser runtime. The active browser agent registry is the local set listed in `data/manifests/agents.json`.
