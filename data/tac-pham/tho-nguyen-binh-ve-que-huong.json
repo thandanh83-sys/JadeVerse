@@ -1,15 +1,15 @@
 {
   "id": "tho-nguyen-binh-ve-que-huong",
-  "title": "Thơ Nguyễn Bính Về Quê Hương",
+  "title": "Thơ Nguyễn Bính về quê hương (tuyển chọn theo chủ đề)",
   "author": "Nguyễn Bính",
-  "desc": "Tuyển tập những bài thơ đậm chất đồng quê, dân dã.",
+  "desc": "Nhóm thơ Nguyễn Bính được tuyển chọn theo chủ đề quê hương; không phải tên một ấn phẩm duy nhất đã được xác minh.",
   "loai_hinh": "thi-ca",
   "the_loai": [
     "Thơ Mới"
   ],
   "era": "1940-1950",
   "script": "Quốc ngữ",
-  "content": "<h4>I. Giới thiệu chung</h4><p>Nguyễn Bính (1918-1966) được mệnh danh là \"nhà thơ của làng quê Việt Nam\". Tuyển tập thơ về quê hương của ông là một bức tranh sinh động, chân thực về cuộc sống, con người và những phong tục tập quán của làng quê Bắc Bộ.</p><h4>II. Giá trị nội dung</h4><p>Thơ Nguyễn Bính đưa người đọc trở về với những miền quê yên bình, với những hình ảnh thân thuộc như cây đa, giếng nước, sân đình, mái rạ, chợ Tết... Tác phẩm thể hiện tình yêu quê hương tha thiết, sự trân trọng những giá trị văn hóa truyền thống và niềm tự hào về bản sắc dân tộc. Đồng thời, thơ ông cũng là những khúc tình ca ngọt ngào, chân chất của tình yêu đôi lứa.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ thơ mộc mạc, giản dị, giàu hình ảnh dân gian. Thể thơ lục bát và các thể thơ dân tộc được vận dụng nhuần nhuyễn. Giọng điệu thơ nhẹ nhàng, tâm tình, đôi khi pha chút hóm hỉnh, duyên dáng.</p>",
+  "content": "<h4>I. Phạm vi tuyển chọn</h4><p>Đây là nhóm thơ của Nguyễn Bính được sắp xếp theo chủ đề quê hương, làng quê và phong tục; không đủ dữ liệu để xác nhận “Thơ Nguyễn Bính về quê hương” là tên một tập sách độc lập do tác giả xuất bản.</p><h4>II. Định hướng đọc</h4><p>Khi bổ sung từng bài thơ vào nhóm này, cần ghi tên bài, ấn bản hoặc tuyển tập gốc và nguồn văn bản cụ thể. Không nên coi những mô tả khái quát về thơ là thông tin thư mục của một cuốn sách.</p>",
   "cam_xuc": [
     "trữ tình"
   ],
@@ -19,5 +19,8 @@
     "văn hóa",
     "gia đình"
   ],
-  "recordType": "collection"
+  "recordType": "collection",
+  "sourceReferences": [
+    "https://www.emiclib.com/Item/SearchAdvanced?AuthorIds=9210&ItemTypeIds=1&KeywordIds=1154"
+  ]
 }
