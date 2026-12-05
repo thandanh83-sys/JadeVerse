@@ -92,6 +92,16 @@ function isNonEmptyArray(val) {
     return Array.isArray(val) && val.length > 0;
 }
 
+function getValidQuestions(dimension) {
+    return Array.isArray(dimension?.questions)
+        ? dimension.questions.filter(question => typeof question === 'string' && question.trim())
+        : [];
+}
+
+function hasValidQuestions(dimension) {
+    return getValidQuestions(dimension).length > 0;
+}
+
 /**
  * Chọn ngẫu nhiên một phần tử từ mảng.
  * @private
@@ -126,7 +136,7 @@ function getPrioritizedDimensions(prompts) {
         // Bỏ qua các key bắt đầu bằng "_" (metadata)
         if (key.startsWith('_')) return false;
         // Phải có questions là mảng không rỗng
-        return isNonEmptyArray(prompts[key]?.questions);
+        return hasValidQuestions(prompts[key]);
     });
 
     const priority = allKeys.filter(k => PRIORITY_DIMENSIONS.includes(k));
@@ -396,10 +406,11 @@ export const ContemplativeEngine = {
             if (questions.length >= maxFromCorpus) break;
 
             const dimension = prompts[dimensionKey];
-            if (!dimension || !isNonEmptyArray(dimension.questions)) continue;
+            const validQuestions = getValidQuestions(dimension);
+            if (!validQuestions.length) continue;
 
-            // Chọn 1 câu hỏi ngẫu nhiên từ dimension này
-            const question = pickRandom(dimension.questions);
+            // Chọn 1 câu hỏi văn bản hợp lệ từ dimension này
+            const question = pickRandom(validQuestions);
             if (!question) continue;
 
             questions.push({
@@ -439,8 +450,9 @@ export const ContemplativeEngine = {
     getQuestionForDimension(prompts, dimensionKey) {
         if (!isNonEmptyObject(prompts) || !dimensionKey) return null;
         const dimension = prompts[dimensionKey];
-        if (!dimension || !isNonEmptyArray(dimension.questions)) return null;
-        return pickRandom(dimension.questions);
+        const questions = getValidQuestions(dimension);
+        if (!questions.length) return null;
+        return pickRandom(questions);
     },
 
     /**
@@ -454,7 +466,7 @@ export const ContemplativeEngine = {
 
         return Object.keys(prompts)
             .filter(key => !key.startsWith('_'))
-            .filter(key => isNonEmptyArray(prompts[key]?.questions))
+            .filter(key => hasValidQuestions(prompts[key]))
             .map(key => ({
                 key,
                 name: prompts[key].name || key
@@ -474,8 +486,8 @@ export const ContemplativeEngine = {
         for (const key of Object.keys(prompts)) {
             if (key.startsWith('_')) continue;
             const dimension = prompts[key];
-            if (dimension && isNonEmptyArray(dimension.questions)) {
-                total += dimension.questions.length;
+            if (dimension) {
+                total += getValidQuestions(dimension).length;
             }
         }
         return total;
