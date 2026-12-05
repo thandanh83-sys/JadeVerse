@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RagEngine } from "../js/runtime/rag-engine.js";
+import { readFile } from "node:fs/promises";
 
 function createFixture({ matches = [], records = {}, createMoc: customCreateMoc } = {}) {
   const calls = { init: 0, generate: [], progress: [] };
@@ -217,4 +218,63 @@ test("RAG keeps retrieved records available when model initialization fails", as
   assert.equal(result.source, "moc-rag-error");
   assert.equal(result.meta[0]?.id, "song");
   assert.match(result.detail, /model unavailable/);
+});
+
+
+test("queued RAG requests resolve follow-up memory only when their turn starts", async () => {
+  const record = {
+    id: "song",
+    group: "tinh-hoa",
+    data: { id: "song", title: "Sóng", author: "Xuân Quỳnh" },
+    detail: { content: "Bản ghi chi tiết của Sóng." }
+  };
+  let releaseFirst;
+  let firstStarted;
+  const firstStartedPromise = new Promise(resolve => { firstStarted = resolve; });
+  let firstFinished = false;
+  let secondResolvedAfterFirst = false;
+  let generationCount = 0;
+
+  const customCreateMoc = () => ({
+    async init() {},
+    async generate() {
+      generationCount += 1;
+      if (generationCount === 1) {
+        firstStarted();
+        await new Promise(resolve => { releaseFirst = resolve; });
+        firstFinished = true;
+      }
+      return "Đã tổng hợp từ dữ liệu.";
+    }
+  });
+  const { engine } = createFixture({
+    records: { song: record },
+    matches: [{ id: "song", group: "tinh-hoa", score: 900 }],
+    createMoc: customCreateMoc
+  });
+
+  const first = engine.ask("Phân tích bài thơ Sóng?");
+  await firstStartedPromise;
+  const second = engine.ask("Tác phẩm này của ai?", {
+    resolveConversationContext: () => {
+      secondResolvedAfterFirst = firstFinished;
+      return {
+        retrievalQuery: "Sóng",
+        conversationContext: 'Câu hỏi tiếp nối về tác phẩm "Sóng" (ID: song).'
+      };
+    }
+  });
+
+  releaseFirst();
+  await Promise.all([first, second]);
+  assert.equal(secondResolvedAfterFirst, true);
+  assert.equal(generationCount, 2);
+});
+
+test("MasterAI RAG route uses the shared memory contract and persists one turn", async () => {
+  const master = await readFile(new URL("../js/ai/master.js", import.meta.url), "utf8");
+  assert.match(master, /resolveConversationContext:\\s*\\(\\)\\s*=>/);
+  assert.match(master, /MemoryEngine\\.resolveContext\\(parsedForMemory\\.normalized\\)/);
+  assert.match(master, /EntityExtractor\\.resolveEntity\\(previousContext\\.targetEntity\\)/);
+  assert.match(master, /MemoryEngine\\.saveTurn\\(text, result\\)/);
 });
