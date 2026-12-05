@@ -406,6 +406,7 @@ export function renderRecordMetadata(item, group, detail = {}) {
         addRow('Chủ đề', record.tags);
     } else if (group === 'tinh-hoa') {
         addRow('Tác giả', record.author);
+        addRow('Nhan đề khác', record.aliases);
         addRow('Thời đại', record.era);
         addRow('Hình thức', record.loai_hinh);
         addRow('Thể loại', record.the_loai);
@@ -416,6 +417,25 @@ export function renderRecordMetadata(item, group, detail = {}) {
         addRow('Thời đại', record.era);
         addRow('Chủ đề', record.tags);
     }
+
+    if (record.recordType) {
+        addRow('Dạng bản ghi', record.recordType === 'collection' ? 'Nhóm chủ đề / tuyển tập' : record.recordType);
+    }
+    if (record.authorshipStatus) {
+        addRow('Tình trạng quy thuộc', record.authorshipStatus === 'unverified' ? 'Chưa xác minh' : record.authorshipStatus);
+    }
+    if (record.verificationStatus) {
+        const statusLabels = {
+            'needs-source': 'Chưa có nguồn kiểm chứng đầy đủ',
+            'source-listed-unreviewed': 'Đã liệt kê nguồn, chưa rà soát',
+            'verified': 'Đã kiểm chứng',
+            'original-in-repository': 'Nội dung gốc trong kho',
+            'translated-paraphrase': 'Diễn giải / chuyển ngữ'
+        };
+        addRow('Trạng thái kiểm chứng', statusLabels[record.verificationStatus] || record.verificationStatus);
+    }
+    addRow('Ghi chú quy thuộc', record.attributionNote);
+    addRow('Ghi chú kiểm chứng', record.verificationNote);
 
     const references = Array.isArray(record.sourceReferences)
         ? [...new Set(record.sourceReferences.filter(url => typeof url === 'string' && /^https?:\/\//i.test(url.trim())).map(url => url.trim()))]
