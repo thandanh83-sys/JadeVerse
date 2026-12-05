@@ -21,9 +21,7 @@
     "./js/render.js",
     "./js/router.js",
     "./js/search.js",
-    "./js/utils.js",
-    "./js/runtime/llm-client.js",
-    "./js/runtime/llm.worker.js"
+    "./js/utils.js"
   ],
   "js_ai": [
     "./js/ai/contemplative-engine.js",
@@ -93,6 +91,7 @@
     "./assets/favicon.svg",
     "./assets/fonts/AlexBrush-Regular.woff2",
     "./assets/khung.jpg",
+    "./assets/models/README.md",
     "./assets/nen.jpg",
     "./assets/web-app-manifest-192x192.png",
     "./assets/web-app-manifest-512x512.png"
