@@ -54,6 +54,7 @@ export const HistoryAgent = {
         const matchedWorks = worksData.filter(w => {
             if (!w?.era) return false;
             const wEra = normalizeRouteText(w.era);
+            if (!wEra) return false;
             // Khớp chính xác hoặc chứa từ khóa (VD: "Lê" khớp với "Nhà Lê sơ")
             return wEra.includes(normalizedQuery) || normalizedQuery.includes(wEra);
         });
@@ -108,6 +109,13 @@ export const HistoryAgent = {
         }
 
         const normalizedQuery = normalizeRouteText(eraQuery);
+        if (!normalizedQuery) {
+            return {
+                answer: 'Vui lòng nhập tên thời kỳ gồm chữ hoặc số để tra cứu.',
+                source: 'history',
+                meta: []
+            };
+        }
         const authorMap = new Map();
 
         const addAuthor = author => {

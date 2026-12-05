@@ -952,3 +952,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Regression coverage: punctuation-only input is rejected, a valid genre returns only matching works, and omitted genre still permits an unfiltered recommendation.
 - Direct-to-main implementation commit: `0d151767525f873407e18a511b3201de6ba6989d`.
 - Final verification for that commit: Validate Data `47512763926` — success; Validate Văn Hiến native runtime `47512764010` — success; Deploy to GitHub Pages `47512763932` — success; Auto Update Manifests `47512763952` — success. The recommendation-filter regression tests passed.
+
+
+## Batch 13 — HistoryAgent era query normalization
+
+- Review base: `main` at `1e929a89378d3bcbf141a8a75f0cca5b0a19572e`; Batch 12 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/ai/agents/history.js`, complete `js/ai/agents/character.js`, complete `js/ai/agents/comparison.js`, and complete `tests/history-agent.test.mjs`.
+- Confirmed defects: `findAuthorsByEra("!!!")` normalized the query to an empty string and matched every non-empty era via `includes("")`; `findWorksByEra` could also include malformed records whose era normalized to an empty string because of the reverse containment check.
+- Repair: reject empty normalized author-era queries and ignore records whose era has no searchable letters or digits.
+- Regression coverage: added punctuation-only author-era query and malformed era-record cases while preserving valid era matching.
+- Implementation and tests are committed directly to `main`; CI verification is pending.

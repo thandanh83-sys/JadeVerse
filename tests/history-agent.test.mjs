@@ -66,3 +66,26 @@ test("HISTORY — author context is labeled as an author and uses its profile er
     restore();
   }
 });
+
+
+test("HISTORY — punctuation-only era queries return no broad matches", async () => {
+  const restore = installFixture();
+  try {
+    const authors = await HistoryAgent.findAuthorsByEra("!!!");
+    assert.deepEqual(authors.meta, []);
+
+    const previousWorks = APP_DATA.WORKS_DATA;
+    APP_DATA.WORKS_DATA = [
+      ...previousWorks,
+      { id: "work-empty-era", title: "Bản ghi thời kỳ lỗi", era: "!!!" }
+    ];
+    try {
+      const works = await HistoryAgent.findWorksByEra("thế kỷ");
+      assert.deepEqual(works.meta.map(item => item.id), ["work-real-42"]);
+    } finally {
+      APP_DATA.WORKS_DATA = previousWorks;
+    }
+  } finally {
+    restore();
+  }
+});
