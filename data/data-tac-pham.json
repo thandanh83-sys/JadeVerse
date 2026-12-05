@@ -173,7 +173,11 @@
       "Thất ngôn bát cú"
     ],
     "era": "TK 19",
-    "script": "Chữ Nôm"
+    "script": "Chữ Nôm",
+    "sourceReferences": [
+      "https://dni-tpbienhoa-thcstrangdai.k12online.vn/upload/2007082/20241111/thuvienhoclieu_com-SGK-Ngu-Van-8-CTST-Tap-2_00770.pdf#page=99",
+      "https://school.olm.vn/index.php/chu-de/ban-den-choi-nha-phan-1-2339726286"
+    ]
   },
   {
     "id": "ben-que",
@@ -561,6 +565,9 @@
     "tags": [
       "thiên nhiên",
       "văn hóa"
+    ],
+    "sourceReferences": [
+      "https://trithuc.itrithuc.vn/index.php?com=articles&fun=print&id=54231&language=vi"
     ]
   },
   {
@@ -1257,6 +1264,10 @@
       "thiên nhiên",
       "nông thôn",
       "tôn giáo"
+    ],
+    "sourceReferences": [
+      "https://vi.wikisource.org/wiki/Qua_%C4%91%C3%A8o_Ngang_%28B%C3%A0_Huy%E1%BB%87n_Thanh_Quan%29",
+      "https://vi.wikisource.org/wiki/Trang%3AQuoc_van_trich_diem_1930.pdf/36"
     ]
   },
   {
@@ -2084,6 +2095,10 @@
     "tags": [
       "nông thôn",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://baotanglichsu.vn/VI/Articles/3098/12153/dji-tim-nghia-si-can-giuoc.html",
+      "https://baoquangtri.vn/van-hoa/202208/doc-lai-van-te-nghia-si-can-giuoc-cua-nguyen-dinh-chieu-2202728/"
     ]
   },
   {
@@ -2108,6 +2123,10 @@
       "gia đình",
       "bi kịch",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/378512",
+      "https://libol.hnue.edu.vn/EDetail.aspx?id=26673"
     ]
   },
   {
@@ -2129,6 +2148,10 @@
     "tags": [
       "tình yêu",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://dt.gov.vn/data/xuan-dieu-va-tho-xuan-dieu",
+      "https://vnexpress.net/nhung-bai-tho-xuan-hay-cua-phong-trao-tho-moi-4240326-p4.html"
     ]
   },
   {
@@ -2227,6 +2250,10 @@
       "chiến tranh",
       "văn hóa",
       "cộng đồng"
+    ],
+    "sourceReferences": [
+      "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/579877",
+      "https://www.emiclib.com/Item/ItemDetail/1236381"
     ]
   },
   {
@@ -2300,6 +2327,9 @@
       "ngụ ngôn",
       "gia đình",
       "xã hội"
+    ],
+    "sourceReferences": [
+      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-645027.html"
     ]
   }
 ]
