@@ -602,3 +602,66 @@ Focused call-site review:
 - [ ] Inspect browser behavior and offline operation beyond CI/unit coverage.
 - [ ] Run final full-repository validation and verify the deployed site.
 - The repository-wide audit remains incomplete. Do not state that all files have been read or that all defects have been fixed until the checklist is fully completed.
+
+
+## Completed batch: evidence-preserving agent validation and translation transparency
+
+Code checkpoint before this checkpoint-document update:
+- `9b4f765be4c15a206ba9f61012246a8bdb6a7d9d`.
+- Recursive tree: 374 entries / 349 blobs, `truncated=false`.
+- All source and test changes were committed directly to `main`; no PRs were created.
+
+### Complete source files read in this batch
+
+- `js/ai/agents/history.js`
+- `js/ai/agents/translation.js`
+- `js/ai/agents/khuc-tan-thuong.js`
+- `js/ai/agents/goi-mo.js`
+
+### Confirmed findings and repairs
+
+1. Evidence validation after filtering — `js/ai/agents/khuc-tan-thuong.js` and `js/ai/agents/goi-mo.js`
+   - Both validators removed sentences containing judgmental language, then set `valid` based only on the remaining text length.
+   - If the removed sentence contained the only source-verified quote, the validator could still return `valid: true` without any remaining evidence.
+   - Both validators now check the remaining quotations against the original source after filtering.
+   - If no verified quotation remains but the verified core line is present in the source, the validator re-inserts that escaped core line.
+   - If no verified evidence can be retained, the result is rejected with `valid: false`.
+   - Added regression tests for both agents, including the no-source-evidence rejection path.
+
+2. Translation transparency — `js/ai/agents/translation.js`
+   - Entity translation used a small lookup table and a `[Translated]` placeholder fallback, but the answer label said “Bản dịch tiêu đề tác phẩm” without telling users that the result was simulated.
+   - Entity outputs now explicitly say “Gợi ý chuyển ngữ mô phỏng”; the detail text states that it is not a complete or reviewed translation.
+   - Author-name output likewise identifies itself as a simulated name rendering, not a translation of the work.
+   - Updated the existing metadata verification test and added a regression test for both work and author entity results.
+
+### Commits
+
+- Preserve verified evidence after praise filtering: `505941b1f038bfb30d7199cb7988855e3182126b`.
+- Preserve verified evidence after open-depth filtering: `8904af962e031578ea6fadeacd445c84d6d3bb26`.
+- Add evidence-retention regression tests: `5d87afb1b0863d78024fb3c87a4e075e45501f7c`.
+- Label entity translation output as simulated: `1740bde84904e9f41118487d4a07ee2c6f3b19a3`.
+- Add translation transparency regression test: `80abb4468cb25ec94cd23a368e40bf13016f8453`.
+- Update existing translation metadata assertion to the new explicit simulation wording: `9b4f765be4c15a206ba9f61012246a8bdb6a7d9d`.
+
+### CI failures and corrections
+
+- On `1740bde8...`, runtime CI exposed an existing test that still expected the old “Bản dịch tiêu đề” wording. The implementation intentionally changed that label to identify the result as simulated; the test was updated to assert the simulation label and disclaimer in `9b4f765b...`.
+- Runtime, data validation and deployment all succeeded on final test commit `9b4f765b...`:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498358807
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498358729
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47498358764
+- The evidence-validator regression test checkpoint `5d87afb1...` also passed runtime, data validation and deployment:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498256271
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498256259
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47498256330
+
+### Remaining repository-wide work
+
+- [ ] Complete the remaining JavaScript agent, runtime, router, search, render and main modules not yet individually read.
+- [ ] Review all JSON data files and manifests for schema, IDs, cross-references, duplicate records, provenance and verification state.
+- [ ] Review Python validation/build tools and generated-data pipelines.
+- [ ] Review workflows, service worker, caching and deployment configuration.
+- [ ] Review remaining HTML, CSS, assets and user-facing copy.
+- [ ] Inspect browser behavior and offline operation beyond CI/unit coverage.
+- [ ] Run final full-repository validation and verify deployment.
+- The repository-wide audit remains incomplete. Do not state that all files have been read or that all defects have been fixed until the checklist is fully completed.
