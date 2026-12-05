@@ -143,9 +143,9 @@ export const SmartInputParser = {
 
     let facetQuery = coreKeyword;
     if (detectedIntent === 'find-authors-by-nationality') {
-      facetQuery = normText.replace(/^(?:cac\\s+)?(?:tac gia|nha van|nha tho)(?:\\s+theo)?(?:\\s+quoc tich|\\s+nuoc)?\\s*/, '').trim();
+      facetQuery = normText.replace(/^(?:cac\s+)?(?:tac gia|nha van|nha tho)(?:\s+theo)?(?:\s+quoc tich|\s+nuoc)?\s*/, '').trim();
     } else if (detectedIntent === 'find-authors-by-style') {
-      facetQuery = normText.replace(/^(?:cac\\s+)?(?:tac gia|nha van|nha tho)(?:\\s+co)?(?:\\s+theo)?(?:\\s+phong cach)?\\s*/, '').replace(/^phong cach\\s*/, '').trim();
+      facetQuery = normText.replace(/^(?:cac\s+)?(?:tac gia|nha van|nha tho)(?:\s+co)?(?:\s+theo)?(?:\s+phong cach)?\s*/, '').replace(/^phong cach\s*/, '').trim();
     }
 
     // -----------------------------------------------------------------
