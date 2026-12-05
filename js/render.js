@@ -418,11 +418,11 @@ export function renderRecordMetadata(item, group, detail = {}) {
     }
 
     const references = Array.isArray(record.sourceReferences)
-        ? [...new Set(record.sourceReferences.filter(url => typeof url === 'string' && /^https?:\\/\\//i.test(url.trim())).map(url => url.trim()))]
+        ? [...new Set(record.sourceReferences.filter(url => typeof url === 'string' && /^https?:\/\//i.test(url.trim())).map(url => url.trim()))]
         : [];
     const referenceMarkup = references.length
         ? `<div class="record-meta-sources"><div class="record-meta-heading">Nguồn tham khảo</div><ul>${references.map(url => {
-            const label = url.replace(/^https?:\\/\\//i, '').split(/[/?#]/)[0] || url;
+            const label = url.replace(/^https?:\/\//i, '').split(/[/?#]/)[0] || url;
             return `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a></li>`;
         }).join('')}</ul></div>`
         : '';
