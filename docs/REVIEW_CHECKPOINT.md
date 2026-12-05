@@ -897,4 +897,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Confirmed defects: RAG constructor silently clamped or propagated invalid limits (including fractional and non-finite values); malformed local search results such as `null` or non-array responses could crash retrieval; malformed candidate IDs and data shapes were not rejected consistently.
 - Repair: validate injected dependencies and bounded configuration; accept only array search results and valid record IDs/scores; reject array-shaped metadata payloads and non-finite candidate scores.
 - Regression coverage: added invalid constructor/dependency cases and malformed local search result cases.
-- Implementation and tests are committed directly to `main`; CI verification is pending.
+- Direct-to-main implementation commit: `b15024cac149e2c13ecd6eca9d0ad38e5055d1d4`.
+- Final verification for that commit: Validate Data `47512060427` — success; Validate Văn Hiến native runtime `47512060447` — success; Deploy to GitHub Pages `47512060431` — success; Auto Update Manifests `47512060426` — success. The new RAG regression tests passed in the native-runtime workflow.
