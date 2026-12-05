@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO - DATA HUB (js/network/data-hub.js)
  * Vị trí: js/network/data-hub.js
- * Version: 4.0.0 (Semantic Query & Graph Integration)
+ * Version: 4.1.0 (Detail Field Retrieval & Metadata Queries)
  * ==========================================================
  * CHỨC NĂNG:
  * - Cửa ngõ duy nhất (Facade) cho toàn bộ AI truy xuất dữ liệu.
