@@ -14,6 +14,7 @@ import { DataHub } from "../js/network/data-hub.js";
 import { MasterAI } from "../js/ai/master.js";
 import { AgentMap, AgentRegistry } from "../js/ai/agents/index.js";
 import { OutputAI } from "../js/ai/output-ai.js";
+import { Identity } from "../js/ai/identity.js";
 import { renderContemplativeQuestions } from "../js/render.js";
 
 test("HTML sanitizer escapes markup when no browser DOM is available", () => {
@@ -478,4 +479,37 @@ test("MasterAI.validate checks actual agent registry integrity", () => {
 
   const healthy = MasterAI.validate();
   assert.equal(healthy.ok, true, healthy.errors.join("; "));
+});
+
+
+test("OutputAI escapes mutable identity strings in fallback render states", () => {
+  const previous = {
+    self: Identity.pronouns.self,
+    user: Identity.pronouns.user,
+    humility: Identity.philosophy.humility
+  };
+  const attack = '<img src=x onerror=alert(1)>';
+  const container = {};
+
+  try {
+    Identity.pronouns.self = attack;
+    Identity.pronouns.user = attack;
+    Identity.philosophy.humility = attack;
+
+    OutputAI.renderLoading(container);
+    assert.ok(container.innerHTML.includes("&lt;img"));
+    assert.ok(!container.innerHTML.includes("<img"));
+
+    OutputAI.renderError(container, "Lỗi kiểm thử");
+    assert.ok(container.innerHTML.includes("&lt;img"));
+    assert.ok(!container.innerHTML.includes("<img"));
+
+    OutputAI._renderEmpty(container, "câu hỏi");
+    assert.ok(container.innerHTML.includes("&lt;img"));
+    assert.ok(!container.innerHTML.includes("<img"));
+  } finally {
+    Identity.pronouns.self = previous.self;
+    Identity.pronouns.user = previous.user;
+    Identity.philosophy.humility = previous.humility;
+  }
 });
