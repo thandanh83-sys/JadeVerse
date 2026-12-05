@@ -83,7 +83,7 @@ export const CharacterAgent = {
 
         const hasNamePhrase = value => {
             const normalizedText = normalizeRouteText(value);
-            return normalizedText.includes(normalizedQuery);
+            return (normalizedText && ` ${normalizedText} `).includes(` ${normalizedQuery} `);
         };
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         for (const work of works) {
