@@ -5,7 +5,7 @@
  * Version: 5.1.0 (Offline Delta Strategy + Safe Clear)
  * ==========================================================
  * TRIẾT LÝ:
- * - KHÔNG tải toàn bộ hàng ngàn file (tránh đầy bộ nhớ).
+ * - KHÔNG tải toàn bộ hàng ngàn file (tránh đầybộ nhớ).
  * - Chỉ tải "Kho lõi" (Core Data): Index, Từ điển, Lý thuyết.
  * - Áp dụng Delta Update: Chỉ tải file có mã hash thay đổi.
  * - Tự động nạp han-viet.json vào IndexedDB để giải phóng RAM.
