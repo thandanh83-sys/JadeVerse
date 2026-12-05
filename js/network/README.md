@@ -1,17 +1,85 @@
-# 🌐 VĂN ĐẠO NETWORK LAYER (v3.0.0)
+# Văn Hiến — Network Layer
 
-Chào mừng bạn đến với **Hệ thần kinh trung ương** của Văn Đạo. Tài liệu này giải thích kiến trúc, triết lý và cách các module trong thư mục `js/network/` vận hành để kết nối toàn bộ hệ thống tri thức.
+Tài liệu này mô tả các module mạng hiện đang có trong `js/network/`. Phiên bản trong header từng file là nguồn chính xác cho phiên bản từng module; `NetworkLayer.version` là phiên bản facade.
 
-> **Triết lý cốt lõi:** "Một cửa ngõ, một đầu mối, một trái tim."
-> Chúng ta đã loại bỏ hoàn toàn kiến trúc "Máy Mẹ - Máy Con" (v1.0) để chuyển sang **Mạng lưới Trí tuệ Thống nhất** với `DataHub` là trung tâm duy nhất.
-
----
-
-## I. CẤU TRÚC THƯ MỤC
+## Cấu trúc
 
 ```text
 js/network/
-├── data-hub.js     # 🧠 TRÁI TIM DỮ LIỆU: Truy xuất, Cache, Knowledge Graph.
-├── bus.js          # 🔗 HỆ THẦN KINH: Đường truyền tin nhắn (Pub/Sub, Cross-tab).
-├── index.js        # 📦 TRẠM TRUNG CHUYỂN (Facade): Xuất tất cả cho main.js.
-└── README.md       # 📖 Tài liệu bạn đang đọc.
+├── data-hub.js       # Truy xuất catalogue, chi tiết, metadata và knowledge graph
+├── bus.js            # Giao tiếp giữa các tab cùng origin
+├── dictionary-db.js  # IndexedDB chuyên biệt cho từ điển Hán Việt
+├── index.js          # Facade xuất DataHub, VDBus và AgentRegistry
+└── README.md
+```
+
+## 1. DataHub — nguồn truy xuất dữ liệu của ứng dụng
+
+`data-hub.js` cung cấp API truy xuất trên catalogue đã được nạp và chỉ mục toàn cục trong `js/config.js`.
+
+Các nhóm API chính:
+
+- `getMetadata(id)`: lấy metadata của một thực thể theo ID.
+- `getDetail(id, options)`: lấy nội dung chi tiết; hỗ trợ `AbortSignal`.
+- `getEntity(id, fields)`: lấy thực thể với các trường được yêu cầu.
+- `getStructuredGraph(id)` và `getGraph(id)`: lấy quan hệ tác giả–tác phẩm và metadata liên quan.
+- `getWorksByAuthor()`, `getWorksByGenre()`, `getWorksByMood()`, `getWorksByTag()`: truy vấn tác phẩm theo quan hệ hoặc metadata.
+- `getAuthorsByNationality()` và `getAuthorsByStyle()`: truy vấn hồ sơ tác giả theo thuộc tính.
+
+DataHub kiểm tra ID, nhóm và hình dạng bản ghi trước khi trả dữ liệu. Tác phẩm có `authorshipStatus: "unverified"` không được xem như một quy thuộc tác giả đã xác nhận trong các truy vấn liên quan.
+
+## 2. VDBus — giao tiếp giữa các tab
+
+`bus.js` ưu tiên `BroadcastChannel`; khi không khả dụng, module có thể dùng sự kiện `storage` của localStorage.
+
+Các chức năng:
+
+- `publish(type, data, to)`: phát thông điệp.
+- `subscribe(type, handler)`: đăng ký nhận thông điệp; handler nhận `(data, from, context)`. Hai tham số đầu giữ tương thích ngược; `context` bổ sung `requestId`, `isRequest` và `respond(data)`.
+- `request(type, data, to, timeoutMs)`: gửi yêu cầu và nhận phản hồi hoặc `null` khi hết thời gian.
+- `respond(requestId, data, to)`: trả lời một yêu cầu.
+- `notifyDataUpdate(id)`: thông báo dữ liệu thay đổi.
+- `ping()`: kiểm tra khả năng phản hồi của một tab khác.
+- `destroy()`: đóng adapter, xóa handler và kết thúc các yêu cầu đang chờ bằng kết quả `null`.
+
+Bus chỉ phục vụ giao tiếp giữa các ngữ cảnh cùng origin; không phải dịch vụ đồng bộ dữ liệu từ máy chủ.
+
+## 3. DictionaryDB — từ điển Hán Việt trong IndexedDB
+
+`dictionary-db.js` quản lý cơ sở dữ liệu:
+
+- Database: `vandao_dictionary_db`.
+- Object store: `han_viet`.
+- Index: `normalized`.
+
+API công khai:
+
+- `init()`: mở hoặc dùng lại kết nối IndexedDB.
+- `importData(dataObject)`: kiểm tra dữ liệu đầu vào rồi nhập trong một giao dịch ghi.
+- `getExact(normalizedKeyword)`: tra cứu chính xác.
+- `searchPartial(queryNormalized, limit)`: tìm gần đúng với giới hạn kết quả.
+- `count()`: đếm số mục.
+- `clear()`: xóa dữ liệu từ điển.
+
+Các thao tác bất đồng bộ sẽ reject khi giao dịch thất bại; đầu vào tìm kiếm rỗng trả về kết quả rỗng thay vì mở cơ sở dữ liệu không cần thiết.
+
+Dữ liệu Hán Việt được tải bởi luồng offline trong `js/offline.js` từ `data/tu-dien/han-viet.json`, sau đó nhập vào IndexedDB. Từ điển biểu tượng và điển tích được nạp riêng vào RAM bởi `lazyLoadDictionary()` trong `js/config.js`.
+
+## 4. Facade — NetworkLayer
+
+`index.js` xuất:
+
+- `DataHub`
+- `VDBus`
+- `AgentRegistry`
+- `NetworkLayer` và `bootstrapNetwork()`
+
+`NetworkLayer.bootstrap()` ghi nhận trạng thái tổng quan; `NetworkLayer.debug()` trả về số lượng dữ liệu, agent và trạng thái bus. `DictionaryDB` là module chuyên biệt, được import trực tiếp từ `js/network/dictionary-db.js`.
+
+## 5. Điều kiện và giới hạn
+
+- DataHub cần catalogue và global index được nạp trước khi truy vấn.
+- DictionaryDB cần trình duyệt hỗ trợ IndexedDB.
+- VDBus cần BroadcastChannel hoặc localStorage cùng khả năng nhận sự kiện storage.
+- Các API mạng trong lớp này không tự biến dữ liệu cục bộ thành dữ liệu đã kiểm chứng. Trạng thái nguồn và quy thuộc phải được giữ nguyên từ bản ghi.
+- Khi thêm hoặc đổi module, cập nhật facade, kiểm thử tương ứng và workflow kiểm tra import trước khi coi thay đổi là hoàn tất.
