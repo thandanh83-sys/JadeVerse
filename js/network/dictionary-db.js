@@ -155,8 +155,8 @@ export const DictionaryDB = {
                     const matches = Array.isArray(request.result) ? request.result : [];
                     resolve(matches.length > 0 ? matches[0] : null);
                 };
-                request.onerror = () => reject(request.error || transactionFailure(tx, 'Không thể tra từ điển.'));
-                tx.onabort = () => reject(transactionFailure(tx, 'Giao dịch tra từ điển đã bị hủy.'));
+                request.onerror = event => reject(event?.target?.error || request.error || transactionFailure(tx, 'Không thể tra từ điển.'));
+                tx.onabort = event => reject(event?.target?.error || transactionFailure(tx, 'Giao dịch tra từ điển đã bị hủy.'));
             } catch (error) {
                 reject(error);
             }
@@ -196,8 +196,8 @@ export const DictionaryDB = {
                     }
                     cursor.continue();
                 };
-                request.onerror = () => reject(request.error || transactionFailure(tx, 'Không thể tìm trong từ điển.'));
-                tx.onabort = () => reject(transactionFailure(tx, 'Giao dịch tìm từ điển đã bị hủy.'));
+                request.onerror = event => reject(event?.target?.error || request.error || transactionFailure(tx, 'Không thể tìm trong từ điển.'));
+                tx.onabort = event => reject(event?.target?.error || transactionFailure(tx, 'Giao dịch tìm từ điển đã bị hủy.'));
             } catch (error) {
                 reject(error);
             }
@@ -212,8 +212,8 @@ export const DictionaryDB = {
                 tx = db.transaction(STORE_NAME, 'readonly');
                 const request = tx.objectStore(STORE_NAME).count();
                 request.onsuccess = () => resolve(Number.isFinite(request.result) ? request.result : 0);
-                request.onerror = () => reject(request.error || transactionFailure(tx, 'Không thể đếm dữ liệu từ điển.'));
-                tx.onabort = () => reject(transactionFailure(tx, 'Giao dịch đếm từ điển đã bị hủy.'));
+                request.onerror = event => reject(event?.target?.error || request.error || transactionFailure(tx, 'Không thể đếm dữ liệu từ điển.'));
+                tx.onabort = event => reject(event?.target?.error || transactionFailure(tx, 'Giao dịch đếm từ điển đã bị hủy.'));
             } catch (error) {
                 reject(error);
             }
@@ -228,8 +228,8 @@ export const DictionaryDB = {
                 tx = db.transaction(STORE_NAME, 'readwrite');
                 tx.objectStore(STORE_NAME).clear();
                 tx.oncomplete = () => resolve();
-                tx.onerror = () => reject(transactionFailure(tx, 'Không thể xóa dữ liệu từ điển.'));
-                tx.onabort = () => reject(transactionFailure(tx, 'Giao dịch xóa từ điển đã bị hủy.'));
+                tx.onerror = event => reject(event?.target?.error || transactionFailure(tx, 'Không thể xóa dữ liệu từ điển.'));
+                tx.onabort = event => reject(event?.target?.error || transactionFailure(tx, 'Giao dịch xóa từ điển đã bị hủy.'));
             } catch (error) {
                 reject(error);
             }
