@@ -950,4 +950,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Confirmed defect: `LiteratureAgent.recommend("!!!")` normalized the supplied genre to an empty string and silently treated it as an omitted filter, returning arbitrary recommendations.
 - Repair: distinguish an omitted/blank optional filter from a non-empty value that normalizes to nothing; reject punctuation-only genre filters with a clear validation result.
 - Regression coverage: punctuation-only input is rejected, a valid genre returns only matching works, and omitted genre still permits an unfiltered recommendation.
-- Implementation and tests are committed directly to `main`; CI verification is pending.
+- Direct-to-main implementation commit: `0d151767525f873407e18a511b3201de6ba6989d`.
+- Final verification for that commit: Validate Data `47512763926` — success; Validate Văn Hiến native runtime `47512764010` — success; Deploy to GitHub Pages `47512763932` — success; Auto Update Manifests `47512763952` — success. The recommendation-filter regression tests passed.
