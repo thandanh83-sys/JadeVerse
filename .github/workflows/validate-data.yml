@@ -44,3 +44,6 @@ jobs:
 
       - name: Run data quality contract tests
         run: node --test tests/data-quality-contract.test.mjs
+
+      - name: Run per-file data coverage and author/work retrieval matrix
+        run: node --test tests/data-file-coverage.test.mjs
