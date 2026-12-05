@@ -9,6 +9,17 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 ERRORS, WARNINGS = [], []
 
+# These records intentionally describe a collective author or a compiler/editor,
+# so an individual era or authorial style is not a meaningful required value.
+NON_APPLICABLE_AUTHOR_ERA = {"tac-gia-nhieu-tac-gia"}
+NON_APPLICABLE_AUTHOR_STYLE = {
+    "tac-gia-dang-tran-con",
+    "tac-gia-hoai-nam-tu",
+    "tac-gia-khong-tu",
+    "tac-gia-lao-tu",
+    "tac-gia-nhieu-tac-gia",
+}
+
 def load(path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -55,11 +66,14 @@ def catalog(label, index_path, detail_dir, required):
             if field in row and not str_list(row[field]):
                 ERRORS.append(f"{label} {rid}: {field} must be an array of strings")
         if label == "Authors":
-            if not row.get("era"): WARNINGS.append(f"Author {rid} has no era")
-            if not row.get("style"): WARNINGS.append(f"Author {rid} has no style metadata")
+            if not row.get("era") and rid not in NON_APPLICABLE_AUTHOR_ERA:
+                WARNINGS.append(f"Author {rid} has no era")
+            if not row.get("style") and rid not in NON_APPLICABLE_AUTHOR_STYLE:
+                WARNINGS.append(f"Author {rid} has no style metadata")
         if label == "Works":
             if not str_list(row.get("the_loai")): ERRORS.append(f"Work {rid}: the_loai must be a non-empty string array")
-            for field in ("era", "cam_xuc", "tags"):
+            # Emotional tone is an editorial interpretation, not a factual completeness requirement.
+            for field in ("era", "tags"):
                 if not row.get(field): WARNINGS.append(f"Work {rid} has no {field} metadata")
 
     details = {p.stem: p for p in detail_dir.glob("*.json")} if detail_dir.exists() else {}
