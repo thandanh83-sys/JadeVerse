@@ -24,12 +24,16 @@ let isVocabularyBuilt = false;
 export function buildVocabulary() {
     if (isVocabularyBuilt) return;
     const tempSet = new Set();
-    if (!STATE.GLOBAL_RECORDS || STATE.GLOBAL_RECORDS.length === 0) {
+    const records = Array.isArray(STATE.GLOBAL_RECORDS) ? STATE.GLOBAL_RECORDS : [];
+    if (records.length === 0) {
         const fallback = ['tac gia', 'tac pham', 'truyen kieu', 'nguyen du', 'tom tat', 'phan tich'];
         fallback.forEach(w => tempSet.add(w));
     } else {
-        STATE.GLOBAL_RECORDS.forEach(record => {
-            const item = record.data || {};
+        records.forEach(record => {
+            if (!record || typeof record !== 'object' || Array.isArray(record)) return;
+            const item = record.data && typeof record.data === 'object' && !Array.isArray(record.data)
+                ? record.data
+                : {};
             const addTerms = value => {
                 const values = Array.isArray(value) ? value : [value];
                 values.forEach(term => {
@@ -59,7 +63,11 @@ export function invalidateVocabulary() {
 // PHẦN 2: CHUẨN HÓA VĂN BẢN (TEXT NORMALIZER)
 // =====================================================================
 function basicNormalize(text) {
-    return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
+    return String(text)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/đ/g, 'd');
 }
 
 function normalizeRepeatedChars(text) {
@@ -136,8 +144,8 @@ const STOPWORDS = new Set([
 ]);
 
 export function isStopword(word) {
-    if (!word) return true;
-    return STOPWORDS.has(word.toLowerCase().trim());
+    if (typeof word !== 'string' || !word.trim()) return true;
+    return STOPWORDS.has(basicNormalize(word).trim());
 }
 
 // =====================================================================
@@ -161,7 +169,8 @@ export function preprocessText(rawText) {
 }
 
 export function filterStopwords(wordsArray) {
-    return wordsArray.filter(w => !isStopword(w) && w.trim().length > 1);
+    if (!Array.isArray(wordsArray)) return [];
+    return wordsArray.filter(w => typeof w === 'string' && !isStopword(w) && w.trim().length > 1);
 }
 
 export function getVocabularyStats() {
