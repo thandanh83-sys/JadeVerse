@@ -863,4 +863,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Confirmed defects: persisted memory records were trusted without validating individual fields, so malformed JSON records (for example, `null` or invalid timestamps) could throw during search; constructor limits and search result limits were not strictly validated and could silently coerce invalid values.
 - Repair: validate the memory file envelope and each record before use; validate the path and bounded integer options; require search limits to be integers from 0 through 20; sort validated timestamps numerically.
 - Regression tests: invalid store configuration, malformed records, invalid search limits, and retention/character caps were added to `tests/assistant-runtime.test.mjs`. The existing native-runtime workflow already runs this test file.
-- Implementation and regression tests are committed directly to `main`; workflow results are pending and must be checked before this batch is marked complete.
+- Direct-to-main implementation commit: `5794608e4d4dc6f4975915bcbef3a80a42ba57d2`.
+- Final verification for that commit: Validate Data `47511641310` — success; Validate Văn Hiến native runtime `47511641330` — success; Deploy to GitHub Pages `47511641323` — success. The assistant memory regression suite passed in the native-runtime workflow.
