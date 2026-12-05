@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO - DATA HUB (js/network/data-hub.js)
  * Vị trí: js/network/data-hub.js
- * Version: 4.1.0 (Detail Field Retrieval & Metadata Queries)
+ * Version: 4.2.0 (RAG Search Integration)
  * ==========================================================
  * CHỨC NĂNG:
  * - Cửa ngõ duy nhất (Facade) cho toàn bộ AI truy xuất dữ liệu.
@@ -11,8 +11,8 @@
  *   2. Source Manager (Quản lý nguồn, Cache, Fallback)
  *   3. Graph Engine (Xử lý đồ thị tri thức)
  *   4. Validator (Kiểm tra dữ liệu)
- * - [MỚI v4.0.0] Bổ sung các hàm truy vấn ngữ nghĩa (Semantic Queries)
- *   dựa trên trường dữ liệu mới: cam_xuc, tags, style, nationality.
+ * - [MỚI v4.2.0] Bổ sung hàm `search()` phục vụ RAG, giúp Mộc 
+ *   tìm kiếm dữ liệu ngữ nghĩa từ câu hỏi tự nhiên của người dùng.
  * ==========================================================
  */
 
@@ -47,13 +47,11 @@ const IDRouter = {
         const cleanQuery = query.trim();
         const index = STATE.GLOBAL_INDEX instanceof Map ? STATE.GLOBAL_INDEX : null;
 
-        // Thử ID trực tiếp, nhưng chỉ nhận bản ghi có cấu trúc hợp lệ.
         if (index?.has(cleanQuery)) {
             const record = this.getMetadata(cleanQuery);
             return record ? { id: record.id, group: record.group } : null;
         }
 
-        // Thử tìm theo tên trong các bản ghi hợp lệ.
         const normalizedQuery = normalizeRouteText(cleanQuery);
         if (!normalizedQuery || !Array.isArray(STATE.GLOBAL_RECORDS)) return null;
 
@@ -156,8 +154,6 @@ const SourceManager = {
             this.detailCache.set(id, detail);
             return detail;
         } catch (err) {
-            // Caller-initiated cancellation is not an offline failure and must
-            // propagate so the renderer can stop its stale accordion request.
             if (signal?.aborted) {
                 if (err && err.name === 'AbortError') throw err;
                 const abortError = new Error('The detail request was aborted.');
@@ -193,9 +189,6 @@ const SourceManager = {
             }
         });
 
-        // Chi tiết tác giả/tác phẩm chứa nhiều trường không nằm trong index
-        // (content, works, bibliography...). Nạp detail một lần và trả mọi
-        // trường được yêu cầu thay vì chỉ hỗ trợ riêng content.
         if (missingFields.length > 0) {
             const detail = await this.getDetail(id);
             if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
@@ -230,7 +223,6 @@ const GraphEngine = {
 
         if (meta.group === 'tinh-hoa') {
             const authorName = typeof item.author === 'string' ? item.author.trim() : '';
-            // Không tạo cạnh tác giả cho bản ghi có quy thuộc chưa xác minh.
             if (authorName && item.authorshipStatus !== 'unverified') {
                 const authorRecord = authors.find(record => {
                     const title = typeof record.title === 'string' ? record.title : '';
@@ -292,7 +284,6 @@ const GraphEngine = {
             ? APP_DATA.WORKS_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
             : [];
 
-        // Keep a stable graph shape even when optional catalogues are absent.
         const graph = { author: null, works: [], genres: [], relatedWorks: [] };
 
         if (meta.group === 'tinh-hoa') {
@@ -372,11 +363,6 @@ export const DataHub = {
         return GraphEngine.getGraph(id);
     },
 
-    /**
-     * Truy vấn ngược tác giả -> tác phẩm từ danh mục cấu trúc.
-     * Chấp nhận tên/ID tác giả hoặc một tác phẩm để lần ngược về tác giả.
-     * Không dùng fuzzy search nên không ghép nhầm tác giả gần tên.
-     */
     getWorksByAuthor: (query) => {
         if (!query || typeof query !== 'string') return [];
         const target = IDRouter.resolveIdFromQuery(query.trim());
@@ -408,15 +394,6 @@ export const DataHub = {
         );
     },
 
-    // =================================================================
-    // [NHÓM HÀM MỚI v4.0.0] TRUY VẤN NGỮ NGHĨA (SEMANTIC QUERIES)
-    // =================================================================
-
-    /**
-     * Lấy tác phẩm dựa trên Cảm xúc (Mood).
-     * @param {string} mood - Cảm xúc cần tìm (VD: "bi tráng")
-     * @returns {Array} Mảng các tác phẩm.
-     */
     getWorksByMood: (mood) => {
         if (typeof mood !== 'string' || !mood.trim()) return [];
         const normalizedMood = normalizeRouteText(mood);
@@ -431,11 +408,6 @@ export const DataHub = {
         });
     },
 
-    /**
-     * Lấy tác phẩm dựa trên Thẻ ngữ nghĩa (Tag).
-     * @param {string} tag - Thẻ cần tìm (VD: "chiến tranh")
-     * @returns {Array} Mảng các tác phẩm.
-     */
     getWorksByTag: (tag) => {
         if (typeof tag !== 'string' || !tag.trim()) return [];
         const normalizedTag = normalizeRouteText(tag);
@@ -450,11 +422,6 @@ export const DataHub = {
         });
     },
 
-    /**
-     * Lấy tác giả dựa trên Quốc tịch.
-     * @param {string} nationality - Quốc gia (VD: "Việt Nam")
-     * @returns {Array} Mảng các tác giả.
-     */
     getAuthorsByNationality: (nationality) => {
         if (typeof nationality !== 'string' || !nationality.trim()) return [];
         const normalizedNat = normalizeRouteText(nationality);
@@ -467,11 +434,6 @@ export const DataHub = {
         );
     },
 
-    /**
-     * Lấy tác giả dựa trên Phong cách.
-     * @param {string} style - Phong cách (VD: "trào phúng")
-     * @returns {Array} Mảng các tác giả.
-     */
     getAuthorsByStyle: (style) => {
         if (typeof style !== 'string' || !style.trim()) return [];
         const normalizedStyle = normalizeRouteText(style);
@@ -486,9 +448,6 @@ export const DataHub = {
         });
     },
 
-    // =================================================================
-    // Các hàm tiện ích khác
-    // =================================================================
     getWorksByGenre: (genreName) => {
         if (typeof genreName !== 'string' || !genreName.trim()) return [];
         const normalizedGenre = normalizeRouteText(genreName);
@@ -503,6 +462,83 @@ export const DataHub = {
                 typeof genre === 'string' && normalizeRouteText(genre) === normalizedGenre
             );
         });
+    },
+
+    // =================================================================
+    // [MỚI v4.2.0] TRÌM KIẾM NGỮ NGHĨA TỔNG QUÁT (DÀNH CHO RAG)
+    // =================================================================
+    /**
+     * Tìm kiếm toàn văn (Full-text search) đơn giản phục vụ RAG cho Mộc.
+     * Nhận câu hỏi tự nhiên, chấm điểm các bản ghi dựa trên sự xuất hiện 
+     * của từ khóa trong Tiêu đề, Tác giả, Thể loại và Nội dung.
+     * @param {string} query - Câu hỏi của người dùng
+     * @returns {Array} Mảng các bản ghi phù hợp nhất (Top 3).
+     */
+    search: (query) => {
+        if (typeof query !== 'string' || !query.trim()) return [];
+        const normalizedQuery = normalizeRouteText(query);
+        if (!normalizedQuery) return [];
+
+        // Tách câu hỏi thành các từ khóa (bỏ các từ quá ngắn như 'là', 'và', 'của')
+        const keywords = normalizedQuery.split(' ').filter(k => k.length > 1);
+        if (keywords.length === 0) return [];
+
+        const records = STATE.GLOBAL_RECORDS || [];
+        const results = [];
+
+        for (const record of records) {
+            const item = record.data;
+            let score = 0;
+            let matchedDesc = '';
+
+            // 1. Kiểm tra Tiêu đề / Tên (Điểm cao nhất)
+            const title = item.title || item.name || '';
+            const normalizedTitle = normalizeRouteText(title);
+            if (normalizedTitle.includes(normalizedQuery)) score += 10;
+            else if (keywords.some(k => normalizedTitle.includes(k))) score += 5;
+
+            // 2. Kiểm tra Tác giả (Nếu là tác phẩm)
+            const author = item.author || '';
+            const normalizedAuthor = normalizeRouteText(author);
+            if (normalizedAuthor.includes(normalizedQuery)) score += 8;
+
+            // 3. Kiểm tra Thể loại / Tags
+            const genres = Array.isArray(item.the_loai) ? item.the_loai.join(' ') : (item.the_loai || '');
+            const tags = Array.isArray(item.tags) ? item.tags.join(' ') : (item.tags || '');
+            const searchableMeta = normalizeRouteText(`${genres} ${tags}`);
+            if (keywords.some(k => searchableMeta.includes(k))) score += 3;
+
+            // 4. Kiểm tra Nội dung (Desc / Content)
+            const desc = item.desc || item.description || item.content || '';
+            // Loại bỏ HTML tags nếu có
+            const cleanDesc = desc.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+            const normalizedDesc = normalizeRouteText(cleanDesc);
+            
+            if (keywords.some(k => normalizedDesc.includes(k))) {
+                score += 2;
+                matchedDesc = cleanDesc;
+            }
+
+            if (score > 0) {
+                results.push({
+                    score,
+                    record: {
+                        id: item.id,
+                        title: title || 'Không tên',
+                        author: author || 'Khuyết danh',
+                        type: record.group,
+                        // Giới hạn độ dài content để không làm tràn token của mô hình 0.5B
+                        content: cleanDesc.substring(0, 800) + (cleanDesc.length > 800 ? '...' : '')
+                    }
+                });
+            }
+        }
+
+        // Sắp xếp theo điểm giảm dần và lấy top 3 kết quả tốt nhất
+        return results
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 3)
+            .map(r => r.record);
     },
 
     clearCache: () => {
