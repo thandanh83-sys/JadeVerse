@@ -1,7 +1,7 @@
 {
   "id": "tac-gia-to-huu",
   "title": "Chân Dung Tác Giả: Tố Hữu",
-  "content": "<h4>I. Tiểu sử</h4><p>Tố Hữu (1920-2002), tên thật là Nguyễn Kim Thành, quê ở Thừa Thiên Huế. Là nhà thơ lớn, lá cờ đầu của nền thơ ca cách mạng Việt Nam.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Từ ấy</i>, <i>Việt Bắc</i>, <i>Gió lộng</i>, <i>Ra trận</i>, <i>Máu và hoa</i>.</p><h4>III. Phong cách</h4><p>Thơ ông mang đậm tính chính trị và khuynh hướng sử thi, thể hiện lý tưởng cộng sản và tình yêu quê hương tha thiết. Giọng thơ vừa hào hùng vừa trữ tình.</p><h4>IV. Vị trí</h4><p>Nhà thơ cách mạng xuất sắc nhất của văn học Việt Nam thế kỷ XX.</p>",
+  "content": "<h4>I. Tiểu sử</h4><p>Tố Hữu (1920-2002), tên thật là Nguyễn Kim Thành, sinh tại Hội An, Quảng Nam; quê gốc ở làng Phù Lai, nay thuộc thành phố Huế. Là nhà thơ lớn, lá cờ đầu của nền thơ ca cách mạng Việt Nam.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Từ ấy</i>, <i>Việt Bắc</i>, <i>Gió lộng</i>, <i>Ra trận</i>, <i>Máu và hoa</i>.</p><h4>III. Phong cách</h4><p>Thơ ông mang đậm tính chính trị và khuynh hướng sử thi, thể hiện lý tưởng cộng sản và tình yêu quê hương tha thiết. Giọng thơ vừa hào hùng vừa trữ tình.</p><h4>IV. Vị trí</h4><p>Nhà thơ cách mạng xuất sắc nhất của văn học Việt Nam thế kỷ XX.</p>",
   "era": "THẾ KỶ XX",
   "nationality": "Việt Nam",
   "style": [
@@ -14,5 +14,10 @@
     "tình yêu",
     "nông thôn",
     "cách mạng"
+  ],
+  "sourceReferences": [
+    "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-tho-to-huu-1920-2002/",
+    "https://nvsk.vnanet.vn/to-huu-1146.vna",
+    "https://tohuu.org/tu-lieu"
   ]
 }
