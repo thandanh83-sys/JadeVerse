@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
 import { MocAI, getSharedMocAI } from "../js/runtime/llm-client.js";
 
 class FakeWorker {
@@ -169,3 +170,30 @@ test("daily poem is connected to the existing button without unsafe HTML renderi
   assert.match(manifestBuilder, /scan_glob\("js\/runtime", "\*\.js", recursive=True\)/);
   assert.ok(!assets.assets.some(path => path.endsWith(".gguf")));
 });
+
+test("Mộc Worker returns protocol errors for missing or null generation payloads", async () => {
+  const source = await readFile(new URL("../js/runtime/llm.worker.js", import.meta.url), "utf8");
+  const messages = [];
+  let onMessage;
+  const self = {
+    postMessage(message) { messages.push(message); },
+    addEventListener(type, listener) {
+      if (type === "message") onMessage = listener;
+    }
+  };
+  runInNewContext(source, { self });
+
+  onMessage({ data: { id: 71, type: "generate", payload: null } });
+  onMessage({ data: { id: 72, type: "generate" } });
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.deepEqual(messages.map(message => ({
+    id: message.id,
+    type: message.type,
+    code: message.payload?.code
+  })), [
+    { id: 71, type: "error", code: "MOC_INVALID_REQUEST" },
+    { id: 72, type: "error", code: "MOC_INVALID_REQUEST" }
+  ]);
+});
+

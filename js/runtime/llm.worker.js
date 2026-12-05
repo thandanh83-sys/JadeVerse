@@ -75,6 +75,12 @@ async function loadModel(id) {
 }
 
 async function generate(id, instruction) {
+    if (typeof instruction !== 'string' || !instruction.trim()) {
+        throw Object.assign(
+            new TypeError('Yêu cầu tạo văn bản phải là chuỗi không rỗng.'),
+            { code: 'MOC_INVALID_REQUEST' }
+        );
+    }
     if (!engine) throw Object.assign(new Error('Mộc chưa nạp mô hình.'), { code: 'MOC_NOT_READY' });
     if (generating) throw Object.assign(new Error('Mộc đang xử lý một yêu cầu khác.'), { code: 'MOC_BUSY' });
 
@@ -124,7 +130,11 @@ async function generate(id, instruction) {
 
 self.addEventListener('message', (event) => {
     const message = event.data || {};
-    const { id, type, payload = {} } = message;
+    const { id, type } = message;
+    const payload = message && typeof message.payload === 'object'
+        && message.payload !== null && !Array.isArray(message.payload)
+        ? message.payload
+        : {};
     if (!Number.isSafeInteger(id)) return;
 
     const task = type === 'init'
