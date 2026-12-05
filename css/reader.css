@@ -64,33 +64,57 @@
 /* BỐ CỤC NÚT TRÊN PC */
 .hero-actions { display: flex; flex-direction: row; align-items: center; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
 
-.btn-hero-primary { 
-    display: inline-flex; align-items: center; justify-content: center; padding: 14px 32px; 
-    background: var(--bg-base); border: 1px solid var(--accent); border-radius: var(--radius-pill); 
-    color: var(--accent-text); box-shadow: var(--shadow); cursor: pointer; 
-    font-family: var(--font-body); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; 
-    transition: all 0.3s var(--ease-silk); 
+/* Cặp nút chủ đạo: hai sắc độ Ngọc Thanh dịu, thống nhất */
+.btn-hero-primary,
+.btn-hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 0.3s var(--ease-silk),
+                border-color 0.3s var(--ease-silk),
+                color 0.3s var(--ease-silk),
+                box-shadow 0.3s var(--ease-silk),
+                transform 0.3s var(--ease-silk);
 }
-.btn-hero-primary:hover { background: var(--accent); color: #fff; }
 
-/* [FIX XUYÊN THẤU] NÚT HERO THỨ CẤP: Nền trắng đục 100% */
-.btn-hero-secondary { 
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; 
-    padding: 13px 24px; 
-    background: #ffffff; /* Đã đổi thành trắng đục */
-    border: 1px solid var(--accent-gold); 
-    border-radius: var(--radius-pill); 
-    color: var(--accent-text); 
-    cursor: pointer; 
-    font-family: var(--font-body); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; 
-    transition: all 0.3s var(--ease-silk); 
-    box-shadow: 0 4px 10px rgba(212, 196, 168, 0.15);
+.btn-hero-primary {
+    padding: 14px 32px;
+    background: #4f8069;
+    border: 1px solid #4f8069;
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(55, 103, 79, 0.14);
 }
-.btn-hero-secondary:hover { 
-    border-color: var(--accent); 
-    color: #ffffff; 
-    background: var(--accent-gold); 
-    box-shadow: 0 6px 15px rgba(201, 169, 110, 0.3); 
+.btn-hero-primary:hover {
+    background: #3f6f59;
+    border-color: #3f6f59;
+    color: #ffffff;
+    box-shadow: 0 7px 18px rgba(55, 103, 79, 0.18);
+}
+
+/* Nút phụ dùng nền xanh ngọc sương và viền ngọc trầm, không còn ánh vàng */
+.btn-hero-secondary {
+    padding: 13px 24px;
+    background: #edf4ef;
+    border: 1px solid #a8c1b2;
+    color: #315d49;
+    box-shadow: 0 4px 10px rgba(55, 103, 79, 0.07);
+}
+.btn-hero-secondary:hover {
+    background: #e2eee6;
+    border-color: #789f89;
+    color: #294f3e;
+    box-shadow: 0 6px 15px rgba(55, 103, 79, 0.12);
 }
 .btn-hero-secondary svg { transition: transform 0.6s ease; }
 .btn-hero-secondary:hover svg { transform: rotate(180deg); }
