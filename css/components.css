@@ -460,30 +460,40 @@ mark {
 }
 
 /* =====================================================================
-   6. NÚT HỎI AI (ASK AI BUTTON)
+   6. NÚT HỎI AI (ASK AI BUTTON - Đồng bộ Ngọc Thanh Nhạt)
    ===================================================================== */
 .btn-ask-ai {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    background: rgba(201, 169, 110, 0.15);
-    color: var(--accent-text);
-    border: 1px solid var(--accent-gold);
+    background: rgba(255, 255, 255, 0.6); /* Nền trắng ngọc trong suốt */
+    color: var(--accent-text); /* Chữ xanh ngọc trầm */
+    border: 1px solid var(--accent); /* Viền xanh ngọc */
     border-radius: var(--radius-pill);
-    padding: 10px 20px;
+    padding: 13px 24px;
     font-family: var(--font-body);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     cursor: pointer;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 4px 10px rgba(46, 139, 87, 0.05);
     transition: all 0.3s var(--ease-silk);
 }
 .btn-ask-ai:hover {
-    background: var(--accent-gold);
-    color: #fff;
-    box-shadow: 0 4px 15px rgba(201, 169, 110, 0.4);
+    background: rgba(46, 139, 87, 0.1); /* Xanh ngọc rất nhạt khi hover */
+    border-color: var(--accent-hover);
+    color: var(--accent-hover);
+    box-shadow: 0 6px 15px rgba(46, 139, 87, 0.15);
+    transform: translateY(-2px);
 }
-.btn-ask-ai svg { animation: spin 4s linear infinite; }
-
+.btn-ask-ai svg { 
+    animation: spin 4s linear infinite; 
+    color: inherit; 
+}
 /* =====================================================================
    7. CÀI ĐẶT & NÚT XÓA OFFLINE (DANGER BUTTON)
    ===================================================================== */
