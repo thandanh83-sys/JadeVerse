@@ -112,7 +112,7 @@ test("COMPARISON — author/work relationship is qualified when attribution is u
 });
 
 test("OUTPUT — result cards label unverified attribution instead of asserting an author", () => {
-  assert.match(OutputAI._resolveMetaSubText(unverifiedWork), /quy thuộc tác giả chưa xác minh/);
+  assert.match(OutputAI._resolveMetaSubText(unverifiedWork), /Quy thuộc tác giả chưa xác minh/);
   assert.match(OutputAI._resolveMetaSubText({ id: "collection-1", recordType: "collection" }), /nhóm chủ đề/);
   assert.match(OutputAI._resolveMetaSubText({ id: "genre-1", verificationStatus: "needs-source" }), /chờ nguồn kiểm chứng/);
 });
