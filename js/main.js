@@ -254,8 +254,8 @@ const POETRY_ANALYZER = (() => {
  * @returns {Promise<void>}
  */
 async function executePipeline() {
-    const input = document.getElementById('poemInput');
-    const panel = document.getElementById('results-panel');
+    const input = document.getElementById('analyze-input') || document.getElementById('poemInput');
+    const panel = document.getElementById('analyze-result') || document.getElementById('results-panel');
     if (!input || !panel) return;
 
     const raw = input.value;
@@ -951,10 +951,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 11.3. Khôi phục bản nháp
     const draft = localStorage.getItem('vandao_draft_poem');
     if (draft) {
-        const pi = document.getElementById('poemInput');
+        const pi = document.getElementById('analyze-input') || document.getElementById('poemInput');
         if (pi) pi.value = draft;
         localStorage.removeItem('vandao_draft_poem');
     }
+
+    // 11.3.1. Kết nối giao diện Thi Pháp với pipeline phân tích
+    const analyzeButton = document.getElementById('btn-analyze');
+    const analyzePanel = document.getElementById('analyze-result') || document.getElementById('results-panel');
+    analyzeButton?.addEventListener('click', async () => {
+        if (analyzeButton.disabled) return;
+        const originalLabel = analyzeButton.textContent || 'Phân Tích';
+        analyzeButton.disabled = true;
+        analyzeButton.setAttribute('aria-busy', 'true');
+        analyzeButton.textContent = 'Đang phân tích...';
+        try {
+            await executePipeline();
+        } catch (error) {
+            console.error('[THI PHÁP] Không thể hoàn tất phân tích:', error);
+            if (analyzePanel) {
+                analyzePanel.textContent = 'Chưa thể hoàn tất phân tích. Hãy kiểm tra nội dung rồi thử lại.';
+            }
+        } finally {
+            analyzeButton.disabled = false;
+            analyzeButton.removeAttribute('aria-busy');
+            analyzeButton.textContent = originalLabel;
+        }
+    });
 
     // 11.4. Sự kiện Tìm kiếm / Hỏi Đạo
     const setupSearchEvents = (inputId, containerId, filterBarId, paginationId, fallbackFn, btnId) => {
@@ -1114,6 +1137,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 11.9. Khởi tạo sự kiện cho Bách Khoa
     bindEncyclopediaEvents();
+    const encyclopediaFilterBar = document.getElementById('encyclopedia-filter-bar');
+    encyclopediaFilterBar?.addEventListener('click', event => {
+        const button = event.target?.closest?.('button[data-filter]');
+        if (!button || !encyclopediaFilterBar.contains(button)) return;
+        window.filterEncyclopediaGroup?.(button.dataset.filter, button);
+    });
 
     // 11.10. Log triết lý Văn Đạo
     console.log(

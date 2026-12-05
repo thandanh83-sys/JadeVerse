@@ -1003,3 +1003,19 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 **Còn lại trong nhóm giao diện:** khôi phục ô tìm kiếm, bộ lọc và phân trang của Văn Hiến/Bách Khoa; nối nút Thi Pháp với pipeline; hoàn thiện điều khiển tải offline và update banner. Chưa sửa các phần này trong batch 16.
 
 **Dữ liệu:** đã kiểm kê 218 file trong `data/`; chưa đọc nội dung và chưa sửa file dữ liệu. Nội dung data vẫn để giai đoạn cuối.
+
+## Batch 17 — Khôi phục tìm kiếm, bộ lọc, phân trang và Thi Pháp (2026-12-05)
+
+**Base commit:** `3298a07381a1fb4279c9286de9a4cb5b847db71f`
+
+**Phạm vi đã sửa**
+- `index.html`: bổ sung ô tìm kiếm, nút xóa tìm kiếm, thanh lọc loại hình/thể loại, bộ đếm và phân trang cho Văn Hiến; bổ sung tìm kiếm, bộ đếm, bộ lọc nhóm và phân trang cho Bách Khoa; đổi container sang ID `encyclopedia-container`; đồng bộ markup Thi Pháp với pipeline.
+- `js/main.js`: nối nút `btn-analyze` với `executePipeline()`; giữ tương thích ID cũ; gắn event delegation cho bộ lọc Bách Khoa.
+- `js/render.js`: hỗ trợ nhóm `all` bằng cách hợp nhất bốn nhóm đã có; chỉ chấp nhận các group hợp lệ; cập nhật bộ đếm Bách Khoa.
+- `tests/ui-contract.test.mjs`: bổ sung kiểm thử hợp đồng DOM, nhóm lọc và luồng Thi Pháp.
+
+**Lý do ưu tiên:** các module tìm kiếm, render, phân trang và phân tích đã tồn tại nhưng HTML thiếu phần tử đích hoặc dùng ID/group không khớp, khiến tính năng không thể hoạt động từ giao diện.
+
+**Phạm vi chưa xử lý:** luồng tải offline và update banner; lỗi cache Service Worker; các công cụ Python và workflow; tài liệu/asset; kiểm toán nội dung data.
+
+**Dữ liệu:** 218 file đã được kiểm kê theo đường dẫn; chưa đọc nội dung và chưa chỉnh sửa dữ liệu.

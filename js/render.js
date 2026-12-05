@@ -641,7 +641,8 @@ export function sortEncyData(data, group) {
 }
 
 export function filterEncyclopediaGroup(group, btnElement) {
-    STATE.currentEncyGroup = group;
+    const supportedGroups = new Set(['all', 'triet-thuyet', 'ky-tai', 'tinh-hoa', 'the-loai']);
+    STATE.currentEncyGroup = supportedGroups.has(group) ? group : 'triet-thuyet';
     STATE.currentEncyPage = 1;
 
     document.querySelectorAll('#encyclopedia-filter-bar .filter-btn').forEach(b => {
@@ -670,6 +671,8 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
         : [];
     STATE.currentEncyDataForRender = records;
     container.dataset.searchMode = isSearchMode ? 'true' : 'false';
+    const countEl = document.getElementById('encyclopedia-count');
+    if (countEl && !isSearchMode) countEl.textContent = `Tổng số ${records.length} mục`;
 
     if (!records.length) {
         container.innerHTML = `<p style="text-align:center;padding:40px;color:var(--text-muted);">Không có dữ liệu.</p>`;
@@ -719,7 +722,27 @@ export function renderEncyclopedia() {
     // Invalidate a pending async search before rendering a selected category.
     encyclopediaSearchSequence += 1;
     let data = [];
-    if (STATE.currentEncyGroup === 'triet-thuyet') {
+    if (STATE.currentEncyGroup === 'all') {
+        const groupedSources = [
+            ['triet-thuyet', APP_DATA.THEORY_DATA],
+            ['ky-tai', APP_DATA.AUTHOR_DATA],
+            ['tinh-hoa', APP_DATA.WORKS_DATA],
+            ['the-loai', APP_DATA.THE_LOAI_DATA]
+        ];
+        data = groupedSources.flatMap(([group, records]) =>
+            (Array.isArray(records) ? records : [])
+                .filter(item => item && typeof item === 'object' && !Array.isArray(item))
+                .map(item => ({
+                    ...item,
+                    ...(group === 'the-loai' ? {
+                        title: typeof item.title === 'string' && item.title.trim()
+                            ? item.title
+                            : (typeof item.name === 'string' ? item.name : '')
+                    } : {}),
+                    _group: group
+                }))
+        );
+    } else if (STATE.currentEncyGroup === 'triet-thuyet') {
         data = (Array.isArray(APP_DATA.THEORY_DATA) ? APP_DATA.THEORY_DATA : [])
             .filter(item => item && typeof item === 'object' && !Array.isArray(item))
             .map(item => ({ ...item, _group: 'triet-thuyet' }));

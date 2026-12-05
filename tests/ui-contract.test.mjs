@@ -44,3 +44,46 @@ test("network status refresh targets the existing network-nodes class", async ()
   assert.match(main, /querySelector\\('\\.network-nodes'\\)/);
   assert.doesNotMatch(main, /getElementById\\('network-nodes'\\)/);
 });
+
+test("catalogue views expose the DOM controls consumed by search and pagination", async () => {
+  const html = await read("../index.html");
+  for (const id of [
+    "search-input", "clear-search-btn-heritage", "main-filter-bar",
+    "sub-filter-bar", "heritage-grid", "heritage-count", "pagination-container",
+    "encyclopedia-search", "clear-search-btn", "encyclopedia-filter-bar",
+    "encyclopedia-container", "encyclopedia-count", "encyclopedia-pagination"
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing #${id}`);
+  }
+  assert.doesNotMatch(html, /id="encyclopedia-list"/);
+});
+
+test("encyclopedia filters use supported groups and render all catalogue groups", async () => {
+  const [html, main, render] = await Promise.all([
+    read("../index.html"),
+    read("../js/main.js"),
+    read("../js/render.js")
+  ]);
+  for (const group of ["all", "triet-thuyet", "ky-tai", "tinh-hoa", "the-loai"]) {
+    assert.match(html, new RegExp(`data-filter="${group}"`));
+  }
+  assert.match(main, /encyclopediaFilterBar\?\.addEventListener\('click'/);
+  assert.match(main, /window\.filterEncyclopediaGroup\?\.\(button\.dataset\.filter, button\)/);
+  assert.match(render, /STATE\.currentEncyGroup === 'all'/);
+  for (const group of ["triet-thuyet", "ky-tai", "tinh-hoa", "the-loai"]) {
+    assert.match(render, new RegExp(`\\['${group}', APP_DATA\\.`));
+  }
+});
+
+test("Thi Pháp button invokes the analysis pipeline using the actual page IDs", async () => {
+  const [html, main] = await Promise.all([
+    read("../index.html"),
+    read("../js/main.js")
+  ]);
+  assert.match(html, /id="analyze-input"/);
+  assert.match(html, /id="btn-analyze"/);
+  assert.match(html, /id="analyze-result"/);
+  assert.match(main, /getElementById\('analyze-input'\) \|\| document\.getElementById\('poemInput'\)/);
+  assert.match(main, /analyzeButton\?\.addEventListener\('click', async \(\) =>/);
+  assert.match(main, /await executePipeline\(\)/);
+});

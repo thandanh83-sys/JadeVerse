@@ -154,24 +154,50 @@
         <section id="view-heritage" class="view">
             <h2 class="page-title">Văn Hiến</h2>
             <p class="page-desc">Tuyển tập các tác phẩm văn học kinh điển.</p>
+
+            <div class="search-container">
+                <div class="search-wrap">
+                    <div class="search-box-wrapper">
+                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                        <input id="search-input" type="search" placeholder="Tìm tác phẩm, tác giả hoặc nội dung..." aria-label="Tìm kiếm tác phẩm" oninput="window.handleSearchInput('search-input', 'clear-search-btn-heritage')">
+                        <button id="clear-search-btn-heritage" class="clear-btn" type="button" aria-label="Xóa tìm kiếm" onclick="window.clearSearch('search-input', 'clear-search-btn-heritage', 'heritage')">×</button>
+                    </div>
+                </div>
+                <p id="heritage-count" class="page-desc" aria-live="polite">Đang chuẩn bị danh mục...</p>
+            </div>
+
+            <div id="main-filter-bar" class="filter-bar" aria-label="Lọc loại hình tác phẩm"></div>
+            <div id="sub-filter-bar" class="filter-bar" style="display:none" aria-label="Lọc thể loại"></div>
             <div class="heritage-grid" id="heritage-grid"></div>
+            <div id="pagination-container" class="pagination-container" aria-label="Phân trang tác phẩm"></div>
         </section>
 
         <!-- ================= VIEW: ĐẠI BÁCH KHOA ================= -->
         <section id="view-encyclopedia" class="view">
             <h2 class="page-title">Đại Bách Khoa</h2>
-            <p class="page-desc">Tra cứu tri thức về tác giả, tác phẩm và điển tích.</p>
-            
-            <!-- FIX TEST 5: Phải có nút lọc triet-thuyet -->
-            <div class="encyclopedia-filter-wrap" id="encyclopedia-filter-bar">
-                <button class="filter-btn active" data-filter="all">Tất cả</button>
-                <button class="filter-btn" data-filter="tac-gia">Tác giả</button>
-                <button class="filter-btn" data-filter="tac-pham">Tác phẩm</button>
-                <button class="filter-btn" data-filter="dien-tich">Điển tích</button>
-                <button class="filter-btn" data-filter="triet-thuyet">Triết thuyết</button>
+            <p class="page-desc">Tra cứu tri thức về triết thuyết, tác giả, tác phẩm và thể loại.</p>
+
+            <div class="search-container">
+                <div class="search-wrap">
+                    <div class="search-box-wrapper">
+                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                        <input id="encyclopedia-search" type="search" placeholder="Tìm trong toàn bộ Bách Khoa..." aria-label="Tìm kiếm Bách Khoa" oninput="window.handleSearchInput('encyclopedia-search', 'clear-search-btn')">
+                        <button id="clear-search-btn" class="clear-btn" type="button" aria-label="Xóa tìm kiếm" onclick="window.clearSearch()">×</button>
+                    </div>
+                </div>
+                <p id="encyclopedia-count" class="page-desc" aria-live="polite">Đang chuẩn bị tri thức...</p>
             </div>
 
-            <div id="encyclopedia-list"></div>
+            <div class="encyclopedia-filter-wrap" id="encyclopedia-filter-bar" aria-label="Lọc nhóm tri thức">
+                <button class="filter-btn" type="button" data-filter="all" aria-pressed="false">Tất cả</button>
+                <button class="filter-btn" type="button" data-filter="ky-tai" aria-pressed="false">Tác giả</button>
+                <button class="filter-btn" type="button" data-filter="tinh-hoa" aria-pressed="false">Tác phẩm</button>
+                <button class="filter-btn" type="button" data-filter="the-loai" aria-pressed="false">Thể loại</button>
+                <button class="filter-btn active" type="button" data-filter="triet-thuyet" aria-pressed="true">Triết thuyết</button>
+            </div>
+
+            <div id="encyclopedia-container"></div>
+            <div id="encyclopedia-pagination" class="pagination-container" aria-label="Phân trang Bách Khoa"></div>
         </section>
 
         <!-- ================= VIEW: THI PHÁP HỌC ================= -->
@@ -179,10 +205,12 @@
             <h2 class="page-title">Thi Pháp</h2>
             <p class="page-desc">Phân tích cấu trúc, ngôn từ và tầng nghĩa của thơ ca.</p>
             <div class="analyze-box">
-                <textarea id="analyze-input" placeholder="Dán bài thơ của bạn vào đây..."></textarea>
-                <button id="btn-analyze">Phân Tích</button>
+                <label for="analyze-input" class="sr-only">Nội dung bài thơ cần phân tích</label>
+                <textarea id="analyze-input" placeholder="Dán bài thơ của bạn vào đây..." aria-describedby="analyze-help"></textarea>
+                <p id="analyze-help" class="page-desc">Có thể nhập nhiều dòng thơ; hệ thống sẽ phân tích hình thức, nhịp điệu, vần và gợi mở chiêm nghiệm.</p>
+                <button id="btn-analyze" type="button">Phân Tích</button>
             </div>
-            <div id="analyze-result"></div>
+            <div id="analyze-result" aria-live="polite" aria-atomic="true"></div>
         </section>
 
     </main>
