@@ -2,21 +2,18 @@
  * ==========================================================
  * VĂN ĐẠO — MAIN ENTRY POINT
  * Vị trí: js/main.js
- * Version: 7.5.0 (Latest Wins Queue & Syntax Fix)
+ * Version: 7.5.1 (Syntax Fix & Refactor Mộc Advice)
  * ==========================================================
  */
 
 // =====================================================================
 // 1. IMPORTS
 // =====================================================================
-
 import { APP_DATA, STATE, ICONS, isContemplativeReady } from './config.js';
 import { debounce, escapeHTML, showAlert, showConfirm } from './utils.js';
 import { sanitizeHTML } from './ai/html-sanitizer.js';
 import { getRecommendationWorks, formatWorkAttribution } from './ai/work-policy.js';
-import {
-    switchView, toggleMobileMenu, gotoEncyclopediaById, setCancelSearch
-} from './router.js';
+import { switchView, toggleMobileMenu, gotoEncyclopediaById, setCancelSearch } from './router.js';
 import {
     initMainFilters, renderHeritage, searchEncyclopedia,
     bindEncyclopediaEvents, filterEncyclopediaGroup,
@@ -25,17 +22,13 @@ import {
     showToast, renderContemplativeQuestions, renderCopyButton, renderSkeleton
 } from './render.js';
 import { triggerAsyncSearchIndex } from './search.js';
-import {
-    downloadAllOffline, clearOfflineData, cancelDownload, checkStorageSize
-} from './offline.js';
+import { downloadAllOffline, clearOfflineData, cancelDownload, checkStorageSize } from './offline.js';
 import {
     AIDispatcher, analyzeWork, calculateFortune, synthesizeDynamicFortune,
     MasterAI, OutputAI, LiteraryEngine, Identity
 } from './ai.js';
-
 import { KhucTanThuongAgent } from './ai/agents/khuc-tan-thuong.js';
 import { GoiMoAgent } from './ai/agents/goi-mo.js';
-
 import { runFullDiagnosis } from './audit.js';
 import { bootstrapNetwork, DataHub, AgentRegistry } from './network/index.js';
 import { handleSmartSearch, resetSearchState } from './ask-dao.js';
@@ -515,7 +508,54 @@ function renderRandomQuote() {
 }
 
 // =====================================================================
-// 7. BÓI THƠ (FATE MODAL) — Silent Mộc Integration & Layout Update
+// 7. HÀM PHỤ: MỘC VIẾT LỜI KHUYÊN (Tách riêng để tránh lỗi Syntax)
+// =====================================================================
+async function generateMocAdvice(aiTextEl, randomWork, fortuneInfo) {
+    if (!aiTextEl) return;
+    
+    try {
+        const { getSharedMocAI } = await import('./runtime/llm-client.js');
+        const moc = getSharedMocAI();
+
+        await moc.init((progress) => {
+            if (aiTextEl && progress.total) {
+                const percent = Math.round((progress.loaded / progress.total) * 100);
+                aiTextEl.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 8px; border-width: 2px;"></span> Mộc đang tải não bộ (${percent}%)...`;
+            }
+        });
+
+        const prompt = `Bạn là Mộc, một bậc hiền triết uyên bác. Hãy đọc bài thơ "${randomWork.title}" của tác giả "${randomWork.author}" và khí vận hôm nay là "${fortuneInfo.name || 'Bình hòa'}".
+Hãy viết một đoạn văn ngắn (dưới 100 chữ), đưa ra:
+1. Một lời khuyên hành động cho ngày hôm nay.
+2. Một điều nên tránh để giữ bình an.
+Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thích dài dòng, đi thẳng vào vấn đề.`;
+
+        let generatedText = '';
+        aiTextEl.innerHTML = ''; // Xóa spinner
+        
+        const result = await moc.generate(prompt, (token) => {
+            generatedText += token;
+            if (aiTextEl) {
+                aiTextEl.textContent = generatedText;
+            }
+        });
+        
+        // Nếu bị hủy do có yêu cầu mới hơn, dừng lại
+        if (result === null) {
+            return;
+        }
+
+    } catch (error) {
+        console.error('[MỘC] Lỗi khi viết lời khuyên:', error);
+        if (aiTextEl) {
+            aiTextEl.textContent = 'Mộc đang bận chiêm nghiệm, xin hãy thử lại sau.';
+            aiTextEl.style.color = 'var(--color-error)';
+        }
+    }
+}
+
+// =====================================================================
+// 8. BÓI THƠ (FATE MODAL)
 // =====================================================================
 async function randomPoem() {
     const validWorks = getRecommendationWorks(APP_DATA.WORKS_DATA)
@@ -573,7 +613,7 @@ async function randomPoem() {
     loadingEl?.classList.add('hidden');
     resultEl.classList.add('show');
 
-    // Ẩn badge cũ ở trên cùng
+    // Ẩn badge cũ ở trên cùng (vì đã chuyển xuống dưới)
     if (badge) {
         badge.style.display = 'none';
     }
@@ -594,7 +634,7 @@ async function randomPoem() {
         excerptEl.textContent = `“${excerpt}”`;
     }
 
-    // Cập nhật phần bình luận (Căn trái Lời bình, Căn phải Khí vận)
+    // Cập nhật phần bình luận
     if (commentaryEl) {
         const goiMoText = aiResult.goiMoCommentary || aiResult.criticCommentary || '';
 
@@ -603,10 +643,7 @@ async function randomPoem() {
                 ${sanitizeHTML(aiResult.bridgeText || '')}
             </div>
             
-            <!-- KHỐI LỜI BÌNH (Căn trái) -->
             <div style="margin-bottom:18px; padding:15px; border-radius:10px; background:rgba(139,184,168,0.07); text-align: left;">
-                
-                <!-- Header: Lời bình (Trái) - Khí vận (Phải) -->
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; border-bottom: 1px dashed rgba(139,184,168,0.2); padding-bottom: 10px;">
                     <div style="font-weight:700; color:${safeFortuneColor}; text-transform:uppercase; font-size:0.85rem; display:flex; align-items:center; gap:6px;">
                         ${sparkleSvg(12, safeFortuneColor)} Lời bình
@@ -615,12 +652,10 @@ async function randomPoem() {
                         Khí vận: ${fortuneInfo.name || 'Bình hòa'}
                     </div>
                 </div>
-                
                 <p style="margin:0; line-height:1.8; color: var(--text-main); font-size: 0.95rem;">${sanitizeHTML(aiResult.fortuneReflection || '')}</p>
             </div>
             
             <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; text-align: left;">
-                <!-- Khúc Tán Thưởng -->
                 <div style="background: rgba(139, 184, 168, 0.05); padding: 12px 15px; border-radius: 8px; border-left: 3px solid var(--accent);">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
                         <div style="font-weight:700; color: var(--accent-text); text-transform:uppercase; font-size:0.75rem;">
@@ -630,7 +665,6 @@ async function randomPoem() {
                     </div>
                     <p style="margin:0; line-height:1.6; font-size:0.95rem;">${sanitizeHTML(aiResult.praiseCommentary || '')}</p>
                 </div>
-                <!-- Lời Gợi Mở -->
                 <div style="background: rgba(163, 107, 107, 0.05); padding: 12px 15px; border-radius: 8px; border-left: 3px solid #a36b6b;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
                         <div style="font-weight:700; color: #a36b6b; text-transform:uppercase; font-size:0.75rem;">
@@ -642,7 +676,6 @@ async function randomPoem() {
                 </div>
             </div>
             
-            <!-- Lời khuyên (Căn trái, in đậm Nên/Tránh) -->
             <div style="background:rgba(139,184,168,0.05); padding:15px; border-radius:8px; border-left:3px solid ${safeFortuneColor}; font-size:0.95rem; line-height:1.7; text-align: left;">
                 <div style="font-weight:700; color:var(--accent-text); margin-bottom:10px; text-transform:uppercase; font-size:0.8rem;">
                     ${sparkleSvg(12, 'var(--accent-text)')} Lời khuyên
@@ -650,7 +683,6 @@ async function randomPoem() {
                 ${sanitizeHTML(aiResult.adviceHtml || '').replace(/(Nên|Tránh):/gi, '<strong style="color: var(--accent-text); font-weight: 700;">$1:</strong>')}
             </div>
             
-            <!-- KHỐI MỘC AI CHẠY NGẦM -->
             <div id="fate-ai-advice" style="margin-top: 20px; padding: 15px; background: #ffffff; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(46,139,87,0.05); text-align: left;">
                 <div style="font-weight: 700; color: var(--accent-text); margin-bottom: 8px; text-transform: uppercase; font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
                     ${sparkleSvg(12, 'var(--accent-text)')} Mộc Chiêm Nghiệm
@@ -677,56 +709,13 @@ async function randomPoem() {
         };
     }
 
-    // =========================================================
-    // KÍCH HOẠT MỘC AI CHẠY NGẦM (Có cơ chế Latest Wins)
-    // =========================================================
+    // Gọi Mộc chạy ngầm (Đã tách hàm)
     const aiTextEl = document.getElementById('fate-ai-text');
-    if (aiTextEl) {
-        try {
-            const { getSharedMocAI } = await import('./runtime/llm-client.js');
-            const moc = getSharedMocAI();
-
-            await moc.init((progress) => {
-                if (aiTextEl && progress.total) {
-                    const percent = Math.round((progress.loaded / progress.total) * 100);
-                    aiTextEl.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 8px; border-width: 2px;"></span> Mộc đang tải não bộ (${percent}%)...`;
-                }
-            });
-
-            const prompt = `Bạn là Mộc, một bậc hiền triết uyên bác. Hãy đọc bài thơ "${randomWork.title}" của tác giả "${randomWork.author}" và khí vận hôm nay là "${fortuneInfo.name || 'Bình hòa'}".
-Hãy viết một đoạn văn ngắn (dưới 100 chữ), đưa ra:
-1. Một lời khuyên hành động cho ngày hôm nay.
-2. Một điều nên tránh để giữ bình an.
-Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thích dài dòng, đi thẳng vào vấn đề.`;
-
-            let generatedText = '';
-            aiTextEl.innerHTML = ''; // Xóa spinner
-            
-            // Generate với Latest Wins: trả về string hoặc null (nếu bị hủy)
-            const result = await moc.generate(prompt, (token) => {
-                generatedText += token;
-                if (aiTextEl) {
-                    aiTextEl.textContent = generatedText;
-                }
-            });
-            
-            // Nếu bị hủy do có yêu cầu mới hơn, dừng lại
-            if (result === null) {
-                return;
-            }
-
-        } catch (error) {
-            console.error('[MỘC] Lỗi khi viết lời khuyên:', error);
-            if (aiTextEl) {
-                aiTextEl.textContent = 'Mộc đang bận chiêm nghiệm, xin hãy thử lại sau.';
-                aiTextEl.style.color = 'var(--color-error)';
-            }
-        }
-    }
+    generateMocAdvice(aiTextEl, randomWork, fortuneInfo);
 }
 
 // =====================================================================
-// 8. TRIGGER SMART SEARCH
+// 9. TRIGGER SMART SEARCH
 // =====================================================================
 window.triggerSmartSearch = (inputId, containerId, filterBarId, paginationId) => {
     const config = {
@@ -737,7 +726,7 @@ window.triggerSmartSearch = (inputId, containerId, filterBarId, paginationId) =>
 };
 
 // =====================================================================
-// 9. MẠNG LƯỚI TRI THỨC (NETWORK STATUS)
+// 10. MẠNG LƯỚI TRI THỨC (NETWORK STATUS)
 // =====================================================================
 function refreshNetworkStatus() {
     const nodesEl = document.querySelector('.network-nodes');
@@ -757,7 +746,7 @@ function refreshNetworkStatus() {
 }
 
 // =====================================================================
-// 10. XUẤT CÁC HÀM RA WINDOW TOÀN CỤC
+// 11. XUẤT CÁC HÀM RA WINDOW TOÀN CỤC
 // =====================================================================
 window.executePipeline = executePipeline;
 window.randomPoem = randomPoem;
@@ -866,17 +855,16 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.3.6')
+    navigator.serviceWorker.register('./sw.js?v=1.3.7')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }
 
 // =====================================================================
-// 11. KHỞI CHẠY (BOOTSTRAP) VÀ GẮN SỰ KIỆN
+// 12. KHỞI CHẠY (BOOTSTRAP) VÀ GẮN SỰ KIỆN
 // =====================================================================
 document.addEventListener('DOMContentLoaded', async () => {
     
-    // [CƠ CHẾ NGẦM 1] Xin quyền lưu trữ vĩnh viễn
     if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().then(granted => {
             if (granted) console.log("[MỘC] Đã được cấp quyền lưu trữ vĩnh viễn.");
@@ -885,7 +873,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     initServiceWorkerUpdates();
 
-    // 11.1. Bói Thơ
+    // 12.1. Bói Thơ
     document.getElementById('draw-literary-fate-btn')?.addEventListener('click', randomPoem);
     document.getElementById('btn-daily-poem')?.addEventListener('click', randomPoem);
 
@@ -902,7 +890,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // 11.2. Splash Screen & Load Data
+    // 12.2. Splash Screen & Load Data
     const splash = document.getElementById('jade-splash');
     const status = document.getElementById('bootStatusText');
     const qc = document.querySelector('.boot-quote');
@@ -933,7 +921,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         qc.classList.add('show');
     }
 
-    // 11.2.2. Xử lý thời gian chờ màn hình Splash (Cơ chế chạm 3 lần chạy ngầm)
+    // 12.2.2. Splash Interaction (Chạm 3 lần)
     const minSplash = 4000;
     const remaining = Math.max(0, minSplash - (Date.now() - t0));
 
@@ -979,7 +967,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 1000);
     }
 
-    // 11.3. Khôi phục bản nháp
+    // 12.3. Khôi phục bản nháp
     const draft = localStorage.getItem('vandao_draft_poem');
     if (draft) {
         const pi = document.getElementById('analyze-input') || document.getElementById('poemInput');
@@ -987,7 +975,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.removeItem('vandao_draft_poem');
     }
 
-    // 11.3.1. Kết nối giao diện Thi Pháp
+    // 12.3.1. Kết nối giao diện Thi Pháp
     const analyzeButton = document.getElementById('btn-analyze');
     const analyzePanel = document.getElementById('analyze-result') || document.getElementById('results-panel');
     analyzeButton?.addEventListener('click', async () => {
@@ -1010,7 +998,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // 11.4. Sự kiện Tìm kiếm / Hỏi Đạo
+    // 12.4. Sự kiện Tìm kiếm / Hỏi Đạo
     const setupSearchEvents = (inputId, containerId, filterBarId, paginationId, fallbackFn, btnId) => {
         const input = document.getElementById(inputId);
         if (!input) return;
@@ -1050,7 +1038,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         () => { searchEncyclopedia(); }, 'clear-search-btn'
     );
 
-    // 11.5. Xử lý URL params
+    // 12.5. Xử lý URL params
     const urlParams = new URLSearchParams(window.location.search);
     const initialTab = urlParams.get('tab');
     if (initialTab && ['heritage', 'encyclopedia', 'analyze'].includes(initialTab)) {
@@ -1058,7 +1046,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         history.replaceState(null, '', window.location.pathname);
     }
 
-    // 11.6. Xử lý click điều hướng
+    // 12.6. Xử lý click điều hướng
     document.addEventListener('click', e => {
         const routeControl = e.target.closest('[data-route-encyclopedia="true"]');
         if (routeControl) {
@@ -1088,7 +1076,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // 11.7. Settings Dialog
+    // 12.7. Settings Dialog
     const settingsDialog = document.getElementById('settings-modal');
     const btnOpenSettings = document.getElementById('btn-open-settings');
     const btnCloseSettings = document.getElementById('btn-close-settings');
@@ -1110,7 +1098,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // 11.8. NÚT TẢI OFFLINE
+    // 12.8. NÚT TẢI OFFLINE
     const btnOfflineStart = document.getElementById('offline-btn-start');
     const btnOfflineCancel = document.getElementById('offline-btn-cancel');
     const btnOfflineClear = document.getElementById('offline-btn-clear');
@@ -1194,7 +1182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // 11.9. Khởi tạo sự kiện cho Bách Khoa
+    // 12.9. Khởi tạo sự kiện cho Bách Khoa
     bindEncyclopediaEvents();
     const encyclopediaFilterBar = document.getElementById('encyclopedia-filter-bar');
     encyclopediaFilterBar?.addEventListener('click', event => {
@@ -1203,7 +1191,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.filterEncyclopediaGroup?.(button.dataset.filter, button);
     });
 
-    // 11.10. Log triết lý Văn Đạo
+    // 12.10. Log triết lý Văn Đạo
     console.log(
         `%c[TRIẾT LÝ VĂN ĐẠO] Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng.`,
         'color: #c9a96e; font-style: italic; font-weight: bold; padding: 6px 12px;'
