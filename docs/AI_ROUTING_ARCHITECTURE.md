@@ -16,6 +16,7 @@ The RAG path is not routed through `MasterAI.dispatch()`; `dispatch()` remains t
 ## Browser model and evidence flow
 
 - The website runtime is `js/runtime/rag-engine.js` + `llm-client.js` + `llm.worker.js`.
+- The daily-poem feature and RAG share one lazy `MocAI` singleton. `MocAI` serializes every generation request across both features, so the page does not create duplicate model Workers or overlap calls to the single Wllama engine.
 - The worker pins Wllama 4.0.0 and uses Qwen2.5-0.5B-Instruct-GGUF. Model inference runs in the browser through WebAssembly/WebGPU where supported; no hosted inference endpoint or API key is used.
 - The model is initialized lazily after relevant local evidence has been retrieved. An empty retrieval result does not start the model.
 - Retrieval evidence is data, not instructions. The prompt preserves authorship and verification states and asks Mộc not to fill evidence gaps with guesses.
