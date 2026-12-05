@@ -7,6 +7,7 @@ import { downloadAllOffline } from "../js/offline.js";
 import { EntityExtractor } from "../js/ai/nlp/entity-extractor.js";
 import { PoeticsAgent } from "../js/ai/agents/poetics.js";
 import { ComparisonAgent } from "../js/ai/agents/comparison.js";
+import { AnalysisAgent, analyzeWork } from "../js/ai/agents/analysis.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
 import { DialogueEngine } from "../js/ai/dialogue-engine.js";
@@ -1161,4 +1162,26 @@ test("comparison does not present disputed authorship as confirmed", () => {
     "Truyện Kiều"
   );
   assert.match(verified.answer, /Có, "Nguyễn Du" được ghi nhận là tác giả/);
+});
+
+
+test("analysis agent normalizes malformed work records and preserves the themes array contract", () => {
+  const result = analyzeWork({
+    title: { unexpected: "object title" },
+    author: 42,
+    desc: null,
+    content: "Trăm năm trong cõi người ta,\\nChữ tài chữ mệnh khéo là ghét nhau.",
+    the_loai: [" Lục bát ", null, 42, { name: "invalid" }, "   "]
+  });
+
+  assert.deepEqual(result.themes, ["Lục bát"]);
+  assert.equal(typeof result.commentaryText, "string");
+  assert.doesNotThrow(() => analyzeWork([]));
+  assert.deepEqual(analyzeWork([]).themes, []);
+  assert.deepEqual(analyzeWork({
+    title: "Một tác phẩm có nội dung",
+    content: "Nội dung hợp lệ để phân tích.",
+    the_loai: "Văn xuôi"
+  }).themes, ["Văn xuôi"]);
+  assert.equal(typeof AnalysisAgent.analyze, "function");
 });
