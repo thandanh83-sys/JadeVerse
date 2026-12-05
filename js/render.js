@@ -366,11 +366,30 @@ export function renderHeritage() {
 
 export const ContentManager = (() => {
     async function load(item, group, signal) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)
+            || typeof item.id !== 'string' || !item.id.trim()) {
+            return { content: '' };
+        }
+
         try {
-            const detail = await DataHub.getDetail(item.id);
-            return { ...detail, content: detail.content || detail.description || '' };
+            const detail = await DataHub.getDetail(item.id, { signal });
+            if (signal?.aborted) {
+                const error = new Error('The content request was aborted.');
+                error.name = 'AbortError';
+                throw error;
+            }
+
+            const record = detail && typeof detail === 'object' && !Array.isArray(detail)
+                ? detail
+                : {};
+            const content = [record.content, record.description]
+                .find(value => typeof value === 'string' && value.trim()) || '';
+            return { ...record, content };
         } catch (err) {
-            if (err.name === 'AbortError') console.log(`[CONTENT] Huỷ tải: ${item.id}`);
+            if (err?.name === 'AbortError' || signal?.aborted) {
+                console.log(`[CONTENT] Huỷ tải: ${item.id}`);
+                throw err;
+            }
             throw err;
         }
     }
