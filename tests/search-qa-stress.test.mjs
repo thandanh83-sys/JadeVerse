@@ -255,6 +255,21 @@ test("QUESTION ROUTING STRESS — multi-level natural-language matrix", async t 
   }
 });
 
+test("QUESTION ROUTING STRESS — author nationality and style facets", () => {
+  const cases = [
+    ["Tác giả Việt Nam", "find-authors-by-nationality", "viet nam"],
+    ["Các nhà văn Pháp", "find-authors-by-nationality", "phap"],
+    ["Tác giả theo phong cách trào phúng", "find-authors-by-style", "trao phung"],
+    ["Nhà văn phong cách hiện thực", "find-authors-by-style", "hien thuc"]
+  ];
+  for (const [question, intent, facet] of cases) {
+    const parsed = SmartInputParser.parse(question);
+    assert.equal(parsed.intent, intent, question);
+    assert.equal(parsed.isFactoid, true, question);
+    assert.equal(parsed.facetQuery, facet, question);
+  }
+});
+
 test("QUESTION ROUTING STRESS — long and adversarial input stays bounded", () => {
   const longQuestion = "Phân tích ".repeat(900) + "Truyện Kiều";
   const parsed = SmartInputParser.parse(longQuestion);
@@ -269,6 +284,8 @@ test("ANSWERING STRESS — factoid and author-work questions reach the correct s
   const originalFindAuthor = AgentMap.literature.findAuthor;
   const originalSummarize = AgentMap.literature.summarize;
   const originalList = AgentMap.knowledge.listAuthorWorks;
+  const originalNationality = AgentMap.knowledge.findAuthorsByNationality;
+  const originalStyle = AgentMap.knowledge.findAuthorsByStyle;
   const originalSave = MemoryEngine.saveTurn;
   const calls = [];
   AgentMap.literature.findAuthor = async input => {
@@ -283,6 +300,14 @@ test("ANSWERING STRESS — factoid and author-work questions reach the correct s
     calls.push(["works", input]);
     return { answer: "Danh mục tác phẩm đã truy xuất.", source: "test", meta: [] };
   };
+  AgentMap.knowledge.findAuthorsByNationality = async input => {
+    calls.push(["nationality", input]);
+    return { answer: "Tác giả theo quốc tịch đã truy xuất.", source: "test", meta: [] };
+  };
+  AgentMap.knowledge.findAuthorsByStyle = async input => {
+    calls.push(["style", input]);
+    return { answer: "Tác giả theo phong cách đã truy xuất.", source: "test", meta: [] };
+  };
   MemoryEngine.saveTurn = () => true;
 
   const scenarios = [
@@ -292,7 +317,9 @@ test("ANSWERING STRESS — factoid and author-work questions reach the correct s
     ["Tóm tắt Truyện Kiều", "summary"],
     ["Nội dung chính Chí Phèo", "summary"],
     ["Nguyễn Du có những tác phẩm gì?", "works"],
-    ["Liệt kê tác phẩm của Nguyễn Du", "works"]
+    ["Liệt kê tác phẩm của Nguyễn Du", "works"],
+    ["Tác giả Việt Nam", "nationality"],
+    ["Tác giả theo phong cách trữ tình", "style"]
   ];
   try {
     for (const [question, expectedRoute] of scenarios) {
@@ -309,6 +336,8 @@ test("ANSWERING STRESS — factoid and author-work questions reach the correct s
     AgentMap.literature.findAuthor = originalFindAuthor;
     AgentMap.literature.summarize = originalSummarize;
     AgentMap.knowledge.listAuthorWorks = originalList;
+    AgentMap.knowledge.findAuthorsByNationality = originalNationality;
+    AgentMap.knowledge.findAuthorsByStyle = originalStyle;
     MemoryEngine.saveTurn = originalSave;
   }
 });
