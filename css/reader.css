@@ -2,7 +2,7 @@
  * ==========================================================
  * NGỌC THANH - READER CSS (css/reader.css)
  * Vị trí: css/reader.css
- * Version: 5.0.0 (Pastel Mint & Sand Final)
+ * Version: 5.0.1 (Pastel Mint & Sand Cache Refresh)
  * ==========================================================
  * CHỨC NĂNG:
  * - Trang chủ, Thẻ tác phẩm (Văn Hiến).
@@ -91,7 +91,7 @@
    --------------------------------------------------------------------- */
 .btn-hero-primary {
     padding: 14px 32px;
-    background-color: #DCFFF0;
+    background: #DCFFF0;
     border-color: #B5ECD1; /* Viền mint đậm hơn để tạo khối */
     color: #1a5232; /* Chữ xanh ngọc đậm để đảm bảo độ tương phản */
     box-shadow: 0 4px 15px rgba(220, 255, 240, 0.4);
@@ -110,7 +110,7 @@
    --------------------------------------------------------------------- */
 .btn-hero-secondary {
     padding: 13px 24px;
-    background-color: #FFF0DC;
+    background: #FFF0DC;
     border-color: #F5DDB8; /* Viền cát đậm hơn */
     color: #1a5232; /* Giữ chữ xanh ngọc đậm để đồng bộ */
     box-shadow: 0 4px 15px rgba(255, 240, 220, 0.5);
