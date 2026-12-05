@@ -388,6 +388,24 @@ export function findEncyclopediaItem(id, group) {
  * Render các trường metadata mới của hồ sơ tác giả/tác phẩm.
  * Dữ liệu chi tiết được ưu tiên hơn index; mọi nội dung văn bản đều escape.
  */
+export function renderQuoteProvenance(quote = {}) {
+    const statusLabels = {
+        'verified': 'Đã kiểm chứng',
+        'original-in-repository': 'Nội dung gốc trong kho',
+        'translated-paraphrase': 'Diễn giải / chuyển ngữ',
+        'source-listed-unreviewed': 'Nguồn đã liệt kê, chưa rà soát'
+    };
+    const status = statusLabels[quote.verificationStatus] || '';
+    const source = typeof quote.source === 'string' && quote.source.trim()
+        ? `<span class="quote-source">Nguồn: ${escapeHTML(quote.source)}</span>`
+        : '';
+    const note = typeof quote.verificationNote === 'string' && quote.verificationNote.trim()
+        ? `<span class="quote-verification-note">${escapeHTML(quote.verificationNote)}</span>`
+        : '';
+    if (!status && !source && !note) return '';
+    return `<div class="quote-provenance">${status ? `<span class="quote-verification-status">${escapeHTML(status)}</span>` : ''}${source}${note}</div>`;
+}
+
 export function renderRecordMetadata(item, group, detail = {}) {
     const record = { ...(item || {}), ...(detail || {}) };
     const rows = [];
