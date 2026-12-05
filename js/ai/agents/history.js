@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - HISTORY AGENT (js/ai/agents/history.js)
  * Vị trí: js/ai/agents/history.js
- * Version: 1.1.0 (Unified Intelligence Network)
+ * Version: 1.2.0 (Canonical Author IDs & Era Context)
  * ==========================================================
  * CHỨC NĂNG:
  * - Truy vấn bối cảnh lịch sử, thời đại văn học.
