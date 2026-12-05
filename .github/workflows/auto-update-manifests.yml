@@ -114,6 +114,14 @@ jobs:
           except json.JSONDecodeError as e:
               sys.exit(f"❌ JSON HỎNG: {e}")
 
+          system_map = json.loads(SYSTEM_MAP.read_text(encoding="utf-8"))
+          if not system_map.get("files") or not system_map.get("edges"):
+              sys.exit("❌ system-map.json thiếu danh mục file hoặc liên kết.")
+          if "./data/manifests/system-map.json" not in version_data.get("files", {}):
+              sys.exit("❌ data-version.json chưa theo dõi system-map.json.")
+          if "./data/manifests/system-map.json" not in static_data.get("json_manifests", []):
+              sys.exit("❌ static-assets.json chưa đăng ký system-map.json.")
+
           REQUIRED_KEYS = ["root", "css", "js_core", "js_ai", "js_agents", "js_network", "json_data", "json_manifests", "assets"]
           missing = [k for k in REQUIRED_KEYS if k not in static_data]
           if missing:
@@ -154,7 +162,7 @@ jobs:
         id: git-check
         if: github.event.inputs.dry_run != 'true'
         run: |
-          if git diff --quiet "${{ env.STATIC_MANIFEST }}" "${{ env.AGENTS_MANIFEST }}" "${{ env.DATA_VERSION_MANIFEST }}"; then
+          if git diff --quiet "${{ env.STATIC_MANIFEST }}" "${{ env.AGENTS_MANIFEST }}" "${{ env.DATA_VERSION_MANIFEST }}" data/manifests/system-map.json; then
             echo "changes=false" >> $GITHUB_OUTPUT
           else
             echo "changes=true" >> $GITHUB_OUTPUT
@@ -177,7 +185,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json
+          git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json data/manifests/system-map.json
           if git diff --cached --quiet; then
             echo "Manifests are already up to date."
             exit 0
