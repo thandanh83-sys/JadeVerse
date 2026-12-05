@@ -16,7 +16,8 @@ Mộc uses one pretrained GGUF model through the official Wllama WebAssembly run
 2. Clicking **Một Bài Thơ Cho Hôm Nay** dynamically imports the small client module.
 3. The client creates a module Worker. Only then does the Worker import Wllama and load the model.
 4. Wllama downloads the GGUF from Hugging Face and caches model data in browser storage (\`allowOffline: true\`).
-5. Generation uses Wllama's OpenAI-compatible \`createChatCompletion()\` streaming API. The response is sent to the existing quote elements using \`textContent\`.
+5. Daily-poem tokens stream into the existing quote elements using `textContent`; natural-language question tokens stream into the existing Hỏi Đạo result area, then the final result is rendered through `OutputAI`.
+6. Before generation, the Worker calls Wllama `tokenize()` for the system prompt and user prompt, then reserves 96 tokens as a conservative allowance for the chat template and 256 tokens for the response. The template allowance is an estimate, not an exact token count of the serialized chat format. Requests whose estimated total exceeds the 2,048-token context are rejected with an explicit message.
 
 No inference API, API key, Python process or server-side model is used. Model inference runs on the visitor's device. The first use requires an internet connection and about 491 MB of model transfer unless the model is already cached. The Wllama package and WASM binary are pinned to jsDelivr 4.0.0 and are fetched when the Worker starts.
 
