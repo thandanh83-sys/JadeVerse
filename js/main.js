@@ -357,8 +357,8 @@ async function executePipeline() {
 
     const tier1 = `
         <div style="margin-bottom:20px;">
-            <strong>Thể thơ:</strong> ${report.form.form}
-            <span style="color:var(--text-muted);font-size:0.85rem;"> — ${report.form.note}</span>
+            <strong>Thể thơ:</strong> ${escapeHTML(report.form.form)}
+            <span style="color:var(--text-muted);font-size:0.85rem;"> — ${escapeHTML(report.form.note)}</span>
         </div>
         ${rhymeHtml}
     `;
