@@ -40,3 +40,22 @@ test("RENDER — work profile exposes author, genres, script, moods and tags", (
     assert.ok(html.includes(field), "missing metadata field: " + field);
   }
 });
+
+test("RENDER — unverified attribution and collection status are visible without raw HTML", () => {
+  const html = renderRecordMetadata({
+    id: "work-provenance-test",
+    title: "Tuổi thơ thơ",
+    author: "Tố Hữu",
+    recordType: "collection",
+    authorshipStatus: "unverified",
+    attributionNote: "Chưa có bản ghi thư mục đáng tin cậy.",
+    verificationStatus: "needs-source",
+    verificationNote: "<script>alert(1)</script> cần đối chiếu."
+  }, "tinh-hoa", {});
+
+  assert.match(html, /Nhóm chủ đề \/ tuyển tập/);
+  assert.match(html, /Chưa xác minh/);
+  assert.match(html, /Chưa có nguồn kiểm chứng đầy đủ/);
+  assert.match(html, /&lt;script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+});
