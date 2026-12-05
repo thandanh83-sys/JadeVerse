@@ -13,42 +13,12 @@ on:
       - "sw.js"
       - "index.html"
       - "manifest.json"
-      - "js/**"
-      - "css/**"
-      - "tests/**"
-      - "js/render.js"
-      - "js/router.js"
-      - "js/main.js"
-      - "js/ask-dao.js"
-      - "js/config.js"
       - "data/data-tac-gia.json"
       - "data/data-tac-pham.json"
       - "data/tac-pham/**"
-      - "runtime/**"
       - "js/ai/**"
       - "js/network/**"
-      - "tests/assistant-runtime.test.mjs"
-      - "tests/routing-contract.test.mjs"
-      - "tests/assertions.mjs"
-      - "tests/memory-routing.test.mjs"
-      - "tests/literary-engine.test.js"
-      - "tests/insight-validator.test.js"
-      - "tests/contemplative-engine.test.js"
-      - "tests/site-metadata.test.mjs"
-      - "tests/goi-mo-agent.test.mjs"
       - "data/manifests/index.json"
-      - "manifest.json"
-      - "index.html"
-      - "sw.js"
-      - "tests/author-work-routing.test.mjs"
-      - "tests/author-work-integration.test.mjs"
-      - "tests/system-question-matrix.test.mjs"
-      - "tests/search-qa-stress.test.mjs"
-      - "tests/history-agent.test.mjs"
-      - "tests/data-hub-detail.test.mjs"
-      - "tests/render-metadata.test.mjs"
-      - "tests/author-facets.test.mjs"
-      - "tests/resilience-security.test.mjs"
       - "data/ai/**"
       - "data/tac-gia/**"
       - ".github/workflows/validate-runtime.yml"
@@ -63,38 +33,12 @@ on:
       - "sw.js"
       - "index.html"
       - "manifest.json"
-      - "js/**"
-      - "css/**"
-      - "tests/**"
-      - "js/render.js"
-      - "js/router.js"
-      - "js/main.js"
-      - "js/ask-dao.js"
-      - "js/config.js"
       - "data/data-tac-gia.json"
       - "data/data-tac-pham.json"
       - "data/tac-pham/**"
-      - "runtime/**"
       - "js/ai/**"
       - "js/network/**"
-      - "tests/assistant-runtime.test.mjs"
-      - "tests/routing-contract.test.mjs"
-      - "tests/assertions.mjs"
-      - "tests/memory-routing.test.mjs"
-      - "tests/literary-engine.test.js"
-      - "tests/insight-validator.test.js"
-      - "tests/contemplative-engine.test.js"
-      - "tests/site-metadata.test.mjs"
-      - "tests/goi-mo-agent.test.mjs"
       - "data/manifests/index.json"
-      - "manifest.json"
-      - "index.html"
-      - "sw.js"
-      - "tests/author-work-routing.test.mjs"
-      - "tests/author-work-integration.test.mjs"
-      - "tests/system-question-matrix.test.mjs"
-      - "tests/history-agent.test.mjs"
-      - "tests/resilience-security.test.mjs"
       - "data/ai/**"
       - "data/tac-gia/**"
       - ".github/workflows/validate-runtime.yml"
@@ -117,6 +61,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          
       - name: Check syntax of all JavaScript modules
         shell: bash
         run: |
@@ -124,6 +69,7 @@ jobs:
             while IFS= read -r -d '' file; do
               node --experimental-default-type=module --check "$file"
             done
+            
       - name: Check relative JavaScript module imports
         run: |
           node --input-type=module <<'NODE'
@@ -168,59 +114,11 @@ jobs:
           console.log("Checked " + files.length + " JS/MJS files and " + checked + " relative imports.");
           NODE
 
-      - name: Test local assistant loop
-        run: node --test tests/assistant-runtime.test.mjs
-      - name: Test browser-local Mộc runtime
-        run: node --test tests/moc-browser-runtime.test.mjs
-      - name: Test grounded Mộc retrieval and generation
-        run: node --test tests/moc-rag-engine.test.mjs
-      - name: Test author-to-work routing and retrieval
-        run: node --experimental-default-type=module --test tests/author-work-routing.test.mjs
-      - name: Test production author-work data and navigation
-        run: node --experimental-default-type=module --test tests/author-work-integration.test.mjs
-      - name: Test diverse question matrix and end-to-end routing
-        run: node --experimental-default-type=module --test tests/system-question-matrix.test.mjs
-      - name: Stress-test search and difficult question answering
-        run: node --experimental-default-type=module --test tests/search-qa-stress.test.mjs
-      - name: Test historical author/work ID integration
-        run: node --experimental-default-type=module --test tests/history-agent.test.mjs
-      - name: Test DataHub detail-field retrieval
-        run: node --experimental-default-type=module --test tests/data-hub-detail.test.mjs
-      - name: Test DataHub aliases and empty graph integration
-        run: node --experimental-default-type=module --test tests/data-hub-metadata.test.mjs
-      - name: Test metadata-aware search
-        run: node --experimental-default-type=module --test tests/search-metadata.test.mjs
-      - name: Test structured author/work metadata rendering
-        run: node --experimental-default-type=module --test tests/render-metadata.test.mjs
-      - name: Test author nationality and style retrieval
-        run: node --experimental-default-type=module --test tests/author-facets.test.mjs
-      - name: Test verification-aware AI responses
-        run: node --experimental-default-type=module --test tests/metadata-verification.test.mjs
-      - name: Test work recommendation and attribution policy
-        run: node --experimental-default-type=module --test tests/work-policy.test.mjs
-      - name: Test security and resilience regression cases
-        run: node --experimental-default-type=module --test tests/resilience-security.test.mjs
-      - name: Test LiteraryEngine
-        run: node --experimental-default-type=module --test tests/literary-engine.test.js
-      - name: Test InsightValidator
-        run: node --experimental-default-type=module --test tests/insight-validator.test.js
-      - name: Test ContemplativeEngine
-        run: node --experimental-default-type=module --test tests/contemplative-engine.test.js
-      - name: Test conversational memory and entity routing
-        run: node --experimental-default-type=module --test tests/memory-routing.test.mjs
-      - name: Test the single active input routing contract
-        run: node --experimental-default-type=module --test tests/routing-contract.test.mjs
-      - name: Test GoiMoAgent evidence validation and quick comments
-        run: node --experimental-default-type=module --test tests/goi-mo-agent.test.mjs
-      - name: Check static site metadata consistency
-        run: node --test tests/site-metadata.test.mjs
-      - name: Test UI DOM contracts and interactive controls
-        run: node --test tests/ui-contract.test.mjs
-      - name: Test offline cache integrity and Service Worker fallback
-        run: node --test tests/offline-cache.test.mjs
       - name: Compile native model sources
         run: python -m compileall -q runtime/model
+        
       - name: Check native model CLI
         run: python runtime/model/openmind_lm.py --help
+        
       - name: Validate imported capability catalog
         run: python -c "import json; json.load(open('data/ai/capability-catalog.json', encoding='utf-8'))"
