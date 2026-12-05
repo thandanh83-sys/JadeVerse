@@ -80,7 +80,14 @@ const SourceManager = {
         return meta;
     },
 
-    async getDetail(id) {
+    async getDetail(id, options = {}) {
+        const signal = options && typeof options === 'object' ? options.signal : undefined;
+        if (signal?.aborted) {
+            const error = new Error('The detail request was aborted.');
+            error.name = 'AbortError';
+            throw error;
+        }
+
         const meta = this.getMetadata(id);
         if (!meta) return { content: 'Không tìm thấy dữ liệu.' };
 
@@ -95,10 +102,27 @@ const SourceManager = {
         if (!url) return meta.data;
 
         let timer = null;
+        let abortFromCaller = null;
+        let controller = null;
         try {
-            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            if (controller) timer = setTimeout(() => controller.abort(), 10000);
-            const res = await fetch(url, controller ? { signal: controller.signal } : {});
+            const requestOptions = {};
+            if (typeof AbortController !== 'undefined') {
+                controller = new AbortController();
+                if (signal) {
+                    if (signal.aborted) {
+                        controller.abort(signal.reason);
+                    } else {
+                        abortFromCaller = () => controller.abort(signal.reason);
+                        signal.addEventListener('abort', abortFromCaller, { once: true });
+                    }
+                }
+                timer = setTimeout(() => controller.abort(), 10000);
+                requestOptions.signal = controller.signal;
+            } else if (signal) {
+                requestOptions.signal = signal;
+            }
+
+            const res = await fetch(url, requestOptions);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const detail = await res.json();
             if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
@@ -107,6 +131,12 @@ const SourceManager = {
             this.detailCache.set(id, detail);
             return detail;
         } catch (err) {
+            // Caller-initiated cancellation is not an offline failure and must
+            // propagate so the renderer can stop its stale accordion request.
+            if (signal?.aborted) {
+                if (err && typeof err === 'object') err.name = 'AbortError';
+                throw err;
+            }
             console.warn(`[SOURCE] Không tải được "${id}". Dùng metadata tạm thời; lần sau sẽ thử lại.`, err?.message || err);
             return {
                 ...meta.data,
@@ -114,6 +144,7 @@ const SourceManager = {
             };
         } finally {
             if (timer !== null) clearTimeout(timer);
+            if (signal && abortFromCaller) signal.removeEventListener('abort', abortFromCaller);
         }
     },
 
@@ -268,9 +299,9 @@ export const DataHub = {
         return SourceManager.getMetadata(id);
     },
     
-    getDetail: async (id) => {
+    getDetail: async (id, options = {}) => {
         if (!Validator.isValidId(id)) return { content: 'ID không hợp lệ.' };
-        return await SourceManager.getDetail(id);
+        return await SourceManager.getDetail(id, options);
     },
 
     getEntity: async (id, fields = []) => {
