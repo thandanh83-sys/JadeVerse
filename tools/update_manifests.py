@@ -151,8 +151,9 @@ def build_js_ai() -> List[str]:
     (vốn đã có nhóm riêng là js_agents).
     """
     files: Set[str] = set()
-    files.update(scan_glob("js/ai", "*.js"))       # Cấp 1
-    files.update(scan_glob("js/ai/nlp", "*.js"))   # Cấp 2 (nlp)
+    files.update(scan_glob("js/ai", "*.js"))             # Cấp 1
+    files.update(scan_glob("js/ai/nlp", "*.js"))         # Cấp 2 (nlp)
+    files.update(scan_glob("js/ai/validators", "*.js"))  # Cấp 2 (validators)
     return sorted(files)
 
 def build_json_manifests() -> List[str]:
