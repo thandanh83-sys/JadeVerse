@@ -1158,3 +1158,11 @@ Không thêm giao diện hay nội dung mới.
 - `tests/ui-contract.test.mjs`: thêm kiểm thử khóa màu nền và màu hover hai nút.
 - Biểu tượng SVG hình dấu đô-la trên nút “Một Bài Thơ Cho Hôm Nay” chưa được thay vì trang Pngtree chỉ định không truy xuất được chi tiết và ảnh tìm kiếm trả về không cùng mã tài nguyên. Không thay bằng ảnh khác.
 - Không thay đổi file dữ liệu hoặc các phần giao diện khác.
+
+## Batch 29 — Thay biểu tượng dấu đô-la bằng ảnh loading do người dùng cung cấp (2026-12-05)
+
+- `index.html`: thay SVG dấu đô-la trong nút `btn-daily-poem` bằng `assets/loading-spinner.webp`, chuyển từ ảnh người dùng tải lên sang WebP nền trong suốt.
+- `css/reader.css`: giới hạn ảnh ở 28×28 px, `object-fit: contain`, không cho co/tràn khỏi nút; giữ hiệu ứng xoay 180° khi hover/focus.
+- `tests/ui-contract.test.mjs`: thêm regression test xác nhận markup, kích thước, hiệu ứng và sự tồn tại của asset WebP.
+- Không sửa manifest thủ công; workflow Auto Update Manifests sẽ đăng ký asset mới.
+- Không sửa dữ liệu văn học, màu nền, văn bản hoặc bố cục hai nút.

@@ -131,10 +131,21 @@
     box-shadow: none;
 }
 
-/* Đảm bảo Icon SVG ăn theo màu chữ */
-.btn-hero-secondary svg { transition: transform 0.6s ease; stroke: #1a5232; }
-.btn-hero-primary svg { stroke: #1a5232; }
-.btn-hero-secondary:hover svg { transform: rotate(180deg); }
+/* Biểu tượng loading: giữ nguyên tỉ lệ, không tràn khỏi nút */
+.daily-poem-spinner {
+    display: block;
+    width: 28px;
+    height: 28px;
+    max-width: 100%;
+    max-height: 100%;
+    flex: 0 0 28px;
+    object-fit: contain;
+    transition: transform 0.6s ease;
+}
+.btn-hero-secondary:hover .daily-poem-spinner,
+.btn-hero-secondary:focus-visible .daily-poem-spinner {
+    transform: rotate(180deg);
+}
 
 /* ---------------------------------------------------------------------
    HÌNH ẢNH HERO (Khung tranh)

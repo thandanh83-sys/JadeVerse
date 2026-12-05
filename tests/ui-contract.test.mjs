@@ -127,3 +127,17 @@ test("hero action buttons use the selected Colorxs jade and beige shades", async
   assert.match(css, /\.btn-hero-primary:hover[\s\S]*?background-color:\s*#A0D6B4/i);
   assert.match(css, /\.btn-hero-secondary:hover[\s\S]*?background-color:\s*#E3DAC9/i);
 });
+
+
+test("daily poem button uses the supplied loading spinner within its bounds", async () => {
+  const [html, css, spinner] = await Promise.all([
+    read("../index.html"),
+    read("../css/reader.css"),
+    readFile(new URL("../assets/loading-spinner.webp", import.meta.url))
+  ]);
+  assert.match(html, /<img class="daily-poem-spinner" src="assets\/loading-spinner\.webp" width="28" height="28" alt="" aria-hidden="true"/);
+  assert.match(css, /\.daily-poem-spinner\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;[^}]*object-fit:\s*contain;/s);
+  assert.match(css, /\.btn-hero-secondary:hover \.daily-poem-spinner[\s\S]*?rotate\(180deg\)/);
+  assert.equal(spinner.subarray(0, 4).toString("ascii"), "RIFF");
+  assert.ok(spinner.length > 1000, "spinner asset is present and non-empty");
+});
