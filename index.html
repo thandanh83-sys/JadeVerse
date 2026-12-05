@@ -284,10 +284,10 @@
 
     <div id="vd-toast-container"></div>
 
-    <div id="update-banner">
+    <div id="update-banner" role="status" aria-live="polite" aria-hidden="true">
         <span>Có bản cập nhật mới!</span>
-        <button id="update-btn">Cập nhật</button>
-        <button id="dismiss-btn">×</button>
+        <button id="update-btn" type="button">Cập nhật</button>
+        <button id="dismiss-btn" type="button" aria-label="Ẩn thông báo cập nhật">×</button>
     </div>
 
     <footer class="app-footer">
@@ -324,16 +324,6 @@
     <!-- MAIN SCRIPT -->
     <script type="module" src="js/main.js"></script>
 
-    <!-- Đăng ký Service Worker theo phiên bản cache hiện tại -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                const swUrl = './sw.js?v=1.3.0';
-                navigator.serviceWorker.register(swUrl)
-                    .then(reg => console.log('Service Worker registered', reg))
-                    .catch(err => console.log('Service Worker registration failed', err));
-            });
-        }
-    </script>
+    <!-- Service Worker registration and update lifecycle are managed by js/main.js. -->
 </body>
 </html>

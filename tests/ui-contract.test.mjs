@@ -87,3 +87,20 @@ test("Thi Pháp button invokes the analysis pipeline using the actual page IDs",
   assert.match(main, /analyzeButton\?\.addEventListener\('click', async \(\) =>/);
   assert.match(main, /await executePipeline\(\)/);
 });
+
+test("Service Worker update banner is connected to the waiting worker lifecycle", async () => {
+  const [html, main, css] = await Promise.all([
+    read("../index.html"),
+    read("../js/main.js"),
+    read("../css/layouts.css")
+  ]);
+  assert.match(html, /id="update-banner"[^>]*aria-hidden="true"/);
+  assert.match(html, /id="update-btn"/);
+  assert.match(html, /id="dismiss-btn"/);
+  assert.doesNotMatch(html, /serviceWorker\.register/);
+  assert.match(main, /registration\.addEventListener\('updatefound'/);
+  assert.match(main, /waitingWorker\.postMessage\(\{ type: 'SKIP_WAITING' \}\)/);
+  assert.match(main, /navigator\.serviceWorker\.addEventListener\('controllerchange'/);
+  assert.match(main, /window\.location\.reload\(\)/);
+  assert.match(css, /#update-banner\.show\s*\{/);
+});

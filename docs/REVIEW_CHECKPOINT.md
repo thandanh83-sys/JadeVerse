@@ -1048,3 +1048,11 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - CI chạy bộ kiểm thử offline qua bước đã thêm trong batch 18A.
 
 Không chỉnh sửa file trong `data/`.
+
+## Batch 19 — Hoàn thiện vòng đời cập nhật Service Worker (2026-12-05)
+
+- `index.html`: bỏ đăng ký Service Worker đơn giản, bổ sung ARIA và type cho nút banner.
+- `js/main.js`: đăng ký Service Worker tập trung; phát hiện worker đang chờ; hiển thị banner; gửi `SKIP_WAITING` khi người dùng chọn cập nhật; tải lại trang đúng một lần khi controller thay đổi; không tự tải lại ở lần cài đặt đầu.
+- `css/layouts.css`: bổ sung trạng thái hiển thị `.show` cho update banner.
+- `tests/ui-contract.test.mjs`: kiểm thử luồng updatefound/waiting/SKIP_WAITING/controllerchange.
+- Không thay đổi nội dung dữ liệu.

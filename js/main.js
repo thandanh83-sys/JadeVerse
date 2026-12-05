@@ -829,10 +829,73 @@ window.clearSearch = function (inputId = 'encyclopedia-search', btnId = 'clear-s
     });
 };
 
+function initServiceWorkerUpdates() {
+    if (!('serviceWorker' in navigator)) return;
+
+    const banner = document.getElementById('update-banner');
+    const updateButton = document.getElementById('update-btn');
+    const dismissButton = document.getElementById('dismiss-btn');
+    let registration = null;
+    let waitingWorker = null;
+    let wasControlled = Boolean(navigator.serviceWorker.controller);
+    let reloadPending = false;
+
+    const showBanner = worker => {
+        if (!worker || !wasControlled || !banner) return;
+        waitingWorker = worker;
+        banner.classList.add('show');
+        banner.setAttribute('aria-hidden', 'false');
+    };
+
+    const observeRegistration = currentRegistration => {
+        registration = currentRegistration;
+        if (registration.waiting) showBanner(registration.waiting);
+
+        registration.addEventListener('updatefound', () => {
+            const installing = registration.installing;
+            if (!installing) return;
+
+            installing.addEventListener('statechange', () => {
+                if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                    showBanner(registration.waiting || installing);
+                }
+            });
+        });
+    };
+
+    updateButton?.addEventListener('click', () => {
+        if (!waitingWorker || updateButton.disabled) return;
+        updateButton.disabled = true;
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    });
+
+    dismissButton?.addEventListener('click', () => {
+        banner?.classList.remove('show');
+        banner?.setAttribute('aria-hidden', 'true');
+    });
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!wasControlled) {
+            wasControlled = true;
+            if (registration?.waiting) showBanner(registration.waiting);
+            return;
+        }
+        if (reloadPending) return;
+        reloadPending = true;
+        window.location.reload();
+    });
+
+    navigator.serviceWorker.register('./sw.js?v=1.3.0')
+        .then(observeRegistration)
+        .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
+}
+
 // =====================================================================
 // 11. KHỞI CHẠY (BOOTSTRAP) VÀ GẮN SỰ KIỆN
 // =====================================================================
 document.addEventListener('DOMContentLoaded', async () => {
+    initServiceWorkerUpdates();
+
     // 11.1. Bói thơ cổ điển và sáng tác mới bằng Mộc
     document.getElementById('draw-literary-fate-btn')?.addEventListener('click', randomPoem);
 

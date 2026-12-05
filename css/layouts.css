@@ -435,6 +435,11 @@ dialog::backdrop {
     transition: transform 0.4s cubic-bezier(.2,.8,.2,1), opacity 0.4s;
     opacity: 0; pointer-events: none; width: max-content; max-width: 92vw;
 }
+#update-banner.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
 #update-banner span { white-space: nowrap; font-weight: 700; }
 #update-btn {
     background: #8bb8a8; color: #0a1a12; border: none; padding: 8px 16px;
