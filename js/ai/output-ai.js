@@ -75,6 +75,9 @@ const SOURCE_LABELS = Object.freeze({
     'agent-guided-search':  'Mộc',
     'factoid':              'Mộc',
     'smart-recommendation': 'Mộc',
+    'moc-rag':              'Mộc · Tra cứu và tổng hợp',
+    'moc-rag-empty':        'Mộc · Kho dữ liệu Văn Hiến',
+    'moc-rag-error':        'Mộc · Trạng thái xử lý',
 
     // ---- AI Agents ----
     'analysis':        'Mộc',

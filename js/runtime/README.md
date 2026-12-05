@@ -30,3 +30,8 @@ The GGUF weight file is intentionally **not committed** to this repository. A ne
 - Wllama uses WebGPU when available and a WebAssembly CPU path otherwise.
 - GitHub Pages does not provide custom COOP/COEP headers, so cross-origin-isolated multi-thread mode must not be assumed. This small model is configured with a 2,048-token context to reduce memory use.
 - Performance and availability vary by browser, device memory, GPU support and available storage. The 0.5B model is a lightweight starting point, not a guarantee of expert-level literary reasoning.
+
+
+## Retrieval-augmented answering
+
+The RAG engine reads only the in-browser catalogue index and DataHub APIs. It does not use mock records, remote search services or a hosted inference API. It retrieves at most five relevant records, loads author/work detail records where available, preserves authorship and verification caveats, and limits evidence context before generation. RAG reduces unsupported answers but cannot guarantee that a language model never hallucinates; generated prose is a synthesis of the cited local records, not an independent source.

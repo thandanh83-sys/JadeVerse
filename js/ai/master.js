@@ -56,6 +56,10 @@ import { OutputAI } from './output-ai.js';
 import { DataHub } from '../network/data-hub.js';
 import { VDSearchEngine } from '../search.js';
 import { escapeHTML } from '../utils.js';
+import { RagEngine } from '../runtime/rag-engine.js';
+
+// Lazy model: no Worker or model download until a question has retrieved evidence.
+const BrowserRagEngine = new RagEngine();
 import { APP_DATA } from '../config.js';
 
 // =====================================================================
@@ -534,8 +538,28 @@ export const MasterAI = {
             : 0;
         if (canTrackRequest) requestVersions.set(container, requestId);
 
-        // Hiển thị loading
-        if (container) {
+        // Natural-language questions use grounded RAG; plain title searches keep the catalogue route.
+        const useRag = RagEngine.isQuestion(text);
+        let ragView = null;
+
+        if (container && useRag) {
+            const root = document.createElement('div');
+            root.className = 'ask-result ask-rag-live';
+            const source = document.createElement('div');
+            source.className = 'ask-source';
+            source.textContent = 'Mộc · Tra cứu dữ liệu';
+            const query = document.createElement('div');
+            query.className = 'ask-query';
+            query.textContent = 'Hỏi: "' + text + '"';
+            const progress = document.createElement('div');
+            progress.className = 'ask-intro';
+            progress.textContent = 'Mộc đang tra cứu dữ liệu Văn Hiến...';
+            const answer = document.createElement('div');
+            answer.className = 'ask-answer';
+            root.append(source, query, progress, answer);
+            container.replaceChildren(root);
+            ragView = { progress, answer };
+        } else if (container) {
             try {
                 OutputAI.renderLoading(container);
             } catch (err) {
@@ -543,8 +567,19 @@ export const MasterAI = {
             }
         }
 
-        // Xử lý
-        const result = await this.dispatch(text);
+        let result;
+        if (useRag) {
+            result = await BrowserRagEngine.ask(text, {
+                onProgress: (state) => {
+                    if (ragView && state?.message) ragView.progress.textContent = state.message;
+                },
+                onToken: (piece) => {
+                    if (ragView && typeof piece === 'string') ragView.answer.textContent += piece;
+                }
+            });
+        } else {
+            result = await this.dispatch(text);
+        }
         // Ignore stale responses when a newer question has already started.
         if (canTrackRequest && requestVersions.get(container) !== requestId) return { type: 'superseded' };
 
