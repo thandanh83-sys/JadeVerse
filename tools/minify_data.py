@@ -76,7 +76,7 @@ def refresh_offline_revision_tokens():
         files[relative_path] = hashlib.sha1(header + raw).hexdigest()
 
     manifest_path.write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
