@@ -2,7 +2,7 @@
  * ==========================================================
  * NGỌC THANH - COMPONENTS CSS (css/components.css)
  * Vị trí: css/components.css
- * Version: 5.0.0 (Contemplative UI — No Scoring)
+ * Version: 5.1.0 (Bạch Ngọc UI + Silent Mộc Integration)
  * ==========================================================
  * CHỨC NĂNG:
  * - Hệ thống Nút bấm (Glassmorphism).
@@ -12,6 +12,8 @@
  * - Khung Cài đặt (Settings) siêu tinh tế với các Badge.
  * - [v5.0.0] Bạch Ngọc UI: Copy button, Contemplative question,
  *            Skeleton loading, Toast notification.
+ * - [v5.1.0] Silent Mộc UI: Hiệu ứng máy đánh chữ, con trỏ nhấp nháy 
+ *            cho câu trả lời của AI ở Omnibox và Bói Thơ.
  * ==========================================================
  */
 
@@ -707,29 +709,77 @@ mark {
 }
 
 /* =====================================================================
+   11. [v5.1.0 — NEW] GIAO DIỆN MỘC AI (Silent Mộc UI)
+   ===================================================================== */
+
+/* Khung trả lời của Mộc ở Omnibox (Văn Hiến / Bách Khoa) */
+.ask-result {
+    animation: fadeInContent 0.5s var(--ease-silk) forwards;
+}
+
+#moc-answer-text {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-main);
+    white-space: pre-wrap; /* Giữ nguyên các dấu xuống dòng do AI sinh ra */
+    position: relative;
+}
+
+/* Hiệu ứng con trỏ nhấp nháy khi Mộc đang viết (Máy đánh chữ) */
+#moc-answer-text::after {
+    content: '▌';
+    color: var(--accent);
+    animation: blinkCursor 1s step-end infinite;
+    font-weight: 300;
+    margin-left: 2px;
+}
+
+/* Khi Mộc viết xong (được gắn class .done từ JS), xóa con trỏ */
+#moc-answer-text.done::after {
+    display: none;
+}
+
+@keyframes blinkCursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* Làm đẹp khung "Mộc Chiêm Nghiệm" trong Modal Bói Thơ */
+#fate-ai-advice {
+    animation: fadeInContent 0.6s var(--ease-silk) forwards;
+}
+
+#fate-ai-text {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-main);
+    white-space: pre-wrap;
+}
+
+
+/* =====================================================================
    GHI CHÚ CHO NGƯỜI BẢO TRÌ
    ===================================================================== */
 /**
- * SAU KHI DÙNG components.css v5.0.0:
+ * SAU KHI DÙNG components.css v5.1.0:
  *
- * 1. Đã thêm section 10 (Bạch Ngọc UI):
+ * 1. Đã thêm section 10 (Bạch Ngọc UI) và section 11 (Silent Mộc UI):
  *    - .btn-copy-section        (nút copy hover reveal)
  *    - .contemplative-question  (câu hỏi chiêm nghiệm)
  *    - .skeleton-bach-ngoc      (skeleton shimmer nhẹ)
  *    - .toast-bach-ngoc         (toast notification)
  *    - .output-ai-copy-all      (nút "Chép tất cả")
+ *    - #moc-answer-text         (hiệu ứng máy đánh chữ + con trỏ nhấp nháy)
+ *    - #fate-ai-advice          (khung chiêm nghiệm trong Bói Thơ)
  *
  * 2. Các file CSS khác KHÔNG cần sửa:
  *    - base.css, layouts.css, reader.css, variables.css giữ nguyên.
- *    - Có thể xóa `css/components-bach-ngoc.css` (nếu đã tạo) vì
- *      nội dung đã được gộp vào components.css v5.0.0.
  *
- * 3. Nếu dùng riêng file components-bach-ngoc.css:
- *    - Có thể giữ cả 2, không xung đột (cùng class, cùng giá trị).
- *    - Hoặc xóa 1 trong 2 để tránh trùng lặp.
- *
- * 4. Triết lý cốt lõi:
+ * 3. Triết lý cốt lõi:
  *    - Bạch Ngọc: trắng ngà, viền ngọc, không neon, không emoji.
  *    - Font Times New Roman cho body.
  *    - Font Alex Brush cho title/lời bình.
+ *    - AI (Mộc) giao tiếp như một bậc hiền triết, chậm rãi và sâu sắc.
  */
