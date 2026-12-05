@@ -1088,28 +1088,55 @@ document.addEventListener('DOMContentLoaded', async () => {
     const progressText = document.getElementById('offline-progress-text');
     const progressPercent = document.getElementById('offline-progress-percent');
 
+    const progressTrack = document.getElementById('offline-progress-track');
+
     if (btnOfflineStart) {
         btnOfflineStart.addEventListener('click', async () => {
             btnOfflineStart.disabled = true;
             btnOfflineStart.textContent = "Đang tải...";
             if (progressSection) progressSection.style.display = 'block';
-            if (btnOfflineCancel) btnOfflineCancel.style.display = 'block';
+            if (progressBar) progressBar.style.width = '0%';
+            if (progressPercent) progressPercent.textContent = '0%';
+            if (progressText) progressText.textContent = 'Đang kiểm tra dữ liệu...';
+            if (progressTrack) progressTrack.setAttribute('aria-valuenow', '0');
+            if (btnOfflineCancel) {
+                btnOfflineCancel.disabled = false;
+                btnOfflineCancel.textContent = 'Hủy tải';
+                btnOfflineCancel.style.display = 'block';
+            }
 
-            const result = await downloadAllOffline((percent, completed, total, failed) => {
-                if (progressBar) progressBar.style.width = `${percent}%`;
-                if (progressPercent) progressPercent.textContent = `${percent}%`;
-                if (progressText) progressText.textContent = `Đã tải ${completed}/${total} file`;
-            });
+            try {
+                const result = await downloadAllOffline((percent, completed, total, failed) => {
+                    if (progressBar) progressBar.style.width = `${percent}%`;
+                    if (progressPercent) progressPercent.textContent = `${percent}%`;
+                    if (progressText) progressText.textContent = `Đã xử lý ${completed}/${total} file (lỗi: ${failed})`;
+                    if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(percent));
+                });
 
-            btnOfflineStart.disabled = false;
-            btnOfflineStart.textContent = "Tải Toàn Bộ";
-            if (btnOfflineCancel) btnOfflineCancel.style.display = 'none';
-
-            if (result.success) {
-                await showAlert(`Tải hoàn tất! Thành công: ${result.total - result.failed} file. Lỗi: ${result.failed} file.`, 'Hoàn tất', 3000);
-                if (progressSection) progressSection.style.display = 'none';
-            } else {
-                await showAlert(result.message || "Quá trình tải bị gián đoạn hoặc gặp lỗi.", 'Lỗi');
+                if (result.success) {
+                    if (result.status === 'up-to-date') {
+                        await showAlert(result.message || 'Dữ liệu đã là mới nhất.', 'Đã cập nhật', 2000);
+                    } else {
+                        await showAlert(`Tải hoàn tất! Thành công: ${result.completed} file. Lỗi: ${result.failed} file.`, 'Hoàn tất', 3000);
+                    }
+                    if (progressSection) progressSection.style.display = 'none';
+                } else {
+                    await showAlert(
+                        result.message || "Quá trình tải bị gián đoạn hoặc gặp lỗi.",
+                        result.status === 'cancelled' ? 'Đã hủy' : 'Lỗi'
+                    );
+                }
+            } catch (error) {
+                console.error('[OFFLINE] Không thể hoàn tất tải dữ liệu:', error);
+                await showAlert('Không thể hoàn tất tải dữ liệu offline. Hãy thử lại khi kết nối ổn định.', 'Lỗi');
+            } finally {
+                btnOfflineStart.disabled = false;
+                btnOfflineStart.textContent = "Tải Toàn Bộ";
+                if (btnOfflineCancel) {
+                    btnOfflineCancel.style.display = 'none';
+                    btnOfflineCancel.disabled = false;
+                    btnOfflineCancel.textContent = 'Hủy tải';
+                }
             }
         });
     }
@@ -1117,9 +1144,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (btnOfflineCancel) {
         btnOfflineCancel.addEventListener('click', () => {
             cancelDownload();
-            btnOfflineStart.disabled = false;
-            btnOfflineStart.textContent = "Tải Toàn Bộ";
-            btnOfflineCancel.style.display = 'none';
+            btnOfflineCancel.disabled = true;
+            btnOfflineCancel.textContent = 'Đang dừng...';
         });
     }
 
@@ -1131,6 +1157,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 await showAlert("Đã xóa dữ liệu Offline thành công!", "Thành công", 2000);
                 if (progressSection) progressSection.style.display = 'none';
                 if (progressBar) progressBar.style.width = '0%';
+                if (progressPercent) progressPercent.textContent = '0%';
+                if (progressText) progressText.textContent = 'Sẵn sàng tải dữ liệu.';
+                if (progressTrack) progressTrack.setAttribute('aria-valuenow', '0');
             }
         });
     }

@@ -1038,3 +1038,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - `.github/workflows/validate-runtime.yml`: thêm bước chạy kiểm thử offline mới.
 
 **Chưa sửa UI tiến trình tải offline trong batch này.** Chưa sửa file nào trong `data/`.
+
+### Batch 18B — Hoàn thiện giao diện và trạng thái tải offline (2026-12-05)
+
+- `index.html`: bổ sung khu vực tiến trình, nhãn số file, phần trăm, thanh tiến trình có ARIA và nút hủy.
+- `css/layouts.css`: bổ sung kiểu hiển thị cho tiến trình và nút hủy.
+- `js/main.js`: xử lý trạng thái `up-to-date` riêng để không hiện `NaN/undefined`; cập nhật ARIA; không bật lại nút tải khi batch đang dừng; reset trạng thái khi xóa cache; bổ sung try/finally cho nút tải.
+- `tests/offline-cache.test.mjs`: kiểm tra hợp đồng giao diện và hành vi hủy.
+- CI chạy bộ kiểm thử offline qua bước đã thêm trong batch 18A.
+
+Không chỉnh sửa file trong `data/`.

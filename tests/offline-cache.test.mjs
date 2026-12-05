@@ -128,3 +128,25 @@ test("Service Worker only caches successful navigation responses and validates m
     assert.ok(sw.includes(path), "missing fallback dependency " + path);
   }
 });
+
+test("offline settings exposes progress, cancellation, and accurate up-to-date messaging", async () => {
+  const [html, main, css] = await Promise.all([
+    read("../index.html"),
+    read("../js/main.js"),
+    read("../css/layouts.css")
+  ]);
+  for (const id of [
+    "offline-progress-section", "offline-progress-text", "offline-progress-percent",
+    "offline-progress-track", "offline-progress-bar", "offline-btn-cancel"
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.match(main, /result\.status === 'up-to-date'/);
+  assert.doesNotMatch(main, /result\.total - result\.failed/);
+  const cancelBlock = main.match(/btnOfflineCancel\.addEventListener\('click', \(\) => \{([\s\S]*?)\}\);/);
+  assert.ok(cancelBlock, "cancel event handler exists");
+  assert.match(cancelBlock[1], /cancelDownload\(\)/);
+  assert.match(cancelBlock[1], /btnOfflineCancel\.disabled = true/);
+  assert.doesNotMatch(cancelBlock[1], /btnOfflineStart\.disabled = false/);
+  assert.match(css, /\.offline-progress-track\s*\{/);
+});

@@ -224,9 +224,18 @@
             <div style="background: #fcfdfc; border: 1px solid rgba(46, 139, 87, 0.15); border-radius: 16px; padding: 20px;">
                 <span style="font-weight: 700;">Tủ Sách Offline</span>
                 <span id="settings-storage-text">0 MB</span>
-                <button id="offline-btn-start">Tải Toàn Bộ</button>
-                <div id="offline-progress-bar" style="width: 0%; height: 4px;"></div>
-                <button class="offline-text-btn" id="offline-btn-clear">Xóa Dữ Liệu Offline</button>
+                <button id="offline-btn-start" type="button">Tải Toàn Bộ</button>
+                <div id="offline-progress-section" class="offline-progress-section" style="display:none" aria-live="polite">
+                    <div class="offline-progress-meta">
+                        <span id="offline-progress-text">Sẵn sàng tải dữ liệu.</span>
+                        <span id="offline-progress-percent">0%</span>
+                    </div>
+                    <div id="offline-progress-track" class="offline-progress-track" role="progressbar" aria-label="Tiến trình tải dữ liệu offline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="offline-progress-bar"></div>
+                    </div>
+                    <button class="offline-text-btn" id="offline-btn-cancel" type="button" style="display:none">Hủy tải</button>
+                </div>
+                <button class="offline-text-btn" id="offline-btn-clear" type="button">Xóa Dữ Liệu Offline</button>
             </div>
 
             <div class="network-section" style="margin-top: 20px;">
