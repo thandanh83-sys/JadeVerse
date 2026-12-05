@@ -192,6 +192,8 @@ jobs:
         run: node --experimental-default-type=module --test tests/author-facets.test.mjs
       - name: Test verification-aware AI responses
         run: node --experimental-default-type=module --test tests/metadata-verification.test.mjs
+      - name: Test work recommendation and attribution policy
+        run: node --experimental-default-type=module --test tests/work-policy.test.mjs
       - name: Test security and resilience regression cases
         run: node --experimental-default-type=module --test tests/resilience-security.test.mjs
       - name: Test LiteraryEngine
