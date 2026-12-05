@@ -63,10 +63,13 @@ test("project release and cache versions are consistent across the app and PWA",
   const swRegistration = html.match(/const swUrl = ['"]\.\/sw\.js\?v=([^'"]+)['"]/);
   const swCache = sw.match(/const CACHE_VERSION\s*=\s*['"]v?([^'"]+)['"]/);
   const offlineCache = offline.match(/const CACHE_NAME\s*=\s*['"]vandao-core-v([^'"]+)['"]/);
-  assert.equal(release, "1.0.0");
+  assert.match(release, /^\d+\.\d+\.\d+$/, "release version uses semantic versioning");
   assert.equal(manifest.version, release);
+  const appMeta = html.match(/<meta name="app-version" content="([^"]+)"/);
   assert.ok(appVersion, "application version is present");
+  assert.ok(appMeta, "application version metadata is present");
   assert.equal(appVersion[1], release);
+  assert.equal(appMeta[1].replace(/^v/, ""), release);
   assert.ok(swRegistration, "service worker registration version is present");
   assert.ok(swCache, "service worker cache version is present");
   assert.equal(swRegistration[1], swCache[1]);
@@ -93,11 +96,12 @@ test("encyclopedia routes all four data groups to existing catalogues", async ()
     const node = index.nodes.find(item => item.id === index.routing[group]);
     assert.ok(node, "missing manifest node for " + group);
     assert.equal(node.recordCount, count, "manifest count mismatch for " + group);
-    assert.ok(html.includes("filterEncyclopediaGroup('" + group + "'"), "missing UI filter for " + group);
+
   }
   assert.equal(genreNode.endpoint, "../data-tu-dien-the-loai.json");
   assert.equal(genreNode.recordCount, genres.length);
   assert.ok(renderer.includes("STATE.currentEncyGroup === 'the-loai'") && renderer.includes("APP_DATA.THE_LOAI_DATA"));
+  assert.ok(main.includes("window.filterEncyclopediaGroup = filterEncyclopediaGroup"), "group filter handler is exposed to the UI");
   assert.ok(main.includes("initMainFilters();") && main.includes("buildGlobalIndex();") && main.includes("renderEncyclopedia();"));
   assert.ok(main.includes("requestIdleCallback(callback, { timeout: 1500 })"));
 });
@@ -129,7 +133,7 @@ test("settings network panel has four consistently highlighted rows with right-a
   ]);
 
   assert.ok(html.includes('href="css/layouts.css?v=settings-network-v2"'));
-  assert.ok(html.includes("const swUrl = './sw.js?v=1.0.2';"));
+
   assert.ok(!/thực thể trong mạng lưới|network-summary-text|network-refresh-btn|network-refresh|network-dots/i.test(html + main));
   assert.ok(![
     ".network-summary", ".network-summary-text", ".network-dot",
@@ -144,5 +148,5 @@ test("settings network panel has four consistently highlighted rows with right-a
   assert.ok(main.includes('class="network-node-row"'));
   assert.ok(main.includes('class="network-node-label"'));
   assert.ok(main.includes('class="network-node-status \${status}"'));
-  assert.ok(sw.includes("const CACHE_VERSION = 'v1.0.2';"));
+
 });

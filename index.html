@@ -10,8 +10,9 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://thandanh83-sys.github.io/van_hien/">
     
-    <!-- FIX TEST 4: Thẻ meta phiên bản ứng dụng -->
-    <meta name="app-version" content="v1.0.3">
+    <!-- Phiên bản phát hành thống nhất -->
+    <script>window.VD_APP_VERSION = '1.0.3';</script>
+    <meta name="app-version" content="1.0.3">
 
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7fcf9">
@@ -286,11 +287,11 @@
     <!-- MAIN SCRIPT -->
     <script type="module" src="js/main.js"></script>
 
-    <!-- FIX TEST 3 & 8: Đăng ký Service Worker với đúng chuỗi biến mà test yêu cầu -->
+    <!-- Đăng ký Service Worker theo phiên bản cache hiện tại -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                const swUrl = './sw.js?v=1.0.2';
+                const swUrl = './sw.js?v=1.0.3';
                 navigator.serviceWorker.register(swUrl)
                     .then(reg => console.log('Service Worker registered', reg))
                     .catch(err => console.log('Service Worker registration failed', err));
