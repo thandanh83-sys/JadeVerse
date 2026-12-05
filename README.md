@@ -94,6 +94,11 @@ vandao/
 │   └── contemplative-prompts.json  # [v4.0.0] 11 chiều kích × 3 câu hỏi
 │
 ├── js/                          # TẦNG BỘ NÃO (ES6 Modules)
+│   ├── runtime/                  # Mộc browser-local: RAG, Worker, Wllama client
+│   │   ├── rag-engine.js
+│   │   ├── llm-client.js
+│   │   └── llm.worker.js
+│   │
 │   ├── network/                 # HỆ THẦN KINH
 │   │   ├── data-hub.js          # 🧠 TRÁI TIM DỮ LIỆU
 │   │   ├── bus.js               # 🔗 Giao tiếp Real-time
