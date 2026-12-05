@@ -59,7 +59,9 @@ function fieldText(value, maxLength = 500) {
 }
 
 function addCandidate(map, record, score, reason) {
-    if (!record || !record.id || !record.data || typeof record.data !== 'object') return;
+    if (!record || typeof record.id !== 'string' || !record.id.trim() ||
+        !record.data || typeof record.data !== 'object' || Array.isArray(record.data) ||
+        !Number.isFinite(score)) return;
     const current = map.get(record.id);
     if (!current || score > current.score) {
         map.set(record.id, {
@@ -83,11 +85,28 @@ export class RagEngine {
         maxContextChars = 6200,
         maxRecordChars = 1500
     } = {}) {
+        if (!dataHub || typeof dataHub !== 'object') throw new TypeError('dataHub must be an object');
+        if (!searchEngine || typeof searchEngine.search !== 'function') throw new TypeError('searchEngine must implement search()');
+        if (!parser || typeof parser.parse !== 'function') throw new TypeError('parser must implement parse()');
+        if (typeof createMoc !== 'function') throw new TypeError('createMoc must be a function');
+        if (!Number.isInteger(maxResults) || maxResults < 1 || maxResults > 8) {
+            throw new RangeError('maxResults must be an integer between 1 and 8');
+        }
+        if (typeof minSearchScore !== 'number' || !Number.isFinite(minSearchScore) || minSearchScore < 0) {
+            throw new RangeError('minSearchScore must be a finite non-negative number');
+        }
+        if (!Number.isInteger(maxContextChars) || maxContextChars < 1 || maxContextChars > 50000) {
+            throw new RangeError('maxContextChars must be an integer between 1 and 50000');
+        }
+        if (!Number.isInteger(maxRecordChars) || maxRecordChars < 1 || maxRecordChars > 10000) {
+            throw new RangeError('maxRecordChars must be an integer between 1 and 10000');
+        }
+
         this.dataHub = dataHub;
         this.searchEngine = searchEngine;
         this.parser = parser;
         this.createMoc = createMoc;
-        this.maxResults = Math.max(1, Math.min(8, maxResults));
+        this.maxResults = maxResults;
         this.minSearchScore = minSearchScore;
         this.maxContextChars = maxContextChars;
         this.maxRecordChars = maxRecordChars;
@@ -147,12 +166,16 @@ export class RagEngine {
         for (const query of queries) {
             let matches = [];
             try {
-                matches = this.searchEngine.search(query);
+                const result = this.searchEngine.search(query);
+                if (Array.isArray(result)) matches = result;
+                else if (result != null) console.warn('[RAG] Local search returned a non-array result; ignoring it.');
             } catch (error) {
                 console.warn('[RAG] Local search failed:', error);
             }
             for (const match of matches.slice(0, 20)) {
-                if (!Number.isFinite(match.score) || match.score < this.minSearchScore) continue;
+                if (!match || typeof match !== 'object' ||
+                    typeof match.id !== 'string' || !match.id.trim() ||
+                    !Number.isFinite(match.score) || match.score < this.minSearchScore) continue;
                 const metadata = this.dataHub.getMetadata(match.id);
                 if (metadata?.data) addCandidate(candidates, metadata, match.score, 'local-index');
             }

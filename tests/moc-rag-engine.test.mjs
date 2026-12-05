@@ -278,3 +278,42 @@ test("MasterAI RAG route uses the shared memory contract and persists one turn",
   assert.match(master, /EntityExtractor\.resolveEntity\(previousContext\.targetEntity\)/);
   assert.match(master, /MemoryEngine\.saveTurn\(text, result\)/);
 });
+
+
+test("RAG rejects invalid dependency contracts and configuration limits", () => {
+  assert.throws(() => new RagEngine({ maxResults: 0 }), /maxResults/);
+  assert.throws(() => new RagEngine({ maxResults: 1.5 }), /maxResults/);
+  assert.throws(() => new RagEngine({ minSearchScore: Number.NaN }), /minSearchScore/);
+  assert.throws(() => new RagEngine({ maxContextChars: 0 }), /maxContextChars/);
+  assert.throws(() => new RagEngine({ maxRecordChars: 1.5 }), /maxRecordChars/);
+  assert.throws(() => new RagEngine({ searchEngine: {} }), /searchEngine/);
+  assert.throws(() => new RagEngine({ parser: {} }), /parser/);
+  assert.throws(() => new RagEngine({ createMoc: null }), /createMoc/);
+});
+
+test("RAG ignores malformed local search results instead of crashing retrieval", async () => {
+  const record = {
+    id: "song",
+    group: "tinh-hoa",
+    data: { id: "song", title: "Sóng" }
+  };
+  const { engine } = createFixture({
+    records: { song: record },
+    matches: [{ id: "song", group: "tinh-hoa", score: 900 }]
+  });
+  engine.searchEngine = { search: () => null };
+  const empty = await engine.retrieve("Phân tích bài thơ không có dữ liệu");
+  assert.deepEqual(empty.records, []);
+
+  engine.searchEngine = {
+    search: () => [
+      null,
+      { id: 42, score: 900 },
+      { id: "song", score: "900" },
+      { id: "song", score: 900 }
+    ]
+  };
+  const valid = await engine.retrieve("Phân tích bài thơ Sóng");
+  assert.equal(valid.records.length, 1);
+  assert.equal(valid.records[0].id, "song");
+});

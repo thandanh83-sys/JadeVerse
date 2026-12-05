@@ -888,3 +888,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Initial implementation commit: `3719f4ec2cf7aa799e44b714da27fe3f1e2c54b6`. Its first native-runtime run failed because the fake child-process test did not emit an exit event during cleanup; this was a test-harness defect, not a production-code failure.
 - Follow-up test correction: `c2b499ee3aaf9e0f984ad04ee8bbcc052fd7286e`; the abort test now terminates its fake child explicitly.
 - Final verification for corrected commit `c2b499ee3aaf9e0f984ad04ee8bbcc052fd7286e`: Validate Data `47511944290` — success; Validate Văn Hiến native runtime `47511944313` — success; Deploy to GitHub Pages `47511944314` — success. No failing workflow remains for the corrected commit.
+
+
+## Batch 8 — RAG dependency and search-result validation
+
+- Review base: `main` at `c5e206c960438024350982f0e57a630b23cd04de`; Batch 7 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/runtime/rag-engine.js` and complete `tests/moc-rag-engine.test.mjs`.
+- Confirmed defects: RAG constructor silently clamped or propagated invalid limits (including fractional and non-finite values); malformed local search results such as `null` or non-array responses could crash retrieval; malformed candidate IDs and data shapes were not rejected consistently.
+- Repair: validate injected dependencies and bounded configuration; accept only array search results and valid record IDs/scores; reject array-shaped metadata payloads and non-finite candidate scores.
+- Regression coverage: added invalid constructor/dependency cases and malformed local search result cases.
+- Implementation and tests are committed directly to `main`; CI verification is pending.
