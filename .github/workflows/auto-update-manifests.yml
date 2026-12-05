@@ -37,6 +37,7 @@ env:
   SCRIPT_PATH: 'tools/update_manifests.py'
   STATIC_MANIFEST: 'data/manifests/static-assets.json'
   AGENTS_MANIFEST: 'data/manifests/agents-manifest.json'
+  DATA_VERSION_MANIFEST: 'data/manifests/data-version.json'
 
 jobs:
   update-manifests:
@@ -86,13 +87,15 @@ jobs:
 
           STATIC = Path("data/manifests/static-assets.json")
           AGENTS = Path("data/manifests/agents-manifest.json")
+          DATA_VERSION = Path("data/manifests/data-version.json")
 
-          if not STATIC.exists() or not AGENTS.exists():
+          if not STATIC.exists() or not AGENTS.exists() or not DATA_VERSION.exists():
               sys.exit("❌ THIẾU FILE MANIFEST")
 
           try:
               static_data = json.loads(STATIC.read_text(encoding="utf-8"))
               agents_data = json.loads(AGENTS.read_text(encoding="utf-8"))
+              version_data = json.loads(DATA_VERSION.read_text(encoding="utf-8"))
           except json.JSONDecodeError as e:
               sys.exit(f"❌ JSON HỎNG: {e}")
 
@@ -120,6 +123,10 @@ jobs:
 
           if "agents" not in agents_data or not agents_data["agents"]:
               sys.exit("❌ agents-manifest.json rỗng hoặc thiếu key 'agents'.")
+          if version_data.get("hashAlgorithm") != "git-blob-sha1" or not version_data.get("files"):
+              sys.exit("❌ data-version.json thiếu thuật toán hoặc danh sách revision.")
+          if "./data/manifests/static-assets.json" not in version_data["files"]:
+              sys.exit("❌ data-version.json chưa theo dõi static-assets.json.")
 
           print("\n=== Tổng kết manifest ===")
           for key in REQUIRED_KEYS:
@@ -132,7 +139,7 @@ jobs:
         id: git-check
         if: github.event.inputs.dry_run != 'true'
         run: |
-          if git diff --quiet "${{ env.STATIC_MANIFEST }}" "${{ env.AGENTS_MANIFEST }}"; then
+          if git diff --quiet "${{ env.STATIC_MANIFEST }}" "${{ env.AGENTS_MANIFEST }}" "${{ env.DATA_VERSION_MANIFEST }}"; then
             echo "changes=false" >> $GITHUB_OUTPUT
           else
             echo "changes=true" >> $GITHUB_OUTPUT
@@ -155,7 +162,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/manifests/static-assets.json data/manifests/agents-manifest.json
+          git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json
           if git diff --cached --quiet; then
             echo "Manifests are already up to date."
             exit 0
