@@ -490,12 +490,12 @@ async function loadAllData() {
             safeFetch('./data/data-tac-pham.json', [])
         ]);
 
-        APP_DATA.QUOTES_DATA = quotes;
-        APP_DATA.WORKS_DATA = works;
+        APP_DATA.QUOTES_DATA = Array.isArray(quotes) ? quotes : [];
+        APP_DATA.WORKS_DATA = Array.isArray(works) ? works : [];
 
         // Render UI ngay khi có dữ liệu Tầng 1
         initMainFilters();
-        if (quotes.length > 0) {
+        if (APP_DATA.QUOTES_DATA.length > 0) {
             renderRandomQuote();
             if (STATE.quoteIntervalId) clearInterval(STATE.quoteIntervalId);
             STATE.quoteIntervalId = setInterval(renderRandomQuote, 6000);
@@ -530,14 +530,19 @@ async function loadAllData() {
                 safeFetch('./data/contemplative-prompts.json', {})
             ]);
 
-            APP_DATA.THEORY_DATA = results[0];
-            APP_DATA.AUTHOR_DATA = results[1];
-            APP_DATA.COMMENTARY_DATA = results[2];
-            APP_DATA.CATEGORY_NAMES = results[3];
-            APP_DATA.FORTUNE_CONFIG = results[4].config || {};
-            APP_DATA.FORTUNE_ADVICE = results[4].advice || {};
-            APP_DATA.THE_LOAI_DATA = results[5];
-                    APP_DATA.CONTEMPLATIVE_PROMPTS = results[6] || {};
+                    const asArray = value => Array.isArray(value) ? value : [];
+                    const asObject = value =>
+                        value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+                    const fortuneData = asObject(results[4]);
+
+                    APP_DATA.THEORY_DATA = asArray(results[0]);
+                    APP_DATA.AUTHOR_DATA = asArray(results[1]);
+                    APP_DATA.COMMENTARY_DATA = asObject(results[2]);
+                    APP_DATA.CATEGORY_NAMES = asObject(results[3]);
+                    APP_DATA.FORTUNE_CONFIG = asObject(fortuneData.config);
+                    APP_DATA.FORTUNE_ADVICE = asObject(fortuneData.advice);
+                    APP_DATA.THE_LOAI_DATA = asArray(results[5]);
+                    APP_DATA.CONTEMPLATIVE_PROMPTS = asObject(results[6]);
 
                     // Đồng bộ lại các giao diện phụ thuộc dữ liệu vừa nạp.
                     initMainFilters();
@@ -554,6 +559,8 @@ async function loadAllData() {
                         console.info(`[SYSTEM] Contemplative Prompts chưa sẵn sàng — dùng câu hỏi cơ bản.`);
                     }
                     console.log("[SYSTEM] Đã tải xong toàn bộ dữ liệu ngầm.");
+                } catch (backgroundError) {
+                    console.error("[SYSTEM] Không thể hoàn tất tải dữ liệu nền:", backgroundError);
                 } finally {
                     resolveBackgroundLoad();
                 }
@@ -572,7 +579,11 @@ function renderRandomQuote() {
     const c = document.getElementById('daily-quote-container');
     // Chỉ hiển thị câu nói chưa bị đánh dấu cần nguồn kiểm chứng.
     const eligibleQuotes = (Array.isArray(APP_DATA.QUOTES_DATA) ? APP_DATA.QUOTES_DATA : [])
-        .filter(quote => quote && quote.verificationStatus !== 'needs-source');
+        .filter(quote =>
+            quote && typeof quote === 'object' && !Array.isArray(quote)
+            && typeof quote.text === 'string' && quote.text.trim()
+            && quote.verificationStatus !== 'needs-source'
+        );
     if (!c || eligibleQuotes.length === 0) return;
 
     c.style.opacity = 0;
@@ -584,7 +595,10 @@ function renderRandomQuote() {
         STATE.currentQuoteIndex = newIndex;
         const quote = eligibleQuotes[STATE.currentQuoteIndex];
 
-        c.innerHTML = `<p class="quote-text">${escapeHTML(quote.text || '')}</p><p class="quote-author">${escapeHTML(quote.author || 'Khuyết danh')}</p>${renderQuoteProvenance(quote)}`;
+        const author = typeof quote.author === 'string' && quote.author.trim()
+            ? quote.author
+            : 'Khuyết danh';
+        c.innerHTML = `<p class="quote-text">${escapeHTML(quote.text)}</p><p class="quote-author">${escapeHTML(author)}</p>${renderQuoteProvenance(quote)}`;
         c.style.opacity = 1;
     }, 500);
 }
@@ -620,10 +634,10 @@ async function randomPoem() {
     const randomWork = validWorks[Math.floor(Math.random() * validWorks.length)];
 
     // Tải nội dung chi tiết (nếu có)
-    let fullContent = randomWork.content || '';
+    let fullContent = typeof randomWork.content === 'string' ? randomWork.content : '';
     try {
         const detail = await DataHub.getDetail(randomWork.id);
-        if (detail && detail.content) {
+        if (typeof detail?.content === 'string' && detail.content.trim()) {
             fullContent = detail.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
         }
     } catch (e) {
@@ -901,9 +915,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         await new Promise(r => setTimeout(r, 1000));
     }
 
-    if (APP_DATA.QUOTES_DATA.length && qc && qt) {
-        const q = APP_DATA.QUOTES_DATA[Math.floor(Math.random() * APP_DATA.QUOTES_DATA.length)];
-        qt.innerHTML = `&ldquo;${q.text}&rdquo; <br><span style="font-size:0.8rem;opacity:0.7;margin-top:8px;display:inline-block;">— ${q.author} —</span>`;
+    const splashQuotes = (Array.isArray(APP_DATA.QUOTES_DATA) ? APP_DATA.QUOTES_DATA : [])
+        .filter(quote =>
+            quote && typeof quote === 'object' && !Array.isArray(quote)
+            && typeof quote.text === 'string' && quote.text.trim()
+        );
+    if (splashQuotes.length && qc && qt) {
+        const quote = splashQuotes[Math.floor(Math.random() * splashQuotes.length)];
+        const author = typeof quote.author === 'string' && quote.author.trim()
+            ? quote.author
+            : 'Khuyết danh';
+        qt.innerHTML = `&ldquo;${escapeHTML(quote.text)}&rdquo; <br><span style="font-size:0.8rem;opacity:0.7;margin-top:8px;display:inline-block;">— ${escapeHTML(author)} —</span>`;
         qc.classList.add('show');
     }
 
