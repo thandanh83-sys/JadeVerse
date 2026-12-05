@@ -30,6 +30,7 @@ NON_APPLICABLE = {
             "tac-gia-lao-tu",
             "tac-gia-nhieu-tac-gia",
         },
+        "tags": {"tac-gia-hoai-nam-tu", "tac-gia-nhieu-tac-gia"},
     },
     "works": {
         # Bibliographic identity not confirmed; no source is fabricated.
