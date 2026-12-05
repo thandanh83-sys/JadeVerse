@@ -1467,6 +1467,10 @@
       "thiên nhiên",
       "chiến tranh",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://www.emiclib.com/Item/ItemDetail/1522005",
+      "https://www.emiclib.com/Item/ItemDetail/1685645"
     ]
   },
   {
@@ -1803,6 +1807,10 @@
       "chiến tranh",
       "nông thôn",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://vanvn.vn/co-mot-van-ban-tay-tien-khac-chep-tay-quang-dung-tang-hai-bang/",
+      "https://www.sgkvn.com/lop-12-15/giao-duc-viet-nam-5/tuan-2-579/tay-tien-2684.html"
     ]
   },
   {
@@ -1869,6 +1877,9 @@
       "thiên nhiên",
       "quê hương",
       "hoài niệm"
+    ],
+    "sourceReferences": [
+      "https://vi.wikisource.org/wiki/T%C4%A9nh_d%E1%BA%A1_t%E1%BB%A9"
     ]
   },
   {
@@ -2111,6 +2122,10 @@
       "thiên nhiên",
       "ngụ ngôn",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://nxbhcm.com.vn/7/ong-gia-va-bien-ca-3821",
+      "https://www.gieobooks.vn/ong-gia-va-bien-ca"
     ]
   },
   {
@@ -2187,7 +2202,12 @@
       "tuổi trẻ"
     ],
     "recordType": "excerpt",
-    "parentWorkId": "mat-duong-khat-vong"
+    "parentWorkId": "mat-duong-khat-vong",
+    "sourceReferences": [
+      "https://c3tqp.sogddt.hungyen.gov.vn/upload/45994/fck/hyn-thpttrieuquangphuc/Ng%E1%BB%AF%20v%C4%83n%2012-HKI-%C4%90%E1%BB%81.pdf#page=9",
+      "https://khcb.tnus.edu.vn/chi-tiet/1652-BAI-10-DAT-NUOC--trich-Truong-ca-Mat-duong-khat-vong--Nguyen-Khoa-Diem",
+      "https://www.sgkvn.com/lop-12-15/giao-duc-viet-nam-5/tuan-10-585/dat-nuoc-trich-truong-ca-mat-duong-khat-vong-2726.html"
+    ]
   },
   {
     "id": "dong-chi",
@@ -2208,6 +2228,9 @@
       "chiến tranh",
       "nông thôn",
       "cách mạng"
+    ],
+    "sourceReferences": [
+      "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=129"
     ]
   },
   {
