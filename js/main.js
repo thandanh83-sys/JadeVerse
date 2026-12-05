@@ -55,7 +55,7 @@ import {
     filterMainCategory, filterSubGenre, renderEncyclopedia,
     changePage, findSymbols,
     // [v3.0.0 — NEW] Bạch Ngọc UI helpers
-    showToast, renderContemplativeQuestions, renderCopyButton, renderSkeleton, renderQuoteProvenance
+    showToast, renderContemplativeQuestions, renderCopyButton, renderSkeleton
 } from './render.js';
 import { triggerAsyncSearchIndex } from './search.js';
 import {
@@ -598,7 +598,7 @@ function renderRandomQuote() {
         const author = typeof quote.author === 'string' && quote.author.trim()
             ? quote.author
             : 'Khuyết danh';
-        c.innerHTML = `<p class="quote-text">${escapeHTML(quote.text)}</p><p class="quote-author">${escapeHTML(author)}</p>${renderQuoteProvenance(quote)}`;
+        c.innerHTML = `<p class="quote-text">${escapeHTML(quote.text)}</p><p class="quote-author">${escapeHTML(author)}</p>`;
         c.style.opacity = 1;
     }, 500);
 }

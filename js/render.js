@@ -417,25 +417,10 @@ export function findEncyclopediaItem(id, group) {
  * Render các trường metadata mới của hồ sơ tác giả/tác phẩm.
  * Dữ liệu chi tiết được ưu tiên hơn index; mọi nội dung văn bản đều escape.
  */
-export function renderQuoteProvenance(quote = {}) {
-    const record = quote && typeof quote === 'object' && !Array.isArray(quote) ? quote : {};
-    const statusLabels = {
-        'verified': 'Đã kiểm chứng',
-        'original-in-repository': 'Nội dung gốc trong kho',
-        'translated-paraphrase': 'Diễn giải / chuyển ngữ',
-        'source-listed-unreviewed': 'Nguồn đã liệt kê, chưa rà soát'
-    };
-    const status = statusLabels[record.verificationStatus] || '';
-    const source = typeof record.source === 'string' && record.source.trim()
-        ? `<span class="quote-source">Nguồn: ${escapeHTML(record.source)}</span>`
-        : '';
-    const note = typeof record.verificationNote === 'string' && record.verificationNote.trim()
-        ? `<span class="quote-verification-note">${escapeHTML(record.verificationNote)}</span>`
-        : '';
-    if (!status && !source && !note) return '';
-    return `<div class="quote-provenance">${status ? `<span class="quote-verification-status">${escapeHTML(status)}</span>` : ''}${source}${note}</div>`;
-}
-
+/**
+ * Render các trường metadata mới của hồ sơ tác giả/tác phẩm.
+ * Dữ liệu chi tiết được ưu tiên hơn index; mọi nội dung văn bản đều escape.
+ */
 export function renderRecordMetadata(item, group, detail = {}) {
     const record = { ...(item || {}), ...(detail || {}) };
     const rows = [];

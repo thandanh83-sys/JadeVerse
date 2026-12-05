@@ -1140,3 +1140,13 @@ Không thay đổi corpus hoặc checkpoint thật.
 - `css/layouts.css`: xóa các quy tắc CSS chỉ phục vụ footer và phần responsive tương ứng; giữ nguyên các quy tắc layout khác.
 - `tests/ui-contract.test.mjs`: thêm kiểm thử bảo đảm footer không xuất hiện lại.
 - Không thêm nội dung thay thế, không thay đổi phần giao diện nào khác và không sửa dữ liệu.
+
+## Batch 27 — Ẩn provenance khỏi câu danh ngôn công khai (2026-12-05)
+
+- `js/main.js`: câu danh ngôn trên trang chủ chỉ còn nội dung câu nói và tác giả; bỏ phần ghép nhãn kiểm chứng, nguồn và ghi chú vào HTML công khai.
+- `js/render.js`: bỏ renderer chuyên tạo khối provenance công khai cho câu danh ngôn.
+- `css/reader.css`: bỏ CSS chỉ phục vụ khối provenance đã ngừng hiển thị.
+- `tests/render-metadata.test.mjs`: thay kiểm thử mong đợi provenance công khai bằng kiểm thử bảo đảm câu danh ngôn chỉ hiển thị câu + tác giả, đồng thời dữ liệu nguồn/trạng thái/ghi chú vẫn tồn tại để tra cứu nội bộ.
+- `data/data-danh-ngon.json` không bị sửa. Bộ lọc loại câu có trạng thái `needs-source` vẫn được giữ nguyên.
+
+Không thêm giao diện hay nội dung mới.

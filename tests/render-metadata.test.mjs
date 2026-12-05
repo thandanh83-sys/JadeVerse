@@ -1,6 +1,7 @@
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors, findRelatedWorks, findEncyclopediaItem, renderCopyButton, renderSkeleton, renderContemplativeQuestions, romanToInt, sortEncyData, renderPagination, changePage } from "../js/render.js";
+import { renderRecordMetadata, findRelatedAuthors, findRelatedWorks, findEncyclopediaItem, renderCopyButton, renderSkeleton, renderContemplativeQuestions, romanToInt, sortEncyData, renderPagination, changePage } from "../js/render.js";
 import { DataHub } from "../js/network/data-hub.js";
 import { STATE } from "../js/config.js";
 
@@ -61,19 +62,6 @@ test("RENDER — unverified attribution and collection status are visible withou
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotMatch(html, /<script>/);
 });
-
-test("RENDER — quote provenance shows source and verification note safely", () => {
-  const html = renderQuoteProvenance({
-    source: "Tuyên ngôn Văn Đạo - Quyển 0",
-    verificationStatus: "original-in-repository",
-    verificationNote: "Nội dung gốc <không sửa> trong kho."
-  });
-  assert.match(html, /Nội dung gốc trong kho/);
-  assert.match(html, /Tuyên ngôn Văn Đạo/);
-  assert.match(html, /&lt;không sửa&gt;/);
-  assert.doesNotMatch(html, /<không sửa>/);
-});
-
 
 test("RENDER — related work records are never mislabeled as related authors", () => {
   const previous = DataHub.getGraph;
@@ -141,17 +129,6 @@ test("RENDER — helper functions safely normalize malformed content and counts"
   assert.deepEqual(sortEncyData(null, "ky-tai"), []);
 });
 
-
-test("RENDER — quote provenance tolerates null and non-object inputs", () => {
-  assert.equal(renderQuoteProvenance(null), "");
-  assert.equal(renderQuoteProvenance("not-an-object"), "");
-  assert.equal(renderQuoteProvenance([]), "");
-  assert.equal(renderQuoteProvenance({
-    verificationStatus: "verified",
-    source: "<img src=x>",
-    verificationNote: null
-  }).includes("&lt;img"), true);
-});
 
 test("RENDER — related records reject malformed authors, works and mismatched IDs", () => {
   const previousGraph = DataHub.getGraph;
@@ -231,3 +208,34 @@ test("PAGINATION — only allowlisted targets reach inline handlers", () => {
     else globalThis.document = previousDocument;
   }
 });
+
+test("RENDER — daily quotes hide provenance while verification data stays available internally", async () => {
+  const [mainSource, renderSource, readerCss, quoteDataSource] = await Promise.all([
+    readFile(new URL("../js/main.js", import.meta.url), "utf8"),
+    readFile(new URL("../js/render.js", import.meta.url), "utf8"),
+    readFile(new URL("../css/reader.css", import.meta.url), "utf8"),
+    readFile(new URL("../data/data-danh-ngon.json", import.meta.url), "utf8")
+  ]);
+
+  const quoteRenderer = mainSource.match(/function renderRandomQuote\(\) \{([\s\S]*?)\n\}/);
+  assert.ok(quoteRenderer, "daily quote renderer exists");
+  assert.match(quoteRenderer[1], /quote\.verificationStatus !== 'needs-source'/);
+  assert.match(quoteRenderer[1], /quote-text/);
+  assert.match(quoteRenderer[1], /quote-author/);
+  assert.match(quoteRenderer[1], /escapeHTML\(quote\.text\)/);
+  assert.match(quoteRenderer[1], /escapeHTML\(author\)/);
+  assert.doesNotMatch(quoteRenderer[1], /renderQuoteProvenance|quote\.source|quote\.verificationNote/);
+
+  assert.doesNotMatch(renderSource, /renderQuoteProvenance|quote-provenance|quote-verification-status|quote-verification-note/);
+  assert.doesNotMatch(readerCss, /quote-provenance|quote-source|quote-verification-status|quote-verification-note/);
+
+  const quoteRows = JSON.parse(quoteDataSource);
+  assert.ok(Array.isArray(quoteRows) && quoteRows.length > 0);
+  assert.ok(quoteRows.every(record =>
+    record && typeof record.source === "string"
+    && typeof record.verificationStatus === "string"
+    && typeof record.verificationNote === "string"
+  ), "source and verification fields remain stored for internal review");
+});
+
+
