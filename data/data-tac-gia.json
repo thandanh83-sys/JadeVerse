@@ -2,7 +2,7 @@
   {
     "id": "tac-gia-aesop",
     "title": "Chân Dung Tác Giả: Aesop",
-    "era": "THẾ KỶ 6",
+    "era": "KHOẢNG THẾ KỶ VI TCN (niên đại không chắc chắn)",
     "nationality": "Hy Lạp",
     "style": [
       "truyện ngắn gọn",
@@ -14,6 +14,10 @@
     "tags": [
       "ngụ ngôn",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://www.getty.edu/vow/ULANFullDisplay?find=500017787&nation=&role=&subjectid=500094170",
+      "https://exhibitions.ed.ac.uk/exhibitions/aesops-fables/aesop"
     ]
   },
   {
@@ -28,6 +32,10 @@
     ],
     "tags": [
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://www.nobelprize.org/nomination/archive/show.php?id=17836&mode=",
+      "https://nac-cna.ca/en/bio/albert-camus"
     ]
   },
   {
@@ -78,6 +86,16 @@
       "gia đình",
       "tôn giáo",
       "cổ tích"
+    ],
+    "sourceReferences": [
+      "https://www.goethe.de/lrn/prj/mlg/mad/gri/de8832539.htm",
+      "https://www.deutsche-biographie.de/sfz124073.html?language=en"
+    ],
+    "era": "THẾ KỶ XIX",
+    "style": [
+      "nghiên cứu ngôn ngữ và văn hóa dân gian",
+      "sưu tầm, biên tập và xuất bản truyện kể dân gian",
+      "góp phần hệ thống hóa và phổ biến truyện dân gian Đức"
     ]
   },
   {
@@ -202,6 +220,10 @@
     "tags": [
       "nông thôn",
       "phụ nữ"
+    ],
+    "sourceReferences": [
+      "https://hannom.vass.gov.vn/tong-muc-luc/71-gioi-thieu-mo-tu-lieu-moi-ve-dang-tran-con-tbhnh-2011-tbhnh-2011-506818",
+      "https://www.nomfoundation.org/nom-project/Chinh-Phu-Ngam-Khuc/Chinh-Phu-Ngam-Khuc-Introduction?uiLang=vn"
     ]
   },
   {
@@ -259,6 +281,10 @@
       "thiên nhiên",
       "chiến tranh",
       "gia đình"
+    ],
+    "sourceReferences": [
+      "https://www.nobelprize.org/prizes/literature/1954/hemingway/biographical/",
+      "https://poets.org/poet/ernest-hemingway"
     ]
   },
   {
