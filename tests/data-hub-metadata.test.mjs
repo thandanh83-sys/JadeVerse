@@ -83,3 +83,51 @@ test("DATA HUB — author with no catalogued works still returns a stable empty 
     DataHub.clearCache();
   }
 });
+
+test("DATA HUB — unverified work does not create an author edge or author-work link", () => {
+  const previous = {
+    authors: APP_DATA.AUTHOR_DATA,
+    works: APP_DATA.WORKS_DATA,
+    records: STATE.GLOBAL_RECORDS,
+    index: STATE.GLOBAL_INDEX,
+    byKey: STATE.GLOBAL_INDEX_BY_KEY
+  };
+  const author = { id: "author-to-huu-test", title: "Chân Dung Tác Giả: Tố Hữu" };
+  const work = {
+    id: "work-unverified-link-test",
+    title: "Bản ghi chưa xác minh",
+    author: "Tố Hữu",
+    authorshipStatus: "unverified"
+  };
+  const authorRecord = {
+    key: "ky-tai:author-to-huu-test",
+    id: author.id,
+    group: "ky-tai",
+    type: "ky-tai",
+    data: author
+  };
+  const workRecord = {
+    key: "tinh-hoa:work-unverified-link-test",
+    id: work.id,
+    group: "tinh-hoa",
+    type: "tinh-hoa",
+    data: work
+  };
+  APP_DATA.AUTHOR_DATA = [author];
+  APP_DATA.WORKS_DATA = [work];
+  STATE.GLOBAL_RECORDS = [authorRecord, workRecord];
+  STATE.GLOBAL_INDEX = new Map([[author.id, authorRecord], [work.id, workRecord]]);
+  STATE.GLOBAL_INDEX_BY_KEY = new Map([[authorRecord.key, authorRecord], [workRecord.key, workRecord]]);
+  DataHub.clearCache();
+  try {
+    assert.equal(DataHub.getGraph(work.id)?.author, null);
+    assert.deepEqual(DataHub.getWorksByAuthor(author.id), []);
+  } finally {
+    APP_DATA.AUTHOR_DATA = previous.authors;
+    APP_DATA.WORKS_DATA = previous.works;
+    STATE.GLOBAL_RECORDS = previous.records;
+    STATE.GLOBAL_INDEX = previous.index;
+    STATE.GLOBAL_INDEX_BY_KEY = previous.byKey;
+    DataHub.clearCache();
+  }
+});
