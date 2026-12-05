@@ -10,7 +10,7 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://thandanh83-sys.github.io/van_hien/">
     
-    <!-- FIX TEST 4: Thêm meta phiên bản ứng dụng -->
+    <!-- FIX TEST 4: Thẻ meta phiên bản ứng dụng -->
     <meta name="app-version" content="v1.0.2">
 
     <meta name="color-scheme" content="light dark">
@@ -48,7 +48,7 @@
     <meta name="twitter:description" content="Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.">
     <meta name="twitter:image" content="https://thandanh83-sys.github.io/van_hien/assets/khung.jpg">
 
-    <!-- FIX TEST 8 & FIX CACHE: Giữ nguyên v=settings-network-v2 cho layouts, thêm v=100 cho reader -->
+    <!-- Giữ nguyên các file CSS với version v=100 để phá cache -->
     <link rel="stylesheet" href="css/variables.css?v=100">
     <link rel="stylesheet" href="css/base.css?v=100">
     <link rel="stylesheet" href="css/components.css?v=100">
@@ -153,9 +153,7 @@
         <section id="view-heritage" class="view">
             <h2 class="page-title">Văn Hiến</h2>
             <p class="page-desc">Tuyển tập các tác phẩm văn học kinh điển.</p>
-            <div class="heritage-grid" id="heritage-grid">
-                <!-- Render dynamically -->
-            </div>
+            <div class="heritage-grid" id="heritage-grid"></div>
         </section>
 
         <!-- ================= VIEW: ĐẠI BÁCH KHOA ================= -->
@@ -172,9 +170,7 @@
                 <button class="filter-btn" data-filter="triet-thuyet">Triết thuyết</button>
             </div>
 
-            <div id="encyclopedia-list">
-                <!-- Render dynamically -->
-            </div>
+            <div id="encyclopedia-list"></div>
         </section>
 
         <!-- ================= VIEW: THI PHÁP HỌC ================= -->
@@ -190,7 +186,7 @@
 
     </main>
 
-    <!-- FIX TEST 6: Settings Modal phải có "Mạng Lưới Tri Thức" -->
+    <!-- SETTINGS MODAL -->
     <dialog id="settings-modal">
         <button id="btn-close-settings" aria-label="Đóng">×</button>
         <h2>Cài đặt</h2>
@@ -290,11 +286,12 @@
     <!-- MAIN SCRIPT -->
     <script type="module" src="js/main.js"></script>
 
-    <!-- FIX TEST 3: Thêm đăng ký Service Worker -->
+    <!-- FIX TEST 3 & 8: Đăng ký Service Worker với đúng chuỗi biến mà test yêu cầu -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js?v=1.0.2')
+                const swUrl = './sw.js?v=1.0.2';
+                navigator.serviceWorker.register(swUrl)
                     .then(reg => console.log('Service Worker registered', reg))
                     .catch(err => console.log('Service Worker registration failed', err));
             });
