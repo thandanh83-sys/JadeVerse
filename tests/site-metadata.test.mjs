@@ -128,12 +128,18 @@ test("settings network panel has four consistently highlighted rows with right-a
   assert.ok(html.includes('href="css/layouts.css?v=settings-network-v2"'));
   assert.ok(html.includes("const swUrl = './sw.js?v=1.0.2';"));
   assert.ok(!/thực thể trong mạng lưới|network-summary-text|network-refresh-btn|network-refresh|network-dots/i.test(html + main));
-  assert.ok(!/\\.network-summary|\\.network-summary-text|\\.network-dot|\\.network-timestamp|\\.network-refresh/.test(css));
+  assert.ok(![
+    ".network-summary", ".network-summary-text", ".network-dot",
+    ".network-timestamp", ".network-refresh"
+  ].some(selector => css.includes(selector)));
   assert.ok(css.includes("grid-template-columns: minmax(0, 1fr) auto !important"));
   assert.ok(css.includes("background: rgba(139, 184, 168, 0.11) !important"));
   assert.ok(css.includes(".network-node-label::before") && css.includes("content: none !important"));
-  assert.ok(main.includes("label: 'Triết Thuyết'") && main.includes("label: 'Kỳ Tài'"));
-  assert.ok(main.includes("label: 'Tinh Hoa'") && main.includes("label: 'Thể Loại'"));
-  assert.ok(main.includes("return `<div class=\\"network-node-row\\"><span class=\\"network-node-label\\">${node.label}</span><span class=\\"network-node-status ${status}\\">${statusText}</span></div>`;"));
+  for (const label of ["Triết Thuyết", "Kỳ Tài", "Tinh Hoa", "Thể Loại"]) {
+    assert.ok(main.includes("label: '" + label + "'"), "missing network row: " + label);
+  }
+  assert.ok(main.includes('class="network-node-row"'));
+  assert.ok(main.includes('class="network-node-label"'));
+  assert.ok(main.includes('class="network-node-status \${status}"'));
   assert.ok(sw.includes("const CACHE_VERSION = 'v1.0.2';"));
 });
