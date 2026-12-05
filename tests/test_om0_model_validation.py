@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from runtime.model.om0_model import ByteTokenizer, ModelConfig
+from runtime.model.om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch
 
 
 class ModelConfigValidationTests(unittest.TestCase):
@@ -52,6 +52,57 @@ class ModelConfigValidationTests(unittest.TestCase):
             with self.subTest(overrides=overrides):
                 with self.assertRaises(ValueError):
                     ModelConfig(**overrides).validate()
+
+
+    def test_tokenizer_rejects_boolean_and_out_of_range_token_ids(self):
+        tokenizer = ByteTokenizer()
+        with self.assertRaises(TypeError):
+            tokenizer.decode([True])
+        with self.assertRaises(ValueError):
+            tokenizer.decode([ByteTokenizer.VOCAB_SIZE])
+        with self.assertRaises(TypeError):
+            tokenizer.allowed_next_token_ids([False])
+        with self.assertRaises(TypeError):
+            tokenizer.complete_prefix_length([True])
+        with self.assertRaises(ValueError):
+            tokenizer.complete_prefix_length([ByteTokenizer.VOCAB_SIZE])
+
+    def test_decode_can_render_known_special_tokens_when_requested(self):
+        tokenizer = ByteTokenizer()
+        self.assertEqual(
+            tokenizer.decode(
+                [ByteTokenizer.BOS_ID, ord("A"), ByteTokenizer.EOS_ID],
+                skip_special=False,
+            ),
+            "<BOS>A<EOS>",
+        )
+
+    @unittest.skipIf(torch is None, "PyTorch is not installed")
+    def test_generate_rejects_boolean_and_non_finite_parameters(self):
+        model = OpenMindDecoderLM(ModelConfig(
+            max_seq_len=8, d_model=16, n_layers=1, n_heads=2
+        ))
+        input_ids = torch.tensor([[ByteTokenizer.BOS_ID, ord("A")]], dtype=torch.long)
+        invalid = (
+            {"max_new_tokens": True},
+            {"top_k": True},
+            {"temperature": float("nan")},
+            {"temperature": float("inf")},
+            {"eos_token_id": True},
+        )
+        for overrides in invalid:
+            with self.subTest(overrides=overrides):
+                with self.assertRaises((TypeError, ValueError)):
+                    model.generate(input_ids, **overrides)
+
+    @unittest.skipIf(torch is None, "PyTorch is not installed")
+    def test_forward_rejects_tokens_outside_vocabulary(self):
+        model = OpenMindDecoderLM(ModelConfig(
+            max_seq_len=8, d_model=16, n_layers=1, n_heads=2
+        ))
+        invalid_ids = torch.tensor([[ByteTokenizer.VOCAB_SIZE]], dtype=torch.long)
+        with self.assertRaises(ValueError):
+            model(invalid_ids)
 
     def test_numeric_ranges_are_enforced(self):
         invalid_configs = (

@@ -1091,3 +1091,9 @@ Không sửa dữ liệu hoặc tạo sample mới.
 - Mục tiêu là validator báo lỗi có kiểm soát thay vì crash bằng `TypeError` hoặc xử lý đường dẫn vượt khỏi repository.
 
 Không chỉnh sửa bất kỳ file nào trong `data/`.
+
+## Batch 21 — Gia cố tokenizer và hợp đồng sinh OM-0 (2026-12-05)
+
+- `runtime/model/om0_model.py`: từ chối Boolean giả dạng token ID; kiểm tra ID nằm trong vocabulary; xử lý rõ special tokens khi decode; kiểm tra batch/sequence, dtype và miền token ở forward; kiểm tra kiểu, miền và tính hữu hạn của tham số generate.
+- `tests/test_om0_model_validation.py`: bổ sung hồi quy cho Boolean token IDs, ID vượt vocabulary, special-token decoding, tham số generate không hợp lệ và token đầu vào ngoài miền.
+- Không thay đổi trọng số, checkpoint hoặc dữ liệu huấn luyện.
