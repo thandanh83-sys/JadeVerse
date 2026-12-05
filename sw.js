@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — SERVICE WORKER
  * Vị trí: sw.js
- * Version: 15.0.2 (Contemplative Edition — No Scoring)
+ * Version: 15.0.3 (Data metadata and retrieval integration)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -46,7 +46,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v15.0.2';
+const CACHE_VERSION = 'v15.0.3';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
