@@ -131,7 +131,7 @@ def build_map() -> dict:
             if isinstance(value, dict) and rel == "data/data-the-loai.json":
                 rows = [{"id": key, "label": val} for key, val in value.items()]
             entry["recordCount"] = sum(isinstance(row, dict) for row in rows)
-            ids = [row.get("id") for row in rows if isinstance(row, dict) and isinstance(row.get("id"), str)]
+            ids = [row.get("id") for row in rows if isinstance(row, dict) and isinstance(row.get("id"), str) and row.get("id").strip()]
             entry["recordIds"] = ids
         files.append(entry)
         file_by_path[rel] = entry
@@ -146,7 +146,7 @@ def build_map() -> dict:
             if not isinstance(row, dict):
                 continue
             rid = row.get("id")
-            if not isinstance(rid, str) or not rid:
+            if not isinstance(rid, str) or not rid.strip():
                 continue
             key = record_id(kind, rid)
             if key in record_lookup:
@@ -198,7 +198,7 @@ def build_map() -> dict:
 
     works = parsed.get("data/data-tac-pham.json", [])
     for row in works if isinstance(works, list) else []:
-        if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue
         source = record_id("work", row["id"])
         author = row.get("author")
@@ -223,7 +223,7 @@ def build_map() -> dict:
     # Genre relations are ID-based and must remain explicit.
     genre_rows = parsed.get("data/data-tu-dien-the-loai.json", [])
     for row in genre_rows if isinstance(genre_rows, list) else []:
-        if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue
         source = record_id("genre", row["id"])
         for field, target_kind, relation in (
@@ -278,7 +278,14 @@ def build_map() -> dict:
     # Resolve file references declared by the system manifests.
     manifest_index = parsed.get("data/manifests/index.json")
     if isinstance(manifest_index, dict):
-        for node in manifest_index.get("nodes", []):
+        manifest_nodes = manifest_index.get("nodes", [])
+        if not isinstance(manifest_nodes, list):
+            unresolved.append({
+                "type": "invalid-manifest-node-list",
+                "file": "./data/manifests/index.json"
+            })
+            manifest_nodes = []
+        for node in manifest_nodes:
             if not isinstance(node, dict):
                 continue
             manifest = node.get("manifest")
@@ -311,13 +318,17 @@ def build_map() -> dict:
             if isinstance(routing, dict):
                 manifest_nodes = value.get("nodes", [])
                 if not isinstance(manifest_nodes, list):
+                    unresolved.append({
+                        "type": "invalid-manifest-node-list",
+                        "file": "./" + rel
+                    })
                     manifest_nodes = []
                 manifest_by_node = {
                     n.get("id"): n.get("manifest") for n in manifest_nodes
-                    if isinstance(n, dict) and isinstance(n.get("id"), str)
+                    if isinstance(n, dict) and isinstance(n.get("id"), str) and n.get("id").strip()
                 }
                 for route, node_id in routing.items():
-                    if node_id not in manifest_by_node:
+                    if not isinstance(node_id, str) or node_id not in manifest_by_node:
                         unresolved.append({"type": "unresolved-route", "route": route, "nodeId": node_id})
     static = parsed.get("data/manifests/static-assets.json")
     if isinstance(static, dict):

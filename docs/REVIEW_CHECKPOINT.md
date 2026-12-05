@@ -1103,3 +1103,9 @@ Không chỉnh sửa bất kỳ file nào trong `data/`.
 - `runtime/model/openmind_lm.py`: kiểm tra tính hữu hạn và miền của learning rate, gradient clipping, RoPE theta, dropout; xác thực kích thước, số bước, batch, heads; ngăn output ghi đè corpus, manifest, checkpoint hoặc dữ liệu đánh giá.
 - `tests/test_om0_model_validation.py`: thêm kiểm thử tham số không hữu hạn, kích thước sai và va chạm đường dẫn đầu ra.
 - Không thay đổi dữ liệu hoặc checkpoint.
+
+### Batch 20C — Hoàn thiện kiểm tra kiểu trong data-map builder (2026-12-05)
+
+- `tools/build_data_map.py`: bỏ ID rỗng khỏi record index; kiểm tra nodes là array trước khi lặp; không dùng route ID sai kiểu làm khóa dictionary; giữ unresolved-reference có cấu trúc khi manifest hỏng.
+- `tests/test_python_tooling.py`: thêm fixture kiểm thử manifest nodes bị null và route ID dạng array.
+- Không sửa nội dung dữ liệu thật.

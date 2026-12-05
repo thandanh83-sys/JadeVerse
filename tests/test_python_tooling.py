@@ -37,6 +37,32 @@ class DataMapToolingTests(unittest.TestCase):
             self.assertEqual(result["summary"]["fileCount"], 1)
 
 
+
+    def test_data_map_handles_malformed_manifest_nodes_and_route_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = root / "data"
+            manifests = data / "manifests"
+            manifests.mkdir(parents=True)
+            (data / "data-tac-gia.json").write_text("[]", encoding="utf-8")
+            (data / "data-tac-pham.json").write_text("[]", encoding="utf-8")
+            (data / "data-tu-dien-the-loai.json").write_text("[]", encoding="utf-8")
+            (data / "data-the-loai.json").write_text("{}", encoding="utf-8")
+            (manifests / "index.json").write_text(json.dumps({
+                "nodes": None,
+                "routing": {"bad-route": []}
+            }), encoding="utf-8")
+            output = manifests / "system-map.json"
+            with (
+                patch.object(build_data_map, "ROOT", root),
+                patch.object(build_data_map, "DATA", data),
+                patch.object(build_data_map, "OUTPUT", output),
+            ):
+                result = build_data_map.build_map()
+            unresolved_types = {item["type"] for item in result["unresolvedReferences"]}
+            self.assertIn("invalid-manifest-node-list", unresolved_types)
+            self.assertIn("unresolved-route", unresolved_types)
+
 class TeacherDataPipelineTests(unittest.TestCase):
     def _write_jsonl(self, path: Path, rows: list[dict]) -> None:
         path.write_text(
