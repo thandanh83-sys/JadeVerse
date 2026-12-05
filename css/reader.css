@@ -2,13 +2,13 @@
  * ==========================================================
  * NGỌC THANH - READER CSS (css/reader.css)
  * Vị trí: css/reader.css
- * Version: 5.0.2 (Jade Glass Hero Actions)
+ * Version: 5.1.0 (Fate Modal — thêm style badge, title, goto-btn)
  * ==========================================================
  * CHỨC NĂNG:
  * - Trang chủ, Thẻ tác phẩm (Văn Hiến).
  * - Bách Khoa (Accordion, Tác giả/Tác phẩm liên quan).
  * - Thi Pháp Học (Tầng 4 AI).
- * - Fate Modal (Bói thơ).
+ * - Fate Modal (Bói thơ) — đã bổ sung style cho badge, title, excerpt, goto-btn.
  * - Cặp nút Hero đồng bộ màu trắng và hiệu ứng Ngọc Thanh với bộ lọc Văn Hiến.
  * ==========================================================
  */
@@ -342,6 +342,101 @@
 .spinner { width: 40px; height: 40px; border: 3px solid rgba(139, 184, 168, 0.2); border-top-color: var(--accent); border-radius: 50%; margin: 0 auto; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ---------------------------------------------------------------------
+   [MỚI v5.1.0] Các element con của #fate-result
+   (main.js gán nội dung vào các element này nhưng CSS cũ không style)
+   --------------------------------------------------------------------- */
+
+/* Badge "Vận khí: …" */
+#fate-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border: 1px solid var(--accent-gold);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    background: rgba(255, 255, 255, 0.6);
+    text-align: left;
+}
+
+/* Tiêu đề "Bạn đã bốc được …" */
+#fate-title {
+    font-family: var(--font-calligraphy);
+    font-size: 2rem;
+    color: var(--accent-text);
+    line-height: 1.3;
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: 400;
+}
+
+/* Trích đoạn tác phẩm */
+#fate-excerpt {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Khối bình luận nhiều tầng */
+#fate-commentary {
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+
+/* Ghi chú tác quyền (main.js render trong #fate-title) */
+.attribution-note {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 8px;
+    text-align: center;
+}
+
+/* Nút "Đọc toàn bộ tác phẩm →" */
+#fate-goto-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 24px auto 0 auto;
+    padding: 10px 22px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid var(--accent);
+    color: var(--accent-text);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s var(--ease-silk);
+    text-decoration: none;
+}
+#fate-goto-btn:hover,
+#fate-goto-btn:focus-visible {
+    background: rgba(139, 184, 168, 0.14);
+    color: var(--accent-text);
+    box-shadow: 0 4px 12px rgba(46, 139, 87, 0.10);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* Wrapper để nút goto-btn nằm giữa khối */
+#fate-result > #fate-goto-btn {
+    display: flex;
+}
+
 /* =====================================================================
    9. RESPONSIVE (MOBILE)
    ===================================================================== */
@@ -390,6 +485,7 @@
     .quote-text { font-size: 1.4rem; }
     #fate-modal { padding: 20px; width: 95%; }
     .fate-close-btn { top: 10px; right: 10px; }
+    #fate-title { font-size: 1.6rem; }
 
     .related-grid { grid-template-columns: 1fr; }
     .work-related-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
