@@ -105,7 +105,7 @@ export const VDSearchEngine = (() => {
             }
 
             isIndexed = true;
-            console.log(\`[SEARCH] Đã xây dựng xong Inverted Index cho \${totalDocs} tài liệu.\`);
+            console.log(`[SEARCH] Đã xây dựng xong Inverted Index cho ${totalDocs} tài liệu.`);
             return true;
         })();
 
