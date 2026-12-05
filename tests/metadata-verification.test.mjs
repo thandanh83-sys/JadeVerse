@@ -333,5 +333,6 @@ test("TRANSLATION — malformed genre metadata does not break work entity detail
     }
   });
   assert.match(result.detail, /Truyện ngắn/);
-  assert.match(result.answer, /Bản dịch tiêu đề/);
+  assert.match(result.answer, /chuyển ngữ mô phỏng tiêu đề/i);
+  assert.match(result.detail, /không phải bản dịch đầy đủ/i);
 });
