@@ -70,7 +70,10 @@ export const ComparisonAgent = {
         }
         else if (g1 === 'tinh-hoa' && g2 === 'tinh-hoa') {
             // So sánh 2 tác phẩm
-            answer += `• **Tác giả:** ${r1.author} | ${r2.author}\n`;
+            const authorLabel = work => work.authorshipStatus === 'unverified'
+                ? `${work.author || 'Chưa rõ'} (quy thuộc chưa xác minh)`
+                : (work.author || 'Chưa rõ');
+            answer += `• **Tác giả:** ${authorLabel(r1)} | ${authorLabel(r2)}\n`;
             answer += `• **Cảm xúc:** ${(r1.cam_xuc || []).join(', ')} | ${(r2.cam_xuc || []).join(', ')}\n`;
             answer += `• **Thể loại:** ${(r1.the_loai || []).join(', ')} | ${(r2.the_loai || []).join(', ')}\n`;
             detail = 'Việc so sánh hai tác phẩm giúp thấy được sự đa dạng trong phong cách và chủ đề của văn học.';
@@ -82,9 +85,15 @@ export const ComparisonAgent = {
             const authorName = authorRecord.title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
             const workAuthor = (workRecord.author || '').toLowerCase().trim();
             
-            const isMatch = workAuthor.includes(authorName.toLowerCase());
-            
-            answer += `• **Mối quan hệ:** ${isMatch ? `Có, "${authorName}" là tác giả của tác phẩm "${workRecord.title}".` : `Không tìm thấy liên kết trực tiếp.`}\n`;
+            const isMatch = workRecord.authorshipStatus !== 'unverified'
+                && workAuthor.includes(authorName.toLowerCase());
+
+            const relationText = workRecord.authorshipStatus === 'unverified'
+                ? `Chưa thể xác nhận "${authorName}" là tác giả của "${workRecord.title}" vì quy thuộc của bản ghi chưa được xác minh.`
+                : isMatch
+                    ? `Có, "${authorName}" là tác giả của tác phẩm "${workRecord.title}".`
+                    : 'Không tìm thấy liên kết trực tiếp.';
+            answer += `• **Mối quan hệ:** ${relationText}\n`;
             detail = 'Bạn có thể sử dụng tính năng "Tác phẩm liên quan" để khám phá thêm.';
         }
 
