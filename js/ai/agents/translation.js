@@ -71,7 +71,12 @@ export const TranslationAgent = {
         if (group === 'tinh-hoa') {
             const fakeEnglishTitle = this._mockTranslateText(title);
             answer = `Bản dịch tiêu đề tác phẩm: **"${fakeEnglishTitle}"** (từ nguyên bản "${title}").`;
-            detail = `Tác giả: ${record.author}. Thể loại: ${(record.the_loai || []).join(', ')}.`;
+            const attribution = record.authorshipStatus === 'unverified'
+                ? `Bản ghi hiện gắn với tên ${record.author || 'chưa rõ tác giả'}, nhưng quy thuộc chưa được xác minh.`
+                : record.recordType === 'collection'
+                    ? 'Đây là bản ghi nhóm chủ đề / tuyển tập, không phải tác phẩm đơn lẻ.'
+                    : `Tác giả: ${record.author || 'Không rõ'}.`;
+            detail = `${attribution} Thể loại: ${(record.the_loai || []).join(', ')}.`;
         } else if (group === 'ky-tai') {
             const authorName = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
             const fakeEnglishName = this._mockTranslateText(authorName);
