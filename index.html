@@ -449,7 +449,7 @@
     <!-- 19. SCRIPTS & CẤU HÌNH PHIÊN BẢN                                  -->
     <!-- ================================================================= -->
     <script>
-        window.VD_APP_VERSION = '6.0.0';
+        window.VD_APP_VERSION = '1.0.0';
     </script>
     
     <!-- File script chính xử lý logic (Bắt buộc phải có type="module") -->
@@ -493,7 +493,7 @@
         }
 
         window.addEventListener('load', () => {
-            const swUrl = './sw.js?v=15.0.3';
+            const swUrl = './sw.js?v=1.0.0';
 
             navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' }).then(reg => {
                 reg.update().catch(() => {});

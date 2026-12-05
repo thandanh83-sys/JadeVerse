@@ -23,7 +23,7 @@ import { DictionaryDB } from './network/dictionary-db.js';
 let isDownloading = false;
 let isCancelled = false;
 
-const CACHE_NAME = 'vandao-core-v4';
+const CACHE_NAME = 'vandao-core-v1.0.0';
 const VERSION_URL = './data/manifests/data-version.json';
 const LOCAL_VERSION_KEY = 'vandao_core_version';
 

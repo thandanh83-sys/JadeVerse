@@ -6,7 +6,7 @@
   <h3><i>"Không chấm điểm. Mỗi bài thơ đều có hồn, nét đẹp riêng."</i></h3>
   <p>Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.<br/>Nơi ngôn từ được phân tách, và vẻ đẹp được tôn vinh.</p>
   
-  ![Version](https://img.shields.io/badge/version-4.0.0_(Contemplative)-8bb8a8?style=for-the-badge)
+  ![Version](https://img.shields.io/badge/version-1.0.0_(Initial_Release)-8bb8a8?style=for-the-badge)
   ![PWA](https://img.shields.io/badge/PWA-Ready-557a6f?style=for-the-badge)
   ![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-Zero_Dependencies-d4c4a8?style=for-the-badge)
   ![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub_Pages-2c3e38?style=for-the-badge)
@@ -18,7 +18,7 @@
 
 **VĂN ĐẠO** là một hệ thống tri thức tự vận hành, được thiết kế với triết lý **"Bạch Ngọc"** (Tĩnh tại, thanh tao, không phô trương).
 
-Bước sang phiên bản **v4.0.0 (Contemplative Edition)**, Văn Đạo đã tiến hóa từ một website tĩnh thành một **Không gian Chiêm nghiệm Số**. Điểm cốt lõi của phiên bản này là triết lý:
+Bước vào phiên bản **v1.0.0 (Initial Release)**, Văn Đạo được phát hành như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
 
 > **"Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."**
 
@@ -30,7 +30,7 @@ Giao diện PWA tiếp tục chạy bằng Vanilla JavaScript, không cần fram
 
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
-Văn Đạo 4.0.0 vận hành dựa trên 3 trụ cột:
+Văn Đạo v1.0.0 vận hành dựa trên 3 trụ cột:
 
 ### 1. Không Chấm Điểm (No Scoring)
 - KHÔNG có trường `score`, `grade`, `rank`, `points` trong bất kỳ file JSON nào.

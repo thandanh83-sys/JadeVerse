@@ -1,7 +1,7 @@
 # =====================================================================
 # VĂN ĐẠO ENGINE - TỆP KHAI BÁO MÔI TRƯỜNG PYTHON & CẨM NANG BẢO TRÌ
 # Tác giả: Văn Đạo
-# Phiên bản: 4.0.0 (Contemplative Edition — No Scoring)
+# Phiên bản: 1.0.0 (Initial Release — No Scoring)
 #
 # MỤC ĐÍCH:
 # 1. Quản lý các thư viện Python phụ thuộc cho thư mục tools/.
