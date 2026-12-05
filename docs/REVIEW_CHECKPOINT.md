@@ -1109,3 +1109,9 @@ Không chỉnh sửa bất kỳ file nào trong `data/`.
 - `tools/build_data_map.py`: bỏ ID rỗng khỏi record index; kiểm tra nodes là array trước khi lặp; không dùng route ID sai kiểu làm khóa dictionary; giữ unresolved-reference có cấu trúc khi manifest hỏng.
 - `tests/test_python_tooling.py`: thêm fixture kiểm thử manifest nodes bị null và route ID dạng array.
 - Không sửa nội dung dữ liệu thật.
+
+## Batch 23 — Sửa hủy tác vụ và vòng đời native assistant (2026-12-05)
+
+- `runtime/assistant.mjs`: dọn file tạm nếu ghi/rename memory thất bại; kiểm tra AbortSignal sau memory search và sau generation để không ghi nhớ phản hồi đã bị hủy; xác thực memory search trả array; đóng worker nếu khởi tạo assistant thất bại.
+- `tests/assistant-runtime.test.mjs`: thêm kiểm thử hủy trước generation, hủy sau generation và thu hồi worker khi factory khởi tạo lỗi.
+- Không thay đổi dữ liệu hay checkpoint mô hình.

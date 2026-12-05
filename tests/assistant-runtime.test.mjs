@@ -5,7 +5,7 @@ import {PassThrough, Writable} from "node:stream";
 import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {createJsonMemoryStore, createLocalAssistantLoop, startOm0Worker} from "../runtime/assistant.mjs";
+import {createJsonMemoryStore, createLocalAssistantLoop, createVanHienAssistant, startOm0Worker} from "../runtime/assistant.mjs";
 
 test("local assistant uses one injected model and persists a scoped memory", async () => {
   const directory = await mkdtemp(join(tmpdir(), "van-hien-runtime-"));
@@ -130,6 +130,49 @@ test("memory store enforces configured entry and character caps", async () => {
 });
 
 
+
+test("assistant cancellation after generation does not write memory", async () => {
+  const controller = new AbortController();
+  let remembered = 0;
+  const memory = {
+    search: async () => [],
+    remember: async () => { remembered += 1; }
+  };
+  const loop = createLocalAssistantLoop({
+    memory,
+    generate: async () => {
+      controller.abort();
+      return "Kết quả đã tạo";
+    }
+  });
+  await assert.rejects(
+    loop.processText({text: "Câu hỏi", signal: controller.signal}),
+    {code: "ASSISTANT_ABORTED"}
+  );
+  assert.equal(remembered, 0);
+});
+
+test("assistant cancellation during memory search prevents model invocation", async () => {
+  const controller = new AbortController();
+  let generated = 0;
+  const memory = {
+    search: async () => {
+      controller.abort();
+      return [];
+    },
+    remember: async () => {}
+  };
+  const loop = createLocalAssistantLoop({
+    memory,
+    generate: async () => { generated += 1; return "Không được gọi"; }
+  });
+  await assert.rejects(
+    loop.processText({text: "Câu hỏi", signal: controller.signal}),
+    {code: "ASSISTANT_ABORTED"}
+  );
+  assert.equal(generated, 0);
+});
+
 class FakeChildProcess extends EventEmitter {
   constructor({exitOnEnd = false} = {}) {
     super();
@@ -166,6 +209,19 @@ class FakeChildProcess extends EventEmitter {
     this.emit("exit", null, "SIGTERM");
   }
 }
+
+
+test("assistant factory closes the worker when local initialization fails", async () => {
+  const child = new FakeChildProcess({exitOnEnd: true});
+  const creation = createVanHienAssistant({
+    spawnProcess: () => child,
+    maxNewTokens: 0
+  });
+  child.send({type: "ready", ok: true, model: "openmind-om0"});
+  await assert.rejects(creation, /maxNewTokens is invalid/);
+  assert.equal(child.requests.at(-1).op, "shutdown");
+  assert.equal(child.stdin.writableEnded, true);
+});
 
 test("native worker rejects an in-flight request promptly when its signal is aborted", async () => {
   const child = new FakeChildProcess();
