@@ -16,7 +16,7 @@ import { AgentMap, AgentRegistry } from "../js/ai/agents/index.js";
 import { OutputAI } from "../js/ai/output-ai.js";
 import { Identity } from "../js/ai/identity.js";
 import { resolveEncyclopediaTarget, getRecordsForGroup, getTheorySectionHeading, gotoEncyclopediaById } from "../js/router.js";
-import { renderContemplativeQuestions } from "../js/render.js";
+import { renderContemplativeQuestions, ContentManager } from "../js/render.js";
 
 test("HTML sanitizer escapes markup when no browser DOM is available", () => {
   const dirty = '<script>alert(1)</script><img src=x onerror=alert(2)>';
@@ -566,5 +566,72 @@ test("router returns a structured failure for null navigation targets", async ()
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
+  }
+});
+
+
+test("accordion content propagates cancellation to the detail fetch", async () => {
+  const previousWorks = APP_DATA.WORKS_DATA;
+  const previousIndex = STATE.GLOBAL_INDEX;
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  const previousFetch = globalThis.fetch;
+  const work = {
+    id: "abort-detail-review",
+    title: "Tác phẩm đang tải",
+    desc: "Nội dung dự phòng",
+    author: "Tác giả thử"
+  };
+  APP_DATA.WORKS_DATA = [work];
+  STATE.GLOBAL_INDEX = new Map([
+    [work.id, { id: work.id, group: "tinh-hoa", data: work }]
+  ]);
+  STATE.GLOBAL_RECORDS = [
+    { id: work.id, group: "tinh-hoa", data: work }
+  ];
+  DataHub.clearCache();
+
+  let requestSignal = null;
+  globalThis.fetch = (_url, options = {}) => new Promise((_resolve, reject) => {
+    requestSignal = options.signal;
+    if (!requestSignal) {
+      reject(new Error("DataHub did not forward an AbortSignal"));
+      return;
+    }
+    requestSignal.addEventListener("abort", () => {
+      const error = new Error("request aborted");
+      error.name = "AbortError";
+      reject(error);
+    }, { once: true });
+  });
+
+  const controller = new AbortController();
+  try {
+    const pending = ContentManager.load(work, "tinh-hoa", controller.signal);
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.ok(requestSignal, "detail fetch should receive a signal");
+    controller.abort();
+    await assert.rejects(pending, error => error && error.name === "AbortError");
+    assert.equal(requestSignal.aborted, true);
+  } finally {
+    controller.abort();
+    globalThis.fetch = previousFetch;
+    APP_DATA.WORKS_DATA = previousWorks;
+    STATE.GLOBAL_INDEX = previousIndex;
+    STATE.GLOBAL_RECORDS = previousRecords;
+    DataHub.clearCache();
+  }
+});
+
+test("ContentManager normalizes malformed detail payloads and invalid records", async () => {
+  const previousGetDetail = DataHub.getDetail;
+  DataHub.getDetail = async () => ({ content: { html: "<script>" }, description: 42 });
+  try {
+    const result = await ContentManager.load({ id: "malformed-detail" }, "tinh-hoa");
+    assert.deepEqual(result.content, "");
+    assert.deepEqual(await ContentManager.load(null, "tinh-hoa"), { content: "" });
+    assert.deepEqual(await ContentManager.load({ id: 42 }, "tinh-hoa"), { content: "" });
+  } finally {
+    DataHub.getDetail = previousGetDetail;
   }
 });
