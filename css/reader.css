@@ -2,7 +2,14 @@
  * ==========================================================
  * NGỌC THANH - READER CSS (css/reader.css)
  * Vị trí: css/reader.css
- * Version: 4.1.0 (Pastel Mint & Sand Theme)
+ * Version: 5.0.0 (Pastel Mint & Sand Final)
+ * ==========================================================
+ * CHỨC NĂNG:
+ * - Trang chủ, Thẻ tác phẩm (Văn Hiến).
+ * - Bách Khoa (Accordion, Tác giả/Tác phẩm liên quan).
+ * - Thi Pháp Học (Tầng 4 AI).
+ * - Fate Modal (Bói thơ).
+ * - [NEW] Cặp nút Hero: Mint Ngọc (#DCFFF0) & Cát Nhạt (#FFF0DC)
  * ==========================================================
  */
 
@@ -58,7 +65,7 @@
 /* BỐ CỤC NÚT TRÊN PC */
 .hero-actions { display: flex; flex-direction: row; align-items: center; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
 
-/* Base style cho cả 2 nút */
+/* Base style chung cho cả 2 nút */
 .btn-hero-primary,
 .btn-hero-secondary {
     display: inline-flex;
@@ -79,45 +86,45 @@
     border: 1px solid transparent;
 }
 
-/* Nút 1: Khám phá tuyệt tác (Màu Xanh Mint Ngọc - #DCFFF0) */
+/* ---------------------------------------------------------------------
+   NÚT 1: KHÁM PHÁ TUYỆT TÁC (Màu Xanh Mint Ngọc - #DCFFF0)
+   --------------------------------------------------------------------- */
 .btn-hero-primary {
     padding: 14px 32px;
     background-color: #DCFFF0;
-    border-color: #B5ECD1;
-    color: #1a5232; /* Chữ xanh ngọc đậm để tương phản */
+    border-color: #B5ECD1; /* Viền mint đậm hơn để tạo khối */
+    color: #1a5232; /* Chữ xanh ngọc đậm để đảm bảo độ tương phản */
     box-shadow: 0 4px 15px rgba(220, 255, 240, 0.4);
 }
-
-/* Nút 2: Một bài thơ cho hôm nay (Màu Vàng Cát Nhạt - #FFF0DC) */
-.btn-hero-secondary {
-    padding: 13px 24px;
-    background-color: #FFF0DC;
-    border-color: #F5DDB8;
-    color: #1a5232; /* Giữ chữ xanh ngọc đậm để đồng bộ */
-    box-shadow: 0 4px 15px rgba(255, 240, 220, 0.5);
-}
-
-/* Hiệu ứng Hover cho Nút 1 */
 .btn-hero-primary:hover,
 .btn-hero-primary:focus-visible {
-    background-color: #C5F7DF;
+    background-color: #C5F7DF; /* Mint đậm lên khi hover */
     border-color: #9DE5C2;
-    color: #1a5232;
+    color: #112a20;
     box-shadow: 0 8px 20px rgba(220, 255, 240, 0.6);
     transform: translateY(-3px);
 }
 
-/* Hiệu ứng Hover cho Nút 2 */
+/* ---------------------------------------------------------------------
+   NÚT 2: MỘT BÀI THƠ CHO HÔM NAY (Màu Vàng Cát Nhạt - #FFF0DC)
+   --------------------------------------------------------------------- */
+.btn-hero-secondary {
+    padding: 13px 24px;
+    background-color: #FFF0DC;
+    border-color: #F5DDB8; /* Viền cát đậm hơn */
+    color: #1a5232; /* Giữ chữ xanh ngọc đậm để đồng bộ */
+    box-shadow: 0 4px 15px rgba(255, 240, 220, 0.5);
+}
 .btn-hero-secondary:hover,
 .btn-hero-secondary:focus-visible {
-    background-color: #FFE6C4;
+    background-color: #FFE6C4; /* Cát đậm lên khi hover */
     border-color: #F0CFA0;
-    color: #1a5232;
+    color: #112a20;
     box-shadow: 0 8px 20px rgba(255, 240, 220, 0.7);
     transform: translateY(-3px);
 }
 
-/* Trạng thái Active (Khi bấm) */
+/* Trạng thái Active (Khi bấm) cho cả 2 nút */
 .btn-hero-primary:active,
 .btn-hero-secondary:active {
     transform: scale(0.96);
@@ -125,22 +132,21 @@
 }
 
 /* Đảm bảo Icon SVG ăn theo màu chữ */
-.btn-hero-secondary svg { 
-    transition: transform 0.6s ease; 
-    stroke: #1a5232;
-}
-.btn-hero-primary svg {
-    stroke: #1a5232;
-}
-.btn-hero-secondary:hover svg { 
-    transform: rotate(180deg); 
-}
+.btn-hero-secondary svg { transition: transform 0.6s ease; stroke: #1a5232; }
+.btn-hero-primary svg { stroke: #1a5232; }
+.btn-hero-secondary:hover svg { transform: rotate(180deg); }
 
+/* ---------------------------------------------------------------------
+   HÌNH ẢNH HERO (Khung tranh)
+   --------------------------------------------------------------------- */
 .hero-visual { flex: 1; display: flex; justify-content: flex-end; }
 .arch-frame { position: relative; width: 340px; height: 440px; border-radius: 180px 180px 24px 24px; padding: 10px; background: var(--card-bg-solid); border: 1px solid var(--border-color); box-shadow: var(--shadow); }
 .arch-frame img { width: 100%; height: 100%; object-fit: cover; border-radius: 170px 170px 16px 16px; transition: transform 1s ease; }
 .arch-frame:hover img { transform: scale(1.03); }
 
+/* ---------------------------------------------------------------------
+   TRÍCH DẪN NGÀY (Quote)
+   --------------------------------------------------------------------- */
 #daily-quote-container { 
     margin-top: 60px; 
     text-align: center; 
@@ -299,6 +305,7 @@
 .analyze-box button { margin-top: 10px; width: 100%; padding: 14px; background: var(--text-main); color: var(--bg-base); border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: var(--font-body); letter-spacing: 1px; text-transform: uppercase; transition: 0.3s; }
 .analyze-box button:hover { background: var(--accent); color: #fff; }
 
+/* KHỐI KẾT QUẢ (Nền trắng đục 100%, bóng đổ sâu) */
 .result-step { background: #ffffff; border-left: 3px solid var(--accent); border-radius: 8px; padding: 20px; margin-bottom: 15px; box-shadow: 0 8px 25px rgba(26, 82, 50, 0.08); overflow-x: auto; font-family: var(--font-body); }
 .result-step.tier-0 { border-left-color: var(--text-muted); }
 .result-step.tier-2 { border-left-color: var(--accent-gold); }
