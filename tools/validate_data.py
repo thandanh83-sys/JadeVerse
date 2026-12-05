@@ -62,9 +62,14 @@ def catalog(label, index_path, detail_dir, required):
             ERRORS.append(f"{label} duplicate normalized title: {rid} / {titles[title]}")
         elif title:
             titles[title] = rid
-        for field in ("tags", "style", "cam_xuc", "the_loai"):
+        for field in ("tags", "style", "cam_xuc", "the_loai", "aliases"):
             if field in row and not str_list(row[field]):
                 ERRORS.append(f"{label} {rid}: {field} must be an array of strings")
+        for field in ("era", "nationality", "script", "loai_hinh", "recordType",
+                      "authorshipStatus", "attributionNote", "verificationStatus",
+                      "verificationNote"):
+            if field in row and (not isinstance(row[field], str) or not row[field].strip()):
+                ERRORS.append(f"{label} {rid}: {field} must be a non-empty string")
         if label == "Authors":
             if not row.get("era") and rid not in NON_APPLICABLE_AUTHOR_ERA:
                 WARNINGS.append(f"Author {rid} has no era")
@@ -95,15 +100,11 @@ def catalog(label, index_path, detail_dir, required):
         if not isinstance(detail, dict):
             ERRORS.append(f"{label} detail is not an object: {path.name}")
             continue
-        for field in ("id", "title"):
-            if detail.get(field) != row.get(field):
+        # Every field published in the catalogue must be preserved identically
+        # in its detail record (including aliases, facets and verification metadata).
+        for field, value in row.items():
+            if detail.get(field) != value:
                 ERRORS.append(f"{label} index/detail mismatch: {rid}.{field}")
-        if label == "Works" and detail.get("author") != row.get("author"):
-            ERRORS.append(f"Work author mismatch between index/detail: {rid}")
-        if (detail.get("sourceReferences") or []) != (row.get("sourceReferences") or []):
-            ERRORS.append(f"{label} sourceReferences mismatch between index/detail: {rid}")
-        if label == "Authors" and detail.get("nationality") != row.get("nationality"):
-            ERRORS.append(f"Author nationality mismatch between index/detail: {rid}")
     for rid in sorted(set(details) - set(by_id)):
         WARNINGS.append(f"{label} detail file is not indexed: {rid}")
     return rows, by_id
@@ -122,6 +123,10 @@ def validate_genres(categories, works, authors, theory):
         seen.add(gid)
         if not g.get("name") or not g.get("description"): ERRORS.append(f"Genre {gid} missing name/description")
         if g.get("parent") not in categories: ERRORS.append(f"Genre {gid} has unknown parent {g.get('parent')!r}")
+        if "verificationStatus" in g and (not isinstance(g["verificationStatus"], str) or not g["verificationStatus"].strip()):
+            ERRORS.append(f"Genre {gid}.verificationStatus must be a non-empty string")
+        if "verificationNote" in g and (not isinstance(g["verificationNote"], str) or not g["verificationNote"].strip()):
+            ERRORS.append(f"Genre {gid}.verificationNote must be a non-empty string")
         for key, targets, label in (("related", works, "work"), ("relatedAuthors", authors, "author"), ("relatedTheory", theory_ids, "theory")):
             values = g.get(key, [])
             if not isinstance(values, list): ERRORS.append(f"Genre {gid}.{key} must be an array"); continue
