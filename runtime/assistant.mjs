@@ -250,10 +250,12 @@ export function createLocalAssistantLoop({
 export async function startOm0Worker({
   checkpoint = DEFAULT_CHECKPOINT,
   python = process.env.VAN_HIEN_PYTHON || "python",
-  device = "auto"
+  device = "auto",
+  spawnProcess = spawn
 } = {}) {
+  if (typeof spawnProcess !== "function") throw new TypeError("spawnProcess must be a function");
   const workerPath = join(MODEL_DIR, "om0_worker.py");
-  const child = spawn(python, ["-I", workerPath, "--checkpoint", resolve(checkpoint), "--device", device], {
+  const child = spawnProcess(python, ["-I", workerPath, "--checkpoint", resolve(checkpoint), "--device", device], {
     cwd: resolve(HERE, ".."),
     stdio: ["pipe", "pipe", "pipe"],
     windowsHide: true
@@ -273,6 +275,7 @@ export async function startOm0Worker({
   child.stderr.setEncoding("utf8");
   child.stderr.on("data", chunk => { stderr = (stderr + chunk).slice(-4000); });
   child.on("error", error => {
+    closed = true;
     if (!ready) rejectReady(error);
     for (const entry of pending.values()) entry.reject(error);
     pending.clear();
@@ -324,15 +327,63 @@ export async function startOm0Worker({
       if (closed) throw new Error("Mộc worker is closed");
       if (signal?.aborted) throw Object.assign(new Error("Assistant request was aborted"), {code: "ASSISTANT_ABORTED"});
       const id = randomUUID();
-      const response = new Promise((resolvePromise, rejectPromise) => pending.set(id, {resolve: resolvePromise, reject: rejectPromise}));
-      child.stdin.write(JSON.stringify({id, op: "generate", messages, max_new_tokens: maxNewTokens, temperature}) + "\n");
+      let abortHandler;
+      const response = new Promise((resolvePromise, rejectPromise) => {
+        const cleanup = () => signal?.removeEventListener("abort", abortHandler);
+        pending.set(id, {
+          resolve: value => { cleanup(); resolvePromise(value); },
+          reject: error => { cleanup(); rejectPromise(error); }
+        });
+        if (signal) {
+          abortHandler = () => {
+            const entry = pending.get(id);
+            if (!entry) return;
+            pending.delete(id);
+            entry.reject(Object.assign(new Error("Assistant request was aborted"), {code: "ASSISTANT_ABORTED"}));
+          };
+          signal.addEventListener("abort", abortHandler, {once: true});
+          if (signal.aborted) abortHandler();
+        }
+      });
+      if (!pending.has(id)) return response;
+      try {
+        if (closed || !child.stdin.writable) throw new Error("Mộc worker input is closed");
+        child.stdin.write(
+          JSON.stringify({id, op: "generate", messages, max_new_tokens: maxNewTokens, temperature}) + "\n",
+          error => { if (error) pending.get(id)?.reject(error); }
+        );
+      } catch (error) {
+        pending.get(id)?.reject(error);
+      }
       return response;
     },
     async close() {
       if (closed) return;
-      child.stdin.write(JSON.stringify({id: randomUUID(), op: "shutdown"}) + "\n");
-      child.stdin.end();
-      await new Promise(resolvePromise => child.once("exit", resolvePromise));
+      const exitPromise = new Promise(resolvePromise => {
+        if (closed) {
+          resolvePromise();
+          return;
+        }
+        const finish = value => {
+          child.off("exit", finish);
+          child.off("close", finish);
+          resolvePromise(value);
+        };
+        child.once("exit", finish);
+        child.once("close", finish);
+      });
+      if (closed) return;
+      try {
+        if (!child.stdin.writable || child.stdin.writableEnded) {
+          child.kill();
+        } else {
+          child.stdin.write(JSON.stringify({id: randomUUID(), op: "shutdown"}) + "\n");
+          child.stdin.end();
+        }
+      } catch {
+        child.kill();
+      }
+      await exitPromise;
     }
   });
 }

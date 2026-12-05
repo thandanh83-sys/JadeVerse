@@ -876,3 +876,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Regression coverage: tests exercise null token payloads, unknown protocol events, malformed completion text, and non-string generation input.
 - Direct-to-main implementation commit: `87a27b1a742ff274e5f600bb5366f91c75f8f0c2`.
 - Final verification for that commit: Validate Data `47511773092` — success; Validate Văn Hiến native runtime `47511773090` — success; Deploy to GitHub Pages `47511773099` — success; Auto Update Manifests `47511773112` — success. The browser-local Mộc protocol regression tests passed in the native-runtime workflow.
+
+
+## Batch 7 — Native worker cancellation and shutdown lifecycle
+
+- Review base: `main` at `4787e272f7125fa46334f38f52dfd10dd6f6269b`; Batch 6 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `runtime/assistant.mjs`, complete `runtime/model/om0_worker.py`, and the native assistant runtime tests.
+- Confirmed defects: an AbortSignal was checked only before inference, so aborting after a request began left the caller waiting for the model; the shutdown path attached its exit listener after ending stdin, creating a race if the child exited immediately; write failures could leave pending requests unresolved.
+- Repair: attach and clean up per-request abort listeners, reject failed writes, validate worker input availability, observe process exit/close before sending shutdown, and allow a spawn function to be injected for deterministic lifecycle tests.
+- Regression coverage: new fake-child tests cover in-flight cancellation, synchronous exit during stdin shutdown, and generation after stdin closure.
+- Implementation and tests are committed directly to `main`; CI verification is pending.

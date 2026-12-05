@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {EventEmitter} from "node:events";
+import {PassThrough, Writable} from "node:stream";
 import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {createJsonMemoryStore, createLocalAssistantLoop} from "../runtime/assistant.mjs";
+import {createJsonMemoryStore, createLocalAssistantLoop, startOm0Worker} from "../runtime/assistant.mjs";
 
 test("local assistant uses one injected model and persists a scoped memory", async () => {
   const directory = await mkdtemp(join(tmpdir(), "van-hien-runtime-"));
@@ -125,4 +127,86 @@ test("memory store enforces configured entry and character caps", async () => {
   } finally {
     await rm(directory, {recursive: true, force: true});
   }
+});
+
+
+class FakeChildProcess extends EventEmitter {
+  constructor({exitOnEnd = false} = {}) {
+    super();
+    this.stdout = new PassThrough();
+    this.stderr = new PassThrough();
+    this.requests = [];
+    this.killed = false;
+    this.stdin = new Writable({
+      write: (chunk, encoding, callback) => {
+        try {
+          this.requests.push(JSON.parse(chunk.toString("utf8")));
+          callback();
+        } catch (error) {
+          callback(error);
+        }
+      }
+    });
+    if (exitOnEnd) {
+      const originalEnd = this.stdin.end.bind(this.stdin);
+      this.stdin.end = (...args) => {
+        const result = originalEnd(...args);
+        this.emit("exit", 0, null);
+        return result;
+      };
+    }
+  }
+
+  send(message) {
+    this.stdout.write(JSON.stringify(message) + "\n");
+  }
+
+  kill() {
+    this.killed = true;
+    this.emit("exit", null, "SIGTERM");
+  }
+}
+
+test("native worker rejects an in-flight request promptly when its signal is aborted", async () => {
+  const child = new FakeChildProcess();
+  const runtimePromise = startOm0Worker({spawnProcess: () => child});
+  child.send({type: "ready", ok: true, model: "openmind-om0"});
+  const runtime = await runtimePromise;
+  const controller = new AbortController();
+
+  const request = runtime.generate(
+    [{role: "user", content: "Câu hỏi thử nghiệm"}],
+    {signal: controller.signal}
+  );
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(child.requests.length, 1);
+  controller.abort();
+  await assert.rejects(request, {code: "ASSISTANT_ABORTED"});
+
+  const requestId = child.requests[0].id;
+  child.send({id: requestId, ok: true, text: "Phản hồi đến muộn"});
+  await runtime.close();
+});
+
+test("native worker close observes an exit that occurs during stdin.end", async () => {
+  const child = new FakeChildProcess({exitOnEnd: true});
+  const runtimePromise = startOm0Worker({spawnProcess: () => child});
+  child.send({type: "ready", ok: true, model: "openmind-om0"});
+  const runtime = await runtimePromise;
+
+  await runtime.close();
+  assert.equal(child.requests.at(-1).op, "shutdown");
+});
+
+test("native worker rejects generation after its input stream closes", async () => {
+  const child = new FakeChildProcess();
+  const runtimePromise = startOm0Worker({spawnProcess: () => child});
+  child.send({type: "ready", ok: true, model: "openmind-om0"});
+  const runtime = await runtimePromise;
+  child.stdin.end();
+  await assert.rejects(
+    runtime.generate([{role: "user", content: "Câu hỏi"}]),
+    /input is closed/
+  );
+  child.kill();
 });
