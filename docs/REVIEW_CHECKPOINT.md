@@ -908,4 +908,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Confirmed defect: mood, tag, nationality, and author-style queries checked the raw input for non-emptiness but did not check the normalized result. Punctuation-only inputs normalize to an empty string, and JavaScript `includes('')` matches every string, causing broad false-positive results.
 - Repair: return an empty result when any of those four normalized query values is empty. Genre lookup already had this guard.
 - Regression coverage: added punctuation-only negative cases and valid-query positive cases for all four semantic query methods.
-- Implementation and tests are committed directly to `main`; CI verification is pending.
+- Direct-to-main implementation commit: `23c44b8e1d0ed2aa1c25d35e6aef122b844457f5`.
+- Final verification for that commit: Validate Data `47512174075` — success; Validate Văn Hiến native runtime `47512174103` — success; Deploy to GitHub Pages `47512174078` — success; Auto Update Manifests `47512174288` — success. Semantic-query regression tests passed in the native-runtime workflow.
