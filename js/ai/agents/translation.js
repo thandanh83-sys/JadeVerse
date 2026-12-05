@@ -73,7 +73,7 @@ export const TranslationAgent = {
 
         if (group === 'tinh-hoa') {
             const fakeEnglishTitle = this._mockTranslateText(title);
-            answer = `Bản dịch tiêu đề tác phẩm: **"${fakeEnglishTitle}"** (từ nguyên bản "${title}").`;
+            answer = `Gợi ý chuyển ngữ mô phỏng tiêu đề tác phẩm: **"${fakeEnglishTitle}"** (từ nguyên bản "${title}").`;
             const attribution = record.authorshipStatus === 'unverified'
                 ? `Bản ghi hiện gắn với tên ${record.author || 'chưa rõ tác giả'}, nhưng quy thuộc chưa được xác minh.`
                 : record.recordType === 'collection'
@@ -82,12 +82,12 @@ export const TranslationAgent = {
             const genres = Array.isArray(record.the_loai)
                 ? record.the_loai.filter(value => typeof value === 'string' && value.trim())
                 : (typeof record.the_loai === 'string' && record.the_loai.trim() ? [record.the_loai.trim()] : []);
-            detail = `${attribution} Thể loại: ${genres.join(', ') || 'Chưa rõ'}.`;
+            detail = `${attribution} Thể loại: ${genres.join(', ') || 'Chưa rõ'}. Kết quả là mô phỏng từ bộ từ vựng nhỏ, không phải bản dịch đầy đủ hoặc bản dịch đã được thẩm định.`;
         } else if (group === 'ky-tai') {
             const authorName = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
             const fakeEnglishName = this._mockTranslateText(authorName);
-            answer = `Tên tác giả trong tiếng Anh: **"${fakeEnglishName}"** (từ nguyên bản "${authorName}").`;
-            detail = `Đây là bản dịch tên riêng, không phải bản dịch tác phẩm.`;
+            answer = `Gợi ý chuyển ngữ mô phỏng tên tác giả: **"${fakeEnglishName}"** (từ nguyên bản "${authorName}").`;
+            detail = 'Đây là mô phỏng tên riêng, không phải bản dịch tác phẩm hoặc bản dịch đã được thẩm định.';
         }
 
         if (!answer) {
