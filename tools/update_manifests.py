@@ -224,7 +224,7 @@ def write_data_version_manifest() -> None:
             continue
         raw = path.read_bytes()
         digest = hashlib.sha1(
-            b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw
+            b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw
         ).hexdigest()
         files[f"./{relative}"] = digest
 
