@@ -41,6 +41,13 @@ export const PoeticsAgent = {
         }
 
         const q = normalizeRouteText(keyword);
+        if (!q) {
+            return {
+                answer: 'Vui lòng nhập từ khóa có chữ hoặc số để tra cứu.',
+                source: 'dictionary',
+                meta: []
+            };
+        }
 
         // -----------------------------------------------------------------
         // BƯỚC 1: Tra cứu chính xác trong IndexedDB (Hán Việt)
