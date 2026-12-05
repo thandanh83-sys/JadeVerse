@@ -837,8 +837,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         try {
             if (!dailyPoemRuntime) {
-                const { MocAI } = await import('./runtime/llm-client.js');
-                dailyPoemRuntime = new MocAI();
+                const { getSharedMocAI } = await import('./runtime/llm-client.js');
+                dailyPoemRuntime = getSharedMocAI();
             }
 
             await dailyPoemRuntime.init(({ loaded, total }) => {
