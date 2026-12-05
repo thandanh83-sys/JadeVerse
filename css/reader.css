@@ -2,13 +2,7 @@
  * ==========================================================
  * NGỌC THANH - READER CSS (css/reader.css)
  * Vị trí: css/reader.css
- * Version: 3.1.0 (Solid Background & Ultimate Readability)
- * ==========================================================
- * CHỨC NĂNG:
- * - Trang chủ, Thẻ tác phẩm (Văn Hiến).
- * - Bách Khoa (Accordion, Tác giả/Tác phẩm liên quan).
- * - Thi Pháp Học (Tầng 4 AI - Đã fix lỗi xuyên thấu).
- * - Fate Modal (Bói thơ).
+ * Version: 3.2.0 (Light Jade Buttons)
  * ==========================================================
  */
 
@@ -64,7 +58,7 @@
 /* BỐ CỤC NÚT TRÊN PC */
 .hero-actions { display: flex; flex-direction: row; align-items: center; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
 
-/* Cặp nút chủ đạo: hai sắc độ Ngọc Thanh dịu, thống nhất */
+/* Cặp nút chủ đạo: Xanh Ngọc Thanh Nhạt */
 .btn-hero-primary,
 .btn-hero-secondary {
     display: inline-flex;
@@ -81,55 +75,47 @@
     text-decoration: none;
     user-select: none;
     -webkit-user-select: none;
-    transition: background-color 0.3s var(--ease-silk),
-                border-color 0.3s var(--ease-silk),
-                color 0.3s var(--ease-silk),
-                box-shadow 0.3s var(--ease-silk),
-                transform 0.3s var(--ease-silk);
-}
-
-.btn-hero-primary {
-    padding: 14px 32px;
-    background: var(--accent);
-    border: 1px solid var(--accent);
-    color: #ffffff;
-    box-shadow: 0 5px 14px rgba(46, 139, 87, 0.14);
-}
-.btn-hero-primary:hover,
-.btn-hero-primary:focus-visible {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
-    color: #ffffff;
-    box-shadow: 0 7px 18px rgba(30, 102, 64, 0.18);
-}
-
-/* Nút phụ: nền trắng ngọc, viền và chữ Ngọc Thanh */
-.btn-hero-secondary {
-    padding: 13px 24px;
-    background: var(--bg-base);
+    transition: all 0.3s var(--ease-silk);
+    /* Nền trắng ngọc trong suốt + viền xanh mảnh */
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     border: 1px solid var(--accent);
     color: var(--accent-text);
-    box-shadow: 0 4px 10px rgba(46, 139, 87, 0.07);
+    box-shadow: 0 4px 10px rgba(46, 139, 87, 0.05);
 }
+
+/* Nút 1: Khám phá tuyệt tác */
+.btn-hero-primary {
+    padding: 14px 32px;
+}
+
+/* Nút 2: Một bài thơ cho hôm nay */
+.btn-hero-secondary {
+    padding: 13px 24px;
+}
+
+/* Hiệu ứng Hover & Focus cho cả 2 nút */
+.btn-hero-primary:hover,
+.btn-hero-primary:focus-visible,
 .btn-hero-secondary:hover,
 .btn-hero-secondary:focus-visible {
-    background: rgba(46, 139, 87, 0.10);
+    background: rgba(46, 139, 87, 0.1); /* Xanh ngọc rất nhạt */
     border-color: var(--accent-hover);
     color: var(--accent-hover);
-    box-shadow: 0 6px 15px rgba(46, 139, 87, 0.12);
+    box-shadow: 0 6px 15px rgba(46, 139, 87, 0.15);
+    transform: translateY(-2px);
 }
 
 /* iOS Safari: không để trạng thái chạm giữ lại màu mặc định của trình duyệt */
 .btn-hero-primary:active,
 .btn-hero-secondary:active {
-    background-color: var(--accent-hover);
-    border-color: var(--accent-hover);
+    background-color: var(--accent);
+    border-color: var(--accent);
     color: #ffffff;
+    transform: scale(0.96);
 }
-.btn-hero-primary:focus:not(:focus-visible),
-.btn-hero-secondary:focus:not(:focus-visible) {
-    outline: none;
-}
+
 .btn-hero-secondary svg { transition: transform 0.6s ease; }
 .btn-hero-secondary:hover svg { transform: rotate(180deg); }
 
@@ -186,7 +172,6 @@
 .quote-verification-status { padding: 3px 9px; border: 1px solid var(--border-color); border-radius: 999px; color: var(--text-muted); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
 .quote-source { color: var(--text-muted); font-size: 0.7rem; }
 .quote-verification-note { color: var(--text-muted); font-size: 0.68rem; font-style: italic; max-width: 100%; }
-
 
 /* =====================================================================
    3. THANH LỌC (FILTER)
@@ -299,12 +284,12 @@
 
 /* [FIX XUYÊN THẤU] KHỐI KẾT QUẢ (Nền trắng đục 100%, bóng đổ sâu) */
 .result-step { 
-    background: #ffffff; /* Nền trắng đục hoàn toàn */
+    background: #ffffff; 
     border-left: 3px solid var(--accent); 
     border-radius: 8px; 
     padding: 20px; 
     margin-bottom: 15px; 
-    box-shadow: 0 8px 25px rgba(26, 82, 50, 0.08); /* Đổ bóng sâu để tách khỏi nền */
+    box-shadow: 0 8px 25px rgba(26, 82, 50, 0.08); 
     overflow-x: auto; 
     font-family: var(--font-body); 
 }
@@ -315,7 +300,7 @@
 /* Khối Góc nhìn từ Văn Đạo */
 .result-step.tier-4 { 
     border-left-color: var(--accent-text); 
-    background: #fdfdfd; /* Trắng ngà, hoàn toàn đục */
+    background: #fdfdfd; 
     box-shadow: 0 10px 30px rgba(26, 82, 50, 0.1);
 }
 
