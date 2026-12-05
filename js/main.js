@@ -702,18 +702,17 @@ Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thí
             let generatedText = '';
             aiTextEl.innerHTML = ''; // Xóa spinner
             
-            await moc.generate(prompt, (token) => {
+            // generate() giờ trả về string (thành công) hoặc null (bị hủy)
+            const result = await moc.generate(prompt, (token) => {
                 generatedText += token;
                 if (aiTextEl) {
                     aiTextEl.textContent = generatedText;
                 }
             });
-
-        } catch (error) {
-            console.error('[MỘC] Lỗi khi viết lời khuyên:', error);
-            if (aiTextEl) {
-                aiTextEl.textContent = 'Mộc đang bận chiêm nghiệm, xin hãy thử lại sau.';
-                aiTextEl.style.color = 'var(--color-error)';
+            
+            // Nếu bị hủy do người dùng nhấn nút khác, không làm gì
+            if (result === null) {
+                return;
             }
         }
     }
