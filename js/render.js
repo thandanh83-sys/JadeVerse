@@ -1021,7 +1021,7 @@ export function appendRelatedSection(container, item, group, detail = null) {
                 <div class="related-grid author-grid">
                     ${relatedAuthors.map(author => {
                         const authorTitle = typeof author.title === 'string' ? author.title : '';
-                        const authorName = (authorTitle || (typeof author.name === 'string' ? author.name : '')).replace(/^Chân Dung Tác Giả:\\s*/i, '').trim();
+                        const authorName = (authorTitle || (typeof author.name === 'string' ? author.name : '')).replace(/^Chân Dung Tác Giả:/i, '').trim();
                         return `
                             <button type="button" class="related-card author-related-card"
                                 data-route-encyclopedia="true"
