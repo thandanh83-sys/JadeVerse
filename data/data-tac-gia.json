@@ -433,8 +433,14 @@
   },
   {
     "id": "tac-gia-hoai-nam-tu",
-    "title": "Chân Dung Tác Giả: Hoài Nam Tử",
-    "nationality": "Trung Quốc"
+    "title": "Chân Dung Tác Giả: Lưu An (Hoài Nam Vương)",
+    "nationality": "Trung Quốc",
+    "sourceReferences": [
+      "https://www.cambridge.org/core/journals/early-china/article/abs/study-of-yao-lue-a-sumary-of-the-essentials-the-huainanzi-from-the-point-of-view-of-the-postface/AC3513083FE6783A037A2D98CA93AE02",
+      "https://digitalhumanities.hkust.edu.hk/a-hyperlinked-edition-of-the-huainanzi/",
+      "https://www.tandfonline.com/doi/full/10.1080/02549948.2016.1259836"
+    ],
+    "era": "TÂY HÁN (THẾ KỶ II TCN)"
   },
   {
     "id": "tac-gia-hoang-phu-ngoc-tuong",
@@ -549,6 +555,9 @@
     ],
     "tags": [
       "thiên nhiên"
+    ],
+    "sourceReferences": [
+      "https://artsandculture.google.com/entity/qu-yuan/m02xgl8?hl=en"
     ]
   },
   {
@@ -586,6 +595,9 @@
       "thiên nhiên",
       "văn hóa",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://www.ucpress.edu/book/9780520225039/three-kingdoms"
     ]
   },
   {
@@ -666,6 +678,9 @@
       "xã hội",
       "tình yêu",
       "nông thôn"
+    ],
+    "sourceReferences": [
+      "https://tolstoyarchive.org/Biography/Biography.html"
     ]
   },
   {
@@ -830,6 +845,10 @@
       "văn hóa",
       "gia đình",
       "tôn giáo"
+    ],
+    "sourceReferences": [
+      "https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf",
+      "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf"
     ]
   },
   {
@@ -1270,6 +1289,10 @@
       "thiên nhiên",
       "tình yêu",
       "văn hóa"
+    ],
+    "sourceReferences": [
+      "https://www.nobelprize.org/prizes/literature/1913/tagore/biographical/",
+      "https://tagoreprize.com/rabindranath-tagore-bio/"
     ]
   },
   {
@@ -1455,6 +1478,10 @@
     ],
     "tags": [
       "văn hóa"
+    ],
+    "sourceReferences": [
+      "https://academic.oup.com/reference/62338/reference-article-abstract/554181683",
+      "https://sowen.scholars.harvard.edu/sites/g/files/omnuum3386/files/sowen/files/owen_stephen_-_an_anthology_of_chinese_literature_-_beginnings_to_1911.pdf#page=707"
     ]
   },
   {
@@ -1488,6 +1515,9 @@
     "tags": [
       "tình yêu",
       "xã hội"
+    ],
+    "sourceReferences": [
+      "https://poets.org/poet/victor-hugo"
     ]
   },
   {
@@ -1552,6 +1582,10 @@
       "gia đình",
       "bi kịch",
       "lịch sử"
+    ],
+    "sourceReferences": [
+      "https://www.folger.edu/explore/shakespeares-life/",
+      "https://shakespearedocumented.folger.edu/node/12"
     ]
   },
   {
