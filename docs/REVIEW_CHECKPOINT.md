@@ -899,3 +899,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Regression coverage: added invalid constructor/dependency cases and malformed local search result cases.
 - Direct-to-main implementation commit: `b15024cac149e2c13ecd6eca9d0ad38e5055d1d4`.
 - Final verification for that commit: Validate Data `47512060427` — success; Validate Văn Hiến native runtime `47512060447` — success; Deploy to GitHub Pages `47512060431` — success; Auto Update Manifests `47512060426` — success. The new RAG regression tests passed in the native-runtime workflow.
+
+
+## Batch 9 — DataHub semantic query normalization
+
+- Review base: `main` at `0b8e01219cb1d46a7bd0ff4b90e418373766a024`; Batch 8 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/network/data-hub.js`, complete `tests/data-hub-detail.test.mjs`, complete `tests/data-hub-metadata.test.mjs`, and `js/utils.js` normalization helpers.
+- Confirmed defect: mood, tag, nationality, and author-style queries checked the raw input for non-emptiness but did not check the normalized result. Punctuation-only inputs normalize to an empty string, and JavaScript `includes('')` matches every string, causing broad false-positive results.
+- Repair: return an empty result when any of those four normalized query values is empty. Genre lookup already had this guard.
+- Regression coverage: added punctuation-only negative cases and valid-query positive cases for all four semantic query methods.
+- Implementation and tests are committed directly to `main`; CI verification is pending.

@@ -420,6 +420,7 @@ export const DataHub = {
     getWorksByMood: (mood) => {
         if (typeof mood !== 'string' || !mood.trim()) return [];
         const normalizedMood = normalizeRouteText(mood);
+        if (!normalizedMood) return [];
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         return works.filter(work => {
             if (!work || typeof work !== 'object' || Array.isArray(work) || work.authorshipStatus === 'unverified') return false;
@@ -438,6 +439,7 @@ export const DataHub = {
     getWorksByTag: (tag) => {
         if (typeof tag !== 'string' || !tag.trim()) return [];
         const normalizedTag = normalizeRouteText(tag);
+        if (!normalizedTag) return [];
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         return works.filter(work => {
             if (!work || typeof work !== 'object' || Array.isArray(work) || work.authorshipStatus === 'unverified') return false;
@@ -456,6 +458,7 @@ export const DataHub = {
     getAuthorsByNationality: (nationality) => {
         if (typeof nationality !== 'string' || !nationality.trim()) return [];
         const normalizedNat = normalizeRouteText(nationality);
+        if (!normalizedNat) return [];
         const authors = Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [];
         return authors.filter(author =>
             author && typeof author === 'object' && !Array.isArray(author)
@@ -472,6 +475,7 @@ export const DataHub = {
     getAuthorsByStyle: (style) => {
         if (typeof style !== 'string' || !style.trim()) return [];
         const normalizedStyle = normalizeRouteText(style);
+        if (!normalizedStyle) return [];
         const authors = Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [];
         return authors.filter(author => {
             if (!author || typeof author !== 'object' || Array.isArray(author)) return false;

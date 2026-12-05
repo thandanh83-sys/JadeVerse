@@ -131,3 +131,38 @@ test("DATA HUB — unverified work does not create an author edge or author-work
     DataHub.clearCache();
   }
 });
+
+
+test("DATA HUB — semantic queries reject inputs that normalize to empty text", () => {
+  const previous = {
+    authors: APP_DATA.AUTHOR_DATA,
+    works: APP_DATA.WORKS_DATA
+  };
+  APP_DATA.AUTHOR_DATA = [{
+    id: "author-semantic-empty-test",
+    title: "Tác giả kiểm thử",
+    nationality: "Việt Nam",
+    style: ["trào phúng"]
+  }];
+  APP_DATA.WORKS_DATA = [{
+    id: "work-semantic-empty-test",
+    title: "Tác phẩm kiểm thử",
+    cam_xuc: ["buồn"],
+    tags: ["chiến tranh"],
+    the_loai: ["thơ"]
+  }];
+  try {
+    assert.deepEqual(DataHub.getWorksByMood("!!!"), []);
+    assert.deepEqual(DataHub.getWorksByTag("!!!"), []);
+    assert.deepEqual(DataHub.getAuthorsByNationality("!!!"), []);
+    assert.deepEqual(DataHub.getAuthorsByStyle("!!!"), []);
+
+    assert.equal(DataHub.getWorksByMood("buồn").length, 1);
+    assert.equal(DataHub.getWorksByTag("chiến tranh").length, 1);
+    assert.equal(DataHub.getAuthorsByNationality("Việt Nam").length, 1);
+    assert.equal(DataHub.getAuthorsByStyle("trào phúng").length, 1);
+  } finally {
+    APP_DATA.AUTHOR_DATA = previous.authors;
+    APP_DATA.WORKS_DATA = previous.works;
+  }
+});
