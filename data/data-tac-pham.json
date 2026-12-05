@@ -297,9 +297,9 @@
     "script": "Chữ Hán / Chữ Nôm",
     "cam_xuc": [
       "cô đơn",
-      "nhiệt huyết",
-      "u uất",
-      "trữ tình"
+      "bi thương",
+      "trữ tình",
+      "khắc khoải"
     ],
     "tags": [
       "chiến tranh",
@@ -308,7 +308,8 @@
       "xã hội"
     ],
     "sourceReferences": [
-      "https://www.sggp.org.vn/ba-doan-thi-diem-la-dich-gia-cua-chinh-phu-ngam-post127908.html"
+      "https://www.sggp.org.vn/ba-doan-thi-diem-la-dich-gia-cua-chinh-phu-ngam-post127908.html",
+      "https://hannom.vass.gov.vn/tong-muc-luc/21-so-luoc-gioi-thieu-chinh-phu-ngam-tap-chu-tbhnh-2012-507069"
     ]
   },
   {
@@ -522,7 +523,7 @@
     "id": "cay-tre-tram-dot",
     "title": "Cây Tre Trăm Đốt",
     "author": "Dân gian",
-    "desc": "Ca ngợi trí tuệ và lòng nhân hậu của người lao động nghèo.",
+    "desc": "Truyện cổ tích về người lao động nghèo, phú ông thất hứa và yếu tố kỳ ảo giúp khôi phục công bằng.",
     "loai_hinh": "van-hoc-dan-gian",
     "the_loai": [
       "Cổ tích"
@@ -537,18 +538,18 @@
       "gia đình"
     ],
     "sourceReferences": [
-      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966462.html",
-      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-959875.html"
+      "https://tuoitre.vn/phat-hanh-bo-tem-truyen-co-tich-viet-nam-cay-tre-tram-dot-20240601100000099.htm",
+      "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966462.html"
     ]
   },
   {
     "id": "con-co-be-ban-diem",
     "title": "Cô Bé Bán Diêm",
     "author": "Hans Christian Andersen",
-    "desc": "Bi kịch đau lòng về cô bé nghèo trong đêm giao thừa.",
+    "desc": "Truyện cổ tích văn học của Andersen về một em bé nghèo và khát vọng được yêu thương, chở che.",
     "loai_hinh": "van-hoc-tre-em",
     "the_loai": [
-      "Truyện cổ tích"
+      "Truyện cổ tích văn học"
     ],
     "era": "TK 19",
     "script": "Tiếng Đan Mạch",
@@ -561,6 +562,7 @@
       "gia đình"
     ],
     "sourceReferences": [
+      "https://www.kb.dk/en/inspiration/hans-christian-andersens-manuscripts-and-letters/life-hans-christian-andersen",
       "https://lib.hpu.edu.vn/items/6d24fbe8-4f2f-4343-ac08-140cae1be783"
     ]
   },
@@ -1978,16 +1980,16 @@
     "desc": "Bài thơ Đường thể hiện khoảnh khắc ngắm trăng và nỗi nhớ quê hương của Lý Bạch.",
     "loai_hinh": "thi-ca",
     "the_loai": [
-      "Thơ Đường luật",
-      "Ngũ ngôn tứ tuyệt"
+      "Ngũ ngôn tuyệt cú"
     ],
     "script": "Chữ Hán",
     "cam_xuc": [
       "hoài niệm"
     ],
     "tags": [
-      "thiên nhiên",
-      "quê hương",
+      "thơ Đường",
+      "nhớ quê hương",
+      "trăng",
       "hoài niệm"
     ],
     "sourceReferences": [
@@ -2357,7 +2359,7 @@
     "id": "dong-chi",
     "title": "Đồng Chí",
     "author": "Chính Hữu",
-    "desc": "Bài thơ hay nhất về tình đồng đội trong kháng chiến chống Pháp.",
+    "desc": "Bài thơ tiêu biểu viết về tình đồng chí, đồng đội của người lính trong kháng chiến chống Pháp.",
     "loai_hinh": "thi-ca",
     "the_loai": [
       "Thơ tự do"
@@ -2365,13 +2367,16 @@
     "era": "1948",
     "script": "Quốc ngữ",
     "cam_xuc": [
-      "hào hùng"
+      "ấm áp",
+      "tha thiết",
+      "trầm lắng"
     ],
     "tags": [
-      "thiên nhiên",
-      "chiến tranh",
+      "tình đồng chí",
+      "người lính",
+      "kháng chiến chống Pháp",
       "nông thôn",
-      "cách mạng"
+      "đồng đội"
     ],
     "sourceReferences": [
       "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=129"

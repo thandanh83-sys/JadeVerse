@@ -2,20 +2,20 @@
   "id": "tinh-da-tu",
   "title": "Tĩnh Dạ Tứ",
   "author": "Lý Bạch",
-  "content": "<h4>I. Thông tin chung</h4><ul><li><b>Thể loại:</b> Thơ Đường luật (Ngũ ngôn tứ tuyệt).</li><li><b>Chủ đề:</b> Tình yêu quê hương.</li></ul><h4>II. Phân tích</h4><p>Bài thơ ghi lại khoảnh khắc nhà thơ nhìn ánh trăng sáng và nhớ về quê hương. Ánh trăng như sương trên mặt đất, gợi lên nỗi nhớ nhà sâu lắng.</p><h4>III. Giá trị</h4><p><b>Nội dung:</b> Thể hiện tâm hồn tinh tế, nhạy cảm của nhà thơ trước vẻ đẹp thiên nhiên và nỗi nhớ quê hương.</p><p><b>Nghệ thuật:</b> Ngôn từ giản dị, hàm súc. Nghệ thuật lấy cảnh tả tình đỉnh cao.</p>",
+  "content": "<h4>I. Thông tin chung</h4><p><i>Tĩnh dạ tứ</i> (静夜思) là bài thơ ngũ ngôn tuyệt cú của Lý Bạch, thuộc dòng thơ cổ điển Trung Hoa thời Đường. Bài thơ ngắn, thường được dịch sang tiếng Việt với nhan đề <i>Cảm nghĩ trong đêm thanh tĩnh</i>.</p><h4>II. Giá trị nội dung</h4><p>Từ ánh trăng chiếu trước giường, nhà thơ liên tưởng đến sương trên mặt đất, rồi ngẩng đầu ngắm trăng và cúi đầu nhớ quê. Cảnh đêm yên tĩnh trở thành điểm khởi phát cho nỗi nhớ nhà của người xa xứ. Tác phẩm diễn tả một tình cảm phổ quát bằng những hình ảnh giản dị, gần gũi.</p><h4>III. Giá trị nghệ thuật</h4><p>Bài thơ sử dụng ngôn ngữ ngắn gọn, hình ảnh quen thuộc và cấu trúc chuyển động rõ ràng: nhìn xuống, ngẩng lên, rồi cúi đầu. Nhịp thơ cân xứng và sự đối lập giữa ánh trăng trước mắt với quê hương trong tâm tưởng làm nổi bật cảm xúc hoài hương.</p>",
   "cam_xuc": [
     "hoài niệm"
   ],
   "tags": [
-    "thiên nhiên",
-    "quê hương",
+    "thơ Đường",
+    "nhớ quê hương",
+    "trăng",
     "hoài niệm"
   ],
   "desc": "Bài thơ Đường thể hiện khoảnh khắc ngắm trăng và nỗi nhớ quê hương của Lý Bạch.",
   "loai_hinh": "thi-ca",
   "the_loai": [
-    "Thơ Đường luật",
-    "Ngũ ngôn tứ tuyệt"
+    "Ngũ ngôn tuyệt cú"
   ],
   "script": "Chữ Hán",
   "sourceReferences": [
