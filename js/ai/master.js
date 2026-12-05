@@ -301,7 +301,11 @@ async function handleFactoid(parsedInput) {
     // 5.1. Phân loại câu hỏi
     // -----------------------------------------------------------------
     try {
-        if (parsedInput.intent === 'list-author-works') {
+        if (parsedInput.intent === 'find-authors-by-nationality') {
+            result = await AgentMap['knowledge'].findAuthorsByNationality(parsedInput.facetQuery || keyword);
+        } else if (parsedInput.intent === 'find-authors-by-style') {
+            result = await AgentMap['knowledge'].findAuthorsByStyle(parsedInput.facetQuery || keyword);
+        } else if (parsedInput.intent === 'list-author-works') {
             result = await AgentMap['knowledge'].listAuthorWorks(keyword);
         } else if (norm.includes('ai viet') || norm.includes('tac gia') || norm.includes('cua ai')) {
             result = await AgentMap['literature'].findAuthor(keyword);
