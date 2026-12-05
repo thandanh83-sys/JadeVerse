@@ -852,4 +852,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Confirmed defect: every successful worker response reported `finish_reason: "stop"`, including generations that ended because `max_new_tokens` was exhausted. This made the protocol's completion metadata inaccurate.
 - Repair: derive the finish reason from the generated token sequence: EOS means `stop`; otherwise generation ended at its token budget and reports `length`.
 - Regression coverage: new `tests/test_om0_worker_protocol.py` covers EOS, token-budget exhaustion, and an empty generated sequence. The Validate Data workflow runs this suite.
-- This batch's direct-to-main commit and CI verification are pending.
+- Direct-to-main implementation commit: `386f20c4670b8ab8a9decb514fb38ac975e1b060`.
+- Final verification for that commit: Validate Data `47511168255` — success; Validate Văn Hiến native runtime `47511168260` — success; Deploy to GitHub Pages `47511168301` — success. The worker regression tests passed in the Validate Data workflow.
