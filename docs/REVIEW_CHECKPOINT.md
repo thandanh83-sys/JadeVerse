@@ -1026,3 +1026,15 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Chuẩn hóa lại regex trong ba kiểm thử modal/cài đặt/mạng lưới để kiểm tra khoảng trắng và selector đúng cú pháp.
 - Thêm bước chạy `node --test tests/ui-contract.test.mjs` vào workflow.
 - Đây là sửa phần kiểm thử/CI, không thay đổi dữ liệu hay chức năng ứng dụng.
+
+## Batch 18A — Sửa tính toàn vẹn cache offline (2026-12-05)
+
+**Base commit:** `e87462c6bb0c4ef4bf6fc66ad331902b9bea06bd`
+
+- `sw.js`: giữ cache tải offline khi activate; dùng cache tải offline làm dự phòng cho JSON; chỉ cache navigation response thành công; cache navigation preload hợp lệ; bỏ qua phần tử manifest sai kiểu; bổ sung các module bắt buộc vào fallback.
+- `js/offline.js`: xác minh cache còn tồn tại trước khi bỏ qua file theo hash; trả trạng thái `up-to-date` với đủ trường kết quả.
+- `tests/resilience-security.test.mjs`: cập nhật mock Cache API.
+- `tests/offline-cache.test.mjs`: kiểm thử cache mất, dữ liệu đã mới nhất và Service Worker fallback.
+- `.github/workflows/validate-runtime.yml`: thêm bước chạy kiểm thử offline mới.
+
+**Chưa sửa UI tiến trình tải offline trong batch này.** Chưa sửa file nào trong `data/`.

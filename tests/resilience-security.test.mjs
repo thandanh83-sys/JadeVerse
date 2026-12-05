@@ -870,7 +870,7 @@ test("offline download does not mark dictionary data current when IndexedDB impo
     Object.defineProperty(globalThis, "caches", {
       configurable: true,
       writable: true,
-      value: { open: async () => ({ put: async () => {} }) }
+      value: { open: async () => ({ match: async () => null, put: async () => {} }) }
     });
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,

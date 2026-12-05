@@ -42,6 +42,7 @@ const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
 const DATA_CACHE    = `vandao-data-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `vandao-runtime-${CACHE_VERSION}`;
+const OFFLINE_CACHE = 'vandao-core-v1.3.0';
 
 const NETWORK_TIMEOUT = 4000; // 4 giây
 const MANIFEST_URL = './data/manifests/static-assets.json';
@@ -165,6 +166,8 @@ const FALLBACK_ASSETS = [
 
     // ---- JS AI (Core) ----
     './js/ai/core.js',
+    './js/ai/math-utils.js',
+    './js/ai/work-policy.js',
     './js/ai/nlp-tools.js',
     './js/ai/input-ai.js',
     './js/ai/master.js',
@@ -205,6 +208,7 @@ const FALLBACK_ASSETS = [
     './js/network/data-hub.js',
     './js/network/bus.js',
     './js/network/index.js',
+    './js/network/dictionary-db.js',
 
     // ---- [Dự kiến] JS Runtime LLM (Wllama) ----
     // Nếu bạn đã tạo các file này, SW sẽ tự động cache chúng
@@ -213,6 +217,7 @@ const FALLBACK_ASSETS = [
     './js/runtime/llm.worker.js',
 
     // ---- Data ----
+    './data/manifests/data-version.json',
     './data/contemplative-prompts.json'
 ];
 
@@ -241,17 +246,12 @@ async function getDynamicPrecacheAssets() {
         for (const group of groups) {
             if (!Array.isArray(group)) continue;
             for (const item of group) {
-                // -----------------------------------------------------------------
-                // [TỐI ƯU HÓA]
-                // Loại bỏ ảnh nặng và file từ điển lớn ra khỏi Precache.
-                // Chỉ cache HTML, CSS, JS, Fonts, và các file JSON nhẹ.
-                // -----------------------------------------------------------------
-                const isHeavyAsset = /\.(jpe?g|png|gif|webp|ico|bmp)$/i.test(item);
-                const isDictionary = item.includes('tu-dien'); // Từ điển tải qua Lazy-load
+                if (typeof item !== 'string' || !item.trim()) continue;
 
-                if (!isHeavyAsset && !isDictionary && typeof item === 'string' && item.trim()) {
-                    allAssets.add(item);
-                }
+                // Loại bỏ ảnh nặng và file từ điển lớn khỏi Precache.
+                const isHeavyAsset = /\.(jpe?g|png|gif|webp|ico|bmp)$/i.test(item);
+                const isDictionary = item.includes('tu-dien');
+                if (!isHeavyAsset && !isDictionary) allAssets.add(item);
             }
         }
 
@@ -327,7 +327,7 @@ self.addEventListener('activate', (event) => {
             const cachesToDelete = cacheNames.filter((name) => {
                 // Nếu là cache của mình nhưng không phải phiên bản hiện tại → XÓA SẠCH
                 if ((name.startsWith('vandao-') || name.startsWith('ngocthanh-')) &&
-                    ![STATIC_CACHE, HTML_CACHE, DATA_CACHE, RUNTIME_CACHE].includes(name)) {
+                    ![STATIC_CACHE, HTML_CACHE, DATA_CACHE, RUNTIME_CACHE, OFFLINE_CACHE].includes(name)) {
                     return true;
                 }
                 return false;
@@ -371,13 +371,18 @@ async function fetchWithTimeout(request, timeout) {
  * Chiến lược: Stale-While-Revalidate
  * Trả cache cũ ngay lập tức, ngầm cập nhật bản mới.
  */
-async function staleWhileRevalidate(request, cacheName) {
+async function staleWhileRevalidate(request, cacheName, fallbackCacheName = null) {
     const cache = await caches.open(cacheName);
     const cached = await cache.match(request);
+    let fallback = null;
+
+    if (!cached && fallbackCacheName) {
+        const fallbackCache = await caches.open(fallbackCacheName);
+        fallback = await fallbackCache.match(request);
+    }
 
     const fetchPromise = fetch(request)
         .then((response) => {
-            // CHỈ CACHE NẾU: HTTP 200 OK và cùng origin
             if (response && response.ok && response.type === 'basic') {
                 cache.put(request, response.clone()).catch(() => {});
             }
@@ -385,7 +390,7 @@ async function staleWhileRevalidate(request, cacheName) {
         })
         .catch(() => null);
 
-    return cached || await fetchPromise || new Response('Offline', { status: 503 });
+    return cached || fallback || await fetchPromise || new Response('Offline', { status: 503 });
 }
 
 self.addEventListener('fetch', (event) => {
@@ -408,11 +413,19 @@ self.addEventListener('fetch', (event) => {
             (async () => {
                 try {
                     const preloadResponse = await event.preloadResponse;
-                    if (preloadResponse) return preloadResponse;
+                    if (preloadResponse) {
+                        if (preloadResponse.ok && preloadResponse.type === 'basic') {
+                            const cache = await caches.open(HTML_CACHE);
+                            cache.put(request, preloadResponse.clone()).catch(() => {});
+                        }
+                        return preloadResponse;
+                    }
 
                     const networkResponse = await fetchWithTimeout(request, NETWORK_TIMEOUT);
-                    const cache = await caches.open(HTML_CACHE);
-                    cache.put(request, networkResponse.clone()).catch(() => {});
+                    if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+                        const cache = await caches.open(HTML_CACHE);
+                        cache.put(request, networkResponse.clone()).catch(() => {});
+                    }
                     return networkResponse;
                 } catch (error) {
                     const cache = await caches.open(HTML_CACHE);
@@ -433,7 +446,7 @@ self.addEventListener('fetch', (event) => {
     // 2. JSON trong /data/ → Stale-While-Revalidate
     // -----------------------------------------------------------------
     if (url.pathname.includes('/data/') && url.pathname.endsWith('.json')) {
-        event.respondWith(staleWhileRevalidate(request, DATA_CACHE));
+        event.respondWith(staleWhileRevalidate(request, DATA_CACHE, OFFLINE_CACHE));
         return;
     }
 

@@ -158,11 +158,14 @@ async function getFilesToDownload() {
     } catch (e) {}
 
     const queue = [];
+    const cache = await caches.open(CACHE_NAME);
 
     for (const [url, hash] of Object.entries(serverManifest.files)) {
         if (typeof url !== 'string' || !url.trim() || typeof hash !== 'string' || !hash.trim()) continue;
         const localHash = localManifest.files[url];
-        if (hash !== localHash) queue.push({ url, hash });
+        const cachedResponse = await cache.match(url);
+        const cacheEntryExists = Boolean(cachedResponse && cachedResponse.ok);
+        if (hash !== localHash || !cacheEntryExists) queue.push({ url, hash });
     }
 
     return { queue, serverManifest };
@@ -183,7 +186,14 @@ export async function downloadAllOffline(progressCallback) {
 
         if (totalFiles === 0) {
             localStorage.setItem(LOCAL_VERSION_KEY, JSON.stringify(serverManifest));
-            return { success: true, message: 'Dữ liệu đã là mới nhất.' };
+            return {
+                success: true,
+                status: 'up-to-date',
+                total: 0,
+                completed: 0,
+                failed: 0,
+                message: 'Dữ liệu đã là mới nhất.'
+            };
         }
 
         const cache = await caches.open(CACHE_NAME);
