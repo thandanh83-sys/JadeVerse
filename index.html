@@ -248,11 +248,12 @@
                     <p id="encyclopedia-count" class="sr-only" role="status" aria-live="polite"></p>
                 </div>
 
-                <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 20px;">
-                    <div class="filter-bar" id="encyclopedia-filter-bar" style="margin-bottom: 0;">
+                <div class="encyclopedia-filter-wrap">
+                    <div class="filter-bar" id="encyclopedia-filter-bar" role="group" aria-label="Phân loại tri thức">
                         <button class="filter-btn active" aria-pressed="true" onclick="window.filterEncyclopediaGroup('triet-thuyet', this)">Triết Thuyết</button>
                         <button class="filter-btn" aria-pressed="false" onclick="window.filterEncyclopediaGroup('ky-tai', this)">Kỳ Tài</button>
                         <button class="filter-btn" aria-pressed="false" onclick="window.filterEncyclopediaGroup('tinh-hoa', this)">Tinh Hoa</button>
+                        <button class="filter-btn" aria-pressed="false" onclick="window.filterEncyclopediaGroup('the-loai', this)">Thể Loại</button>
                     </div>
                 </div>
 
@@ -356,27 +357,12 @@
 
             <!-- Khối Mạng Lưới Tri Thức (Network) -->
             <div style="margin-bottom: 20px;">
-                <p style="font-family: var(--font-body); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;">
-                    Mạng Lưới Tri Thức (DataHub)
-                </p>
-                
+                <p class="settings-section-title">Mạng Lưới Tri Thức</p>
                 <div class="network-section">
-                    <div class="network-summary">
-                        <div class="network-dots" id="network-dots"></div>
-                        <span class="network-summary-text" id="network-summary-text">Đang kiểm tra...</span>
-                        <button class="network-refresh" id="network-refresh-btn" aria-label="Kiểm tra lại">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="23 4 23 10 17 10"></polyline>
-                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                            </svg>
-                        </button>
+                    <div class="network-nodes" id="network-nodes" aria-live="polite">
+                        <p class="network-loading">Đang kiểm tra dữ liệu...</p>
                     </div>
-                    
-                    <div class="network-nodes" id="network-nodes"></div>
-                    
-                    <div class="network-timestamp" id="network-timestamp"></div>
                 </div>
-            </div>
 
             <!-- Khối Xóa Dữ Liệu -->
             <div style="text-align: center; border-top: 1px dashed var(--border-color); padding-top: 15px;">
@@ -493,7 +479,7 @@
         }
 
         window.addEventListener('load', () => {
-            const swUrl = './sw.js?v=1.0.0';
+            const swUrl = './sw.js?v=1.0.1';
 
             navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' }).then(reg => {
                 reg.update().catch(() => {});

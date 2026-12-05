@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — SERVICE WORKER
  * Vị trí: sw.js
- * Version: 15.0.3 (Data metadata and retrieval integration)
+ * Version: 15.0.4 (Ngoc Thanh UI and data-load refresh)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -46,7 +46,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.0.0';
+const CACHE_VERSION = 'v1.0.1';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;

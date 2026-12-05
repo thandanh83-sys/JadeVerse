@@ -76,16 +76,10 @@
     backdrop-filter: blur(4px); 
     -webkit-backdrop-filter: blur(4px);
     z-index: 1;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.filter-btn:hover, .filter-btn.active { 
-    background: rgba(46, 139, 87, 0.1); 
-    border-color: var(--accent); 
-    color: var(--accent-text) !important; 
-    box-shadow: 0 4px 15px rgba(46, 139, 87, 0.15); 
-    backdrop-filter: blur(8px); 
-    -webkit-backdrop-filter: blur(8px);
-}
+.filter-btn:hover, .filter-btn.active { background: rgba(139, 184, 168, 0.14); border-color: var(--accent); color: var(--accent-text) !important; box-shadow: 0 4px 12px rgba(46, 139, 87, 0.10); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 
 .filter-btn::before { display: none; }
 

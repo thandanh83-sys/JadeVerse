@@ -665,9 +665,15 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
 
 export function renderEncyclopedia() {
     let data = [];
-    if (STATE.currentEncyGroup === 'triet-thuyet') data = APP_DATA.THEORY_DATA.map(i => ({ ...i, _group: 'triet-thuyet' }));
-    else if (STATE.currentEncyGroup === 'ky-tai') data = (APP_DATA.AUTHOR_DATA || []).map(i => ({ ...i, _group: 'ky-tai' }));
-    else if (STATE.currentEncyGroup === 'tinh-hoa') data = (APP_DATA.WORKS_DATA || []).map(i => ({ ...i, _group: 'tinh-hoa' }));
+    if (STATE.currentEncyGroup === 'triet-thuyet') {
+        data = (APP_DATA.THEORY_DATA || []).map(i => ({ ...i, _group: 'triet-thuyet' }));
+    } else if (STATE.currentEncyGroup === 'ky-tai') {
+        data = (APP_DATA.AUTHOR_DATA || []).map(i => ({ ...i, _group: 'ky-tai' }));
+    } else if (STATE.currentEncyGroup === 'tinh-hoa') {
+        data = (APP_DATA.WORKS_DATA || []).map(i => ({ ...i, _group: 'tinh-hoa' }));
+    } else if (STATE.currentEncyGroup === 'the-loai') {
+        data = (APP_DATA.THE_LOAI_DATA || []).map(i => ({ ...i, title: i.title || i.name, _group: 'the-loai' }));
+    }
     sortEncyData(data, STATE.currentEncyGroup);
     renderEncyclopediaList(data, false);
 }

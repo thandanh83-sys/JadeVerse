@@ -69,3 +69,42 @@ test("project release version is consistent across the app and PWA", async () =>
   assert.ok(offlineCache, "offline core cache version is present");
   assert.equal(offlineCache[1], release);
 });
+
+
+test("encyclopedia routes all four data groups to existing catalogues", async () => {
+  const [index, theory, authors, works, genres, genreNode, html, renderer, main] = await Promise.all([
+    readJson("../data/manifests/index.json"),
+    readJson("../data/data-ly-thuyet.json"),
+    readJson("../data/data-tac-gia.json"),
+    readJson("../data/data-tac-pham.json"),
+    readJson("../data/data-tu-dien-the-loai.json"),
+    readJson("../data/manifests/node-the-loai.json"),
+    readText("../index.html"),
+    readText("../js/render.js"),
+    readText("../js/main.js")
+  ]);
+  const expected = { "triet-thuyet": theory.length, "ky-tai": authors.length, "tinh-hoa": works.length, "the-loai": genres.length };
+  for (const [group, count] of Object.entries(expected)) {
+    assert.ok(index.routing[group], "missing route for " + group);
+    const node = index.nodes.find(item => item.id === index.routing[group]);
+    assert.ok(node, "missing manifest node for " + group);
+    assert.equal(node.recordCount, count, "manifest count mismatch for " + group);
+    assert.ok(html.includes("filterEncyclopediaGroup('" + group + "'"), "missing UI filter for " + group);
+  }
+  assert.equal(genreNode.endpoint, "../data-tu-dien-the-loai.json");
+  assert.equal(genreNode.recordCount, genres.length);
+  assert.ok(renderer.includes("STATE.currentEncyGroup === 'the-loai'") && renderer.includes("APP_DATA.THE_LOAI_DATA"));
+  assert.ok(main.includes("initMainFilters();") && main.includes("buildGlobalIndex();") && main.includes("renderEncyclopedia();"));
+  assert.ok(main.includes("requestIdleCallback(callback, { timeout: 1500 })"));
+});
+
+test("settings network panel shows group labels and right-aligned load states only", async () => {
+  const [html, main, css] = await Promise.all([
+    readText("../index.html"), readText("../js/main.js"), readText("../css/layouts.css")
+  ]);
+  assert.ok(html.includes("Mạng Lưới Tri Thức</p>"));
+  assert.ok(!html.includes("Mạng Lưới Tri Thức (DataHub)"));
+  assert.ok(!/network-summary-text|network-refresh-btn|network-dots/.test(html));
+  assert.ok(main.includes("ready ? 'Sẵn sàng' : 'Không tải được'"));
+  assert.ok(css.includes("justify-content: space-between") && css.includes(".network-node-status.offline"));
+});

@@ -512,11 +512,13 @@ async function loadAllData() {
         // không bị bỏ tải sau khi tầng 1 đã hiển thị.
         const scheduleBackgroundTask = typeof window !== 'undefined'
             && typeof window.requestIdleCallback === 'function'
-            ? window.requestIdleCallback.bind(window)
+            ? callback => window.requestIdleCallback(callback, { timeout: 1500 })
             : callback => setTimeout(callback, 0);
 
-        scheduleBackgroundTask(async () => {
-            console.log("[SYSTEM] Bắt đầu tải dữ liệu tầng 2 (Background)...");
+        await new Promise(resolveBackgroundLoad => {
+            scheduleBackgroundTask(async () => {
+                try {
+                    console.log("[SYSTEM] Bắt đầu tải dữ liệu tầng 2 (Background)...");
             const results = await Promise.all([
                 safeFetch('./data/data-ly-thuyet.json', []),
                 safeFetch('./data/data-tac-gia.json', []),
@@ -535,23 +537,27 @@ async function loadAllData() {
             APP_DATA.FORTUNE_CONFIG = results[4].config || {};
             APP_DATA.FORTUNE_ADVICE = results[4].advice || {};
             APP_DATA.THE_LOAI_DATA = results[5];
-            APP_DATA.CONTEMPLATIVE_PROMPTS = results[6] || {};
+                    APP_DATA.CONTEMPLATIVE_PROMPTS = results[6] || {};
 
-            // Xây dựng Index & Network
-            buildGlobalIndex();
-            await bootstrapNetwork();
+                    // Đồng bộ lại các giao diện phụ thuộc dữ liệu vừa nạp.
+                    initMainFilters();
+                    buildGlobalIndex();
+                    await bootstrapNetwork();
+                    renderEncyclopedia();
+                    refreshNetworkStatus();
+                    triggerAsyncSearchIndex();
 
-            triggerAsyncSearchIndex();
-
-            // Log trạng thái Contemplative
-            if (isContemplativeReady()) {
-                const dimCount = Object.keys(APP_DATA.CONTEMPLATIVE_PROMPTS).filter(k => !k.startsWith('_')).length;
-                console.log(`[SYSTEM] Contemplative Prompts: ${dimCount} chiều kích đã sẵn sàng.`);
-            } else {
-                console.info(`[SYSTEM] Contemplative Prompts chưa sẵn sàng — dùng câu hỏi cơ bản.`);
-            }
-
-            console.log("[SYSTEM] Đã tải xong toàn bộ dữ liệu ngầm.");
+                    if (isContemplativeReady()) {
+                        const dimCount = Object.keys(APP_DATA.CONTEMPLATIVE_PROMPTS).filter(k => !k.startsWith('_')).length;
+                        console.log(`[SYSTEM] Contemplative Prompts: ${dimCount} chiều kích đã sẵn sàng.`);
+                    } else {
+                        console.info(`[SYSTEM] Contemplative Prompts chưa sẵn sàng — dùng câu hỏi cơ bản.`);
+                    }
+                    console.log("[SYSTEM] Đã tải xong toàn bộ dữ liệu ngầm.");
+                } finally {
+                    resolveBackgroundLoad();
+                }
+            });
         });
 
     } catch (err) {
@@ -738,56 +744,21 @@ window.triggerSmartSearch = (inputId, containerId, filterBarId, paginationId) =>
 // =====================================================================
 // 9. MẠNG LƯỚI TRI THỨC (NETWORK STATUS)
 // =====================================================================
-async function refreshNetworkStatus(forceRefresh = false) {
-    const dotsEl = document.getElementById('network-dots');
-    const summaryEl = document.getElementById('network-summary-text');
+function refreshNetworkStatus() {
     const nodesEl = document.getElementById('network-nodes');
-    const timestampEl = document.getElementById('network-timestamp');
     if (!nodesEl) return;
-
-    if (summaryEl) summaryEl.textContent = 'Đang kiểm tra...';
-    if (dotsEl) dotsEl.innerHTML = '';
-
-    try {
-        const totalRecords = STATE.GLOBAL_RECORDS.length;
-
-        const nodes = [
-            { id: 'triet-thuyet', label: 'Triết Thuyết', status: 'online' },
-            { id: 'ky-tai', label: 'Kỳ Tài', status: 'online' },
-            { id: 'tinh-hoa', label: 'Tinh Hoa', status: 'online' },
-            { id: 'the-loai', label: 'Thể Loại', status: 'online' }
-        ];
-
-        if (dotsEl) {
-            dotsEl.innerHTML = nodes.map(n =>
-                `<span class="network-dot ${n.status}" title="${n.label}"></span>`
-            ).join('');
-        }
-
-        if (summaryEl) {
-            summaryEl.textContent = `${totalRecords} thực thể trong mạng lưới`;
-        }
-
-        if (nodesEl) {
-            nodesEl.innerHTML = nodes.map(n => {
-                const statusText = n.status === 'online' ? 'Sẵn sàng' : 'Lỗi';
-                return `
-                    <div class="network-node-row">
-                        <span class="network-dot ${n.status}"></span>
-                        <span class="network-node-label">${n.label}</span>
-                        <span class="network-node-status ${n.status}">${statusText}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        if (timestampEl) {
-            timestampEl.textContent = `Cập nhật lần cuối: ${new Date().toLocaleTimeString('vi-VN')}`;
-        }
-    } catch (err) {
-        if (summaryEl) summaryEl.textContent = 'Lỗi kiểm tra dữ liệu';
-        if (nodesEl) nodesEl.innerHTML = `<p style="color:#a36b6b;font-size:0.85rem;">Không thể đọc dữ liệu.</p>`;
-    }
+    const nodes = [
+        { label: 'Triết Thuyết', records: APP_DATA.THEORY_DATA },
+        { label: 'Kỳ Tài', records: APP_DATA.AUTHOR_DATA },
+        { label: 'Tinh Hoa', records: APP_DATA.WORKS_DATA },
+        { label: 'Thể Loại', records: APP_DATA.THE_LOAI_DATA }
+    ];
+    nodesEl.innerHTML = nodes.map(node => {
+        const ready = Array.isArray(node.records) && node.records.length > 0;
+        const status = ready ? 'online' : 'offline';
+        const statusText = ready ? 'Sẵn sàng' : 'Không tải được';
+        return `<div class="network-node-row"><span class="network-node-label">${node.label}</span><span class="network-node-status ${status}">${statusText}</span></div>`;
+    }).join('');
 }
 
 // =====================================================================
@@ -1011,15 +982,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
     }
-
-    document.getElementById('network-refresh-btn')?.addEventListener('click', () => {
-        const btn = document.getElementById('network-refresh-btn');
-        if (btn) {
-            btn.style.transform = 'rotate(180deg)';
-            setTimeout(() => btn.style.transform = '', 300);
-        }
-        refreshNetworkStatus(true);
-    });
 
     // 11.8. NÚT TẢI OFFLINE
     const btnOfflineStart = document.getElementById('offline-btn-start');

@@ -185,8 +185,8 @@ dialog::backdrop {
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 1.5px;
-    color: var(--accent-gold);
-    border-bottom: 1px solid rgba(212, 196, 168, 0.3);
+    color: var(--accent-text);
+    border-bottom: 1px solid rgba(46, 139, 87, 0.18);
     padding-bottom: 8px;
     margin-bottom: 15px;
     display: block;
@@ -274,11 +274,7 @@ dialog::backdrop {
     height: 10px !important;
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
 }
-.network-node-row {
-    padding: 12px 0 !important;
-    border-bottom: 1px solid rgba(0,0,0,0.03);
-    transition: background 0.2s;
-}
+.network-node-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0 !important; border-bottom: 1px solid rgba(46, 139, 87, 0.10); transition: background 0.2s; }
 .network-node-row:last-child { border-bottom: none; }
 .network-node-row:hover {
     background: rgba(46, 139, 87, 0.03);
@@ -295,11 +291,9 @@ dialog::backdrop {
     letter-spacing: 1px;
     border: 1px solid transparent;
 }
-.network-node-status.online {
-    background: rgba(16, 185, 129, 0.1) !important;
-    color: #059669 !important;
-    border-color: rgba(16, 185, 129, 0.2) !important;
-}
+.network-node-status.online { background: rgba(139, 184, 168, 0.16) !important; color: var(--accent-text) !important; border-color: rgba(46, 139, 87, 0.18) !important; }
+.network-node-status.offline { background: rgba(163, 107, 107, 0.08) !important; color: #8a5555 !important; border-color: rgba(163, 107, 107, 0.18) !important; }
+.network-loading { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
 .network-timestamp { font-size: 0.75rem !important; text-align: right; opacity: 0.8; }
 .network-refresh {
     border: 1px solid rgba(46, 139, 87, 0.2);
