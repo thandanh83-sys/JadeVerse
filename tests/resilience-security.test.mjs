@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { sanitizeHTML } from "../js/ai/html-sanitizer.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
+import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
 import { MemoryEngine } from "../js/ai/memory-engine.js";
 import { SmartInputParser } from "../js/ai/smart-input-parser.js";
 import { APP_DATA, STATE } from "../js/config.js";
@@ -296,4 +297,29 @@ test("praise agent recognizes source quotations after HTML entity escaping", () 
   );
   assert.equal(result.valid, true);
   assert.equal(result.reason, undefined);
+});
+
+
+test("shared AI text utilities return safe empty results for malformed inputs", () => {
+  for (const [text, terms] of [
+    [null, [{ t: "a", w: 1 }]],
+    [{ text: "x" }, [{ t: "x", w: 1 }]],
+    ["văn bản", null],
+    ["văn bản", "not-an-array"]
+  ]) {
+    assert.deepEqual(countWeightedMatches(text, terms), { score: 0, hits: [] });
+  }
+
+  assert.deepEqual(countWeightedMatches("abc ABC", [
+    null,
+    { t: 42, w: 3 },
+    { t: "abc", w: 2 },
+    { t: " ", w: 1 },
+    { t: "ABC", w: Infinity }
+  ]), { score: 4, hits: ["abc"] });
+
+  assert.equal(extractEntity(null, [/x/]), "");
+  assert.equal(extractEntity({ value: "Truyện Kiều" }), "");
+  assert.equal(extractEntity("Hãy nói về Truyện Kiều?", [/Hãy nói về/i]), "Truyện Kiều");
+  assert.equal(extractEntity("Truyện Kiều?", "not-an-array"), "Truyện Kiều");
 });
