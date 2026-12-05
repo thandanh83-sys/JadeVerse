@@ -274,3 +274,31 @@ describe('InsightValidator — Triết lý Văn Đạo', () => {
         expect(result.reason.toLowerCase()).not.toContain('điểm');
     });
 });
+
+
+describe('InsightValidator — malformed content', () => {
+    it('rejects non-string content instead of throwing', () => {
+        for (const content of [42, {}, [], true]) {
+            expect(() => InsightValidator.validateTone({ content })).not.toThrow();
+            expect(() => InsightValidator.validateSpecificity({ content })).not.toThrow();
+            expect(InsightValidator.validateTone({ content }).valid).toBe(false);
+            expect(InsightValidator.validateSpecificity({ content }).valid).toBe(false);
+            expect(() => InsightValidator.validate({ content }, ORIGINAL_TEXT)).not.toThrow();
+            expect(InsightValidator.validate({ content }, ORIGINAL_TEXT).valid).toBe(false);
+        }
+    });
+
+    it('rejects arrays when an insight object is required', () => {
+        expect(InsightValidator.validateTone([]).valid).toBe(false);
+        expect(InsightValidator.validateSpecificity([]).valid).toBe(false);
+        expect(InsightValidator.validate([], ORIGINAL_TEXT).valid).toBe(false);
+        expect(InsightValidator.validateBatch([[]], ORIGINAL_TEXT).totalInvalid).toBe(1);
+    });
+
+    it('summarizes malformed batch item content safely', () => {
+        const result = InsightValidator.validateBatch([{ content: { nested: true } }], ORIGINAL_TEXT);
+        expect(result.totalInvalid).toBe(1);
+        expect(result.results[0].content).toBe('');
+        expect(InsightValidator.getSummary(result)).toContain('0/1 insights hợp lệ');
+    });
+});
