@@ -665,3 +665,56 @@ Code checkpoint before this checkpoint-document update:
 - [ ] Inspect browser behavior and offline operation beyond CI/unit coverage.
 - [ ] Run final full-repository validation and verify deployment.
 - The repository-wide audit remains incomplete. Do not state that all files have been read or that all defects have been fixed until the checklist is fully completed.
+
+## Completed batch: maintenance-guide correction and continued repository review
+
+Snapshot at start of this batch:
+- Main code snapshot: `cad515fca6703d1b7970e83b223ced3725884229`.
+- Repository tree: 374 entries; recursive tree was complete (`truncated=false`).
+- Runtime workflow for the latest reviewed application-code batch: success at `9b4f765be4c15a206ba9f61012246a8bdb6a7d9d`.
+- Data validation and GitHub Pages deployment for the subsequent documentation/checkpoint commit `cad515fca6703d1b7970e83b223ced3725884229`: success.
+
+### Files read in this continuation
+
+Complete source reads:
+- `js/ai/input-ai.js`
+- `js/ai/smart-input-parser.js`
+- `js/ai/work-policy.js`
+- `js/ai/nlp/entity-extractor.js`
+- `js/ai/html-sanitizer.js`
+- `js/config.js`
+
+Python/maintenance files read:
+- `tools/auto_fill_content.py`
+- `tools/enrich_metadata.py`
+- `tools/normalize_all.py`
+- `tools/split_authors.py`
+- `tools/split_works.py`
+- `tools/minify_data.py`
+- `requirements.txt`
+
+Additional partial inspection:
+- `js/ai/output-ai.js`, `js/ai/master.js`, `js/ai/agents/translation.js`, `tests/metadata-verification.test.mjs`, `tools/update_manifests.py`, `tools/build_data_map.py`, and `tools/validate_data.py`.
+- Partial inspection is not counted as a complete file review.
+
+### Confirmed documentation defect repaired
+
+- `requirements.txt` instructed maintainers to run `npm test`, but the repository does not declare a `package.json`; its runtime tests are invoked directly with Node.js in `.github/workflows/validate-runtime.yml`.
+- Replaced that stale command with the actual Node.js test invocation guidance.
+- Direct-to-main commit: `36b0a9ef6489bc521dbbe694e0d1a82a346a9c45`.
+- The `Validate Data` and `Deploy to GitHub Pages` workflows for this commit were started; their final conclusions must be recorded after they complete.
+- No pull request or auxiliary branch was created.
+
+### CI history note
+
+- A prior runtime run failed because a regression test expected the former translation label `Bản dịch tiêu đề`, while the implementation had been made explicit that the output is a simulated translation suggestion.
+- The test expectation was corrected in a subsequent commit. Runtime workflow `47498358807` on `9b4f765be4c15a206ba9f61012246a8bdb6a7d9d` completed successfully, including the verification-aware response tests.
+- Do not treat the earlier failed run as the current main status.
+
+### Next steps
+
+- Finish checking the workflows for `36b0a9ef6489bc521dbbe694e0d1a82a346a9c45` and record their final status.
+- Continue with the remaining Python tools, workflows, runtime/offline modules, HTML/CSS, assets and all remaining JSON files.
+- Continue to mark a file complete only after reading its full current contents from the current main revision.
+- Re-fetch main and each target file SHA before every subsequent write.
+- This remains a partial audit; not all tracked files have been reviewed.
