@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — SERVICE WORKER
  * Vị trí: sw.js
- * Version: 1.2.0 (Grounded browser-local RAG)
+ * Version: 1.3.0 (Grounded browser-local RAG and token guard)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
