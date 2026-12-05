@@ -108,6 +108,15 @@ export const KnowledgeAgent = {
         // Nếu người dùng nhập tên tác phẩm, tự động lần ngược ra tác giả
         let authorId = target?.id;
         if (target && target.group === 'tinh-hoa') {
+            const work = DataHub.getMetadata(target.id)?.data;
+            if (work?.authorshipStatus === 'unverified') {
+                return {
+                    answer: `Bản ghi "${work.title}" hiện gắn với tên "${work.author || 'chưa rõ tác giả'}", nhưng quy thuộc tác giả chưa được xác minh.`,
+                    detail: work.attributionNote || 'Không sử dụng bản ghi này làm căn cứ xác nhận tác giả.',
+                    source: 'knowledge',
+                    meta: [work]
+                };
+            }
             const graph = DataHub.getGraph(target.id);
             if (graph && graph.author) authorId = graph.author.id;
         }
@@ -157,6 +166,14 @@ export const KnowledgeAgent = {
 
         if (target && target.group === 'tinh-hoa') {
             const work = DataHub.getMetadata(target.id)?.data;
+            if (work?.authorshipStatus === 'unverified') {
+                return {
+                    answer: `Chưa thể dùng bản ghi "${work.title}" để lập danh sách tác phẩm của "${work.author || 'tác giả chưa rõ'}" vì quy thuộc tác giả chưa được xác minh.`,
+                    detail: work.attributionNote || '',
+                    source: 'knowledge',
+                    meta: [work]
+                };
+            }
             const authorTarget = work?.author ? DataHub.resolveIdFromQuery(work.author) : null;
             authorId = authorTarget?.group === 'ky-tai' ? authorTarget.id : null;
         }
@@ -252,8 +269,12 @@ export const KnowledgeAgent = {
             const authorName = graph.author ? graph.author.title.replace(/^Chân Dung Tác Giả:\s*/i, '') : (work.author || 'Khuyết danh');
             const genres = graph.genres.join(', ') || 'Chưa rõ';
             
-            answer = `Tác phẩm "${work.title}" do ${authorName} sáng tác.`;
-            detail = `Thể loại: ${genres}. Thời kỳ: ${work.era || 'Không rõ'}.`;
+            answer = work.authorshipStatus === 'unverified'
+                ? `Bản ghi "${work.title}" hiện gắn với tên "${authorName}", nhưng quy thuộc tác giả chưa được xác minh.`
+                : work.recordType === 'collection'
+                    ? `"${work.title}" là bản ghi nhóm chủ đề / tuyển tập trong kho dữ liệu.`
+                    : `Tác phẩm "${work.title}" do ${authorName} sáng tác.`;
+            detail = `Thể loại: ${genres}. Thời kỳ: ${work.era || 'Không rõ'}.${work.attributionNote ? ' ' + work.attributionNote : ''}`;
             
             if (graph.author) metaList.push(graph.author);
             metaList = metaList.concat(graph.works.slice(0, 3));
