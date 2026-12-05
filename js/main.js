@@ -844,7 +844,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             await dailyPoemRuntime.init(({ loaded, total }) => {
                 if (Number.isFinite(total) && total > 0 && Number.isFinite(loaded)) {
                     const percent = Math.min(100, Math.round((loaded / total) * 100));
-                    quoteContainer.textContent = \`Đang tải bộ não Mộc... \${percent}%\`;
+                    quoteContainer.textContent = 'Đang tải bộ não Mộc... ' + percent + '%';
                 } else {
                     quoteContainer.textContent = 'Đang tải bộ não Mộc...';
                 }
