@@ -1128,3 +1128,8 @@ Không thay đổi corpus hoặc checkpoint thật.
 
 - `runtime/model/om0_worker.py`: đưa giới hạn dòng request về đúng 1 MiB như thông báo lỗi.
 - `tests/test_om0_worker_protocol.py`: thêm kiểm thử hằng số giới hạn.
+
+### Batch 24.1 — Sửa đường dẫn import của test OM-0 training
+
+- Log CI xác nhận lỗi duy nhất là test mới chưa thêm repository root vào `sys.path`.
+- Bổ sung đường dẫn import nhất quán với các test Python khác; không thay đổi runtime.
