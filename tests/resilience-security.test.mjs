@@ -635,3 +635,96 @@ test("ContentManager normalizes malformed detail payloads and invalid records", 
     DataHub.getDetail = previousGetDetail;
   }
 });
+
+
+test("DataHub ignores malformed global records during ID and name resolution", () => {
+  const previousIndex = STATE.GLOBAL_INDEX;
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  const validAuthor = {
+    id: "datahub-valid-author",
+    title: "Chân Dung Tác Giả: Nguyễn Du",
+    aliases: ["Tố Như"]
+  };
+  STATE.GLOBAL_INDEX = new Map([
+    ["invalid-index", { id: "invalid-index", group: "ky-tai", data: null }],
+    [validAuthor.id, { id: validAuthor.id, group: "ky-tai", data: validAuthor }]
+  ]);
+  STATE.GLOBAL_RECORDS = [
+    null,
+    { id: "no-data", group: "ky-tai", data: null },
+    { id: "array-data", group: "ky-tai", data: [] },
+    { id: "wrong-title", group: "ky-tai", data: { title: 42, aliases: [null, {}] } },
+    { id: validAuthor.id, group: "ky-tai", data: validAuthor }
+  ];
+  DataHub.clearCache();
+  try {
+    assert.equal(DataHub.getMetadata("invalid-index"), null);
+    assert.equal(DataHub.resolveIdFromQuery({ query: "Nguyễn Du" }), null);
+    assert.equal(DataHub.resolveIdFromQuery("   "), null);
+    assert.deepEqual(DataHub.resolveIdFromQuery("Nguyễn Du"), {
+      id: validAuthor.id,
+      group: "ky-tai"
+    });
+    assert.deepEqual(DataHub.resolveIdFromQuery("Tố Như"), {
+      id: validAuthor.id,
+      group: "ky-tai"
+    });
+  } finally {
+    STATE.GLOBAL_INDEX = previousIndex;
+    STATE.GLOBAL_RECORDS = previousRecords;
+    DataHub.clearCache();
+  }
+});
+
+test("DataHub graph building ignores malformed catalogue rows and optional metadata", () => {
+  const previousIndex = STATE.GLOBAL_INDEX;
+  const previousRecords = STATE.GLOBAL_RECORDS;
+  const previousWorks = APP_DATA.WORKS_DATA;
+  const previousAuthors = APP_DATA.AUTHOR_DATA;
+  const work = {
+    id: "datahub-graph-work",
+    title: "Tác phẩm kiểm thử",
+    author: 42,
+    the_loai: ["thơ", null, 7, {}],
+    cam_xuc: ["trầm lắng", null, {}],
+    tags: ["thiên nhiên", 42, null]
+  };
+  const author = {
+    id: "datahub-graph-author",
+    title: "Chân Dung Tác Giả: Nguyễn Du"
+  };
+
+  STATE.GLOBAL_INDEX = new Map([
+    [work.id, { id: work.id, group: "tinh-hoa", data: work }],
+    [author.id, { id: author.id, group: "ky-tai", data: { ...author, title: 42 } }]
+  ]);
+  STATE.GLOBAL_RECORDS = [
+    { id: work.id, group: "tinh-hoa", data: work },
+    { id: author.id, group: "ky-tai", data: { ...author, title: 42 } }
+  ];
+  APP_DATA.WORKS_DATA = [null, [], { id: "broken" }, work];
+  APP_DATA.AUTHOR_DATA = [null, [], { title: 42 }, author];
+  DataHub.clearCache();
+
+  try {
+    const edges = DataHub.getStructuredGraph(work.id);
+    assert.deepEqual(edges.map(edge => edge.relation), ["has_genre", "has_mood", "has_tag"]);
+    assert.deepEqual(edges.map(edge => edge.to), [
+      "genre:tho",
+      "mood:tram lang",
+      "tag:thien nhien"
+    ]);
+    assert.deepEqual(DataHub.getStructuredGraph(author.id), []);
+    assert.deepEqual(DataHub.getWorksByMood("trầm lắng"), []);
+    assert.deepEqual(DataHub.getWorksByTag("thiên nhiên"), []);
+    assert.deepEqual(DataHub.getAuthorsByNationality("Việt Nam"), []);
+    assert.deepEqual(DataHub.getAuthorsByStyle("trào phúng"), []);
+    assert.deepEqual(DataHub.getWorksByGenre("thơ"), []);
+  } finally {
+    STATE.GLOBAL_INDEX = previousIndex;
+    STATE.GLOBAL_RECORDS = previousRecords;
+    APP_DATA.WORKS_DATA = previousWorks;
+    APP_DATA.AUTHOR_DATA = previousAuthors;
+    DataHub.clearCache();
+  }
+});
