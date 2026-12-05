@@ -2,7 +2,7 @@
   "name": "VĂN ĐẠO — Đại Bách Khoa Toàn Thư",
   "short_name": "Văn Đạo",
   "description": "Không gian chiêm nghiệm văn học, thi pháp và tinh hoa tri thức nhân loại. Không chấm điểm — Mỗi bài thơ đều có hồn, nét đẹp riêng.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "id": "./?source=pwa",
   "start_url": "./?source=pwa",
   "scope": "./",
