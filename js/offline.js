@@ -211,6 +211,10 @@ export async function downloadAllOffline(progressCallback) {
                             console.log('[OFFLINE] Đã nạp từ điển Hán Việt vào IndexedDB.');
                         } catch (e) {
                             console.error('[OFFLINE] Lỗi nạp Hán Việt vào DB:', e);
+                            // The version marker must remain unchanged when the
+                            // dictionary cache is not actually usable. Otherwise
+                            // the same hash would be skipped on the next download.
+                            throw new Error('Không thể nhập từ điển Hán Việt vào IndexedDB.', { cause: e });
                         }
                     }
 
