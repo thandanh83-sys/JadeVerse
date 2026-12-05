@@ -5,6 +5,8 @@ import { KnowledgeAgent } from "../js/ai/agents/knowledge.js";
 import { LiteratureAgent } from "../js/ai/agents/literature.js";
 import { HistoryAgent } from "../js/ai/agents/history.js";
 import { ComparisonAgent } from "../js/ai/agents/comparison.js";
+import { CharacterAgent } from "../js/ai/agents/character.js";
+import { PoeticsAgent } from "../js/ai/agents/poetics.js";
 import { OutputAI } from "../js/ai/output-ai.js";
 import { DataHub } from "../js/network/data-hub.js";
 
@@ -115,4 +117,76 @@ test("OUTPUT — result cards label unverified attribution instead of asserting 
   assert.match(OutputAI._resolveMetaSubText(unverifiedWork), /Quy thuộc tác giả chưa xác minh/);
   assert.match(OutputAI._resolveMetaSubText({ id: "collection-1", recordType: "collection" }), /nhóm chủ đề/);
   assert.match(OutputAI._resolveMetaSubText({ id: "genre-1", verificationStatus: "needs-source" }), /chờ nguồn kiểm chứng/);
+});
+
+
+test("COMPARISON — unsupported entity groups are not misclassified as authors or works", () => {
+  const result = ComparisonAgent._buildComparison(
+    { record: { id: "genre-1", title: "Thơ tự do" }, group: "the-loai" },
+    { record: { id: "author-1", title: "Chân Dung Tác Giả: Nguyễn Du" }, group: "ky-tai" },
+    "Thơ tự do",
+    "Nguyễn Du"
+  );
+  assert.match(result.answer, /Hiện chỉ hỗ trợ so sánh/);
+  assert.deepEqual(result.meta.map(item => item.id), ["genre-1", "author-1"]);
+});
+
+test("COMPARISON — author attribution requires a whole normalized name, not a substring", () => {
+  const result = ComparisonAgent._buildComparison(
+    { record: { id: "author-an", title: "Chân Dung Tác Giả: An" }, group: "ky-tai" },
+    { record: { id: "work-an", title: "Tác phẩm thử", author: "Nguyễn Văn An" }, group: "tinh-hoa" },
+    "An",
+    "Tác phẩm thử"
+  );
+  assert.match(result.answer, /Chưa tìm thấy liên kết tác giả trực tiếp/);
+  assert.doesNotMatch(result.answer, /Có, "An" được ghi nhận/);
+});
+
+test("COMPARISON — common-thread language reports the actual matching proportion", () => {
+  const thread = ComparisonAgent.findCommonThread([
+    { author: "Nguyễn Du", cam_xuc: ["bi thương"], the_loai: ["truyện thơ"] },
+    { author: "Nam Cao", cam_xuc: ["bi thương"], the_loai: ["truyện ngắn"] },
+    { author: "Hồ Xuân Hương", cam_xuc: ["hóm hỉnh"], the_loai: ["thơ"] }
+  ]);
+  assert.match(thread, /2\/3 tác phẩm cùng mang cảm xúc/);
+  assert.doesNotMatch(thread, /Tất cả tác phẩm cùng mang cảm xúc/);
+});
+
+test("COMPARISON — malformed input and markup in metadata are handled safely", async () => {
+  const invalid = await ComparisonAgent.compare({ query: "A và B" });
+  assert.match(invalid.answer, /Vui lòng nhập rõ 2 đối tượng/);
+  const thread = ComparisonAgent.findCommonThread([
+    { cam_xuc: ["<img src=x onerror=alert(1)>"] },
+    { cam_xuc: ["<img src=x onerror=alert(1)>"] }
+  ]);
+  assert.ok(thread.includes("&lt;img"));
+  assert.ok(!thread.includes("<img"));
+});
+
+test("CHARACTER — malformed input is rejected and short substrings do not match names", async () => {
+  const previousWorks = APP_DATA.WORKS_DATA;
+  APP_DATA.WORKS_DATA = [
+    { id: "partial", title: "Thân phận", desc: "Bi kịch thân phận con người." },
+    { id: "exact", title: "Chí Phèo", desc: "Một truyện ngắn hiện thực." }
+  ];
+  try {
+    const invalid = await CharacterAgent.getCharacterInfo({ name: "Chí Phèo" });
+    assert.match(invalid.answer, /Bạn muốn tìm hiểu về nhân vật nào/);
+    assert.deepEqual(CharacterAgent._scanWorksForCharacter("an"), []);
+    assert.deepEqual(
+      CharacterAgent._scanWorksForCharacter("chi pheo").map(item => item.work.id),
+      ["exact"]
+    );
+  } finally {
+    APP_DATA.WORKS_DATA = previousWorks;
+  }
+});
+
+test("POETICS — whitespace and punctuation-only dictionary queries do not return arbitrary entries", async () => {
+  const whitespace = await PoeticsAgent.searchDictionary("   ");
+  const punctuation = await PoeticsAgent.searchDictionary("!!!");
+  assert.match(whitespace.answer, /nhập từ khóa cần tìm/);
+  assert.match(punctuation.answer, /chữ hoặc số để tra cứu/);
+  assert.deepEqual(whitespace.meta, []);
+  assert.deepEqual(punctuation.meta, []);
 });
