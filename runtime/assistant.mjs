@@ -95,12 +95,35 @@ export function createJsonMemoryStore({
   maxEntries = 500,
   maxCharacters = 1800
 } = {}) {
+  if (typeof filePath !== "string" || !filePath.trim()) {
+    throw new TypeError("filePath must be a non-empty path");
+  }
+  if (!Number.isInteger(maxEntries) || maxEntries < 1 || maxEntries > 10000) {
+    throw new RangeError("maxEntries must be an integer between 1 and 10000");
+  }
+  if (!Number.isInteger(maxCharacters) || maxCharacters < 1 || maxCharacters > 20000) {
+    throw new RangeError("maxCharacters must be an integer between 1 and 20000");
+  }
+
   const target = resolve(filePath);
   async function readStore() {
     try {
       const parsed = JSON.parse(await readFile(target, "utf8"));
-      if (parsed?.schemaVersion !== 1 || !Array.isArray(parsed.entries)) {
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) ||
+          parsed.schemaVersion !== 1 || !Array.isArray(parsed.entries)) {
         throw new Error("Local memory has an unsupported schema");
+      }
+      for (const [index, item] of parsed.entries.entries()) {
+        const validEntry = item && typeof item === "object" && !Array.isArray(item) &&
+          typeof item.id === "string" && ID_PATTERN.test(item.id) &&
+          typeof item.scopeId === "string" && ID_PATTERN.test(item.scopeId) &&
+          typeof item.actorId === "string" && ID_PATTERN.test(item.actorId) &&
+          typeof item.text === "string" && item.text.trim().length > 0 &&
+          item.text.length <= 20000 &&
+          typeof item.createdAt === "string" && Number.isFinite(Date.parse(item.createdAt));
+        if (!validEntry) {
+          throw new Error("Local memory entry at index " + index + " is invalid");
+        }
       }
       return parsed.entries;
     } catch (error) {
@@ -119,8 +142,11 @@ export function createJsonMemoryStore({
     async search({scopeId, actorId, query, limit = 5} = {}) {
       requireId(scopeId, "scopeId");
       requireId(actorId, "actorId");
+      if (!Number.isInteger(limit) || limit < 0 || limit > 20) {
+        throw new RangeError("limit must be an integer between 0 and 20");
+      }
       const terms = new Set(tokenize(requireText(query, "query", 12000)));
-      if (!terms.size) return [];
+      if (!terms.size || limit === 0) return [];
       const entries = await readStore();
       return entries.filter(item => item.scopeId === scopeId && item.actorId === actorId)
         .map(item => {
@@ -130,8 +156,8 @@ export function createJsonMemoryStore({
           return {...item, score};
         })
         .filter(item => item.score > 0)
-        .sort((a, b) => b.score - a.score || b.createdAt.localeCompare(a.createdAt))
-        .slice(0, Math.max(0, Math.min(20, limit)))
+        .sort((a, b) => b.score - a.score || Date.parse(b.createdAt) - Date.parse(a.createdAt))
+        .slice(0, limit)
         .map(({text, createdAt, score}) => ({text, createdAt, score}));
     },
     async remember({scopeId, actorId, userText, assistantText} = {}) {

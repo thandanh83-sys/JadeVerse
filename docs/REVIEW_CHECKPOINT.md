@@ -854,3 +854,13 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Regression coverage: new `tests/test_om0_worker_protocol.py` covers EOS, token-budget exhaustion, and an empty generated sequence. The Validate Data workflow runs this suite.
 - Direct-to-main implementation commit: `386f20c4670b8ab8a9decb514fb38ac975e1b060`.
 - Final verification for that commit: Validate Data `47511168255` — success; Validate Văn Hiến native runtime `47511168260` — success; Deploy to GitHub Pages `47511168301` — success. The worker regression tests passed in the Validate Data workflow.
+
+
+## Batch 5 — Local memory schema and configuration validation
+
+- Review base: `main` at `76937368d1959ede631d4d71a29e1905da710359`; the preceding worker-protocol checkpoint's Validate Data and Deploy workflows both succeeded.
+- Files reviewed in this batch: complete `runtime/assistant.mjs`, complete `tests/assistant-runtime.test.mjs`, and `.github/workflows/validate-runtime.yml`.
+- Confirmed defects: persisted memory records were trusted without validating individual fields, so malformed JSON records (for example, `null` or invalid timestamps) could throw during search; constructor limits and search result limits were not strictly validated and could silently coerce invalid values.
+- Repair: validate the memory file envelope and each record before use; validate the path and bounded integer options; require search limits to be integers from 0 through 20; sort validated timestamps numerically.
+- Regression tests: invalid store configuration, malformed records, invalid search limits, and retention/character caps were added to `tests/assistant-runtime.test.mjs`. The existing native-runtime workflow already runs this test file.
+- Implementation and regression tests are committed directly to `main`; workflow results are pending and must be checked before this batch is marked complete.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtemp, readFile, rm} from "node:fs/promises";
+import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createJsonMemoryStore, createLocalAssistantLoop} from "../runtime/assistant.mjs";
@@ -53,4 +53,76 @@ test("assistant rejects invalid identifiers and empty input", async () => {
   const loop = createLocalAssistantLoop({generate: async () => "ok"});
   await assert.rejects(loop.processText({text: "Xin chào", actorId: "Invalid Actor"}), /normalized identifier/);
   await assert.rejects(loop.processText({text: "   "}), /non-empty text/);
+});
+
+
+test("memory store rejects invalid configuration and search limits", async () => {
+  assert.throws(() => createJsonMemoryStore({filePath: "", maxEntries: 10}), /filePath/);
+  assert.throws(() => createJsonMemoryStore({maxEntries: 0}), /maxEntries/);
+  assert.throws(() => createJsonMemoryStore({maxEntries: 1.5}), /maxEntries/);
+  assert.throws(() => createJsonMemoryStore({maxCharacters: 0}), /maxCharacters/);
+  assert.throws(() => createJsonMemoryStore({maxCharacters: 20001}), /maxCharacters/);
+
+  const memory = createJsonMemoryStore();
+  for (const limit of [-1, 1.5, 21, Number.NaN, "2"]) {
+    await assert.rejects(
+      memory.search({scopeId: "scope-a", actorId: "owner", query: "văn học", limit}),
+      /limit must be an integer/
+    );
+  }
+  assert.deepEqual(
+    await memory.search({scopeId: "scope-a", actorId: "owner", query: "văn học", limit: 0}),
+    []
+  );
+});
+
+test("memory store rejects malformed persisted entries instead of crashing during search", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "van-hien-invalid-memory-"));
+  const path = join(directory, "memory.json");
+  const memory = createJsonMemoryStore({filePath: path});
+  try {
+    await writeFile(path, JSON.stringify({schemaVersion: 1, entries: [null]}), "utf8");
+    await assert.rejects(
+      memory.search({scopeId: "scope-a", actorId: "owner", query: "văn học"}),
+      /entry at index 0 is invalid/
+    );
+
+    await writeFile(path, JSON.stringify({
+      schemaVersion: 1,
+      entries: [{
+        id: "turn-valid",
+        scopeId: "scope-a",
+        actorId: "owner",
+        text: "Nội dung hợp lệ",
+        createdAt: "not-a-date"
+      }]
+    }), "utf8");
+    await assert.rejects(
+      memory.search({scopeId: "scope-a", actorId: "owner", query: "hợp lệ"}),
+      /entry at index 0 is invalid/
+    );
+  } finally {
+    await rm(directory, {recursive: true, force: true});
+  }
+});
+
+test("memory store enforces configured entry and character caps", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "van-hien-memory-limits-"));
+  const memory = createJsonMemoryStore({
+    filePath: join(directory, "memory.json"),
+    maxEntries: 2,
+    maxCharacters: 64
+  });
+  try {
+    await memory.remember({scopeId: "scope-a", actorId: "owner", userText: "chủ đề thứ nhất", assistantText: "đã lưu"});
+    await memory.remember({scopeId: "scope-a", actorId: "owner", userText: "chủ đề thứ hai", assistantText: "đã lưu"});
+    const result = await memory.remember({scopeId: "scope-a", actorId: "owner", userText: "chủ đề thứ ba", assistantText: "đã lưu"});
+    const persisted = JSON.parse(await readFile(memory.path, "utf8"));
+    assert.equal(result.count, 2);
+    assert.equal(persisted.entries.length, 2);
+    assert.ok(persisted.entries.every(entry => entry.text.length <= 64));
+    assert.match(persisted.entries.at(-1).text, /chủ đề thứ ba/);
+  } finally {
+    await rm(directory, {recursive: true, force: true});
+  }
 });
