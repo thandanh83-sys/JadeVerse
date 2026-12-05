@@ -130,7 +130,7 @@ def validate_genres(categories, works, authors, theory):
     rows = load(DATA / "data-tu-dien-the-loai.json")
     if not isinstance(categories, dict): ERRORS.append("data-the-loai.json must be an object"); categories = {}
     if not isinstance(rows, list): ERRORS.append("data-tu-dien-the-loai.json must be an array"); return []
-    theory_ids = {x.get("id") for x in theory if isinstance(x, dict)}
+    theory_ids = {x.get("id") for x in theory if isinstance(x, dict) and isinstance(x.get("id"), str)}
     seen = set()
     for i, g in enumerate(rows):
         if not isinstance(g, dict): ERRORS.append(f"Genre row {i} is not an object"); continue
@@ -138,8 +138,11 @@ def validate_genres(categories, works, authors, theory):
         if not isinstance(gid, str) or not gid: ERRORS.append(f"Genre row {i} has no id"); continue
         if gid in seen: ERRORS.append(f"Duplicate genre id: {gid}")
         seen.add(gid)
-        if not g.get("name") or not g.get("description"): ERRORS.append(f"Genre {gid} missing name/description")
-        if g.get("parent") not in categories: ERRORS.append(f"Genre {gid} has unknown parent {g.get('parent')!r}")
+        if not isinstance(g.get("name"), str) or not g["name"].strip() or not isinstance(g.get("description"), str) or not g["description"].strip():
+            ERRORS.append(f"Genre {gid} missing name/description")
+        parent = g.get("parent")
+        if not isinstance(parent, str) or parent not in categories:
+            ERRORS.append(f"Genre {gid} has unknown parent {parent!r}")
         if "verificationStatus" in g and (not isinstance(g["verificationStatus"], str) or not g["verificationStatus"].strip()):
             ERRORS.append(f"Genre {gid}.verificationStatus must be a non-empty string")
         if "verificationNote" in g and (not isinstance(g["verificationNote"], str) or not g["verificationNote"].strip()):
@@ -148,7 +151,8 @@ def validate_genres(categories, works, authors, theory):
             values = g.get(key, [])
             if not isinstance(values, list): ERRORS.append(f"Genre {gid}.{key} must be an array"); continue
             for target in values:
-                if target not in targets: ERRORS.append(f"Genre {gid} has dangling {label} link {target!r}")
+                if not isinstance(target, str) or target not in targets:
+                    ERRORS.append(f"Genre {gid} has dangling {label} link {target!r}")
         if "sourceReferences" in g:
             refs = g.get("sourceReferences")
             if not str_list(refs) or not refs:
@@ -163,7 +167,19 @@ def validate_manifests(authors, works, genres, theory):
     index = load(DATA / "manifests/index.json")
     expected = {"node-ky-tai": len(authors), "node-tinh-hoa": len(works), "node-the-loai": len(genres), "node-triet-thuyet": len(theory)}
     if not isinstance(index, dict): ERRORS.append("manifests/index.json must be an object"); return
-    nodes = {n.get("id"): n for n in index.get("nodes", []) if isinstance(n, dict)}
+    raw_nodes = index.get("nodes", [])
+    if not isinstance(raw_nodes, list):
+        ERRORS.append("manifests/index.json nodes must be an array")
+        raw_nodes = []
+    nodes = {}
+    for node_row in raw_nodes:
+        if not isinstance(node_row, dict):
+            continue
+        node_id = node_row.get("id")
+        if not isinstance(node_id, str) or not node_id.strip():
+            ERRORS.append("manifests/index.json contains a node with an invalid id")
+            continue
+        nodes[node_id] = node_row
     schema_contracts = {
         "node-ky-tai": {
             "required": {"id", "title", "nationality"},
@@ -195,13 +211,13 @@ def validate_manifests(authors, works, genres, theory):
             continue
         required = schema.get("required")
         fields = schema.get("fields")
-        if not isinstance(required, list) or set(required) != contract["required"]:
+        if not isinstance(required, list) or any(not isinstance(field, str) or not field.strip() for field in required) or set(required) != contract["required"]:
             ERRORS.append(
                 f"Node manifest {node_id} required fields mismatch: "
                 f"expected {sorted(contract['required'])}, got {required!r}"
             )
-        if not isinstance(fields, list):
-            ERRORS.append(f"Node manifest {node_id} recordSchema.fields must be an array")
+        if not isinstance(fields, list) or any(not isinstance(field, str) or not field.strip() for field in fields):
+            ERRORS.append(f"Node manifest {node_id} recordSchema.fields must be an array of non-empty strings")
             continue
         missing_declared = (contract["required"] | contract["declared_fields"]) - set(fields)
         if missing_declared:
@@ -216,7 +232,12 @@ def validate_manifests(authors, works, genres, theory):
         if isinstance(detail, dict) and detail.get("recordCount") != count:
             ERRORS.append(f"Node manifest count mismatch {node_id}: {detail.get('recordCount')} != {count}")
     total = sum(expected.values())
-    if index.get("metadata", {}).get("totalRecords") != total: ERRORS.append(f"Manifest totalRecords mismatch: {index.get('metadata', {}).get('totalRecords')} != {total}")
+    metadata = index.get("metadata")
+    if not isinstance(metadata, dict):
+        ERRORS.append("manifests/index.json metadata must be an object")
+        metadata = {}
+    if metadata.get("totalRecords") != total:
+        ERRORS.append(f"Manifest totalRecords mismatch: {metadata.get('totalRecords')} != {total}")
     static = load(DATA / "manifests/static-assets.json")
     if not isinstance(static, dict): ERRORS.append("static-assets.json must be an object"); return
     for group, members in static.items():
@@ -224,7 +245,11 @@ def validate_manifests(authors, works, genres, theory):
         for item in members:
             if not isinstance(item, str): ERRORS.append(f"static-assets.{group} contains non-string path"); continue
             if item != "./" and not (ROOT / item.removeprefix("./")).exists(): ERRORS.append(f"Missing static asset: {item}")
-    if "./data/contemplative-prompts.json" not in static.get("json_data", []):
+    json_data = static.get("json_data", [])
+    if not isinstance(json_data, list):
+        ERRORS.append("static-assets.json json_data must be an array")
+        json_data = []
+    if "./data/contemplative-prompts.json" not in json_data:
         ERRORS.append("static-assets.json omits contemplative-prompts.json")
 
 def validate_offline_versions():
@@ -233,12 +258,29 @@ def validate_offline_versions():
     if manifest.get("hashAlgorithm") != "git-blob-sha1": ERRORS.append("data-version hashAlgorithm must be git-blob-sha1")
     files = manifest.get("files")
     if not isinstance(files, dict) or not files: ERRORS.append("data-version files must be a non-empty object"); return
+    root_resolved = ROOT.resolve()
     for rel, expected in files.items():
-        path = ROOT / str(rel).removeprefix("./")
-        if not path.is_file(): ERRORS.append(f"Offline manifest references missing file: {rel}"); continue
+        if not isinstance(rel, str) or not rel.strip():
+            ERRORS.append(f"Offline manifest contains an invalid path: {rel!r}")
+            continue
+        relative_path = Path(rel.removeprefix("./"))
+        if relative_path.is_absolute() or ".." in relative_path.parts:
+            ERRORS.append(f"Offline manifest path escapes repository root: {rel}")
+            continue
+        if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{40}", expected):
+            ERRORS.append(f"Offline manifest has invalid git-blob SHA-1: {rel}")
+            continue
+        path = (ROOT / relative_path).resolve()
+        if not path.is_relative_to(root_resolved):
+            ERRORS.append(f"Offline manifest path escapes repository root: {rel}")
+            continue
+        if not path.is_file():
+            ERRORS.append(f"Offline manifest references missing file: {rel}")
+            continue
         raw = path.read_bytes()
         actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
-        if actual != expected: ERRORS.append(f"Stale offline revision token: {rel}")
+        if actual != expected:
+            ERRORS.append(f"Stale offline revision token: {rel}")
 
 def validate_auxiliary():
     prompts = load(DATA / "contemplative-prompts.json")
@@ -246,11 +288,23 @@ def validate_auxiliary():
     else:
         for key, value in prompts.items():
             if key.startswith("_"): continue
-            if not isinstance(value, dict) or not isinstance(value.get("questions"), list) or len(value["questions"]) != 3:
-                ERRORS.append(f"Prompt dimension {key} must contain exactly 3 questions")
+            questions = value.get("questions") if isinstance(value, dict) else None
+            if (
+                not isinstance(questions, list)
+                or len(questions) != 3
+                or any(not isinstance(question, str) or not question.strip() for question in questions)
+            ):
+                ERRORS.append(f"Prompt dimension {key} must contain exactly 3 non-empty string questions")
     fortune = load(DATA / "data-van-khi.json")
-    if isinstance(fortune, dict) and set(fortune.get("config", {})) != set(fortune.get("advice", {})):
-        ERRORS.append("Vận khí config/advice keys are inconsistent")
+    if not isinstance(fortune, dict):
+        ERRORS.append("data-van-khi.json must be an object")
+    else:
+        config = fortune.get("config")
+        advice = fortune.get("advice")
+        if not isinstance(config, dict) or not isinstance(advice, dict):
+            ERRORS.append("Vận khí config and advice must be objects")
+        elif set(config) != set(advice):
+            ERRORS.append("Vận khí config/advice keys are inconsistent")
     quotes = load(DATA / "data-danh-ngon.json")
     if not isinstance(quotes, list): ERRORS.append("data-danh-ngon.json must be an array")
     else:
@@ -259,12 +313,20 @@ def validate_auxiliary():
             if not isinstance(q, dict) or not all(isinstance(q.get(k), str) and q[k].strip() for k in ("text", "author", "source")):
                 ERRORS.append(f"Quote row {i} needs non-empty text/author/source")
                 continue
-            if q.get("verificationStatus") not in quote_states:
+            verification_status = q.get("verificationStatus")
+            if not isinstance(verification_status, str) or verification_status not in quote_states:
                 ERRORS.append(f"Quote row {i} has missing/unknown verificationStatus")
-            if q.get("verificationStatus") == "original-in-repository" and q.get("author") != "Văn Đạo":
+            if verification_status == "original-in-repository" and q.get("author") != "Văn Đạo":
                 ERRORS.append(f"Quote row {i}: original-in-repository is reserved for Văn Đạo original text")
     archive = DATA / "tac-pham-chua-xac-minh"
-    active = {x.get("id") for x in load(DATA / "data-tac-pham.json") or [] if isinstance(x, dict)}
+    active_rows = load(DATA / "data-tac-pham.json")
+    if not isinstance(active_rows, list):
+        ERRORS.append("data-tac-pham.json must be an array")
+        active_rows = []
+    active = {
+        row.get("id") for row in active_rows
+        if isinstance(row, dict) and isinstance(row.get("id"), str) and row.get("id").strip()
+    }
     if archive.exists():
         allowed_statuses = {"needs-source", "duplicate-record", "reclassified-as-dictionary-entry"}
         for path in archive.glob("*.json"):
@@ -273,12 +335,13 @@ def validate_auxiliary():
                 ERRORS.append(f"Archived record is not an object: {path.name}")
                 continue
             status = item.get("reviewStatus")
-            if status not in allowed_statuses:
+            if not isinstance(status, str) or status not in allowed_statuses:
                 ERRORS.append(f"Archived record has invalid review status: {path.name}")
             if item.get("activeInCatalogue") is not False:
                 ERRORS.append(f"Archived record must be inactive: {path.name}")
-            if item.get("id") in active:
-                ERRORS.append(f"Archived record remains active: {item.get('id')}")
+            archived_id = item.get("id")
+            if isinstance(archived_id, str) and archived_id in active:
+                ERRORS.append(f"Archived record remains active: {archived_id}")
             if not isinstance(item.get("auditReason"), str) or not item["auditReason"].strip():
                 ERRORS.append(f"Archived record needs an auditReason: {path.name}")
             if status == "duplicate-record":
@@ -289,8 +352,13 @@ def validate_auxiliary():
                 if not isinstance(target, str) or not target.startswith("data/"):
                     ERRORS.append(f"Reclassified record needs a data/ target: {path.name}")
                 else:
-                    target_path = ROOT / target.split("#", 1)[0]
-                    if not target_path.is_file(): ERRORS.append(f"Reclassified target does not exist: {path.name} -> {target}")
+                    relative_target = Path(target.split("#", 1)[0])
+                    if relative_target.is_absolute() or ".." in relative_target.parts:
+                        ERRORS.append(f"Reclassified target escapes repository root: {path.name} -> {target}")
+                    else:
+                        target_path = (ROOT / relative_target).resolve()
+                        if not target_path.is_relative_to(ROOT.resolve()) or not target_path.is_file():
+                            ERRORS.append(f"Reclassified target does not exist: {path.name} -> {target}")
 
 def main():
     print("Văn Đạo — data integrity validation (read-only)")
@@ -299,8 +367,13 @@ def main():
     theory = load(DATA / "data-ly-thuyet.json")
     if not isinstance(theory, list): ERRORS.append("data-ly-thuyet.json must be an array"); theory = []
     for i, row in enumerate(theory):
-        if not isinstance(row, dict) or not row.get("id") or not row.get("title") or not isinstance(row.get("content"), str):
-            ERRORS.append(f"Theory row {i} needs id/title/content")
+        if (
+            not isinstance(row, dict)
+            or not isinstance(row.get("id"), str) or not row["id"].strip()
+            or not isinstance(row.get("title"), str) or not row["title"].strip()
+            or not isinstance(row.get("content"), str) or not row["content"].strip()
+        ):
+            ERRORS.append(f"Theory row {i} needs non-empty string id/title/content")
     categories = load(DATA / "data-the-loai.json")
     genres = validate_genres(categories, work_ids, author_ids, theory)
     validate_manifests(authors, works, genres, theory)

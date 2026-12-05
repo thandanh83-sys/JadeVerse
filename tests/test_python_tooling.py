@@ -12,7 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools import build_data_map
+from tools import build_data_map, validate_data
 from runtime.model import teacher_data_pipeline
 
 
@@ -81,6 +81,102 @@ class TeacherDataPipelineTests(unittest.TestCase):
                     teacher_data_pipeline.review_dataset(path, {"sample-1"}, "approved", "reviewer")
             self.assertEqual(list(Path(directory).glob("*.tmp")), [])
             self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["review_status"], "pending")
+
+
+
+class ValidateDataShapeTests(unittest.TestCase):
+    def setUp(self):
+        self.old_errors = validate_data.ERRORS
+        self.old_warnings = validate_data.WARNINGS
+        validate_data.ERRORS = []
+        validate_data.WARNINGS = []
+
+    def tearDown(self):
+        validate_data.ERRORS = self.old_errors
+        validate_data.WARNINGS = self.old_warnings
+
+    def test_genre_validation_reports_unhashable_parent_and_links(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = root / "data"
+            data.mkdir(parents=True, exist_ok=True)
+            (data / "data-tu-dien-the-loai.json").write_text(json.dumps([{
+                "id": "genre-1",
+                "name": "Thể loại thử",
+                "description": "Mô tả",
+                "parent": [],
+                "related": [[]]
+            }]), encoding="utf-8")
+            with patch.object(validate_data, "ROOT", root), patch.object(validate_data, "DATA", data):
+                validate_data.validate_genres({}, {}, {}, [{"id": []}, {"id": "theory-1"}])
+            joined = "\n".join(validate_data.ERRORS)
+            self.assertIn("unknown parent", joined)
+            self.assertIn("dangling work link", joined)
+
+    def test_manifest_validation_reports_malformed_nested_shapes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = root / "data"
+            manifests = data / "manifests"
+            manifests.mkdir(parents=True)
+            (manifests / "index.json").write_text(json.dumps({
+                "nodes": [{"id": []}, "not-an-object"],
+                "metadata": []
+            }), encoding="utf-8")
+            (manifests / "static-assets.json").write_text(
+                json.dumps({"json_data": None}), encoding="utf-8"
+            )
+            with patch.object(validate_data, "ROOT", root), patch.object(validate_data, "DATA", data):
+                validate_data.validate_manifests([], [], [], [])
+            joined = "\n".join(validate_data.ERRORS)
+            self.assertIn("invalid id", joined)
+            self.assertIn("metadata must be an object", joined)
+            self.assertIn("json_data must be an array", joined)
+
+    def test_offline_manifest_rejects_path_traversal_and_invalid_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = root / "data"
+            manifests = data / "manifests"
+            manifests.mkdir(parents=True)
+            (manifests / "data-version.json").write_text(json.dumps({
+                "hashAlgorithm": "git-blob-sha1",
+                "files": {"../outside.json": "0" * 40, "./data/record.json": "invalid"}
+            }), encoding="utf-8")
+            with patch.object(validate_data, "ROOT", root), patch.object(validate_data, "DATA", data):
+                validate_data.validate_offline_versions()
+            joined = "\n".join(validate_data.ERRORS)
+            self.assertIn("escapes repository root", joined)
+            self.assertIn("invalid git-blob SHA-1", joined)
+
+    def test_auxiliary_validation_handles_malformed_nested_values(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = root / "data"
+            data.mkdir(parents=True)
+            (data / "contemplative-prompts.json").write_text(json.dumps({
+                "dimension": {"questions": ["a", [], "c"]}
+            }), encoding="utf-8")
+            (data / "data-van-khi.json").write_text(json.dumps({
+                "config": [], "advice": {}
+            }), encoding="utf-8")
+            (data / "data-danh-ngon.json").write_text(json.dumps([{
+                "text": "Nội dung", "author": "Tác giả", "source": "Nguồn",
+                "verificationStatus": []
+            }]), encoding="utf-8")
+            (data / "data-tac-pham.json").write_text(json.dumps([{"id": []}]), encoding="utf-8")
+            archive = data / "tac-pham-chua-xac-minh"
+            archive.mkdir()
+            (archive / "bad.json").write_text(json.dumps({
+                "id": [], "reviewStatus": [], "activeInCatalogue": False, "auditReason": "test"
+            }), encoding="utf-8")
+            with patch.object(validate_data, "ROOT", root), patch.object(validate_data, "DATA", data):
+                validate_data.validate_auxiliary()
+            joined = "\n".join(validate_data.ERRORS)
+            self.assertIn("non-empty string questions", joined)
+            self.assertIn("config and advice must be objects", joined)
+            self.assertIn("unknown verificationStatus", joined)
+            self.assertIn("invalid review status", joined)
 
 
 if __name__ == "__main__":

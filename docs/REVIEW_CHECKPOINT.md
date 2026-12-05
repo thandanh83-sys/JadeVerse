@@ -1083,3 +1083,11 @@ Không sửa dữ liệu hoặc tạo sample mới.
 
 - Log CI chỉ ra test dùng nhầm khóa `teachers`; API thực tế của `dataset_summary` trả `teacher_counts`.
 - Sửa assertion để khớp hợp đồng trả về hiện có; không thay đổi chức năng runtime.
+
+## Batch 20B — Gia cố bộ kiểm tra dữ liệu trước giai đoạn kiểm toán data (2026-12-05)
+
+- `tools/validate_data.py`: kiểm tra kiểu dữ liệu lồng nhau trước khi tạo set/tra cứu; bảo vệ metadata, node list, schema fields, genre parent/links, prompt questions, quote status, archive status; xác thực đường dẫn offline không thoát khỏi repository và hash SHA-1 đúng định dạng.
+- `tests/test_python_tooling.py`: thêm kiểm thử cấu trúc sai có chủ đích cho validator; chỉ dùng fixture tạm, không đọc/ghi nội dung data thật.
+- Mục tiêu là validator báo lỗi có kiểm soát thay vì crash bằng `TypeError` hoặc xử lý đường dẫn vượt khỏi repository.
+
+Không chỉnh sửa bất kỳ file nào trong `data/`.
