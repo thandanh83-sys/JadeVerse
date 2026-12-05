@@ -150,7 +150,7 @@ export function showConfirm(message, title = 'Xác nhận') {
 
         if (!dialog || !titleEl || !msgEl || !btnCancel || !btnConfirm
             || typeof dialog.showModal !== 'function') {
-            return resolve(typeof window?.confirm === 'function' ? window.confirm(String(message ?? '')) : false);
+            return resolve(typeof globalThis.window?.confirm === 'function' ? globalThis.window.confirm(String(message ?? '')) : false);
         }
 
         titleEl.textContent = String(title ?? '');
@@ -188,7 +188,7 @@ export function showAlert(message, title = 'Thông báo', autoCloseMs = 0) {
 
         if (!dialog || !titleEl || !msgEl || !btnCancel || !btnConfirm
             || typeof dialog.showModal !== 'function') {
-            if (typeof window?.alert === 'function') window.alert(String(message ?? ''));
+            if (typeof globalThis.window?.alert === 'function') globalThis.window.alert(String(message ?? ''));
             return resolve();
         }
 
