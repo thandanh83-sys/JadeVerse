@@ -2,7 +2,7 @@
  * ==========================================================
  * NGỌC THANH - BASE CSS (css/base.css)
  * Vị trí: css/base.css
- * Version: 2.0.0 (Ngọc Thanh Foundation)
+ * Version: 2.1.0 (Fix a11y focus-visible & button:active)
  * ==========================================================
  * CHỨC NĂNG:
  * - Khai báo Font chữ cục bộ.
@@ -42,7 +42,7 @@ html {
 
 body {
     background-color: var(--bg-base);
-    /* [MỚI] Phủ lớp gradient xanh ngọc thanh để hòa quyện với ảnh nền */
+    /* Phủ lớp gradient xanh ngọc thanh để hòa quyện với ảnh nền */
     background-image: linear-gradient(135deg, rgba(247, 252, 249, 0.85) 0%, rgba(220, 240, 230, 0.9) 100%), url('../assets/nen.jpg');
     background-size: cover; 
     background-position: center; 
@@ -98,7 +98,7 @@ body {
     transform: translate3d(0, 0, 0); 
     animation: floatUp linear infinite; 
     
-    /* [MỚI] Đổi sang màu xanh ngọc bích thay vì trắng */
+    /* Đổi sang màu xanh ngọc bích thay vì trắng */
     background: radial-gradient(circle at 30% 30%, rgba(168, 230, 207, 0.9), rgba(46, 139, 87, 0.2));
     box-shadow: 0 0 8px 2px rgba(46, 139, 87, 0.4), inset 0 0 2px rgba(255, 255, 255, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.6);
@@ -129,18 +129,20 @@ body {
 }
 .skip-link:focus { left: .5rem; }
 
+/* [FIX BUG #3] Bỏ border-radius: 4px để outline ôm theo hình dạng gốc
+   của element (nút pill, nút tròn, v.v.) thay vì ép thành hình chữ nhật. */
 :focus-visible { 
     outline: 2px solid var(--accent); 
     outline-offset: 3px; 
-    border-radius: 4px; 
 }
 
 /* =====================================================================
    5. HIỆU ỨNG TƯƠNG TÁC & GIẢM CHUYỂN ĐỘNG
    ===================================================================== */
+/* [FIX BUG #5] Bỏ transition !important để không phá transition riêng
+   của từng nút (hero buttons có transition 0.3s ease-silk riêng). */
 button:active, .btn:active, .filter-btn:active, .page-btn:active, .nav-btn:active {
     transform: scale(0.95) !important;
-    transition: transform 0.1s ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
