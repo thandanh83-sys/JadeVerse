@@ -3,7 +3,7 @@
 Updated: 2026-12-05
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
-Code-review checkpoint: `65bcae25543c41ca469d0d5cfe7e2851dd19e366`
+Code-review checkpoint: `6af774c1f8a821ce114541c226cb1d154acf6b5e`
 
 ## Scope and method
 
@@ -1180,3 +1180,31 @@ Không thêm giao diện hay nội dung mới.
 
 - Chỉnh test responsive để chọn đúng rule nằm trong media query mobile, không nhầm với rule cơ sở dùng chung.
 - Không thay đổi CSS, markup hay chức năng giao diện.
+
+## Completed UI batch: homepage hero action buttons (2026-12-05)
+
+Code checkpoint: `6af774c1f8a821ce114541c226cb1d154acf6b5e`
+
+### Scope and changes
+
+- `css/reader.css`: replaced the separate mint/beige hero-button palettes with one shared white jade-glass style matching the Văn Hiến `.filter-btn` interaction colors.
+- Default state: translucent white background, subtle green border, and the main text color.
+- Hover, keyboard-focus and pointer-press states: translucent jade background `rgba(139, 184, 168, 0.14)`, jade accent border/text, and the same soft shadow and blur treatment used by the catalogue filters.
+- Kept the shared desktop dimensions (300 × 58 px), the mobile sizing rules, and the daily-poem spinner's 28 × 28 px bounds and rotation effect.
+- `index.html`: bumped the reader stylesheet query to `v=102` so browsers request the updated CSS.
+- `tests/ui-contract.test.mjs`: replaced obsolete mint/beige color assertions with regression checks for the white default state and jade hover/focus/press states; expanded checks for the daily-poem loading, generation, result, author and busy-state flow.
+
+### Functional review
+
+- “Khám Phá Tuyệt Tác” retains its existing `window.switchView('heritage')` action.
+- “Một Bài Thơ Cho Hôm Nay” retains its existing click listener, shared Mộc runtime initialization, progress updates, generation, result/author display, error handling and `aria-busy` cleanup.
+- `js/main.js` and the action wiring were not changed; the existing function paths were verified before styling changes.
+
+### Validation for code checkpoint `6af774c1f8a821ce114541c226cb1d154acf6b5e`
+
+- Validate Văn Hiến native runtime: success; the UI DOM contract test and runtime test suite completed successfully.
+- Validate Data: success.
+- Auto Update Manifests: success; no generated manifest change required a follow-up commit.
+- Deploy to GitHub Pages: success.
+- All changes were committed directly to `main`; no branch or pull request was created.
+
