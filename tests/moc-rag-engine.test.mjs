@@ -273,8 +273,8 @@ test("queued RAG requests resolve follow-up memory only when their turn starts",
 
 test("MasterAI RAG route uses the shared memory contract and persists one turn", async () => {
   const master = await readFile(new URL("../js/ai/master.js", import.meta.url), "utf8");
-  assert.match(master, /resolveConversationContext:\\s*\\(\\)\\s*=>/);
-  assert.match(master, /MemoryEngine\\.resolveContext\\(parsedForMemory\\.normalized\\)/);
-  assert.match(master, /EntityExtractor\\.resolveEntity\\(previousContext\\.targetEntity\\)/);
-  assert.match(master, /MemoryEngine\\.saveTurn\\(text, result\\)/);
+  assert.match(master, /resolveConversationContext:\s*\(\)\s*=>/);
+  assert.match(master, /MemoryEngine\.resolveContext\(parsedForMemory\.normalized\)/);
+  assert.match(master, /EntityExtractor\.resolveEntity\(previousContext\.targetEntity\)/);
+  assert.match(master, /MemoryEngine\.saveTurn\(text, result\)/);
 });
