@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { MocAI } from "../js/runtime/llm-client.js";
+import { MocAI, getSharedMocAI } from "../js/runtime/llm-client.js";
 
 class FakeWorker {
   static instances = [];
@@ -11,6 +11,7 @@ class FakeWorker {
     this.options = options;
     this.messages = [];
     this.terminated = false;
+    this.generating = false;
     FakeWorker.instances.push(this);
   }
 
@@ -25,16 +26,29 @@ class FakeWorker {
         }});
         this.onmessage?.({ data: { id: message.id, type: "ready", payload: {} }});
       } else if (message.type === "generate") {
-        this.onmessage?.({ data: {
-          id: message.id,
-          type: "token",
-          payload: { piece: "Một vầng trăng yên." }
-        }});
-        this.onmessage?.({ data: {
-          id: message.id,
-          type: "done",
-          payload: { text: "Một vầng trăng yên." }
-        }});
+        if (this.generating) {
+          this.onmessage?.({ data: {
+            id: message.id,
+            type: "error",
+            payload: { code: "MOC_BUSY", message: "Only one generation may run at once." }
+          }});
+          return;
+        }
+        this.generating = true;
+        setTimeout(() => {
+          if (this.terminated) return;
+          this.onmessage?.({ data: {
+            id: message.id,
+            type: "token",
+            payload: { piece: "Một vầng trăng yên." }
+          }});
+          this.generating = false;
+          this.onmessage?.({ data: {
+            id: message.id,
+            type: "done",
+            payload: { text: "Một vầng trăng yên." }
+          }});
+        }, 5);
       }
     });
   }
@@ -72,6 +86,37 @@ test("Mộc streams local model output and reuses the loaded Worker", async () =
   assert.equal(FakeWorker.instances[0].messages.filter(item => item.type === "generate").length, 1);
   moc.dispose();
   assert.equal(FakeWorker.instances[0].terminated, true);
+});
+
+
+test("Mộc serializes generations from different UI features on one Worker", async () => {
+  FakeWorker.instances = [];
+  const moc = new MocAI({ WorkerClass: FakeWorker });
+  await moc.init();
+
+  const first = moc.generate("Yêu cầu thứ nhất.");
+  const second = moc.generate("Yêu cầu thứ hai.");
+  const results = await Promise.all([first, second]);
+
+  assert.deepEqual(results, ["Một vầng trăng yên.", "Một vầng trăng yên."]);
+  const worker = FakeWorker.instances[0];
+  assert.equal(worker.messages.filter(item => item.type === "generate").length, 2);
+  assert.equal(worker.terminated, false);
+  moc.dispose();
+});
+
+test("website modules share one lazy Mộc client instead of creating duplicate Workers", async () => {
+  const [main, rag] = await Promise.all([
+    readFile(new URL("../js/main.js", import.meta.url), "utf8"),
+    readFile(new URL("../js/runtime/rag-engine.js", import.meta.url), "utf8")
+  ]);
+  const sharedFirst = getSharedMocAI();
+  const sharedSecond = getSharedMocAI();
+  assert.equal(sharedFirst, sharedSecond);
+  assert.equal(sharedFirst.ready, false, "the singleton must remain lazy until init()");
+  assert.match(main, /getSharedMocAI\\(\\)/);
+  assert.doesNotMatch(main, /new MocAI\\(/);
+  assert.match(rag, /createMoc = \\(\\) => getSharedMocAI\\(\\)/);
 });
 
 test("Wllama integration uses the pinned v4 chat API and the published GGUF", async () => {
