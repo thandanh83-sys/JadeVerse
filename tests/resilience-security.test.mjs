@@ -847,26 +847,44 @@ test("offline download does not mark dictionary data current when IndexedDB impo
   };
 
   try {
-    globalThis.fetch = async url => {
-      if (String(url).includes("data-version.json")) {
+    Object.defineProperty(globalThis, "fetch", {
+      configurable: true,
+      writable: true,
+      value: async url => {
+        if (String(url).includes("data-version.json")) {
+          return new Response(JSON.stringify({
+            files: { "./data/tu-dien/han-viet.json": "dictionary-hash" }
+          }), { status: 200, headers: { "Content-Type": "application/json" } });
+        }
         return new Response(JSON.stringify({
-          files: { "./data/tu-dien/han-viet.json": "dictionary-hash" }
+          hanViet: { "nhân sinh": { mean: "Cuộc đời." } }
         }), { status: 200, headers: { "Content-Type": "application/json" } });
       }
-      return new Response(JSON.stringify({
-        hanViet: { "nhân sinh": { mean: "Cuộc đời." } }
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
-    };
-    globalThis.caches = {
-      open: async () => ({ put: async () => {} })
-    };
-    globalThis.localStorage = {
-      getItem: () => null,
-      setItem: () => { versionSaved = true; },
-      removeItem: () => {}
-    };
-    globalThis.document = { getElementById: () => null };
-    globalThis.navigator = {};
+    });
+    Object.defineProperty(globalThis, "caches", {
+      configurable: true,
+      writable: true,
+      value: { open: async () => ({ put: async () => {} }) }
+    });
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      writable: true,
+      value: {
+        getItem: () => null,
+        setItem: () => { versionSaved = true; },
+        removeItem: () => {}
+      }
+    });
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      writable: true,
+      value: { getElementById: () => null }
+    });
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      writable: true,
+      value: {}
+    });
     DictionaryDB.importData = async () => {
       throw new Error("IndexedDB write failed");
     };
