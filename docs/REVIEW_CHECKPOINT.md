@@ -1078,3 +1078,8 @@ Không sửa dữ liệu hoặc tạo sample mới.
 - Sửa assertion còn sót trong test `Service Worker cache version matches the registration URL`; cả hai test metadata giờ đều đọc URL đăng ký từ `js/main.js`.
 - Test Python đã được cập nhật `sys.path` ở commit trước.
 - Chạy lại CI để xác nhận hai lỗi đã được xử lý.
+
+### Batch 20A.3 — Sửa assertion tên trường summary trong kiểm thử (2026-12-05)
+
+- Log CI chỉ ra test dùng nhầm khóa `teachers`; API thực tế của `dataset_summary` trả `teacher_counts`.
+- Sửa assertion để khớp hợp đồng trả về hiện có; không thay đổi chức năng runtime.

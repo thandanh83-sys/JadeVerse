@@ -53,7 +53,7 @@ class TeacherDataPipelineTests(unittest.TestCase):
                 "provenance": "not-an-object",
             }])
             summary = teacher_data_pipeline.dataset_summary(path)
-            self.assertEqual(summary["teachers"], {"unknown": 1})
+            self.assertEqual(summary["teacher_counts"], {"unknown": 1})
             self.assertEqual(summary["pending_ids"], ["sample-1"])
 
     def test_review_rejects_duplicate_sample_ids(self):
