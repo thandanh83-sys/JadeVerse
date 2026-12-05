@@ -2,7 +2,7 @@
  * ==========================================================
  * NGỌC THANH - LAYOUTS CSS (css/layouts.css)
  * Vị trí: css/layouts.css
- * Version: 3.1.0 (Fix modal dialog layout & close button)
+ * Version: 3.1.0 (Splash Interaction Fix)
  * ==========================================================
  * CHỨC NĂNG:
  * - Khung xương: Splash, Silk Transition, Navbar, Container.
@@ -16,7 +16,8 @@
    ===================================================================== */
 #jade-splash { 
     position: fixed; inset: 0; z-index: 999999; 
-    pointer-events: none; overflow: hidden; background: var(--bg-base); 
+    pointer-events: auto; /* [FIX] Đổi thành auto để bắt sự kiện chạm (tua nhanh) */
+    overflow: hidden; background: var(--bg-base); 
     display: flex; justify-content: center; align-items: center; flex-direction: column;
 }
 .silk-layer { 
@@ -137,7 +138,7 @@ dialog::backdrop {
 }
 
 /* --- Settings Modal (Giao diện mới) ---
-   [FIX BUG #1] Thêm flex-direction: column + align-items: stretch
+   [FIX] Thêm flex-direction: column + align-items: stretch
    để các con (h2, div) xếp DỌC và chiếm toàn bộ chiều ngang.
    justify-content: flex-start để nội dung bắt đầu từ trên cùng. */
 #settings-modal { 
@@ -151,13 +152,13 @@ dialog::backdrop {
     padding: 35px 30px; 
     scrollbar-width: thin; 
     animation: dialogFadeIn 0.3s ease forwards; 
-    /* [FIX BUG #1] */
+    /* [FIX BUG] */
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
 }
 
-/* [FIX BUG #2] Thêm position: absolute, border: none, border-radius: 50%,
+/* [FIX BUG] Thêm position: absolute, border: none, border-radius: 50%,
    cursor: pointer, z-index để nút × nằm đúng góc phải trên và bấm được. */
 #btn-close-settings {
     position: absolute;
@@ -206,7 +207,7 @@ dialog::backdrop {
 }
 
 /* Khối Tủ Sách Offline
-   [FIX BUG #4] Đổi selector từ div:nth-child(2) (không khớp gì)
+   [FIX BUG] Đổi selector từ div:nth-child(2) (không khớp gì)
    sang div > div:nth-child(2) (khớp div Tủ Sách trong wrapper). */
 #settings-modal > div > div:nth-child(2) {
     background: #fcfdfc;
@@ -408,7 +409,7 @@ dialog::backdrop {
 }
 
 /* --- Custom Alert/Confirm Modal ---
-   [FIX BUG #1] Thêm flex-direction: column + align-items: stretch
+   [FIX] Thêm flex-direction: column + align-items: stretch
    để h3, p, div (chứa 2 nút) xếp DỌC và full width.
    justify-content: center để nội dung ngắn vẫn nằm giữa modal. */
 #custom-modal {
@@ -421,7 +422,7 @@ dialog::backdrop {
     padding: 24px; 
     text-align: center;
     animation: dialogFadeIn 0.3s ease forwards;
-    /* [FIX BUG #1] */
+    /* [FIX BUG] */
     flex-direction: column;
     align-items: stretch;
     justify-content: center;
