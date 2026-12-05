@@ -5,7 +5,7 @@
 import { DataHub } from '../network/data-hub.js';
 import { VDSearchEngine } from '../search.js';
 import { SmartInputParser } from '../ai/smart-input-parser.js';
-import { MocAI } from './llm-client.js';
+import { getSharedMocAI } from './llm-client.js';
 
 const GROUP_LABELS = Object.freeze({
     'tinh-hoa': 'Tác phẩm',
@@ -77,7 +77,7 @@ export class RagEngine {
         dataHub = DataHub,
         searchEngine = VDSearchEngine,
         parser = SmartInputParser,
-        createMoc = () => new MocAI(),
+        createMoc = () => getSharedMocAI(),
         maxResults = 5,
         minSearchScore = 100,
         maxContextChars = 6200,
