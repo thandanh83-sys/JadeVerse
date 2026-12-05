@@ -285,31 +285,43 @@ const GraphEngine = {
         const meta = SourceManager.getMetadata(id);
         if (!meta) return null;
 
-        // A profile may not yet have a standalone work record. Return a stable empty graph.
+        const authors = Array.isArray(APP_DATA.AUTHOR_DATA)
+            ? APP_DATA.AUTHOR_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
+            : [];
+        const works = Array.isArray(APP_DATA.WORKS_DATA)
+            ? APP_DATA.WORKS_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
+            : [];
+
+        // Keep a stable graph shape even when optional catalogues are absent.
         const graph = { author: null, works: [], genres: [], relatedWorks: [] };
 
         if (meta.group === 'tinh-hoa') {
             edges.forEach(edge => {
                 if (edge.relation === 'written_by') {
                     const authorId = edge.to.replace('author:', '');
-                    const author = APP_DATA.AUTHOR_DATA.find(a => a.id === authorId);
+                    const author = authors.find(record => record.id === authorId);
                     if (author) graph.author = author;
                 }
                 if (edge.relation === 'has_genre') graph.genres.push(edge.to.replace('genre:', ''));
             });
 
             if (graph.genres.length > 0) {
-                graph.relatedWorks = APP_DATA.WORKS_DATA.filter(w => {
-                    if (!w || w.id === id || w.authorshipStatus === 'unverified') return false;
-                    const wGenres = Array.isArray(w.the_loai) ? w.the_loai : (w.the_loai ? [w.the_loai] : []);
-                    return wGenres.some(g => graph.genres.includes(normalizeRouteText(g)));
+                graph.relatedWorks = works.filter(work => {
+                    if (work.id === id || work.authorshipStatus === 'unverified') return false;
+                    const genres = Array.isArray(work.the_loai)
+                        ? work.the_loai.filter(value => typeof value === 'string')
+                        : (typeof work.the_loai === 'string' && work.the_loai.trim() ? [work.the_loai] : []);
+                    return genres.some(genre => graph.genres.includes(normalizeRouteText(genre)));
                 }).slice(0, 5);
             }
         } else if (meta.group === 'ky-tai') {
-            graph.works = edges.filter(e => e.relation === 'wrote').map(e => {
-                const workId = e.to.replace('work:', '');
-                return APP_DATA.WORKS_DATA.find(w => w.id === workId);
-            }).filter(Boolean);
+            graph.works = edges
+                .filter(edge => edge.relation === 'wrote')
+                .map(edge => {
+                    const workId = edge.to.replace('work:', '');
+                    return works.find(work => work.id === workId);
+                })
+                .filter(Boolean);
         }
         return graph;
     }
@@ -373,20 +385,26 @@ export const DataHub = {
         let authorName = '';
         if (target.group === 'ky-tai') {
             const authorMeta = SourceManager.getMetadata(target.id);
-            authorName = authorMeta?.data?.title?.replace(/^Chân Dung Tác Giả:\s*/i, '').trim() || '';
+            const title = authorMeta?.data?.title;
+            authorName = typeof title === 'string'
+                ? title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
+                : '';
         } else if (target.group === 'tinh-hoa') {
             const workMeta = SourceManager.getMetadata(target.id);
             if (workMeta?.data?.authorshipStatus === 'unverified') return [];
-            authorName = workMeta?.data?.author || '';
+            authorName = typeof workMeta?.data?.author === 'string' ? workMeta.data.author.trim() : '';
         } else {
             return [];
         }
 
         if (!authorName) return [];
         const normalizedAuthor = normalizeRouteText(authorName);
-        return (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).filter(work =>
-            work && work.authorshipStatus !== 'unverified'
-            && work.author && normalizeRouteText(work.author) === normalizedAuthor
+        const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        return works.filter(work =>
+            work && typeof work === 'object' && !Array.isArray(work)
+            && work.authorshipStatus !== 'unverified'
+            && typeof work.author === 'string'
+            && normalizeRouteText(work.author) === normalizedAuthor
         );
     },
 
