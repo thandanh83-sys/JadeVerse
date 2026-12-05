@@ -114,9 +114,9 @@ test("website modules share one lazy Mộc client instead of creating duplicate 
   const sharedSecond = getSharedMocAI();
   assert.equal(sharedFirst, sharedSecond);
   assert.equal(sharedFirst.ready, false, "the singleton must remain lazy until init()");
-  assert.match(main, /getSharedMocAI\\(\\)/);
-  assert.doesNotMatch(main, /new MocAI\\(/);
-  assert.match(rag, /createMoc = \\(\\) => getSharedMocAI\\(\\)/);
+  assert.match(main, /getSharedMocAI\(\)/);
+  assert.doesNotMatch(main, /new MocAI\(/);
+  assert.match(rag, /createMoc = \(\) => getSharedMocAI\(\)/);
 });
 
 test("Wllama integration uses the pinned v4 chat API and the published GGUF", async () => {
@@ -139,7 +139,7 @@ test("daily poem is connected to the existing button without unsafe HTML renderi
   const manifestBuilder = await readFile(new URL("../tools/update_manifests.py", import.meta.url), "utf8");
   const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
   assert.match(main, /getElementById\('btn-daily-poem'\)/);
-  assert.match(main, /new MocAI\(\)/);
+  assert.match(main, /getSharedMocAI\(\)/);
   assert.match(main, /quoteContainer\.textContent\s*=/);
   assert.ok(assets.js_core.includes("./js/runtime/llm-client.js"));
   assert.ok(assets.js_core.includes("./js/runtime/llm.worker.js"));
