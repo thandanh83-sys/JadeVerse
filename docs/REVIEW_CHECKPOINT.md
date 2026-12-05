@@ -718,3 +718,71 @@ Additional partial inspection:
 - Continue to mark a file complete only after reading its full current contents from the current main revision.
 - Re-fetch main and each target file SHA before every subsequent write.
 - This remains a partial audit; not all tracked files have been reviewed.
+
+## Completed batch: Vietnamese diacritic normalization in data tools
+
+Code checkpoint:
+- `3472d13651953c01b29c0dfe46309326c5c6fd50`.
+- Recursive tree: 374 entries / 350 blobs, `truncated=false`.
+- All changes committed directly to `main`; no PR or auxiliary branch was created.
+
+### Complete files read in this batch
+
+- `tools/build_data_map.py` (389 lines)
+- `tools/update_manifests.py` (342 lines)
+- `tools/validate_data.py` (317 lines)
+- `.github/workflows/validate-data.yml`
+- `.github/workflows/auto-update-manifests.yml`
+- `tests/data-system-map.test.mjs`
+
+### Additional complete files read in this continuation
+
+- `runtime/model/om0_preflight.py`
+- `runtime/model/om0_server.py`
+- `runtime/model/om0_worker.py`
+- `runtime/model/openmind_lm.py`
+- `js/runtime/llm-client.js`
+- `js/runtime/llm.worker.js`
+- `tests/moc-browser-runtime.test.mjs`
+- `tests/moc-rag-engine.test.mjs`
+- `tests/assistant-runtime.test.mjs`
+
+The two large training/model files `runtime/model/om0_model.py` and `runtime/model/om0_training.py` were only partially inspected in this continuation and are not marked complete.
+
+### Confirmed defect and repair
+
+- Both `tools/build_data_map.py` and `tools/validate_data.py` normalized Vietnamese text by decomposing accents and removing combining marks, but did not map the distinct Vietnamese letter `đ` to `d`.
+- This could distort author-name matching and normalized-title duplicate checks.
+- Both `norm()` functions now lowercase first and replace `đ` with `d` before filtering non-ASCII letters.
+- Added `tests/test_python_normalization.py` with regression assertions for `Đặng Trần Côn`, `đạo`, and consistency between the two helpers.
+- Added the Python regression test to `.github/workflows/validate-data.yml`.
+
+### Commit
+
+- `3472d13651953c01b29c0dfe46309326c5c6fd50` — `fix: preserve Vietnamese D stroke in data normalization`.
+- Commit changed:
+  - `tools/build_data_map.py`
+  - `tools/validate_data.py`
+  - `tests/test_python_normalization.py` (new)
+  - `.github/workflows/validate-data.yml`
+
+### Validation
+
+All workflows for commit `3472d13651953c01b29c0dfe46309326c5c6fd50` completed successfully:
+
+- Native runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47509984936
+- Auto Update Manifests: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47509984909
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47509984906
+- GitHub Pages deployment: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47509984894
+
+The Validate Data job explicitly ran and passed the new `Test Vietnamese text normalization helpers` step, followed by all existing data audits and data-system-map tests.
+
+### Review notes and next steps
+
+- The active author/work/genre catalogues were sampled for malformed IDs and title collisions while investigating normalization; the checked catalogues had no malformed IDs and no normalized author-title collisions.
+- Continue complete-file review of `runtime/model/om0_model.py` and `runtime/model/om0_training.py`.
+- Continue reviewing the remaining runtime, JavaScript, CSS, HTML, workflow and test files.
+- Continue the full JSON audit: schema fields, IDs, duplicate records, references, source provenance and verification status.
+- Do not mark a file complete unless its full current contents have been read from the current `main` revision.
+- Repository-wide review remains incomplete; do not claim every file has been read or every defect resolved.
+
