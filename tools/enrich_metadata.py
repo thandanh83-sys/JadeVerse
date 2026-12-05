@@ -16,8 +16,8 @@ DATA = ROOT / "data"
 
 CHECKS = {
     # cam_xuc is intentionally omitted: it is an editorial interpretation, not a factual field.
-    "works": ("tags", "era", "sourceReferences"),
-    "authors": ("era", "style", "tags", "sourceReferences"),
+    "works": ("loai_hinh", "the_loai", "era", "script", "tags", "sourceReferences"),
+    "authors": ("nationality", "era", "style", "tags", "sourceReferences"),
 }
 
 NON_APPLICABLE = {
