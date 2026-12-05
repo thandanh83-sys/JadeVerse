@@ -18,7 +18,7 @@
 
 **VĂN ĐẠO** là một hệ thống tri thức tự vận hành, được thiết kế với triết lý **"Bạch Ngọc"** (Tĩnh tại, thanh tao, không phô trương).
 
-Bước vào phiên bản **v1.0.0 (Initial Release)**, Văn Đạo được phát hành như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
+Ở phiên bản **v1.3.0**, Văn Đạo tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
 
 > **"Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."**
 
@@ -30,10 +30,10 @@ Giao diện PWA chạy bằng Vanilla JavaScript. Trên GitHub Pages, Mộc dùn
 
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
-Văn Đạo v1.0.0 vận hành dựa trên 3 trụ cột:
+Văn Đạo v1.3.0 vận hành dựa trên 3 trụ cột:
 
 ### 1. Không Chấm Điểm (No Scoring)
-- KHÔNG có trường `score`, `grade`, `rank`, `points` trong bất kỳ file JSON nào.
+- Không chấm điểm hoặc xếp hạng chất lượng văn chương. Trường `score` trong mã tìm kiếm chỉ biểu thị độ phù hợp của kết quả truy vấn, không phải điểm đánh giá tác phẩm.
 - KHÔNG có UI hiển thị điểm số (VD: "8.5/10", "Bài thơ đạt 85%").
 - KHÔNG có hàm `calculateScore()`, `ratePoem()`, `gradeWork()` trong code.
 
@@ -50,7 +50,7 @@ Văn Đạo v1.0.0 vận hành dựa trên 3 trụ cột:
 ## III. KIẾN TRÚC HỆ THỐNG (8 TẦNG NGÔI ĐỀN)
 
 1. **Tầng 1 — GitHub Actions (Người gác cổng):** workflow kiểm tra dữ liệu/runtime, deploy, tách dữ liệu; audit nội dung và metadata là các job chỉ đọc.
-2. **Tầng 2 — Python Tools (Người thợ):** Script tách file Master thành hàng ngàn file JSON nhỏ.
+2. **Tầng 2 — Python Tools (Người thợ):** Công cụ chuẩn hóa, chia tách dữ liệu theo bản ghi, kiểm tra tính toàn vẹn và cập nhật manifest.
 3. **Tầng 3 — Data (Máu):** Tách biệt Index (nhẹ) và Detail (nặng). Chứa Manifests của mạng lưới.
 4. **Tầng 4 — DataHub & Network (Hệ thần kinh):**
    - **DataHub:** Trung tâm truy xuất dữ liệu duy nhất (Offline-First).
@@ -89,6 +89,7 @@ vandao/
 │   ├── manifests/               # Routing, static-assets và data-version cho delta update
 │   ├── tac-gia/                 # 82 hồ sơ JSON chi tiết tác giả
 │   ├── tac-pham/                # 94 hồ sơ JSON chi tiết tác phẩm
+│   ├── tac-pham-chua-xac-minh/  # Hồ sơ lưu trữ/chờ xác minh, không nhập vào danh mục active
 │   ├── tu-dien/                 # symbols.json, dien-tich.json, han-viet.json
 │   ├── data-*.json              # Index & từ điển (danh ngôn, lời bình...)
 │   └── contemplative-prompts.json  # [v4.0.0] 11 chiều kích × 3 câu hỏi
@@ -148,6 +149,7 @@ vandao/
 │   ├── ai.js                    # Facade AI (v5.0.0)
 │   └── main.js                  # Entry point (v7.0.0)
 │
+├── docs/                       # Kiến trúc, kiểm toán dữ liệu và báo cáo bảo trì
 ├── runtime/                    # RUNTIME AI BẢN ĐỊA
 │   ├── assistant.mjs            # Một vòng hội thoại Mộc + memory cục bộ
 │   ├── model/                   # OM-0, worker, training và preflight
@@ -164,6 +166,11 @@ vandao/
 │
 ├── tests/                       # TẦNG KIỂM THỬ (Node.js built-in test runner)
 │   ├── assistant-runtime.test.mjs
+│   ├── moc-browser-runtime.test.mjs
+│   ├── moc-rag-engine.test.mjs
+│   ├── data-quality-contract.test.mjs
+│   ├── data-system-map.test.mjs
+│   ├── metadata-verification.test.mjs
 │   ├── author-work-routing.test.mjs
 │   ├── author-work-integration.test.mjs
 │   ├── system-question-matrix.test.mjs
