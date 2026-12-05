@@ -33,6 +33,15 @@ const SEMANTIC_DICTIONARY = {
   
   // 2. Từ điển ý định (Intent)
   intents: {
+    // Truy vấn metadata tác giả phải đi vào nhánh factoid, không chạy pipeline phân tích.
+    'find-authors-by-nationality': [
+      'tac gia viet nam', 'nha van viet nam', 'nha tho viet nam',
+      'tac gia theo quoc tich', 'nha van nga', 'nha van phap', 'tac gia quoc tich'
+    ],
+    'find-authors-by-style': [
+      'tac gia theo phong cach', 'tac gia phong cach',
+      'nha van phong cach', 'nha tho phong cach'
+    ],
     // Truy vấn quan hệ tác giả -> tác phẩm phải được xử lý xác định, không chạy pipeline phân tích.
     'list-author-works': [
       'co nhung tac pham gi', 'co nhung tac pham nao',
@@ -132,6 +141,13 @@ export const SmartInputParser = {
     // trả về nguyên bản normText để Agent tự xử lý.
     if (!coreKeyword) coreKeyword = normText;
 
+    let facetQuery = coreKeyword;
+    if (detectedIntent === 'find-authors-by-nationality') {
+      facetQuery = normText.replace(/^(?:cac\\s+)?(?:tac gia|nha van|nha tho)(?:\\s+theo)?(?:\\s+quoc tich|\\s+nuoc)?\\s*/, '').trim();
+    } else if (detectedIntent === 'find-authors-by-style') {
+      facetQuery = normText.replace(/^(?:cac\\s+)?(?:tac gia|nha van|nha tho)(?:\\s+co)?(?:\\s+theo)?(?:\\s+phong cach)?\\s*/, '').replace(/^phong cach\\s*/, '').trim();
+    }
+
     // -----------------------------------------------------------------
     // 5. XÁC ĐỊNH LOẠI TRUY VẤN VÀ TRẢ VỀ
     // -----------------------------------------------------------------
@@ -139,12 +155,13 @@ export const SmartInputParser = {
       raw: cleanText,                     // Chuỗi gốc (VD: "Phân tích Tây Tiến")
       normalized: normText,               // Chuỗi đã bỏ dấu (VD: "phan tich tay tien")
       coreKeyword: coreKeyword,           // Từ khóa chính để tra cứu (VD: "tay tien")
+      facetQuery: facetQuery,             // Giá trị metadata sau khi bỏ cụm từ hỏi
       intent: detectedIntent,             // 'search' | 'factoid' | 'analyze' | 'compare' | 'recommend' | 'fortune'
       mood: detectedMood,                 // 'buon' | 'hao-hung' | 'vui' | 'tinh-yeu' | null
       
       // Các cờ (flags) tiện ích cho MasterAI
       isDeepQuery: ['analyze', 'compare', 'recommend'].includes(detectedIntent),
-      isFactoid: ['factoid', 'list-author-works'].includes(detectedIntent)
+      isFactoid: ['factoid', 'list-author-works', 'find-authors-by-nationality', 'find-authors-by-style'].includes(detectedIntent)
     };
   }
 };
