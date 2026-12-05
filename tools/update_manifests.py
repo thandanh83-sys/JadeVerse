@@ -23,6 +23,8 @@ import os
 import sys
 import json
 import argparse
+import hashlib
+from datetime import date
 from pathlib import Path
 from typing import List, Dict, Any, Set
 
@@ -47,6 +49,8 @@ MANIFESTS_DIR   = ROOT_DIR / "data" / "manifests"
 
 AGENTS_MANIFEST = MANIFESTS_DIR / "agents-manifest.json"
 STATIC_MANIFEST = MANIFESTS_DIR / "static-assets.json"
+DATA_DIR = ROOT_DIR / "data"
+DATA_VERSION_MANIFEST = MANIFESTS_DIR / "data-version.json"
 
 ROOT_FILES = [
     "./",
@@ -202,6 +206,39 @@ def write_static_manifest(static: Dict[str, List[str]]) -> None:
     final_data = preserve_unknown_keys(static)
     write_json(STATIC_MANIFEST, final_data)
 
+def write_data_version_manifest() -> None:
+    """
+    Refresh Git blob SHA-1 tokens for every non-AI data file.
+    This keeps offline delta imports valid when generated manifests change.
+    """
+    old_data = read_json_safe(DATA_VERSION_MANIFEST)
+    if not isinstance(old_data, dict):
+        old_data = {}
+
+    files: Dict[str, str] = {}
+    for path in sorted(DATA_DIR.rglob("*")):
+        if not path.is_file() or path == DATA_VERSION_MANIFEST:
+            continue
+        relative = path.relative_to(ROOT_DIR).as_posix()
+        if relative.startswith("data/ai/"):
+            continue
+        raw = path.read_bytes()
+        digest = hashlib.sha1(
+            b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw
+        ).hexdigest()
+        files[f"./{relative}"] = digest
+
+    manifest = dict(old_data)
+    manifest.setdefault("version", "1.0.0")
+    manifest["updatedAt"] = date.today().isoformat()
+    manifest["hashAlgorithm"] = "git-blob-sha1"
+    manifest["description"] = (
+        "Git blob SHA-1 revision tokens for offline delta updates. "
+        "Covers every non-AI file under data/ except this self-referential manifest."
+    )
+    manifest["files"] = files
+    write_json(DATA_VERSION_MANIFEST, manifest)
+
 def print_summary(static: Dict[str, List[str]]) -> int:
     print(f"\n{C_TEAL}====================================================================={C_RESET}")
     print(f"{C_GOLD}  TỔNG KẾT (MANIFEST REPORT){C_RESET}")
@@ -273,6 +310,9 @@ def main() -> int:
         if not args.dry_run:
             write_static_manifest(static)
             print_ok("Đã ghi static-assets.json")
+
+            write_data_version_manifest()
+            print_ok("Đã cập nhật data-version.json cho import delta/offline")
 
         # 5. Tổng kết
         total = print_summary(static)
