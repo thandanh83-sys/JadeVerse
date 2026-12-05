@@ -38,7 +38,13 @@ export const VDSearchEngine = (() => {
         invertedIndex = Object.create(null);
         docLengths = Object.create(null);
         
-        const entries = STATE.GLOBAL_RECORDS.slice();
+        const entries = Array.isArray(STATE.GLOBAL_RECORDS)
+            ? STATE.GLOBAL_RECORDS.filter(record =>
+                record && typeof record === 'object' && !Array.isArray(record)
+                && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
+                && typeof record.key === 'string' && record.key
+            )
+            : [];
         totalDocs = entries.length;
         if (totalDocs === 0) return;
 
@@ -87,7 +93,11 @@ export const VDSearchEngine = (() => {
         const scores = new Map();
 
         // TẦNG 1: EXACT MATCH & MULTI-TOKEN
-        for (const record of STATE.GLOBAL_RECORDS) {
+        const records = Array.isArray(STATE.GLOBAL_RECORDS) ? STATE.GLOBAL_RECORDS : [];
+        for (const record of records) {
+            if (!record || typeof record !== 'object' || !record.data
+                || typeof record.data !== 'object' || Array.isArray(record.data)
+                || typeof record.key !== 'string' || !record.key) continue;
             const item = record.data;
             const titleText = item.title || item.name || '';
             const title = normalizeRouteText(titleText);
@@ -167,14 +177,20 @@ export const VDSearchEngine = (() => {
         // Nếu không tìm thấy kết quả nào, dùng thuật toán để tìm gần nghĩa
         if (scores.size === 0 && tokens.length > 0) {
             for (const record of STATE.GLOBAL_RECORDS) {
+                if (!record || typeof record !== 'object' || !record.data
+                    || typeof record.data !== 'object' || Array.isArray(record.data)
+                    || typeof record.key !== 'string' || !record.key) continue;
                 const item = record.data;
+                const tags = Array.isArray(item.tags) ? item.tags.join(' ') : (typeof item.tags === 'string' ? item.tags : '');
+                const moods = Array.isArray(item.cam_xuc) ? item.cam_xuc.join(' ') : (typeof item.cam_xuc === 'string' ? item.cam_xuc : '');
+                const aliases = Array.isArray(item.aliases) ? item.aliases.join(' ') : (typeof item.aliases === 'string' ? item.aliases : '');
                 const docText = [
                     item.title, item.name, item.author, item.desc, item.description,
-                    item.tags?.join(' '), item.cam_xuc?.join(' '),
+                    tags, moods,
                     Array.isArray(item.the_loai) ? item.the_loai.join(' ') : item.the_loai,
                     Array.isArray(item.style) ? item.style.join(' ') : item.style,
                     item.nationality, item.era, item.script, item.loai_hinh,
-                    item.genre, item.category, item.aliases,
+                    item.genre, item.category, aliases,
                     item.recordType, item.authorshipStatus, item.attributionNote,
                     item.verificationStatus, item.verificationNote
                 ].filter(Boolean).join(' ');
