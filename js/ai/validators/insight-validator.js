@@ -198,7 +198,7 @@ export const InsightValidator = {
      */
     validateTone(insight) {
         // GUARD
-        if (!insight || typeof insight !== 'object') {
+        if (!insight || typeof insight !== 'object' || Array.isArray(insight)) {
             return {
                 valid: false,
                 reason: 'insight không hợp lệ (null hoặc không phải object).',
@@ -247,7 +247,7 @@ export const InsightValidator = {
      */
     validateSpecificity(insight) {
         // GUARD
-        if (!insight || typeof insight !== 'object') {
+        if (!insight || typeof insight !== 'object' || Array.isArray(insight)) {
             return {
                 valid: false,
                 reason: 'insight không hợp lệ (null hoặc không phải object).',
@@ -307,7 +307,7 @@ export const InsightValidator = {
      */
     validate(insight, originalText = '') {
         // GUARD
-        if (!insight || typeof insight !== 'object') {
+        if (!insight || typeof insight !== 'object' || Array.isArray(insight)) {
             return {
                 valid: false,
                 failures: [{
