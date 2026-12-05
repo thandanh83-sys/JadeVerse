@@ -59,15 +59,12 @@
     <!-- ============================================================
          [v1.3.1] OVERRIDE: Trang chủ — nút CTA + Bói Thơ
          Đồng bộ màu trắng + hiệu ứng hover/active với .filter-btn
-         (nút lọc ở trang Văn Hiến).
-         Đặt SAU tất cả <link> để luôn thắng layouts.css.
          ============================================================ -->
     <style id="hero-buttons-override">
         /* --- Trạng thái mặc định: nền trắng trong mờ, viền xanh nhạt --- */
         .btn-hero-primary,
         .btn-hero-secondary,
-        #btn-daily-poem,
-        #draw-literary-fate-btn {
+        #btn-daily-poem {
             background: rgba(255, 255, 255, 0.5) !important;
             border: 1px solid rgba(46, 139, 87, 0.2) !important;
             color: var(--text-main) !important;
@@ -100,10 +97,7 @@
         .btn-hero-secondary.active,
         #btn-daily-poem:hover,
         #btn-daily-poem:focus-visible,
-        #btn-daily-poem.active,
-        #draw-literary-fate-btn:hover,
-        #draw-literary-fate-btn:focus-visible,
-        #draw-literary-fate-btn.active {
+        #btn-daily-poem.active {
             background: rgba(139, 184, 168, 0.14) !important;
             border-color: var(--accent) !important;
             color: var(--accent-text) !important;
@@ -115,15 +109,8 @@
         /* --- Nhấn giữ: lún nhẹ cho có cảm giác --- */
         .btn-hero-primary:active,
         .btn-hero-secondary:active,
-        #btn-daily-poem:active,
-        #draw-literary-fate-btn:active {
+        #btn-daily-poem:active {
             transform: scale(0.97);
-        }
-
-        /* --- Trạng thái đang tải (Mộc đang sáng tác): làm mờ nhẹ --- */
-        #btn-daily-poem:disabled {
-            opacity: 0.7;
-            cursor: wait;
         }
 
         /* --- Spinner bên trong nút phụ: giữ gọn, không phá layouts.css --- */
@@ -136,8 +123,6 @@
 
         /* ============================================================
            FATE MODAL — Bảo hiểm CSS cho loading/result
-           (Nếu reader.css hoặc layouts.css đã có thì phần này trùng
-            giá trị, không xung đột.)
            ============================================================ */
         #fate-loading.hidden,
         .hidden {
@@ -250,9 +235,11 @@
                     
                     <div class="hero-actions">
                         <button class="btn-hero-primary" onclick="window.switchView('heritage')">Khám Phá Tuyệt Tác</button>
-                        <button class="btn-hero-secondary" id="btn-daily-poem">
+                        
+                        <!-- Nút Bói Thơ duy nhất -->
+                        <button class="btn-hero-secondary" id="btn-daily-poem" onclick="window.randomPoem()">
                             <img class="daily-poem-spinner" src="assets/loading-spinner.webp" width="28" height="28" alt="" aria-hidden="true" decoding="async">
-                            Một Bài Thơ Cho Hôm Nay
+                            Bói Thơ Hôm Nay
                         </button>
                     </div>
                 </div>
@@ -266,17 +253,6 @@
             <div id="daily-quote-container">
                 <div class="quote-text" id="quote-text">Đang tải...</div>
                 <div class="quote-author" id="quote-author"></div>
-            </div>
-
-            <!-- Nút mở Bói Thơ -->
-            <div style="text-align: center; margin: 30px 0 20px;">
-                <button id="draw-literary-fate-btn"
-                        class="btn-hero-primary"
-                        type="button"
-                        onclick="window.randomPoem()"
-                        aria-label="Bói thơ hôm nay">
-                     Bói Thơ Hôm Nay
-                </button>
             </div>
         </section>
 
@@ -403,9 +379,6 @@
 
     <!-- ============================================================
          FATE MODAL (Bói Thơ) — Cấu trúc đầy đủ
-         Khớp chính xác với các getElementById() trong main.js:
-         #fate-badge, #fate-title, #fate-excerpt,
-         #fate-commentary, #fate-goto-btn
          ============================================================ -->
     <div id="fate-modal-overlay">
         <div id="fate-modal">
