@@ -166,9 +166,19 @@ export function extractRouteLocator(value) {
  * Hàm phân tích Input để tìm ra Record (bài thơ/tác giả) chính xác nhất trong Global Index
  */
 export function resolveEncyclopediaTarget(input) {
-    if (!STATE.GLOBAL_RECORDS.length) return { ok: false, reason: 'not-ready' };
+    const globalRecords = Array.isArray(STATE.GLOBAL_RECORDS)
+        ? STATE.GLOBAL_RECORDS.filter(record =>
+            record && typeof record === 'object' && !Array.isArray(record)
+            && typeof record.id === 'string' && record.id.trim()
+            && typeof record.group === 'string' && record.group.trim()
+            && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
+        )
+        : [];
+    if (globalRecords.length === 0) return { ok: false, reason: 'not-ready' };
 
-    const options = (input && typeof input === 'object') ? input : { query: input };
+    const options = (input && typeof input === 'object' && !Array.isArray(input))
+        ? input
+        : { query: input };
     let explicitGroup = normalizeRouteGroup(options.group || options.type || options.category);
     const rawKey = String(options.key || '').trim();
     let keyLocator = '';
@@ -189,7 +199,7 @@ export function resolveEncyclopediaTarget(input) {
     const titleNorm = normalizeRouteText(suppliedTitle || queryText);
     const authorNorm = normalizeRouteText(suppliedAuthor);
 
-    let records = explicitGroup ? STATE.GLOBAL_RECORDS.filter(r => r.group === explicitGroup) : STATE.GLOBAL_RECORDS.slice();
+    let records = explicitGroup ? globalRecords.filter(record => record.group === explicitGroup) : globalRecords;
     if (!records.length) return { ok: false, reason: 'group-empty' };
 
     // 1. Khớp chính xác cả Tác giả và Tác phẩm
@@ -251,7 +261,9 @@ export function resolveEncyclopediaTarget(input) {
 export async function gotoEncyclopediaById(query) {
     const resolved = resolveEncyclopediaTarget(query);
     if (!resolved.ok) {
-        const queryLabel = typeof query === 'object' ? (query.title || query.name || query.id || query.query || 'đích đến') : String(query ?? '');
+        const queryLabel = query && typeof query === 'object' && !Array.isArray(query)
+            ? String(query.title || query.name || query.id || query.query || 'đích đến')
+            : String(query ?? '');
         const message = resolved.reason === 'ambiguous'
             ? `Có nhiều mục gần khớp với “${queryLabel}”. Hãy truyền thêm nhóm hoặc tác giả.`
             : `Chưa tìm thấy mục “${queryLabel}” trong Bách Khoa.`;
@@ -389,7 +401,7 @@ export function findEncyclopediaDOMTarget(record) {
  * Hàm phụ: Lấy tiêu đề của mục (VD: "Thận trọng khi sử dụng...")
  */
 export function getTheorySectionHeading(record, section) {
-    if (!record || record.group !== 'triet-thuyet' || !section || !record.data?.content) return '';
+    if (!record || record.group !== 'triet-thuyet' || !section || typeof record.data?.content !== 'string') return '';
     const wanted = String(section).trim().replace(/\.$/, '');
     const headings = record.data.content.match(/<h[1-6]\b[^>]*>[\s\S]*?<\/h[1-6]>/gi) || [];
     for (const heading of headings) {
@@ -418,7 +430,12 @@ export function updateEncyclopediaActiveFilter(group) {
  * Hàm phụ: Lấy mảng dữ liệu gốc theo nhóm từ Global Index
  */
 export function getRecordsForGroup(group) {
+    if (typeof group !== 'string' || !Array.isArray(STATE.GLOBAL_RECORDS)) return [];
     return STATE.GLOBAL_RECORDS
-        .filter(r => r.group === group)
-        .map(r => r.data);
+        .filter(record =>
+            record && typeof record === 'object' && !Array.isArray(record)
+            && record.group === group
+            && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
+        )
+        .map(record => record.data);
 }
