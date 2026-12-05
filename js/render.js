@@ -742,7 +742,7 @@ export function renderEncyclopedia() {
                 _group: 'the-loai'
             }));
     }
-    sortEncyData(data, STATE.currentEncyGroup);
+    data = sortEncyData(data, STATE.currentEncyGroup);
     renderEncyclopediaList(data, false);
 }
 
