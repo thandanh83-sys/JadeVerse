@@ -830,3 +830,14 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Continue the complete JSON data audit and verify all references and provenance.
 - Repository-wide audit remains incomplete.
 
+
+
+## Batch 3 — OM-0 model configuration validation
+
+- Review base: `main` at `15235039fedb0e926a9cdedeefa7e4093d634937`; checkpoint workflows Validate Data and Deploy both completed successfully.
+- Files reviewed in this batch: `runtime/model/om0_model.py` (full file), `runtime/model/om0_training.py` (full file), and `.github/workflows/validate-data.yml`.
+- Confirmed defect: `ModelConfig.validate()` compared numeric values without first enforcing their declared types. Python treats booleans as integers and allows some floats through equality/range checks; invalid dimensions could therefore pass validation and fail later during tensor/model construction. Numeric hyperparameters also accepted booleans, and non-finite values were not consistently rejected for every field.
+- Repair: enforce strict integer types for vocabulary size, context length, model width, layer count, and attention-head count; enforce finite non-boolean numeric types for dropout, RMSNorm epsilon, and RoPE theta; preserve existing range and architecture constraints.
+- Regression coverage: new `tests/test_om0_model_validation.py` exercises valid defaults/RoPE-GQA configuration, invalid float/boolean integer fields, invalid optional KV-head count, non-finite numeric values, and numeric ranges.
+- CI: `Validate Data` now runs the OM-0 configuration regression suite.
+- This batch is pending its direct-to-main commit and CI verification. Continue only after the resulting workflow runs are checked.

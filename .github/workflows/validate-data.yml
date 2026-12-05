@@ -33,6 +33,9 @@ jobs:
       - name: Test Vietnamese text normalization helpers
         run: python tests/test_python_normalization.py
 
+      - name: Test OM-0 model configuration validation
+        run: python tests/test_om0_model_validation.py
+
       - name: Run read-only detail structure audit
         run: python tools/normalize_all.py
 

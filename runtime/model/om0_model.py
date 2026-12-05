@@ -135,6 +135,17 @@ class ModelConfig:
         return self.n_heads if self.n_kv_heads is None else self.n_kv_heads
 
     def validate(self) -> "ModelConfig":
+        integer_fields = {
+            "vocab_size": self.vocab_size,
+            "max_seq_len": self.max_seq_len,
+            "d_model": self.d_model,
+            "n_layers": self.n_layers,
+            "n_heads": self.n_heads,
+        }
+        for field_name, value in integer_fields.items():
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{field_name} must be an integer")
+
         if self.vocab_size != ByteTokenizer.VOCAB_SIZE:
             raise ValueError("OM-0 requires vocab_size=259")
         if self.max_seq_len < 8 or self.d_model < 16:
@@ -154,14 +165,22 @@ class ModelConfig:
             raise ValueError("position_embedding_type must be 'learned' or 'rotary'")
         if self.position_embedding_type == "rotary" and head_dim % 2:
             raise ValueError("RoPE requires an even attention head dimension")
-        if isinstance(self.rope_theta, bool) or not isinstance(self.rope_theta, (int, float)):
-            raise ValueError("rope_theta must be a finite positive number")
-        if not math.isfinite(self.rope_theta) or self.rope_theta <= 0:
-            raise ValueError("rope_theta must be a finite positive number")
+
+        numeric_fields = {
+            "dropout": self.dropout,
+            "rms_norm_eps": self.rms_norm_eps,
+            "rope_theta": self.rope_theta,
+        }
+        for field_name, value in numeric_fields.items():
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"{field_name} must be a finite number")
+
         if not 0.0 <= self.dropout < 1.0:
             raise ValueError("dropout must be in [0, 1)")
         if self.rms_norm_eps <= 0:
             raise ValueError("rms_norm_eps must be positive")
+        if self.rope_theta <= 0:
+            raise ValueError("rope_theta must be a finite positive number")
         return self
 
 
