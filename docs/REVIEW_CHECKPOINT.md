@@ -971,4 +971,5 @@ The native runtime workflow explicitly passed the browser-local Mộc runtime re
 - Files reviewed in this batch: complete `js/ai/agents/comparison.js` and complete `tests/metadata-verification.test.mjs`; also reviewed `fortune.js` and `translation.js`.
 - Confirmed defect: the author/work comparison branch appended the two-character sequence `\\n` instead of a line break, so the rendered answer could visibly show a backslash and the letter n.
 - Repair: append an actual newline character and add a regression assertion that rejects the literal escape sequence.
-- Implementation and tests are committed directly to `main`; CI verification is pending.
+- Direct-to-main implementation commit: `f3882678a11a0fe7704093e43a3eb87a3f614f74`.
+- Final verification for that commit: Validate Data `47513055289` — success; Validate Văn Hiến native runtime `47513055295` — success; Deploy to GitHub Pages `47513055290` — success; Auto Update Manifests `47513055279` — success. The comparison formatting regression test passed.
