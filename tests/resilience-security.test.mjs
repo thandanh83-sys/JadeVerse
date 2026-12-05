@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { sanitizeHTML } from "../js/ai/html-sanitizer.js";
+import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { MemoryEngine } from "../js/ai/memory-engine.js";
 import { SmartInputParser } from "../js/ai/smart-input-parser.js";
 import { APP_DATA, STATE } from "../js/config.js";
@@ -253,4 +254,46 @@ test("independent search panels do not cancel one another's requests", async () 
     OutputAI.renderLoading = originalLoading;
     OutputAI.render = originalRender;
   }
+});
+
+
+test("praise agent rejects quotations that are absent from the source text", () => {
+  const result = KhucTanThuongAgent._validatePraise(
+    'Câu **"trích dẫn được bịa ra"** mở một hướng diễn giải.',
+    "Văn bản gốc chỉ có một câu hoàn toàn khác.",
+    "Văn bản gốc chỉ có một câu hoàn toàn khác."
+  );
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, "quote_not_in_source");
+});
+
+test("praise agent injects a core line only when it is verified in the source", () => {
+  const source = "Dòng thơ được trích dẫn nằm trong văn bản.";
+  const accepted = KhucTanThuongAgent._validatePraise(
+    "Ta tự hỏi câu thơ mở ra hướng suy ngẫm nào.",
+    source,
+    source
+  );
+  assert.equal(accepted.valid, true);
+  assert.equal(accepted.reason, "quote_injected");
+  assert.ok(accepted.commentary.includes(source));
+
+  const rejected = KhucTanThuongAgent._validatePraise(
+    "Ta tự hỏi câu thơ mở ra hướng suy ngẫm nào.",
+    "Nguồn này không có dòng thơ ấy.",
+    "Một dòng thơ không tồn tại trong nguồn."
+  );
+  assert.equal(rejected.valid, false);
+  assert.equal(rejected.reason, "missing_source_evidence");
+});
+
+test("praise agent recognizes source quotations after HTML entity escaping", () => {
+  const source = "Nắng & mưa dịu dàng trên phố.";
+  const result = KhucTanThuongAgent._validatePraise(
+    'Câu **"' + source.replace("&", "&amp;") + '"** gợi ra một liên tưởng.',
+    source,
+    source
+  );
+  assert.equal(result.valid, true);
+  assert.equal(result.reason, undefined);
 });
