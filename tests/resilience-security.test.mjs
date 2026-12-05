@@ -950,3 +950,53 @@ test("custom modal helpers fall back safely when dialog markup is incomplete", a
     else globalThis.window = previousWindow;
   }
 });
+
+
+test("full diagnosis counts AI pipeline failures instead of reporting a healthy system", async () => {
+  const names = ["window", "BroadcastChannel", "localStorage"];
+  const descriptors = new Map(names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+  const restore = name => {
+    const descriptor = descriptors.get(name);
+    if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+    else delete globalThis[name];
+  };
+
+  try {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      writable: true,
+      value: {}
+    });
+    Object.defineProperty(globalThis, "BroadcastChannel", {
+      configurable: true,
+      writable: true,
+      value: undefined
+    });
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      writable: true,
+      value: undefined
+    });
+
+    const { countDiagnosisErrors } = await import("../js/audit.js");
+    const baseline = {
+      staticResult: { missingFiles: [] },
+      networkResult: { errors: [] },
+      worksResult: { issues: [] },
+      authorsResult: { issues: [] }
+    };
+
+    assert.equal(countDiagnosisErrors(baseline), 0);
+    assert.equal(countDiagnosisErrors({
+      ...baseline,
+      aiResult: { results: [], failedCases: [{ question: "test" }] }
+    }), 1);
+    assert.equal(countDiagnosisErrors({
+      ...baseline,
+      aiResult: { failedCases: [{}, {}] },
+      worksResult: { issues: [{}] }
+    }), 3);
+  } finally {
+    for (const name of names) restore(name);
+  }
+});
