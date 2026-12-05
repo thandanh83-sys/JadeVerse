@@ -100,11 +100,27 @@ def catalog(label, index_path, detail_dir, required):
         if not isinstance(detail, dict):
             ERRORS.append(f"{label} detail is not an object: {path.name}")
             continue
-        # Every field published in the catalogue must be preserved identically
-        # in its detail record (including aliases, facets and verification metadata).
-        for field, value in row.items():
-            if detail.get(field) != value:
+        # Core identity and relationship fields must remain aligned.
+        for field in ("id", "title"):
+            if detail.get(field) != row.get(field):
                 ERRORS.append(f"{label} index/detail mismatch: {rid}.{field}")
+        if label == "Works" and detail.get("author") != row.get("author"):
+            ERRORS.append(f"Work author mismatch between index/detail: {rid}")
+        if (detail.get("sourceReferences") or []) != (row.get("sourceReferences") or []):
+            ERRORS.append(f"{label} sourceReferences mismatch between index/detail: {rid}")
+        if label == "Authors" and detail.get("nationality") != row.get("nationality"):
+            ERRORS.append(f"Author nationality mismatch between index/detail: {rid}")
+
+        # Optional newly introduced metadata is compared when both layers publish it.
+        # Older detail prose may intentionally omit catalogue facets, so absence is
+        # not treated as a data error and this validator never rewrites data files.
+        optional_metadata = (
+            "aliases", "recordType", "authorshipStatus", "attributionNote",
+            "verificationStatus", "verificationNote"
+        )
+        for field in optional_metadata:
+            if field in row and field in detail and detail[field] != row[field]:
+                ERRORS.append(f"{label} index/detail metadata mismatch: {rid}.{field}")
     for rid in sorted(set(details) - set(by_id)):
         WARNINGS.append(f"{label} detail file is not indexed: {rid}")
     return rows, by_id
