@@ -11,8 +11,8 @@
     <link rel="canonical" href="https://thandanh83-sys.github.io/van_hien/">
     
     <!-- Phiên bản phát hành thống nhất -->
-    <script>window.VD_APP_VERSION = '1.3.0';</script>
-    <meta name="app-version" content="1.3.0">
+    <script>window.VD_APP_VERSION = '1.3.1';</script>
+    <meta name="app-version" content="1.3.1">
 
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7fcf9">
@@ -57,7 +57,7 @@
     <link rel="stylesheet" href="css/reader.css?v=102">
 
     <!-- ============================================================
-         [v1.3.1] OVERRIDE: 2 nút CTA trang chủ
+         [v1.3.1] OVERRIDE: Trang chủ — nút CTA + Bói Thơ
          Đồng bộ màu trắng + hiệu ứng hover/active với .filter-btn
          (nút lọc ở trang Văn Hiến).
          Đặt SAU tất cả <link> để luôn thắng layouts.css.
@@ -66,7 +66,8 @@
         /* --- Trạng thái mặc định: nền trắng trong mờ, viền xanh nhạt --- */
         .btn-hero-primary,
         .btn-hero-secondary,
-        #btn-daily-poem {
+        #btn-daily-poem,
+        #draw-literary-fate-btn {
             background: rgba(255, 255, 255, 0.5) !important;
             border: 1px solid rgba(46, 139, 87, 0.2) !important;
             color: var(--text-main) !important;
@@ -99,7 +100,10 @@
         .btn-hero-secondary.active,
         #btn-daily-poem:hover,
         #btn-daily-poem:focus-visible,
-        #btn-daily-poem.active {
+        #btn-daily-poem.active,
+        #draw-literary-fate-btn:hover,
+        #draw-literary-fate-btn:focus-visible,
+        #draw-literary-fate-btn.active {
             background: rgba(139, 184, 168, 0.14) !important;
             border-color: var(--accent) !important;
             color: var(--accent-text) !important;
@@ -111,7 +115,8 @@
         /* --- Nhấn giữ: lún nhẹ cho có cảm giác --- */
         .btn-hero-primary:active,
         .btn-hero-secondary:active,
-        #btn-daily-poem:active {
+        #btn-daily-poem:active,
+        #draw-literary-fate-btn:active {
             transform: scale(0.97);
         }
 
@@ -127,6 +132,46 @@
             flex-shrink: 0;
             max-width: 22px;
             max-height: 22px;
+        }
+
+        /* ============================================================
+           FATE MODAL — Bảo hiểm CSS cho loading/result
+           (Nếu reader.css hoặc layouts.css đã có thì phần này trùng
+            giá trị, không xung đột.)
+           ============================================================ */
+        #fate-loading.hidden,
+        .hidden {
+            display: none !important;
+        }
+        #fate-result {
+            display: none;
+        }
+        #fate-result.show {
+            display: block;
+        }
+        /* Nút "Đọc toàn bộ tác phẩm" trong modal bói thơ */
+        #fate-goto-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--accent);
+            color: var(--accent-text);
+            border-radius: var(--radius-pill);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-silk);
+        }
+        #fate-goto-btn:hover {
+            background: rgba(139, 184, 168, 0.14);
+            color: var(--accent-text);
+            box-shadow: 0 4px 12px rgba(46, 139, 87, 0.10);
         }
     </style>
 </head>
@@ -221,6 +266,17 @@
             <div id="daily-quote-container">
                 <div class="quote-text" id="quote-text">Đang tải...</div>
                 <div class="quote-author" id="quote-author"></div>
+            </div>
+
+            <!-- Nút mở Bói Thơ -->
+            <div style="text-align: center; margin: 30px 0 20px;">
+                <button id="draw-literary-fate-btn"
+                        class="btn-hero-primary"
+                        type="button"
+                        onclick="window.randomPoem()"
+                        aria-label="Bói thơ hôm nay">
+                    🪷 Bói Thơ Hôm Nay
+                </button>
             </div>
         </section>
 
@@ -345,14 +401,28 @@
         </div>
     </dialog>
 
+    <!-- ============================================================
+         FATE MODAL (Bói Thơ) — Cấu trúc đầy đủ
+         Khớp chính xác với các getElementById() trong main.js:
+         #fate-badge, #fate-title, #fate-excerpt,
+         #fate-commentary, #fate-goto-btn
+         ============================================================ -->
     <div id="fate-modal-overlay">
         <div id="fate-modal">
             <button id="fate-close-btn" class="fate-close-btn" type="button" aria-label="Đóng">×</button>
+
             <div id="fate-loading">
                 <div class="spinner"></div>
                 <p style="margin-top: 15px; color: var(--text-muted); font-style: italic;">Đang kết nối tâm thức...</p>
             </div>
-            <div id="fate-result"></div>
+
+            <div id="fate-result">
+                <div id="fate-badge"></div>
+                <h2 id="fate-title"></h2>
+                <p id="fate-excerpt"></p>
+                <div id="fate-commentary"></div>
+                <button id="fate-goto-btn" type="button"></button>
+            </div>
         </div>
     </div>
 
