@@ -539,7 +539,7 @@ export const MasterAI = {
         if (canTrackRequest) requestVersions.set(container, requestId);
 
         // Natural-language questions use grounded RAG; plain title searches keep the catalogue route.
-        const useRag = RagEngine.isQuestion(text);
+        const useRag = typeof document !== 'undefined' && RagEngine.isQuestion(text);
         let ragView = null;
 
         if (container && useRag) {

@@ -101,7 +101,7 @@ export class RagEngine {
         const parsed = SmartInputParser.parse(text);
         if (parsed.isFactoid || parsed.isDeepQuery || parsed.intent !== 'search') return true;
         if (/[?？]/.test(text)) return true;
-        return /\b(ai|la gi|la ai|tai sao|vi sao|the nao|nhu the nao|ra sao|bao gio|o dau|bao nhieu|phan tich|cam nhan|so sanh|tom tat|noi dung|giai thich|gia tri|dac diem|y nghia|tac gia|the loai|diem giong|khac nhau|vi du)\b/.test(parsed.normalized);
+        return /\b(ai viet|tac gia cua|la gi|la ai|tai sao|vi sao|the nao|nhu the nao|ra sao|bao gio|o dau|bao nhieu|phan tich|cam nhan|so sanh|tom tat|noi dung|giai thich|gia tri|dac diem|y nghia|diem giong|khac nhau|vi du)\b/.test(parsed.normalized);
     }
 
     async retrieve(question) {

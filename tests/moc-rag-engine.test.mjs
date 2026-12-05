@@ -106,6 +106,8 @@ test("RAG preserves unverified authorship metadata in the evidence context", asy
 
 test("Only question-like inputs enter RAG; plain catalogue names stay on lookup route", () => {
   assert.equal(RagEngine.isQuestion("Sóng"), false);
+  assert.equal(RagEngine.isQuestion("Tìm tác giả"), false);
+  assert.equal(RagEngine.isQuestion("Tác giả của Truyện Kiều"), true);
   assert.equal(RagEngine.isQuestion("Phân tích bài thơ Sóng"), true);
   assert.equal(RagEngine.isQuestion("Ai là tác giả Truyện Kiều?"), true);
   assert.equal(RagEngine.isQuestion("Truyện Kiều có giá trị như thế nào"), true);
