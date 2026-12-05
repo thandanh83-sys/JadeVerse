@@ -455,6 +455,12 @@ export const OutputAI = {
      * @private
      */
     _resolveMetaSubText(m) {
+        if (m.authorshipStatus === 'unverified') {
+            return `Quy thuộc tác giả chưa xác minh: ${m.author || 'chưa rõ tác giả'}`;
+        }
+        if (m.recordType === 'collection') return 'Bản ghi nhóm chủ đề / tuyển tập';
+        if (m.verificationStatus === 'needs-source') return 'Thông tin đang chờ nguồn kiểm chứng';
+        if (m.verificationStatus === 'source-listed-unreviewed') return 'Nguồn đã liệt kê, chưa rà soát';
         if (m.author) return `Tác giả: ${m.author}`;
         if (m.era) return `Thời kỳ: ${m.era}`;
         if (m.nationality) return `Quốc tịch: ${m.nationality}`;
