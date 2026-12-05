@@ -44,7 +44,6 @@
 import { LiteraryEngine } from '../literary-engine.js';
 import { KhucTanThuongAgent } from './khuc-tan-thuong.js';
 import { GoiMoAgent }         from './goi-mo.js';
-import { normalizeRouteText } from '../../utils.js';
 
 // ==========================================================
 // PHẦN 1: HẰNG SỐ NỘI BỘ
@@ -97,7 +96,7 @@ export function analyzeWork(work = {}) {
     // -----------------------------------------------------------------
     // GUARD 1: work null/undefined
     // -----------------------------------------------------------------
-    if (!work || typeof work !== 'object') {
+    if (!work || typeof work !== 'object' || Array.isArray(work)) {
         return {
             themes: [],
             commentaryText: FALLBACK.noData,
@@ -105,6 +104,12 @@ export function analyzeWork(work = {}) {
             strength: 'Yếu'
         };
     }
+
+    // Normalize public metadata at the boundary. A malformed record must
+    // not leak objects/numbers into text analysis or violate the themes[] API.
+    const themes = (Array.isArray(work.the_loai) ? work.the_loai : [work.the_loai])
+        .filter(value => typeof value === 'string' && value.trim())
+        .map(value => value.trim());
 
     // -----------------------------------------------------------------
     // BƯỚC 1: Gom văn bản để phân tích
@@ -115,14 +120,14 @@ export function analyzeWork(work = {}) {
         work.desc,
         work.description,
         work.content
-    ].filter(Boolean).join('\n');
+    ].filter(value => typeof value === 'string' && value.trim()).join('\n');
 
     // -----------------------------------------------------------------
     // GUARD 2: Văn bản quá ngắn
     // -----------------------------------------------------------------
     if (!sourceText || sourceText.trim().length < 10) {
         return {
-            themes: work.the_loai || [],
+            themes,
             commentaryText: FALLBACK.noData,
             evidence: {},
             strength: 'Yếu'
@@ -161,10 +166,10 @@ export function analyzeWork(work = {}) {
     }
 
     // Đảm bảo praise/goiMo luôn có commentary
-    if (!praise || !praise.commentary) {
+    if (!praise || typeof praise.commentary !== 'string' || !praise.commentary.trim()) {
         praise = { commentary: FALLBACK.praise, isValid: false, evidence: {} };
     }
-    if (!goiMo || !goiMo.commentary) {
+    if (!goiMo || typeof goiMo.commentary !== 'string' || !goiMo.commentary.trim()) {
         goiMo = { commentary: FALLBACK.goiMo, isValid: false, evidence: {} };
     }
 
@@ -213,7 +218,7 @@ export function analyzeWork(work = {}) {
     // -----------------------------------------------------------------
     return {
         // ---- Thể loại ----
-        themes: work.the_loai || [],
+        themes,
 
         // ---- Báo cáo đa chiều ----
         commentaryText,
