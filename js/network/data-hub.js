@@ -134,8 +134,10 @@ const SourceManager = {
             // Caller-initiated cancellation is not an offline failure and must
             // propagate so the renderer can stop its stale accordion request.
             if (signal?.aborted) {
-                if (err && typeof err === 'object') err.name = 'AbortError';
-                throw err;
+                if (err && err.name === 'AbortError') throw err;
+                const abortError = new Error('The detail request was aborted.');
+                abortError.name = 'AbortError';
+                throw abortError;
             }
             console.warn(`[SOURCE] Không tải được "${id}". Dùng metadata tạm thời; lần sau sẽ thử lại.`, err?.message || err);
             return {
