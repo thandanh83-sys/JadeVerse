@@ -1,19 +1,23 @@
 {
   "id": "tuc-ngu-ve-thien-nhien",
-  "title": "Tục Ngữ Về Thiên Nhiên",
+  "title": "Tục ngữ về thiên nhiên (nhóm chủ đề)",
   "author": "Dân gian",
-  "desc": "Kho tàng tri thức về thời tiết, mùa màng, kinh nghiệm sống.",
+  "desc": "Nhóm câu tục ngữ dân gian ghi lại quan sát và kinh nghiệm về thời tiết, mùa màng; không phải một tác phẩm đơn lẻ.",
   "loai_hinh": "van-hoc-dan-gian",
   "the_loai": [
     "Tục ngữ"
   ],
   "era": "Không rõ",
   "script": "Truyền miệng",
-  "content": "<h4>I. Định nghĩa và đặc điểm</h4><p>Tục ngữ là những câu nói ngắn gọn, súc tích, có nhịp điệu, đúc kết kinh nghiệm sống, kinh nghiệm sản xuất của nhân dân lao động.</p><h4>II. Nội dung</h4><p>Tục ngữ về thiên nhiên phản ánh sự hiểu biết của người xưa về các hiện tượng tự nhiên như nắng, mưa, bão, thủy triều, và mối quan hệ giữa chúng với mùa màng, sản xuất nông nghiệp. Ví dụ: \"Mau sao thì nắng, vắng sao thì mưa\", \"Chuồn chuồn bay thấp thì mưa...\".</p><h4>III. Giá trị</h4><p>Đây là kho tàng tri thức quý báu, giúp người nông dân dự đoán thời tiết để chủ động trong sản xuất và sinh hoạt. Tục ngữ cũng thể hiện sự gắn bó mật thiết của con người với tự nhiên.</p>",
+  "content": "<h4>I. Phạm vi</h4><p>“Tục ngữ về thiên nhiên” là nhóm chủ đề trong kho tàng tục ngữ, gồm những câu đúc kết quan sát dân gian về thời tiết, mùa vụ và các hiện tượng tự nhiên; không phải tên một tác phẩm duy nhất.</p><h4>II. Giá trị và giới hạn</h4><p>Các câu tục ngữ phản ánh tri thức kinh nghiệm được tích lũy trong những điều kiện lịch sử và địa phương cụ thể. Chúng có giá trị văn hóa và lịch sử, nhưng không thay thế dự báo khí tượng hiện đại; độ đúng của từng kinh nghiệm cần được kiểm chứng riêng.</p>",
   "tags": [
     "nông thôn",
     "tôn giáo",
     "gia đình"
   ],
-  "recordType": "collection"
+  "recordType": "collection",
+  "sourceReferences": [
+    "https://vsl.ussh.vnu.edu.vn/vi/nghien-cuu-khoa-hoc/cong-trinh-bai-bao/du-bao-thoi-tiet-qua-ca-dao-tuc-ngu-cua-nguoi-viet-dong-bang-bac-bo-16197.html",
+    "https://jol.vn/index.php/ngonngu/vi/article/view/888?articlesBySimilarityPage=1"
+  ]
 }
