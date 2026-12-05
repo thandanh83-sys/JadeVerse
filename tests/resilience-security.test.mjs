@@ -5,6 +5,7 @@ import { sanitizeHTML } from "../js/ai/html-sanitizer.js";
 import { DictionaryDB } from "../js/network/dictionary-db.js";
 import { downloadAllOffline } from "../js/offline.js";
 import { EntityExtractor } from "../js/ai/nlp/entity-extractor.js";
+import { PoeticsAgent } from "../js/ai/agents/poetics.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
 import { DialogueEngine } from "../js/ai/dialogue-engine.js";
@@ -999,4 +1000,16 @@ test("full diagnosis counts AI pipeline failures instead of reporting a healthy 
   } finally {
     for (const name of names) restore(name);
   }
+});
+
+
+test("poetics special detector matches complete concepts, not common isolated words", () => {
+  const detect = PoeticsAgent.agentInfo.specialDetector;
+
+  assert.equal(detect("nguyen du co nhung tac pham nao"), null);
+  assert.equal(detect("y nghia cua trang"), "explain-symbol");
+  assert.equal(detect("bieu tuong con co"), "explain-symbol");
+  assert.equal(detect("dien tich tai ong that ma"), "explain-allusion");
+  assert.equal(detect("dinh nghia luc bat"), "define-term");
+  assert.equal(detect(null), null);
 });
