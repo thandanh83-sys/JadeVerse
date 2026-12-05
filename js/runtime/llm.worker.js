@@ -87,8 +87,6 @@ async function generate(id, instruction) {
     generating = true;
     let fullText = '';
     try {
-        // Character limits are not a reliable proxy for token count, especially
-        // for Vietnamese text. Reserve room for the chat template and answer.
         const [systemTokens, userTokens] = await Promise.all([
             engine.tokenize(SYSTEM_PROMPT, { parseSpecial: false }),
             engine.tokenize(String(instruction ?? ''), { parseSpecial: false })
@@ -131,6 +129,13 @@ async function generate(id, instruction) {
 self.addEventListener('message', (event) => {
     const message = event.data || {};
     const { id, type } = message;
+
+    // [CƠ CHẾ NGẦM] Lắng nghe nhịp tim từ Client để không bị trình duyệt ngủ đông
+    if (type === 'keep-alive') {
+        self.postMessage({ type: 'pong' });
+        return;
+    }
+
     const payload = message && typeof message.payload === 'object'
         && message.payload !== null && !Array.isArray(message.payload)
         ? message.payload
