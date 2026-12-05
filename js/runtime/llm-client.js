@@ -14,6 +14,7 @@ export class MocAI {
         this._nextId = 1;
         this._pending = new Map();
         this._initPromise = null;
+        this._generationQueue = Promise.resolve();
     }
 
     init(onProgress) {
@@ -86,11 +87,14 @@ export class MocAI {
             return Promise.reject(new TypeError('Yêu cầu của Mộc phải có nội dung và không vượt quá 12.000 ký tự.'));
         }
 
-        return this._request(
+        const run = () => this._request(
             'generate',
             { instruction: finalInstruction },
             { onToken }
         );
+        const task = this._generationQueue.then(run, run);
+        this._generationQueue = task.catch(() => undefined);
+        return task;
     }
 
     _request(type, payload, callbacks = {}) {
@@ -173,4 +177,16 @@ export class MocAI {
     terminate() {
         this.dispose();
     }
+}
+
+
+let sharedMocAI = null;
+
+/**
+ * Return the single lazy Mộc client shared by the website's RAG and poem UI.
+ * The Worker is still created only when init() is explicitly called.
+ */
+export function getSharedMocAI() {
+    if (!sharedMocAI) sharedMocAI = new MocAI();
+    return sharedMocAI;
 }
