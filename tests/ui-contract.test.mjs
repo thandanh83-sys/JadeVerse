@@ -115,17 +115,28 @@ test("the removed footer is absent from the page and its stylesheet", async () =
 });
 
 
-test("hero action buttons use the selected Colorxs jade and beige shades", async () => {
+test("hero action buttons share Văn Hiến's white jade-glass hover, focus and press states", async () => {
   const [html, css] = await Promise.all([
     read("../index.html"),
     read("../css/reader.css")
   ]);
   assert.match(html, /class="btn-hero-primary"[^>]*>Khám Phá Tuyệt Tác</);
   assert.match(html, /class="btn-hero-secondary" id="btn-daily-poem"/);
-  assert.match(css, /\.btn-hero-primary\s*\{[^}]*background:\s*#C0E8D5/i);
-  assert.match(css, /\.btn-hero-secondary\s*\{[^}]*background:\s*#F1E9D2/i);
-  assert.match(css, /\.btn-hero-primary:hover[\s\S]*?background-color:\s*#A0D6B4/i);
-  assert.match(css, /\.btn-hero-secondary:hover[\s\S]*?background-color:\s*#E3DAC9/i);
+
+  const sharedBase = css.match(/\.btn-hero-primary,\s*\.btn-hero-secondary\s*\{([^}]*)\}/);
+  assert.ok(sharedBase, "both homepage actions share one base style");
+  assert.match(sharedBase[1], /background:\s*rgba\(255,\s*255,\s*255,\s*0\.5\)/i);
+  assert.match(sharedBase[1], /border:\s*1px solid rgba\(46,\s*139,\s*87,\s*0\.2\)/i);
+  assert.match(sharedBase[1], /color:\s*var\(--text-main\)/);
+
+  const interactiveStates = css.match(/\.btn-hero-primary:hover,[\s\S]*?\.btn-hero-secondary:active\s*\{([^}]*)\}/);
+  assert.ok(interactiveStates, "hover, keyboard focus and pointer press share one state");
+  assert.match(interactiveStates[1], /background:\s*rgba\(139,\s*184,\s*168,\s*0\.14\)/i);
+  assert.match(interactiveStates[1], /border-color:\s*var\(--accent\)/);
+  assert.match(interactiveStates[1], /color:\s*var\(--accent-text\)/);
+  assert.match(interactiveStates[1], /box-shadow:\s*0 4px 12px rgba\(46,\s*139,\s*87,\s*0\.10\)/i);
+  assert.match(css, /\.btn-hero-primary:focus-visible[\s\S]*?outline:\s*2px solid var\(--accent\)/);
+  assert.doesNotMatch(css, /#C0E8D5|#A0D6B4|#F1E9D2|#E3DAC9/i);
 });
 
 
@@ -169,5 +180,10 @@ test("both hero buttons keep equal dimensions without losing either action", asy
   assert.match(html, /src="assets\/loading-spinner\.webp"/);
   assert.match(main, /getElementById\('btn-daily-poem'\)/);
   assert.match(main, /dailyPoemButton\?\.addEventListener\('click'/);
+  assert.match(main, /dailyPoemButton\.setAttribute\('aria-busy', 'true'\)/);
+  assert.match(main, /await dailyPoemRuntime\.init\(/);
   assert.match(main, /dailyPoemRuntime\.generate\(/);
+  assert.match(main, /quoteContainer\.textContent = generatedText\.trim\(\)/);
+  assert.match(main, /authorContainer\.textContent = 'Mộc · Sáng tác mới'/);
+  assert.match(main, /dailyPoemButton\.removeAttribute\('aria-busy'\)/);
 });

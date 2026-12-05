@@ -2,14 +2,14 @@
  * ==========================================================
  * NGỌC THANH - READER CSS (css/reader.css)
  * Vị trí: css/reader.css
- * Version: 5.0.1 (Pastel Mint & Sand Cache Refresh)
+ * Version: 5.0.2 (Jade Glass Hero Actions)
  * ==========================================================
  * CHỨC NĂNG:
  * - Trang chủ, Thẻ tác phẩm (Văn Hiến).
  * - Bách Khoa (Accordion, Tác giả/Tác phẩm liên quan).
  * - Thi Pháp Học (Tầng 4 AI).
  * - Fate Modal (Bói thơ).
- * - [NEW] Cặp nút Hero: Mint Ngọc (#DCFFF0) & Cát Nhạt (#FFF0DC)
+ * - Cặp nút Hero đồng bộ màu trắng và hiệu ứng Ngọc Thanh với bộ lọc Văn Hiến.
  * ==========================================================
  */
 
@@ -65,7 +65,7 @@
 /* BỐ CỤC NÚT TRÊN PC */
 .hero-actions { display: flex; flex-direction: row; align-items: center; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
 
-/* Base style chung cho cả 2 nút */
+/* Cặp nút Hero — dùng cùng màu và trạng thái tương tác với .filter-btn ở Văn Hiến. */
 .btn-hero-primary,
 .btn-hero-secondary {
     display: inline-flex;
@@ -77,62 +77,47 @@
     font-family: var(--font-body);
     font-size: 0.85rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     text-decoration: none;
     user-select: none;
     -webkit-user-select: none;
-    transition: all 0.3s var(--ease-silk);
-    border: 1px solid transparent;
     box-sizing: border-box;
     width: 300px;
     height: 58px;
     flex: 0 1 300px;
     padding: 0 18px;
     white-space: nowrap;
-}
-
-/* ---------------------------------------------------------------------
-   NÚT 1: KHÁM PHÁ TUYỆT TÁC (Aero Blue - #C0E8D5)
-   --------------------------------------------------------------------- */
-.btn-hero-primary {
-    background: #C0E8D5;
-    border-color: #8DD9CC;
-    color: #1a5232;
-    box-shadow: 0 4px 15px rgba(192, 232, 213, 0.4);
-}
-.btn-hero-primary:hover,
-.btn-hero-primary:focus-visible {
-    background-color: #A0D6B4;
-    border-color: #8DD9CC;
-    color: #112a20;
-    box-shadow: 0 8px 20px rgba(192, 232, 213, 0.6);
-    transform: translateY(-3px);
-}
-
-/* ---------------------------------------------------------------------
-   NÚT 2: MỘT BÀI THƠ CHO HÔM NAY (Parchment - #F1E9D2)
-   --------------------------------------------------------------------- */
-.btn-hero-secondary {
-    background: #F1E9D2;
-    border-color: #E3DAC9;
-    color: #1a5232;
-    box-shadow: 0 4px 15px rgba(241, 233, 210, 0.5);
-}
-.btn-hero-secondary:hover,
-.btn-hero-secondary:focus-visible {
-    background-color: #E3DAC9;
-    border-color: #D2B48C;
-    color: #112a20;
-    box-shadow: 0 8px 20px rgba(241, 233, 210, 0.7);
-    transform: translateY(-3px);
-}
-
-/* Trạng thái Active (Khi bấm) cho cả 2 nút */
-.btn-hero-primary:active,
-.btn-hero-secondary:active {
-    transform: scale(0.96);
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(46, 139, 87, 0.2);
+    color: var(--text-main);
     box-shadow: none;
+    transition: all 0.3s var(--ease-silk);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn-hero-primary:hover,
+.btn-hero-primary:focus-visible,
+.btn-hero-primary:active,
+.btn-hero-secondary:hover,
+.btn-hero-secondary:focus-visible,
+.btn-hero-secondary:active {
+    background: rgba(139, 184, 168, 0.14);
+    border-color: var(--accent);
+    color: var(--accent-text) !important;
+    box-shadow: 0 4px 12px rgba(46, 139, 87, 0.10);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.btn-hero-primary:focus-visible,
+.btn-hero-secondary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
 }
 
 /* Biểu tượng loading: giữ nguyên tỉ lệ, không tràn khỏi nút */
@@ -147,7 +132,8 @@
     transition: transform 0.6s ease;
 }
 .btn-hero-secondary:hover .daily-poem-spinner,
-.btn-hero-secondary:focus-visible .daily-poem-spinner {
+.btn-hero-secondary:focus-visible .daily-poem-spinner,
+.btn-hero-secondary:active .daily-poem-spinner {
     transform: rotate(180deg);
 }
 
