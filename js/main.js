@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — MAIN ENTRY POINT
  * Vị trí: js/main.js
- * Version: 7.2.0 (Silent Mộc & Splash Interaction)
+ * Version: 7.3.0 (Silent Mộc, Splash Interaction, Fate Layout Update)
  * ==========================================================
  */
 
@@ -515,7 +515,7 @@ function renderRandomQuote() {
 }
 
 // =====================================================================
-// 7. BÓI THƠ (FATE MODAL) — Silent Mộc Integration
+// 7. BÓI THƠ (FATE MODAL) — Silent Mộc Integration & Layout Update
 // =====================================================================
 async function randomPoem() {
     const validWorks = getRecommendationWorks(APP_DATA.WORKS_DATA)
@@ -573,11 +573,9 @@ async function randomPoem() {
     loadingEl?.classList.add('hidden');
     resultEl.classList.add('show');
 
-    // Cập nhật badge vận khí
+    // Ẩn badge cũ ở trên cùng (vì đã chuyển xuống dưới)
     if (badge) {
-        badge.textContent = `Vận khí: ${fortuneInfo.name || 'Bình hòa'}`;
-        badge.style.color = safeFortuneColor;
-        badge.style.borderColor = safeFortuneColor;
+        badge.style.display = 'none';
     }
 
     // Cập nhật tiêu đề
@@ -596,21 +594,33 @@ async function randomPoem() {
         excerptEl.textContent = `“${excerpt}”`;
     }
 
-    // Cập nhật phần bình luận (3 góc nhìn cũ + Mộc AI chạy ngầm)
+    // Cập nhật phần bình luận (Căn trái Lời bình, Căn phải Khí vận)
     if (commentaryEl) {
         const goiMoText = aiResult.goiMoCommentary || aiResult.criticCommentary || '';
 
         commentaryEl.innerHTML = `
-            <div style="margin-bottom:18px; color:var(--accent-text); font-style:italic; line-height:1.8;">
+            <div style="margin-bottom:18px; color:var(--accent-text); font-style:italic; line-height:1.8; text-align:center;">
                 ${sanitizeHTML(aiResult.bridgeText || '')}
             </div>
-            <div style="margin-bottom:18px; padding:15px; border-radius:10px; background:rgba(139,184,168,0.07);">
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; color:${safeFortuneColor}; text-transform:uppercase; font-size:0.8rem;">
-                    ${sparkleSvg(12, safeFortuneColor)} Lời bình
+            
+            <!-- KHỐI LỜI BÌNH (Căn trái) -->
+            <div style="margin-bottom:18px; padding:15px; border-radius:10px; background:rgba(139,184,168,0.07); text-align: left;">
+                
+                <!-- Header: Lời bình (Trái) - Khí vận (Phải) -->
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; border-bottom: 1px dashed rgba(139,184,168,0.2); padding-bottom: 10px;">
+                    <div style="font-weight:700; color:${safeFortuneColor}; text-transform:uppercase; font-size:0.85rem; display:flex; align-items:center; gap:6px;">
+                        ${sparkleSvg(12, safeFortuneColor)} Lời bình
+                    </div>
+                    <div style="font-size:0.75rem; font-weight:700; color:${safeFortuneColor}; border: 1px solid ${safeFortuneColor}; padding: 4px 10px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.6); text-transform: uppercase; white-space: nowrap;">
+                        Khí vận: ${fortuneInfo.name || 'Bình hòa'}
+                    </div>
                 </div>
-                <p style="margin:0; line-height:1.8;">${sanitizeHTML(aiResult.fortuneReflection || '')}</p>
+                
+                <p style="margin:0; line-height:1.8; color: var(--text-main); font-size: 0.95rem;">${sanitizeHTML(aiResult.fortuneReflection || '')}</p>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+            
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; text-align: left;">
+                <!-- Khúc Tán Thưởng -->
                 <div style="background: rgba(139, 184, 168, 0.05); padding: 12px 15px; border-radius: 8px; border-left: 3px solid var(--accent);">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
                         <div style="font-weight:700; color: var(--accent-text); text-transform:uppercase; font-size:0.75rem;">
@@ -620,6 +630,7 @@ async function randomPoem() {
                     </div>
                     <p style="margin:0; line-height:1.6; font-size:0.95rem;">${sanitizeHTML(aiResult.praiseCommentary || '')}</p>
                 </div>
+                <!-- Lời Gợi Mở -->
                 <div style="background: rgba(163, 107, 107, 0.05); padding: 12px 15px; border-radius: 8px; border-left: 3px solid #a36b6b;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
                         <div style="font-weight:700; color: #a36b6b; text-transform:uppercase; font-size:0.75rem;">
@@ -630,7 +641,9 @@ async function randomPoem() {
                     <p style="margin:0; line-height:1.6; font-size:0.95rem;">${sanitizeHTML(goiMoText)}</p>
                 </div>
             </div>
-            <div style="background:rgba(139,184,168,0.05); padding:15px; border-radius:8px; border-left:3px solid ${safeFortuneColor}; font-size:0.95rem; line-height:1.7;">
+            
+            <!-- Lời khuyên (Căn trái) -->
+            <div style="background:rgba(139,184,168,0.05); padding:15px; border-radius:8px; border-left:3px solid ${safeFortuneColor}; font-size:0.95rem; line-height:1.7; text-align: left;">
                 <div style="font-weight:700; color:var(--accent-text); margin-bottom:10px; text-transform:uppercase; font-size:0.8rem;">
                     ${sparkleSvg(12, 'var(--accent-text)')} Lời khuyên
                 </div>
@@ -638,7 +651,7 @@ async function randomPoem() {
             </div>
             
             <!-- KHỐI MỘC AI CHẠY NGẦM -->
-            <div id="fate-ai-advice" style="margin-top: 20px; padding: 15px; background: #ffffff; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(46,139,87,0.05);">
+            <div id="fate-ai-advice" style="margin-top: 20px; padding: 15px; background: #ffffff; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(46,139,87,0.05); text-align: left;">
                 <div style="font-weight: 700; color: var(--accent-text); margin-bottom: 8px; text-transform: uppercase; font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
                     ${sparkleSvg(12, 'var(--accent-text)')} Mộc Chiêm Nghiệm
                 </div>
@@ -847,7 +860,7 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.3.2')
+    navigator.serviceWorker.register('./sw.js?v=1.3.3')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }
