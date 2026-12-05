@@ -4,6 +4,15 @@ on:
   push:
     branches: ["main"]
     paths:
+      - "js/**"
+      - "tests/**"
+      - "runtime/**"
+      - "tools/**"
+      - "css/**"
+      - "assets/**"
+      - "sw.js"
+      - "index.html"
+      - "manifest.json"
       - "js/render.js"
       - "js/router.js"
       - "js/main.js"
@@ -42,6 +51,15 @@ on:
       - ".github/workflows/validate-runtime.yml"
   pull_request:
     paths:
+      - "js/**"
+      - "tests/**"
+      - "runtime/**"
+      - "tools/**"
+      - "css/**"
+      - "assets/**"
+      - "sw.js"
+      - "index.html"
+      - "manifest.json"
       - "js/render.js"
       - "js/router.js"
       - "js/main.js"
