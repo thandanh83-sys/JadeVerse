@@ -166,10 +166,10 @@ test("MasterAI does not render stale responses after a newer question", async ()
 
 test("MasterAI sanitizes every agent-generated section before composing report HTML", async () => {
   const master = await readFile(new URL("../js/ai/master.js", import.meta.url), "utf8");
-  assert.match(master, /import \\{ sanitizeHTML \\} from '\\.\\/html-sanitizer\\.js'/);
-  assert.match(master, /sanitizeHTML\\(\\(analysis && analysis\\.answer\\)/);
-  assert.match(master, /sanitizeHTML\\(\\(praise && praise\\.commentary\\)/);
-  assert.match(master, /sanitizeHTML\\(\\(goiMo && goiMo\\.commentary\\)/);
+  assert.ok(master.includes("import { sanitizeHTML } from './html-sanitizer.js';"));
+  assert.ok(master.includes("${sanitizeHTML((analysis && analysis.answer) || 'Cần thêm thời gian.')}"));
+  assert.ok(master.includes("${sanitizeHTML((praise && praise.commentary) || 'Cần thêm thời gian.')}"));
+  assert.ok(master.includes("${sanitizeHTML((goiMo && goiMo.commentary) || 'Cần thêm thời gian.')}"));
 });
 
 test("render helpers escape untrusted contemplative prompt content", () => {
