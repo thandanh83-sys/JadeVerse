@@ -90,6 +90,8 @@
   ],
   "assets": [
     "./assets/apple-touch-icon.png",
+    "./assets/favicon-16x16.png",
+    "./assets/favicon-32x32.png",
     "./assets/favicon.ico",
     "./assets/favicon.svg",
     "./assets/fonts/AlexBrush-Regular.woff2",
