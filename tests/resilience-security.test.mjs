@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { sanitizeHTML } from "../js/ai/html-sanitizer.js";
+import { DictionaryDB } from "../js/network/dictionary-db.js";
+import { downloadAllOffline } from "../js/offline.js";
 import { EntityExtractor } from "../js/ai/nlp/entity-extractor.js";
 import { KhucTanThuongAgent } from "../js/ai/agents/khuc-tan-thuong.js";
 import { countWeightedMatches, extractEntity } from "../js/ai/core.js";
@@ -792,5 +794,90 @@ test("entity extractor normalizes names and ignores malformed lookup records", (
   } finally {
     DataHub.resolveIdFromQuery = previousResolve;
     DataHub.getMetadata = previousMetadata;
+  }
+});
+
+
+test("dictionary database rejects malformed inputs and propagates IndexedDB transaction failures", async () => {
+  const previousInit = DictionaryDB.init;
+  try {
+    DictionaryDB.init = async () => ({
+      transaction() {
+        const tx = {
+          objectStore() {
+            return {
+              count() {
+                const request = {};
+                queueMicrotask(() => request.onerror?.({ target: { error: new Error("count failed") } }));
+                return request;
+              },
+              clear() {
+                queueMicrotask(() => tx.onabort?.({ target: { error: new Error("clear aborted") } }));
+                return {};
+              }
+            };
+          }
+        };
+        return tx;
+      }
+    });
+
+    assert.equal(await DictionaryDB.getExact("   "), null);
+    assert.deepEqual(await DictionaryDB.searchPartial("", 5), []);
+    assert.deepEqual(await DictionaryDB.searchPartial("van", 0), []);
+    await assert.rejects(DictionaryDB.importData(null), TypeError);
+    await assert.rejects(DictionaryDB.importData({ invalid: null }), TypeError);
+    await assert.rejects(DictionaryDB.count(), /count failed/);
+    await assert.rejects(DictionaryDB.clear(), /clear aborted/);
+  } finally {
+    DictionaryDB.init = previousInit;
+  }
+});
+
+test("offline download does not mark dictionary data current when IndexedDB import fails", async () => {
+  const names = ["fetch", "caches", "localStorage", "document", "navigator"];
+  const previousGlobals = new Map(names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+  const previousImport = DictionaryDB.importData;
+  let versionSaved = false;
+
+  const restoreGlobal = name => {
+    const descriptor = previousGlobals.get(name);
+    if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+    else delete globalThis[name];
+  };
+
+  try {
+    globalThis.fetch = async url => {
+      if (String(url).includes("data-version.json")) {
+        return new Response(JSON.stringify({
+          files: { "./data/tu-dien/han-viet.json": "dictionary-hash" }
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify({
+        hanViet: { "nhân sinh": { mean: "Cuộc đời." } }
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    };
+    globalThis.caches = {
+      open: async () => ({ put: async () => {} })
+    };
+    globalThis.localStorage = {
+      getItem: () => null,
+      setItem: () => { versionSaved = true; },
+      removeItem: () => {}
+    };
+    globalThis.document = { getElementById: () => null };
+    globalThis.navigator = {};
+    DictionaryDB.importData = async () => {
+      throw new Error("IndexedDB write failed");
+    };
+
+    const result = await downloadAllOffline();
+    assert.equal(result.success, false);
+    assert.equal(result.status, "failed");
+    assert.equal(result.failed, 1);
+    assert.equal(versionSaved, false);
+  } finally {
+    DictionaryDB.importData = previousImport;
+    for (const name of names) restoreGlobal(name);
   }
 });
