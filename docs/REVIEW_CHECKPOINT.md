@@ -1565,7 +1565,7 @@ Code commits:
 
 ### Kiểm tra
 
-- Validate Văn Hiến native runtime: **success** — https://github.com/github/actions/runs/47606510899
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606510899
   - JavaScript syntax: success.
   - Relative imports: success.
   - Toàn bộ test suite: **22 passed, 0 failed**.
