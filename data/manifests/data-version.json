@@ -1,6 +1,6 @@
 {
   "version": "1.2.7",
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-06",
   "hashAlgorithm": "git-blob-sha1",
   "description": "Git blob SHA-1 revision tokens for offline delta updates. Covers every non-AI file under data/ except this self-referential manifest.",
   "files": {
@@ -19,8 +19,8 @@
     "./data/manifests/node-the-loai.json": "b4146d5b66c79f0604d243d5bc1d916d3524cd16",
     "./data/manifests/node-tinh-hoa.json": "b3d17541e933eed3df7c2e37eaba86282b0e9527",
     "./data/manifests/node-triet-thuyet.json": "58e2e86cd5a26912bb02661dc51bac8ab45044d2",
-    "./data/manifests/static-assets.json": "700c1e45484f83639b0ae29e4bb4e23f075c4bc6",
-    "./data/manifests/system-map.json": "7ec2a2f4ea0d4071bc8d0f74f043cd9b0cc581d7",
+    "./data/manifests/static-assets.json": "b4bb5a38e4cc97cf77ce19f7f2acd3a1290f5dc7",
+    "./data/manifests/system-map.json": "e89f32d8ea34ad29c16c84b4c6369bd3b1818ee6",
     "./data/tac-gia/tac-gia-aesop.json": "99ac2fd8c739b7190be7834b77f324b66709f90f",
     "./data/tac-gia/tac-gia-albert-camus.json": "118562c78a3d348d970658efa317b2dd7786b459",
     "./data/tac-gia/tac-gia-alexander-pushkin.json": "f98aba181f505fb13003a566dbb6dd6bc9a1d14d",
