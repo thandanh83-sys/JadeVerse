@@ -130,3 +130,86 @@ test('Registry methods exist for all newly routed tasks', () => {
         assert.equal(typeof AgentMap[agentKey]?.[methodName], 'function');
     }
 });
+
+test('MasterAI starts all three perspective agents concurrently and keeps per-agent fallbacks', async () => {
+    const work = {
+        id: 'test-work-concurrency',
+        title: 'Tác phẩm kiểm thử',
+        author: 'Tác giả kiểm thử',
+        desc: 'Nội dung mô tả để kiểm tra pipeline.',
+        recordType: 'work',
+        authorshipStatus: 'verified',
+        cam_xuc: []
+    };
+
+    const createDeferred = () => {
+        let resolve;
+        let reject;
+        const promise = new Promise((res, rej) => {
+            resolve = res;
+            reject = rej;
+        });
+        return { promise, resolve, reject };
+    };
+
+    const pending = {
+        analysis: createDeferred(),
+        praise: createDeferred(),
+        goiMo: createDeferred()
+    };
+    const started = [];
+    const replacements = [
+        [AgentMap.literature, 'getWorkInfo', async () => ({
+            ok: true,
+            record: work,
+            detail: { content: 'Nội dung đầy đủ dùng trong kiểm thử.' }
+        })],
+        [AgentMap.analysis, 'analyze', () => {
+            started.push('analysis');
+            return pending.analysis.promise;
+        }],
+        [AgentMap['khuc-tan-thuong'], 'analyze', () => {
+            started.push('praise');
+            return pending.praise.promise;
+        }],
+        [AgentMap['goi-mo'], 'analyze', () => {
+            started.push('goiMo');
+            return pending.goiMo.promise;
+        }]
+    ];
+    const originals = replacements.map(([agent, method]) => [agent, method, agent[method]]);
+    let resultPromise;
+
+    try {
+        for (const [agent, method, implementation] of replacements) {
+            assert.ok(agent, 'All pipeline agents must be registered');
+            agent[method] = implementation;
+        }
+
+        resultPromise = MasterAI.dispatch('Phân tích Truyện Kiều');
+        await new Promise(resolve => setImmediate(resolve));
+
+        const allStartedBeforeCompletion = ['analysis', 'praise', 'goiMo']
+            .every(name => started.includes(name));
+
+        // Một Agent lỗi không được làm mất kết quả của hai Agent còn lại.
+        pending.analysis.reject(new Error('analysis test failure'));
+        pending.praise.resolve({ commentary: 'Khúc tán thưởng kiểm thử.' });
+        pending.goiMo.resolve({ commentary: 'Gợi mở kiểm thử.' });
+
+        const result = await resultPromise;
+        assert.equal(allStartedBeforeCompletion, true, 'All three agents should start before any one is resolved');
+        assert.match(result.answer, /Cần thêm thời gian để phân tích cấu trúc bài thơ/);
+        assert.match(result.answer, /Khúc tán thưởng kiểm thử/);
+        assert.match(result.answer, /Gợi mở kiểm thử/);
+    } finally {
+        // Tránh để pipeline treo nếu một assertion xảy ra trước lúc giải phóng deferred promises.
+        pending.analysis.resolve({ answer: 'Analysis fallback cleanup.' });
+        pending.praise.resolve({ commentary: 'Praise cleanup.' });
+        pending.goiMo.resolve({ commentary: 'GoiMo cleanup.' });
+        for (const [agent, method, original] of originals) {
+            agent[method] = original;
+        }
+        if (resultPromise) await resultPromise.catch(() => {});
+    }
+});

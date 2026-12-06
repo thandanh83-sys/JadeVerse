@@ -203,33 +203,25 @@ async function runMultiPerspectivePipeline(parsedInput) {
     // -----------------------------------------------------------------
     // 4.3. Gọi 3 agents song song (với fallback graceful)
     // -----------------------------------------------------------------
-    let analysis = null;
-    let praise = null;
-    let goiMo = null;
+    const [analysis, praise, goiMo] = await Promise.all([
+        // AnalysisAgent
+        AgentMap['analysis'].analyze(work).catch(err => {
+            console.warn('[PIPELINE] AnalysisAgent lỗi:', err);
+            return { answer: 'Cần thêm thời gian để phân tích cấu trúc bài thơ.' };
+        }),
 
-    // AnalysisAgent
-    try {
-        analysis = await AgentMap['analysis'].analyze(work);
-    } catch (err) {
-        console.warn('[PIPELINE] AnalysisAgent lỗi:', err);
-        analysis = { answer: 'Cần thêm thời gian để phân tích cấu trúc bài thơ.' };
-    }
+        // KhucTanThuongAgent (thay PraiserAgent)
+        AgentMap['khuc-tan-thuong'].analyze(fullText, work.title).catch(err => {
+            console.warn('[PIPELINE] KhucTanThuongAgent lỗi:', err);
+            return { commentary: 'Cần thêm thời gian để cảm nhận vẻ đẹp của bài thơ.' };
+        }),
 
-    // KhucTanThuongAgent (thay PraiserAgent)
-    try {
-        praise = await AgentMap['khuc-tan-thuong'].analyze(fullText, work.title);
-    } catch (err) {
-        console.warn('[PIPELINE] KhucTanThuongAgent lỗi:', err);
-        praise = { commentary: 'Cần thêm thời gian để cảm nhận vẻ đẹp của bài thơ.' };
-    }
-
-    // GoiMoAgent (thay CriticAgent)
-    try {
-        goiMo = await AgentMap['goi-mo'].analyze(fullText, work.title);
-    } catch (err) {
-        console.warn('[PIPELINE] GoiMoAgent lỗi:', err);
-        goiMo = { commentary: 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.' };
-    }
+        // GoiMoAgent (thay CriticAgent)
+        AgentMap['goi-mo'].analyze(fullText, work.title).catch(err => {
+            console.warn('[PIPELINE] GoiMoAgent lỗi:', err);
+            return { commentary: 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.' };
+        })
+    ]);
 
     // -----------------------------------------------------------------
     // 4.4. Liên kết cảm xúc (nếu có)
