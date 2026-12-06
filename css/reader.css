@@ -389,14 +389,12 @@
 #fate-title .fate-work-title {
     display: block;
     margin: 1px 0 4px;
-    color: var(--accent-text);
+    color: var(--accent);
     font-family: var(--font-calligraphy);
     font-size: clamp(2.4rem, 5vw, 3rem);
-    font-weight: 600;
-    letter-spacing: 0.015em;
+    font-weight: 400;
+    letter-spacing: 0;
     line-height: 1.18;
-    text-shadow: 0 1px 0 rgba(17, 42, 32, 0.16);
-    -webkit-text-stroke: 0.25px currentColor;
 }
 
 /* Trích đoạn tác phẩm */
