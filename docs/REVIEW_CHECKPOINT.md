@@ -1871,3 +1871,53 @@ Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay �
   - `js/main.js` và `sw.js` dùng cache version `v1.4.5`.
 
 Không sửa `data/`; không tạo branch hoặc Pull Request. Code được commit trực tiếp trên `main`.
+
+
+## Batch 44 — Tạo khoảng cách giữa bộ lọc và nội dung Bách Khoa (2026-12-06)
+
+### Yêu cầu
+
+- Khắc phục tình trạng các nút lọc Bách Khoa dính sát vào thẻ nội dung đầu tiên.
+- Chỉ điều chỉnh khoảng cách của Bách Khoa, không làm thay đổi bố cục Văn Hiến.
+
+### Nguyên nhân
+
+- `#encyclopedia-filter-bar` và `.encyclopedia-filter-wrap` là cùng một phần tử.
+- Quy tắc ID `#encyclopedia-filter-bar { margin: 0; }` có độ ưu tiên CSS cao hơn `margin-bottom: 20px` ở quy tắc class, vì vậy khoảng cách dưới của hàng nút bị đặt về 0.
+
+### Thay đổi
+
+1. `css/reader.css`
+   - Chuyển margin của `#encyclopedia-filter-bar` thành `0 0 24px`, tạo khoảng cách 24px rõ ràng giữa hàng lọc và danh sách accordion.
+   - Bỏ `margin-bottom` trùng lặp trong `.encyclopedia-filter-wrap`; giữ nguyên căn giữa, cách nút và các thuộc tính bố cục khác.
+   - Không thay đổi `.filter-bar` hoặc `.heritage-grid` của Văn Hiến.
+
+2. `index.html`, `js/main.js`, `sw.js`
+   - Cập nhật cache stylesheet thành `reader.css?v=105`.
+   - Đồng bộ Service Worker registration và cache version thành `v1.4.6`.
+
+3. Kiểm thử
+   - Bổ sung assertion trong `tests/pagination-config.test.mjs` xác nhận quy tắc ID có `margin: 0 0 24px`.
+   - Đồng bộ version trong `tests/record-metadata-ui.test.mjs` và `tests/navigation-ui.test.mjs`.
+
+### Code commits
+
+- `34298840477fb5e9f128532bb843bdbdfa1cb8b6` — Add clear spacing below Bách Khoa filters.
+- `8513747773d95a8f7d7ecb569ff5181508626b1d` — Refresh reader stylesheet cache for Bách Khoa spacing.
+- `2dc4a1fe0d06b9cf9b99d6394112173fe90c9154` — Refresh Service Worker URL for Bách Khoa spacing.
+- `14415a84ee71be60595610237155a5c8f22d19a9` — Bump static cache for Bách Khoa spacing.
+- `18494da0b660e049c7f423278e5bbfbfd64fbe37` — Test spacing below Bách Khoa filters.
+- `de281fdc958f0e3c1cc4471fc8c791d3b905c54f` — Align reader UI test cache version.
+- `39822ca8bbd5f44b0dfe71ea302f34d2c6b8e683` — Align navigation test cache version.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609872800
+  - JavaScript syntax và relative imports: success.
+  - JavaScript regression tests: **32 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609872741
+- Deploy to GitHub Pages: run https://github.com/thandanh83-sys/van_hien/actions/runs/47609872833 đang pending tại thời điểm cập nhật checkpoint; chờ xác nhận run của commit checkpoint.
+- Fetch từ `main` xác nhận selector ID đã có margin-bottom 24px; test hồi quy xác nhận quy tắc này. Không thay đổi stylesheet hay cấu trúc danh mục Văn Hiến.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
