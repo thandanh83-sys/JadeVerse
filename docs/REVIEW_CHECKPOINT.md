@@ -1816,3 +1816,58 @@ Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay �
 - Fetch lại từ `main` xác nhận tiêu đề, thứ tự nút, CSS căn giữa, cập nhật active filter và cache version `v1.4.4`.
 
 Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 43 — Gỡ thẻ metadata và nguồn tham khảo khỏi phần chi tiết (2026-12-06)
+
+### Yêu cầu
+
+- Gỡ các khung thông tin phụ xuất hiện ở cuối nội dung chi tiết tác giả/tác phẩm như trong ảnh người dùng gửi.
+- Không hiển thị các trường metadata như thời đại, quốc tịch, phong cách, chủ đề, tác giả, hình thức, thể loại, chữ viết, sắc thái và khối “Nguồn tham khảo”.
+- Giữ nguyên văn xuôi nội dung chính và liên kết điều hướng tác giả/tác phẩm liên quan.
+
+### Thay đổi
+
+1. `js/render.js`
+   - Xóa `renderRecordMetadata()`, nơi ghép các trường metadata và danh sách URL nguồn tham khảo thành thẻ phụ.
+   - Gỡ lời gọi thêm thẻ metadata khỏi `ensureAccordionContent()`.
+   - Giữ nguyên nội dung chi tiết được định dạng/làm sạch HTML và giữ `appendRelatedSection()` để các liên kết tác giả/tác phẩm liên quan không bị mất.
+
+2. `css/reader.css`
+   - Xóa các quy tắc `.record-metadata`, `.record-meta-grid`, `.record-meta-item` và phần trình bày danh sách nguồn tham khảo.
+   - Không thay đổi CSS nội dung văn xuôi hoặc các thẻ liên quan.
+
+3. `index.html`, `js/main.js`, `sw.js`
+   - Làm mới cache key `reader.css?v=104`.
+   - Đồng bộ URL Service Worker và cache version lên `v1.4.5`.
+
+4. Kiểm thử
+   - Tạo `tests/record-metadata-ui.test.mjs` để xác nhận renderer và CSS không còn sinh thẻ metadata/nguồn tham khảo, nội dung chi tiết và điều hướng liên quan vẫn còn, cache assets đồng bộ.
+   - Cập nhật kiểm thử cache Service Worker trong `tests/pagination-config.test.mjs` và `tests/navigation-ui.test.mjs`.
+
+### Code commits
+
+- `e22c8b1ad6a09c0b9c7d4592b0fdefa1f010b248` — Remove expanded-record metadata and source panels.
+- `6ef1e20afaf0ddc9981230cbc23b081c26d145f2` — Remove styling for removed record metadata panels.
+- `35721a0f95c2eeeeb22f4aa79cdbcf3e7be4516f` — Refresh reader stylesheet cache for metadata panel removal.
+- `b664a0d20efac2e49e046634eeb09ef81e2f597f` — Refresh Service Worker registration for reader cleanup.
+- `4948b9fc2dabf7c3bba28fe19605e90b96f70658` — Bump static cache for reader metadata panel removal.
+- `dfd183d68e76ac655b0c23c4b978e7a3bdf7b969` — Update pagination test Service Worker cache version.
+- `80cd2ddee00f0334e075439e454151c2b6604ee2` — Update navigation test Service Worker cache version.
+- `9ca209343cf08c14f615807897acb5c4ce4a07b4` — Add regression tests for hidden record metadata panels.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609424513
+  - JavaScript syntax và relative imports: success.
+  - JavaScript regression tests: **32 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609424874
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609424518
+- Fetch lại các tệp từ `gh-pages` xác nhận:
+  - `js/render.js` không còn renderer metadata/nguồn tham khảo, vẫn gọi `appendRelatedSection()`.
+  - `css/reader.css` không còn CSS `record-metadata`.
+  - `index.html` dùng `reader.css?v=104`.
+  - `js/main.js` và `sw.js` dùng cache version `v1.4.5`.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Code được commit trực tiếp trên `main`.
