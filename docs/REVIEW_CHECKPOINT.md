@@ -1643,3 +1643,52 @@ Code commits:
 - Kiểm tra ở đây gồm mã nguồn, test hồi quy và SHA của bản deploy; chưa chạy thao tác UI thực tế bằng trình duyệt headless.
 
 Tất cả code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request. Không sửa `data/`.
+
+
+## Batch 40 — Văn Hiến hiển thị 6 tác phẩm mỗi trang (2026-12-06)
+
+### Yêu cầu
+
+- Tăng số tác phẩm hiển thị trong mỗi trang của mục Văn Hiến từ 5 lên 6.
+- Không thay đổi số mục mỗi trang của Đại Bách Khoa và các luồng định tuyến sâu của mục này.
+
+### Thay đổi
+
+1. `js/config.js`
+   - Đặt `ITEMS_PER_PAGE = 6` cho Văn Hiến.
+   - Tách độc lập `ENCY_ITEMS_PER_PAGE = 5` cho Đại Bách Khoa, không còn alias sang `ITEMS_PER_PAGE`.
+   - `js/render.js` đã dùng `ITEMS_PER_PAGE` cho số trang và phép cắt danh sách của Văn Hiến; các phép render Bách Khoa tiếp tục dùng `ENCY_ITEMS_PER_PAGE`.
+   - `js/router.js` vẫn tính trang của mục Bách Khoa bằng `ENCY_ITEMS_PER_PAGE`, tránh sai trang khi mở liên kết sâu.
+
+2. `js/main.js` và `sw.js`
+   - Tăng URL đăng ký Service Worker và `CACHE_VERSION` từ `v1.4.1` lên `v1.4.2` để làm mới cache của cấu hình mới.
+
+3. `tests/pagination-config.test.mjs`
+   - Kiểm tra Văn Hiến bằng 6 và Đại Bách Khoa bằng 5.
+   - Kiểm tra các phép tính totalPages/slice trong `render.js` đang dùng đúng hằng số từng khu vực.
+   - Kiểm tra router dùng hằng số Bách Khoa và phiên bản Service Worker được đồng bộ.
+
+4. `tests/navigation-ui.test.mjs`
+   - Cập nhật assertion cache Service Worker từ v1.4.1 lên v1.4.2 sau khi CI phát hiện test hồi quy cũ còn cố định phiên bản trước.
+
+### Code commits
+
+- `27043a90888838b787e760d590d3d340421777a8` — Set Văn Hiến pagination to six works per page.
+- `d010570de37bb893acb369e4379b9d536c25832b` — Refresh service worker registration for pagination update.
+- `b5e281db6ec5e5f388a728deab048ccb4b88a407` — Bump cache for six-work pagination update.
+- `cb2e34f3b5acdc7061eb0e1792097e62127559dd` — Add pagination size regression tests.
+- `0b4a0d7e4d0e01873a8ac276eb5d5db56563dcc5` — Update navigation test for current service worker version.
+
+### Kiểm tra cuối cùng trên code commit
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608140676
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - All JavaScript regression tests: **27 passed, 0 failed**.
+  - Hai test mới trong `pagination-config.test.mjs`: success.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608140674
+- Deploy to GitHub Pages: run `47608140701` được GitHub ghi nhận ở trạng thái **pending** tại lúc cập nhật checkpoint; chưa dùng trạng thái này làm bằng chứng deploy hoàn tất.
+- Không sửa `data/`; không tạo branch hoặc Pull Request.
+
+Mong đợi giao diện sau triển khai: Văn Hiến có tối đa 6 thẻ tác phẩm trên mỗi trang (trang cuối có thể ít hơn); Đại Bách Khoa tiếp tục có 5 mục mỗi trang.
