@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const readRepoFile = relativePath =>
+    readFileSync(new URL(relativePath, import.meta.url), 'utf8');
+
+test('expanded author and work details omit the metadata and source-reference panel', () => {
+    const render = readRepoFile('../js/render.js');
+    const css = readRepoFile('../css/reader.css');
+
+    assert.doesNotMatch(render, /renderRecordMetadata|record-metadata|record-meta-|Nguồn tham khảo/);
+    assert.doesNotMatch(css, /record-metadata|record-meta-/);
+});
+
+test('expanded details retain their main prose and related author/work navigation', () => {
+    const render = readRepoFile('../js/render.js');
+
+    assert.match(render, /sanitizeHTML\(formatContent\(String\(data\.content\)\)\)/);
+    assert.match(render, /appendRelatedSection\(contentDiv, item, group, data\)/);
+    assert.match(render, /contentDiv\.dataset\.contentLoaded = 'true'/);
+});
+
+test('reader and Service Worker assets use refreshed cache versions', () => {
+    const html = readRepoFile('../index.html');
+    const main = readRepoFile('../js/main.js');
+    const worker = readRepoFile('../sw.js');
+
+    assert.match(html, /href="css\/reader\.css\?v=104"/);
+    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.4\.5'\)/);
+    assert.match(worker, /const CACHE_VERSION = 'v1\.4\.5'/);
+});
