@@ -25,7 +25,7 @@ const TEMPLATES = [
             const data = record?.data;
             if (!data || !record.id) return null;
             return {
-                answer: \`${data.title} là ${data.nationality || 'một danh nhân'}${data.era ? \`, sống ở ${data.era}\` : ''}. ${data.bio || data.description || ''}\`,
+                answer: `${data.title} là ${data.nationality || 'một danh nhân'}${data.era ? `, sống ở ${data.era}` : ''}. ${data.bio || data.description || ''}`,
                 meta: [record]
             };
         }
@@ -37,7 +37,7 @@ const TEMPLATES = [
             if (!works?.length) return null;
             const selected = works.slice(0, 10);
             return {
-                answer: \`Tác phẩm của ${m[1].trim()}:\n\n${selected.map(w => \`• ${w.title}\`).join('\n')}\`,
+                answer: `Tác phẩm của ${m[1].trim()}:\n\n${selected.map(w => `• ${w.title}`).join('\n')}`,
                 meta: selected
             };
         }
@@ -53,18 +53,18 @@ const TEMPLATES = [
             const genres = Array.isArray(data.the_loai) ? data.the_loai : (data.the_loai ? [data.the_loai] : []);
             if (!genres.length) return null;
             return {
-                answer: \`${data.title} thuộc thể loại: ${genres.join(', ')}.\`,
+                answer: `${data.title} thuộc thể loại: ${genres.join(', ')}.`,
                 meta: [record]
             };
         }
     },
     {
         pattern: /^(xin chào|xin chao|chào|chao|hello|hi)\b.*$/i,
-        handler: async () => \`Chào Bạn! Ta là Mộc, sẵn sàng cùng Bạn chiêm nghiệm văn chương. Bạn muốn hỏi gì hôm nay?\`
+        handler: async () => `Chào Bạn! Ta là Mộc, sẵn sàng cùng Bạn chiêm nghiệm văn chương. Bạn muốn hỏi gì hôm nay?`
     },
     {
         pattern: /^(cảm ơn|cam on|thank)\b.*$/i,
-        handler: async () => \`Không có gì, Bạn. Đạo văn chương là đạo của sự đồng hành.\`
+        handler: async () => `Không có gì, Bạn. Đạo văn chương là đạo của sự đồng hành.`
     }
 ];
 
