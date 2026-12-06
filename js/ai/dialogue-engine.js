@@ -25,7 +25,13 @@ export const DialogueEngine = {
      */
     generateIntro(source, hasContext) {
         if (hasContext) {
-            return `Nhắc lại chuyện cũ, ${Identity.pronouns.self} lại nhớ...`;
+            const contextIntros = [
+                `Nối dài mạch đàm đạo, ${Identity.pronouns.self} xin cùng ${Identity.pronouns.user} đi sâu hơn vào khía cạnh này:`,
+                `Tiếp nối dòng suy tưởng vừa mở ra, mời ${Identity.pronouns.user} cùng ${Identity.pronouns.self} chiêm nghiệm tiếp:`,
+                `Từ câu chuyện vừa đàm đạo, ${Identity.pronouns.self} lại thấy hé mở một tầng ý nghĩa đáng suy ngẫm:`,
+                `Nhắc lại mạch văn vừa bàn, ${Identity.pronouns.self} xin góp thêm góc nhìn:`
+            ];
+            return contextIntros[Math.floor(Math.random() * contextIntros.length)];
         }
 
         const intros = {
