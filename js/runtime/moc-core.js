@@ -303,7 +303,23 @@ export class NativeMocCore {
                 memoryData: context.memoryData
             });
 
-        const clarificationRequired = inputUnderstanding.route === 'Clarification';
+        const validInputRecords = Array.isArray(records)
+            ? records.filter(record => record && typeof record.id === 'string' && record.id.trim() && typeof record.title === 'string' && record.title.trim())
+            : [];
+        const uniqueInputRecordIds = [...new Set(validInputRecords.map(record => record.id))];
+        const hasExplicitEntityContext = Boolean(
+            context.targetEntity?.id || inputUnderstanding.reference?.resolved
+        );
+        // A single retrieved record can resolve a missing singular referent;
+        // it must not override genuinely competing entities or explicit ambiguity.
+        const canResolveFromSingleEvidence = uniqueInputRecordIds.length === 1
+            && !(inputUnderstanding.ambiguity?.competingEntities || []).length
+            && !(inputUnderstanding.ambiguity?.reasons || []).some(reason =>
+                ['keyword-soup-multiple-entities', 'ambiguous-shorthand-token', 'self-aborted-utterance'].includes(reason)
+            );
+        const clarificationRequired = inputUnderstanding.route === 'Clarification'
+            && !hasExplicitEntityContext
+            && !canResolveFromSingleEvidence;
         if (clarificationRequired) {
             const candidates = inputUnderstanding.ambiguity?.competingEntities || [];
             const hasShorthandAmbiguity = (inputUnderstanding.ambiguity?.reasons || [])
@@ -342,9 +358,14 @@ export class NativeMocCore {
         const resolvedEntity = inputUnderstanding.reference?.resolved
             ? inputUnderstanding.reference.primaryEntity
             : null;
+        const singleEvidenceEntity = canResolveFromSingleEvidence
+            ? validInputRecords.find(record => uniqueInputRecordIds.includes(record.id))
+            : null;
         const languageContext = {
             ...context,
-            targetEntity: resolvedEntity || context.targetEntity || null,
+            targetEntity: resolvedEntity || context.targetEntity || (singleEvidenceEntity
+                ? { id: singleEvidenceEntity.id, name: singleEvidenceEntity.title }
+                : null),
             conversationContext: inputUnderstanding.dialogueState?.hasHistory || Boolean(context.conversationContext)
         };
         const language = LanguageEngine.understand(effectiveQuestion, languageContext);
