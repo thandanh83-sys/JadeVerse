@@ -59,9 +59,9 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
     }
 
     assert.match(html, /id="mobile-menu-btn"[^>]*aria-controls="navMenu"[^>]*aria-expanded="false"/);
-    assert.match(html, /src="js\/main\.js\?v=navigation-fix-1"/);
+    assert.match(html, /src="js\/main\.js\?v=agent-routing-1"/);
     assert.match(html, /href="css\/layouts\.css\?v=navigation-fix-1"/);
     assert.match(main, /window\.switchView\s*=\s*switchView/);
     assert.match(main, /window\.randomPoem\s*=\s*randomPoem/);
-    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.0'\)/);
+    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.1'\)/);
 });
