@@ -1692,3 +1692,72 @@ Tất cả code được commit trực tiếp trên `main`; không tạo branch 
 - Không sửa `data/`; không tạo branch hoặc Pull Request.
 
 Mong đợi giao diện sau triển khai: Văn Hiến có tối đa 6 thẻ tác phẩm trên mỗi trang (trang cuối có thể ít hơn); Đại Bách Khoa tiếp tục có 5 mục mỗi trang.
+
+
+## Batch 41 — Đại Bách Khoa 10 mục mỗi trang và loại bỏ hai dòng thống kê (2026-12-06)
+
+### Yêu cầu
+
+- Đại Bách Khoa: đổi số mục mỗi trang từ 5 lên 10.
+- Văn Hiến tiếp tục giữ 6 tác phẩm mỗi trang.
+- Gỡ hẳn các dòng “Tổng số ... mục” ở Đại Bách Khoa và “Tìm thấy ... tác phẩm” ở Văn Hiến; không để nội dung này xuất hiện sau khi tải dữ liệu hoặc tìm kiếm.
+
+### Thay đổi
+
+1. `js/config.js`
+   - Giữ `ITEMS_PER_PAGE = 6` cho Văn Hiến.
+   - Đặt `ENCY_ITEMS_PER_PAGE = 10` độc lập cho Đại Bách Khoa.
+   - Các phép tính số trang, cắt danh sách và định tuyến sâu Bách Khoa tiếp tục dùng `ENCY_ITEMS_PER_PAGE`.
+
+2. `index.html`
+   - Xóa `#heritage-count` — dòng “Tìm thấy ... tác phẩm”.
+   - Xóa `#encyclopedia-count` — dòng “Tổng số ... mục”.
+
+3. `js/render.js`
+   - Xóa các đoạn cập nhật số tác phẩm của Văn Hiến.
+   - Xóa các đoạn ghi tổng số mục, số kết quả tìm kiếm, trạng thái chỉ mục vào dòng đếm Bách Khoa đã bỏ.
+   - Giữ nguyên render danh sách, lọc, tìm kiếm và phân trang.
+
+4. `js/router.js`
+   - Gỡ việc ghi thông báo định vị thành công/thất bại vào `#encyclopedia-count` vì phần tử không còn trên giao diện.
+   - Việc phân giải mục, chuyển trang và highlight mục tiêu vẫn giữ nguyên.
+
+5. `js/main.js` và `sw.js`
+   - Tăng URL đăng ký Service Worker và `CACHE_VERSION` lên `v1.4.3` để trình duyệt nhận cấu hình/giao diện mới.
+
+6. `tests/pagination-config.test.mjs`
+   - Xác nhận Văn Hiến = 6 và Đại Bách Khoa = 10.
+   - Kiểm tra render và router sử dụng đúng hằng số phân trang.
+   - Kiểm tra hai phần tử thống kê cùng toàn bộ nơi ghi nội dung vào chúng đã được gỡ.
+   - Kiểm tra đồng bộ phiên bản Service Worker.
+- `tests/navigation-ui.test.mjs`
+   - Cập nhật assertion cache key từ v1.4.2 lên v1.4.3 sau khi CI chỉ ra test cũ vẫn cố định phiên bản trước.
+
+### Code commits
+
+- `941d7bebe8317925aef71890c05e1b850cdb5ad2` — Set Bách Khoa pagination to ten items per page.
+- `3315533c9051f7f4505fbca05a9e9c986350fcbe` — Remove visible catalog count labels and status writers.
+- `5843c8f528ab2e19e19286ab1f7c73909f99729d` — Remove catalog count rows from both sections.
+- `4440c3c694f6244756d8727f0cebf4adff62a492` — Stop writing navigation status into removed count row.
+- `f3053ebc027c6d9fa47c3f56b2f21aa9f05032ee` — Refresh service worker registration for count and pagination update.
+- `b23315a4667d584c54ce9936c904dd62e94fcd28` — Bump cache for ten-item Bách Khoa pagination update.
+- `ed1393bdbaa03f628df798337754bf72531687b6` — Add regression tests for ten-item pages and removed labels.
+- `50b66056d1e544f6a9ccba3b82cbb6644734cb2a` — Align pagination test with Service Worker v1.4.3.
+- `5c9c4e135ab9e3b09483d8c72edc16d33f2af815` — Update navigation regression test for Service Worker v1.4.3.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608539454
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - All JavaScript regression tests: **28 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608539465
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608539468
+- Fetch lại các tệp từ `gh-pages` sau deploy:
+  - `js/config.js`: `ITEMS_PER_PAGE = 6`, `ENCY_ITEMS_PER_PAGE = 10`.
+  - `index.html`: không còn `heritage-count` hoặc `encyclopedia-count`.
+  - `js/render.js` và `js/router.js`: không còn writer tham chiếu hai phần tử thống kê.
+  - `js/main.js` và `sw.js`: cùng dùng cache version `v1.4.3`.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
