@@ -15,6 +15,7 @@ test('Bói Thơ work title is separately styled with larger, lighter-weight call
     assert.match(css, /#fate-title \.fate-work-title\s*\{[^}]*font-size:\s*clamp\(2\.4rem, 5vw, 3rem\)/s);
     assert.match(css, /#fate-title \.fate-work-title\s*\{[^}]*color:\s*var\(--accent\)/s);
     assert.match(css, /#fate-title \.fate-work-title\s*\{[^}]*font-weight:\s*400/s);
+    assert.match(css, /#fate-title \.fate-work-title\s*\{[^}]*letter-spacing:\s*0/s);
     assert.doesNotMatch(css, /#fate-title \.fate-work-title\s*\{[^}]*text-shadow:/s);
     assert.doesNotMatch(css, /#fate-title \.fate-work-title\s*\{[^}]*-webkit-text-stroke:/s);
     assert.match(css, /@media\s*\(max-width:\s*850px\)[\s\S]*?#fate-title \.fate-work-title/);
