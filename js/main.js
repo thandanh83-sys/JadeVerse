@@ -32,7 +32,6 @@ import { GoiMoAgent } from './ai/agents/goi-mo.js';
 import { runFullDiagnosis } from './audit.js';
 import { bootstrapNetwork, DataHub, AgentRegistry } from './network/index.js';
 import { handleSmartSearch, resetSearchState } from './ask-dao.js';
-import { buildCompactStyledPrompt } from './ai/moc-style.js';
 
 // =====================================================================
 // 2. HELPER: SVG SPARKLE ICON
@@ -509,60 +508,7 @@ function renderRandomQuote() {
 }
 
 // =====================================================================
-// 7. HÀM PHỤ: MỘC VIẾT LỜI KHUYÊN
-// =====================================================================
-async function generateMocAdvice(aiTextEl, randomWork, fortuneInfo) {
-    if (!aiTextEl) return;
-    
-    try {
-        const { getSharedMocAI } = await import('./runtime/llm-client.js');
-        const moc = getSharedMocAI();
-
-        await moc.init((progress) => {
-            if (aiTextEl && progress.total) {
-                const percent = Math.round((progress.loaded / progress.total) * 100);
-                aiTextEl.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 8px; border-width: 2px;"></span> Mộc đang tải não bộ (${percent}%)...`;
-            }
-        });
-
-        const prompt = `Bạn là Mộc, một bậc hiền triết uyên bác. Hãy đọc bài thơ "${randomWork.title}" của tác giả "${randomWork.author}" và khí vận hôm nay là "${fortuneInfo.name || 'Bình hòa'}".
-Hãy viết một đoạn văn ngắn (dưới 100 chữ), đưa ra:
-1. Một lời khuyên hành động cho ngày hôm nay.
-2. Một điều nên tránh để giữ bình an.
-Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thích dài dòng, đi thẳng vào vấn đề.`;
-
-        let generatedText = '';
-        // Giữ token trong bộ đệm; chỉ hiển thị sau khi kiểm định hoàn tất.
-        aiTextEl.textContent = 'Mộc đang chiêm nghiệm...';
-
-        const styledSystemPrompt = buildCompactStyledPrompt();
-        const result = await moc.generate(
-            prompt,
-            (token) => {
-                generatedText += token;
-            },
-            'fate',
-            styledSystemPrompt
-        );
-
-        if (result === null) {
-            return;
-        }
-
-        const displayResult = OutputAI.validateAnswerForDisplay(generatedText);
-        aiTextEl.textContent = displayResult.answer || 'Mộc chưa tạo được lời khuyên trong lượt này.';
-
-    } catch (error) {
-        console.error('[MỘC] Lỗi khi viết lời khuyên:', error);
-        if (aiTextEl) {
-            aiTextEl.textContent = 'Mộc đang bận chiêm nghiệm, xin hãy thử lại sau.';
-            aiTextEl.style.color = 'var(--color-error)';
-        }
-    }
-}
-
-// =====================================================================
-// 8. BÓI THƠ (FATE MODAL)
+// 7. BÓI THƠ (FATE MODAL)
 // =====================================================================
 async function randomPoem() {
     const validWorks = getRecommendationWorks(APP_DATA.WORKS_DATA)
@@ -684,14 +630,7 @@ async function randomPoem() {
                 ${sanitizeHTML(aiResult.adviceHtml || '').replace(/(Nên|Tránh):/gi, '<strong style="color: var(--accent-text); font-weight: 700;">$1:</strong>')}
             </div>
             
-            <div id="fate-ai-advice" style="margin-top: 20px; padding: 15px; background: #ffffff; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(46,139,87,0.05); text-align: left;">
-                <div style="font-weight: 700; color: var(--accent-text); margin-bottom: 8px; text-transform: uppercase; font-size: 0.8rem; display: flex; align-items: center; gap: 6px;">
-                    ${sparkleSvg(12, 'var(--accent-text)')} Mộc Chiêm Nghiệm
-                </div>
-                <div id="fate-ai-text" style="font-style: italic; line-height: 1.6; color: var(--text-main); font-size: 0.95rem;">
-                    <span class="spinner" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 8px; border-width: 2px;"></span> Đang kết nối tâm thức...
-                </div>
-            </div>
+
         `;
     }
 
@@ -709,8 +648,6 @@ async function randomPoem() {
         };
     }
 
-    const aiTextEl = document.getElementById('fate-ai-text');
-    generateMocAdvice(aiTextEl, randomWork, fortuneInfo);
 }
 
 // =====================================================================
@@ -854,7 +791,7 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.4.6')
+    navigator.serviceWorker.register('./sw.js?v=1.4.7')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }
