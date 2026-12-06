@@ -54,30 +54,30 @@ export class MocAI {
      * - Cùng context: Latest Wins, yêu cầu mới thay yêu cầu cũ.
      * - Khác context: xếp hàng, không hủy generation đang chạy.
      * - Một Worker/Wllama engine chỉ chạy một generation tại một thời điểm.
-/**
- * SỬA: Nhận thêm systemPrompt để inject style
- * @param {string} instruction - Prompt người dùng
- * @param {function} onToken - Callback token
- * @param {string} context - 'rag' | 'fate' | 'default' (tránh xung đột)
- * @param {string} systemPrompt - System prompt tùy chỉnh (từ moc-style.js)
- */
-generate(instruction, onToken, context = 'default', systemPrompt = null) {
-    if (!this.ready) return Promise.reject(new Error('Mộc chưa sẵn sàng.'));
+    /**
+     * SỬA: Nhận thêm systemPrompt để inject style
+     * @param {string} instruction - Prompt người dùng
+     * @param {function} onToken - Callback token
+     * @param {string} context - 'rag' | 'fate' | 'default' (tránh xung đột)
+     * @param {string} systemPrompt - System prompt tùy chỉnh (từ moc-style.js)
+    */
+    generate(instruction, onToken, context = 'default', systemPrompt = null) {
+        if (!this.ready) return Promise.reject(new Error('Mộc chưa sẵn sàng.'));
     
-    const myGenId = ++this._currentGenId;
-    const safeOnToken = (piece) => {
-        if (this._currentGenId === myGenId && onToken) onToken(piece);
-    };
+        const myGenId = ++this._currentGenId;
+        const safeOnToken = (piece) => {
+            if (this._currentGenId === myGenId && onToken) onToken(piece);
+        };
     
-    return this._request(
-        'generate', 
-        { instruction, genId: myGenId, systemPrompt },  // ← Gửi systemPrompt
-        { onToken: safeOnToken, genId: myGenId }
-    ).catch(err => {
-        if (err.code === 'MOC_CANCELLED') return null;
-        throw err;
-    });
-}
+        return this._request(
+            'generate', 
+            { instruction, genId: myGenId, systemPrompt },  // ← Gửi systemPrompt
+            { onToken: safeOnToken, genId: myGenId }
+        ).catch(err => {
+            if (err.code === 'MOC_CANCELLED') return null;
+            throw err;
+        });
+    }
 
         // Hủy các yêu cầu cùng context còn đang chờ; context khác được giữ nguyên.
         for (let index = this._generationQueue.length - 1; index >= 0; index--) {
