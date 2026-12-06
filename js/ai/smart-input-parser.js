@@ -17,11 +17,20 @@
 
 // [FIX] Đảm bảo import đúng đường dẫn lùi 1 cấp ra js/utils.js
 import { normalizeRouteText } from '../utils.js';
+import { AgentRegistry, DynamicIntentPatterns } from './agents/index.js';
 
 // =====================================================================
 // I. TỪ ĐIỂN NGỮ NGHĨA (SEMANTIC DICTIONARY)
 // Lưu ý: Tất cả các từ khóa ở đây đều phải viết KHÔNG DẤU (vì normText đã bỏ dấu)
 // =====================================================================
+const REGISTERED_INTENT_PRIORITY = Object.freeze([
+  'get-historical-context',
+  'find-works-by-era',
+  'find-authors-by-era',
+  'translate-work',
+  'get-character-info'
+]);
+
 const SEMANTIC_DICTIONARY = {
   // 1. Từ điển cảm xúc (Mood)
   moods: {
@@ -86,11 +95,39 @@ export const SmartInputParser = {
     // -----------------------------------------------------------------
     let detectedIntent = 'search'; // Mặc định là tìm kiếm
     
-    for (const [intent, keywords] of Object.entries(SEMANTIC_DICTIONARY.intents)) {
-      // Sử dụng normalizeRouteText cho keyword để đảm bảo so khớp chính xác
-      if (keywords.some(kw => normText.includes(normalizeRouteText(kw)))) {
+    // Ưu tiên các capability chuyên trách đã được AgentRegistry công bố.
+    // Chỉ kích hoạt các nhóm MasterAI đã có adapter trực tiếp.
+    for (const intent of REGISTERED_INTENT_PRIORITY) {
+      const keywords = DynamicIntentPatterns[intent];
+      if (Array.isArray(keywords) && keywords.some(keyword =>
+        typeof keyword === 'string'
+        && keyword.trim()
+        && normText.includes(normalizeRouteText(keyword))
+      )) {
         detectedIntent = intent;
-        break; // Ưu tiên từ khóa xuất hiện trước trong từ điển
+        break;
+      }
+    }
+
+    // "X là ai?" mặc định là factoid; chỉ chuyển sang Character khi
+    // specialDetector xác nhận X xuất hiện trong một bản ghi tác phẩm.
+    if (detectedIntent === 'search') {
+      try {
+        const detector = AgentRegistry.getAgentInfo('character')?.specialDetector;
+        const specialIntent = typeof detector === 'function' ? detector(normText) : null;
+        if (specialIntent === 'get-character-info') detectedIntent = specialIntent;
+      } catch (error) {
+        console.warn('[INPUT] Character specialDetector lỗi:', error);
+      }
+    }
+
+    // Các intent nền dùng từ điển ngữ nghĩa riêng của SmartInputParser.
+    if (detectedIntent === 'search') {
+      for (const [intent, keywords] of Object.entries(SEMANTIC_DICTIONARY.intents)) {
+        if (keywords.some(keyword => normText.includes(normalizeRouteText(keyword)))) {
+          detectedIntent = intent;
+          break;
+        }
       }
     }
 
@@ -124,7 +161,8 @@ export const SmartInputParser = {
       'cac tac pham cua', 'nhung tac pham cua', 'tac pham nao cua', 'tac pham',
       'goi y', 'hay', 'cho toi', 'ai viet', 'cua ai',
       'tom tat', 'noi dung chinh', 'la gi', 'la ai', 'giup toi', 'hay la', 'biet', 'da', 'xin', 'cua',
-      'nhu the nao', 'the nao', 'ra sao', 'tai sao', 'vi sao'
+      'nhu the nao', 'the nao', 'ra sao', 'tai sao', 'vi sao',
+      'nhan vat', 'thong tin ve', 'dich thuat', 'chuyen ngu', 'translate', 'dich'
     ];
     
     let coreKeyword = normText;
@@ -146,6 +184,29 @@ export const SmartInputParser = {
       facetQuery = normText.replace(/^(?:cac\s+)?(?:tac gia|nha van|nha tho)(?:\s+theo)?(?:\s+quoc tich|\s+nuoc)?\s*/, '').trim();
     } else if (detectedIntent === 'find-authors-by-style') {
       facetQuery = normText.replace(/^(?:cac\s+)?(?:tac gia|nha van|nha tho)(?:\s+co)?(?:\s+theo)?(?:\s+phong cach)?\s*/, '').replace(/^phong cach\s*/, '').trim();
+    } else if (detectedIntent === 'find-works-by-era') {
+      facetQuery = normText
+        .replace(/^(?:(?:tim|liet ke)\s+)?(?:cac\s+)?(?:tac pham|van hoc)(?:\s+nao)?\s*/, '')
+        .replace(/^(?:(?:duoc\s+sang tac|sang tac|viet)\s+)?(?:vao\s+)?(?:thoi ky|thoi|trieu dai|the ky)\s*/, '')
+        .trim();
+    } else if (detectedIntent === 'find-authors-by-era') {
+      facetQuery = normText
+        .replace(/^(?:cac\s+)?(?:tac gia|nha tho|nha van)\s*/, '')
+        .replace(/^(?:thuoc\s+)?(?:vao\s+)?(?:thoi ky|thoi|trieu dai|the ky)\s*/, '')
+        .trim();
+    } else if (detectedIntent === 'get-historical-context') {
+      facetQuery = normText
+        .replace(/^(?:boi canh lich su|thoi dai|thoi ky)\s+(?:cua\s+)?/, '')
+        .replace(/\s+(?:(?:duoc\s+sang tac|sang tac|viet|hoat dong|thuoc|ra doi)(?:\s+vao)?\s+(?:trong\s+)?(?:thoi ky|thoi|giai doan))\s+nao$/, '')
+        .replace(/\s+(?:thoi ky|thoi)\s+nao$/, '')
+        .trim();
+    } else if (detectedIntent === 'translate-work') {
+      facetQuery = normText
+        .replace(/^(?:hay\s+)?(?:dich thuat|chuyen ngu|dich|translate)\s*/, '')
+        .replace(/\s+(?:sang|qua)\s+tieng\s+[a-z]+$/, '')
+        .trim();
+    } else if (detectedIntent === 'get-character-info') {
+      facetQuery = coreKeyword.replace(/^(?:nhan vat|character|thong tin ve)\s*/, '').trim();
     }
 
     // -----------------------------------------------------------------
@@ -156,7 +217,7 @@ export const SmartInputParser = {
       normalized: normText,               // Chuỗi đã bỏ dấu (VD: "phan tich tay tien")
       coreKeyword: coreKeyword,           // Từ khóa chính để tra cứu (VD: "tay tien")
       facetQuery: facetQuery,             // Giá trị metadata sau khi bỏ cụm từ hỏi
-      intent: detectedIntent,             // 'search' | 'factoid' | 'analyze' | 'compare' | 'recommend' | 'fortune'
+      intent: detectedIntent,             // Includes registered History/Character/Translation capability keys
       mood: detectedMood,                 // 'buon' | 'hao-hung' | 'vui' | 'tinh-yeu' | null
       
       // Các cờ (flags) tiện ích cho MasterAI

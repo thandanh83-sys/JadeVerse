@@ -275,8 +275,8 @@ HistoryAgent.agentInfo = {
 
     // ---- Từ khóa nhận diện Intent ----
     intentPatterns: {
-        'find-works-by-era': ['tac pham thoi', 'van hoc thoi', 'tac pham trieu dai'],
-        'find-authors-by-era': ['tac gia thoi', 'nha tho thoi', 'nha van thoi'],
-        'get-historical-context': ['viet thoi nao', 'thuoc thoi nao', 'boi canh lich su', 'hoat dong thoi nao']
+        'find-works-by-era': ['tac pham thoi', 'van hoc thoi', 'tac pham trieu dai', 'tac pham the ky', 'van hoc the ky'],
+        'find-authors-by-era': ['tac gia thoi', 'nha tho thoi', 'nha van thoi', 'tac gia the ky', 'nha tho the ky', 'nha van the ky'],
+        'get-historical-context': ['viet thoi nao', 'viet vao thoi nao', 'sang tac vao thoi nao', 'duoc sang tac vao thoi nao', 'thuoc thoi nao', 'thuoc thoi ky nao', 'boi canh lich su', 'hoat dong thoi nao']
     }
 };

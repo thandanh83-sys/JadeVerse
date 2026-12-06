@@ -8,7 +8,7 @@ The browser UI enters through:
 
 There are two deliberate routes:
 
-1. **Catalogue lookup:** a plain title/name or browse query goes to `MasterAI.dispatch() → internalHandle() → SmartInputParser`, then the existing factoid, deterministic agent, or catalogue-search handler.
+1. **Catalogue lookup and deterministic specialist intents:** a plain title/name or browse query goes to `MasterAI.dispatch() → internalHandle() → SmartInputParser`. Registered specialist intents are dispatched through `AgentRegistry.findAgentForTask()` and `AgentRegistry.getMethodName()`; current routes include History (era/context), Character (character lookup and its special detector), and Translation (whose current mock translator explicitly labels output as simulated). Existing factoid, other deterministic-agent and catalogue-search handlers remain available.
 2. **Natural-language question:** a question-like input goes to the browser-local `RagEngine`. It retrieves evidence from `VDSearchEngine` and `DataHub`, loads author/work detail and graph relationships when available, and then asks Mộc to synthesize a response with the retrieved context.
 
 The RAG path is not routed through `MasterAI.dispatch()`; `dispatch()` remains the stable public API for the legacy deterministic handlers. Do not describe it as the only production route.
@@ -27,7 +27,7 @@ The RAG path is not routed through `MasterAI.dispatch()`; `dispatch()` remains t
 
 `InputAI` is a legacy semantic classifier retained for compatibility and diagnostic comparison. It uses its own action/relation definitions, entity extraction and agent special detectors. It is not called by the interactive request path. `auditAIPipeline()` may inspect its output, but it must report the actual production route separately.
 
-Do not add new production routing rules to `InputAI`. New intents for the website belong in `SmartInputParser` and the routing rules in `RagEngine.isQuestion()` or `MasterAI`. Keep catalogue-name lookups distinct from natural-language questions; e.g. a bare title and "Tìm tác giả" must not be treated as generative questions.
+Do not add new production routing rules to `InputAI`. New intents for the website belong in `SmartInputParser` and the corresponding capability dispatch in `MasterAI`. Keep catalogue-name lookups distinct from natural-language questions; e.g. a bare title and "Tìm tác giả" must not be treated as generative questions.
 
 ## Conversation memory
 

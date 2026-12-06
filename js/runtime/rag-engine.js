@@ -21,6 +21,16 @@ export class RagEngine {
         const text = String(input || '').trim();
         if (!text) return false;
         const parsed = SmartInputParser.parse(text);
+        const deterministicAgentIntents = new Set([
+            'find-works-by-era',
+            'find-authors-by-era',
+            'get-historical-context',
+            'translate-work',
+            'get-character-info'
+        ]);
+        // These routes belong to MasterAI's deterministic registry dispatcher,
+        // not the model-backed RAG path.
+        if (deterministicAgentIntents.has(parsed.intent)) return false;
         if (parsed.intent === 'search' && !parsed.isFactoid && !parsed.isDeepQuery) return false;
         return true;
     }

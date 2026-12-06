@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { AgentMap, AgentRegistry } from '../js/ai/agents/index.js';
+import { MasterAI } from '../js/ai/master.js';
+import { RagEngine } from '../js/runtime/rag-engine.js';
+
+async function withAgentMethod(agentKey, methodName, implementation, callback) {
+    const agent = AgentMap[agentKey];
+    assert.ok(agent, `Missing registered agent: ${agentKey}`);
+    const original = agent[methodName];
+    agent[methodName] = implementation;
+    try {
+        return await callback();
+    } finally {
+        agent[methodName] = original;
+    }
+}
+
+test('SmartInputParser recognizes History era and historical-context intents', () => {
+    assert.equal(MasterAI.parseIntent('Tác phẩm thời nhà Lê').intent, 'find-works-by-era');
+    assert.equal(MasterAI.parseIntent('Tác giả thời nhà Trần').intent, 'find-authors-by-era');
+    const context = MasterAI.parseIntent('Truyện Kiều viết thời nào');
+    assert.equal(context.intent, 'get-historical-context');
+    assert.equal(context.facetQuery, 'truyen kieu');
+});
+
+test('MasterAI dispatches History work-era intent through AgentRegistry', async () => {
+    let received = '';
+    const result = await withAgentMethod('history', 'findWorksByEra', async query => {
+        received = query;
+        return { answer: 'History route reached.', source: 'history', meta: [] };
+    }, () => MasterAI.dispatch('Tác phẩm thời nhà Lê'));
+
+    assert.equal(received, 'nha le');
+    assert.equal(result.source, 'history');
+    assert.equal(result.answer, 'History route reached.');
+});
+
+test('MasterAI dispatches History author-era intent', async () => {
+    let received = '';
+    const result = await withAgentMethod('history', 'findAuthorsByEra', async query => {
+        received = query;
+        return { answer: 'Author-era route reached.', source: 'history', meta: [] };
+    }, () => MasterAI.dispatch('Tác giả thời nhà Trần'));
+
+    assert.equal(received, 'nha tran');
+    assert.equal(result.answer, 'Author-era route reached.');
+});
+
+test('MasterAI dispatches historical-context intent', async () => {
+    let received = '';
+    const result = await withAgentMethod('history', 'getHistoricalContext', async query => {
+        received = query;
+        return { answer: 'Historical context route reached.', source: 'history', meta: [] };
+    }, () => MasterAI.dispatch('Truyện Kiều viết thời nào'));
+
+    assert.equal(received, 'truyen kieu');
+    assert.equal(result.answer, 'Historical context route reached.');
+});
+
+test('SmartInputParser calls the registered Character special detector', () => {
+    const info = AgentRegistry.getAgentInfo('character');
+    const original = info.specialDetector;
+    info.specialDetector = () => 'get-character-info';
+    try {
+        assert.equal(MasterAI.parseIntent('Thúy Kiều là ai').intent, 'get-character-info');
+    } finally {
+        info.specialDetector = original;
+    }
+});
+
+test('MasterAI dispatches Character intent to CharacterAgent.getCharacterInfo', async () => {
+    let received = '';
+    const result = await withAgentMethod('character', 'getCharacterInfo', async query => {
+        received = query;
+        return { answer: 'Character route reached.', source: 'character', meta: [] };
+    }, () => MasterAI.dispatch('Nhân vật Thúy Kiều'));
+
+    assert.equal(received, 'thuy kieu');
+    assert.equal(result.source, 'character');
+    assert.equal(result.answer, 'Character route reached.');
+});
+
+test('SmartInputParser and MasterAI route Translation through the registered capability', async () => {
+    const parsed = MasterAI.parseIntent('Dịch Truyện Kiều sang tiếng Anh');
+    assert.equal(parsed.intent, 'translate-work');
+    assert.equal(parsed.facetQuery, 'truyen kieu');
+
+    let received = '';
+    const result = await withAgentMethod('translation', 'translate', async query => {
+        received = query;
+        return {
+            answer: 'Bản dịch mô phỏng đã được định tuyến.',
+            detail: 'Agent hiện dùng bộ dịch mô phỏng.',
+            source: 'translation',
+            meta: []
+        };
+    }, () => MasterAI.dispatch('Dịch Truyện Kiều sang tiếng Anh'));
+
+    assert.equal(received, 'truyen kieu');
+    assert.equal(result.source, 'translation');
+    assert.match(result.detail, /mô phỏng/);
+});
+
+test('RagEngine leaves registered deterministic agent intents for MasterAI', () => {
+    for (const query of [
+        'Tác phẩm thời nhà Lê',
+        'Tác giả thời nhà Trần',
+        'Truyện Kiều viết thời nào',
+        'Nhân vật Thúy Kiều',
+        'Dịch Truyện Kiều sang tiếng Anh'
+    ]) {
+        assert.equal(RagEngine.isQuestion(query), false, query);
+    }
+    assert.equal(RagEngine.isQuestion('Phân tích Truyện Kiều'), true);
+});
+
+test('Registry methods exist for all newly routed tasks', () => {
+    for (const task of [
+        'find-works-by-era',
+        'find-authors-by-era',
+        'get-historical-context',
+        'get-character-info',
+        'translate-work'
+    ]) {
+        const agentKey = AgentRegistry.findAgentForTask(task);
+        const methodName = AgentRegistry.getMethodName(agentKey, task);
+        assert.ok(agentKey, `No agent registered for ${task}`);
+        assert.equal(typeof AgentMap[agentKey]?.[methodName], 'function');
+    }
+});

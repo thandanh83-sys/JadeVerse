@@ -121,6 +121,9 @@ jobs:
       - name: Run production output validation regression tests
         run: node --experimental-default-type=module --test tests/output-validation.test.mjs
 
+      - name: Run MasterAI registered-agent dispatch regression tests
+        run: node --experimental-default-type=module --test tests/master-agent-dispatch.test.mjs
+
       - name: Compile native model sources
         run: python -m compileall -q runtime/model
         

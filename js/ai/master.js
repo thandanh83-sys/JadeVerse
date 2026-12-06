@@ -66,7 +66,7 @@ import { APP_DATA } from '../config.js';
 // =====================================================================
 // PHẦN 2: PHIÊN BẢN & LOG TIỆN ÍCH
 // =====================================================================
-export const MASTER_VERSION = '11.0.0';
+export const MASTER_VERSION = '11.1.0';
 
 function debugLog(...args) {
     if (typeof window !== 'undefined' && window.VD_MASTER_DEBUG) {
@@ -354,6 +354,72 @@ async function handleFactoid(parsedInput) {
 }
 
 // =====================================================================
+// PHẦN 6: DISPATCH CÁC CAPABILITY ĐƯỢC REGISTRY CÔNG BỐ
+// =====================================================================
+
+const MASTER_AGENT_INTENTS = new Set([
+    'find-works-by-era',
+    'find-authors-by-era',
+    'get-historical-context',
+    'translate-work',
+    'get-character-info'
+]);
+
+/**
+ * Gọi capability theo metadata của AgentRegistry thay vì hard-code tên method.
+ * @param {Object} parsedInput
+ * @returns {Promise<Object|null>}
+ */
+async function dispatchRegisteredAgentIntent(parsedInput) {
+    const task = parsedInput?.intent;
+    if (!MASTER_AGENT_INTENTS.has(task)) return null;
+
+    const agentKey = AgentRegistry.findAgentForTask(task);
+    const methodName = agentKey ? AgentRegistry.getMethodName(agentKey, task) : null;
+    const agent = agentKey ? AgentMap[agentKey] : null;
+    const handler = agent && methodName ? agent[methodName] : null;
+
+    if (!agentKey || typeof handler !== 'function') {
+        errorLog(`Không tìm thấy handler cho capability "${task}" trong AgentRegistry.`);
+        return {
+            answer: 'Tính năng này hiện chưa có bộ xử lý khả dụng.',
+            detail: `Capability: ${task}.`,
+            source: 'error',
+            meta: []
+        };
+    }
+
+    const resolvedName = parsedInput.resolvedEntity?.name
+        || parsedInput.resolvedEntity?.title
+        || '';
+    const query = resolvedName
+        && ['get-historical-context', 'translate-work', 'get-character-info'].includes(task)
+        ? resolvedName
+        : (parsedInput.facetQuery || parsedInput.coreKeyword || parsedInput.raw || '');
+
+    try {
+        const rawResult = await handler.call(agent, query);
+        if (!rawResult) {
+            return {
+                answer: 'Agent chưa tìm được kết quả phù hợp trong dữ liệu hiện có.',
+                detail: '',
+                source: agentKey,
+                meta: []
+            };
+        }
+        return normalizeResult(rawResult, agentKey);
+    } catch (error) {
+        errorLog(`Agent "${agentKey}" xử lý capability "${task}" lỗi:`, error);
+        return {
+            answer: 'Agent chuyên trách chưa thể hoàn tất yêu cầu này.',
+            detail: error?.message || 'Lỗi xử lý nội bộ.',
+            source: 'error',
+            meta: []
+        };
+    }
+}
+
+// =====================================================================
 // PHẦN 6: XỬ LÝ ĐẦU VÀO HỢP NHẤT (UNIFIED HANDLER)
 // =====================================================================
 /**
@@ -395,7 +461,16 @@ async function internalHandle(rawQuery) {
     debugLog('Parsed Input:', parsed);
 
     // -----------------------------------------------------------------
-    // BƯỚC 2: Nếu là Factoid → xử lý nhanh
+    // BƯỚC 2: Dispatch capability chuyên trách qua AgentRegistry
+    // -----------------------------------------------------------------
+    const registeredAgentResult = await dispatchRegisteredAgentIntent(parsed);
+    if (registeredAgentResult) {
+        MemoryEngine.saveTurn(safeQuery, registeredAgentResult);
+        return registeredAgentResult;
+    }
+
+    // -----------------------------------------------------------------
+    // BƯỚC 3: Nếu là Factoid → xử lý nhanh
     // -----------------------------------------------------------------
     if (parsed.isFactoid) {
         const factoidResult = await handleFactoid(parsed);
@@ -406,7 +481,7 @@ async function internalHandle(rawQuery) {
     }
 
     // -----------------------------------------------------------------
-    // BƯỚC 3: Nếu là Deep Query → chạy pipeline đa chiều
+    // BƯỚC 4: Nếu là Deep Query → chạy pipeline đa chiều
     // -----------------------------------------------------------------
     if (parsed.isDeepQuery) {
         const pipelineResult = await runMultiPerspectivePipeline(parsed);
@@ -417,7 +492,7 @@ async function internalHandle(rawQuery) {
     }
 
     // -----------------------------------------------------------------
-    // BƯỚC 4: Fallback — Agent-Guided Search
+    // BƯỚC 5: Fallback — Agent-Guided Search
     // -----------------------------------------------------------------
     let results = [];
     try {
@@ -467,7 +542,7 @@ async function internalHandle(rawQuery) {
     }
 
     // -----------------------------------------------------------------
-    // BƯỚC 5: Trả kết quả cuối cùng
+    // BƯỚC 6: Trả kết quả cuối cùng
     // -----------------------------------------------------------------
     const finalResult = {
         answer: commentary,
