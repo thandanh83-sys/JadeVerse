@@ -2329,3 +2329,28 @@ This batch is validated for the current CI suite. It does not certify that the r
 - `InputUnderstanding` đọc lịch sử qua `MemoryEngine.getData()` để phân giải đại từ và câu cụt. Vì vậy, “trước MemoryEngine” chỉ đúng với bước ghi nhớ/điều phối downstream; không thể hiểu là hoàn toàn không đọc MemoryEngine trước khi phân tích ngữ cảnh.
 - Không sửa đè toàn bộ MasterAI hoặc RAG trong batch này. Cần hoàn tất kiểm thử dispatch theo từng route trước khi thay đổi luồng production.
 
+
+
+## Completed batch: integrate input understanding inside Native Mộc Core
+
+Date: 2026-12-06
+Source experiment: `thandanh83-sys/thunghiem/main` (latest reviewed commit `5c7c3fdd183b1d42e70f99ba5ffc3baa37a75611`).
+
+### Integration
+
+- The expression and semantic modules already ported to production are now invoked again at the Native Mộc Core boundary in `js/runtime/moc-core.js`.
+- Mộc receives the raw question, runs `InputUnderstanding.analyze()`, and retains the complete analysis record in `result.inputUnderstanding`.
+- Mộc uses the adapted/reconstructed query and any resolved entity as input to its existing `LanguageEngine`.
+- Mộc returns a clarification response before evidence selection when the referent/intent is materially ambiguous.
+- Mộc rejects explicitly out-of-domain requests before literary evidence selection.
+- Existing MasterAI orchestration and the public APIs remain unchanged; Mộc's new check is an internal validation boundary, not a new top-level dispatcher.
+- Updated `docs/OPERATIONAL_ARCHITECTURE.md` to distinguish the upstream parser/MasterAI boundary from Mộc's internal recheck.
+
+### Regression coverage
+
+- Added tests to `tests/moc-core.test.mjs` for accentless input, retained input-understanding audit, unresolved references and out-of-domain requests.
+- Existing grounded evidence/citation tests remain in place.
+
+### Validation status
+
+- Pending GitHub Actions for the integration commit. Do not treat the port as validated until the Native Runtime workflow passes.
