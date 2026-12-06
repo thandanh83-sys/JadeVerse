@@ -28,8 +28,8 @@ test('pagination change requests a fresh Service Worker cache', () => {
     const main = readRepoFile('../js/main.js');
     const worker = readRepoFile('../sw.js');
 
-    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.4\.3'\)/);
-    assert.match(worker, /const CACHE_VERSION = 'v1\.4\.3'/);
+    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.4\.4'\)/);
+    assert.match(worker, /const CACHE_VERSION = 'v1\.4\.4'/);
 });
 
 
@@ -44,4 +44,56 @@ test('catalog count rows and their status writers are removed', () => {
     assert.doesNotMatch(render, /Tìm thấy \$\{data\.length\} tác phẩm/);
     assert.doesNotMatch(render, /Tổng số \$\{records\.length\} mục/);
     assert.doesNotMatch(render, /Tìm thấy 0 mục|Tìm thấy \$\{results\.length\} mục/);
+});
+
+
+
+function extractCssBlock(source, marker) {
+    const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
+    const start = css.indexOf(marker);
+    assert.notEqual(start, -1, 'missing CSS block: ' + marker);
+
+    const open = css.indexOf('{', start);
+    assert.notEqual(open, -1, 'missing opening brace for: ' + marker);
+
+    let depth = 0;
+    for (let index = open; index < css.length; index += 1) {
+        if (css[index] === '{') depth += 1;
+        if (css[index] === '}') depth -= 1;
+        if (depth === 0) return css.slice(open + 1, index);
+    }
+
+    throw new Error('unclosed CSS block: ' + marker);
+}
+
+test('Bách Khoa tabs are ordered, centered, and do not expose the all filter', () => {
+    const html = readRepoFile('../index.html');
+    const css = readRepoFile('../css/reader.css');
+    const router = readRepoFile('../js/router.js');
+
+    assert.match(html, /<h2 class="page-title">Bách Khoa<\/h2>/);
+    assert.doesNotMatch(html, /Đại Bách Khoa/);
+
+    const filterBar = html.match(/<div class="encyclopedia-filter-wrap" id="encyclopedia-filter-bar"[^>]*>([\s\S]*?)<\/div>/);
+    assert.ok(filterBar, 'Bách Khoa filter bar must exist');
+    const buttons = [...filterBar[1].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+    const tabs = buttons.map(([, attributes, label]) => ({
+        group: attributes.match(/data-filter="([^"]+)"/)?.[1],
+        label: label.replace(/<[^>]*>/g, '').trim()
+    }));
+
+    assert.deepEqual(tabs, [
+        { group: 'triet-thuyet', label: 'Triết thuyết' },
+        { group: 'ky-tai', label: 'Tác giả' },
+        { group: 'tinh-hoa', label: 'Tác phẩm' },
+        { group: 'the-loai', label: 'Thể loại' }
+    ]);
+    assert.match(buttons[0][1], /class="filter-btn active"/);
+    assert.match(buttons[0][1], /aria-pressed="true"/);
+    assert.doesNotMatch(filterBar[1], /data-filter="all"|>Tất cả</);
+
+    assert.match(extractCssBlock(css, '#encyclopedia-filter-bar'), /justify-content:\s*center/);
+    assert.match(extractCssBlock(css, '.encyclopedia-filter-wrap'), /justify-content:\s*center/);
+    assert.match(router, /const isActive = button\.dataset\.filter === group/);
+    assert.doesNotMatch(router, /const index = \{\s*'triet-thuyet'/);
 });
