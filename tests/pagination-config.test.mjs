@@ -10,9 +10,9 @@ import {
 const readRepoFile = relativePath =>
     readFileSync(new URL(relativePath, import.meta.url), 'utf8');
 
-test('Văn Hiến shows six works per page while Bách Khoa remains at five', () => {
+test('Văn Hiến shows six works per page while Bách Khoa shows ten', () => {
     assert.equal(ITEMS_PER_PAGE, 6);
-    assert.equal(ENCY_ITEMS_PER_PAGE, 5);
+    assert.equal(ENCY_ITEMS_PER_PAGE, 10);
 
     const render = readRepoFile('../js/render.js');
     const router = readRepoFile('../js/router.js');
@@ -29,5 +29,19 @@ test('pagination change requests a fresh Service Worker cache', () => {
     const worker = readRepoFile('../sw.js');
 
     assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.4\.2'\)/);
-    assert.match(worker, /const CACHE_VERSION = 'v1\.4\.2'/);
+    assert.match(worker, /const CACHE_VERSION = 'v1\.4\.3'/);
+});
+
+
+test('catalog count rows and their status writers are removed', () => {
+    const html = readRepoFile('../index.html');
+    const render = readRepoFile('../js/render.js');
+    const router = readRepoFile('../js/router.js');
+
+    assert.doesNotMatch(html, /heritage-count|encyclopedia-count/);
+    assert.doesNotMatch(render, /heritage-count|encyclopedia-count/);
+    assert.doesNotMatch(router, /encyclopedia-count/);
+    assert.doesNotMatch(render, /Tìm thấy \$\{data\.length\} tác phẩm/);
+    assert.doesNotMatch(render, /Tổng số \$\{records\.length\} mục/);
+    assert.doesNotMatch(render, /Tìm thấy 0 mục|Tìm thấy \$\{results\.length\} mục/);
 });
