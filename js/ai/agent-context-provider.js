@@ -163,5 +163,20 @@ export async function enrichContextWithAgents(records, question) {
     }
 
     if (enrichments.length === 0) return '';
-    return `\n\n=== NGỮ CẢNH TỪ 11 AGENT ===\n${enrichments.join('\n')}`;
+
+    // Tất cả Agent vẫn được gọi song song; chỉ giới hạn phần tóm tắt đưa vào prompt.
+    // Giữ nguyên thứ tự ưu tiên của tasks và chỉ thêm trọn nhận định, không cắt giữa câu.
+    const MAX_AGENT_CONTEXT_CHARS = 360;
+    const selected = [];
+    let selectedLength = 0;
+
+    for (const enrichment of enrichments) {
+        const separatorLength = selected.length ? 1 : 0;
+        if (selectedLength + separatorLength + enrichment.length > MAX_AGENT_CONTEXT_CHARS) continue;
+        selected.push(enrichment);
+        selectedLength += separatorLength + enrichment.length;
+    }
+
+    if (selected.length === 0) return '';
+    return `\n\n=== NGỮ CẢNH TỪ CÁC AGENT ===\n${selected.join('\n')}`;
 }
