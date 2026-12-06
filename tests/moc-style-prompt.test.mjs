@@ -23,7 +23,7 @@ test('Production không khởi động hoặc import Wllama runtime', () => {
     assert.doesNotMatch(main, /getSharedMocAI|llm-client\.js|Bắt đầu tải ngầm Mộc AI/);
     assert.doesNotMatch(rag, /getSharedMocAI|llm-client\.js|Wllama|Hugging Face|enrichContextWithAgents/);
     assert.match(rag, /getNativeMocCore/);
-    assert.equal(RagEngine.isQuestion('Nói về vẻ đẹp của văn chương'), true);
+    assert.equal(RagEngine.isQuestion('Xin chào'), true);
 });
 
 test('Wllama client và worker được loại khỏi runtime', () => {

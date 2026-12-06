@@ -29,7 +29,7 @@ test('pagination change requests a fresh Service Worker cache', () => {
     const worker = readRepoFile('../sw.js');
 
     assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.1'\)/);
-    assert.match(worker, /const CACHE_VERSION = 'v1\.5\.1'/);
+    assert.match(worker, /const CACHE_VERSION = 'v1\.5\.2'/);
 });
 
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.2.7",
+  "version": "1.2.8",
   "updatedAt": "2026-12-06",
   "hashAlgorithm": "git-blob-sha1",
   "description": "Git blob SHA-1 revision tokens for offline delta updates. Covers every non-AI file under data/ except this self-referential manifest.",
@@ -19,7 +19,7 @@
     "./data/manifests/node-the-loai.json": "b4146d5b66c79f0604d243d5bc1d916d3524cd16",
     "./data/manifests/node-tinh-hoa.json": "b3d17541e933eed3df7c2e37eaba86282b0e9527",
     "./data/manifests/node-triet-thuyet.json": "58e2e86cd5a26912bb02661dc51bac8ab45044d2",
-    "./data/manifests/static-assets.json": "4bda8aa4b4e8a887c55769a8dd76469c3f4db766",
+    "./data/manifests/static-assets.json": "eef0b07e11043dbe4ac903521298524a7f83fc79",
     "./data/manifests/system-map.json": "e89f32d8ea34ad29c16c84b4c6369bd3b1818ee6",
     "./data/tac-gia/tac-gia-aesop.json": "99ac2fd8c739b7190be7834b77f324b66709f90f",
     "./data/tac-gia/tac-gia-albert-camus.json": "118562c78a3d348d970658efa317b2dd7786b459",
