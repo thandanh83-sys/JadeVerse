@@ -60,7 +60,7 @@ test('Native Mộc tự thích ứng đầu vào thiếu dấu và lưu dấu v�
         data: { desc: 'Tác phẩm gồm 3.254 câu thơ lục bát.' }
     }]);
     assert.equal(result.source, 'moc-native-grounded');
-    assert.equal(result.inputUnderstanding.rawInput, 'tom tat truyen kieu');
+    assert.equal(result.inputUnderstanding.raw, 'tom tat truyen kieu');
     assert.equal(result.inputUnderstanding.intent, 'TASK_EXECUTION');
     assert.ok(result.inputUnderstanding.confidence.score > 0);
 });
