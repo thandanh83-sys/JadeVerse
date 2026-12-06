@@ -1530,9 +1530,9 @@ Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull
 ## Batch 38 — Chạy toàn bộ JavaScript test và khôi phục KnowledgeAgent graph enrichment (2026-12-06)
 
 Code commits:
-- `7212ef79c980e83b674198059e56bda85e1a7978` — bổ sung `KnowledgeAgent.getRelationGraph()`, test hồi quy context provider, bật chạy toàn bộ test trong CI và dọn deploy workflow.
-- `382014f67bbfa7acd0cb350ba617d59e9c212013` — lần đầu đổi sang `node --test tests/`; CI phát hiện Node.js 22 không nhận thư mục `tests/` như một đường dẫn test và trả `ERR_UNSUPPORTED_DIR_IMPORT`. Không test nào được thực thi ở lần chạy này.
-- `5d046bb49e4730bf322cb6c23a4568994695799e` — sửa lệnh CI thành tự tìm các file `*.test.js`, `*.test.mjs`, `*.test.cjs` rồi truyền danh sách cho Node Test Runner.
+- `7212ef79c980e83b674198059e56bda85e1a7978` — bổ sung `KnowledgeAgent.getRelationGraph()`, test hồi quy context provider, thay các bước test riêng lẻ bằng lệnh chạy toàn bộ test và dọn deploy workflow. Lần chạy đầu với `node --test tests/` thất bại do Node.js 22 trả `ERR_UNSUPPORTED_DIR_IMPORT`; chưa có test nào được thực thi.
+- `382014f67bbfa7acd0cb350ba617d59e9c212013` — chuyển sang tự tìm file test bằng `find`; CI vẫn thất bại tại bước này do escape shell của biểu thức tìm file chưa chính xác.
+- `5d046bb49e4730bf322cb6c23a4568994695799e` — loại nhóm escape shell khỏi biểu thức `find`, tự tìm các file `*.test.js`, `*.test.mjs`, `*.test.cjs` bằng ba lượt tìm riêng và truyền danh sách hợp lệ cho Node Test Runner. Đây là commit có kết quả CI cuối cùng thành công.
 
 ### Vấn đề
 
