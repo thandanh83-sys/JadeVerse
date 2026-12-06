@@ -20,11 +20,10 @@
     "./js/offline.js",
     "./js/render.js",
     "./js/router.js",
-    "./js/runtime/llm-client.js",
-    "./js/runtime/llm.worker.js",
     "./js/runtime/rag-engine.js",
     "./js/search.js",
-    "./js/utils.js"
+    "./js/utils.js",
+    "./js/runtime/moc-core.js"
   ],
   "js_ai": [
     "./js/ai/agent-context-provider.js",

@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.5.1';
+const CACHE_VERSION = 'v1.5.2';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
@@ -210,11 +210,9 @@ const FALLBACK_ASSETS = [
     './js/network/index.js',
     './js/network/dictionary-db.js',
 
-    // ---- [Dự kiến] JS Runtime LLM (Wllama) ----
-    // Nếu bạn đã tạo các file này, SW sẽ tự động cache chúng
+    // ---- Native Mộc Runtime ----
     './js/runtime/rag-engine.js',
-    './js/runtime/llm-client.js',
-    './js/runtime/llm.worker.js',
+    './js/runtime/moc-core.js',
 
     // ---- Data ----
     './data/manifests/data-version.json',

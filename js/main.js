@@ -1124,15 +1124,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         'color: #c9a96e; font-style: italic; font-weight: bold; padding: 6px 12px;'
     );
 
-    setTimeout(async () => {
-        try {
-            console.log("[SYSTEM] Bắt đầu tải ngầm Mộc AI...");
-            const { getSharedMocAI } = await import('./runtime/llm-client.js');
-            const moc = getSharedMocAI();
-            await moc.init();
-            console.log("[SYSTEM] Mộc AI đã thức giấc và sẵn sàng chạy ngầm.");
-        } catch (error) {
-            console.warn("[SYSTEM] Mộc không thể khởi động ngầm (có thể do mạng):", error);
-        }
-    }, 5000);
+    // Native Mộc Core không cần tải mô hình hoặc khởi tạo nền.
 });
