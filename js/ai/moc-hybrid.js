@@ -46,7 +46,7 @@ const TEMPLATES = [
         }
     },
     {
-        pattern: /^(chào|chao|hello|hi|xin chào)\b.*$/i,
+        pattern: /^(xin chào|xin chao|chào|chao|hello|hi)\b.*$/i,
         handler: async () => `Chào Bạn! Ta là Mộc, sẵn sàng cùng Bạn chiêm nghiệm văn chương. Bạn muốn hỏi gì hôm nay?`
     },
     {

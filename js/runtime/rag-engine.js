@@ -20,6 +20,13 @@ export class RagEngine {
     static isQuestion(input) {
         const text = String(input || '').trim();
         if (!text) return false;
+
+        // Greetings and thanks have ready-made Tier 1 templates in askHybrid.
+        // Route them before parsing, whose default intent is plain catalogue search.
+        const isConversationalOpening =
+            /^(?:xin\s+chào|xin\s+chao|chào|chao|hello|hi|cảm\s+ơn|cam\s+on|thank)(?=$|[\s,!.?;:…])/i.test(text);
+        if (isConversationalOpening) return true;
+
         const parsed = SmartInputParser.parse(text);
         const deterministicAgentIntents = new Set([
             'find-works-by-era',

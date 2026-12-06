@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { AgentMap, AgentRegistry } from '../js/ai/agents/index.js';
 import { MasterAI } from '../js/ai/master.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
+import { askHybrid } from '../js/ai/moc-hybrid.js';
 
 async function withAgentMethod(agentKey, methodName, implementation, callback) {
     const agent = AgentMap[agentKey];
@@ -114,6 +115,36 @@ test('RagEngine leaves registered deterministic agent intents for MasterAI', () 
         assert.equal(RagEngine.isQuestion(query), false, query);
     }
     assert.equal(RagEngine.isQuestion('Phân tích Truyện Kiều'), true);
+});
+
+test('RagEngine routes greetings and thanks to askHybrid Tier 1 templates', async () => {
+    const conversationalInputs = [
+        'Chào',
+        'Xin chào Mộc',
+        'Xin chao Moc',
+        'Hello',
+        'Hi Mộc',
+        'Cảm ơn',
+        'Cam on',
+        'Thank you'
+    ];
+
+    for (const input of conversationalInputs) {
+        assert.equal(RagEngine.isQuestion(input), true, input);
+    }
+
+    const greeting = await askHybrid('Xin chao Moc');
+    assert.equal(greeting.tier, 1);
+    assert.equal(greeting.source, 'template');
+    assert.match(greeting.answer, /Chào Bạn/);
+
+    const thanks = await askHybrid('Cam on Moc');
+    assert.equal(thanks.tier, 1);
+    assert.equal(thanks.source, 'template');
+    assert.match(thanks.answer, /Không có gì/);
+
+    // Do not mistake ordinary Vietnamese words beginning with "hi" for greetings.
+    assert.equal(RagEngine.isQuestion('Hiện nay văn học Việt Nam'), false);
 });
 
 test('Registry methods exist for all newly routed tasks', () => {
