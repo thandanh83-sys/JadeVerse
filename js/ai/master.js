@@ -617,13 +617,13 @@ export const MasterAI = {
             root.className = 'ask-result ask-rag-live';
             const source = document.createElement('div');
             source.className = 'ask-source';
-            source.textContent = 'Mộc · Tra cứu dữ liệu';
+            source.textContent = 'Văn Hiến · Tra cứu tri thức';
             const query = document.createElement('div');
             query.className = 'ask-query';
             query.textContent = 'Hỏi: "' + text + '"';
             const progress = document.createElement('div');
             progress.className = 'ask-intro';
-            progress.textContent = 'Mộc đang tra cứu dữ liệu Văn Hiến...';
+            progress.textContent = 'Đang tra cứu và đối chiếu dữ liệu...';
             const answer = document.createElement('div');
             answer.className = 'ask-answer';
             root.append(source, query, progress, answer);
@@ -639,22 +639,36 @@ export const MasterAI = {
 
         let result;
         if (useRag) {
-            // The RAG route shares the same conversation memory contract as the
-            // legacy handlers: resolve the previous entity before retrieval,
-            // then persist this result exactly once before OutputAI renders it.
-            result = await askHybrid(text, {
-                onProgress: (state) => { if (ragView && state.message) ragView.progress.textContent = state.message; },
-                resolveConversationContext: () => {
-                    const parsed = SmartInputParser.parse(text);
-                    const ctx = MemoryEngine.resolveContext(parsed.normalized);
-                    const prev = ctx?.targetEntity ? EntityExtractor.resolveEntity(ctx.targetEntity) : null;
-                    return {
-                        retrievalQuery: prev?.name || '',
-                        conversationContext: prev ? `Câu hỏi tiếp nối về "${prev.name}" (ID: ${prev.id}).` : ''
-                    };
-                }
-            });
-            MemoryEngine.saveTurn(text, result);
+            // RAG/Mộc is an optional enrichment path. The app must still answer
+            // through MasterAI and its Agents if retrieval or the local model fails.
+            let resultWasSavedByDispatch = false;
+            try {
+                result = await askHybrid(text, {
+                    onProgress: (state) => { if (ragView && state.message) ragView.progress.textContent = state.message; },
+                    resolveConversationContext: () => {
+                        const parsed = SmartInputParser.parse(text);
+                        const ctx = MemoryEngine.resolveContext(parsed.normalized);
+                        const prev = ctx?.targetEntity ? EntityExtractor.resolveEntity(ctx.targetEntity) : null;
+                        return {
+                            retrievalQuery: prev?.name || '',
+                            conversationContext: prev ? `Câu hỏi tiếp nối về "${prev.name}" (ID: ${prev.id}).` : ''
+                        };
+                    }
+                });
+            } catch (error) {
+                errorLog('RAG bổ trợ không khả dụng; chuyển sang Agent:', error);
+            }
+
+            const needsAgentFallback = !result?.answer
+                || ['moc-rag-error', 'moc-rag-empty', 'error'].includes(result?.source);
+
+            if (needsAgentFallback) {
+                result = await this.dispatch(text);
+                // dispatch/internalHandle already stores its own conversation turn.
+                resultWasSavedByDispatch = true;
+            }
+
+            if (!resultWasSavedByDispatch) MemoryEngine.saveTurn(text, result);
         } else {
             result = await this.dispatch(text);
         }
