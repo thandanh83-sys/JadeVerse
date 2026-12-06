@@ -1,5 +1,6 @@
 {
   "agents": [
+    "agent-semantics",
     "analysis",
     "character",
     "comparison",

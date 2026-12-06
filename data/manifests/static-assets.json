@@ -52,6 +52,7 @@
     "./js/ai/work-policy.js"
   ],
   "js_agents": [
+    "./js/ai/agents/agent-semantics.js",
     "./js/ai/agents/analysis.js",
     "./js/ai/agents/character.js",
     "./js/ai/agents/comparison.js",
