@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.5.2';
+const CACHE_VERSION = 'v1.5.3';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
@@ -178,6 +178,7 @@ const FALLBACK_ASSETS = [
     './js/ai/memory-engine.js',
     './js/ai/identity.js',
     './js/ai/dialogue-engine.js',
+    './js/ai/skills-engine.js',
 
     // ---- Contemplative Engine ----
     './js/ai/contemplative-engine.js',

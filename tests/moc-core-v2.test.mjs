@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { NativeMocCore, LanguageEngine, EvidenceEngine, MOC_CORE_VERSION } from '../js/runtime/moc-core.js';
+
+const sample = (id,title,fields={}) => ({
+    id,title,type:'tinh-hoa',data:{title,desc:'Mô tả có căn cứ trong hồ sơ.',...fields}
+});
+
+test('Mộc v2 classifies Vietnamese literary concepts and extracts compound terms', () => {
+    const result=LanguageEngine.understand('Phân tích thi pháp và bút pháp tả cảnh ngụ tình.');
+    assert.equal(result.intent,'poetics');
+    assert.ok(result.compounds.includes('thi phap'));
+    assert.ok(result.compounds.includes('ta canh ngu tinh'));
+});
+
+test('Evidence selection excludes records with no lexical or contextual support', () => {
+    const result=EvidenceEngine.select([
+        sample('a','Truyện Kiều'),
+        sample('b','Chinh phụ ngâm'),
+        sample('c','Sóng')
+    ],LanguageEngine.understand('Truyện Kiều'));
+    assert.deepEqual(result.map(item=>item.id),['a']);
+});
+
+test('Mộc exposes only explicit relation fields in comparison results', () => {
+    const result=new NativeMocCore().answer('So sánh Truyện A và Truyện B',[
+        sample('work-a','Truyện A',{author:'Tác giả X',era:'Thế kỷ XIX',the_loai:['Truyện thơ']}),
+        sample('work-b','Truyện B',{author:'Tác giả X',era:'Thế kỷ XIX',the_loai:['Truyện thơ']})
+    ]);
+    assert.equal(result.source,'moc-native-grounded');
+    assert.match(result.answer,/Cùng tên tác giả được ghi/);
+    assert.match(result.answer,/Thể loại cùng được ghi/);
+    assert.ok(result.skillProfile.specialtySkills.includes('so-sanh-theo-tieu-chi'));
+});
+
+test('Mộc carries prior entity context into its internal interpretation without treating it as evidence', () => {
+    const result=new NativeMocCore().answer('Ý nghĩa nhan đề của tác phẩm này?',[
+        sample('work-a','Truyện A')
+    ],{targetEntity:{id:'work-a',name:'Truyện A'},conversationContext:'Câu hỏi tiếp nối.'});
+    assert.equal(result.internalContext.contextEntityId,'work-a');
+    assert.equal(result.internalContext.hasConversationContext,true);
+    assert.deepEqual(result.evidenceIds,['work-a']);
+    assert.equal(result.engine,MOC_CORE_VERSION);
+});
