@@ -35,10 +35,12 @@ export class RagEngine {
             'translate-work',
             'get-character-info'
         ]);
-        // These routes belong to MasterAI's deterministic registry dispatcher,
-        // not the model-backed RAG path.
+        // Factoid and deep-query requests already have dedicated Agent handlers
+        // or a multi-agent pipeline in MasterAI. Do not make them depend on Mộc.
+        if (parsed.isFactoid || parsed.isDeepQuery) return false;
+        // Registered specialist intents belong to MasterAI's AgentRegistry.
         if (deterministicAgentIntents.has(parsed.intent)) return false;
-        if (parsed.intent === 'search' && !parsed.isFactoid && !parsed.isDeepQuery) return false;
+        if (parsed.intent === 'search') return false;
         return true;
     }
 
