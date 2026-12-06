@@ -18,6 +18,7 @@
 // [FIX] Đảm bảo import đúng đường dẫn lùi 1 cấp ra js/utils.js
 import { normalizeRouteText } from '../utils.js';
 import { AgentRegistry, DynamicIntentPatterns } from './agents/index.js';
+import { InputUnderstanding } from './input-understanding.js';
 
 // =====================================================================
 // I. TỪ ĐIỂN NGỮ NGHĨA (SEMANTIC DICTIONARY)
@@ -78,17 +79,23 @@ export const SmartInputParser = {
    * @param {string} rawInput - Chuỗi người dùng gõ.
    * @returns {Object} Kết quả phân tích: { raw, normalized, coreKeyword, intent, mood, isDeepQuery, isFactoid }
    */
-  parse(rawInput) {
+  parse(rawInput, options = {}) {
     const cleanText = String(rawInput ?? '').trim().slice(0, 5000);
     if (!cleanText) {
       return { 
         raw: '', normalized: '', coreKeyword: '', 
-        intent: 'search', mood: null, isDeepQuery: false, isFactoid: false 
+        intent: 'search', mood: null, isDeepQuery: false, isFactoid: false,
+        understanding: InputUnderstanding.analyze('', options)
       };
     }
 
-    // 1. Chuẩn hóa văn bản (Xóa dấu, lowercase)
-    const normText = normalizeRouteText(cleanText);
+    // 1. Hiểu và thích ứng đầu vào trước khi phân loại intent.
+    const understanding = InputUnderstanding.analyze(cleanText, options);
+    const normText = understanding.contextReconstruction?.wasReconstructed
+      ? understanding.contextReconstruction.reconstructedQuery
+      : (understanding.correction?.isInlineSelfCorrection
+        ? understanding.correction.effectiveText
+        : (understanding.adaptedText || normalizeRouteText(cleanText)));
 
     // -----------------------------------------------------------------
     // 2. NHẬN DIỆN Ý ĐỊNH (INTENT)
@@ -219,6 +226,7 @@ export const SmartInputParser = {
       facetQuery: facetQuery,             // Giá trị metadata sau khi bỏ cụm từ hỏi
       intent: detectedIntent,             // Includes registered History/Character/Translation capability keys
       mood: detectedMood,                 // 'buon' | 'hao-hung' | 'vui' | 'tinh-yeu' | null
+      understanding,
       
       // Các cờ (flags) tiện ích cho MasterAI
       isDeepQuery: ['analyze', 'compare', 'recommend'].includes(detectedIntent),

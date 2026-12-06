@@ -48,6 +48,7 @@
 // PHẦN 1: IMPORTS
 // =====================================================================
 import { SmartInputParser } from './smart-input-parser.js';
+import { InputUnderstanding } from './input-understanding.js';
 import { askHybrid } from './moc-hybrid.js';
 import { EntityExtractor } from './nlp/entity-extractor.js';
 import { AgentMap, AgentRegistry } from './agents/index.js';
@@ -438,6 +439,46 @@ async function internalHandle(rawQuery) {
     // BƯỚC 1: Phân tích input
     // -----------------------------------------------------------------
     const parsed = SmartInputParser.parse(safeQuery);
+    const understanding = parsed.understanding || InputUnderstanding.analyze(safeQuery);
+
+    // Tầng hiểu đầu vào có quyền yêu cầu làm rõ trước khi MasterAI gọi Agent/RAG.
+    if (!parsed.resolvedEntity && understanding.reference?.resolved && understanding.reference?.primaryId) {
+        const refEntity = understanding.reference.primaryEntity
+            || EntityExtractor.resolveEntity(understanding.reference.primaryId);
+        if (refEntity) {
+            parsed.coreKeyword = refEntity.name || refEntity.title || parsed.coreKeyword;
+            parsed.resolvedEntity = refEntity;
+        }
+    }
+
+    if (understanding.route === 'Clarification' || understanding.intent === 'AMBIGUOUS_QUERY') {
+        const candidates = understanding.ambiguity?.competingEntities || [];
+        const hasShorthandAmbiguity = (understanding.ambiguity?.reasons || []).includes('ambiguous-shorthand-token');
+        const answer = understanding.correction?.isSelfAborted
+            ? 'Được, ta dừng yêu cầu này tại đây.'
+            : hasShorthandAmbiguity
+                ? 'Cụm viết tắt hoặc ký hiệu trong câu có thể mang nhiều nghĩa. Bạn hãy viết rõ từ hoặc ký hiệu muốn hỏi.'
+                : candidates.length > 1
+                    ? `Có nhiều đối tượng phù hợp (${candidates.join(', ')}). Bạn muốn hỏi về đối tượng nào?`
+                    : 'Câu hỏi còn thiếu đối tượng tham chiếu. Hãy nêu rõ tên tác phẩm, tác giả hoặc nhân vật.';
+        return {
+            answer,
+            detail: `Tuyến: Clarification · Lý do: ${(understanding.ambiguity?.reasons || []).join(', ') || 'cần làm rõ'}`,
+            source: 'dialogue-clarification',
+            meta: [],
+            understanding
+        };
+    }
+
+    if (understanding.intent === 'OUT_OF_DOMAIN') {
+        return {
+            answer: `Yêu cầu thuộc nhóm ngoài phạm vi chuyên môn văn học của Văn Hiến (${understanding.subType || 'liên môn'}). Hệ thống không gán ghép dữ liệu văn học để trả lời.`,
+            detail: 'Tuyến: Out-of-domain.',
+            source: 'out-of-domain',
+            meta: [],
+            understanding
+        };
+    }
 
     // Resolve references such as "tác phẩm này" against the previous turn.
     // SmartInputParser remains the single production intent classifier; memory

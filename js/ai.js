@@ -123,6 +123,7 @@ export { MemoryEngine } from './ai/memory-engine.js';
 export { Identity } from './ai/identity.js';
 export { DialogueEngine } from './ai/dialogue-engine.js';
 export { SmartInputParser } from './ai/smart-input-parser.js';
+export { InputUnderstanding, LanguageAdaptation } from './ai/input-understanding.js';
 
 // ---- [v5.0.0 — NEW] Contemplative Engine ----
 export { ContemplativeEngine } from './ai/contemplative-engine.js';
