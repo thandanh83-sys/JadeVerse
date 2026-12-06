@@ -108,13 +108,14 @@ File: `js/runtime/moc-core.js`
 
 The current Native Mộc Core exports five cooperating engines:
 
+- `InputUnderstanding` — Mộc's internal input boundary for expression adaptation, semantic intent, entity/reference resolution, ambiguity, confidence and audit.
 - `LanguageEngine` — normalized text, intent/facet signals and literary n-gram extraction.
 - `EvidenceEngine` — selection and handling of retrieved evidence.
 - `ReasoningEngine` — relationship-based reasoning over available records.
 - `SynthesisEngine` — synthesis of an answer from the supplied evidence.
 - `VerificationEngine` — checks the answer's references against the evidence available to the runtime.
 
-Native Mộc Core is deterministic JavaScript over local code and retrieved data. It is not a trained large language model and does not provide open-ended LLM reasoning. A citation check is bounded by the evidence supplied to it; it is not a guarantee that every external fact in a response is true.
+At the Native Mộc boundary, `InputUnderstanding.analyze()` rechecks the raw request, adapts supported language variants, resolves available dialogue references, and records intent, route, ambiguity, confidence and audit data. Mộc stops for clarification or out-of-domain input before evidence selection. For accepted input, the reconstructed/adapted query and resolved entity context are passed to `LanguageEngine`, then the existing evidence, reasoning, synthesis and verification stages continue. The parser/MasterAI input boundary remains in place for application routing; this second check is Mộc's internal guard, not a replacement for MasterAI. Native Mộc Core is deterministic JavaScript over local code and retrieved data. It is not a trained large language model and does not provide open-ended LLM reasoning. A citation check is bounded by the evidence supplied to it; it is not a guarantee that every external fact in a response is true.
 
 ### Layer 6 — Memory and presentation
 
