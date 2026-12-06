@@ -48,6 +48,7 @@
 // PHẦN 1: IMPORTS
 // =====================================================================
 import { SmartInputParser } from './smart-input-parser.js';
+import { askHybrid } from './moc-hybrid.js';
 import { EntityExtractor } from './nlp/entity-extractor.js';
 import { AgentMap, AgentRegistry } from './agents/index.js';
 import { MemoryEngine } from './memory-engine.js';
@@ -60,7 +61,6 @@ import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 
 // Lazy model: no Worker or model download until a question has retrieved evidence.
-const BrowserRagEngine = new RagEngine();
 import { APP_DATA } from '../config.js';
 
 // =====================================================================
@@ -575,27 +575,17 @@ export const MasterAI = {
             // The RAG route shares the same conversation memory contract as the
             // legacy handlers: resolve the previous entity before retrieval,
             // then persist this result exactly once before OutputAI renders it.
-            result = await BrowserRagEngine.ask(text, {
-                // Resolve inside RagEngine's queue so a queued follow-up can
-                // see the response that finished immediately before it.
+            result = await askHybrid(text, {
+                onProgress: (state) => { if (ragView && state.message) ragView.progress.textContent = state.message; },
+                onToken: (piece) => { if (ragView) ragView.answer.textContent += piece; },
                 resolveConversationContext: () => {
-                    const parsedForMemory = SmartInputParser.parse(text);
-                    const previousContext = MemoryEngine.resolveContext(parsedForMemory.normalized);
-                    const previousEntity = previousContext?.targetEntity
-                        ? EntityExtractor.resolveEntity(previousContext.targetEntity)
-                        : null;
+                    const parsed = SmartInputParser.parse(text);
+                    const ctx = MemoryEngine.resolveContext(parsed.normalized);
+                    const prev = ctx?.targetEntity ? EntityExtractor.resolveEntity(ctx.targetEntity) : null;
                     return {
-                        retrievalQuery: previousEntity?.name || '',
-                        conversationContext: previousEntity
-                            ? `Câu hỏi tiếp nối về ${previousEntity.group === 'ky-tai' ? 'tác giả' : 'thực thể tri thức'} "${previousEntity.name}" (ID: ${previousEntity.id}).`
-                            : ''
+                        retrievalQuery: prev?.name || '',
+                        conversationContext: prev ? `Câu hỏi tiếp nối về "${prev.name}" (ID: ${prev.id}).` : ''
                     };
-                },
-                onProgress: (state) => {
-                    if (ragView && state?.message) ragView.progress.textContent = state.message;
-                },
-                onToken: (piece) => {
-                    if (ragView && typeof piece === 'string') ragView.answer.textContent += piece;
                 }
             });
             MemoryEngine.saveTurn(text, result);
