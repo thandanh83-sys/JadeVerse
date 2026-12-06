@@ -75,7 +75,7 @@ test("calculator evaluates bounded arithmetic without eval and rejects invalid e
 });
 
 test("literary insight validator checks exact quotes and rejects unsupported generic praise", () => {
-    assert.equal(validateLiteraryInsight({quote:"Mặt trời xuống biển",originalText:"Mặt trời xuống biển,content:"}).valid,true);
+    assert.equal(validateLiteraryInsight({quote:"Mặt trời xuống biển",originalText:"Mặt trời xuống biển"}).valid,true);
     assert.equal(validateLiteraryInsight({quote:"Câu không có",originalText:"Văn bản gốc"}).valid,false);
     assert.equal(validateLiteraryInsight({content:"Tác phẩm rất tuyệt vời"}).valid,false);
 });
