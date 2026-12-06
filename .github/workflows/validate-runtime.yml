@@ -118,14 +118,8 @@ jobs:
           console.log("Checked " + files.length + " JS/MJS files and " + checked + " relative imports.");
           NODE
 
-      - name: Run production output validation regression tests
-        run: node --experimental-default-type=module --test tests/output-validation.test.mjs
-
-      - name: Run MasterAI registered-agent dispatch regression tests
-        run: node --experimental-default-type=module --test tests/master-agent-dispatch.test.mjs
-
-      - name: Run compact Mộc style prompt regression tests
-        run: node --experimental-default-type=module --test tests/moc-style-prompt.test.mjs
+      - name: Run all JavaScript regression tests
+        run: node --experimental-default-type=module --test tests/
 
       - name: Compile native model sources
         run: python -m compileall -q runtime/model

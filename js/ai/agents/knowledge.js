@@ -90,6 +90,22 @@ export const KnowledgeAgent = {
      * @param {string} input - Tên tác phẩm
      * @returns {Promise<Object>} 
      */
+    /**
+     * Lấy đồ thị quan hệ qua KnowledgeAgent để các thành phần dùng Agent
+     * không phải truy cập DataHub trực tiếp.
+     *
+     * @param {string} entityId - ID thực thể đã được lập chỉ mục.
+     * @returns {Promise<Object|null>} Đồ thị tác giả/tác phẩm/thể loại hoặc null.
+     */
+    async getRelationGraph(entityId) {
+        if (typeof entityId !== 'string' || !entityId.trim()) return null;
+
+        const graph = DataHub.getGraph(entityId.trim());
+        if (!graph || typeof graph !== 'object' || Array.isArray(graph)) return null;
+
+        return graph;
+    },
+
     async findRelated(input) {
         const target = DataHub.resolveIdFromQuery(input);
         if (!target || target.group !== 'tinh-hoa') {

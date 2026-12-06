@@ -1,15 +1,15 @@
 # =====================================================================
-# VĂN ĐẠO ENGINE - GITHUB ACTION: DEPLOY TO GITHUB PAGES (BULLETPROOF)
+# VĂN ĐẠO ENGINE - GITHUB ACTION: DEPLOY TO GITHUB PAGES
 # Tên file: .github/workflows/deploy.yml
-# Version: 7.0.0 (Minify Data + Peaceiris v4)
+# Version: 7.1.0 (Direct publish; no JSON minification)
 # =====================================================================
 # Tác giả: Văn Đạo
 #
 # TRIẾT LÝ THIẾT KẾ:
-# 1. TỐI ƯU HÓA DUNG LƯỢNG (MINIFY):
-#    Trước khi deploy, tự động chạy minify_data.py để nén JSON.
-# 2. TRÁNH LỖI "No artifacts named github-pages":
-#    Dùng peaceiris/actions-gh-pages@v4 (Tiêu chuẩn vàng, ổn định).
+# 1. TRIỂN KHAI TRỰC TIẾP:
+#    Publish nội dung hiện có trong PUBLISH_DIR; không chạy bước nén JSON.
+# 2. TRIỂN KHAI GITHUB PAGES:
+#    Dùng peaceiris/actions-gh-pages@v4 để publish lên nhánh gh-pages.
 # 3. XẾP HÀNG + HỦY THÔNG MINH:
 #    Dùng group "gh-pages-deploy" với cancel-in-progress: true để
 #    luôn deploy bản mới nhất, không bị kẹt hàng đợi.
@@ -19,71 +19,34 @@
 
 name: Deploy to GitHub Pages
 
-# =====================================================================
-# 1. ĐIỀU KIỆN KÍCH HOẠT (TRIGGERS)
-# =====================================================================
 on:
   push:
     branches: ["main"]
   workflow_dispatch:
 
-# =====================================================================
-# 2. QUYỀN HẠN CỦA BOT (PERMISSIONS)
-# =====================================================================
 permissions:
   contents: write
 
-# =====================================================================
-# 3. QUẢN LÝ XUNG ĐỘT (CONCURRENCY)
-# =====================================================================
 concurrency:
   group: "gh-pages-deploy"
   cancel-in-progress: true
 
-# =====================================================================
-# 4. BIẾN MÔI TRƯỜNG DÙNG CHUNG
-# =====================================================================
 env:
   PUBLISH_BRANCH: 'gh-pages'
   PUBLISH_DIR: './'
-  PYTHON_VERSION: '3.10'
 
-# =====================================================================
-# 5. CÁC BƯỚC THỰC THI (JOBS)
-# =====================================================================
 jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
-      # -----------------------------------------------------------------
-      # BƯỚC 1: LẤY CODE TỪ KHO VỀ MÁY ẢO
-      # -----------------------------------------------------------------
       - name: '1. Checkout (Lấy code)'
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      # -----------------------------------------------------------------
-      # BƯỚC 2: CÀI ĐẶT PYTHON (Để chạy script nén)
-      # -----------------------------------------------------------------
-      - name: '2. Set up Python'
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      # -----------------------------------------------------------------
-      # BƯỚC 3: NÉN TOÀN BỘ DỮ LIỆU JSON (MINIFY)
-      # -----------------------------------------------------------------
-      # Chạy script minify_data.py để giảm 40-50% dung lượng file JSON
-      # trước khi đẩy lên mạng. Giúp web tải nhanh hơn.
-
-
-      # -----------------------------------------------------------------
-      # BƯỚC 4: VERIFY ENVIRONMENT (Kiểm tra môi trường)
-      # -----------------------------------------------------------------
-      - name: '4. Verify environment'
+      - name: '2. Verify environment'
         run: |
           echo "=== Thông tin môi trường ==="
           echo "Workspace: ${{ github.workspace }}"
@@ -93,17 +56,13 @@ jobs:
           echo "=== Cấu trúc thư mục gốc (tóm tắt) ==="
           ls -la | head -n 25
 
-      # -----------------------------------------------------------------
-      # BƯỚC 5: PRE-FLIGHT CHECK (Kiểm tra file tối thiểu)
-      # -----------------------------------------------------------------
-      - name: '5. Preflight check'
+      - name: '3. Preflight check'
         id: preflight
         run: |
           echo "=== Preflight check ==="
           MISSING_CRITICAL=0
           MISSING_WARN=0
 
-          # File bắt buộc (FAIL nếu thiếu)
           if [ ! -f "index.html" ]; then
             echo "❌ CRITICAL: Thiếu index.html — KHÔNG THỂ deploy."
             MISSING_CRITICAL=$((MISSING_CRITICAL + 1))
@@ -111,7 +70,6 @@ jobs:
             echo "✅ index.html tồn tại."
           fi
 
-          # File khuyến nghị (WARNING nếu thiếu)
           for FILE in "manifest.json" "sw.js" ".nojekyll" \
                       "data/manifests/static-assets.json" \
                       "data/manifests/agents-manifest.json"; do
@@ -130,19 +88,12 @@ jobs:
             exit 1
           fi
 
-      # -----------------------------------------------------------------
-      # BƯỚC 6: TẠO FILE .NOJEKYLL
-      # -----------------------------------------------------------------
-      - name: '6. Create .nojekyll file'
+      - name: '4. Create .nojekyll file'
         run: |
           touch .nojekyll
           echo "✅ Đã tạo file .nojekyll (rỗng)."
 
-      # -----------------------------------------------------------------
-      # BƯỚC 7: DEPLOY LÊN NHÁNH GH-PAGES
-      # -----------------------------------------------------------------
-      # [NÂNG CẤP] peaceiris/actions-gh-pages@v4 để xóa cảnh báo Node.js 20
-      - name: '7. Deploy to gh-pages branch'
+      - name: '5. Deploy to gh-pages branch'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -150,10 +101,7 @@ jobs:
           publish_branch: ${{ env.PUBLISH_BRANCH }}
           commit_message: "deploy: ${{ github.event.head_commit.message || 'manual deploy' }}"
 
-      # -----------------------------------------------------------------
-      # BƯỚC 8: SUMMARY (Báo cáo)
-      # -----------------------------------------------------------------
-      - name: '8. Summary'
+      - name: '6. Summary'
         if: always()
         run: |
           REPO="${{ github.repository }}"
@@ -166,14 +114,14 @@ jobs:
             echo ""
             echo "| Hạng mục | Giá trị |"
             echo "|---|---|"
-            echo "| Trạng thái | \`${{ job.status }}\` |"
-            echo "| Commit SHA | \`${{ github.sha }}\` |"
-            echo "| Trigger bởi | \`${{ github.event_name }}\` |"
+            echo "| Trạng thái | `${{ job.status }}` |"
+            echo "| Commit SHA | `${{ github.sha }}` |"
+            echo "| Trigger bởi | `${{ github.event_name }}` |"
             echo "| URL dự kiến | [$PAGES_URL]($PAGES_URL) |"
             echo ""
             echo "### Preflight check"
-            echo "- File bắt buộc thiếu: \`${{ steps.preflight.outputs.missing_critical || 'N/A' }}\`"
-            echo "- File khuyến nghị thiếu: \`${{ steps.preflight.outputs.missing_warn || 'N/A' }}\`"
+            echo "- File bắt buộc thiếu: `${{ steps.preflight.outputs.missing_critical || 'N/A' }}`"
+            echo "- File khuyến nghị thiếu: `${{ steps.preflight.outputs.missing_warn || 'N/A' }}`"
             echo ""
             if [ "${{ job.status }}" = "success" ]; then
               echo "### ✅ Deploy thành công"
@@ -182,6 +130,6 @@ jobs:
               echo "> ⏱️ GitHub Pages có thể mất 30-60 giây để CDN cập nhật."
             else
               echo "### ❌ Deploy thất bại"
-              echo "Hãy kiểm tra log bước 7 (Deploy) để xem chi tiết."
+              echo "Hãy kiểm tra log bước 5 (Deploy) để xem chi tiết."
             fi
           } >> $GITHUB_STEP_SUMMARY
