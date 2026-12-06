@@ -57,6 +57,8 @@ import { escapeHTML } from '../utils.js';
 import { DialogueEngine } from './dialogue-engine.js';
 import { Identity } from './identity.js';
 import { sanitizeHTML } from './html-sanitizer.js';
+import { InsightValidator } from './validators/insight-validator.js';
+import { filterStyledOutput } from './moc-style.js';
 
 // =====================================================================
 // PHẦN 1: HẰNG SỐ & HELPER NỘI BỘ
@@ -239,6 +241,19 @@ export const OutputAI = {
      * @param {string} query - Câu hỏi gốc của người dùng
      */
     render(container, result, query) {
+        // [MỚI] Validate trước khi hiển thị
+        if (result?.answer) {
+            // Lọc style (từ cấm)
+            const styled = filterStyledOutput(result.answer);
+            result.answer = styled.text;
+
+            // Lọc insight (nếu có)
+            try {
+                const v = InsightValidator.validate?.(result.answer);
+                if (v && !v.valid && v.cleanedText) result.answer = v.cleanedText;
+            } catch (e) {}
+        }
+
         if (!container) return;
 
         // -----------------------------------------------------------------
