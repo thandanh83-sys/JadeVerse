@@ -298,8 +298,8 @@ export const LiteraryEngine = {
             pattern,
             compliesClassicRule: complies,
             explanation: complies
-                ? `Nhịp điệu thanh luật hài hòa (${pattern}), tuân theo phép đối thanh Nhị - Tứ - Lục kinh điển.`
-                : `Thanh luật phá cách tự nhiên (${pattern}), tạo nhịp điệu ngắt khúc hoặc dồn nén cảm xúc cá nhân.`
+                ? `Mẫu thanh ở vị trí 2–4–6 là ${pattern}; đây chỉ là dấu hiệu sơ bộ của một câu, cần xét thể thơ và toàn bài trước khi kết luận.`
+                : `Mẫu thanh ở vị trí 2–4–6 là ${pattern}; chưa đủ căn cứ từ một câu để kết luận tác phẩm phá cách hay sai luật. Cần xét thể thơ và toàn bài.`
         };
     },
 

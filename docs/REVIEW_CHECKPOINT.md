@@ -2403,4 +2403,12 @@ Experimental source: `thandanh83-sys/thunghiem/main`
 
 ### Production validation
 
-- Pending final Native Runtime / Validate Data / manifest checks for this batch. Record exact final commit and workflow run IDs here after the GitHub Actions results are available.
+- Initial production CI on commit `0118a8426024555061d4da4c6db90766fd1f6207`:
+  - JavaScript tests: **94/96 pass, 2 fail**.
+  - First regression: existing MasterAI fallback contract expected the legacy AnalysisAgent fallback sentence. Restored that exact fallback text.
+  - Second regression: one-line thanh-law wording overstated compliance. Changed it to report only the observed 2–4–6 pattern and explicitly state that one line cannot establish the law of the whole poem.
+  - Syntax/import checks passed before the tests.
+  - Validate Data passed: https://github.com/thandanh83-sys/van_hien/actions/runs/47644495323
+  - Auto Update Manifests passed and generated the latest manifest commit: https://github.com/thandanh83-sys/van_hien/actions/runs/47644495582
+  - GitHub Pages deploy passed: https://github.com/thandanh83-sys/van_hien/actions/runs/47644495593
+- Corrections are committed in the next production validation commit. Final Native Runtime test status is pending; do not claim this batch complete until it passes.
