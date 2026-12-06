@@ -2225,3 +2225,19 @@ Người dùng xác định MasterAI là bộ điều phối chính; AI/Agent hi
 - Bỏ các số thời gian cố định chưa được benchmark trong header/tầng của `js/ai/moc-hybrid.js`.
 - Làm sạch chú thích Wllama/LLM cũ trong `sw.js`, giữ nguyên bộ xử lý tài nguyên WASM tổng quát.
 - Phần cần rà soát riêng: hợp đồng vai trò Mộc dưới quyền MasterAI và ranh giới giữa tổng hợp nội bộ với câu trả lời cuối. Không coi batch dọn tài liệu/chú thích là hoàn tất kiểm định kiến trúc đó.
+
+
+### Kết quả xác minh Batch 50B
+
+- Commit dọn tài liệu/chú thích: 42feb42f89874d5ccaaa4bd5fd8c4c2e00aef1e3.
+- Validate Văn Hiến native runtime: **success**, run 827 — https://github.com/thandanh83-sys/van_hien/actions/runs/47623664922.
+- Validate Data: **success**, run 1521 — https://github.com/thandanh83-sys/van_hien/actions/runs/47623664869.
+- Deploy GitHub Pages: **success**, run 1855 — https://github.com/thandanh83-sys/van_hien/actions/runs/47623664872.
+- Auto Update Manifests: **success**, run 629 — https://github.com/thandanh83-sys/van_hien/actions/runs/47623664970; không có thay đổi manifest cần commit.
+- Xác minh trực tiếp trên main: `js/main.js`, `js/runtime/rag-engine.js`, `js/ai/master.js`, `js/ai/moc-hybrid.js`, `sw.js` không còn import/tải/suy luận Wllama hoặc Qwen.
+- Xác minh API contents: `js/runtime/llm-client.js` và `js/runtime/llm.worker.js` đều không còn tồn tại (404).
+- Các kết quả tìm kiếm cũ trong GitHub index có thể còn trỏ đến phiên bản trước; đã kiểm tra lại nội dung hiện hành bằng cách fetch từng file trên nhánh main. Những nhắc tên Wllama/Qwen trong checkpoint là lịch sử các đợt trước, không phải đường chạy production.
+
+### Trạng thái triển khai
+
+Đợt này đã chuyển **đường RAG production của website** khỏi mô hình ngoài sang Native Mộc Core. Đây chưa phải hoàn tất việc xây dựng toàn bộ năng lực ngôn ngữ/lập luận/sáng tạo của Mộc: các Engine hiện tại chủ yếu xử lý theo quy tắc và dữ liệu, chưa tương đương một LLM. Cần tiếp tục mở rộng và kiểm định Language/Reasoning/Synthesis Engine, đánh giá chất lượng nhiều dạng câu hỏi, rồi benchmark hiệu năng thực tế. Không tuyên bố mục tiêu dưới một giây đã đạt.
