@@ -28,8 +28,8 @@ test('pagination change requests a fresh Service Worker cache', () => {
     const main = readRepoFile('../js/main.js');
     const worker = readRepoFile('../sw.js');
 
-    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.4\.5'\)/);
-    assert.match(worker, /const CACHE_VERSION = 'v1\.4\.5'/);
+    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.4\.6'\)/);
+    assert.match(worker, /const CACHE_VERSION = 'v1\.4\.6'/);
 });
 
 
@@ -92,7 +92,9 @@ test('Bách Khoa tabs are ordered, centered, and do not expose the all filter', 
     assert.match(buttons[0][1], /aria-pressed="true"/);
     assert.doesNotMatch(filterBar[1], /data-filter="all"|>Tất cả</);
 
-    assert.match(extractCssBlock(css, '#encyclopedia-filter-bar'), /justify-content:\s*center/);
+    const filterBarStyles = extractCssBlock(css, '#encyclopedia-filter-bar');
+    assert.match(filterBarStyles, /justify-content:\s*center/);
+    assert.match(filterBarStyles, /margin:\s*0\s+0\s+24px/);
     assert.match(extractCssBlock(css, '.encyclopedia-filter-wrap'), /justify-content:\s*center/);
     assert.match(router, /const isActive = button\.dataset\.filter === group/);
     assert.doesNotMatch(router, /const index = \{\s*'triet-thuyet'/);
