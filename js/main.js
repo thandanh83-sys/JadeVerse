@@ -590,16 +590,16 @@ async function randomPoem() {
                 ${sanitizeHTML(aiResult.bridgeText || '')}
             </div>
             
-            <div style="margin-bottom:18px; padding:15px; border-radius:10px; background:rgba(139,184,168,0.07); text-align: left;">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; border-bottom: 1px dashed rgba(139,184,168,0.2); padding-bottom: 10px;">
-                    <div style="font-weight:700; color:${safeFortuneColor}; text-transform:uppercase; font-size:0.85rem; display:flex; align-items:center; gap:6px;">
-                        ${sparkleSvg(12, safeFortuneColor)} Lời bình
+            <div class="fortune-reflection-card">
+                <div class="fortune-reflection-header">
+                    <div class="fortune-reflection-title">
+                        ${sparkleSvg(12, 'var(--accent-text)')} Lời bình
                     </div>
-                    <div style="font-size:0.75rem; font-weight:700; color:${safeFortuneColor}; border: 1px solid ${safeFortuneColor}; padding: 4px 10px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.6); text-transform: uppercase; white-space: nowrap;">
+                    <div class="fortune-reflection-badge">
                         Khí vận: ${fortuneInfo.name || 'Bình hòa'}
                     </div>
                 </div>
-                <p style="margin:0; line-height:1.8; color: var(--text-main); font-size: 0.95rem;">${sanitizeHTML(aiResult.fortuneReflection || '')}</p>
+                <p class="fortune-reflection-text">${sanitizeHTML(aiResult.fortuneReflection || '')}</p>
             </div>
             
             <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; text-align: left;">
