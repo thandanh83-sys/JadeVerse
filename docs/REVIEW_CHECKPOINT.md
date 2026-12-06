@@ -2077,3 +2077,46 @@ Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay �
 - Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47614618543
 - Fetch lại các tệp từ `gh-pages` xác nhận markup tiêu đề, CSS mới, `reader.css?v=107` và Service Worker `v1.4.9` đã được triển khai.
 - Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 48 — Giữ tiêu đề tác phẩm lớn nhưng làm nhẹ nét chữ (2026-12-06)
+
+### Yêu cầu
+
+- Người dùng phản hồi tiêu đề tác phẩm sau Batch 47 quá đậm; chỉ cần chữ lớn hơn, không cần tăng độ dày nét.
+- Giữ cỡ chữ đã tăng, giảm độ nặng của nét thư pháp và làm màu xanh nhẹ hơn.
+
+### Thay đổi
+
+1. `css/reader.css`
+   - Giữ kích thước tiêu đề: `clamp(2.4rem, 5vw, 3rem)` trên màn hình lớn và `clamp(2.2rem, 8vw, 2.6rem)` trên màn hình nhỏ.
+   - Giảm `font-weight` từ 600 xuống 400.
+   - Đổi màu chữ từ `--accent-text` sang `--accent` để nhẹ hơn.
+   - Bỏ `text-shadow` và `-webkit-text-stroke`; giữ font Alex Brush, line-height và bố cục.
+
+2. `index.html`, `js/main.js`, `sw.js`
+   - Làm mới reader stylesheet cache thành `reader.css?v=108`.
+   - Đồng bộ Service Worker registration và cache thành `v1.5.0`.
+
+3. Kiểm thử
+   - Cập nhật `tests/fate-work-title-ui.test.mjs` để xác nhận cỡ chữ vẫn lớn, màu dùng `--accent`, font-weight là 400 và không có bóng/viền nét nhân tạo.
+   - Đồng bộ các cache assertion trong navigation, pagination, record metadata và fortune reflection tests.
+
+### Code commits
+
+- `c2c4ecb2b3e3ae2a4fb62af44b8e086e64545cd2` — Làm nhẹ kiểu chữ trong reader.css.
+- `f98d49066c84dcd36922713af06babce0eba912a` — Cập nhật cache reader stylesheet.
+- `1904f3c51aff2e1ecd92ec579397d960752c90f5` — Cập nhật URL đăng ký Service Worker.
+- `83a96a87728f665544d0fbeb886266a109725387` — Nâng cache lên v1.5.0.
+- `406b1b1a4ec8d5c6437d966b912490c7f491f7a2` — Cập nhật kiểm thử tiêu đề nhẹ nét.
+- `6da8998f194a97fc1cd9a98814e95629c20b36bd`, `524c6108784f72da18889af724c11e9664a5b831`, `318c5efc54dffdadd8d5f800e0ee7ce4987f1464`, `c63ae841eab7103bdd0ebd9c08f2b80c8a3e1dc5` — Đồng bộ cache assertions.
+- `3eb68e0739578798640e89926ca0ee1f0ae68a22` — Sửa assertion màu chữ ngọc sáng.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47615616530
+  - Kiểm tra 60 tệp JS/MJS và 174 relative imports.
+  - JavaScript regression tests: **34 passed, 0 failed**.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47615616512
+- Deploy của commit code cuối đang được xếp hàng; sẽ xác nhận lại từ nhánh `gh-pages` sau khi hoàn tất.
+- Không sửa `data/`; không tạo branch hoặc Pull Request. Tất cả thay đổi được commit trực tiếp trên `main`.
