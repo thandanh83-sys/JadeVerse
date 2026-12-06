@@ -1980,3 +1980,43 @@ Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay �
   - Cache phát hành đồng bộ: `components.css?v=101`, `sw.js?v=1.4.7`.
 
 Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 46 — Đồng bộ giao diện khung Lời bình trong Bói Thơ (2026-12-06)
+
+### Yêu cầu
+
+- Khung “Lời bình” và nhãn “Khí vận” đang thiếu điểm nhấn ở cạnh trái, màu chữ/viền vàng nhạt bị chìm so với các khung Khúc Tán Thưởng, Lời Gợi Mở và Lời Khuyên.
+- Đồng bộ Lời bình với hệ thẻ ngọc thanh của các phần còn lại, giữ nguyên nội dung AI và bố cục kết quả.
+
+### Thay đổi
+
+1. `js/main.js`
+   - Thay style inline riêng của Lời bình bằng các class giao diện có tên rõ ràng.
+   - Dùng màu `--accent-text` cho tiêu đề; giữ nguyên nội dung `fortuneReflection`, nhãn khí vận và bước làm sạch HTML.
+
+2. `css/components.css`
+   - Thêm `.fortune-reflection-card` với nền ngọc nhạt và vệt nhấn trái 3px màu `--accent`, tương đồng cấu trúc các thẻ kết quả khác.
+   - Đồng bộ tiêu đề và nhãn Khí vận sang màu xanh ngọc có độ tương phản rõ; nhãn có nền trắng nhẹ và viền ngọc.
+   - Cho phép phần đầu thẻ tự xuống dòng trên màn hình hẹp.
+
+3. `index.html`, `js/main.js`, `sw.js`
+   - Làm mới CSS cache thành `components.css?v=102`.
+   - Đồng bộ Service Worker registration và cache version thành `v1.4.8`.
+
+4. Kiểm thử
+   - Thêm `tests/fortune-reflection-ui.test.mjs` để xác nhận renderer dùng class mới, giữ sanitizer và các màu/viền nhấn ngọc thanh; xác nhận cache version mới.
+
+### Code commits
+
+- `e18b23ee15c84464dc13837a55b4e28da002fe8d` — js/main.js
+- `a2c3af6d37f1367c72c1baf6604ecae0f1176086` — css/components.css
+- `09ef6e7ee5a16ccdf77893ef32e8940af9ea7b05` — index.html
+- `d45a4c5088597c62061b2062a6b2a95ad48db050` — js/main.js
+- `4de90102b956ce72a8b1f8cb1ec20ee381df30f1` — sw.js
+- `84726cc9fc5fcb3ce1933965c176ffad1886cd8c` — tests/fortune-reflection-ui.test.mjs
+
+### Kiểm tra
+
+- Chờ GitHub Actions chạy trên các commit của Batch 46; chưa tuyên bố kết quả kiểm thử hoặc triển khai trước khi workflow hoàn tất.
+- Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
