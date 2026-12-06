@@ -69,10 +69,10 @@ export const MemoryEngine = {
     if (!Array.isArray(lastTurn.entities) || !lastTurn.entities.length) return null;
 
     let selectedEntity = lastTurn.entities[0];
-    if (/(tac gia|nha tho|nha van|ong ay|ba ay|cu|thi nhan|sinh nam|mat nam|que o dau)/.test(query)) {
+    if (/(?:^|\s)(?:tac gia|nha tho|nha van|ong ay|ba ay|cu|thi nhan|sinh nam|mat nam|que o dau)(?=\s|$)/.test(query)) {
       const authorEntity = lastTurn.entities.find(id => String(id).startsWith('tac-gia'));
       if (authorEntity) selectedEntity = authorEntity;
-    } else if (/(tac pham|bai tho|thi pham|doan nay|cau nay|y nghia nhan de|hoan canh sang tac)/.test(query)) {
+    } else if (/(?:^|\s)(?:tac pham|bai tho|thi pham|doan nay|cau nay|y nghia nhan de|hoan canh sang tac)(?=\s|$)/.test(query)) {
       const workEntity = lastTurn.entities.find(id => !String(id).startsWith('tac-gia'));
       if (workEntity) selectedEntity = workEntity;
     }
