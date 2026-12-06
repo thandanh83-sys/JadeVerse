@@ -27,6 +27,7 @@
     "./js/utils.js"
   ],
   "js_ai": [
+    "./js/ai/agent-context-provider.js",
     "./js/ai/contemplative-engine.js",
     "./js/ai/core.js",
     "./js/ai/dialogue-engine.js",
