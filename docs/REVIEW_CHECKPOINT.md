@@ -2120,3 +2120,54 @@ Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay �
 - Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47615616512
 - Deploy của commit code cuối đang được xếp hàng; sẽ xác nhận lại từ nhánh `gh-pages` sau khi hoàn tất.
 - Không sửa `data/`; không tạo branch hoặc Pull Request. Tất cả thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 49 — Giới hạn prompt RAG và đưa các câu hỏi chuyên biệt về Master/Agent (2026-12-06)
+
+### Nguyên nhân lỗi prompt 2.399/2.048 token
+
+- Worker dùng context window cố định 2.048 token, dự trữ 256 token đầu ra và 96 token cho chat template.
+- RAG trước đó ghép system prompt nền của Worker với style prompt đầy đủ có nhiều ví dụ few-shot, dữ liệu truy xuất, lịch sử hội thoại và phần làm giàu từ 11 Agent.
+- Các phần ngữ cảnh chưa có ngân sách chung, dẫn đến prompt vượt context window.
+
+### Thay đổi đã triển khai
+
+1. `js/ai/moc-style.js`
+   - Thêm `buildRagStylePrompt()`: chỉ mang quy tắc giọng điệu ngắn, không lặp ví dụ few-shot cho mỗi lượt RAG.
+
+2. `js/runtime/rag-engine.js`
+   - Giới hạn dữ liệu RAG: tối đa 1.200 ký tự; mỗi đoạn nội dung bản ghi tối đa 340 ký tự, giữ ID/nhan đề/tác giả.
+   - Giới hạn lịch sử hội thoại 180 ký tự, phần dữ liệu 1.200 ký tự và agent enrichment 360 ký tự khi ghép prompt.
+   - Dùng style prompt ngắn thay vì full few-shot prompt.
+   - Factoid, deep query và các intent chuyên biệt không còn được phân loại vào nhánh RAG trực tiếp.
+
+3. `js/ai/agent-context-provider.js`
+   - Vẫn gọi các Agent theo luồng song song hiện có; giới hạn phần kết quả đưa vào prompt tối đa 360 ký tự, thêm trọn nhận định thay vì cắt giữa câu.
+
+4. `js/ai/master.js`
+   - Bổ sung Fortune vào dispatcher dựa trên AgentRegistry.
+   - Các factoid được chuyển về handler của Master/LiteratureAgent; deep query về pipeline Agent.
+   - Nếu nhánh RAG hiện tại không trả được kết quả, Master dispatch vẫn có thể cung cấp kết quả theo handler hiện hành.
+
+5. Kiểm thử
+   - Thêm `tests/rag-optional-moc.test.mjs` kiểm tra giới hạn context, style prompt gọn và route factoid/deep query.
+   - Bổ sung test xác nhận “Ai viết Truyện Kiều?” gọi LiteratureAgent và Fortune gọi FortuneAgent.
+   - Sửa assertion test Fortune theo `facetQuery` thực tế là `gieo que`.
+
+### Lưu ý kiến trúc theo yêu cầu mới của người dùng — CHƯA HOÀN TẤT
+
+Người dùng xác định MasterAI là bộ điều phối chính; AI/Agent hiện có là năng lực phục vụ người đọc. Mộc chỉ là trợ lý nội bộ cho Master: hỗ trợ diễn đạt câu hỏi, thu thập/tổ chức dữ liệu và rà soát độ phù hợp giữa câu hỏi, bằng chứng và đáp án. Mộc không phải Master, không phải Agent chính, không trả lời người dùng độc lập và không được dùng làm cơ chế dự phòng thay cho Agent.
+
+- Hiện `MasterAI.processQuery()` vẫn còn một nhánh gọi `askHybrid() → RAG + Mộc` cho một số truy vấn chưa thuộc nhóm factoid/deep/specialist; nhánh này chưa khớp hoàn toàn với kiến trúc mới.
+- Chưa được tuyên bố Mộc đã chuyển hoàn toàn thành trợ lý nội bộ của Master. Cần batch riêng để bỏ đường Mộc trả lời trực tiếp người dùng và xác định hợp đồng review nội bộ không ghi đè kết quả Agent.
+- Mục tiêu 0,1 giây không thể bảo đảm cho toàn bộ vòng đời có tải mô hình hoặc suy luận LLM trên mọi thiết bị. Có thể đặt mục tiêu dưới 100 ms cho phân luồng, tra cứu cục bộ đã lập chỉ mục và phản hồi ban đầu; mọi số liệu phải được benchmark trên thiết bị thực. Không được tuyên bố SLA 100 ms cho suy luận Mộc khi chưa đo.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47619039926
+  - Kiểm tra 61 tệp JS/MJS và 176 relative imports.
+  - JavaScript regression tests: **40 passed, 0 failed**.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47619039949
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47619040058
+- Fetch lại các tệp trên `gh-pages` xác nhận prompt ngắn, giới hạn context, agent enrichment và route Master/Agent đã triển khai.
+- Không sửa `data/`; không tạo Agent mới; không tạo branch hoặc Pull Request. Các thay đổi được commit trực tiếp trên `main`.
