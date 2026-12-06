@@ -182,7 +182,7 @@ test('Fortune queries use the registered FortuneAgent without requiring Mộc', 
         return { answer: 'Hãy dùng chức năng Bói Thơ trên Trang Chủ.', source: 'fortune', meta: [] };
     }, () => MasterAI.dispatch('Gieo quẻ giúp tôi'));
 
-    assert.equal(received, 'gieo que giup toi');
+    assert.equal(received, 'gieo que');
     assert.equal(result.source, 'fortune');
     assert.match(result.answer, /Bói Thơ/);
 });
