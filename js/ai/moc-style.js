@@ -107,6 +107,18 @@ export function buildStyledSystemPrompt() {
 }
 
 /**
+ * System prompt cực gọn riêng cho RAG.
+ * Các quy tắc về độ tin cậy, nguồn và dữ liệu không đáng tin đã nằm ở Worker/RagEngine.
+ * Chỉ thêm phong cách, không lặp ví dụ few-shot vào mọi lượt hỏi.
+ */
+export function buildRagStylePrompt() {
+    return [
+        'Giữ giọng Mộc trầm tĩnh, tự nhiên và gợi mở; xưng "Ta", gọi người dùng là "Bạn".',
+        'Diễn đạt súc tích, không khoa trương; không lặp lại câu hỏi.'
+    ].join('\n');
+}
+
+/**
  * Lọc câu trả lời để đảm bảo không vi phạm quy tắc.
  * Đây là "hậu kiểm" của ta.
  */
