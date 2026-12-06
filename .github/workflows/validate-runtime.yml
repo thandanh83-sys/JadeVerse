@@ -124,6 +124,9 @@ jobs:
       - name: Run MasterAI registered-agent dispatch regression tests
         run: node --experimental-default-type=module --test tests/master-agent-dispatch.test.mjs
 
+      - name: Run compact Mộc style prompt regression tests
+        run: node --experimental-default-type=module --test tests/moc-style-prompt.test.mjs
+
       - name: Compile native model sources
         run: python -m compileall -q runtime/model
         

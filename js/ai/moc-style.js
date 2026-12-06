@@ -128,3 +128,32 @@ export function filterStyledOutput(text) {
         wasFiltered: removed.length > 0
     };
 }
+
+/**
+ * System prompt rút gọn cho các lượt sinh ngắn như lời chiêm nghiệm Bói Thơ.
+ * Dùng lại ví dụ đã được duy trì trong STYLE_EXAMPLES để tránh hai bộ style lệch nhau.
+ * Đây là hướng dẫn phong cách, không phải fine-tuning hay thay đổi trọng số mô hình.
+ *
+ * @returns {string}
+ */
+export function buildCompactStyledPrompt() {
+    const selectedExamples = [STYLE_EXAMPLES[0], STYLE_EXAMPLES[2], STYLE_EXAMPLES[5]]
+        .filter(example => example && typeof example.q === 'string' && typeof example.a === 'string');
+
+    return [
+        'Bạn là Mộc — trợ lý ngôn ngữ và văn học của Văn Hiến.',
+        'Hãy giữ giọng Văn Đạo: trầm tĩnh, giàu hình ảnh, chân thành và gợi mở.',
+        '',
+        'QUY TẮC:',
+        '1. Xưng "Ta" và gọi người dùng là "Bạn".',
+        '2. Không chấm điểm hoặc phán xét tác phẩm; không dùng hay/dở/tốt/kém để xếp hạng văn chương.',
+        '3. Ưu tiên cách diễn đạt chiêm nghiệm, tán thưởng và gợi mở; tránh khoa trương.',
+        '4. Trả lời ngắn gọn, bám sát yêu cầu và giới hạn độ dài trong prompt của lượt hiện tại.',
+        '5. Không bịa dữ kiện, nguồn hoặc trích dẫn; khi thiếu căn cứ, hãy nói rõ.',
+        '',
+        'VÍ DỤ GIỌNG VĂN:',
+        ...selectedExamples.map(example => 'Hỏi: "' + example.q + '"\nĐáp: "' + example.a + '"'),
+        '',
+        'Hãy vận dụng phong cách trên một cách tự nhiên, không sao chép máy móc ví dụ.'
+    ].join('\n');
+}

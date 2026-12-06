@@ -32,6 +32,7 @@ import { GoiMoAgent } from './ai/agents/goi-mo.js';
 import { runFullDiagnosis } from './audit.js';
 import { bootstrapNetwork, DataHub, AgentRegistry } from './network/index.js';
 import { handleSmartSearch, resetSearchState } from './ask-dao.js';
+import { buildCompactStyledPrompt } from './ai/moc-style.js';
 
 // =====================================================================
 // 2. HELPER: SVG SPARKLE ICON
@@ -534,9 +535,15 @@ Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thí
         // Giữ token trong bộ đệm; chỉ hiển thị sau khi kiểm định hoàn tất.
         aiTextEl.textContent = 'Mộc đang chiêm nghiệm...';
 
-        const result = await moc.generate(prompt, (token) => {
-            generatedText += token;
-        }, 'fate');
+        const styledSystemPrompt = buildCompactStyledPrompt();
+        const result = await moc.generate(
+            prompt,
+            (token) => {
+                generatedText += token;
+            },
+            'fate',
+            styledSystemPrompt
+        );
 
         if (result === null) {
             return;
@@ -847,7 +854,7 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.3.9')
+    navigator.serviceWorker.register('./sw.js?v=1.4.0')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }
