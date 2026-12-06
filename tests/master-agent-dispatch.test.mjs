@@ -57,6 +57,29 @@ test('SmartInputParser recognizes History era and historical-context intents', (
     assert.equal(context.facetQuery, 'truyen kieu');
 });
 
+test('Common factoid questions bypass Mộc and use the existing LiteratureAgent', async () => {
+    const parsed = MasterAI.parseIntent('Ai viết Truyện Kiều?');
+    assert.equal(parsed.intent, 'factoid');
+    assert.equal(parsed.isFactoid, true);
+    assert.equal(parsed.coreKeyword, 'truyen kieu');
+    assert.equal(RagEngine.isQuestion('Ai viết Truyện Kiều?'), false);
+
+    let received = '';
+    const result = await withAgentMethod('literature', 'findAuthor', async keyword => {
+        received = keyword;
+        return {
+            answer: 'Theo bản ghi đã tra cứu, tác giả được ghi nhận là Nguyễn Du.',
+            source: 'literature',
+            meta: [{ id: 'fixture-truyen-kieu', title: 'Truyện Kiều' }]
+        };
+    }, () => MasterAI.dispatch('Ai viết Truyện Kiều?'));
+
+    assert.equal(received, 'truyen kieu');
+    assert.equal(result.source, 'literature');
+    assert.match(result.answer, /Nguyễn Du/);
+    assert.equal(result.meta[0]?.id, 'fixture-truyen-kieu');
+});
+
 test('MasterAI dispatches History work-era intent through AgentRegistry', async () => {
     let received = '';
     const result = await withAgentMethod('history', 'findWorksByEra', async query => {
@@ -145,7 +168,7 @@ test('RagEngine leaves registered deterministic agent intents for MasterAI', () 
     ]) {
         assert.equal(RagEngine.isQuestion(query), false, query);
     }
-    assert.equal(RagEngine.isQuestion('Phân tích Truyện Kiều'), true);
+    assert.equal(RagEngine.isQuestion('Phân tích Truyện Kiều'), false);
 });
 
 test('RagEngine routes greetings and thanks to askHybrid Tier 1 templates', async () => {
