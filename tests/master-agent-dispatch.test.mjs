@@ -171,6 +171,22 @@ test('RagEngine leaves registered deterministic agent intents for MasterAI', () 
     assert.equal(RagEngine.isQuestion('Phân tích Truyện Kiều'), false);
 });
 
+test('Fortune queries use the registered FortuneAgent without requiring Mộc', async () => {
+    const parsed = MasterAI.parseIntent('Gieo quẻ giúp tôi');
+    assert.equal(parsed.intent, 'fortune');
+    assert.equal(RagEngine.isQuestion('Gieo quẻ giúp tôi'), false);
+
+    let received = '';
+    const result = await withAgentMethod('fortune', 'getFortune', async query => {
+        received = query;
+        return { answer: 'Hãy dùng chức năng Bói Thơ trên Trang Chủ.', source: 'fortune', meta: [] };
+    }, () => MasterAI.dispatch('Gieo quẻ giúp tôi'));
+
+    assert.equal(received, 'gieo que giup toi');
+    assert.equal(result.source, 'fortune');
+    assert.match(result.answer, /Bói Thơ/);
+});
+
 test('RagEngine routes greetings and thanks to askHybrid Tier 1 templates', async () => {
     const conversationalInputs = [
         'Chào',
