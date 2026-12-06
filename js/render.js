@@ -411,76 +411,6 @@ export function findEncyclopediaItem(id, group) {
         : null;
 }
 
-/**
- * Render các trường metadata mới của hồ sơ tác giả/tác phẩm.
- * Dữ liệu chi tiết được ưu tiên hơn index; mọi nội dung văn bản đều escape.
- */
-/**
- * Render các trường metadata mới của hồ sơ tác giả/tác phẩm.
- * Dữ liệu chi tiết được ưu tiên hơn index; mọi nội dung văn bản đều escape.
- */
-export function renderRecordMetadata(item, group, detail = {}) {
-    const record = { ...(item || {}), ...(detail || {}) };
-    const rows = [];
-    const addRow = (label, value) => {
-        const values = Array.isArray(value)
-            ? value.filter(v => typeof v === 'string' && v.trim())
-            : (typeof value === 'string' && value.trim() ? [value] : []);
-        if (!values.length) return;
-        rows.push(`<div class="record-meta-item"><dt>${escapeHTML(label)}</dt><dd>${values.map(escapeHTML).join(' · ')}</dd></div>`);
-    };
-
-    if (group === 'ky-tai') {
-        addRow('Thời đại', record.era);
-        addRow('Quốc tịch', record.nationality);
-        addRow('Phong cách', record.style);
-        addRow('Chủ đề', record.tags);
-    } else if (group === 'tinh-hoa') {
-        addRow('Tác giả', record.author);
-        addRow('Nhan đề khác', record.aliases);
-        addRow('Thời đại', record.era);
-        addRow('Hình thức', record.loai_hinh);
-        addRow('Thể loại', record.the_loai);
-        addRow('Chữ viết', record.script);
-        addRow('Sắc thái', record.cam_xuc);
-        addRow('Chủ đề', record.tags);
-    } else {
-        addRow('Thời đại', record.era);
-        addRow('Chủ đề', record.tags);
-    }
-
-    if (record.recordType) {
-        addRow('Dạng bản ghi', record.recordType === 'collection' ? 'Nhóm chủ đề / tuyển tập' : record.recordType);
-    }
-    if (record.authorshipStatus) {
-        addRow('Tình trạng quy thuộc', record.authorshipStatus === 'unverified' ? 'Chưa xác minh' : record.authorshipStatus);
-    }
-    if (record.verificationStatus) {
-        const statusLabels = {
-            'needs-source': 'Chưa có nguồn kiểm chứng đầy đủ',
-            'source-listed-unreviewed': 'Đã liệt kê nguồn, chưa rà soát',
-            'verified': 'Đã kiểm chứng',
-            'original-in-repository': 'Nội dung gốc trong kho',
-            'translated-paraphrase': 'Diễn giải / chuyển ngữ'
-        };
-        addRow('Trạng thái kiểm chứng', statusLabels[record.verificationStatus] || record.verificationStatus);
-    }
-    addRow('Ghi chú quy thuộc', record.attributionNote);
-    addRow('Ghi chú kiểm chứng', record.verificationNote);
-
-    const references = Array.isArray(record.sourceReferences)
-        ? [...new Set(record.sourceReferences.filter(url => typeof url === 'string' && /^https?:\/\//i.test(url.trim())).map(url => url.trim()))]
-        : [];
-    const referenceMarkup = references.length
-        ? `<div class="record-meta-sources"><div class="record-meta-heading">Nguồn tham khảo</div><ul>${references.map(url => {
-            const label = url.replace(/^https?:\/\//i, '').split(/[/?#]/)[0] || url;
-            return `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a></li>`;
-        }).join('')}</ul></div>`
-        : '';
-
-    if (!rows.length && !referenceMarkup) return '';
-    return `<section class="record-metadata" aria-label="Thông tin hồ sơ">${rows.length ? `<dl class="record-meta-grid">${rows.join('')}</dl>` : ''}${referenceMarkup}</section>`;
-}
 
 export async function ensureAccordionContent(details) {
     if (!details || !details.open) return;
@@ -514,12 +444,8 @@ export async function ensureAccordionContent(details) {
         } else {
             contentDiv.innerHTML = `<p style="text-align:center;padding:30px;font-style:italic;">Nội dung đang được Văn Đạo hiệu đính.</p>`;
         }
-        // Metadata và nguồn tham khảo độc lập với phần văn xuôi chi tiết.
-        const metadataMarkup = renderRecordMetadata(item, group, data);
-        if (metadataMarkup) contentDiv.insertAdjacentHTML('beforeend', metadataMarkup);
-
-        // Works metadata is independent of biography prose: show the author
-        // catalogue even when the profile has no long-form content.
+        // Keep navigable author/work relationships; profile metadata and
+        // source-reference panels are intentionally omitted from the reader.
         appendRelatedSection(contentDiv, item, group, data);
         contentDiv.dataset.contentLoaded = 'true';
     } catch (err) {
