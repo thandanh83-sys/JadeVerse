@@ -136,7 +136,7 @@ export class RagEngine {
             const conversationContext = ctx.conversationContext || '';
 
             // 2. Retrieve dữ liệu
-            onProgress?.({ stage: 'retrieval', message: 'Mộc đang tra cứu kho dữ liệu...' });
+            onProgress?.({ stage: 'retrieval', message: 'Đang tra cứu kho dữ liệu Văn Hiến...' });
             const { records, context } = await this.retrieve(retrievalQuery);
             
             if (!records.length || !context) {
@@ -152,17 +152,17 @@ export class RagEngine {
             const agentEnrichment = await enrichContextWithAgents(records, text);
 
             // 4. Khởi tạo Mộc
-            onProgress?.({ stage: 'model', message: 'Đang khởi tạo Mộc...' });
+            onProgress?.({ stage: 'model', message: 'Đang chuẩn bị bộ máy tổng hợp...' });
             if (!this.moc) this.moc = getSharedMocAI();
             await this.moc.init(progress => {
                 if (progress?.total > 0) {
                     const percent = Math.min(100, Math.round((progress.loaded / progress.total) * 100));
-                    onProgress?.({ stage: 'download', message: `Đang tải mô hình Mộc... ${percent}%` });
+                    onProgress?.({ stage: 'download', message: `Đang chuẩn bị thành phần hỗ trợ... ${percent}%` });
                 }
             });
 
             // 5. Xây dựng prompt có style + agent enrichment
-            onProgress?.({ stage: 'generation', message: 'Mộc đang chiêm nghiệm...' });
+            onProgress?.({ stage: 'generation', message: 'Đang tổng hợp các dữ kiện...' });
             
             const styledSystemPrompt = buildRagStylePrompt(); // Chỉ bổ sung phong cách, không lặp bộ ví dụ dài
             const prompt = this.buildPrompt(text, context, { conversationContext, agentEnrichment });
