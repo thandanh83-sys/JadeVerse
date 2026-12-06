@@ -145,7 +145,8 @@ export class RagEngine {
                     fullAnswer += piece;
                     onToken?.(piece);
                 },
-                'rag' // Context tag để tránh xung đột với Bói Thơ (SỬA LỖI 1)
+                'rag', // Context tag để tránh xung đột với Bói Thơ.
+                styledSystemPrompt
             );
 
             // Nếu bị hủy → trả về null

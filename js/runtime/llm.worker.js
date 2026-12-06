@@ -79,7 +79,7 @@ async function loadModel(id) {
     }
 }
 
-async function generate(id, instruction, genId, context = 'default') {
+async function generate(id, instruction, genId, context = 'default', systemPrompt = null) {
     if (typeof instruction !== 'string' || !instruction.trim()) {
         throw Object.assign(
             new TypeError('Yêu cầu tạo văn bản phải là chuỗi không rỗng.'),
@@ -105,9 +105,20 @@ async function generate(id, instruction, genId, context = 'default') {
     shouldAbort = false;
     let fullText = '';
 
+    // Chỉ nhận system prompt bổ sung dưới dạng chuỗi có giới hạn kích thước.
+    // Luôn giữ các quy tắc hệ thống nền làm chỉ dẫn gốc.
+    const customSystemPrompt = typeof systemPrompt === 'string'
+        && systemPrompt.trim()
+        && systemPrompt.length <= 12000
+        ? systemPrompt.trim()
+        : '';
+    const effectiveSystemPrompt = customSystemPrompt
+        ? `${SYSTEM_PROMPT}\n\n${customSystemPrompt}`
+        : SYSTEM_PROMPT;
+
     try {
         const [systemTokens, userTokens] = await Promise.all([
-            engine.tokenize(SYSTEM_PROMPT, { parseSpecial: false }),
+            engine.tokenize(effectiveSystemPrompt, { parseSpecial: false }),
             engine.tokenize(String(instruction ?? ''), { parseSpecial: false })
         ]);
         const contextLimit = 2048;
@@ -123,7 +134,7 @@ async function generate(id, instruction, genId, context = 'default') {
 
         const stream = await engine.createChatCompletion({
             messages: [
-                { role: 'system', content: SYSTEM_PROMPT },
+                { role: 'system', content: effectiveSystemPrompt },
                 { role: 'user', content: instruction }
             ],
             max_tokens: 256,
@@ -192,7 +203,7 @@ self.addEventListener('message', (event) => {
     const task = type === 'init'
         ? loadModel(id)
         : type === 'generate'
-            ? generate(id, payload.instruction, payload.genId, payload.context)
+            ? generate(id, payload.instruction, payload.genId, payload.context, payload.systemPrompt)
             : Promise.reject(Object.assign(new Error('Loại yêu cầu không hợp lệ.'), { code: 'MOC_INVALID_REQUEST' }));
 
     Promise.resolve(task).catch((error) => {

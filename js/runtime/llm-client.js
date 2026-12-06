@@ -50,34 +50,23 @@ export class MocAI {
     }
 
     /**
-     * Sinh văn bản theo context.
-     * - Cùng context: Latest Wins, yêu cầu mới thay yêu cầu cũ.
-     * - Khác context: xếp hàng, không hủy generation đang chạy.
-     * - Một Worker/Wllama engine chỉ chạy một generation tại một thời điểm.
-    /**
-     * SỬA: Nhận thêm systemPrompt để inject style
-     * @param {string} instruction - Prompt người dùng
-     * @param {function} onToken - Callback token
-     * @param {string} context - 'rag' | 'fate' | 'default' (tránh xung đột)
-     * @param {string} systemPrompt - System prompt tùy chỉnh (từ moc-style.js)
-    */
+     * Sinh văn bản theo context, giữ Latest Wins trong cùng context và xếp hàng
+     * giữa các context khác nhau. Một Worker chỉ chạy một generation tại một thời điểm.
+     *
+     * @param {string} instruction
+     * @param {(piece: string) => void} onToken
+     * @param {string} context - Ví dụ: 'rag', 'fate'.
+     * @param {string|null} systemPrompt - System prompt bổ sung tùy chọn.
+     * @returns {Promise<string|null>}
+     */
     generate(instruction, onToken, context = 'default', systemPrompt = null) {
         if (!this.ready) return Promise.reject(new Error('Mộc chưa sẵn sàng.'));
-    
-        const myGenId = ++this._currentGenId;
-        const safeOnToken = (piece) => {
-            if (this._currentGenId === myGenId && onToken) onToken(piece);
-        };
-    
-        return this._request(
-            'generate', 
-            { instruction, genId: myGenId, systemPrompt },  // ← Gửi systemPrompt
-            { onToken: safeOnToken, genId: myGenId }
-        ).catch(err => {
-            if (err.code === 'MOC_CANCELLED') return null;
-            throw err;
-        });
-    }
+
+        const contextKey = typeof context === 'string' && context.trim()
+            ? context.trim().slice(0, 64)
+            : 'default';
+        const genId = ++this._currentGenId;
+        this._latestGenerationByContext.set(contextKey, genId);
 
         // Hủy các yêu cầu cùng context còn đang chờ; context khác được giữ nguyên.
         for (let index = this._generationQueue.length - 1; index >= 0; index--) {
@@ -105,6 +94,7 @@ export class MocAI {
         return new Promise((resolve, reject) => {
             this._generationQueue.push({
                 instruction,
+                systemPrompt: typeof systemPrompt === 'string' ? systemPrompt : null,
                 onToken,
                 context: contextKey,
                 genId,
@@ -137,7 +127,7 @@ export class MocAI {
 
         this._request(
             'generate',
-            { instruction: job.instruction, genId: job.genId, context: job.context },
+            { instruction: job.instruction, genId: job.genId, context: job.context, systemPrompt: job.systemPrompt },
             { onToken: safeOnToken, genId: job.genId, context: job.context }
         )
             .then((result) => job.resolve(job.cancelled ? null : result))
