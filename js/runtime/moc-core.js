@@ -1,6 +1,7 @@
 import { normalizeRouteText, stripHtml } from '../utils.js';
 import { LiteraryEngine } from '../ai/literary-engine.js';
 import { CapabilityEngine, SkillEngine } from '../ai/skills-engine.js';
+import { InputUnderstanding } from '../ai/input-understanding.js';
 
 export const MOC_CORE_VERSION = '2.0.0';
 const MAX_RECORDS = 5;
@@ -294,7 +295,59 @@ function selectSkillAgent(intent) {
 
 export class NativeMocCore {
     answer(question, records, context = {}) {
-        const language = LanguageEngine.understand(question, context);
+        // Mộc tự kiểm tra lại đầu vào ở ranh giới lõi: giữ câu gốc, thích ứng
+        // biến thể ngôn ngữ, khôi phục ngữ cảnh và ghi nhận độ tin cậy.
+        const inputUnderstanding = context.inputUnderstanding?.rawInput === question
+            ? context.inputUnderstanding
+            : InputUnderstanding.analyze(question, {
+                memoryData: context.memoryData
+            });
+
+        const clarificationRequired = inputUnderstanding.route === 'Clarification';
+        if (clarificationRequired) {
+            const candidates = inputUnderstanding.ambiguity?.competingEntities || [];
+            const hasShorthandAmbiguity = (inputUnderstanding.ambiguity?.reasons || [])
+                .includes('ambiguous-shorthand-token');
+            const answer = hasShorthandAmbiguity
+                ? 'Cụm viết tắt hoặc ký hiệu có thể mang nhiều nghĩa. Bạn hãy viết rõ từ hoặc ký hiệu muốn hỏi.'
+                : candidates.length > 1
+                    ? `Có nhiều đối tượng phù hợp (${candidates.join(', ')}). Bạn muốn hỏi về đối tượng nào?`
+                    : 'Mộc chưa xác định được đối tượng mà bạn đang nhắc tới. Hãy nêu rõ tác giả, tác phẩm hoặc nhân vật.';
+            return {
+                answer,
+                detail: 'Mộc yêu cầu làm rõ trước khi suy luận hoặc chọn bằng chứng.',
+                source: 'moc-input-clarification',
+                meta: [],
+                evidenceIds: [],
+                inputUnderstanding
+            };
+        }
+
+        if (inputUnderstanding.intent === 'OUT_OF_DOMAIN') {
+            return {
+                answer: 'Yêu cầu này nằm ngoài phạm vi ngôn ngữ và văn học của Mộc. Mộc không gán ghép dữ liệu văn học để trả lời.',
+                detail: 'Đầu vào được phân loại ngoài phạm vi.',
+                source: 'moc-input-out-of-domain',
+                meta: [],
+                evidenceIds: [],
+                inputUnderstanding
+            };
+        }
+
+        const effectiveQuestion = inputUnderstanding.contextReconstruction?.wasReconstructed
+            ? inputUnderstanding.contextReconstruction.reconstructedQuery
+            : (inputUnderstanding.correction?.effectiveText
+                || inputUnderstanding.adaptedText
+                || question);
+        const resolvedEntity = inputUnderstanding.reference?.resolved
+            ? inputUnderstanding.reference.primaryEntity
+            : null;
+        const languageContext = {
+            ...context,
+            targetEntity: resolvedEntity || context.targetEntity || null,
+            conversationContext: inputUnderstanding.dialogueState?.hasHistory || Boolean(context.conversationContext)
+        };
+        const language = LanguageEngine.understand(effectiveQuestion, languageContext);
         const evidence = EvidenceEngine.select(records, language);
         const reasoning = ReasoningEngine.evaluate(language, evidence);
         if (!reasoning.supported) {
@@ -306,7 +359,7 @@ export class NativeMocCore {
             return { answer: '', source: 'moc-native-invalid', detail: validation.reason, meta: [], evidenceIds: [] };
         }
         const skillAgent = selectSkillAgent(language.intent);
-        const languageProfile = CapabilityEngine.analyzeLanguageTask({ text: question });
+        const languageProfile = CapabilityEngine.analyzeLanguageTask({ text: effectiveQuestion });
         const skillProfile = SkillEngine.getAgentSkillProfile(skillAgent);
         return {
             answer: draft,
@@ -324,7 +377,8 @@ export class NativeMocCore {
                 hasConversationContext: language.hasConversationContext
             },
             languageProfile,
-            skillProfile
+            skillProfile,
+            inputUnderstanding
         };
     }
 }
