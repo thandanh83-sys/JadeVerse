@@ -27,20 +27,25 @@ test('compact Mộc prompt contains the concise Văn Đạo rules and three main
     assert.ok(compact.length <= 12000, 'compact prompt must fit the worker custom-prompt safety limit');
 });
 
-test('Bói Thơ sends the compact style prompt as the fourth argument in the active advice flow', () => {
+test('Mộc has no standalone Bói Thơ panel and stays available in the background for RAG and agents', () => {
     const main = readRepoFile('../js/main.js');
-    const helperStart = main.indexOf('async function generateMocAdvice');
-    const randomPoemStart = main.indexOf('async function randomPoem');
-    assert.ok(helperStart >= 0, 'generateMocAdvice must exist');
-    assert.ok(randomPoemStart > helperStart, 'randomPoem must follow the advice helper');
+    const css = readRepoFile('../css/components.css');
+    const rag = readRepoFile('../js/runtime/rag-engine.js');
+    const agentContext = readRepoFile('../js/ai/agent-context-provider.js');
 
-    const adviceHelper = main.slice(helperStart, randomPoemStart);
-    assert.match(main, /import \{ buildCompactStyledPrompt \} from '\.\/ai\/moc-style\.js';/);
-    assert.match(adviceHelper, /const styledSystemPrompt = buildCompactStyledPrompt\(\);/);
-    assert.match(adviceHelper, /moc\.generate\([\s\S]*?'fate',\s*styledSystemPrompt\s*\)/);
-    assert.match(main.slice(randomPoemStart), /generateMocAdvice\(aiTextEl, randomWork, fortuneInfo\);/);
+    assert.doesNotMatch(main, /generateMocAdvice|fate-ai-advice|fate-ai-text|Mộc Chiêm Nghiệm|buildCompactStyledPrompt/);
+    assert.doesNotMatch(css, /fate-ai-advice|fate-ai-text|Mộc Chiêm Nghiệm/);
+
+    assert.match(main, /Bắt đầu tải ngầm Mộc AI/);
+    assert.match(main, /getSharedMocAI/);
+    assert.match(main, /await moc\.init\(\)/);
+
+    assert.match(rag, /getSharedMocAI/);
+    assert.match(rag, /enrichContextWithAgents/);
+    assert.match(rag, /this\.moc\.generate/);
+    assert.match(agentContext, /AgentMap/);
+    assert.match(agentContext, /export async function enrichContextWithAgents/);
 });
-
 test('LLM client queue and worker preserve the custom system prompt end to end', () => {
     const client = readRepoFile('../js/runtime/llm-client.js');
     const worker = readRepoFile('../js/runtime/llm.worker.js');
