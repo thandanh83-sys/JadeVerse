@@ -361,8 +361,6 @@ export function renderHeritage() {
     }).join('');
 
     renderPagination(totalPages, 'pagination-container', 'heritage');
-    const countEl = document.getElementById('heritage-count');
-    if (countEl) countEl.textContent = `Tìm thấy ${data.length} tác phẩm`;
     PerformanceEngine.observe('.heritage-card');
 }
 
@@ -656,8 +654,6 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
         : [];
     STATE.currentEncyDataForRender = records;
     container.dataset.searchMode = isSearchMode ? 'true' : 'false';
-    const countEl = document.getElementById('encyclopedia-count');
-    if (countEl && !isSearchMode) countEl.textContent = `Tổng số ${records.length} mục`;
 
     if (!records.length) {
         container.innerHTML = `<p style="text-align:center;padding:40px;color:var(--text-muted);">Không có dữ liệu.</p>`;
@@ -780,8 +776,6 @@ export async function searchEncyclopedia() {
             errorContainer.innerHTML = '<p style="text-align:center;padding:40px;color:var(--text-muted);">Chưa thể lập chỉ mục tìm kiếm. Hãy thử lại.</p>';
             errorContainer.dataset.searchMode = 'true';
         }
-        const countEl = document.getElementById('encyclopedia-count');
-        if (countEl) countEl.textContent = 'Chỉ mục tìm kiếm chưa sẵn sàng';
         const pagEl = document.getElementById('encyclopedia-pagination');
         if (pagEl) pagEl.replaceChildren();
         return;
@@ -819,8 +813,6 @@ export async function searchEncyclopedia() {
             emptyContainer.innerHTML = `<p style="text-align:center;padding:40px;color:var(--text-muted);font-style:italic;">Không tìm thấy kết quả nào cho "${escapeHTML(kw)}".</p>`;
         }
 
-        const countEl = document.getElementById('encyclopedia-count');
-        if (countEl) countEl.textContent = `Tìm thấy 0 mục`;
         const pagEl = document.getElementById('encyclopedia-pagination');
         if (pagEl) pagEl.innerHTML = '';
         return;
@@ -834,8 +826,6 @@ export async function searchEncyclopedia() {
 
     STATE.currentEncyPage = 1;
     renderEncyclopediaList(data, true, tokens);
-    const countEl = document.getElementById('encyclopedia-count');
-    if (countEl) countEl.textContent = `Tìm thấy ${results.length} mục`;
 }
 
 // =====================================================================
