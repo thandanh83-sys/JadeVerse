@@ -23,6 +23,8 @@ import {
 } from '../js/ai/input-understanding.js';
 import { MemoryEngine } from '../js/ai/memory-engine.js';
 import { SmartInputParser } from '../js/ai/smart-input-parser.js';
+import { stripHtml } from '../js/utils.js';
+import { LanguageEngine } from '../js/runtime/moc-core.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 import { MasterAI } from '../js/ai/master.js';
 
@@ -465,4 +467,17 @@ test('Bảng chấm điểm 100 điểm cho Lớp hiểu ngôn ngữ & thích �
     });
 
     assert.equal(breakdown.total, 100, JSON.stringify(breakdown));
+});
+
+
+test('stripHtml is the shared canonical plain-text cleaner', () => {
+    assert.equal(stripHtml('<script>bad()</script><style>.x{}</style><p>A &amp; B&nbsp; C</p>'), 'A & B C');
+    assert.equal(stripHtml('<p>abcdef</p>', 3), 'abc');
+    assert.equal(stripHtml(null), '');
+});
+
+test('Native Mộc LanguageEngine recognizes the shared literary n-gram dictionary', () => {
+    const result = LanguageEngine.understand('phân tích ước lệ tượng trưng và tả cảnh ngụ tình');
+    assert.ok(result.compounds.includes('uoc le tuong trung'));
+    assert.ok(result.compounds.includes('ta canh ngu tinh'));
 });

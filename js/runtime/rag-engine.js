@@ -5,6 +5,7 @@
 import { DataHub } from '../network/data-hub.js';
 import { SmartInputParser } from '../ai/smart-input-parser.js';
 import { getNativeMocCore } from './moc-core.js';
+import { stripHtml } from '../utils.js';
 
 export class RagEngine {
     constructor() {
@@ -26,13 +27,7 @@ export class RagEngine {
     }
 
     cleanText(value) {
-        return String(value || '')
-            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-            .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-            .replace(/<[^>]+>/g, ' ')
-            .replace(/&nbsp;/gi, ' ')
-            .replace(/\s+/g, ' ')
-            .trim();
+        return stripHtml(typeof value === 'string' ? value : '');
     }
 
     async retrieve(question) {

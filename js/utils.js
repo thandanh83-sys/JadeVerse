@@ -52,6 +52,23 @@ export function normalizeRouteText(value) {
 /**
  * 4. Chuẩn hóa ID (VD: "Nguyễn Du" -> "nguyen-du")
  */
+/**
+ * Chuẩn hóa văn bản HTML thành plain text dùng chung cho RAG và Mộc.
+ * Không dùng để render HTML; chỉ dùng khi trích xuất nội dung văn bản.
+ */
+export function stripHtml(value, limit = 2400) {
+    if (typeof value !== 'string') return '';
+    return value
+        .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, ' ')
+        .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/\\s+/g, ' ')
+        .trim()
+        .slice(0, limit);
+}
+
 export function normalizeRouteId(value) {
     return normalizeRouteText(value).replace(/\s+/g, '-');
 }

@@ -33,6 +33,7 @@
     "./js/ai/html-sanitizer.js",
     "./js/ai/identity.js",
     "./js/ai/input-ai.js",
+    "./js/ai/language-adaptation.js",
     "./js/ai/literary-engine.js",
     "./js/ai/master.js",
     "./js/ai/math-utils.js",
