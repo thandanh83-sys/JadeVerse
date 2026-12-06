@@ -571,7 +571,7 @@ async function randomPoem() {
     if (titleEl) {
         titleEl.innerHTML = `
             <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 8px; font-family: var(--font-body); text-transform: uppercase; letter-spacing: 2px;">Bạn đã bốc được</span>
-            ${escapeHTML(randomWork.title || '')}
+            <span class="fate-work-title">${escapeHTML(randomWork.title || '')}</span>
             <span style="font-size: 1rem; color: var(--accent-text); display: block; margin-top: 5px; font-family: var(--font-body); font-style: italic;">— ${escapeHTML(attributionLabel)} —</span>
             ${attributionNote ? `<span class="attribution-note">${escapeHTML(attributionNote)}</span>` : ''}
         `;
