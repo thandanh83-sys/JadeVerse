@@ -1378,3 +1378,44 @@ Code commit:
 - Pages build and deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604848942
 
 Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 35 — Định tuyến lời chào và cảm ơn vào Hybrid Tier 1 (2026-12-06)
+
+Code commit:
+- `2ab669986e7891c4b9c5889a0896ec8e3451e731` — [Route greetings and thanks to hybrid Tier 1](https://github.com/thandanh83-sys/van_hien/commit/2ab669986e7891c4b9c5889a0896ec8e3451e731)
+
+### Vấn đề
+
+- `SmartInputParser` để câu xã giao chưa phân loại ở intent mặc định `search`.
+- `RagEngine.isQuestion()` trả `false` cho intent tìm kiếm thông thường, nên `MasterAI.processQuery()` không gọi `askHybrid()`.
+- `moc-hybrid.js` đã có greeting/thanks templates ở Tier 1, nhưng các mẫu này không được gọi từ UI vì bị chặn ở bước phân luồng trước đó.
+- Mẫu lời chào có `xin chào` nhưng chưa nhận biến thể không dấu `xin chao`.
+
+### Thay đổi
+
+- `js/runtime/rag-engine.js`:
+  - Nhận diện lời chào/cảm ơn ở đầu câu trước khi gọi `SmartInputParser.parse()`.
+  - Hỗ trợ `xin chào`, `xin chao`, `chào`, `chao`, `hello`, `hi`, `cảm ơn`, `cam on` và `thank`.
+  - Dùng ranh giới sau cụm từ để tránh nhận nhầm từ tiếng Việt như “Hiện nay” thành lời chào.
+  - Giữ nguyên các ngoại lệ deterministic cho History, Character và Translation.
+- `js/ai/moc-hybrid.js`:
+  - Bổ sung `xin chao` vào mẫu chào Tier 1 để các biến thể không dấu thực sự nhận được câu trả lời template.
+- `tests/master-agent-dispatch.test.mjs`:
+  - Kiểm tra tám biến thể lời chào/cảm ơn được chuyển vào Hybrid.
+  - Xác nhận `Xin chao Moc` và `Cam on Moc` trả về kết quả từ Tier 1 template.
+  - Kiểm tra “Hiện nay văn học Việt Nam” không bị nhận nhầm là lời chào.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605468232
+  - JavaScript syntax: success.
+  - Relative module imports: success.
+  - OutputAI regression tests: success.
+  - MasterAI registered-agent dispatch tests (bao gồm kiểm thử greeting/thanks Tier 1 mới): success.
+  - Python compile, native model CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605468215
+- Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605468189
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605468173
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
