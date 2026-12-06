@@ -1761,3 +1761,58 @@ Mong đợi giao diện sau triển khai: Văn Hiến có tối đa 6 thẻ tác
   - `js/main.js` và `sw.js`: cùng dùng cache version `v1.4.3`.
 
 Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 42 — Đổi tên và sắp xếp thanh lọc Bách Khoa (2026-12-06)
+
+### Yêu cầu
+
+- Đổi tên mục giao diện “Đại Bách Khoa” thành “Bách Khoa”.
+- Bỏ nút “Tất cả” khỏi thanh lọc.
+- Sắp xếp các nút theo thứ tự: Triết thuyết → Tác giả → Tác phẩm → Thể loại.
+- Căn giữa toàn bộ nhóm nút.
+
+### Thay đổi
+
+1. `index.html`
+   - Đổi tiêu đề trang và các tiêu đề chia sẻ/metadata có cụm “Đại Bách Khoa” thành “Bách Khoa”.
+   - Bỏ nút lọc `data-filter="all"`.
+   - Sắp xếp lại bốn nút theo đúng thứ tự yêu cầu; “Triết thuyết” là nhóm được chọn mặc định.
+   - Tăng cache key của `css/reader.css` từ `v=102` lên `v=103`.
+
+2. `css/reader.css`
+   - Căn giữa cả `#encyclopedia-filter-bar` và `.encyclopedia-filter-wrap`.
+   - Không thay đổi căn lề thanh lọc của mục Văn Hiến.
+
+3. `js/router.js`
+   - Sửa `updateEncyclopediaActiveFilter()` để xác định nút đang chọn bằng `data-filter`, không phụ thuộc vị trí phần tử trong DOM.
+   - Bảo đảm cả nhóm Thể loại cũng được đánh dấu đúng khi điều hướng trực tiếp.
+
+4. `js/main.js` và `sw.js`
+   - Đồng bộ URL đăng ký Service Worker và cache version lên `v1.4.4` để cập nhật giao diện trên trình duyệt.
+
+5. Kiểm thử
+   - Mở rộng `tests/pagination-config.test.mjs` để xác nhận tên trang, thứ tự đủ bốn nhóm, không còn nút “Tất cả”, căn giữa CSS và cách cập nhật trạng thái nút theo `data-filter`.
+   - Cập nhật `tests/navigation-ui.test.mjs` theo Service Worker `v1.4.4`.
+
+### Code commits
+
+- `88e9501e0bd09b39a83c7e5a0eb60a95205939cd` — Rename Bách Khoa page and reorder centered filters.
+- `1179c7358d8bd34ab758d63dbdb0558e8c755301` — Center Bách Khoa filter controls.
+- `666ce7c8d557cfff0fc138320739553431473fbd` — Track Bách Khoa active filter by data key.
+- `9d3e15384da127af7be14764610bb392765ff50a` — Refresh service worker registration for Bách Khoa UI.
+- `0faa414a374c112b861532bf4b2f68c60f440c99` — Bump static cache for Bách Khoa filter update.
+- `caa870eb95a2aed8942986a10df993dab792ea09` — Add Bách Khoa tab-order and alignment regression test.
+- `4f1c954c4cc74b0eda2b455bf15ec7f4a2b89081` — Align navigation regression test with Service Worker 1.4.4.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609096502
+  - JavaScript syntax và relative imports: success.
+  - JavaScript regression tests: **29 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609096522
+- Deploy to GitHub Pages: run https://github.com/thandanh83-sys/van_hien/actions/runs/47609096524 được GitHub ghi nhận ở trạng thái pending tại thời điểm cập nhật checkpoint; chưa ghi nhận là deploy thành công.
+- Fetch lại từ `main` xác nhận tiêu đề, thứ tự nút, CSS căn giữa, cập nhật active filter và cache version `v1.4.4`.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
