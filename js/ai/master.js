@@ -221,7 +221,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
             activeEntity: work
         })).catch(err => {
             console.warn('[PIPELINE] AnalysisAgent lỗi:', err);
-            return { answer: 'Chưa thể hoàn tất phân tích cấu trúc từ dữ liệu hiện có.' };
+            return { answer: 'Cần thêm thời gian để phân tích cấu trúc bài thơ.' };
         }),
         Promise.resolve().then(() => AgentMap['khuc-tan-thuong'].analyze(fullText, work.title, { focus }))
             .catch(err => {
