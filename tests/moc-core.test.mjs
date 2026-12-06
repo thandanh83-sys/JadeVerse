@@ -51,3 +51,29 @@ test('Native Mộc làm sạch HTML và chỉ chấp nhận citation ID trong b�
     assert.equal(VerificationEngine.verify('Dữ kiện [known].', [{ id: 'known' }]).ok, true);
     assert.equal(VerificationEngine.verify('Dữ kiện [unknown].', [{ id: 'known' }]).ok, false);
 });
+
+
+test('Native Mộc tự thích ứng đầu vào thiếu dấu và lưu dấu vết hiểu ngôn ngữ', () => {
+    const result = new NativeMocCore().answer('tom tat truyen kieu', [{
+        id: 'truyen-kieu', title: 'Truyện Kiều', type: 'tinh-hoa',
+        content: 'Truyện Kiều là tác phẩm thơ Nôm.',
+        data: { desc: 'Tác phẩm gồm 3.254 câu thơ lục bát.' }
+    }]);
+    assert.equal(result.source, 'moc-native-grounded');
+    assert.equal(result.inputUnderstanding.rawInput, 'tom tat truyen kieu');
+    assert.equal(result.inputUnderstanding.intent, 'TASK_EXECUTION');
+    assert.ok(result.inputUnderstanding.confidence.score > 0);
+});
+
+test('Native Mộc yêu cầu làm rõ khi đại từ không có đối tượng tham chiếu', () => {
+    const result = new NativeMocCore().answer('ý nghĩa của tác phẩm này là gì?', []);
+    assert.equal(result.source, 'moc-input-clarification');
+    assert.match(result.answer, /chưa xác định được đối tượng/i);
+    assert.deepEqual(result.evidenceIds, []);
+});
+
+test('Native Mộc chặn yêu cầu ngoài phạm vi trước khi suy luận văn học', () => {
+    const result = new NativeMocCore().answer('Giải phương trình bậc hai', []);
+    assert.equal(result.source, 'moc-input-out-of-domain');
+    assert.match(result.answer, /ngoài phạm vi/i);
+});
