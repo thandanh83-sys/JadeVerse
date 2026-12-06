@@ -1,134 +1,167 @@
 /**
- * ==========================================================
- * AGENT CONTEXT PROVIDER — CHEN 11 AGENT VÀO RAG
- * Vị trí: js/ai/agent-context-provider.js
- * Version: 1.0.0
- * ==========================================================
- * Khi RAG cần trả lời, nó gọi file này để:
- * - LiteratureAgent: trích tác giả, tác phẩm, thể loại
- * - PoeticsAgent: biểu tượng, điển tích
- * - KnowledgeAgent: graph quan hệ (tác giả ↔ tác phẩm)
- * - HistoryAgent: bối cảnh lịch sử
- * - CharacterAgent: nhân vật trong tác phẩm
- * - AnalysisAgent: phân tích thi pháp
- * 
- * Tất cả context này được GHÉP vào prompt trước khi gửi Mộc.
- * ==========================================================
+ * AGENT CONTEXT PROVIDER — Huy động đủ 11 Agent, chạy song song
  */
-
 import { AgentMap } from './agents/index.js';
 import { DataHub } from '../network/data-hub.js';
 
-/**
- * Lấy context giàu từ tất cả Agent liên quan.
- * @param {Array} records - Kết quả từ DataHub.search()
- * @param {string} question - Câu hỏi gốc
- * @returns {Promise<string>} Context đã được làm giàu
- */
 export async function enrichContextWithAgents(records, question) {
     if (!Array.isArray(records) || records.length === 0) return '';
 
     const enrichments = [];
+    const topRecord = records[0];
+    const topRecords = records.slice(0, 3);
 
-    // 1. LiteratureAgent: Trích tác giả, tác phẩm
-    try {
-        const litAgent = AgentMap['literature'];
-        if (litAgent) {
-            for (const record of records.slice(0, 3)) {
-                if (record.type === 'tinh-hoa' && record.author) {
-                    enrichments.push(`[Tác giả của "${record.title}"]: ${record.author}`);
+    // Chạy song song 7 agent có thể chạy độc lập
+    const tasks = [
+        // 1. LiteratureAgent — gọi phương thức thật
+        (async () => {
+            try {
+                const agent = AgentMap['literature'];
+                if (agent?.findAuthor) {
+                    const result = await agent.findAuthor(question);
+                    if (result?.answer) return `[Văn học]: ${result.answer.slice(0, 250)}`;
                 }
-            }
-        }
-    } catch (e) { console.warn('[AGENT-CTX] Literature lỗi:', e); }
+            } catch (e) {}
+            return null;
+        })(),
 
-    // 2. PoeticsAgent: Biểu tượng trong câu hỏi
-    try {
-        const poeticsAgent = AgentMap['poetics'];
-        if (poeticsAgent && poeticsAgent.extractSymbols) {
-            for (const record of records.slice(0, 2)) {
-                const symbols = await poeticsAgent.extractSymbols(record.content || '');
-                if (symbols?.length) {
-                    enrichments.push(`[Biểu tượng trong "${record.title}"]: ${symbols.slice(0, 3).map(s => s.keyword).join(', ')}`);
+        // 2. PoeticsAgent
+        (async () => {
+            try {
+                const agent = AgentMap['poetics'];
+                if (agent?.extractSymbols && topRecord.content) {
+                    const symbols = await agent.extractSymbols(topRecord.content);
+                    if (symbols?.length) return `[Biểu tượng]: ${symbols.slice(0, 3).map(s => s.keyword || s).join(', ')}`;
                 }
-            }
-        }
-    } catch (e) { console.warn('[AGENT-CTX] Poetics lỗi:', e); }
+            } catch (e) {}
+            return null;
+        })(),
 
-    // 3. KnowledgeAgent: Graph quan hệ (CHEN GRAPH VÀO RAG)
-    try {
-        for (const record of records.slice(0, 2)) {
-            const graph = DataHub.getGraph?.(record.id);
-            if (graph) {
-                if (graph.author) {
-                    enrichments.push(`[Quan hệ] "${record.title}" được viết bởi ${graph.author.title || graph.author.name}`);
+        // 3. KnowledgeAgent — GỌI AGENT, không dùng DataHub trực tiếp
+        (async () => {
+            try {
+                const agent = AgentMap['knowledge'];
+                if (agent?.getRelationGraph) {
+                    const graph = await agent.getRelationGraph(topRecord.id);
+                    if (graph) {
+                        const parts = [];
+                        if (graph.author) parts.push(`tác giả ${graph.author.title || graph.author.name}`);
+                        if (graph.relatedWorks?.length) parts.push(`cùng thể loại: ${graph.relatedWorks.slice(0, 2).map(w => w.title).join(', ')}`);
+                        if (parts.length) return `[Quan hệ]: ${parts.join('; ')}`;
+                    }
                 }
-                if (graph.relatedWorks?.length) {
-                    enrichments.push(`[Tác phẩm cùng thể loại]: ${graph.relatedWorks.slice(0, 3).map(w => w.title).join(', ')}`);
+            } catch (e) {}
+            return null;
+        })(),
+
+        // 4. HistoryAgent
+        (async () => {
+            try {
+                const agent = AgentMap['history'];
+                if (agent?.analyze) {
+                    const result = await agent.analyze(question);
+                    if (result?.answer) return `[Lịch sử]: ${result.answer.slice(0, 200)}`;
                 }
-            }
-        }
-    } catch (e) { console.warn('[AGENT-CTX] Knowledge lỗi:', e); }
+            } catch (e) {}
+            return null;
+        })(),
 
-    // 4. HistoryAgent: Bối cảnh lịch sử
-    try {
-        const historyAgent = AgentMap['history'];
-        if (historyAgent?.analyze) {
-            const historyResult = await historyAgent.analyze(question);
-            if (historyResult?.answer) {
-                enrichments.push(`[Bối cảnh lịch sử]: ${historyResult.answer.slice(0, 300)}`);
-            }
-        }
-    } catch (e) { console.warn('[AGENT-CTX] History lỗi:', e); }
+        // 5. CharacterAgent — LUÔN thử (không chỉ khi có nhân vật)
+        (async () => {
+            try {
+                const agent = AgentMap['character'];
+                if (agent?.analyze) {
+                    const result = await agent.analyze(question);
+                    if (result?.answer && result.answer.length > 10) return `[Nhân vật]: ${result.answer.slice(0, 150)}`;
+                }
+            } catch (e) {}
+            return null;
+        })(),
 
-    // 5. CharacterAgent: Nhân vật (nếu có)
-    try {
-        const characterAgent = AgentMap['character'];
-        if (characterAgent?.analyze) {
-            const charResult = await characterAgent.analyze(question);
-            if (charResult?.answer) {
-                enrichments.push(`[Nhân vật]: ${charResult.answer.slice(0, 200)}`);
-            }
-        }
-    } catch (e) { console.warn('[AGENT-CTX] Character lỗi:', e); }
+        // 6. AnalysisAgent — LUÔN gọi nếu có record
+        (async () => {
+            try {
+                const agent = AgentMap['analysis'];
+                if (agent?.analyze && topRecord.content) {
+                    const result = await agent.analyze({ title: topRecord.title, content: topRecord.content });
+                    if (result?.answer) return `[Phân tích]: ${result.answer.slice(0, 200)}`;
+                }
+            } catch (e) {}
+            return null;
+        })(),
 
-    // 6. AnalysisAgent: Phân tích thi pháp (nếu là tác phẩm)
-    try {
-        const analysisAgent = AgentMap['analysis'];
-        if (analysisAgent?.analyze) {
-            const analysisResult = await analysisAgent.analyze({
-                title: records[0].title,
-                content: records[0].content
-            });
-            if (analysisResult?.answer) {
-                enrichments.push(`[Phân tích]: ${analysisResult.answer.slice(0, 250)}`);
-            }
-        }
-    } catch (e) { console.warn('[AGENT-CTX] Analysis lỗi:', e); }
+        // 7. ComparisonAgent — chỉ khi so sánh
+        (async () => {
+            try {
+                if (!/so sánh|giống|khác|versus|vs/i.test(question) || topRecords.length < 2) return null;
+                const agent = AgentMap['comparison'];
+                if (agent?.analyze) {
+                    const result = await agent.analyze(question);
+                    if (result?.answer) return `[So sánh]: ${result.answer.slice(0, 250)}`;
+                }
+            } catch (e) {}
+            return null;
+        })(),
 
-    // 7. TranslationAgent: Dịch Hán Việt (nếu có)
-    try {
-        const translationAgent = AgentMap['translation'];
-        if (translationAgent?.analyze && /Hán|chữ nho|漢/.test(question)) {
-            const transResult = await translationAgent.analyze(question);
-            if (transResult?.answer) {
-                enrichments.push(`[Dịch Hán Việt]: ${transResult.answer.slice(0, 200)}`);
-            }
-        }
-    } catch (e) { console.warn('[AGENT-CTX] Translation lỗi:', e); }
+        // 8. TranslationAgent — chỉ khi có Hán
+        (async () => {
+            try {
+                if (!/Hán|chữ nho|漢|phiên âm/i.test(question)) return null;
+                const agent = AgentMap['translation'];
+                if (agent?.analyze) {
+                    const result = await agent.analyze(question);
+                    if (result?.answer) return `[Dịch]: ${result.answer.slice(0, 150)}`;
+                }
+            } catch (e) {}
+            return null;
+        })(),
 
-    // 8. ComparisonAgent: So sánh (nếu hỏi so sánh)
-    try {
-        const comparisonAgent = AgentMap['comparison'];
-        if (comparisonAgent?.analyze && /so sánh|giống|khác/.test(question) && records.length >= 2) {
-            const compResult = await comparisonAgent.analyze(question);
-            if (compResult?.answer) {
-                enrichments.push(`[So sánh]: ${compResult.answer.slice(0, 300)}`);
-            }
-        }
-    } catch (e) { console.warn('[AGENT-CTX] Comparison lỗi:', e); }
+        // 9. KhucTanThuongAgent — chỉ khi cần tán thưởng
+        (async () => {
+            try {
+                if (!/đẹp|hay|tán thưởng|cảm nhận|phân tích thơ/i.test(question) || !topRecord.content) return null;
+                const agent = AgentMap['khuc-tan-thuong'];
+                if (agent?.analyze) {
+                    const result = await agent.analyze(topRecord.content, topRecord.title);
+                    if (result?.commentary) return `[Tán thưởng]: ${result.commentary.slice(0, 200)}`;
+                }
+            } catch (e) {}
+            return null;
+        })(),
+
+        // 10. GoiMoAgent — chỉ khi cần gợi mở
+        (async () => {
+            try {
+                if (!/gợi mở|chiêm nghiệm|sâu|ý nghĩa/i.test(question) || !topRecord.content) return null;
+                const agent = AgentMap['goi-mo'];
+                if (agent?.analyze) {
+                    const result = await agent.analyze(topRecord.content, topRecord.title);
+                    if (result?.commentary) return `[Gợi mở]: ${result.commentary.slice(0, 200)}`;
+                }
+            } catch (e) {}
+            return null;
+        })(),
+
+        // 11. FortuneAgent — chỉ khi hỏi vận khí
+        (async () => {
+            try {
+                if (!/vận khí|bói|lời khuyên|may mắn/i.test(question)) return null;
+                const agent = AgentMap['fortune'];
+                if (agent?.analyze) {
+                    const result = await agent.analyze(question);
+                    if (result?.answer) return `[Vận khí]: ${result.answer.slice(0, 150)}`;
+                }
+            } catch (e) {}
+            return null;
+        })()
+    ];
+
+    // Chạy TẤT CẢ song song (không tuần tự)
+    const results = await Promise.allSettled(tasks);
+    for (const r of results) {
+        if (r.status === 'fulfilled' && r.value) enrichments.push(r.value);
+    }
 
     if (enrichments.length === 0) return '';
-
-    return `\n\n=== NGỮ CẢNH BỔ SUNG TỪ CÁC AGENT ===\n${enrichments.join('\n')}`;
+    return `\n\n=== NGỮ CẢNH TỪ 11 AGENT ===\n${enrichments.join('\n')}`;
 }
