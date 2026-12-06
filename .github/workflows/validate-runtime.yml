@@ -119,7 +119,18 @@ jobs:
           NODE
 
       - name: Run all JavaScript regression tests
-        run: node --experimental-default-type=module --test tests/
+        shell: bash
+        run: |
+          mapfile -d '' TEST_FILES < <(
+            find tests -type f \\( -name '*.test.js' -o -name '*.test.mjs' -o -name '*.test.cjs' \\) -print0 | sort -z
+          )
+          if [ "${#TEST_FILES[@]}" -eq 0 ]; then
+            echo "No JavaScript regression tests found under tests/."
+            exit 1
+          fi
+          printf 'Discovered %s test files:\\n' "${#TEST_FILES[@]}"
+          printf ' - %s\\n' "${TEST_FILES[@]}"
+          node --experimental-default-type=module --test "${TEST_FILES[@]}"
 
       - name: Compile native model sources
         run: python -m compileall -q runtime/model
