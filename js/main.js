@@ -854,7 +854,7 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.4.2')
+    navigator.serviceWorker.register('./sw.js?v=1.4.3')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }
