@@ -1245,3 +1245,39 @@ Code checkpoint:
 - CI workflow xác nhận cú pháp/import JavaScript, Python compile/CLI và capability catalog. Repository hiện không có thư mục `tests/`, nên không có kiểm thử hồi quy Node.js riêng được chạy cho lịch xếp hàng.
 
 Không tạo branch hoặc Pull Request. Thay đổi code đã commit trực tiếp lên `main`.
+
+
+## Batch 32 — Đưa InsightValidator vào cổng hiển thị production (2026-12-06)
+
+Code commit:
+- `05d8f0648303f724ace037c59194a8ed94c4937d`
+
+### Vấn đề
+
+- `js/ai/output-ai.js` đã import và gọi `InsightValidator`, nhưng truyền `result.answer` dạng chuỗi trong khi API yêu cầu object `{ content }`.
+- Caller chờ `cleanedText`, trong khi validator không có trường này; lỗi bị nuốt trong `catch`, nên nội dung không hợp lệ vẫn có thể được render.
+- `js/runtime/rag-engine.js` cũng gọi validator bằng chuỗi và xử lý `cleanedText` không tồn tại.
+- `js/ai/master.js` và luồng Bói Thơ trong `js/main.js` hiển thị token trực tiếp trong lúc sinh, trước khi có bất kỳ bước hậu kiểm nào.
+
+### Thay đổi
+
+- `js/ai/validators/insight-validator.js`: mở rộng `validate(insight, originalText, options)` với tùy chọn `checkEvidence`; mặc định vẫn kiểm tra evidence như API cũ.
+- `js/ai/output-ai.js`:
+  - Thêm `validateAnswerForDisplay()`, gọi validator đúng hợp đồng bằng `{ content }`.
+  - Kiểm tra tone và specificity trước khi hiển thị; nếu không hợp lệ hoặc validator lỗi, chặn câu trả lời và hiển thị thông báo trung tính, không dùng trường `cleanedText` không tồn tại.
+  - Áp dụng cho cả `answer` và trường `commentary` dùng làm fallback.
+  - Tắt riêng kiểm tra evidence tại cổng hiển thị vì renderer không có văn bản nguồn gốc ổn định để đối chiếu. API evidence validation vẫn giữ mặc định bật khi caller cung cấp nguồn.
+- `js/runtime/rag-engine.js`: bỏ lời gọi validator sai kiểu và giữ lọc style sơ bộ; kiểm định insight tập trung tại cổng cuối `OutputAI`.
+- `js/ai/master.js`: không đưa token RAG chưa kiểm định lên DOM trong lúc sinh.
+- `js/main.js`: Bói Thơ giữ token trong bộ đệm và chỉ hiển thị sau khi qua cùng cổng kiểm định.
+- `tests/output-validation.test.mjs`: thêm kiểm thử đầu ra hợp lệ, ngôn ngữ phán xét, lời khen sáo rỗng, câu trích dẫn khi không có source text và trường hợp fallback commentary.
+- `.github/workflows/validate-runtime.yml`: đưa bộ test hồi quy mới vào CI.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47603989411
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47603989381
+- Bước `Run production output validation regression tests`: **success**.
+- Kiểm tra cú pháp tất cả JS/MJS, import tương đối, Python compile, native CLI và capability catalog: **success**.
+
+Commit code được ghi trực tiếp lên `main`; không tạo branch hoặc Pull Request.
