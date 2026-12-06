@@ -1525,3 +1525,56 @@ Code commit:
 - Không đưa ra phần trăm chính xác về mức độ bắt chước vì repository chưa có bộ đánh giá định lượng cho tỷ lệ đó.
 
 Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 38 — Chạy toàn bộ JavaScript test và khôi phục KnowledgeAgent graph enrichment (2026-12-06)
+
+Code commits:
+- `7212ef79c980e83b674198059e56bda85e1a7978` — bổ sung `KnowledgeAgent.getRelationGraph()`, test hồi quy context provider, bật chạy toàn bộ test trong CI và dọn deploy workflow.
+- `382014f67bbfa7acd0cb350ba617d59e9c212013` — lần đầu đổi sang `node --test tests/`; CI phát hiện Node.js 22 không nhận thư mục `tests/` như một đường dẫn test và trả `ERR_UNSUPPORTED_DIR_IMPORT`. Không test nào được thực thi ở lần chạy này.
+- `5d046bb49e4730bf322cb6c23a4568994695799e` — sửa lệnh CI thành tự tìm các file `*.test.js`, `*.test.mjs`, `*.test.cjs` rồi truyền danh sách cho Node Test Runner.
+
+### Vấn đề
+
+- `.github/workflows/validate-runtime.yml` chỉ gọi riêng từng file test, vì vậy test mới có thể không được chạy nếu chưa thêm thủ công vào workflow.
+- `agent-context-provider.js` gọi `AgentMap['knowledge'].getRelationGraph()`, nhưng KnowledgeAgent chưa triển khai phương thức này; nhánh bổ sung quan hệ luôn bị bỏ qua.
+- `deploy.yml` không còn chạy `minify_data.py`, nhưng phần đầu workflow vẫn mô tả bước nén JSON và vẫn cài Python dù không có lệnh Python nào trong deploy job.
+- Repository hiện có ba test file trước đợt này; không có `tests/hybrid-rag.test.mjs` tại nhánh `main`.
+
+### Thay đổi
+
+- `js/ai/agents/knowledge.js`:
+  - Thêm `getRelationGraph(entityId)`.
+  - Từ chối ID không phải chuỗi hoặc chuỗi rỗng.
+  - Gọi `DataHub.getGraph()` bên trong KnowledgeAgent, kiểm tra kết quả là object hợp lệ rồi trả về đồ thị.
+  - Giữ DataHub là nơi dựng graph; context provider tiếp tục gọi qua Agent như thiết kế ban đầu.
+- `tests/agent-context-provider.test.mjs`:
+  - Thêm test dùng graph giả lập để xác nhận context provider thực sự gọi KnowledgeAgent.
+  - Xác nhận ID thực thể được truyền đúng vào DataHub.
+  - Xác nhận tên tác giả và hai tác phẩm liên quan đi vào context.
+  - Kiểm tra ID rỗng trả về `null`.
+- `.github/workflows/validate-runtime.yml`:
+  - Thay các bước chạy test riêng lẻ bằng bước tự động tìm toàn bộ file test JavaScript trong `tests/`.
+  - Truyền danh sách file tìm được cho `node --experimental-default-type=module --test`.
+  - Nếu không tìm thấy test file, bước CI chủ động thất bại thay vì âm thầm bỏ qua.
+  - Dùng `find` và danh sách file thay cho `node --test tests/`, vì Node.js 22 trả `ERR_UNSUPPORTED_DIR_IMPORT` với đường dẫn thư mục này.
+- `.github/workflows/deploy.yml`:
+  - Cập nhật mô tả workflow thành triển khai trực tiếp, không nén JSON.
+  - Xóa bước cài Python, biến `PYTHON_VERSION` và các chú thích cũ nói về `minify_data.py`.
+  - Đánh lại số bước deploy từ 1 đến 6; không thay đổi thao tác publish bằng `peaceiris/actions-gh-pages@v4`.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/github/actions/runs/47606510899
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - Toàn bộ test suite: **22 passed, 0 failed**.
+  - Python compile, native model CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606510863
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606510793
+
+### Phạm vi
+
+- Không sửa nội dung trong `data/`.
+- Không thêm dependency ngoài.
+- Không tạo branch hoặc Pull Request; code được commit trực tiếp trên `main`.
