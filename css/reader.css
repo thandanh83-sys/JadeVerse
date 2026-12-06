@@ -219,8 +219,8 @@
     display: none; 
 }
 
-#encyclopedia-filter-bar { margin: 0; width: 100%; justify-content: flex-start; flex-wrap: wrap; overflow: visible; gap: 8px; }
-.encyclopedia-filter-wrap { display: flex; justify-content: flex-start; align-items: center; width: 100%; margin-bottom: 20px; }
+#encyclopedia-filter-bar { margin: 0; width: 100%; justify-content: center; flex-wrap: wrap; overflow: visible; gap: 8px; }
+.encyclopedia-filter-wrap { display: flex; justify-content: center; align-items: center; width: 100%; margin-bottom: 20px; }
 #sub-filter-bar { margin-top: -10px; margin-bottom: 30px; gap: 8px; }
 #sub-filter-bar .filter-btn { padding: 6px 14px; font-size: 0.7rem; background: #ffffff; border-radius: var(--radius-pill); }
 
