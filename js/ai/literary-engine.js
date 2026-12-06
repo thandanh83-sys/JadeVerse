@@ -298,7 +298,7 @@ export const LiteraryEngine = {
             pattern,
             compliesClassicRule: complies,
             explanation: complies
-                ? `Mẫu thanh ở vị trí 2–4–6 là ${pattern}; đây chỉ là dấu hiệu sơ bộ của một câu, cần xét thể thơ và toàn bài trước khi kết luận.`
+                ? `Mẫu thanh ở vị trí 2–4–6 là ${pattern}; đây chỉ là dấu hiệu sơ bộ của một câu; cần xét thêm thể thơ, kết cấu và các câu còn lại trước khi kết luận.`
                 : `Mẫu thanh ở vị trí 2–4–6 là ${pattern}; chưa đủ căn cứ từ một câu để kết luận tác phẩm phá cách hay sai luật. Cần xét thể thơ và toàn bài.`
         };
     },
