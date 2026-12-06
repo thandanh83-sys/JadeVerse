@@ -2353,4 +2353,13 @@ Source experiment: `thandanh83-sys/thunghiem/main` (latest reviewed commit `5c7c
 
 ### Validation status
 
-- Pending GitHub Actions for the integration commit. Do not treat the port as validated until the Native Runtime workflow passes.
+- Final validation passed on code/test checkpoint `1820c77350a046d9df5dbdd2bb5a70cee8a82914`:
+  - JavaScript regression tests: **91/91 pass, 0 fail**.
+  - JavaScript syntax: success.
+  - Relative module imports: success.
+  - Native model source compilation: success.
+  - Native model CLI: success.
+  - Capability catalog validation: success.
+  - Native Runtime workflow: https://github.com/thandanh83-sys/van_hien/actions/runs/47643410466
+- The first integration run exposed two compatibility issues: a single retrieved record and an explicit target entity were incorrectly stopped by the clarification guard. The guard was narrowed so one unique evidence record can resolve a singular referent, while competing-entity ambiguity still requires clarification. A test assertion was also aligned with the actual audit field name `raw`. The corrected run above passed all 91 tests.
+- Data validation and Pages deployment also passed on the surrounding integration commits; the final code validation is the Native Runtime run above.
