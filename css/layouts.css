@@ -487,7 +487,6 @@ dialog::backdrop {
     /* Tăng từ 95px lên 125px */
     .container { padding: calc(125px + env(safe-area-inset-top)) 16px 40px 16px; }
     /* ... các code khác giữ nguyên ... */
-}
     .navbar { padding: 10px 16px; top: calc(10px + env(safe-area-inset-top)); border-radius: var(--radius-pill); }
     .nav-brand { font-size: 1.3rem; letter-spacing: 3px; }
     .mobile-menu-btn { display: block; }
