@@ -44,6 +44,7 @@
     "./js/ai/nlp/intent-definitions.js",
     "./js/ai/nlp/language-signals.js",
     "./js/ai/output-ai.js",
+    "./js/ai/skills-engine.js",
     "./js/ai/smart-input-parser.js",
     "./js/ai/validators/insight-validator.js",
     "./js/ai/work-policy.js"

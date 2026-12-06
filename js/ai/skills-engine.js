@@ -89,7 +89,7 @@ export function analyzeLanguageTask({text,inputLanguage="auto",outputLanguage="a
     if (input !== "auto") input = Intl.getCanonicalLocales(input)[0];
     if (output !== "auto") output = Intl.getCanonicalLocales(output)[0];
     const vietnameseMarks = /[đĐăắằẳẵặâấầẩẫậêếềểễệôốồổỗộơớờởỡợưứừửữự]/u.test(text);
-    const protectedToken = /https?:\/\/[^\s]+|www\.[^\s]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\x60[^\x60]+\x60|\b[A-Z][A-Z0-9_-]{2,}\b|\b\d+(?:[.,]\d+)?(?:%|°[CF])?(?=$|[^\p{L}\p{N}_])/gu;
+    const protectedToken = /https?:\/\/[^\s]+|www\.[^\s]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\x60[^\x60]+\x60|\b[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)+\b|\b[A-Z][A-Z0-9_-]{2,}\b|\b\d+(?:[.,]\d+)?(?:%|°[CF])?(?=$|[^\p{L}\p{N}_])/gu;
     return {
         ok:true, capability:"language", inputLanguage:input,
         conservativeLanguageHint:input !== "auto" ? input : vietnameseMarks ? "vi" : null,
@@ -207,6 +207,7 @@ export function calibrateEvidence({claims=[]}={}) {
 }
 
 export function buildExecutionPlan({tasks=[],maxTasks=32}={}) {
+    if (!Number.isInteger(maxTasks)||maxTasks<1||maxTasks>128) throw new RangeError("maxTasks must be 1..128");
     if (!Array.isArray(tasks)||tasks.length>maxTasks) throw new RangeError("tasks must be an array within maxTasks");
     const byId = new Map();
     for (const task of tasks) {
@@ -331,9 +332,107 @@ export function validateLiteraryInsight({quote="",originalText="",content=""}={}
     return {valid:failures.length===0,failures};
 }
 
+
+export function prepareInformationRecord({record}={}) {
+    if (!isRecord(record)) throw new TypeError("record must be an object");
+    const required=["id","sourceId","recordedAt"];
+    for(const key of required) if(typeof record[key]!=="string"||!record[key].trim()) throw new TypeError(key+" is required");
+    if(!Number.isFinite(Date.parse(record.recordedAt))) throw new TypeError("recordedAt must be a valid date");
+    return {
+        ok:true,capability:"information-management",
+        record:{
+            id:record.id.trim(),sourceId:record.sourceId.trim(),recordedAt:record.recordedAt,
+            version:typeof record.version==="string"?record.version:"unspecified",
+            scope:typeof record.scope==="string"?record.scope:"local",
+            sensitivity:typeof record.sensitivity==="string"?record.sensitivity:"unspecified",
+            retention:typeof record.retention==="string"?record.retention:"unspecified",
+            value:record.value ?? null
+        },
+        stored:false,
+        limitation:"Đã kiểm tra metadata; chưa ghi dữ liệu vào kho lưu trữ."
+    };
+}
+
+export function analyzeCommunicationSignals({text=""}={}) {
+    if(typeof text!=="string") throw new TypeError("text must be a string");
+    const trimmed=text.trim();
+    return {
+        ok:true,capability:"communication",
+        requestForm:!trimmed?"empty":/[?？]\s*$/.test(trimmed)?"question":/^(hãy|vui lòng|giúp|cho tôi|làm ơn)\b/i.test(trimmed)?"instruction":"statement",
+        hasExplicitQuestion: /[?？]/.test(trimmed),
+        usesPoliteMarker: /\b(vui lòng|làm ơn|xin|cảm ơn)\b/i.test(trimmed),
+        diagnosisPerformed:false,
+        limitation:"Chỉ phân tích hình thức giao tiếp; không suy đoán cảm xúc, sức khỏe hoặc đặc điểm tâm lý."
+    };
+}
+
+export function preparePresentation({text="",format="structured"}={}) {
+    if(typeof text!=="string") throw new TypeError("text must be a string");
+    if(!["brief","structured","outline","table"].includes(format)) throw new RangeError("unsupported presentation format");
+    const paragraphs=text.replace(/\r\n?/g,"\n").trim().split(/\n\s*\n/u).map(part=>part.trim()).filter(Boolean);
+    const words=(text.match(/[\p{L}\p{N}]+/gu)||[]).length;
+    return {
+        ok:true,capability:"presentation",format,
+        sourceParagraphCount:paragraphs.length,
+        wordCount:words,
+        sections:format==="brief"?paragraphs.slice(0,3):paragraphs,
+        sourcePreserved:true,
+        limitation:"Đây là cấu trúc trình bày từ văn bản gốc; không tự viết lại hoặc bổ sung dữ kiện."
+    };
+}
+
+export function resolveDomainExpertise({agentKey}={}) {
+    const profile=getAgentSkillProfile(agentKey);
+    return profile
+        ? {ok:true,capability:"domain-expertise",profile}
+        : {ok:false,status:"unavailable",code:"AGENT_SKILL_PROFILE_NOT_FOUND"};
+}
+
+export function preparePracticalExecution({goal,tasks=[],maxTasks=32}={}) {
+    if(typeof goal!=="string"||!goal.trim()) throw new TypeError("goal is required");
+    if(!Array.isArray(tasks)||tasks.length===0) throw new TypeError("tasks must be a non-empty array");
+    const effects=new Set(["read","write","external","device","code"]);
+    const normalized=tasks.map(task=>{
+        if(!isRecord(task)||typeof task.id!=="string"||typeof task.capability!=="string"||!effects.has(task.effect)) {
+            throw new TypeError("each task requires id, capability and effect");
+        }
+        return {...task,dependsOn:task.dependsOn??[],authorization:task.effect==="read"
+            ?"host_scope_check_required":"host_authorization_and_action_specific_approval_required"};
+    });
+    const plan=buildExecutionPlan({tasks:normalized,maxTasks});
+    return {
+        ok:true,capability:"practical-execution",goal:goal.trim(),
+        tasks:normalized.map(task=>({...task,status:"prepared_not_executed"})),
+        layers:plan.layers,executionPerformed:false,externalSideEffectsPerformed:false,
+        boundary:"Capability chỉ chuẩn bị kế hoạch; thao tác có tác động phải qua quyền và bộ thực thi tin cậy của host."
+    };
+}
+
+export function runCapability(capability,input={}) {
+    const handlers={
+        "domain-expertise":resolveDomainExpertise,
+        "synthesis":synthesizeEvidence,
+        "coordination":buildExecutionPlan,
+        "information-management":prepareInformationRecord,
+        "communication":analyzeCommunicationSignals,
+        "question-answering":answerFromEvidence,
+        "reading-comprehension":comprehendText,
+        "calculation":({expression}={})=>calculateExpression(expression),
+        "presentation":preparePresentation,
+        "language":analyzeLanguageTask,
+        "evidence-calibration":calibrateEvidence,
+        "practical-execution":preparePracticalExecution
+    };
+    const handler=handlers[capability];
+    if(!handler) return {ok:false,status:"unavailable",code:"CAPABILITY_NOT_BOUND",capability};
+    return handler(input);
+}
+
 export const CapabilityEngine = Object.freeze({
     analyzeLanguageTask,comprehendText,answerFromEvidence,synthesizeEvidence,
-    calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight
+    calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
+    prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
+    resolveDomainExpertise,preparePracticalExecution,runCapability
 });
 
 export const SkillEngine = Object.freeze({
