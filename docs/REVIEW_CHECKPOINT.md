@@ -1475,3 +1475,53 @@ Code commits:
 - Workflow Auto Update Manifests không tạo thay đổi manifest cần commit trong đợt này.
 
 Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 37 — Truyền style prompt rút gọn vào luồng Bói Thơ (2026-12-06)
+
+Code commit:
+- `91d193a75a14c6b54a503a75d13186378122f7c9` — [Apply compact Văn Đạo style prompt to Bói Thơ](https://github.com/thandanh83-sys/van_hien/commit/91d193a75a14c6b54a503a75d13186378122f7c9)
+
+### Vấn đề
+
+- Luồng Bói Thơ gọi `generateMocAdvice()` để sinh phần “Mộc Chiêm Nghiệm”, nhưng lời gọi `moc.generate()` chỉ truyền context `fate`, chưa truyền system prompt phong cách từ `moc-style.js`.
+- Đề xuất trước đó nhắc đến `initSilentReader()`, nhưng rà soát repository hiện tại không tìm thấy hàm hoặc luồng đó; không tự tạo một tính năng chưa có trong mã nguồn.
+- RAG đã truyền system prompt đầy đủ; cần một bản gọn hơn cho lời khuyên ngắn để tiết kiệm context.
+
+### Thay đổi
+
+- `js/ai/moc-style.js`:
+  - Thêm `buildCompactStyledPrompt()`.
+  - Dùng lại ba ví dụ hiện có trong `STYLE_EXAMPLES` (Truyện Kiều, lục bát và lời an ủi) để tránh duy trì bộ ví dụ trùng lặp.
+  - Giữ năm nhóm quy tắc: xưng hô, không phán xét, giọng chiêm nghiệm/gợi mở, trả lời ngắn theo prompt lượt hiện tại và không bịa dữ kiện/nguồn/trích dẫn.
+  - Ghi rõ đây là system prompt hướng dẫn phong cách, không phải fine-tuning hay thay đổi trọng số mô hình.
+- `js/main.js`:
+  - Import `buildCompactStyledPrompt()`.
+  - Trong `generateMocAdvice()`, truyền prompt rút gọn làm tham số thứ tư của `moc.generate()`.
+  - Giữ nguyên context `fate`, bộ đệm token và bước OutputAI validation trước khi hiển thị.
+  - Luồng `randomPoem()` hiện gọi `generateMocAdvice()`, vì vậy thay đổi áp dụng vào phần Mộc Chiêm Nghiệm của Bói Thơ.
+- `js/runtime/llm-client.js` và `js/runtime/llm.worker.js`: không cần sửa; đã có API bốn tham số, hàng đợi giữ `systemPrompt`, worker ghép prompt bổ sung với quy tắc hệ thống nền và gửi hợp nhất vào system message.
+- `sw.js`: tăng cache version lên `v1.4.0`; đăng ký Service Worker trong `js/main.js` cũng dùng `?v=1.4.0`.
+- `tests/moc-style-prompt.test.mjs`: kiểm tra nội dung prompt rút gọn, ba ví dụ, lời gọi Bói Thơ truyền tham số thứ tư, luồng randomPoem gọi helper và đường truyền prompt xuyên client/worker.
+- `.github/workflows/validate-runtime.yml`: thêm bước chạy bộ test style prompt.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606011681
+  - JavaScript syntax: success.
+  - Relative module imports: success.
+  - OutputAI regression tests: success.
+  - MasterAI dispatch regression tests: success.
+  - Compact Mộc style prompt regression tests: success.
+  - Python compile, native model CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606011705
+- Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606011703
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606011720
+
+### Lưu ý về mô hình
+
+- Mô hình nền tiếp tục là Qwen 0.5B Instruct GGUF theo cấu hình hiện tại của worker.
+- System prompt và few-shot chỉ định hướng cách phản hồi; không cập nhật trọng số, không phải fine-tuning và không bảo đảm tỷ lệ tuân thủ phong cách cố định.
+- Không đưa ra phần trăm chính xác về mức độ bắt chước vì repository chưa có bộ đánh giá định lượng cho tỷ lệ đó.
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
