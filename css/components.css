@@ -768,3 +768,56 @@ mark {
  *    - Font Alex Brush cho title/lời bình.
  *    - AI (Mộc) giao tiếp như một bậc hiền triết, chậm rãi và sâu sắc.
  */
+
+
+/* 10.7. Fortune Reflection — đồng bộ với các thẻ chiêm nghiệm */
+.fortune-reflection-card {
+    margin: 0 0 18px;
+    padding: 15px;
+    border: 0;
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    background: rgba(139, 184, 168, 0.07);
+    text-align: left;
+}
+.fortune-reflection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(46, 139, 87, 0.2);
+}
+.fortune-reflection-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent-text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.fortune-reflection-badge {
+    padding: 4px 10px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--accent-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.fortune-reflection-text {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+@media (max-width: 480px) {
+    .fortune-reflection-header {
+        align-items: flex-start;
+    }
+}
