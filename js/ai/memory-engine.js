@@ -61,9 +61,9 @@ export const MemoryEngine = {
     const lastTurn = data.history[data.history.length - offset];
     if (!lastTurn) return null;
 
-    const isPronounRef = /(^|\\s)(no|ong ay|ba ay|co ay|anh ay|chi ay|cu|thi nhan|tac pham (?:nay|do|ay|vua neu|noi tren|tren)|tac gia (?:nay|do|ay|vua neu|noi tren|tren)|bai tho (?:nay|do|ay|vua neu|noi tren|tren)|thi pham (?:nay|do|ay|vua neu|noi tren|tren)|noi dung (?:nay|do|ay|vua neu|noi tren)|van ban (?:nay|do|ay)|nhan vat (?:nay|do|ay)|nguoi (?:nay|do|ay)|doan (?:nay|do|ay|vua roi)|cau (?:nay|do|ay|vua roi))(?=\\s|$)/.test(query);
+    const isPronounRef = /(^|\s)(no|ong ay|ba ay|co ay|anh ay|chi ay|cu|thi nhan|tac pham (?:nay|do|ay|vua neu|noi tren|tren)|tac gia (?:nay|do|ay|vua neu|noi tren|tren)|bai tho (?:nay|do|ay|vua neu|noi tren|tren)|thi pham (?:nay|do|ay|vua neu|noi tren|tren)|noi dung (?:nay|do|ay|vua neu|noi tren)|van ban (?:nay|do|ay)|nhan vat (?:nay|do|ay)|nguoi (?:nay|do|ay)|doan (?:nay|do|ay|vua roi)|cau (?:nay|do|ay|vua roi))(?=\s|$)/.test(query);
 
-    const isEllipticalRef = /(^|\\s)(viet (?:vao|nam|thoi|khi nao|bao gio|nam bao nhieu)|thuoc (?:thoi ky|thoi dai|the loai|phong trao)|co (?:nhung|cac) tac pham (?:nao|gi) (?:khac|nua)|con (?:ai|tac pham|bai tho) (?:nao|gi) (?:khac|cung thoi|nua)|but phap (?:chinh|la gi|the nao)|y nghia (?:nhan de|la gi|the nao)|hoan canh (?:sang tac|ra doi)|sinh nam bao nhieu|mat nam bao nhieu|que o dau|noi niem (?:gi|nhu the nao)|hinh tuong (?:trong do|trong bai)|so sanh voi)(?=\\s|$)/.test(query);
+    const isEllipticalRef = /(^|\s)(viet (?:vao|nam|thoi|khi nao|bao gio|nam bao nhieu)|thuoc (?:thoi ky|thoi dai|the loai|phong trao)|co (?:nhung|cac) tac pham (?:nao|gi) (?:khac|nua)|con (?:ai|tac pham|bai tho) (?:nao|gi) (?:khac|cung thoi|nua)|but phap (?:chinh|la gi|the nao)|y nghia (?:nhan de|la gi|the nao)|hoan canh (?:sang tac|ra doi)|sinh nam bao nhieu|mat nam bao nhieu|que o dau|noi niem (?:gi|nhu the nao)|hinh tuong (?:trong do|trong bai)|so sanh voi)(?=\s|$)/.test(query);
 
     if (!isPronounRef && !isEllipticalRef) return null;
     if (!Array.isArray(lastTurn.entities) || !lastTurn.entities.length) return null;
