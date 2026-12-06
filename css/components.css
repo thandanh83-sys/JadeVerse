@@ -745,20 +745,6 @@ mark {
     50% { opacity: 0; }
 }
 
-/* Làm đẹp khung "Mộc Chiêm Nghiệm" trong Modal Bói Thơ */
-#fate-ai-advice {
-    animation: fadeInContent 0.6s var(--ease-silk) forwards;
-}
-
-#fate-ai-text {
-    font-family: var(--font-body);
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--text-main);
-    white-space: pre-wrap;
-}
-
-
 /* =====================================================================
    GHI CHÚ CHO NGƯỜI BẢO TRÌ
    ===================================================================== */
@@ -772,7 +758,6 @@ mark {
  *    - .toast-bach-ngoc         (toast notification)
  *    - .output-ai-copy-all      (nút "Chép tất cả")
  *    - #moc-answer-text         (hiệu ứng máy đánh chữ + con trỏ nhấp nháy)
- *    - #fate-ai-advice          (khung chiêm nghiệm trong Bói Thơ)
  *
  * 2. Các file CSS khác KHÔNG cần sửa:
  *    - base.css, layouts.css, reader.css, variables.css giữ nguyên.
