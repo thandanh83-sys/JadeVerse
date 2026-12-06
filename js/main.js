@@ -854,7 +854,7 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.4.0')
+    navigator.serviceWorker.register('./sw.js?v=1.4.1')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }
@@ -863,7 +863,9 @@ function initServiceWorkerUpdates() {
 // 12. KHỞI CHẠY (BOOTSTRAP) VÀ GẮN SỰ KIỆN
 // =====================================================================
 document.addEventListener('DOMContentLoaded', async () => {
-    
+    const mobileMenuButton = document.getElementById('mobile-menu-btn');
+    mobileMenuButton?.addEventListener('click', toggleMobileMenu);
+
     if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().then(granted => {
             if (granted) console.log("[MỘC] Đã được cấp quyền lưu trữ vĩnh viễn.");
