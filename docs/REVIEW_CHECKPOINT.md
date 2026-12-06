@@ -1281,3 +1281,64 @@ Code commit:
 - Kiểm tra cú pháp tất cả JS/MJS, import tương đối, Python compile, native CLI và capability catalog: **success**.
 
 Commit code được ghi trực tiếp lên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 33 — Kết nối History/Character/Translation vào MasterAI (2026-12-06)
+
+Code commits:
+- `b93cf7c782581b9c68bedaef0e4b752d968d492d` — định tuyến các capability History, Character và Translation.
+- `aad4a00e97c31f022c8c6a03e9092b0cf6e487ac` — sửa lỗi cú pháp hàng đợi runtime phát hiện trong CI và hoàn tất truyền system prompt vào Worker/RAG.
+
+### Vấn đề
+
+- `SmartInputParser` chỉ nhận diện tập intent tĩnh; không đọc các intent do AgentRegistry công bố.
+- `MasterAI.internalHandle()` không dispatch các task `find-works-by-era`, `find-authors-by-era`, `get-historical-context`, `get-character-info`, `translate-work`.
+- `CharacterAgent.specialDetector` đã đăng ký nhưng không được dùng bởi parser production.
+- Nếu chỉ thêm dispatch trong `MasterAI`, `RagEngine.isQuestion()` vẫn có thể lấy các intent này sang nhánh RAG, khiến handler chuyên trách không được gọi từ UI.
+
+### Thay đổi
+
+- `js/ai/smart-input-parser.js`:
+  - Đọc `DynamicIntentPatterns` từ AgentRegistry cho năm intent có adapter production.
+  - Ưu tiên nhận diện các intent lịch sử, dịch thuật và nhân vật trước bộ từ khóa factoid/deep-query.
+  - Gọi `CharacterAgent.specialDetector` để phân biệt một số truy vấn `X là ai?` giữa nhân vật và tác giả.
+  - Bóc tách `facetQuery` cho thời kỳ, tên thực thể và yêu cầu dịch.
+- `js/ai/agents/history.js`: bổ sung từ khóa nhận diện theo thời kỳ/thế kỷ và các cách hỏi bối cảnh lịch sử.
+- `js/ai/master.js`:
+  - Thêm adapter `dispatchRegisteredAgentIntent()`.
+  - Tìm Agent và method qua `AgentRegistry.findAgentForTask()` / `getMethodName()`, gọi method bằng đúng receiver và chuẩn hóa kết quả.
+  - Gọi dispatch chuyên trách trước factoid, pipeline phân tích và fallback tìm kiếm.
+  - Nâng `MASTER_VERSION` lên `11.1.0`.
+- `js/runtime/rag-engine.js`: để các intent chuyên trách quay về MasterAI dispatch, không đưa nhầm sang RAG/model generation.
+- `docs/AI_ROUTING_ARCHITECTURE.md`: cập nhật sơ đồ production routing và vai trò deterministic-agent.
+- `tests/master-agent-dispatch.test.mjs`: kiểm thử ba nhóm Agent, các capability lịch sử, Character special detector, registry method contract và bộ lọc RAG.
+- `.github/workflows/validate-runtime.yml`: chạy bộ test dispatch mới trong CI.
+
+### Sửa runtime phát hiện trong quá trình CI
+
+- Commit trên `main` trước đó đã để phần thân hàng đợi generation nằm ngoài phương thức `generate()`, làm bước kiểm tra cú pháp JavaScript thất bại.
+- `js/runtime/llm-client.js`: khôi phục hàng đợi theo context, Latest Wins trong cùng context và tuần tự hóa giữa các context; giữ tham số `systemPrompt` tùy chọn.
+- `js/runtime/llm.worker.js`: nhận system prompt bổ sung có giới hạn kích thước, ghép cùng các quy tắc hệ thống nền và tính token budget trên prompt kết hợp.
+- `js/runtime/rag-engine.js`: truyền `buildStyledSystemPrompt()` vào generation RAG thay vì chỉ tạo biến không sử dụng.
+- `sw.js` và đăng ký trong `js/main.js`: tăng cache version từ `1.3.8` lên `1.3.9`.
+
+### Phạm vi và lưu ý
+
+- History, Character và Translation vẫn nằm trong registry; không xóa Agent.
+- TranslationAgent hiện vẫn dùng bộ dịch mô phỏng, không phải bộ dịch hoàn chỉnh. Kết quả tiếp tục ghi rõ trạng thái mô phỏng; việc nối dispatch không biến nó thành bản dịch đã thẩm định.
+- Test dispatch dùng handler stub để xác nhận đúng method và đối số. CI không khởi tạo mô hình Wllama thật, nên không xem đây là kiểm định chất lượng nội dung dịch hoặc generation thực tế.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604618708
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - Production output validation regression tests: success.
+  - MasterAI registered-agent dispatch regression tests: success.
+  - Python compile, native CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604618715
+- Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604618765
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604618732
+- Pages build and deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604617759
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
