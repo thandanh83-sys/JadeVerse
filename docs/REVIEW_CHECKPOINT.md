@@ -2029,3 +2029,51 @@ Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay �
   - `40b76eaa0cba974bc226d37219873c942c02874c`
   - `4f9601fcaff3bd89b6a1050d486d17cdcfd20ab1`
 - Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 47 — Làm nổi bật tên tác phẩm trong kết quả Bói Thơ (2026-12-06)
+
+### Yêu cầu
+
+- Tên tác phẩm (ví dụ “Lưu Hương Ký”) trong phần “Bạn đã bốc được” hơi nhỏ và chìm.
+- Tăng khả năng nhận diện tên tác phẩm nhưng vẫn giữ phong cách thư pháp và màu ngọc thanh; không làm ảnh hưởng dòng dẫn, thông tin tác quyền và các phần kết quả khác.
+
+### Thay đổi
+
+1. `js/main.js`
+   - Bọc riêng tên tác phẩm trong `<span class="fate-work-title">`.
+   - Tiếp tục escape tên tác phẩm bằng `escapeHTML()`; không thay đổi dữ liệu tác phẩm hoặc nội dung trích dẫn.
+
+2. `css/reader.css`
+   - Tạo kiểu riêng cho `#fate-title .fate-work-title`.
+   - Tăng cỡ chữ trên màn hình lớn bằng `clamp(2.4rem, 5vw, 3rem)`; trên màn hình nhỏ dùng `clamp(2.2rem, 8vw, 2.6rem)`.
+   - Giữ font thư pháp Alex Brush, tăng độ rõ bằng màu `--accent-text`, nét chữ nhấn rất nhẹ và bóng chữ tinh tế.
+   - Không thay đổi kiểu chữ của dòng “Bạn đã bốc được”, dòng tác quyền hoặc ghi chú tác quyền.
+
+3. `index.html`, `js/main.js`, `sw.js`
+   - Làm mới stylesheet cache thành `reader.css?v=107`.
+   - Đồng bộ Service Worker registration và cache version thành `v1.4.9`.
+
+4. Kiểm thử
+   - Thêm `tests/fate-work-title-ui.test.mjs` để kiểm tra markup an toàn, font-size, màu chữ, độ nhấn và responsive.
+   - Đồng bộ cache assertion cũ trong các test điều hướng, phân trang, metadata tác phẩm và khung Lời bình.
+
+### Code commits
+
+- `f0a8cfddc8d0f70c751e7b3ba3769b6f91ac7907` — Bọc tên tác phẩm riêng trong renderer.
+- `ec301bb9110f16467b9bf88a13d8b3f9fd8001a1` — Tăng kích thước và độ tương phản tiêu đề bằng CSS.
+- `7101c71a0f8ee93a0c309823cf588ffdc3a7d10f` — Làm mới cache reader stylesheet.
+- `9d4bbfe0c58ee261b4cdf4775507a6b0276324f8` — Làm mới URL đăng ký Service Worker.
+- `5f9726045d0aeaca576086872c8a172ac33b62f4` — Nâng cache Service Worker lên v1.4.9.
+- `541eccc12941d4ac0efa9999db811016d05d7f54` — Thêm kiểm thử hồi quy tiêu đề tác phẩm.
+- `da59fa2376215fbd51489fae7b6394f652a9aad5`, `a253786aa97e5e78936f325f50fc8d53df07b8e8`, `ba2365d8cee50aa5fe3a176bff7df71f32953f90`, `ed5401ed973778b7784b79e7eb6e062ec4bf734b`, `1932723bd8f418016ba8108779debad75011d705` — Đồng bộ các kiểm thử cache với phiên bản mới.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47614618483
+  - Kiểm tra 60 tệp JS/MJS và 174 relative imports.
+  - JavaScript regression tests: **34 passed, 0 failed**.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47614618474
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47614618543
+- Fetch lại các tệp từ `gh-pages` xác nhận markup tiêu đề, CSS mới, `reader.css?v=107` và Service Worker `v1.4.9` đã được triển khai.
+- Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
