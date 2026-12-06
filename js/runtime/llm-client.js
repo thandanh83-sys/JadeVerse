@@ -9,7 +9,10 @@ export class MocAI {
         this._pending = new Map();
         this._initPromise = null;
         this._heartbeatInterval = null;
-        this._currentGenId = 0; // ID của generation mới nhất
+        this._currentGenId = 0; // Bộ đếm ID generation duy nhất.
+        this._generationQueue = [];
+        this._activeGeneration = null;
+        this._latestGenerationByContext = new Map();
     }
 
     init(onProgress) {
@@ -47,35 +50,95 @@ export class MocAI {
     }
 
     /**
-     * Generate với cơ chế "Latest Wins":
-     * - Mỗi lần gọi tăng genId
-     * - Yêu cầu cũ tự động bị worker dừng
-     * - Token từ yêu cầu cũ bị bỏ qua (không chạy onToken)
-     * @returns {Promise<string|null>} Chữ đầy đủ, hoặc null nếu bị hủy
+     * Sinh văn bản theo context.
+     * - Cùng context: Latest Wins, yêu cầu mới thay yêu cầu cũ.
+     * - Khác context: xếp hàng, không hủy generation đang chạy.
+     * - Một Worker/Wllama engine chỉ chạy một generation tại một thời điểm.
+     *
+     * @param {string} instruction
+     * @param {(piece: string) => void} onToken
+     * @param {string} context - Ví dụ: 'rag', 'fate'.
+     * @returns {Promise<string|null>} Văn bản hoàn chỉnh hoặc null nếu bị thay thế.
      */
-    generate(instruction, onToken) {
+    generate(instruction, onToken, context = 'default') {
         if (!this.ready) return Promise.reject(new Error('Mộc chưa sẵn sàng.'));
-        
-        // Tăng generation ID — yêu cầu cũ sẽ tự động bị đánh dấu hủy
-        const myGenId = ++this._currentGenId;
-        
-        // Wrapper onToken — chỉ nhận token nếu vẫn là gen mới nhất
-        const safeOnToken = (piece) => {
-            if (this._currentGenId === myGenId && onToken) {
-                onToken(piece);
+
+        const contextKey = typeof context === 'string' && context.trim()
+            ? context.trim().slice(0, 64)
+            : 'default';
+        const genId = ++this._currentGenId;
+        this._latestGenerationByContext.set(contextKey, genId);
+
+        // Hủy các yêu cầu cùng context còn đang chờ; context khác được giữ nguyên.
+        for (let index = this._generationQueue.length - 1; index >= 0; index--) {
+            const queued = this._generationQueue[index];
+            if (queued.context !== contextKey) continue;
+            this._generationQueue.splice(index, 1);
+            queued.cancelled = true;
+            queued.resolve(null);
+        }
+
+        // Chỉ gửi tín hiệu hủy nếu generation đang chạy thuộc cùng context.
+        const active = this._activeGeneration;
+        if (active && active.context === contextKey) {
+            active.cancelled = true;
+            try {
+                this.worker?.postMessage({
+                    type: 'cancel',
+                    payload: { genId: active.genId, context: active.context }
+                });
+            } catch (error) {
+                console.warn('[MỘC] Không gửi được tín hiệu hủy generation:', error);
             }
-        };
-        
-        return this._request(
-            'generate', 
-            { instruction, genId: myGenId }, 
-            { onToken: safeOnToken, genId: myGenId }
-        ).catch(err => {
-            if (err.code === 'MOC_CANCELLED') {
-                return null; // Bị hủy → trả null
-            }
-            throw err;
+        }
+
+        return new Promise((resolve, reject) => {
+            this._generationQueue.push({
+                instruction,
+                onToken,
+                context: contextKey,
+                genId,
+                resolve,
+                reject,
+                cancelled: false
+            });
+            this._pumpGenerationQueue();
         });
+    }
+
+    _pumpGenerationQueue() {
+        if (!this.ready || !this.worker || this._activeGeneration) return;
+
+        const job = this._generationQueue.shift();
+        if (!job) return;
+
+        if (job.cancelled || this._latestGenerationByContext.get(job.context) !== job.genId) {
+            job.resolve(null);
+            this._pumpGenerationQueue();
+            return;
+        }
+
+        this._activeGeneration = job;
+        const safeOnToken = (piece) => {
+            const isLatestInContext =
+                this._latestGenerationByContext.get(job.context) === job.genId;
+            if (!job.cancelled && isLatestInContext) job.onToken?.(piece);
+        };
+
+        this._request(
+            'generate',
+            { instruction: job.instruction, genId: job.genId, context: job.context },
+            { onToken: safeOnToken, genId: job.genId, context: job.context }
+        )
+            .then((result) => job.resolve(job.cancelled ? null : result))
+            .catch((error) => {
+                if (error?.code === 'MOC_CANCELLED') job.resolve(null);
+                else job.reject(error);
+            })
+            .finally(() => {
+                if (this._activeGeneration === job) this._activeGeneration = null;
+                this._pumpGenerationQueue();
+            });
     }
 
     _request(type, payload, callbacks = {}) {

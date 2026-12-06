@@ -538,7 +538,7 @@ Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thí
             if (aiTextEl) {
                 aiTextEl.textContent = generatedText;
             }
-        });
+        }, 'fate');
         
         if (result === null) {
             return;
@@ -846,7 +846,7 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.3.7')
+    navigator.serviceWorker.register('./sw.js?v=1.3.8')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }

@@ -1,6 +1,7 @@
 /**
  * Browser-local Mộc inference worker.
- * Có cơ chế abort: khi nhận yêu cầu mới, dừng ngay yêu cầu cũ.
+ * Chỉ hủy generation khi nhận cancel khớp cả context và genId.
+ * MocAI client xếp hàng các context khác nhau trên cùng Wllama engine.
  */
 const WLLAMA_VERSION = '4.0.0';
 const WLLAMA_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.0.0/esm/index.js';
@@ -31,6 +32,7 @@ let loadingPromise = null;
 // Trạng thái generation
 let generating = false;
 let currentGenId = null;
+let currentContext = null;
 let shouldAbort = false;
 
 function post(id, type, payload = {}) {
@@ -77,7 +79,7 @@ async function loadModel(id) {
     }
 }
 
-async function generate(id, instruction, genId) {
+async function generate(id, instruction, genId, context = 'default') {
     if (typeof instruction !== 'string' || !instruction.trim()) {
         throw Object.assign(
             new TypeError('Yêu cầu tạo văn bản phải là chuỗi không rỗng.'),
@@ -85,19 +87,21 @@ async function generate(id, instruction, genId) {
         );
     }
     if (!engine) throw Object.assign(new Error('Mộc chưa nạp mô hình.'), { code: 'MOC_NOT_READY' });
-
-    // Nếu đang có generation khác chạy, yêu cầu nó dừng ngay
+    if (!Number.isSafeInteger(genId) || genId < 1) {
+        throw Object.assign(new Error('Generation ID không hợp lệ.'), { code: 'MOC_INVALID_REQUEST' });
+    }
     if (generating) {
-        shouldAbort = true;
-        // Đợi generation cũ dừng (tối đa 5s)
-        const startWait = Date.now();
-        while (generating && Date.now() - startWait < 5000) {
-            await new Promise(r => setTimeout(r, 30));
-        }
+        throw Object.assign(new Error('Mộc đang xử lý một generation khác; yêu cầu phải được xếp hàng ở client.'), {
+            code: 'MOC_BUSY'
+        });
     }
 
+    const contextKey = typeof context === 'string' && context.trim()
+        ? context.trim().slice(0, 64)
+        : 'default';
     generating = true;
     currentGenId = genId;
+    currentContext = contextKey;
     shouldAbort = false;
     let fullText = '';
 
@@ -150,6 +154,7 @@ async function generate(id, instruction, genId) {
     } finally {
         generating = false;
         currentGenId = null;
+        currentContext = null;
         shouldAbort = false;
     }
 }
@@ -168,13 +173,26 @@ self.addEventListener('message', (event) => {
         && message.payload !== null && !Array.isArray(message.payload)
         ? message.payload
         : {};
-    
+
+    // Hủy đúng generation được chỉ định; không hủy tính năng khác.
+    if (type === 'cancel') {
+        if (
+            generating
+            && Number.isSafeInteger(payload.genId)
+            && payload.genId === currentGenId
+            && payload.context === currentContext
+        ) {
+            shouldAbort = true;
+        }
+        return;
+    }
+
     if (!Number.isSafeInteger(id)) return;
 
     const task = type === 'init'
         ? loadModel(id)
         : type === 'generate'
-            ? generate(id, payload.instruction, payload.genId)
+            ? generate(id, payload.instruction, payload.genId, payload.context)
             : Promise.reject(Object.assign(new Error('Loại yêu cầu không hợp lệ.'), { code: 'MOC_INVALID_REQUEST' }));
 
     Promise.resolve(task).catch((error) => {
