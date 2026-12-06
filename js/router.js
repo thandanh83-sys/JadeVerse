@@ -410,13 +410,10 @@ export function getTheorySectionHeading(record, section) {
  */
 export function updateEncyclopediaActiveFilter(group) {
     document.querySelectorAll('#encyclopedia-filter-bar .filter-btn').forEach(button => {
-        button.classList.remove('active'); button.setAttribute('aria-pressed', 'false');
+        const isActive = button.dataset.filter === group;
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
     });
-    const buttons = document.querySelectorAll('#encyclopedia-filter-bar .filter-btn');
-    const index = { 'triet-thuyet': 0, 'ky-tai': 1, 'tinh-hoa': 2 }[group];
-    if (index !== undefined && buttons[index]) {
-        buttons[index].classList.add('active'); buttons[index].setAttribute('aria-pressed', 'true');
-    }
 }
 
 /**
