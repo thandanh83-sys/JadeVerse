@@ -1923,3 +1923,60 @@ Không sửa `data/`; không tạo branch hoặc Pull Request. Code được com
 - Fetch từ `main` xác nhận selector ID đã có margin-bottom 24px; test hồi quy xác nhận quy tắc này. Không thay đổi stylesheet hay cấu trúc danh mục Văn Hiến.
 
 Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 45 — Ẩn Mộc khỏi giao diện độc lập, giữ vai trò hỗ trợ nền (2026-12-06)
+
+### Yêu cầu
+
+- Xóa khung “Mộc Chiêm Nghiệm” và dòng trạng thái “Đang kết nối tâm thức...” đang hiển thị trong phần kết quả Bói Thơ.
+- Mộc không xuất hiện như một mục/khối giao diện riêng; tiếp tục chạy nền để hỗ trợ RAG và các AI/agent.
+
+### Thay đổi
+
+1. `js/main.js`
+   - Gỡ hàm `generateMocAdvice()` vốn chỉ phục vụ khung Mộc trong modal Bói Thơ.
+   - Xóa phần markup `#fate-ai-advice` / `#fate-ai-text` và lời gọi sinh lời khuyên riêng trong `randomPoem()`.
+   - Gỡ import `buildCompactStyledPrompt()` vốn chỉ phục vụ luồng Bói Thơ đã bỏ.
+   - Giữ nguyên khởi tạo nền `getSharedMocAI()` / `moc.init()` trong bootstrap.
+   - Giữ nguyên luồng RAG và các tác vụ AI khác.
+
+2. `css/components.css`
+   - Gỡ CSS riêng cho `#fate-ai-advice` và `#fate-ai-text`.
+   - Không xóa kiểu con trỏ `#moc-answer-text` dùng cho phần hiển thị khác.
+
+3. `index.html`, `sw.js`
+   - Làm mới cache CSS: `components.css?v=101`, `reader.css?v=106`.
+   - Đồng bộ Service Worker lên `v1.4.7`.
+
+4. Kiểm thử
+   - Cập nhật `tests/moc-style-prompt.test.mjs`: xác nhận không còn panel/lời gọi Mộc riêng trong Bói Thơ, đồng thời Mộc vẫn được khởi tạo ngầm và `RagEngine` vẫn gọi Mộc sau khi làm giàu ngữ cảnh từ agent.
+   - Đồng bộ các assertion cache trong `tests/pagination-config.test.mjs`, `tests/navigation-ui.test.mjs`, `tests/record-metadata-ui.test.mjs`.
+
+### Code commits
+
+- `1be026f06246da13cb6c4834e25b882f0b905d02` — Remove standalone Mộc advice panel and keep background runtime.
+- `fa083e4b2e41c7c30a0d796fc05269a989e9f7e2` — Remove dedicated Mộc Bói Thơ panel styles.
+- `63c356d91fb562b16b658012f1a4db33ee903f13` — Refresh component and reader stylesheet cache.
+- `2ae415d9fcbf8a56a185842e56e19f0ab8fd6199` — Bump static cache for removing standalone Mộc panel.
+- `d7c6137d09f30accf456a859f2b554ae7cba816d` — Test Mộc background-only integration.
+- `38829e4bdfc5a4583a0bc7312529a7179e9809fd` — Update pagination Service Worker cache regression version.
+- `9902993202d3e001711bf82376b673dab52b9a1c` — Update navigation Service Worker cache version.
+- `da0971b65ab29657165e30eab6547fd1d2051936` — Update reader and Service Worker cache test versions.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47610684416
+  - JavaScript syntax và relative imports: success.
+  - JavaScript regression tests: **32 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47610684379
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47610684414
+- Fetch lại các tệp từ `gh-pages` xác nhận:
+  - `js/main.js` không còn `generateMocAdvice`, `#fate-ai-advice`, `#fate-ai-text` hoặc nhãn “Mộc Chiêm Nghiệm”.
+  - Khởi tạo ngầm Mộc vẫn còn trong bootstrap.
+  - `css/components.css` không còn CSS của panel riêng.
+  - RAG vẫn dùng `getSharedMocAI()`, `this.moc.generate()` và `enrichContextWithAgents()`.
+  - Cache phát hành đồng bộ: `components.css?v=101`, `sw.js?v=1.4.7`.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
