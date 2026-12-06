@@ -2284,3 +2284,48 @@ Validation:
 - Final code/test commit in this batch: `896c6bbd6c26d74c6c8bffedbc8efc747e888b7d`.
 
 This batch is validated for the current CI suite. It does not certify that the rule-based input layer understands arbitrary unseen language or that every architecture component described in the experimental notes is fully wired into production.
+
+## Batch — Input Understanding semantic matrix and verification (2026-12-06)
+
+### Nguồn thử nghiệm
+- Repository thử nghiệm: `thandanh83-sys/thunghiem`, branch `main`.
+- Commit thêm ma trận 15 nhóm: `5c7c3fdd183b1d42e70f99ba5ffc3baa37a75611`.
+- Tệp thử nghiệm: `tests/input-understanding-semantic-matrix.test.mjs`.
+- Commit tài liệu kiến trúc mới nhất đã thấy ở nguồn thử nghiệm: `9227d89eef1cfd92561407a5ec6b745af071fd7b`.
+
+### Phần đã chuyển sang repository chính
+- `tests/input-understanding-semantic-matrix.test.mjs`: thêm 15 nhóm ý định/tuyến xử lý và một kiểm tra SmartInputParser giữ kết quả InputUnderstanding.
+- `js/ai/language-adaptation.js` và `js/ai/input-understanding.js`: đã được port từ repo thử nghiệm trong các commit trước.
+- `js/ai/smart-input-parser.js`: gọi InputUnderstanding và giữ kết quả phân tích trong `parsed.understanding`.
+- `js/ai/master.js`: hiện chặn đầu vào cần làm rõ và đầu vào ngoài phạm vi trước khi đi tiếp.
+- `js/ai.js`: export InputUnderstanding và LanguageAdaptation.
+- `js/utils.js`: sửa regex trong `stripHtml()` bị escape thừa, nguyên nhân làm Node báo `SyntaxError: Invalid regular expression flags`.
+
+### Kiểm thử đã xác minh
+- Repo thử nghiệm `thunghiem`, commit `5c7c3fdd183b1d42e70f99ba5ffc3baa37a75611`:
+  - JavaScript tests: **84/84 pass, 0 fail**.
+  - Validate Data: success.
+  - GitHub Pages deploy: success.
+  - Native Runtime workflow: failure ở bước CLI do thiếu module Python `om0_model`; không coi toàn bộ CI của repo thử nghiệm là xanh.
+- Repo chính `van_hien`, commit `2987d79c21469a260c8ea75241f6c77aa62017b3`:
+  - JavaScript tests: **88/88 pass, 0 fail**.
+  - JavaScript syntax: success.
+  - Relative module imports: success.
+  - Native model source compile và CLI: success.
+  - Imported capability catalog: success.
+  - Validate Data: success.
+  - GitHub Pages deploy: success.
+  - Native Runtime workflow: success.
+- Workflow runs của repo chính:
+  - Native Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47642228141
+  - Validate Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47642228201
+  - GitHub Pages: https://github.com/thandanh83-sys/van_hien/actions/runs/47642228123
+
+### Giới hạn và việc còn phải kiểm tra
+- Benchmark Language Adaptation hiện kiểm tra 25 nhóm biến thể biểu đạt, 30 ca A/B/C, bất biến ngữ nghĩa và thang điểm nội bộ. Thang 100 điểm là điểm của bộ ca kiểm thử đã chọn, không phải chứng nhận bao phủ mọi ngôn ngữ tự nhiên.
+- Ma trận mới kiểm tra 15 nhóm ý định/tuyến ở cấp `InputUnderstanding.analyze()` và xác nhận SmartInputParser giữ kết quả này. Chưa được xem là kiểm thử end-to-end cho toàn bộ dispatch.
+- `MasterAI.internalHandle()` hiện xử lý trực tiếp các tuyến Clarification và Out-of-domain; các tuyến Dialogue, Evidence, Creative/Literary, Correction, Catalog và một số tuyến chuyên môn vẫn cần đối chiếu với adapter/handler production trước khi khẳng định route của InputUnderstanding được thực thi đầy đủ.
+- Greeting/thanks trong production hiện có đường xử lý Hybrid Tier 1 đã ghi ở checkpoint trước; cần thống nhất ánh xạ logical route `Dialogue` với handler hiện hữu thay vì tạo thêm một luồng trùng lặp.
+- `InputUnderstanding` đọc lịch sử qua `MemoryEngine.getData()` để phân giải đại từ và câu cụt. Vì vậy, “trước MemoryEngine” chỉ đúng với bước ghi nhớ/điều phối downstream; không thể hiểu là hoàn toàn không đọc MemoryEngine trước khi phân tích ngữ cảnh.
+- Không sửa đè toàn bộ MasterAI hoặc RAG trong batch này. Cần hoàn tất kiểm thử dispatch theo từng route trước khi thay đổi luồng production.
+
