@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - LITERARY REASONING ENGINE
  * Vị trí: js/ai/literary-engine.js
- * Version: 2.1.0 (Length Filtering & Context Isolation)
+ * Version: 2.2.0 (Poetic Meter & Tone Analysis)
  * ==========================================================
  * TRIẾT LÝ THIẾT KẾ:
  * 1. Không cắt chuỗi vô hồn: Sử dụng bộ lọc Stopwords để loại bỏ
@@ -104,6 +104,8 @@ export const LiteraryEngine = {
         // 5. Phân tích Thanh điệu và Vần
         const prosody = this._analyzeProsody(coreLine);
         const rhyme = this._findRhyme(coreLine, nextLine);
+        const poeticMeter = this.detectPoeticMeter(rawText);
+        const toneRule = this.analyzeToneRule(coreLine);
 
         return {
             isValid: true,
@@ -117,7 +119,9 @@ export const LiteraryEngine = {
                 positionText: `câu ${coreIndex + 1}/${linesToUse.length}`
             },
             prosody,
-            rhyme
+            rhyme,
+            poeticMeter,
+            toneRule
         };
     },
 
@@ -173,6 +177,64 @@ export const LiteraryEngine = {
         };
     },
 
+    /**
+     * Nhận diện sơ bộ thể thơ qua số tiếng mỗi dòng.
+     * Không thay thế việc kiểm tra niêm, luật, vần và toàn văn bản.
+     */
+    detectPoeticMeter(rawText) {
+        if (typeof rawText !== 'string' || !rawText.trim()) {
+            return { meter: 'unknown', name: 'Chưa xác định', description: 'Chưa có đủ câu chữ để định hình thể thơ.' };
+        }
+        const counts = rawText.split('\\n').map(line => line.trim())
+            .filter(Boolean).map(line => (line.match(/[\\p{L}\\p{N}]+/gu) || []).length)
+            .filter(count => count > 0);
+        if (counts.length < 2) {
+            return { meter: 'unknown', name: 'Chưa xác định', description: 'Cần ít nhất hai dòng để khảo sát số tiếng.' };
+        }
+        if (counts.every((count, index) => count === (index % 2 === 0 ? 6 : 8))) {
+            return { meter: 'luc-bat', name: 'Lục bát', description: 'Mẫu số tiếng 6–8 được nhận diện sơ bộ; cần kiểm tra thêm vần và luật bằng trắc.' };
+        }
+        if (counts.length >= 4 && counts.every((count, index) => {
+            const position = index % 4;
+            return (position === 0 || position === 1) ? count === 7 : (position === 2 ? count === 6 : count === 8);
+        })) {
+            return { meter: 'song-that-luc-bat', name: 'Song thất lục bát', description: 'Mẫu 7–7–6–8 được nhận diện sơ bộ; cần kiểm tra thêm niêm luật và vần liên kết.' };
+        }
+        if (counts.every(count => count === 7)) {
+            const name = counts.length === 4 ? 'Thất ngôn tứ tuyệt (mẫu số tiếng)' : (counts.length === 8 ? 'Thất ngôn bát cú (mẫu số tiếng)' : 'Thất ngôn');
+            return { meter: 'that-ngon', name, description: 'Các dòng có bảy tiếng; chưa đủ căn cứ để xác nhận niêm luật Đường thi.' };
+        }
+        if (counts.every(count => count === 5)) {
+            return { meter: 'ngu-ngon', name: 'Ngũ ngôn', description: 'Các dòng có năm tiếng; đây là nhận diện hình thức sơ bộ.' };
+        }
+        return { meter: 'unclassified', name: 'Chưa phân loại theo mẫu định lượng', description: 'Số tiếng không khớp mẫu đã kiểm tra; cần xác định thêm đây là thơ tự do hay văn xuôi.' };
+    },
+
+    /**
+     * Khảo sát sơ bộ thanh ở vị trí 2, 4, 6; không chứng nhận luật thơ toàn bài.
+     */
+    analyzeToneRule(line) {
+        if (typeof line !== 'string' || !line.trim()) {
+            return { pattern: '', compliesClassicRule: false, explanation: 'Chưa có câu chữ.' };
+        }
+        const words = line.match(/[\\p{L}\\p{N}]+/gu) || [];
+        if (words.length < 6) return { pattern: '', compliesClassicRule: false, explanation: 'Câu có ít hơn sáu tiếng; không đủ vị trí để khảo sát.' };
+        const getTone = word => {
+            const nfd = word.normalize('NFD');
+            return (nfd.includes('\\u0301') || nfd.includes('\\u0309') || nfd.includes('\\u0303') || nfd.includes('\\u0323')) ? 'T' : 'B';
+        };
+        const second = getTone(words[1]), fourth = getTone(words[3]), sixth = getTone(words[5]);
+        const pattern = second + '-' + fourth + '-' + sixth;
+        const complies = second !== fourth && fourth !== sixth;
+        return {
+            pattern,
+            compliesClassicRule: complies,
+            explanation: complies
+                ? 'Mẫu thanh ở vị trí 2–4–6 có sự luân phiên; cần xét thêm thể thơ và toàn bài.'
+                : 'Mẫu thanh ở vị trí 2–4–6 chưa luân phiên theo quy tắc sơ bộ; không thể chỉ từ một câu để kết luận toàn bài đúng hoặc sai luật.'
+        };
+    },
+
     _getEmptyPackage() {
         return {
             isValid: false,
@@ -182,7 +244,9 @@ export const LiteraryEngine = {
             totalLines: 0,
             context: { prevLine: null, nextLine: null, positionText: '' },
             prosody: { bang: 0, trac: 0, rhythmType: 'unknown' },
-            rhyme: { hasRhyme: false, details: '' }
+            rhyme: { hasRhyme: false, details: '' },
+            poeticMeter: { meter: 'unknown', name: 'Chưa xác định', description: 'Chưa có đủ câu chữ.' },
+            toneRule: { pattern: '', compliesClassicRule: false, explanation: 'Chưa có câu chữ.' }
         };
     }
 };
