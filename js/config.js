@@ -55,8 +55,10 @@ export const ICONS = {
 // 2. CẤU HÌNH PHÂN TRANG
 // =====================================================================
 
-export const ITEMS_PER_PAGE = 5;
-export const ENCY_ITEMS_PER_PAGE = ITEMS_PER_PAGE;
+// Văn Hiến: hiển thị 6 tác phẩm trên mỗi trang.
+export const ITEMS_PER_PAGE = 6;
+// Bách Khoa giữ nguyên 5 mục trên mỗi trang.
+export const ENCY_ITEMS_PER_PAGE = 5;
 
 // =====================================================================
 // 3. DỮ LIỆU TOÀN CỤC (APP_DATA) — Tĩnh, nạp 1 lần từ JSON
