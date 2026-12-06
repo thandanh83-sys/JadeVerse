@@ -60,7 +60,7 @@ import { escapeHTML } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 
-// Lazy model: no Worker or model download until a question has retrieved evidence.
+// Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
 import { APP_DATA } from '../config.js';
 
 // =====================================================================

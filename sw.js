@@ -10,7 +10,7 @@
  * 1. TĨNH TẠI & TỐI GIẢN (Minimal & Still):
  *    - Không precache ảnh nặng (jpg, png) hay từ điển lớn để tối ưu dung lượng.
  *    - Chỉ cache những gì cốt lõi nhất để trang web tải lên tức thì.
- *    - Bổ sung sẵn các file cấu hình cho Runtime LLM (wllama/WebLLM).
+ *    - Cache các tài nguyên tĩnh cần thiết của website.
  *
  * 2. TỰ ĐỘNG DỌN DẸP (Auto-Cleanup):
  *    - Khi activate, tự động xóa sạch mọi cache cũ không thuộc phiên bản hiện tại.
@@ -138,7 +138,7 @@ const OFFLINE_HTML = `
 // =====================================================================
 // Đây là "lưới an toàn" — nếu static-assets.json không tải được,
 // Service Worker vẫn biết các file cốt lõi để cache.
-// Đã bổ sung các file Runtime LLM dự kiến (wllama, worker, client).
+// Danh sách tài nguyên lõi được quản lý trong static-assets.json.
 // =====================================================================
 const FALLBACK_ASSETS = [
     './',
@@ -449,7 +449,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     // -----------------------------------------------------------------
-    // 3. CSS, JS, Font, WASM (Dành cho Runtime LLM) → Stale-While-Revalidate
+    // 3. CSS, JS, Font, WASM và tài nguyên trình duyệt → Stale-While-Revalidate
     // -----------------------------------------------------------------
     if (/\.(css|js|mjs|wasm|woff2?|ttf|otf|eot)$/i.test(url.pathname)) {
         event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
@@ -540,7 +540,7 @@ self.addEventListener('message', (event) => {
  * 2. Cache Strategy:
  *    - HTML           → Network First (timeout 4s)
  *    - JSON /data/    → Stale-While-Revalidate
- *    - CSS/JS/WASM    → Stale-While-Revalidate (Đã thêm wasm cho LLM)
+ *    - CSS/JS/WASM    → Stale-While-Revalidate
  *    - Images         → Stale-While-Revalidate
  *    - Khác           → Stale-While-Revalidate
  *

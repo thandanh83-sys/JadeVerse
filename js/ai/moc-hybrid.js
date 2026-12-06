@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * MỘC HYBRID — 3 TẦNG: Template (0.01s) → Agent (0.1s) → RAG+Mộc (2-5s)
+ * MỘC HYBRID — 3 TẦNG: Template → deterministic Agent/data routing → Native RAG + Mộc Core
  * Vị trí: js/ai/moc-hybrid.js
  * Version: 1.0.0
  * ==========================================================
@@ -13,7 +13,7 @@ import { SmartInputParser } from './smart-input-parser.js';
 const answerCache = new Map();
 const CACHE_LIMIT = 200;
 
-// TẦNG 1: Templates cho câu hỏi phổ biến (trả về 0.01s)
+// TẦNG 1: Templates cho câu hỏi phổ biến.
 const TEMPLATES = [
     {
         pattern: /^(.*?)\s+(là ai|la ai)\s*\??$/i,
@@ -113,7 +113,7 @@ async function tryInstantResponse(question) {
     return null;
 }
 
-// TẦNG 2: Agent logic (0.1s)
+// TẦNG 2: Agent/data logic cho các ý định đã được nhận diện.
 async function tryAgentResponse(question) {
     const parsed = SmartInputParser.parse(question);
     try {

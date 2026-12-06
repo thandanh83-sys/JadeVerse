@@ -1,80 +1,33 @@
 # Văn Hiến — AI Runtime Architecture
 
-Văn Hiến is the product identity and **Mộc** is its user-facing AI identity. The runtime backend depends on the execution environment:
+Văn Hiến là sản phẩm; Mộc là hệ thống xử lý ngôn ngữ và tri thức nội bộ của website.
 
-- **Public website (GitHub Pages):** a pretrained `Qwen2.5-0.5B-Instruct` GGUF model through Wllama/WebAssembly. This is the browser runtime documented in [`js/runtime/README.md`](../js/runtime/README.md).
-- **Local research CLI:** the experimental OM-0 architecture in this directory. It still requires a trained and independently evaluated checkpoint before it can generate useful responses.
+## Public website — GitHub Pages
 
-The two backends are not started together. Existing JavaScript literary analyzers remain deterministic domain capabilities; they are not separate generative models.
+Runtime production của website hiện dùng Native JavaScript Mộc Core:
 
-## Native CLI runtime boundary
+- `js/runtime/moc-core.js`: Language, Evidence, Reasoning, Synthesis và Verification Engine dựa trên quy tắc/dữ liệu nội bộ.
+- `js/runtime/rag-engine.js`: truy xuất DataHub và chuyển bản ghi cho Native Mộc Core.
+- `js/ai/master.js`: MasterAI điều phối luồng hỏi đáp và các Agent hiện có.
+- Không dùng Wllama, Qwen GGUF, model weights, hosted inference API hoặc Web Worker suy luận.
+- Không cần tải trọng số mô hình và không cần huấn luyện mô hình cho runtime website này.
 
-The sections below describe **only** the local OM-0 CLI runtime:
+Native Mộc là hệ thống xác định bằng JavaScript, không phải LLM. Chất lượng xử lý phụ thuộc vào độ bao phủ của quy tắc, từ điển, dữ liệu và các Engine. Khi bằng chứng không đủ, hệ thống phải nói rõ giới hạn thay vì tự tạo thông tin. Chi tiết nằm trong [js/runtime/README.md](../js/runtime/README.md).
 
-- One local OM-0 model; no hosted inference API, provider key, cloud fallback or automatic model download.
-- Node.js starts a private Python worker and exchanges JSON Lines over stdin/stdout.
-- The worker does not expose an HTTP inference server.
-- Conversation memory is stored locally in `~/.van-hien/memory.json` (override with `VAN_HIEN_MEMORY_PATH`).
-- GitHub Pages cannot spawn a local Python process. This native runtime is a local CLI foundation and is not wired into the public browser page.
-- Audio, image and video inference are not enabled.
-- The model implementation starts from random weights. A checkpoint must be trained and independently evaluated before this native OM-0 model can be considered useful.
+## OM-0 — experimental local research prototype
 
-## Browser deployment
+Thư mục `runtime/` còn giữ prototype OM-0 chạy riêng bằng Node.js và Python. Đây không phải backend của website và không được gọi từ GitHub Pages.
 
-The public website uses the separate browser runtime in `js/runtime/`. It starts only after the visitor activates a feature that needs generation. Wllama runs inside a Web Worker; the model is fetched from Hugging Face on first use and cached by the browser runtime. No Python process or server-side inference endpoint is involved.
+- Prototype có worker Python, CLI và cấu trúc checkpoint riêng.
+- Mã OM-0 hiện chưa phải hệ thống sinh ngôn ngữ đã được xác nhận chất lượng.
+- Prototype này không được tự khởi động cùng website và không phải điều kiện để Native Mộc Core hoạt động.
+- Không cần huấn luyện hay tạo checkpoint OM-0 để phát triển/triển khai Native Mộc trên website.
 
-The initial model download is approximately 491 MB. Browser runtime details, pinned dependencies, licensing and device limitations are documented in [`js/runtime/README.md`](../js/runtime/README.md).
+Các hướng nghiên cứu OM-0 chỉ được tiếp tục như một nhánh kỹ thuật riêng sau khi có yêu cầu và đánh giá độc lập. Không trộn runtime/checkpoint OM-0 vào đường production của website.
 
-## Install the native CLI
+## Runtime boundaries
 
-Use Python 3.10+ and Node.js 20+. Install PyTorch in the Python environment selected for the runtime:
-
-```bash
-python -m pip install -r runtime/requirements.txt
-```
-
-## Check hardware and corpus readiness
-
-```bash
-python runtime/model/om0_preflight.py
-```
-
-## Train a native checkpoint
-
-This command is for the experimental OM-0 CLI path only. Use only a corpus you own or are licensed to use. The training manifest must document source, license/rights review, privacy review and file integrity.
-
-```bash
-python runtime/model/openmind_lm.py train \
-  --data ./training-data/approved-corpus \
-  --manifest ./training-data/approved-corpus/manifest.json \
-  --output ./artifacts/openmind-om0.pt \
-  --steps 1000
-```
-
-## Validate a checkpoint
-
-```bash
-python runtime/model/openmind_lm.py status --checkpoint ./artifacts/openmind-om0.pt
-```
-
-## Run the native CLI locally
-
-```bash
-node runtime/assistant.mjs --checkpoint ./artifacts/openmind-om0.pt
-```
-
-Enter one message per line. The runtime prints one JSON response per input line. It also accepts JSON Lines with a `text` field. Stop input with EOF.
-
-## Validate native source without a checkpoint
-
-```bash
-node --test tests/assistant-runtime.test.mjs
-python -m compileall -q runtime/model
-python runtime/model/openmind_lm.py --help
-```
-
-## Imported knowledge and registries
-
-`data/ai/capability-catalog.json` consolidates source registries, reviewed prompt/skill references and provenance. Draft task bots are catalogued but not activated. No task bot, expert or registry entry may start another generative model.
-
-Third-party vendored integrations, proxy configuration and external-model checkpoint fragments are deliberately not copied into the native OM-0 runtime. The experimental Hybrid-MoE architecture remains deferred until its trainer, checkpoint schema, tests and benchmarks are integrated as one reviewed unit.
+- GitHub Pages chỉ chạy HTML/CSS/JavaScript và các API trình duyệt.
+- MasterAI giữ quyền điều phối; không tạo một bộ điều phối Mộc song song.
+- 11 Agent hiện có tiếp tục xử lý năng lực chuyên môn; không tạo Agent mới trong đợt chuyển runtime.
+- Không được tuyên bố chất lượng LLM hoặc thời gian phản hồi dưới một giây nếu chưa có bộ đánh giá và benchmark thực tế.
