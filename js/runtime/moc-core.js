@@ -1,4 +1,4 @@
-import { normalizeRouteText } from '../utils.js';
+import { normalizeRouteText, stripHtml } from '../utils.js';
 import { LiteraryEngine } from '../ai/literary-engine.js';
 import { CapabilityEngine, SkillEngine } from '../ai/skills-engine.js';
 
@@ -13,18 +13,8 @@ const LITERARY_TERMS = Object.freeze({
 });
 
 function clean(value, limit = 2400) {
-    if (typeof value !== 'string') return '';
-    return value
-        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/&nbsp;/gi, ' ')
-        .replace(/&amp;/gi, '&')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, limit);
+    return stripHtml(value, limit);
 }
-
 function field(source, keys, limit = 1600) {
     if (!source || typeof source !== 'object' || Array.isArray(source)) return '';
     for (const key of keys) {
