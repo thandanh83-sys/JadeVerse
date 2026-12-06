@@ -354,7 +354,8 @@ const MASTER_AGENT_INTENTS = new Set([
     'find-authors-by-era',
     'get-historical-context',
     'translate-work',
-    'get-character-info'
+    'get-character-info',
+    'fortune'
 ]);
 
 /**
