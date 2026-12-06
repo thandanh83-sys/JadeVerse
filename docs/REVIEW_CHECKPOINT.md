@@ -2363,3 +2363,44 @@ Source experiment: `thandanh83-sys/thunghiem/main` (latest reviewed commit `5c7c
   - Native Runtime workflow: https://github.com/thandanh83-sys/van_hien/actions/runs/47643410466
 - The first integration run exposed two compatibility issues: a single retrieved record and an explicit target entity were incorrectly stopped by the clarification guard. The guard was narrowed so one unique evidence record can resolve a singular referent, while competing-entity ambiguity still requires clarification. A test assertion was also aligned with the actual audit field name `raw`. The corrected run above passed all 91 tests.
 - Data validation and Pages deployment also passed on the surrounding integration commits; the final code validation is the Native Runtime run above.
+
+
+## Completed batch: deepen Agent semantics, context and literary synthesis
+
+Date: 2026-12-06
+Experimental source: `thandanh83-sys/thunghiem/main`
+- Feature commit reviewed: `abf7efd196a788d50dd07f2ea87c1aa74091fe4a`
+- Latest experiment main at review time: `fe96540bc55b902b3987048f534f04e10f6c7b71`
+
+### Scope ported to production
+
+- Added `js/ai/agents/agent-semantics.js` for Vietnamese query adaptation, semantic focus detection, entity matching, safe plain-text extraction and authorship caveats.
+- Deepened Analysis, Character, Comparison, History, Knowledge, Literature and Poetics Agents; updated the two contemplative Agents to accept focus-aware options.
+- Added focus-aware `SmartInputParser` output and propagated the shared dispatch context from MasterAI into registered Agents, factoid handlers and the multi-perspective pipeline.
+- Expanded the MasterAI literary pipeline to combine Analysis, Khúc Tán Thưởng, Lời Gợi Mở, Poetics symbol extraction and Knowledge relations with independent graceful fallbacks.
+- Added optional AgentContextProvider enrichment with malformed-record guards and history-cue gating.
+- Added LiteraryEngine structure extraction for stanzas, opening/closing lines, repeated tokens, imagery terms, contrast pairs and rhetorical-question lines.
+- Added `tests/agent-deepening.test.mjs` (five grouped integration tests).
+- Kept the MasterAI application dispatcher, Native Mộc/RAG boundary, existing output sanitization and production verification path. No new model server, provider API or generative-model dependency was introduced.
+
+### Source experiment verification
+
+- JavaScript test run: **89/89 pass, 0 fail** at feature commit `abf7efd196a788d50dd07f2ea87c1aa74091fe4a`.
+- Deploy to GitHub Pages: success.
+- Auto Update Manifests: success for that feature commit.
+- Validate Data: failed because `data/manifests/static-assets.json` contained a stale offline revision token.
+- Native Runtime: syntax/import and all 89 JavaScript tests passed, but the workflow then failed at the native CLI because `runtime/model/openmind_lm.py` could not import `om0_model`.
+- A later manifest-only commit `fe96540bc55b902b3987048f534f04e10f6c7b71` became the experiment main head; no associated workflow result was available during this review. Do not describe the full experimental CI as green.
+
+### Production safeguards
+
+- Shared plain-text cleaning uses the production `stripHtml()` utility.
+- A record without explicit verified authorship status is described as an attribution recorded in the database, not as a proven author claim.
+- AgentContextProvider only invokes HistoryAgent when a historical cue is present (the experiment condition otherwise invoked it unconditionally).
+- Malformed records are filtered before provider selection.
+- Agent-generated HTML is passed through the existing MasterAI sanitizer.
+- Relationship evidence remains tied to DataHub/record IDs; Agents do not mint IDs or turn unverified attribution into confirmed authorship.
+
+### Production validation
+
+- Pending final Native Runtime / Validate Data / manifest checks for this batch. Record exact final commit and workflow run IDs here after the GitHub Actions results are available.

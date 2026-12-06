@@ -90,7 +90,7 @@ export const KhucTanThuongAgent = {
      *   evidence: { coreLine, quote, positionText }
      * }
      */
-    analyze(text, title = '') {
+    analyze(text, title = '', options = {}) {
         // -----------------------------------------------------------------
         // GUARD 1: Input rỗng hoặc không phải string
         // -----------------------------------------------------------------
@@ -124,7 +124,7 @@ export const KhucTanThuongAgent = {
         // -----------------------------------------------------------------
         // BƯỚC 2: Trích xuất các trường cần dùng
         // -----------------------------------------------------------------
-        const { coreLine, context, prosody, rhyme } = ctx;
+        const { coreLine, context, prosody, rhyme, structure } = ctx;
         const workName = title
             ? `bài thơ "${escapeHTML(title)}"`
             : 'bài thơ này';
@@ -134,22 +134,25 @@ export const KhucTanThuongAgent = {
         // -----------------------------------------------------------------
         const parts = [];
 
-        // 3.1. Mở bài — luôn trích dẫn câu thơ trung tâm
-        parts.push(this._buildOpening(coreLine, workName));
+        // 3.1. Mở bài — luôn trích dẫn câu thơ trung tâm (hoặc câu kết/mở theo trọng tâm)
+        const focusLine = options?.focus === 'ending' && structure?.closingLine
+            ? structure.closingLine
+            : (options?.focus === 'opening' && structure?.openingLine ? structure.openingLine : coreLine);
+        parts.push(this._buildOpening(focusLine, workName));
 
         // 3.2. Nhận xét về nhịp điệu (Bằng/Trắc)
-        parts.push(this._buildRhythmComment(coreLine, prosody));
+        parts.push(this._buildRhythmComment(focusLine, prosody));
 
         // 3.3. Nhận xét về ngữ cảnh (nếu có câu trước / câu sau)
         const contextComment = this._buildContextComment(context);
         if (contextComment) parts.push(contextComment);
 
         // 3.4. Nhận xét về vần điệu (nếu có)
-        const rhymeComment = this._buildRhymeComment(rhyme, coreLine);
+        const rhymeComment = this._buildRhymeComment(rhyme, focusLine);
         if (rhymeComment) parts.push(rhymeComment);
 
-        // 3.5. Khen cấu trúc (nếu có đủ điều kiện)
-        const structuralPraise = this._buildStructuralPraise(prosody, rhyme);
+        // 3.5. Khen cấu trúc & hình ảnh có thật trong nguồn
+        const structuralPraise = this._buildStructuralPraise(prosody, rhyme, structure);
         if (structuralPraise) parts.push(structuralPraise);
 
         // 3.6. Kết bài — mở ra một hướng mới, không đóng lại
@@ -463,24 +466,33 @@ export const KhucTanThuongAgent = {
      * Khen cấu trúc tổng thể (khi có đủ dữ liệu).
      * @private
      */
-    _buildStructuralPraise(prosody, rhyme) {
+    _buildStructuralPraise(prosody, rhyme, structure = null) {
         if (!prosody || !rhyme) return '';
+
+        const snippets = [];
+        if (structure?.imagery?.length >= 2) {
+            const imgs = structure.imagery.slice(0, 3).map(escapeHTML).join(', ');
+            snippets.push(`Các hình ảnh ${imgs} xuất hiện trong bài nâng đỡ nhau, giúp cảm xúc có điểm tựa cụ thể thay vì nói suông.`);
+        }
+        if (structure?.contrasts?.length >= 1) {
+            snippets.push(`Cặp đối sánh ${escapeHTML(structure.contrasts[0])} tạo nên chiều sâu liên tưởng ngay trong tiết tấu ngắn gọn của lời thơ.`);
+        }
 
         const hasTotal = prosody.total && prosody.total >= 5;
         const hasRhyme = rhyme.hasRhyme;
         const isBalanced = prosody.rhythmType === 'balanced';
 
         if (hasTotal && hasRhyme && isBalanced) {
-            return this._pick([
+            snippets.push(this._pick([
                 `Cấu trúc bài thơ có sự cân bằng giữa nhịp điệu và vần điệu. ` +
                 `Đó là dấu hiệu của một người viết biết mình đang làm gì.`,
 
                 `Sự hòa hợp giữa bằng trắc và vần điệu cho thấy một sự chăm chút tỉ mỉ. ` +
                 `Có những cái đẹp chỉ hiện ra khi ta nhìn kỹ.`
-            ]);
+            ]));
         }
 
-        return '';
+        return snippets.join(' ');
     },
 
     /**

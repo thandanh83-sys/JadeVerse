@@ -2,40 +2,54 @@
  * ==========================================================
  * VĂN ĐẠO AI - KNOWLEDGE AGENT (js/ai/agents/knowledge.js)
  * Vị trí: js/ai/agents/knowledge.js
- * Version: 2.2.0 (Author Nationality & Style Queries)
- * ==========================================================
- * CHỨC NĂNG:
- * - Xử lý quan hệ Tác giả - Tác phẩm - Thể loại và lọc tác giả theo quốc tịch/phong cách.
- * - Nhận diện câu hỏi dạng "X là ai" nếu X là Tác giả.
- * - Sử dụng DataHub để truy xuất dữ liệu (Offline-First).
- * 
- * LỊCH SỬ PHIÊN BẢN:
- * - v2.0.0: Network Explorer.
- * - v2.1.0: Thêm `specialDetector` để nhận diện intent `find-author-info`
- *           từ câu hỏi tự nhiên (VD: "Nguyễn Du là ai?").
- *           Giúp IntentRouter phân biệt giữa Tác giả và Nhân vật.
+ * Version: 3.0.0 (Multi-Hop Relational Reasoning & Natural Synthesis)
  * ==========================================================
  */
 
+import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
 import { normalizeRouteText } from '../../utils.js';
+import {
+    adaptAgentQuery,
+    buildWorkAttributionNote,
+    cleanPlainText,
+    extractMatchedTargets,
+    formatVietnameseList,
+    normalizeFieldArray,
+    safeAuthorName,
+    safeRecordTitle
+} from './agent-semantics.js';
 
-function authorDisplayName(record, fallback = '') {
-    const rawName = [record?.title, record?.name]
-        .find(value => typeof value === 'string' && value.trim());
-    const name = rawName
-        ? rawName.replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
-        : '';
-    return name || (typeof fallback === 'string' ? fallback.trim() : '');
-}
+function resolveTargetFromInput(input, context = {}, preferredGroups = null) {
+    const direct = DataHub.resolveIdFromQuery(input);
+    if (direct && (!preferredGroups || preferredGroups.includes(direct.group))) {
+        return direct;
+    }
 
-function plainDetailText(value, maxLength = 250) {
-    if (typeof value !== 'string') return '';
-    const text = value.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();
-    if (!text) return '';
-    return text.length > maxLength
-        ? text.slice(0, maxLength).trimEnd() + '…'
-        : text;
+    const adapted = adaptAgentQuery(input, context);
+    if (adapted.normText) {
+        const adaptedDirect = DataHub.resolveIdFromQuery(adapted.normText);
+        if (adaptedDirect && (!preferredGroups || preferredGroups.includes(adaptedDirect.group))) {
+            return adaptedDirect;
+        }
+    }
+
+    const matches = extractMatchedTargets(input, q => DataHub.resolveIdFromQuery(q));
+    if (matches.length > 0) {
+        const preferred = preferredGroups
+            ? matches.find(m => preferredGroups.includes(m.group))
+            : matches[0];
+        if (preferred) return preferred;
+    }
+
+    if (context?.activeEntity?.id) {
+        const activeMeta = DataHub.getMetadata(context.activeEntity.id);
+        if (activeMeta && (!preferredGroups || preferredGroups.includes(activeMeta.group))) {
+            return { id: activeMeta.id, group: activeMeta.group };
+        }
+    }
+
+    return direct;
 }
 
 export const KnowledgeAgent = {
@@ -50,12 +64,12 @@ export const KnowledgeAgent = {
         if (!authors.length) {
             return { answer: `Chưa tìm thấy tác giả có quốc tịch "${nationality}".`, source: 'knowledge', meta: [] };
         }
-        const names = authors.map(author =>
-            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
-        );
+        const names = authors.map(author => safeAuthorName(author));
+        const eras = Array.from(new Set(authors.map(a => a.era).filter(v => typeof v === 'string' && v.trim()))).slice(0, 3);
+        const eraNote = eras.length ? ` Họ xuất hiện qua các giai đoạn như ${formatVietnameseList(eras)}.` : '';
         return {
-            answer: `Tìm thấy ${authors.length} tác giả có thông tin quốc tịch phù hợp với "${nationality}": ${names.join(', ')}.`,
-            detail: 'Kết quả được lọc từ trường nationality trong hồ sơ tác giả.',
+            answer: `Trong kho dữ liệu có ${authors.length} tác giả gắn với quốc tịch "${nationality}": ${formatVietnameseList(names)}.${eraNote}`,
+            detail: 'Kết quả được lọc từ trường quốc tịch trong hồ sơ tác giả.',
             source: 'knowledge',
             meta: authors.slice(0, 10)
         };
@@ -72,75 +86,129 @@ export const KnowledgeAgent = {
         if (!authors.length) {
             return { answer: `Chưa tìm thấy hồ sơ tác giả có mô tả phong cách "${style}".`, source: 'knowledge', meta: [] };
         }
-        const names = authors.map(author =>
-            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
-        );
+        const names = authors.map(author => safeAuthorName(author));
         return {
-            answer: `Tìm thấy ${authors.length} tác giả có mô tả phong cách phù hợp với "${style}": ${names.join(', ')}.`,
-            detail: 'Kết quả được lọc từ trường style trong hồ sơ tác giả.',
+            answer: `Tìm thấy ${authors.length} tác giả mang dấu ấn phong cách "${style}": ${formatVietnameseList(names)}.`,
+            detail: 'Kết quả được lọc từ trường phong cách trong hồ sơ tác giả.',
             source: 'knowledge',
             meta: authors.slice(0, 10)
         };
     },
 
     /**
-     * 1. Tìm tác phẩm liên quan (Cùng tác giả, cùng thể loại)
-     * Câu hỏi: "Tác phẩm nào giống Truyện Kiều?", "Truyện Kiều cùng thể loại với bài nào?"
-     * 
-     * @param {string} input - Tên tác phẩm
-     * @returns {Promise<Object>} 
-     */
-    /**
      * Lấy đồ thị quan hệ qua KnowledgeAgent để các thành phần dùng Agent
      * không phải truy cập DataHub trực tiếp.
-     *
-     * @param {string} entityId - ID thực thể đã được lập chỉ mục.
-     * @returns {Promise<Object|null>} Đồ thị tác giả/tác phẩm/thể loại hoặc null.
      */
     async getRelationGraph(entityId) {
         if (typeof entityId !== 'string' || !entityId.trim()) return null;
-
         const graph = DataHub.getGraph(entityId.trim());
         if (!graph || typeof graph !== 'object' || Array.isArray(graph)) return null;
-
         return graph;
     },
 
-    async findRelated(input) {
-        const target = DataHub.resolveIdFromQuery(input);
+    /**
+     * Suy luận đa tầng các mối liên kết văn học quanh một tác phẩm:
+     * cùng tác giả, cùng thể loại, đồng điệu cảm xúc và cùng thời kỳ.
+     */
+    async findRelated(input, context = {}) {
+        const target = resolveTargetFromInput(input, context, ['tinh-hoa']);
         if (!target || target.group !== 'tinh-hoa') {
-            return { answer: `Không tìm thấy tác phẩm "${input}" để tìm liên kết.`, source: 'knowledge' };
+            return { answer: `Không tìm thấy tác phẩm "${input}" để tìm liên kết.`, source: 'knowledge', meta: [] };
         }
 
+        const meta = DataHub.getMetadata(target.id);
+        const work = meta?.data;
         const graph = DataHub.getGraph(target.id);
-        if (!graph) return { answer: 'Không thể xây dựng mạng lưới liên kết.', source: 'knowledge' };
+        if (!graph || !work) return { answer: 'Không thể xây dựng mạng lưới liên kết.', source: 'knowledge', meta: [] };
 
-        const related = graph.relatedWorks;
-        if (related.length === 0) {
-            return { answer: `Chưa tìm thấy tác phẩm nào có nét tương đồng với "${input}".`, source: 'knowledge' };
+        const workTitle = safeRecordTitle(work, input);
+        const allWorks = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        const workGenres = normalizeFieldArray(work.the_loai).map(normalizeRouteText);
+        const workMoods = normalizeFieldArray(work.cam_xuc).map(normalizeRouteText);
+        const workEra = typeof work.era === 'string' ? normalizeRouteText(work.era) : '';
+        const isVerifiedAuthor = work.authorshipStatus !== 'unverified' && work.authorshipStatus !== 'disputed';
+        const workAuthorNorm = isVerifiedAuthor && typeof work.author === 'string'
+            ? normalizeRouteText(work.author)
+            : '';
+
+        const scored = [];
+        const candidates = allWorks.length > 0 ? allWorks : (Array.isArray(graph.relatedWorks) ? graph.relatedWorks : []);
+
+        for (const cand of candidates) {
+            if (!cand || typeof cand !== 'object' || cand.id === work.id || cand.authorshipStatus === 'unverified') continue;
+
+            const reasons = [];
+            let score = 0;
+
+            if (workAuthorNorm && typeof cand.author === 'string' && normalizeRouteText(cand.author) === workAuthorNorm) {
+                score += 4;
+                reasons.push('cùng tác giả');
+            }
+
+            const candGenres = normalizeFieldArray(cand.the_loai);
+            const sharedGenres = candGenres.filter(g => workGenres.includes(normalizeRouteText(g)));
+            if (sharedGenres.length > 0) {
+                score += 3;
+                reasons.push(`cùng thể loại ${sharedGenres[0]}`);
+            }
+
+            const candMoods = normalizeFieldArray(cand.cam_xuc);
+            const sharedMoods = candMoods.filter(m => workMoods.includes(normalizeRouteText(m)));
+            if (sharedMoods.length > 0) {
+                score += 2;
+                reasons.push(`chung âm hưởng ${sharedMoods[0]}`);
+            }
+
+            const candEra = typeof cand.era === 'string' ? normalizeRouteText(cand.era) : '';
+            if (workEra && candEra && (workEra === candEra || workEra.includes(candEra) || candEra.includes(workEra))) {
+                score += 1;
+                reasons.push(`cùng thời kỳ ${cand.era}`);
+            }
+
+            if (score > 0) {
+                scored.push({ work: cand, score, reasons });
+            }
         }
 
-        const titles = related.map(w => w.title).join(', ');
+        // Bổ sung fallback từ graph.relatedWorks nếu WORKS_DATA trống trong môi trường mock
+        if (scored.length === 0 && Array.isArray(graph.relatedWorks) && graph.relatedWorks.length > 0) {
+            graph.relatedWorks.forEach(cand => {
+                if (cand && cand.id !== work.id) {
+                    scored.push({ work: cand, score: 2, reasons: ['cùng thể loại'] });
+                }
+            });
+        }
+
+        if (scored.length === 0) {
+            return {
+                answer: `Chưa tìm thấy tác phẩm nào có nét tương đồng rõ rệt với "${workTitle}" trong kho dữ liệu hiện tại.`,
+                source: 'knowledge',
+                meta: []
+            };
+        }
+
+        scored.sort((a, b) => b.score - a.score || safeRecordTitle(a.work).localeCompare(safeRecordTitle(b.work), 'vi'));
+        const top = scored.slice(0, 5);
+        const explanationList = top.map(item => `"${safeRecordTitle(item.work)}" (${item.reasons.join(', ')})`);
+        const attributionGuard = work.authorshipStatus === 'unverified'
+            ? ' Lưu ý: quy thuộc tác giả của bản ghi gốc chưa được xác minh nên không gán liên kết cùng tác giả.'
+            : '';
+
         return {
-            answer: `Các tác phẩm có nét tương đồng với "${input}": ${titles}.`,
-            detail: 'Dựa trên thể loại và mạng lưới liên kết tri thức.',
+            answer: `Đặt "${workTitle}" trong mạng lưới liên kết văn học, có thể đối chiếu với ${formatVietnameseList(explanationList)}.${attributionGuard}`,
+            detail: 'Suy luận dựa trên quan hệ tác giả (đã xác minh), thể loại, cảm xúc và thời kỳ.',
             source: 'knowledge',
-            meta: related // Trả về mảng object để UI render thành nút bấm
+            meta: top.map(item => item.work)
         };
     },
 
     /**
-     * 2. Lấy tiểu sử Tác giả và danh sách tác phẩm
-     * Câu hỏi: "Tiểu sử Nguyễn Du", "Nguyễn Du có những tác phẩm nào?"
-     * 
-     * @param {string} input - Tên tác giả
-     * @returns {Promise<Object>} 
+     * Lấy tiểu sử Tác giả và bức tranh sáng tác / thời kỳ.
      */
-    async getAuthorInfo(input) {
-        const target = DataHub.resolveIdFromQuery(input);
-        
-        // Nếu người dùng nhập tên tác phẩm, tự động lần ngược ra tác giả
+    async getAuthorInfo(input, context = {}) {
+        const target = resolveTargetFromInput(input, context, ['ky-tai', 'tinh-hoa']);
         let authorId = target?.id;
+
         if (target && target.group === 'tinh-hoa') {
             const work = DataHub.getMetadata(target.id)?.data;
             if (work?.authorshipStatus === 'unverified') {
@@ -157,16 +225,15 @@ export const KnowledgeAgent = {
 
         const meta = DataHub.getMetadata(authorId);
         if (!meta || meta.group !== 'ky-tai') {
-            return { answer: `Không tìm thấy thông tin tác giả "${input}".`, source: 'knowledge' };
+            return { answer: `Không tìm thấy thông tin tác giả "${input}".`, source: 'knowledge', meta: [] };
         }
 
         const detail = await DataHub.getDetail(authorId);
-        const authorName = authorDisplayName(meta.data, input);
-        
-        // Trích xuất văn bản ngắn gọn, chỉ xử lý nội dung văn bản đã xác nhận kiểu.
-        const detailSummary = plainDetailText(detail?.content);
-        const profileSummary = typeof meta.data.desc === 'string' ? plainDetailText(meta.data.desc) : '';
-        const summary = detailSummary || profileSummary || 'Chưa có tiểu sử chi tiết.'
+        const authorName = safeAuthorName(meta.data, input);
+
+        const detailSummary = cleanPlainText(detail?.content, 260);
+        const profileSummary = typeof meta.data.desc === 'string' ? cleanPlainText(meta.data.desc, 260) : '';
+        const bioCore = detailSummary || profileSummary || 'Chưa có tiểu sử chi tiết.';
 
         const linkedWorks = DataHub.getWorksByAuthor(authorId);
         const profileWorks = Array.isArray(detail?.works) ? detail.works : [];
@@ -179,8 +246,24 @@ export const KnowledgeAgent = {
         });
         linkedWorks.forEach(work => knownTitles.add(normalizeRouteText(work.title)));
 
+        const traits = [];
+        if (meta.data.era) traits.push(`thời kỳ ${meta.data.era}`);
+        if (meta.data.nationality) traits.push(`quốc tịch ${meta.data.nationality}`);
+        const styles = normalizeFieldArray(meta.data.style);
+        if (styles.length) traits.push(`phong cách ${formatVietnameseList(styles)}`);
+
+        const workSample = linkedWorks.slice(0, 3).map(w => `"${safeRecordTitle(w)}"`);
+        const traitSentence = traits.length ? ` (${traits.join(', ')})` : '';
+        const worksBridge = workSample.length > 0
+            ? ` Tác phẩm tiêu biểu trong kho gồm ${formatVietnameseList(workSample)}.`
+            : '';
+
+        const answer = detailSummary && !detailSummary.startsWith(authorName)
+            ? `${authorName}${traitSentence}: ${bioCore}${worksBridge}`
+            : `${bioCore}${worksBridge}`;
+
         return {
-            answer: summary,
+            answer: answer.trim(),
             detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên tác phẩm của ${authorName}; ${linkedWorks.length} tác phẩm có bản ghi riêng trong danh mục.`,
             source: 'knowledge',
             meta: linkedWorks.slice(0, 5)
@@ -188,14 +271,10 @@ export const KnowledgeAgent = {
     },
 
     /**
-     * 3. Liệt kê tác phẩm của một Tác giả
-     * Câu hỏi: "Các tác phẩm của Nam Cao", "Nam Cao viết những gì?"
-     * 
-     * @param {string} input - Tên tác giả
-     * @returns {Promise<Object>} 
+     * Liệt kê tác phẩm của một Tác giả
      */
-    async listAuthorWorks(input) {
-        const target = DataHub.resolveIdFromQuery(input);
+    async listAuthorWorks(input, context = {}) {
+        const target = resolveTargetFromInput(input, context, ['ky-tai', 'tinh-hoa']);
         let authorId = target?.id;
 
         if (target && target.group === 'tinh-hoa') {
@@ -217,7 +296,7 @@ export const KnowledgeAgent = {
             return { answer: `Không tìm thấy tác giả "${input}".`, source: 'knowledge', meta: [] };
         }
 
-        const authorName = authorDisplayName(meta.data, input);
+        const authorName = safeAuthorName(meta.data, input);
         const linkedWorks = DataHub.getWorksByAuthor(authorId);
         let detail = {};
         try {
@@ -273,7 +352,7 @@ export const KnowledgeAgent = {
 
         const profileOnlyCount = Math.max(0, listed.length - linkedWorks.length);
         return {
-            answer: `Theo hồ sơ và danh mục hiện có, các tác phẩm được ghi nhận của ${authorName}: ${listed.join('; ')}.`,
+            answer: `Theo hồ sơ và danh mục hiện có, các tác phẩm được ghi nhận của ${authorName} gồm: ${listed.join('; ')}.`,
             detail: `${linkedWorks.length} tác phẩm có bản ghi riêng trong danh mục; ${profileOnlyCount} tên tác phẩm chỉ được nêu trong hồ sơ tác giả. Đây không phải xác nhận rằng danh sách đã bao quát toàn bộ sự nghiệp sáng tác.`,
             source: 'knowledge',
             meta: linkedWorks
@@ -281,15 +360,11 @@ export const KnowledgeAgent = {
     },
 
     /**
-     * 4. Khám phá Toàn cảnh Mạng lưới (Dùng khi hỏi các câu chung chung)
-     * Câu hỏi: "Nói về Truyện Kiều", "Truyện Kiều có gì đặc biệt?"
-     * 
-     * @param {string} input 
-     * @returns {Promise<Object>|null}
+     * Khám phá Toàn cảnh Mạng lưới thực thể
      */
-    async exploreEntity(input) {
-        const target = DataHub.resolveIdFromQuery(input);
-        if (!target) return null; // Trả về null để MasterAI chuyển cho Agent khác
+    async exploreEntity(input, context = {}) {
+        const target = resolveTargetFromInput(input, context);
+        if (!target) return null;
 
         const meta = DataHub.getMetadata(target.id);
         if (!meta?.data || typeof meta.data !== 'object' || Array.isArray(meta.data)) return null;
@@ -302,45 +377,46 @@ export const KnowledgeAgent = {
 
         if (target.group === 'tinh-hoa') {
             const work = meta.data;
-            const workTitle = typeof work.title === 'string' && work.title.trim()
-                ? work.title.trim()
-                : (typeof work.name === 'string' && work.name.trim() ? work.name.trim() : target.id);
-            const authorName = graph.author
-                ? authorDisplayName(graph.author, work.author || 'Khuyết danh')
-                : (typeof work.author === 'string' && work.author.trim() ? work.author.trim() : 'Khuyết danh');
-            const genres = Array.isArray(graph.genres) ? graph.genres.join(', ') : '';
-            const safeGenres = genres || 'Chưa rõ';
+            const workTitle = safeRecordTitle(work, target.id);
+            const genres = normalizeFieldArray(graph.genres?.length ? graph.genres : work.the_loai);
+            const moods = normalizeFieldArray(work.cam_xuc);
+            const safeGenres = genres.length ? formatVietnameseList(genres) : 'Chưa rõ';
+            const era = typeof work.era === 'string' && work.era.trim() ? work.era.trim() : 'Không rõ';
 
-            answer = work.authorshipStatus === 'unverified'
-                ? `Bản ghi "${workTitle}" hiện gắn với tên "${authorName}", nhưng quy thuộc tác giả chưa được xác minh.`
-                : work.recordType === 'collection'
-                    ? `"${workTitle}" là bản ghi nhóm chủ đề / tuyển tập trong kho dữ liệu.`
-                    : `Tác phẩm "${workTitle}" do ${authorName} sáng tác.`;
-            detail = `Thể loại: ${safeGenres}. Thời kỳ: ${typeof work.era === 'string' && work.era.trim() ? work.era : 'Không rõ'}.${typeof work.attributionNote === 'string' && work.attributionNote.trim() ? ' ' + work.attributionNote.trim() : ''}`;
+            answer = buildWorkAttributionNote(work);
+            if (moods.length > 0) {
+                answer += ` Tác phẩm mang âm hưởng ${formatVietnameseList(moods)}, thuộc thể loại ${safeGenres}.`;
+            }
+            detail = `Thể loại: ${safeGenres}. Thời kỳ: ${era}.${typeof work.attributionNote === 'string' && work.attributionNote.trim() ? ' ' + work.attributionNote.trim() : ''}`;
 
             if (graph.author) metaList.push(graph.author);
-            if (Array.isArray(graph.works)) metaList = metaList.concat(graph.works.slice(0, 3));
+            if (Array.isArray(graph.relatedWorks)) metaList = metaList.concat(graph.relatedWorks.slice(0, 3));
 
         } else if (target.group === 'ky-tai') {
             const author = meta.data;
-            const authorName = authorDisplayName(author, input);
-            answer = `Hồ sơ tác giả: ${authorName}.`;
+            const authorName = safeAuthorName(author, input);
             const works = Array.isArray(graph.works) ? graph.works : [];
-            detail = `Có ${works.length} tác phẩm được lưu trữ.`;
+            const styles = normalizeFieldArray(author.style);
+            const traitParts = [];
+            if (author.era) traitParts.push(`hoạt động trong thời kỳ ${author.era}`);
+            if (styles.length) traitParts.push(`nổi bật với phong cách ${formatVietnameseList(styles)}`);
+
+            answer = `${authorName}${traitParts.length ? ` (${traitParts.join(', ')})` : ''} hiện có ${works.length} tác phẩm liên kết trực tiếp trong kho dữ liệu.`;
+            detail = works.length > 0
+                ? `Các tác phẩm đã lập chỉ mục: ${formatVietnameseList(works.slice(0, 4).map(w => safeRecordTitle(w)))}.`
+                : 'Chưa có bản ghi tác phẩm liên kết trực tiếp.';
             metaList = works.slice(0, 4);
 
         } else if (target.group === 'the-loai') {
             const genre = meta.data;
-            const genreName = [genre.name, genre.title]
-                .find(value => typeof value === 'string' && value.trim()) || target.id;
-            const description = typeof genre.description === 'string' && genre.description.trim()
-                ? genre.description.trim()
-                : (typeof genre.desc === 'string' ? genre.desc.trim() : '');
-            answer = `Thể loại: ${genreName}.`;
-            detail = description;
-            if (typeof genre.verificationNote === 'string' && genre.verificationNote.trim()) {
-                detail += (detail ? ' ' : '') + genre.verificationNote.trim();
-            }
+            const genreName = safeRecordTitle(genre, target.id);
+            const description = cleanPlainText(genre.description || genre.desc || '');
+            answer = description
+                ? `Thể loại ${genreName}: ${description}`
+                : `Thể loại: ${genreName}.`;
+            detail = typeof genre.verificationNote === 'string' && genre.verificationNote.trim()
+                ? genre.verificationNote.trim()
+                : '';
             const relatedIds = Array.isArray(genre.related)
                 ? genre.related.filter(id => typeof id === 'string' && id.trim())
                 : [];
@@ -362,36 +438,23 @@ export const KnowledgeAgent = {
     }
 };
 
-// =====================================================================
-// AGENT INFO - Tự mô tả metadata cho Auto-Registry (v7.0.0+)
-// =====================================================================
-/**
- * Metadata tự mô tả của KnowledgeAgent.
- * Chuyên trách mạng lưới liên kết: quan hệ tác giả - tác phẩm - thể loại.
- */
 KnowledgeAgent.agentInfo = {
-    // ---- Định danh ----
     key: 'knowledge',
     name: 'Tri Thức AI',
     description: 'Chuyên trách liên kết tác giả - tác phẩm - thể loại và truy vấn tác giả theo quốc tịch, phong cách.',
 
-    // ---- Năng lực (task -> method) ----
     capabilities: {
-        'find-related': 'findRelated',          // "Tác phẩm giống Truyện Kiều?"
-        'find-author-info': 'getAuthorInfo',    // "Tiểu sử Nguyễn Du?"
-        'list-author-works': 'listAuthorWorks', // "Nguyễn Du có tác phẩm nào?"
+        'find-related': 'findRelated',
+        'find-author-info': 'getAuthorInfo',
+        'list-author-works': 'listAuthorWorks',
         'find-authors-by-nationality': 'findAuthorsByNationality',
         'find-authors-by-style': 'findAuthorsByStyle',
-        'explore': 'exploreEntity'              // Fallback khám phá thực thể
+        'explore': 'exploreEntity'
     },
 
-    // ---- Loại dữ liệu có thể đọc ----
     canRead: ['work', 'author', 'genre', 'symbol'],
-
-    // ---- Agent được phép ủy thác ----
     canDelegate: ['literature', 'poetics', 'history'],
 
-    // ---- Từ khóa nhận diện Intent ----
     intentPatterns: {
         'find-related': ['lien quan', 'giong', 'tuong tu', 'cung the loai', 'cung tac gia'],
         'find-author-info': ['tieu su', 'cuoc doi', 'su nghiep', 'thong tin ve tac gia'],
@@ -400,46 +463,22 @@ KnowledgeAgent.agentInfo = {
         'find-authors-by-style': ['tac gia theo phong cach', 'tac gia phong cach', 'nha van phong cach', 'nha tho phong cach']
     },
 
-    // =================================================================
-    // [v2.1.0 - THÊM MỚI] SPECIAL DETECTOR
-    // =================================================================
-    /**
-     * Nhận diện câu hỏi dạng "X là ai" nếu X là Tác giả.
-     * 
-     * Cơ chế:
-     * - Kiểm tra mẫu câu "X là ai" hoặc "X là gì".
-     * - Trích xuất tên thực thể X.
-     * - Dùng DataHub để tra cứu. Nếu X thuộc nhóm 'ky-tai' (Tác giả), trả về intent 'find-author-info'.
-     * - Nếu không phải Tác giả (VD: là Nhân vật, Thuật ngữ), trả về null để Agent khác xử lý.
-     * 
-     * @param {string} text - Câu đã chuẩn hóa (không dấu, không dấu câu).
-     * @returns {string|null} 
-     */
     specialDetector: (text) => {
         if (!text || typeof text !== 'string') return null;
-
-        // 1. Kiểm tra mẫu câu kết thúc bằng "la ai" hoặc "la gi"
         if (!/\b(la ai|la gi)\b/.test(text)) return null;
-        
+
         const match = text.match(/^(.+?)\s+(la ai|la gi)$/);
         if (!match) return null;
-        
-        // 2. Làm sạch tên thực thể (loại bỏ các từ chỉ loại nếu có)
+
         const entityName = match[1]
             .replace(/\b(tac gia|nha tho|nha van|thong tin ve)\b/g, '')
             .trim();
-            
-        if (!entityName) return null;
 
-        // 3. Tra cứu trong DataHub
+        if (!entityName) return null;
         const target = DataHub.resolveIdFromQuery(entityName);
-        
-        // 4. Chỉ nhận diện nếu thực thể là Tác giả
         if (target && target.group === 'ky-tai') {
             return 'find-author-info';
         }
-        
-        // Nếu không phải Tác giả -> Nhường cho CharacterAgent hoặc PoeticsAgent
         return null;
     }
 };

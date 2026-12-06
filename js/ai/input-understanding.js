@@ -561,7 +561,11 @@ export const AmbiguityDetector = {
 
         // 1. Nhiều thực thể cạnh tranh mà không có hành động so sánh hay tự đính chính
         const distinctEntityNames = new Set(entities.all.map(e => normalizeRouteText(e.name)));
-        const hasComparisonCue = hasAnyPhrase(normText, ['so sanh', 'giong nhau', 'khac nhau', 'hai nhan vat', 'hai tac pham', 'va']);
+        const hasComparisonCue = hasAnyPhrase(normText, [
+            'so sanh', 'giong nhau', 'khac nhau', 'khac gi', 'giong gi',
+            'doi chieu', 'tuong dong', 'khac biet', 'dat canh', 'dat canh nhau',
+            'hai nhan vat', 'hai tac pham', 'va'
+        ]);
         const hasChoicePronoun = hasAnyPhrase(normText, ['hay']) && hasAnyPhrase(normText, ['tac pham do', 'bai do', 'nguoi do', 'tac pham nay']);
         if (!correction.isInlineSelfCorrection) {
             if (hasChoicePronoun && entities.competingEntities.length >= 2) {
@@ -820,7 +824,8 @@ export const IntentClassifier = {
 
         // Nhóm 10 & 14: So sánh & phản biện
         const isComparisonOrArgument = hasAnyPhrase(normText, [
-            'so sanh', 'diem gi giong nhau', 'uu diem va han che', 'co phai moi',
+            'so sanh', 'khac gi', 'giong gi', 'doi chieu', 'tuong dong', 'khac biet',
+            'dat canh', 'dat canh nhau', 'diem gi giong nhau', 'uu diem va han che', 'co phai moi',
             'phan bien nhan dinh', 'bang chung ung ho', 'cach hieu nao khac',
             'goc nhin nguoc lai', 'bac bo', 'hai cach giai thich doi lap'
         ]) || isConditional;

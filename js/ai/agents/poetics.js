@@ -2,46 +2,44 @@
  * ==========================================================
  * VĂN ĐẠO AI - POETICS AGENT (js/ai/agents/poetics.js)
  * Vị trí: js/ai/agents/poetics.js
- * Version: 1.5.0 (Hybrid Dictionary Integration)
- * ==========================================================
- * CHỨC NĂNG:
- * - Tra cứu từ điển (Biểu tượng, Điển tích, Hán Việt, Tu từ...).
- * - Giải thích các khái niệm thi pháp.
- * 
- * TRIẾT LÝ THIẾT KẾ (v1.5.0):
- * - Áp dụng kiến trúc Từ điển Lai (Hybrid):
- *   1. Tra cứu RAM (Đồng bộ): Symbols & Điển tích (Nhẹ, tốc độ cao).
- *   2. Tra cứu IndexedDB (Bất đồng bộ): Hán Việt (Nặng, giải phóng RAM).
- * - Không bao giờ load han-viet.json vào RAM để tránh crash thiết bị yếu.
- * - Luôn có Fallback graceful khi không tìm thấy.
+ * Version: 2.0.0 (Hybrid Dictionary + Semantic Symbol Extraction)
  * ==========================================================
  */
 
 import { getDictionaryIndex } from '../core.js';
 import { DictionaryDB } from '../../network/dictionary-db.js';
 import { normalizeRouteText } from '../../utils.js';
+import { adaptAgentQuery, formatVietnameseList } from './agent-semantics.js';
+
+function cleanPoeticsKeyword(text) {
+    const cleaned = String(text || '')
+        .replace(/\b(y nghia|bieu tuong|hinh tuong|hinh anh|tuong trung|dien tich|dien co|nguon goc dien|tich xua|dinh nghia|giai thich|khai niem|thuat ngu|bien phap tu tu|tu tu|cho toi biet|cho biet|noi ve|la gi|la sao|nhu the nao|trong tho|trong van hoc|nghia la gi|la chi|la j|cua)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    return cleaned;
+}
 
 export const PoeticsAgent = {
-    // =================================================================
-    // 1. HÀM TRA CỨU CHÍNH (Dùng cho cả Agent và MasterAI)
-    // =================================================================
     /**
      * Giải nghĩa Biểu tượng / Điển tích / Từ Hán Việt / Thuật ngữ thi pháp.
-     * 
-     * @param {string} keyword - Từ khóa cần tra cứu (VD: "trăng", "tái ông thất mã")
+     * Hỗ trợ cả từ khóa đơn lẻ lẫn câu hỏi tự nhiên tiếng Việt.
+     *
+     * @param {string} keyword - Từ khóa hoặc câu hỏi
+     * @param {Object} context - Ngữ cảnh hội thoại tùy chọn
      * @returns {Promise<Object>} Kết quả chuẩn { answer, detail, source, meta }
      */
-    async explainSymbol(keyword) {
-        // GUARD: Từ khóa quá ngắn hoặc rỗng
+    async explainSymbol(keyword, context = {}) {
         if (!keyword || typeof keyword !== 'string' || keyword.trim().length < 2) {
             return {
                 answer: 'Từ khóa quá ngắn để tra cứu. Vui lòng nhập rõ hơn (VD: "ý nghĩa của trăng").',
-                source: 'dictionary'
+                source: 'dictionary',
+                meta: []
             };
         }
 
-        const q = normalizeRouteText(keyword);
-        if (!q) {
+        const adapted = adaptAgentQuery(keyword, context);
+        const rawNorm = normalizeRouteText(adapted.adaptedText || keyword);
+        if (!rawNorm) {
             return {
                 answer: 'Vui lòng nhập từ khóa có chữ hoặc số để tra cứu.',
                 source: 'dictionary',
@@ -49,97 +47,152 @@ export const PoeticsAgent = {
             };
         }
 
-        // -----------------------------------------------------------------
-        // BƯỚC 1: Tra cứu chính xác trong IndexedDB (Hán Việt)
-        // (Ưu tiên DB vì Hán Việt thường có nghĩa cụ thể, rõ ràng)
-        // -----------------------------------------------------------------
-        try {
-            const exactDbMatch = await DictionaryDB.getExact(q);
-            if (exactDbMatch) {
-                return {
-                    answer: exactDbMatch.mean || 'Chưa có thông tin giải nghĩa chi tiết.',
-                    detail: `[Hán Việt] ${exactDbMatch.keyword}`,
-                    source: 'dictionary',
-                    meta: []
-                };
-            }
-        } catch (err) {
-            console.warn('[POETICS] Lỗi tra cứu IndexedDB (có thể chưa nạp data):', err);
-            // Không throw, tiếp tục fallback xuống RAM
-        }
+        const stripped = cleanPoeticsKeyword(rawNorm);
+        const candidateQueries = Array.from(new Set([
+            stripped,
+            rawNorm,
+            normalizeRouteText(keyword)
+        ].filter(q => q && q.length >= 2)));
 
-        // -----------------------------------------------------------------
-        // BƯỚC 2: Tra cứu chính xác trong RAM (Biểu tượng & Điển tích)
-        // -----------------------------------------------------------------
-        const allEntries = await getDictionaryIndex();
-        let found = allEntries.find(item => item.normalizedKeyword === q);
-
-        // -----------------------------------------------------------------
-        // BƯỚC 3: Nếu không có, tìm gần đúng trong RAM (Partial Match)
-        // -----------------------------------------------------------------
-        if (!found) {
-            const partialMatches = allEntries.filter(item => 
-                item.normalizedKeyword.includes(q) || q.includes(item.normalizedKeyword)
-            );
-            
-            if (partialMatches.length > 0) {
-                // Ưu tiên kết quả có độ dài từ khóa gần nhất
-                partialMatches.sort((a, b) => 
-                    Math.abs(a.normalizedKeyword.length - q.length) - Math.abs(b.normalizedKeyword.length - q.length)
-                );
-                found = partialMatches[0];
-            }
-        }
-
-        // -----------------------------------------------------------------
-        // BƯỚC 4: Nếu vẫn không có, tìm gần đúng trong IndexedDB (Hán Việt)
-        // -----------------------------------------------------------------
-        if (!found) {
+        // Bước 1: Tra chính xác trong IndexedDB (Hán Việt)
+        for (const q of candidateQueries) {
             try {
-                const dbMatches = await DictionaryDB.searchPartial(q, 1);
-                if (dbMatches.length > 0) {
-                    const match = dbMatches[0];
+                const exactDbMatch = await DictionaryDB.getExact(q);
+                if (exactDbMatch) {
                     return {
-                        answer: match.mean || 'Chưa có thông tin giải nghĩa chi tiết.',
-                        detail: `[Hán Việt - Gợi ý] ${match.keyword}`,
+                        answer: this._formatPoeticsAnswer(exactDbMatch.keyword, 'Hán Việt', exactDbMatch.mean, context),
+                        detail: `[Hán Việt] ${exactDbMatch.keyword}`,
                         source: 'dictionary',
                         meta: []
                     };
                 }
             } catch (err) {
-                console.warn('[POETICS] Lỗi tìm kiếm gần đúng IndexedDB:', err);
+                console.warn('[POETICS] Lỗi tra cứu IndexedDB (có thể chưa nạp data):', err);
             }
         }
 
-        // -----------------------------------------------------------------
-        // BƯỚC 5: Trả kết quả từ RAM (nếu tìm thấy)
-        // -----------------------------------------------------------------
+        // Bước 2: Tra trong RAM (Biểu tượng & Điển tích) theo thứ tự ưu tiên:
+        // khớp chính xác -> khớp cụm dài nhất nằm trong câu -> khớp một phần
+        const allEntries = await getDictionaryIndex();
+        let found = null;
+
+        for (const q of candidateQueries) {
+            found = allEntries.find(item => item.normalizedKeyword === q);
+            if (found) break;
+        }
+
+        if (!found) {
+            const containedMatches = allEntries.filter(item =>
+                item.normalizedKeyword &&
+                candidateQueries.some(q =>
+                    ` ${q} `.includes(` ${item.normalizedKeyword} `)
+                    || (item.normalizedKeyword.length >= 3 && q.includes(item.normalizedKeyword))
+                )
+            );
+            if (containedMatches.length > 0) {
+                containedMatches.sort((a, b) => b.normalizedKeyword.length - a.normalizedKeyword.length);
+                found = containedMatches[0];
+            }
+        }
+
+        if (!found) {
+            const primaryQ = candidateQueries[0];
+            const partialMatches = allEntries.filter(item =>
+                item.normalizedKeyword.includes(primaryQ) || primaryQ.includes(item.normalizedKeyword)
+            );
+            if (partialMatches.length > 0) {
+                partialMatches.sort((a, b) =>
+                    Math.abs(a.normalizedKeyword.length - primaryQ.length) - Math.abs(b.normalizedKeyword.length - primaryQ.length)
+                );
+                found = partialMatches[0];
+            }
+        }
+
+        // Bước 3: Fallback tìm gần đúng trong IndexedDB
+        if (!found) {
+            for (const q of candidateQueries) {
+                try {
+                    const dbMatches = await DictionaryDB.searchPartial(q, 1);
+                    if (dbMatches.length > 0) {
+                        const match = dbMatches[0];
+                        return {
+                            answer: this._formatPoeticsAnswer(match.keyword, 'Hán Việt', match.mean, context),
+                            detail: `[Hán Việt - Gợi ý] ${match.keyword}`,
+                            source: 'dictionary',
+                            meta: []
+                        };
+                    }
+                } catch (err) {
+                    console.warn('[POETICS] Lỗi tìm kiếm gần đúng IndexedDB:', err);
+                }
+            }
+        }
+
         if (found) {
             return {
-                answer: found.mean || 'Chưa có thông tin giải nghĩa chi tiết.',
+                answer: this._formatPoeticsAnswer(found.keyword, found.type, found.mean, context),
                 detail: `[${found.type}] ${found.keyword}`,
                 source: 'dictionary',
                 meta: []
             };
         }
 
-        // -----------------------------------------------------------------
-        // BƯỚC 6: Không tìm thấy bất kỳ đâu
-        // -----------------------------------------------------------------
         return {
-            answer: `Không tìm thấy giải nghĩa cho "${keyword}" trong từ điển.`,
-            detail: 'Bạn có thể thử tra cứu các từ khóa khác như: trăng, liễu, tái ông thất mã, hán việt...',
+            answer: `Hiện chưa tìm thấy mục từ điển khớp trực tiếp với "${keyword.trim()}" trong kho biểu tượng, điển tích và Hán Việt.`,
+            detail: 'Bạn có thể thử tra cứu trực tiếp tên biểu tượng hoặc điển tích (ví dụ: trăng, liễu, sen, tái ông thất mã).',
             source: 'dictionary',
             meta: []
         };
     },
 
-    // =================================================================
-    // 2. HÀM TRA CỨU NÂNG CAO (Trả về danh sách)
-    // =================================================================
+    /**
+     * Rút trích các biểu tượng / điển tích thật sự xuất hiện trong văn bản tác phẩm.
+     * Phục vụ AgentContextProvider và MasterAI pipeline.
+     *
+     * @param {string} text
+     * @param {number} limit
+     * @returns {Promise<Array<{ keyword: string, type: string, mean: string }>>}
+     */
+    async extractSymbols(text, limit = 5) {
+        if (typeof text !== 'string' || !text.trim()) return [];
+        const normalizedText = ` ${normalizeRouteText(text)} `;
+        if (!normalizedText.trim()) return [];
+
+        const allEntries = await getDictionaryIndex();
+        const matches = [];
+        const seen = new Set();
+
+        for (const item of allEntries) {
+            const kw = item?.normalizedKeyword;
+            if (!kw || kw.length < 2 || seen.has(kw)) continue;
+            if (normalizedText.includes(` ${kw} `)) {
+                seen.add(kw);
+                matches.push({
+                    keyword: item.keyword,
+                    type: item.type,
+                    mean: item.mean
+                });
+            }
+        }
+
+        matches.sort((a, b) => b.keyword.length - a.keyword.length);
+        return matches.slice(0, limit);
+    },
+
+    _formatPoeticsAnswer(term, type, meaning, context = {}) {
+        const cleanMean = typeof meaning === 'string' && meaning.trim()
+            ? meaning.trim()
+            : 'Chưa có thông tin giải nghĩa chi tiết.';
+        const activeName = context?.activeEntity?.name;
+        if (activeName) {
+            return `Trong thi pháp (${type}), "${term}" được hiểu là: ${cleanMean} Khi đặt cạnh mạch đọc về "${activeName}", hình ảnh hoặc khái niệm này giúp soi rõ thêm tầng gợi của văn bản.`;
+        }
+        return cleanMean;
+    },
+
     /**
      * Tra cứu nâng cao: Trả về danh sách nhiều kết quả thay vì chỉ 1.
-     * 
+     *
      * @param {string} query - Từ khóa tìm kiếm
      * @returns {Promise<Object>}
      */
@@ -148,13 +201,13 @@ export const PoeticsAgent = {
             return { answer: 'Vui lòng nhập từ khóa cần tìm.', source: 'dictionary', meta: [] };
         }
 
-        const q = normalizeRouteText(query);
+        const adapted = adaptAgentQuery(query);
+        const q = normalizeRouteText(cleanPoeticsKeyword(adapted.adaptedText) || adapted.adaptedText);
         if (!q) {
             return { answer: 'Vui lòng nhập từ khóa có chữ hoặc số để tra cứu.', source: 'dictionary', meta: [] };
         }
         const results = [];
 
-        // 1. Tìm trong RAM trước (Symbols, Điển tích)
         const allEntries = await getDictionaryIndex();
         const ramMatches = allEntries
             .filter(item => item.normalizedKeyword.includes(q))
@@ -163,7 +216,6 @@ export const PoeticsAgent = {
 
         results.push(...ramMatches);
 
-        // 2. Nếu chưa đủ 5 kết quả, tìm thêm trong IndexedDB (Hán Việt)
         if (results.length < 5) {
             try {
                 const dbResults = await DictionaryDB.searchPartial(q, 5 - results.length);
@@ -175,31 +227,24 @@ export const PoeticsAgent = {
             }
         }
 
-        // 3. Trả kết quả
         if (results.length > 0) {
+            const labels = formatVietnameseList(results.map(r => `"${r.keyword}"`));
             return {
-                answer: `Tìm thấy ${results.length} mục từ liên quan đến "${query}".`,
+                answer: `Tìm thấy ${results.length} mục từ liên quan đến "${query.trim()}": ${labels}.`,
                 detail: 'Chi tiết bên dưới:',
                 source: 'dictionary',
-                meta: results // Sẽ render dạng list ở OutputAI
+                meta: results
             };
         }
 
         return {
-            answer: `Không có kết quả nào cho "${query}".`,
+            answer: `Không có kết quả nào cho "${query.trim()}".`,
             source: 'dictionary',
             meta: []
         };
     }
 };
 
-// =====================================================================
-// AGENT INFO - Tự mô tả metadata cho Auto-Registry
-// =====================================================================
-/**
- * Metadata tự mô tả của PoeticsAgent.
- * Chuyên trách Từ điển, Biểu tượng, Điển tích, Thuật ngữ.
- */
 PoeticsAgent.agentInfo = {
     key: 'poetics',
     name: 'Thi Pháp AI',
@@ -226,11 +271,6 @@ PoeticsAgent.agentInfo = {
         const normalized = text.toLocaleLowerCase('vi').replace(/\s+/g, ' ').trim();
         const hasPhrase = phrases => phrases.some(phrase => normalized.includes(phrase));
 
-        // Match complete semantic phrases. Single tokens such as "có",
-        // "ý", "nghĩa" and "hình" are common in unrelated questions and
-        // must not hijack the diagnostic intent classifier.
-        // InputAI passes text through preprocessText(), which removes
-        // Vietnamese diacritics before invoking special detectors.
         if (hasPhrase(['dien tich', 'dien co', 'nguon goc dien', 'tich xua'])) {
             return 'explain-allusion';
         }

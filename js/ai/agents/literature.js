@@ -2,23 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - LITERATURE AGENT (js/ai/agents/literature.js)
  * Vị trí: js/ai/agents/literature.js
- * Version: 3.3.0 (Special Detector Support)
- * ==========================================================
- * CHỨC NĂNG:
- * - Tìm kiếm, tra cứu Tác phẩm, Tác giả, Thể loại.
- * - Hỗ trợ truy xuất dữ liệu bằng TẤT CẢ ID (qua DataHub).
- * - Tóm tắt thông minh: Ưu tiên đọc nội dung chi tiết, Fallback về desc nếu Offline.
- * 
- * LỊCH SỬ PHIÊN BẢN:
- * - v3.2.0: Unified Intelligence Network.
- * - v3.3.0: Thêm `specialDetector` trong agentInfo để tự nhận diện
- *           intent `define-genre` (thể loại / thể thơ) từ câu hỏi.
- *           Trước v3.3.0, logic này nằm hardcode trong input-ai.js.
- *           Toàn bộ logic nghiệp vụ giữ nguyên 100%.
- *
- * TRIẾT LÝ:
- * - Không tự ý fetch JSON. Mọi dữ liệu lấy từ DataHub.
- * - ID là ngôn ngữ chung. Dùng ID để liên kết Tác phẩm - Tác giả - Thể loại.
+ * Version: 4.0.0 (Context-Aware Summaries, Mood/Dialect Recommendations & Genre Linking)
  * ==========================================================
  */
 
@@ -27,10 +11,21 @@ import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
 import { resolveAndFetch } from '../core.js';
 import { normalizeRouteText } from '../../utils.js';
+import {
+    adaptAgentQuery,
+    cleanPlainText,
+    extractMatchedTargets,
+    formatVietnameseList,
+    normalizeFieldArray,
+    safeRecordTitle
+} from './agent-semantics.js';
 
 function authorshipLabel(work) {
     if (work?.authorshipStatus === 'unverified') {
         return `Bản ghi hiện gắn với tên ${work.author || 'chưa rõ tác giả'}, nhưng quy thuộc tác giả chưa được xác minh.`;
+    }
+    if (work?.authorshipStatus === 'disputed') {
+        return `Tác phẩm hiện gắn với tên ${work.author || 'chưa rõ tác giả'} theo truyền thống quy thuộc, nhưng tác quyền vẫn còn ý kiến khác nhau.`;
     }
     if (work?.recordType === 'collection') {
         return 'Đây là bản ghi nhóm chủ đề / tuyển tập, không phải một tác phẩm đơn lẻ.';
@@ -48,27 +43,26 @@ function verificationCaveat(record) {
     return '';
 }
 
+function cleanGenreQuery(text) {
+    return normalizeRouteText(text)
+        .replace(/\b(the loai|the tho|dinh nghia|khai niem|dac diem|cua|la gi|nhu the nao|ra sao|co gi dac biet|co nhung gi)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 export const LiteratureAgent = {
-    // =================================================================
-    // 1. LẤY THÔNG TIN CƠ BẢN VÀ CHI TIẾT CỦA TÁC PHẨM
-    // =================================================================
     /**
      * Lấy thông tin cơ bản và chi tiết của một tác phẩm.
-     * Hàm này là "xương sống" để các hàm khác (như findAuthor, summarize) tái sử dụng.
-     * 
-     * @param {string} input - Tên tác phẩm hoặc ID tác phẩm
-     * @returns {Promise<Object>} { ok, record, detail }
+     * Hỗ trợ ID, tên tác phẩm hoặc câu hỏi tiếng Việt chứa tên tác phẩm / ngữ cảnh hội thoại.
      */
-    async getWorkInfo(input) {
+    async getWorkInfo(input, context = {}) {
         if (typeof input !== 'string' || !input.trim()) return { ok: false };
 
-        // Bước 1: Thử resolve trực tiếp bằng ID (Nếu input là ID)
         let resolved = await resolveAndFetch(input);
         if (resolved && resolved.group === 'tinh-hoa') {
             return { ok: true, record: resolved.record, detail: resolved.detail };
         }
 
-        // Bước 2: Nếu không phải ID, dùng DataHub để dịch Tên thành ID
         const target = DataHub.resolveIdFromQuery(input);
         if (target && target.group === 'tinh-hoa') {
             resolved = await resolveAndFetch(target.id);
@@ -77,8 +71,18 @@ export const LiteratureAgent = {
             }
         }
 
-        // Bước 3: Nếu DataHub không tìm thấy, dùng Search Engine làm phương án dự phòng
-        const top = VDSearchEngine.search(input.trim()).find(r =>
+        // Trích xuất tên tác phẩm nằm trong câu hỏi tiếng Việt tự nhiên / thiếu dấu / teencode
+        const adapted = adaptAgentQuery(input, context);
+        const matches = extractMatchedTargets(adapted.adaptedText || input, q => DataHub.resolveIdFromQuery(q));
+        const workMatch = matches.find(m => m.group === 'tinh-hoa');
+        if (workMatch) {
+            resolved = await resolveAndFetch(workMatch.id);
+            if (resolved && resolved.group === 'tinh-hoa') {
+                return { ok: true, record: resolved.record, detail: resolved.detail };
+            }
+        }
+
+        const top = VDSearchEngine.search(adapted.normText || input.trim()).find(r =>
             r.group === 'tinh-hoa' && Number.isFinite(r.score) && r.score >= 800
         );
         if (top) {
@@ -87,23 +91,23 @@ export const LiteratureAgent = {
                 return { ok: true, record: resolved.record, detail: resolved.detail };
             }
         }
-        
+
+        if (context?.activeEntity?.id) {
+            const activeResolved = await resolveAndFetch(context.activeEntity.id);
+            if (activeResolved && activeResolved.group === 'tinh-hoa') {
+                return { ok: true, record: activeResolved.record, detail: activeResolved.detail };
+            }
+        }
+
         return { ok: false };
     },
 
-    // =================================================================
-    // 2. TÌM TÁC GIẢ CỦA TÁC PHẨM
-    // =================================================================
     /**
      * Tìm tác giả của một tác phẩm.
-     * Câu hỏi: "Ai viết Truyện Kiều?", "Tác giả của Chí Phèo là ai?"
-     * 
-     * @param {string} input - Tên tác phẩm
-     * @returns {Promise<Object>}
      */
-    async findAuthor(input) {
-        const workInfo = await this.getWorkInfo(input);
-        
+    async findAuthor(input, context = {}) {
+        const workInfo = await this.getWorkInfo(input, context);
+
         if (workInfo.ok) {
             const work = workInfo.record;
             return {
@@ -113,85 +117,88 @@ export const LiteratureAgent = {
                 meta: [work]
             };
         }
-        return { answer: `Không tìm thấy tác phẩm "${input}".`, source: 'local-data' };
+        return { answer: `Không tìm thấy tác phẩm "${input}".`, source: 'local-data', meta: [] };
     },
 
-    // =================================================================
-    // 3. TÓM TẮT TÁC PHẨM
-    // =================================================================
     /**
-     * Tóm tắt tác phẩm (Ưu tiên lấy nội dung chi tiết, tự động fallback nếu Offline).
-     * Câu hỏi: "Tóm tắt Truyện Kiều", "Nội dung chính của Chí Phèo"
-     * 
-     * @param {string} input - Tên tác phẩm
-     * @returns {Promise<Object>}
+     * Tóm tắt tác phẩm (nhận biết trọng tâm nhan đề / chủ đề / đoạn cuối khi hỏi tiếp).
      */
-    async summarize(input) {
-        const workInfo = await this.getWorkInfo(input);
-        
+    async summarize(input, context = {}) {
+        const workInfo = await this.getWorkInfo(input, context);
+
         if (workInfo.ok) {
             const work = workInfo.record;
-            // 1. Lấy desc làm fallback mặc định
-            let summaryText = work.desc || 'Tác phẩm này chưa có tóm tắt.';
-            
-            // 2. Nếu có nội dung chi tiết (từ DataHub), dùng nó để tóm tắt
+            const adapted = adaptAgentQuery(input, context);
+            const genres = normalizeFieldArray(work.the_loai);
+            const moods = normalizeFieldArray(work.cam_xuc);
+
+            let summaryText = cleanPlainText(work.desc || work.description || '') || 'Tác phẩm này chưa có tóm tắt.';
+
             if (workInfo.detail && workInfo.detail.content) {
-                const plainText = String(workInfo.detail.content).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                const plainText = cleanPlainText(String(workInfo.detail.content));
                 if (plainText.length > 50) {
-                    summaryText = plainText.substring(0, 300) + '...';
+                    if (adapted.focus === 'ending' && plainText.length > 260) {
+                        summaryText = `Phần cuối văn bản khép lại với đoạn: "${plainText.slice(Math.max(0, plainText.length - 260)).trim()}"`;
+                    } else if (!work.desc) {
+                        summaryText = plainText.substring(0, 300).trimEnd() + (plainText.length > 300 ? '...' : '');
+                    } else {
+                        summaryText = `${cleanPlainText(work.desc)} — Trích đoạn mở đầu: "${plainText.substring(0, 180).trimEnd()}${plainText.length > 180 ? '...' : ''}"`;
+                    }
                 }
             }
 
-            return { 
-                answer: summaryText, 
+            if (adapted.focus === 'title') {
+                const metaNotes = [];
+                if (genres.length) metaNotes.push(`thể loại ${formatVietnameseList(genres)}`);
+                if (moods.length) metaNotes.push(`cảm xúc ${formatVietnameseList(moods)}`);
+                summaryText = `Nhan đề "${safeRecordTitle(work)}" gắn với mạch nội dung chính của tác phẩm`
+                    + `${metaNotes.length ? ` (${metaNotes.join(', ')})` : ''}: ${summaryText}`;
+            }
+
+            if (work.authorshipStatus === 'unverified' || work.authorshipStatus === 'disputed') {
+                summaryText = `${summaryText} (${authorshipLabel(work)})`;
+            }
+
+            return {
+                answer: summaryText,
                 detail: `Tác phẩm: "${work.title}". ${authorshipLabel(work)}`,
-                source: 'local-data', 
-                meta: [work] 
+                source: 'local-data',
+                meta: [work]
             };
         }
-        return { answer: `Không tìm thấy tác phẩm "${input}".`, source: 'local-data' };
+        return { answer: `Không tìm thấy tác phẩm "${input}".`, source: 'local-data', meta: [] };
     },
 
-    // =================================================================
-    // 4. TÌM KIẾM TỰ DO
-    // =================================================================
     /**
-     * Tìm kiếm tự do (Dùng khi Master AI chuyển tiếp câu hỏi Fallback).
-     * 
-     * @param {string} query 
-     * @returns {Promise<Object>}
+     * Tìm kiếm tự do
      */
     async search(query) {
         if (typeof query !== 'string' || !query.trim()) {
             return { answer: 'Vui lòng nhập nội dung cần tìm.', source: 'search-engine', meta: [] };
         }
 
-        const results = VDSearchEngine.search(query.trim());
+        const adapted = adaptAgentQuery(query);
+        const searchTerms = adapted.normText || query.trim();
+        const results = VDSearchEngine.search(searchTerms);
         if (results.length > 0) {
             const topResults = results.slice(0, 5).map(r => {
                 const idx = APP_DATA.WORKS_DATA.find(w => w.id === r.id) || APP_DATA.AUTHOR_DATA.find(a => a.id === r.id);
                 return { id: r.id, _group: r.group, title: idx ? (idx.title || idx.name) : r.id };
             });
-            return { 
-                answer: `Tìm thấy ${results.length} mục liên quan.`, 
-                detail: 'Nhấn để xem chi tiết', 
-                source: 'search-engine', 
-                meta: topResults 
+            return {
+                answer: `Tìm thấy ${results.length} mục liên quan: ${formatVietnameseList(topResults.map(t => `"${t.title}"`))}.`,
+                detail: 'Nhấn vào từng thẻ để xem chi tiết.',
+                source: 'search-engine',
+                meta: topResults
             };
         }
-        return { answer: 'Không tìm thấy kết quả phù hợp.', source: 'search-engine' };
+        return { answer: 'Không tìm thấy kết quả phù hợp.', source: 'search-engine', meta: [] };
     },
 
-    // =================================================================
-    // 5. GỢI Ý ĐỌC
-    // =================================================================
     /**
-     * Gợi ý đọc tác phẩm (Ngẫu nhiên hoặc theo thể loại).
-     * 
-     * @param {string} genre - Tên thể loại (Tùy chọn)
-     * @returns {Promise<Object>}
+     * Gợi ý đọc tác phẩm (hỗ trợ lọc theo thể loại lẫn tâm trạng/cảm xúc tiếng Việt tự nhiên).
      */
-    async recommend(genre) {
+    async recommend(genre, context = {}) {
         if (genre !== undefined && genre !== null && typeof genre !== 'string') {
             return { answer: 'Thể loại cần gợi ý phải là văn bản.', source: 'local-data', meta: [] };
         }
@@ -204,65 +211,73 @@ export const LiteratureAgent = {
             )
             : [];
 
-        const normalizedGenre = normalizeRouteText(genre || '');
-        if (typeof genre === 'string' && genre.trim() && !normalizedGenre) {
+        const rawFilter = typeof genre === 'string' ? genre.trim() : '';
+        const adapted = adaptAgentQuery(rawFilter, context);
+        const normalizedGenre = normalizeRouteText(rawFilter);
+
+        if (rawFilter && !normalizedGenre) {
             return {
                 answer: 'Tên thể loại phải có chữ hoặc số để lọc tác phẩm.',
                 source: 'local-data',
                 meta: []
             };
         }
+
         if (normalizedGenre) {
-            works = works.filter(work => {
-                const genres = Array.isArray(work.the_loai)
-                    ? work.the_loai
-                    : (typeof work.the_loai === 'string' ? [work.the_loai] : []);
-                return genres.some(value =>
-                    typeof value === 'string'
-                    && normalizeRouteText(value).includes(normalizedGenre)
-                );
+            const byGenre = works.filter(work => {
+                const genres = normalizeFieldArray(work.the_loai);
+                return genres.some(value => normalizeRouteText(value).includes(normalizedGenre));
             });
+
+            if (byGenre.length > 0) {
+                works = byGenre;
+            } else {
+                // Thử lọc theo cảm xúc nếu người dùng nhập mô tả tâm trạng (buồn, hào hùng, yêu nước...)
+                const normText = adapted.normText || normalizedGenre;
+                const byMood = works.filter(work => {
+                    const moods = normalizeFieldArray(work.cam_xuc);
+                    return moods.some(m => {
+                        const nm = normalizeRouteText(m);
+                        return nm && (normText.includes(nm) || nm.includes(normText));
+                    });
+                });
+                if (byMood.length > 0) works = byMood;
+                else works = [];
+            }
         }
-        
-        // Fisher-Yates shuffle (Xáo trộn ngẫu nhiên)
+
         for (let i = works.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [works[i], works[j]] = [works[j], works[i]];
         }
-        
+
         const selected = works.slice(0, 4);
         if (selected.length > 0) {
-            return { 
-                answer: `Gợi ý cho bạn: ${selected.map(w => w.title).join(' · ')}`, 
-                detail: 'Dựa trên sở thích của bạn', 
-                source: 'local-data', 
-                meta: selected 
+            return {
+                answer: `Gợi ý cho bạn: ${selected.map(w => w.title).join(' · ')}`,
+                detail: 'Tuyển chọn từ các bản ghi phù hợp trong kho dữ liệu.',
+                source: 'local-data',
+                meta: selected
             };
         }
-        return { answer: 'Chưa có tác phẩm phù hợp để gợi ý.', source: 'local-data' };
+        return { answer: 'Chưa có tác phẩm phù hợp để gợi ý.', source: 'local-data', meta: [] };
     },
 
-    // =================================================================
-    // 6. ĐỊNH NGHĨA THỂ LOẠI
-    // =================================================================
     /**
-     * Định nghĩa thể loại (Hỗ trợ cả ID và Tên).
-     * Câu hỏi: "Thơ lục bát là gì?", "Định nghĩa truyện ngắn"
-     * 
-     * @param {string} input - Tên hoặc ID thể loại
-     * @returns {Promise<Object>}
+     * Định nghĩa thể loại (Hỗ trợ cả ID, Tên và câu hỏi tự nhiên tiếng Việt).
      */
-    async defineGenre(input) {
+    async defineGenre(input, context = {}) {
         if (typeof input !== 'string' || !input.trim()) {
             return { answer: 'Vui lòng nhập tên hoặc ID thể loại cần tra cứu.', source: 'local-data', meta: [] };
         }
 
-        const query = normalizeRouteText(input);
+        const adapted = adaptAgentQuery(input, context);
+        const rawNorm = normalizeRouteText(adapted.adaptedText || input);
+        const query = cleanGenreQuery(adapted.adaptedText || input) || rawNorm;
         if (!query) {
             return { answer: 'Vui lòng nhập tên thể loại gồm chữ hoặc số.', source: 'local-data', meta: [] };
         }
 
-        // 1. Thử resolve bằng ID (Nếu input là ID như 'tho-luc-bat')
         const resolved = await resolveAndFetch(input.trim());
         if (resolved && resolved.group === 'the-loai') {
             const caveat = verificationCaveat(resolved.record);
@@ -274,51 +289,35 @@ export const LiteratureAgent = {
             };
         }
 
-        // 2. Nếu không phải ID, tìm theo Tên
         const genres = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
-        const genre = genres.find(g =>
-            typeof g?.name === 'string' && normalizeRouteText(g.name).includes(query)
-        );
-        
+        const genre = genres.find(g => {
+            if (typeof g?.name !== 'string') return false;
+            const gNorm = normalizeRouteText(g.name);
+            return gNorm === query || gNorm.includes(query) || rawNorm.includes(gNorm);
+        });
+
         if (genre) {
             const caveat = verificationCaveat(genre);
+            const sampleWorks = DataHub.getWorksByGenre(genre.name).slice(0, 3);
+            const exampleSentence = sampleWorks.length > 0
+                ? ` Một số tác phẩm tiêu biểu thuộc thể loại này trong kho: ${formatVietnameseList(sampleWorks.map(w => `"${w.title}"`))}.`
+                : '';
             return {
-                answer: [genre.description || 'Thể loại này chưa có mô tả chi tiết.', caveat].filter(Boolean).join(' '),
+                answer: [genre.description || 'Thể loại này chưa có mô tả chi tiết.', exampleSentence, caveat].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(),
                 detail: `Thể loại: ${genre.name}${caveat ? ' · Chưa được xác minh đầy đủ' : ''}`,
                 source: 'local-data',
-                meta: [genre]
+                meta: [genre, ...sampleWorks]
             };
         }
-        return { answer: 'Thể loại không có trong từ điển.', source: 'local-data' };
+        return { answer: 'Thể loại không có trong từ điển.', source: 'local-data', meta: [] };
     }
 };
 
-// =====================================================================
-// AGENT INFO - Tự mô tả metadata cho Auto-Registry (v7.0.0+)
-// =====================================================================
-/**
- * Metadata tự mô tả của LiteratureAgent.
- *
- * LƯU Ý v3.3.0:
- * - Thêm trường `specialDetector` để tự nhận diện intent `define-genre`
- *   từ câu hỏi người dùng. Đây là logic trước đây nằm hardcode trong
- *   input-ai.js (`detectSpecialQuestion`).
- * - `specialDetector` được copy vào `AgentRegistry.agents[key].specialDetector`
- *   bởi index.js v7.0.1, rồi được input-ai.js v8.0.0 gọi.
- *
- * THỨ TỰ ƯU TIÊN:
- * - LiteratureAgent đứng TRƯỚC PoeticsAgent trong AGENT_CLASSES.
- * - Nếu câu hỏi chứa từ khóa của Poetics ('y nghia', 'bieu tuong', ...),
- *   LiteratureAgent PHẢI nhường để bảo toàn thứ tự ưu tiên cũ
- *   (explain-symbol > define-genre). Xem chi tiết trong specialDetector.
- */
 LiteratureAgent.agentInfo = {
-    // ---- Định danh ----
     key: 'literature',
     name: 'Văn Học AI',
     description: 'Chuyên trách Tác phẩm, Tác giả, Tóm tắt và Thể loại.',
 
-    // ---- Năng lực (task -> method) ----
     capabilities: {
         'summarize-work': 'summarize',
         'find-author-of': 'findAuthor',
@@ -327,13 +326,9 @@ LiteratureAgent.agentInfo = {
         'search': 'search'
     },
 
-    // ---- Loại dữ liệu có thể đọc ----
     canRead: ['work', 'author', 'genre'],
-
-    // ---- Agent được phép ủy thác ----
     canDelegate: ['poetics', 'knowledge', 'history', 'character'],
 
-    // ---- Từ khóa nhận diện Intent (từ khóa chính) ----
     intentPatterns: {
         'summarize-work': ['tom tat', 'noi dung chinh', 'ke lai', 'trinh bay'],
         'find-author-of': ['ai viet', 'tac gia cua', 'ai sang tac', 'nguoi viet', 'cua ai'],
@@ -341,51 +336,21 @@ LiteratureAgent.agentInfo = {
         'define-genre': ['the loai', 'the tho', 'dinh nghia the loai']
     },
 
-    // =================================================================
-    // [v3.3.0 - THÊM MỚI] SPECIAL DETECTOR
-    // =================================================================
-    /**
-     * Nhận diện câu hỏi chuyên môn đặc biệt cần xử lý riêng.
-     *
-     * Đây là logic trước đây nằm hardcode trong input-ai.js. Nay chuyển
-     * về từng Agent tự khai báo — input-ai.js không còn hardcode.
-     *
-     * LOGIC (kế thừa từ input-ai.js v7.0.0):
-     * - Nếu câu chứa 'the', 'loai', 'the', 'tho' → intent 'define-genre'.
-     *
-     * QUAN TRỌNG — NHƯỜNG QUYỀN CHO POETICS:
-     * - Trong Registry, Literature đứng TRƯỚC Poetics. Nếu câu hỏi
-     *   chứa cả từ khóa Poetics lẫn từ khóa thể loại (VD: "ý nghĩa
-     *   của thể loại"), thứ tự cũ ưu tiên `explain-symbol` (Poetics).
-     * - Vì vậy, Literature PHẢI return null khi thấy bất kỳ từ khóa
-     *   Poetics nào, để nhường cho Poetics xử lý ở vòng lặp tiếp theo.
-     * - Nếu không nhường → đảo ngược hành vi cũ, gây sai intent.
-     *
-     * @param {string} text - Câu đã chuẩn hóa (lowercase, không dấu).
-     * @returns {string|null} - Intent hoặc null.
-     */
     specialDetector: (text) => {
-        // Defensive: text phải là string
         if (!text || typeof text !== 'string') return null;
 
         const words = new Set(text.split(' '));
         const hasAny = (arr) => arr.some(w => words.has(w));
 
-        // ---- BƯỚC 1: Nhường Poetics nếu có từ khóa của họ ----
-        // Danh sách từ khóa Poetics (explain-symbol + explain-allusion + define-term)
         const poeticsKeywords = [
-            // explain-symbol
             'bieu', 'tuong', 'hinh', 'anh', 'y', 'nghia',
-            // explain-allusion
             'dien', 'tich', 'co', 'nguon', 'goc',
-            // define-term
             'dinh', 'nghia', 'khai', 'niem', 'thuat', 'ngu'
         ];
         if (hasAny(poeticsKeywords)) {
-            return null; // Nhường cho Poetics
+            return null;
         }
 
-        // ---- BƯỚC 2: Match define-genre ----
         if (hasAny(['the', 'loai', 'the', 'tho'])) {
             return 'define-genre';
         }
