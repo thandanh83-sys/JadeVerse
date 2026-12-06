@@ -1342,3 +1342,39 @@ Code commits:
 - Pages build and deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604617759
 
 Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 34 — Chạy song song ba Agent trong pipeline đa chiều (2026-12-06)
+
+Code commit:
+- `8d455c9b095b2dc13cb6fa52470a7d0f8082dc8e`
+
+### Vấn đề
+
+- `runMultiPerspectivePipeline()` ghi chú rằng ba Agent chạy song song, nhưng thực tế có ba câu lệnh `await` tuần tự.
+- Thời gian chờ bị cộng dồn và mỗi Agent chỉ bắt đầu sau khi Agent trước hoàn tất.
+
+### Thay đổi
+
+- `js/ai/master.js`:
+  - Thay ba nhánh `try/catch` tuần tự bằng một `Promise.all([...])`.
+  - Khởi chạy cùng lúc `AnalysisAgent.analyze(work)`, `KhucTanThuongAgent.analyze(fullText, work.title)` và `GoiMoAgent.analyze(fullText, work.title)`.
+  - Mỗi Promise có `.catch()` riêng, giữ nguyên thông báo fallback riêng của từng Agent; lỗi một Agent không làm mất kết quả hai Agent còn lại.
+  - Giữ nguyên các comment hiện có theo yêu cầu.
+- `tests/master-agent-dispatch.test.mjs`:
+  - Thêm test dùng deferred promises để xác nhận cả ba Agent đã được gọi trước khi bất kỳ Agent nào được giải phóng.
+  - Ép AnalysisAgent reject và xác nhận fallback của Analysis vẫn được ghép cùng kết quả từ Khúc Tán Thưởng và Lời Gợi Mở.
+  - Test nằm trong suite MasterAI dispatch đã được nối vào CI từ Batch 33.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604850050
+  - JavaScript syntax: success.
+  - MasterAI registered-agent dispatch regression tests (bao gồm test concurrency mới): success.
+  - OutputAI regression tests, relative import, Python compile, native CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604850038
+- Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604849993
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604850159
+- Pages build and deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604848942
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
