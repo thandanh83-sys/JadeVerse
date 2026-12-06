@@ -1208,3 +1208,40 @@ Code checkpoint: `6af774c1f8a821ce114541c226cb1d154acf6b5e`
 - Deploy to GitHub Pages: success.
 - All changes were committed directly to `main`; no branch or pull request was created.
 
+## Batch 31 — Tách hủy generation theo context RAG/Bói Thơ (2026-12-06)
+
+Code checkpoint:
+- `b7f7371939d95a67b1de7edd412977ab46fb42fd`
+
+### Vấn đề
+
+- `MocAI` dùng một `_currentGenId` toàn cục để lọc token.
+- Worker cũ đặt `shouldAbort = true` khi nhận bất kỳ generation mới nào trong lúc đang chạy.
+- Vì vậy yêu cầu RAG và Bói Thơ dùng chung Worker có thể hủy lẫn nhau; phần văn bản đang stream có nguy cơ bị dừng giữa chừng.
+
+### Thay đổi
+
+- `js/runtime/llm-client.js`:
+  - Thêm tham số `context` cho `generate(instruction, onToken, context)`.
+  - Duy trì Latest Wins riêng theo từng context.
+  - Xếp hàng generation giữa các context khác nhau; không hủy yêu cầu đang chạy chỉ vì một tính năng khác gửi yêu cầu mới.
+  - Hủy các generation cùng context cũ và lọc token đã lỗi thời.
+- `js/runtime/llm.worker.js`:
+  - Nhận thông điệp `cancel` có cả `genId` và `context`.
+  - Chỉ đặt cờ hủy khi cả hai giá trị khớp generation hiện hành.
+  - Không tự hủy generation đang chạy khi nhận một yêu cầu generate khác; phát `MOC_BUSY` nếu client gửi chồng lệnh ngoài hàng đợi.
+- `js/runtime/rag-engine.js`: lời gọi đã truyền context `rag`; giữ nguyên vì trước đây tham số thứ ba chưa được client sử dụng.
+- `js/main.js`: lời gọi tạo lời khuyên/Bói Thơ truyền context `fate`.
+- `sw.js` và đăng ký Service Worker trong `js/main.js`: đồng bộ cache version/query lên `1.3.8` để làm mới runtime đã cache.
+
+### Kiểm tra
+
+- Đã đọc lại các file sau commit và xác nhận RAG truyền `rag`, Bói Thơ truyền `fate`.
+- Validate Văn Hiến native runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603340860
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603365070
+- Auto Update Manifests: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603340900
+- Deploy to GitHub Pages: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603340842
+- Pages build and deployment: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603339856
+- CI workflow xác nhận cú pháp/import JavaScript, Python compile/CLI và capability catalog. Repository hiện không có thư mục `tests/`, nên không có kiểm thử hồi quy Node.js riêng được chạy cho lịch xếp hàng.
+
+Không tạo branch hoặc Pull Request. Thay đổi code đã commit trực tiếp lên `main`.
