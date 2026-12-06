@@ -33,7 +33,8 @@ export class RagEngine {
             'find-authors-by-era',
             'get-historical-context',
             'translate-work',
-            'get-character-info'
+            'get-character-info',
+            'fortune'
         ]);
         // Factoid and deep-query requests already have dedicated Agent handlers
         // or a multi-agent pipeline in MasterAI. Do not make them depend on Mộc.
