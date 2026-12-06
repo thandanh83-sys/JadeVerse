@@ -185,8 +185,8 @@ export const LiteraryEngine = {
         if (typeof rawText !== 'string' || !rawText.trim()) {
             return { meter: 'unknown', name: 'Chưa xác định', description: 'Chưa có đủ câu chữ để định hình thể thơ.' };
         }
-        const counts = rawText.split('\\n').map(line => line.trim())
-            .filter(Boolean).map(line => (line.match(/[\\p{L}\\p{N}]+/gu) || []).length)
+        const counts = rawText.split('\n').map(line => line.trim())
+            .filter(Boolean).map(line => (line.match(/[\p{L}\p{N}]+/gu) || []).length)
             .filter(count => count > 0);
         if (counts.length < 2) {
             return { meter: 'unknown', name: 'Chưa xác định', description: 'Cần ít nhất hai dòng để khảo sát số tiếng.' };
@@ -217,11 +217,11 @@ export const LiteraryEngine = {
         if (typeof line !== 'string' || !line.trim()) {
             return { pattern: '', compliesClassicRule: false, explanation: 'Chưa có câu chữ.' };
         }
-        const words = line.match(/[\\p{L}\\p{N}]+/gu) || [];
+        const words = line.match(/[\p{L}\p{N}]+/gu) || [];
         if (words.length < 6) return { pattern: '', compliesClassicRule: false, explanation: 'Câu có ít hơn sáu tiếng; không đủ vị trí để khảo sát.' };
         const getTone = word => {
             const nfd = word.normalize('NFD');
-            return (nfd.includes('\\u0301') || nfd.includes('\\u0309') || nfd.includes('\\u0303') || nfd.includes('\\u0323')) ? 'T' : 'B';
+            return (nfd.includes('\u0301') || nfd.includes('\u0309') || nfd.includes('\u0303') || nfd.includes('\u0323')) ? 'T' : 'B';
         };
         const second = getTone(words[1]), fourth = getTone(words[3]), sixth = getTone(words[5]);
         const pattern = second + '-' + fourth + '-' + sixth;
