@@ -1,0 +1,26 @@
+{
+  "id": "qua-deo-ngang",
+  "title": "Qua Đèo Ngang",
+  "author": "Bà Huyện Thanh Quan",
+  "desc": "Bức tranh thiên nhiên và tâm trạng hoài cổ, cô đơn.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Đường luật"
+  ],
+  "era": "TK 19",
+  "script": "Chữ Nôm",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Bài thơ được sáng tác khi Bà Huyện Thanh Quan trên đường từ quê nhà (Hà Nội) vào kinh đô Huế nhận chức. Dừng chân tại Đèo Ngang, trước cảnh núi non hùng vĩ và hoang vắng, tác giả đã bộc lộ những cảm xúc sâu lắng của mình.</p><h4>II. Giá trị nội dung</h4><p><b>1. Cảnh Đèo Ngang:</b> Bức tranh thiên nhiên hoang sơ, vắng vẻ nhưng hùng vĩ, tráng lệ ('Cỏ cây chen đá, lá chen hoa'). Sự sống thưa thớt, ít ỏi càng làm nổi bật không gian rộng lớn, tĩnh mịch.</p><p><b>2. Tâm trạng thi nhân:</b> Giữa không gian bao la, tác giả cảm thấy vô cùng cô đơn, nhỏ bé ('Một mảnh tình riêng, ta với ta'). Đó còn là nỗi niềm hoài cổ, nhớ tiếc một thời quá khứ huy hoàng đã qua của đất nước.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ thất ngôn bát cú Đường luật. Nghệ thuật đối rất chỉnh (đối giữa cảnh và tình, giữa âm thanh và hình ảnh). Sử dụng từ láy gợi cảm (lom khom, lác đác). Bút pháp tả cảnh ngụ tình sắc sảo, tinh tế.</p>",
+  "cam_xuc": [
+    "cô đơn",
+    "hoài niệm"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "nông thôn",
+    "tôn giáo"
+  ],
+  "sourceReferences": [
+    "https://vi.wikisource.org/wiki/Qua_%C4%91%C3%A8o_Ngang_%28B%C3%A0_Huy%E1%BB%87n_Thanh_Quan%29",
+    "https://vi.wikisource.org/wiki/Trang%3AQuoc_van_trich_diem_1930.pdf/36"
+  ]
+}

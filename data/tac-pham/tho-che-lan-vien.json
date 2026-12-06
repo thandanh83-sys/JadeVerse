@@ -1,0 +1,32 @@
+{
+  "id": "tho-che-lan-vien",
+  "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
+  "author": "Chế Lan Viên",
+  "desc": "Mục tuyển chọn các sáng tác của Chế Lan Viên qua nhiều giai đoạn; không mặc nhiên là nhan đề của một ấn bản duy nhất.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ hiện đại"
+  ],
+  "era": "1960-1990",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Phạm vi</h4><p>Đây là mục tuyển chọn thơ Chế Lan Viên theo tác giả, không phải thông tin thư mục của một tập thơ cụ thể. Khi bổ sung từng bài, cần ghi rõ nhan đề, tập thơ gốc, năm xuất bản và bản văn được sử dụng.</p><h4>II. Các chặng sáng tác</h4><p>Trước Cách mạng tháng Tám, tập <i>Điêu tàn</i> (in cuối năm 1937) tạo dấu ấn với thế giới hình ảnh đổ nát, bí ẩn và cảm thức lịch sử Chiêm Thành. Sau Cách mạng, thơ Chế Lan Viên chuyển mạnh sang những vấn đề của đất nước, nhân dân, chiến tranh, xây dựng và trách nhiệm của người nghệ sĩ. Ở các giai đoạn sau, chất suy tưởng và tự vấn ngày càng rõ, cho thấy sự vận động phức tạp trong tư duy thơ.</p><h4>III. Đặc điểm nghệ thuật</h4><p>Thơ Chế Lan Viên nổi bật ở khả năng liên tưởng, hệ thống hình ảnh giàu tính biểu tượng và cách triển khai ý tưởng qua những câu thơ mang tính suy luận. Giọng thơ thay đổi theo từng giai đoạn, có khi huyền ảo, có khi chính luận, có khi trầm tư và tự vấn; không nên quy toàn bộ sáng tác của ông vào một phong cách duy nhất.</p><h4>IV. Cách sử dụng mục dữ liệu</h4><p>Đây là hồ sơ tổng quan theo tác giả. Muốn phân tích chính xác một bài thơ hoặc một tập thơ, cần mở hồ sơ tác phẩm riêng và đối chiếu ấn bản tương ứng.</p>",
+  "cam_xuc": [
+    "bi tráng",
+    "triết lý",
+    "hào hùng",
+    "nhiệt huyết"
+  ],
+  "tags": [
+    "thơ Việt Nam hiện đại",
+    "thơ suy tưởng",
+    "biểu tượng",
+    "Điêu tàn",
+    "văn học cách mạng"
+  ],
+  "recordType": "collection",
+  "sourceReferences": [
+    "https://tracuuthuvien.angiang.gov.vn/Item/ItemDetail/108058",
+    "https://opac.hnue.edu.vn/Results.aspx?f=tacgia&v=Ch%E1%BA%BF+Lan+Vi%C3%AAn",
+    "https://dev.tailieu.vn/doc/ve-tap-tho-dieu-tan-cua-che-lan-vien-500788.html"
+  ]
+}

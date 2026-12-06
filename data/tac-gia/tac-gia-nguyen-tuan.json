@@ -1,0 +1,54 @@
+{
+  "id": "tac-gia-nguyen-tuan",
+  "title": "Chân Dung Tác Giả: Nguyễn Tuân",
+  "content": "<h4>I. Tiểu sử</h4><p>Nguyễn Tuân (1910-1987), quê ở Hà Nội. Ông là nhà văn nổi tiếng với phong cách độc đáo, tài hoa và uyên bác. Trước cách mạng, ông nổi tiếng với tập truyện \"Vang bóng một thời\".</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Vang bóng một thời</i>, <i>Người lái đò Sông Đà</i>, <i>Tùy bút kháng chiến</i>, <i>Cô Tô</i>, <i>Chữ người tử tù</i>.</p><h4>III. Phong cách</h4><p>Ngòi bút tài hoa, luôn khám phá con người ở phương diện tài năng và nghệ sĩ. Ngôn ngữ phong phú, giàu chất tạo hình. Ông là bậc thầy của thể loại tùy bút.</p><h4>IV. Vị trí</h4><p>Nhà văn lớn của văn học hiện đại Việt Nam, người đã đưa thể loại tùy bút lên tầm cao mới.</p>",
+  "nationality": "Việt Nam",
+  "style": [
+    "ngòi bút tài hoa",
+    "luôn khám phá con người ở phương diện tài năng và nghệ sĩ",
+    "ngôn ngữ phong phú",
+    "giàu chất tạo hình",
+    "ông là bậc thầy của thể loại tùy bút"
+  ],
+  "tags": [
+    "gia đình",
+    "chiến tranh",
+    "thiên nhiên",
+    "cách mạng",
+    "nông thôn"
+  ],
+  "works": [
+    {
+      "id": "co-to",
+      "title": "Cô Tô",
+      "type": "Ký / Tùy bút",
+      "recordStatus": "catalogued"
+    },
+    {
+      "id": "nguoi-lai-do-song-da",
+      "title": "Người Lái Đò Sông Đà",
+      "type": "Tùy bút",
+      "recordStatus": "catalogued"
+    },
+    {
+      "id": "chu-nguoi-tu-tu",
+      "title": "Chữ Người Tử Tù",
+      "type": "Truyện ngắn",
+      "recordStatus": "catalogued"
+    },
+    {
+      "title": "Vang bóng một thời",
+      "type": "Tập truyện",
+      "recordStatus": "profile-only"
+    },
+    {
+      "title": "Tùy bút kháng chiến",
+      "type": "Tập tùy bút",
+      "recordStatus": "profile-only"
+    }
+  ],
+  "era": "THẾ KỶ XX",
+  "sourceReferences": [
+    "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-tuan-1910-1987/"
+  ]
+}

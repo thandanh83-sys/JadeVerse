@@ -1,0 +1,445 @@
+{
+  "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
+  "nodeId": "node-ky-tai",
+  "label": "Máy Con — Kỳ Tài",
+  "description": "Chuyên trách 82 hồ sơ tác giả, liên kết với các tác phẩm và nguồn tham khảo đã ghi nhận. Các trường tiểu sử, thời đại và phong cách còn thiếu được giữ rõ là chưa xác định, không tự suy diễn.",
+  "parent": "mother-00",
+  "version": "1.0.1",
+  "schemaVersion": 1,
+  "createdAt": "2026-11-21T00:00:00Z",
+  "lastUpdate": "2026-12-05",
+  "endpoint": "../data-tac-gia.json",
+  "endpointType": "json-array",
+  "encoding": "utf-8",
+  "capabilities": [
+    "author-profile",
+    "biography",
+    "search",
+    "route",
+    "deep-navigation",
+    "related-authors",
+    "by-era",
+    "by-nationality"
+  ],
+  "recordCount": 82,
+  "recordSchema": {
+    "fields": [
+      "id",
+      "title",
+      "era",
+      "nationality",
+      "style",
+      "tags",
+      "sourceReferences"
+    ],
+    "required": [
+      "id",
+      "title",
+      "nationality"
+    ],
+    "idPattern": "^tac-gia-[a-z0-9-]+$",
+    "titlePattern": "^Chân Dung Tác Giả: "
+  },
+  "detailEndpoint": {
+    "basePath": "../tac-gia/",
+    "urlTemplate": "../tac-gia/{id}.json",
+    "contentField": "content"
+  },
+  "samples": [
+    {
+      "id": "tac-gia-nguyen-du",
+      "title": "Chân Dung Tác Giả: Nguyễn Du",
+      "era": "TK 18-19",
+      "nationality": "Việt Nam"
+    },
+    {
+      "id": "tac-gia-ho-xuan-huong",
+      "title": "Chân Dung Tác Giả: Hồ Xuân Hương",
+      "era": "TK 18-19",
+      "nationality": "Việt Nam"
+    },
+    {
+      "id": "tac-gia-nam-cao",
+      "title": "Chân Dung Tác Giả: Nam Cao",
+      "era": "TK 20",
+      "nationality": "Việt Nam"
+    },
+    {
+      "id": "tac-gia-william-shakespeare",
+      "title": "Chân Dung Tác Giả: William Shakespeare",
+      "era": "TK 16-17",
+      "nationality": "Anh"
+    },
+    {
+      "id": "tac-gia-nguyen-cong-hoan",
+      "title": "Chân Dung Tác Giả: Nguyễn Công Hoan",
+      "era": "THẾ KỶ XX",
+      "nationality": "Việt Nam"
+    },
+    {
+      "id": "tac-gia-thoi-hieu",
+      "title": "Chân Dung Tác Giả: Thôi Hiệu",
+      "era": "THẾ KỶ VIII (704?–754)",
+      "nationality": "Trung Quốc"
+    }
+  ],
+  "eraGroups": [
+    {
+      "era": "CHIẾN QUỐC (THẾ KỶ IV–III TCN)",
+      "count": 1
+    },
+    {
+      "era": "CUỐI NGUYÊN – ĐẦU MINH (THẾ KỶ XIV; NIÊN ĐẠI TIỂU SỬ CÒN TRANH LUẬN)",
+      "count": 1
+    },
+    {
+      "era": "Cuối thế kỷ XVIII – đầu thế kỷ XIX",
+      "count": 1
+    },
+    {
+      "era": "CUỐI THẾ KỶ XVIII – ĐẦU THẾ KỶ XIX (TIỂU SỬ CÒN KHOẢNG TRỐNG)",
+      "count": 1
+    },
+    {
+      "era": "HY LẠP CỔ ĐẠI (NIÊN ĐẠI HOMER CHƯA XÁC ĐỊNH; THƯỜNG ƯỚC ĐOÁN THẾ KỶ VIII–VII TCN)",
+      "count": 1
+    },
+    {
+      "era": "HY LẠP CỔ ĐẠI (NIÊN ĐẠI TRUYỀN THỐNG; TIỂU SỬ CHƯA XÁC ĐỊNH)",
+      "count": 1
+    },
+    {
+      "era": "Không áp dụng – mục từ tập thể",
+      "count": 1
+    },
+    {
+      "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)",
+      "count": 1
+    },
+    {
+      "era": "NHÀ LÊ",
+      "count": 1
+    },
+    {
+      "era": "NHÀ LÝ",
+      "count": 2
+    },
+    {
+      "era": "NHÀ MINH (THẾ KỶ XVI; NIÊN ĐẠI TIỂU SỬ VÀ TÁC QUYỀN CÒN TRANH LUẬN)",
+      "count": 1
+    },
+    {
+      "era": "NHÀ NGUYỄN",
+      "count": 1
+    },
+    {
+      "era": "NHÀ THANH (THẾ KỶ XVIII)",
+      "count": 1
+    },
+    {
+      "era": "NHÀ TỐNG (THẾ KỶ XI)",
+      "count": 1
+    },
+    {
+      "era": "NHÀ TRẦN",
+      "count": 1
+    },
+    {
+      "era": "TÂY HÁN (THẾ KỶ II TCN)",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ VIII",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ VIII (704?–754)",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XIII–XIV (TRUNG ĐẠI MUỘN)",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XIV–XV",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XIX",
+      "count": 6
+    },
+    {
+      "era": "THẾ KỶ XIX – ĐẦU THẾ KỶ XX",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XIX (ĐẾ QUỐC NGA)",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XIX–XX",
+      "count": 4
+    },
+    {
+      "era": "THẾ KỶ XVI",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XVI–XVII",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XVII",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XVIII",
+      "count": 2
+    },
+    {
+      "era": "THẾ KỶ XVIII–XIX",
+      "count": 2
+    },
+    {
+      "era": "THẾ KỶ XX",
+      "count": 26
+    },
+    {
+      "era": "THẾ KỶ XX (1892–1976)",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XX (1893 hoặc 1894–1954; nguồn ghi khác nhau)",
+      "count": 1
+    },
+    {
+      "era": "THẾ KỶ XX–XXI",
+      "count": 12
+    },
+    {
+      "era": "TRUYỀN THỐNG GẮN VỚI THẾ KỶ VI TCN; VĂN BẢN HÌNH THÀNH QUA NHIỀU GIAI ĐOẠN",
+      "count": 1
+    },
+    {
+      "era": "XUÂN THU (THẾ KỶ VI–V TCN)",
+      "count": 1
+    }
+  ],
+  "nationalityGroups": [
+    {
+      "nationality": "Anh",
+      "count": 1
+    },
+    {
+      "nationality": "Áo-Hung (Bohemia, nay thuộc Cộng hòa Séc)",
+      "count": 1
+    },
+    {
+      "nationality": "Ấn Độ",
+      "count": 1
+    },
+    {
+      "nationality": "Colombia",
+      "count": 1
+    },
+    {
+      "nationality": "Đan Mạch",
+      "count": 1
+    },
+    {
+      "nationality": "Đức",
+      "count": 2
+    },
+    {
+      "nationality": "Hy Lạp",
+      "count": 2
+    },
+    {
+      "nationality": "Mỹ",
+      "count": 1
+    },
+    {
+      "nationality": "Nga",
+      "count": 4
+    },
+    {
+      "nationality": "Nhật Bản",
+      "count": 1
+    },
+    {
+      "nationality": "Nhiều quốc gia",
+      "count": 1
+    },
+    {
+      "nationality": "Pháp",
+      "count": 3
+    },
+    {
+      "nationality": "Pháp (sinh tại Algérie thuộc Pháp)",
+      "count": 1
+    },
+    {
+      "nationality": "Trung Quốc",
+      "count": 11
+    },
+    {
+      "nationality": "Việt Nam",
+      "count": 50
+    },
+    {
+      "nationality": "Ý",
+      "count": 1
+    }
+  ],
+  "recentAdditions": [
+    "tac-gia-dang-tran-con",
+    "tac-gia-tan-da",
+    "tac-gia-hans-christian-andersen",
+    "tac-gia-anh-em-grimm",
+    "tac-gia-hoai-nam-tu",
+    "tac-gia-antoine-de-saint-exupery",
+    "tac-gia-nhieu-tac-gia"
+  ],
+  "cacheConfig": {
+    "ttl": 600000,
+    "staleWhileRevalidate": true,
+    "persist": true
+  },
+  "fallbackTo": "mother-00",
+  "fallbackStrategy": "local-app-data",
+  "health": {
+    "endpointCheck": "../data-tac-gia.json",
+    "expectedMinSize": 5000,
+    "checkDetailFiles": false
+  },
+  "metadata": {
+    "language": "vi",
+    "totalDetailFiles": 82,
+    "detailFilesDirectory": "../tac-gia/",
+    "avgContentSize": 3500,
+    "lastMaintenanceCheck": "2026-12-05",
+    "sourceCoverage": 4
+  },
+  "tagGroups": [
+    {
+      "tag": "văn học Việt Nam",
+      "count": 25
+    },
+    {
+      "tag": "triết học",
+      "count": 13
+    },
+    {
+      "tag": "truyện ngắn",
+      "count": 9
+    },
+    {
+      "tag": "thiên nhiên",
+      "count": 8
+    },
+    {
+      "tag": "đạo đức",
+      "count": 7
+    },
+    {
+      "tag": "quê hương",
+      "count": 7
+    },
+    {
+      "tag": "tiểu thuyết",
+      "count": 7
+    },
+    {
+      "tag": "kịch",
+      "count": 6
+    },
+    {
+      "tag": "tâm lý",
+      "count": 6
+    },
+    {
+      "tag": "văn học dân gian",
+      "count": 6
+    },
+    {
+      "tag": "văn học Trung Quốc",
+      "count": 6
+    },
+    {
+      "tag": "chiến tranh",
+      "count": 5
+    },
+    {
+      "tag": "gia đình",
+      "count": 5
+    },
+    {
+      "tag": "văn hóa",
+      "count": 5
+    },
+    {
+      "tag": "văn học trung đại",
+      "count": 5
+    },
+    {
+      "tag": "hiện thực",
+      "count": 4
+    },
+    {
+      "tag": "lịch sử Việt Nam",
+      "count": 4
+    },
+    {
+      "tag": "người lính",
+      "count": 4
+    },
+    {
+      "tag": "phụ nữ",
+      "count": 4
+    },
+    {
+      "tag": "thơ Nôm",
+      "count": 4
+    },
+    {
+      "tag": "trào phúng",
+      "count": 4
+    },
+    {
+      "tag": "tự do",
+      "count": 4
+    },
+    {
+      "tag": "văn học Nga",
+      "count": 4
+    },
+    {
+      "tag": "văn học Pháp",
+      "count": 4
+    },
+    {
+      "tag": "biểu tượng",
+      "count": 3
+    },
+    {
+      "tag": "lãng mạn",
+      "count": 3
+    },
+    {
+      "tag": "sử thi",
+      "count": 3
+    },
+    {
+      "tag": "thơ Đường",
+      "count": 3
+    },
+    {
+      "tag": "thơ lãng mạn",
+      "count": 3
+    },
+    {
+      "tag": "Thơ Mới",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+/**
+ * ==========================================================
+ * NGỌC THANH - VARIABLES CSS (css/variables.css)
+ * Vị trí: css/variables.css
+ * Version: 2.1.0 (Ngọc Thanh Core Theme - Solid Fix)
+ * ==========================================================
+ * CHỨC NĂNG:
+ * Chứa toàn bộ biến số thiết kế (Design Tokens).
+ * Đây là "nguồn chân lý duy nhất" (Single Source of Truth) cho
+ * màu sắc, font chữ, kích thước và hiệu ứng chuyển động.
+ * ==========================================================
+ */
+
+:root {
+    /* =================================================================
+       1. BẢNG MÀU NGỌC THANH CHỦ ĐẠO (EMERALD PALETTE)
+       ================================================================= */
+    /* Nền & Chữ cơ bản */
+    --bg-base: #f7fcf9;           /* Trắng phớt ngọc nhẹ (Nền chính) */
+    --text-main: #112a20;         /* Xanh rêu đen (Chữ chính - Độ tương phản cao) */
+    --text-muted: #4a6b5d;        /* Xanh rêu xám (Chữ phụ, mô tả) */
+    --ink-soft: #1b3b2f;          /* Xanh mực thẫm (Dùng cho block cần nhấn mạnh) */
+    
+    /* Điểm nhấn (Ngọc Thanh - Xanh Ngọc Bích) */
+    --accent: #2e8b57;            /* Xanh Ngọc Thanh (Nút, viền, icon) */
+    --accent-hover: #1e6640;      /* Ngọc Thanh đậm (Hover, Active) */
+    --accent-text: #1a5232;       /* Ngọc Thanh trầm (Chữ nhấn mạnh) */
+    
+    /* Điểm nhấn vàng (Dành cho Tác giả, Hỏi Đạo) */
+    --accent-gold: #c9a96e;       /* Vàng cát (Viền, điểm nhấn) */
+    --gold-soft: #e8dcc4;         /* Vàng nhạt (Nền block) */
+    --gold-deep: #a88b52;         /* Vàng đậm (Hover, Text) */
+    
+    /* Nền & Viền của các khối */
+    --card-bg: rgba(255, 255, 255, 0.95); /* Nền thẻ (Dùng cho Navbar, Card) */
+    --card-bg-solid: #ffffff;     /* Nền trắng đục hoàn toàn (Dùng cho khối AI) */
+    --veil: rgba(247, 252, 249, 0.88);    /* Lớp mờ cho Modal/Backdrop */
+    --border-color: rgba(46, 139, 87, 0.25); /* Viền xanh ngọc */
+    --line-hairline: 1px solid rgba(46, 139, 87, 0.15); /* Viền siêu mảnh */
+    
+    /* Trạng thái (Dùng cho Network, Lỗi, Cảnh báo) */
+    --color-success: #10b981;     /* Xanh lá tươi */
+    --color-error: #c0392b;       /* Đỏ đô thanh lịch */
+    --color-warning: #d4a373;     /* Cam đất */
+
+    /* Đổ bóng (Box Shadow) */
+    --shadow: 0 10px 30px rgba(26, 82, 50, 0.08);       
+    --shadow-heavy: 0 20px 50px rgba(0, 0, 0, 0.15);       
+    --shadow-glow: 0 0 15px rgba(46, 139, 87, 0.3);      
+    --shadow-solid: 0 8px 25px rgba(26, 82, 50, 0.12); /* Bóng đổ đậm hơn cho khối trắng đục */
+
+    /* =================================================================
+       2. HỆ THỐNG FONT CHỮ (TYPOGRAPHY)
+       ================================================================= */
+    /* Font viết tay (Alex Brush) - Tiêu đề lớn, Lời bình */
+    --font-calligraphy: 'Alex Brush', cursive;          
+    
+    /* Font chân phương (Times New Roman) - Nội dung đọc */
+    --font-body: 'Times New Roman', Times, serif;       
+    
+    /* Fallback cho title */
+    --font-title: var(--font-calligraphy); 
+    
+    /* Kích thước chữ mặc định */
+    --read-font-size: 1.15rem;    
+    --small-font-size: 0.85rem;
+
+    /* =================================================================
+       3. KÍCH THƯỚC & BO GÓC (SIZES & RADIUS)
+       ================================================================= */
+    --radius-pill: 50px;          /* Bo tròn hoàn toàn */
+    --radius-card: 24px;          /* Bo góc thẻ */
+    --radius-sm: 8px;             /* Bo góc nhỏ (Nút, tag) */
+    --radius-xs: 4px;             /* Bo góc siêu nhỏ */
+
+    /* =================================================================
+       4. HIỆU ỨNG CHUYỂN ĐỘNG (EASING & TRANSITIONS)
+       ================================================================= */
+    /* Hiệu ứng mượt mà như dải lụa */
+    --ease-silk: cubic-bezier(0.25, 0.8, 0.25, 1);
+    /* Hiệu ứng sắc bén, dứt khoát */
+    --ease-silk-sharp: cubic-bezier(0.76, 0, 0.24, 1);
+    
+    /* Thời gian chuyển động */
+    --transition-fast: 0.2s var(--ease-silk);
+    --transition-base: 0.3s var(--ease-silk);
+    --transition-slow: 0.5s var(--ease-silk);
+}

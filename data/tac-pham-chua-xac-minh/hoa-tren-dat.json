@@ -1,0 +1,24 @@
+{
+  "id": "hoa-tren-dat",
+  "title": "Hoa Trên Đất",
+  "author": "Tô Hoài",
+  "desc": "Câu chuyện về sự đổi thay của miền núi sau cách mạng.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện ngắn"
+  ],
+  "era": "1950",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Tô Hoài là nhà văn có duyên nợ đặc biệt với miền núi Tây Bắc. \"Hoa trên đất\" là một truyện ngắn phản ánh cuộc sống và sự đổi thay của đồng bào miền núi dưới sự lãnh đạo của Đảng và Bác Hồ.</p><h4>II. Giá trị nội dung</h4><p>Tác phẩm khắc họa vẻ đẹp của thiên nhiên và con người Tây Bắc. Những con người nơi đây, từ những người nông dân nghèo khổ, bị áp bức, đã đứng lên đấu tranh làm chủ cuộc đời mình. Họ như những bông hoa nở trên mảnh đất khô cằn, vươn lên mạnh mẽ với sức sống mãnh liệt. Tác phẩm ca ngợi sự đổi thay tích cực của miền núi, sự gắn kết giữa miền ngược và miền xuôi.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngòi bút miêu tả thiên nhiên tinh tế, đậm chất thơ. Ngôn ngữ kể chuyện giàu hình ảnh, gần gũi với đời sống sinh hoạt của đồng bào dân tộc thiểu số. Tác phẩm thể hiện tấm lòng yêu thương, trân trọng con người và vùng đất Tây Bắc của nhà văn.</p>",
+  "cam_xuc": [
+    "trữ tình"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "nông thôn",
+    "gia đình"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa có nguồn xuất bản hoặc mục lục thư viện chứng minh nhan đề này thuộc Tô Hoài; mô tả hiện tại chung chung và không kèm văn bản."
+}

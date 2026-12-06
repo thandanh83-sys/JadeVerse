@@ -1,0 +1,23 @@
+{
+  "id": "tac-gia-ernest-hemingway",
+  "title": "Chân Dung Tác Giả: Ernest Hemingway",
+  "content": "<h4>I. Tiểu sử</h4><p>Ernest Hemingway (1899-1961) là nhà văn người Mỹ, đoạt giải Nobel Văn học năm 1954. Ông là một phần của thế hệ \"Lost Generation\" (Thế hệ mất mát) sau Thế chiến thứ nhất. Cuộc đời ông gắn liền với những chuyến phiêu lưu, chiến tranh và săn bắn.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Ông già và biển cả</i>, <i>Giã từ vũ khí</i>, <i>Chuông nguyện hồn ai</i>, <i>Mặt trời vẫn mọc</i>.</p><h4>III. Phong cách</h4><p>Văn phong của ông nổi tiếng với \"Nguyên lý tảng băng trôi\" (Iceberg Theory): Ngôn từ ngắn gọn, giản dị, khách quan, nhưng ẩn sâu bên dưới là những tầng ý nghĩa sâu sắc. Ông ca ngợi lòng dũng cảm, ý chí kiên cường của con người trước nghịch cảnh.</p><h4>IV. Vị trí</h4><p>Nhà văn vĩ đại của văn học Mỹ thế kỷ XX, người đặt nền móng cho phong cách viết hiện đại, tối giản.</p>",
+  "era": "THẾ KỶ XX",
+  "nationality": "Mỹ",
+  "style": [
+    "văn phong của ông nổi tiếng với \"nguyên lý tảng băng trôi\" (iceberg theory): ngôn từ ngắn gọn",
+    "giản dị",
+    "khách quan",
+    "nhưng ẩn sâu bên dưới là những tầng ý nghĩa sâu sắc",
+    "ông ca ngợi lòng dũng cảm"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "chiến tranh",
+    "gia đình"
+  ],
+  "sourceReferences": [
+    "https://www.nobelprize.org/prizes/literature/1954/hemingway/biographical/",
+    "https://poets.org/poet/ernest-hemingway"
+  ]
+}

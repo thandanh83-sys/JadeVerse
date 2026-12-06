@@ -1,0 +1,26 @@
+{
+  "id": "cay-lua-con-dao",
+  "title": "Cây Lúa Còn Dao",
+  "author": "Nguyễn Bính",
+  "desc": "Sự gắn bó giữa con người và đồng quê Việt Nam.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Mới"
+  ],
+  "era": "1940",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>\"Cây lúa còn dao\" (có thể là một dị bản hoặc tên gọi khác của một tác phẩm thơ của Nguyễn Bính viết về cây lúa và người nông dân). Nguyễn Bính luôn dành tình cảm đặc biệt cho cây lúa, mùa màng và những người nông dân chân lấm tay bùn.</p><h4>II. Giá trị nội dung</h4><p>Tác phẩm ca ngợi vẻ đẹp của cây lúa - biểu tượng của nền văn minh lúa nước Việt Nam. Qua hình ảnh cây lúa, tác giả thể hiện sự gắn bó máu thịt giữa con người và đồng ruộng, quê hương. Đồng thời, bài thơ cũng thể hiện niềm tự hào và tình yêu tha thiết đối với những giá trị truyền thống tốt đẹp của dân tộc.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ thơ bình dị, chân chất. Hình ảnh thơ gần gũi với đời sống nông nghiệp. Giọng điệu thơ vừa trữ tình, vừa mang đậm chất dân ca, tạo nên âm hưởng đồng quê sâu lắng.</p>",
+  "cam_xuc": [
+    "bi tráng",
+    "trữ tình"
+  ],
+  "tags": [
+    "tình yêu",
+    "nông thôn",
+    "văn hóa",
+    "gia đình"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Hồ sơ tự ghi rằng tên có thể là dị bản hoặc tên gọi khác nhưng không xác định được văn bản, tuyển tập hay nguồn thư mục. Không đủ căn cứ để hiển thị như tác phẩm đã xác minh."
+}

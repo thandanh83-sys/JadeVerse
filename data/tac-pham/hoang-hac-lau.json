@@ -1,0 +1,25 @@
+{
+  "id": "hoang-hac-lau",
+  "title": "Hoàng Hạc Lâu",
+  "author": "Thôi Hiệu",
+  "content": "<h4>I. Thông tin chung</h4><ul><li><b>Thể loại:</b> Thơ Đường luật (Thất ngôn bát cú).</li><li><b>Chủ đề:</b> Nỗi niềm hoài cổ và tình yêu quê hương.</li></ul><h4>II. Phân tích</h4><p>Bài thơ mở đầu bằng hình ảnh lầu Hoàng Hạc hoang vắng. Tác giả nhìn cảnh vật mà nhớ về quá khứ, cảm thán sự đổi thay của thời gian, và cuối cùng là nỗi buồn nhớ quê hương da diết.</p><h4>III. Giá trị</h4><p><b>Nội dung:</b> Thể hiện triết lý nhân sinh về sự vô thường, ngắn ngủi của đời người.</p><p><b>Nghệ thuật:</b> Kết hợp hài hòa giữa tả cảnh và tả tình, ngôn từ trang trọng, cổ kính.</p>",
+  "cam_xuc": [
+    "triết lý",
+    "hoài niệm"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "hoài niệm"
+  ],
+  "desc": "Bài thơ Đường luật gợi nỗi hoài cổ và nhớ quê hương qua cảnh lầu Hoàng Hạc.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Đường luật",
+    "Thất ngôn bát cú"
+  ],
+  "script": "Chữ Hán",
+  "sourceReferences": [
+    "https://vi.wikisource.org/wiki/Ho%C3%A0ng_H%E1%BA%A1c_l%C3%A2u_%28Th%C3%B4i_Hi%E1%BB%87u%2C_T%E1%BA%A3n_%C4%90%C3%A0_d%E1%BB%8Bch%29"
+  ],
+  "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)"
+}

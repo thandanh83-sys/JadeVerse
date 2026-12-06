@@ -1,0 +1,25 @@
+{
+  "id": "truyen-mua",
+  "title": "Truyện Mùa",
+  "author": "Tô Hoài",
+  "desc": "Bức tranh sinh hoạt phong phú của làng quê Bắc Bộ.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện ngắn"
+  ],
+  "era": "1950",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>\"Truyện mùa\" của Tô Hoài là một tác phẩm đặc sắc viết về cuộc sống sinh hoạt thường ngày của người dân làng quê Bắc Bộ qua các mùa trong năm. Tác phẩm thể hiện sự quan sát tinh tế và tình yêu quê hương sâu nặng của tác giả.</p><h4>II. Giá trị nội dung</h4><p>Mỗi mùa trong năm, làng quê lại khoác lên mình một vẻ đẹp khác nhau, gắn liền với những công việc đồng áng, những phong tục tập quán và những sinh hoạt văn hóa đặc sắc. Tác phẩm không chỉ tái hiện bức tranh thiên nhiên tươi đẹp mà còn phản ánh đời sống tâm hồn phong phú của người nông dân, sự gắn bó của con người với thiên nhiên và cộng đồng.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ văn xuôi mộc mạc, bình dị, đậm chất khẩu ngữ nông thôn. Nghệ thuật miêu tả cảnh vật và tâm lý con người vô cùng tinh tế. Tác phẩm mang đậm phong vị dân gian và tình yêu quê hương tha thiết.</p>",
+  "cam_xuc": [
+    "trữ tình"
+  ],
+  "tags": [
+    "tình yêu",
+    "nông thôn",
+    "văn hóa",
+    "gia đình"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa xác định được ấn bản hoặc mục lục thư viện cho nhan đề này của Tô Hoài; mô tả hiện tại chung chung, không có dẫn chứng từ văn bản."
+}

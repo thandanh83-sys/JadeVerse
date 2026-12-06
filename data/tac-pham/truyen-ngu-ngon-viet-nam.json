@@ -1,0 +1,25 @@
+{
+  "id": "truyen-ngu-ngon-viet-nam",
+  "title": "Truyện Ngụ Ngôn Việt Nam",
+  "author": "Dân gian",
+  "desc": "Tuyển tập những câu chuyện ngụ ngôn mang bài học đạo đức.",
+  "loai_hinh": "van-hoc-dan-gian",
+  "the_loai": [
+    "Ngụ ngôn"
+  ],
+  "era": "Không rõ",
+  "script": "Truyền miệng",
+  "content": "<h4>I. Phạm vi</h4><p>“Truyện ngụ ngôn Việt Nam” là tên gọi một nhóm truyện dân gian được sưu tầm và tuyển chọn, không phải một tác phẩm đơn nhất có một tác giả hay một bản văn cố định. Khi sử dụng mục này, cần ghi rõ tuyển tập hoặc bản sưu tầm cụ thể.</p><h4>II. Đặc điểm nội dung</h4><p>Truyện ngụ ngôn thường mượn loài vật, đồ vật hoặc tình huống đời thường để gợi suy nghĩ về cách ứng xử của con người. Một số truyện quen thuộc trong kho tàng ngụ ngôn Việt Nam gồm <i>Ếch ngồi đáy giếng</i>, <i>Thầy bói xem voi</i> và <i>Đẽo cày giữa đường</i>. Những truyện này phê phán sự chủ quan, hiểu biết phiến diện, thiếu chính kiến hoặc thói tham lam, đồng thời khuyến khích cách nhìn nhận thận trọng và ứng xử có trách nhiệm.</p><h4>III. Đặc sắc nghệ thuật</h4><p>Cốt truyện thường ngắn gọn, tập trung vào một tình huống có tính ẩn dụ. Nhân vật được khắc họa bằng vài nét tiêu biểu; kết thúc thường gợi ra bài học hoặc nghịch lý. Cần phân biệt truyện ngụ ngôn Việt Nam với các truyện ngụ ngôn nước ngoài được dịch và lưu hành trong cùng tuyển tập.</p>",
+  "cam_xuc": [
+    "triết lý"
+  ],
+  "tags": [
+    "ngụ ngôn",
+    "gia đình"
+  ],
+  "recordType": "collection",
+  "sourceReferences": [
+    "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/603351",
+    "https://lib.qnu.edu.vn/TraCuuTaiLieuTruyenThong2KetQuaTimKiem.aspx?KeyWord=Ng%E1%BB%A5+ng%C3%B4n"
+  ]
+}

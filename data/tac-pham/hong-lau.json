@@ -1,0 +1,26 @@
+{
+  "id": "hong-lau",
+  "title": "Hồng Lâu Mộng",
+  "author": "Tào Tuyết Cần",
+  "desc": "Đỉnh cao tiểu thuyết chương hồi, phản ánh sự suy vong của phong kiến.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện chương hồi"
+  ],
+  "era": "Nhà Thanh",
+  "script": "Chữ Hán",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Là tác phẩm vĩ đại nhất của văn học cổ điển Trung Quốc. Tác phẩm xoay quanh cuộc sống xa hoa, sa đọa và quá trình suy vong của gia đình quý tộc họ Giả, tiêu biểu là mối tình bi kịch giữa Giả Bảo Ngọc và Lâm Đại Ngọc.</p><h4>II. Giá trị nội dung</h4><p><b>1. Bức tranh hiện thực:</b> Phản ánh một cách sinh động và sâu sắc sự thối nát, mục ruỗng của xã hội phong kiến đương thời, dự báo sự sụp đổ tất yếu của nó.</p><p><b>2. Số phận con người:</b> Đề cao tư tưởng nhân văn, đồng cảm với số phận bi kịch của người phụ nữ và những con người tài hoa bạc mệnh. Phê phán lễ giáo phong kiến hà khắc.</p><h4>III. Giá trị nghệ thuật</h4><p>Nghệ thuật miêu tả tâm lý nhân vật đạt đến đỉnh cao. Kết cấu đồ sộ, chặt chẽ. Ngôn ngữ tinh tế, giàu chất thơ. Tác phẩm được mệnh danh là 'Bách khoa toàn thư của xã hội phong kiến'.</p>",
+  "cam_xuc": [
+    "bi thương"
+  ],
+  "tags": [
+    "gia đình",
+    "bi kịch",
+    "thiên nhiên",
+    "xã hội",
+    "phụ nữ"
+  ],
+  "sourceReferences": [
+    "https://open.lib.umn.edu/redchamber/chapter/authorship/"
+  ]
+}

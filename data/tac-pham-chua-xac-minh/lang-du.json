@@ -1,0 +1,25 @@
+{
+  "id": "lang-du",
+  "title": "Lãng Du",
+  "author": "Nguyễn Bính",
+  "desc": "Tâm hồn phóng khoáng của người nghệ sĩ lang bạt.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Mới"
+  ],
+  "era": "1940",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Nguyễn Bính được biết đến với những vần thơ đậm chất đồng quê. Tuy nhiên, \"Lãng du\" lại thể hiện một khía cạnh khác trong con người ông: tâm hồn phóng khoáng, thích lang bạt, yêu tự do và luôn khao khát khám phá những miền đất mới.</p><h4>II. Giá trị nội dung</h4><p>Bài thơ thể hiện tâm thế của một người nghệ sĩ xê dịch, luôn mang trong mình nỗi buồn tha hương và tình yêu thiên nhiên, con người. Trên mỗi nẻo đường, tác giả đều tìm thấy những vẻ đẹp bình dị và gửi gắm vào đó những tâm sự thầm kín của mình. Đó là sự hòa quyện giữa cái tôi cá nhân và vẻ đẹp của cuộc sống muôn màu.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ thơ bình dị, dân dã, giàu hình ảnh. Thể thơ linh hoạt, nhịp điệu nhẹ nhàng, uyển chuyển. Tác phẩm mang đậm phong cách trữ tình, lãng mạn của Nguyễn Bính.</p>",
+  "cam_xuc": [
+    "hào hoa",
+    "trữ tình"
+  ],
+  "tags": [
+    "tình yêu",
+    "nông thôn",
+    "gia đình"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa có bản in hoặc mục lục thư viện chứng minh nhan đề 'Lãng Du' là bài thơ của Nguyễn Bính; mô tả hiện tại suy diễn phong cách thay cho dữ kiện văn bản."
+}

@@ -1,0 +1,117 @@
+{
+  "_schema": "vandao.contemplative-prompts/v1",
+  "_description": "Bộ câu hỏi chiêm nghiệm — thay thế hoàn toàn rubric chấm điểm. Mỗi chiều kích có 3 câu hỏi gợi mở, giọng 'Ta — Bạn', không phán xét, không chấm điểm.",
+  "_note": "Đây là dữ liệu tĩnh. Muốn thêm chiều kích mới, thêm key vào object này. ContemplativeEngine sẽ tự động đọc và sinh câu hỏi ngẫu nhiên. Các key bắt đầu bằng '_' sẽ bị bỏ qua.",
+  "_version": "1.0.0",
+  "_updatedAt": "2026-11-15",
+
+  "hinh_tuong": {
+    "name": "Hình tượng",
+    "description": "Chiều kích về hình ảnh, biểu tượng trong bài thơ.",
+    "questions": [
+      "Hình ảnh nào trong bài khiến Bạn dừng lại lâu nhất? Vì sao?",
+      "Nếu hình ảnh ấy được thay bằng một hình ảnh khác, cảm xúc có đổi không?",
+      "Có hình ảnh nào xuất hiện hai lần không? Nếu có, nó có ý nghĩa gì?"
+    ]
+  },
+
+  "nhac_dieu": {
+    "name": "Nhạc điệu",
+    "description": "Chiều kích về âm thanh, nhịp điệu, tiết tấu của bài thơ.",
+    "questions": [
+      "Khi đọc lên, bài thơ có chỗ nào khiến Bạn ngắt nhịp tự nhiên không?",
+      "Nhịp nhanh hay chậm? Nó có khớp với cảm xúc Bạn muốn gửi gắm?",
+      "Nếu đọc to bài thơ lên, Bạn có cảm giác nó đang ru, đang hát, hay đang kể?"
+    ]
+  },
+
+  "ham_suc": {
+    "name": "Hàm súc",
+    "description": "Chiều kích về sự cô đọng, ý tại ngôn ngoại.",
+    "questions": [
+      "Có chỗ nào ý tại ngôn ngoại — lời ít mà ý nhiều?",
+      "Có chỗ nào nói hơi nhiều, khiến ý bị 'lộ' quá sớm?",
+      "Nếu phải bỏ đi một câu, Bạn sẽ bỏ câu nào? Điều gì mất đi khi câu ấy vắng mặt?"
+    ]
+  },
+
+  "boi_canh": {
+    "name": "Bối cảnh nghệ thuật",
+    "description": "Chiều kích về không gian, thời gian, tình huống trong bài thơ.",
+    "questions": [
+      "Bài thơ diễn ra ở đâu, lúc nào? Bạn có hình dung được không?",
+      "Không gian ấy có giúp cảm xúc được neo vào một chỗ không?",
+      "Nếu đặt bài thơ vào một bối cảnh khác, cảm xúc có đổi không?"
+    ]
+  },
+
+  "dau_an": {
+    "name": "Dấu ấn cá nhân",
+    "description": "Chiều kích về phong cách riêng của tác giả.",
+    "questions": [
+      "Điều gì ở bài thơ này là 'của riêng' tác giả, không thể nhầm với ai khác?",
+      "Nếu bài thơ này được ký tên một tác giả khác, Bạn có tin không?",
+      "Có câu thơ nào khiến Bạn nghĩ: 'chỉ người này mới viết được như thế'?"
+    ]
+  },
+
+  "chuyen_hoa": {
+    "name": "Sự chuyển hóa cảm xúc",
+    "description": "Chiều kích về mạch cảm xúc từ đầu đến cuối bài.",
+    "questions": [
+      "Cảm xúc có thay đổi từ đầu đến cuối bài không?",
+      "Nếu có, sự chuyển hóa ấy có tự nhiên không?",
+      "Khoảnh khắc nào là điểm 'bản lề' của bài thơ — nơi cảm xúc chuyển hướng?"
+    ]
+  },
+
+  "tu_ngu": {
+    "name": "Từ ngữ",
+    "description": "Chiều kích về việc chọn chữ, dùng từ.",
+    "questions": [
+      "Có chữ nào trong bài khiến Bạn phải đọc lại? Vì sao?",
+      "Nếu thay một chữ bằng từ đồng nghĩa, cảm xúc có đổi không?",
+      "Có chữ nào xuất hiện nhiều lần không? Sự lặp ấy có ý nghĩa gì?"
+    ]
+  },
+
+  "lien_tuong": {
+    "name": "Liên tưởng",
+    "description": "Chiều kích về những gì bài thơ gợi ra ngoài văn bản.",
+    "questions": [
+      "Bài thơ này gợi cho Bạn nhớ đến điều gì — một ký ức, một bài thơ khác, một bộ phim?",
+      "Có hình ảnh nào trong bài khiến Bạn liên tưởng đến một trải nghiệm cá nhân?",
+      "Nếu phải chọn một bức tranh để minh họa cho bài thơ, Bạn sẽ chọn tranh gì?"
+    ]
+  },
+
+  "khong_gian": {
+    "name": "Không gian nghệ thuật",
+    "description": "Chiều kích về không gian — thực tại, tâm tưởng, hay hư ảo.",
+    "questions": [
+      "Không gian trong bài thơ là thực hay mộng? Bạn có phân biệt được không?",
+      "Không gian ấy rộng hay hẹp? Nó có đang mở ra hay khép lại?",
+      "Nếu không gian ấy biến mất, bài thơ còn gì?"
+    ]
+  },
+
+  "thoi_gian": {
+    "name": "Thời gian nghệ thuật",
+    "description": "Chiều kích về thời gian — quá khứ, hiện tại, hay tương lai.",
+    "questions": [
+      "Bài thơ đang nói về thời gian nào — đã qua, đang tới, hay sắp tới?",
+      "Thời gian ấy có đang trôi nhanh, chậm, hay đứng yên?",
+      "Nếu bài thơ được viết ở một thời điểm khác, cảm xúc có đổi không?"
+    ]
+  },
+
+  "tinh_thai": {
+    "name": "Tĩnh tại",
+    "description": "Chiều kích về sự tĩnh lặng, sự lắng đọng của bài thơ.",
+    "questions": [
+      "Sau khi đọc xong bài thơ, Bạn thấy lòng mình tĩnh lại hay xao động?",
+      "Có khoảnh khắc nào trong bài khiến mọi thứ như dừng lại?",
+      "Nếu đọc bài thơ trong một không gian yên tĩnh, Bạn nghe được gì?"
+    ]
+  }
+}

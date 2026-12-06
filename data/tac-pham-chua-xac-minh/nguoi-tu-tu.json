@@ -1,0 +1,22 @@
+{
+  "id": "nguoi-tu-tu",
+  "title": "Người Tử Tù",
+  "author": "Nguyễn Tuân",
+  "desc": "Sự chiến thắng của cái đẹp và lòng nhân ái.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện ngắn"
+  ],
+  "era": "1940",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>\"Người tử tù\" (hay còn gọi là \"Chữ người tử tù\") là tác phẩm nổi tiếng nhất của Nguyễn Tuân trước Cách mạng tháng Tám, in trong tập \"Vang bóng một thời\". Tác phẩm ca ngợi cái đẹp, cái tài hoa và khẳng định sự bất diệt của thiên lương.</p><h4>II. Giá trị nội dung</h4><p>Truyện kể về cuộc gặp gỡ kỳ lạ giữa Huấn Cao - một người tử tù tài hoa, khí phách - và viên quản ngục - một người say mê cái đẹp. Từ chỗ đối lập về địa vị xã hội, họ trở thành tri âm tri kỷ. Tác phẩm ca ngợi vẻ đẹp tài hoa, khí phách hiên ngang của Huấn Cao và tấm lòng \"biệt nhỡn liên tài\" của viên quản ngục. Đồng thời, tác phẩm khẳng định sự chiến thắng của cái đẹp và thiên lương trước cường quyền và tội ác.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ văn xuôi cổ kính, trang trọng, giàu hình ảnh và giàu chất tạo hình. Nghệ thuật xây dựng nhân vật độc đáo. Tình huống truyện éo le, kịch tính. Tác phẩm mang đậm phong cách tài hoa, uyên bác của Nguyễn Tuân.</p>",
+  "tags": [
+    "thiên nhiên",
+    "xã hội",
+    "cách mạng"
+  ],
+  "reviewStatus": "duplicate-record",
+  "activeInCatalogue": false,
+  "auditReason": "Bản ghi mô tả chính văn là 'Chữ người tử tù' và tự ghi 'Người tử tù' là tên gọi của cùng truyện; đây không phải tác phẩm độc lập. Nhan đề xuất bản đầu là 'Giòng chữ cuối cùng' (1939), sau đó tác giả đổi thành 'Chữ người tử tù' (1940).",
+  "duplicateOf": "chu-nguoi-tu-tu"
+}

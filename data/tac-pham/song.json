@@ -1,0 +1,35 @@
+{
+  "id": "song",
+  "title": "Sóng",
+  "author": "Xuân Quỳnh",
+  "desc": "Bài thơ năm chữ viết năm 1967, diễn tả những cung bậc của tình yêu qua hình tượng sóng và em.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ năm chữ",
+    "Thơ trữ tình"
+  ],
+  "era": "1967",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Bài thơ được sáng tác năm 1967 và được in trong tập thơ <i>Hoa dọc chiến hào</i>, xuất bản năm 1968. Tác phẩm ra đời trong bối cảnh cuộc kháng chiến chống Mỹ đang diễn ra ác liệt, thể hiện khát vọng tình yêu của người phụ nữ.</p><h4>II. Giá trị nội dung</h4><p><b>1. Hình tượng Sóng:</b> Sóng là biểu tượng cho tình yêu mãnh liệt, dạt dào nhưng cũng có lúc dịu êm, lặng lẽ. Sóng cũng là biểu tượng cho khát vọng vĩnh cửu của con người.</p><p><b>2. Tình yêu của em:</b> Thể hiện tình yêu thủy chung, son sắt, luôn hướng về người mình yêu. Trong tình yêu, người phụ nữ luôn khao khát được thấu hiểu và được yêu thương.</p><h4>III. Giá trị nghệ thuật</h4><p>Thơ năm chữ với nhịp điệu linh hoạt, khi sôi nổi khi lắng sâu, tạo âm hưởng tương ứng với những biến động của tình yêu. Nghệ thuật ẩn dụ, so sánh, nhân hóa tinh tế. Ngôn ngữ thơ giàu cảm xúc, tha thiết.</p>",
+  "cam_xuc": [
+    "hào hùng",
+    "nhiệt huyết",
+    "trữ tình"
+  ],
+  "tags": [
+    "gia đình",
+    "văn hóa",
+    "chiến tranh",
+    "ngụ ngôn",
+    "thiên nhiên",
+    "phụ nữ",
+    "cách mạng",
+    "tình yêu"
+  ],
+  "sourceReferences": [
+    "https://vnexpress.net/5-cau-do-ve-bai-tho-song-4267778-p8.html",
+    "https://tracuu.thuvienquangninh.org.vn/Item/ItemDetail/35483",
+    "https://www.emiclib.com/Item/ItemDetail/61899",
+    "https://www.thivien.net/Xu%C3%A2n-Qu%E1%BB%B3nh/Hoa-d%E1%BB%8Dc-chi%E1%BA%BFn-h%C3%A0o-1968/group-vxKfpn_ztsdf03E6EPhZ6A"
+  ]
+}

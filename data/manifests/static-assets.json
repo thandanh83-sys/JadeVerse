@@ -1,0 +1,107 @@
+{
+  "root": [
+    "./",
+    "./index.html",
+    "./manifest.json"
+  ],
+  "css": [
+    "./css/base.css",
+    "./css/components.css",
+    "./css/layouts.css",
+    "./css/reader.css",
+    "./css/variables.css"
+  ],
+  "js_core": [
+    "./js/ai.js",
+    "./js/ask-dao.js",
+    "./js/audit.js",
+    "./js/config.js",
+    "./js/main.js",
+    "./js/offline.js",
+    "./js/render.js",
+    "./js/router.js",
+    "./js/runtime/rag-engine.js",
+    "./js/search.js",
+    "./js/utils.js",
+    "./js/runtime/moc-core.js"
+  ],
+  "js_ai": [
+    "./js/ai/agent-context-provider.js",
+    "./js/ai/contemplative-engine.js",
+    "./js/ai/core.js",
+    "./js/ai/dialogue-engine.js",
+    "./js/ai/html-sanitizer.js",
+    "./js/ai/identity.js",
+    "./js/ai/input-ai.js",
+    "./js/ai/literary-engine.js",
+    "./js/ai/master.js",
+    "./js/ai/math-utils.js",
+    "./js/ai/memory-engine.js",
+    "./js/ai/moc-hybrid.js",
+    "./js/ai/moc-style.js",
+    "./js/ai/nlp-tools.js",
+    "./js/ai/nlp/entity-extractor.js",
+    "./js/ai/nlp/intent-definitions.js",
+    "./js/ai/nlp/language-signals.js",
+    "./js/ai/output-ai.js",
+    "./js/ai/smart-input-parser.js",
+    "./js/ai/validators/insight-validator.js",
+    "./js/ai/work-policy.js"
+  ],
+  "js_agents": [
+    "./js/ai/agents/analysis.js",
+    "./js/ai/agents/character.js",
+    "./js/ai/agents/comparison.js",
+    "./js/ai/agents/fortune.js",
+    "./js/ai/agents/goi-mo.js",
+    "./js/ai/agents/history.js",
+    "./js/ai/agents/index.js",
+    "./js/ai/agents/khuc-tan-thuong.js",
+    "./js/ai/agents/knowledge.js",
+    "./js/ai/agents/literature.js",
+    "./js/ai/agents/poetics.js",
+    "./js/ai/agents/translation.js"
+  ],
+  "js_network": [
+    "./js/network/bus.js",
+    "./js/network/data-hub.js",
+    "./js/network/dictionary-db.js",
+    "./js/network/index.js"
+  ],
+  "json_data": [
+    "./data/contemplative-prompts.json",
+    "./data/data-danh-ngon.json",
+    "./data/data-loi-binh.json",
+    "./data/data-ly-thuyet.json",
+    "./data/data-tac-gia.json",
+    "./data/data-tac-pham.json",
+    "./data/data-the-loai.json",
+    "./data/data-tu-dien-the-loai.json",
+    "./data/data-van-khi.json"
+  ],
+  "json_manifests": [
+    "./data/manifests/agents-manifest.json",
+    "./data/manifests/data-version.json",
+    "./data/manifests/index.json",
+    "./data/manifests/node-ky-tai.json",
+    "./data/manifests/node-the-loai.json",
+    "./data/manifests/node-tinh-hoa.json",
+    "./data/manifests/node-triet-thuyet.json",
+    "./data/manifests/static-assets.json",
+    "./data/manifests/system-map.json"
+  ],
+  "assets": [
+    "./assets/apple-touch-icon.png",
+    "./assets/favicon-16x16.png",
+    "./assets/favicon-32x32.png",
+    "./assets/favicon.ico",
+    "./assets/favicon.svg",
+    "./assets/fonts/AlexBrush-Regular.woff2",
+    "./assets/khung.jpg",
+    "./assets/loading-spinner.webp",
+    "./assets/models/README.md",
+    "./assets/nen.jpg",
+    "./assets/web-app-manifest-192x192.png",
+    "./assets/web-app-manifest-512x512.png"
+  ]
+}

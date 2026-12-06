@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <title>Ngọc Thanh | Tinh Hoa Văn Học</title>
+    <meta name="description" content="NGỌC THANH - Bách Khoa Toàn Thư về Văn học, Thi pháp và Nghệ thuật Nhân loại. Nơi ngôn từ được phân tách, và vẻ đẹp được tôn vinh.">
+    <meta name="author" content="Văn Đạo">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://thandanh83-sys.github.io/van_hien/">
+    
+    <!-- Phiên bản phát hành thống nhất -->
+    <script>window.VD_APP_VERSION = '1.3.2';</script>
+    <meta name="app-version" content="1.3.2">
+
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7fcf9">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#112a20">
+
+    <link rel="preload" href="assets/fonts/AlexBrush-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/khung.jpg" as="image">
+    
+    <link rel="modulepreload" href="js/ai.js">
+    <link rel="modulepreload" href="js/ai/master.js">
+    <link rel="modulepreload" href="js/ai/smart-input-parser.js">
+    <link rel="modulepreload" href="js/network/data-hub.js">
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/web-app-manifest-192x192.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ngọc Thanh">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ngọc Thanh">
+    <meta property="og:title" content="NGỌC THANH | Bách Khoa Toàn Thư">
+    <meta property="og:description" content="Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.">
+    <meta property="og:url" content="https://thandanh83-sys.github.io/van_hien/">
+    <meta property="og:image" content="https://thandanh83-sys.github.io/van_hien/assets/khung.jpg">
+    <meta property="og:locale" content="vi_VN">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NGỌC THANH | Bách Khoa Toàn Thư">
+    <meta name="twitter:description" content="Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.">
+    <meta name="twitter:image" content="https://thandanh83-sys.github.io/van_hien/assets/khung.jpg">
+
+    <!-- Tăng phiên bản tài nguyên giao diện để làm mới cache -->
+    <link rel="stylesheet" href="css/variables.css?v=100">
+    <link rel="stylesheet" href="css/base.css?v=100">
+    <link rel="stylesheet" href="css/components.css?v=102">
+    <link rel="stylesheet" href="css/layouts.css?v=navigation-fix-1">
+    <link rel="stylesheet" href="css/reader.css?v=108">
+
+    <!-- ============================================================
+         [v1.3.1] OVERRIDE: Trang chủ — nút CTA + Bói Thơ
+         Đồng bộ màu trắng + hiệu ứng hover/active với .filter-btn
+         ============================================================ -->
+    <style id="hero-buttons-override">
+        /* --- Trạng thái mặc định: nền trắng trong mờ, viền xanh nhạt --- */
+        .btn-hero-primary,
+        .btn-hero-secondary,
+        #btn-daily-poem {
+            background: rgba(255, 255, 255, 0.5) !important;
+            border: 1px solid rgba(46, 139, 87, 0.2) !important;
+            color: var(--text-main) !important;
+            padding: 12px 28px !important;
+            border-radius: var(--radius-pill) !important;
+            cursor: pointer;
+            font-family: var(--font-body) !important;
+            font-size: 0.85rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.05em !important;
+            text-transform: uppercase;
+            transition: all 0.3s var(--ease-silk);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            box-shadow: none !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            -webkit-tap-highlight-color: transparent;
+            text-decoration: none;
+        }
+
+        /* --- Khi di chuột HOẶC khi được chọn: chuyển xanh ngọc nhạt --- */
+        .btn-hero-primary:hover,
+        .btn-hero-primary:focus-visible,
+        .btn-hero-primary.active,
+        .btn-hero-secondary:hover,
+        .btn-hero-secondary:focus-visible,
+        .btn-hero-secondary.active,
+        #btn-daily-poem:hover,
+        #btn-daily-poem:focus-visible,
+        #btn-daily-poem.active {
+            background: rgba(139, 184, 168, 0.14) !important;
+            border-color: var(--accent) !important;
+            color: var(--accent-text) !important;
+            box-shadow: 0 4px 12px rgba(46, 139, 87, 0.10) !important;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* --- Nhấn giữ: lún nhẹ cho có cảm giác --- */
+        .btn-hero-primary:active,
+        .btn-hero-secondary:active,
+        #btn-daily-poem:active {
+            transform: scale(0.97);
+        }
+
+        /* --- Spinner bên trong nút phụ: giữ gọn, không phá layouts.css --- */
+        .btn-hero-secondary .daily-poem-spinner,
+        #btn-daily-poem .daily-poem-spinner {
+            flex-shrink: 0;
+            max-width: 22px;
+            max-height: 22px;
+        }
+
+        /* ============================================================
+           FATE MODAL — Bảo hiểm CSS cho loading/result
+           ============================================================ */
+        #fate-loading.hidden,
+        .hidden {
+            display: none !important;
+        }
+        #fate-result {
+            display: none;
+        }
+        #fate-result.show {
+            display: block;
+        }
+        /* Nút "Đọc toàn bộ tác phẩm" trong modal bói thơ */
+        #fate-goto-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--accent);
+            color: var(--accent-text);
+            border-radius: var(--radius-pill);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-silk);
+        }
+        #fate-goto-btn:hover {
+            background: rgba(139, 184, 168, 0.14);
+            color: var(--accent-text);
+            box-shadow: 0 4px 12px rgba(46, 139, 87, 0.10);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="water-canvas" aria-hidden="true" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; display: block;"></canvas>
+    <div class="dewdrop-container" id="dewdrop-container" aria-hidden="true" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; overflow: hidden;"></div>
+
+    <div class="silk-transition-overlay" id="silkTransition" aria-hidden="true">
+        <div class="silk-sweep"></div>
+        <div class="silk-glow"></div>
+    </div>
+
+    <div id="jade-splash" aria-hidden="true">
+        <div class="silk-layer silk-layer-1"></div>
+        <div class="silk-layer silk-layer-2"></div>
+        <div class="silk-layer silk-layer-3"></div>
+        
+        <div class="boot-content">
+            <h1 class="boot-brand">NGỌC THANH</h1>
+            <p class="boot-subtitle">A WORLD OF KNOWLEDGE</p>
+            <div class="boot-status">
+                <span class="status-text" id="bootStatusText">Đang khởi tạo trải nghiệm...</span>
+            </div>
+            <div class="boot-quote">
+                <p id="splash-quote-text"></p>
+            </div>
+        </div>
+    </div>
+
+    <header id="app-header">
+        <nav class="navbar" aria-label="Điều hướng chính">
+            <div class="nav-brand" onclick="window.switchView('home')" title="Về Trang Chủ">VĂN HIẾN</div>
+            
+            <div class="nav-links" id="navMenu" role="menubar">
+                <button class="nav-btn active" onclick="window.switchView('home')" id="nav-home" role="menuitem" aria-current="page">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    Trang Chủ
+                </button>
+                
+                <button class="nav-btn" onclick="window.switchView('heritage')" id="nav-heritage" role="menuitem">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Văn Hiến
+                </button>
+                
+                <button class="nav-btn" onclick="window.switchView('encyclopedia')" id="nav-encyclopedia" role="menuitem">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    Bách Khoa
+                </button>
+                
+                <button class="nav-btn" onclick="window.switchView('analyze')" id="nav-analyze" role="menuitem">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    Thi Pháp
+                </button>
+            </div>
+
+            <div class="nav-actions">
+                <button class="nav-icon-btn" id="btn-open-settings" aria-label="Cài đặt">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </button>
+                <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu" aria-controls="navMenu" aria-expanded="false">
+                    <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        
+        <!-- ================= VIEW: TRANG CHỦ ================= -->
+        <section id="view-home" class="view active">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1>Vẻ Đẹp <i>Ngọc Thanh</i><br><span class="no-wrap">Giữa Làn Nước Tịnh</span></h1>
+                    <p>Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại. Mỗi bài thơ đều có hồn, nét đẹp riêng.</p>
+                    
+                    <div class="hero-actions">
+                        <button class="btn-hero-primary" onclick="window.switchView('heritage')">Khám Phá Tuyệt Tác</button>
+                        
+                        <!-- Nút Bói Thơ duy nhất -->
+                        <button class="btn-hero-secondary" id="btn-daily-poem" onclick="window.randomPoem()">
+                            <img class="daily-poem-spinner" src="assets/loading-spinner.webp" width="28" height="28" alt="" aria-hidden="true" decoding="async">
+                            Một Bài Thơ Cho Hôm Nay
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="arch-frame">
+                        <img src="assets/khung.jpg" alt="Khung tranh Ngọc Thanh">
+                    </div>
+                </div>
+            </div>
+
+            <div id="daily-quote-container">
+                <div class="quote-text" id="quote-text">Đang tải...</div>
+                <div class="quote-author" id="quote-author"></div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW: VĂN HIẾN ================= -->
+        <section id="view-heritage" class="view">
+            <h2 class="page-title">Văn Hiến</h2>
+            <p class="page-desc">Tuyển tập các tác phẩm văn học kinh điển.</p>
+
+            <div class="search-container">
+                <div class="search-wrap">
+                    <div class="search-box-wrapper">
+                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                        <input id="search-input" type="search" placeholder="Tìm tác phẩm, tác giả hoặc nội dung..." aria-label="Tìm kiếm tác phẩm" oninput="window.handleSearchInput('search-input', 'clear-search-btn-heritage')">
+                        <button id="clear-search-btn-heritage" class="clear-btn" type="button" aria-label="Xóa tìm kiếm" onclick="window.clearSearch('search-input', 'clear-search-btn-heritage', 'heritage')">×</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="main-filter-bar" class="filter-bar" aria-label="Lọc loại hình tác phẩm"></div>
+            <div id="sub-filter-bar" class="filter-bar" style="display:none" aria-label="Lọc thể loại"></div>
+            <div class="heritage-grid" id="heritage-grid"></div>
+            <div id="pagination-container" class="pagination-container" aria-label="Phân trang tác phẩm"></div>
+        </section>
+
+        <!-- ================= VIEW: BÁCH KHOA ================= -->
+        <section id="view-encyclopedia" class="view">
+            <h2 class="page-title">Bách Khoa</h2>
+            <p class="page-desc">Tra cứu tri thức về triết thuyết, tác giả, tác phẩm và thể loại.</p>
+
+            <div class="search-container">
+                <div class="search-wrap">
+                    <div class="search-box-wrapper">
+                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                        <input id="encyclopedia-search" type="search" placeholder="Tìm trong toàn bộ Bách Khoa..." aria-label="Tìm kiếm Bách Khoa" oninput="window.handleSearchInput('encyclopedia-search', 'clear-search-btn')">
+                        <button id="clear-search-btn" class="clear-btn" type="button" aria-label="Xóa tìm kiếm" onclick="window.clearSearch()">×</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="encyclopedia-filter-wrap" id="encyclopedia-filter-bar" aria-label="Lọc nhóm tri thức">
+                <button class="filter-btn active" type="button" data-filter="triet-thuyet" aria-pressed="true">Triết thuyết</button>
+                <button class="filter-btn" type="button" data-filter="ky-tai" aria-pressed="false">Tác giả</button>
+                <button class="filter-btn" type="button" data-filter="tinh-hoa" aria-pressed="false">Tác phẩm</button>
+                <button class="filter-btn" type="button" data-filter="the-loai" aria-pressed="false">Thể loại</button>
+            </div>
+
+            <div id="encyclopedia-container"></div>
+            <div id="encyclopedia-pagination" class="pagination-container" aria-label="Phân trang Bách Khoa"></div>
+        </section>
+
+        <!-- ================= VIEW: THI PHÁP HỌC ================= -->
+        <section id="view-analyze" class="view">
+            <h2 class="page-title">Thi Pháp</h2>
+            <p class="page-desc">Phân tích cấu trúc, ngôn từ và tầng nghĩa của thơ ca.</p>
+            <div class="analyze-box">
+                <label for="analyze-input" class="sr-only">Nội dung bài thơ cần phân tích</label>
+                <textarea id="analyze-input" placeholder="Dán bài thơ của bạn vào đây..." aria-describedby="analyze-help"></textarea>
+                <p id="analyze-help" class="page-desc">Có thể nhập nhiều dòng thơ; hệ thống sẽ phân tích hình thức, nhịp điệu, vần và gợi mở chiêm nghiệm.</p>
+                <button id="btn-analyze" type="button">Phân Tích</button>
+            </div>
+            <div id="analyze-result" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+    </main>
+
+    <!-- SETTINGS MODAL -->
+    <dialog id="settings-modal">
+        <button id="btn-close-settings" aria-label="Đóng">×</button>
+        <h2>Cài đặt</h2>
+        <div>
+            <p>DỮ LIỆU & LƯU TRỮ</p>
+            <div style="background: #fcfdfc; border: 1px solid rgba(46, 139, 87, 0.15); border-radius: 16px; padding: 20px;">
+                <span style="font-weight: 700;">Tủ Sách Offline</span>
+                <span id="settings-storage-text">0 MB</span>
+                <button id="offline-btn-start" type="button">Tải Toàn Bộ</button>
+                <div id="offline-progress-section" class="offline-progress-section" style="display:none" aria-live="polite">
+                    <div class="offline-progress-meta">
+                        <span id="offline-progress-text">Sẵn sàng tải dữ liệu.</span>
+                        <span id="offline-progress-percent">0%</span>
+                    </div>
+                    <div id="offline-progress-track" class="offline-progress-track" role="progressbar" aria-label="Tiến trình tải dữ liệu offline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="offline-progress-bar"></div>
+                    </div>
+                    <button class="offline-text-btn" id="offline-btn-cancel" type="button" style="display:none">Hủy tải</button>
+                </div>
+                <button class="offline-text-btn" id="offline-btn-clear" type="button">Xóa Dữ Liệu Offline</button>
+            </div>
+
+            <div class="network-section" style="margin-top: 20px;">
+                <p>Mạng Lưới Tri Thức</p>
+                <div class="network-nodes">
+                    <div class="network-node-row">
+                        <div class="network-node-label">Kho dữ liệu chính</div>
+                        <div class="network-node-status online">Sẵn sàng</div>
+                    </div>
+                    <div class="network-node-row">
+                        <div class="network-node-label">Từ điển</div>
+                        <div class="network-node-status online">Sẵn sàng</div>
+                    </div>
+                    <div class="network-node-row">
+                        <div class="network-node-label">Bộ máy tìm kiếm</div>
+                        <div class="network-node-status online">Sẵn sàng</div>
+                    </div>
+                    <div class="network-node-row">
+                        <div class="network-node-label">Trí tuệ nhân tạo</div>
+                        <div class="network-node-status online">Sẵn sàng</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="custom-modal">
+        <h3 id="custom-modal-title">Thông báo</h3>
+        <p id="custom-modal-message">Nội dung thông báo</p>
+        <div style="display: flex; gap: 10px;">
+            <button id="custom-modal-cancel">Hủy</button>
+            <button id="custom-modal-confirm">Đồng ý</button>
+        </div>
+    </dialog>
+
+    <!-- ============================================================
+         FATE MODAL (Bói Thơ) — Cấu trúc đầy đủ
+         ============================================================ -->
+    <div id="fate-modal-overlay">
+        <div id="fate-modal">
+            <button id="fate-close-btn" class="fate-close-btn" type="button" aria-label="Đóng">×</button>
+
+            <div id="fate-loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 15px; color: var(--text-muted); font-style: italic;">Đang kết nối tâm thức...</p>
+            </div>
+
+            <div id="fate-result">
+                <div id="fate-badge"></div>
+                <h2 id="fate-title"></h2>
+                <p id="fate-excerpt"></p>
+                <div id="fate-commentary"></div>
+                <button id="fate-goto-btn" type="button"></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="vd-toast-container"></div>
+
+    <div id="update-banner" role="status" aria-live="polite" aria-hidden="true">
+        <span>Có bản cập nhật mới!</span>
+        <button id="update-btn" type="button">Cập nhật</button>
+        <button id="dismiss-btn" type="button" aria-label="Ẩn thông báo cập nhật">×</button>
+    </div>
+
+    <!-- MAIN SCRIPT -->
+    <script type="module" src="js/main.js?v=agent-routing-1"></script>
+
+    <!-- Service Worker registration and update lifecycle are managed by js/main.js. -->
+</body>
+</html>

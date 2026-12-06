@@ -1,0 +1,30 @@
+{
+  "id": "cung-oan-ngam-khuc",
+  "title": "Cung Oán Ngâm Khúc",
+  "author": "Nguyễn Gia Thiều",
+  "desc": "Tiếng lòng ai oán của người cung nữ bị vua lãng quên.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Ngâm khúc",
+    "Song thất lục bát"
+  ],
+  "era": "TK 18",
+  "script": "Chữ Nôm",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Được sáng tác vào khoảng cuối thế kỷ 18, khi xã hội phong kiến Việt Nam đang trong thời kỳ khủng hoảng trầm trọng. Tác phẩm thể hiện tâm trạng bi quan, hoài nghi của tầng lớp nho sĩ trước thời cuộc.</p><h4>II. Giá trị nội dung</h4><p><b>1. Số phận người cung nữ:</b> Tác phẩm kể về cuộc đời của một người cung nữ tài sắc nhưng bị nhà vua ruồng bỏ. Từ chỗ được sủng ái, nàng rơi vào cảnh cô đơn, lạnh lẽo trong cung cấm. Qua đó, tác giả phản ánh bi kịch của người phụ nữ trong xã hội phong kiến.</p><p><b>2. Khát vọng nhân bản:</b> Tác phẩm là tiếng nói đòi quyền sống, quyền mưu cầu hạnh phúc và được tôn trọng của con người. Đồng thời, phê phán sự bất công, tàn nhẫn của chế độ đa thê.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ thơ giàu cảm xúc, giàu hình ảnh và nhạc điệu. Nghệ thuật phân tích tâm lý nhân vật tinh tế, sâu sắc. Tác phẩm được đánh giá là một trong những đỉnh cao của thể loại ngâm khúc trong văn học trung đại.</p>",
+  "cam_xuc": [
+    "cô đơn",
+    "bi thương",
+    "nhiệt huyết"
+  ],
+  "tags": [
+    "gia đình",
+    "bi kịch",
+    "xã hội",
+    "phụ nữ",
+    "lịch sử"
+  ],
+  "sourceReferences": [
+    "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWdr1866&e=-------vi-20--1--txt-txIN%7CtxME-1%2F1%3D-----",
+    "https://baotangvanhoc.vn/hien-vat-hinh-anh/hien-vat-len-tieng/cuon-cung-oan-ngam-khuc-chu-giai-cua-nguyen-gia-thieu/"
+  ]
+}

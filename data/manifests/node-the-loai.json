@@ -1,0 +1,204 @@
+{
+  "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
+  "nodeId": "node-the-loai",
+  "label": "Máy Con — Thể Loại",
+  "description": "Chuyên trách Từ điển Thể loại (24 mục). Lưu định nghĩa, phân loại, liên kết ID và nguồn tham khảo khi có.",
+  "parent": "mother-00",
+  "version": "1.0.2",
+  "schemaVersion": 1,
+  "createdAt": "2026-11-21T00:00:00Z",
+  "lastUpdate": "2026-12-05",
+  "endpoint": "../data-tu-dien-the-loai.json",
+  "endpointType": "json-array",
+  "encoding": "utf-8",
+  "capabilities": [
+    "genre-dict",
+    "definition",
+    "search",
+    "route",
+    "related-genres"
+  ],
+  "recordCount": 24,
+  "recordSchema": {
+    "fields": [
+      "id",
+      "name",
+      "name_en",
+      "parent",
+      "classification",
+      "description",
+      "related",
+      "relatedAuthors",
+      "relatedTheory",
+      "verificationStatus",
+      "verificationNote",
+      "sourceReferences"
+    ],
+    "required": [
+      "id",
+      "name",
+      "parent",
+      "description"
+    ],
+    "idPattern": "^[a-z0-9-]+$"
+  },
+  "samples": [
+    {
+      "id": "tho-luc-bat",
+      "name": "Thơ Lục Bát",
+      "name_en": "Luc Bat",
+      "parent": "thi-ca",
+      "classification": "the-tho-truyen-thong"
+    },
+    {
+      "id": "tho-duong-luat",
+      "name": "Thơ Đường Luật",
+      "name_en": "Regulated Verse",
+      "parent": "thi-ca",
+      "classification": "the-tho-truyen-thong"
+    },
+    {
+      "id": "truyen-ngan",
+      "name": "Truyện ngắn",
+      "name_en": "Short Story",
+      "parent": "van-xuoi",
+      "classification": "the-loai"
+    }
+  ],
+  "parentGroups": [
+    {
+      "parent": "kich-san-khau",
+      "count": 1,
+      "label": "Kịch & Sân khấu"
+    },
+    {
+      "parent": "ky-khao-cuu",
+      "count": 2,
+      "label": "Ký & Khảo cứu"
+    },
+    {
+      "parent": "thi-ca",
+      "count": 9,
+      "label": "Thi ca"
+    },
+    {
+      "parent": "van-ban-chuc-nang",
+      "count": 2,
+      "label": "Văn bản chức năng (hành chính và nghi lễ)"
+    },
+    {
+      "parent": "van-chinh-luan",
+      "count": 1,
+      "label": "Văn chính luận"
+    },
+    {
+      "parent": "van-hoc-dan-gian",
+      "count": 5,
+      "label": "Văn học Dân gian"
+    },
+    {
+      "parent": "van-xuoi",
+      "count": 4,
+      "label": "Văn xuôi"
+    }
+  ],
+  "classificationGroups": [
+    {
+      "classification": "hinh-thuc-tho-quoc-te",
+      "count": 2,
+      "label": "Hình thức thơ quốc tế"
+    },
+    {
+      "classification": "hinh-thuc-tho-quy-mo-lon",
+      "count": 1,
+      "label": "Hình thức thơ quy mô lớn"
+    },
+    {
+      "classification": "the-loai",
+      "count": 3,
+      "label": "Thể loại chung"
+    },
+    {
+      "classification": "the-loai-chinh-luan",
+      "count": 1,
+      "label": "Thể loại chính luận"
+    },
+    {
+      "classification": "the-loai-co-dien",
+      "count": 1,
+      "label": "Thể loại cổ điển"
+    },
+    {
+      "classification": "the-loai-dac-thu",
+      "count": 1,
+      "label": "Thể loại đặc thù"
+    },
+    {
+      "classification": "the-loai-dan-gian",
+      "count": 5,
+      "label": "Thể loại dân gian"
+    },
+    {
+      "classification": "the-loai-kich",
+      "count": 1,
+      "label": "Thể loại kịch"
+    },
+    {
+      "classification": "the-loai-ky",
+      "count": 2,
+      "label": "Thể ký"
+    },
+    {
+      "classification": "the-loai-nghi-le",
+      "count": 1,
+      "label": "Văn tế và nghi lễ"
+    },
+    {
+      "classification": "the-loai-tru-tinh",
+      "count": 1,
+      "label": "Thể loại trữ tình"
+    },
+    {
+      "classification": "the-tho-hien-dai",
+      "count": 1,
+      "label": "Thể thơ hiện đại"
+    },
+    {
+      "classification": "the-tho-truyen-thong",
+      "count": 2,
+      "label": "Thể thơ truyền thống"
+    },
+    {
+      "classification": "trao-luu-van-hoc",
+      "count": 1,
+      "label": "Trào lưu văn học"
+    },
+    {
+      "classification": "van-ban-chuc-nang-hanh-chinh",
+      "count": 1,
+      "label": "Văn bản chức năng hành chính"
+    }
+  ],
+  "crossReferences": {
+    "toWorks": true,
+    "toAuthors": true,
+    "description": "Trường related chỉ chứa ID tác phẩm; relatedAuthors chứa ID tác giả; relatedTheory chứa ID quyển lý thuyết."
+  },
+  "cacheConfig": {
+    "ttl": 900000,
+    "staleWhileRevalidate": true,
+    "persist": true
+  },
+  "fallbackTo": "mother-00",
+  "fallbackStrategy": "local-app-data",
+  "health": {
+    "endpointCheck": "../data-tu-dien-the-loai.json",
+    "expectedMinSize": 2000,
+    "checkDetailFiles": false
+  },
+  "metadata": {
+    "language": "vi",
+    "hasEnglishTranslation": true,
+    "lastMaintenanceCheck": "2026-12-05"
+  }
+}

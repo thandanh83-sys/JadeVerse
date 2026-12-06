@@ -1,0 +1,27 @@
+{
+  "id": "truyen-ngan-nam-cao",
+  "title": "Truyện Ngắn Nam Cao",
+  "author": "Nam Cao",
+  "desc": "Tuyển tập những truyện ngắn xuất sắc nhất của Nam Cao.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện ngắn"
+  ],
+  "era": "1940-1950",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Nam Cao (1915 hoặc 1917–1951; tư liệu còn khác biệt về năm sinh) là cây bút hiện thực tiêu biểu của văn học Việt Nam giai đoạn 1930–1945. Các truyện ngắn tiêu biểu của ông gồm <i>Chí Phèo</i>, <i>Lão Hạc</i>, <i>Đời thừa</i>, <i>Một bữa no</i> và <i>Đôi mắt</i>; <i>Sống mòn</i> là tiểu thuyết, không phải truyện ngắn.</p><h4>II. Giá trị nội dung</h4><p>Các truyện ngắn của Nam Cao thường xoay quanh hai đề tài chính: người nông dân nghèo bị tha hóa (Chí Phèo, Lão Hạc) và người trí thức tiểu tư sản nghèo luôn trăn trở về lý tưởng sống (Đời thừa). Tác phẩm phơi bày bộ mặt tàn ác của xã hội phong kiến thực dân, đồng thời thể hiện niềm thương cảm sâu sắc và sự trân trọng những phẩm chất tốt đẹp của con người.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngòi bút phân tích tâm lý nhân vật vô cùng tinh tế, sắc sảo. Ngôn ngữ văn xuôi giản dị, giàu chất triết lý nhưng cũng đầy cảm xúc. Nam Cao được mệnh danh là bậc thầy của truyện ngắn hiện thực phê phán.</p>",
+  "cam_xuc": [
+    "triết lý"
+  ],
+  "tags": [
+    "xã hội",
+    "nông thôn",
+    "tôn giáo",
+    "gia đình"
+  ],
+  "recordType": "collection",
+  "sourceReferences": [
+    "https://libol.hnue.edu.vn/Detail.aspx?f=tacgia&id=39945&v=Nam+Cao",
+    "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-139611.html"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "ca-dao-than-than",
+  "title": "Ca dao than thân (nhóm chủ đề)",
+  "author": "Dân gian",
+  "desc": "Nhóm câu ca dao dân gian phản ánh thân phận, nỗi niềm và tiếng nói của người bình dân; đây là nhóm chủ đề, không phải một tác phẩm đơn lẻ.",
+  "loai_hinh": "van-hoc-dan-gian",
+  "the_loai": [
+    "Ca dao"
+  ],
+  "era": "Không rõ",
+  "script": "Truyền miệng",
+  "content": "<h4>I. Phạm vi</h4><p>“Ca dao than thân” là cách gọi một nhóm chủ đề trong kho tàng ca dao dân gian, không phải tên một bài thơ hay một tập sách duy nhất. Nhóm này thường thể hiện nỗi niềm về thân phận, hoàn cảnh sống và tiếng nói của người bình dân.</p><h4>II. Đặc điểm nội dung và nghệ thuật</h4><p>Các bài thuộc nhóm chủ đề này thường dùng hình ảnh so sánh, ẩn dụ và lối xưng “thân em” để bộc lộ tâm trạng. Mỗi câu ca dao có thể có dị bản theo vùng và theo nguồn sưu tầm; khi trích dẫn cần ghi rõ bản văn được sử dụng.</p>",
+  "cam_xuc": [
+    "bi thương",
+    "trữ tình"
+  ],
+  "tags": [
+    "xã hội",
+    "phụ nữ"
+  ],
+  "recordType": "collection",
+  "sourceReferences": [
+    "https://thanhdiavietnamhoc.com/day-hoc-ca-dao-trong-moi-quan-he-voi-van-hoa-dan-gian/",
+    "https://vjol.info.vn/otn/vi/article/view/118728/"
+  ]
+}

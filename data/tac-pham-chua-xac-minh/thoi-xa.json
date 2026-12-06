@@ -1,0 +1,22 @@
+{
+  "id": "thoi-xa",
+  "title": "Thỏi Xà",
+  "author": "Dân gian",
+  "desc": "Sự tích về loài rắn và bài học về lòng tham.",
+  "loai_hinh": "van-hoc-dan-gian",
+  "the_loai": [
+    "Cổ tích"
+  ],
+  "era": "Không rõ",
+  "script": "Truyền miệng",
+  "content": "<h4>I. Giới thiệu chung</h4><p>\"Thỏi Xà\" (có thể là dị bản của một câu chuyện cổ tích hoặc truyền thuyết dân gian về loài rắn). Trong văn hóa dân gian Việt Nam, rắn (xà) thường xuất hiện với nhiều hình tượng khác nhau, khi là ác thú, khi là biểu tượng của sự may mắn hoặc sự trả thù.</p><h4>II. Giá trị nội dung</h4><p>Câu chuyện thường xoay quanh mối quan hệ giữa con người và loài vật, hoặc những bài học về nhân quả, lòng tham và sự trừng phạt. Nếu con người đối xử tốt, sẽ được đền đáp; nếu tham lam, tàn nhẫn, sẽ chuốc lấy hậu quả. Tác phẩm gửi gắm bài học đạo đức sâu sắc về cách ứng xử với tự nhiên và với đồng loại.</p><h4>III. Đặc sắc nghệ thuật</h4><p>Sử dụng yếu tố kỳ ảo (sự hóa thân, phép thuật). Cốt truyện đơn giản, dễ hiểu, mang tính giáo huấn cao. Ngôn ngữ kể chuyện mộc mạc, gần gũi với đời sống thường ngày.</p>",
+  "tags": [
+    "ngụ ngôn",
+    "gia đình",
+    "văn hóa",
+    "cổ tích"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Hồ sơ tự mô tả đây có thể là dị bản hoặc truyền thuyết nhưng không xác định được nguồn truyện, địa phương lưu truyền hay văn bản đối chiếu."
+}

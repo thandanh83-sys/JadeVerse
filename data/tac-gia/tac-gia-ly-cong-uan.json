@@ -1,0 +1,30 @@
+{
+  "id": "tac-gia-ly-cong-uan",
+  "title": "Chân Dung Tác Giả: Lý Công Uẩn",
+  "content": "<h4>I. Tiểu sử</h4><p>Lý Công Uẩn (974-1028), tức Lý Thái Tổ, là người sáng lập nhà Lý. Ông là vị vua có tầm nhìn chiến lược, đã quyết định dời đô từ Hoa Lư về Thăng Long (Hà Nội ngày nay).</p><h4>II. Sự nghiệp</h4><p>Ông là tác giả của bài <i>Chiếu dời đô</i> - một áng văn chính luận xuất sắc, thể hiện tầm nhìn và khát vọng xây dựng đất nước thịnh trị, lâu dài.</p><h4>III. Phong cách</h4><p>Văn chương của ông mang đậm tính chính luận, lập luận chặt chẽ, giọng điệu trang trọng, thể hiện tư tưởng nhân văn và tầm nhìn chiến lược.</p><h4>IV. Vị trí</h4><p>Vị vua có tầm nhìn chiến lược, đặt nền móng cho sự phát triển lâu dài của đất nước.</p>",
+  "era": "NHÀ LÝ",
+  "style": [
+    "văn chương của ông mang đậm tính chính luận",
+    "lập luận chặt chẽ",
+    "giọng điệu trang trọng",
+    "thể hiện tư tưởng nhân văn và tầm nhìn chiến lược"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "lịch sử"
+  ],
+  "works": [
+    {
+      "id": "chieu-doi-do",
+      "title": "Chiếu Dời Đô",
+      "type": "Chiếu / Văn chính luận",
+      "recordStatus": "catalogued"
+    }
+  ],
+  "nationality": "Việt Nam",
+  "sourceReferences": [
+    "https://scov.gov.vn/dat-nuoc-con-nguoi/con-nguoi-viet-nam/ly-cong-uan-974-1028-.html",
+    "https://chat.bvhttdl.gov.vn/lam-ro-gia-tri-lich-su-van-hoa-va-tam-voc-thoi-dai-cua-danh-nhan-ly-cong-uan.htm",
+    "https://vjol.info.vn/ncpt-hue/en/article/view/8731/"
+  ]
+}

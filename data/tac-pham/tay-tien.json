@@ -1,0 +1,30 @@
+{
+  "id": "tay-tien",
+  "title": "Tây Tiến",
+  "author": "Quang Dũng",
+  "desc": "Hình tượng người lính hào hoa, bi tráng giữa núi rừng Tây Bắc.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ tự do",
+    "Thơ kháng chiến"
+  ],
+  "era": "1948",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Bài thơ được viết vào cuối năm 1948, tại làng Phù Lưu Chanh (Hà Nam), khi nhà thơ Quang Dũng đã rời xa đơn vị Tây Tiến. Nỗi nhớ da diết về đồng đội và núi rừng Tây Bắc đã thôi thúc ông viết nên tác phẩm này.</p><h4>II. Giá trị nội dung</h4><p><b>1. Vẻ đẹp thiên nhiên Tây Bắc:</b> Hùng vĩ, dữ dội nhưng cũng vô cùng thơ mộng, trữ tình. Đó là nơi có dốc đá gập ghềnh, có sương rừng, thác nước và những đêm liên hoan lửa đuốc.</p><p><b>2. Hình tượng người lính Tây Tiến:</b> Họ là những chàng trai Hà Nội hào hoa, lãng mạn nhưng cũng vô cùng dũng cảm, bi tráng. Họ sống và chiến đấu với lý tưởng cao đẹp, chấp nhận hy sinh nơi biên cương. Hình ảnh người lính hiện lên vừa kiêu hùng, vừa mang nét bi thương.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ thất ngôn trường thiên mang âm hưởng cổ điển. Bút pháp lãng mạn tài hoa, kết hợp hài hòa giữa chất nhạc và chất họa. Ngôn ngữ thơ giàu hình ảnh, giàu tính tạo hình và biểu cảm.</p><p><strong>Ghi chú văn bản:</strong> Có tư liệu về một bản chép tay khác mang nhan đề “Nhớ Tây Tiến – 1947”; nguồn Hội Nhà văn Việt Nam cho biết gia đình nhà thơ xác nhận bản lưu hành trong sách giáo khoa và các tập thơ của Quang Dũng là bản chính thức. Khi trích dẫn, cần nêu rõ đang dùng bản văn nào.</p>",
+  "cam_xuc": [
+    "bi tráng",
+    "bi thương",
+    "hào hoa",
+    "trữ tình"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "chiến tranh",
+    "nông thôn",
+    "gia đình"
+  ],
+  "sourceReferences": [
+    "https://vanvn.vn/co-mot-van-ban-tay-tien-khac-chep-tay-quang-dung-tang-hai-bang/",
+    "https://www.sgkvn.com/lop-12-15/giao-duc-viet-nam-5/tuan-2-579/tay-tien-2684.html"
+  ]
+}

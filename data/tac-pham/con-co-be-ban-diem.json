@@ -1,0 +1,25 @@
+{
+  "id": "con-co-be-ban-diem",
+  "title": "Cô Bé Bán Diêm",
+  "author": "Hans Christian Andersen",
+  "desc": "Bi kịch đau lòng về cô bé nghèo trong đêm giao thừa.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện cổ tích"
+  ],
+  "era": "TK 19",
+  "script": "Tiếng Đan Mạch",
+  "content": "<h4>I. Xuất xứ và thể loại</h4><p><i>Cô bé bán diêm</i> là truyện cổ tích văn học của nhà văn Đan Mạch Hans Christian Andersen, xuất bản lần đầu năm 1845. Khác với truyện cổ tích dân gian truyền miệng, tác phẩm có tác giả xác định và được xây dựng bằng bút pháp giàu cảm xúc, kết hợp hiện thực với tưởng tượng.</p><h4>II. Giá trị nội dung</h4><p>Truyện kể về một em bé nghèo phải đi bán diêm trong đêm giao thừa lạnh giá. Khi không bán được hàng, em lần lượt quẹt diêm và nhìn thấy những hình ảnh ấm áp mà em khao khát: lò sưởi, bàn ăn, cây thông và người bà. Câu chuyện gợi niềm thương cảm đối với trẻ em nghèo, đồng thời đặt ra câu hỏi về sự thờ ơ của xã hội trước những người dễ bị tổn thương.</p><h4>III. Giá trị nghệ thuật</h4><p>Andersen đan xen khung cảnh hiện thực lạnh lẽo với những hình ảnh tưởng tượng xuất hiện trong ánh lửa diêm. Sự lặp lại của các lần quẹt diêm tạo kết cấu tăng tiến; hình ảnh người bà gắn với nhu cầu được yêu thương và chở che. Giọng kể giản dị nhưng giàu sức gợi và cảm xúc nhân đạo.</p>",
+  "cam_xuc": [
+    "trữ tình"
+  ],
+  "tags": [
+    "xã hội",
+    "tình yêu",
+    "gia đình"
+  ],
+  "sourceReferences": [
+    "https://www.kb.dk/en/inspiration/hans-christian-andersens-manuscripts-and-letters/life-hans-christian-andersen",
+    "https://www.degruyterbrill.com/document/doi/10.1515/9780822386995-015/html"
+  ]
+}

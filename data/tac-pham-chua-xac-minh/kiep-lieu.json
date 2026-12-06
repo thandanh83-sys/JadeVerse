@@ -1,0 +1,26 @@
+{
+  "id": "kiep-lieu",
+  "title": "Kiếp Liễu",
+  "author": "Dân gian",
+  "desc": "Thân phận trôi nổi của người phụ nữ trong xã hội phong kiến.",
+  "loai_hinh": "van-hoc-dan-gian",
+  "the_loai": [
+    "Ca dao"
+  ],
+  "era": "Không rõ",
+  "script": "Truyền miệng",
+  "content": "<h4>I. Giới thiệu chung</h4><p>\"Kiếp liễu\" là một chủ đề quen thuộc trong ca dao, dân ca Việt Nam, dùng hình ảnh cây liễu (loài cây mềm mại, dễ bị gió lay) để nói về thân phận người phụ nữ trong xã hội phong kiến.</p><h4>II. Giá trị nội dung</h4><p>Tác phẩm phản ánh số phận bấp bênh, trôi nổi, không tự quyết định được cuộc đời của người phụ nữ. Họ bị ràng buộc bởi những lễ giáo hà khắc, bị coi thường và chà đạp. Qua đó, tác phẩm bày tỏ sự đồng cảm sâu sắc với nỗi đau của người phụ nữ, đồng thời ngầm phê phán xã hội bất công đã tước đi quyền sống và quyền mưu cầu hạnh phúc của họ.</p><h4>III. Giá trị nghệ thuật</h4><p>Sử dụng hình ảnh ẩn dụ, so sánh tinh tế (thân liễu, cánh bèo...). Thể thơ lục bát truyền thống, nhịp điệu buồn thương, ai oán. Ngôn ngữ mộc mạc, giản dị nhưng thấm đẫm cảm xúc.</p>",
+  "cam_xuc": [
+    "bi thương"
+  ],
+  "tags": [
+    "văn hóa",
+    "ngụ ngôn",
+    "thiên nhiên",
+    "phụ nữ",
+    "xã hội"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Bản ghi đang mô tả mô-típ/thân phận trong ca dao chứ không chỉ ra một văn bản cụ thể có nhan đề 'Kiếp Liễu'; chưa đủ căn cứ là tác phẩm độc lập."
+}

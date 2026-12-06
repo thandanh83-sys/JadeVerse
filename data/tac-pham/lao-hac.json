@@ -1,0 +1,28 @@
+{
+  "id": "lao-hac",
+  "title": "Lão Hạc",
+  "author": "Nam Cao",
+  "desc": "Bi kịch người nông dân nghèo và nhân cách cao đẹp.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện ngắn"
+  ],
+  "era": "1943",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Truyện ngắn được viết và đăng báo lần đầu năm 1943. Không nên gắn lần công bố đầu tiên của truyện với tập <i>Chí Phèo</i> nếu chưa có bản thư mục xác nhận. Tác phẩm phản ánh hiện thực xã hội nông thôn Việt Nam trước Cách mạng tháng Tám, khi người nông dân bị đẩy vào cảnh bần cùng hóa.</p><h4>II. Giá trị nội dung</h4><p><b>1. Số phận bất hạnh:</b> Lão Hạc là người nông dân nghèo khổ, vợ mất sớm, con trai bỏ đi đồn điền cao su. Lão sống cô đơn với con chó Vàng. Do đói kém, lão phải bán cậu Vàng - người bạn duy nhất của mình.</p><p><b>2. Nhân cách cao đẹp:</b> Dù nghèo khổ, lão Hạc vẫn giữ được lòng tự trọng và nhân cách trong sáng. Lão thà ăn củ chuối, sung luộc chứ không bán mảnh vườn của con. Cái chết đau đớn của lão là lời tố cáo xã hội tàn bạo.</p><h4>III. Giá trị nghệ thuật</h4><p>Nghệ thuật miêu tả tâm lý nhân vật tinh tế. Ngôn ngữ trần thuật mộc mạc, giàu chất khẩu ngữ. Cốt truyện giản dị nhưng đầy kịch tính và cảm xúc. Tác phẩm thể hiện tư tưởng nhân đạo sâu sắc của Nam Cao.</p>",
+  "cam_xuc": [
+    "cô đơn",
+    "bi thương"
+  ],
+  "tags": [
+    "xã hội",
+    "nông thôn",
+    "gia đình",
+    "cách mạng"
+  ],
+  "sourceReferences": [
+    "https://nxbvanhoc.com.vn/lao-hac",
+    "https://lib.lhbs.vn/BookViewDetail/3828/BK/Lao-Hac-tap-truyen-ngan.html",
+    "https://www.cdn.supo.vn/timsach/ebooks/dfce9268db4acda8e0c07631c052178d/9635f6a6de20f0d994d6bb4f4c81883a/ngu-van-8-tap-1.pdf#page=46"
+  ]
+}

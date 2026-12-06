@@ -1,0 +1,23 @@
+{
+  "id": "tac-gia-franz-kafka",
+  "title": "Chân Dung Tác Giả: Franz Kafka",
+  "content": "<h4>I. Tiểu sử</h4><p>Franz Kafka (1883-1924) là nhà văn viết bằng tiếng Đức, sinh tại Praha, Bohemia (khi đó thuộc Đế quốc Áo-Hung), trong một gia đình Do Thái, một trong những nhà văn có ảnh hưởng lớn nhất thế kỷ XX. Cuộc đời ông ít được biết đến, ông sống khép kín và mắc bệnh lao.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Hóa thân</i>, <i>Vụ án</i>, <i>Lâu đài</i>, <i>Nước Mỹ</i> (còn được biết đến với tên <i>Amerika</i> hoặc <i>Người mất tích</i>).</p><h4>III. Phong cách</h4><p>Văn phong kỳ ảo, phi lý, miêu tả sự tha hóa và nỗi lo âu của con người trong xã hội hiện đại. Ông thường sử dụng những tình huống phi lý, bi kịch để phản ánh sự bế tắc của con người.</p><h4>IV. Vị trí</h4><p>Một trong những nhà văn tiêu biểu của văn học hiện đại thế kỷ XX; tên ông tạo nên thuật ngữ \"Kafkaesque\" (phi lý, quái đản).</p>",
+  "era": "THẾ KỶ XX",
+  "nationality": "Áo-Hung (Bohemia, nay thuộc Cộng hòa Séc)",
+  "style": [
+    "văn phong kỳ ảo",
+    "phi lý",
+    "miêu tả sự tha hóa và nỗi lo âu của con người trong xã hội hiện đại",
+    "ông thường sử dụng những tình huống phi lý",
+    "bi kịch để phản ánh sự bế tắc của con người"
+  ],
+  "tags": [
+    "xã hội",
+    "gia đình",
+    "bi kịch"
+  ],
+  "sourceReferences": [
+    "https://kafkamuseum.cz/en/biography",
+    "https://www.goethe.de/ins/et/en/m/kul/sup/short-biography-of-franz-kafka.html"
+  ]
+}

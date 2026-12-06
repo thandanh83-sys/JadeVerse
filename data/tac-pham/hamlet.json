@@ -1,0 +1,26 @@
+{
+  "id": "hamlet",
+  "title": "Hamlet",
+  "author": "William Shakespeare",
+  "desc": "Kiệt tác bi kịch về sự trả thù và những triết lý nhân sinh sâu sắc.",
+  "loai_hinh": "kich-san-khau",
+  "the_loai": [
+    "Bi kịch"
+  ],
+  "era": "TK 16-17",
+  "script": "Tiếng Anh",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Hamlet được Shakespeare sáng tác vào khoảng năm 1601, thời kỳ đỉnh cao của văn học Phục Hưng Anh. Tác phẩm được coi là một trong những vở bi kịch vĩ đại nhất của nhân loại.</p><h4>II. Giá trị nội dung</h4><p><b>1. Bi kịch trả thù:</b> Hoàng tử Hamlet nhận được lời hồn ma của cha (vị vua bị ám sát) báo rằng kẻ thủ ác chính là Claudius - người chú ruột hiện đang làm vua. Hamlet quyết tâm trả thù, nhưng sự do dự, đấu tranh nội tâm và những suy tư triết học đã khiến chàng chần chừ, dẫn đến bi kịch cho bản thân và nhiều người khác.</p><p><b>2. Triết lý nhân sinh:</b> Tác phẩm đặt ra những câu hỏi lớn về sự sống, cái chết, công lý, tội ác và bản chất con người. Câu nói 'Sống hay không sống, đó là vấn đề' trở thành biểu tượng của sự trăn trở nhân sinh.</p><h4>III. Giá trị nghệ thuật</h4><p>Nghệ thuật xây dựng nhân vật tâm lý bậc thầy, đặc biệt là nhân vật Hamlet với những mâu thuẫn nội tâm phức tạp. Ngôn ngữ kịch giàu hình ảnh, giàu chất thơ và triết lý. Kết cấu vở kịch chặt chẽ, kịch tính cao.</p>",
+  "cam_xuc": [
+    "bi thương",
+    "triết lý"
+  ],
+  "tags": [
+    "gia đình",
+    "bi kịch",
+    "lịch sử"
+  ],
+  "sourceReferences": [
+    "https://www.folger.edu/explore/shakespeares-works/hamlet/",
+    "https://www.folger.edu/explore/shakespeares-works/Hamlet/read/"
+  ]
+}

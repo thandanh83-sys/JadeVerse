@@ -1,0 +1,24 @@
+{
+  "id": "giot-sau",
+  "title": "Giọt Sầu",
+  "author": "Tản Đà",
+  "desc": "Nỗi buồn của một hồn thơ lãng mạn trước thời cuộc.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Mới"
+  ],
+  "era": "1920",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Tản Đà (Nguyễn Khắc Hiếu) được mệnh danh là \"người của hai thế kỷ\", là chiếc cầu nối giữa văn học trung đại và văn học hiện đại. \"Giọt sầu\" là một trong những bài thơ tiêu biểu cho hồn thơ lãng mạn, phóng túng nhưng cũng đầy tâm sự của ông.</p><h4>II. Giá trị nội dung</h4><p>Bài thơ thể hiện nỗi buồn sâu lắng, sự cô đơn của một cái tôi cá nhân lạc lõng giữa dòng đời. Đó là nỗi buồn của một con người tài hoa nhưng bất đắc chí, luôn khát khao được sống, được cống hiến nhưng lại bị thời cuộc xô đẩy. Nỗi buồn ấy không bi lụy mà vẫn mang một vẻ đẹp thanh tao, lãng mạn.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ thơ giàu hình ảnh, giàu cảm xúc. Sử dụng thể thơ tự do với nhịp điệu phóng khoáng. Tản Đà đã đưa cái \"tôi\" cá nhân vào thơ ca một cách mạnh mẽ, báo trước cho sự ra đời của phong trào Thơ Mới.</p>",
+  "cam_xuc": [
+    "cô đơn",
+    "hào hoa"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "gia đình"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Không có dẫn chiếu cụ thể trong danh mục thơ Tản Đà hoặc một ấn bản xác định; cần bản in/trang mục lục trước khi giữ như tác phẩm riêng."
+}

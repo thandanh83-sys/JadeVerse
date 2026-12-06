@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const readRepoFile = relativePath =>
+    readFileSync(new URL(relativePath, import.meta.url), 'utf8');
+
+function extractCssBlock(source, marker) {
+    const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
+    const start = css.indexOf(marker);
+    assert.notEqual(start, -1, `missing CSS block: ${marker}`);
+
+    const open = css.indexOf('{', start);
+    assert.notEqual(open, -1, `missing opening brace for: ${marker}`);
+
+    let depth = 0;
+    for (let index = open; index < css.length; index += 1) {
+        if (css[index] === '{') depth += 1;
+        if (css[index] === '}') depth -= 1;
+        if (depth === 0) return css.slice(open + 1, index);
+    }
+
+    throw new Error(`unclosed CSS block: ${marker}`);
+}
+
+test('responsive navigation rules stay inside the mobile media query', () => {
+    const css = readRepoFile('../css/layouts.css');
+    const mobileRules = extractCssBlock(css, '@media (max-width: 850px)');
+
+    assert.match(mobileRules, /\.navbar\s*\{/);
+    assert.match(mobileRules, /\.mobile-menu-btn\s*\{\s*display:\s*block;/);
+    assert.match(mobileRules, /\.nav-links\s*\{[^}]*opacity:\s*0[^}]*pointer-events:\s*none/);
+    assert.match(mobileRules, /\.nav-links\.show\s*\{[^}]*pointer-events:\s*auto/);
+    assert.match(mobileRules, /\.nav-btn:hover,\s*\.nav-btn\.active/);
+});
+
+test('mobile hamburger is wired to the router before asynchronous startup', () => {
+    const main = readRepoFile('../js/main.js');
+    const readyStart = main.indexOf("document.addEventListener('DOMContentLoaded', async () => {");
+    assert.notEqual(readyStart, -1, 'main bootstrap listener must exist');
+
+    const readyHandler = main.slice(readyStart);
+    const bindingIndex = readyHandler.indexOf("mobileMenuButton?.addEventListener('click', toggleMobileMenu)");
+    const firstAwaitIndex = readyHandler.indexOf('await ');
+    assert.ok(bindingIndex >= 0, 'mobile-menu button must call toggleMobileMenu');
+    assert.ok(firstAwaitIndex < 0 || bindingIndex < firstAwaitIndex,
+        'mobile menu must be bound before asynchronous startup can delay initialization');
+});
+
+test('navigation markup, home actions and cache-busted entry assets remain connected', () => {
+    const html = readRepoFile('../index.html');
+    const main = readRepoFile('../js/main.js');
+
+    assert.equal((html.match(/<header id="app-header">/g) || []).length, 1);
+    for (const view of ['home', 'heritage', 'encyclopedia', 'analyze']) {
+        assert.match(html, new RegExp(`id="nav-${view}"`));
+        assert.match(html, new RegExp(`window\\.switchView\\('${view}'\\)`));
+        assert.match(html, new RegExp(`id="view-${view}"`));
+    }
+
+    assert.match(html, /id="mobile-menu-btn"[^>]*aria-controls="navMenu"[^>]*aria-expanded="false"/);
+    assert.match(html, /src="js\/main\.js\?v=agent-routing-1"/);
+    assert.match(html, /href="css\/layouts\.css\?v=navigation-fix-1"/);
+    assert.match(main, /window\.switchView\s*=\s*switchView/);
+    assert.match(main, /window\.randomPoem\s*=\s*randomPoem/);
+    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.1'\)/);
+});

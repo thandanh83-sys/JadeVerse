@@ -1,0 +1,30 @@
+{
+  "id": "loi-ru-cua-me",
+  "title": "Lời Ru Của Mẹ",
+  "author": "Nguyễn Duy",
+  "desc": "Tình mẫu tử thiêng liêng và nỗi nhớ quê hương.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ trữ tình"
+  ],
+  "era": "1990",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Nguyễn Duy là nhà thơ tiêu biểu của thế hệ thơ kháng chiến chống Mỹ. \"Lời ru của mẹ\" là một bài thơ đầy xúc động, khắc họa tình cảm thiêng liêng giữa người mẹ và đứa con, đồng thời gợi nhắc về cội nguồn quê hương.</p><h4>II. Giá trị nội dung</h4><p>Bài thơ là những cảm nhận tinh tế của người con về những lời ru của mẹ thuở ấu thơ. Những lời ru ấy không chỉ đưa con vào giấc ngủ mà còn chứa đựng cả một kho tàng văn hóa, tình yêu thương và những ước mong của mẹ. Qua đó, tác giả thể hiện lòng biết ơn sâu sắc đối với mẹ và nỗi nhớ quê hương da diết.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ lục bát truyền thống được vận dụng sáng tạo. Ngôn ngữ thơ mộc mạc, giản dị, đậm chất dân gian. Giọng điệu tha thiết, ngọt ngào, như một lời ru đưa người đọc trở về với miền ký ức tuổi thơ.</p>",
+  "cam_xuc": [
+    "hoài niệm",
+    "hào hùng",
+    "trữ tình"
+  ],
+  "tags": [
+    "gia đình",
+    "văn hóa",
+    "chiến tranh",
+    "phụ nữ",
+    "cách mạng",
+    "tình yêu",
+    "nông thôn"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa tìm được nguồn thư mục hoặc toàn văn xác nhận nhan đề này là bài thơ của Nguyễn Duy; mô tả hiện tại khái quát về tình mẫu tử, không có văn bản đối chiếu."
+}

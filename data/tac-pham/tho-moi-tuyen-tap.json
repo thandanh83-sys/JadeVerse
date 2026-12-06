@@ -1,0 +1,29 @@
+{
+  "id": "tho-moi-tuyen-tap",
+  "title": "Thơ Mới Tuyển Tập",
+  "author": "Nhiều tác giả",
+  "desc": "Hợp tuyển thơ thuộc phong trào Thơ Mới (1932–1945); thành phần tác giả và bài thơ phụ thuộc vào ấn bản cụ thể.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Mới"
+  ],
+  "era": "1932-1945",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Phạm vi và bối cảnh</h4><p>Phong trào Thơ Mới Việt Nam thường được xác định trong giai đoạn 1932–1945. Tên mục “Thơ Mới tuyển tập” chỉ một hợp tuyển thơ theo phong trào; không nên hiểu đây là một tác phẩm đơn nhất của một tác giả. Danh sách bài thơ, tác giả, người tuyển chọn và thông tin xuất bản cần đối chiếu theo từng ấn bản thư viện.</p><h4>II. Đặc điểm nội dung</h4><p>Thơ Mới mở rộng tiếng nói cá nhân và những cung bậc cảm xúc riêng tư, đồng thời tiếp nhận nhiều ảnh hưởng nghệ thuật trong và ngoài nước. Các chủ đề thường gặp gồm tình yêu, thiên nhiên, thời gian, nỗi cô đơn, quê hương và suy tư về thân phận con người. Không phải mọi tác giả trong phong trào đều có cùng một quan niệm hay phong cách.</p><h4>III. Đặc điểm nghệ thuật</h4><p>Phong trào góp phần đổi mới nhịp điệu, thể thơ, ngôn ngữ và hình ảnh thơ Việt Nam. Bên cạnh các thể thơ truyền thống được biến đổi, nhiều tác giả phát triển những hình thức thơ mới, cách biểu đạt giàu tính cá nhân và hệ thống biểu tượng đa dạng. Khi nghiên cứu một bài cụ thể, cần trở về văn bản và ấn bản tương ứng thay vì suy rộng đặc điểm của toàn phong trào cho mọi tác giả.</p>",
+  "cam_xuc": [
+    "cô đơn",
+    "nhiệt huyết",
+    "hào hoa"
+  ],
+  "tags": [
+    "tình yêu",
+    "gia đình",
+    "cách mạng"
+  ],
+  "recordType": "collection",
+  "sourceReferences": [
+    "https://vjol.info.vn/khxhvn/vi/article/view/75835/",
+    "https://js.vhu.edu.vn/index.php/vhujsvn/article/view/355",
+    "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid"
+  ]
+}

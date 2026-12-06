@@ -1,0 +1,29 @@
+{
+  "id": "luc-van-tien",
+  "title": "Lục Vân Tiên",
+  "author": "Nguyễn Đình Chiểu",
+  "desc": "Truyện thơ Nôm ca ngợi đạo lý làm người, tinh thần nghĩa hiệp.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Truyện thơ Nôm",
+    "Lục bát"
+  ],
+  "era": "TK 19",
+  "script": "Chữ Nôm",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Được sáng tác vào khoảng đầu thập niên 1850. Tác phẩm lưu truyền qua nhiều bản Nôm và bản Quốc ngữ; quá trình khắc in, hiệu đính đã tạo ra những dị bản, vì vậy khi trích dẫn cần xác định rõ văn bản được sử dụng. Tác phẩm thể hiện khát vọng về một xã hội công bằng, tốt đẹp và đề cao đạo lý làm người.</p><h4>II. Giá trị nội dung</h4><p><b>1. Tinh thần nghĩa hiệp:</b> Hình tượng Lục Vân Tiên là mẫu người anh hùng lý tưởng: văn võ song toàn, giàu lòng thương người, sẵn sàng đánh tan cái ác để bảo vệ cái thiện (đánh cướp cứu Kiều Nguyệt Nga).</p><p><b>2. Đạo lý làm người:</b> Tác phẩm đề cao các phẩm chất tốt đẹp: hiếu thảo với cha mẹ, trung nghĩa với bạn bè, thủy chung trong tình yêu. Đồng thời, phê phán những kẻ bất nghĩa, gian trá (như Trịnh Hâm, Bùi Kiệm).</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ lục bát truyền thống, ngôn ngữ mộc mạc, giản dị, gần gũi với lời ăn tiếng nói của nhân dân. Cốt truyện mang tính chất truyền kỳ, kết thúc có hậu (thiện thắng ác). Tác phẩm mang đậm phong cách đạo lý của Nguyễn Đình Chiểu.</p>",
+  "cam_xuc": [
+    "triết lý",
+    "hào hùng",
+    "nhiệt huyết"
+  ],
+  "tags": [
+    "xã hội",
+    "tình yêu",
+    "gia đình",
+    "văn hóa"
+  ],
+  "sourceReferences": [
+    "https://hannom.vass.gov.vn/nghien-cuu-van-ban/may-nhan-xet-ve-cac-ban-nom-luc-van-tien-truyen-tap-chi-han-nom-so-1-74-2006-tr-14-20-504982",
+    "https://nomproject2.cloud.ibiblio.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai_Sources/Tu-Dien-Chu-Nom-Dan_Giai_Sources?uiLang=vn"
+  ]
+}

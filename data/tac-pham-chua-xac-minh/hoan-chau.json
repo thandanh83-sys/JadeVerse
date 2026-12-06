@@ -1,0 +1,27 @@
+{
+  "id": "hoan-chau",
+  "title": "Hoàn Châu",
+  "author": "Nguyễn Trãi",
+  "desc": "Khúc ngâm hoài niệm về quê hương và triều đại xưa.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ chữ Hán"
+  ],
+  "era": "Nhà Lê sơ",
+  "script": "Chữ Hán",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Hoàn Châu là một tác phẩm thơ chữ Hán của Nguyễn Trãi, thể hiện tình cảm sâu nặng của ông với quê hương, đất nước và những hoài niệm về một thời kỳ lịch sử đã qua. Tác phẩm mang đậm dấu ấn của một tâm hồn yêu nước, thương dân nhưng luôn trăn trở trước thời cuộc.</p><h4>II. Giá trị nội dung</h4><p>Tác phẩm thể hiện nỗi niềm hoài cổ, sự tiếc nuối về những giá trị tốt đẹp của quá khứ. Đồng thời, nó cũng phản ánh khát vọng của tác giả về một đất nước thái bình, thịnh trị, nơi nhân dân được sống ấm no, hạnh phúc. Qua đó, người đọc thấy được tấm lòng son sắt của Nguyễn Trãi với non sông, xã tắc.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ thơ chữ Hán trang trọng, hàm súc. Sử dụng nhiều hình ảnh ước lệ, tượng trưng mang đậm phong cách thơ ca trung đại. Giọng điệu vừa bi tráng, vừa trữ tình, tạo nên sức lay động lòng người.</p>",
+  "cam_xuc": [
+    "bi tráng",
+    "hoài niệm",
+    "nhiệt huyết",
+    "trữ tình"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "nông thôn",
+    "lịch sử"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa tìm được văn bản, mục lục hay thư mục đáng tin xác nhận nhan đề này là tác phẩm của Nguyễn Trãi."
+}

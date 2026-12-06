@@ -1,0 +1,265 @@
+{
+  "dienTich": {
+    "sân lai": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Điển về Lai Tử (Lai Cai), người khi tuổi già vẫn mặc áo sặc sỡ, làm trò vui cho cha mẹ; biểu tượng cho lòng hiếu thảo và sự phụng dưỡng cha mẹ."
+    },
+    "ngưu lang": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "tình yêu bị ngăn cách"
+    },
+    "chức nữ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "tình yêu bị ngăn cách"
+    },
+    "gót sen": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Hình ảnh bàn chân nhỏ, dáng đi nhẹ của phụ nữ trong văn chương cổ; có liên hệ với quan niệm thẩm mỹ và tục bó chân ở một số thời kỳ, không nên hiểu như đặc điểm chung của mọi phụ nữ phong kiến."
+    },
+    "bèo dạt": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "thân phận trôi nổi"
+    },
+    "chim lồng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "bị giam hãm, mất tự do"
+    },
+    "vu sơn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Núi Vu Sơn trong điển tích Sở Tương Vương gặp thần nữ; thường gợi cuộc gặp gỡ tình duyên trong mộng và duyên phận ngắn ngủi."
+    },
+    "tái ông": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Nhân vật trong điển tích Tái Ông thất mã; thường được nhắc để gợi sự biến đổi khó lường giữa họa và phúc."
+    },
+    "bá nha tử kỳ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "tình bạn tri âm, người có thể thấu hiểu tiếng lòng và tài nghệ của nhau"
+    },
+    "cao sơn lưu thủy": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "khúc nhạc tri âm, biểu tượng cho sự đồng điệu sâu sắc giữa người sáng tạo và người thưởng thức"
+    },
+    "trang chu mộng điệp": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "giấc mộng hóa bướm của Trang Chu, gợi ranh giới hư thực và sự biến hóa của vạn vật"
+    },
+    "mạnh mẫu tam thiên": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Mạnh mẫu ba lần chuyển nhà để chọn môi trường tốt cho con, đề cao giáo dục và ảnh hưởng của hoàn cảnh"
+    },
+    "mạnh tông khóc măng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "điển tích về lòng hiếu thảo cảm động đến trời đất, gắn với chuyện măng mọc giữa mùa đông"
+    },
+    "vọng mai chỉ khát": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "nhìn mơ mà đỡ khát, gợi sức mạnh của tưởng tượng và cách tự khích lệ trước gian khó"
+    },
+    "tái ông thất mã": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "ngựa mất rồi lại được, họa phúc đổi thay khó lường, không nên vội kết luận trước biến cố"
+    },
+    "mộng nam kha": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "giấc mộng vinh hoa ngắn ngủi, gợi công danh phù phiếm và kiếp người vô thường"
+    },
+    "hoàng lương nhất mộng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "giấc mộng công danh tan biến trong khoảnh khắc, gợi sự hư ảo của phú quý"
+    },
+    "đào nguyên": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "chốn tiên cảnh trong Đào Hoa Nguyên Ký, biểu tượng cho cuộc sống thanh bình, biệt lập với thế tục"
+    },
+    "vũ lăng ngư": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "người đánh cá ở Vũ Lăng tìm thấy đào nguyên, gợi cuộc gặp gỡ tình cờ với cõi tiên"
+    },
+    "vu sơn thần nữ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "điển mộng gặp thần nữ Vu Sơn, thường gợi cuộc tình mộng ảo và duyên gặp gỡ ngắn ngủi"
+    },
+    "dương đài mộng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "giấc mộng tương ngộ với thần nữ, gợi tình duyên huyền ảo và cuộc gặp gỡ trong mộng"
+    },
+    "hóa điệp": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "hóa thành bướm trong mộng, gợi tình yêu vượt khỏi thực tại hoặc sự biến hóa của thân phận"
+    },
+    "hồng nhạn truyền thư": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "chim nhạn mang thư, biểu tượng cho tin tức và thư từ giữa những người xa cách"
+    },
+    "tô vũ mục dương": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Tô Vũ chăn dê nơi đất khách nhiều năm, biểu tượng cho lòng trung thành và khí tiết trước gian nan"
+    },
+    "kê minh cẩu đạo": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Điển về những người khách có tài lẻ giúp Mạnh Thường Quân thoát nạn; thường chỉ mưu mẹo hoặc kỹ năng tưởng nhỏ nhưng có thể hữu dụng trong tình thế đặc biệt."
+    },
+    "kết thảo hàm hoàn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "báo đáp ân nghĩa khi đã khuất, biểu tượng cho lòng biết ơn và sự đền ơn sâu nặng"
+    },
+    "đông sàng thản phúc": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "chàng rể nằm phơi bụng trên giường phía đông, điển chỉ người được chọn làm rể vì phong thái tự nhiên"
+    },
+    "đoạn trường tân thanh": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "tên chữ của Truyện Kiều, gợi tiếng lòng đau đớn trước số phận con người"
+    },
+    "tầm hoa vấn liễu": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Tìm hoa hỏi liễu; trong văn cảnh cổ thường chỉ việc tìm đến chốn phong tình hoặc cuộc vui trăng hoa, không đơn thuần là thưởng ngoạn cảnh đẹp."
+    },
+    "chiết liễu tống biệt": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "bẻ cành liễu trao người đi xa, biểu tượng cho lưu luyến và lời hẹn ngày trở lại"
+    },
+    "khúc dương quan": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "khúc nhạc tiễn biệt người qua ải Dương Quan, gợi nỗi buồn ly khách và tình bằng hữu"
+    },
+    "bình sa lạc nhạn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "nhạn đáp xuống bãi cát bằng, tên khúc nhạc cổ và hình ảnh gợi cảnh thu tĩnh mịch"
+    },
+    "thập diện mai phục": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "khúc nhạc mô tả trận Cai Hạ, gợi thế trận hiểm nghèo và khí thế bi tráng"
+    },
+    "xích bích hoài cổ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "hoài niệm trận Xích Bích, gợi sự biến thiên của lịch sử và thân phận con người trước thời gian"
+    },
+    "ô y hạng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "con ngõ Ô Y ở Kim Lăng, gợi cảnh cũ người xưa và sự hưng vong của thế gia"
+    },
+    "kim lăng hoài cổ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "nhớ về kinh đô Kim Lăng xưa, gợi sự đổi thay của triều đại và dấu vết lịch sử"
+    },
+    "lạc dương chỉ quý": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "giấy ở Lạc Dương trở nên đắt giá, chỉ tác phẩm văn chương được truyền tụng rộng rãi"
+    },
+    "thôi miên phú": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "điển về tài văn chương và khả năng khiến người đọc say mê qua phú văn, cần xác định nguồn cụ thể trước khi dùng",
+      "verificationStatus": "needs-source",
+      "verificationNote": "Chưa xác định được điển tích, văn bản gốc hoặc nguồn thư mục đáng tin; không sử dụng như một điển cố đã xác minh."
+    },
+    "nhất tự thiên kim": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "một chữ đáng giá nghìn vàng, biểu dương sự tinh luyện và quý giá của ngôn từ"
+    }
+  },
+  "thanhNgu": {
+    "lá lành đùm lá rách": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Người có hoàn cảnh tốt hơn nên giúp đỡ người khó khăn hơn."
+    },
+    "nước chảy đá mòn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Sự kiên trì, bền bỉ sẽ dẫn đến thành công dù việc khó đến đâu."
+    },
+    "họa vô đơn chí": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Tai họa thường không đến một mình mà kéo theo nhiều điều không may khác."
+    },
+    "vật đổi sao dời": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Sự thay đổi lớn lao, biến động mạnh mẽ của thời gian và cuộc sống."
+    }
+  },
+  "thuatNguThiPhap": {
+    "niêm": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Quy tắc về sự hòa hợp bằng trắc giữa các câu thơ trong bài thơ Đường luật."
+    },
+    "luật": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Quy tắc về bằng trắc được quy định chặt chẽ trong thơ cổ."
+    },
+    "đối": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ."
+    },
+    "vần": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu."
+    },
+    "nhịp": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Sự ngắt quãng đều đặn trong câu thơ, tạo tiết tấu."
+    },
+    "nhãn tự": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Từ được chọn lọc đắt giá, làm sáng bừng cả câu thơ."
+    },
+    "kết cấu vòng tròn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Cách tổ chức tác phẩm có mở đầu và kết thúc tương ứng, quay vòng."
+    },
+    "điểm nhìn trần thuật": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Vị trí người kể chuyện quan sát và kể lại sự việc."
+    }
+  }
+}

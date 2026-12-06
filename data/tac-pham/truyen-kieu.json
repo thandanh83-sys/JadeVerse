@@ -1,0 +1,30 @@
+{
+  "id": "truyen-kieu",
+  "title": "Truyện Kiều",
+  "author": "Nguyễn Du",
+  "desc": "Kiệt tác thơ Nôm lục bát, phản ánh số phận bi kịch của người phụ nữ tài hoa bạc mệnh.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Truyện thơ Nôm",
+    "Lục bát"
+  ],
+  "era": "TK 19",
+  "script": "Chữ Nôm",
+  "content": "<h4>I. Nguồn gốc và Hoàn cảnh sáng tác</h4><p>Truyện Kiều (Đoạn trường tân thanh) được Nguyễn Du sáng tác vào đầu thế kỷ 19, dựa trên cốt truyện tiểu thuyết chương hồi Trung Quốc 'Kim Vân Kiều truyện' của Thanh Tâm Tài Nhân. Tuy nhiên, bằng tài năng và tấm lòng nhân đạo sâu sắc, Nguyễn Du đã 'Việt hóa' và nâng tầm tác phẩm thành một kiệt tác vĩ đại của văn học dân tộc.</p><h4>II. Giá trị nội dung</h4><p><b>1. Giá trị hiện thực:</b> Tác phẩm là bức tranh hiện thực sâu rộng về xã hội phong kiến bất công, thối nát, chà đạp lên quyền sống và nhân phẩm con người, đặc biệt là người phụ nữ. Đồng tiền đã trở thành thế lực ma quái tàn phá cuộc đời Thúy Kiều.</p><p><b>2. Giá trị nhân đạo:</b> Nguyễn Du thể hiện niềm thương cảm sâu sắc trước những đau khổ, bất hạnh của con người. Ông ngợi ca vẻ đẹp, tài năng, khát vọng tình yêu tự do và khát vọng công lý của con người. Tác phẩm cất lên tiếng nói đòi quyền sống, quyền hạnh phúc cho con người.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ trong Truyện Kiều đạt đến độ tinh xảo, điêu luyện bậc thầy. Nghệ thuật tả cảnh ngụ tình được đánh giá là 'tuyệt kỹ' (qua các bức tranh thiên nhiên ứng với tâm trạng Thúy Kiều). Nghệ thuật miêu tả tâm lý nhân vật tinh tế, sâu sắc. Thể thơ lục bát truyền thống được sử dụng nhuần nhuyễn, tạo nên âm hưởng nhạc điệu đặc biệt.</p>",
+  "cam_xuc": [
+    "bi thương",
+    "nhiệt huyết"
+  ],
+  "tags": [
+    "gia đình",
+    "văn hóa",
+    "xã hội",
+    "phụ nữ",
+    "tình yêu"
+  ],
+  "sourceReferences": [
+    "https://hannom.vass.gov.vn/web/tchn/DATA1/0003v.htm",
+    "https://vienvanhoc.vass.gov.vn/tu-lieu/thu-muc-tai-lieu-nguyen-du-507997",
+    "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn"
+  ]
+}

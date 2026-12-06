@@ -1,0 +1,25 @@
+{
+  "id": "tuc-ngu-ve-thien-nhien",
+  "title": "Tục ngữ về thiên nhiên (nhóm chủ đề)",
+  "author": "Dân gian",
+  "desc": "Nhóm câu tục ngữ dân gian ghi lại quan sát và kinh nghiệm về thời tiết, mùa màng; không phải một tác phẩm đơn lẻ.",
+  "loai_hinh": "van-hoc-dan-gian",
+  "the_loai": [
+    "Tục ngữ"
+  ],
+  "era": "Không rõ",
+  "script": "Truyền miệng",
+  "content": "<h4>I. Phạm vi</h4><p>“Tục ngữ về thiên nhiên” là nhóm chủ đề trong kho tàng tục ngữ, gồm những câu đúc kết quan sát dân gian về thời tiết, mùa vụ và các hiện tượng tự nhiên; không phải tên một tác phẩm duy nhất.</p><h4>II. Giá trị và giới hạn</h4><p>Các câu tục ngữ phản ánh tri thức kinh nghiệm được tích lũy trong những điều kiện lịch sử và địa phương cụ thể. Chúng có giá trị văn hóa và lịch sử, nhưng không thay thế dự báo khí tượng hiện đại; độ đúng của từng kinh nghiệm cần được kiểm chứng riêng.</p>",
+  "tags": [
+    "tục ngữ",
+    "tri thức dân gian",
+    "thời tiết",
+    "mùa vụ",
+    "nông nghiệp"
+  ],
+  "recordType": "collection",
+  "sourceReferences": [
+    "https://vsl.ussh.vnu.edu.vn/vi/nghien-cuu-khoa-hoc/cong-trinh-bai-bao/du-bao-thoi-tiet-qua-ca-dao-tuc-ngu-cua-nguoi-viet-dong-bang-bac-bo-16197.html",
+    "https://jol.vn/index.php/ngonngu/vi/article/view/888?articlesBySimilarityPage=1"
+  ]
+}

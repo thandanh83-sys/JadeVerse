@@ -1,0 +1,23 @@
+{
+  "id": "tac-gia-homer",
+  "title": "Chân Dung Tác Giả: Homer",
+  "content": "<h4>I. Tiểu sử và vấn đề Homer</h4><p>Homer là tên truyền thống gắn với hai trường ca Hy Lạp cổ đại <i>Iliad</i> và <i>Odyssey</i>. Không có tiểu sử chắc chắn về Homer; niên đại và nơi sống đều chưa được xác định. Một khoảng thời gian thường được đề xuất cho hoạt động sáng tác là khoảng thế kỷ VIII–VII TCN, nhưng đây là ước đoán học thuật, không phải mốc tiểu sử đã kiểm chứng.</p><h4>II. Các trường ca</h4><p><i>Iliad</i> tập trung vào một giai đoạn trong cuộc chiến thành Troy và những xung đột của người anh hùng Achilles. <i>Odyssey</i> kể hành trình trở về quê hương của Odysseus sau chiến tranh. Cả hai tác phẩm kết hợp thần thoại, chiến trận, quan hệ gia đình, danh dự và thân phận con người.</p><h4>III. Vấn đề tác quyền và truyền miệng</h4><p>“Vấn đề Homer” là cuộc tranh luận lâu dài về cách hai trường ca được sáng tác và truyền lại: do một thi sĩ hay nhiều thế hệ thi sĩ, có cùng một tác giả hay không, và vai trò của truyền khẩu trong việc định hình văn bản. Vì vậy, nên nói “các trường ca Homer” hoặc “được truyền thống gắn với Homer” thay vì khẳng định mọi văn bản đều do một cá nhân duy nhất viết ra.</p><h4>IV. Vị trí</h4><p><i>Iliad</i> và <i>Odyssey</i> là những văn bản nền tảng của văn học Hy Lạp và truyền thống sử thi phương Tây, có ảnh hưởng lâu dài đến văn học, nghệ thuật và tư tưởng châu Âu.</p>",
+  "era": "HY LẠP CỔ ĐẠI (NIÊN ĐẠI HOMER CHƯA XÁC ĐỊNH; THƯỜNG ƯỚC ĐOÁN THẾ KỶ VIII–VII TCN)",
+  "nationality": "Hy Lạp",
+  "style": [
+    "sử dụng nhịp dactylic hexameter đặc trưng của sử thi Hy Lạp",
+    "ngôn ngữ giàu hình ảnh",
+    "tính sử thi cao",
+    "ca ngợi vẻ đẹp của con người",
+    "lòng dũng cảm và số phận con người dưới sự chi phối của các vị thần"
+  ],
+  "tags": [
+    "cổ tích",
+    "gia đình",
+    "thành thị"
+  ],
+  "sourceReferences": [
+    "https://academic.oup.com/reference/62365/reference-article-abstract/554615572",
+    "https://www.cambridge.org/core/books/abs/cambridge-companion-to-homer/homeric-question/EBCC00C36D9FB778900190C7B8D7BA2E"
+  ]
+}

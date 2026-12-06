@@ -1,0 +1,823 @@
+/**
+ * ==========================================================
+ * NGỌC THANH - COMPONENTS CSS (css/components.css)
+ * Vị trí: css/components.css
+ * Version: 5.1.0 (Bạch Ngọc UI + Silent Mộc Integration)
+ * ==========================================================
+ * CHỨC NĂNG:
+ * - Hệ thống Nút bấm (Glassmorphism).
+ * - Thanh tìm kiếm thông minh (Đồng bộ Văn Hiến & Bách Khoa).
+ * - Khối kết quả Hỏi Đạo (Ask Dao).
+ * - Tooltip biểu tượng, Nút Hỏi AI.
+ * - Khung Cài đặt (Settings) siêu tinh tế với các Badge.
+ * - [v5.0.0] Bạch Ngọc UI: Copy button, Contemplative question,
+ *            Skeleton loading, Toast notification.
+ * - [v5.1.0] Silent Mộc UI: Hiệu ứng máy đánh chữ, con trỏ nhấp nháy 
+ *            cho câu trả lời của AI ở Omnibox và Bói Thơ.
+ * ==========================================================
+ */
+
+/* =====================================================================
+   1. HỆ THỐNG NÚT BẤM (BUTTONS)
+   ===================================================================== */
+.nav-btn, .btn, .filter-btn, .pagination-container button {
+    font-family: var(--font-body) !important; 
+    font-size: 0.85rem !important; 
+    font-weight: 700 !important; 
+    text-transform: uppercase;
+    transition: all 0.3s var(--ease-silk);
+}
+
+.nav-btn { 
+    background: transparent; 
+    border: none; 
+    padding: 0; 
+    color: var(--text-muted); 
+    cursor: pointer; 
+    position: relative; 
+    display: flex; 
+    align-items: center; 
+    gap: 6px; 
+}
+.nav-btn:hover, .nav-btn.active { color: var(--text-main); }
+
+/* Dấu chấm nhỏ dưới nút đang Active */
+.nav-btn::after { 
+    content: ''; 
+    position: absolute; 
+    bottom: -4px; 
+    left: 50%; 
+    width: 4px; 
+    height: 4px; 
+    border-radius: 50%; 
+    background: var(--accent); 
+    transform: translateX(-50%) scale(0); 
+    transition: transform 0.3s; 
+}
+.nav-btn:hover::after, .nav-btn.active::after { transform: translateX(-50%) scale(1); }
+
+/* Icon nhỏ trong nút Navbar */
+.nav-icon { width: 16px; height: 16px; stroke-width: 2; display: none; } 
+
+/* Nút Bộ lọc (Glassmorphism - Ngọc Thanh) */
+.filter-btn { 
+    background: rgba(255, 255, 255, 0.5); 
+    border: 1px solid rgba(46, 139, 87, 0.2); 
+    color: var(--text-main); 
+    padding: 10px 24px; 
+    border-radius: var(--radius-pill); 
+    cursor: pointer; 
+    letter-spacing: 0.05em !important; 
+    white-space: nowrap; 
+    flex-shrink: 0; 
+    font-size: 0.85rem;
+    font-weight: 700 !important;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s var(--ease-silk);
+    backdrop-filter: blur(4px); 
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.filter-btn:hover, .filter-btn.active { background: rgba(139, 184, 168, 0.14); border-color: var(--accent); color: var(--accent-text) !important; box-shadow: 0 4px 12px rgba(46, 139, 87, 0.10); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+.filter-btn::before { display: none; }
+
+/* Nút Xem Chi Tiết */
+.detail-btn { 
+    background: transparent; 
+    color: var(--accent-text); 
+    border: none; 
+    padding: 0; 
+    font-family: var(--font-body); 
+    font-size: 0.8rem; 
+    font-weight: 700; 
+    letter-spacing: 0.5px; 
+    text-transform: uppercase; 
+    cursor: pointer; 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 4px; 
+    transition: 0.3s; 
+}
+.detail-btn:hover { gap: 8px; color: var(--accent-hover); }
+
+/* =====================================================================
+   2. PHÂN TRANG (PAGINATION)
+   ===================================================================== */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 30px;
+    padding: 20px 0;
+    flex-wrap: wrap;
+}
+
+.page-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    padding: 0;
+}
+
+.page-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(46, 139, 87, 0.05);
+    transform: translateY(-2px);
+}
+
+.page-btn.active {
+    background: var(--accent-text);
+    color: #fff;
+    border-color: var(--accent-text);
+    box-shadow: 0 4px 12px rgba(26, 82, 50, 0.3);
+}
+
+.page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.page-btn.arrow-btn { font-size: 1.1rem; font-weight: 400; padding-bottom: 2px; }
+.page-ellipsis { color: var(--text-muted); font-weight: bold; letter-spacing: 2px; }
+
+/* =====================================================================
+   3. THANH TÌM KIẾM THÔNG MINH (SEARCH BAR)
+   ===================================================================== */
+.search-container { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 14px;
+    justify-content: center; 
+    align-items: center;
+    width: 100%; 
+    margin-bottom: 25px; 
+}
+
+.search-wrap { 
+    position: relative; 
+    width: 100%; 
+    max-width: 580px; 
+    margin: 0 auto; 
+}
+
+.search-box-wrapper { 
+    position: relative; 
+    display: flex; 
+    align-items: center; 
+    width: 100%; 
+}
+
+.search-icon { 
+    position: absolute; 
+    left: 18px; 
+    top: 50%; 
+    transform: translateY(-50%); 
+    color: var(--text-muted); 
+    pointer-events: none; 
+    z-index: 2;
+}
+
+#search-input, #encyclopedia-search { 
+    width: 100%; 
+    padding: 14px 45px 14px 48px; 
+    border-radius: var(--radius-pill); 
+    border: 1px solid var(--border-color); 
+    background: #ffffff; 
+    color: var(--text-main); 
+    font-family: var(--font-body); 
+    outline: none; 
+    font-size: 1rem; 
+    transition: all 0.3s ease; 
+    box-shadow: 0 4px 15px rgba(46, 139, 87, 0.03); 
+}
+
+#search-input:focus, #encyclopedia-search:focus { 
+    border-color: var(--accent); 
+    box-shadow: var(--shadow-glow); 
+    background: #ffffff;
+}
+
+/* Ẩn nút X mặc định của trình duyệt */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+/* Nút Xóa nhanh (Custom) */
+.clear-btn {
+    position: absolute; 
+    right: 15px; 
+    background: transparent; 
+    border: none;
+    color: var(--text-muted); 
+    cursor: pointer; 
+    padding: 0; 
+    display: none; 
+    align-items: center; 
+    justify-content: center; 
+    width: 28px; 
+    height: 28px; 
+    border-radius: 50%; 
+    transition: 0.2s;
+    z-index: 2;
+}
+.clear-btn:hover { 
+    background-color: rgba(46, 139, 87, 0.1); 
+    color: var(--text-main); 
+}
+.clear-btn.show { display: flex; }
+.clear-btn svg { width: 20px; height: 20px; stroke: currentColor; }
+
+/* =====================================================================
+   4. KẾT QUẢ HỎI ĐẠO (ASK DAO RESULT)
+   ===================================================================== */
+.ask-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-style: italic;
+}
+.ask-loading .spinner { margin-bottom: 20px; }
+
+.ask-result {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--accent-gold);
+    border-radius: 16px;
+    padding: 30px;
+    margin: 20px auto; 
+    width: 100%;
+    max-width: 800px; 
+    box-shadow: 0 8px 30px rgba(26, 82, 50, 0.08);
+    animation: fadeInContent 0.5s var(--ease-silk) forwards;
+    position: relative;
+    z-index: 10;
+}
+
+.ask-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-text);
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding: 5px 12px;
+    background: rgba(46, 139, 87, 0.1);
+    border-radius: 12px;
+}
+.ask-source-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.2);
+}
+
+.ask-query {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px dashed rgba(46, 139, 87, 0.2);
+}
+
+.ask-intro {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    color: var(--accent-text);
+    font-style: italic;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.ask-answer {
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    color: var(--text-main);
+    line-height: 1.8;
+    margin-bottom: 25px;
+    font-weight: 500;
+}
+
+.ask-detail-box {
+    background: rgba(46, 139, 87, 0.04); 
+    padding: 18px 22px; 
+    border-radius: 12px; 
+    border-left: 3px solid var(--accent); 
+    margin-top: 20px;
+    margin-bottom: 25px;
+}
+.ask-detail-label {
+    font-size: 0.75rem; 
+    text-transform: uppercase; 
+    color: var(--accent-text); 
+    margin-bottom: 10px; 
+    font-weight: 700; 
+    letter-spacing: 0.05em;
+}
+.ask-detail-content {
+    font-family: var(--font-body); 
+    font-size: 1rem; 
+    color: var(--text-main); 
+    line-height: 1.7;
+}
+
+.ask-meta-wrapper {
+    margin-top: 25px; 
+    padding-top: 20px; 
+    border-top: 1px dashed rgba(46, 139, 87, 0.25);
+}
+.ask-meta-title {
+    font-family: var(--font-body); 
+    font-size: 0.75rem; 
+    text-transform: uppercase; 
+    color: var(--text-muted); 
+    margin-bottom: 15px; 
+    letter-spacing: 0.1em;
+}
+.ask-meta-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px; 
+    margin-top: 12px;
+    border: none;
+    padding: 0;
+}
+.ask-meta-item {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 18px; 
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition: all 0.25s var(--ease-silk);
+    text-align: left;
+    flex: 1 1 auto; 
+    min-width: 200px; 
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+.ask-meta-item:hover {
+    border-color: var(--accent);
+    background: rgba(46, 139, 87, 0.04);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(46, 139, 87, 0.1);
+}
+.ask-meta-item .meta-title {
+    font-weight: 700; 
+    font-size: 0.95rem; 
+    color: var(--accent-text);
+}
+.ask-meta-item .meta-sub {
+    font-size: 0.8rem; 
+    color: var(--text-muted); 
+    font-style: italic;
+}
+
+.ask-outro {
+    margin-top: 30px; 
+    text-align: right; 
+    font-family: var(--font-calligraphy); 
+    font-size: 1.6rem; 
+    color: var(--accent-gold); 
+    opacity: 0.9;
+}
+.ask-error {
+    border-left-color: var(--color-error);
+    background: rgba(192, 57, 43, 0.03);
+}
+
+/* =====================================================================
+   5. HIGHLIGHT VÀ TOOLTIP (BIỂU TƯỢNG)
+   ===================================================================== */
+mark {
+    background-color: #d1f2e5; 
+    color: var(--text-main);
+    padding: 0 4px;
+    border-radius: 4px; 
+    font-weight: 700; 
+}
+
+.symbol-mark {
+    background: rgba(46, 139, 87, 0.15); 
+    border-radius: 4px;
+    padding: 2px 4px; 
+    margin: 0 2px;
+    position: relative;
+    cursor: help; 
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    color: inherit; 
+}
+.symbol-mark::after {
+    content: attr(data-tooltip);
+    position: absolute; 
+    bottom: 100%; 
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: var(--text-main); 
+    color: var(--bg-base);
+    padding: 6px 12px; 
+    border-radius: 6px;
+    font-size: 0.8rem; 
+    font-family: var(--font-body);
+    white-space: nowrap; 
+    opacity: 0; 
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 1000; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-style: normal;
+}
+.symbol-mark:hover::after { 
+    opacity: 1; 
+    transform: translateX(-50%) translateY(-4px); 
+}
+
+/* =====================================================================
+   6. NÚT HỎI AI (ASK AI BUTTON - Đồng bộ Ngọc Thanh Nhạt)
+   ===================================================================== */
+.btn-ask-ai {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.6); /* Nền trắng ngọc trong suốt */
+    color: var(--accent-text); /* Chữ xanh ngọc trầm */
+    border: 1px solid var(--accent); /* Viền xanh ngọc */
+    border-radius: var(--radius-pill);
+    padding: 13px 24px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 4px 10px rgba(46, 139, 87, 0.05);
+    transition: all 0.3s var(--ease-silk);
+}
+.btn-ask-ai:hover {
+    background: rgba(46, 139, 87, 0.1); /* Xanh ngọc rất nhạt khi hover */
+    border-color: var(--accent-hover);
+    color: var(--accent-hover);
+    box-shadow: 0 6px 15px rgba(46, 139, 87, 0.15);
+    transform: translateY(-2px);
+}
+.btn-ask-ai svg { 
+    animation: spin 4s linear infinite; 
+    color: inherit; 
+}
+/* =====================================================================
+   7. CÀI ĐẶT & NÚT XÓA OFFLINE (DANGER BUTTON)
+   ===================================================================== */
+.offline-option-btn {
+    width: 100%; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    background: transparent; 
+    border: 1px solid var(--border-color); 
+    border-radius: 12px;
+    padding: 12px 16px; 
+    cursor: pointer; 
+    transition: all 0.2s;
+    text-align: left;
+}
+.offline-option-btn:hover { 
+    border-color: var(--accent); 
+    background: rgba(46, 139, 87, 0.04); 
+}
+
+.offline-text-btn {
+    background: rgba(192, 57, 43, 0.04) !important;
+    border: 1px solid rgba(192, 57, 43, 0.2) !important;
+    color: #c0392b !important;
+    border-radius: 10px !important;
+    padding: 12px 24px !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+    width: 100%;
+    max-width: 250px;
+    display: flex;
+    justify-content: center;
+    margin: 10px auto 0 auto;
+}
+.offline-text-btn:hover {
+    background: #c0392b !important;
+    color: #fff !important;
+    box-shadow: 0 6px 15px rgba(192, 57, 43, 0.25) !important;
+    border-color: #c0392b !important;
+}
+
+/* =====================================================================
+   8. SKELETON LOADING (Cũ — gradient xám)
+   ===================================================================== */
+.skeleton { 
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); 
+    background-size: 200% 100%; 
+    animation: skeletonLoading 1.5s infinite linear; 
+    border-radius: var(--radius-card); 
+}
+@keyframes skeletonLoading { 
+    0% { background-position: 200% 0; } 
+    100% { background-position: -200% 0; } 
+}
+.skeleton-card { 
+    height: 250px; 
+    padding: 20px; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 10px; 
+    border-radius: var(--radius-card); 
+}
+.skeleton-line { height: 15px; border-radius: 4px; background: #e0e0e0; }
+.skeleton-line.title { height: 25px; width: 60%; }
+.skeleton-line.desc { height: 12px; width: 100%; }
+
+/* =====================================================================
+   9. RESPONSIVE (MOBILE)
+   ===================================================================== */
+@media (max-width: 850px) {
+    .ask-result { padding: 20px 18px; margin: 15px auto; }
+    .ask-answer { font-size: 1.15rem; }
+    .ask-meta-item { min-width: 100%; }
+    .ask-outro { text-align: center; font-size: 1.3rem; margin-top: 20px; }
+}
+
+/* =====================================================================
+   10. [v5.0.0 — NEW] BẠCH NGỌC UI COMPONENTS
+   ===================================================================== */
+
+/* 10.1. Copy Button (hover reveal) */
+.btn-copy-section {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.3s var(--ease-silk);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    float: right;
+}
+.section-group:hover .btn-copy-section,
+.ask-meta-wrapper:hover .btn-copy-section,
+.result-step:hover .btn-copy-section {
+    opacity: 1;
+}
+.btn-copy-section:hover {
+    color: var(--accent-text);
+    border-color: var(--accent);
+    background: #ffffff;
+}
+.btn-copy-section.copied {
+    color: var(--accent);
+    border-color: var(--accent);
+    opacity: 1;
+}
+
+/* 10.2. Contemplative Question */
+.contemplative-question {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed rgba(46, 139, 87, 0.15);
+    line-height: 1.7;
+}
+.contemplative-question:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+.contemplative-question svg {
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+/* 10.3. Skeleton Loading (Bạch Ngọc — shimmer nhẹ) */
+.skeleton-bach-ngoc {
+    background: linear-gradient(
+        90deg,
+        rgba(247, 252, 249, 0.5) 25%,
+        rgba(220, 240, 230, 0.8) 50%,
+        rgba(247, 252, 249, 0.5) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeletonShimmer 2s infinite linear;
+    border-radius: var(--radius-card);
+}
+@keyframes skeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* 10.4. Toast Notification (Bạch Ngọc style) */
+.toast-bach-ngoc {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #ffffff;
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-style: italic;
+    padding: 14px 24px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--accent);
+    box-shadow: var(--shadow-solid);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s var(--ease-silk);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.toast-bach-ngoc.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+}
+.toast-bach-ngoc.toast-error {
+    border-left-color: var(--color-error);
+}
+.toast-bach-ngoc svg {
+    flex-shrink: 0;
+    color: var(--accent);
+}
+.toast-bach-ngoc.toast-error svg {
+    color: var(--color-error);
+}
+
+/* 10.5. Nút "Chép tất cả" (output-ai.js dùng) */
+.output-ai-copy-all {
+    opacity: 0;
+    transition: all 0.3s var(--ease-silk);
+}
+.ask-meta-wrapper:hover .output-ai-copy-all {
+    opacity: 1 !important;
+}
+
+/* 10.6. Output AI Container (nếu cần style riêng) */
+#vd-toast-container {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+    align-items: center;
+}
+
+/* =====================================================================
+   11. [v5.1.0 — NEW] GIAO DIỆN MỘC AI (Silent Mộc UI)
+   ===================================================================== */
+
+/* Khung trả lời của Mộc ở Omnibox (Văn Hiến / Bách Khoa) */
+.ask-result {
+    animation: fadeInContent 0.5s var(--ease-silk) forwards;
+}
+
+#moc-answer-text {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-main);
+    white-space: pre-wrap; /* Giữ nguyên các dấu xuống dòng do AI sinh ra */
+    position: relative;
+}
+
+/* Hiệu ứng con trỏ nhấp nháy khi Mộc đang viết (Máy đánh chữ) */
+#moc-answer-text::after {
+    content: '▌';
+    color: var(--accent);
+    animation: blinkCursor 1s step-end infinite;
+    font-weight: 300;
+    margin-left: 2px;
+}
+
+/* Khi Mộc viết xong (được gắn class .done từ JS), xóa con trỏ */
+#moc-answer-text.done::after {
+    display: none;
+}
+
+@keyframes blinkCursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* =====================================================================
+   GHI CHÚ CHO NGƯỜI BẢO TRÌ
+   ===================================================================== */
+/**
+ * SAU KHI DÙNG components.css v5.1.0:
+ *
+ * 1. Đã thêm section 10 (Bạch Ngọc UI) và section 11 (Silent Mộc UI):
+ *    - .btn-copy-section        (nút copy hover reveal)
+ *    - .contemplative-question  (câu hỏi chiêm nghiệm)
+ *    - .skeleton-bach-ngoc      (skeleton shimmer nhẹ)
+ *    - .toast-bach-ngoc         (toast notification)
+ *    - .output-ai-copy-all      (nút "Chép tất cả")
+ *    - #moc-answer-text         (hiệu ứng máy đánh chữ + con trỏ nhấp nháy)
+ *
+ * 2. Các file CSS khác KHÔNG cần sửa:
+ *    - base.css, layouts.css, reader.css, variables.css giữ nguyên.
+ *
+ * 3. Triết lý cốt lõi:
+ *    - Bạch Ngọc: trắng ngà, viền ngọc, không neon, không emoji.
+ *    - Font Times New Roman cho body.
+ *    - Font Alex Brush cho title/lời bình.
+ *    - AI (Mộc) giao tiếp như một bậc hiền triết, chậm rãi và sâu sắc.
+ */
+
+
+/* 10.7. Fortune Reflection — đồng bộ với các thẻ chiêm nghiệm */
+.fortune-reflection-card {
+    margin: 0 0 18px;
+    padding: 15px;
+    border: 0;
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    background: rgba(139, 184, 168, 0.07);
+    text-align: left;
+}
+.fortune-reflection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(46, 139, 87, 0.2);
+}
+.fortune-reflection-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent-text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.fortune-reflection-badge {
+    padding: 4px 10px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--accent-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.fortune-reflection-text {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+@media (max-width: 480px) {
+    .fortune-reflection-header {
+        align-items: flex-start;
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "to-lam",
+  "title": "Tố Lam",
+  "author": "Tô Hoài",
+  "desc": "Cuộc sống lao động của người dân miền núi Tây Bắc.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Tiểu thuyết"
+  ],
+  "era": "1960",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Tô Hoài là một trong những nhà văn lớn nhất của văn học hiện đại Việt Nam, nổi tiếng với các tác phẩm viết về miền núi Tây Bắc. \"Tố Lam\" là một tác phẩm khắc họa chân thực và sinh động cuộc sống, con người và công cuộc xây dựng chủ nghĩa xã hội ở vùng cao.</p><h4>II. Giá trị nội dung</h4><p>Tác phẩm ca ngợi vẻ đẹp của thiên nhiên Tây Bắc hùng vĩ, thơ mộng và những phẩm chất tốt đẹp của con người nơi đây: cần cù, dũng cảm, giàu lòng yêu nước. Qua đó, nhà văn thể hiện sự trân trọng đối với những giá trị văn hóa truyền thống và sự đổi thay tích cực của miền núi dưới sự lãnh đạo của Đảng.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngòi bút miêu tả thiên nhiên tài hoa, tinh tế. Nghệ thuật xây dựng nhân vật sinh động, đậm chất miền núi. Ngôn ngữ văn xuôi giàu hình ảnh, giàu chất thơ. Tác phẩm thể hiện rõ phong cách hiện thực xã hội chủ nghĩa của Tô Hoài.</p>",
+  "tags": [
+    "thiên nhiên",
+    "gia đình",
+    "văn hóa",
+    "xã hội"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa tìm được căn cứ thư mục đáng tin cậy cho nhan đề và mô tả đang gán cho Tô Hoài; cần có ấn bản hoặc nguồn xuất bản để xác nhận."
+}

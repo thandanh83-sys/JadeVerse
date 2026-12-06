@@ -1,0 +1,61 @@
+{
+  "id": "tac-gia-nguyen-du",
+  "title": "Chân Dung Tác Giả: Nguyễn Du",
+  "content": "<h4>I. Tiểu sử</h4><p>Nguyễn Du (1765 âm lịch; ngày 3/1/1766 dương lịch–1820), tên chữ Tố Như, hiệu Thanh Hiên, sinh tại Thăng Long; quê cha ở Tiên Điền, Nghi Xuân, Hà Tĩnh. Ông sinh trưởng trong một gia đình quan lại có địa vị; cha là Nguyễn Nghiễm, từng giữ chức Tể tướng. Tuy nhiên, cuộc đời ông trải qua nhiều thăng trầm, chứng kiến sự sụp đổ của triều Lê, nhà Tây Sơn và sự lên ngôi của nhà Nguyễn. Những biến động lịch sử dữ dội đó đã hun đúc nên một tâm hồn thơ đầy trắc ẩn.</p><h4>II. Sự nghiệp sáng tác</h4><p>Nguyễn Du để lại di sản văn học đồ sộ, cả chữ Hán và chữ Nôm. Về chữ Hán, ông có các tập thơ như <i>Thanh Hiên thi tập</i>, <i>Nam trung tạp ngâm</i>, <i>Bắc hành tạp lục</i>. Về chữ Nôm, đỉnh cao là kiệt tác <i>Đoạn trường tân thanh</i> (Truyện Kiều) và <i>Văn chiêu hồn</i>.</p><h4>III. Phong cách nghệ thuật</h4><p>Thơ Nguyễn Du mang nặng tư tưởng nhân đạo sâu sắc, ông được mệnh danh là người có \"con mắt trông thấy sáu cõi\" và \"tấm lòng nghĩ suốt nghìn đời\". Ông có biệt tài về nghệ thuật tả cảnh ngụ tình và phân tích tâm lý nhân vật xuất sắc, ngôn từ vô cùng tinh tế, điêu luyện.</p><h4>IV. Vị trí</h4><p>Năm 2013, Đại hội đồng UNESCO thông qua Nghị quyết 37C/15 về việc tôn vinh Nguyễn Du trong niên độ 2014–2015. Cần phân biệt sự kiện này với lễ kỷ niệm 200 năm ngày sinh do Hội đồng Hòa bình thế giới tổ chức năm 1965. Ông được xem là một trong những đỉnh cao của văn học cổ điển Việt Nam; di sản của ông có ảnh hưởng sâu rộng nhờ giá trị nghệ thuật và tinh thần nhân đạo.</p>",
+  "era": "Cuối thế kỷ XVIII – đầu thế kỷ XIX",
+  "nationality": "Việt Nam",
+  "style": [
+    "tư tưởng nhân đạo và sự cảm thông sâu sắc với thân phận con người",
+    "nghệ thuật tả cảnh ngụ tình và miêu tả tâm lý nhân vật",
+    "ngôn ngữ tinh luyện, giàu sức gợi trong cả thơ chữ Hán và thơ Nôm",
+    "sự kết hợp giữa truyền thống bác học với chất liệu ngôn ngữ dân tộc"
+  ],
+  "tags": [
+    "nhân đạo",
+    "thơ chữ Hán",
+    "truyện thơ Nôm",
+    "tả cảnh ngụ tình",
+    "nghệ thuật tự sự",
+    "văn học trung đại Việt Nam"
+  ],
+  "works": [
+    {
+      "id": "thanh-hien-thi-tap",
+      "title": "Thanh Hiên thi tập",
+      "type": "Tập thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "id": "nam-trung-tap-ngam",
+      "title": "Nam trung tạp ngâm",
+      "type": "Tập thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "id": "bac-hanh-tap-luc",
+      "title": "Bắc hành tạp lục",
+      "type": "Tập thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "id": "truyen-kieu",
+      "title": "Đoạn trường tân thanh",
+      "aliases": [
+        "Truyện Kiều"
+      ],
+      "type": "Truyện thơ Nôm",
+      "recordStatus": "catalogued"
+    },
+    {
+      "id": "van-chieu-hon",
+      "title": "Văn chiêu hồn",
+      "type": "Tác phẩm chữ Nôm",
+      "recordStatus": "profile-only"
+    }
+  ],
+  "sourceReferences": [
+    "https://hannom.vass.gov.vn/web/tchn/DATA1/0201v.htm",
+    "https://baochinhphu.vn/nguyen-du-thi-hao-nhan-dao-chu-nghia-cua-nhan-loai-102153381.htm",
+    "https://bvhttdl.gov.vn/thong-cao-bao-chi-ky-niem-250-nam-ngay-sinh-dai-thi-hao-nguyen-du-danh-nhan-van-hoa-the-gioi-17652015-7219.htm"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "thu-dieu",
+  "title": "Thu Điếu",
+  "author": "Nguyễn Khuyến",
+  "desc": "Thể thất ngôn bát cú, khắc họa bức tranh mùa thu làng quê Bắc Bộ.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Đường luật"
+  ],
+  "era": "TK 19",
+  "script": "Chữ Nôm",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Bài thơ được sáng tác sau khi Nguyễn Khuyến từ quan về ở ẩn tại quê nhà (Yên Đổ, Nam Định). Đây là một trong chùm ba bài thơ thu nổi tiếng của ông (Thu điếu, Thu vịnh, Thu ẩm).</p><h4>II. Giá trị nội dung</h4><p><b>1. Bức tranh mùa thu:</b> Khắc họa vẻ đẹp thanh tĩnh, tinh tế của mùa thu làng quê Bắc Bộ (ao thu lạnh lẽo, sóng gợn tí, lá vàng khẽ đưa). Cảnh vật mang nét đẹp cổ điển, bình dị nhưng vô cùng sống động.</p><p><b>2. Tâm trạng thi nhân:</b> Ẩn sau bức tranh thiên nhiên là tâm hồn yêu nước, thương dân thầm kín và nỗi u hoài, cô đơn của nhà thơ trước thời cuộc đất nước đang chìm trong cảnh lệ thuộc.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ thất ngôn bát cú Đường luật chuẩn mực. Ngôn ngữ thơ giản dị, tinh tế, sử dụng từ láy tài tình (lạnh lẽo, tẻo teo, khẽ đưa). Nghệ thuật tả cảnh ngụ tình đạt đến độ nhuần nhuyễn, 'thi trung hữu họa'.</p>",
+  "cam_xuc": [
+    "cô đơn",
+    "u uất"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "nông thôn"
+  ],
+  "sourceReferences": [
+    "https://hannom.vass.gov.vn/nghien-cuu-van-ban/tu-lieu-chu-nom-ve-tho-nom-nguyen-khuyen-tap-chi-han-nom-so-3-94-2009-tr-46-57-506366"
+  ]
+}

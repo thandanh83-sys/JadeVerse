@@ -1,0 +1,25 @@
+{
+  "id": "dong-song-xanh",
+  "title": "Dòng Sông Xanh",
+  "author": "Nguyễn Bính",
+  "desc": "Khúc hát quê hương và tình yêu đôi lứa dân dã.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Mới"
+  ],
+  "era": "1940",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Nguyễn Bính được mệnh danh là \"nhà thơ của làng quê Việt Nam\". \"Dòng sông xanh\" là một bài thơ tiêu biểu cho phong cách thơ của ông: mộc mạc, dân dã, thấm đẫm tình quê.</p><h4>II. Giá trị nội dung</h4><p>Bài thơ khắc họa vẻ đẹp thanh bình của một dòng sông quê hương, gắn liền với những kỷ niệm tuổi thơ và tình yêu đôi lứa. Dòng sông trở thành biểu tượng cho sự sống, cho vẻ đẹp bình dị và vĩnh cửu của làng quê Việt Nam. Tác phẩm thể hiện tình yêu thiên nhiên, tình yêu con người và nỗi nhớ quê hương của tác giả.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ ngũ ngôn hoặc lục bát với nhịp điệu nhẹ nhàng, uyển chuyển. Ngôn ngữ thơ trong sáng, giản dị, giàu hình ảnh dân gian (dòng sông, bến nước, con đò...). Tác phẩm mang đậm hồn quê Việt Nam.</p>",
+  "cam_xuc": [
+    "hoài niệm"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "tình yêu",
+    "nông thôn",
+    "gia đình"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa có nguồn thư mục hoặc toàn văn xác nhận đây là bài thơ của Nguyễn Bính; mô tả hiện tại quá khái quát để xác thực nhan đề và thể loại."
+}

@@ -1,0 +1,2173 @@
+# Văn Hiến — Repository Review Checkpoint
+
+Updated: 2026-12-05
+Branch: `main`
+Repository: https://github.com/thandanh83-sys/van_hien
+Code-review checkpoint: `6af774c1f8a821ce114541c226cb1d154acf6b5e`
+
+## Scope and method
+
+- Enumerated the current Git tree recursively: 374 entries, `truncated=false`.
+- Reviewed selected complete files in batches, including AI orchestration, RAG/runtime, DataHub/search, input parser, HTML sanitizer, security tests, data-validation tools, manifests and workflows.
+- This is an incremental audit. **The contents of every repository file have not yet been individually reviewed.** Do not claim full completion until every tracked file is reviewed and logged.
+- All changes are committed directly to `main`. No PRs are created.
+- Each batch is committed to preserve a stable resume point.
+
+## Completed batch: agent-output HTML injection
+
+Finding:
+- `js/ai/master.js` inserted `analysis.answer`, `praise.commentary`, and `goiMo.commentary` directly into an HTML report.
+- Agent/model output or data-derived strings must not be treated as trusted HTML.
+
+Repair:
+- Imported the existing `sanitizeHTML` helper from `js/ai/html-sanitizer.js`.
+- Sanitized all three dynamic report sections before composing the HTML.
+- Added a regression contract test in `tests/resilience-security.test.mjs`.
+
+Files changed:
+- `js/ai/master.js`
+- `tests/resilience-security.test.mjs`
+
+Repair/test commits:
+- `13f6afb9f9d5b6ef12abbb6d35ab1c1b356e445e` — security repair.
+- `4afaf2c6c2bcae0f58bfbec1a263b8f9de522ac8` — first regression test attempt; CI caught a syntax error.
+- `c0fcb7df8e9384a640449e65229ce3029b79365d` — corrected test syntax; CI then exposed an import-scanner false positive from import-like text in the test.
+- `baf4a43e140c8e102260769244d36cd80689859a` — removed the import-like test string.
+
+## Validation at code-review checkpoint
+
+For `baf4a43e140c8e102260769244d36cd80689859a`:
+- Runtime CI: success. JavaScript syntax, relative imports, assistant loop, browser Mộc runtime, grounded RAG, routing, search stress tests, DataHub integration, security/resilience, memory, native runtime and capability catalog passed.
+- Data validation: success. Python syntax, detail structure, metadata, content audit, data integrity, generated data-system map, data-quality contracts, file coverage/retrieval matrix and map tests passed.
+- Earlier intermediate commits had failures from the newly added test. Those failures were corrected; the final SHA above passed both workflows.
+
+## Repository-wide progress
+
+- [x] Enumerate the current Git tree and confirm it is not truncated.
+- [x] Inspect key AI orchestration and report-rendering paths.
+- [x] Inspect the existing HTML sanitizer.
+- [x] Repair dynamic agent-output HTML insertion.
+- [x] Review selected AI agents, NLP, search, dialogue, validators and literature-analysis modules in the 2026-12-05 batch.
+- [x] Add regression coverage for each confirmed issue in the reviewed batch.
+- [x] Pass runtime, data-validation, manifest and deployment workflows for the latest batch.
+- [ ] Review every remaining JavaScript module, file by file.
+- [ ] Review every JSON data file: IDs, schemas, references, duplicates, provenance and verification status.
+- [ ] Review Python tools for correctness, determinism and non-destructive behavior.
+- [ ] Review every workflow, deployment and offline-cache path.
+- [ ] Review CSS, HTML, assets and user-facing content.
+- [ ] Compare test coverage with production behavior.
+- [ ] Run full CI and verify the deployed site after all audit batches.
+- [ ] Update this checkpoint after every batch with reviewed paths, findings, commits and workflow results.
+
+
+## Completed batch: AI agents, NLP, search, dialogue and evidence validation
+
+Code checkpoint before this checkpoint-document update:
+- `65bcae25543c41ca469d0d5cfe7e2851dd19e366`
+- Recursive tree: 374 entries / 349 blobs, `truncated=false`.
+
+### Complete source files read in this batch
+
+AI agents:
+- `js/ai/agents/analysis.js`
+- `js/ai/agents/character.js`
+- `js/ai/agents/comparison.js`
+- `js/ai/agents/fortune.js`
+- `js/ai/agents/history.js`
+- `js/ai/agents/index.js`
+- `js/ai/agents/poetics.js`
+- `js/ai/agents/knowledge.js`
+- `js/ai/agents/literature.js`
+- `js/ai/agents/translation.js`
+- `js/ai/agents/goi-mo.js`
+- `js/ai/agents/khuc-tan-thuong.js`
+
+Shared AI/search:
+- `js/utils.js`
+- `js/ai/core.js`
+- `js/ai/dialogue-engine.js`
+- `js/ai/identity.js`
+- `js/ai/memory-engine.js`
+- `js/ai/math-utils.js`
+- `js/ai/literary-engine.js`
+- `js/ai/nlp-tools.js`
+- `js/ai/validators/insight-validator.js`
+- `js/ai/contemplative-engine.js`
+- `js/search.js`
+
+This is still a partial repository audit; the complete source of every tracked file has not yet been read.
+
+### Confirmed findings and repairs
+
+1. `js/ai/agents/comparison.js`
+   - Reject unsupported entity-group combinations instead of treating them as author/work pairs.
+   - Require full normalized author-name matches rather than arbitrary substrings.
+   - Report proportional overlap correctly (for example, 2/3) instead of incorrectly saying “all”.
+   - Split co-author names using comma, semicolon, ampersand, and Vietnamese/English conjunctions.
+
+2. `js/ai/agents/poetics.js`
+   - Reject whitespace-only and punctuation-only queries after normalization in both dictionary search and symbol explanation.
+
+3. `js/ai/agents/character.js`
+   - Guard malformed input types and empty names.
+   - Require phrase-boundary matches to avoid treating short substrings inside unrelated words as character references.
+
+4. `js/ai/agents/history.js`
+   - Reject empty normalized era queries so they cannot match every record with a non-empty era.
+
+5. `js/ai/agents/knowledge.js`
+   - Guard author/work `aliases` fields with `Array.isArray` before iterating.
+
+6. `js/ai/agents/khuc-tan-thuong.js`
+   - Require quotations to be found in the original source.
+   - Only inject a core line when the exact normalized line exists in the source; otherwise return an explicit validation failure.
+
+7. `js/ai/agents/literature.js`
+   - Guard invalid query and genre types.
+   - Normalize genre comparisons and accept genre metadata only as a string or array of strings.
+   - Exclude collection records and unverified-attribution works from recommendations.
+
+8. `js/ai/agents/translation.js`
+   - Guard malformed input.
+   - Return an explicit response for unsupported entity groups instead of returning an empty answer.
+   - Handle string, array, or missing genre metadata without calling `.join` on a non-array.
+
+9. `js/ai/core.js`
+   - Guard public weighted-match and entity-extraction utilities against malformed text, term arrays and replacement patterns.
+
+10. `js/ai/dialogue-engine.js`
+    - Guard null/malformed agent results and malformed metadata before reading fields or building a follow-up.
+
+11. `js/search.js`
+    - Skip malformed records when building the index and searching.
+    - Handle string-valued tags, moods and aliases safely in semantic fallback instead of calling `.join` on strings.
+
+12. `js/ai/literary-engine.js`
+    - Keep fallback core-line excerpts verbatim; removed a synthetic trailing ellipsis that made the selected “quote” impossible to verify against the source.
+
+13. `js/ai/validators/insight-validator.js`
+    - Reject malformed insight objects and non-string `content` without throwing.
+    - Make batch content previews safe for invalid input types.
+
+14. `js/ai/contemplative-engine.js`
+    - Filter out non-string and whitespace-only corpus questions consistently when generating, selecting, listing and counting prompts.
+
+15. `js/ai/nlp-tools.js`
+    - Normalize uppercase Vietnamese `Đ` correctly by lowercasing before replacing `đ`.
+    - Normalize accented Vietnamese words before stopword checks.
+    - Guard non-array stopword inputs and malformed records during vocabulary construction.
+    - Correct the `tcs` abbreviation expansion typo from `tuay` to `tuy`.
+
+### Regression coverage added or extended
+
+- `tests/metadata-verification.test.mjs`: comparison, character, dictionary, history, knowledge, literature and translation cases.
+- `tests/resilience-security.test.mjs`: source-verified praise quotes, malformed AI text-helper inputs, dialogue results, search metadata fallback and Vietnamese NLP normalization.
+- `tests/insight-validator.test.js`: malformed insight content and batch handling.
+- `tests/literary-engine.test.js`: source-preserving core-line fallback.
+- `tests/contemplative-engine.test.js`: invalid corpus-question filtering and accurate question counts.
+
+### Relevant commits
+
+All listed work was committed directly to `main`; no pull requests were created.
+
+- Comparison: `67cdd560f39266fc7ebeba980f863dc38249b381`, `b5d340fdeb07f826b637900bc069645c010815c9`.
+- Input guards and agent fixes: `97df792dc319c5eff209fed637e83995e09e9c89`, `2f7171cac3839297d1402a117fa89c50849daff0`, `6485082e033f4d16305f18f017d6090c4c1fce8d`, `f742b44e6534306e5e083ca27f72763c83763e68`, `0a4d885e768c80637e751bde61533c77b9d732d8`.
+- Evidence and language agents: `55dbc30a0d18aef0a33f21288a2e9cece3f578d8`, `cfbcc1e23807d9b337396932c818f75f67773c43`, `9c98449dac65cfaf163c0cf4252da702194d72ed`.
+- Core/search/dialogue: `a1c4ad33c26338f7e8e2200a2238475c42dbcc20`, `0c83c0b08b85fc9df63199a8a52c14bd8559bc53`, `e2fb099e84781ae3610ac0bb16e9916b80ba4871`.
+- Literary, validation and contemplative: `a921a44c641d7b8e93ec2ff154cdffbc52ee479f`, `c7dfffb6f6016bd3b80a2be8818aa3c220b87838`, `ac8c067fe141577ddc82621b2bd19269a3cf8fc6`, `c8fa4e44bf2a0210cffe8a49c7f8e2c6d2c36c52`, `5b80ff94a9cf9024c7779b8c67f782a6ab84875f`.
+- NLP and test corrections: `14d3caeebae0d45f86f98e5f86c9820db471fc62`, `65bcae25543c41ca469d0d5cfe7e2851dd19e366`.
+
+### Latest validation for code checkpoint `65bcae25543c41ca469d0d5cfe7e2851dd19e366`
+
+- Runtime workflow: **success** — all JavaScript syntax/import checks, runtime tests, security/resilience tests, LiteraryEngine, InsightValidator, ContemplativeEngine, memory, GoiMo, native build/CLI and capability-catalog checks passed.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47495201161
+- Data validation workflow: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47495201169
+- Auto-update manifests workflow: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47495201202
+- GitHub Pages deployment: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47495201158
+
+CI caught one failed assertion on intermediate commit `ee99c454378c75ed959aacceb94d03b9e6aeff82`: the source abbreviation entry still contained `tuay`. The entry was corrected in `65bcae25543c41ca469d0d5cfe7e2851dd19e366`, and the complete runtime workflow passed on that final code checkpoint.
+
+
+## Resume procedure
+
+1. Fetch the latest `main` SHA; do not assume this checkpoint is still current.
+2. Read this file and compare the live repository tree with the progress list.
+3. Continue with the next unchecked category. Read complete file contents, not only filenames or snippets.
+4. Fix confirmed defects in small batches, add regression tests, and commit each stable batch directly to `main`.
+5. Update this checkpoint with completed paths, exact commit SHA, workflow run IDs and conclusions.
+6. Never claim all files have been reviewed until every tracked file has been covered.
+
+
+## Completed batch: search reliability, DataHub validation and UI safety
+
+Code checkpoint before this checkpoint-document update:
+- `dbce5614bdfa2c8de539d42be8e9a70b77b39c65`
+- Recursive tree: 374 entries / 349 blobs, `truncated=false`.
+- All changes in this batch were committed directly to `main`; no PRs were created.
+
+### Files read and reviewed in this batch
+
+Complete source reads:
+- `js/search.js`
+- `js/main.js`
+- `js/router.js`
+- `js/ask-dao.js`
+
+Focused source sections reviewed and changed:
+- `js/network/data-hub.js`
+- `js/render.js`
+
+Regression-test files updated or reviewed for this batch:
+- `tests/search-metadata.test.mjs`
+- `tests/resilience-security.test.mjs`
+- `tests/data-quality-contract.test.mjs`
+- `tests/render-metadata.test.mjs`
+
+This is still an incremental audit. The full contents of every repository file have not been individually reviewed.
+
+### Confirmed findings and repairs
+
+1. Search index readiness and concurrent builds — `js/search.js`
+   - Search-index construction ran asynchronously in chunks, while the encyclopedia search path could query before construction completed.
+   - Added a shared in-flight build promise so concurrent callers await the same build.
+   - Made empty datasets settle into a ready state.
+   - Made the build entry point return an awaitable result.
+   - Encyclopedia search now waits for the index and ignores stale responses after a newer query or category navigation.
+   - Hardened index construction, scoring, optional metadata handling and result lookup for malformed records.
+   - Added regression tests for concurrent builds, empty datasets and mixed-type metadata.
+
+2. DataHub record and graph validation — `js/network/data-hub.js`
+   - ID/name resolution previously assumed all global index records and data fields had valid object/string shapes.
+   - Hardened metadata lookup, direct ID resolution, alias matching and malformed-record skipping.
+   - Hardened graph construction against missing/non-array catalogues, malformed author/work records and invalid optional genre/mood/tag fields.
+   - Hardened semantic filters so invalid metadata values are ignored without discarding valid matches.
+   - Added regression tests for malformed index records and graph rows.
+
+3. Accordion detail cancellation — `js/render.js` and `js/network/data-hub.js`
+   - Forwarded the caller's `AbortSignal` into detail fetching.
+   - Normalized abort errors rather than mutating potentially immutable error objects.
+   - Validated malformed detail payloads and invalid content records.
+   - Added cancellation and malformed-payload regression tests.
+
+4. Main entry point HTML safety and defensive loading — `js/main.js`
+   - Found unescaped quote text and author values inserted into the splash-screen HTML.
+   - Escaped both values and filtered malformed quote records before rendering.
+   - Escaped poetry-classification form and note values before inserting report HTML.
+   - Normalized top-level JSON payloads to the expected array/object shapes before assigning them to application state.
+   - Added a catch for failures in the asynchronous background-loading callback while still resolving the loading promise in `finally`.
+   - Added regression contracts for quote rendering, data-shape validation and escaped classification metadata.
+
+5. Render helper input validation — `js/render.js`
+   - Filtered contemplative prompt entries to valid objects with non-empty string questions.
+   - Escaped copy-button labels.
+   - Bounded skeleton counts and handled invalid Roman-numeral inputs.
+   - Added malformed-input and helper regression tests.
+
+6. Routing and smart-search review
+   - Read `js/router.js` and `js/ask-dao.js` in full.
+   - No change was made to these two files in this batch; any future edits require a separately confirmed defect and regression test.
+
+### Relevant commits
+
+- Search index concurrency and async search: `bd584d0d25f2f5a93f4ea52db5048933562b6c66`, `5bceb7a8d115f032bc8eda970cba37ae863bd11a`, `88b84b6ce4a24811379049736fc05b2d1e80916a`, `cba80f8d2bd01439f7284148dfb9f2999265ecf9`, `3725ba3976a722e457bef64f7d69eb0194b11496`.
+- DataHub validation and graph handling: `166ad35fc54b5684dfb88e6f8fdfd873f18e9c90`, `c73daf7ec81631ce20f0e9eb1310ed87558bcf7d`, `238168c0b37239f6a40d301ab8149f0e5215cd32`, `c11d53a0e4cdce1807bc71efb22cf344f27b9040`.
+- Detail cancellation and payload validation: `0720054a2febac0890430f741683618916a510f7`, `70781bc29ff207efdf33fd6f1cfc8ccacbe01c9d`, `06a1b58d1cb07aec28dd653d8d94150bd01cb804`.
+- Search test fixture and result lookup corrections: `5ccb870c973e26a8e8880563dd972d90473ca4ae`.
+- Main entry point safety/loading: `72beb922c072b9adff9123417a89fdbb7919e347`, `c71ec6205353e754decb52a74d3524b55326eaea`, `985e0746348429d3094f0ae72594d4193d05474a`, `ea62929ed93c50e116b1b26a6a78372688a8d186`, `fa0d9ebf5640b893470d882e91d1b417866009aa`.
+- Render helper validation and malformed-entry tests: `14c1e4d962d917c8a987358934917dfb64b380de`, `53332b3de6c214ebb22505acb52e8295065ceafb`, `dbce5614bdfa2c8de539d42be8e9a70b77b39c65`.
+
+### Validation at code checkpoint `dbce5614bdfa2c8de539d42be8e9a70b77b39c65`
+
+- Runtime validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47496729967
+- Data validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47496729962
+- A subsequent data validation run for the same SHA: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47496734509
+- GitHub Pages deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47496729980
+
+CI caught intermediate test-contract issues during this batch:
+- Search regression test exposed an invalid assumption about result lookup and malformed metadata; search lookup and test fixtures were corrected.
+- Existing data-quality contract expected the old, weaker quote filter; it was updated to assert the stricter behavior.
+- A malformed-title sorting test expectation was corrected to match the comparator's empty-name ordering.
+- The final runtime, data and deployment workflows listed above passed on the current code checkpoint.
+
+### Next audit work
+
+- Continue with remaining JavaScript modules not yet individually read.
+- Continue the full JSON catalogue audit: IDs, schemas, references, duplicates, provenance and verification status.
+- Review Python tools, workflows, service worker/offline caching, HTML/CSS/assets and user-facing content.
+- Compare test coverage against production behavior.
+- Do not mark the repository-wide audit complete until every tracked file has been reviewed and logged.
+
+
+## Completed batch: entity extraction, dictionary/offline reliability, diagnostics and network bus
+
+Code checkpoint before this checkpoint-document update:
+- `a4dd23545cbfa089932d6b9c342af3e68a3ea179`
+- Recursive tree: 374 entries / 349 blobs, `truncated=false`.
+- Changes were committed directly to `main`; no PRs were created.
+
+### Complete source files read in this batch
+
+- `js/ai.js`
+- `js/ai/input-ai.js`
+- `js/ai/output-ai.js`
+- `js/ai/work-policy.js`
+- `js/ai/nlp/entity-extractor.js`
+- `js/ai/nlp/intent-definitions.js`
+- `js/ai/nlp/language-signals.js`
+- `js/ai/agents/poetics.js`
+- `js/network/bus.js`
+- `js/network/dictionary-db.js`
+- `js/network/index.js`
+- `js/offline.js`
+- `js/audit.js`
+- `tests/work-policy.test.mjs`
+
+Focused sections were also rechecked in `js/ai/agents/character.js`, `js/ai/agents/knowledge.js`, `js/ai/agents/literature.js`, and `js/ai/agents/poetics.js` to compare special-intent detection behavior. The repository-wide review remains incomplete.
+
+### Confirmed findings and repairs
+
+1. Entity extraction — `js/ai/nlp/entity-extractor.js`
+   - `extract()` previously assumed a string and could throw on malformed public input.
+   - Extracted author names used `meta.data.title` directly, retaining the `Chân Dung Tác Giả:` prefix and diverging from memory-based entity resolution.
+   - A truthy but non-string `title` could hide a valid `name`.
+   - Now validates inputs and metadata, selects the first valid string title/name, strips the author-profile prefix consistently, and routes extraction through the canonical `resolveEntity()` method.
+   - Added regression coverage in `tests/resilience-security.test.mjs`.
+
+2. IndexedDB dictionary — `js/network/dictionary-db.js`
+   - `count()` and `clear()` did not reject on request/transaction errors, which could leave callers waiting indefinitely.
+   - Partial search assumed all stored `normalized` fields and query arguments were strings.
+   - Import could clear existing data before discovering malformed entries.
+   - Added a shared database-open promise, IndexedDB capability checks, version-change cleanup, pre-validation before destructive import, safe field normalization, bounded partial-search limits, and explicit request/transaction error propagation.
+   - Added regression tests for invalid input and failing transactions.
+
+3. Offline dictionary import — `js/offline.js`
+   - A failed Hán Việt IndexedDB import was logged and swallowed. The download could then save the new manifest hash, causing the next update to skip the dictionary permanently.
+   - Import failure now fails that file's batch item. The local version marker is not advanced, allowing a later retry.
+   - Added a regression test proving that a failed dictionary import does not mark the offline data as current.
+
+4. Full-system diagnosis — `js/audit.js`
+   - `runFullDiagnosis()` previously omitted AI pipeline failures from its final error count and could report a healthy system despite failed AI cases.
+   - `auditAIPipeline()` now returns both results and failed cases, records initialization failures, and handles malformed `meta` values safely.
+   - Added `countDiagnosisErrors()` and included AI failures in the overall diagnosis.
+   - Added a regression test for the aggregate error count.
+
+5. Poetics intent detection — `js/ai/agents/poetics.js`
+   - The old special detector matched isolated common tokens such as `co`, `y`, and `nghia`. This could classify unrelated questions as symbol/allusion/term requests before the semantic classifier ran.
+   - Replaced isolated-token checks with complete normalized phrases.
+   - The detector explicitly matches unaccented Vietnamese because `InputAI` passes text through `preprocessText()` before calling special detectors.
+   - Added positive and negative regression cases.
+
+6. Network bus request/response and lifecycle — `js/network/bus.js`
+   - Subscribers received only `(data, from)`, so they could not obtain the `requestId` needed by `respond()`; the advertised request-response API lacked a usable response path.
+   - `ping()` had no built-in responder.
+   - `destroy()` cleared pending request timers without resolving their promises.
+   - Subscribers now receive a backward-compatible third context argument containing `requestId`, `isRequest`, and `respond()`; PING receives an automatic response; request IDs include the node ID; timeouts and destinations are validated; pending promises resolve with `null` on destroy; and the bus rejects new work after shutdown.
+   - Added a fake-BroadcastChannel regression test for request context, PING and shutdown.
+
+### Relevant commits
+
+All changes below were made directly on `main`.
+
+- Entity extraction: `2a901ed06bc2ee0be69a4635c9bec379c44a6caf`.
+- Entity extraction regression tests: `8564d5d7df557ae37c3c6ab7570eb4cf559fabc9`.
+- IndexedDB hardening: `0e63480ee0ec33b7b0d310afce6095ae2fbe741d`.
+- Offline dictionary retry safety: `db4feee15bc3559441580f3bcfcd3a9e52a8ee70`.
+- IndexedDB error-cause propagation: `2f5691be450d24a42f84d81a23712094e17bcced`.
+- Full-diagnosis AI failure accounting: `9901dcb31027984382473808de50754d5e1300a3`.
+- Audit aggregate regression test: `9df89c801174270847df078079df9c4d1a05a5f3`.
+- Poetics phrase-specific detector: `4840803936a156f156928e4ea930b8857f361b2c`.
+- Poetics unaccented-input correction: `9c511d5037ad1b9c59d05a16e5c59eccadbd48e4`.
+- Network bus request/response repair: `92f5690c3affaf5aad4cba15e47aab6724e1f733`.
+- Network bus regression tests: `a4dd23545cbfa089932d6b9c342af3e68a3ea179`.
+
+### CI failures found and corrected during this batch
+
+The requirement is to investigate every failed commit workflow and follow it with a corrective commit; intermediate failures are not treated as completion.
+
+- `6affdc5595b7160333e951848e908b688bdb9f28`: runtime tests exposed a Node test-environment issue when replacing `navigator`, and an IndexedDB error assertion that did not preserve the request error. The test environment was corrected in `387eefd415560fc231bb30789d34f56dd00a2e77`; error propagation and the assertion were corrected in `2f5691be450d24a42f84d81a23712094e17bcced`.
+- `387eefd415560fc231bb30789d34f56dd00a2e77`: runtime test still failed because the IndexedDB count error handler did not forward the original event error. Corrected in `2f5691be450d24a42f84d81a23712094e17bcced`.
+- `d21d984b797445a2ffa7318034d27f18b351b460`: runtime test showed the new Poetics detector used accented phrases although the caller supplies unaccented normalized text. Corrected in `9c511d5037ad1b9c59d05a16e5c59eccadbd48e4`.
+- Earlier render test failure at `ba666654cc1db426f7d3cf5317e6474d0693e21a`: test referenced `STATE` after its import was removed. Corrected by the later render test revision ending at `de90f41aa49603aa99ef15eb5db81cd8a5e1f7fd`.
+
+### Validation
+
+- Entity extraction final test checkpoint `8564d5d7df557ae37c3c6ab7570eb4cf559fabc9`: runtime, data validation and deployment succeeded.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497183795
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497183730
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497183752
+- Dictionary/offline correction `2f5691be450d24a42f84d81a23712094e17bcced`: runtime and data validation succeeded; deployment was superseded by a newer push.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497365198
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497365170
+  - Manifest update: https://github.com/thandanh83-sys/van_hien/actions/runs/47497365225
+- Audit correction `9df89c801174270847df078079df9c4d1a05a5f3`: runtime, data validation and deployment succeeded.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497437082
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497437027
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497436956
+- Poetics correction `9c511d5037ad1b9c59d05a16e5c59eccadbd48e4`: runtime, data validation, deployment and manifest update all succeeded.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497527689
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497527624
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497527621
+  - Manifest update: https://github.com/thandanh83-sys/van_hien/actions/runs/47497527612
+- Bus repair and regression tests, final code checkpoint `a4dd23545cbfa089932d6b9c342af3e68a3ea179`: runtime, data validation and deployment all succeeded.
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497612618
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497612620
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497612636
+
+### Remaining repository-wide work
+
+- [ ] Review every remaining JavaScript module and documentation file not yet logged.
+- [ ] Review every JSON data file: IDs, schema, references, duplicates, provenance and verification status.
+- [ ] Review Python tools and generated-data pipelines.
+- [ ] Review all workflows, manifests, service-worker cache and deployment behavior.
+- [ ] Review HTML, CSS, assets and user-facing text.
+- [ ] Verify browser behavior and offline flows beyond unit/CI coverage.
+- [ ] Run the final repository-wide validation and verify the deployed site.
+- Do not mark the repository audit complete until every tracked file has been read and recorded.
+
+
+## Completed batch: configuration prompt validation and network documentation
+
+Code checkpoint before this checkpoint-document update:
+- `bf33c9303c7d034ccc52f09be101d28a942528d8`
+- Recursive tree: 374 entries / 349 blobs, `truncated=false`.
+- All changes were committed directly to `main`; no PRs were created.
+
+### Complete files read
+
+- `js/config.js`
+- `js/network/README.md`
+- `js/runtime/README.md`
+- `data/contemplative-prompts.json`
+
+### Confirmed findings and repairs
+
+1. Contemplative prompt helpers — `js/config.js`
+   - `getRandomContemplativeQuestion()` could return malformed non-string values from an invalid prompt list.
+   - `isContemplativeReady()` and `listContemplativeDimensions()` counted any non-empty question array, even if it contained no usable question.
+   - The helpers now validate the prompts object, dimension records and question strings; dimension names fall back safely to the key.
+   - Added regression tests in `tests/resilience-security.test.mjs` covering malformed dimensions, empty lists and mixed-type question arrays.
+
+2. Network architecture documentation — `js/network/README.md`
+   - The existing file stopped after the introductory paragraph and did not document the actual `dictionary-db.js` module or the current request-response contract.
+   - Replaced the incomplete text with a complete description of DataHub, VDBus, DictionaryDB, the NetworkLayer facade, data flow and runtime requirements.
+   - Read `js/runtime/README.md` and `data/contemplative-prompts.json` in full for architecture and schema context; no changes were needed in those two files.
+
+### Relevant commits
+
+- Configuration helper validation: `8f491f48c7fdc2b6c0588caabc762690601f97a8`.
+- Prompt helper regression tests: `290c02169e88166c9199fd2f69074c2909100e19`.
+- Network documentation completion: `bf33c9303c7d034ccc52f09be101d28a942528d8`.
+
+### Validation
+
+Final code/documentation checkpoint `bf33c9303c7d034ccc52f09be101d28a942528d8`:
+- Runtime validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47497791978
+- Data validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47497791969
+- GitHub Pages deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47497791985
+- Manifest update: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47497791973
+
+### Remaining repository-wide work
+
+- [ ] Continue reviewing remaining repository files, beginning with Python tooling and data-generation scripts.
+- [ ] Review every JSON data file: IDs, schema, references, duplicates, provenance and verification status.
+- [ ] Review all workflows, manifests, service-worker cache and deployment behavior.
+- [ ] Review HTML, CSS, assets and user-facing content.
+- [ ] Verify browser behavior and offline flows beyond unit/CI coverage.
+- [ ] Run the final repository-wide validation and verify the deployed site.
+- Do not mark the repository audit complete until every tracked file has been read and recorded.
+
+
+## Completed batch: contemplative prompt configuration validation
+
+Code checkpoint:
+- `290c02169e88166c9199fd2f69074c2909100e19` (prompt-helper fix and regression tests).
+- Follow-up repository documentation commit: `bf33c9303c7d034ccc52f09be101d28a942528d8`.
+- Recursive tree at the follow-up commit: 374 entries / 349 blobs, `truncated=false`.
+- All changes were committed directly to `main`; no PRs were created.
+
+### Files read and updated
+
+- `js/config.js` — reviewed the complete configuration module and its contemplative prompt helper functions.
+- `tests/resilience-security.test.mjs` — reviewed the complete test file and added regression coverage for malformed prompt data.
+
+### Confirmed finding and repair
+
+- The contemplative prompt helpers previously trusted the shape of `APP_DATA.CONTEMPLATIVE_PROMPTS` and the contents of each `questions` array.
+- A malformed dimension could make the random-question helper return a non-string value; empty or invalid question entries could also make readiness checks report a usable prompt collection when no valid question existed.
+- `getRandomContemplativeQuestion()` now validates the dimension key, collection shape, dimension shape, and filters questions to non-empty strings.
+- `isContemplativeReady()` now requires at least one non-empty string question in a valid dimension.
+- `listContemplativeDimensions()` now excludes malformed/empty dimensions, counts only valid questions, and safely falls back to the dimension key when its display name is invalid.
+- Added tests for valid entries, blank strings, non-string entries, malformed dimensions, unknown keys, invalid input, and collections with no valid questions.
+
+### Commits and validation
+
+- Helper implementation: `8f491f48c7fdc2b6c0588caabc762690601f97a8`.
+- Regression tests: `290c02169e88166c9199fd2f69074c2909100e19`.
+- Subsequent network architecture documentation commit: `bf33c9303c7d034ccc52f09be101d28a942528d8`.
+- On the test commit `290c021...`, runtime and data validation succeeded:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497774266
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497774256
+  - Deployment run was cancelled because a newer deployment superseded it.
+- On the latest verified main commit `bf33c930...`, runtime, data validation, deployment and manifest update all succeeded:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497791978
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497791969
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497791985
+  - Manifest update: https://github.com/thandanh83-sys/van_hien/actions/runs/47497791973
+
+### Remaining work
+
+- [ ] Continue reading every remaining JavaScript source module and document each complete-file review.
+- [ ] Continue the JSON catalogue and provenance audit.
+- [ ] Review Python tools, generated-data pipelines, workflows, manifests and service-worker behavior.
+- [ ] Review HTML, CSS, assets and user-facing content.
+- [ ] Verify browser behavior and offline flows beyond unit/CI coverage.
+- [ ] Run final full-repository validation and verify deployment.
+- Repository audit is still incomplete; do not describe it as fully reviewed or all defects as resolved.
+
+
+## Completed batch: analysis-agent input contract and disputed-author attribution
+
+Code checkpoint before this checkpoint-document update:
+- `d9168ab3794d4e2c19b250dcb334176412db831c`.
+- Recursive tree at the prior checkpoint: 374 entries / 349 blobs, `truncated=false`.
+- All source and test changes were committed directly to `main`; no PRs were created.
+
+### Complete source files read in this batch
+
+- `js/ai/agents/analysis.js`
+- `js/ai/agents/comparison.js`
+- `js/ai/agents/fortune.js`
+- `js/ai/literary-engine.js`
+- `js/utils.js`
+- `js/ai/agents/index.js`
+
+Focused call-site review:
+- `js/main.js`: the Bói Thơ render path was checked to verify that bridge text, reflections, praise, suggestions and advice are sanitized before insertion into HTML.
+- `js/render.js`: relevant rendering and metadata-handling sections were inspected; the entire file is not yet logged as a complete-file review.
+- `tests/resilience-security.test.mjs`: imports and the new regression tests were reviewed.
+- `tests/literary-engine.test.js`: selected test sections were inspected; not counted as a complete-file review.
+
+### Confirmed findings and repairs
+
+1. Comparison of author and work — `js/ai/agents/comparison.js`
+   - The author/work comparison treated every status except `unverified` as eligible for an affirmative attribution statement.
+   - This incorrectly presented records marked `authorshipStatus: "disputed"` as though the author-work relationship were settled.
+   - The comparison now handles three cases separately:
+     - `unverified`: explicitly says attribution cannot be confirmed.
+     - `disputed`: reports traditional attribution only when the record's author field matches, and explicitly says the attribution remains contested; it preserves `attributionNote` as detail.
+     - Other statuses: retains the direct record-based comparison behavior.
+   - Added regression coverage for disputed and verified author/work pairs.
+
+2. Analysis agent input contract — `js/ai/agents/analysis.js`
+   - `analyzeWork()` accepted arrays as work records because arrays have JavaScript type `object`.
+   - The `themes` field could be returned as a string, object, or array containing invalid values, despite the documented `string[]` contract.
+   - Non-string title/author/description/content values were previously coerced into analysis text by `join()`.
+   - The function now rejects array-shaped work records, builds source text only from non-empty strings, normalizes `the_loai` into a filtered string array, and uses fallback commentary when an agent returns a non-string or blank commentary.
+   - Removed an unused `normalizeRouteText` import.
+   - Added regression tests for malformed objects, arrays, scalar genre values and invalid genre entries.
+
+### Commits
+
+- Disputed authorship handling: `b2d7a35b8c363cae84e39e08789813fb67457b7c`.
+- Initial comparison regression test: `c070aa03e0c9e4cb601dc06a29e7e75462a4c6aa`.
+- Corrected verified-author test fixture after CI exposed that the fixture paired Nguyễn Du with an Ngô Thừa Ân author record: `bcd2dfccd8c6e8be7ab85f5c2511f29406a720d5`.
+- Analysis-agent input normalization: `b46e4fe2f10bd5c85fcf804cc2464ccfc49c4580`.
+- Analysis-agent regression tests: `d9168ab3794d4e2c19b250dcb334176412db831c`.
+
+### CI failures and corrections
+
+- Runtime validation for `c070aa03...` failed only in the new verified-attribution test: its test fixture used the Ngô Thừa Ân author record while asserting a Nguyễn Du/Truyện Kiều match. The production comparison logic was not the cause. The fixture was corrected in `bcd2dfcc...`.
+- Runtime, data validation and deployment all succeeded on `bcd2dfcc...`:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498021287
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498021288
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47498021238
+- On analysis code commit `b46e4fe2...`, runtime and data validation succeeded:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498076781
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498076756
+- On final test commit `d9168ab3...`, runtime, data validation and deployment all succeeded:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498088066
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498088079
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47498088081
+
+### Remaining repository-wide work
+
+- [ ] Continue complete-file review of the remaining JavaScript modules and agents.
+- [ ] Review all JSON data files and manifests for schema, IDs, cross-references, duplicate records, provenance and verification state.
+- [ ] Review Python validation/build tools and generated-data pipelines.
+- [ ] Review workflows, service worker, caching and deployment configuration.
+- [ ] Review remaining HTML, CSS, assets and user-facing copy.
+- [ ] Inspect browser behavior and offline operation beyond CI/unit coverage.
+- [ ] Run final full-repository validation and verify the deployed site.
+- The repository-wide audit remains incomplete. Do not state that all files have been read or that all defects have been fixed until the checklist is fully completed.
+
+
+## Completed batch: evidence-preserving agent validation and translation transparency
+
+Code checkpoint before this checkpoint-document update:
+- `9b4f765be4c15a206ba9f61012246a8bdb6a7d9d`.
+- Recursive tree: 374 entries / 349 blobs, `truncated=false`.
+- All source and test changes were committed directly to `main`; no PRs were created.
+
+### Complete source files read in this batch
+
+- `js/ai/agents/history.js`
+- `js/ai/agents/translation.js`
+- `js/ai/agents/khuc-tan-thuong.js`
+- `js/ai/agents/goi-mo.js`
+
+### Confirmed findings and repairs
+
+1. Evidence validation after filtering — `js/ai/agents/khuc-tan-thuong.js` and `js/ai/agents/goi-mo.js`
+   - Both validators removed sentences containing judgmental language, then set `valid` based only on the remaining text length.
+   - If the removed sentence contained the only source-verified quote, the validator could still return `valid: true` without any remaining evidence.
+   - Both validators now check the remaining quotations against the original source after filtering.
+   - If no verified quotation remains but the verified core line is present in the source, the validator re-inserts that escaped core line.
+   - If no verified evidence can be retained, the result is rejected with `valid: false`.
+   - Added regression tests for both agents, including the no-source-evidence rejection path.
+
+2. Translation transparency — `js/ai/agents/translation.js`
+   - Entity translation used a small lookup table and a `[Translated]` placeholder fallback, but the answer label said “Bản dịch tiêu đề tác phẩm” without telling users that the result was simulated.
+   - Entity outputs now explicitly say “Gợi ý chuyển ngữ mô phỏng”; the detail text states that it is not a complete or reviewed translation.
+   - Author-name output likewise identifies itself as a simulated name rendering, not a translation of the work.
+   - Updated the existing metadata verification test and added a regression test for both work and author entity results.
+
+### Commits
+
+- Preserve verified evidence after praise filtering: `505941b1f038bfb30d7199cb7988855e3182126b`.
+- Preserve verified evidence after open-depth filtering: `8904af962e031578ea6fadeacd445c84d6d3bb26`.
+- Add evidence-retention regression tests: `5d87afb1b0863d78024fb3c87a4e075e45501f7c`.
+- Label entity translation output as simulated: `1740bde84904e9f41118487d4a07ee2c6f3b19a3`.
+- Add translation transparency regression test: `80abb4468cb25ec94cd23a368e40bf13016f8453`.
+- Update existing translation metadata assertion to the new explicit simulation wording: `9b4f765be4c15a206ba9f61012246a8bdb6a7d9d`.
+
+### CI failures and corrections
+
+- On `1740bde8...`, runtime CI exposed an existing test that still expected the old “Bản dịch tiêu đề” wording. The implementation intentionally changed that label to identify the result as simulated; the test was updated to assert the simulation label and disclaimer in `9b4f765b...`.
+- Runtime, data validation and deployment all succeeded on final test commit `9b4f765b...`:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498358807
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498358729
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47498358764
+- The evidence-validator regression test checkpoint `5d87afb1...` also passed runtime, data validation and deployment:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47498256271
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47498256259
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47498256330
+
+### Remaining repository-wide work
+
+- [ ] Complete the remaining JavaScript agent, runtime, router, search, render and main modules not yet individually read.
+- [ ] Review all JSON data files and manifests for schema, IDs, cross-references, duplicate records, provenance and verification state.
+- [ ] Review Python validation/build tools and generated-data pipelines.
+- [ ] Review workflows, service worker, caching and deployment configuration.
+- [ ] Review remaining HTML, CSS, assets and user-facing copy.
+- [ ] Inspect browser behavior and offline operation beyond CI/unit coverage.
+- [ ] Run final full-repository validation and verify deployment.
+- The repository-wide audit remains incomplete. Do not state that all files have been read or that all defects have been fixed until the checklist is fully completed.
+
+## Completed batch: maintenance-guide correction and continued repository review
+
+Snapshot at start of this batch:
+- Main code snapshot: `cad515fca6703d1b7970e83b223ced3725884229`.
+- Repository tree: 374 entries; recursive tree was complete (`truncated=false`).
+- Runtime workflow for the latest reviewed application-code batch: success at `9b4f765be4c15a206ba9f61012246a8bdb6a7d9d`.
+- Data validation and GitHub Pages deployment for the subsequent documentation/checkpoint commit `cad515fca6703d1b7970e83b223ced3725884229`: success.
+
+### Files read in this continuation
+
+Complete source reads:
+- `js/ai/input-ai.js`
+- `js/ai/smart-input-parser.js`
+- `js/ai/work-policy.js`
+- `js/ai/nlp/entity-extractor.js`
+- `js/ai/html-sanitizer.js`
+- `js/config.js`
+
+Python/maintenance files read:
+- `tools/auto_fill_content.py`
+- `tools/enrich_metadata.py`
+- `tools/normalize_all.py`
+- `tools/split_authors.py`
+- `tools/split_works.py`
+- `tools/minify_data.py`
+- `requirements.txt`
+
+Additional partial inspection:
+- `js/ai/output-ai.js`, `js/ai/master.js`, `js/ai/agents/translation.js`, `tests/metadata-verification.test.mjs`, `tools/update_manifests.py`, `tools/build_data_map.py`, and `tools/validate_data.py`.
+- Partial inspection is not counted as a complete file review.
+
+### Confirmed documentation defect repaired
+
+- `requirements.txt` instructed maintainers to run `npm test`, but the repository does not declare a `package.json`; its runtime tests are invoked directly with Node.js in `.github/workflows/validate-runtime.yml`.
+- Replaced that stale command with the actual Node.js test invocation guidance.
+- Direct-to-main commit: `36b0a9ef6489bc521dbbe694e0d1a82a346a9c45`.
+- The `Validate Data` and `Deploy to GitHub Pages` workflows for this commit were started; their final conclusions must be recorded after they complete.
+- No pull request or auxiliary branch was created.
+
+### CI history note
+
+- A prior runtime run failed because a regression test expected the former translation label `Bản dịch tiêu đề`, while the implementation had been made explicit that the output is a simulated translation suggestion.
+- The test expectation was corrected in a subsequent commit. Runtime workflow `47498358807` on `9b4f765be4c15a206ba9f61012246a8bdb6a7d9d` completed successfully, including the verification-aware response tests.
+- Do not treat the earlier failed run as the current main status.
+
+### Next steps
+
+- Finish checking the workflows for `36b0a9ef6489bc521dbbe694e0d1a82a346a9c45` and record their final status.
+- Continue with the remaining Python tools, workflows, runtime/offline modules, HTML/CSS, assets and all remaining JSON files.
+- Continue to mark a file complete only after reading its full current contents from the current main revision.
+- Re-fetch main and each target file SHA before every subsequent write.
+- This remains a partial audit; not all tracked files have been reviewed.
+
+## Completed batch: Vietnamese diacritic normalization in data tools
+
+Code checkpoint:
+- `3472d13651953c01b29c0dfe46309326c5c6fd50`.
+- Recursive tree: 374 entries / 350 blobs, `truncated=false`.
+- All changes committed directly to `main`; no PR or auxiliary branch was created.
+
+### Complete files read in this batch
+
+- `tools/build_data_map.py` (389 lines)
+- `tools/update_manifests.py` (342 lines)
+- `tools/validate_data.py` (317 lines)
+- `.github/workflows/validate-data.yml`
+- `.github/workflows/auto-update-manifests.yml`
+- `tests/data-system-map.test.mjs`
+
+### Additional complete files read in this continuation
+
+- `runtime/model/om0_preflight.py`
+- `runtime/model/om0_server.py`
+- `runtime/model/om0_worker.py`
+- `runtime/model/openmind_lm.py`
+- `js/runtime/llm-client.js`
+- `js/runtime/llm.worker.js`
+- `tests/moc-browser-runtime.test.mjs`
+- `tests/moc-rag-engine.test.mjs`
+- `tests/assistant-runtime.test.mjs`
+
+The two large training/model files `runtime/model/om0_model.py` and `runtime/model/om0_training.py` were only partially inspected in this continuation and are not marked complete.
+
+### Confirmed defect and repair
+
+- Both `tools/build_data_map.py` and `tools/validate_data.py` normalized Vietnamese text by decomposing accents and removing combining marks, but did not map the distinct Vietnamese letter `đ` to `d`.
+- This could distort author-name matching and normalized-title duplicate checks.
+- Both `norm()` functions now lowercase first and replace `đ` with `d` before filtering non-ASCII letters.
+- Added `tests/test_python_normalization.py` with regression assertions for `Đặng Trần Côn`, `đạo`, and consistency between the two helpers.
+- Added the Python regression test to `.github/workflows/validate-data.yml`.
+
+### Commit
+
+- `3472d13651953c01b29c0dfe46309326c5c6fd50` — `fix: preserve Vietnamese D stroke in data normalization`.
+- Commit changed:
+  - `tools/build_data_map.py`
+  - `tools/validate_data.py`
+  - `tests/test_python_normalization.py` (new)
+  - `.github/workflows/validate-data.yml`
+
+### Validation
+
+All workflows for commit `3472d13651953c01b29c0dfe46309326c5c6fd50` completed successfully:
+
+- Native runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47509984936
+- Auto Update Manifests: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47509984909
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47509984906
+- GitHub Pages deployment: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47509984894
+
+The Validate Data job explicitly ran and passed the new `Test Vietnamese text normalization helpers` step, followed by all existing data audits and data-system-map tests.
+
+### Review notes and next steps
+
+- The active author/work/genre catalogues were sampled for malformed IDs and title collisions while investigating normalization; the checked catalogues had no malformed IDs and no normalized author-title collisions.
+- Continue complete-file review of `runtime/model/om0_model.py` and `runtime/model/om0_training.py`.
+- Continue reviewing the remaining runtime, JavaScript, CSS, HTML, workflow and test files.
+- Continue the full JSON audit: schema fields, IDs, duplicate records, references, source provenance and verification status.
+- Do not mark a file complete unless its full current contents have been read from the current `main` revision.
+- Repository-wide review remains incomplete; do not claim every file has been read or every defect resolved.
+
+## Completed batch: browser Mộc Worker protocol validation
+
+Code checkpoint:
+- `36e66bc87bb804719f2eba6cd3240fb6135abf1d`.
+- All work committed directly to `main`; no PR or auxiliary branch was created.
+
+### Complete files read and reviewed
+
+- `js/runtime/llm.worker.js`
+- `tests/moc-browser-runtime.test.mjs`
+
+### Confirmed defect and repair
+
+- The Worker message listener destructured `payload = {}`, which only supplies the default for `undefined`, not explicit `null`.
+- A `generate` message with `payload: null` therefore threw synchronously while reading `payload.instruction`, outside the Promise error handler. The caller received no protocol error response.
+- The listener now accepts only a non-null, non-array object as the payload and otherwise uses an empty object.
+- The generation handler now rejects missing, non-string or whitespace-only instructions with the stable `MOC_INVALID_REQUEST` code before checking model readiness.
+- Added a regression test that executes the Worker message handler in an isolated VM and verifies that both null and missing payloads receive protocol error messages.
+
+### Commit
+
+- `36e66bc87bb804719f2eba6cd3240fb6135abf1d` — `fix: handle malformed browser model worker requests`.
+- Files changed:
+  - `js/runtime/llm.worker.js`
+  - `tests/moc-browser-runtime.test.mjs`
+
+### Validation
+
+All workflows for `36e66bc87bb804719f2eba6cd3240fb6135abf1d` completed successfully:
+
+- Native runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47510102020
+- Auto Update Manifests: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47510101987
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47510101965
+- GitHub Pages deployment: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47510101948
+
+The native runtime workflow explicitly passed the browser-local Mộc runtime regression suite, including the new malformed-payload cases.
+
+### Remaining review work
+
+- Finish the full review of `runtime/model/om0_model.py` and `runtime/model/om0_training.py`; these were inspected in sections, but require another line-by-line pass before being marked complete.
+- Review the remaining Python teacher-data pipeline, Node runtime, JavaScript runtime, service worker, workflows, UI and test files.
+- Continue the complete JSON data audit and verify all references and provenance.
+- Repository-wide audit remains incomplete.
+
+
+
+## Batch 3 — OM-0 model configuration validation
+
+- Review base: `main` at `15235039fedb0e926a9cdedeefa7e4093d634937`; checkpoint workflows Validate Data and Deploy both completed successfully.
+- Files reviewed in this batch: `runtime/model/om0_model.py` (full file), `runtime/model/om0_training.py` (full file), and `.github/workflows/validate-data.yml`.
+- Confirmed defect: `ModelConfig.validate()` compared numeric values without first enforcing their declared types. Python treats booleans as integers and allows some floats through equality/range checks; invalid dimensions could therefore pass validation and fail later during tensor/model construction. Numeric hyperparameters also accepted booleans, and non-finite values were not consistently rejected for every field.
+- Repair: enforce strict integer types for vocabulary size, context length, model width, layer count, and attention-head count; enforce finite non-boolean numeric types for dropout, RMSNorm epsilon, and RoPE theta; preserve existing range and architecture constraints.
+- Regression coverage: new `tests/test_om0_model_validation.py` exercises valid defaults/RoPE-GQA configuration, invalid float/boolean integer fields, invalid optional KV-head count, non-finite numeric values, and numeric ranges.
+- CI: `Validate Data` now runs the OM-0 configuration regression suite.
+- Direct-to-main implementation commit: `93df30fbe488db70dcd0a23c2c00c939452ac67b`; follow-up cleanup commit: `ae6ba4cb61a279809538cab5e4ada212853ae4a1`.
+- CI repair history: initial test runs failed because the script did not add the repository root to Python's import path (`ModuleNotFoundError: runtime`). This was corrected by inserting the repository root into `sys.path`; the corrected commit is `292cf47e9d7a0077d4f8d3647beff5450bcbadae`.
+- Final verification for `292cf47e9d7a0077d4f8d3647beff5450bcbadae`: Validate Data `47511039565` — success; Validate Văn Hiến native runtime `47511039642` — success; Deploy to GitHub Pages `47511039623` — success. Earlier failed runs were not hidden; this batch is considered validated only after the corrected commit passed all three workflows.
+
+
+## Batch 4 — OM-0 worker completion semantics
+
+- Review base: `main` at `e825d6e4c0eed846727d17be989964f7da0c47e5`; Batch 3 checkpoint workflows Validate Data and Deploy both succeeded.
+- File reviewed in this batch: `runtime/model/om0_worker.py` (full file), with its protocol consumer `runtime/assistant.mjs` checked for response handling.
+- Confirmed defect: every successful worker response reported `finish_reason: "stop"`, including generations that ended because `max_new_tokens` was exhausted. This made the protocol's completion metadata inaccurate.
+- Repair: derive the finish reason from the generated token sequence: EOS means `stop`; otherwise generation ended at its token budget and reports `length`.
+- Regression coverage: new `tests/test_om0_worker_protocol.py` covers EOS, token-budget exhaustion, and an empty generated sequence. The Validate Data workflow runs this suite.
+- Direct-to-main implementation commit: `386f20c4670b8ab8a9decb514fb38ac975e1b060`.
+- Final verification for that commit: Validate Data `47511168255` — success; Validate Văn Hiến native runtime `47511168260` — success; Deploy to GitHub Pages `47511168301` — success. The worker regression tests passed in the Validate Data workflow.
+
+
+## Batch 5 — Local memory schema and configuration validation
+
+- Review base: `main` at `76937368d1959ede631d4d71a29e1905da710359`; the preceding worker-protocol checkpoint's Validate Data and Deploy workflows both succeeded.
+- Files reviewed in this batch: complete `runtime/assistant.mjs`, complete `tests/assistant-runtime.test.mjs`, and `.github/workflows/validate-runtime.yml`.
+- Confirmed defects: persisted memory records were trusted without validating individual fields, so malformed JSON records (for example, `null` or invalid timestamps) could throw during search; constructor limits and search result limits were not strictly validated and could silently coerce invalid values.
+- Repair: validate the memory file envelope and each record before use; validate the path and bounded integer options; require search limits to be integers from 0 through 20; sort validated timestamps numerically.
+- Regression tests: invalid store configuration, malformed records, invalid search limits, and retention/character caps were added to `tests/assistant-runtime.test.mjs`. The existing native-runtime workflow already runs this test file.
+- Direct-to-main implementation commit: `5794608e4d4dc6f4975915bcbef3a80a42ba57d2`.
+- Final verification for that commit: Validate Data `47511641310` — success; Validate Văn Hiến native runtime `47511641330` — success; Deploy to GitHub Pages `47511641323` — success. The assistant memory regression suite passed in the native-runtime workflow.
+
+
+## Batch 6 — Browser Mộc client protocol validation
+
+- Review base: `main` at `88c757e7a2561f5bd26b54cb18b685ee3765f874`; Batch 5 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/runtime/llm-client.js`, complete `js/runtime/llm.worker.js`, and complete `tests/moc-browser-runtime.test.mjs`.
+- Confirmed defects: an unrecognized Worker response type removed its pending request without resolving or rejecting it, leaving the caller's promise pending indefinitely; null or malformed payloads could also throw during token handling. The public generation method additionally coerced arbitrary non-string inputs into strings.
+- Repair: validate Worker message envelopes and payload shapes; reject malformed token/completion events and unsupported response types with `MOC_PROTOCOL_ERROR`; accept only string generation instructions; preserve the existing legacy string-context calling convention.
+- Regression coverage: tests exercise null token payloads, unknown protocol events, malformed completion text, and non-string generation input.
+- Direct-to-main implementation commit: `87a27b1a742ff274e5f600bb5366f91c75f8f0c2`.
+- Final verification for that commit: Validate Data `47511773092` — success; Validate Văn Hiến native runtime `47511773090` — success; Deploy to GitHub Pages `47511773099` — success; Auto Update Manifests `47511773112` — success. The browser-local Mộc protocol regression tests passed in the native-runtime workflow.
+
+
+## Batch 7 — Native worker cancellation and shutdown lifecycle
+
+- Review base: `main` at `4787e272f7125fa46334f38f52dfd10dd6f6269b`; Batch 6 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `runtime/assistant.mjs`, complete `runtime/model/om0_worker.py`, and the native assistant runtime tests.
+- Confirmed defects: an AbortSignal was checked only before inference, so aborting after a request began left the caller waiting for the model; the shutdown path attached its exit listener after ending stdin, creating a race if the child exited immediately; write failures could leave pending requests unresolved.
+- Repair: attach and clean up per-request abort listeners, reject failed writes, validate worker input availability, observe process exit/close before sending shutdown, and allow a spawn function to be injected for deterministic lifecycle tests.
+- Regression coverage: new fake-child tests cover in-flight cancellation, synchronous exit during stdin shutdown, and generation after stdin closure.
+- Initial implementation commit: `3719f4ec2cf7aa799e44b714da27fe3f1e2c54b6`. Its first native-runtime run failed because the fake child-process test did not emit an exit event during cleanup; this was a test-harness defect, not a production-code failure.
+- Follow-up test correction: `c2b499ee3aaf9e0f984ad04ee8bbcc052fd7286e`; the abort test now terminates its fake child explicitly.
+- Final verification for corrected commit `c2b499ee3aaf9e0f984ad04ee8bbcc052fd7286e`: Validate Data `47511944290` — success; Validate Văn Hiến native runtime `47511944313` — success; Deploy to GitHub Pages `47511944314` — success. No failing workflow remains for the corrected commit.
+
+
+## Batch 8 — RAG dependency and search-result validation
+
+- Review base: `main` at `c5e206c960438024350982f0e57a630b23cd04de`; Batch 7 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/runtime/rag-engine.js` and complete `tests/moc-rag-engine.test.mjs`.
+- Confirmed defects: RAG constructor silently clamped or propagated invalid limits (including fractional and non-finite values); malformed local search results such as `null` or non-array responses could crash retrieval; malformed candidate IDs and data shapes were not rejected consistently.
+- Repair: validate injected dependencies and bounded configuration; accept only array search results and valid record IDs/scores; reject array-shaped metadata payloads and non-finite candidate scores.
+- Regression coverage: added invalid constructor/dependency cases and malformed local search result cases.
+- Direct-to-main implementation commit: `b15024cac149e2c13ecd6eca9d0ad38e5055d1d4`.
+- Final verification for that commit: Validate Data `47512060427` — success; Validate Văn Hiến native runtime `47512060447` — success; Deploy to GitHub Pages `47512060431` — success; Auto Update Manifests `47512060426` — success. The new RAG regression tests passed in the native-runtime workflow.
+
+
+## Batch 9 — DataHub semantic query normalization
+
+- Review base: `main` at `0b8e01219cb1d46a7bd0ff4b90e418373766a024`; Batch 8 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/network/data-hub.js`, complete `tests/data-hub-detail.test.mjs`, complete `tests/data-hub-metadata.test.mjs`, and `js/utils.js` normalization helpers.
+- Confirmed defect: mood, tag, nationality, and author-style queries checked the raw input for non-emptiness but did not check the normalized result. Punctuation-only inputs normalize to an empty string, and JavaScript `includes('')` matches every string, causing broad false-positive results.
+- Repair: return an empty result when any of those four normalized query values is empty. Genre lookup already had this guard.
+- Regression coverage: added punctuation-only negative cases and valid-query positive cases for all four semantic query methods.
+- Direct-to-main implementation commit: `23c44b8e1d0ed2aa1c25d35e6aef122b844457f5`.
+- Final verification for that commit: Validate Data `47512174075` — success; Validate Văn Hiến native runtime `47512174103` — success; Deploy to GitHub Pages `47512174078` — success; Auto Update Manifests `47512174288` — success. Semantic-query regression tests passed in the native-runtime workflow.
+
+
+## Batch 10 — Search, memory, and presentation review (review-only)
+
+- Review base: `main` at `bd18d26ff5582a25ad1276cfad10a8e006de1d38`; Batch 9 checkpoint Validate Data and Deploy both succeeded.
+- Fully read in this review pass:
+  - `js/search.js`
+  - `js/ai/memory-engine.js`
+  - `js/ai/math-utils.js`
+  - `js/ai/nlp/entity-extractor.js`
+  - `js/ai/master.js` (all sections, read in ranges)
+  - `js/ai/input-ai.js`
+  - `js/ai/html-sanitizer.js`
+  - `js/ai/output-ai.js` (all sections, read in ranges)
+  - `tests/memory-routing.test.mjs`
+  - `tests/search-metadata.test.mjs`
+- No additional confirmed defect requiring a code change was established in these fully read source files during this pass. No source files were changed in this review-only batch.
+- Partial reads, not marked complete: `tests/search-qa-stress.test.mjs` and `tests/resilience-security.test.mjs`.
+- Remaining review work: finish the partial test files; continue through remaining AI agents, network modules, UI modules, styles, HTML, workflows, tools, and the complete JSON/data provenance audit. Repository-wide review remains incomplete.
+
+
+## Batch 11 — KnowledgeAgent record-shape and genre exploration
+
+- Review base: `main` at `739f337a002b1570002db0ca6f72f1a9c7d27f5e`; Batch 10 review checkpoint Deploy succeeded.
+- Files reviewed in this batch: complete `js/ai/agents/knowledge.js`, complete `tests/author-work-routing.test.mjs`, `js/ai/agents/index.js` (reviewed in full), and the genre dictionary data shape.
+- Confirmed defects: author profile methods assumed every author record had a string `title` and every detail `content` field was a string; malformed but structurally accepted metadata could throw. `exploreEntity` also dereferenced missing metadata and returned an empty answer for supported genre records despite the agent declaring genre-reading capability.
+- Repair: normalize author display names from `title` or `name`; accept only string biography/detail fields; guard missing canonical metadata; support genre records with their description, verification note, and linked catalogue works; return `null` for unsupported groups so another handler can respond.
+- Regression coverage: added name-only author records, malformed detail content, missing-index metadata, and genre exploration cases.
+- Initial implementation commit: `b44feef8915991f8f14e52824cf4b2486b528e56`. Its first native-runtime run exposed one remaining direct `meta.data.title.replace()` call in `listAuthorWorks()`, which the new name-only metadata regression test correctly caught.
+- Follow-up repair: replace that final direct title access with the shared `authorDisplayName()` helper. Corrected commit: `ef62ec2c2e1d68a633c459ec034510352700fb98`.
+- Final verification for corrected commit `ef62ec2c2e1d68a633c459ec034510352700fb98`: Validate Data `47512590341` — success; Validate Văn Hiến native runtime `47512590371` — success; Deploy to GitHub Pages `47512590287` — success; Auto Update Manifests `47512590261` — success. The author-work routing regression suite passed after the correction.
+
+
+## Batch 12 — LiteratureAgent recommendation filter validation
+
+- Review base: `main` at `6b342b3c56a45496a3bdbf041f9320a6ce7a8a40`; Batch 11 corrected-code workflows succeeded, and its checkpoint Deploy succeeded.
+- Files reviewed in this batch: complete `js/ai/agents/literature.js`, complete `js/ai/agents/poetics.js`, and the existing author/work routing regression suite.
+- Confirmed defect: `LiteratureAgent.recommend("!!!")` normalized the supplied genre to an empty string and silently treated it as an omitted filter, returning arbitrary recommendations.
+- Repair: distinguish an omitted/blank optional filter from a non-empty value that normalizes to nothing; reject punctuation-only genre filters with a clear validation result.
+- Regression coverage: punctuation-only input is rejected, a valid genre returns only matching works, and omitted genre still permits an unfiltered recommendation.
+- Direct-to-main implementation commit: `0d151767525f873407e18a511b3201de6ba6989d`.
+- Final verification for that commit: Validate Data `47512763926` — success; Validate Văn Hiến native runtime `47512764010` — success; Deploy to GitHub Pages `47512763932` — success; Auto Update Manifests `47512763952` — success. The recommendation-filter regression tests passed.
+
+
+## Batch 13 — HistoryAgent era query normalization
+
+- Review base: `main` at `1e929a89378d3bcbf141a8a75f0cca5b0a19572e`; Batch 12 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/ai/agents/history.js`, complete `js/ai/agents/character.js`, complete `js/ai/agents/comparison.js`, and complete `tests/history-agent.test.mjs`.
+- Confirmed defects: `findAuthorsByEra("!!!")` normalized the query to an empty string and matched every non-empty era via `includes("")`; `findWorksByEra` could also include malformed records whose era normalized to an empty string because of the reverse containment check.
+- Repair: reject empty normalized author-era queries and ignore records whose era has no searchable letters or digits.
+- Regression coverage: added punctuation-only author-era query and malformed era-record cases while preserving valid era matching.
+- Direct-to-main implementation commit: `2d0a39e7026ac91e114bce83814d18523ad23b95`.
+- Final verification for that commit: Validate Data `47512908065` — success; Validate Văn Hiến native runtime `47512908066` — success; Deploy to GitHub Pages `47512908100` — success; Auto Update Manifests `47512908104` — success. History-agent era regression tests passed.
+
+
+## Batch 14 — ComparisonAgent relation line formatting
+
+- Review base: `main` at `0089dedc4d430aea6bb69fdf387a0b38574c7848`; Batch 13 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/ai/agents/comparison.js` and complete `tests/metadata-verification.test.mjs`; also reviewed `fortune.js` and `translation.js`.
+- Confirmed defect: the author/work comparison branch appended the two-character sequence `\\n` instead of a line break, so the rendered answer could visibly show a backslash and the letter n.
+- Repair: append an actual newline character and add a regression assertion that rejects the literal escape sequence.
+- Direct-to-main implementation commit: `f3882678a11a0fe7704093e43a3eb87a3f614f74`.
+- Final verification for that commit: Validate Data `47513055289` — success; Validate Văn Hiến native runtime `47513055295` — success; Deploy to GitHub Pages `47513055290` — success; Auto Update Manifests `47513055279` — success. The comparison formatting regression test passed.
+
+
+## Batch 15 — LiteraryEngine Vietnamese rhyme matching
+
+- Review base: `main` at `bc507e860109f5bd570898102001270c3aab1ac8`; Batch 14 checkpoint Validate Data and Deploy both succeeded.
+- Files reviewed in this batch: complete `js/ai/literary-engine.js`, complete `tests/literary-engine.test.js`, complete `js/ai/nlp-tools.js`, and the contemplative/praise agent implementations and tests.
+- Confirmed defect: rhyme detection treated any shared final character as a rhyme. This produced false positives such as `sông` and `đường`, which share a final consonant but have different Vietnamese rhyme nuclei.
+- Repair: compare a conservatively extracted Vietnamese rhyme portion after removing tone marks while preserving vowel-quality marks; handle common onset spellings and the `qu/gi` orthographic cases. No rhyme is claimed when no vowel nucleus can be extracted.
+- Regression coverage: negative shared-coda cases and positive examples across different onsets (`người/cười`, `quạt/mát`, `giếng/tiếng`, `quyết/tuyết`).
+- Initial implementation commit: `1beba0524c7160ec7ebeb6d3842f023884db85c6`. Its first native-runtime workflow failed at the JavaScript syntax check because the inserted template literal was over-escaped.
+- Follow-up correction: replace the escaped template literal with ordinary string concatenation in the rhyme detail field. Corrected commit: `3b3b6f8b8dee6a6c0469873c713cb76c85b53501`.
+- Final verification for corrected commit `3b3b6f8b8dee6a6c0469873c713cb76c85b53501`: Validate Data `47513414522` — success; Validate Văn Hiến native runtime `47513414513` — success; Deploy to GitHub Pages `47513414535` — success; Auto Update Manifests `47513414501` — success. The updated LiteraryEngine test suite passed.
+
+## Batch 16 — Khôi phục trạng thái đóng modal và DOM contract (2026-12-05)
+
+**Base commit:** `4940443e35968e56b711d23741c5bac3c50ddfe1`
+
+**Phạm vi đã sửa**
+- `index.html`: gắn ID `fate-close-btn` đúng với listener hiện có; bỏ inline handler trùng và dùng nút type=button có nhãn truy cập.
+- `css/reader.css`: lớp phủ Bói Thơ mặc định `display:none` và `pointer-events:none`; chỉ nhận tương tác khi có class `.show`.
+- `js/main.js`: đồng bộ selector cài đặt với `#settings-modal`; truy vấn mạng lưới bằng class `.network-nodes` đang tồn tại trong HTML.
+- `tests/ui-contract.test.mjs`: thêm kiểm thử hồi quy cho lớp phủ, cài đặt và trạng thái mạng.
+
+**Lý do ưu tiên:** lớp phủ trong suốt mặc định đang có thể chặn thao tác trên toàn trang; selector cài đặt và mạng lưới không khớp HTML nên các chức năng tương ứng không chạy.
+
+**Kiểm tra trước khi ghi commit:** xác nhận các đoạn thay thế tồn tại duy nhất; xác nhận HTML/CSS/JavaScript sau sửa cùng dùng một hợp đồng DOM. GitHub Actions sẽ được kiểm tra trên commit sau khi cập nhật main.
+
+**Còn lại trong nhóm giao diện:** khôi phục ô tìm kiếm, bộ lọc và phân trang của Văn Hiến/Bách Khoa; nối nút Thi Pháp với pipeline; hoàn thiện điều khiển tải offline và update banner. Chưa sửa các phần này trong batch 16.
+
+**Dữ liệu:** đã kiểm kê 218 file trong `data/`; chưa đọc nội dung và chưa sửa file dữ liệu. Nội dung data vẫn để giai đoạn cuối.
+
+## Batch 17 — Khôi phục tìm kiếm, bộ lọc, phân trang và Thi Pháp (2026-12-05)
+
+**Base commit:** `3298a07381a1fb4279c9286de9a4cb5b847db71f`
+
+**Phạm vi đã sửa**
+- `index.html`: bổ sung ô tìm kiếm, nút xóa tìm kiếm, thanh lọc loại hình/thể loại, bộ đếm và phân trang cho Văn Hiến; bổ sung tìm kiếm, bộ đếm, bộ lọc nhóm và phân trang cho Bách Khoa; đổi container sang ID `encyclopedia-container`; đồng bộ markup Thi Pháp với pipeline.
+- `js/main.js`: nối nút `btn-analyze` với `executePipeline()`; giữ tương thích ID cũ; gắn event delegation cho bộ lọc Bách Khoa.
+- `js/render.js`: hỗ trợ nhóm `all` bằng cách hợp nhất bốn nhóm đã có; chỉ chấp nhận các group hợp lệ; cập nhật bộ đếm Bách Khoa.
+- `tests/ui-contract.test.mjs`: bổ sung kiểm thử hợp đồng DOM, nhóm lọc và luồng Thi Pháp.
+
+**Lý do ưu tiên:** các module tìm kiếm, render, phân trang và phân tích đã tồn tại nhưng HTML thiếu phần tử đích hoặc dùng ID/group không khớp, khiến tính năng không thể hoạt động từ giao diện.
+
+**Phạm vi chưa xử lý:** luồng tải offline và update banner; lỗi cache Service Worker; các công cụ Python và workflow; tài liệu/asset; kiểm toán nội dung data.
+
+**Dữ liệu:** 218 file đã được kiểm kê theo đường dẫn; chưa đọc nội dung và chưa chỉnh sửa dữ liệu.
+
+### Batch 17.1 — Đưa kiểm thử UI contract vào CI (2026-12-05)
+
+- Rà soát workflow cho thấy `tests/ui-contract.test.mjs` chưa được gọi trong `validate-runtime.yml`; CI trước đó chưa thực thi các kiểm thử mới của batch 16–17.
+- Chuẩn hóa lại regex trong ba kiểm thử modal/cài đặt/mạng lưới để kiểm tra khoảng trắng và selector đúng cú pháp.
+- Thêm bước chạy `node --test tests/ui-contract.test.mjs` vào workflow.
+- Đây là sửa phần kiểm thử/CI, không thay đổi dữ liệu hay chức năng ứng dụng.
+
+## Batch 18A — Sửa tính toàn vẹn cache offline (2026-12-05)
+
+**Base commit:** `e87462c6bb0c4ef4bf6fc66ad331902b9bea06bd`
+
+- `sw.js`: giữ cache tải offline khi activate; dùng cache tải offline làm dự phòng cho JSON; chỉ cache navigation response thành công; cache navigation preload hợp lệ; bỏ qua phần tử manifest sai kiểu; bổ sung các module bắt buộc vào fallback.
+- `js/offline.js`: xác minh cache còn tồn tại trước khi bỏ qua file theo hash; trả trạng thái `up-to-date` với đủ trường kết quả.
+- `tests/resilience-security.test.mjs`: cập nhật mock Cache API.
+- `tests/offline-cache.test.mjs`: kiểm thử cache mất, dữ liệu đã mới nhất và Service Worker fallback.
+- `.github/workflows/validate-runtime.yml`: thêm bước chạy kiểm thử offline mới.
+
+**Chưa sửa UI tiến trình tải offline trong batch này.** Chưa sửa file nào trong `data/`.
+
+### Batch 18B — Hoàn thiện giao diện và trạng thái tải offline (2026-12-05)
+
+- `index.html`: bổ sung khu vực tiến trình, nhãn số file, phần trăm, thanh tiến trình có ARIA và nút hủy.
+- `css/layouts.css`: bổ sung kiểu hiển thị cho tiến trình và nút hủy.
+- `js/main.js`: xử lý trạng thái `up-to-date` riêng để không hiện `NaN/undefined`; cập nhật ARIA; không bật lại nút tải khi batch đang dừng; reset trạng thái khi xóa cache; bổ sung try/finally cho nút tải.
+- `tests/offline-cache.test.mjs`: kiểm tra hợp đồng giao diện và hành vi hủy.
+- CI chạy bộ kiểm thử offline qua bước đã thêm trong batch 18A.
+
+Không chỉnh sửa file trong `data/`.
+
+## Batch 19 — Hoàn thiện vòng đời cập nhật Service Worker (2026-12-05)
+
+- `index.html`: bỏ đăng ký Service Worker đơn giản, bổ sung ARIA và type cho nút banner.
+- `js/main.js`: đăng ký Service Worker tập trung; phát hiện worker đang chờ; hiển thị banner; gửi `SKIP_WAITING` khi người dùng chọn cập nhật; tải lại trang đúng một lần khi controller thay đổi; không tự tải lại ở lần cài đặt đầu.
+- `css/layouts.css`: bổ sung trạng thái hiển thị `.show` cho update banner.
+- `tests/ui-contract.test.mjs`: kiểm thử luồng updatefound/waiting/SKIP_WAITING/controllerchange.
+- Không thay đổi nội dung dữ liệu.
+
+## Batch 20A — Gia cố data-map và Teacher Data Pipeline (2026-12-05)
+
+- `tools/build_data_map.py`: bỏ qua author/genre rows không có ID hợp lệ; không dùng ID rỗng; kiểm tra kiểu parent; kiểm tra kiểu node manifest và đường dẫn revision trước khi xử lý.
+- `runtime/model/teacher_data_pipeline.py`: kiểm tra kiểu decision/reviewer/sample IDs; từ chối ID trùng hoặc sai kiểu; làm sạch file tạm khi ghi/thay thế thất bại; xử lý provenance sai kiểu trong thống kê.
+- `tests/test_python_tooling.py`: thêm kiểm thử hồi quy cho các trường hợp dữ liệu cấu trúc sai và lỗi atomic replace.
+- `.github/workflows/validate-data.yml`: thêm bước chạy bộ kiểm thử mới.
+
+Không sửa dữ liệu hoặc tạo sample mới.
+
+### Batch 20A.1 — Sửa lỗi CI sau batch Python tooling (2026-12-05)
+
+- `tests/test_python_tooling.py`: thêm repository root vào `sys.path` trước khi import package `tools` và `runtime`.
+- `tests/site-metadata.test.mjs`: kiểm tra URL đăng ký Service Worker tại `js/main.js`, đúng với nơi hiện đang quản lý vòng đời cập nhật.
+- Log CI xác nhận hai lỗi là đường dẫn import của test Python và assertion metadata cũ; đã sửa cả hai.
+- Chờ CI chạy lại để xác nhận.
+
+### Batch 20A.2 — Đồng bộ toàn bộ assertion Service Worker metadata (2026-12-05)
+
+- Sửa assertion còn sót trong test `Service Worker cache version matches the registration URL`; cả hai test metadata giờ đều đọc URL đăng ký từ `js/main.js`.
+- Test Python đã được cập nhật `sys.path` ở commit trước.
+- Chạy lại CI để xác nhận hai lỗi đã được xử lý.
+
+### Batch 20A.3 — Sửa assertion tên trường summary trong kiểm thử (2026-12-05)
+
+- Log CI chỉ ra test dùng nhầm khóa `teachers`; API thực tế của `dataset_summary` trả `teacher_counts`.
+- Sửa assertion để khớp hợp đồng trả về hiện có; không thay đổi chức năng runtime.
+
+## Batch 20B — Gia cố bộ kiểm tra dữ liệu trước giai đoạn kiểm toán data (2026-12-05)
+
+- `tools/validate_data.py`: kiểm tra kiểu dữ liệu lồng nhau trước khi tạo set/tra cứu; bảo vệ metadata, node list, schema fields, genre parent/links, prompt questions, quote status, archive status; xác thực đường dẫn offline không thoát khỏi repository và hash SHA-1 đúng định dạng.
+- `tests/test_python_tooling.py`: thêm kiểm thử cấu trúc sai có chủ đích cho validator; chỉ dùng fixture tạm, không đọc/ghi nội dung data thật.
+- Mục tiêu là validator báo lỗi có kiểm soát thay vì crash bằng `TypeError` hoặc xử lý đường dẫn vượt khỏi repository.
+
+Không chỉnh sửa bất kỳ file nào trong `data/`.
+
+## Batch 21 — Gia cố tokenizer và hợp đồng sinh OM-0 (2026-12-05)
+
+- `runtime/model/om0_model.py`: từ chối Boolean giả dạng token ID; kiểm tra ID nằm trong vocabulary; xử lý rõ special tokens khi decode; kiểm tra batch/sequence, dtype và miền token ở forward; kiểm tra kiểu, miền và tính hữu hạn của tham số generate.
+- `tests/test_om0_model_validation.py`: bổ sung hồi quy cho Boolean token IDs, ID vượt vocabulary, special-token decoding, tham số generate không hợp lệ và token đầu vào ngoài miền.
+- Không thay đổi trọng số, checkpoint hoặc dữ liệu huấn luyện.
+
+## Batch 22 — Kiểm tra an toàn tham số CLI huấn luyện OM-0 (2026-12-05)
+
+- `runtime/model/openmind_lm.py`: kiểm tra tính hữu hạn và miền của learning rate, gradient clipping, RoPE theta, dropout; xác thực kích thước, số bước, batch, heads; ngăn output ghi đè corpus, manifest, checkpoint hoặc dữ liệu đánh giá.
+- `tests/test_om0_model_validation.py`: thêm kiểm thử tham số không hữu hạn, kích thước sai và va chạm đường dẫn đầu ra.
+- Không thay đổi dữ liệu hoặc checkpoint.
+
+### Batch 20C — Hoàn thiện kiểm tra kiểu trong data-map builder (2026-12-05)
+
+- `tools/build_data_map.py`: bỏ ID rỗng khỏi record index; kiểm tra nodes là array trước khi lặp; không dùng route ID sai kiểu làm khóa dictionary; giữ unresolved-reference có cấu trúc khi manifest hỏng.
+- `tests/test_python_tooling.py`: thêm fixture kiểm thử manifest nodes bị null và route ID dạng array.
+- Không sửa nội dung dữ liệu thật.
+
+## Batch 23 — Sửa hủy tác vụ và vòng đời native assistant (2026-12-05)
+
+- `runtime/assistant.mjs`: dọn file tạm nếu ghi/rename memory thất bại; kiểm tra AbortSignal sau memory search và sau generation để không ghi nhớ phản hồi đã bị hủy; xác thực memory search trả array; đóng worker nếu khởi tạo assistant thất bại.
+- `tests/assistant-runtime.test.mjs`: thêm kiểm thử hủy trước generation, hủy sau generation và thu hồi worker khi factory khởi tạo lỗi.
+- Không thay đổi dữ liệu hay checkpoint mô hình.
+
+## Batch 24 — Gia cố quyền truy cập corpus và tính toàn vẹn checkpoint OM-0 (2026-12-05)
+
+- `runtime/model/om0_training.py`: chặn symlink corpus trỏ ra ngoài thư mục; kiểm tra size/hash manifest; xác thực teacher_id/profile; kiểm tra training metadata, step count, best loss và fingerprint trong checkpoint; ghi checkpoint qua file tạm cùng thư mục rồi atomic replace.
+- `tests/test_om0_training_integrity.py`: kiểm thử symlink escape, teacher ID sai kiểu, checkpoint metadata hỏng và lỗi ghi checkpoint không làm mất file cũ.
+- `.github/workflows/validate-data.yml`: chạy bộ kiểm thử mới; các fixture chỉ nằm trong thư mục tạm.
+
+Không thay đổi corpus hoặc checkpoint thật.
+
+### Batch 25 — Đồng bộ giới hạn kích thước request của worker (2026-12-05)
+
+- `runtime/model/om0_worker.py`: đưa giới hạn dòng request về đúng 1 MiB như thông báo lỗi.
+- `tests/test_om0_worker_protocol.py`: thêm kiểm thử hằng số giới hạn.
+
+### Batch 24.1 — Sửa đường dẫn import của test OM-0 training
+
+- Log CI xác nhận lỗi duy nhất là test mới chưa thêm repository root vào `sys.path`.
+- Bổ sung đường dẫn import nhất quán với các test Python khác; không thay đổi runtime.
+
+## Batch 26 — Xóa vùng footer theo yêu cầu (2026-12-05)
+
+- `index.html`: xóa nguyên khối `<footer class="app-footer">...</footer>` đang hiển thị vùng được chỉ trong ảnh.
+- `css/layouts.css`: xóa các quy tắc CSS chỉ phục vụ footer và phần responsive tương ứng; giữ nguyên các quy tắc layout khác.
+- `tests/ui-contract.test.mjs`: thêm kiểm thử bảo đảm footer không xuất hiện lại.
+- Không thêm nội dung thay thế, không thay đổi phần giao diện nào khác và không sửa dữ liệu.
+
+## Batch 27 — Ẩn provenance khỏi câu danh ngôn công khai (2026-12-05)
+
+- `js/main.js`: câu danh ngôn trên trang chủ chỉ còn nội dung câu nói và tác giả; bỏ phần ghép nhãn kiểm chứng, nguồn và ghi chú vào HTML công khai.
+- `js/render.js`: bỏ renderer chuyên tạo khối provenance công khai cho câu danh ngôn.
+- `css/reader.css`: bỏ CSS chỉ phục vụ khối provenance đã ngừng hiển thị.
+- `tests/render-metadata.test.mjs`: thay kiểm thử mong đợi provenance công khai bằng kiểm thử bảo đảm câu danh ngôn chỉ hiển thị câu + tác giả, đồng thời dữ liệu nguồn/trạng thái/ghi chú vẫn tồn tại để tra cứu nội bộ.
+- `data/data-danh-ngon.json` không bị sửa. Bộ lọc loại câu có trạng thái `needs-source` vẫn được giữ nguyên.
+
+Không thêm giao diện hay nội dung mới.
+
+## Batch 28 — Đổi màu hai nút trang chủ theo bảng Colorxs (2026-12-05)
+
+- `css/reader.css`: nút “Khám Phá Tuyệt Tác” dùng Aero Blue `#C0E8D5`; nút “Một Bài Thơ Cho Hôm Nay” dùng Parchment `#F1E9D2`. Chỉnh màu hover/viền theo các sắc gần trong cùng bảng màu.
+- Giữ nguyên kích thước, padding, kiểu chữ, bo góc, bố cục và hiệu ứng hiện tại.
+- `tests/ui-contract.test.mjs`: thêm kiểm thử khóa màu nền và màu hover hai nút.
+- Biểu tượng SVG hình dấu đô-la trên nút “Một Bài Thơ Cho Hôm Nay” chưa được thay vì trang Pngtree chỉ định không truy xuất được chi tiết và ảnh tìm kiếm trả về không cùng mã tài nguyên. Không thay bằng ảnh khác.
+- Không thay đổi file dữ liệu hoặc các phần giao diện khác.
+
+## Batch 29 — Thay biểu tượng dấu đô-la bằng ảnh loading do người dùng cung cấp (2026-12-05)
+
+- `index.html`: thay SVG dấu đô-la trong nút `btn-daily-poem` bằng `assets/loading-spinner.webp`, chuyển từ ảnh người dùng tải lên sang WebP nền trong suốt.
+- `css/reader.css`: giới hạn ảnh ở 28×28 px, `object-fit: contain`, không cho co/tràn khỏi nút; giữ hiệu ứng xoay 180° khi hover/focus.
+- `tests/ui-contract.test.mjs`: thêm regression test xác nhận markup, kích thước, hiệu ứng và sự tồn tại của asset WebP.
+- Không sửa manifest thủ công; workflow Auto Update Manifests sẽ đăng ký asset mới.
+- Không sửa dữ liệu văn học, màu nền, văn bản hoặc bố cục hai nút.
+
+## Batch 30 — Đồng bộ kích thước hai nút trang chủ, giữ nguyên chức năng (2026-12-05)
+
+- `css/reader.css`: hai nút dùng chung kích thước desktop 300×58 px; cùng box sizing, padding và không xuống dòng. Trên màn hình hẹp, cả hai dùng cùng chiều rộng tối đa 320 px, chiều cao 58 px và co theo khung chứa.
+- Xóa chênh lệch padding riêng trước đây (nút khám phá 14×32 px, nút bài thơ 13×24 px), nguyên nhân làm hai nút khác kích thước.
+- Giữ nguyên màu hai nút, nội dung, ID, biểu tượng `assets/loading-spinner.webp`, hiệu ứng xoay khi hover/focus và mọi handler.
+- `index.html`: không sửa markup hoặc hành động của hai nút.
+- `js/main.js`: không sửa logic; giữ nút khám phá chuyển sang `heritage` và nút bài thơ gọi Mộc tạo thơ.
+- `tests/ui-contract.test.mjs`: thêm regression test khóa kích thước và xác nhận cả hai hành động vẫn được nối.
+
+### Batch 30A — Siết phạm vi selector kiểm thử responsive (2026-12-05)
+
+- Chỉnh test responsive để chọn đúng rule nằm trong media query mobile, không nhầm với rule cơ sở dùng chung.
+- Không thay đổi CSS, markup hay chức năng giao diện.
+
+## Completed UI batch: homepage hero action buttons (2026-12-05)
+
+Code checkpoint: `6af774c1f8a821ce114541c226cb1d154acf6b5e`
+
+### Scope and changes
+
+- `css/reader.css`: replaced the separate mint/beige hero-button palettes with one shared white jade-glass style matching the Văn Hiến `.filter-btn` interaction colors.
+- Default state: translucent white background, subtle green border, and the main text color.
+- Hover, keyboard-focus and pointer-press states: translucent jade background `rgba(139, 184, 168, 0.14)`, jade accent border/text, and the same soft shadow and blur treatment used by the catalogue filters.
+- Kept the shared desktop dimensions (300 × 58 px), the mobile sizing rules, and the daily-poem spinner's 28 × 28 px bounds and rotation effect.
+- `index.html`: bumped the reader stylesheet query to `v=102` so browsers request the updated CSS.
+- `tests/ui-contract.test.mjs`: replaced obsolete mint/beige color assertions with regression checks for the white default state and jade hover/focus/press states; expanded checks for the daily-poem loading, generation, result, author and busy-state flow.
+
+### Functional review
+
+- “Khám Phá Tuyệt Tác” retains its existing `window.switchView('heritage')` action.
+- “Một Bài Thơ Cho Hôm Nay” retains its existing click listener, shared Mộc runtime initialization, progress updates, generation, result/author display, error handling and `aria-busy` cleanup.
+- `js/main.js` and the action wiring were not changed; the existing function paths were verified before styling changes.
+
+### Validation for code checkpoint `6af774c1f8a821ce114541c226cb1d154acf6b5e`
+
+- Validate Văn Hiến native runtime: success; the UI DOM contract test and runtime test suite completed successfully.
+- Validate Data: success.
+- Auto Update Manifests: success; no generated manifest change required a follow-up commit.
+- Deploy to GitHub Pages: success.
+- All changes were committed directly to `main`; no branch or pull request was created.
+
+## Batch 31 — Tách hủy generation theo context RAG/Bói Thơ (2026-12-06)
+
+Code checkpoint:
+- `b7f7371939d95a67b1de7edd412977ab46fb42fd`
+
+### Vấn đề
+
+- `MocAI` dùng một `_currentGenId` toàn cục để lọc token.
+- Worker cũ đặt `shouldAbort = true` khi nhận bất kỳ generation mới nào trong lúc đang chạy.
+- Vì vậy yêu cầu RAG và Bói Thơ dùng chung Worker có thể hủy lẫn nhau; phần văn bản đang stream có nguy cơ bị dừng giữa chừng.
+
+### Thay đổi
+
+- `js/runtime/llm-client.js`:
+  - Thêm tham số `context` cho `generate(instruction, onToken, context)`.
+  - Duy trì Latest Wins riêng theo từng context.
+  - Xếp hàng generation giữa các context khác nhau; không hủy yêu cầu đang chạy chỉ vì một tính năng khác gửi yêu cầu mới.
+  - Hủy các generation cùng context cũ và lọc token đã lỗi thời.
+- `js/runtime/llm.worker.js`:
+  - Nhận thông điệp `cancel` có cả `genId` và `context`.
+  - Chỉ đặt cờ hủy khi cả hai giá trị khớp generation hiện hành.
+  - Không tự hủy generation đang chạy khi nhận một yêu cầu generate khác; phát `MOC_BUSY` nếu client gửi chồng lệnh ngoài hàng đợi.
+- `js/runtime/rag-engine.js`: lời gọi đã truyền context `rag`; giữ nguyên vì trước đây tham số thứ ba chưa được client sử dụng.
+- `js/main.js`: lời gọi tạo lời khuyên/Bói Thơ truyền context `fate`.
+- `sw.js` và đăng ký Service Worker trong `js/main.js`: đồng bộ cache version/query lên `1.3.8` để làm mới runtime đã cache.
+
+### Kiểm tra
+
+- Đã đọc lại các file sau commit và xác nhận RAG truyền `rag`, Bói Thơ truyền `fate`.
+- Validate Văn Hiến native runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603340860
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603365070
+- Auto Update Manifests: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603340900
+- Deploy to GitHub Pages: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603340842
+- Pages build and deployment: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47603339856
+- CI workflow xác nhận cú pháp/import JavaScript, Python compile/CLI và capability catalog. Repository hiện không có thư mục `tests/`, nên không có kiểm thử hồi quy Node.js riêng được chạy cho lịch xếp hàng.
+
+Không tạo branch hoặc Pull Request. Thay đổi code đã commit trực tiếp lên `main`.
+
+
+## Batch 32 — Đưa InsightValidator vào cổng hiển thị production (2026-12-06)
+
+Code commit:
+- `05d8f0648303f724ace037c59194a8ed94c4937d`
+
+### Vấn đề
+
+- `js/ai/output-ai.js` đã import và gọi `InsightValidator`, nhưng truyền `result.answer` dạng chuỗi trong khi API yêu cầu object `{ content }`.
+- Caller chờ `cleanedText`, trong khi validator không có trường này; lỗi bị nuốt trong `catch`, nên nội dung không hợp lệ vẫn có thể được render.
+- `js/runtime/rag-engine.js` cũng gọi validator bằng chuỗi và xử lý `cleanedText` không tồn tại.
+- `js/ai/master.js` và luồng Bói Thơ trong `js/main.js` hiển thị token trực tiếp trong lúc sinh, trước khi có bất kỳ bước hậu kiểm nào.
+
+### Thay đổi
+
+- `js/ai/validators/insight-validator.js`: mở rộng `validate(insight, originalText, options)` với tùy chọn `checkEvidence`; mặc định vẫn kiểm tra evidence như API cũ.
+- `js/ai/output-ai.js`:
+  - Thêm `validateAnswerForDisplay()`, gọi validator đúng hợp đồng bằng `{ content }`.
+  - Kiểm tra tone và specificity trước khi hiển thị; nếu không hợp lệ hoặc validator lỗi, chặn câu trả lời và hiển thị thông báo trung tính, không dùng trường `cleanedText` không tồn tại.
+  - Áp dụng cho cả `answer` và trường `commentary` dùng làm fallback.
+  - Tắt riêng kiểm tra evidence tại cổng hiển thị vì renderer không có văn bản nguồn gốc ổn định để đối chiếu. API evidence validation vẫn giữ mặc định bật khi caller cung cấp nguồn.
+- `js/runtime/rag-engine.js`: bỏ lời gọi validator sai kiểu và giữ lọc style sơ bộ; kiểm định insight tập trung tại cổng cuối `OutputAI`.
+- `js/ai/master.js`: không đưa token RAG chưa kiểm định lên DOM trong lúc sinh.
+- `js/main.js`: Bói Thơ giữ token trong bộ đệm và chỉ hiển thị sau khi qua cùng cổng kiểm định.
+- `tests/output-validation.test.mjs`: thêm kiểm thử đầu ra hợp lệ, ngôn ngữ phán xét, lời khen sáo rỗng, câu trích dẫn khi không có source text và trường hợp fallback commentary.
+- `.github/workflows/validate-runtime.yml`: đưa bộ test hồi quy mới vào CI.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47603989411
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47603989381
+- Bước `Run production output validation regression tests`: **success**.
+- Kiểm tra cú pháp tất cả JS/MJS, import tương đối, Python compile, native CLI và capability catalog: **success**.
+
+Commit code được ghi trực tiếp lên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 33 — Kết nối History/Character/Translation vào MasterAI (2026-12-06)
+
+Code commits:
+- `b93cf7c782581b9c68bedaef0e4b752d968d492d` — định tuyến các capability History, Character và Translation.
+- `aad4a00e97c31f022c8c6a03e9092b0cf6e487ac` — sửa lỗi cú pháp hàng đợi runtime phát hiện trong CI và hoàn tất truyền system prompt vào Worker/RAG.
+
+### Vấn đề
+
+- `SmartInputParser` chỉ nhận diện tập intent tĩnh; không đọc các intent do AgentRegistry công bố.
+- `MasterAI.internalHandle()` không dispatch các task `find-works-by-era`, `find-authors-by-era`, `get-historical-context`, `get-character-info`, `translate-work`.
+- `CharacterAgent.specialDetector` đã đăng ký nhưng không được dùng bởi parser production.
+- Nếu chỉ thêm dispatch trong `MasterAI`, `RagEngine.isQuestion()` vẫn có thể lấy các intent này sang nhánh RAG, khiến handler chuyên trách không được gọi từ UI.
+
+### Thay đổi
+
+- `js/ai/smart-input-parser.js`:
+  - Đọc `DynamicIntentPatterns` từ AgentRegistry cho năm intent có adapter production.
+  - Ưu tiên nhận diện các intent lịch sử, dịch thuật và nhân vật trước bộ từ khóa factoid/deep-query.
+  - Gọi `CharacterAgent.specialDetector` để phân biệt một số truy vấn `X là ai?` giữa nhân vật và tác giả.
+  - Bóc tách `facetQuery` cho thời kỳ, tên thực thể và yêu cầu dịch.
+- `js/ai/agents/history.js`: bổ sung từ khóa nhận diện theo thời kỳ/thế kỷ và các cách hỏi bối cảnh lịch sử.
+- `js/ai/master.js`:
+  - Thêm adapter `dispatchRegisteredAgentIntent()`.
+  - Tìm Agent và method qua `AgentRegistry.findAgentForTask()` / `getMethodName()`, gọi method bằng đúng receiver và chuẩn hóa kết quả.
+  - Gọi dispatch chuyên trách trước factoid, pipeline phân tích và fallback tìm kiếm.
+  - Nâng `MASTER_VERSION` lên `11.1.0`.
+- `js/runtime/rag-engine.js`: để các intent chuyên trách quay về MasterAI dispatch, không đưa nhầm sang RAG/model generation.
+- `docs/AI_ROUTING_ARCHITECTURE.md`: cập nhật sơ đồ production routing và vai trò deterministic-agent.
+- `tests/master-agent-dispatch.test.mjs`: kiểm thử ba nhóm Agent, các capability lịch sử, Character special detector, registry method contract và bộ lọc RAG.
+- `.github/workflows/validate-runtime.yml`: chạy bộ test dispatch mới trong CI.
+
+### Sửa runtime phát hiện trong quá trình CI
+
+- Commit trên `main` trước đó đã để phần thân hàng đợi generation nằm ngoài phương thức `generate()`, làm bước kiểm tra cú pháp JavaScript thất bại.
+- `js/runtime/llm-client.js`: khôi phục hàng đợi theo context, Latest Wins trong cùng context và tuần tự hóa giữa các context; giữ tham số `systemPrompt` tùy chọn.
+- `js/runtime/llm.worker.js`: nhận system prompt bổ sung có giới hạn kích thước, ghép cùng các quy tắc hệ thống nền và tính token budget trên prompt kết hợp.
+- `js/runtime/rag-engine.js`: truyền `buildStyledSystemPrompt()` vào generation RAG thay vì chỉ tạo biến không sử dụng.
+- `sw.js` và đăng ký trong `js/main.js`: tăng cache version từ `1.3.8` lên `1.3.9`.
+
+### Phạm vi và lưu ý
+
+- History, Character và Translation vẫn nằm trong registry; không xóa Agent.
+- TranslationAgent hiện vẫn dùng bộ dịch mô phỏng, không phải bộ dịch hoàn chỉnh. Kết quả tiếp tục ghi rõ trạng thái mô phỏng; việc nối dispatch không biến nó thành bản dịch đã thẩm định.
+- Test dispatch dùng handler stub để xác nhận đúng method và đối số. CI không khởi tạo mô hình Wllama thật, nên không xem đây là kiểm định chất lượng nội dung dịch hoặc generation thực tế.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604618708
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - Production output validation regression tests: success.
+  - MasterAI registered-agent dispatch regression tests: success.
+  - Python compile, native CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604618715
+- Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604618765
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604618732
+- Pages build and deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604617759
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 34 — Chạy song song ba Agent trong pipeline đa chiều (2026-12-06)
+
+Code commit:
+- `8d455c9b095b2dc13cb6fa52470a7d0f8082dc8e`
+
+### Vấn đề
+
+- `runMultiPerspectivePipeline()` ghi chú rằng ba Agent chạy song song, nhưng thực tế có ba câu lệnh `await` tuần tự.
+- Thời gian chờ bị cộng dồn và mỗi Agent chỉ bắt đầu sau khi Agent trước hoàn tất.
+
+### Thay đổi
+
+- `js/ai/master.js`:
+  - Thay ba nhánh `try/catch` tuần tự bằng một `Promise.all([...])`.
+  - Khởi chạy cùng lúc `AnalysisAgent.analyze(work)`, `KhucTanThuongAgent.analyze(fullText, work.title)` và `GoiMoAgent.analyze(fullText, work.title)`.
+  - Mỗi Promise có `.catch()` riêng, giữ nguyên thông báo fallback riêng của từng Agent; lỗi một Agent không làm mất kết quả hai Agent còn lại.
+  - Giữ nguyên các comment hiện có theo yêu cầu.
+- `tests/master-agent-dispatch.test.mjs`:
+  - Thêm test dùng deferred promises để xác nhận cả ba Agent đã được gọi trước khi bất kỳ Agent nào được giải phóng.
+  - Ép AnalysisAgent reject và xác nhận fallback của Analysis vẫn được ghép cùng kết quả từ Khúc Tán Thưởng và Lời Gợi Mở.
+  - Test nằm trong suite MasterAI dispatch đã được nối vào CI từ Batch 33.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604850050
+  - JavaScript syntax: success.
+  - MasterAI registered-agent dispatch regression tests (bao gồm test concurrency mới): success.
+  - OutputAI regression tests, relative import, Python compile, native CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604850038
+- Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604849993
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604850159
+- Pages build and deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47604848942
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 35 — Định tuyến lời chào và cảm ơn vào Hybrid Tier 1 (2026-12-06)
+
+Code commit:
+- `2ab669986e7891c4b9c5889a0896ec8e3451e731` — [Route greetings and thanks to hybrid Tier 1](https://github.com/thandanh83-sys/van_hien/commit/2ab669986e7891c4b9c5889a0896ec8e3451e731)
+
+### Vấn đề
+
+- `SmartInputParser` để câu xã giao chưa phân loại ở intent mặc định `search`.
+- `RagEngine.isQuestion()` trả `false` cho intent tìm kiếm thông thường, nên `MasterAI.processQuery()` không gọi `askHybrid()`.
+- `moc-hybrid.js` đã có greeting/thanks templates ở Tier 1, nhưng các mẫu này không được gọi từ UI vì bị chặn ở bước phân luồng trước đó.
+- Mẫu lời chào có `xin chào` nhưng chưa nhận biến thể không dấu `xin chao`.
+
+### Thay đổi
+
+- `js/runtime/rag-engine.js`:
+  - Nhận diện lời chào/cảm ơn ở đầu câu trước khi gọi `SmartInputParser.parse()`.
+  - Hỗ trợ `xin chào`, `xin chao`, `chào`, `chao`, `hello`, `hi`, `cảm ơn`, `cam on` và `thank`.
+  - Dùng ranh giới sau cụm từ để tránh nhận nhầm từ tiếng Việt như “Hiện nay” thành lời chào.
+  - Giữ nguyên các ngoại lệ deterministic cho History, Character và Translation.
+- `js/ai/moc-hybrid.js`:
+  - Bổ sung `xin chao` vào mẫu chào Tier 1 để các biến thể không dấu thực sự nhận được câu trả lời template.
+- `tests/master-agent-dispatch.test.mjs`:
+  - Kiểm tra tám biến thể lời chào/cảm ơn được chuyển vào Hybrid.
+  - Xác nhận `Xin chao Moc` và `Cam on Moc` trả về kết quả từ Tier 1 template.
+  - Kiểm tra “Hiện nay văn học Việt Nam” không bị nhận nhầm là lời chào.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605468232
+  - JavaScript syntax: success.
+  - Relative module imports: success.
+  - OutputAI regression tests: success.
+  - MasterAI registered-agent dispatch tests (bao gồm kiểm thử greeting/thanks Tier 1 mới): success.
+  - Python compile, native model CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605468215
+- Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605468189
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605468173
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 36 — Bảo toàn metadata thực thể qua Hybrid Tier 1/Tier 2 và cache (2026-12-06)
+
+Code commits:
+- `ffd6875a00439bc3ca1eae8244b2d7a0152b70be` — triển khai metadata cho kết quả Hybrid và bộ kiểm thử.
+- `4b59a1e19d06e232aaaa6f5139d5e824034c3783` — sửa ký tự escape backtick trong template literal.
+- `3f7cac491e435f300e0513e51480511e2f100f2b` — loại import trùng được CI phát hiện trong test.
+
+### Vấn đề
+
+- `MemoryEngine.saveTurn()` chỉ lấy thực thể từ `result.meta` và chỉ ghi những phần tử có `id`.
+- Các template Tier 1 chủ yếu chỉ trả chuỗi câu trả lời, làm mất ID của tác giả/tác phẩm/thể loại đã tra cứu.
+- Các nhánh Agent Tier 2 không đính kèm danh sách tác giả/tác phẩm vào `meta`.
+- Cache chỉ lưu chuỗi answer nên khi lấy kết quả từ cache, metadata không thể đi tiếp vào MemoryEngine.
+- Luồng RAG Tier 3 cũng đang ghi cache dưới dạng chuỗi, không bảo toàn metadata.
+
+### Thay đổi
+
+- `js/ai/moc-hybrid.js`:
+  - Template tra cứu danh nhân trả `answer` cùng bản ghi metadata có `id`.
+  - Template liệt kê tác phẩm trả tối đa 10 bản ghi tác phẩm có ID trong `meta`.
+  - Template thể loại trả metadata của bản ghi tác phẩm/thực thể được tra cứu.
+  - Template xã giao vẫn trả `meta: []` qua chuẩn hóa kết quả.
+  - Tier 2 `agent-nationality` trả tối đa 10 tác giả trong `meta`.
+  - Tier 2 `agent-works` trả tối đa 10 tác phẩm trong `meta`.
+  - Tier 2 `agent-mood` trả tối đa 8 tác phẩm trong `meta`.
+  - Chuẩn hóa metadata thành mảng object có `id`, giới hạn 30 phần tử khi ghi cache.
+  - Cache lưu cấu trúc `{ answer, meta, tier }`; kết quả cache khôi phục được metadata và giữ thông tin tầng nguồn.
+  - Giữ khả năng đọc cache chuỗi cũ trong thời gian tương thích.
+  - `callMoc()` ghi cache RAG dưới dạng object có answer, meta và tier 3.
+- `tests/master-agent-dispatch.test.mjs`:
+  - Thêm test Tier 1 cho mẫu tác giả, danh sách tác phẩm, thể loại; kiểm tra ID được lưu trong `MemoryEngine`.
+  - Kiểm tra cache Tier 1 không làm mất metadata.
+  - Thêm test Tier 2 cho quốc tịch, danh sách tác phẩm và mood.
+  - Dùng localStorage giả lập trong test; khôi phục các hàm DataHub và storage sau mỗi lần chạy.
+- Không cần sửa `MemoryEngine`: hợp đồng hiện tại đã nhận `result.meta` là mảng record có ID; lỗi nằm ở các tầng Hybrid không trả đủ metadata.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605765912
+  - JavaScript syntax: success.
+  - Relative module imports: success.
+  - OutputAI regression tests: success.
+  - MasterAI registered-agent dispatch tests (bao gồm test metadata Tier 1/Tier 2 và MemoryEngine): success.
+  - Python compile, native model CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605765924
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605765919
+
+### Ghi chú CI
+
+- CI lần đầu phát hiện ký tự escape thừa trong template literal và sau đó phát hiện import `askHybrid` bị khai báo trùng trong file test.
+- Hai lỗi được sửa trực tiếp trên `main`; commit cuối cùng nêu trên đã chạy lại toàn bộ runtime regression suite thành công.
+- Workflow Auto Update Manifests không tạo thay đổi manifest cần commit trong đợt này.
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 37 — Truyền style prompt rút gọn vào luồng Bói Thơ (2026-12-06)
+
+Code commit:
+- `91d193a75a14c6b54a503a75d13186378122f7c9` — [Apply compact Văn Đạo style prompt to Bói Thơ](https://github.com/thandanh83-sys/van_hien/commit/91d193a75a14c6b54a503a75d13186378122f7c9)
+
+### Vấn đề
+
+- Luồng Bói Thơ gọi `generateMocAdvice()` để sinh phần “Mộc Chiêm Nghiệm”, nhưng lời gọi `moc.generate()` chỉ truyền context `fate`, chưa truyền system prompt phong cách từ `moc-style.js`.
+- Đề xuất trước đó nhắc đến `initSilentReader()`, nhưng rà soát repository hiện tại không tìm thấy hàm hoặc luồng đó; không tự tạo một tính năng chưa có trong mã nguồn.
+- RAG đã truyền system prompt đầy đủ; cần một bản gọn hơn cho lời khuyên ngắn để tiết kiệm context.
+
+### Thay đổi
+
+- `js/ai/moc-style.js`:
+  - Thêm `buildCompactStyledPrompt()`.
+  - Dùng lại ba ví dụ hiện có trong `STYLE_EXAMPLES` (Truyện Kiều, lục bát và lời an ủi) để tránh duy trì bộ ví dụ trùng lặp.
+  - Giữ năm nhóm quy tắc: xưng hô, không phán xét, giọng chiêm nghiệm/gợi mở, trả lời ngắn theo prompt lượt hiện tại và không bịa dữ kiện/nguồn/trích dẫn.
+  - Ghi rõ đây là system prompt hướng dẫn phong cách, không phải fine-tuning hay thay đổi trọng số mô hình.
+- `js/main.js`:
+  - Import `buildCompactStyledPrompt()`.
+  - Trong `generateMocAdvice()`, truyền prompt rút gọn làm tham số thứ tư của `moc.generate()`.
+  - Giữ nguyên context `fate`, bộ đệm token và bước OutputAI validation trước khi hiển thị.
+  - Luồng `randomPoem()` hiện gọi `generateMocAdvice()`, vì vậy thay đổi áp dụng vào phần Mộc Chiêm Nghiệm của Bói Thơ.
+- `js/runtime/llm-client.js` và `js/runtime/llm.worker.js`: không cần sửa; đã có API bốn tham số, hàng đợi giữ `systemPrompt`, worker ghép prompt bổ sung với quy tắc hệ thống nền và gửi hợp nhất vào system message.
+- `sw.js`: tăng cache version lên `v1.4.0`; đăng ký Service Worker trong `js/main.js` cũng dùng `?v=1.4.0`.
+- `tests/moc-style-prompt.test.mjs`: kiểm tra nội dung prompt rút gọn, ba ví dụ, lời gọi Bói Thơ truyền tham số thứ tư, luồng randomPoem gọi helper và đường truyền prompt xuyên client/worker.
+- `.github/workflows/validate-runtime.yml`: thêm bước chạy bộ test style prompt.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606011681
+  - JavaScript syntax: success.
+  - Relative module imports: success.
+  - OutputAI regression tests: success.
+  - MasterAI dispatch regression tests: success.
+  - Compact Mộc style prompt regression tests: success.
+  - Python compile, native model CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606011705
+- Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606011703
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606011720
+
+### Lưu ý về mô hình
+
+- Mô hình nền tiếp tục là Qwen 0.5B Instruct GGUF theo cấu hình hiện tại của worker.
+- System prompt và few-shot chỉ định hướng cách phản hồi; không cập nhật trọng số, không phải fine-tuning và không bảo đảm tỷ lệ tuân thủ phong cách cố định.
+- Không đưa ra phần trăm chính xác về mức độ bắt chước vì repository chưa có bộ đánh giá định lượng cho tỷ lệ đó.
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 38 — Chạy toàn bộ JavaScript test và khôi phục KnowledgeAgent graph enrichment (2026-12-06)
+
+Code commits:
+- `7212ef79c980e83b674198059e56bda85e1a7978` — bổ sung `KnowledgeAgent.getRelationGraph()`, test hồi quy context provider, thay các bước test riêng lẻ bằng lệnh chạy toàn bộ test và dọn deploy workflow. Lần chạy đầu với `node --test tests/` thất bại do Node.js 22 trả `ERR_UNSUPPORTED_DIR_IMPORT`; chưa có test nào được thực thi.
+- `382014f67bbfa7acd0cb350ba617d59e9c212013` — chuyển sang tự tìm file test bằng `find`; CI vẫn thất bại tại bước này do escape shell của biểu thức tìm file chưa chính xác.
+- `5d046bb49e4730bf322cb6c23a4568994695799e` — loại nhóm escape shell khỏi biểu thức `find`, tự tìm các file `*.test.js`, `*.test.mjs`, `*.test.cjs` bằng ba lượt tìm riêng và truyền danh sách hợp lệ cho Node Test Runner. Đây là commit có kết quả CI cuối cùng thành công.
+
+### Vấn đề
+
+- `.github/workflows/validate-runtime.yml` chỉ gọi riêng từng file test, vì vậy test mới có thể không được chạy nếu chưa thêm thủ công vào workflow.
+- `agent-context-provider.js` gọi `AgentMap['knowledge'].getRelationGraph()`, nhưng KnowledgeAgent chưa triển khai phương thức này; nhánh bổ sung quan hệ luôn bị bỏ qua.
+- `deploy.yml` không còn chạy `minify_data.py`, nhưng phần đầu workflow vẫn mô tả bước nén JSON và vẫn cài Python dù không có lệnh Python nào trong deploy job.
+- Repository hiện có ba test file trước đợt này; không có `tests/hybrid-rag.test.mjs` tại nhánh `main`.
+
+### Thay đổi
+
+- `js/ai/agents/knowledge.js`:
+  - Thêm `getRelationGraph(entityId)`.
+  - Từ chối ID không phải chuỗi hoặc chuỗi rỗng.
+  - Gọi `DataHub.getGraph()` bên trong KnowledgeAgent, kiểm tra kết quả là object hợp lệ rồi trả về đồ thị.
+  - Giữ DataHub là nơi dựng graph; context provider tiếp tục gọi qua Agent như thiết kế ban đầu.
+- `tests/agent-context-provider.test.mjs`:
+  - Thêm test dùng graph giả lập để xác nhận context provider thực sự gọi KnowledgeAgent.
+  - Xác nhận ID thực thể được truyền đúng vào DataHub.
+  - Xác nhận tên tác giả và hai tác phẩm liên quan đi vào context.
+  - Kiểm tra ID rỗng trả về `null`.
+- `.github/workflows/validate-runtime.yml`:
+  - Thay các bước chạy test riêng lẻ bằng bước tự động tìm toàn bộ file test JavaScript trong `tests/`.
+  - Truyền danh sách file tìm được cho `node --experimental-default-type=module --test`.
+  - Nếu không tìm thấy test file, bước CI chủ động thất bại thay vì âm thầm bỏ qua.
+  - Dùng `find` và danh sách file thay cho `node --test tests/`, vì Node.js 22 trả `ERR_UNSUPPORTED_DIR_IMPORT` với đường dẫn thư mục này.
+- `.github/workflows/deploy.yml`:
+  - Cập nhật mô tả workflow thành triển khai trực tiếp, không nén JSON.
+  - Xóa bước cài Python, biến `PYTHON_VERSION` và các chú thích cũ nói về `minify_data.py`.
+  - Đánh lại số bước deploy từ 1 đến 6; không thay đổi thao tác publish bằng `peaceiris/actions-gh-pages@v4`.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606510899
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - Toàn bộ test suite: **22 passed, 0 failed**.
+  - Python compile, native model CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606510863
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47606510793
+
+### Phạm vi
+
+- Không sửa nội dung trong `data/`.
+- Không thêm dependency ngoài.
+- Không tạo branch hoặc Pull Request; code được commit trực tiếp trên `main`.
+
+
+## Batch 39 — Khôi phục điều hướng desktop/mobile và liên kết CTA trang chủ (2026-12-06)
+
+### Mốc và nguyên nhân đã xác minh
+
+- HEAD trước đợt: `064dc3982c7cd232ce79bd3dfafb3a514c6937c8`.
+- `index.html` đã có đúng một `<header id="app-header">`, đủ bốn nút điều hướng và các view tương ứng; `js/main.js` đã gán `window.switchView` và `window.randomPoem`. Không chèn thêm header trùng.
+- Trước khi sửa, SHA của `css/layouts.css` và `js/main.js` trên `gh-pages` trùng với `main`; lỗi đã được triển khai lên trang công khai.
+- `css/layouts.css`: dấu `}` đóng `@media (max-width: 850px)` xuất hiện ngay sau quy tắc `.container`. Do đó các quy tắc navbar mobile phía sau bị áp dụng toàn cục, khiến `.nav-links` luôn có `opacity: 0` và `pointer-events: none`, còn hamburger bị hiện cả trên desktop.
+- `js/main.js`: đã import và export `toggleMobileMenu` nhưng không gắn sự kiện click cho `#mobile-menu-btn`; nút hamburger vì vậy không điều khiển được `.nav-links.show`.
+
+### Thay đổi
+
+1. `css/layouts.css`
+   - Đưa dấu đóng media query về cuối nhóm quy tắc responsive.
+   - Giữ các quy tắc ẩn/mở `.nav-links`, nút hamburger và cách trình bày nút menu bên trong breakpoint tối đa 850px.
+   - Trên màn hình desktop, các liên kết trở lại trạng thái flex hiển thị mặc định; không còn bị áp dụng opacity/pointer-events của menu mobile.
+
+2. `js/main.js`
+   - Gắn `click` của `#mobile-menu-btn` vào `toggleMobileMenu` ngay đầu callback DOMContentLoaded, trước tác vụ khởi động bất đồng bộ.
+   - Giữ nguyên `window.switchView`, `window.toggleMobileMenu` và `window.randomPoem`.
+   - Đổi URL đăng ký Service Worker sang `sw.js?v=1.4.1`.
+
+3. `index.html`
+   - Giữ nguyên một header và các nút điều hướng hiện có.
+   - Bổ sung `aria-controls="navMenu"` và `aria-expanded="false"` cho hamburger.
+   - Tăng app version từ `1.3.1` lên `1.3.2`.
+   - Đổi cache key stylesheet layouts và module main để trình duyệt yêu cầu đúng nội dung mới.
+
+4. `sw.js`
+   - Tăng `CACHE_VERSION` từ `v1.4.0` lên `v1.4.1`.
+
+5. `tests/navigation-ui.test.mjs`
+   - Kiểm tra các quy tắc điều hướng mobile nằm trong đúng media query.
+   - Kiểm tra hamburger được gắn sự kiện trước khi khởi động bất đồng bộ.
+   - Kiểm tra markup bốn view, CTA trang chủ, các global handler và cache key tài nguyên.
+
+### Code commits
+
+- `9f666229bfc31fc44ffe5619a753f316af48aaff` — Fix responsive navigation CSS scope.
+- `62b2f4ffc0023588d698f3404e8cc905bc2909f8` — Wire mobile navigation toggle and refresh worker URL.
+- `632e6074a8d3f9af680e72e06583402aafa8531e` — Refresh navigation assets and accessibility state.
+- `23c796badfcb00e02466b287b056a40929e4479f` — Bump static cache for navigation recovery.
+- `437db6bf1ea09a24b2b765f75998fa099cba0244` — Add navigation UI regression tests.
+- `5c08e2abf1a22073f4b08e4a755b1db00eba455e` — Correct navigation UI test selectors after the first runtime run exposed an incorrect test assumption about HTML attribute order.
+
+### Kiểm tra cuối cùng
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47607274942
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - All JavaScript regression tests: **25 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47607274998
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47607274956
+- Sau deploy, đã fetch lại bốn tệp từ `gh-pages`; SHA trùng chính xác với `main`:
+  - `css/layouts.css`: `e310e51d2ac00fed96605b02f797e9dbc90c64a8`
+  - `js/main.js`: `72752b50a260ef5262dd5b19cff5809ac1f9bd1f`
+  - `index.html`: `c89b5b97dad8fe142ae6a82a1547ec7b05845088`
+  - `sw.js`: `7a1518ee4494ab8674ec1820739a0cea998ee3a4`
+- Runtime lần đầu trên commit thêm test thất bại do bộ kiểm thử mới giả định sai thứ tự thuộc tính HTML; đã sửa assertion và chạy lại thành công ở commit cuối.
+- Kiểm tra ở đây gồm mã nguồn, test hồi quy và SHA của bản deploy; chưa chạy thao tác UI thực tế bằng trình duyệt headless.
+
+Tất cả code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request. Không sửa `data/`.
+
+
+## Batch 40 — Văn Hiến hiển thị 6 tác phẩm mỗi trang (2026-12-06)
+
+### Yêu cầu
+
+- Tăng số tác phẩm hiển thị trong mỗi trang của mục Văn Hiến từ 5 lên 6.
+- Không thay đổi số mục mỗi trang của Đại Bách Khoa và các luồng định tuyến sâu của mục này.
+
+### Thay đổi
+
+1. `js/config.js`
+   - Đặt `ITEMS_PER_PAGE = 6` cho Văn Hiến.
+   - Tách độc lập `ENCY_ITEMS_PER_PAGE = 5` cho Đại Bách Khoa, không còn alias sang `ITEMS_PER_PAGE`.
+   - `js/render.js` đã dùng `ITEMS_PER_PAGE` cho số trang và phép cắt danh sách của Văn Hiến; các phép render Bách Khoa tiếp tục dùng `ENCY_ITEMS_PER_PAGE`.
+   - `js/router.js` vẫn tính trang của mục Bách Khoa bằng `ENCY_ITEMS_PER_PAGE`, tránh sai trang khi mở liên kết sâu.
+
+2. `js/main.js` và `sw.js`
+   - Tăng URL đăng ký Service Worker và `CACHE_VERSION` từ `v1.4.1` lên `v1.4.2` để làm mới cache của cấu hình mới.
+
+3. `tests/pagination-config.test.mjs`
+   - Kiểm tra Văn Hiến bằng 6 và Đại Bách Khoa bằng 5.
+   - Kiểm tra các phép tính totalPages/slice trong `render.js` đang dùng đúng hằng số từng khu vực.
+   - Kiểm tra router dùng hằng số Bách Khoa và phiên bản Service Worker được đồng bộ.
+
+4. `tests/navigation-ui.test.mjs`
+   - Cập nhật assertion cache Service Worker từ v1.4.1 lên v1.4.2 sau khi CI phát hiện test hồi quy cũ còn cố định phiên bản trước.
+
+### Code commits
+
+- `27043a90888838b787e760d590d3d340421777a8` — Set Văn Hiến pagination to six works per page.
+- `d010570de37bb893acb369e4379b9d536c25832b` — Refresh service worker registration for pagination update.
+- `b5e281db6ec5e5f388a728deab048ccb4b88a407` — Bump cache for six-work pagination update.
+- `cb2e34f3b5acdc7061eb0e1792097e62127559dd` — Add pagination size regression tests.
+- `0b4a0d7e4d0e01873a8ac276eb5d5db56563dcc5` — Update navigation test for current service worker version.
+
+### Kiểm tra cuối cùng trên code commit
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608140676
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - All JavaScript regression tests: **27 passed, 0 failed**.
+  - Hai test mới trong `pagination-config.test.mjs`: success.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608140674
+- Deploy to GitHub Pages: run `47608140701` được GitHub ghi nhận ở trạng thái **pending** tại lúc cập nhật checkpoint; chưa dùng trạng thái này làm bằng chứng deploy hoàn tất.
+- Không sửa `data/`; không tạo branch hoặc Pull Request.
+
+Mong đợi giao diện sau triển khai: Văn Hiến có tối đa 6 thẻ tác phẩm trên mỗi trang (trang cuối có thể ít hơn); Đại Bách Khoa tiếp tục có 5 mục mỗi trang.
+
+
+## Batch 41 — Đại Bách Khoa 10 mục mỗi trang và loại bỏ hai dòng thống kê (2026-12-06)
+
+### Yêu cầu
+
+- Đại Bách Khoa: đổi số mục mỗi trang từ 5 lên 10.
+- Văn Hiến tiếp tục giữ 6 tác phẩm mỗi trang.
+- Gỡ hẳn các dòng “Tổng số ... mục” ở Đại Bách Khoa và “Tìm thấy ... tác phẩm” ở Văn Hiến; không để nội dung này xuất hiện sau khi tải dữ liệu hoặc tìm kiếm.
+
+### Thay đổi
+
+1. `js/config.js`
+   - Giữ `ITEMS_PER_PAGE = 6` cho Văn Hiến.
+   - Đặt `ENCY_ITEMS_PER_PAGE = 10` độc lập cho Đại Bách Khoa.
+   - Các phép tính số trang, cắt danh sách và định tuyến sâu Bách Khoa tiếp tục dùng `ENCY_ITEMS_PER_PAGE`.
+
+2. `index.html`
+   - Xóa `#heritage-count` — dòng “Tìm thấy ... tác phẩm”.
+   - Xóa `#encyclopedia-count` — dòng “Tổng số ... mục”.
+
+3. `js/render.js`
+   - Xóa các đoạn cập nhật số tác phẩm của Văn Hiến.
+   - Xóa các đoạn ghi tổng số mục, số kết quả tìm kiếm, trạng thái chỉ mục vào dòng đếm Bách Khoa đã bỏ.
+   - Giữ nguyên render danh sách, lọc, tìm kiếm và phân trang.
+
+4. `js/router.js`
+   - Gỡ việc ghi thông báo định vị thành công/thất bại vào `#encyclopedia-count` vì phần tử không còn trên giao diện.
+   - Việc phân giải mục, chuyển trang và highlight mục tiêu vẫn giữ nguyên.
+
+5. `js/main.js` và `sw.js`
+   - Tăng URL đăng ký Service Worker và `CACHE_VERSION` lên `v1.4.3` để trình duyệt nhận cấu hình/giao diện mới.
+
+6. `tests/pagination-config.test.mjs`
+   - Xác nhận Văn Hiến = 6 và Đại Bách Khoa = 10.
+   - Kiểm tra render và router sử dụng đúng hằng số phân trang.
+   - Kiểm tra hai phần tử thống kê cùng toàn bộ nơi ghi nội dung vào chúng đã được gỡ.
+   - Kiểm tra đồng bộ phiên bản Service Worker.
+- `tests/navigation-ui.test.mjs`
+   - Cập nhật assertion cache key từ v1.4.2 lên v1.4.3 sau khi CI chỉ ra test cũ vẫn cố định phiên bản trước.
+
+### Code commits
+
+- `941d7bebe8317925aef71890c05e1b850cdb5ad2` — Set Bách Khoa pagination to ten items per page.
+- `3315533c9051f7f4505fbca05a9e9c986350fcbe` — Remove visible catalog count labels and status writers.
+- `5843c8f528ab2e19e19286ab1f7c73909f99729d` — Remove catalog count rows from both sections.
+- `4440c3c694f6244756d8727f0cebf4adff62a492` — Stop writing navigation status into removed count row.
+- `f3053ebc027c6d9fa47c3f56b2f21aa9f05032ee` — Refresh service worker registration for count and pagination update.
+- `b23315a4667d584c54ce9936c904dd62e94fcd28` — Bump cache for ten-item Bách Khoa pagination update.
+- `ed1393bdbaa03f628df798337754bf72531687b6` — Add regression tests for ten-item pages and removed labels.
+- `50b66056d1e544f6a9ccba3b82cbb6644734cb2a` — Align pagination test with Service Worker v1.4.3.
+- `5c9c4e135ab9e3b09483d8c72edc16d33f2af815` — Update navigation regression test for Service Worker v1.4.3.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608539454
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - All JavaScript regression tests: **28 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608539465
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47608539468
+- Fetch lại các tệp từ `gh-pages` sau deploy:
+  - `js/config.js`: `ITEMS_PER_PAGE = 6`, `ENCY_ITEMS_PER_PAGE = 10`.
+  - `index.html`: không còn `heritage-count` hoặc `encyclopedia-count`.
+  - `js/render.js` và `js/router.js`: không còn writer tham chiếu hai phần tử thống kê.
+  - `js/main.js` và `sw.js`: cùng dùng cache version `v1.4.3`.
+
+- Đồng bộ nhánh phát hành `gh-pages` với bốn tài nguyên của bản sửa; HEAD nhánh phát hành: `61b81b48d2e1521dbeb180e8946b28c46ca8c893`. `css/reader.css` áp dụng `margin: 0 0 24px`, `index.html` tải `reader.css?v=105`, `js/main.js` đăng ký `sw.js?v=1.4.6`, `sw.js` dùng cache `v1.4.6`.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 42 — Đổi tên và sắp xếp thanh lọc Bách Khoa (2026-12-06)
+
+### Yêu cầu
+
+- Đổi tên mục giao diện “Đại Bách Khoa” thành “Bách Khoa”.
+- Bỏ nút “Tất cả” khỏi thanh lọc.
+- Sắp xếp các nút theo thứ tự: Triết thuyết → Tác giả → Tác phẩm → Thể loại.
+- Căn giữa toàn bộ nhóm nút.
+
+### Thay đổi
+
+1. `index.html`
+   - Đổi tiêu đề trang và các tiêu đề chia sẻ/metadata có cụm “Đại Bách Khoa” thành “Bách Khoa”.
+   - Bỏ nút lọc `data-filter="all"`.
+   - Sắp xếp lại bốn nút theo đúng thứ tự yêu cầu; “Triết thuyết” là nhóm được chọn mặc định.
+   - Tăng cache key của `css/reader.css` từ `v=102` lên `v=103`.
+
+2. `css/reader.css`
+   - Căn giữa cả `#encyclopedia-filter-bar` và `.encyclopedia-filter-wrap`.
+   - Không thay đổi căn lề thanh lọc của mục Văn Hiến.
+
+3. `js/router.js`
+   - Sửa `updateEncyclopediaActiveFilter()` để xác định nút đang chọn bằng `data-filter`, không phụ thuộc vị trí phần tử trong DOM.
+   - Bảo đảm cả nhóm Thể loại cũng được đánh dấu đúng khi điều hướng trực tiếp.
+
+4. `js/main.js` và `sw.js`
+   - Đồng bộ URL đăng ký Service Worker và cache version lên `v1.4.4` để cập nhật giao diện trên trình duyệt.
+
+5. Kiểm thử
+   - Mở rộng `tests/pagination-config.test.mjs` để xác nhận tên trang, thứ tự đủ bốn nhóm, không còn nút “Tất cả”, căn giữa CSS và cách cập nhật trạng thái nút theo `data-filter`.
+   - Cập nhật `tests/navigation-ui.test.mjs` theo Service Worker `v1.4.4`.
+
+### Code commits
+
+- `88e9501e0bd09b39a83c7e5a0eb60a95205939cd` — Rename Bách Khoa page and reorder centered filters.
+- `1179c7358d8bd34ab758d63dbdb0558e8c755301` — Center Bách Khoa filter controls.
+- `666ce7c8d557cfff0fc138320739553431473fbd` — Track Bách Khoa active filter by data key.
+- `9d3e15384da127af7be14764610bb392765ff50a` — Refresh service worker registration for Bách Khoa UI.
+- `0faa414a374c112b861532bf4b2f68c60f440c99` — Bump static cache for Bách Khoa filter update.
+- `caa870eb95a2aed8942986a10df993dab792ea09` — Add Bách Khoa tab-order and alignment regression test.
+- `4f1c954c4cc74b0eda2b455bf15ec7f4a2b89081` — Align navigation regression test with Service Worker 1.4.4.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609096502
+  - JavaScript syntax và relative imports: success.
+  - JavaScript regression tests: **29 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609096522
+- Deploy to GitHub Pages: run https://github.com/thandanh83-sys/van_hien/actions/runs/47609096524 được GitHub ghi nhận ở trạng thái pending tại thời điểm cập nhật checkpoint; chưa ghi nhận là deploy thành công.
+- Fetch lại từ `main` xác nhận tiêu đề, thứ tự nút, CSS căn giữa, cập nhật active filter và cache version `v1.4.4`.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 43 — Gỡ thẻ metadata và nguồn tham khảo khỏi phần chi tiết (2026-12-06)
+
+### Yêu cầu
+
+- Gỡ các khung thông tin phụ xuất hiện ở cuối nội dung chi tiết tác giả/tác phẩm như trong ảnh người dùng gửi.
+- Không hiển thị các trường metadata như thời đại, quốc tịch, phong cách, chủ đề, tác giả, hình thức, thể loại, chữ viết, sắc thái và khối “Nguồn tham khảo”.
+- Giữ nguyên văn xuôi nội dung chính và liên kết điều hướng tác giả/tác phẩm liên quan.
+
+### Thay đổi
+
+1. `js/render.js`
+   - Xóa `renderRecordMetadata()`, nơi ghép các trường metadata và danh sách URL nguồn tham khảo thành thẻ phụ.
+   - Gỡ lời gọi thêm thẻ metadata khỏi `ensureAccordionContent()`.
+   - Giữ nguyên nội dung chi tiết được định dạng/làm sạch HTML và giữ `appendRelatedSection()` để các liên kết tác giả/tác phẩm liên quan không bị mất.
+
+2. `css/reader.css`
+   - Xóa các quy tắc `.record-metadata`, `.record-meta-grid`, `.record-meta-item` và phần trình bày danh sách nguồn tham khảo.
+   - Không thay đổi CSS nội dung văn xuôi hoặc các thẻ liên quan.
+
+3. `index.html`, `js/main.js`, `sw.js`
+   - Làm mới cache key `reader.css?v=104`.
+   - Đồng bộ URL Service Worker và cache version lên `v1.4.5`.
+
+4. Kiểm thử
+   - Tạo `tests/record-metadata-ui.test.mjs` để xác nhận renderer và CSS không còn sinh thẻ metadata/nguồn tham khảo, nội dung chi tiết và điều hướng liên quan vẫn còn, cache assets đồng bộ.
+   - Cập nhật kiểm thử cache Service Worker trong `tests/pagination-config.test.mjs` và `tests/navigation-ui.test.mjs`.
+
+### Code commits
+
+- `e22c8b1ad6a09c0b9c7d4592b0fdefa1f010b248` — Remove expanded-record metadata and source panels.
+- `6ef1e20afaf0ddc9981230cbc23b081c26d145f2` — Remove styling for removed record metadata panels.
+- `35721a0f95c2eeeeb22f4aa79cdbcf3e7be4516f` — Refresh reader stylesheet cache for metadata panel removal.
+- `b664a0d20efac2e49e046634eeb09ef81e2f597f` — Refresh Service Worker registration for reader cleanup.
+- `4948b9fc2dabf7c3bba28fe19605e90b96f70658` — Bump static cache for reader metadata panel removal.
+- `dfd183d68e76ac655b0c23c4b978e7a3bdf7b969` — Update pagination test Service Worker cache version.
+- `80cd2ddee00f0334e075439e454151c2b6604ee2` — Update navigation test Service Worker cache version.
+- `9ca209343cf08c14f615807897acb5c4ce4a07b4` — Add regression tests for hidden record metadata panels.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609424513
+  - JavaScript syntax và relative imports: success.
+  - JavaScript regression tests: **32 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609424874
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609424518
+- Fetch lại các tệp từ `gh-pages` xác nhận:
+  - `js/render.js` không còn renderer metadata/nguồn tham khảo, vẫn gọi `appendRelatedSection()`.
+  - `css/reader.css` không còn CSS `record-metadata`.
+  - `index.html` dùng `reader.css?v=104`.
+  - `js/main.js` và `sw.js` dùng cache version `v1.4.5`.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Code được commit trực tiếp trên `main`.
+
+
+## Batch 44 — Tạo khoảng cách giữa bộ lọc và nội dung Bách Khoa (2026-12-06)
+
+### Yêu cầu
+
+- Khắc phục tình trạng các nút lọc Bách Khoa dính sát vào thẻ nội dung đầu tiên.
+- Chỉ điều chỉnh khoảng cách của Bách Khoa, không làm thay đổi bố cục Văn Hiến.
+
+### Nguyên nhân
+
+- `#encyclopedia-filter-bar` và `.encyclopedia-filter-wrap` là cùng một phần tử.
+- Quy tắc ID `#encyclopedia-filter-bar { margin: 0; }` có độ ưu tiên CSS cao hơn `margin-bottom: 20px` ở quy tắc class, vì vậy khoảng cách dưới của hàng nút bị đặt về 0.
+
+### Thay đổi
+
+1. `css/reader.css`
+   - Chuyển margin của `#encyclopedia-filter-bar` thành `0 0 24px`, tạo khoảng cách 24px rõ ràng giữa hàng lọc và danh sách accordion.
+   - Bỏ `margin-bottom` trùng lặp trong `.encyclopedia-filter-wrap`; giữ nguyên căn giữa, cách nút và các thuộc tính bố cục khác.
+   - Không thay đổi `.filter-bar` hoặc `.heritage-grid` của Văn Hiến.
+
+2. `index.html`, `js/main.js`, `sw.js`
+   - Cập nhật cache stylesheet thành `reader.css?v=105`.
+   - Đồng bộ Service Worker registration và cache version thành `v1.4.6`.
+
+3. Kiểm thử
+   - Bổ sung assertion trong `tests/pagination-config.test.mjs` xác nhận quy tắc ID có `margin: 0 0 24px`.
+   - Đồng bộ version trong `tests/record-metadata-ui.test.mjs` và `tests/navigation-ui.test.mjs`.
+
+### Code commits
+
+- `34298840477fb5e9f128532bb843bdbdfa1cb8b6` — Add clear spacing below Bách Khoa filters.
+- `8513747773d95a8f7d7ecb569ff5181508626b1d` — Refresh reader stylesheet cache for Bách Khoa spacing.
+- `2dc4a1fe0d06b9cf9b99d6394112173fe90c9154` — Refresh Service Worker URL for Bách Khoa spacing.
+- `14415a84ee71be60595610237155a5c8f22d19a9` — Bump static cache for Bách Khoa spacing.
+- `18494da0b660e049c7f423278e5bbfbfd64fbe37` — Test spacing below Bách Khoa filters.
+- `de281fdc958f0e3c1cc4471fc8c791d3b905c54f` — Align reader UI test cache version.
+- `39822ca8bbd5f44b0dfe71ea302f34d2c6b8e683` — Align navigation test cache version.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609872800
+  - JavaScript syntax và relative imports: success.
+  - JavaScript regression tests: **32 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609872741
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609970643. GitHub Pages xác nhận artifact của commit `17f95b397f7a36818481a3575523db7102c33d0c` đã được triển khai thành công.
+- Fetch từ `main` xác nhận selector ID đã có margin-bottom 24px; test hồi quy xác nhận quy tắc này. Không thay đổi stylesheet hay cấu trúc danh mục Văn Hiến.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 45 — Ẩn Mộc khỏi giao diện độc lập, giữ vai trò hỗ trợ nền (2026-12-06)
+
+### Yêu cầu
+
+- Xóa khung “Mộc Chiêm Nghiệm” và dòng trạng thái “Đang kết nối tâm thức...” đang hiển thị trong phần kết quả Bói Thơ.
+- Mộc không xuất hiện như một mục/khối giao diện riêng; tiếp tục chạy nền để hỗ trợ RAG và các AI/agent.
+
+### Thay đổi
+
+1. `js/main.js`
+   - Gỡ hàm `generateMocAdvice()` vốn chỉ phục vụ khung Mộc trong modal Bói Thơ.
+   - Xóa phần markup `#fate-ai-advice` / `#fate-ai-text` và lời gọi sinh lời khuyên riêng trong `randomPoem()`.
+   - Gỡ import `buildCompactStyledPrompt()` vốn chỉ phục vụ luồng Bói Thơ đã bỏ.
+   - Giữ nguyên khởi tạo nền `getSharedMocAI()` / `moc.init()` trong bootstrap.
+   - Giữ nguyên luồng RAG và các tác vụ AI khác.
+
+2. `css/components.css`
+   - Gỡ CSS riêng cho `#fate-ai-advice` và `#fate-ai-text`.
+   - Không xóa kiểu con trỏ `#moc-answer-text` dùng cho phần hiển thị khác.
+
+3. `index.html`, `sw.js`
+   - Làm mới cache CSS: `components.css?v=101`, `reader.css?v=106`.
+   - Đồng bộ Service Worker lên `v1.4.7`.
+
+4. Kiểm thử
+   - Cập nhật `tests/moc-style-prompt.test.mjs`: xác nhận không còn panel/lời gọi Mộc riêng trong Bói Thơ, đồng thời Mộc vẫn được khởi tạo ngầm và `RagEngine` vẫn gọi Mộc sau khi làm giàu ngữ cảnh từ agent.
+   - Đồng bộ các assertion cache trong `tests/pagination-config.test.mjs`, `tests/navigation-ui.test.mjs`, `tests/record-metadata-ui.test.mjs`.
+
+### Code commits
+
+- `1be026f06246da13cb6c4834e25b882f0b905d02` — Remove standalone Mộc advice panel and keep background runtime.
+- `fa083e4b2e41c7c30a0d796fc05269a989e9f7e2` — Remove dedicated Mộc Bói Thơ panel styles.
+- `63c356d91fb562b16b658012f1a4db33ee903f13` — Refresh component and reader stylesheet cache.
+- `2ae415d9fcbf8a56a185842e56e19f0ab8fd6199` — Bump static cache for removing standalone Mộc panel.
+- `d7c6137d09f30accf456a859f2b554ae7cba816d` — Test Mộc background-only integration.
+- `38829e4bdfc5a4583a0bc7312529a7179e9809fd` — Update pagination Service Worker cache regression version.
+- `9902993202d3e001711bf82376b673dab52b9a1c` — Update navigation Service Worker cache version.
+- `da0971b65ab29657165e30eab6547fd1d2051936` — Update reader and Service Worker cache test versions.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47610684416
+  - JavaScript syntax và relative imports: success.
+  - JavaScript regression tests: **32 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47610684379
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47610684414
+- Fetch lại các tệp từ `gh-pages` xác nhận:
+  - `js/main.js` không còn `generateMocAdvice`, `#fate-ai-advice`, `#fate-ai-text` hoặc nhãn “Mộc Chiêm Nghiệm”.
+  - Khởi tạo ngầm Mộc vẫn còn trong bootstrap.
+  - `css/components.css` không còn CSS của panel riêng.
+  - RAG vẫn dùng `getSharedMocAI()`, `this.moc.generate()` và `enrichContextWithAgents()`.
+  - Cache phát hành đồng bộ: `components.css?v=101`, `sw.js?v=1.4.7`.
+
+Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 46 — Đồng bộ giao diện khung Lời bình trong Bói Thơ (2026-12-06)
+
+### Yêu cầu
+
+- Khung “Lời bình” và nhãn “Khí vận” đang thiếu điểm nhấn ở cạnh trái, màu chữ/viền vàng nhạt bị chìm so với các khung Khúc Tán Thưởng, Lời Gợi Mở và Lời Khuyên.
+- Đồng bộ Lời bình với hệ thẻ ngọc thanh của các phần còn lại, giữ nguyên nội dung AI và bố cục kết quả.
+
+### Thay đổi
+
+1. `js/main.js`
+   - Thay style inline riêng của Lời bình bằng các class giao diện có tên rõ ràng.
+   - Dùng màu `--accent-text` cho tiêu đề; giữ nguyên nội dung `fortuneReflection`, nhãn khí vận và bước làm sạch HTML.
+
+2. `css/components.css`
+   - Thêm `.fortune-reflection-card` với nền ngọc nhạt và vệt nhấn trái 3px màu `--accent`, tương đồng cấu trúc các thẻ kết quả khác.
+   - Đồng bộ tiêu đề và nhãn Khí vận sang màu xanh ngọc có độ tương phản rõ; nhãn có nền trắng nhẹ và viền ngọc.
+   - Cho phép phần đầu thẻ tự xuống dòng trên màn hình hẹp.
+
+3. `index.html`, `js/main.js`, `sw.js`
+   - Làm mới CSS cache thành `components.css?v=102`.
+   - Đồng bộ Service Worker registration và cache version thành `v1.4.8`.
+
+4. Kiểm thử
+   - Thêm `tests/fortune-reflection-ui.test.mjs` để xác nhận renderer dùng class mới, giữ sanitizer và các màu/viền nhấn ngọc thanh; xác nhận cache version mới.
+
+### Code commits
+
+- `e18b23ee15c84464dc13837a55b4e28da002fe8d` — js/main.js
+- `a2c3af6d37f1367c72c1baf6604ecae0f1176086` — css/components.css
+- `09ef6e7ee5a16ccdf77893ef32e8940af9ea7b05` — index.html
+- `d45a4c5088597c62061b2062a6b2a95ad48db050` — js/main.js
+- `4de90102b956ce72a8b1f8cb1ec20ee381df30f1` — sw.js
+- `84726cc9fc5fcb3ce1933965c176ffad1886cd8c` — tests/fortune-reflection-ui.test.mjs
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47611589840
+  - Kiểm tra cú pháp và import: success; 59 tệp JS/MJS và 174 relative imports.
+  - JavaScript regression tests: **33 passed, 0 failed**.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47611589827
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47611589803
+- Fetch lại từ `gh-pages` xác nhận renderer, CSS `fortune-reflection-card`, cache `components.css?v=102` và Service Worker `v1.4.8` đều đã được triển khai.
+- Ba test cũ dùng assertion Service Worker `v1.4.7` được cập nhật thành `v1.4.8` sau khi CI phát hiện mismatch:
+  - `8d01656ae83b0eca59d3df40c2ea8cec499bb9dc`
+  - `40b76eaa0cba974bc226d37219873c942c02874c`
+  - `4f9601fcaff3bd89b6a1050d486d17cdcfd20ab1`
+- Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 47 — Làm nổi bật tên tác phẩm trong kết quả Bói Thơ (2026-12-06)
+
+### Yêu cầu
+
+- Tên tác phẩm (ví dụ “Lưu Hương Ký”) trong phần “Bạn đã bốc được” hơi nhỏ và chìm.
+- Tăng khả năng nhận diện tên tác phẩm nhưng vẫn giữ phong cách thư pháp và màu ngọc thanh; không làm ảnh hưởng dòng dẫn, thông tin tác quyền và các phần kết quả khác.
+
+### Thay đổi
+
+1. `js/main.js`
+   - Bọc riêng tên tác phẩm trong `<span class="fate-work-title">`.
+   - Tiếp tục escape tên tác phẩm bằng `escapeHTML()`; không thay đổi dữ liệu tác phẩm hoặc nội dung trích dẫn.
+
+2. `css/reader.css`
+   - Tạo kiểu riêng cho `#fate-title .fate-work-title`.
+   - Tăng cỡ chữ trên màn hình lớn bằng `clamp(2.4rem, 5vw, 3rem)`; trên màn hình nhỏ dùng `clamp(2.2rem, 8vw, 2.6rem)`.
+   - Giữ font thư pháp Alex Brush, tăng độ rõ bằng màu `--accent-text`, nét chữ nhấn rất nhẹ và bóng chữ tinh tế.
+   - Không thay đổi kiểu chữ của dòng “Bạn đã bốc được”, dòng tác quyền hoặc ghi chú tác quyền.
+
+3. `index.html`, `js/main.js`, `sw.js`
+   - Làm mới stylesheet cache thành `reader.css?v=107`.
+   - Đồng bộ Service Worker registration và cache version thành `v1.4.9`.
+
+4. Kiểm thử
+   - Thêm `tests/fate-work-title-ui.test.mjs` để kiểm tra markup an toàn, font-size, màu chữ, độ nhấn và responsive.
+   - Đồng bộ cache assertion cũ trong các test điều hướng, phân trang, metadata tác phẩm và khung Lời bình.
+
+### Code commits
+
+- `f0a8cfddc8d0f70c751e7b3ba3769b6f91ac7907` — Bọc tên tác phẩm riêng trong renderer.
+- `ec301bb9110f16467b9bf88a13d8b3f9fd8001a1` — Tăng kích thước và độ tương phản tiêu đề bằng CSS.
+- `7101c71a0f8ee93a0c309823cf588ffdc3a7d10f` — Làm mới cache reader stylesheet.
+- `9d4bbfe0c58ee261b4cdf4775507a6b0276324f8` — Làm mới URL đăng ký Service Worker.
+- `5f9726045d0aeaca576086872c8a172ac33b62f4` — Nâng cache Service Worker lên v1.4.9.
+- `541eccc12941d4ac0efa9999db811016d05d7f54` — Thêm kiểm thử hồi quy tiêu đề tác phẩm.
+- `da59fa2376215fbd51489fae7b6394f652a9aad5`, `a253786aa97e5e78936f325f50fc8d53df07b8e8`, `ba2365d8cee50aa5fe3a176bff7df71f32953f90`, `ed5401ed973778b7784b79e7eb6e062ec4bf734b`, `1932723bd8f418016ba8108779debad75011d705` — Đồng bộ các kiểm thử cache với phiên bản mới.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47614618483
+  - Kiểm tra 60 tệp JS/MJS và 174 relative imports.
+  - JavaScript regression tests: **34 passed, 0 failed**.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47614618474
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47614618543
+- Fetch lại các tệp từ `gh-pages` xác nhận markup tiêu đề, CSS mới, `reader.css?v=107` và Service Worker `v1.4.9` đã được triển khai.
+- Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 48 — Giữ tiêu đề tác phẩm lớn nhưng làm nhẹ nét chữ (2026-12-06)
+
+### Yêu cầu
+
+- Người dùng phản hồi tiêu đề tác phẩm sau Batch 47 quá đậm; chỉ cần chữ lớn hơn, không cần tăng độ dày nét.
+- Giữ cỡ chữ đã tăng, giảm độ nặng của nét thư pháp và làm màu xanh nhẹ hơn.
+
+### Thay đổi
+
+1. `css/reader.css`
+   - Giữ kích thước tiêu đề: `clamp(2.4rem, 5vw, 3rem)` trên màn hình lớn và `clamp(2.2rem, 8vw, 2.6rem)` trên màn hình nhỏ.
+   - Giảm `font-weight` từ 600 xuống 400.
+   - Đổi màu chữ từ `--accent-text` sang `--accent` để nhẹ hơn.
+   - Bỏ `text-shadow` và `-webkit-text-stroke`; giữ font Alex Brush, line-height và bố cục.
+
+2. `index.html`, `js/main.js`, `sw.js`
+   - Làm mới reader stylesheet cache thành `reader.css?v=108`.
+   - Đồng bộ Service Worker registration và cache thành `v1.5.0`.
+
+3. Kiểm thử
+   - Cập nhật `tests/fate-work-title-ui.test.mjs` để xác nhận cỡ chữ vẫn lớn, màu dùng `--accent`, font-weight là 400 và không có bóng/viền nét nhân tạo.
+   - Đồng bộ các cache assertion trong navigation, pagination, record metadata và fortune reflection tests.
+
+### Code commits
+
+- `c2c4ecb2b3e3ae2a4fb62af44b8e086e64545cd2` — Làm nhẹ kiểu chữ trong reader.css.
+- `f98d49066c84dcd36922713af06babce0eba912a` — Cập nhật cache reader stylesheet.
+- `1904f3c51aff2e1ecd92ec579397d960752c90f5` — Cập nhật URL đăng ký Service Worker.
+- `83a96a87728f665544d0fbeb886266a109725387` — Nâng cache lên v1.5.0.
+- `406b1b1a4ec8d5c6437d966b912490c7f491f7a2` — Cập nhật kiểm thử tiêu đề nhẹ nét.
+- `6da8998f194a97fc1cd9a98814e95629c20b36bd`, `524c6108784f72da18889af724c11e9664a5b831`, `318c5efc54dffdadd8d5f800e0ee7ce4987f1464`, `c63ae841eab7103bdd0ebd9c08f2b80c8a3e1dc5` — Đồng bộ cache assertions.
+- `3eb68e0739578798640e89926ca0ee1f0ae68a22` — Sửa assertion màu chữ ngọc sáng.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47615616530
+  - Kiểm tra 60 tệp JS/MJS và 174 relative imports.
+  - JavaScript regression tests: **34 passed, 0 failed**.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47615616512
+- Deploy của commit code cuối đang được xếp hàng; sẽ xác nhận lại từ nhánh `gh-pages` sau khi hoàn tất.
+- Không sửa `data/`; không tạo branch hoặc Pull Request. Tất cả thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 49 — Giới hạn prompt RAG và đưa các câu hỏi chuyên biệt về Master/Agent (2026-12-06)
+
+### Nguyên nhân lỗi prompt 2.399/2.048 token
+
+- Worker dùng context window cố định 2.048 token, dự trữ 256 token đầu ra và 96 token cho chat template.
+- RAG trước đó ghép system prompt nền của Worker với style prompt đầy đủ có nhiều ví dụ few-shot, dữ liệu truy xuất, lịch sử hội thoại và phần làm giàu từ 11 Agent.
+- Các phần ngữ cảnh chưa có ngân sách chung, dẫn đến prompt vượt context window.
+
+### Thay đổi đã triển khai
+
+1. `js/ai/moc-style.js`
+   - Thêm `buildRagStylePrompt()`: chỉ mang quy tắc giọng điệu ngắn, không lặp ví dụ few-shot cho mỗi lượt RAG.
+
+2. `js/runtime/rag-engine.js`
+   - Giới hạn dữ liệu RAG: tối đa 1.200 ký tự; mỗi đoạn nội dung bản ghi tối đa 340 ký tự, giữ ID/nhan đề/tác giả.
+   - Giới hạn lịch sử hội thoại 180 ký tự, phần dữ liệu 1.200 ký tự và agent enrichment 360 ký tự khi ghép prompt.
+   - Dùng style prompt ngắn thay vì full few-shot prompt.
+   - Factoid, deep query và các intent chuyên biệt không còn được phân loại vào nhánh RAG trực tiếp.
+
+3. `js/ai/agent-context-provider.js`
+   - Vẫn gọi các Agent theo luồng song song hiện có; giới hạn phần kết quả đưa vào prompt tối đa 360 ký tự, thêm trọn nhận định thay vì cắt giữa câu.
+
+4. `js/ai/master.js`
+   - Bổ sung Fortune vào dispatcher dựa trên AgentRegistry.
+   - Các factoid được chuyển về handler của Master/LiteratureAgent; deep query về pipeline Agent.
+   - Nếu nhánh RAG hiện tại không trả được kết quả, Master dispatch vẫn có thể cung cấp kết quả theo handler hiện hành.
+
+5. Kiểm thử
+   - Thêm `tests/rag-optional-moc.test.mjs` kiểm tra giới hạn context, style prompt gọn và route factoid/deep query.
+   - Bổ sung test xác nhận “Ai viết Truyện Kiều?” gọi LiteratureAgent và Fortune gọi FortuneAgent.
+   - Sửa assertion test Fortune theo `facetQuery` thực tế là `gieo que`.
+
+### Lưu ý kiến trúc theo yêu cầu mới của người dùng — CHƯA HOÀN TẤT
+
+Người dùng xác định MasterAI là bộ điều phối chính; AI/Agent hiện có là năng lực phục vụ người đọc. Mộc chỉ là trợ lý nội bộ cho Master: hỗ trợ diễn đạt câu hỏi, thu thập/tổ chức dữ liệu và rà soát độ phù hợp giữa câu hỏi, bằng chứng và đáp án. Mộc không phải Master, không phải Agent chính, không trả lời người dùng độc lập và không được dùng làm cơ chế dự phòng thay cho Agent.
+
+- Hiện `MasterAI.processQuery()` vẫn còn một nhánh gọi `askHybrid() → RAG + Mộc` cho một số truy vấn chưa thuộc nhóm factoid/deep/specialist; nhánh này chưa khớp hoàn toàn với kiến trúc mới.
+- Chưa được tuyên bố Mộc đã chuyển hoàn toàn thành trợ lý nội bộ của Master. Cần batch riêng để bỏ đường Mộc trả lời trực tiếp người dùng và xác định hợp đồng review nội bộ không ghi đè kết quả Agent.
+- Mục tiêu 0,1 giây không thể bảo đảm cho toàn bộ vòng đời có tải mô hình hoặc suy luận LLM trên mọi thiết bị. Có thể đặt mục tiêu dưới 100 ms cho phân luồng, tra cứu cục bộ đã lập chỉ mục và phản hồi ban đầu; mọi số liệu phải được benchmark trên thiết bị thực. Không được tuyên bố SLA 100 ms cho suy luận Mộc khi chưa đo.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47619039926
+  - Kiểm tra 61 tệp JS/MJS và 176 relative imports.
+  - JavaScript regression tests: **40 passed, 0 failed**.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47619039949
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47619040058
+- Fetch lại các tệp trên `gh-pages` xác nhận prompt ngắn, giới hạn context, agent enrichment và route Master/Agent đã triển khai.
+- Không sửa `data/`; không tạo Agent mới; không tạo branch hoặc Pull Request. Các thay đổi được commit trực tiếp trên `main`.

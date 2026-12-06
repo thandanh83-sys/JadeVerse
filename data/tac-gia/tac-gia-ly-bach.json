@@ -1,0 +1,43 @@
+{
+  "id": "tac-gia-ly-bach",
+  "title": "Chân Dung Tác Giả: Lý Bạch",
+  "content": "<h4>I. Tiểu sử</h4><p>Lý Bạch (701-762) tự Thái Bạch, được mệnh danh là \"Thi tiên\" của Trung Quốc thời nhà Đường. Ông là một người tài hoa, phóng khoáng, thích rượu và du ngoạn.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Tĩnh dạ tứ</i>, <i>Tương tiến tửu</i>, <i>Hành lộ nan</i>, <i>Hoàng Hạc lâu tống Mạnh Hạo Nhiên chi Quảng Lăng</i>.</p><h4>III. Phong cách</h4><p>Thơ ông phóng khoáng, hào hùng, giàu trí tưởng tượng và cảm xúc mãnh liệt. Ông thường sử dụng những hình ảnh kỳ vĩ (núi cao, sông dài, trăng sáng) để thể hiện tâm hồn tự do, phóng túng.</p><h4>IV. Vị trí</h4><p>Đỉnh cao của thơ Đường, biểu tượng cho tinh thần lãng mạn và tự do của văn học Trung Hoa.</p>",
+  "nationality": "Trung Quốc",
+  "style": [
+    "thơ ông phóng khoáng",
+    "hào hùng",
+    "giàu trí tưởng tượng và cảm xúc mãnh liệt",
+    "ông thường sử dụng những hình ảnh kỳ vĩ (núi cao",
+    "sông dài"
+  ],
+  "tags": [
+    "thiên nhiên"
+  ],
+  "works": [
+    {
+      "id": "tinh-da-tu",
+      "title": "Tĩnh Dạ Tứ",
+      "type": "Thơ ngũ ngôn tứ tuyệt",
+      "recordStatus": "catalogued"
+    },
+    {
+      "title": "Tương tiến tửu",
+      "type": "Thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "title": "Hành lộ nan",
+      "type": "Thơ chữ Hán",
+      "recordStatus": "profile-only"
+    },
+    {
+      "title": "Hoàng Hạc lâu tống Mạnh Hạo Nhiên chi Quảng Lăng",
+      "type": "Thơ chữ Hán",
+      "recordStatus": "profile-only"
+    }
+  ],
+  "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)",
+  "sourceReferences": [
+    "https://www.poetryfoundation.org/poets/li-po"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "quoc-am-thi-tap",
+  "title": "Quốc Âm Thi Tập",
+  "author": "Nguyễn Trãi",
+  "desc": "Tập thơ Nôm đầu tiên của văn học Việt Nam, phản ánh tâm hồn thanh cao.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Nôm",
+    "Đường luật"
+  ],
+  "era": "Nhà Lê sơ",
+  "script": "Chữ Nôm",
+  "content": "<h4>I. Giới thiệu chung</h4><p><i>Quốc âm thi tập</i> là tập thơ chữ Nôm gồm 254 bài, gắn với tên Nguyễn Trãi và được xem là một mốc khai sáng quan trọng của văn học quốc âm. Cần phân biệt phần thơ được quy thuộc cho Nguyễn Trãi với lịch sử sưu tập, sắp xếp và truyền bản về sau; không đủ căn cứ để khẳng định toàn bộ tập thơ đều được sáng tác trong thời gian ông ở ẩn tại Côn Sơn.</p><h4>II. Nội dung</h4><p>Tập thơ phản ánh chân thực và sâu sắc con người Nguyễn Trãi: một nhà nho yêu nước thương dân nhưng bất lực trước thời cuộc; một tâm hồn nghệ sĩ gắn bó tha thiết với thiên nhiên, quê hương. Đồng thời, tác phẩm cũng thể hiện triết lý nhân sinh sâu sắc của tác giả.</p><h4>III. Giá trị nghệ thuật</h4><p>Việc sử dụng chữ Nôm và thể thơ thất ngôn Đường luật (có biến thể) đã khẳng định sự trưởng thành vượt bậc của tiếng Việt và thơ ca dân tộc. Ngôn ngữ vừa trang nhã, vừa giản dị, đậm chất trữ tình.</p>",
+  "cam_xuc": [
+    "triết lý",
+    "trữ tình"
+  ],
+  "tags": [
+    "nông thôn",
+    "gia đình"
+  ],
+  "sourceReferences": [
+    "https://hannom.vass.gov.vn/nghien-cuu-van-ban/gop-vao-viec-phien-am-mot-so-chu-trong-quoc-am-thi-tap-cua-nguyen-trai-tap-chi-han-nom-so-3-76-2006-505004",
+    "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn",
+    "https://hannom.vass.gov.vn/web/tchn/data/0406v.htm"
+  ]
+}

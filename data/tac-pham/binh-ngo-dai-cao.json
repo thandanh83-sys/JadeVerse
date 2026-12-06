@@ -1,0 +1,29 @@
+{
+  "id": "binh-ngo-dai-cao",
+  "title": "Bình Ngô Đại Cáo",
+  "author": "Nguyễn Trãi",
+  "desc": "Bản tuyên ngôn độc lập, áng văn chính luận mẫu mực.",
+  "loai_hinh": "van-chinh-luan",
+  "the_loai": [
+    "Cáo",
+    "Văn chính luận"
+  ],
+  "era": "Nhà Lê sơ",
+  "script": "Chữ Hán",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Được Nguyễn Trãi thay mặt Lê Lợi viết vào đầu năm 1428, sau khi quân ta đại thắng giặc Minh, giải phóng hoàn toàn đất nước. Tác phẩm ra đời nhằm tuyên bố chấm dứt chiến tranh và khẳng định nền độc lập, chủ quyền của dân tộc.</p><h4>II. Giá trị nội dung</h4><p><b>1. Tư tưởng nhân nghĩa:</b> 'Việc nhân nghĩa cốt ở yên dân' - khẳng định tư tưởng cốt lõi của cuộc khởi nghĩa là vì dân, mang lại cuộc sống bình yên cho nhân dân.</p><p><b>2. Tuyên ngôn độc lập:</b> Khẳng định mạnh mẽ chủ quyền lãnh thổ, văn hóa, phong tục và lịch sử hào hùng của dân tộc ta ('Núi sông bờ cõi đã chia...').</p><p><b>3. Bản cáo trạng tội ác và ca ngợi chiến thắng:</b> Vạch trần tội ác tày trời của giặc Minh và ca ngợi sức mạnh đại đoàn kết toàn dân, tinh thần chiến đấu anh dũng của nghĩa quân Lam Sơn.</p><h4>III. Giá trị nghệ thuật</h4><p>Là một áng văn chính luận mẫu mực. Lập luận chặt chẽ, sắc bén. Kết hợp hài hòa giữa lý trí và cảm xúc, giữa văn chính luận và văn trữ tình. Ngôn ngữ trang trọng, hùng hồn, đầy uy lực.</p>",
+  "cam_xuc": [
+    "bi tráng",
+    "hào hùng",
+    "trữ tình"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "chiến tranh",
+    "văn hóa",
+    "lịch sử"
+  ],
+  "sourceReferences": [
+    "https://hannom.vass.gov.vn/thu-muc-kho-sach/binh-ngo-dai-cao-chu-han-505830",
+    "https://hannom.vass.gov.vn/web/tchn/data/0502v.htm"
+  ]
+}

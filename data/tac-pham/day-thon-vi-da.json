@@ -1,0 +1,29 @@
+{
+  "id": "day-thon-vi-da",
+  "title": "Đây Thôn Vĩ Dạ",
+  "author": "Hàn Mặc Tử",
+  "desc": "Bức tranh xứ Huế thơ mộng và nỗi niềm thi sĩ.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Mới",
+    "Thơ bảy chữ"
+  ],
+  "era": "1938",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Bài thơ thường được xác định sáng tác khoảng năm 1938 và gắn với tập <i>Thơ Điên</i>, về sau thường được biết đến qua tên <i>Đau thương</i>. Bảo tàng Văn học Việt Nam ghi lại câu chuyện Hoàng Cúc gửi ảnh thôn Vĩ Dạ và mối liên hệ của câu chuyện ấy với bài thơ. Đây là tư liệu về giai thoại tiếp nhận; cần tránh xem giai thoại là chứng cứ duy nhất cho mọi chi tiết của hoàn cảnh sáng tác.</p><h4>II. Giá trị nội dung</h4><p><b>1. Bức tranh thiên nhiên và con người xứ Huế:</b> Khổ thơ đầu mở ra khung cảnh thôn Vĩ Dạ tươi đẹp, tràn đầy sức sống với vườn cau, nắng hàng cau, lá trúc, mặt chữ điền. Đó là vẻ đẹp thanh khiết, tinh khôi của một miền quê.</p><p><b>2. Nỗi niềm thi sĩ:</b> Ẩn sau bức tranh thiên nhiên là nỗi buồn cô đơn, nỗi khát khao tình yêu và nỗi đau về duyên phận của một con người đang mang trọng bệnh. Tác phẩm thể hiện tình yêu cuộc sống tha thiết và nỗi ám ảnh về sự chia lìa.</p><h4>III. Giá trị nghệ thuật</h4><p>Bút pháp tượng trưng siêu thực tài hoa. Ngôn ngữ thơ trong sáng, giàu hình ảnh và nhạc điệu. Sự chuyển đổi linh hoạt giữa các cung bậc cảm xúc. Bài thơ là một trong những kiệt tác của phong trào Thơ Mới.</p>",
+  "cam_xuc": [
+    "cô đơn",
+    "thanh cao",
+    "trữ tình"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "tình yêu",
+    "nông thôn",
+    "gia đình"
+  ],
+  "sourceReferences": [
+    "https://baotangvanhoc.vn/cau-chuyen-nha-van/thi-si-han-mac-tu-nhung-nang-tho-thoang-qua-cuoc-doi/",
+    "https://thuviengiaoan.vn/giao-an/tim-hieu-bao-tho-day-thon-vi-da-cua-han-mac-tu-2143/"
+  ]
+}

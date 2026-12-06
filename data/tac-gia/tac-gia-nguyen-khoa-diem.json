@@ -1,0 +1,41 @@
+{
+  "id": "tac-gia-nguyen-khoa-diem",
+  "title": "Chân Dung Tác Giả: Nguyễn Khoa Điềm",
+  "content": "<h4>I. Tiểu sử</h4><p>Nguyễn Khoa Điềm (sinh 1943), quê ở Thừa Thiên Huế. Ông xuất thân trong một gia đình trí thức cách mạng. Ông là nhà thơ tiêu biểu của thế hệ nhà thơ trẻ thời kỳ kháng chiến chống Mỹ.</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Mặt đường khát vọng</i>, <i>Đất ngoại ô</i>, <i>Ngôi nhà có ngọn lửa ấm</i>.</p><h4>III. Phong cách</h4><p>Thơ ông giàu chất suy tư, triết lý, kết hợp hài hòa giữa cảm xúc và lý trí. Ông có nhiều đóng góp quan trọng trong việc thể hiện tư tưởng \"Đất nước của nhân dân\".</p><h4>IV. Vị trí</h4><p>Nhà thơ lớn của văn học kháng chiến chống Mỹ, người có tư duy thơ độc đáo và sâu sắc.</p>",
+  "nationality": "Việt Nam",
+  "style": [
+    "thơ ông giàu chất suy tư",
+    "triết lý",
+    "kết hợp hài hòa giữa cảm xúc và lý trí",
+    "ông có nhiều đóng góp quan trọng trong việc thể hiện tư tưởng \"đất nước của nhân dân\""
+  ],
+  "tags": [
+    "gia đình",
+    "chiến tranh",
+    "thiên nhiên",
+    "cách mạng",
+    "nông thôn"
+  ],
+  "works": [
+    {
+      "id": "mat-duong-khat-vong",
+      "title": "Mặt Đường Khát Vọng",
+      "type": "Trường ca",
+      "recordStatus": "catalogued"
+    },
+    {
+      "title": "Đất ngoại ô",
+      "type": "Tập thơ",
+      "recordStatus": "profile-only"
+    },
+    {
+      "title": "Ngôi nhà có ngọn lửa ấm",
+      "type": "Tập thơ",
+      "recordStatus": "profile-only"
+    }
+  ],
+  "era": "THẾ KỶ XX–XXI",
+  "sourceReferences": [
+    "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-tho-nguyen-khoa-diem/"
+  ]
+}

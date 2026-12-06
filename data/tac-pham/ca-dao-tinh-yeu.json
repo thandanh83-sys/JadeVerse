@@ -1,0 +1,26 @@
+{
+  "id": "ca-dao-tinh-yeu",
+  "title": "Ca Dao Tình Yêu",
+  "author": "Dân gian",
+  "desc": "Những câu ca dao ngọt ngào, tinh tế về tình yêu đôi lứa.",
+  "loai_hinh": "van-hoc-dan-gian",
+  "the_loai": [
+    "Ca dao"
+  ],
+  "era": "Không rõ",
+  "script": "Truyền miệng",
+  "content": "<h4>I. Nội dung</h4><p>Ca dao tình yêu là một bộ phận đặc sắc của ca dao Việt Nam, phản ánh thế giới tình cảm phong phú, tinh tế của người bình dân. Đó có thể là tình cảm chớm nở (nhớ nhung, thương thầm), là nỗi lòng của người đang yêu (mong manh, lo lắng), hay những triết lý về tình yêu (thủy chung, son sắt).</p><h4>II. Đặc sắc nghệ thuật</h4><p>Ca dao tình yêu sử dụng rất nhiều biểu tượng (trầu cau, thuyền - bến, cây đa - bến nước...), hình ảnh thiên nhiên để bộc lộ tình cảm. Ngôn ngữ mộc mạc nhưng giàu sức gợi, tạo nên vẻ đẹp vừa dân dã vừa tinh tế.</p><h4>III. Giá trị</h4><p>Thể hiện vẻ đẹp tâm hồn của con người Việt Nam: chân thành, sâu sắc, kín đáo mà vẫn mãnh liệt. Đây là một phần di sản văn hóa phi vật thể vô cùng quý giá.</p>",
+  "cam_xuc": [
+    "triết lý",
+    "trữ tình"
+  ],
+  "tags": [
+    "tình yêu",
+    "gia đình",
+    "văn hóa"
+  ],
+  "recordType": "collection",
+  "sourceReferences": [
+    "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-278046.html"
+  ]
+}

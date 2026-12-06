@@ -1,0 +1,26 @@
+{
+  "id": "an-may",
+  "title": "Ăn Mày",
+  "author": "Nam Cao",
+  "desc": "Số phận của những con người cùng khổ trong xã hội cũ.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện ngắn"
+  ],
+  "era": "1943",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Giới thiệu chung</h4><p>Nam Cao là nhà văn hiện thực phê phán xuất sắc, luôn trăn trở về số phận của những con người nhỏ bé trong xã hội. \"Ăn mày\" là một tác phẩm tiêu biểu cho tư tưởng nhân đạo và ngòi bút sắc lạnh của ông.</p><h4>II. Giá trị nội dung</h4><p>Tác phẩm kể về số phận bi thảm của những người ăn mày - những con người bị xã hội ruồng bỏ, bị đẩy xuống đáy của sự đói khổ. Qua đó, tác giả phơi bày bộ mặt tàn nhẫn, vô cảm của xã hội phong kiến thực dân, đồng thời bày tỏ sự đồng cảm sâu sắc đối với những mảnh đời bất hạnh. Tác phẩm đặt ra câu hỏi về nhân phẩm và khát vọng sống của con người.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngòi bút hiện thực tỉnh táo, lạnh lùng nhưng ẩn chứa tình yêu thương sâu sắc. Ngôn ngữ văn xuôi giản dị, mộc mạc, gần gũi với đời sống thường ngày. Nghệ thuật xây dựng nhân vật và tình huống truyện độc đáo.</p>",
+  "cam_xuc": [
+    "bi thương",
+    "nhiệt huyết",
+    "trữ tình"
+  ],
+  "tags": [
+    "xã hội",
+    "tình yêu",
+    "gia đình"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Chưa tìm thấy nhan đề này trong các thư mục truyện ngắn Nam Cao đã đối chiếu; cần ấn bản hoặc trang mục lục xác nhận trước khi đưa vào danh mục."
+}

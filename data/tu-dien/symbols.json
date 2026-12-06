@@ -1,0 +1,520 @@
+{
+  "symbols": {
+    "bóng nguyệt": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "ánh trăng in bóng, gợi nỗi nhớ người xưa và những cuộc tương phùng xa vắng"
+    },
+    "trăng tàn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "vầng trăng sắp lặn, gợi cuộc vui tàn, tình duyên dang dở và nỗi buồn ly biệt"
+    },
+    "trăng non": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "vầng trăng đầu tháng, gợi tuổi trẻ, khởi đầu và những điều còn ấp ủ"
+    },
+    "nguyệt quế": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "cành lá tượng trưng cho vinh quang, tài năng và sự chiến thắng trong truyền thống phương Tây"
+    },
+    "liễu rủ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "cành liễu buông mềm bên nước, gợi dáng người quyến luyến trong buổi tiễn đưa"
+    },
+    "chiết liễu": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "bẻ cành liễu trao người lên đường, biểu tượng của tiễn biệt và mong ngày trở lại"
+    },
+    "hoa đào": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "sắc đào mùa xuân, gợi tuổi trẻ, tình duyên và vẻ đẹp thoáng qua"
+    },
+    "đào nguyên": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "chốn đào hoa biệt lập, gợi cõi sống thanh bình ngoài vòng danh lợi"
+    },
+    "hoa lê": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "cánh hoa trắng mong manh, thường gợi vẻ đẹp thanh khiết và nỗi buồn xuân muộn"
+    },
+    "hoa mai": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "cành mai nở giữa giá rét, biểu tượng của khí tiết và sức sống bền bỉ"
+    },
+    "mai vàng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "sắc hoa báo xuân, gợi phúc lành, sự khởi đầu và niềm vui ngày Tết"
+    },
+    "hoa cúc": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "loài hoa nở cuối thu, gợi phong thái ẩn dật, thanh nhàn và khí tiết"
+    },
+    "hoa sen": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "hoa nở trên bùn mà vẫn thanh khiết, tượng trưng cho phẩm hạnh trong sạch"
+    },
+    "liên hoa": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "hoa sen trong mỹ học và Phật giáo, gợi sự thanh tịnh và giác ngộ"
+    },
+    "hoa quỳnh": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "loài hoa nở về đêm, gợi vẻ đẹp kín đáo, hiếm hoi và khoảnh khắc phù du"
+    },
+    "hoa rơi": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "cánh hoa lìa cành, gợi tuổi xuân tàn, duyên phận lỡ làng và cảnh biệt ly"
+    },
+    "lá ngô đồng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "chiếc lá rụng báo thu, gợi sự đổi mùa và nỗi sầu ly biệt"
+    },
+    "cánh nhạn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "cánh chim bay về phương xa, gợi thư tín, tin người và nỗi mong chờ"
+    },
+    "hồng nhạn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "chim nhạn đưa thư trong điển văn học, tượng trưng cho tin tức từ người xa"
+    },
+    "chim quyên": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "chim cuốc gắn với tiếng kêu khắc khoải, gợi nỗi nhớ nước và lòng sầu muộn"
+    },
+    "chim oanh": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "chim vàng anh, gợi tiếng hót mùa xuân và vẻ tươi non của cảnh sắc"
+    },
+    "bướm trắng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "cánh bướm chập chờn, gợi mộng đẹp, tình duyên và sự biến hóa mong manh"
+    },
+    "hồ điệp": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "cánh bướm trong điển Trang Chu, gợi ranh giới hư thực và sự biến hóa của vạn vật"
+    },
+    "cánh bèo": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "bèo trôi không định hướng, gợi kiếp người phiêu bạt và duyên phận nổi trôi"
+    },
+    "bèo mây": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "hình ảnh bèo nước, mây trời trôi dạt, gợi cuộc đời không nơi nương tựa"
+    },
+    "khói sóng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "làn khói mờ phủ mặt nước, gợi nỗi buồn viễn xứ và cảnh chiều xa vắng"
+    },
+    "mây bạc": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "đám mây trắng phiêu du, gợi chí ngao du và tâm thế không vướng bận"
+    },
+    "mây chiều": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "mây phủ cuối ngày, gợi nỗi nhớ quê, buổi hoàng hôn và bước chân lữ thứ"
+    },
+    "mây nổi": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "đám mây trôi không định hướng, gợi công danh phù phiếm và kiếp người vô định"
+    },
+    "sóng biếc": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "làn nước xanh gợn sóng, gợi sức sống và nỗi xao động kín đáo"
+    },
+    "sóng bạc": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "sóng nước ánh trắng dưới trăng hoặc nắng, gợi biển rộng và hành trình xa"
+    },
+    "nước xuôi": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "dòng nước chảy về hạ lưu, gợi thời gian một đi không trở lại"
+    },
+    "nước ngược": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "dòng nước chảy ngược chiều, gợi nghịch cảnh và bước đường trái ý"
+    },
+    "bến vắng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "bến nước không người đợi, gợi cuộc chia tay và nỗi cô quạnh sau cuộc tiễn đưa"
+    },
+    "bến cũ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "nơi từng gặp gỡ, gợi ký ức tình xưa và cảnh cũ người xưa"
+    },
+    "đò ngang": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "chuyến đò qua sông, gợi sự đưa đón, cách trở và những cuộc gặp gỡ ngắn ngủi"
+    },
+    "sông dài": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "dòng sông mênh mang, gợi đường đời xa rộng và nỗi cách trở"
+    },
+    "trường giang": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "dòng sông dài rộng, gợi thời gian miên viễn và nỗi sầu ly khách"
+    },
+    "cô chu": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "con thuyền lẻ loi giữa dòng nước, gợi thân phận độc hành và nỗi cô tịch"
+    },
+    "cánh buồm": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "cánh buồm xa dần cuối chân trời, gợi người đi, nỗi nhớ và khoảng cách"
+    },
+    "bóng chiều": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "ánh sáng cuối ngày, gợi tuổi xế chiều, hoài niệm và sự tàn phai"
+    },
+    "tà dương": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "mặt trời nghiêng về phía núi, gợi buổi chiều muộn và nỗi buồn lữ thứ"
+    },
+    "hoàng hôn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "khoảnh khắc ngày tàn, gợi sự lắng đọng, chia xa và nỗi nhớ quê"
+    },
+    "sương khuya": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "lớp sương đọng trong đêm, gợi cái lạnh cô phòng và nỗi niềm thầm kín"
+    },
+    "sương mai": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "giọt sương đầu ngày, gợi vẻ tinh khôi và sự mong manh của cái đẹp"
+    },
+    "giọt lệ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "giọt nước mắt, biểu hiện nỗi đau, niềm thương cảm hoặc hạnh phúc xúc động"
+    },
+    "châu lệ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "giọt lệ quý như ngọc, gợi nỗi đau được diễn tả bằng hình ảnh trang nhã"
+    },
+    "ngọc lan": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "loài hoa thơm thanh nhã, gợi vẻ đẹp kín đáo và phẩm chất cao quý"
+    },
+    "hương trầm": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "làn hương tỏa chậm, gợi không gian cổ kính, sự tưởng niệm và tĩnh tại"
+    },
+    "tiếng đàn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "âm thanh gửi gắm tâm tình, gợi tri âm, nỗi nhớ và những điều khó nói thành lời"
+    },
+    "tiếng quyên": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "tiếng chim cuốc khắc khoải, gợi nỗi sầu đất khách và lòng nhớ nước"
+    },
+    "tiếng chuông": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "âm chuông ngân xa, gợi cảnh chùa tĩnh mịch và sự thức tỉnh nội tâm"
+    },
+    "trống canh": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "tiếng trống báo thời khắc trong đêm, gợi đợi chờ, thao thức và thời gian dài đằng đẵng"
+    },
+    "bóng liễu": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "bóng cành liễu rủ, gợi cảnh tiễn biệt, lưu luyến và nỗi buồn bên bến nước"
+    }
+  },
+  "soSanh": {
+    "tựa": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Từ so sánh, gợi sự tương đồng giữa hai sự vật hiện tượng."
+    },
+    "như": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Từ so sánh phổ biến, tạo liên tưởng giữa cái cụ thể và cái trừu tượng."
+    },
+    "dường": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Dường như, tựa như, gợi một so sánh mờ ảo, không chắc chắn."
+    },
+    "ví von": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Cách so sánh mang tính hình ảnh và giàu cảm xúc."
+    },
+    "ngang bằng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "So sánh có tính chất tương đương, không có sự chênh lệch."
+    },
+    "chẳng khác": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Phủ định sự khác biệt, nhấn mạnh sự giống nhau tuyệt đối."
+    }
+  },
+  "anDu": {
+    "ngọn đèn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Hình ảnh ẩn dụ cho hy vọng, sự soi đường, hoặc tri thức."
+    },
+    "cánh chim": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Hình ảnh ẩn dụ cho khát vọng, tự do và sự bay cao bay xa."
+    },
+    "dòng sông": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Hình ảnh ẩn dụ cho thời gian, cuộc đời và sự trôi chảy không ngừng."
+    }
+  },
+  "tuBieuCam": {
+    "bâng khuâng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Cảm giác xao xuyến, man mác, khó gọi thành tên."
+    },
+    "man mác": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Cảm giác buồn nhẹ, lan tỏa mơ hồ trong không gian."
+    },
+    "ngậm ngùi": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Cảm giác xót xa, thương cảm, nghẹn ngào không nói nên lời."
+    },
+    "thổn thức": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Trạng thái rung động mạnh mẽ trong lòng, thường vì xúc động."
+    },
+    "lưu luyến": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Cảm giác quyến luyến, không muốn rời xa."
+    },
+    "khắc khoải": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Nỗi mong nhớ hoặc lo âu kéo dài, âm ỉ và day dứt."
+    }
+  },
+  "tuGoiHinh": {
+    "chập chùng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Đường nét hoặc địa hình nhấp nhô liên tiếp, thường gợi núi non, sóng nước và không gian xa rộng."
+    },
+    "lững lờ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Trạng thái chuyển động chậm, nhẹ, như không muốn trôi."
+    },
+    "nghiêng nghiêng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Hình dáng không đứng thẳng, gợi vẻ mềm mại hoặc chông chênh."
+    },
+    "hun hút": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Sâu thẳm và xa xăm, gợi không gian vắng vẻ, heo hút."
+    },
+    "thấp thoáng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Xuất hiện rồi khuất đi không rõ nét, gợi cảnh vật xa mờ hoặc bóng dáng mong manh."
+    },
+    "chênh vênh": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Trạng thái không cân bằng, gợi sự bấp bênh hoặc tâm trạng chông chênh."
+    }
+  },
+  "tuGoiAm": {
+    "róc rách": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Âm thanh nhỏ, trong và liên tục của dòng nước chảy."
+    },
+    "rì rào": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Âm thanh đều đều, nhẹ nhàng của gió thổi qua lá hoặc sóng vỗ."
+    },
+    "vi vu": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Âm thanh của gió thổi qua kẽ lá hoặc khoảng không rộng."
+    },
+    "lao xao": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Âm thanh nhiều tiếng trộn lẫn, không rõ ràng, gợi sự nhộn nhịp."
+    },
+    "thánh thót": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Âm thanh cao, trong, vang thành từng tiếng rõ ràng."
+    },
+    "trầm bổng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Âm thanh có sự lên xuống, cao thấp đan xen, gợi nhạc điệu."
+    }
+  },
+  "tuTaoCanh": {
+    "chiều buông": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Khoảnh khắc ngày dần tàn, thường gợi sự lắng đọng, hoài niệm và chia xa."
+    },
+    "sương giăng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Làn sương lan phủ không gian, làm cảnh vật trở nên mờ ảo, xa vắng."
+    },
+    "trăng lặn": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Mặt trăng khuất dần, đêm tàn, gợi sự kết thúc hoặc tâm trạng cô liêu."
+    },
+    "khói phủ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Làn khói hoặc sương mù bao phủ, gợi không gian mờ tối, bí ẩn."
+    },
+    "bóng xế": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Bóng mặt trời đã xế chiều, gợi thời gian trôi qua và tuổi tác."
+    },
+    "mưa ngâu": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Mưa tháng bảy âm lịch, gắn với sự tích Ngưu Lang Chức Nữ, gợi chia ly."
+    }
+  },
+  "tuBieuThaiDo": {
+    "trân trọng": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Thái độ quý mến, coi trọng và giữ gìn cẩn thận."
+    },
+    "xót xa": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Thái độ đau lòng, thương cảm trước một hoàn cảnh nào đó."
+    },
+    "mỉa mai": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Thái độ chế giễu, phê phán kín đáo qua lời nói hoặc hình ảnh."
+    },
+    "cảm phục": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Thái độ khâm phục, kính trọng trước tài năng hoặc phẩm chất."
+    },
+    "hoài nghi": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Thái độ không tin tưởng hoặc đặt câu hỏi về một điều gì đó."
+    },
+    "tiếc nuối": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Thái độ luyến tiếc vì một điều đã qua hoặc không thành."
+    }
+  },
+  "tuCo": {
+    "nhân hóa": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Biện pháp gán thuộc tính, hành động của con người cho vật."
+    },
+    "hoán dụ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Gọi tên sự vật này bằng tên sự vật khác có quan hệ gần gũi."
+    },
+    "nói giảm": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Dùng cách diễn đạt tế nhị để tránh gây cảm giác đau buồn."
+    },
+    "nói quá": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Phóng đại mức độ, tính chất để nhấn mạnh."
+    },
+    "điệp ngữ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Lặp lại một từ hoặc cụm từ để tạo nhấn mạnh cảm xúc."
+    },
+    "đảo ngữ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Thay đổi trật tự từ ngữ để tạo hiệu quả biểu đạt."
+    },
+    "câu hỏi tu từ": {
+      "vol": "V",
+      "sec": "5.2",
+      "mean": "Câu hỏi không cần trả lời, dùng để bộc lộ cảm xúc hoặc khẳng định."
+    }
+  }
+}

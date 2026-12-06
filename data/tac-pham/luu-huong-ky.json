@@ -1,0 +1,28 @@
+{
+  "id": "luu-huong-ky",
+  "title": "Lưu Hương Ký",
+  "author": "Hồ Xuân Hương",
+  "desc": "Tập thơ chữ Hán thể hiện tình cảm và tâm sự thầm kín của nữ sĩ.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ chữ Hán"
+  ],
+  "era": "TK 18-19",
+  "script": "Chữ Hán",
+  "content": "<h4>I. Nguồn gốc và tình trạng văn bản</h4><p><i>Lưu Hương Ký</i> là tập thơ Hán – Nôm được Trần Thanh Mại phát hiện và công bố nghiên cứu từ năm 1964. Tập thơ thường được mô tả gồm 24 bài chữ Hán và 28 bài chữ Nôm (tổng cộng 52 bài), nhưng số lượng văn bản đọc được, cách phiên âm và việc xác định tác giả từng bài còn được các nhà nghiên cứu thảo luận. Nhan đề và lời tựa gắn tập thơ với tên Xuân Hương, song tác quyền của toàn bộ tập thơ không nên trình bày như kết luận tuyệt đối.</p><h4>II. Nội dung</h4><p>Các bài thơ lưu lại tâm sự, giao du và cảm xúc của một người viết trong mạng lưới quan hệ văn nhân đương thời. Một số bài được diễn giải như thơ gửi gắm tình cảm với những người quen biết, trong đó có bài liên quan đến Nguyễn Du. Việc xác định danh tính người viết và đối tượng trữ tình cần dựa trên văn bản, lời tựa và nghiên cứu cụ thể; không nên biến các giả thuyết thành tiểu sử chắc chắn.</p><h4>III. Giá trị tư liệu và nghệ thuật</h4><p>Tập thơ có giá trị đối với nghiên cứu văn bản Hán – Nôm, lịch sử tiếp nhận Hồ Xuân Hương và đời sống văn chương cuối thế kỷ XVIII – đầu thế kỷ XIX. Sự khác biệt về giọng điệu và ngôn ngữ giữa một số bài trong tập với thơ Nôm truyền tụng là một trong những lý do khiến tác quyền tiếp tục được khảo luận.</p>",
+  "cam_xuc": [
+    "trào phúng",
+    "trữ tình"
+  ],
+  "tags": [
+    "trào phúng",
+    "tình yêu"
+  ],
+  "authorshipStatus": "disputed",
+  "attributionNote": "Tập thơ được phát hiện năm 1964; lời tựa và tư liệu gắn với tên Xuân Hương. Tuy nhiên, tác quyền toàn tập và một số bài cụ thể vẫn được nghiên cứu, tranh luận. Con số 24 bài Hán và 28 bài Nôm là cách thống kê thường được dẫn, không đồng nghĩa mọi văn bản đã có bản phiên âm thống nhất.",
+  "sourceReferences": [
+    "https://hannom.vass.gov.vn/tong-muc-luc/8-vai-y-kien-ve-viec-phien-am-luu-huong-ky-tbhnh-2011-506881",
+    "https://khoavanhoc-ngonngu.edu.vn/home/index.php?Itemid=153&catid=65%3Ahan-nom&id=4638&lang=en&option=com_content&view=article",
+    "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/KhoSachOnline.Com-ho-xuan-huong-tho-va-doi-pdf-3e2a55a6-c877-4f8f-bb26-456f9cc25cce.pdf#page=38"
+  ]
+}

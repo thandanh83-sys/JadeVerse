@@ -1,0 +1,155 @@
+/**
+ * ==========================================================
+ * NGỌC THANH - BASE CSS (css/base.css)
+ * Vị trí: css/base.css
+ * Version: 2.1.0 (Fix a11y focus-visible & button:active)
+ * ==========================================================
+ * CHỨC NĂNG:
+ * - Khai báo Font chữ cục bộ.
+ * - Reset CSS (Normalize).
+ * - Thiết lập nền tảng (Background, Scrollbar, Selection).
+ * - Hiệu ứng nước & sương (Canvas/Dewdrops) tinh tế.
+ * - Trợ năng (A11y).
+ * ==========================================================
+ */
+
+/* =====================================================================
+   1. KHAI BÁO FONT CHỮ CỤC BỘ
+   ===================================================================== */
+@font-face {
+    font-family: 'Alex Brush';
+    src: url('../assets/fonts/AlexBrush-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* =====================================================================
+   2. RESET CSS & THIẾT LẬP CƠ BẢN
+   ===================================================================== */
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    -webkit-tap-highlight-color: transparent; 
+}
+
+html { 
+    background-color: var(--bg-base); 
+    overscroll-behavior-y: none; 
+    scroll-behavior: smooth; 
+}
+
+body {
+    background-color: var(--bg-base);
+    /* Phủ lớp gradient xanh ngọc thanh để hòa quyện với ảnh nền */
+    background-image: linear-gradient(135deg, rgba(247, 252, 249, 0.85) 0%, rgba(220, 240, 230, 0.9) 100%), url('../assets/nen.jpg');
+    background-size: cover; 
+    background-position: center; 
+    background-attachment: fixed; 
+    background-repeat: no-repeat;
+    
+    color: var(--text-main); 
+    font-family: var(--font-body); 
+    line-height: 1.6;
+    min-height: 100vh; 
+    overflow-x: hidden; 
+    -webkit-font-smoothing: antialiased; 
+    text-rendering: optimizeLegibility;
+}
+
+/* Tùy chỉnh thanh cuộn (Scrollbar) - Màu Ngọc Thanh */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-hover); }
+
+/* Màu nền khi bôi đen văn bản - Xanh Mint nhạt */
+::selection { 
+    background: #a8e6cf; 
+    color: var(--text-main);      
+    text-shadow: none;
+}
+
+/* =====================================================================
+   3. HIỆU ỨNG NỀN: SÓNG NƯỚC & HẠT SƯƠNG NGỌC THANH
+   ===================================================================== */
+#water-canvas {
+    position: fixed !important; 
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    pointer-events: none; 
+    z-index: 1; 
+    display: block;
+}
+
+.dewdrop-container { 
+    position: fixed !important; 
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    pointer-events: none; 
+    z-index: 1; 
+    overflow: hidden; 
+}
+
+/* Hạt sương: Ánh ngọc bích, phát sáng nhẹ, tinh tế */
+.dewdrop {
+    position: absolute; 
+    border-radius: 50%;
+    will-change: transform, opacity; 
+    transform: translate3d(0, 0, 0); 
+    animation: floatUp linear infinite; 
+    
+    /* Đổi sang màu xanh ngọc bích thay vì trắng */
+    background: radial-gradient(circle at 30% 30%, rgba(168, 230, 207, 0.9), rgba(46, 139, 87, 0.2));
+    box-shadow: 0 0 8px 2px rgba(46, 139, 87, 0.4), inset 0 0 2px rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(1px);
+}
+
+@keyframes floatUp {
+    0% { transform: translate3d(0, 0, 0) scale(0.5); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translate3d(0, -110vh, 0) scale(1.2); opacity: 0; }
+}
+
+/* =====================================================================
+   4. TRỢ NĂNG (ACCESSIBILITY - A11Y)
+   ===================================================================== */
+.sr-only { 
+    position: absolute; width: 1px; height: 1px; 
+    padding: 0; margin: -1px; overflow: hidden; 
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; 
+}
+
+.skip-link { 
+    position: absolute; left: -9999px; top: .5rem; z-index: 10001; 
+    background: var(--accent); color: #fff; 
+    padding: .6rem 1rem; border-radius: 8px; 
+    font-family: var(--font-body); text-decoration: none; font-weight: 700; 
+}
+.skip-link:focus { left: .5rem; }
+
+/* [FIX] Bỏ border-radius: 4px để outline ôm theo hình dạng gốc
+   của element (nút pill, nút tròn, v.v.) thay vì ép thành hình chữ nhật. */
+:focus-visible { 
+    outline: 2px solid var(--accent); 
+    outline-offset: 3px; 
+}
+
+/* =====================================================================
+   5. HIỆU ỨNG TƯƠNG TÁC & GIẢM CHUYỂN ĐỘNG
+   ===================================================================== */
+/* [FIX] Bỏ transition !important để không phá transition riêng
+   của từng nút (hero buttons có transition 0.3s ease-silk riêng). */
+button:active, .btn:active, .filter-btn:active, .page-btn:active, .nav-btn:active {
+    transform: scale(0.95) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { 
+        animation-duration: 0.01ms !important; 
+        transition-duration: 0.01ms !important; 
+    }
+    .heritage-card, .accordion-item { opacity: 1 !important; transform: none !important; }
+    #jade-splash, .silk-transition-overlay, #water-canvas, .dewdrop-container { display: none !important; }
+}

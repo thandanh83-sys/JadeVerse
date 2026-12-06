@@ -1,0 +1,29 @@
+{
+  "id": "nho-dong",
+  "title": "Nhớ Đồng",
+  "author": "Tố Hữu",
+  "desc": "Tình cảm thủy chung, son sắt với quê hương và đồng đội.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ trữ tình"
+  ],
+  "era": "1939",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p><i>Nhớ đồng</i> được viết vào tháng 7 năm 1939, khi Tố Hữu bị giam tại nhà lao Thừa Phủ ở Huế; bài thơ thuộc phần <i>Xiềng xích</i> của tập <i>Từ ấy</i>. Tiếng hò và những âm thanh gợi nhớ đồng quê khơi dậy trong người tù nỗi nhớ cuộc sống tự do và đồng bào.</p><h4>II. Giá trị nội dung</h4><p>Bài thơ diễn tả nỗi nhớ da diết của người chiến sĩ đối với quê hương, ruộng đồng, người lao động và những ngày tháng được hoạt động cách mạng. Nỗi nhớ không chỉ hướng về cảnh vật mà còn hướng tới cộng đồng và khát vọng trở lại với cuộc đấu tranh. Tác phẩm cho thấy tình yêu cuộc sống tự do, tình cảm gắn bó với nhân dân và lý tưởng của người thanh niên cách mạng.</p><h4>III. Giá trị nghệ thuật</h4><p>Bài thơ sử dụng thể thơ bảy chữ, nhịp điệu linh hoạt; điệp từ và điệp cấu trúc tạo dòng cảm xúc dồn dập. Hình ảnh đồng quê, tiếng hò và những sinh hoạt lao động được gợi lại bằng ngôn ngữ gần gũi, giàu sức gợi. Giọng thơ da diết, khắc khoải, chuyển qua lại giữa hồi tưởng và thực tại nhà tù.</p>",
+  "cam_xuc": [
+    "hoài niệm",
+    "da diết",
+    "khắc khoải"
+  ],
+  "tags": [
+    "quê hương",
+    "nông thôn",
+    "người lao động",
+    "cách mạng",
+    "tự do"
+  ],
+  "sourceReferences": [
+    "https://sachgiaokhoa112.com/storage/images/sach_giao_khoa/lop_11/lop_11_nha_xuat_ban_giao_duc/ngu_van_11_tap_2_nang_cao.pdf#page=90",
+    "https://thcsnguyenthuonghien.olm.vn/index.php/chu-de/nho-dong-phan-1-3686009813"
+  ]
+}

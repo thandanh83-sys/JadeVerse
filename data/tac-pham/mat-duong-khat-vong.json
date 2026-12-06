@@ -1,0 +1,27 @@
+{
+  "id": "mat-duong-khat-vong",
+  "title": "Mặt Đường Khát Vọng",
+  "author": "Nguyễn Khoa Điềm",
+  "content": "<h4>I. Thông tin chung</h4><ul><li><b>Thể loại:</b> Trường ca.</li><li><b>Chủ đề:</b> Sự thức tỉnh của tuổi trẻ trước vận mệnh đất nước.</li></ul><h4>II. Phân tích</h4><p>Bản trường ca ca ngợi vẻ đẹp của đất nước, con người Việt Nam. Thể hiện sự kết hợp hài hòa giữa cái chung (đất nước) và cái riêng (cá nhân).</p><h4>III. Giá trị</h4><p><b>Nội dung:</b> Khơi dậy lòng yêu nước, tinh thần trách nhiệm của thế hệ trẻ.</p><p><b>Nghệ thuật:</b> Giọng điệu trữ tình, giàu chất suy tư triết lý.</p>",
+  "cam_xuc": [
+    "triết lý",
+    "nhiệt huyết",
+    "trữ tình"
+  ],
+  "tags": [
+    "tuổi trẻ",
+    "lịch sử",
+    "cách mạng"
+  ],
+  "desc": "Trường ca suy tư về đất nước, nhân dân và trách nhiệm của tuổi trẻ trước vận mệnh dân tộc.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Trường ca"
+  ],
+  "script": "Quốc ngữ",
+  "era": "1971",
+  "sourceReferences": [
+    "https://www.vietnamplus.vn/doc-truong-ca-mat-duong-khat-vong-cua-nha-tho-nguyen-khoa-diem/690328.vnp"
+  ],
+  "publicationDate": "1974-01"
+}

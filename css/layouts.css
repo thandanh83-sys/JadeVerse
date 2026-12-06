@@ -1,0 +1,505 @@
+/**
+ * ==========================================================
+ * NGỌC THANH - LAYOUTS CSS (css/layouts.css)
+ * Vị trí: css/layouts.css
+ * Version: 3.1.0 (Splash Interaction Fix)
+ * ==========================================================
+ * CHỨC NĂNG:
+ * - Khung xương: Splash, Silk Transition, Navbar, Container.
+ * - Settings Dialog (Đã tối ưu giao diện tinh tế).
+ * - Custom Modal & Update Banner.
+ * ==========================================================
+ */
+
+/* =====================================================================
+   1. MÀN HÌNH CHỜ: BOOT EXPERIENCE
+   ===================================================================== */
+#jade-splash { 
+    position: fixed; inset: 0; z-index: 999999; 
+    pointer-events: auto; /* [FIX] Đổi thành auto để bắt sự kiện chạm (tua nhanh) */
+    overflow: hidden; background: var(--bg-base); 
+    display: flex; justify-content: center; align-items: center; flex-direction: column;
+}
+.silk-layer { 
+    position: absolute; width: 40vw; height: 150vh; 
+    border-radius: 50% 50% 50% 50% / 20% 20% 20% 20%; 
+    will-change: transform, opacity; transform-origin: center center; filter: blur(20px); 
+}
+.silk-layer-1 { 
+    background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.9) 20%, #8bb8a8 50%, rgba(255,255,255,0.9) 80%, rgba(255,255,255,0) 100%); 
+    transform: rotate(-30deg) translateX(-20vw); animation: silkRibbon1 16s ease-in-out infinite alternate; opacity: 0.9; 
+}
+.silk-layer-2 { 
+    background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(220,235,230,0.8) 30%, #739e8f 50%, rgba(220,235,230,0.8) 70%, rgba(255,255,255,0) 100%); 
+    transform: rotate(45deg) translateX(20vw); animation: silkRibbon2 20s ease-in-out infinite alternate-reverse; opacity: 0.7; 
+}
+.silk-layer-3 { 
+    background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(212,196,168,0.6) 40%, rgba(255,255,255,0.9) 50%, rgba(212,196,168,0.6) 60%, rgba(255,255,255,0) 100%); 
+    transform: rotate(10deg) scale(1.2); animation: silkRibbon3 24s ease-in-out infinite alternate; opacity: 0.6; filter: blur(30px); 
+}
+
+@keyframes silkRibbon1 { 0% { transform: rotate(-30deg) translateX(-20vw) translateY(-10vh) scaleY(1); } 100% { transform: rotate(-25deg) translateX(-10vw) translateY(10vh) scaleY(1.1); } }
+@keyframes silkRibbon2 { 0% { transform: rotate(45deg) translateX(20vw) translateY(10vh) scaleY(1.1); } 100% { transform: rotate(50deg) translateX(10vw) translateY(-10vh) scaleY(1); } }
+@keyframes silkRibbon3 { 0% { transform: rotate(10deg) scale(1.2) translateY(-5vh); opacity: 0.4; } 100% { transform: rotate(15deg) scale(1.4) translateY(5vh); opacity: 0.8; } }
+
+.boot-content { 
+    position: relative; z-index: 10; text-align: center; 
+    opacity: 0; transform: translateY(15px); animation: bootFadeIn 1.5s var(--ease-silk) forwards; animation-delay: 1s; 
+}
+.boot-brand { font-family: var(--font-body); font-size: 2rem; letter-spacing: 8px; color: var(--text-main); font-weight: 700; margin-bottom: 5px; }
+.boot-subtitle { font-family: var(--font-body); font-size: 0.8rem; letter-spacing: 4px; color: var(--accent-text); text-transform: uppercase; margin-bottom: 40px; }
+.boot-status { font-family: var(--font-body); font-size: 1rem; color: var(--text-muted); font-style: italic; margin-bottom: 20px; height: 24px; }
+.boot-quote { max-width: 400px; padding: 0 20px; font-family: var(--font-body); font-size: 1.1rem; color: var(--text-main); line-height: 1.6; opacity: 0; transition: opacity 1.5s ease; }
+.boot-quote.show { opacity: 1; }
+@keyframes bootFadeIn { to { opacity: 1; transform: translateY(0); } }
+
+#jade-splash.leaving .silk-layer-1 { animation: ribbonOut1 1.5s var(--ease-silk-sharp) forwards; }
+#jade-splash.leaving .silk-layer-2 { animation: ribbonOut2 1.5s var(--ease-silk-sharp) forwards; animation-delay: 0.1s; }
+#jade-splash.leaving .silk-layer-3 { animation: ribbonOut3 1.5s var(--ease-silk-sharp) forwards; animation-delay: 0.2s; }
+#jade-splash.leaving .boot-content { animation: bootFadeOut 0.4s var(--ease-silk) forwards; }
+
+@keyframes ribbonOut1 { 0% { transform: rotate(-30deg) translateX(-20vw) scaleY(1); opacity: 1; } 100% { transform: rotate(-45deg) translateX(-150vw) scaleY(1.5); opacity: 0; } }
+@keyframes ribbonOut2 { 0% { transform: rotate(45deg) translateX(20vw) scaleY(1); opacity: 1; } 100% { transform: rotate(60deg) translateX(150vw) scaleY(1.5); opacity: 0; } }
+@keyframes ribbonOut3 { 0% { transform: rotate(10deg) scale(1.2); opacity: 0.8; } 100% { transform: rotate(20deg) scale(2) translateY(-50vh); opacity: 0; } }
+@keyframes bootFadeOut { 0% { opacity: 1; transform: translateY(0); filter: blur(0); } 100% { opacity: 0; transform: translateY(-10px); filter: blur(4px); } }
+
+/* =====================================================================
+   2. HIỆU ỨNG CHUYỂN CẢNH: DẢI LỤA THANH NGỌC
+   ===================================================================== */
+.silk-transition-overlay { 
+    position: fixed; inset: 0; z-index: 999998; pointer-events: none; overflow: hidden; 
+    will-change: transform, opacity; transform: translateZ(0); backface-visibility: hidden; 
+    opacity: 0; visibility: hidden; 
+}
+.silk-transition-overlay.active { visibility: visible; }
+.silk-sweep { 
+    position: absolute; top: -50%; left: -100%; width: 150%; height: 200%; 
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0) 0%, rgba(220, 235, 230, 0.6) 30%, rgba(139, 184, 168, 0.8) 50%, rgba(255, 255, 255, 0.7) 70%, rgba(255, 255, 255, 0) 100%); 
+    transform: skewX(-15deg) translateZ(0); will-change: transform; 
+}
+.silk-glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.8) 0%, transparent 60%); mix-blend-mode: overlay; will-change: opacity; transform: translateZ(0); }
+.silk-transition-overlay.entering { animation: silkOverlayFadeInOut 1s ease-in-out forwards; }
+.silk-transition-overlay.entering .silk-sweep { animation: silkSweepIn 1s var(--ease-silk-sharp) forwards; }
+@keyframes silkSweepIn { 0% { transform: translateX(0) skewX(-15deg) translateZ(0); } 100% { transform: translateX(200%) skewX(-15deg) translateZ(0); } }
+@keyframes silkOverlayFadeInOut { 0% { opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* =====================================================================
+   3. NAVBAR & CONTAINER CHÍNH
+   ===================================================================== */
+/* Sửa khối .container (Dòng ~80) */
+.container { 
+    position: relative; z-index: 10; max-width: 1100px; margin: 0 auto; 
+    /* Tăng từ 110px lên 140px */
+    padding: calc(140px + env(safe-area-inset-top)) 20px 40px 20px; 
+}
+
+.navbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 24px; background: var(--card-bg); border: 1px solid var(--border-color); 
+    border-radius: var(--radius-pill); box-shadow: var(--shadow);
+    position: fixed; top: calc(15px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    width: calc(100% - 32px); max-width: 1050px; z-index: 999; 
+}
+
+.nav-brand { 
+    font-family: var(--font-body) !important; 
+    font-size: 1.6rem; 
+    font-weight: 700; 
+    letter-spacing: 5px; 
+    text-transform: uppercase; 
+    line-height: 1; 
+    cursor: pointer; 
+    color: var(--accent-text); /* Đổi sang màu ngọc đậm */
+    margin-right: auto; 
+    text-shadow: 0 2px 4px rgba(46, 139, 87, 0.1);
+}
+.nav-links { display: flex; align-items: center; gap: 24px; }
+.nav-actions { display: flex; align-items: center; gap: 8px; margin-left: 15px; }
+
+.nav-icon-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; border-radius: 50%; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+.nav-icon-btn:hover { color: var(--accent); background: rgba(139, 184, 168, 0.1); }
+
+.mobile-menu-btn { display: none; background: transparent; border: none; color: var(--text-main); cursor: pointer; padding: 4px; }
+.mobile-menu-btn svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* =====================================================================
+   4. SETTINGS DIALOG & CUSTOM MODAL (TINH TẾ HÓA)
+   ===================================================================== */
+dialog { 
+    border: none; padding: 0; background: transparent; outline: none; 
+    position: fixed; inset: 0; width: 100vw; height: 100vh; 
+    max-width: 100vw; max-height: 100vh; 
+    display: flex; justify-content: center; align-items: center; 
+    z-index: 99999; 
+}
+dialog:not([open]) { display: none; }
+dialog::backdrop { 
+    background-color: rgba(253, 251, 247, 0.85); 
+    backdrop-filter: blur(8px); 
+    -webkit-backdrop-filter: blur(8px); 
+}
+
+/* --- Settings Modal (Giao diện mới) ---
+   [FIX] Thêm flex-direction: column + align-items: stretch
+   để các con (h2, div) xếp DỌC và chiếm toàn bộ chiều ngang.
+   justify-content: flex-start để nội dung bắt đầu từ trên cùng. */
+#settings-modal { 
+    position: relative; width: 90vw; max-width: 480px; max-height: 90vh; 
+    overflow-y: auto; background: rgba(255, 255, 255, 0.98); 
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color); 
+    border-radius: 24px; 
+    box-shadow: 0 25px 60px rgba(26, 82, 50, 0.15), 0 0 0 1px rgba(46, 139, 87, 0.1); 
+    padding: 35px 30px; 
+    scrollbar-width: thin; 
+    animation: dialogFadeIn 0.3s ease forwards; 
+    /* [FIX BUG] */
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+}
+
+/* [FIX BUG] Thêm position: absolute, border: none, border-radius: 50%,
+   cursor: pointer, z-index để nút × nằm đúng góc phải trên và bấm được. */
+#btn-close-settings {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    background: rgba(0,0,0,0.03);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    line-height: 1;
+}
+#btn-close-settings:hover {
+    background: rgba(46, 139, 87, 0.1);
+    color: var(--accent-text);
+    transform: rotate(90deg);
+}
+
+/* Tiêu đề "Cài đặt" */
+#settings-modal h2 {
+    font-size: 2.8rem;
+    color: var(--accent-text);
+    text-shadow: 0 2px 10px rgba(46, 139, 87, 0.15);
+    margin-bottom: 25px;
+}
+
+/* Tiêu đề nhóm (DỮ LIỆU & LƯU TRỮ / MẠNG LƯỚI) */
+#settings-modal > div > p:first-child {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--accent-text);
+    border-bottom: 1px solid rgba(46, 139, 87, 0.18);
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+    display: block;
+}
+
+/* Khối Tủ Sách Offline
+   [FIX BUG] Đổi selector từ div:nth-child(2) (không khớp gì)
+   sang div > div:nth-child(2) (khớp div Tủ Sách trong wrapper). */
+#settings-modal > div > div:nth-child(2) {
+    background: #fcfdfc;
+    border: 1px solid rgba(46, 139, 87, 0.15);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: inset 0 2px 10px rgba(46, 139, 87, 0.02);
+    transition: all 0.3s ease;
+}
+#settings-modal > div > div:nth-child(2):hover {
+    box-shadow: 0 8px 25px rgba(46, 139, 87, 0.06);
+    border-color: rgba(46, 139, 87, 0.3);
+}
+
+/* Sửa lỗi chữ "Tủ Sách Offline" bị chìm */
+#settings-modal span[style*="font-weight: 700"] {
+    color: var(--text-main) !important;
+    font-size: 1.05rem !important;
+    letter-spacing: 0.5px;
+}
+
+/* Dung lượng */
+#settings-storage-text {
+    background: rgba(46, 139, 87, 0.08);
+    padding: 4px 10px;
+    border-radius: 20px;
+    color: var(--accent-text) !important;
+    font-weight: 600;
+    font-size: 0.75rem !important;
+    border: 1px solid rgba(46, 139, 87, 0.15);
+}
+
+/* Nút Tải Toàn Bộ */
+#offline-btn-start {
+    background: var(--accent-text) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 12px rgba(26, 82, 50, 0.2) !important;
+    transition: all 0.3s ease !important;
+}
+#offline-btn-start:hover {
+    background: var(--accent-hover) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(26, 82, 50, 0.3) !important;
+}
+
+/* Thanh tiến trình */
+.offline-progress-section {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid rgba(46, 139, 87, 0.14);
+    border-radius: 12px;
+    background: rgba(46, 139, 87, 0.035);
+}
+.offline-progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+#offline-progress-percent {
+    flex: 0 0 auto;
+    color: var(--accent-text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.offline-progress-track {
+    width: 100%;
+    height: 6px;
+    margin: 10px 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(46, 139, 87, 0.12);
+}
+#offline-progress-bar {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-gold)) !important;
+    border-radius: 999px;
+    box-shadow: 0 0 8px rgba(46, 139, 87, 0.25);
+    transition: width 0.2s ease;
+}
+#offline-btn-cancel {
+    padding: 6px 10px;
+    color: var(--color-error, #9b3b32);
+    font-size: 0.8rem;
+}
+
+/* Khối Mạng Lưới Tri Thức — bốn hàng đồng nhất, nhãn trái và trạng thái phải */
+.network-section {
+    background: #fcfdfc;
+    border: 1px solid rgba(46, 139, 87, 0.18);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: inset 0 2px 10px rgba(46, 139, 87, 0.02);
+}
+.network-nodes {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+}
+.network-node-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    justify-content: initial !important;
+    column-gap: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 50px;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    border: 1px solid rgba(46, 139, 87, 0.14) !important;
+    border-radius: 11px !important;
+    background: rgba(139, 184, 168, 0.11) !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.network-node-row:hover,
+.network-node-row:focus-within {
+    background: rgba(139, 184, 168, 0.18) !important;
+    border-color: rgba(46, 139, 87, 0.24) !important;
+}
+.network-node-label {
+    display: block;
+    justify-self: start;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--text-main) !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    line-height: 1.35;
+    text-align: left !important;
+}
+.network-node-label::before,
+.network-node-label::after {
+    content: none !important;
+    display: none !important;
+}
+.network-node-status {
+    display: inline-flex !important;
+    justify-self: end;
+    align-items: center;
+    margin: 0 0 0 auto !important;
+    padding: 4px 12px !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+    text-align: right !important;
+    white-space: nowrap;
+}
+.network-node-status.online {
+    background: rgba(139, 184, 168, 0.22) !important;
+    color: var(--accent-text) !important;
+    border-color: rgba(46, 139, 87, 0.20) !important;
+}
+.network-node-status.offline {
+    background: rgba(163, 107, 107, 0.08) !important;
+    color: #8a5555 !important;
+    border-color: rgba(163, 107, 107, 0.20) !important;
+}
+.network-loading {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* Nút Xóa Dữ Liệu Offline */
+.offline-text-btn {
+    background: rgba(192, 57, 43, 0.04) !important;
+    border: 1px solid rgba(192, 57, 43, 0.2) !important;
+    color: #c0392b !important;
+    border-radius: 10px !important;
+    padding: 12px 24px !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+    width: 100%;
+    max-width: 250px;
+    display: flex;
+    justify-content: center;
+    margin: 10px auto 0 auto;
+}
+.offline-text-btn:hover {
+    background: #c0392b !important;
+    color: #fff !important;
+    box-shadow: 0 6px 15px rgba(192, 57, 43, 0.25) !important;
+    border-color: #c0392b !important;
+}
+
+/* --- Custom Alert/Confirm Modal ---
+   [FIX] Thêm flex-direction: column + align-items: stretch
+   để h3, p, div (chứa 2 nút) xếp DỌC và full width.
+   justify-content: center để nội dung ngắn vẫn nằm giữa modal. */
+#custom-modal {
+    background: #ffffff; 
+    border: 1px solid var(--border-color);
+    border-radius: 16px; 
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    width: 90%; 
+    max-width: 380px; 
+    padding: 24px; 
+    text-align: center;
+    animation: dialogFadeIn 0.3s ease forwards;
+    /* [FIX BUG] */
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+}
+
+#custom-modal-title { font-family: var(--font-calligraphy); font-size: 2rem; color: var(--accent-text); margin: 0 0 15px; }
+#custom-modal-message { font-family: var(--font-body); font-size: 1rem; color: var(--text-main); line-height: 1.6; margin-bottom: 25px; }
+#custom-modal-cancel {
+    flex: 1; padding: 10px; border: 1px solid var(--border-color); background: transparent;
+    border-radius: var(--radius-pill); font-family: var(--font-body); font-size: 0.9rem;
+    color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+}
+#custom-modal-cancel:hover { background: rgba(0,0,0,0.05); }
+#custom-modal-confirm {
+    flex: 1; padding: 10px; border: none; background: var(--accent-text); color: #fff;
+    border-radius: var(--radius-pill); font-family: var(--font-body); font-size: 0.9rem;
+    cursor: pointer; transition: all 0.2s;
+}
+#custom-modal-confirm:hover { background: var(--accent-hover); }
+
+@keyframes dialogFadeIn { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* =====================================================================
+   5. UPDATE BANNER
+   ===================================================================== */
+#update-banner {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(120px);
+    background: linear-gradient(135deg, #1a3a2a, #0f2a1f); color: #d4c4a8; 
+    padding: 12px 20px; border-radius: var(--radius-pill);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4); border: 1px solid rgba(139,184,168,0.3); 
+    font-family: var(--font-body); font-size: 14px; z-index: 999999;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    transition: transform 0.4s cubic-bezier(.2,.8,.2,1), opacity 0.4s;
+    opacity: 0; pointer-events: none; width: max-content; max-width: 92vw;
+}
+#update-banner.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+#update-banner span { white-space: nowrap; font-weight: 700; }
+#update-btn {
+    background: #8bb8a8; color: #0a1a12; border: none; padding: 8px 16px;
+    border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 13px;
+    font-family: var(--font-body); white-space: nowrap; transition: all 0.3s;
+}
+#update-btn:hover { background: #a3d0c0 !important; transform: scale(1.05); }
+#dismiss-btn {
+    background: transparent; color: #8bb8a8; border: none; padding: 0; cursor: pointer;
+    font-size: 24px; line-height: 1; display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s;
+}
+#dismiss-btn:hover { color: #fff; transform: rotate(90deg); }
+
+/* =====================================================================
+   6. RESPONSIVE (MOBILE)
+   ===================================================================== */
+/* Và ở phần @media (max-width: 850px) phía cuối file */
+@media (max-width: 850px) {
+    /* Tăng từ 95px lên 125px */
+    .container { padding: calc(125px + env(safe-area-inset-top)) 16px 40px 16px; }
+    /* ... các code khác giữ nguyên ... */
+    .navbar { padding: 10px 16px; top: calc(10px + env(safe-area-inset-top)); border-radius: var(--radius-pill); }
+    .nav-brand { font-size: 1.3rem; letter-spacing: 3px; }
+    .mobile-menu-btn { display: block; }
+    
+    .nav-links { display: flex; position: absolute; top: calc(100% + 10px); right: 0; width: 240px; background: var(--bg-base); flex-direction: column; align-items: stretch; padding: 10px; gap: 5px; border-radius: var(--radius-card); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 999; opacity: 0; transform: translateY(-10px); pointer-events: none; transition: 0.2s; }
+    .nav-links.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .nav-btn { padding: 10px 12px; border-radius: 8px; width: 100%; text-align: left; }
+    .nav-btn:hover, .nav-btn.active { background: rgba(139, 184, 168, 0.1); }
+    .nav-icon { display: block; }
+    .nav-btn::after { display: none; }
+
+    #update-banner { padding: 10px 16px; gap: 10px; font-size: 13px; }
+    #update-btn { padding: 6px 12px; font-size: 12px; }
+    #dismiss-btn { font-size: 20px; }
+
+}

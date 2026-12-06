@@ -1,0 +1,397 @@
+{
+  "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
+  "nodeId": "node-tinh-hoa",
+  "label": "Máy Con — Tinh Hoa",
+  "description": "Chuyên trách 94 bản ghi tác phẩm văn học. Index là danh sách tra cứu nhẹ; nội dung chi tiết được lưu theo ID và chỉ thêm dữ kiện có nguồn đối chiếu.",
+  "parent": "mother-00",
+  "version": "1.0.1",
+  "schemaVersion": 1,
+  "createdAt": "2026-11-21T00:00:00Z",
+  "lastUpdate": "2026-12-05",
+  "endpoint": "../data-tac-pham.json",
+  "endpointType": "json-array",
+  "encoding": "utf-8",
+  "capabilities": [
+    "works-index",
+    "related-works",
+    "search",
+    "route",
+    "deep-navigation",
+    "by-genre",
+    "by-era",
+    "by-author"
+  ],
+  "recordCount": 94,
+  "recordSchema": {
+    "fields": [
+      "id",
+      "title",
+      "author",
+      "desc",
+      "loai_hinh",
+      "the_loai",
+      "era",
+      "script",
+      "cam_xuc",
+      "tags",
+      "traditionalAttribution",
+      "recordType",
+      "parentWorkId",
+      "aliases",
+      "sourceReferences",
+      "publicationDate",
+      "authorshipStatus",
+      "attributionNote"
+    ],
+    "required": [
+      "id",
+      "title",
+      "author",
+      "desc",
+      "loai_hinh",
+      "the_loai"
+    ],
+    "idPattern": "^[a-z0-9-]+$"
+  },
+  "detailEndpoint": {
+    "basePath": "../tac-pham/",
+    "urlTemplate": "../tac-pham/{id}.json",
+    "contentField": "content",
+    "fallbackContent": "Nội dung đang được Văn Đạo hiệu đính."
+  },
+  "samples": [
+    {
+      "id": "truyen-kieu",
+      "title": "Truyện Kiều",
+      "author": "Nguyễn Du",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Truyện thơ Nôm",
+        "Lục bát"
+      ],
+      "era": "TK 19"
+    },
+    {
+      "id": "chi-pheo",
+      "title": "Chí Phèo",
+      "author": "Nam Cao",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "era": "1941"
+    },
+    {
+      "id": "tay-tien",
+      "title": "Tây Tiến",
+      "author": "Quang Dũng",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ tự do"
+      ],
+      "era": "1948"
+    }
+  ],
+  "loaiHinhGroups": [
+    {
+      "loaiHinh": "kich-san-khau",
+      "count": 2,
+      "label": "Kịch & Sân khấu"
+    },
+    {
+      "loaiHinh": "ky-khao-cuu",
+      "count": 5,
+      "label": "Ký & Khảo cứu"
+    },
+    {
+      "loaiHinh": "mo-rong",
+      "count": 1,
+      "label": "Sáng tạo Mở rộng"
+    },
+    {
+      "loaiHinh": "thi-ca",
+      "count": 31,
+      "label": "Thi ca"
+    },
+    {
+      "loaiHinh": "van-chinh-luan",
+      "count": 3,
+      "label": "Văn chính luận"
+    },
+    {
+      "loaiHinh": "van-hoc-dan-gian",
+      "count": 20,
+      "label": "Văn học Dân gian"
+    },
+    {
+      "loaiHinh": "van-hoc-tre-em",
+      "count": 4,
+      "label": "Thiếu nhi & Đồng thoại"
+    },
+    {
+      "loaiHinh": "van-xuoi",
+      "count": 28,
+      "label": "Văn xuôi"
+    }
+  ],
+  "eraGroups": [
+    {
+      "era": "1010",
+      "count": 1
+    },
+    {
+      "era": "1862",
+      "count": 1
+    },
+    {
+      "era": "1866",
+      "count": 1
+    },
+    {
+      "era": "1869",
+      "count": 1
+    },
+    {
+      "era": "1930",
+      "count": 2
+    },
+    {
+      "era": "1932-1945",
+      "count": 1
+    },
+    {
+      "era": "1934",
+      "count": 1
+    },
+    {
+      "era": "1936",
+      "count": 1
+    },
+    {
+      "era": "1937–1939",
+      "count": 1
+    },
+    {
+      "era": "1938",
+      "count": 5
+    },
+    {
+      "era": "1939",
+      "count": 1
+    },
+    {
+      "era": "1940",
+      "count": 1
+    },
+    {
+      "era": "1940-1950",
+      "count": 2
+    },
+    {
+      "era": "1941",
+      "count": 4
+    },
+    {
+      "era": "1942-1943",
+      "count": 1
+    },
+    {
+      "era": "1943",
+      "count": 2
+    },
+    {
+      "era": "1948",
+      "count": 3
+    },
+    {
+      "era": "1952",
+      "count": 1
+    },
+    {
+      "era": "1954 (viết lại; in trong tập Con chó xấu xí năm 1962)",
+      "count": 1
+    },
+    {
+      "era": "1960",
+      "count": 2
+    },
+    {
+      "era": "1960-1990",
+      "count": 1
+    },
+    {
+      "era": "1965",
+      "count": 1
+    },
+    {
+      "era": "1966",
+      "count": 1
+    },
+    {
+      "era": "1967",
+      "count": 1
+    },
+    {
+      "era": "1969",
+      "count": 1
+    },
+    {
+      "era": "1971",
+      "count": 3
+    },
+    {
+      "era": "1976",
+      "count": 1
+    },
+    {
+      "era": "1977",
+      "count": 1
+    },
+    {
+      "era": "1980",
+      "count": 2
+    },
+    {
+      "era": "1981",
+      "count": 1
+    },
+    {
+      "era": "1983",
+      "count": 1
+    },
+    {
+      "era": "1985",
+      "count": 1
+    },
+    {
+      "era": "1990",
+      "count": 1
+    },
+    {
+      "era": "Không rõ",
+      "count": 13
+    },
+    {
+      "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)",
+      "count": 2
+    },
+    {
+      "era": "Nhà Lê sơ",
+      "count": 2
+    },
+    {
+      "era": "Nhà Lý",
+      "count": 1
+    },
+    {
+      "era": "Nhà Minh",
+      "count": 2
+    },
+    {
+      "era": "Nhà Thanh",
+      "count": 1
+    },
+    {
+      "era": "Nhà Trần",
+      "count": 1
+    },
+    {
+      "era": "SỬ THI TRUYỀN MIỆNG Ê ĐÊ; NIÊN ĐẠI HÌNH THÀNH KHÔNG XÁC ĐỊNH",
+      "count": 1
+    },
+    {
+      "era": "Thời Hồng Bàng",
+      "count": 1
+    },
+    {
+      "era": "Thời Hùng Vương",
+      "count": 6
+    },
+    {
+      "era": "TK 16-17",
+      "count": 1
+    },
+    {
+      "era": "TK 18",
+      "count": 2
+    },
+    {
+      "era": "TK 18-19",
+      "count": 2
+    },
+    {
+      "era": "TK 19",
+      "count": 10
+    }
+  ],
+  "topGenres": [
+    {
+      "genre": "Truyện ngắn",
+      "count": 15
+    },
+    {
+      "genre": "Tiểu thuyết",
+      "count": 9
+    },
+    {
+      "genre": "Thơ tự do",
+      "count": 8
+    },
+    {
+      "genre": "Truyền thuyết",
+      "count": 8
+    },
+    {
+      "genre": "Thơ Đường luật",
+      "count": 6
+    },
+    {
+      "genre": "Cổ tích",
+      "count": 5
+    },
+    {
+      "genre": "Thất ngôn bát cú",
+      "count": 5
+    },
+    {
+      "genre": "Thơ Mới",
+      "count": 5
+    },
+    {
+      "genre": "Văn chính luận",
+      "count": 4
+    },
+    {
+      "genre": "Ngụ ngôn",
+      "count": 3
+    },
+    {
+      "genre": "Thơ chữ Hán",
+      "count": 3
+    },
+    {
+      "genre": "Thơ trữ tình",
+      "count": 3
+    }
+  ],
+  "cacheConfig": {
+    "ttl": 600000,
+    "staleWhileRevalidate": true,
+    "persist": true
+  },
+  "fallbackTo": "mother-00",
+  "fallbackStrategy": "local-app-data",
+  "health": {
+    "endpointCheck": "../data-tac-pham.json",
+    "expectedMinSize": 8000,
+    "checkDetailFiles": false
+  },
+  "metadata": {
+    "language": "vi",
+    "totalDetailFiles": 94,
+    "detailFilesDirectory": "../tac-pham/",
+    "avgContentSize": 4200,
+    "lastMaintenanceCheck": "2026-12-05",
+    "sourceCoverage": 10
+  }
+}

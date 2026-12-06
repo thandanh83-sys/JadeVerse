@@ -1,0 +1,31 @@
+{
+  "id": "tay-du-ky",
+  "title": "Tây Du Ký",
+  "author": "Ngô Thừa Ân",
+  "desc": "Hành trình thỉnh kinh của thầy trò Đường Tăng.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện chương hồi"
+  ],
+  "era": "Nhà Minh",
+  "script": "Chữ Hán",
+  "content": "<h4>I. Nguồn gốc và xuất xứ</h4><p><i>Tây Du Ký</i> là tiểu thuyết chương hồi Trung Quốc hình thành vào cuối thời Minh, bản lưu hành phổ biến gồm 100 hồi. Tác phẩm dựa trên hành trình lịch sử của nhà sư Huyền Trang sang Ấn Độ thỉnh kinh, nhưng câu chuyện đã được hư cấu hóa bằng nhiều lớp truyền thuyết, truyện kể dân gian và yếu tố tôn giáo. Tác phẩm thường được quy thuộc cho Ngô Thừa Ân; tuy nhiên, tác quyền vẫn có tranh luận trong nghiên cứu văn bản.</p><h4>II. Giá trị nội dung</h4><p>Truyện kể hành trình Đường Tăng cùng Tôn Ngộ Không, Trư Bát Giới và Sa Tăng vượt qua nhiều thử thách để thỉnh kinh. Các cuộc gặp gỡ yêu quái, thử thách và xung đột vừa tạo nên sức hấp dẫn phiêu lưu, vừa gợi suy ngẫm về lòng kiên trì, sự tu dưỡng, trách nhiệm và quan hệ giữa con người với cộng đồng. Tác phẩm kết hợp nhiều lớp tư tưởng Phật giáo, Đạo giáo và Nho giáo trong bối cảnh văn hóa Trung Hoa.</p><h4>III. Giá trị nghệ thuật</h4><p>Tiểu thuyết có kết cấu hành trình gồm nhiều chặng, mỗi chặng thường hình thành một thử thách tương đối độc lập. Trí tưởng tượng phong phú, nghệ thuật phóng đại, hài hước và xây dựng nhân vật có tính biểu tượng làm nên sức sống lâu dài của tác phẩm. Các nhân vật không chỉ có một nét tính cách đơn giản mà thường bộc lộ ưu điểm và khuyết điểm qua từng thử thách.</p>",
+  "cam_xuc": [
+    "trào phúng",
+    "nhiệt huyết"
+  ],
+  "tags": [
+    "trào phúng",
+    "gia đình",
+    "tôn giáo",
+    "thiên nhiên",
+    "lịch sử"
+  ],
+  "sourceReferences": [
+    "https://www.nlb.gov.sg/main/about-us/press-room-and-publications/media-releases/2025/-/media/1D48ACCB11944ACC92054DCA9916B377.ashx",
+    "https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf",
+    "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf#page=41"
+  ],
+  "authorshipStatus": "disputed",
+  "attributionNote": "Tác phẩm thường được quy thuộc cho Ngô Thừa Ân, nhưng chứng cứ văn bản học về tác giả chưa được xem là hoàn toàn dứt khoát. Nên trình bày Ngô Thừa Ân là tác giả theo truyền thống quy thuộc, đồng thời ghi nhận tranh luận học thuật."
+}

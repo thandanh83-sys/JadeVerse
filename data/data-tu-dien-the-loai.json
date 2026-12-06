@@ -1,0 +1,427 @@
+[
+  {
+    "id": "tho-luc-bat",
+    "name": "Thơ Lục Bát",
+    "name_en": "Luc Bat",
+    "parent": "thi-ca",
+    "classification": "the-tho-truyen-thong",
+    "description": "Thể thơ truyền thống Việt Nam gồm các cặp câu sáu và tám tiếng. Tiếng thứ sáu của câu lục hiệp vần với tiếng thứ sáu của câu bát; tiếng thứ tám của câu bát thường hiệp vần với tiếng thứ sáu của câu lục tiếp theo. Thanh điệu và nhịp điệu có quy luật nhưng vẫn linh hoạt theo ngữ cảnh.",
+    "related": [
+      "truyen-kieu",
+      "luc-van-tien",
+      "ca-dao-than-than"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "tho-duong-luat",
+    "name": "Thơ Đường Luật",
+    "name_en": "Regulated Verse",
+    "parent": "thi-ca",
+    "classification": "the-tho-truyen-thong",
+    "description": "Thể thơ có nguồn gốc từ Trung Hoa, quy định chặt chẽ về niêm, luật, vần, đối. Thường thấy ở dạng Thất ngôn tứ tuyệt hoặc bát cú. Cấu trúc nghiêm ngặt, ngôn từ hàm súc.",
+    "related": [
+      "banh-troi-nuoc",
+      "qua-deo-ngang",
+      "thu-dieu",
+      "ban-den-choi-nha",
+      "nam-quoc-son-ha"
+    ],
+    "relatedTheory": [
+      "quyen-iv"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": []
+  },
+  {
+    "id": "tho-tu-do",
+    "name": "Thơ Tự Do",
+    "name_en": "Free Verse",
+    "parent": "thi-ca",
+    "classification": "the-tho-hien-dai",
+    "description": "Thơ không bị ràng buộc bởi khuôn cố định về số tiếng, số dòng hay sơ đồ vần. Tác phẩm vẫn có thể tổ chức nhịp, vần và cấu trúc riêng để phục vụ mạch cảm xúc và tư tưởng.",
+    "related": [
+      "tay-tien",
+      "dat-nuoc",
+      "mua-xuan-nho-nho",
+      "sang-thu"
+    ],
+    "relatedTheory": [
+      "quyen-iv"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": []
+  },
+  {
+    "id": "tho-moi",
+    "name": "Thơ Mới",
+    "name_en": "New Poetry Movement",
+    "parent": "thi-ca",
+    "classification": "trao-luu-van-hoc",
+    "description": "Phong trào thơ ca Việt Nam giai đoạn 1932-1945, chịu ảnh hưởng của thơ phương Tây. Giải phóng cái tôi cá nhân, khát vọng sống mãnh liệt, ngôn từ tinh tế và giàu hình ảnh.",
+    "related": [
+      "voi-vang",
+      "nho-rung",
+      "day-thon-vi-da",
+      "song"
+    ],
+    "relatedTheory": [
+      "quyen-ix"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": []
+  },
+  {
+    "id": "truyen-tho-nom",
+    "name": "Truyện Thơ Nôm",
+    "name_en": "Nom Narrative Poem",
+    "parent": "thi-ca",
+    "classification": "the-loai-dac-thu",
+    "description": "Truyện kể dài bằng thơ, thường dùng thể lục bát hoặc song thất lục bát. Đặc sản của văn học trung đại Việt Nam, phản ánh số phận con người và xã hội phong kiến.",
+    "related": [
+      "truyen-kieu",
+      "luc-van-tien"
+    ],
+    "relatedTheory": [
+      "quyen-iv"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": []
+  },
+  {
+    "id": "ngam-khuc",
+    "name": "Ngâm Khúc",
+    "name_en": "Lament",
+    "parent": "thi-ca",
+    "classification": "the-loai-tru-tinh",
+    "description": "Thể thơ trữ tình dài, thường dùng để bộc lộ những nỗi niềm bi tráng, sầu muộn hoặc oán trách. Âm điệu thường da diết, buồn thương.",
+    "related": [
+      "chinh-phu-ngam-khuc",
+      "cung-oan-ngam-khuc"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "truyen-ngan",
+    "name": "Truyện ngắn",
+    "name_en": "Short Story",
+    "parent": "van-xuoi",
+    "classification": "the-loai",
+    "description": "Tác phẩm tự sự cỡ nhỏ, thường tập trung vào một sự kiện hoặc một vài nhân vật trong khoảng thời gian ngắn. Cốt truyện thường có nút thắt và mở ra những chiêm nghiệm sâu sắc.",
+    "related": [
+      "lao-hac",
+      "chi-pheo",
+      "vo-nhat",
+      "chiec-luoc-nga",
+      "ben-que"
+    ],
+    "relatedTheory": [
+      "quyen-iv"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": []
+  },
+  {
+    "id": "tieu-thuyet",
+    "name": "Tiểu thuyết",
+    "name_en": "Novel",
+    "parent": "van-xuoi",
+    "classification": "the-loai",
+    "description": "Tác phẩm tự sự cỡ lớn, phản ánh bức tranh xã hội rộng lớn với nhiều tuyến nhân vật và sự kiện đan xen. Có khả năng bao quát hiện thực và đi sâu vào thế giới nội tâm.",
+    "related": [
+      "so-do",
+      "tat-den",
+      "toi-ac-va-hinh-phat",
+      "chien-tranh-va-hoa-binh"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "truyen-chuong-hoi",
+    "name": "Truyện Chương Hồi",
+    "name_en": "Chapter Novel",
+    "parent": "van-xuoi",
+    "classification": "the-loai-co-dien",
+    "description": "Thể tiểu thuyết truyền thống của Trung Hoa, mỗi chương thường kết thúc bằng một tình tiết gây tò mò (hồi hộp). Phản ánh lịch sử và tranh đấu quyền lực.",
+    "related": [
+      "tam-quoc-dien-nghia",
+      "tay-du-ky",
+      "hong-lau"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "cao-hich",
+    "name": "Cáo - Hịch",
+    "name_en": "Proclamation",
+    "parent": "van-chinh-luan",
+    "classification": "the-loai-chinh-luan",
+    "description": "Thể văn chính luận thời cổ, dùng để tuyên bố, kêu gọi hoặc răn dạy. Ngôn từ hùng hồn, mang tính quốc gia và tinh thần dân tộc sâu sắc.",
+    "related": [
+      "binh-ngo-dai-cao",
+      "hich-tuong-si"
+    ],
+    "relatedTheory": [
+      "quyen-iv"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": []
+  },
+  {
+    "id": "but-ky",
+    "name": "Bút Ký",
+    "name_en": "Literary Nonfiction",
+    "parent": "ky-khao-cuu",
+    "classification": "the-loai-ky",
+    "description": "Thể ký ghi chép những sự việc, con người có thật nhưng giàu chất trữ tình. Thể hiện cái tôi cá nhân tinh tế và những rung cảm sâu sắc trước vẻ đẹp của cuộc sống.",
+    "related": [
+      "ai-da-dat-ten-cho-dong-song",
+      "nguoi-lai-do-song-da"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "hoi-ky",
+    "name": "Hồi Ký",
+    "name_en": "Memoir",
+    "parent": "ky-khao-cuu",
+    "classification": "the-loai-ky",
+    "description": "Tác phẩm tự sự ghi lại những sự kiện có thật trong quá khứ của chính tác giả. Mang tính xác thực cao, thường chứa đựng những chiêm nghiệm nhân sinh.",
+    "related": [
+      "nhung-ngay-tho-au"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "truyen-thuyet",
+    "name": "Truyền Thuyết",
+    "name_en": "Legend",
+    "parent": "van-hoc-dan-gian",
+    "classification": "the-loai-dan-gian",
+    "description": "Truyện dân gian kể về các sự kiện, nhân vật lịch sử có yếu tố thần kỳ. Thể hiện lòng tự hào dân tộc và quan niệm của nhân dân về lịch sử.",
+    "related": [
+      "thanh-giong",
+      "son-tinh-thuy-tinh",
+      "su-tich-dua-hau",
+      "con-rong-chau-tien"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "co-tich",
+    "name": "Cổ Tích",
+    "name_en": "Fairy Tale",
+    "parent": "van-hoc-dan-gian",
+    "classification": "the-loai-dan-gian",
+    "description": "Truyện dân gian phản ánh ước mơ về công lý, hạnh phúc của nhân dân. Thường có yếu tố thần kỳ, và cái thiện luôn chiến thắng cái ác.",
+    "related": [
+      "tam-cam",
+      "thach-sanh",
+      "cay-tre-tram-dot",
+      "truyen-cay-khe"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "ngu-ngon",
+    "name": "Ngụ Ngôn",
+    "name_en": "Fable",
+    "parent": "van-hoc-dan-gian",
+    "classification": "the-loai-dan-gian",
+    "description": "Câu chuyện ngắn mượn loài vật hoặc sự vật để gửi gắm bài học đạo lý, triết lý nhân sinh. Ngôn từ hàm súc, giàu tính giáo huấn.",
+    "related": [
+      "ech-ngoi-day-gieng",
+      "thay-boi-xem-voi"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "ca-dao-tuc-ngu",
+    "name": "Ca Dao - Tục Ngữ",
+    "name_en": "Folk Poetry & Proverbs",
+    "parent": "van-hoc-dan-gian",
+    "classification": "the-loai-dan-gian",
+    "description": "Thể loại trữ tình dân gian, thường viết theo thể lục bát. Diễn tả đời sống tâm tư, tình cảm và kho tàng kinh nghiệm sống của nhân dân lao động.",
+    "related": [
+      "ca-dao-than-than",
+      "ca-dao-tinh-yeu",
+      "tuc-ngu-ve-thien-nhien"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "bi-kich",
+    "name": "Bi Kịch",
+    "name_en": "Tragedy",
+    "parent": "kich-san-khau",
+    "classification": "the-loai-kich",
+    "description": "Thể loại kịch phản ánh những xung đột gay gắt, thường kết thúc bi thảm. Khơi gợi sự thanh lọc cảm xúc và những suy ngẫm sâu sắc về số phận con người.",
+    "related": [
+      "hamlet",
+      "vu-nhu-to"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "tho-sonnet",
+    "name": "Thơ Sonnet",
+    "name_en": "Sonnet",
+    "parent": "thi-ca",
+    "classification": "hinh-thuc-tho-quoc-te",
+    "description": "Một hình thức thơ có cấu trúc chặt chẽ, thường gồm 14 dòng, với quy tắc vần và nhịp tùy truyền thống (Ý, Anh). Thể hiện sự tinh tế trong tư duy và cảm xúc.",
+    "related": [],
+    "relatedAuthors": [
+      "tac-gia-william-shakespeare"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedTheory": []
+  },
+  {
+    "id": "tho-haiku",
+    "name": "Thơ Haiku",
+    "name_en": "Haiku",
+    "parent": "thi-ca",
+    "classification": "hinh-thuc-tho-quoc-te",
+    "description": "Thể thơ Nhật Bản cực ngắn, thường được mô tả theo nhịp 5–7–5 mora (on) trong quy phạm truyền thống. Mora không đồng nhất với âm tiết; bản dịch sang ngôn ngữ khác thường không giữ nguyên số mora.",
+    "related": [],
+    "relatedAuthors": [
+      "tac-gia-matsuo-basho"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedTheory": []
+  },
+  {
+    "id": "truyen-vua",
+    "name": "Truyện vừa",
+    "name_en": "Novella",
+    "parent": "van-xuoi",
+    "classification": "the-loai",
+    "description": "Hình thức tự sự có dung lượng ở khoảng giữa truyện ngắn và tiểu thuyết, thường tập trung vào một tuyến truyện chính với nhân vật và xung đột được phát triển sâu hơn truyện ngắn.",
+    "related": [
+      "ong-gia-va-bien-ca"
+    ],
+    "verificationStatus": "needs-source",
+    "verificationNote": "Định nghĩa hiện là phần giải thích khái quát của bộ dữ liệu; chưa có nguồn học thuật được gắn trực tiếp để kiểm chứng từng mệnh đề.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "chieu",
+    "name": "Chiếu",
+    "name_en": "Royal Edict",
+    "parent": "van-ban-chuc-nang",
+    "classification": "van-ban-chuc-nang-hanh-chinh",
+    "description": "Thể văn bản chức năng trong văn học trung đại, do vua ban để công bố mệnh lệnh, chủ trương hoặc quyết định của triều đình. Văn bản chiếu thường có tính công bố và có thể sử dụng lập luận, lời lẽ thuyết phục nhằm giải thích hoặc làm cho chủ trương được thi hành.",
+    "related": [
+      "chieu-doi-do"
+    ],
+    "sourceReferences": [
+      "https://js.vnu.edu.vn/SSH/article/download/3191/2793",
+      "https://hannom.vass.gov.vn/nghien-cuu-van-ban/ve-bai-thien-do-chieu-trong-dai-viet-su-ky-toan-thu-va-cac-tai-lieu-lien-quan-tap-chi-han-nom-so-4-101-2010-tr-21-29-506648"
+    ],
+    "verificationStatus": "source-listed-unreviewed",
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "su-thi",
+    "name": "Sử thi",
+    "name_en": "Epic",
+    "parent": "van-hoc-dan-gian",
+    "classification": "the-loai-dan-gian",
+    "description": "Trong văn học dân gian, sử thi là tác phẩm tự sự quy mô lớn, kể về những sự kiện trọng đại trong quá khứ có ý nghĩa đối với cộng đồng hoặc tộc người. Sử thi thường xây dựng hình tượng anh hùng và gắn với truyền thống diễn xướng cộng đồng; tiêu chí cụ thể còn tùy loại sử thi và truyền thống dân tộc.",
+    "related": [
+      "dam-san"
+    ],
+    "sourceReferences": [
+      "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/p/199",
+      "https://www.vanhoahoc.edu.vn/nghien-cuu/van-hoa-viet-nam/van-hoa-cac-dan-toc-thieu-so/686-nguyen-xuan-kinh-qua-trinh-suu-tam-va-nhan-thuc-ly-luan-doi-voi-su-thi-viet-nam.html"
+    ],
+    "verificationStatus": "source-listed-unreviewed",
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "truong-ca",
+    "name": "Trường ca",
+    "name_en": "Long Narrative Poem",
+    "parent": "thi-ca",
+    "classification": "hinh-thuc-tho-quy-mo-lon",
+    "description": "Thuật ngữ chỉ tác phẩm thơ có dung lượng lớn. Trong nghiên cứu văn học hiện đại, trường ca thường kết hợp yếu tố trữ tình với tự sự, sử thi hoặc suy tưởng; việc phân biệt trường ca với thơ dài thông thường còn có tranh luận về nội dung, kết cấu và đặc trưng nghệ thuật. Không đồng nhất mọi bài thơ dài với trường ca, cũng không mặc nhiên coi trường ca và sử thi là hai thuật ngữ đồng nghĩa.",
+    "related": [
+      "mat-duong-khat-vong",
+      "dat-nuoc"
+    ],
+    "sourceReferences": [
+      "https://journal.hcmue.edu.vn/index.php/hcmuejos/article/download/1505/1496",
+      "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/V%C4%83n-h%E1%BB%8Dc-d%C3%A2n-gian/p/qua-trinh-suu-tam-va-nhan-thuc-ly-luan-doi-voi-su-thi-o-viet-nam-219",
+      "https://vanvn.vn/dau-hoi-truong-ca-trong-van-hoc-viet/"
+    ],
+    "verificationStatus": "source-listed-unreviewed",
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  },
+  {
+    "id": "van-te",
+    "name": "Văn tế",
+    "name_en": "Funeral Oration",
+    "parent": "van-ban-chuc-nang",
+    "classification": "the-loai-nghi-le",
+    "description": "Thể văn thường dùng trong nghi thức tế lễ, điếu hoặc tưởng niệm người đã khuất; nội dung có thể kể tính nết, công đức của người được tế và bày tỏ lòng kính trọng, thương tiếc. Văn tế có thể được viết bằng văn xuôi, biền văn, văn vần hoặc phối hợp nhiều hình thức tùy mục đích và truyền thống.",
+    "related": [
+      "van-te-nghia-si-can-giuoc"
+    ],
+    "sourceReferences": [
+      "https://hannom.vass.gov.vn/nghien-cuu-van-ban/mot-so-suy-nghi-ve-van-te-viet-nam-thoi-trung-dai-tap-chi-han-nom-so-5-84-2007-tr-52-58-506159",
+      "https://js.vnu.edu.vn/SSH/article/download/3191/2793"
+    ],
+    "verificationStatus": "source-listed-unreviewed",
+    "verificationNote": "Đã có liên kết tham khảo, nhưng chưa đối chiếu từng mệnh đề trong mô tả với đúng đoạn nguồn; không coi là đã xác minh toàn bộ.",
+    "relatedAuthors": [],
+    "relatedTheory": []
+  }
+]

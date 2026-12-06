@@ -1,0 +1,23 @@
+{
+  "id": "trai-tim-dung-cam",
+  "title": "Trái Tim Dũng Cảm",
+  "author": "Ernest Hemingway",
+  "desc": "Câu chuyện về lòng dũng cảm của người lính trong chiến tranh.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện ngắn"
+  ],
+  "era": "1925",
+  "script": "Tiếng Anh",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Tác phẩm lấy cảm hứng từ những trải nghiệm của chính nhà văn Ernest Hemingway khi ông tham gia Hội Chữ thập đỏ Ý trong Thế chiến thứ nhất. (Tác phẩm nổi tiếng nhất của ông về đề tài này thường gắn liền với tập truyện ngắn \"In Our Time\" hoặc được biết đến với tinh thần \"The Undefeated\").</p><h4>II. Giá trị nội dung</h4><p>Tác phẩm khắc họa số phận của những người lính trong chiến tranh, nơi cái chết cận kề và lòng dũng cảm bị thử thách tột cùng. Hemingway đề cao tinh thần kiên cường, khí phách \"có thể bị đánh bại nhưng không thể bị khuất phục\" của con người. Mỗi người lính là một trái tim dũng cảm, chiến đấu vì lý tưởng, dù phải chịu đựng những tổn thương thể xác và tinh thần sâu sắc.</p><h4>III. Đặc sắc nghệ thuật</h4><p>Đặc trưng của phong cách \"Nguyên lý tảng băng trôi\" (Iceberg Theory): Ngôn từ tối giản, câu văn ngắn gọn, súc tích, loại bỏ cảm xúc chủ quan, nhưng ẩn sâu dưới bề mặt là những tầng ý nghĩa phức tạp về chiến tranh, sự sống và cái chết.</p>",
+  "cam_xuc": [
+    "bi thương"
+  ],
+  "tags": [
+    "chiến tranh",
+    "gia đình"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Hồ sơ không xác định được nhan đề gốc/ấn bản của Hemingway và còn lẫn chi tiết từ nhiều tác phẩm khác. Không đủ căn cứ thư mục để giữ trong danh mục tác phẩm."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "tai-ong-that-ma",
+  "title": "Tái Ông Thất Mã",
+  "author": "Hoài Nam Tử",
+  "desc": "Triết lý họa phúc khôn lường.",
+  "loai_hinh": "mo-rong",
+  "the_loai": [
+    "Điển tích"
+  ],
+  "era": "Thời Tây Hán",
+  "script": "Chữ Hán",
+  "content": "<h4>I. Xuất xứ và Nội dung</h4><p>Điển tích này xuất phát từ tác phẩm 'Hoài Nam Tử' của Trung Hoa cổ đại. Truyện kể về một ông lão ở vùng biên giới (Tái Ông) bỗng nhiên bị mất con ngựa quý. Mọi người đến an ủi, ông nói: 'Biết đâu đó lại là điều may'. Ít lâu sau, con ngựa trở về, mang theo một con ngựa quý khác. Mọi người chúc mừng, ông nói: 'Biết đâu đó lại là điều rủi'. Quả nhiên, con trai ông vì cưỡi con ngựa mới mà bị ngã gãy chân. Khi quân giặc đến xâm lược, mọi thanh niên trai tráng đều phải ra trận và chết trận, riêng con trai ông vì bị tàn tật nên được ở nhà.</p><h4>II. Ý nghĩa triết lý</h4><p>Câu chuyện thể hiện triết lý về sự chuyển hóa biện chứng của tự nhiên và xã hội: Họa và Phúc luôn nương tựa vào nhau, không có họa nào là hoàn toàn xấu và không có phúc nào là hoàn toàn tốt. Con người không nên quá vui mừng hay quá đau khổ trước những biến cố của cuộc đời.</p><h4>III. Bài học</h4><p>Bài học về sự bình thản, lạc quan và tầm nhìn xa trông rộng. Mọi sự việc xảy ra đều có tính hai mặt của nó. Cần có cái nhìn biện chứng để đánh giá mọi vấn đề trong cuộc sống.</p>",
+  "cam_xuc": [
+    "bi thương",
+    "triết lý"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "ngụ ngôn",
+    "gia đình",
+    "xã hội"
+  ],
+  "reviewStatus": "reclassified-as-dictionary-entry",
+  "activeInCatalogue": false,
+  "auditReason": "Đây là một điển tích trong Hoài Nam Tử, không phải tác phẩm văn học độc lập thuộc danh mục tác phẩm. Nội dung/ý nghĩa đã có trong từ điển điển tích.",
+  "reclassifiedTo": "data/tu-dien/dien-tich.json#/dienTich/tái ông thất mã"
+}

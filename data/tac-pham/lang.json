@@ -1,0 +1,29 @@
+{
+  "id": "lang",
+  "title": "Làng",
+  "author": "Kim Lân",
+  "desc": "Tình yêu làng, yêu nước của người nông dân trong kháng chiến.",
+  "loai_hinh": "van-xuoi",
+  "the_loai": [
+    "Truyện ngắn"
+  ],
+  "era": "1948",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Truyện ngắn được viết năm 1948. <i>Con chó xấu xí</i> là một tập truyện Kim Lân xuất bản về sau (1962), không phải mốc xuất bản đầu tiên của truyện <i>Làng</i>. Tác phẩm lấy bối cảnh cuộc kháng chiến chống Pháp, tại một làng quê Việt Nam.</p><h4>II. Giá trị nội dung</h4><p>Tác phẩm kể về nhân vật ông Hai, một người nông dân yêu làng Chợ Dầu tha thiết. Khi nghe tin làng mình theo giặc, ông vô cùng đau khổ, tủi nhục, không dám ra khỏi nhà. Nhưng sau đó, khi nghe tin làng Chợ Dầu bị đốt, trong đó có cả nhà ông Hai, ông lại vô cùng vui sướng, hạnh phúc. Từ tình yêu làng, tác giả đã khẳng định tình yêu nước, tinh thần kháng chiến của người nông dân Việt Nam.</p><h4>III. Giá trị nghệ thuật</h4><p>Nghệ thuật xây dựng nhân vật sinh động, khắc họa tâm lý nhân vật tinh tế. Ngôn ngữ văn xuôi mộc mạc, giản dị, đậm chất nông thôn Bắc Bộ. Tình huống nghe tin làng theo giặc tạo nút thắt tâm lý; diễn biến nội tâm ông Hai được khắc họa qua lời nói, hành động và đối thoại. Tác phẩm là một bức tranh sinh động về cuộc sống, con người và tinh thần kháng chiến của nhân dân ta.</p>",
+  "cam_xuc": [
+    "bi thương",
+    "hào hùng",
+    "trữ tình"
+  ],
+  "tags": [
+    "gia đình",
+    "chiến tranh",
+    "cách mạng",
+    "tình yêu",
+    "nông thôn"
+  ],
+  "sourceReferences": [
+    "https://libol.hnue.edu.vn/Results.aspx?f=tacgia&v=Kim+L%C3%A2n+",
+    "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-van-kim-lan-1921-2007/"
+  ]
+}

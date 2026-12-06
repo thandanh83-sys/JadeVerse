@@ -1,0 +1,25 @@
+{
+  "id": "tinh-da-tu",
+  "title": "Tĩnh Dạ Tứ",
+  "author": "Lý Bạch",
+  "content": "<h4>I. Thông tin chung</h4><p><i>Tĩnh dạ tứ</i> (静夜思) là bài thơ ngũ ngôn tuyệt cú của Lý Bạch, thuộc dòng thơ cổ điển Trung Hoa thời Đường. Bài thơ ngắn, thường được dịch sang tiếng Việt với nhan đề <i>Cảm nghĩ trong đêm thanh tĩnh</i>.</p><h4>II. Giá trị nội dung</h4><p>Từ ánh trăng chiếu trước giường, nhà thơ liên tưởng đến sương trên mặt đất, rồi ngẩng đầu ngắm trăng và cúi đầu nhớ quê. Cảnh đêm yên tĩnh trở thành điểm khởi phát cho nỗi nhớ nhà của người xa xứ. Tác phẩm diễn tả một tình cảm phổ quát bằng những hình ảnh giản dị, gần gũi.</p><h4>III. Giá trị nghệ thuật</h4><p>Bài thơ sử dụng ngôn ngữ ngắn gọn, hình ảnh quen thuộc và cấu trúc chuyển động rõ ràng: nhìn xuống, ngẩng lên, rồi cúi đầu. Nhịp thơ cân xứng và sự đối lập giữa ánh trăng trước mắt với quê hương trong tâm tưởng làm nổi bật cảm xúc hoài hương.</p>",
+  "cam_xuc": [
+    "hoài niệm"
+  ],
+  "tags": [
+    "thơ Đường",
+    "nhớ quê hương",
+    "trăng",
+    "hoài niệm"
+  ],
+  "desc": "Bài thơ Đường thể hiện khoảnh khắc ngắm trăng và nỗi nhớ quê hương của Lý Bạch.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Ngũ ngôn tuyệt cú"
+  ],
+  "script": "Chữ Hán",
+  "sourceReferences": [
+    "https://vi.wikisource.org/wiki/T%C4%A9nh_d%E1%BA%A1_t%E1%BB%A9"
+  ],
+  "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)"
+}

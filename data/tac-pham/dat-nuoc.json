@@ -1,0 +1,32 @@
+{
+  "id": "dat-nuoc",
+  "title": "Đất Nước",
+  "author": "Nguyễn Khoa Điềm",
+  "desc": "Tư tưởng Đất nước của nhân dân, sự thức tỉnh của tuổi trẻ.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Trường ca"
+  ],
+  "era": "1971",
+  "script": "Quốc ngữ",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Trích từ trường ca 'Mặt đường khát vọng', sáng tác năm 1971, khi tác giả đang hoạt động ở chiến trường Bình Trị Thiên. Tác phẩm là sự thức tỉnh của thế hệ trẻ về trách nhiệm với đất nước.</p><h4>II. Giá trị nội dung</h4><p><b>1. Tư tưởng Đất nước của Nhân dân:</b> Tác giả khẳng định đất nước không phải của riêng ai, mà được tạo nên bởi nhân dân, bởi những con người bình dị. Đất nước gắn liền với những gì gần gũi nhất (miếng trầu, hạt gạo...).</p><p><b>2. Sự hòa quyện giữa cá nhân và cộng đồng:</b> Tác phẩm thể hiện sự gắn bó giữa số phận cá nhân và vận mệnh đất nước. Tuổi trẻ cần có trách nhiệm xây dựng và bảo vệ đất nước.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ tự do phóng khoáng. Sử dụng chất liệu văn hóa dân gian (ca dao, tục ngữ, thần thoại). Giọng điệu vừa trữ tình, vừa chính luận, vừa triết lý. Ngôn ngữ thơ giàu hình ảnh.</p>",
+  "cam_xuc": [
+    "hào hoa",
+    "bi thương",
+    "nhiệt huyết",
+    "triết lý",
+    "trữ tình"
+  ],
+  "tags": [
+    "gia đình",
+    "văn hóa",
+    "tuổi trẻ"
+  ],
+  "recordType": "excerpt",
+  "parentWorkId": "mat-duong-khat-vong",
+  "sourceReferences": [
+    "https://c3tqp.sogddt.hungyen.gov.vn/upload/45994/fck/hyn-thpttrieuquangphuc/Ng%E1%BB%AF%20v%C4%83n%2012-HKI-%C4%90%E1%BB%81.pdf#page=9",
+    "https://khcb.tnus.edu.vn/chi-tiet/1652-BAI-10-DAT-NUOC--trich-Truong-ca-Mat-duong-khat-vong--Nguyen-Khoa-Diem",
+    "https://www.sgkvn.com/lop-12-15/giao-duc-viet-nam-5/tuan-10-585/dat-nuoc-trich-truong-ca-mat-duong-khat-vong-2726.html"
+  ]
+}

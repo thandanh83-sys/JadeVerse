@@ -1,0 +1,32 @@
+{
+  "id": "nam-quoc-son-ha",
+  "title": "Nam Quốc Sơn Hà",
+  "author": "Khuyết danh",
+  "desc": "Bản tuyên ngôn độc lập đầu tiên, khẳng định chủ quyền dân tộc.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ chữ Hán",
+    "Thất ngôn tứ tuyệt"
+  ],
+  "era": "Nhà Lý",
+  "script": "Chữ Hán",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Bài thơ ra đời trong bối cảnh cuộc kháng chiến chống quân Tống xâm lược lần thứ hai (1075-1077). Truyền thống thường kể rằng bài thơ được đọc trong cuộc kháng chiến chống Tống trên sông Như Nguyệt và gắn với Lý Thường Kiệt; tuy nhiên, không có căn cứ đủ chắc chắn để xác quyết danh tính tác giả.</p><h4>II. Giá trị nội dung</h4><p>Bài thơ là lời khẳng định đanh thép về chủ quyền lãnh thổ (Nam quốc, sơn hà) và quyền tự chủ của dân tộc. Hai câu đầu nêu cao chân lý: Đất nước ta là của vua Nam, điều đó đã được định rõ ở sách trời. Hai câu sau là lời cảnh báo, khẳng định ý chí quyết tâm bảo vệ độc lập, khiến kẻ thù (nghịch lỗ) phải chuốc lấy thất bại.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ thất ngôn tứ tuyệt Đường luật chặt chẽ, giọng điệu hào hùng, đanh thép. Ngôn ngữ hàm súc, sử dụng hình ảnh mang tính biểu tượng cao (sách trời - thiên thư). Lối nói khẳng định dứt khoát, tạo nên sức mạnh của một bản tuyên ngôn.</p>",
+  "cam_xuc": [
+    "bi tráng",
+    "hào hùng"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "chiến tranh",
+    "cách mạng",
+    "lịch sử"
+  ],
+  "traditionalAttribution": "Truyền thống gắn bài thơ với Lý Thường Kiệt; sự quy thuộc này chưa phải kết luận văn bản học được xác nhận.",
+  "sourceReferences": [
+    "https://www.sggp.org.vn/nam-quoc-son-ha-ai-la-tac-gia-post173902.html",
+    "https://hannom.vass.gov.vn/web/tchn/DATA1/0201v.htm",
+    "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/V%C4%83n-h%E1%BB%8Dc-Vi%E1%BB%87t-Nam-trung-%C4%91%E1%BA%A1i/p/nen-chon-tac-pham-nao-la-som-nhat-cua-van-hoc-trung-dai-viet-nam-378"
+  ],
+  "authorshipStatus": "disputed",
+  "attributionNote": "Tác phẩm thường được truyền thống gắn với Lý Thường Kiệt, nhưng các tư liệu hiện có chưa xác định chắc chắn danh tính tác giả. Nên ghi tác giả là Khuyết danh và trình bày tên Lý Thường Kiệt dưới dạng truyền thống quy thuộc, không khẳng định."
+}

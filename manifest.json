@@ -1,0 +1,131 @@
+{
+  "name": "VĂN ĐẠO — Đại Bách Khoa Toàn Thư",
+  "short_name": "Văn Đạo",
+  "description": "Không gian chiêm nghiệm văn học, thi pháp và tinh hoa tri thức nhân loại. Không chấm điểm — Mỗi bài thơ đều có hồn, nét đẹp riêng.",
+  "version": "1.3.1",
+  "id": "./?source=pwa",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#f7fcf9",
+  "theme_color": "#f7fcf9",
+  "lang": "vi",
+  "dir": "ltr",
+  "categories": [
+    "books",
+    "education",
+    "literature",
+    "reference"
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "handle_links": "preferred",
+  "icons": [
+    {
+      "src": "assets/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/khung.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Giao diện Bạch Ngọc - Trang chủ trên điện thoại"
+    },
+    {
+      "src": "assets/nen.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Không gian đọc Văn Đạo trên điện thoại"
+    },
+    {
+      "src": "assets/khung.jpg",
+      "sizes": "1920x1080",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Không gian đọc Văn Đạo trên máy tính"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Văn Hiến (Tác phẩm)",
+      "short_name": "Văn Hiến",
+      "description": "Tra cứu danh mục 94 tác phẩm và bản ghi văn học",
+      "url": "./index.html?tab=heritage&source=shortcut",
+      "icons": [
+        {
+          "src": "assets/web-app-manifest-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Bách Khoa & Hỏi Đạo",
+      "short_name": "Bách Khoa",
+      "description": "Hệ thống tri thức: 18 quyển lý thuyết, 82 tác giả, Hỏi Đạo AI",
+      "url": "./index.html?tab=encyclopedia&source=shortcut",
+      "icons": [
+        {
+          "src": "assets/web-app-manifest-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Thi Pháp Học",
+      "short_name": "Thi Pháp",
+      "description": "Chiêm nghiệm vẻ đẹp thơ — Không chấm điểm",
+      "url": "./index.html?tab=analyze&source=shortcut",
+      "icons": [
+        {
+          "src": "assets/web-app-manifest-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "edge_side_panel": {
+    "preferred_width": 480
+  }
+}

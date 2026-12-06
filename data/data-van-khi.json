@@ -1,0 +1,43 @@
+{
+  "config": {
+    "dai-cat": {
+      "name": "Đại Cát",
+      "color": "#C9A45C",
+      "description": "Tâm thế khích lệ: nhận diện điều thuận lợi và vẫn giữ sự khiêm nhường."
+    },
+    "trung-cat": {
+      "name": "Trung Cát",
+      "color": "#398875",
+      "description": "Tâm thế bền bỉ: tiếp tục nỗ lực, kiên nhẫn với tiến trình."
+    },
+    "tieu-cat": {
+      "name": "Tiểu Cát",
+      "color": "#83B9A5",
+      "description": "Tâm thế trân trọng: chú ý những điều giản dị và hoàn thiện việc còn dang dở."
+    },
+    "binh-hoa": {
+      "name": "Bình Hòa",
+      "color": "#829B96",
+      "description": "Tâm thế tĩnh tại: dành thời gian quan sát, nghỉ ngơi và chiêm nghiệm."
+    },
+    "tieu-hung": {
+      "name": "Tiểu Hung",
+      "color": "#B47B68",
+      "description": "Lời nhắc thận trọng: chậm lại, kiểm tra thông tin và giữ bình tĩnh."
+    },
+    "dai-hung": {
+      "name": "Đại Hung",
+      "color": "#793F4B",
+      "description": "Lời nhắc thận trọng: tránh quyết định bốc đồng và tìm sự hỗ trợ đáng tin khi cần."
+    }
+  },
+  "advice": {
+    "dai-cat": "Nên: Hành động quyết đoán, nắm bắt cơ duyên. Hãy lấy chữ Nhân và sự bao dung để dẫn dắt thành công. Tránh: Kiêu ngạo, bởi thịnh mãn tất suy; hãy giữ tâm khiêm hạ.",
+    "trung-cat": "Nên: Tiếp tục nỗ lực, vun bồi đức hạnh và mở rộng thiện duyên. Tránh: Nóng vội muốn thấy kết quả ngay. Thành quả tốt đẹp cần thời gian vun đắp.",
+    "tieu-cat": "Nên: Trân trọng những điều giản dị, hoàn thiện việc còn dang dở và biết đủ. Tránh: Kỳ vọng quá cao. Bình yên trong tâm trí chính là điều quý giá.",
+    "binh-hoa": "Nên: Nghỉ ngơi, đọc sách, chiêm nghiệm và lắng nghe nội tâm. Tránh: Quyết định vội vàng khi tâm chưa tĩnh. Hãy thuận theo tự nhiên, vô vi mà hữu thành.",
+    "tieu-hung": "Nên: Cẩn trọng trong lời nói, thực hành nhẫn nhịn và giữ bình tĩnh. Tránh: Tranh cãi, đối đầu và phản ứng nóng vội. Lùi một bước để nhìn sự việc sáng rõ hơn.",
+    "dai-hung": "Nên: Tạm hoãn quyết định lớn khi chưa đủ dữ kiện, bảo toàn sức khỏe và tìm ý kiến đáng tin cậy khi cần. Tránh: Hành động bốc đồng hoặc tự cô lập khi gặp khó khăn."
+  },
+  "_note": "Sáu nhãn vận khí chỉ là khung biểu tượng để chiêm nghiệm ngẫu nhiên. Chúng không dự báo tương lai, không xác định may/rủi thực tế và không nên dùng làm căn cứ cho quyết định quan trọng."
+}
