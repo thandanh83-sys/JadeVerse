@@ -19,11 +19,15 @@ const TEMPLATES = [
         pattern: /^(.*?)\s+(là ai|la ai)\s*\??$/i,
         handler: async (m) => {
             const name = m[1].trim();
-            const meta = DataHub.resolveIdFromQuery?.(name);
-            if (!meta) return null;
-            const data = DataHub.getMetadata?.(meta.id)?.data;
-            if (!data) return null;
-            return `${data.title} là ${data.nationality || 'một danh nhân'}${data.era ? `, sống ở ${data.era}` : ''}. ${data.bio || data.description || ''}`;
+            const resolved = DataHub.resolveIdFromQuery?.(name);
+            if (!resolved?.id) return null;
+            const record = DataHub.getMetadata?.(resolved.id);
+            const data = record?.data;
+            if (!data || !record.id) return null;
+            return {
+                answer: \`${data.title} là ${data.nationality || 'một danh nhân'}${data.era ? \`, sống ở ${data.era}\` : ''}. ${data.bio || data.description || ''}\`,
+                meta: [record]
+            };
         }
     },
     {
@@ -31,43 +35,77 @@ const TEMPLATES = [
         handler: async (m) => {
             const works = DataHub.getWorksByAuthor?.(m[1].trim());
             if (!works?.length) return null;
-            return `Tác phẩm của ${m[1].trim()}:\n\n${works.slice(0, 10).map(w => `• ${w.title}`).join('\n')}`;
+            const selected = works.slice(0, 10);
+            return {
+                answer: \`Tác phẩm của ${m[1].trim()}:\n\n${selected.map(w => \`• ${w.title}\`).join('\n')}\`,
+                meta: selected
+            };
         }
     },
     {
         pattern: /^(.*?)\s+(thuộc thể loại|the loai|thể loại gì)\s*\??$/i,
         handler: async (m) => {
-            const meta = DataHub.resolveIdFromQuery?.(m[1].trim());
-            if (!meta) return null;
-            const data = DataHub.getMetadata?.(meta.id)?.data;
-            const genres = Array.isArray(data?.the_loai) ? data.the_loai : (data?.the_loai ? [data.the_loai] : []);
+            const resolved = DataHub.resolveIdFromQuery?.(m[1].trim());
+            if (!resolved?.id) return null;
+            const record = DataHub.getMetadata?.(resolved.id);
+            const data = record?.data;
+            if (!data || !record.id) return null;
+            const genres = Array.isArray(data.the_loai) ? data.the_loai : (data.the_loai ? [data.the_loai] : []);
             if (!genres.length) return null;
-            return `${data.title} thuộc thể loại: ${genres.join(', ')}.`;
+            return {
+                answer: \`${data.title} thuộc thể loại: ${genres.join(', ')}.\`,
+                meta: [record]
+            };
         }
     },
     {
         pattern: /^(xin chào|xin chao|chào|chao|hello|hi)\b.*$/i,
-        handler: async () => `Chào Bạn! Ta là Mộc, sẵn sàng cùng Bạn chiêm nghiệm văn chương. Bạn muốn hỏi gì hôm nay?`
+        handler: async () => \`Chào Bạn! Ta là Mộc, sẵn sàng cùng Bạn chiêm nghiệm văn chương. Bạn muốn hỏi gì hôm nay?\`
     },
     {
         pattern: /^(cảm ơn|cam on|thank)\b.*$/i,
-        handler: async () => `Không có gì, Bạn. Đạo văn chương là đạo của sự đồng hành.`
+        handler: async () => \`Không có gì, Bạn. Đạo văn chương là đạo của sự đồng hành.\`
     }
 ];
+
+function normalizeMeta(meta) {
+    return Array.isArray(meta)
+        ? meta.filter(item => item && typeof item === 'object' && !Array.isArray(item) && item.id != null).slice(0, 30)
+        : [];
+}
+
+function normalizeCachedResult(value) {
+    // Accept legacy string cache entries while storing new entries as structured records.
+    if (typeof value === 'string') return { answer: value, meta: [], tier: 1 };
+    if (!value || typeof value !== 'object' || typeof value.answer !== 'string') return null;
+    return {
+        answer: value.answer,
+        meta: normalizeMeta(value.meta),
+        tier: Number.isInteger(value.tier) && value.tier >= 1 && value.tier <= 3 ? value.tier : 1
+    };
+}
 
 async function tryInstantResponse(question) {
     const q = String(question || '').trim();
     if (answerCache.has(q)) {
-        return { answer: answerCache.get(q), source: 'cache', tier: 1, latency: 0 };
+        const cached = normalizeCachedResult(answerCache.get(q));
+        if (cached) return { ...cached, source: 'cache', latency: 0 };
+        answerCache.delete(q);
     }
     for (const tpl of TEMPLATES) {
         const match = q.match(tpl.pattern);
         if (match) {
             try {
-                const answer = await tpl.handler(match);
-                if (answer) {
-                    cacheAnswer(q, answer);
-                    return { answer, source: 'template', tier: 1, latency: 5 };
+                const response = await tpl.handler(match);
+                const answer = typeof response === 'string' ? response : response?.answer;
+                if (typeof answer === 'string' && answer.trim()) {
+                    const result = {
+                        answer,
+                        meta: normalizeMeta(response && typeof response === 'object' ? response.meta : []),
+                        tier: 1
+                    };
+                    cacheAnswer(q, result);
+                    return { ...result, source: 'template', latency: 5 };
                 }
             } catch (e) {}
         }
@@ -84,6 +122,7 @@ async function tryAgentResponse(question) {
             if (authors?.length) {
                 return {
                     answer: `Các tác giả người ${parsed.facetQuery}:\n\n${authors.slice(0, 10).map(a => `• ${a.title}`).join('\n')}`,
+                    meta: authors.slice(0, 10),
                     source: 'agent-nationality', tier: 2, latency: 100
                 };
             }
@@ -93,6 +132,7 @@ async function tryAgentResponse(question) {
             if (works?.length) {
                 return {
                     answer: `Tác phẩm của ${parsed.coreKeyword}:\n\n${works.slice(0, 10).map(w => `• ${w.title}`).join('\n')}`,
+                    meta: works.slice(0, 10),
                     source: 'agent-works', tier: 2, latency: 80
                 };
             }
@@ -102,6 +142,7 @@ async function tryAgentResponse(question) {
             if (works?.length) {
                 return {
                     answer: `Những tác phẩm mang âm hưởng ${parsed.mood}:\n\n${works.slice(0, 8).map(w => `• ${w.title}`).join('\n')}`,
+                    meta: works.slice(0, 8),
                     source: 'agent-mood', tier: 2, latency: 60
                 };
             }
@@ -110,9 +151,10 @@ async function tryAgentResponse(question) {
     return null;
 }
 
-function cacheAnswer(q, a) {
+function cacheAnswer(q, data) {
     if (answerCache.size >= CACHE_LIMIT) answerCache.delete(answerCache.keys().next().value);
-    answerCache.set(q, a);
+    const normalized = normalizeCachedResult(data);
+    if (normalized) answerCache.set(q, normalized);
 }
 
 // TẦNG 3: RAG + Mộc
@@ -124,7 +166,11 @@ async function callMoc(question, callbacks) {
     const latency = performance.now() - start;
     
     if (result?.answer && !result.source?.includes('error')) {
-        cacheAnswer(question, result.answer);
+        cacheAnswer(question, {
+            answer: result.answer,
+            meta: result.meta || [],
+            tier: 3
+        });
     }
     return { ...result, tier: 3, latency: Math.round(latency) };
 }

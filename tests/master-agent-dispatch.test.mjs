@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { AgentMap, AgentRegistry } from '../js/ai/agents/index.js';
 import { MasterAI } from '../js/ai/master.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
+import { DataHub } from '../js/network/data-hub.js';
+import { MemoryEngine } from '../js/ai/memory-engine.js';
+import { askHybrid, clearHybridCache } from '../js/ai/moc-hybrid.js';
 import { askHybrid } from '../js/ai/moc-hybrid.js';
 
 async function withAgentMethod(agentKey, methodName, implementation, callback) {
@@ -15,6 +18,35 @@ async function withAgentMethod(agentKey, methodName, implementation, callback) {
         return await callback();
     } finally {
         agent[methodName] = original;
+    }
+}
+
+async function withDataHubMethods(replacements, callback) {
+    const originals = Object.keys(replacements).map(name => [name, DataHub[name]]);
+    try {
+        Object.assign(DataHub, replacements);
+        return await callback();
+    } finally {
+        for (const [name, original] of originals) DataHub[name] = original;
+        clearHybridCache();
+    }
+}
+
+async function withMemoryStorage(callback) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const values = new Map();
+    Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: {
+            getItem: key => values.has(key) ? values.get(key) : null,
+            setItem: (key, value) => values.set(key, String(value))
+        }
+    });
+    try {
+        return await callback(values);
+    } finally {
+        if (original) Object.defineProperty(globalThis, 'localStorage', original);
+        else delete globalThis.localStorage;
     }
 }
 
@@ -145,6 +177,84 @@ test('RagEngine routes greetings and thanks to askHybrid Tier 1 templates', asyn
 
     // Do not mistake ordinary Vietnamese words beginning with "hi" for greetings.
     assert.equal(RagEngine.isQuestion('Hiện nay văn học Việt Nam'), false);
+});
+
+test('Tier 1 templates return ID-bearing metadata and MemoryEngine stores entities', async () => {
+    await withDataHubMethods({
+        resolveIdFromQuery: query => ({
+            id: query === 'Nguyễn Du' ? 'author-nguyen-du' : 'work-truyen-kieu',
+            group: query === 'Nguyễn Du' ? 'ky-tai' : 'tinh-hoa'
+        }),
+        getMetadata: id => id === 'author-nguyen-du'
+            ? {
+                id, group: 'ky-tai',
+                data: { id, title: 'Nguyễn Du', nationality: 'Việt Nam', era: 'thế kỷ XVIII', bio: 'Nhà thơ Việt Nam.' }
+            }
+            : {
+                id, group: 'tinh-hoa',
+                data: { id, title: 'Truyện Kiều', the_loai: ['Truyện thơ'] }
+            },
+        getWorksByAuthor: () => [
+            { id: 'work-a', title: 'Truyện Kiều' },
+            { id: 'work-b', title: 'Văn chiêu hồn' }
+        ]
+    }, async () => withMemoryStorage(async () => {
+        const author = await askHybrid('Nguyễn Du là ai');
+        assert.equal(author.tier, 1);
+        assert.equal(author.meta[0]?.id, 'author-nguyen-du');
+        assert.equal(MemoryEngine.saveTurn('Nguyễn Du là ai', author), true);
+        let data = MemoryEngine.getData();
+        assert.deepEqual(data.history.at(-1).entities, ['author-nguyen-du']);
+
+        const cachedAuthor = await askHybrid('Nguyễn Du là ai');
+        assert.equal(cachedAuthor.source, 'cache');
+        assert.equal(cachedAuthor.meta[0]?.id, 'author-nguyen-du');
+
+        const works = await askHybrid('Tác phẩm của Nguyễn Du');
+        assert.deepEqual(works.meta.map(item => item.id), ['work-a', 'work-b']);
+        assert.equal(MemoryEngine.saveTurn('Tác phẩm của Nguyễn Du', works), true);
+        data = MemoryEngine.getData();
+        assert.deepEqual(data.history.at(-1).entities, ['work-a', 'work-b']);
+
+        const genre = await askHybrid('Truyện Kiều thuộc thể loại gì');
+        assert.equal(genre.meta[0]?.id, 'work-truyen-kieu');
+    }));
+});
+
+test('Tier 2 Agent results attach meta for nationality, author works and mood', async () => {
+    let authorWorkCalls = 0;
+    await withDataHubMethods({
+        getAuthorsByNationality: () => [{ id: 'author-russian-1', title: 'Tác giả Nga' }],
+        getWorksByAuthor: () => {
+            authorWorkCalls += 1;
+            // The Tier 1 template checks first; return empty there so Tier 2 is exercised.
+            return authorWorkCalls === 1 ? [] : [{ id: 'work-author-1', title: 'Tác phẩm của tác giả' }];
+        },
+        getWorksByMood: () => [{ id: 'work-mood-1', title: 'Tác phẩm mang sắc thái buồn' }]
+    }, async () => withMemoryStorage(async () => {
+        clearHybridCache();
+        const nationality = await askHybrid('Nhà văn Nga');
+        assert.equal(nationality.tier, 2);
+        assert.deepEqual(nationality.meta.map(item => item.id), ['author-russian-1']);
+        assert.equal(MemoryEngine.saveTurn('Nhà văn Nga', nationality), true);
+
+        const works = await askHybrid('Tác phẩm của Nguyễn Du');
+        assert.equal(works.tier, 2);
+        assert.deepEqual(works.meta.map(item => item.id), ['work-author-1']);
+        assert.equal(MemoryEngine.saveTurn('Tác phẩm của Nguyễn Du', works), true);
+
+        const mood = await askHybrid('Tác phẩm buồn');
+        assert.equal(mood.tier, 2);
+        assert.deepEqual(mood.meta.map(item => item.id), ['work-mood-1']);
+        assert.equal(MemoryEngine.saveTurn('Tác phẩm buồn', mood), true);
+
+        const data = MemoryEngine.getData();
+        assert.deepEqual(data.history.map(turn => turn.entities), [
+            ['author-russian-1'],
+            ['work-author-1'],
+            ['work-mood-1']
+        ]);
+    }));
 });
 
 test('Registry methods exist for all newly routed tasks', () => {
