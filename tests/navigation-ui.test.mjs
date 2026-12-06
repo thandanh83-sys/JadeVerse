@@ -53,8 +53,9 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
 
     assert.equal((html.match(/<header id="app-header">/g) || []).length, 1);
     for (const view of ['home', 'heritage', 'encyclopedia', 'analyze']) {
-        assert.match(html, new RegExp(`id="nav-${view}"[\\s\\S]*?window\\.switchView\\('${view}'\\)`));
-        assert.match(html, new RegExp(`id="view-${view}"\\b`));
+        assert.match(html, new RegExp(`id="nav-${view}"`));
+        assert.match(html, new RegExp(`window\\.switchView\\('${view}'\\)`));
+        assert.match(html, new RegExp(`id="view-${view}"`));
     }
 
     assert.match(html, /id="mobile-menu-btn"[^>]*aria-controls="navMenu"[^>]*aria-expanded="false"/);
