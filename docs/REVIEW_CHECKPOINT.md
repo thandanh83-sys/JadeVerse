@@ -2241,3 +2241,46 @@ Người dùng xác định MasterAI là bộ điều phối chính; AI/Agent hi
 ### Trạng thái triển khai
 
 Đợt này đã chuyển **đường RAG production của website** khỏi mô hình ngoài sang Native Mộc Core. Đây chưa phải hoàn tất việc xây dựng toàn bộ năng lực ngôn ngữ/lập luận/sáng tạo của Mộc: các Engine hiện tại chủ yếu xử lý theo quy tắc và dữ liệu, chưa tương đương một LLM. Cần tiếp tục mở rộng và kiểm định Language/Reasoning/Synthesis Engine, đánh giá chất lượng nhiều dạng câu hỏi, rồi benchmark hiệu năng thực tế. Không tuyên bố mục tiêu dưới một giây đã đạt.
+
+
+### Batch 51C — Port and integrate input-understanding experiments (2026-12-06)
+
+Source inspected:
+- Experimental repository: `thandanh83-sys/thunghiem`, current `main` snapshot `359a9fc8483c9bc2e09a253166159436e33f84d0`.
+- Inspected the language-adaptation/input-understanding modules, parser integration, benchmark and operational-architecture notes before porting. The latest source-repository commit itself only changed a data manifest; the relevant implementation was already present in earlier commits.
+
+Files added:
+- `js/ai/language-adaptation.js`
+- `js/ai/input-understanding.js`
+- `tests/language-adaptation-benchmark.test.mjs`
+- `docs/OPERATIONAL_ARCHITECTURE.md`
+
+Files integrated/updated:
+- `js/ai/smart-input-parser.js`: run language adaptation and input understanding before legacy intent parsing; retain existing parser output fields and attach the detailed `understanding` record.
+- `js/ai/master.js`: use the analysis record before dispatch; enforce clarification and out-of-domain guards before Agent/RAG handling.
+- `js/ai.js`: export the new public facades.
+- `js/utils.js`: add canonical `stripHtml()`.
+- `js/runtime/rag-engine.js` and `js/runtime/moc-core.js`: use the shared cleaner instead of duplicating HTML-cleaning regexes.
+- `tests/language-adaptation-benchmark.test.mjs`: port the experimental benchmark, repair its asynchronous mock-storage cleanup, and add shared-cleaner/n-gram regression tests.
+- `js/ai/memory-engine.js`: add word boundaries to author/work cue matching. This fixes the existing false positive where the substring `cu` inside `cua` could incorrectly select an author instead of the work.
+- `sw.js`, `js/main.js`, and cache-version tests: synchronize the Service Worker cache version and registration URL to `v1.5.4`.
+
+Architecture verification and limits:
+- The 15-component description is grouped as eight expression-axis components plus seven semantic-axis components; several groups contain helper objects, so it is not a count of 15 separately exported symbols.
+- The benchmark has seven top-level Node test declarations containing the language-variation groups and 30 A/B/C cases. The 100-point score is computed from selected assertions; it is not a universal language-understanding score.
+- The implementation remains dictionary/rule-based. The confidence value is heuristic, not a calibrated probability and not LLM-level language understanding.
+- MasterAI currently enforces the clarification and out-of-domain guards. Other route labels remain analysis metadata and/or flow through the existing parser/dispatch branches; do not claim every label has a dedicated production handler.
+- `DialogueEngine` and `InsightValidator` exist as exported modules but were not found as direct calls in the inspected MasterAI dispatch path. The operational architecture document records this distinction.
+- `stripHtml()` is a plain-text extraction helper, not a replacement for HTML output sanitization.
+
+Validation:
+- Native Runtime workflow: **success**, run 854 — https://github.com/thandanh83-sys/van_hien/actions/runs/47641953611.
+- JavaScript regression tests: **72/72 passed**, 0 failed.
+- JavaScript syntax and relative-import checks: **success**.
+- Native model source compilation, CLI check and capability-catalog validation: **success**.
+- Validate Data workflow: **success**, run 1568 — https://github.com/thandanh83-sys/van_hien/actions/runs/47641953597.
+- GitHub Pages deployment: **success**, run 1884 — https://github.com/thandanh83-sys/van_hien/actions/runs/47641953633.
+- Auto Update Manifests: **success**, run 646 — https://github.com/thandanh83-sys/van_hien/actions/runs/47641816108.
+- Final code/test commit in this batch: `896c6bbd6c26d74c6c8bffedbc8efc747e888b7d`.
+
+This batch is validated for the current CI suite. It does not certify that the rule-based input layer understands arbitrary unseen language or that every architecture component described in the experimental notes is fully wired into production.
