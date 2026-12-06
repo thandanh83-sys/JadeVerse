@@ -1,0 +1,345 @@
+const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const normalize = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLocaleLowerCase("vi").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+
+export const CAPABILITY_IDS = Object.freeze([
+    "domain-expertise", "synthesis", "coordination", "information-management",
+    "communication", "question-answering", "reading-comprehension", "calculation",
+    "presentation", "language", "evidence-calibration", "practical-execution"
+]);
+
+export const SHARED_SKILLS = Object.freeze([
+    {id:"domain-expertise", objectives:["Chọn đúng Agent chuyên môn từ intent và capability đã đăng ký.","Nêu rõ phạm vi dữ liệu và giới hạn chuyên môn."]},
+    {id:"synthesis", objectives:["Tách dữ kiện, suy luận, mâu thuẫn và điều chưa biết.","Không hợp nhất các giá trị mâu thuẫn thành một kết luận giả."]},
+    {id:"collaboration", objectives:["Lập kế hoạch phụ thuộc hữu hạn giữa các capability.","Giữ MasterAI làm bộ điều phối duy nhất."]},
+    {id:"information-management", objectives:["Giữ nguồn, ID, thời điểm và trạng thái xác minh.","Không biến ký ức hội thoại thành bằng chứng sự kiện."]},
+    {id:"communication", objectives:["Diễn đạt trung lập, tôn trọng và không chẩn đoán người dùng.","Điều chỉnh cách trình bày theo yêu cầu, không suy diễn tâm lý."]},
+    {id:"question-answering", objectives:["Trả lời đúng trọng tâm từ bằng chứng được cung cấp.","Từ chối kết luận khi bằng chứng không đủ."]},
+    {id:"reading-comprehension", objectives:["Phân biệt cấu trúc văn bản, luận điểm và chi tiết hỗ trợ.","Không thêm nội dung ngoài văn bản nguồn."]},
+    {id:"presentation", objectives:["Chọn cấu trúc rõ ràng, phù hợp độ phức tạp của câu hỏi.","Giữ nguyên số liệu, tên riêng và trích dẫn."]},
+    {id:"language", objectives:["Nhận diện hệ chữ và tín hiệu ngôn ngữ một cách thận trọng.","Bảo toàn thuật ngữ, tên riêng, con số và token đặc biệt."]},
+    {id:"evidence-calibration", objectives:["Phân biệt đã xác minh, suy luận, mâu thuẫn và chưa đủ dữ liệu.","Không coi nhãn đánh giá là sự thật nếu chưa có kiểm chứng độc lập."]}
+]);
+
+const SPECIALTY_SKILLS = Object.freeze({
+    literature:["tra-cuu-tac-gia-tac-pham","truy-xuat-nguon-van-ban"],
+    poetics:["thuat-ngu-thi-phap","the-loai-va-thi-luat"],
+    knowledge:["do-thi-thuc-the","doi-chieu-quan-he-du-lieu"],
+    history:["phe-binh-nguon-su-lieu","boi-canh-lich-su-co-nguon"],
+    analysis:["phan-tich-cau-truc-van-ban","luan-diem-va-dan-chung"],
+    "khuc-tan-thuong":["quan-sat-ve-dep-co-dan-chung","khong-cham-diem-van-chuong"],
+    "goi-mo":["cau-hoi-socrates","goi-mo-khong-ap-dat"],
+    character:["nhan-dien-nhan-vat-tu-van-ban","quan-he-nhan-vat-co-nguon"],
+    comparison:["so-sanh-theo-tieu-chi","tach-diem-tuong-dong-va-khac-biet"],
+    translation:["bao-toan-sac-thai-va-thuat-ngu","kiem-tra-do-trung-thanh-ban-dich"],
+    fortune:["chiem-nghiem-van-hoc","khong-du-doan-van-menh"]
+});
+
+export const AGENT_SKILL_PROFILES = Object.freeze(Object.fromEntries(
+    Object.entries(SPECIALTY_SKILLS).map(([agentKey, specialtySkills]) => [
+        agentKey,
+        Object.freeze({
+            agentKey,
+            sharedSkills: SHARED_SKILLS.map(skill => skill.id),
+            specialtySkills: [...specialtySkills],
+            boundaries: Object.freeze([
+                "Không tự tạo nguồn, dữ kiện hoặc trích dẫn.",
+                "Không vượt quyền MasterAI hoặc tự khởi tạo Agent khác.",
+                "Không tuyên bố kỹ năng đã được huấn luyện trọng số nếu chưa có checkpoint và đánh giá."
+            ])
+        })
+    ])
+));
+
+export function getAgentSkillProfile(agentKey) {
+    return AGENT_SKILL_PROFILES[agentKey] ? structuredClone(AGENT_SKILL_PROFILES[agentKey]) : null;
+}
+
+export function validateAgentSkillRegistry(agentKeys = Object.keys(AGENT_SKILL_PROFILES)) {
+    if (!Array.isArray(agentKeys)) throw new TypeError("agentKeys must be an array");
+    const required = Object.keys(AGENT_SKILL_PROFILES).sort();
+    const actual = [...new Set(agentKeys)].sort();
+    const missingProfiles = actual.filter(key => !AGENT_SKILL_PROFILES[key]);
+    const staleProfiles = required.filter(key => !actual.includes(key));
+    return {
+        ok: missingProfiles.length === 0 && staleProfiles.length === 0,
+        expectedAgentCount: required.length,
+        registeredAgentCount: actual.length,
+        missingProfiles,
+        staleProfiles,
+        createsAgents: false
+    };
+}
+
+function scriptHint(text) {
+    const checks = [
+        ["Hangul",/\p{Script=Hangul}/u],["Kana",/[\p{Script=Hiragana}\p{Script=Katakana}]/u],
+        ["Han",/\p{Script=Han}/u],["Cyrillic",/\p{Script=Cyrillic}/u],
+        ["Arabic",/\p{Script=Arabic}/u],["Thai",/\p{Script=Thai}/u],["Latin",/\p{Script=Latin}/u]
+    ];
+    return checks.find(([,pattern]) => pattern.test(text))?.[0] || (text.trim() ? "Other" : "Unknown");
+}
+
+export function analyzeLanguageTask({text,inputLanguage="auto",outputLanguage="auto",preserveTokens=true}={}) {
+    if (typeof text !== "string") throw new TypeError("text must be a string");
+    if (text.length > 200000) throw new RangeError("text exceeds the 200000 character limit");
+    if (typeof preserveTokens !== "boolean") throw new TypeError("preserveTokens must be boolean");
+    const validTag = value => value === "auto" || (typeof value === "string" && /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/u.test(value.trim()));
+    if (!validTag(inputLanguage) || !validTag(outputLanguage)) throw new TypeError("language tags must be BCP-47 tags or auto");
+    let input = inputLanguage, output = outputLanguage;
+    if (input !== "auto") input = Intl.getCanonicalLocales(input)[0];
+    if (output !== "auto") output = Intl.getCanonicalLocales(output)[0];
+    const vietnameseMarks = /[đĐăắằẳẵặâấầẩẫậêếềểễệôốồổỗộơớờởỡợưứừửữự]/u.test(text);
+    const protectedToken = /https?:\/\/[^\s]+|www\.[^\s]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\x60[^\x60]+\x60|\b[A-Z][A-Z0-9_-]{2,}\b|\b\d+(?:[.,]\d+)?(?:%|°[CF])?(?=$|[^\p{L}\p{N}_])/gu;
+    return {
+        ok:true, capability:"language", inputLanguage:input,
+        conservativeLanguageHint:input !== "auto" ? input : vietnameseMarks ? "vi" : null,
+        outputLanguage:output, script:scriptHint(text),
+        translationRequested:input !== "auto" && output !== "auto" && input.toLowerCase() !== output.toLowerCase(),
+        protectedTokens:preserveTokens ? [...new Set(text.match(protectedToken)||[])].slice(0,200) : [],
+        limitation:"Nhận diện hệ chữ và dấu tiếng Việt chỉ là tín hiệu; không thay thế bộ nhận diện ngôn ngữ hoặc đánh giá chất lượng dịch."
+    };
+}
+
+export function comprehendText({text=""}={}) {
+    if (typeof text !== "string") throw new TypeError("text must be a string");
+    const normalized = text.replace(/\r\n?/g,"\n").trim();
+    const lines = normalized ? normalized.split("\n") : [];
+    const sentences = normalized.split(/(?<=[.!?。！？])\s+/u).map(item=>item.trim()).filter(Boolean);
+    const paragraphs = normalized.split(/\n\s*\n/u).map(item=>item.trim()).filter(Boolean);
+    const words = normalized.match(/[\p{L}\p{N}]+/gu)||[];
+    const headings = lines.filter(line=>/^\s{0,3}#{1,6}\s+/u.test(line)).map(line=>line.replace(/^\s{0,3}#{1,6}\s+/u,"").trim());
+    return {
+        ok:true, capability:"reading-comprehension",
+        structure:{lineCount:lines.length,paragraphCount:paragraphs.length,sentenceCount:sentences.length,wordCount:words.length},
+        headings, openingSentences:sentences.slice(0,5),
+        extractedTerms:[...new Set(words.map(word=>normalize(word)))].filter(Boolean).slice(0,40),
+        limitation:"Đây là phân tích cấu trúc và thuật ngữ; không tự chứng minh ngữ nghĩa, chủ đề hoặc tính đúng của văn bản."
+    };
+}
+
+export function answerFromEvidence({question,evidence=[]}={}) {
+    if (typeof question !== "string" || !question.trim()) throw new TypeError("question is required");
+    if (!Array.isArray(evidence)) throw new TypeError("evidence must be an array");
+    const terms = [...new Set(normalize(question).split(" ").filter(token=>token.length>1))];
+    const ranked = evidence.map((item,index)=>{
+        const text = typeof item === "string" ? item : String(item?.text ?? item?.summary ?? "");
+        const sourceId = typeof item === "object" && item ? item.sourceId ?? item.id ?? null : null;
+        const searchable = normalize(text);
+        const matchedTerms = terms.filter(term=>searchable.includes(term));
+        return {text,sourceId,score:terms.length?matchedTerms.length/terms.length:0,matchedTerms,index};
+    }).filter(item=>item.text.trim()).sort((a,b)=>b.score-a.score||a.index-b.index);
+    const selected = ranked.filter(item=>item.score>0).slice(0,5);
+    if (!selected.length) return {
+        ok:true,status:"unknown",capability:"question-answering",answer:null,evidence:[],
+        reason:"Không có bằng chứng được cung cấp khớp đủ với câu hỏi."
+    };
+    return {
+        ok:true,status:"evidence-found",capability:"question-answering",answer:null,
+        evidence:selected.map(({text,sourceId,score,matchedTerms})=>({text,sourceId,score,matchedTerms})),
+        reason:"Capability chỉ chọn bằng chứng; bước tổng hợp và xác minh vẫn do Mộc/MasterAI thực hiện."
+    };
+}
+
+export function synthesizeEvidence({sources=[],key="claim"}={}) {
+    if (!Array.isArray(sources)) throw new TypeError("sources must be an array");
+    const groups = new Map();
+    for (const [index,source] of sources.entries()) {
+        if (!isRecord(source)) throw new TypeError("each source must be a record");
+        const claim = String(source[key] ?? "").trim();
+        if (!claim) continue;
+        const normalized = normalize(claim);
+        const group = groups.get(normalized) || {claim,sources:[]};
+        group.sources.push({
+            sourceId:typeof source.sourceId==="string"?source.sourceId:"source-"+(index+1),
+            value:source.value ?? null,
+            assessment:source.assessment ?? "not-assessed"
+        });
+        groups.set(normalized,group);
+    }
+    const claims = [...groups.values()].map(group=>{
+        const values = [...new Set(group.sources.map(item=>JSON.stringify(item.value)))].map(value=>JSON.parse(value));
+        return {...group,values,conflict:values.length>1};
+    });
+    return {
+        ok:true,capability:"synthesis",claims,
+        conflictedClaimCount:claims.filter(item=>item.conflict).length,
+        limitation:"Tổng hợp và phát hiện giá trị khác nhau; không tự quyết định nguồn nào đúng."
+    };
+}
+
+export function calibrateEvidence({claims=[]}={}) {
+    if (!Array.isArray(claims) || claims.length>500) throw new TypeError("claims must be an array with at most 500 entries");
+    const ids = new Set();
+    const results = claims.map(claim=>{
+        if (!isRecord(claim)||typeof claim.id!=="string"||!claim.id.trim()||
+            typeof claim.text!=="string"||!claim.text.trim()||!Array.isArray(claim.evidence)) {
+            throw new TypeError("each claim requires id, text and an evidence array");
+        }
+        if (ids.has(claim.id)) throw new Error("duplicate claim id: "+claim.id);
+        ids.add(claim.id);
+        const sourceIds = new Set();
+        let supports=0,contradicts=0,unassessed=0;
+        const evidence=claim.evidence.map(item=>{
+            if (!isRecord(item)||typeof item.sourceId!=="string"||!item.sourceId.trim()||
+                !["supports","contradicts","not-assessed"].includes(item.assessment)) {
+                throw new TypeError("evidence requires sourceId and an explicit assessment");
+            }
+            if (sourceIds.has(item.sourceId)) throw new Error("duplicate evidence source for claim "+claim.id);
+            sourceIds.add(item.sourceId);
+            if (item.assessment==="supports") supports++;
+            else if (item.assessment==="contradicts") contradicts++;
+            else unassessed++;
+            return {sourceId:item.sourceId,assessment:item.assessment,reviewRef:item.reviewRef ?? null};
+        });
+        const status=supports&&contradicts?"conflicted":supports?"supported_by_assessed_evidence":
+            contradicts?"contradicted_by_assessed_evidence":evidence.length?"unassessed":"no_evidence";
+        return {id:claim.id,text:claim.text,status,evidenceCount:evidence.length,
+            supportingSourceCount:supports,contradictingSourceCount:contradicts,
+            unassessedEvidenceCount:unassessed,evidence,verified:false};
+    });
+    return {
+        ok:true,capability:"evidence-calibration",claims:results,
+        conflictedClaimCount:results.filter(item=>item.status==="conflicted").length,
+        unassessedClaimCount:results.filter(item=>["unassessed","no_evidence"].includes(item.status)).length,
+        method:"explicit-review-label-aggregation",
+        limitation:"Nhãn đánh giá là đầu vào; capability không tự xác minh chân lý hoặc quan hệ kéo theo."
+    };
+}
+
+export function buildExecutionPlan({tasks=[],maxTasks=32}={}) {
+    if (!Array.isArray(tasks)||tasks.length>maxTasks) throw new RangeError("tasks must be an array within maxTasks");
+    const byId = new Map();
+    for (const task of tasks) {
+        if (!isRecord(task)||typeof task.id!=="string"||!task.id.trim()) throw new TypeError("each task requires an id");
+        if (byId.has(task.id)) throw new Error("duplicate task id: "+task.id);
+        const deps=task.dependsOn ?? [];
+        if (!Array.isArray(deps)||deps.some(id=>typeof id!=="string"||!id.trim())) throw new TypeError("dependsOn must be an array of IDs");
+        byId.set(task.id,{...task,dependsOn:[...new Set(deps)]});
+    }
+    for (const task of byId.values()) for (const dependency of task.dependsOn) {
+        if (!byId.has(dependency)) throw new Error("missing dependency: "+dependency);
+        if (dependency===task.id) throw new Error("task cannot depend on itself: "+task.id);
+    }
+    const remaining=new Set(byId.keys()),layers=[];
+    while (remaining.size) {
+        const layer=[...remaining].filter(id=>byId.get(id).dependsOn.every(dep=>!remaining.has(dep)));
+        if (!layer.length) throw new Error("dependency cycle detected");
+        layers.push(layer);
+        for (const id of layer) remaining.delete(id);
+    }
+    return {ok:true,capability:"coordination",layers,taskCount:byId.size,executionPerformed:false};
+}
+
+const FUNCTIONS = Object.freeze({
+    abs:{min:1,max:1,run:Math.abs},sqrt:{min:1,max:1,run:Math.sqrt},
+    sin:{min:1,max:1,run:Math.sin},cos:{min:1,max:1,run:Math.cos},tan:{min:1,max:1,run:Math.tan},
+    ln:{min:1,max:1,run:Math.log},log:{min:1,max:1,run:Math.log10},exp:{min:1,max:1,run:Math.exp},
+    floor:{min:1,max:1,run:Math.floor},ceil:{min:1,max:1,run:Math.ceil},round:{min:1,max:1,run:Math.round},
+    min:{min:1,max:16,run:Math.min},max:{min:1,max:16,run:Math.max}
+});
+
+export function calculateExpression(expression) {
+    if (typeof expression!=="string"||!expression.trim()||expression.length>500) throw new TypeError("expression must be text of at most 500 characters");
+    const tokens=[];
+    let offset=0;
+    while(offset<expression.length) {
+        const rest=expression.slice(offset);
+        if (/^\s+$/u.test(rest)) break;
+        const match=/^\s*(?:(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?|([A-Za-z]+)|([()+\-*/^,]))/u.exec(rest);
+        if(!match) throw new SyntaxError("unsupported token at character "+offset);
+        offset+=match[0].length;
+        if(match[1]!==undefined) tokens.push({type:"number",value:Number(match[1]+(match[2]||""))});
+        else if(match[3]!==undefined) tokens.push({type:"name",value:match[3].toLowerCase()});
+        else tokens.push({type:match[4],value:match[4]});
+    }
+    tokens.push({type:"eof",value:""});
+    let cursor=0;
+    const peek=()=>tokens[cursor];
+    const take=()=>tokens[cursor++];
+    const precedence={"+":1,"-":1,"*":2,"/":2,"^":3};
+    function primary() {
+        const token=take();
+        if(token.type==="number") return token.value;
+        if(token.type==="+"||token.type==="-") {
+            const value=expressionAt(4);
+            return token.type==="-"?-value:value;
+        }
+        if(token.type==="(") {
+            const value=expressionAt(0);
+            if(take().type!==")") throw new SyntaxError("missing closing parenthesis");
+            return value;
+        }
+        if(token.type==="name") {
+            if(peek().type==="(") {
+                take();
+                const args=[];
+                if(peek().type!==")") {
+                    while(true) {
+                        args.push(expressionAt(0));
+                        if(peek().type!==",") break;
+                        take();
+                    }
+                }
+                if(take().type!==")") throw new SyntaxError("missing function parenthesis");
+                const fn=FUNCTIONS[token.value];
+                if(!fn||args.length<fn.min||args.length>fn.max) throw new RangeError("unsupported function or argument count: "+token.value);
+                return fn.run(...args);
+            }
+            if(token.value==="pi") return Math.PI;
+            if(token.value==="e") return Math.E;
+        }
+        throw new SyntaxError("expected a number, constant, function or parenthesis");
+    }
+    function expressionAt(minPrecedence) {
+        let left=primary();
+        while(precedence[peek().type]!==undefined&&precedence[peek().type]>=minPrecedence) {
+            const op=take().type;
+            const p=precedence[op];
+            const right=expressionAt(op==="^"?p:p+1);
+            if(op==="+") left+=right;
+            else if(op==="-") left-=right;
+            else if(op==="*") left*=right;
+            else if(op==="/") {
+                if(right===0) throw new RangeError("division by zero");
+                left/=right;
+            } else left=Math.pow(left,right);
+        }
+        return left;
+    }
+    const value=expressionAt(0);
+    if(peek().type!=="eof") throw new SyntaxError("unexpected trailing token");
+    if(!Number.isFinite(value)) throw new RangeError("expression result is not finite");
+    return {ok:true,capability:"calculation",expression,value};
+}
+
+export function validateLiteraryInsight({quote="",originalText="",content=""}={}) {
+    const failures=[];
+    if (quote) {
+        if (typeof quote!=="string"||typeof originalText!=="string"||!originalText.trim()) {
+            failures.push({criterion:"evidence",reason:"quote supplied without original text"});
+        } else if (!normalize(originalText).includes(normalize(quote))) {
+            failures.push({criterion:"evidence",reason:"quote is not present in original text"});
+        }
+    }
+    const lower=normalize(content);
+    const judgmental=["dở","tệ","kém","vô nghĩa","nhạt nhẽo","tầm thường"];
+    const genericPraise=["rất hay","rất đẹp","tuyệt vời","xuất sắc","sâu sắc","tinh tế"];
+    const foundJudgmental=judgmental.find(term=>lower.includes(normalize(term)));
+    const foundGeneric=genericPraise.find(term=>lower.includes(normalize(term)));
+    if(foundJudgmental) failures.push({criterion:"tone",reason:"judgmental phrase requires evidence-based rewriting",phrase:foundJudgmental});
+    if(foundGeneric&&!quote) failures.push({criterion:"specificity",reason:"generic praise requires a verifiable observation or quotation",phrase:foundGeneric});
+    return {valid:failures.length===0,failures};
+}
+
+export const CapabilityEngine = Object.freeze({
+    analyzeLanguageTask,comprehendText,answerFromEvidence,synthesizeEvidence,
+    calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight
+});
+
+export const SkillEngine = Object.freeze({
+    listCapabilities:()=>[...CAPABILITY_IDS],
+    listSharedSkills:()=>SHARED_SKILLS.map(item=>({...item,objectives:[...item.objectives]})),
+    listAgentKeys:()=>Object.keys(AGENT_SKILL_PROFILES).sort(),
+    getAgentSkillProfile,
+    validateAgentSkillRegistry
+});
