@@ -2018,5 +2018,14 @@ Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay �
 
 ### Kiểm tra
 
-- Chờ GitHub Actions chạy trên các commit của Batch 46; chưa tuyên bố kết quả kiểm thử hoặc triển khai trước khi workflow hoàn tất.
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47611589840
+  - Kiểm tra cú pháp và import: success; 59 tệp JS/MJS và 174 relative imports.
+  - JavaScript regression tests: **33 passed, 0 failed**.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47611589827
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47611589803
+- Fetch lại từ `gh-pages` xác nhận renderer, CSS `fortune-reflection-card`, cache `components.css?v=102` và Service Worker `v1.4.8` đều đã được triển khai.
+- Ba test cũ dùng assertion Service Worker `v1.4.7` được cập nhật thành `v1.4.8` sau khi CI phát hiện mismatch:
+  - `8d01656ae83b0eca59d3df40c2ea8cec499bb9dc`
+  - `40b76eaa0cba974bc226d37219873c942c02874c`
+  - `4f9601fcaff3bd89b6a1050d486d17cdcfd20ab1`
 - Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
