@@ -577,7 +577,6 @@ export const MasterAI = {
             // then persist this result exactly once before OutputAI renders it.
             result = await askHybrid(text, {
                 onProgress: (state) => { if (ragView && state.message) ragView.progress.textContent = state.message; },
-                onToken: (piece) => { if (ragView) ragView.answer.textContent += piece; },
                 resolveConversationContext: () => {
                     const parsed = SmartInputParser.parse(text);
                     const ctx = MemoryEngine.resolveContext(parsed.normalized);

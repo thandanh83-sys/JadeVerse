@@ -60,6 +60,8 @@ import { sanitizeHTML } from './html-sanitizer.js';
 import { InsightValidator } from './validators/insight-validator.js';
 import { filterStyledOutput } from './moc-style.js';
 
+const INSIGHT_REJECTION_MESSAGE = 'Mộc chưa thể hiển thị nội dung vừa tạo vì cách diễn đạt chưa đáp ứng nguyên tắc tôn trọng và không phán xét.';
+
 // =====================================================================
 // PHẦN 1: HẰNG SỐ & HELPER NỘI BỘ
 // =====================================================================
@@ -240,20 +242,62 @@ export const OutputAI = {
      *        { answer, detail, source, meta, ... }
      * @param {string} query - Câu hỏi gốc của người dùng
      */
-    render(container, result, query) {
-        // [MỚI] Validate trước khi hiển thị
-        if (result?.answer) {
-            // Lọc style (từ cấm)
-            const styled = filterStyledOutput(result.answer);
-            result.answer = styled.text;
+    /**
+     * Kiểm định câu trả lời trước khi bất kỳ nội dung AI nào được đưa lên giao diện.
+     * Validator nhận object { content }, không nhận chuỗi trực tiếp.
+     * Evidence được bỏ qua tường minh vì renderer không có văn bản nguồn gốc ổn định
+     * để đối chiếu; các kiểm tra tone và specificity vẫn bắt buộc.
+     *
+     * @param {string} answer
+     * @returns {{answer: string, valid: boolean, failures: Array, wasFiltered: boolean}}
+     */
+    validateAnswerForDisplay(answer) {
+        const styled = filterStyledOutput(String(answer ?? ''));
+        const content = styled.text;
 
-            // Lọc insight (nếu có)
-            try {
-                const v = InsightValidator.validate?.(result.answer);
-                if (v && !v.valid && v.cleanedText) result.answer = v.cleanedText;
-            } catch (e) {}
+        if (!content) {
+            return { answer: '', valid: true, failures: [], wasFiltered: styled.wasFiltered };
         }
 
+        try {
+            const validation = InsightValidator.validate(
+                { content },
+                '',
+                { checkEvidence: false }
+            );
+
+            if (!validation.valid) {
+                console.warn(
+                    '[OUTPUT-AI] Đã chặn nội dung không đạt kiểm định insight:',
+                    validation.failures
+                );
+                return {
+                    answer: INSIGHT_REJECTION_MESSAGE,
+                    valid: false,
+                    failures: validation.failures,
+                    wasFiltered: styled.wasFiltered
+                };
+            }
+
+            return {
+                answer: content,
+                valid: true,
+                failures: [],
+                wasFiltered: styled.wasFiltered
+            };
+        } catch (error) {
+            // Fail closed: không hiển thị nội dung AI nếu bộ kiểm định gặp lỗi.
+            console.error('[OUTPUT-AI] InsightValidator lỗi; đã chặn nội dung chưa kiểm định.', error);
+            return {
+                answer: INSIGHT_REJECTION_MESSAGE,
+                valid: false,
+                failures: [],
+                wasFiltered: styled.wasFiltered
+            };
+        }
+    },
+
+    render(container, result, query) {
         if (!container) return;
 
         // -----------------------------------------------------------------
@@ -273,6 +317,16 @@ export const OutputAI = {
         }
 
         if (!answerRaw || (typeof answerRaw === 'string' && !answerRaw.trim())) {
+            this._renderEmpty(container, query);
+            return;
+        }
+
+        // Kiểm định đúng nội dung cuối cùng sẽ hiển thị (kể cả commentary fallback).
+        const displayResult = this.validateAnswerForDisplay(answerRaw);
+        answerRaw = displayResult.answer;
+        result.answer = answerRaw;
+
+        if (!answerRaw.trim()) {
             this._renderEmpty(container, query);
             return;
         }

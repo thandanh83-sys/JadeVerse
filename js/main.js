@@ -531,18 +531,19 @@ Hãy viết một đoạn văn ngắn (dưới 100 chữ), đưa ra:
 Hãy xưng hô là "Ta" và gọi người dùng là "Bạn". Không giải thích dài dòng, đi thẳng vào vấn đề.`;
 
         let generatedText = '';
-        aiTextEl.innerHTML = '';
-        
+        // Giữ token trong bộ đệm; chỉ hiển thị sau khi kiểm định hoàn tất.
+        aiTextEl.textContent = 'Mộc đang chiêm nghiệm...';
+
         const result = await moc.generate(prompt, (token) => {
             generatedText += token;
-            if (aiTextEl) {
-                aiTextEl.textContent = generatedText;
-            }
         }, 'fate');
-        
+
         if (result === null) {
             return;
         }
+
+        const displayResult = OutputAI.validateAnswerForDisplay(generatedText);
+        aiTextEl.textContent = displayResult.answer || 'Mộc chưa tạo được lời khuyên trong lượt này.';
 
     } catch (error) {
         console.error('[MỘC] Lỗi khi viết lời khuyên:', error);

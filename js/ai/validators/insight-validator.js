@@ -298,6 +298,7 @@ export const InsightValidator = {
      *
      * @param {Object} insight - { content, quote? }
      * @param {string} originalText - Văn bản gốc (để kiểm chứng quote)
+     * @param {{checkEvidence?: boolean}} options - Cho phép bỏ qua evidence khi không có nguồn gốc để đối chiếu
      * @returns {Object} {
      *   valid: boolean,
      *   failures: Array<{ criterion, reason, suggestion }>,
@@ -305,7 +306,7 @@ export const InsightValidator = {
      *   hasQuote: boolean
      * }
      */
-    validate(insight, originalText = '') {
+    validate(insight, originalText = '', options = {}) {
         // GUARD
         if (!insight || typeof insight !== 'object' || Array.isArray(insight)) {
             return {
@@ -321,15 +322,20 @@ export const InsightValidator = {
         }
 
         const failures = [];
+        const checkEvidence = options?.checkEvidence !== false;
 
-        // 1. Kiểm tra evidence
-        const evidenceResult = this.validateEvidence(insight, originalText);
-        if (!evidenceResult.valid) {
-            failures.push({
-                criterion: 'evidence',
-                reason: evidenceResult.reason,
-                suggestion: evidenceResult.suggestion
-            });
+        // 1. Kiểm tra evidence.
+        // Lớp hiển thị có thể bỏ qua tiêu chí này khi không có văn bản gốc
+        // để đối chiếu; việc bỏ qua phải được gọi tường minh.
+        if (checkEvidence) {
+            const evidenceResult = this.validateEvidence(insight, originalText);
+            if (!evidenceResult.valid) {
+                failures.push({
+                    criterion: 'evidence',
+                    reason: evidenceResult.reason,
+                    suggestion: evidenceResult.suggestion
+                });
+            }
         }
 
         // 2. Kiểm tra tone

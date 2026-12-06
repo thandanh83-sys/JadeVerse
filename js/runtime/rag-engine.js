@@ -11,7 +11,6 @@ import { getSharedMocAI } from './llm-client.js';
 import { SmartInputParser } from '../ai/smart-input-parser.js';
 import { enrichContextWithAgents } from '../ai/agent-context-provider.js';
 import { buildStyledSystemPrompt, filterStyledOutput } from '../ai/moc-style.js';
-import { InsightValidator } from '../ai/validators/insight-validator.js';
 
 export class RagEngine {
     constructor() {
@@ -144,21 +143,11 @@ export class RagEngine {
                 return { answer: null, source: 'cancelled', meta: [] };
             }
 
-            // 7. Lọc output (SỬA LỖI 4 - InsightValidator)
+            // 7. Lọc style sơ bộ. InsightValidator được áp dụng tập trung
+            // tại OutputAI, là cổng cuối trước khi nội dung xuất hiện trên giao diện.
             onProgress?.({ stage: 'validation', message: 'Đang kiểm duyệt...' });
-            let finalAnswer = fullAnswer.trim();
-            
-            // 7a. Lọc style (từ cấm)
-            const styleFiltered = filterStyledOutput(finalAnswer);
-            finalAnswer = styleFiltered.text;
-            
-            // 7b. Lọc insight (nếu validator sẵn sàng)
-            try {
-                const validation = InsightValidator.validate ? InsightValidator.validate(finalAnswer) : { valid: true };
-                if (!validation.valid && validation.cleanedText) {
-                    finalAnswer = validation.cleanedText;
-                }
-            } catch (e) { /* Validator chưa sẵn sàng thì bỏ qua */ }
+            const styleFiltered = filterStyledOutput(fullAnswer.trim());
+            const finalAnswer = styleFiltered.text;
 
             // 8. Trả kết quả
             const sources = records.map(r => `[${r.id}] ${r.title}`).join(' · ');
