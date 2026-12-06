@@ -1,7 +1,16 @@
 import { normalizeRouteText } from '../utils.js';
+import { LiteraryEngine } from '../ai/literary-engine.js';
+import { CapabilityEngine, SkillEngine } from '../ai/skills-engine.js';
 
-export const MOC_CORE_VERSION = '1.0.0';
+export const MOC_CORE_VERSION = '2.0.0';
 const MAX_RECORDS = 5;
+
+const LITERARY_TERMS = Object.freeze({
+    poetics: ['thi phap','but phap','uoc le tuong trung','ta canh ngu tinh','cham pha','dien co','dien tich','an du','hoan du','nhan hoa','diep tu','diep ngu','doi ngu','dao ngu','doc thoai noi tam','ngoa du','thi trung huu hoa','thi trung huu nhac','van dieu','thanh dieu','bang trac','nhip dieu','ngat nhip','the tho','niem luat'],
+    genres: ['tho luc bat','song that luc bat','that ngon bat cu','that ngon tu tuyet','tho tu do','tho moi','ngam khuc','truyen tho','van te','hich','chieu','cao','truyen ngan','tieu thuyet chuong hoi','ca dao','tuc ngu','su thi'],
+    themes: ['nhan dao','yeu nuoc','the su','triet ly nhan sinh','than phan con nguoi','tinh mau tu','tinh yeu','chi lam trai','an dat','thien nhien','u hoai','hoai niem','noi sau','bi trang','khi phach'],
+    eras: ['trung dai','can dai','hien dai','tho moi','thoi ly tran','thoi hau le','thoi tay son','thoi nha nguyen','khang chien','hien thuc phe phan']
+});
 
 function clean(value, limit = 2400) {
     if (typeof value !== 'string') return '';
@@ -27,7 +36,7 @@ function field(source, keys, limit = 1600) {
 
 function list(value) {
     const values = Array.isArray(value) ? value : (typeof value === 'string' ? [value] : []);
-    return [...new Set(values.map(item => clean(item, 120)).filter(Boolean))].slice(0, 5);
+    return [...new Set(values.map(item => clean(item, 120)).filter(Boolean))].slice(0, 20);
 }
 
 function normalizeRecord(record) {
@@ -43,7 +52,7 @@ function normalizeRecord(record) {
         type: clean(record.type || record.group || record._group, 50),
         author: field(data, ['author'], 180) || field(record, ['author'], 180),
         summary: field(data, ['summary', 'tom_tat', 'desc', 'description', 'bio', 'overview'], 2400),
-        content: clean(record.content || data.content, 2400),
+        content: clean(record.content || data.content, 6000),
         genres: list(data.the_loai || data.genres || data.genre),
         tags: list(data.tags || data.cam_xuc || data.themes),
         era: field(data, ['era', 'period', 'thoi_ky', 'thoi_dai'], 160),
@@ -55,18 +64,61 @@ function normalizeRecord(record) {
     };
 }
 
+function unique(values) {
+    return [...new Set(values.filter(value => typeof value === 'string' && value.trim()))];
+}
+
 export const LanguageEngine = {
-    understand(question) {
+    understand(question, context = {}) {
         const text = typeof question === 'string' ? question.trim().slice(0, 5000) : '';
         const normalized = normalizeRouteText(text);
-        const tokens = [...new Set(normalized.split(/\s+/).filter(token => token.length > 1))].slice(0, 40);
+        const rawTokens = normalized.split(/\s+/).filter(token => token.length > 1);
+        const tokens = unique(rawTokens).slice(0, 60);
+        const compounds = [];
+        const categories = Object.entries(LITERARY_TERMS);
+        for (let index = 0; index < rawTokens.length; index += 1) {
+            for (let width = 4; width >= 2; width -= 1) {
+                if (index + width > rawTokens.length) continue;
+                const phrase = rawTokens.slice(index, index + width).join(' ');
+                if (categories.some(([, terms]) => terms.includes(phrase)) && !compounds.includes(phrase)) {
+                    compounds.push(phrase);
+                }
+            }
+        }
+
         let intent = 'lookup';
-        if (/\b(so sanh|doi chieu|khac nhau|giong nhau)\b/.test(normalized)) intent = 'comparison';
-        else if (/\b(tom tat|noi dung chinh|ke lai)\b/.test(normalized)) intent = 'summary';
-        else if (/\b(la gi|nghia la gi|khai niem|dinh nghia)\b/.test(normalized)) intent = 'definition';
-        else if (/\b(phan tich|cam nhan|binh giang|y nghia|nghe thuat)\b/.test(normalized)) intent = 'analysis';
-        else if (/\b(vi sao|tai sao|nguyen nhan)\b/.test(normalized)) intent = 'explanation';
-        return { text, normalized, tokens, intent };
+        let facet = 'general';
+        if (/\b(so sanh|doi chieu|khac nhau|giong nhau|tuong dong|khac biet)\b/.test(normalized)) {
+            intent = 'comparison'; facet = 'comparative';
+        } else if (/\b(tom tat|noi dung chinh|ke lai|dai y|thong diep)\b/.test(normalized)) {
+            intent = 'summary'; facet = 'content';
+        } else if (/\b(la gi|nghia la gi|khai niem|dinh nghia|dien tich)\b/.test(normalized)) {
+            intent = 'definition'; facet = 'concept';
+        } else if (/\b(thi phap|van dieu|thanh dieu|the tho|bang trac|nhip|tu tu|an du|uoc le|ta canh ngu tinh)\b/.test(normalized)) {
+            intent = 'poetics'; facet = 'poetics';
+        } else if (/\b(thoi ky|thoi dai|hoan canh sang tac|nam sang tac|thoi nao|nam nao|lich su|xuat than)\b/.test(normalized)) {
+            intent = 'history_context'; facet = 'historical';
+        } else if (/\b(triet ly|nhan sinh|tu tuong|than phan|kiep nguoi|noi niem|dao ly|nhan dao)\b/.test(normalized)) {
+            intent = 'philosophy'; facet = 'philosophical';
+        } else if (/\b(phan tich|cam nhan|binh giang|y nghia|nghe thuat|chieu sau|dac sac|gia tri)\b/.test(normalized)) {
+            intent = 'analysis'; facet = 'analytical';
+        } else if (/\b(vi sao|tai sao|nguyen nhan)\b/.test(normalized)) {
+            intent = 'explanation'; facet = 'causal';
+        }
+
+        let mood = 'trung_tinh';
+        if (/\b(buon|sau|u hoai|ngam ngui|xot xa|co don|hoai niem)\b/.test(normalized)) mood = 'u_hoai';
+        else if (/\b(hao hung|hung trang|khi phach|manh me|chien dau)\b/.test(normalized)) mood = 'hung_trang';
+        else if (/\b(thanh tinh|thanh thoi|an dat|thien nhien|nhe nhang)\b/.test(normalized)) mood = 'thanh_tinh';
+        else if (/\b(yeu thuong|lang man|tuong tu|thiet tha)\b/.test(normalized)) mood = 'lang_man';
+
+        const contextEntity = context && typeof context.targetEntity === 'object' ? context.targetEntity : null;
+        return {
+            text, normalized, tokens, compounds, intent, facet, mood,
+            contextEntityId: contextEntity?.id || null,
+            contextEntityName: contextEntity?.name || contextEntity?.title || null,
+            hasConversationContext: Boolean(contextEntity || context?.conversationContext)
+        };
     }
 };
 
@@ -74,23 +126,34 @@ export const EvidenceEngine = {
     select(records, understanding) {
         if (!Array.isArray(records)) return [];
         const seen = new Set();
-        const unique = records.map(normalizeRecord).filter(record => {
+        const uniqueRecords = records.map(normalizeRecord).filter(record => {
             if (!record || seen.has(record.id)) return false;
             seen.add(record.id);
             return true;
         });
         const tokens = Array.isArray(understanding?.tokens) ? understanding.tokens : [];
-        return unique.map((record, index) => {
+        const compounds = Array.isArray(understanding?.compounds) ? understanding.compounds : [];
+        return uniqueRecords.map((record, index) => {
             const searchable = normalizeRouteText([
                 record.title, record.author, record.summary, record.content,
                 record.era, record.nationality, ...record.genres, ...record.tags
             ].join(' '));
             const title = normalizeRouteText(record.title);
-            const overlap = tokens.filter(token => searchable.includes(token)).length;
+            const author = normalizeRouteText(record.author || '');
+            const tokenOverlap = tokens.filter(token => searchable.includes(token)).length;
+            const compoundOverlap = compounds.filter(compound => searchable.includes(compound)).length * 15;
             const exactTitle = Boolean(understanding?.normalized && title.includes(understanding.normalized));
-            return { record, index, relevance: (exactTitle ? 100 : 0) + overlap };
-        }).sort((a, b) => b.relevance - a.relevance || a.index - b.index)
-            .slice(0, MAX_RECORDS).map(item => item.record);
+            const exactAuthor = Boolean(author && understanding?.normalized && understanding.normalized.includes(author));
+            let relevance = tokenOverlap + compoundOverlap;
+            if (exactTitle) relevance += 120;
+            if (exactAuthor) relevance += 60;
+            if (understanding?.contextEntityId && understanding.contextEntityId === record.id) relevance += 150;
+            return { record, index, relevance };
+        })
+        .filter(item => item.relevance > 0)
+        .sort((a, b) => b.relevance - a.relevance || a.index - b.index)
+        .slice(0, MAX_RECORDS)
+        .map(item => item.record);
     }
 };
 
@@ -100,12 +163,31 @@ export const ReasoningEngine = {
         if (!Array.isArray(evidence) || evidence.length === 0) {
             return { supported: false, reason: 'no-local-evidence', evidence: [] };
         }
-        return { supported: true, evidence, intent: understanding.intent };
+        const authors = unique(evidence.map(record => record.author));
+        const eras = unique(evidence.map(record => record.era));
+        const nationalities = unique(evidence.map(record => record.nationality));
+        const commonGenres = evidence.length > 1
+            ? evidence[0].genres.filter(genre => evidence.every(record => record.genres.includes(genre)))
+            : [];
+        const relations = {
+            sameAuthor: evidence.length > 1 && authors.length === 1,
+            sameEra: evidence.length > 1 && eras.length === 1,
+            sameGenre: evidence.length > 1 && commonGenres.length > 0,
+            sharedAuthor: evidence.length > 1 && authors.length === 1 ? authors[0] : null,
+            sharedEra: evidence.length > 1 && eras.length === 1 ? eras[0] : null,
+            sharedGenres: commonGenres,
+            authors, eras, nationalities,
+            isComparison: understanding.intent === 'comparison'
+        };
+        return {
+            supported: true, evidence, intent: understanding.intent, facet: understanding.facet,
+            mood: understanding.mood, relations
+        };
     }
 };
 
 function shorten(value, limit) {
-    const text = clean(value, limit + 80);
+    const text = clean(value, limit + 120);
     if (text.length <= limit) return text;
     const head = text.slice(0, limit - 1);
     const boundary = Math.max(head.lastIndexOf('. '), head.lastIndexOf('; '), head.lastIndexOf(', '));
@@ -129,9 +211,9 @@ function describe(record) {
         if (record.era) parts.push('Thời kỳ: ' + record.era + '.');
     }
     if (record.summary) parts.push(shorten(record.summary, 520));
-    else if (record.content) parts.push('Nội dung lưu trong bản ghi: ' + shorten(record.content, 320));
-    if (record.genres.length) parts.push('Thể loại: ' + record.genres.join(', ') + '.');
-    if (record.tags.length) parts.push('Chủ đề hoặc sắc thái được gắn: ' + record.tags.join(', ') + '.');
+    else if (record.content) parts.push('Nội dung lưu trong bản ghi: ' + shorten(record.content, 520));
+    if (record.genres.length) parts.push('Thể loại ghi nhận: ' + record.genres.join(', ') + '.');
+    if (record.tags.length) parts.push('Chủ đề hoặc sắc thái được gắn trong hồ sơ: ' + record.tags.join(', ') + '.');
     if (record.authorshipStatus === 'unverified') parts.push('Trạng thái quy thuộc tác giả: chưa được xác minh.');
     if (record.verificationStatus === 'needs-source') {
         parts.push(record.verificationNote || 'Bản ghi đang cần bổ sung nguồn kiểm chứng.');
@@ -142,20 +224,60 @@ function describe(record) {
     return parts.join(' ');
 }
 
+function literaryObservations(record) {
+    if (!record.content) return [];
+    const context = LiteraryEngine.analyzeContext(record.content, record.title);
+    const meter = LiteraryEngine.detectPoeticMeter(record.content);
+    const parts = [];
+    if (meter?.meter && meter.meter !== 'unknown') {
+        parts.push('Mẫu thể thơ khảo sát sơ bộ: ' + meter.name + '. ' + meter.description);
+    }
+    if (context?.isValid && context.coreLine) {
+        parts.push('Câu thơ trung tâm được trích nguyên văn: “' + context.coreLine + '”.');
+        parts.push('Khảo sát thanh của câu trích: ' + context.prosody.bang + ' tiếng bằng, ' +
+            context.prosody.trac + ' tiếng trắc.');
+        if (context.rhyme?.hasRhyme && context.rhyme.details) {
+            parts.push('Đối chiếu vần sơ bộ giữa hai dòng liền nhau: ' + context.rhyme.details + '.');
+        }
+        const tone = LiteraryEngine.analyzeToneRule(context.coreLine);
+        if (tone.pattern) parts.push('Mẫu thanh ở vị trí 2–4–6: ' + tone.pattern + '. ' + tone.explanation);
+    }
+    return parts;
+}
+
 export const SynthesisEngine = {
     compose(reasoning) {
         if (!reasoning?.supported || !Array.isArray(reasoning.evidence)) return '';
         const evidence = reasoning.evidence;
         let opening = 'Theo các bản ghi trong kho tri thức Văn Hiến, ta tìm thấy thông tin sau:';
-        if (reasoning.intent === 'comparison') opening = 'Các bản ghi dưới đây là những dữ kiện có thể đối chiếu trong kho Văn Hiến:';
-        else if (reasoning.intent === 'analysis') opening = 'Ta tổng hợp những thông tin hiện có trong hồ sơ; phần diễn giải chỉ giới hạn ở dữ kiện được lưu:';
-        else if (reasoning.intent === 'summary') opening = 'Phần tóm lược dưới đây được dựng từ mô tả và nội dung đã lưu trong hồ sơ:';
+        if (reasoning.intent === 'comparison') opening = 'Đối chiếu các trường dữ liệu hiện có trong những bản ghi sau:';
+        else if (reasoning.intent === 'analysis') opening = 'Phần dưới đây tách dữ kiện hồ sơ và quan sát hình thức có thể kiểm tra từ văn bản:';
+        else if (reasoning.intent === 'summary') opening = 'Tóm lược các thông tin được lưu trong hồ sơ, không bổ sung chi tiết ngoài nguồn:';
+        else if (reasoning.intent === 'poetics') opening = 'Khảo sát thi pháp ở mức hình thức từ văn bản đã lưu:';
+        else if (reasoning.intent === 'history_context') opening = 'Các dữ kiện về thời kỳ và xuất xứ được ghi trong hồ sơ:';
+        else if (reasoning.intent === 'philosophy') opening = 'Các chủ đề được ghi nhận trong hồ sơ; phần diễn giải tư tưởng cần căn cứ vào văn bản cụ thể:';
         else if (evidence.length > 1) opening = 'Kho tri thức Văn Hiến tìm thấy ' + evidence.length + ' bản ghi có liên quan:';
-        const blocks = evidence.map(record => record.title + ' [' + record.id + ']. ' + describe(record));
+
+        const blocks = evidence.map(record => {
+            const details = [describe(record)];
+            if (['analysis','poetics'].includes(reasoning.intent)) details.push(...literaryObservations(record));
+            return record.title + ' [' + record.id + ']. ' + details.filter(Boolean).join(' ');
+        });
+        let comparison = '';
+        if (reasoning.intent === 'comparison' && evidence.length > 1) {
+            const rel = reasoning.relations || {};
+            const notes = [];
+            if (rel.sharedAuthor) notes.push('Cùng tên tác giả được ghi trong hồ sơ: ' + rel.sharedAuthor + '.');
+            else if (rel.authors.length > 1) notes.push('Tên tác giả ghi trong các hồ sơ không đồng nhất: ' + rel.authors.join('; ') + '.');
+            if (rel.sharedEra) notes.push('Cùng thời kỳ được ghi: ' + rel.sharedEra + '.');
+            else if (rel.eras.length > 1) notes.push('Các trường thời kỳ khác nhau: ' + rel.eras.join('; ') + '.');
+            if (rel.sharedGenres.length) notes.push('Thể loại cùng được ghi: ' + rel.sharedGenres.join(', ') + '.');
+            comparison = notes.length ? '\n\nĐối chiếu metadata: ' + notes.join(' ') : '\n\nCác trường metadata hiện có chưa đủ để kết luận điểm chung về nội dung hoặc phong cách.';
+        }
         const note = reasoning.intent === 'explanation'
             ? '\n\nCác bản ghi trên là căn cứ hiện có; chúng chưa tự chứng minh quan hệ nguyên nhân nếu nội dung nguồn không nêu rõ.'
             : '';
-        return opening + '\n\n' + blocks.map((block, index) => (index + 1) + '. ' + block).join('\n\n') + note;
+        return opening + '\n\n' + blocks.map((block, index) => (index + 1) + '. ' + block).join('\n\n') + comparison + note;
     }
 };
 
@@ -171,9 +293,18 @@ export const VerificationEngine = {
     }
 };
 
+function selectSkillAgent(intent) {
+    if (intent === 'poetics') return 'poetics';
+    if (intent === 'analysis') return 'analysis';
+    if (intent === 'history_context') return 'history';
+    if (intent === 'comparison') return 'comparison';
+    if (intent === 'philosophy') return 'goi-mo';
+    return 'literature';
+}
+
 export class NativeMocCore {
-    answer(question, records) {
-        const language = LanguageEngine.understand(question);
+    answer(question, records, context = {}) {
+        const language = LanguageEngine.understand(question, context);
         const evidence = EvidenceEngine.select(records, language);
         const reasoning = ReasoningEngine.evaluate(language, evidence);
         if (!reasoning.supported) {
@@ -184,13 +315,26 @@ export class NativeMocCore {
         if (!validation.ok) {
             return { answer: '', source: 'moc-native-invalid', detail: validation.reason, meta: [], evidenceIds: [] };
         }
+        const skillAgent = selectSkillAgent(language.intent);
+        const languageProfile = CapabilityEngine.analyzeLanguageTask({ text: question });
+        const skillProfile = SkillEngine.getAgentSkillProfile(skillAgent);
         return {
             answer: draft,
             detail: 'Đã đối chiếu ' + validation.citedIds.length + ' ID bản ghi nội bộ.',
             source: 'moc-native-grounded',
             meta: evidence.map(record => ({ ...record.data, id: record.id, title: record.title, _group: record.type })),
             evidenceIds: validation.citedIds,
-            engine: MOC_CORE_VERSION
+            engine: MOC_CORE_VERSION,
+            internalContext: {
+                intent: language.intent,
+                facet: language.facet,
+                mood: language.mood,
+                contextEntityId: language.contextEntityId,
+                contextEntityName: language.contextEntityName,
+                hasConversationContext: language.hasConversationContext
+            },
+            languageProfile,
+            skillProfile
         };
     }
 }

@@ -59,6 +59,7 @@ import { VDSearchEngine } from '../search.js';
 import { escapeHTML } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
+import { validateAgentSkillRegistry } from './skills-engine.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
 import { APP_DATA } from '../config.js';
@@ -651,8 +652,11 @@ export const MasterAI = {
                         const ctx = MemoryEngine.resolveContext(parsed.normalized);
                         const prev = ctx?.targetEntity ? EntityExtractor.resolveEntity(ctx.targetEntity) : null;
                         return {
-                            retrievalQuery: prev?.name || '',
-                            conversationContext: prev ? `Câu hỏi tiếp nối về "${prev.name}" (ID: ${prev.id}).` : ''
+                            retrievalQuery: prev ? (prev.name + ' ' + text) : text,
+                            conversationContext: prev ? `Câu hỏi tiếp nối về "${prev.name}" (ID: ${prev.id}).` : '',
+                            targetEntity: prev ? { id: prev.id, name: prev.name, title: prev.title } : null,
+                            previousQuery: ctx?.previousQuery || null,
+                            entities: Array.isArray(ctx?.entities) ? ctx.entities : []
                         };
                     }
                 });
@@ -727,10 +731,18 @@ export const MasterAI = {
             errors.push('AgentRegistry không cung cấp hàm validate().');
         }
 
+        const skillRegistry = validateAgentSkillRegistry(Array.isArray(keys) ? keys : []);
+        if (!skillRegistry.ok) {
+            errors.push('Agent skill registry không khớp AgentRegistry hiện tại: '
+                + 'missing=' + skillRegistry.missingProfiles.join(',')
+                + '; stale=' + skillRegistry.staleProfiles.join(','));
+        }
+
         return {
             ok: errors.length === 0,
             version: MASTER_VERSION,
             totalAgents: Array.isArray(keys) ? keys.length : 0,
+            skillRegistry,
             errors
         };
     }

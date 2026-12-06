@@ -82,7 +82,8 @@ export class RagEngine {
         try {
             const context = typeof resolveConversationContext === 'function' ? await resolveConversationContext() : {};
             const retrievalQuery = typeof context?.retrievalQuery === 'string' && context.retrievalQuery.trim()
-                ? context.retrievalQuery.trim() : text;
+                ? context.retrievalQuery.trim()
+                : text;
             onProgress?.({ stage: 'retrieval', message: 'Đang tra cứu kho dữ liệu Văn Hiến...' });
             const retrieved = await this.retrieve(retrievalQuery);
             if (!retrieved.records.length) {
@@ -92,7 +93,7 @@ export class RagEngine {
                 };
             }
             onProgress?.({ stage: 'reasoning', message: 'Mộc đang đối chiếu dữ kiện và trạng thái kiểm chứng...' });
-            const result = this.moc.answer(text, retrieved.records);
+            const result = this.moc.answer(text, retrieved.records, context);
             if (!result?.answer) {
                 return { answer: 'Các bản ghi tìm được chưa cung cấp đủ căn cứ để trả lời câu hỏi này.', source: 'moc-rag-empty', meta: [] };
             }
