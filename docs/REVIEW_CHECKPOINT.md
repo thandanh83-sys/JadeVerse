@@ -2216,3 +2216,12 @@ Người dùng xác định MasterAI là bộ điều phối chính; AI/Agent hi
 - Rà soát toàn repository để tìm tham chiếu mô hình/runtime còn sót ngoài production path, đồng bộ tài liệu và Service Worker comments.
 - Kiểm thử thực tế nhiều nhóm câu hỏi và đánh giá chất lượng phản hồi native, nhất là câu hỏi phân tích văn học sâu.
 - Benchmark thời gian phản hồi trên trình duyệt và thiết bị thực.
+
+
+### Batch 50B — Dọn dấu vết tài liệu và chú thích runtime (2026-12-06)
+
+- Cập nhật `runtime/README.md`: xác nhận Native Mộc Core là runtime production của website; OM-0 là prototype CLI riêng, không bắt buộc huấn luyện/checkpoint để website hoạt động.
+- Cập nhật chú thích model cũ trong `js/ai/master.js`.
+- Bỏ các số thời gian cố định chưa được benchmark trong header/tầng của `js/ai/moc-hybrid.js`.
+- Làm sạch chú thích Wllama/LLM cũ trong `sw.js`, giữ nguyên bộ xử lý tài nguyên WASM tổng quát.
+- Phần cần rà soát riêng: hợp đồng vai trò Mộc dưới quyền MasterAI và ranh giới giữa tổng hợp nội bộ với câu trả lời cuối. Không coi batch dọn tài liệu/chú thích là hoàn tất kiểm định kiến trúc đó.
