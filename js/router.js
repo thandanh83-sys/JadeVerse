@@ -268,8 +268,6 @@ export async function gotoEncyclopediaById(query) {
             ? `Có nhiều mục gần khớp với “${queryLabel}”. Hãy truyền thêm nhóm hoặc tác giả.`
             : `Chưa tìm thấy mục “${queryLabel}” trong Bách Khoa.`;
         console.warn('[ROUTER]', message, resolved.candidates || '');
-        const status = document.getElementById('encyclopedia-count');
-        if (status) status.textContent = message;
         return { ok: false, reason: resolved.reason, candidates: resolved.candidates || [] };
     }
 
@@ -375,11 +373,6 @@ export async function gotoEncyclopediaById(query) {
     }, 2800);
     highlightTimers.set(targetEl, timer);
 
-    const status = document.getElementById('encyclopedia-count');
-    if (status) {
-        const section = query && typeof query === 'object' && query.section ? ` · mục ${query.section}` : '';
-        status.textContent = `Đã định vị: ${record.data.title || record.data.name}${section}`;
-    }
     return { ok: true, id: record.id, group: record.group, matchedBy: resolved.matchedBy, element: targetEl };
 }
 
