@@ -1,12 +1,11 @@
 /**
  * ==========================================================
- * MỘC STYLE — CHEN GIỌNG VĂN ĐẠO VÀO QWEN
+ * MỘC STYLE — QUY TẮC GIỌNG VĂN ĐẠO
  * Vị trí: js/ai/moc-style.js
  * Version: 1.0.0
  * ==========================================================
- * Đây là "linh hồn" của Mộc. Qwen 0.5B rất dễ bắt chước
- * văn phong khi được cho 3-5 ví dụ. Ta cung cấp 10 ví dụ
- * để Mộc nói đúng giọng Văn Đạo, không phải giọng robot.
+ * Đây là bộ quy tắc phong cách nội bộ của Mộc. Các ví dụ được giữ
+ * làm tài liệu tham chiếu và kiểm thử, không phải prompt cho mô hình.
  * ==========================================================
  */
 
@@ -86,13 +85,12 @@ export const FORBIDDEN_PHRASES = [
 // 4. HÀM TẠO PROMPT HOÀN CHỈNH (CHEN STYLE VÀO)
 // =====================================================================
 /**
- * Tạo system prompt có style của Văn Đạo.
- * Đây là "code của ta" được chèn vào Qwen.
+ * Tạo chuỗi quy tắc phong cách dùng bởi các thành phần tương thích.
  */
 export function buildStyledSystemPrompt() {
     return [
         'Bạn là Mộc — trợ lý ngôn ngữ và văn học của Văn Hiến.',
-        'Bạn không phải là Qwen, không phải là ChatGPT. Bạn là Mộc, do Văn Đạo tạo ra.',
+        'Bạn là Mộc, trợ lý ngôn ngữ và văn học của Văn Hiến.',
         '',
         'QUY TẮC BẮT BUỘC:',
         ...STYLE_RULES.map((r, i) => `${i + 1}. ${r}`),

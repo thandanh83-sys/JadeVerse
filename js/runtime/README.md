@@ -1,38 +1,37 @@
-# Mộc — browser-local inference runtime
+# Mộc — Native JavaScript Runtime
 
-Mộc uses one pretrained GGUF model through the official Wllama WebAssembly runtime. The poem generator and RAG question-answering path share one lazy `MocAI` client and one Worker per page; model initialization is reused and all generations are serialized through the client.
+Mộc được triển khai bằng các module JavaScript nội bộ, không dùng mô hình trọng số, runtime suy luận bên thứ ba, API AI hoặc máy chủ suy luận.
 
-## Pinned components
+## Request flow
 
-- Engine: \`@wllama/wllama@4.0.0\`, loaded as an ES module from jsDelivr. Upstream license: MIT.
-- Model: \`Qwen/Qwen2.5-0.5B-Instruct-GGUF\`
-- Model file: \`qwen2.5-0.5b-instruct-q4_k_m.gguf\`
-- Model file size reported by Hugging Face: 491,400,032 bytes (about 491 MB).
-- Model repository license tag: Apache-2.0.
+ask-dao.js → MasterAI.processQuery() → SmartInputParser → MasterAI/Agent hoặc RagEngine
 
-## Runtime behavior
+- MasterAI giữ quyền điều phối request.
+- 11 Agent hiện có tiếp tục xử lý các năng lực chuyên môn đã đăng ký.
+- DataHub là nguồn dữ liệu nội bộ của nhánh RAG.
+- NativeMocCore phân tích câu hỏi, chuẩn hóa bằng chứng, sắp xếp bản ghi, tổng hợp câu trả lời theo trường dữ liệu và kiểm tra ID trích dẫn.
+- Khi không có căn cứ phù hợp, Mộc trả về trạng thái thiếu dữ liệu; MasterAI giữ đường dispatch hiện có.
 
-1. The page does not create a Worker or download model weights during startup.
-2. Clicking **Một Bài Thơ Cho Hôm Nay** dynamically imports the small client module.
-3. The client creates a module Worker. Only then does the Worker import Wllama and load the model.
-4. Wllama downloads the GGUF from Hugging Face and caches model data in browser storage (\`allowOffline: true\`).
-5. Daily-poem tokens stream into the existing quote elements using `textContent`; natural-language question tokens stream into the existing Hỏi Đạo result area, then the final result is rendered through `OutputAI`.
-6. Before generation, the Worker calls Wllama `tokenize()` for the system prompt and user prompt, then reserves 96 tokens as a conservative allowance for the chat template and 256 tokens for the response. The template allowance is an estimate, not an exact token count of the serialized chat format. Requests whose estimated total exceeds the 2,048-token context are rejected with an explicit message.
+## Internal processing stages
 
-No inference API, API key, Python process or server-side model is used. Model inference runs on the visitor's device. The first use requires an internet connection and about 491 MB of model transfer unless the model is already cached. The Wllama package and WASM binary are pinned to jsDelivr 4.0.0 and are fetched when the Worker starts.
+1. LanguageEngine: chuẩn hóa tiếng Việt và nhận diện dạng yêu cầu ở mức quy tắc.
+2. EvidenceEngine: nhận bản ghi từ DataHub, loại bản ghi lỗi/trùng và sắp xếp theo mức khớp từ khóa.
+3. ReasoningEngine: kiểm tra có bằng chứng hay không và nhận diện giới hạn thông tin.
+4. SynthesisEngine: tạo câu trả lời từ metadata, mô tả, nội dung, thể loại và các trường đã lưu.
+5. VerificationEngine: mọi ID trích dẫn phải thuộc tập bản ghi thực tế được truy xuất.
 
-## Git and storage policy
+Đây là hệ xử lý xác định dựa trên dữ liệu và quy tắc. Nó không có khả năng suy luận mở rộng như một LLM ở mọi câu hỏi; khi dữ liệu hoặc quy tắc chưa bao phủ yêu cầu, kết quả phải nêu rõ giới hạn thay vì tạo thông tin mới.
 
-The GGUF weight file is intentionally **not committed** to this repository. A nearly 500 MB model would make normal source checkout, history and deployment unnecessarily large. The browser fetches it from the official Hugging Face model repository and lets Wllama manage its local cache. \`assets/models/README.md\` records this choice.
+## Runtime and offline behavior
 
-## Device and browser notes
+- Không tạo Web Worker để suy luận.
+- Không tải Wllama, runtime mô hình WebAssembly hoặc file GGUF.
+- Không tải trọng số từ Hugging Face và không dùng URL suy luận từ xa.
+- Các module xử lý được tải như JavaScript của website; DataHub vẫn cần dữ liệu tại chỗ/cache hoặc quyền truy xuất tệp dữ liệu cần thiết.
+- Hiệu năng phụ thuộc số bản ghi và thiết bị; mục tiêu dưới một giây phải được xác nhận bằng benchmark trên trình duyệt thực tế.
 
-- Use the site over HTTPS (GitHub Pages) or localhost; \`file://\` is not supported.
-- Wllama uses WebGPU when available and a WebAssembly CPU path otherwise.
-- GitHub Pages does not provide custom COOP/COEP headers, so cross-origin-isolated multi-thread mode must not be assumed. This small model is configured with a 2,048-token context to reduce memory use.
-- Performance and availability vary by browser, device memory, GPU support and available storage. The 0.5B model is a lightweight starting point, not a guarantee of expert-level literary reasoning.
+## Public interfaces
 
+NativeMocCore.answer(question, records) trả về answer, detail, source, meta, evidenceIds và engine.
 
-## Retrieval-augmented answering
-
-The RAG engine reads only the in-browser catalogue index and DataHub APIs. It does not use mock records, remote search services or a hosted inference API. It retrieves at most five relevant records, loads author/work detail records where available, preserves authorship and verification caveats, and applies an actual model-token budget before generation. Follow-up questions reuse the previous entity from local conversation memory. RAG requests are serialized by the engine, and the shared `MocAI` client also serializes generation across RAG and the daily-poem feature. Concurrent UI features therefore reuse one model Worker instead of loading duplicate model instances. RAG reduces unsupported answers but cannot guarantee that a language model never hallucinates; generated prose is a synthesis of the cited local records, not an independent source.
+RagEngine.ask(question, callbacks) giữ giao diện bất đồng bộ cho MasterAI và UI. Callback onToken, nếu được truyền, nhận toàn bộ câu trả lời sau khi tổng hợp thay vì luồng token từ mô hình.

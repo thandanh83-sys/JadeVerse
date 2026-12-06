@@ -1,12 +1,5 @@
-# Browser model storage
+# Mộc Core — Runtime nội bộ
 
-The repository does not store model weights.
+Website Văn Hiến hiện dùng Native JavaScript Mộc Core. Thư mục này không chứa và không cần lưu trọng số mô hình.
 
-Mộc downloads this file on the user's first explicit generation request:
-
-- Repository: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
-- File: \`qwen2.5-0.5b-instruct-q4_k_m.gguf\`
-- Reported size: 491,400,032 bytes
-- License tag shown by the model repository: Apache-2.0
-
-Wllama manages the downloaded model in browser storage. Do not commit the GGUF file to Git.
+Không thêm mô hình GGUF, bộ tải Wllama hoặc URL tải mô hình vào runtime production. Các năng lực xử lý ngôn ngữ được triển khai trong mã nguồn nội bộ tại js/runtime/moc-core.js cùng các module NLP, DataHub và Agent hiện có.

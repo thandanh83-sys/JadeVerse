@@ -2171,3 +2171,48 @@ Người dùng xác định MasterAI là bộ điều phối chính; AI/Agent hi
 - Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47619040058
 - Fetch lại các tệp trên `gh-pages` xác nhận prompt ngắn, giới hạn context, agent enrichment và route Master/Agent đã triển khai.
 - Không sửa `data/`; không tạo Agent mới; không tạo branch hoặc Pull Request. Các thay đổi được commit trực tiếp trên `main`.
+
+
+## Batch 50 — Thay browser LLM bằng Native Mộc Core (2026-12-06)
+
+### Cơ sở và phạm vi
+
+- Review base: main tại e42127090a173431e26226a982e92927a1b8d5de.
+- Code commit: 15b3f9514f1ceac03b7880d696b01d19e98263ef.
+- Fix/test commit: 620e585a604ad310601ee0ece79644aab69bfb40.
+- Chuyển nhánh RAG trên website khỏi Wllama 4.0.0 và Qwen2.5-0.5B GGUF sang các Engine JavaScript nội bộ.
+- Không tạo Agent mới; MasterAI và 11 Agent hiện có được giữ nguyên.
+- Không thay đổi corpus tác giả/tác phẩm. Chỉ cập nhật static-assets.json và data-version.json để đồng bộ manifest runtime.
+
+### Files changed
+
+- js/runtime/moc-core.js — thêm LanguageEngine, EvidenceEngine, ReasoningEngine, SynthesisEngine, VerificationEngine và NativeMocCore.
+- js/runtime/rag-engine.js — dùng DataHub + NativeMocCore; truy xuất metadata/detail và giữ trạng thái thiếu bằng chứng.
+- js/main.js — bỏ bootstrap khởi chạy tải mô hình sau 5 giây.
+- sw.js — bỏ llm-client/worker khỏi precache, thêm moc-core.js và tăng cache lên v1.5.2.
+- data/manifests/static-assets.json, data/manifests/data-version.json — cập nhật tài nguyên cache và revision token, không sửa dữ liệu tác giả/tác phẩm.
+- tests/moc-core.test.mjs — kiểm thử Engine, citation và dữ liệu lỗi.
+- tests/rag-optional-moc.test.mjs, tests/moc-style-prompt.test.mjs và các test cache version — cập nhật theo native runtime.
+- Xóa js/runtime/llm-client.js và js/runtime/llm.worker.js.
+- Tài liệu README, AI routing, runtime và thư mục assets/models được đồng bộ với kiến trúc mới.
+
+### Kết quả kiểm tra
+
+- Validate Văn Hiến native runtime: **success**, run 825 — https://github.com/thandanh83-sys/van_hien/actions/runs/47623394490.
+- Validate Data: **success**, run 1517 — https://github.com/thandanh83-sys/van_hien/actions/runs/47623394500.
+- Deploy GitHub Pages: **success**, run 1853 — https://github.com/thandanh83-sys/van_hien/actions/runs/47623394482.
+- Auto Update Manifests: **success**, run 627 — https://github.com/thandanh83-sys/van_hien/actions/runs/47623394541.
+- Lần chạy đầu có lỗi do các test còn cố định cache v1.5.1 và revision token của static-assets.json chưa cập nhật; đã sửa trong commit 620e585... và lần chạy sau thành công.
+
+### Hợp đồng hiện tại và giới hạn
+
+- RAG native tổng hợp từ các trường có trong bản ghi DataHub; giữ ID và trạng thái quy thuộc tác giả/kiểm chứng.
+- MasterAI vẫn điều phối luồng và giữ fallback dispatch khi RAG không có câu trả lời.
+- Đây là hệ xử lý xác định theo quy tắc, không phải LLM; không được tuyên bố năng lực sáng tác/suy luận mở tương đương mô hình ngôn ngữ.
+- Mục tiêu xử lý dưới một giây chưa được benchmark và chưa được xác nhận.
+
+### Công việc còn lại
+
+- Rà soát toàn repository để tìm tham chiếu mô hình/runtime còn sót ngoài production path, đồng bộ tài liệu và Service Worker comments.
+- Kiểm thử thực tế nhiều nhóm câu hỏi và đánh giá chất lượng phản hồi native, nhất là câu hỏi phân tích văn học sâu.
+- Benchmark thời gian phản hồi trên trình duyệt và thiết bị thực.

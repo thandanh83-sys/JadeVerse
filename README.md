@@ -24,7 +24,7 @@
 
 Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), Văn Đạo chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi AI Agents đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
-Giao diện PWA chạy bằng Vanilla JavaScript. Trên GitHub Pages, Mộc dùng Qwen2.5-0.5B-Instruct-GGUF qua Wllama/WebAssembly trong Web Worker; RAG tra cứu DataHub trước khi sinh câu trả lời. Không gọi API suy luận từ xa. Lần đầu sử dụng cần tải mô hình khoảng 491 MB từ Hugging Face và runtime Wllama/WASM từ jsDelivr. Runtime OM-0 dùng Node.js và Python/PyTorch là prototype native riêng, không phải backend của website.
+Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tải mô hình, không dùng Wllama, GGUF, Hugging Face model download hay API suy luận từ xa. Runtime OM-0 dùng Node.js và Python/PyTorch vẫn là prototype riêng, không phải backend của website.
 
 ---
 
@@ -57,7 +57,7 @@ Văn Đạo v1.3.0 vận hành dựa trên 3 trụ cột:
    - **VDBus:** Giao tiếp thời gian thực (BroadcastChannel).
 5. **Tầng 5 — HTML (Khung xương):** Cấu trúc PWA, Splash Screen, các View.
 6. **Tầng 6 — CSS (Da thịt):** Giao diện Bạch Ngọc, 5 file chuyên biệt.
-7. **Tầng 7 — Trí tuệ thống nhất:** Website dùng Mộc với Qwen2.5-0.5B qua Wllama/WebAssembly và RAG; runtime OM-0 native là prototype độc lập. Các agent/module chuyên môn là năng lực xử lý xác định, không phải mô hình sinh tách biệt.
+7. **Tầng 7 — Trí tuệ thống nhất:** Website dùng Native Mộc Core bằng JavaScript, kết hợp NLP, DataHub và 11 Agent chuyên môn; runtime OM-0 là prototype độc lập.
 8. **Tầng 8 — Service Worker (Bộ nhớ):** Hybrid Caching, quản lý Offline.
 
 ---
@@ -95,10 +95,9 @@ vandao/
 │   └── contemplative-prompts.json  # [v4.0.0] 11 chiều kích × 3 câu hỏi
 │
 ├── js/                          # TẦNG BỘ NÃO (ES6 Modules)
-│   ├── runtime/                  # Mộc browser-local: RAG, Worker, Wllama client
+│   ├── runtime/                  # Mộc Native JavaScript Core + RAG
 │   │   ├── rag-engine.js
-│   │   ├── llm-client.js
-│   │   └── llm.worker.js
+│   │   └── moc-core.js
 │   │
 │   ├── network/                 # HỆ THẦN KINH
 │   │   ├── data-hub.js          # 🧠 TRÁI TIM DỮ LIỆU
@@ -209,21 +208,22 @@ Luồng định tuyến production là `ask-dao.js → MasterAI → SmartInputPa
 
 ---
 
-## V. RUNTIME MÔ HÌNH — WEBSITE VÀ BẢN ĐỊA
+## V. NATIVE MỘC CORE — WEBSITE VÀ BẢN ĐỊA
 
 ### Website GitHub Pages
 
-- **Mộc** chạy mô hình Qwen2.5-0.5B-Instruct-GGUF qua Wllama 4.0.0/WebAssembly trong Web Worker.
-- **RAG** tra cứu `VDSearchEngine` và `DataHub`, lấy metadata, hồ sơ chi tiết và quan hệ đồ thị trước khi gửi ngữ cảnh cho mô hình.
-- Worker và mô hình chỉ được khởi tạo khi người dùng yêu cầu sinh văn bản hoặc đặt câu hỏi có dữ liệu liên quan.
-- Không có API key, hosted inference API hoặc máy chủ suy luận. Mô hình chạy trên thiết bị người dùng.
-- Lần tải đầu cần internet và khoảng 491 MB trọng số mô hình. Wllama/WASM được tải từ jsDelivr; không bảo đảm toàn bộ runtime có thể khởi động offline chỉ nhờ cache trọng số.
+- **Mộc** chạy bằng mã JavaScript nội bộ trong js/runtime/moc-core.js.
+- **RAG** lấy metadata và nội dung chi tiết qua DataHub trước khi tổng hợp.
+- MasterAI là bộ điều phối; 11 Agent hiện có tiếp tục xử lý các năng lực chuyên môn đã đăng ký.
+- Không tải Wllama, WebAssembly inference runtime, GGUF hoặc trọng số từ Hugging Face; không gọi API suy luận AI từ xa.
+- Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
+- Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.
 
 Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 
 ### Runtime OM-0 bản địa
 
-- `runtime/` là prototype Python/Node riêng, có worker/model/preflight và CLI.
+- runtime/ là prototype Python/Node riêng, có worker/model/preflight và CLI.
 - Đây không phải backend mà website GitHub Pages đang sử dụng và không được khởi chạy từ trình duyệt.
 - Checkpoint chưa được huấn luyện/đánh giá không được xem là mô hình sẵn sàng.
 
