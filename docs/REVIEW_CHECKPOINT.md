@@ -1578,3 +1578,68 @@ Code commits:
 - Không sửa nội dung trong `data/`.
 - Không thêm dependency ngoài.
 - Không tạo branch hoặc Pull Request; code được commit trực tiếp trên `main`.
+
+
+## Batch 39 — Khôi phục điều hướng desktop/mobile và liên kết CTA trang chủ (2026-12-06)
+
+### Mốc và nguyên nhân đã xác minh
+
+- HEAD trước đợt: `064dc3982c7cd232ce79bd3dfafb3a514c6937c8`.
+- `index.html` đã có đúng một `<header id="app-header">`, đủ bốn nút điều hướng và các view tương ứng; `js/main.js` đã gán `window.switchView` và `window.randomPoem`. Không chèn thêm header trùng.
+- Trước khi sửa, SHA của `css/layouts.css` và `js/main.js` trên `gh-pages` trùng với `main`; lỗi đã được triển khai lên trang công khai.
+- `css/layouts.css`: dấu `}` đóng `@media (max-width: 850px)` xuất hiện ngay sau quy tắc `.container`. Do đó các quy tắc navbar mobile phía sau bị áp dụng toàn cục, khiến `.nav-links` luôn có `opacity: 0` và `pointer-events: none`, còn hamburger bị hiện cả trên desktop.
+- `js/main.js`: đã import và export `toggleMobileMenu` nhưng không gắn sự kiện click cho `#mobile-menu-btn`; nút hamburger vì vậy không điều khiển được `.nav-links.show`.
+
+### Thay đổi
+
+1. `css/layouts.css`
+   - Đưa dấu đóng media query về cuối nhóm quy tắc responsive.
+   - Giữ các quy tắc ẩn/mở `.nav-links`, nút hamburger và cách trình bày nút menu bên trong breakpoint tối đa 850px.
+   - Trên màn hình desktop, các liên kết trở lại trạng thái flex hiển thị mặc định; không còn bị áp dụng opacity/pointer-events của menu mobile.
+
+2. `js/main.js`
+   - Gắn `click` của `#mobile-menu-btn` vào `toggleMobileMenu` ngay đầu callback DOMContentLoaded, trước tác vụ khởi động bất đồng bộ.
+   - Giữ nguyên `window.switchView`, `window.toggleMobileMenu` và `window.randomPoem`.
+   - Đổi URL đăng ký Service Worker sang `sw.js?v=1.4.1`.
+
+3. `index.html`
+   - Giữ nguyên một header và các nút điều hướng hiện có.
+   - Bổ sung `aria-controls="navMenu"` và `aria-expanded="false"` cho hamburger.
+   - Tăng app version từ `1.3.1` lên `1.3.2`.
+   - Đổi cache key stylesheet layouts và module main để trình duyệt yêu cầu đúng nội dung mới.
+
+4. `sw.js`
+   - Tăng `CACHE_VERSION` từ `v1.4.0` lên `v1.4.1`.
+
+5. `tests/navigation-ui.test.mjs`
+   - Kiểm tra các quy tắc điều hướng mobile nằm trong đúng media query.
+   - Kiểm tra hamburger được gắn sự kiện trước khi khởi động bất đồng bộ.
+   - Kiểm tra markup bốn view, CTA trang chủ, các global handler và cache key tài nguyên.
+
+### Code commits
+
+- `9f666229bfc31fc44ffe5619a753f316af48aaff` — Fix responsive navigation CSS scope.
+- `62b2f4ffc0023588d698f3404e8cc905bc2909f8` — Wire mobile navigation toggle and refresh worker URL.
+- `632e6074a8d3f9af680e72e06583402aafa8531e` — Refresh navigation assets and accessibility state.
+- `23c796badfcb00e02466b287b056a40929e4479f` — Bump static cache for navigation recovery.
+- `437db6bf1ea09a24b2b765f75998fa099cba0244` — Add navigation UI regression tests.
+- `5c08e2abf1a22073f4b08e4a755b1db00eba455e` — Correct navigation UI test selectors after the first runtime run exposed an incorrect test assumption about HTML attribute order.
+
+### Kiểm tra cuối cùng
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47607274942
+  - JavaScript syntax: success.
+  - Relative imports: success.
+  - All JavaScript regression tests: **25 passed, 0 failed**.
+  - Native model compile, CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47607274998
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47607274956
+- Sau deploy, đã fetch lại bốn tệp từ `gh-pages`; SHA trùng chính xác với `main`:
+  - `css/layouts.css`: `e310e51d2ac00fed96605b02f797e9dbc90c64a8`
+  - `js/main.js`: `72752b50a260ef5262dd5b19cff5809ac1f9bd1f`
+  - `index.html`: `c89b5b97dad8fe142ae6a82a1547ec7b05845088`
+  - `sw.js`: `7a1518ee4494ab8674ec1820739a0cea998ee3a4`
+- Runtime lần đầu trên commit thêm test thất bại do bộ kiểm thử mới giả định sai thứ tự thuộc tính HTML; đã sửa assertion và chạy lại thành công ở commit cuối.
+- Kiểm tra ở đây gồm mã nguồn, test hồi quy và SHA của bản deploy; chưa chạy thao tác UI thực tế bằng trình duyệt headless.
+
+Tất cả code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request. Không sửa `data/`.
