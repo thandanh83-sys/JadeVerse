@@ -2411,4 +2411,13 @@ Experimental source: `thandanh83-sys/thunghiem/main`
   - Validate Data passed: https://github.com/thandanh83-sys/van_hien/actions/runs/47644495323
   - Auto Update Manifests passed and generated the latest manifest commit: https://github.com/thandanh83-sys/van_hien/actions/runs/47644495582
   - GitHub Pages deploy passed: https://github.com/thandanh83-sys/van_hien/actions/runs/47644495593
-- Corrections are committed in the next production validation commit. Final Native Runtime test status is pending; do not claim this batch complete until it passes.
+- Corrections and final production validation:
+  - Commit `c3af28c2834dab2c18f98abc9d4bcf7d1268219b` restored the existing AnalysisAgent fallback wording and changed the single-line prosody description to explicitly require whole-poem checks.
+  - The first retry passed 95/96; the remaining assertion required the exact caution phrase `cần xét thêm`. That wording was clarified in commit `d4c304970d790c0e0bf68ab7d043ab3d6f363824`.
+  - Final Native Runtime: **96/96 JavaScript tests pass, 0 fail**; syntax and relative imports pass; native model sources compile; native CLI passes; capability catalog validation passes.
+  - Native Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47644695733
+  - Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47644695653
+  - Auto Update Manifests: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47644695691
+  - GitHub Pages deploy: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47644695675
+  - Confirmed `data/manifests/static-assets.json` now includes `./js/ai/agents/agent-semantics.js`; the automatic manifest workflow completed successfully.
+- The source experiment's unrelated native CLI failure (`om0_model` import) and stale manifest token were not carried into production; production's own runtime and data workflows both pass.
