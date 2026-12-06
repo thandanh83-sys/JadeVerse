@@ -1760,6 +1760,8 @@ Mong đợi giao diện sau triển khai: Văn Hiến có tối đa 6 thẻ tác
   - `js/render.js` và `js/router.js`: không còn writer tham chiếu hai phần tử thống kê.
   - `js/main.js` và `sw.js`: cùng dùng cache version `v1.4.3`.
 
+- Đồng bộ nhánh phát hành `gh-pages` với bốn tài nguyên của bản sửa; HEAD nhánh phát hành: `61b81b48d2e1521dbeb180e8946b28c46ca8c893`. `css/reader.css` áp dụng `margin: 0 0 24px`, `index.html` tải `reader.css?v=105`, `js/main.js` đăng ký `sw.js?v=1.4.6`, `sw.js` dùng cache `v1.4.6`.
+
 Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
 
 
@@ -1917,7 +1919,7 @@ Không sửa `data/`; không tạo branch hoặc Pull Request. Code được com
   - JavaScript regression tests: **32 passed, 0 failed**.
   - Native model compile, CLI và capability catalog: success.
 - Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609872741
-- Deploy to GitHub Pages: run https://github.com/thandanh83-sys/van_hien/actions/runs/47609872833 đang pending tại thời điểm cập nhật checkpoint; chờ xác nhận run của commit checkpoint.
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47609970643. GitHub Pages xác nhận artifact của commit `17f95b397f7a36818481a3575523db7102c33d0c` đã được triển khai thành công.
 - Fetch từ `main` xác nhận selector ID đã có margin-bottom 24px; test hồi quy xác nhận quy tắc này. Không thay đổi stylesheet hay cấu trúc danh mục Văn Hiến.
 
 Không sửa `data/`; không tạo branch hoặc Pull Request. Toàn bộ thay đổi được commit trực tiếp trên `main`.
