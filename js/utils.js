@@ -59,12 +59,12 @@ export function normalizeRouteText(value) {
 export function stripHtml(value, limit = 2400) {
     if (typeof value !== 'string') return '';
     return value
-        .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, ' ')
-        .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, ' ')
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
         .replace(/<[^>]+>/g, ' ')
         .replace(/&nbsp;/gi, ' ')
         .replace(/&amp;/gi, '&')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim()
         .slice(0, limit);
 }
