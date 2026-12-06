@@ -2,100 +2,156 @@
  * ==========================================================
  * VĂN ĐẠO — ANALYSIS AGENT (Phân tích Thi pháp)
  * Vị trí: js/ai/agents/analysis.js
- * Version: 3.0.0 (Contemplative Analysis — No Scoring)
- * ==========================================================
- *
- * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
- *
- * 1. PHÂN TÍCH, KHÔNG CHẤM ĐIỂM (Analyze, Don't Score):
- *    - AnalysisAgent bóc tách cấu trúc bài thơ qua LiteraryEngine
- *      (câu trung tâm, nhịp điệu Bằng/Trắc, vần điệu).
- *    - Kết hợp với 2 agents cảm thụ:
- *      + KhucTanThuongAgent → "Khúc Tán Thưởng" (chỉ ra vẻ đẹp)
- *      + GoiMoAgent         → "Lời Gợi Mở" (mở ra chiều sâu)
- *    - KHÔNG có trường điểm số, KHÔNG xếp hạng.
- *
- * 2. LUÔN CÓ CĂN CỨ (Always Grounded):
- *    - Phân tích dựa trên dữ liệu THẬT từ LiteraryEngine.
- *    - Không bịa đặt nhận xét chung chung.
- *
- * 3. FALLBACK GRACEFUL (Tự động hạ cấp):
- *    - Nếu LiteraryEngine lỗi → trả về thông báo nhẹ nhàng.
- *    - Nếu KhucTanThuongAgent/GoiMoAgent lỗi → dùng câu mặc định.
- *
- * 4. TƯƠNG THÍCH NGƯỢC (Backward Compatible):
- *    - Giữ nguyên signature: analyzeWork(work) và AnalysisAgent.analyze(input).
- *    - Giữ nguyên cấu trúc return: { themes, commentaryText, evidence, strength }.
- *    - `main.js` cũ đọc `commentaryText` vẫn chạy.
- *
- * LỊCH SỬ PHIÊN BẢN:
- * - v2.0.0: LiteraryEngine Integration (dùng PraiserAgent + CriticAgent).
- * - v3.0.0: Contemplative Analysis.
- *           - Import `KhucTanThuongAgent` + `GoiMoAgent` thay
- *             `PraiserAgent` + `CriticAgent`.
- *           - Đổi label "Điểm sáng" → "Khúc Tán Thưởng",
- *             "Điểm cần lưu ý" → "Lời Gợi Mở".
- *           - Thêm metadata `evidence` từ 2 agents cảm thụ.
- *           - Bỏ hoàn toàn ngôn ngữ chấm điểm.
- *
+ * Version: 3.2.0 (Grounded Literary Synthesis & Focus Awareness)
  * ==========================================================
  */
 
 import { LiteraryEngine } from '../literary-engine.js';
 import { KhucTanThuongAgent } from './khuc-tan-thuong.js';
-import { GoiMoAgent }         from './goi-mo.js';
+import { GoiMoAgent } from './goi-mo.js';
+import { escapeHTML } from '../../utils.js';
+import {
+    detectAnalysisFocus,
+    formatVietnameseList,
+    normalizeFieldArray,
+    cleanPlainText
+} from './agent-semantics.js';
 
-// ==========================================================
-// PHẦN 1: HẰNG SỐ NỘI BỘ
-// ==========================================================
-
-/**
- * Nhãn hiển thị cho 2 góc nhìn cảm thụ.
- * Dùng trong commentaryText để thống nhất ngôn ngữ.
- */
 const LABELS = Object.freeze({
     praise: 'Khúc Tán Thưởng',
-    goiMo:  'Lời Gợi Mở'
+    goiMo: 'Lời Gợi Mở'
 });
 
-/**
- * Câu fallback khi agents lỗi hoặc không có dữ liệu.
- */
 const FALLBACK = Object.freeze({
     praise: 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.',
-    goiMo:  'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.',
+    goiMo: 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.',
     noData: 'Chưa có đủ nội dung để phân tích chi tiết. Mời Bạn nhập một bài thơ — ta sẽ cùng ngắm.'
 });
 
-// ==========================================================
-// PHẦN 2: HÀM PHÂN TÍCH CHÍNH (Dùng chung cho Agent và Facade)
-// ==========================================================
+function buildStructureAndFocusSection(work, ctx, poeticForm, focus) {
+    const structure = ctx?.structure;
+    const parts = [];
+    const safeTitle = work?.title ? escapeHTML(String(work.title).trim()) : 'tác phẩm';
+    const moods = normalizeFieldArray(work?.cam_xuc);
+    const genres = normalizeFieldArray(work?.the_loai);
+    const descClean = cleanPlainText(work?.desc || work?.description || '', 260);
+
+    // 1. Trọng tâm theo câu hỏi hội thoại
+    if (focus === 'title') {
+        const metaBridge = [];
+        if (genres.length) metaBridge.push(`thuộc thể loại ${escapeHTML(formatVietnameseList(genres))}`);
+        if (moods.length) metaBridge.push(`mang âm hưởng ${escapeHTML(formatVietnameseList(moods))}`);
+        parts.push(
+            `<b>Về nhan đề "${safeTitle}":</b> Tên gọi này mở ra trục tiếp cận chính cho toàn văn bản`
+            + `${metaBridge.length ? ` (${metaBridge.join(', ')})` : ''}. `
+            + (descClean ? `${escapeHTML(descClean)} ` : '')
+            + (ctx?.coreLine ? `Ý niệm ấy hội tụ rõ nét qua câu thơ trung tâm <i>"${escapeHTML(ctx.coreLine)}"</i>.` : '')
+        );
+    } else if (focus === 'opening' && structure?.openingLine) {
+        const openingProsody = LiteraryEngine._analyzeProsody(structure.openingLine);
+        const toneNote = openingProsody.rhythmType === 'gentle'
+            ? 'nhiều thanh Bằng, mở giọng êm ả và lắng lại'
+            : (openingProsody.rhythmType === 'intense'
+                ? 'nhiều thanh Trắc, gợi thế dồn nén ngay từ những chữ đầu'
+                : 'nhịp Bằng – Trắc đan xen cân đối');
+        parts.push(
+            `<b>Khởi mạch ở câu mở đầu:</b> Câu <i>"${escapeHTML(structure.openingLine)}"</i> `
+            + `mang ${toneNote}, đặt nền không gian và tâm thế cho toàn bài.`
+        );
+    } else if (focus === 'ending' && structure?.closingLine) {
+        const closingProsody = LiteraryEngine._analyzeProsody(structure.closingLine);
+        const closeTone = closingProsody.rhythmType === 'gentle'
+            ? 'nhịp Bằng ngân dài, khép bài bằng dư âm lắng đọng'
+            : (closingProsody.rhythmType === 'intense'
+                ? 'thanh Trắc dứt khoát, giữ lại điểm nhấn trăn trở khi khép lại'
+                : 'sự quân bình Bằng – Trắc, tạo điểm dừng tự nhiên cho mạch cảm xúc');
+        parts.push(
+            `<b>Điểm kết của mạch thơ:</b> Câu cuối <i>"${escapeHTML(structure.closingLine)}"</i> `
+            + `có ${closeTone}. `
+            + (structure.openingLine && structure.openingLine !== structure.closingLine
+                ? `Đặt đối sánh với câu mở <i>"${escapeHTML(structure.openingLine)}"</i>, ta thấy rõ độ dịch chuyển của tứ thơ từ khơi gợi ban đầu tới lắng kết ở phần cuối.`
+                : '')
+        );
+    } else if (focus === 'stanza' && Array.isArray(structure?.stanzas) && structure.stanzas.length > 0) {
+        const stanzaNotes = structure.stanzas.slice(0, 4).map(stanza => {
+            const first = escapeHTML(stanza.firstLine);
+            const toneLabel = stanza.prosody?.rhythmType === 'gentle'
+                ? 'giọng Bằng êm'
+                : (stanza.prosody?.rhythmType === 'intense' ? 'nhịp Trắc dồn' : 'nhịp cân bằng');
+            return `• <b>Khổ/đoạn ${stanza.index}</b> (${stanza.lines.length} câu, ${toneLabel}): mở bằng <i>"${first}"</i>`
+                + (stanza.lastLine && stanza.lastLine !== stanza.firstLine
+                    ? ` và khép lại ở <i>"${escapeHTML(stanza.lastLine)}"</i>.`
+                    : '.');
+        });
+        parts.push(`<b>Bóc tách theo từng khổ/đoạn:</b><br>${stanzaNotes.join('<br>')}`);
+    } else if (focus === 'context') {
+        const eraText = typeof work?.era === 'string' && work.era.trim() ? escapeHTML(work.era.trim()) : 'chưa ghi rõ niên đại';
+        parts.push(
+            `<b>Bối cảnh và không gian sáng tác:</b> Tác phẩm được đặt trong thời kỳ ${eraText}. `
+            + (descClean ? `${escapeHTML(descClean)}` : '')
+        );
+    }
+
+    // 2. Câu thơ trung tâm & Nhịp điệu (giữ ổn định hành vi nền)
+    if (ctx && ctx.isValid) {
+        parts.push(
+            `Tác phẩm được phân tích dựa trên câu thơ trung tâm: `
+            + `<i>"${escapeHTML(ctx.coreLine)}"</i> (nằm ở ${escapeHTML(ctx.context.positionText)}). `
+        );
+
+        if (ctx.prosody.rhythmType === 'gentle') {
+            parts.push('Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại.');
+        } else if (ctx.prosody.rhythmType === 'intense') {
+            parts.push('Nhịp thơ dồn dập với nhiều thanh Trắc, thể hiện những cảm xúc mãnh liệt, trăn trở.');
+        } else {
+            parts.push('Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển.');
+        }
+
+        // 3. Kiểm chứng thi luật toàn bài
+        if (poeticForm && poeticForm.meter !== 'unknown') {
+            if (poeticForm.isConfirmedCompliant) {
+                parts.push(`Khảo sát toàn bộ ${poeticForm.lineCount} dòng cho thấy thể <b>${escapeHTML(poeticForm.name)}</b> khớp đồng bộ về số tiếng, thanh luật và chuỗi vần.`);
+            } else if (poeticForm.confidence === 'partial' || poeticForm.confidence === 'unconfirmed') {
+                const caveatText = poeticForm.caveats && poeticForm.caveats.length
+                    ? ` (${escapeHTML(poeticForm.caveats[0])})`
+                    : '';
+                parts.push(`Nhận diện hình thức sơ bộ hướng về thể <b>${escapeHTML(poeticForm.name)}</b>, nhưng chưa đủ căn cứ khẳng định toàn bài tuân thủ trọn vẹn niêm luật${caveatText}.`);
+            }
+        }
+    }
+
+    // 4. Tổng hợp hình ảnh & thủ pháp nghệ thuật có căn cứ trực tiếp từ văn bản
+    if (structure) {
+        const aestheticDetails = [];
+        if (structure.imagery?.length) {
+            aestheticDetails.push(`hệ thống hình ảnh nổi bật (${structure.imagery.map(escapeHTML).join(', ')})`);
+        }
+        if (structure.repetitions?.length) {
+            aestheticDetails.push(`phép điệp từ qua các chữ như ${structure.repetitions.slice(0, 2).map(r => `"${escapeHTML(r.word)}" (${r.lineCount} dòng)`).join(', ')}`);
+        }
+        if (structure.contrasts?.length) {
+            aestheticDetails.push(`cặp tương phản ngữ nghĩa (${structure.contrasts.slice(0, 2).map(escapeHTML).join(', ')})`);
+        }
+        if (structure.rhetoricalQuestions?.length) {
+            aestheticDetails.push(`câu hỏi tu từ <i>"${escapeHTML(structure.rhetoricalQuestions[0])}"</i>`);
+        }
+
+        if (aestheticDetails.length > 0) {
+            parts.push(`<b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra ${formatVietnameseList(aestheticDetails)}.`);
+        }
+    }
+
+    return parts.join(' ');
+}
 
 /**
  * Phân tích một tác phẩm — trả về báo cáo đa chiều (KHÔNG chấm điểm).
  *
- * Cấu trúc báo cáo:
- *   1. Câu thơ trung tâm (từ LiteraryEngine)
- *   2. Nhận xét nhịp điệu (Bằng/Trắc)
- *   3. Khúc Tán Thưởng (từ KhucTanThuongAgent)
- *   4. Lời Gợi Mở (từ GoiMoAgent)
- *
  * @param {Object} work - Object tác phẩm
- *   {
- *     title, author, desc, description, content,
- *     the_loai, cam_xuc, era, ...
- *   }
- * @returns {Object} {
- *   themes: string[],           // Thể loại của tác phẩm
- *   commentaryText: string,     // Báo cáo đa chiều (HTML)
- *   evidence: { context, praise, goiMo }, // Metadata
- *   strength: 'Yếu'|'Vừa'|'Mạnh'
- * }
+ * @param {Object} options - Ngữ cảnh câu hỏi/trọng tâm phân tích tùy chọn
+ * @returns {Object} { themes, commentaryText, evidence, strength }
  */
-export function analyzeWork(work = {}) {
-    // -----------------------------------------------------------------
-    // GUARD 1: work null/undefined
-    // -----------------------------------------------------------------
+export function analyzeWork(work = {}, options = {}) {
     if (!work || typeof work !== 'object' || Array.isArray(work)) {
         return {
             themes: [],
@@ -105,15 +161,9 @@ export function analyzeWork(work = {}) {
         };
     }
 
-    // Normalize public metadata at the boundary. A malformed record must
-    // not leak objects/numbers into text analysis or violate the themes[] API.
-    const themes = (Array.isArray(work.the_loai) ? work.the_loai : [work.the_loai])
-        .filter(value => typeof value === 'string' && value.trim())
-        .map(value => value.trim());
+    const themes = normalizeFieldArray(work.the_loai);
+    const focus = detectAnalysisFocus(options?.question || '', options);
 
-    // -----------------------------------------------------------------
-    // BƯỚC 1: Gom văn bản để phân tích
-    // -----------------------------------------------------------------
     const sourceText = [
         work.title,
         work.author,
@@ -122,9 +172,6 @@ export function analyzeWork(work = {}) {
         work.content
     ].filter(value => typeof value === 'string' && value.trim()).join('\n');
 
-    // -----------------------------------------------------------------
-    // GUARD 2: Văn bản quá ngắn
-    // -----------------------------------------------------------------
     if (!sourceText || sourceText.trim().length < 10) {
         return {
             themes,
@@ -134,9 +181,6 @@ export function analyzeWork(work = {}) {
         };
     }
 
-    // -----------------------------------------------------------------
-    // BƯỚC 2: Phân tích cấu trúc qua LiteraryEngine
-    // -----------------------------------------------------------------
     let ctx = null;
     try {
         ctx = LiteraryEngine.analyzeContext(sourceText, work.title || '');
@@ -145,27 +189,40 @@ export function analyzeWork(work = {}) {
         ctx = null;
     }
 
-    // -----------------------------------------------------------------
-    // BƯỚC 3: Lấy cảm thụ từ 2 agents mới
-    // -----------------------------------------------------------------
+    let poeticForm = null;
+    try {
+        const verseSource = typeof work.content === 'string' && work.content.trim()
+            ? work.content
+            : sourceText;
+        poeticForm = LiteraryEngine.validatePoeticForm(verseSource);
+        if (ctx && ctx.isValid && typeof work.content === 'string' && work.content.trim()) {
+            ctx.structure = LiteraryEngine.analyzeImageryAndDevices(work.content);
+        }
+    } catch (err) {
+        console.warn('[ANALYSIS] validatePoeticForm lỗi:', err);
+        poeticForm = null;
+    }
+
     let praise = null;
     let goiMo = null;
+    const sentimentText = typeof work.content === 'string' && work.content.trim().length >= 10
+        ? work.content
+        : sourceText;
 
     try {
-        praise = KhucTanThuongAgent.analyze(sourceText, work.title || '');
+        praise = KhucTanThuongAgent.analyze(sentimentText, work.title || '', { focus });
     } catch (err) {
         console.warn('[ANALYSIS] KhucTanThuongAgent lỗi:', err);
         praise = { commentary: FALLBACK.praise, isValid: false, evidence: {} };
     }
 
     try {
-        goiMo = GoiMoAgent.analyze(sourceText, work.title || '');
+        goiMo = GoiMoAgent.analyze(sentimentText, work.title || '', { focus });
     } catch (err) {
         console.warn('[ANALYSIS] GoiMoAgent lỗi:', err);
         goiMo = { commentary: FALLBACK.goiMo, isValid: false, evidence: {} };
     }
 
-    // Đảm bảo praise/goiMo luôn có commentary
     if (!praise || typeof praise.commentary !== 'string' || !praise.commentary.trim()) {
         praise = { commentary: FALLBACK.praise, isValid: false, evidence: {} };
     }
@@ -173,39 +230,15 @@ export function analyzeWork(work = {}) {
         goiMo = { commentary: FALLBACK.goiMo, isValid: false, evidence: {} };
     }
 
-    // -----------------------------------------------------------------
-    // BƯỚC 4: Xây dựng báo cáo đa chiều
-    // -----------------------------------------------------------------
+    const structuralLead = buildStructureAndFocusSection(work, ctx, poeticForm, focus);
     let commentaryText = '';
 
-    if (ctx && ctx.isValid) {
-        // 4.1. Mở bài — trích dẫn câu thơ trung tâm
-        commentaryText = `Tác phẩm được phân tích dựa trên câu thơ trung tâm: `
-            + `<i>"${ctx.coreLine}"</i> (nằm ở ${ctx.context.positionText}). `;
-
-        // 4.2. Nhận xét nhịp điệu
-        if (ctx.prosody.rhythmType === 'gentle') {
-            commentaryText += `Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại. `;
-        } else if (ctx.prosody.rhythmType === 'intense') {
-            commentaryText += `Nhịp thơ dồn dập với nhiều thanh Trắc, thể hiện những cảm xúc mãnh liệt, trăn trở. `;
-        } else {
-            commentaryText += `Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển. `;
-        }
-
-        // 4.3. Khúc Tán Thưởng (thay "Điểm sáng")
-        commentaryText += `<br><br><b>${LABELS.praise}:</b> ${praise.commentary}`;
-
-        // 4.4. Lời Gợi Mở (thay "Điểm cần lưu ý")
-        commentaryText += `<br><br><b>${LABELS.goiMo}:</b> ${goiMo.commentary}`;
+    if (structuralLead) {
+        commentaryText = `${structuralLead}<br><br><b>${LABELS.praise}:</b> ${praise.commentary}<br><br><b>${LABELS.goiMo}:</b> ${goiMo.commentary}`;
     } else {
-        // Không phân tích được cấu trúc → chỉ dùng 2 góc nhìn
-        commentaryText = `<b>${LABELS.praise}:</b> ${praise.commentary}`;
-        commentaryText += `<br><br><b>${LABELS.goiMo}:</b> ${goiMo.commentary}`;
+        commentaryText = `<b>${LABELS.praise}:</b> ${praise.commentary}<br><br><b>${LABELS.goiMo}:</b> ${goiMo.commentary}`;
     }
 
-    // -----------------------------------------------------------------
-    // BƯỚC 5: Đánh giá độ mạnh của tín hiệu
-    // -----------------------------------------------------------------
     let strength = 'Vừa';
     if (ctx && ctx.isValid && ctx.prosody && ctx.prosody.total > 5) {
         strength = 'Mạnh';
@@ -213,48 +246,33 @@ export function analyzeWork(work = {}) {
         strength = 'Yếu';
     }
 
-    // -----------------------------------------------------------------
-    // BƯỚC 6: Trả kết quả chuẩn
-    // -----------------------------------------------------------------
     return {
-        // ---- Thể loại ----
         themes,
-
-        // ---- Báo cáo đa chiều ----
         commentaryText,
-
-        // ---- Metadata cho UI/Audit ----
         evidence: {
+            focus,
             context: ctx || {},
+            poeticForm: poeticForm || {},
+            structure: ctx?.structure || {},
             praise: praise.evidence || {},
             goiMo: goiMo.evidence || {}
         },
-
-        // ---- Độ mạnh tín hiệu ----
         strength
     };
 }
 
-// ==========================================================
-// PHẦN 3: EXPORT AGENT OBJECT (Dùng cho MasterAI)
-// ==========================================================
-
 export const AnalysisAgent = {
     /**
-     * Phương thức phân tích — được gọi từ MasterAI.
+     * Phương thức phân tích — được gọi từ MasterAI hoặc AgentContextProvider.
      *
      * @param {string|Object} input - ID, tên, hoặc object tác phẩm
+     * @param {Object} options - Tùy chọn ngữ cảnh hội thoại (focus, question, understanding)
      * @returns {Promise<Object>} Kết quả chuẩn { answer, detail, source, meta }
      */
-    async analyze(input) {
-        // -----------------------------------------------------------------
-        // BƯỚC 1: Chuẩn hóa input thành object work
-        // -----------------------------------------------------------------
+    async analyze(input, options = {}) {
         let work = null;
 
         if (typeof input === 'string') {
-            // Nếu là string → giả lập work object
-            // (Trong ngữ cảnh MasterAI, input thường là object đã có content)
             work = {
                 title: input,
                 content: input
@@ -262,7 +280,6 @@ export const AnalysisAgent = {
         } else if (input && typeof input === 'object') {
             work = input;
         } else {
-            // Input không hợp lệ
             return {
                 answer: FALLBACK.noData,
                 detail: '',
@@ -272,51 +289,30 @@ export const AnalysisAgent = {
             };
         }
 
-        // -----------------------------------------------------------------
-        // BƯỚC 2: Gọi hàm phân tích chính
-        // -----------------------------------------------------------------
-        const result = analyzeWork(work);
+        const result = analyzeWork(work, options);
 
-        // -----------------------------------------------------------------
-        // BƯỚC 3: Trả kết quả chuẩn
-        // -----------------------------------------------------------------
         return {
             answer: result.commentaryText,
-            detail: `Mức độ nhận diện: ${result.strength}`,
+            detail: `Mức độ nhận diện: ${result.strength}${result.evidence?.focus && result.evidence.focus !== 'general' ? ` · Trọng tâm: ${result.evidence.focus}` : ''}`,
             source: 'analysis',
             meta: [],
-            _raw: result  // Giữ raw data cho caller nếu cần
+            _raw: result
         };
     }
 };
 
-// ==========================================================
-// PHẦN 4: AUTO-REGISTRY METADATA
-// ==========================================================
-
-/**
- * Metadata tự mô tả của AnalysisAgent.
- *
- * Được đọc bởi AgentRegistry trong index.js để tự động đăng ký.
- */
 AnalysisAgent.agentInfo = {
-    // ---- Định danh ----
     key: 'analysis',
     name: 'Phân Tích AI',
     description: 'Chuyên trách Đọc hiểu văn bản, Tìm chủ đề, Biểu tượng (không chấm điểm).',
 
-    // ---- Năng lực (task → method) ----
     capabilities: {
         'analyze-work': 'analyze'
     },
 
-    // ---- Loại dữ liệu có thể đọc ----
     canRead: ['work', 'author', 'symbol', 'allusion', 'term'],
-
-    // ---- Agent được phép ủy thác ----
     canDelegate: ['poetics', 'literature', 'khuc-tan-thuong', 'goi-mo'],
 
-    // ---- Từ khóa nhận diện Intent ----
     intentPatterns: {
         'analyze-work': [
             'phan tich', 'binh giang', 'cam nhan',
@@ -325,27 +321,3 @@ AnalysisAgent.agentInfo = {
         ]
     }
 };
-
-// ==========================================================
-// GHI CHÚ CHO NGƯỜI BẢO TRÌ
-// ==========================================================
-/**
- * SAU KHI DÙNG analysis.js v3.0.0:
- *
- * 1. Đã thay thế:
- *    - `PraiserAgent` → `KhucTanThuongAgent`
- *    - `CriticAgent`  → `GoiMoAgent`
- *
- * 2. Đã đổi label trong commentaryText:
- *    - "Điểm sáng"        → "Khúc Tán Thưởng"
- *    - "Điểm cần lưu ý"   → "Lời Gợi Mở"
- *
- * 3. Vẫn giữ nguyên signature:
- *    - `analyzeWork(work)` → { themes, commentaryText, evidence, strength }
- *    - `AnalysisAgent.analyze(input)` → { answer, detail, source, meta, _raw }
- *
- * 4. `master.js` cũ đọc `analysis.answer` vẫn chạy bình thường.
- *
- * 5. KHÔNG có trường điểm số trong file này.
- *    Đó là tư duy của Prompt Evaluator, không phải Văn Đạo.
- */

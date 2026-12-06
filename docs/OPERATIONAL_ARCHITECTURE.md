@@ -135,3 +135,24 @@ The experimental benchmark includes 25 language-variation categories, 30 A/B/C c
 
 A 100/100 benchmark score means the selected assertions passed. It does not establish broad language coverage, statistical confidence calibration, or equivalence to an LLM. New abbreviations, ambiguous short forms, unseen dialect expressions and out-of-distribution ASR input must remain low-confidence or request clarification rather than being treated as certainly understood.
 
+
+
+## 7. Agent semantics, conversational focus and multi-perspective synthesis
+
+The Agent layer uses `js/ai/agents/agent-semantics.js` as shared support rather than letting every Agent implement unrelated text-normalization rules. It provides:
+
+- `adaptAgentQuery()`: preserves the raw query while deriving adapted Vietnamese text, normalized text, current entity, expression traits and an analysis focus.
+- `detectAnalysisFocus()`: recognizes supported focus areas such as title, opening, ending, stanza, psychology, rhetoric, context and theme.
+- Safe record-name/list helpers, plain-text cleaning through the shared `stripHtml()`, entity n-gram extraction through DataHub resolution, and explicit notes for unverified/disputed/collection authorship records.
+
+The focused specialist Agents accept an optional context object while preserving their existing one-argument call forms. MasterAI constructs one dispatch context from the parser, InputUnderstanding and the resolved active entity, then passes it into registered Agent methods and factoid handlers. MasterAI remains the sole top-level dispatcher.
+
+For a deep literary query, the MasterAI multi-perspective pipeline calls Analysis, Khúc Tán Thưởng and Lời Gợi Mở together, and may add Poetics symbol extraction and Knowledge relationship results. Each contribution is optional and independently guarded. The pipeline sanitizes generated HTML before displaying it and keeps authorship status explicit rather than converting missing verification into a definitive authorship claim.
+
+`AgentContextProvider` is a bounded optional enrichment helper. It filters malformed input records, only invokes HistoryAgent when a historical cue is present, and limits its combined context. It does not replace MasterAI or independently answer the user.
+
+`LiteraryEngine.analyzeImageryAndDevices()` reports only patterns found in the supplied text (stanza blocks, opening/closing lines, repeated tokens, imagery terms, contrast pairs and question/exclamation lines). These are deterministic textual observations, not a model's unrestricted interpretation. Meter recognition remains provisional unless the full checks support a stronger conclusion.
+
+## 8. Validation scope
+
+The experiment added five higher-level Agent tests covering natural Vietnamese comparisons and symbols, follow-up context/focus, relationship reasoning/authorship caveats, stanza/imagery analysis and safe Agent-context presentation. The experiment's Native Runtime log recorded 89/89 JavaScript tests passing at the reviewed commit. The same workflow still failed later at the independent native CLI step because the experiment repository could not import `om0_model`; its Validate Data workflow also flagged a stale offline revision token for `static-assets.json`. These workflow failures are not treated as passing CI and the affected native/model artifacts or stale manifest are not promoted as part of this Agent batch.

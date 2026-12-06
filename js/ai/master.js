@@ -60,6 +60,7 @@ import { VDSearchEngine } from '../search.js';
 import { escapeHTML } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
+import { buildWorkAttributionNote } from './agents/agent-semantics.js';
 import { validateAgentSkillRegistry } from './skills-engine.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
@@ -169,122 +170,124 @@ function normalizeResult(raw, sourceKey) {
  * @param {Object} parsedInput - Kết quả từ SmartInputParser.parse()
  * @returns {Promise<Object|null>} Kết quả chuẩn hoặc null nếu không xử lý được
  */
-async function runMultiPerspectivePipeline(parsedInput) {
-    debugLog(`[PIPELINE] Khởi chạy Pipeline đa chiều cho: "${parsedInput.raw}"`);
+async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
+    debugLog(`[PIPELINE] Khởi chạy Pipeline đa chiều cho: "${parsedInput.raw}".`);
 
-    // -----------------------------------------------------------------
-    // 4.1. Gợi ý theo cảm xúc (Recommend)
-    // -----------------------------------------------------------------
-    if (parsedInput.intent === 'recommend' && parsedInput.mood) {
-        const moodWorks = DataHub.getWorksByMood(parsedInput.mood);
-        if (moodWorks.length > 0) {
-            return {
-                answer: `Thấu hiểu tâm trạng của ${Identity.pronouns.user}, ${Identity.pronouns.self} xin gợi ý những áng văn mang âm hưởng <b>${escapeHTML(parsedInput.mood)}</b>:`,
-                source: 'smart-recommendation',
-                meta: moodWorks.slice(0, 5)
-            };
+    if (parsedInput.intent === 'recommend') {
+        if (parsedInput.mood) {
+            const moodWorks = DataHub.getWorksByMood(parsedInput.mood);
+            if (moodWorks.length > 0) {
+                return {
+                    answer: `Thấu hiểu tâm trạng của ${Identity.pronouns.user}, ${Identity.pronouns.self} xin gợi ý những áng văn mang âm hưởng <b>${escapeHTML(parsedInput.mood)}</b>:`,
+                    source: 'smart-recommendation',
+                    meta: moodWorks.slice(0, 5)
+                };
+            }
         }
+        const recommendation = await AgentMap['literature'].recommend(
+            parsedInput.facetQuery || parsedInput.coreKeyword || '',
+            dispatchContext
+        ).catch(() => null);
+        if (recommendation?.meta?.length) return recommendation;
     }
 
-    // -----------------------------------------------------------------
-    // 4.2. Lấy thông tin tác phẩm
-    // -----------------------------------------------------------------
+    const lookupTarget = dispatchContext.activeEntity?.name
+        || dispatchContext.activeEntity?.title
+        || parsedInput.coreKeyword
+        || parsedInput.raw;
     let workInfo;
     try {
-        workInfo = await AgentMap['literature'].getWorkInfo(parsedInput.coreKeyword);
+        workInfo = await AgentMap['literature'].getWorkInfo(lookupTarget, dispatchContext);
     } catch (err) {
         errorLog('Không lấy được work info:', err);
         return null;
     }
-
-    if (!workInfo || !workInfo.ok) return null;
+    if (!workInfo?.ok || !workInfo.record) return null;
 
     const work = workInfo.record;
-    const fullText = (workInfo.detail && workInfo.detail.content) || work.desc || '';
+    const fullText = (workInfo.detail && workInfo.detail.content)
+        || work.content
+        || work.desc
+        || '';
+    const focus = dispatchContext.focus || parsedInput.focus || 'general';
+    const understanding = dispatchContext.understanding || parsedInput.understanding || null;
 
-    // -----------------------------------------------------------------
-    // 4.3. Gọi 3 agents song song (với fallback graceful)
-    // -----------------------------------------------------------------
-    const [analysis, praise, goiMo] = await Promise.all([
-        // AnalysisAgent
-        AgentMap['analysis'].analyze(work).catch(err => {
+    // Các Agent chỉ nhận cùng một hồ sơ ngữ nghĩa và trọng tâm, không tự điều phối lẫn nhau.
+    const [analysis, praise, goiMo, symbols, relatedInfo] = await Promise.all([
+        Promise.resolve().then(() => AgentMap['analysis'].analyze(work, {
+            focus,
+            question: parsedInput.raw,
+            understanding,
+            activeEntity: work
+        })).catch(err => {
             console.warn('[PIPELINE] AnalysisAgent lỗi:', err);
-            return { answer: 'Cần thêm thời gian để phân tích cấu trúc bài thơ.' };
+            return { answer: 'Chưa thể hoàn tất phân tích cấu trúc từ dữ liệu hiện có.' };
         }),
-
-        // KhucTanThuongAgent (thay PraiserAgent)
-        AgentMap['khuc-tan-thuong'].analyze(fullText, work.title).catch(err => {
-            console.warn('[PIPELINE] KhucTanThuongAgent lỗi:', err);
-            return { commentary: 'Cần thêm thời gian để cảm nhận vẻ đẹp của bài thơ.' };
-        }),
-
-        // GoiMoAgent (thay CriticAgent)
-        AgentMap['goi-mo'].analyze(fullText, work.title).catch(err => {
-            console.warn('[PIPELINE] GoiMoAgent lỗi:', err);
-            return { commentary: 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.' };
-        })
+        Promise.resolve().then(() => AgentMap['khuc-tan-thuong'].analyze(fullText, work.title, { focus }))
+            .catch(err => {
+                console.warn('[PIPELINE] KhucTanThuongAgent lỗi:', err);
+                return { commentary: 'Chưa thể hoàn tất phần cảm thụ từ văn bản hiện có.' };
+            }),
+        Promise.resolve().then(() => AgentMap['goi-mo'].analyze(fullText, work.title, { focus }))
+            .catch(err => {
+                console.warn('[PIPELINE] GoiMoAgent lỗi:', err);
+                return { commentary: 'Chưa thể hoàn tất phần gợi mở từ văn bản hiện có.' };
+            }),
+        (AgentMap['poetics']?.extractSymbols && fullText)
+            ? Promise.resolve().then(() => AgentMap['poetics'].extractSymbols(fullText, 3)).catch(() => [])
+            : Promise.resolve([]),
+        (AgentMap['knowledge']?.findRelated && work.id)
+            ? Promise.resolve().then(() => AgentMap['knowledge'].findRelated(work.id, dispatchContext)).catch(() => null)
+            : Promise.resolve(null)
     ]);
 
-    // -----------------------------------------------------------------
-    // 4.4. Liên kết cảm xúc (nếu có)
-    // -----------------------------------------------------------------
     let relatedByMood = [];
     if (Array.isArray(work.cam_xuc) && work.cam_xuc.length > 0) {
         try {
             relatedByMood = DataHub.getWorksByMood(work.cam_xuc[0])
-                .filter(w => w.id !== work.id)
+                .filter(item => item && item.id !== work.id)
                 .slice(0, 3);
         } catch (err) {
             console.warn('[PIPELINE] Liên kết cảm xúc lỗi:', err);
         }
     }
 
-    // -----------------------------------------------------------------
-    // 4.5. Xây dựng báo cáo
-    // -----------------------------------------------------------------
-    // Lưu ý: Labels đã đổi từ "Vẻ đẹp Tán thưởng" / "Góc nhìn Phản biện"
-    // sang "Khúc Tán Thưởng" / "Lời Gợi Mở".
-    // -----------------------------------------------------------------
-    const workAttribution = work.authorshipStatus === 'unverified'
-        ? `Bản ghi "<b>${escapeHTML(work.title)}</b>" hiện gắn với tên "${escapeHTML(work.author || 'chưa rõ tác giả')}", nhưng quy thuộc tác giả chưa được xác minh.`
-        : work.recordType === 'collection'
-            ? `Bản ghi nhóm chủ đề "<b>${escapeHTML(work.title)}</b>" trong kho dữ liệu.`
-            : `Dựa trên tri thức về <b>"${escapeHTML(work.title)}"</b> của ${escapeHTML(work.author || 'tác giả chưa rõ')}`;
-    let report = `${workAttribution}, `
-        + `${Identity.pronouns.self} xin dâng lên ${Identity.pronouns.user} vài góc nhìn:\n\n`;
+    const attribution = sanitizeHTML(buildWorkAttributionNote(work));
+    let report = `${attribution} ${Identity.pronouns.self} xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n`;
+    report += `<div style="margin-bottom:15px;"><b>1. Phân tích thi pháp:</b><br>${sanitizeHTML(analysis?.answer || 'Chưa có đủ dữ liệu để phân tích.')}</div>`;
+    report += `<div style="margin-bottom:15px;"><b>2. Khúc Tán Thưởng:</b><br>${sanitizeHTML(praise?.commentary || 'Chưa có đủ dữ liệu để cảm thụ.')}</div>`;
+    report += `<div style="margin-bottom:15px;"><b>3. Lời Gợi Mở:</b><br>${sanitizeHTML(goiMo?.commentary || 'Chưa có đủ dữ liệu để gợi mở.')}</div>`;
 
-    // 4.5.1. Phân tích thi pháp
-    report += `<div style="margin-bottom: 15px;">`
-        + `<b>1. Phân tích Thi pháp:</b><br>${sanitizeHTML((analysis && analysis.answer) || 'Cần thêm thời gian.')}`
-        + `</div>`;
-
-    // 4.5.2. Khúc Tán Thưởng (thay "Vẻ đẹp Tán thưởng")
-    report += `<div style="margin-bottom: 15px;">`
-        + `<b>2. Khúc Tán Thưởng:</b><br>${sanitizeHTML((praise && praise.commentary) || 'Cần thêm thời gian.')}`
-        + `</div>`;
-
-    // 4.5.3. Lời Gợi Mở (thay "Góc nhìn Phản biện")
-    report += `<div style="margin-bottom: 15px;">`
-        + `<b>3. Lời Gợi Mở:</b><br>${sanitizeHTML((goiMo && goiMo.commentary) || 'Cần thêm thời gian.')}`
-        + `</div>`;
-
-    // 4.5.4. Liên kết cảm xúc (nếu có)
-    if (relatedByMood.length > 0) {
-        report += `<div style="margin-bottom: 15px;">`
-            + `<b>4. Liên kết cảm xúc (${escapeHTML(work.cam_xuc[0])}):</b><br>`
-            + `Vì cùng mang cảm xúc này, ${Identity.pronouns.self} gợi ý ${Identity.pronouns.user} tìm đọc thêm: `
-            + `<i>${relatedByMood.map(w => escapeHTML(w.title)).join(', ')}</i>.`
-            + `</div>`;
+    if (Array.isArray(symbols) && symbols.length > 0) {
+        const symbolSummary = symbols.slice(0, 3).map(item => {
+            const keyword = typeof item?.keyword === 'string' ? item.keyword : '';
+            const meaning = typeof item?.mean === 'string' ? item.mean : '';
+            return keyword ? `<b>${escapeHTML(keyword)}</b>${meaning ? ` — ${escapeHTML(meaning)}` : ''}` : '';
+        }).filter(Boolean).join('; ');
+        if (symbolSummary) {
+            report += `<div style="margin-bottom:15px;"><b>4. Biểu tượng và điển cố có trong văn bản:</b><br>${sanitizeHTML(symbolSummary)}.</div>`;
+        }
     }
 
-    // -----------------------------------------------------------------
-    // 4.6. Trả kết quả chuẩn
-    // -----------------------------------------------------------------
+    if (relatedByMood.length > 0) {
+        const titles = relatedByMood.map(item => escapeHTML(item.title || item.name || '')).filter(Boolean);
+        if (titles.length) {
+            report += `<div style="margin-bottom:15px;"><b>Liên kết cảm xúc (${escapeHTML(work.cam_xuc[0])}):</b><br>Những bản ghi cùng mang nhãn cảm xúc này: <i>${titles.join(', ')}</i>.</div>`;
+        }
+    } else if (relatedInfo?.answer) {
+        report += `<div style="margin-bottom:15px;"><b>Mạng lưới quan hệ:</b><br>${sanitizeHTML(relatedInfo.answer)}</div>`;
+    }
+
     return {
         answer: report,
-        detail: `Phân tích đa chiều được tổng hợp bởi Hội đồng Văn Đạo.`,
+        detail: 'Phân tích đa chiều do MasterAI điều phối; các nhận định được giới hạn theo dữ liệu và văn bản đã truy xuất.',
         source: 'master-pipeline',
-        meta: [work, ...relatedByMood]
+        meta: [work, ...relatedByMood],
+        agentInsights: {
+            focus,
+            symbolCount: Array.isArray(symbols) ? symbols.length : 0,
+            relationSource: relatedInfo?.source || null
+        }
     };
 }
 
@@ -298,7 +301,7 @@ async function runMultiPerspectivePipeline(parsedInput) {
  * @param {Object} parsedInput - Kết quả từ SmartInputParser.parse()
  * @returns {Promise<Object|null>}
  */
-async function handleFactoid(parsedInput) {
+async function handleFactoid(parsedInput, dispatchContext = {}) {
     let result = null;
     const norm = parsedInput.normalized;
     const keyword = parsedInput.coreKeyword;
@@ -308,17 +311,17 @@ async function handleFactoid(parsedInput) {
     // -----------------------------------------------------------------
     try {
         if (parsedInput.intent === 'find-authors-by-nationality') {
-            result = await AgentMap['knowledge'].findAuthorsByNationality(parsedInput.facetQuery || keyword);
+            result = await AgentMap['knowledge'].findAuthorsByNationality(parsedInput.facetQuery || keyword, dispatchContext);
         } else if (parsedInput.intent === 'find-authors-by-style') {
-            result = await AgentMap['knowledge'].findAuthorsByStyle(parsedInput.facetQuery || keyword);
+            result = await AgentMap['knowledge'].findAuthorsByStyle(parsedInput.facetQuery || keyword, dispatchContext);
         } else if (parsedInput.intent === 'list-author-works') {
-            result = await AgentMap['knowledge'].listAuthorWorks(keyword);
+            result = await AgentMap['knowledge'].listAuthorWorks(keyword, dispatchContext);
         } else if (norm.includes('ai viet') || norm.includes('tac gia') || norm.includes('cua ai')) {
-            result = await AgentMap['literature'].findAuthor(keyword);
+            result = await AgentMap['literature'].findAuthor(keyword, dispatchContext);
         } else if (norm.includes('tom tat') || norm.includes('noi dung')) {
-            result = await AgentMap['literature'].summarize(keyword);
+            result = await AgentMap['literature'].summarize(keyword, dispatchContext);
         } else if (norm.includes('la ai') || norm.includes('la gi')) {
-            result = await AgentMap['poetics'].explainSymbol(keyword);
+            result = await AgentMap['poetics'].explainSymbol(keyword, dispatchContext);
         }
     } catch (err) {
         errorLog('Lỗi xử lý factoid:', err);
@@ -365,7 +368,7 @@ const MASTER_AGENT_INTENTS = new Set([
  * @param {Object} parsedInput
  * @returns {Promise<Object|null>}
  */
-async function dispatchRegisteredAgentIntent(parsedInput) {
+async function dispatchRegisteredAgentIntent(parsedInput, dispatchContext = {}) {
     const task = parsedInput?.intent;
     if (!MASTER_AGENT_INTENTS.has(task)) return null;
 
@@ -393,7 +396,7 @@ async function dispatchRegisteredAgentIntent(parsedInput) {
         : (parsedInput.facetQuery || parsedInput.coreKeyword || parsedInput.raw || '');
 
     try {
-        const rawResult = await handler.call(agent, query);
+        const rawResult = await handler.call(agent, query, dispatchContext);
         if (!rawResult) {
             return {
                 answer: 'Agent chưa tìm được kết quả phù hợp trong dữ liệu hiện có.',
@@ -480,6 +483,48 @@ async function internalHandle(rawQuery) {
         };
     }
 
+    if (understanding.intent === 'CORRECTION') {
+        return {
+            answer: 'Mộc đã ghi nhận yêu cầu điều chỉnh. Bạn hãy nêu rõ phần cần thay đổi hoặc đối tượng muốn hỏi lại.',
+            detail: `Tuyến: Context update (${understanding.subType || 'correction'}).`,
+            source: 'context-update',
+            meta: [],
+            understanding
+        };
+    }
+    if (understanding.intent === 'GREETING') {
+        const reply = understanding.subType === 'thanks'
+            ? 'Không có gì. Mộc sẵn sàng tiếp tục hỗ trợ việc tra cứu và đọc hiểu văn chương.'
+            : understanding.subType === 'farewell'
+                ? 'Tạm biệt. Chúc Bạn có những giờ đọc sách bình yên.'
+                : 'Chào Bạn. Mộc sẵn sàng cùng Bạn tra cứu, đọc hiểu và phân tích văn chương.';
+        return { answer: reply, detail: 'Giao tiếp xã hội; không truy vấn RAG.', source: 'dialogue-social', meta: [], understanding };
+    }
+    if (understanding.intent === 'EMOTIONAL_SHARE' || understanding.intent === 'HELP_REQUEST') {
+        const answer = understanding.intent === 'HELP_REQUEST'
+            ? 'Bạn có thể nêu tên tác phẩm, đoạn thơ hoặc phần đang vướng mắc; Mộc sẽ hỗ trợ theo từng bước.'
+            : 'Mộc đã ghi nhận cảm nhận của Bạn. Có thể tiếp tục từ một hình ảnh, chi tiết hoặc luận điểm cụ thể trong tác phẩm.';
+        return { answer, detail: 'Đối thoại chia sẻ và hỗ trợ.', source: 'dialogue-empathy', meta: [], understanding };
+    }
+    if (understanding.intent === 'SOURCE_VERIFICATION') {
+        return {
+            answer: 'Mộc đối chiếu dữ kiện với các bản ghi và ID nguồn được cung cấp. Khi thiếu chứng cứ hoặc nguồn mâu thuẫn, hệ thống phải nêu rõ giới hạn thay vì tự kết luận.',
+            detail: 'Tuyến kiểm chứng bằng chứng.',
+            source: 'evidence-verification',
+            meta: [],
+            understanding
+        };
+    }
+    if (understanding.intent === 'CREATIVE_WRITING') {
+        return {
+            answer: 'Đây là yêu cầu sáng tác mới, không phải trích dẫn tác phẩm có thật. Mộc hiện vận hành bằng quy tắc JavaScript và dữ liệu nội bộ, chưa có mô hình ngôn ngữ lớn để sáng tác tự do.',
+            detail: 'Tuyến sáng tác mới; không gắn nhãn văn bản tạo mới thành trích dẫn.',
+            source: 'creative-boundary',
+            meta: [],
+            understanding
+        };
+    }
+
     // Resolve references such as "tác phẩm này" against the previous turn.
     // SmartInputParser remains the single production intent classifier; memory
     // only supplies the missing entity name to the selected handler.
@@ -495,20 +540,46 @@ async function internalHandle(rawQuery) {
 
     debugLog('Parsed Input:', parsed);
 
+    const dispatchContext = {
+        parsed,
+        understanding,
+        focus: parsed.focus || 'general',
+        activeEntity: parsed.resolvedEntity || understanding.reference?.primaryEntity || null,
+        originalQuery: safeQuery
+    };
+
     // -----------------------------------------------------------------
     // BƯỚC 2: Dispatch capability chuyên trách qua AgentRegistry
     // -----------------------------------------------------------------
-    const registeredAgentResult = await dispatchRegisteredAgentIntent(parsed);
+    const registeredAgentResult = await dispatchRegisteredAgentIntent(parsed, dispatchContext);
     if (registeredAgentResult) {
         MemoryEngine.saveTurn(safeQuery, registeredAgentResult);
         return registeredAgentResult;
+    }
+
+    if (parsed.intent === 'compare' && AgentMap['comparison']?.compare) {
+        const result = await AgentMap['comparison'].compare(safeQuery, dispatchContext);
+        if (result?.answer && Array.isArray(result.meta) && result.meta.length >= 2) {
+            const normalized = normalizeResult(result, 'comparison');
+            MemoryEngine.saveTurn(safeQuery, normalized);
+            return normalized;
+        }
+    }
+
+    if (understanding.intent === 'POETICS_ANALYSIS' && AgentMap['poetics']?.explainSymbol) {
+        const result = await AgentMap['poetics'].explainSymbol(safeQuery, dispatchContext);
+        if (result?.answer && !result.answer.startsWith('Hiện chưa tìm thấy')) {
+            const normalized = normalizeResult(result, 'poetics');
+            MemoryEngine.saveTurn(safeQuery, normalized);
+            return normalized;
+        }
     }
 
     // -----------------------------------------------------------------
     // BƯỚC 3: Nếu là Factoid → xử lý nhanh
     // -----------------------------------------------------------------
     if (parsed.isFactoid) {
-        const factoidResult = await handleFactoid(parsed);
+        const factoidResult = await handleFactoid(parsed, dispatchContext);
         if (factoidResult) {
             MemoryEngine.saveTurn(safeQuery, factoidResult);
             return factoidResult;
@@ -518,8 +589,8 @@ async function internalHandle(rawQuery) {
     // -----------------------------------------------------------------
     // BƯỚC 4: Nếu là Deep Query → chạy pipeline đa chiều
     // -----------------------------------------------------------------
-    if (parsed.isDeepQuery) {
-        const pipelineResult = await runMultiPerspectivePipeline(parsed);
+    if (parsed.isDeepQuery || (parsed.resolvedEntity && ['ending', 'opening', 'stanza', 'rhetoric'].includes(dispatchContext.focus))) {
+        const pipelineResult = await runMultiPerspectivePipeline(parsed, dispatchContext);
         if (pipelineResult) {
             MemoryEngine.saveTurn(safeQuery, pipelineResult);
             return pipelineResult;
@@ -603,8 +674,12 @@ export const MasterAI = {
      * @param {string} input
      * @returns {Object}
      */
-    parseIntent(input) {
-        return SmartInputParser.parse(input);
+    parseIntent(input, options = {}) {
+        return SmartInputParser.parse(input, options);
+    },
+
+    analyzeInput(input, options = {}) {
+        return InputUnderstanding.analyze(input, options);
     },
 
     /**

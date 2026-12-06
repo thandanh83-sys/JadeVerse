@@ -1,0 +1,470 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { AgentMap } from '../js/ai/agents/index.js';
+import { MasterAI } from '../js/ai/master.js';
+import { MemoryEngine } from '../js/ai/memory-engine.js';
+import { OutputAI } from '../js/ai/output-ai.js';
+import { LiteraryEngine } from '../js/ai/literary-engine.js';
+import { enrichContextWithAgents } from '../js/ai/agent-context-provider.js';
+import { DataHub } from '../js/network/data-hub.js';
+import { APP_DATA } from '../js/config.js';
+import { invalidateDictionaryIndex } from '../js/ai/core.js';
+import { VDSearchEngine } from '../js/search.js';
+
+function replaceMethods(target, replacements) {
+    const descriptors = Object.keys(replacements).map(key => [
+        key,
+        Object.getOwnPropertyDescriptor(target, key)
+    ]);
+    for (const [key, impl] of Object.entries(replacements)) {
+        target[key] = impl;
+    }
+    return () => {
+        for (const [key, desc] of descriptors.reverse()) {
+            if (desc) Object.defineProperty(target, key, desc);
+            else delete target[key];
+        }
+    };
+}
+
+async function withMemoryStorage(callback) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const store = new Map();
+    Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: {
+            getItem: key => (store.has(key) ? store.get(key) : null),
+            setItem: (key, value) => store.set(key, String(value))
+        }
+    });
+    try {
+        return await callback(store);
+    } finally {
+        if (original) Object.defineProperty(globalThis, 'localStorage', original);
+        else delete globalThis.localStorage;
+    }
+}
+
+function createLiteraryFixture() {
+    const authors = {
+        'author-nguyen-du': {
+            id: 'author-nguyen-du',
+            title: 'Nguyễn Du',
+            name: 'Nguyễn Du',
+            recordType: 'author',
+            nationality: 'Việt Nam',
+            era: 'Thế kỷ XVIII - XIX',
+            style: 'Trữ tình cổ điển, nhân đạo',
+            desc: 'Đại thi hào dân tộc, tác giả Truyện Kiều.'
+        },
+        'author-nam-cao': {
+            id: 'author-nam-cao',
+            title: 'Nam Cao',
+            name: 'Nam Cao',
+            recordType: 'author',
+            nationality: 'Việt Nam',
+            era: 'Thế kỷ XX (Trước Cách mạng tháng Tám)',
+            style: 'Hiện thực phê phán, phân tích tâm lý',
+            desc: 'Nhà văn hiện thực xuất sắc với đề tài người nông dân và trí thức nghèo.'
+        }
+    };
+
+    const works = {
+        'work-truyen-kieu': {
+            id: 'work-truyen-kieu',
+            title: 'Truyện Kiều',
+            recordType: 'work',
+            author: 'Nguyễn Du',
+            authorId: 'author-nguyen-du',
+            authorshipStatus: 'verified',
+            the_loai: ['Truyện thơ Nôm', 'Lục bát'],
+            cam_xuc: ['Buồn', 'Thương cảm'],
+            era: 'Thế kỷ XVIII - XIX',
+            year: 'Đầu thế kỷ XIX',
+            desc: 'Kiệt tác truyện thơ lục bát về thân phận người phụ nữ trong xã hội phong kiến.',
+            content: [
+                'Trăm năm trong cõi người ta,',
+                'Chữ tài chữ mệnh khéo là ghét nhau.',
+                '',
+                'Vầng trăng ai xẻ làm đôi,',
+                'Nửa in gối chiếc, nửa soi dặm trường.'
+            ].join('\n')
+        },
+        'work-chi-pheo': {
+            id: 'work-chi-pheo',
+            title: 'Chí Phèo',
+            recordType: 'work',
+            author: 'Nam Cao',
+            authorId: 'author-nam-cao',
+            authorshipStatus: 'verified',
+            the_loai: ['Truyện ngắn', 'Hiện thực'],
+            cam_xuc: ['Bi thương', 'Thương cảm'],
+            era: 'Thế kỷ XX',
+            year: '1941',
+            desc: 'Bi kịch tha hóa và khát vọng hoàn lương của người nông dân cùng khổ qua hình tượng Chí Phèo và Thị Nở.',
+            content: 'Hắn vừa đi vừa chửi. Bát cháo hành của Thị Nở làm hắn nhớ lại tiếng chim hót ngoài kia vui vẻ quá.'
+        },
+        'work-lao-hac': {
+            id: 'work-lao-hac',
+            title: 'Lão Hạc',
+            recordType: 'work',
+            author: 'Nam Cao',
+            authorId: 'author-nam-cao',
+            authorshipStatus: 'verified',
+            the_loai: ['Truyện ngắn', 'Hiện thực'],
+            cam_xuc: ['Bi thương', 'Thương cảm'],
+            era: 'Thế kỷ XX',
+            year: '1943',
+            desc: 'Nỗi đau và lòng tự trọng của người nông dân nghèo trước bước đường cùng.',
+            content: 'Lão Hạc thổi cơm, nhìn con Vàng mà nước mắt ứa ra.'
+        },
+        'work-bai-tho-thu-nghiem': {
+            id: 'work-bai-tho-thu-nghiem',
+            title: 'Trăng Đêm Quan Ải',
+            recordType: 'work',
+            author: 'Nguyễn Du',
+            authorId: 'author-nguyen-du',
+            authorshipStatus: 'verified',
+            the_loai: ['Thơ lục bát'],
+            cam_xuc: ['Buồn', 'Hoài niệm'],
+            era: 'Thế kỷ XVIII - XIX',
+            year: '1813',
+            desc: 'Khúc ngâm về vầng trăng, dòng sông đêm khuya và nỗi nhớ cố hương.',
+            content: [
+                'Đêm thu gió thổi bên cầu,',
+                'Vầng trăng lặng lẽ soi sầu bến sông.',
+                '',
+                'Ai hay sương sớm mênh mông,',
+                'Mà lòng còn nhớ cánh hồng phương xa?'
+            ].join('\n')
+        },
+        'work-khuyet-danh': {
+            id: 'work-khuyet-danh',
+            title: 'Chinh Phụ Khúc Dị Bản',
+            recordType: 'work',
+            author: 'Nguyễn Du',
+            authorshipStatus: 'unverified',
+            the_loai: ['Thơ lục bát'],
+            cam_xuc: ['Buồn'],
+            era: 'Thế kỷ XVIII - XIX',
+            desc: 'Bản chép cổ chưa kiểm chứng rõ người sáng tác.',
+            content: 'Gió thu thổi lạnh bên rèm,\nTrăng khuya soi bóng một đêm dài buồn.'
+        }
+    };
+
+    const allRecords = { ...authors, ...works };
+    const workList = Object.values(works);
+    const authorList = Object.values(authors);
+
+    const resolveRecord = query => {
+        const q = String(query || '').toLowerCase().trim();
+        for (const rec of Object.values(allRecords)) {
+            if (q === rec.id.toLowerCase() || q.includes(rec.title.toLowerCase()) || rec.title.toLowerCase().includes(q)) {
+                return rec;
+            }
+        }
+        if (q.includes('nguyen du') || q.includes('nguyễn du')) return authors['author-nguyen-du'];
+        if (q.includes('nam cao')) return authors['author-nam-cao'];
+        if (q.includes('truyen kieu') || q.includes('truyện kiều')) return works['work-truyen-kieu'];
+        if (q.includes('chi pheo') || q.includes('chí phèo')) return works['work-chi-pheo'];
+        if (q.includes('lao hac') || q.includes('lão hạc')) return works['work-lao-hac'];
+        if (q.includes('trang dem quan ai') || q.includes('trăng đêm quan ải')) return works['work-bai-tho-thu-nghiem'];
+        if (q.includes('chinh phu khuc')) return works['work-khuyet-danh'];
+        return null;
+    };
+
+    const originals = new Map();
+    const origAllWorks = APP_DATA.allWorks;
+    const origAllAuthors = APP_DATA.allAuthors;
+    const origWorksData = APP_DATA.WORKS_DATA;
+    const origAuthorData = APP_DATA.AUTHOR_DATA;
+    const origDictData = APP_DATA.DICTIONARY_DATA;
+
+    APP_DATA.allWorks = workList;
+    APP_DATA.allAuthors = authorList;
+    APP_DATA.WORKS_DATA = workList;
+    APP_DATA.AUTHOR_DATA = authorList;
+    APP_DATA.DICTIONARY_DATA = {
+        ...(origDictData && typeof origDictData === 'object' ? origDictData : {}),
+        symbols: {
+            ...(origDictData?.symbols || {}),
+            'Vầng trăng': {
+                mean: 'Biểu tượng của ánh sáng thanh khiết, nỗi cô đơn và tri âm giữa cõi nhân sinh.',
+                origin: 'Thi ca cổ điển phương Đông',
+                context: 'Thường đi cùng bến sông, đêm khuya để soi chiếu tâm trạng thi nhân.'
+            }
+        },
+        dienTich: {
+            ...(origDictData?.dienTich || {}),
+            'Dòng sông': {
+                mean: 'Biểu tượng của dòng chảy thời gian và nỗi ly biệt.',
+                origin: 'Văn học cổ điển'
+            }
+        }
+    };
+    invalidateDictionaryIndex();
+
+    const restoreHub = replaceMethods(DataHub, {
+        resolveIdFromQuery: query => {
+            const rec = resolveRecord(query);
+            if (!rec) return null;
+            return {
+                id: rec.id,
+                group: rec.recordType === 'author' ? 'ky-tai' : 'tinh-hoa'
+            };
+        },
+        getMetadata: id => {
+            const rec = allRecords[id];
+            if (!rec) return null;
+            return {
+                id: rec.id,
+                group: rec.recordType === 'author' ? 'ky-tai' : 'tinh-hoa',
+                data: rec
+            };
+        },
+        getDetail: async id => {
+            const rec = allRecords[id];
+            return rec ? { content: rec.content || '' } : null;
+        },
+        getWorksByAuthor: authorId => workList.filter(w => w.authorId === authorId),
+        getWorksByMood: mood => workList.filter(w => (w.cam_xuc || []).some(c => c.toLowerCase().includes(String(mood).toLowerCase()))),
+        getWorksByGenre: genre => workList.filter(w => (w.the_loai || []).some(g => g.toLowerCase().includes(String(genre).toLowerCase()))),
+        getAllWorks: () => workList,
+        getAllAuthors: () => authorList,
+        getGraph: id => {
+            const rec = allRecords[id];
+            if (!rec) return null;
+            if (rec.recordType === 'work') {
+                return {
+                    author: rec.authorshipStatus === 'unverified' ? null : (authors[rec.authorId] || null),
+                    relatedWorks: workList.filter(w => w.id !== rec.id).slice(0, 3)
+                };
+            }
+            return {
+                author: rec,
+                relatedWorks: workList.filter(w => w.authorId === rec.id)
+            };
+        }
+    });
+
+    const restoreSearch = replaceMethods(VDSearchEngine, {
+        search: query => {
+            const q = String(query || '').toLowerCase();
+            return Object.values(allRecords)
+                .filter(rec => (
+                    rec.title.toLowerCase().includes(q)
+                    || (rec.desc || '').toLowerCase().includes(q)
+                    || (rec.content || '').toLowerCase().includes(q)
+                    || (q.includes('thị nở') && (rec.content || '').toLowerCase().includes('thị nở'))
+                    || (q.includes('chí phèo') && rec.id === 'work-chi-pheo')
+                ))
+                .map(rec => ({ id: rec.id, score: 800 }));
+        }
+    });
+
+    return () => {
+        restoreSearch();
+        restoreHub();
+        APP_DATA.allWorks = origAllWorks;
+        APP_DATA.allAuthors = origAllAuthors;
+        APP_DATA.WORKS_DATA = origWorksData;
+        APP_DATA.AUTHOR_DATA = origAuthorData;
+        APP_DATA.DICTIONARY_DATA = origDictData;
+        invalidateDictionaryIndex();
+        originals.clear();
+    };
+}
+
+test('1. Ngữ nghĩa tiếng Việt: so sánh tự nhiên, giải mã biểu tượng và cảm xúc nhân vật', async () => {
+    const cleanup = createLiteraryFixture();
+    try {
+        await withMemoryStorage(async () => {
+            const workComparison = await MasterAI.dispatch('Truyện Kiều khác gì Chí Phèo?');
+            assert.equal(workComparison.source, 'comparison');
+            assert.equal(workComparison.meta.length, 2);
+            assert.match(workComparison.answer, /Truyện Kiều/);
+            assert.match(workComparison.answer, /Chí Phèo/);
+            assert.equal(OutputAI.validateAnswerForDisplay(workComparison.answer).valid, true);
+
+            const authorComparison = await MasterAI.dispatch('so sanh nguyen du, nam cao');
+            assert.equal(authorComparison.source, 'comparison');
+            assert.equal(authorComparison.meta.length, 2);
+            assert.match(authorComparison.answer, /Nguyễn Du/);
+            assert.match(authorComparison.answer, /Nam Cao/);
+            assert.equal(OutputAI.validateAnswerForDisplay(authorComparison.answer).valid, true);
+
+            const symbolResult = await AgentMap.poetics.explainSymbol('ý nghĩa biểu tượng vầng trăng trong thơ');
+            assert.equal(symbolResult.source, 'dictionary');
+            assert.match(`${symbolResult.detail} ${symbolResult.answer}`, /Vầng trăng/i);
+            assert.match(symbolResult.answer, /ánh sáng thanh khiết/);
+            assert.equal(OutputAI.validateAnswerForDisplay(symbolResult.answer).valid, true);
+
+            const charResult = await AgentMap.character.analyze('sao nhân vật Thị Nở thương Chí Phèo vậy?');
+            assert.equal(charResult.source, 'character');
+            assert.match(charResult.answer, /Chí Phèo/);
+            assert.equal(OutputAI.validateAnswerForDisplay(charResult.answer).valid, true);
+
+            const moodRecommend = await AgentMap.literature.recommend('buồn');
+            assert.equal(moodRecommend.meta.length > 0, true);
+            assert.equal(OutputAI.validateAnswerForDisplay(moodRecommend.answer).valid, true);
+        });
+    } finally {
+        cleanup();
+    }
+});
+
+test('2. Ngữ cảnh hội thoại đa lượt: giữ đối tượng, đọc đúng focus và so sánh nối tiếp', async () => {
+    const cleanup = createLiteraryFixture();
+    try {
+        await withMemoryStorage(async () => {
+            const turn1 = await MasterAI.dispatch('Phân tích Trăng Đêm Quan Ải');
+            assert.equal(turn1.source, 'master-pipeline');
+            assert.match(turn1.answer, /Trăng Đêm Quan Ải/);
+            assert.equal(turn1.meta[0]?.id, 'work-bai-tho-thu-nghiem');
+
+            const turn2 = await MasterAI.dispatch('đoạn cuối thế nào?');
+            assert.equal(turn2.source, 'master-pipeline');
+            assert.match(turn2.answer, /Trăng Đêm Quan Ải/);
+            assert.match(turn2.answer, /Mà lòng còn nhớ cánh hồng phương xa\?/);
+            assert.equal(OutputAI.validateAnswerForDisplay(turn2.answer).valid, true);
+
+            const turn3 = await MasterAI.dispatch('ý nghĩa nhan đề?');
+            assert.match(turn3.answer, /Trăng Đêm Quan Ải/);
+            assert.equal(OutputAI.validateAnswerForDisplay(turn3.answer).valid, true);
+
+            const turn4 = await AgentMap.comparison.compare('so sánh với Truyện Kiều', {
+                activeEntity: { id: 'work-bai-tho-thu-nghiem', name: 'Trăng Đêm Quan Ải', group: 'tinh-hoa' }
+            });
+            assert.equal(turn4.source, 'comparison');
+            assert.equal(turn4.meta.length, 2);
+            assert.match(turn4.answer, /Trăng Đêm Quan Ải/);
+            assert.match(turn4.answer, /Truyện Kiều/);
+            assert.equal(OutputAI.validateAnswerForDisplay(turn4.answer).valid, true);
+        });
+    } finally {
+        cleanup();
+    }
+});
+
+test('3. Suy luận quan hệ đa bước & bảo vệ dữ liệu chưa kiểm chứng tác giả', async () => {
+    const cleanup = createLiteraryFixture();
+    try {
+        const related = await AgentMap.knowledge.findRelated('Chí Phèo');
+        assert.equal(related.source, 'knowledge');
+        assert.equal(related.meta.some(m => m.id === 'work-lao-hac'), true);
+        assert.match(related.answer, /Lão Hạc/);
+        assert.match(related.answer, /cùng tác giả|cùng thể loại|cùng mạch cảm xúc/);
+        assert.equal(OutputAI.validateAnswerForDisplay(related.answer).valid, true);
+
+        const unverifiedSummary = await AgentMap.literature.summarize('Chinh Phụ Khúc Dị Bản');
+        assert.match(unverifiedSummary.answer, /quy thuộc tác giả chưa được xác minh|chưa được kiểm chứng/);
+        assert.equal(OutputAI.validateAnswerForDisplay(unverifiedSummary.answer).valid, true);
+
+        const unverifiedFindAuthor = await AgentMap.literature.findAuthor('Chinh Phụ Khúc Dị Bản');
+        assert.match(unverifiedFindAuthor.answer, /quy thuộc tác giả chưa được xác minh|chưa được kiểm chứng/);
+        assert.equal(OutputAI.validateAnswerForDisplay(unverifiedFindAuthor.answer).valid, true);
+
+        const historyEra = await AgentMap.history.analyze('văn học tk 19');
+        assert.equal(historyEra.source, 'history');
+        assert.equal(OutputAI.validateAnswerForDisplay(historyEra.answer).valid, true);
+
+        const commonUnverified = AgentMap.comparison.findCommonThread([
+            { id: 'w1', title: 'A', author: 'Nguyễn Du', authorshipStatus: 'unverified', the_loai: ['Thơ lục bát'], cam_xuc: ['Buồn'] },
+            { id: 'w2', title: 'B', author: 'Nguyễn Du', authorshipStatus: 'unverified', the_loai: ['Thơ lục bát'], cam_xuc: ['Buồn'] }
+        ]);
+        assert.doesNotMatch(commonUnverified, /cùng tác giả/i);
+    } finally {
+        cleanup();
+    }
+});
+
+test('4. Tổng hợp phân tích văn học: khổ thơ, hình ảnh, điệp từ, câu hỏi tu từ và biểu tượng', async () => {
+    const cleanup = createLiteraryFixture();
+    try {
+        const poem = [
+            'Đêm thu gió thổi bên cầu,',
+            'Vầng trăng lặng lẽ soi sầu bến sông.',
+            '',
+            'Đêm thu gió lạnh mênh mông,',
+            'Mà lòng còn nhớ cánh hồng phương xa?'
+        ].join('\n');
+
+        const imageryReport = LiteraryEngine.analyzeImageryAndDevices(poem);
+        assert.equal(imageryReport.stanzas.length, 2);
+        assert.equal(imageryReport.openingLine, 'Đêm thu gió thổi bên cầu,');
+        assert.equal(imageryReport.closingLine, 'Mà lòng còn nhớ cánh hồng phương xa?');
+        assert.equal(imageryReport.imagery.includes('trăng'), true);
+        assert.equal(imageryReport.rhetoricalQuestions.length, 1);
+        assert.equal(imageryReport.repetitions.length >= 1, true);
+
+        const symbols = await AgentMap.poetics.extractSymbols(poem, 3);
+        assert.equal(symbols.some(s => s.keyword === 'Vầng trăng'), true);
+
+        const analysis = await AgentMap.analysis.analyze(
+            {
+                id: 'work-bai-tho-thu-nghiem',
+                title: 'Trăng Đêm Quan Ải',
+                author: 'Nguyễn Du',
+                authorshipStatus: 'verified',
+                the_loai: ['Thơ lục bát'],
+                cam_xuc: ['Buồn', 'Hoài niệm'],
+                desc: 'Khúc ngâm về vầng trăng, dòng sông đêm khuya.',
+                content: poem
+            },
+            { focus: 'stanza' }
+        );
+        assert.match(analysis.answer, /Nhận diện hình thức sơ bộ|khớp đồng bộ về số tiếng/);
+        assert.match(analysis.answer, /Bóc tách theo từng khổ\/đoạn|Tiến trình 2 khổ thơ/);
+        assert.match(analysis.answer, /Bút pháp và hình ảnh trong văn bản/);
+        assert.equal(OutputAI.validateAnswerForDisplay(analysis.answer).valid, true);
+    } finally {
+        cleanup();
+    }
+});
+
+test('5. AgentContextProvider & InsightValidator: tổng hợp ngữ cảnh gọn và diễn đạt chuẩn Văn Đạo', async () => {
+    const cleanup = createLiteraryFixture();
+    try {
+        const context = await enrichContextWithAgents(
+            [{
+                id: 'work-bai-tho-thu-nghiem',
+                title: 'Trăng Đêm Quan Ải',
+                author: 'Nguyễn Du',
+                content: 'Đêm thu gió thổi bên cầu,\nVầng trăng lặng lẽ soi sầu bến sông.'
+            }],
+            'phân tích biểu tượng vầng trăng trong Trăng Đêm Quan Ải',
+            {
+                understanding: {
+                    intent: 'POETICS_ANALYSIS',
+                    entities: { characters: [], eras: [] }
+                }
+            }
+        );
+
+        assert.equal(context.length > 0, true);
+        assert.equal(context.length <= 900, true);
+        assert.match(context, /\[Văn học\]:/);
+        assert.match(context, /\[Biểu tượng\]:/);
+        assert.match(context, /\[Quan hệ\]:/);
+        assert.match(context, /\[Phân tích\]:/);
+
+        const praise = AgentMap['khuc-tan-thuong'].analyze(
+            'Đêm thu gió thổi bên cầu,\nVầng trăng lặng lẽ soi sầu bến sông.',
+            'Trăng Đêm Quan Ải',
+            { focus: 'ending' }
+        );
+        const goiMo = AgentMap['goi-mo'].analyze(
+            'Đêm thu gió thổi bên cầu,\nVầng trăng lặng lẽ soi sầu bến sông.',
+            'Trăng Đêm Quan Ải',
+            { focus: 'ending' }
+        );
+
+        for (const text of [praise.commentary, goiMo.commentary]) {
+            const check = OutputAI.validateAnswerForDisplay(text);
+            assert.equal(check.valid, true, JSON.stringify(check.failures));
+        }
+    } finally {
+        cleanup();
+    }
+});

@@ -1,43 +1,58 @@
 /**
- * AGENT CONTEXT PROVIDER — Huy động đủ 11 Agent, chạy song song
+ * AGENT CONTEXT PROVIDER — Huy động đủ 11 Agent, chạy song song có ngữ cảnh ngữ nghĩa
  */
 import { AgentMap } from './agents/index.js';
-import { DataHub } from '../network/data-hub.js';
+import { InputUnderstanding } from './input-understanding.js';
+import { cleanPlainText } from './agents/agent-semantics.js';
 
-export async function enrichContextWithAgents(records, question) {
+export async function enrichContextWithAgents(records, question, options = {}) {
     if (!Array.isArray(records) || records.length === 0) return '';
 
-    const enrichments = [];
-    const topRecord = records[0];
-    const topRecords = records.slice(0, 3);
+    const safeQuestion = typeof question === 'string' ? question : String(question ?? '');
+    const understanding = options?.understanding || InputUnderstanding.analyze(safeQuestion);
+    const agentContext = {
+        understanding,
+        originalQuery: safeQuestion,
+        activeEntity: records[0] || null
+    };
 
-    // Chạy song song 7 agent có thể chạy độc lập
+    const enrichments = [];
+    const validRecords = records.filter(record => record && typeof record === 'object' && !Array.isArray(record));
+    if (validRecords.length === 0) return '';
+    const topRecord = validRecords[0];
+    const topRecords = validRecords.slice(0, 3);
+    const adaptedNorm = understanding?.adaptedText || safeQuestion.toLowerCase();
+
     const tasks = [
-        // 1. LiteratureAgent — gọi phương thức thật
+        // 1. LiteratureAgent
         (async () => {
             try {
                 const agent = AgentMap['literature'];
                 if (agent?.findAuthor) {
-                    const result = await agent.findAuthor(question);
-                    if (result?.answer) return `[Văn học]: ${result.answer.slice(0, 250)}`;
+                    const result = await agent.findAuthor(safeQuestion, agentContext);
+                    if (result?.answer && !result.answer.startsWith('Không tìm thấy')) {
+                        return `[Văn học]: ${cleanPlainText(result.answer, 240)}`;
+                    }
                 }
             } catch (e) {}
             return null;
         })(),
 
-        // 2. PoeticsAgent
+        // 2. PoeticsAgent — trích xuất biểu tượng thật trong văn bản
         (async () => {
             try {
                 const agent = AgentMap['poetics'];
                 if (agent?.extractSymbols && topRecord.content) {
-                    const symbols = await agent.extractSymbols(topRecord.content);
-                    if (symbols?.length) return `[Biểu tượng]: ${symbols.slice(0, 3).map(s => s.keyword || s).join(', ')}`;
+                    const symbols = await agent.extractSymbols(topRecord.content, 3);
+                    if (symbols?.length) {
+                        return `[Biểu tượng]: ${symbols.slice(0, 3).map(s => s.keyword || s).join(', ')}`;
+                    }
                 }
             } catch (e) {}
             return null;
         })(),
 
-        // 3. KnowledgeAgent — GỌI AGENT, không dùng DataHub trực tiếp
+        // 3. KnowledgeAgent — luôn đi qua Agent để lấy đồ thị quan hệ
         (async () => {
             try {
                 const agent = AgentMap['knowledge'];
@@ -54,109 +69,142 @@ export async function enrichContextWithAgents(records, question) {
             return null;
         })(),
 
-        // 4. HistoryAgent
+        // 4. HistoryAgent — gọi khi có tín hiệu thời kỳ/bối cảnh lịch sử
         (async () => {
             try {
                 const agent = AgentMap['history'];
-                if (agent?.analyze) {
-                    const result = await agent.analyze(question);
-                    if (result?.answer) return `[Lịch sử]: ${result.answer.slice(0, 200)}`;
+                const needsHistory = Boolean(
+                    understanding?.entities?.eras?.length
+                    || /\b(thoi|trieu dai|the ky|lich su|boi canh|hoan canh|nam nao)\b/i.test(adaptedNorm)
+                );
+                if (agent?.analyze && needsHistory) {
+                    if (!needsHistory && understanding?.intent === 'CATALOG_SEARCH') return null;
+                    const result = await agent.analyze(safeQuestion, agentContext);
+                    if (result?.answer && !result.answer.startsWith('Không tìm thấy')) {
+                        return `[Lịch sử]: ${cleanPlainText(result.answer, 220)}`;
+                    }
                 }
             } catch (e) {}
             return null;
         })(),
 
-        // 5. CharacterAgent — LUÔN thử (không chỉ khi có nhân vật)
+        // 5. CharacterAgent — kích hoạt khi câu hỏi chạm tới nhân vật/tâm lý
         (async () => {
             try {
                 const agent = AgentMap['character'];
-                if (agent?.analyze) {
-                    const result = await agent.analyze(question);
-                    if (result?.answer && result.answer.length > 10) return `[Nhân vật]: ${result.answer.slice(0, 150)}`;
+                const hasCharCue = Boolean(
+                    understanding?.entities?.characters?.length
+                    || /\b(nhan vat|tam ly|so phan|tinh cach|bi kich)\b/i.test(adaptedNorm)
+                );
+                if (agent?.analyze && hasCharCue) {
+                    const result = await agent.analyze(safeQuestion, agentContext);
+                    if (result?.answer && result.meta?.length > 0) {
+                        return `[Nhân vật]: ${cleanPlainText(result.answer, 200)}`;
+                    }
+                } else if (agent?.analyze && !understanding?.intent) {
+                    const result = await agent.analyze(safeQuestion, agentContext);
+                    if (result?.answer && result.answer.length > 10 && result.meta?.length > 0) {
+                        return `[Nhân vật]: ${cleanPlainText(result.answer, 150)}`;
+                    }
                 }
             } catch (e) {}
             return null;
         })(),
 
-        // 6. AnalysisAgent — LUÔN gọi nếu có record
+        // 6. AnalysisAgent — phân tích cấu trúc khi bản ghi có nội dung
         (async () => {
             try {
                 const agent = AgentMap['analysis'];
                 if (agent?.analyze && topRecord.content) {
-                    const result = await agent.analyze({ title: topRecord.title, content: topRecord.content });
-                    if (result?.answer) return `[Phân tích]: ${result.answer.slice(0, 200)}`;
+                    const result = await agent.analyze(
+                        {
+                            title: topRecord.title,
+                            author: topRecord.author,
+                            desc: topRecord.desc,
+                            the_loai: topRecord.the_loai,
+                            cam_xuc: topRecord.cam_xuc,
+                            era: topRecord.era,
+                            content: topRecord.content
+                        },
+                        { question: safeQuestion, understanding }
+                    );
+                    if (result?.answer) return `[Phân tích]: ${cleanPlainText(result.answer, 240)}`;
                 }
             } catch (e) {}
             return null;
         })(),
 
-        // 7. ComparisonAgent — chỉ khi so sánh
+        // 7. ComparisonAgent — kích hoạt qua tín hiệu so sánh / đối chiếu
         (async () => {
             try {
-                if (!/so sánh|giống|khác|versus|vs/i.test(question) || topRecords.length < 2) return null;
+                const isCompare = understanding?.intent === 'COMPARISON_ARGUMENT'
+                    || /\b(so sanh|giong|khac|doi chieu|versus|vs)\b/i.test(adaptedNorm);
+                if (!isCompare || topRecords.length < 2) return null;
                 const agent = AgentMap['comparison'];
-                if (agent?.analyze) {
-                    const result = await agent.analyze(question);
-                    if (result?.answer) return `[So sánh]: ${result.answer.slice(0, 250)}`;
+                const method = agent?.compare || agent?.analyze;
+                if (typeof method === 'function') {
+                    const result = await method.call(agent, safeQuestion, agentContext);
+                    if (result?.answer) return `[So sánh]: ${cleanPlainText(result.answer, 260)}`;
                 }
             } catch (e) {}
             return null;
         })(),
 
-        // 8. TranslationAgent — chỉ khi có Hán
+        // 8. TranslationAgent — chỉ khi có yêu cầu dịch / Hán Nôm
         (async () => {
             try {
-                if (!/Hán|chữ nho|漢|phiên âm/i.test(question)) return null;
+                if (!/\b(han|chu nho|phien am|dich|chuyen ngu|translate)\b|漢/i.test(adaptedNorm)) return null;
                 const agent = AgentMap['translation'];
-                if (agent?.analyze) {
-                    const result = await agent.analyze(question);
-                    if (result?.answer) return `[Dịch]: ${result.answer.slice(0, 150)}`;
+                const method = agent?.translate || agent?.analyze;
+                if (typeof method === 'function') {
+                    const result = await method.call(agent, safeQuestion);
+                    if (result?.answer) return `[Dịch]: ${cleanPlainText(result.answer, 160)}`;
                 }
             } catch (e) {}
             return null;
         })(),
 
-        // 9. KhucTanThuongAgent — chỉ khi cần tán thưởng
+        // 9. KhucTanThuongAgent — khi có yêu cầu tán thưởng / cảm nhận
         (async () => {
             try {
-                if (!/đẹp|hay|tán thưởng|cảm nhận|phân tích thơ/i.test(question) || !topRecord.content) return null;
+                if (!/\b(dep|hay|tan thuong|cam nhan|phan tich tho)\b/i.test(adaptedNorm) || !topRecord.content) return null;
                 const agent = AgentMap['khuc-tan-thuong'];
                 if (agent?.analyze) {
                     const result = await agent.analyze(topRecord.content, topRecord.title);
-                    if (result?.commentary) return `[Tán thưởng]: ${result.commentary.slice(0, 200)}`;
+                    if (result?.commentary) return `[Tán thưởng]: ${cleanPlainText(result.commentary, 220)}`;
                 }
             } catch (e) {}
             return null;
         })(),
 
-        // 10. GoiMoAgent — chỉ khi cần gợi mở
+        // 10. GoiMoAgent — khi cần gợi mở / chiêm nghiệm
         (async () => {
             try {
-                if (!/gợi mở|chiêm nghiệm|sâu|ý nghĩa/i.test(question) || !topRecord.content) return null;
+                if (!/\b(goi mo|chiem nghiem|sau|y nghia)\b/i.test(adaptedNorm) || !topRecord.content) return null;
                 const agent = AgentMap['goi-mo'];
                 if (agent?.analyze) {
                     const result = await agent.analyze(topRecord.content, topRecord.title);
-                    if (result?.commentary) return `[Gợi mở]: ${result.commentary.slice(0, 200)}`;
+                    if (result?.commentary) return `[Gợi mở]: ${cleanPlainText(result.commentary, 220)}`;
                 }
             } catch (e) {}
             return null;
         })(),
 
-        // 11. FortuneAgent — chỉ khi hỏi vận khí
+        // 11. FortuneAgent — khi hỏi vận khí / lời khuyên
         (async () => {
             try {
-                if (!/vận khí|bói|lời khuyên|may mắn/i.test(question)) return null;
+                if (!/\b(van khi|boi|gieo que|loi khuyen|may man)\b/i.test(adaptedNorm)) return null;
                 const agent = AgentMap['fortune'];
-                if (agent?.analyze) {
-                    const result = await agent.analyze(question);
-                    if (result?.answer) return `[Vận khí]: ${result.answer.slice(0, 150)}`;
+                const method = agent?.getFortune || agent?.analyze;
+                if (typeof method === 'function') {
+                    const result = await method.call(agent, safeQuestion);
+                    if (result?.answer) return `[Vận khí]: ${cleanPlainText(result.answer, 160)}`;
                 }
             } catch (e) {}
             return null;
         })()
     ];
 
-    // Chạy TẤT CẢ song song (không tuần tự)
     const results = await Promise.allSettled(tasks);
     for (const r of results) {
         if (r.status === 'fulfilled' && r.value) enrichments.push(r.value);
@@ -164,9 +212,7 @@ export async function enrichContextWithAgents(records, question) {
 
     if (enrichments.length === 0) return '';
 
-    // Tất cả Agent vẫn được gọi song song; chỉ giới hạn phần tóm tắt đưa vào prompt.
-    // Giữ nguyên thứ tự ưu tiên của tasks và chỉ thêm trọn nhận định, không cắt giữa câu.
-    const MAX_AGENT_CONTEXT_CHARS = 360;
+    const MAX_AGENT_CONTEXT_CHARS = 900;
     const selected = [];
     let selectedLength = 0;
 

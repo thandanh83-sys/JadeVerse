@@ -2,16 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - HISTORY AGENT (js/ai/agents/history.js)
  * Vị trí: js/ai/agents/history.js
- * Version: 1.2.0 (Canonical Author IDs & Era Context)
- * ==========================================================
- * CHỨC NĂNG:
- * - Truy vấn bối cảnh lịch sử, thời đại văn học.
- * - Tìm tác phẩm, tác giả theo thời kỳ (Era).
- * - Liên kết tác phẩm với bối cảnh lịch sử của nó.
- * 
- * TRIẾT LÝ:
- * - Không tự ý fetch JSON. Mọi dữ liệu lấy từ DataHub.
- * - ID là ngôn ngữ chung. Dùng ID để liên kết Tác phẩm - Tác giả - Thời đại.
+ * Version: 2.0.0 (Era Synthesis & Cross-Author Contextualization)
  * ==========================================================
  */
 
@@ -19,19 +10,75 @@ import { APP_DATA } from '../../config.js';
 import { normalizeRouteText } from '../../utils.js';
 import { DataHub } from '../../network/data-hub.js';
 import { resolveAndFetch } from '../core.js';
+import {
+    adaptAgentQuery,
+    extractMatchedTargets,
+    formatVietnameseList,
+    normalizeFieldArray,
+    safeAuthorName,
+    safeRecordTitle
+} from './agent-semantics.js';
+
+function eraMatches(recordEra, normalizedQuery) {
+    if (!recordEra || !normalizedQuery) return false;
+    const wEra = normalizeRouteText(recordEra);
+    if (!wEra) return false;
+    if (wEra.includes(normalizedQuery) || normalizedQuery.includes(wEra)) return true;
+
+    // Hỗ trợ một số cách viết tắt / số La Mã cho thế kỷ phổ biến
+    const queryVariants = [
+        normalizedQuery.replace(/\btk\b/g, 'the ky'),
+        normalizedQuery.replace(/\b19\b/g, 'xix').replace(/\b20\b/g, 'xx').replace(/\b18\b/g, 'xviii')
+    ];
+    return queryVariants.some(q => wEra.includes(q) || q.includes(wEra));
+}
+
+function summarizeEraLandscape(works) {
+    const genreCounts = new Map();
+    const moodCounts = new Map();
+    const authorNames = new Set();
+
+    works.forEach(work => {
+        normalizeFieldArray(work.the_loai).forEach(g => genreCounts.set(g, (genreCounts.get(g) || 0) + 1));
+        normalizeFieldArray(work.cam_xuc).forEach(m => moodCounts.set(m, (moodCounts.get(m) || 0) + 1));
+        if (work.author && work.authorshipStatus !== 'unverified') {
+            authorNames.add(work.author.trim());
+        }
+    });
+
+    const topGenres = Array.from(genreCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([g]) => g);
+    const topMoods = Array.from(moodCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 2)
+        .map(([m]) => m);
+
+    const parts = [];
+    if (topGenres.length) parts.push(`các thể loại nổi bật là ${formatVietnameseList(topGenres)}`);
+    if (topMoods.length) parts.push(`âm hưởng thường gặp nghiêng về ${formatVietnameseList(topMoods)}`);
+    if (authorNames.size > 0) parts.push(`với sự góp mặt của ${formatVietnameseList(Array.from(authorNames).slice(0, 4))}`);
+    return parts.length ? ` Trong bức tranh chung ấy, ${parts.join(', ')}.` : '';
+}
 
 export const HistoryAgent = {
-    // =================================================================
-    // 1. TÌM TÁC PHẨM THEO THỜI KỲ (Era)
-    // =================================================================
+    async analyze(query, context = {}) {
+        const adapted = adaptAgentQuery(query, context);
+        const norm = adapted.normText;
+        if (/\b(tac gia|nha tho|nha van)\b/.test(norm) && /\b(thoi|trieu dai|the ky)\b/.test(norm)) {
+            return this.findAuthorsByEra(query, context);
+        }
+        if (/\b(tac pham|van hoc)\b/.test(norm) && /\b(thoi|trieu dai|the ky)\b/.test(norm)) {
+            return this.findWorksByEra(query, context);
+        }
+        return this.getHistoricalContext(query, context);
+    },
+
     /**
      * Tìm các tác phẩm thuộc một thời kỳ cụ thể.
-     * Câu hỏi: "Tác phẩm nào viết thời nhà Lê?", "Văn học thế kỷ 19 có gì?"
-     * 
-     * @param {string} eraQuery - Tên thời kỳ (VD: "Nhà Lê sơ", "TK 19", "Nhà Trần")
-     * @returns {Promise<Object>} Kết quả chuẩn (answer, detail, source, meta)
      */
-    async findWorksByEra(eraQuery) {
+    async findWorksByEra(eraQuery, context = {}) {
         if (typeof eraQuery !== 'string' || !eraQuery.trim()) {
             return {
                 answer: 'Bạn muốn tìm tác phẩm thuộc thời kỳ nào?',
@@ -40,7 +87,8 @@ export const HistoryAgent = {
             };
         }
 
-        const normalizedQuery = normalizeRouteText(eraQuery);
+        const adapted = adaptAgentQuery(eraQuery, context);
+        const normalizedQuery = normalizeRouteText(adapted.adaptedText || eraQuery);
         if (!normalizedQuery) {
             return {
                 answer: 'Vui lòng nhập tên thời kỳ gồm chữ hoặc số để tra cứu.',
@@ -48,16 +96,9 @@ export const HistoryAgent = {
                 meta: []
             };
         }
-        
-        // Lọc tác phẩm dựa trên trường 'era' (Thời kỳ)
+
         const worksData = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
-        const matchedWorks = worksData.filter(w => {
-            if (!w?.era) return false;
-            const wEra = normalizeRouteText(w.era);
-            if (!wEra) return false;
-            // Khớp chính xác hoặc chứa từ khóa (VD: "Lê" khớp với "Nhà Lê sơ")
-            return wEra.includes(normalizedQuery) || normalizedQuery.includes(wEra);
-        });
+        const matchedWorks = worksData.filter(w => eraMatches(w?.era, normalizedQuery));
         const works = matchedWorks.filter(work => work.authorshipStatus !== 'unverified');
         const unverifiedWorks = matchedWorks.filter(work => work.authorshipStatus === 'unverified');
 
@@ -85,30 +126,26 @@ export const HistoryAgent = {
             };
         }
 
+        const landscape = summarizeEraLandscape(works);
+
         return {
-            answer: `Thời kỳ "${eraQuery}" có ${works.length} tác phẩm có thông tin quy thuộc không bị đánh dấu chưa xác minh. Có thể kể đến: ${titles}.`,
+            answer: `Thời kỳ "${eraQuery}" có ${works.length} tác phẩm có thông tin quy thuộc không bị đánh dấu chưa xác minh. Có thể kể đến: ${titles}.${landscape}`,
             detail: `Dựa trên trường niên đại trong danh mục.${caution}`,
             source: 'history',
             meta: topWorks
         };
     },
 
-    // =================================================================
-    // 2. TÌM TÁC GIẢ THEO THỜI KỲ (Era)
-    // =================================================================
     /**
      * Tìm các tác giả thuộc một thời kỳ cụ thể.
-     * Câu hỏi: "Tác giả thời nhà Trần là ai?", "Nhà thơ thế kỷ 20?"
-     * 
-     * @param {string} eraQuery - Tên thời kỳ
-     * @returns {Promise<Object>} 
      */
-    async findAuthorsByEra(eraQuery) {
+    async findAuthorsByEra(eraQuery, context = {}) {
         if (!eraQuery || typeof eraQuery !== 'string' || !eraQuery.trim()) {
             return { answer: 'Bạn muốn tìm tác giả thuộc thời kỳ nào?', source: 'history', meta: [] };
         }
 
-        const normalizedQuery = normalizeRouteText(eraQuery);
+        const adapted = adaptAgentQuery(eraQuery, context);
+        const normalizedQuery = normalizeRouteText(adapted.adaptedText || eraQuery);
         if (!normalizedQuery) {
             return {
                 answer: 'Vui lòng nhập tên thời kỳ gồm chữ hoặc số để tra cứu.',
@@ -116,25 +153,22 @@ export const HistoryAgent = {
                 meta: []
             };
         }
-        const authorMap = new Map();
 
+        const authorMap = new Map();
         const addAuthor = author => {
             if (!author || typeof author.id !== 'string' || !author.id) return;
             authorMap.set(author.id, author);
         };
 
-        // Ưu tiên thời đại được ghi trực tiếp trong hồ sơ tác giả.
         (Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : []).forEach(author => {
-            if (author?.era && normalizeRouteText(author.era).includes(normalizedQuery)) {
+            if (eraMatches(author?.era, normalizedQuery)) {
                 addAuthor(author);
             }
         });
 
-        // Bổ sung tác giả có tác phẩm thuộc thời kỳ này, nhưng luôn resolve ID
-        // từ danh mục thật; tuyệt đối không tự dựng slug/ID từ tên tác giả.
         (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).forEach(work => {
             if (!work?.era || work.authorshipStatus === 'unverified'
-                || !normalizeRouteText(work.era).includes(normalizedQuery) || !work.author) return;
+                || !eraMatches(work.era, normalizedQuery) || !work.author) return;
             const target = DataHub.resolveIdFromQuery(work.author);
             if (!target || target.group !== 'ky-tai') return;
             const authorMeta = DataHub.getMetadata(target.id);
@@ -142,7 +176,7 @@ export const HistoryAgent = {
         });
 
         const authors = Array.from(authorMap.values())
-            .sort((a, b) => String(a.title || a.name || '').localeCompare(String(b.title || b.name || ''), 'vi'));
+            .sort((a, b) => safeAuthorName(a).localeCompare(safeAuthorName(b), 'vi'));
 
         if (authors.length === 0) {
             return {
@@ -152,35 +186,40 @@ export const HistoryAgent = {
             };
         }
 
-        const names = authors.map(author =>
-            String(author.title || author.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
-        );
+        const names = authors.map(author => safeAuthorName(author));
+        const styles = Array.from(new Set(authors.flatMap(a => normalizeFieldArray(a.style)))).slice(0, 3);
+        const styleNote = styles.length
+            ? ` Các khuynh hướng sáng tác thường gặp ở giai đoạn này gồm ${formatVietnameseList(styles)}.`
+            : '';
 
         return {
-            answer: `Thời kỳ "${eraQuery}" có ${authors.length} tác giả được ghi nhận: ${names.join(', ')}.`,
+            answer: `Thời kỳ "${eraQuery}" có ${authors.length} tác giả được ghi nhận: ${names.join(', ')}.${styleNote}`,
             detail: 'Danh sách lấy từ hồ sơ tác giả và các tác phẩm có liên kết ID hợp lệ.',
             source: 'history',
             meta: authors
         };
     },
 
-    // =================================================================
-    // 3. LẤY BỐI CẢNH LỊCH SỬ CỦA MỘT TÁC PHẨM/TÁC GIẢ
-    // =================================================================
     /**
-     * Lấy bối cảnh lịch sử (Era) của một tác phẩm hoặc tác giả.
-     * Câu hỏi: "Truyện Kiều viết thời nào?", "Nam Cao hoạt động thời kỳ nào?"
-     * 
-     * @param {string} idOrName - ID hoặc tên tác phẩm/tác giả
-     * @returns {Promise<Object>}
+     * Lấy bối cảnh lịch sử (Era) và tác phẩm cùng thời của một tác phẩm/tác giả.
      */
-    async getHistoricalContext(idOrName) {
+    async getHistoricalContext(idOrName, context = {}) {
         if (!idOrName || typeof idOrName !== 'string' || !idOrName.trim()) {
             return { answer: 'Vui lòng cung cấp tên tác phẩm hoặc tác giả.', source: 'history', meta: [] };
         }
 
-        const target = DataHub.resolveIdFromQuery(idOrName.trim());
-        const resolved = await resolveAndFetch(target?.id || idOrName.trim());
+        const trimmed = idOrName.trim();
+        let target = DataHub.resolveIdFromQuery(trimmed);
+        if (!target) {
+            const matched = extractMatchedTargets(trimmed, q => DataHub.resolveIdFromQuery(q));
+            if (matched.length > 0) target = matched[0];
+        }
+        if (!target && context?.activeEntity?.id) {
+            const activeMeta = DataHub.getMetadata(context.activeEntity.id);
+            if (activeMeta) target = { id: activeMeta.id, group: activeMeta.group };
+        }
+
+        const resolved = await resolveAndFetch(target?.id || trimmed);
 
         if (!resolved) {
             return {
@@ -200,9 +239,8 @@ export const HistoryAgent = {
                 meta: [record]
             };
         }
-        const authorName = isAuthor
-            ? String(record.title || record.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
-            : '';
+
+        const authorName = isAuthor ? safeAuthorName(record) : '';
         const linkedWorks = isAuthor ? DataHub.getWorksByAuthor(record.id) : [];
         const eras = new Set();
 
@@ -217,7 +255,7 @@ export const HistoryAgent = {
         const normalizedEras = Array.from(eras).map(normalizeRouteText).filter(Boolean);
         const contemporaryWorks = normalizedEras.length
             ? (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).filter(work => {
-                if (!work?.era || work.id === record.id) return false;
+                if (!work?.era || work.id === record.id || work.authorshipStatus === 'unverified') return false;
                 if (isAuthor && normalizeRouteText(work.author || '') === normalizeRouteText(authorName)) return false;
                 const workEra = normalizeRouteText(work.era);
                 return normalizedEras.some(value => workEra === value || workEra.includes(value) || value.includes(workEra));
@@ -225,12 +263,15 @@ export const HistoryAgent = {
             : [];
 
         const eraText = era ? `được ghi nhận trong thời kỳ ${era}` : 'chưa xác định được thời kỳ chính xác';
-        const title = isAuthor ? authorName : (record.title || record.name || 'Tác phẩm');
+        const title = isAuthor ? authorName : safeRecordTitle(record, 'Tác phẩm');
+        const contemporaryNote = contemporaryWorks.length > 0
+            ? ` Đặt trong dòng chảy ấy, có thể đối chiếu cùng những sáng tác đồng thời như ${formatVietnameseList(contemporaryWorks.slice(0, 3).map(w => `"${w.title}"`))}.`
+            : '';
 
         return {
-            answer: isAuthor
+            answer: (isAuthor
                 ? `Tác giả "${title}" ${eraText}.`
-                : `Tác phẩm "${title}" ${eraText}.`,
+                : `Tác phẩm "${title}" ${eraText}.`) + contemporaryNote,
             detail: contemporaryWorks.length > 0
                 ? `Một số tác phẩm khác cùng thời kỳ: ${contemporaryWorks.map(work => work.title).join(' · ')}`
                 : 'Chưa tìm thấy tác phẩm cùng thời khác trong danh mục hiện tại.',
@@ -240,40 +281,20 @@ export const HistoryAgent = {
     }
 };
 
-// =====================================================================
-// [THÊM MỚI v7.0.0] AGENT INFO - Tự mô tả metadata cho Auto-Registry
-// =====================================================================
-/**
- * Metadata tự mô tả của HistoryAgent.
- * Chuyên trách bối cảnh lịch sử, thời đại văn học.
- *
- * ĐIỂM MẠNH:
- * - 3 method độc lập, mỗi method trả lời một dạng câu hỏi riêng:
- *   1. findWorksByEra      → "Tác phẩm thời Lê?"
- *   2. findAuthorsByEra    → "Tác giả thời Trần?"
- *   3. getHistoricalContext → "Truyện Kiều viết thời nào?"
- * - Đều dùng DataHub để tra cứu (Offline-First), không tự fetch JSON.
- */
 HistoryAgent.agentInfo = {
-    // ---- Định danh ----
     key: 'history',
     name: 'Lịch Sử AI',
     description: 'Chuyên trách Bối cảnh lịch sử, Thời đại văn học.',
 
-    // ---- Năng lực (task -> method) ----
     capabilities: {
-        'find-works-by-era': 'findWorksByEra',        // "Tác phẩm thời Lê?"
-        'find-authors-by-era': 'findAuthorsByEra',    // "Tác giả thời Trần?"
-        'get-historical-context': 'getHistoricalContext' // "Truyện Kiều viết thời nào?"
+        'find-works-by-era': 'findWorksByEra',
+        'find-authors-by-era': 'findAuthorsByEra',
+        'get-historical-context': 'getHistoricalContext'
     },
 
-    // ---- Loại dữ liệu có thể đọc ----
     canRead: ['work', 'author', 'genre'],
-
-    // ---- Agent được phép ủy thác ----
     canDelegate: ['literature', 'knowledge'],
 
-    // ---- Từ khóa nhận diện Intent ----
     intentPatterns: {
         'find-works-by-era': ['tac pham thoi', 'van hoc thoi', 'tac pham trieu dai', 'tac pham the ky', 'van hoc the ky'],
         'find-authors-by-era': ['tac gia thoi', 'nha tho thoi', 'nha van thoi', 'tac gia the ky', 'nha tho the ky', 'nha van the ky'],

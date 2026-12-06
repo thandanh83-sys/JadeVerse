@@ -2,19 +2,22 @@
  * ==========================================================
  * VĂN ĐẠO AI - COMPARISON AGENT (js/ai/agents/comparison.js)
  * Vị trí: js/ai/agents/comparison.js
- * Version: 1.2.0 (Validated Comparisons & Accurate Common Threads)
- * ==========================================================
- * TRIẾT LÝ:
- * - So sánh khách quan giữa 2 tác giả hoặc 2 tác phẩm.
- * - So sánh tác giả với tác phẩm chỉ để kiểm tra quan hệ quy thuộc.
- * - Không khẳng định quan hệ khi dữ liệu chưa được xác minh.
- * - Điểm chung trong danh sách phải phản ánh đúng số bản ghi thực tế.
+ * Version: 2.0.0 (Relational Synthesis & Natural Vietnamese Phrasing)
  * ==========================================================
  */
 
 import { DataHub } from '../../network/data-hub.js';
 import { resolveAndFetch } from '../core.js';
 import { escapeHTML, normalizeRouteText } from '../../utils.js';
+import {
+    adaptAgentQuery,
+    extractMatchedTargets,
+    formatVietnameseList,
+    normalizeFieldArray,
+    safeAuthorName,
+    safeRecordTitle,
+    splitAuthorNames
+} from './agent-semantics.js';
 
 const INVALID_INPUT_ANSWER = 'Vui lòng nhập rõ 2 đối tượng cách nhau bằng chữ "và" hoặc "với". (VD: So sánh Nguyễn Du và Nam Cao)';
 
@@ -28,19 +31,6 @@ function displayValue(value) {
 
     if (typeof value === 'string' && value.trim()) return escapeHTML(value.trim());
     return 'Chưa rõ';
-}
-
-function getAuthorName(record, fallback = '') {
-    return String(record?.title || record?.name || fallback)
-        .replace(/^Chân Dung Tác Giả:\s*/i, '')
-        .trim();
-}
-
-function getAuthorNames(value) {
-    return String(value || '')
-        .split(/\s*,\s*|\s*;\s*|\s*&\s*|\s+(?:và|va|and)\s+/i)
-        .map(normalizeRouteText)
-        .filter(Boolean);
 }
 
 function addFrequency(map, value) {
@@ -70,18 +60,46 @@ function describeSharedValue(entry, total, description) {
     return `${scope} ${description} <b>${escapeHTML(entry.label)}</b>. `;
 }
 
+function intersectNormalized(arrA, arrB) {
+    const mapB = new Map();
+    arrB.forEach(item => {
+        const norm = normalizeRouteText(item);
+        if (norm) mapB.set(norm, item);
+    });
+    const shared = [];
+    const seen = new Set();
+    arrA.forEach(item => {
+        const norm = normalizeRouteText(item);
+        if (norm && mapB.has(norm) && !seen.has(norm)) {
+            seen.add(norm);
+            shared.push(item);
+        }
+    });
+    return shared;
+}
+
+function cleanComparisonFragment(text) {
+    return String(text || '')
+        .replace(/\b(so sánh|so sanh|compare|giữa|giua|sự khác nhau|su khac nhau|khác nhau|khac nhau|khác gì|khac gi|giống nhau|giong nhau|giống gì|giong gi|đối chiếu|doi chieu|đặt cạnh|dat canh|điểm chung|diem chung|về|ve|có|co|gì|gi|là|la|như thế nào|nhu the nao|ra sao|ở đâu|o dau|trong|tác phẩm|tac pham|tác giả|tac gia)\b/gi, ' ')
+        .replace(/[?!.]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 export const ComparisonAgent = {
-    async compare(input) {
+    async analyze(input, context = {}) {
+        return this.compare(input, context);
+    },
+
+    async compare(input, context = {}) {
         if (typeof input !== 'string' || !input.trim()) {
             return { answer: INVALID_INPUT_ANSWER, source: 'comparison', meta: [] };
         }
 
-        const cleanInput = input
-            .replace(/\b(so sánh|so sanh|compare|giữa|giua|sự khác nhau|su khac nhau|khac nhau)\b/gi, ' ')
-            .trim();
-        const parts = cleanInput.split(/\s+(và|với|va|voi)\s+/i);
+        const adapted = adaptAgentQuery(input, context);
+        const pair = this._extractTargets(input, adapted, context);
 
-        if (parts.length !== 3 || !parts[0].trim() || !parts[2].trim()) {
+        if (!pair) {
             return {
                 answer: INVALID_INPUT_ANSWER,
                 source: 'comparison',
@@ -89,31 +107,75 @@ export const ComparisonAgent = {
             };
         }
 
-        const entity1Name = parts[0].trim();
-        const entity2Name = parts[2].trim();
-
-        const target1 = DataHub.resolveIdFromQuery(entity1Name);
-        const target2 = DataHub.resolveIdFromQuery(entity2Name);
-
-        if (!target1 || !target2) {
-            const missing = !target1 ? entity1Name : entity2Name;
+        if (pair.missing) {
             return {
-                answer: `Không tìm thấy dữ liệu cho "${escapeHTML(missing)}" trong hệ thống để thực hiện so sánh.`,
+                answer: `Không tìm thấy dữ liệu cho "${escapeHTML(pair.missing)}" trong hệ thống để thực hiện so sánh.`,
                 source: 'comparison',
                 meta: []
             };
         }
 
         const [data1, data2] = await Promise.all([
-            resolveAndFetch(target1.id),
-            resolveAndFetch(target2.id)
+            resolveAndFetch(pair.target1.id),
+            resolveAndFetch(pair.target2.id)
         ]);
 
         if (!data1 || !data2) {
             return { answer: 'Lỗi khi tải dữ liệu để so sánh.', source: 'comparison', meta: [] };
         }
 
-        return this._buildComparison(data1, data2, entity1Name, entity2Name);
+        return this._buildComparison(data1, data2, pair.name1, pair.name2);
+    },
+
+    _extractTargets(input, adapted, context = {}) {
+        // 1. Tách trực tiếp theo từ nối tự nhiên (và / với / vs / cùng / khác gì / giống / dấu phẩy)
+        const preCleaned = input
+            .replace(/\b(so sánh|so sanh|compare|giữa|giua|đối chiếu|doi chieu|sự khác nhau|su khac nhau|điểm giống và khác|diem giong va khac)\b/gi, ' ')
+            .replace(/[?!]+/g, ' ')
+            .trim();
+
+        const connectorPattern = /\s+(?:và|với|va|voi|vs|versus|cùng|cung|so với|so voi|khác gì|khac gi|giống gì|giong gi)\s+|\s*,\s*/i;
+        const rawSegments = preCleaned
+            .split(connectorPattern)
+            .map(cleanComparisonFragment)
+            .filter(Boolean);
+
+        if (rawSegments.length === 2) {
+            const target1 = DataHub.resolveIdFromQuery(rawSegments[0]);
+            const target2 = DataHub.resolveIdFromQuery(rawSegments[1]);
+            if (target1 && target2 && target1.id !== target2.id) {
+                return { target1, target2, name1: rawSegments[0], name2: rawSegments[1] };
+            }
+            if (target1 && !target2) return { missing: rawSegments[1] };
+            if (!target1 && target2) return { missing: rawSegments[0] };
+            if (!target1 && !target2) return { missing: rawSegments[0] };
+        }
+
+        // 2. Quét thực thể theo n-gram trong toàn câu (xử lý câu dài hoặc có câu hỏi ở cuối)
+        const extracted = extractMatchedTargets(adapted.adaptedText || input, q => DataHub.resolveIdFromQuery(q));
+        if (extracted.length >= 2) {
+            return {
+                target1: extracted[0],
+                target2: extracted[1],
+                name1: extracted[0].matchedPhrase,
+                name2: extracted[1].matchedPhrase
+            };
+        }
+
+        // 3. Ngữ cảnh hội thoại: chỉ nêu 1 đối tượng ("So sánh với Lão Hạc") + đối tượng đang bàn
+        if (extracted.length === 1 && context?.activeEntity?.id && context.activeEntity.id !== extracted[0].id) {
+            const activeMeta = DataHub.getMetadata(context.activeEntity.id);
+            if (activeMeta) {
+                return {
+                    target1: { id: activeMeta.id, group: activeMeta.group },
+                    target2: extracted[0],
+                    name1: context.activeEntity.name || safeRecordTitle(activeMeta.data),
+                    name2: extracted[0].matchedPhrase
+                };
+            }
+        }
+
+        return null;
     },
 
     _buildComparison(data1, data2, name1, name2) {
@@ -148,32 +210,45 @@ export const ComparisonAgent = {
             };
         }
 
-        const firstName = escapeHTML(name1 || r1.title || r1.name || 'Đối tượng thứ nhất');
-        const secondName = escapeHTML(name2 || r2.title || r2.name || 'Đối tượng thứ hai');
+        const firstName = escapeHTML(safeRecordTitle(r1, name1) || 'Đối tượng thứ nhất');
+        const secondName = escapeHTML(safeRecordTitle(r2, name2) || 'Đối tượng thứ hai');
         let answer = `Bản so sánh giữa "${firstName}" và "${secondName}":\n\n`;
         let detail = '';
 
         if (isAuthorPair) {
+            const aName1 = safeAuthorName(r1, name1);
+            const aName2 = safeAuthorName(r2, name2);
             answer += `• **Thời đại:** ${displayValue(r1.era)} | ${displayValue(r2.era)}\n`;
             answer += `• **Quốc tịch:** ${displayValue(r1.nationality)} | ${displayValue(r2.nationality)}\n`;
             answer += `• **Phong cách:** ${displayValue(r1.style)} | ${displayValue(r2.style)}\n`;
-            detail = 'Thông tin được đối chiếu từ hai hồ sơ tác giả trong danh mục.';
+
+            const synthesis = this._synthesizeAuthorComparison(r1, r2, aName1, aName2);
+            if (synthesis) answer += `\n• **Tổng hợp đối chiếu:** ${synthesis}\n`;
+            detail = 'Thông tin và liên kết quan hệ được đối chiếu từ hai hồ sơ tác giả cùng các tác phẩm đã xác minh trong danh mục.';
         } else if (isWorkPair) {
             const authorLabel = work => work.authorshipStatus === 'unverified'
                 ? `${displayValue(work.author)} (quy thuộc chưa xác minh)`
-                : displayValue(work.author);
+                : (work.authorshipStatus === 'disputed'
+                    ? `${displayValue(work.author)} (tác quyền còn tranh luận)`
+                    : displayValue(work.author));
 
             answer += `• **Tác giả:** ${authorLabel(r1)} | ${authorLabel(r2)}\n`;
             answer += `• **Cảm xúc:** ${displayValue(r1.cam_xuc)} | ${displayValue(r2.cam_xuc)}\n`;
             answer += `• **Thể loại:** ${displayValue(r1.the_loai)} | ${displayValue(r2.the_loai)}\n`;
-            detail = 'Thông tin được đối chiếu từ hai bản ghi tác phẩm; quy thuộc chưa xác minh được ghi chú riêng.';
+            if (r1.era || r2.era) {
+                answer += `• **Thời kỳ:** ${displayValue(r1.era)} | ${displayValue(r2.era)}\n`;
+            }
+
+            const synthesis = this._synthesizeWorkComparison(r1, r2);
+            if (synthesis) answer += `\n• **Tổng hợp đối chiếu:** ${synthesis}\n`;
+            detail = 'Thông tin được đối chiếu từ hai bản ghi tác phẩm; quy thuộc chưa xác minh hoặc còn tranh luận được giữ nguyên trạng thái.';
         } else {
             const authorRecord = isAuthor1 ? r1 : r2;
             const workRecord = isWork1 ? r1 : r2;
             const authorFallback = isAuthor1 ? name1 : name2;
-            const authorName = getAuthorName(authorRecord, authorFallback);
+            const authorName = safeAuthorName(authorRecord, authorFallback);
             const workName = String(workRecord.title || (isWork1 ? name1 : name2) || 'tác phẩm');
-            const authorCandidates = getAuthorNames(workRecord.author);
+            const authorCandidates = splitAuthorNames(workRecord.author);
             const isMatch = authorCandidates.includes(normalizeRouteText(authorName));
             const attributionStatus = workRecord.authorshipStatus;
             const attributionNote = typeof workRecord.attributionNote === 'string'
@@ -207,12 +282,78 @@ export const ComparisonAgent = {
         };
     },
 
+    _synthesizeAuthorComparison(r1, r2, name1, name2) {
+        const points = [];
+        const era1 = typeof r1.era === 'string' ? r1.era.trim() : '';
+        const era2 = typeof r2.era === 'string' ? r2.era.trim() : '';
+        if (era1 && era2) {
+            if (normalizeRouteText(era1) === normalizeRouteText(era2)) {
+                points.push(`Cả ${escapeHTML(name1)} và ${escapeHTML(name2)} cùng gắn với bối cảnh ${escapeHTML(era1)}.`);
+            } else {
+                points.push(`Hai tác giả đại diện cho hai chặng lịch sử khác nhau (${escapeHTML(era1)} so với ${escapeHTML(era2)}).`);
+            }
+        }
+
+        const styles1 = normalizeFieldArray(r1.style);
+        const styles2 = normalizeFieldArray(r2.style);
+        const sharedStyles = intersectNormalized(styles1, styles2);
+        if (sharedStyles.length > 0) {
+            points.push(`Điểm gặp gỡ nằm ở khuynh hướng ${escapeHTML(formatVietnameseList(sharedStyles))}.`);
+        } else if (styles1.length && styles2.length) {
+            points.push(`Về bút pháp, ${escapeHTML(name1)} thiên về ${escapeHTML(formatVietnameseList(styles1))}, còn ${escapeHTML(name2)} nổi bật ở ${escapeHTML(formatVietnameseList(styles2))}.`);
+        }
+
+        const works1 = r1.id ? DataHub.getWorksByAuthor(r1.id) : [];
+        const works2 = r2.id ? DataHub.getWorksByAuthor(r2.id) : [];
+        if (works1.length || works2.length) {
+            const genres1 = works1.flatMap(w => normalizeFieldArray(w.the_loai));
+            const genres2 = works2.flatMap(w => normalizeFieldArray(w.the_loai));
+            const sharedGenres = intersectNormalized(genres1, genres2);
+            if (sharedGenres.length > 0) {
+                points.push(`Xét các sáng tác đã lập chỉ mục, cả hai cùng chạm tới thể loại ${escapeHTML(formatVietnameseList(sharedGenres))}.`);
+            }
+        }
+
+        return points.join(' ');
+    },
+
+    _synthesizeWorkComparison(r1, r2) {
+        const points = [];
+        const t1 = escapeHTML(safeRecordTitle(r1, 'Tác phẩm 1'));
+        const t2 = escapeHTML(safeRecordTitle(r2, 'Tác phẩm 2'));
+
+        const verifiedAuthors = r1.authorshipStatus !== 'unverified'
+            && r1.authorshipStatus !== 'disputed'
+            && r2.authorshipStatus !== 'unverified'
+            && r2.authorshipStatus !== 'disputed';
+        if (verifiedAuthors && r1.author && r2.author && normalizeRouteText(r1.author) === normalizeRouteText(r2.author)) {
+            points.push(`Hai tác phẩm đều thuộc sáng tác của ${escapeHTML(r1.author)}, thuận lợi để soi chiếu bước chuyển đề tài trong cùng một ngòi bút.`);
+        }
+
+        const genres1 = normalizeFieldArray(r1.the_loai);
+        const genres2 = normalizeFieldArray(r2.the_loai);
+        const sharedGenres = intersectNormalized(genres1, genres2);
+        if (sharedGenres.length > 0) {
+            points.push(`Điểm gặp nhau về hình thức là cùng thuộc thể loại ${escapeHTML(formatVietnameseList(sharedGenres))}.`);
+        } else if (genres1.length && genres2.length) {
+            points.push(`Khác biệt về hình thức thể hiện: "${t1}" thuộc ${escapeHTML(formatVietnameseList(genres1))}, trong khi "${t2}" mang dáng dấp ${escapeHTML(formatVietnameseList(genres2))}.`);
+        }
+
+        const moods1 = normalizeFieldArray(r1.cam_xuc);
+        const moods2 = normalizeFieldArray(r2.cam_xuc);
+        const sharedMoods = intersectNormalized(moods1, moods2);
+        if (sharedMoods.length > 0) {
+            points.push(`Cả hai đều có mạch cảm xúc ${escapeHTML(formatVietnameseList(sharedMoods))}.`);
+        } else if (moods1.length && moods2.length) {
+            points.push(`Âm hưởng cảm xúc nghiêng về những sắc thái riêng (${escapeHTML(formatVietnameseList(moods1))} đối chiếu với ${escapeHTML(formatVietnameseList(moods2))}).`);
+        }
+
+        return points.join(' ');
+    },
+
     /**
      * Tìm điểm chung giữa danh sách kết quả.
      * Mọi con số và cách diễn đạt đều dựa trên số bản ghi thực tế.
-     *
-     * @param {Array} results - Danh sách bản ghi từ DataHub.
-     * @returns {string} Nhận xét về điểm chung có căn cứ.
      */
     findCommonThread(results) {
         const validResults = Array.isArray(results)
@@ -223,26 +364,28 @@ export const ComparisonAgent = {
         const authorCount = new Map();
         const moodCount = new Map();
         const genreCount = new Map();
+        const eraCount = new Map();
 
         validResults.forEach(work => {
-            addFrequency(authorCount, work.author);
+            if (work.authorshipStatus !== 'unverified' && work.authorshipStatus !== 'disputed') {
+                addFrequency(authorCount, work.author);
+            }
+            addFrequency(eraCount, work.era);
 
-            if (Array.isArray(work.cam_xuc)) {
-                work.cam_xuc.forEach(value => addFrequency(moodCount, value));
-            }
-            if (Array.isArray(work.the_loai)) {
-                work.the_loai.forEach(value => addFrequency(genreCount, value));
-            }
+            normalizeFieldArray(work.cam_xuc).forEach(value => addFrequency(moodCount, value));
+            normalizeFieldArray(work.the_loai).forEach(value => addFrequency(genreCount, value));
         });
 
         const total = validResults.length;
         const topMood = getMostFrequent(moodCount);
         const topGenre = getMostFrequent(genreCount);
         const topAuthor = getMostFrequent(authorCount);
+        const topEra = getMostFrequent(eraCount);
 
         let thread = '';
         thread += describeSharedValue(topMood, total, 'mang cảm xúc');
         thread += describeSharedValue(topGenre, total, 'cùng thuộc thể loại');
+        thread += describeSharedValue(topEra, total, 'thuộc thời kỳ');
         if (topAuthor && topAuthor.count > 1) {
             const scope = topAuthor.count === total
                 ? 'Tất cả tác phẩm đều của cùng tác giả'
@@ -258,9 +401,6 @@ export const ComparisonAgent = {
     }
 };
 
-// =====================================================================
-// AGENT INFO
-// =====================================================================
 ComparisonAgent.agentInfo = {
     key: 'comparison',
     name: 'So Sánh AI',

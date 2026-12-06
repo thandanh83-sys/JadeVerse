@@ -19,6 +19,7 @@
 import { normalizeRouteText } from '../utils.js';
 import { AgentRegistry, DynamicIntentPatterns } from './agents/index.js';
 import { InputUnderstanding } from './input-understanding.js';
+import { detectAnalysisFocus } from './agents/agent-semantics.js';
 
 // =====================================================================
 // I. TỪ ĐIỂN NGỮ NGHĨA (SEMANTIC DICTIONARY)
@@ -219,6 +220,8 @@ export const SmartInputParser = {
     // -----------------------------------------------------------------
     // 5. XÁC ĐỊNH LOẠI TRUY VẤN VÀ TRẢ VỀ
     // -----------------------------------------------------------------
+    const focus = detectAnalysisFocus(cleanText, { understanding, parsed: { normalized: normText } });
+
     return {
       raw: cleanText,                     // Chuỗi gốc (VD: "Phân tích Tây Tiến")
       normalized: normText,               // Chuỗi đã bỏ dấu (VD: "phan tich tay tien")
@@ -226,6 +229,7 @@ export const SmartInputParser = {
       facetQuery: facetQuery,             // Giá trị metadata sau khi bỏ cụm từ hỏi
       intent: detectedIntent,             // Includes registered History/Character/Translation capability keys
       mood: detectedMood,                 // 'buon' | 'hao-hung' | 'vui' | 'tinh-yeu' | null
+      focus,
       understanding,
       
       // Các cờ (flags) tiện ích cho MasterAI

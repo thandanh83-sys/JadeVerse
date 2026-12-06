@@ -85,7 +85,7 @@ export const GoiMoAgent = {
      *   evidence: { coreLine, quote, positionText }
      * }
      */
-    analyze(text, title = '') {
+    analyze(text, title = '', options = {}) {
         // -----------------------------------------------------------------
         // GUARD 1: Input rỗng hoặc không phải string
         // -----------------------------------------------------------------
@@ -119,7 +119,10 @@ export const GoiMoAgent = {
         // -----------------------------------------------------------------
         // BƯỚC 2: Trích xuất các trường cần dùng
         // -----------------------------------------------------------------
-        const { coreLine, context, prosody, rhyme } = ctx;
+        const { coreLine, context, prosody, rhyme, structure } = ctx;
+        const focusLine = options?.focus === 'ending' && structure?.closingLine
+            ? structure.closingLine
+            : (options?.focus === 'opening' && structure?.openingLine ? structure.openingLine : coreLine);
         const workName = title
             ? `bài thơ "${escapeHTML(title)}"`
             : 'bài thơ này';
@@ -130,18 +133,18 @@ export const GoiMoAgent = {
         const parts = [];
 
         // 3.1. Mở bài — mời gọi, không phán xét
-        parts.push(this._buildOpening(coreLine, workName));
+        parts.push(this._buildOpening(focusLine, workName));
 
         // 3.2. Gợi mở về nhịp điệu (nếu có dữ liệu)
-        const rhythmOpen = this._buildRhythmOpen(coreLine, prosody);
+        const rhythmOpen = this._buildRhythmOpen(focusLine, prosody);
         if (rhythmOpen) parts.push(rhythmOpen);
 
         // 3.3. Gợi mở về ngữ cảnh (nếu có câu trước / câu sau)
         const contextOpen = this._buildContextOpen(context);
         if (contextOpen) parts.push(contextOpen);
 
-        // 3.4. Gợi mở tương phản (thay thế từ, đổi trật tự)
-        const contrastiveOpen = this._buildContrastiveOpen(coreLine);
+        // 3.4. Gợi mở tương phản (thay thế từ, đổi trật tự, hoặc chi tiết lặp/câu hỏi trong bài)
+        const contrastiveOpen = this._buildContrastiveOpen(focusLine, structure);
         if (contrastiveOpen) parts.push(contrastiveOpen);
 
         // 3.5. Gợi mở về vần điệu (nếu có)
@@ -436,8 +439,25 @@ export const GoiMoAgent = {
      * Gợi mở tương phản — thay từ, đổi trật tự.
      * @private
      */
-    _buildContrastiveOpen(coreLine) {
+    _buildContrastiveOpen(coreLine, structure = null) {
         const safeLine = escapeHTML(coreLine);
+        const extraPrompts = [];
+        if (structure?.repetitions?.length) {
+            const rep = structure.repetitions[0];
+            extraPrompts.push(
+                `Ta tự hỏi: việc chữ "${escapeHTML(rep.word)}" trở đi trở lại qua ${rep.lineCount} dòng `
+                + `là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại?`
+            );
+        }
+        if (structure?.rhetoricalQuestions?.length) {
+            extraPrompts.push(
+                `Trước câu hỏi **"${escapeHTML(structure.rhetoricalQuestions[0])}"**, `
+                + `Bạn thử ngẫm xem câu hỏi ấy đang chờ người đối đáp hay hướng vào chính lòng mình.`
+            );
+        }
+        if (extraPrompts.length > 0) {
+            return extraPrompts[0];
+        }
 
         return this._pick([
             `Câu **"${safeLine}"** có một từ đắt. ` +
@@ -487,7 +507,7 @@ export const GoiMoAgent = {
     _buildEnding() {
         const endings = [
             `Đây chỉ là gợi mở. Bạn có thể giữ nguyên — vì đôi khi cái mơ hồ lại là cái hay.`,
-            `Không có gì cần sửa. Chỉ là một phép thử để thấy rõ hơn điều Bạn đã viết.`,
+            `Không có khuôn mẫu cố định nào. Chỉ là một phép thử để thấy rõ hơn điều Bạn đã viết.`,
             `Bạn thử ngẫm xem. Nếu thấy không cần đổi, thì đó cũng là một câu trả lời.`,
             `Ta không dám nói mình đúng. Mỗi người đọc có một cách cảm riêng.`,
             `Đôi khi, cái hay nằm ở chỗ ta không ngờ tới. Bạn có thể thấy khác ta.`,
