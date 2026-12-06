@@ -385,6 +385,20 @@
     font-weight: 400;
 }
 
+/* Tên tác phẩm trong kết quả Bói Thơ: nổi bật hơn dòng dẫn và tác quyền */
+#fate-title .fate-work-title {
+    display: block;
+    margin: 1px 0 4px;
+    color: var(--accent-text);
+    font-family: var(--font-calligraphy);
+    font-size: clamp(2.4rem, 5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    line-height: 1.18;
+    text-shadow: 0 1px 0 rgba(17, 42, 32, 0.16);
+    -webkit-text-stroke: 0.25px currentColor;
+}
+
 /* Trích đoạn tác phẩm */
 #fate-excerpt {
     font-family: var(--font-body);
@@ -506,6 +520,10 @@
     #fate-modal { padding: 20px; width: 95%; }
     .fate-close-btn { top: 10px; right: 10px; }
     #fate-title { font-size: 1.6rem; }
+    #fate-title .fate-work-title {
+        font-size: clamp(2.2rem, 8vw, 2.6rem);
+        line-height: 1.2;
+    }
 
     .related-grid { grid-template-columns: 1fr; }
     .work-related-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
