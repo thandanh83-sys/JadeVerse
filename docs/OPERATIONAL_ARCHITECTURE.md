@@ -1,0 +1,136 @@
+# Văn Hiến — Operational Architecture
+
+**Status:** architecture note based on the code currently present on `main`. This document distinguishes implemented behavior from experimental claims; it is not a claim that every described route is fully autonomous or model-level language understanding.
+
+## 1. End-to-end flow
+
+```mermaid
+flowchart TD
+    U[User input] --> P[SmartInputParser]
+    P --> L[LanguageAdaptation]
+    L --> I[InputUnderstanding]
+    I --> G{Input boundary}
+    G -->|Ambiguous| C[Clarification response]
+    G -->|Out of domain| O[Out-of-domain guard]
+    G -->|Accepted| M[MasterAI]
+    M --> A[AgentRegistry / Agents]
+    M --> R[Catalogue search / DataHub]
+    M --> H[askHybrid / RagEngine]
+    H --> D[DataHub retrieval]
+    D --> N[Native Mộc Core]
+    N --> V[VerificationEngine]
+    A --> X[OutputAI]
+    R --> X
+    V --> X
+    X --> UI[Presentation]
+    MEM[(MemoryEngine)] <--> I
+    MEM <--> M
+```
+
+The parser runs the input-adaptation and understanding layers before its legacy intent classification. `MasterAI` remains the central application coordinator. `RagEngine.isQuestion()` uses the same parser to distinguish natural-language questions from catalogue-style searches.
+
+## 2. Seven operational layers
+
+### Layer 0 — Preserve and adapt the expression
+
+File: `js/ai/language-adaptation.js`
+
+The expression axis keeps the raw input and produces an adapted text representation. Its eight grouped components are:
+
+1. `RawInputKeeper`
+2. `VietnameseNormalizer`
+3. `AbbreviationDictionary`
+4. `SlangAndTeencodeDetector`
+5. `TypoCorrection`
+6. `SpeechErrorHandler`
+7. `MixedLanguageParser`
+8. `DialectRecognition`
+
+The implementation handles known patterns: accentless text, selected abbreviations and teencode, repeated letters, known spelling/ASR variants, selected Vietnamese–English terms, selected dialect words, emojis, pasted HTML/URLs and punctuation noise. It is dictionary- and rule-based. It cannot guarantee recovery of unseen slang or arbitrary speech-recognition errors.
+
+### Layer 1 — Understand intent, entities and dialogue context
+
+File: `js/ai/input-understanding.js`
+
+The semantic axis groups the following seven components:
+
+- `EntityAndReferenceResolver` (including entity extraction and reference resolution)
+- `ContextReconstruction` (including `DialogueStateTracker`)
+- `CorrectionDetector`
+- `AmbiguityDetector`
+- `IntentClassifier`
+- `ConfidenceCalibrator`
+- `InputAudit` (with `RouteSelector`)
+
+The public `InputUnderstanding.analyze()` result contains the original/adapted text, detected entities, context references, intent, route, agent target, ambiguity reasons, confidence score and an audit record. The 15-component description counts the eight expression components and seven semantic groups; some groups contain additional helper objects, so this is not the count of separately exported JavaScript symbols.
+
+The confidence score is a deterministic heuristic score, not a statistically calibrated probability.
+
+### Layer 2 — Compatibility parser
+
+File: `js/ai/smart-input-parser.js`
+
+`SmartInputParser.parse()` calls `InputUnderstanding.analyze()`, then retains the existing public fields used by production code:
+
+- `raw`, `normalized`
+- `coreKeyword`, `facetQuery`
+- `intent`, `mood`
+- `isDeepQuery`, `isFactoid`
+- `understanding` (the detailed analysis record)
+
+The legacy parser remains responsible for the compatibility intent fields. The new route and agent-target fields are available for auditing and guarded handling; they do not replace every existing MasterAI route.
+
+### Layer 3 — MasterAI orchestration
+
+File: `js/ai/master.js`
+
+`MasterAI` remains the owner of application dispatch. The inspected production path:
+
+1. Parses the input.
+2. Resolves a supported reference from the understanding record and local memory.
+3. Stops for clarification when the input is materially ambiguous or lacks a required referent.
+4. Stops for an explicitly classified out-of-domain request.
+5. Dispatches registered Agent capabilities.
+6. Handles factoid and deep-query paths.
+7. Uses the existing catalogue-search fallback when the other paths do not return a result.
+
+The clarification and out-of-domain guards are enforced before Agent/RAG dispatch. Other classifications still pass through the existing parser and MasterAI handling; this document does not claim that every route label in `RouteSelector` has a separate production handler.
+
+### Layer 4 — Retrieval and grounded RAG
+
+Files: `js/runtime/rag-engine.js`, `js/ai/moc-hybrid.js`, `js/network/data-hub.js`
+
+`RagEngine` retrieves candidate records from DataHub, loads available detail records, and passes the retrieved evidence to Native Mộc Core. Its `ask()` method accepts a `resolveConversationContext` callback and invokes it before retrieval. Empty or insufficient retrieval results are handled without inventing missing records.
+
+### Layer 5 — Native Mộc Core
+
+File: `js/runtime/moc-core.js`
+
+The current Native Mộc Core exports five cooperating engines:
+
+- `LanguageEngine` — normalized text, intent/facet signals and literary n-gram extraction.
+- `EvidenceEngine` — selection and handling of retrieved evidence.
+- `ReasoningEngine` — relationship-based reasoning over available records.
+- `SynthesisEngine` — synthesis of an answer from the supplied evidence.
+- `VerificationEngine` — checks the answer's references against the evidence available to the runtime.
+
+Native Mộc Core is deterministic JavaScript over local code and retrieved data. It is not a trained large language model and does not provide open-ended LLM reasoning. A citation check is bounded by the evidence supplied to it; it is not a guarantee that every external fact in a response is true.
+
+### Layer 6 — Memory and presentation
+
+Files: `js/ai/memory-engine.js`, `js/ai/output-ai.js`, `js/ai.js`, UI modules.
+
+`MemoryEngine` stores a bounded local conversation history on a best-effort basis. It is used by input understanding and MasterAI to resolve supported follow-up references. `OutputAI` and the UI render the selected result.
+
+`DialogueEngine` and `InsightValidator` exist as exported modules, but the current `MasterAI` import/dispatch path inspected for this batch does not directly invoke them. They must not be described as mandatory stages of every production answer until that wiring is implemented and tested.
+
+## 3. Shared HTML text normalization
+
+`stripHtml()` in `js/utils.js` is the canonical plain-text cleaner used by both `RagEngine` and Native Mộc Core. It removes script/style blocks and tags, decodes the supported entities, normalizes whitespace and applies a length limit. It is for extracting plain text, not for sanitizing HTML that will be rendered.
+
+## 4. Test interpretation and known limits
+
+The experimental benchmark includes 25 language-variation categories, 30 A/B/C cases, invariant-semantics checks and a self-scored 100-point rubric. The file contains seven top-level Node test declarations; the 25 categories and 30 cases are scenarios inside those tests, not 25 independent test files or 30 separate test declarations.
+
+A 100/100 benchmark score means the selected assertions passed. It does not establish broad language coverage, statistical confidence calibration, or equivalence to an LLM. New abbreviations, ambiguous short forms, unseen dialect expressions and out-of-distribution ASR input must remain low-confidence or request clarification rather than being treated as certainly understood.
+
