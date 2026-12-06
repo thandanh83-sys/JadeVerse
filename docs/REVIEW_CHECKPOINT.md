@@ -1419,3 +1419,59 @@ Code commit:
 - Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605468173
 
 Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
+
+
+## Batch 36 — Bảo toàn metadata thực thể qua Hybrid Tier 1/Tier 2 và cache (2026-12-06)
+
+Code commits:
+- `ffd6875a00439bc3ca1eae8244b2d7a0152b70be` — triển khai metadata cho kết quả Hybrid và bộ kiểm thử.
+- `4b59a1e19d06e232aaaa6f5139d5e824034c3783` — sửa ký tự escape backtick trong template literal.
+- `3f7cac491e435f300e0513e51480511e2f100f2b` — loại import trùng được CI phát hiện trong test.
+
+### Vấn đề
+
+- `MemoryEngine.saveTurn()` chỉ lấy thực thể từ `result.meta` và chỉ ghi những phần tử có `id`.
+- Các template Tier 1 chủ yếu chỉ trả chuỗi câu trả lời, làm mất ID của tác giả/tác phẩm/thể loại đã tra cứu.
+- Các nhánh Agent Tier 2 không đính kèm danh sách tác giả/tác phẩm vào `meta`.
+- Cache chỉ lưu chuỗi answer nên khi lấy kết quả từ cache, metadata không thể đi tiếp vào MemoryEngine.
+- Luồng RAG Tier 3 cũng đang ghi cache dưới dạng chuỗi, không bảo toàn metadata.
+
+### Thay đổi
+
+- `js/ai/moc-hybrid.js`:
+  - Template tra cứu danh nhân trả `answer` cùng bản ghi metadata có `id`.
+  - Template liệt kê tác phẩm trả tối đa 10 bản ghi tác phẩm có ID trong `meta`.
+  - Template thể loại trả metadata của bản ghi tác phẩm/thực thể được tra cứu.
+  - Template xã giao vẫn trả `meta: []` qua chuẩn hóa kết quả.
+  - Tier 2 `agent-nationality` trả tối đa 10 tác giả trong `meta`.
+  - Tier 2 `agent-works` trả tối đa 10 tác phẩm trong `meta`.
+  - Tier 2 `agent-mood` trả tối đa 8 tác phẩm trong `meta`.
+  - Chuẩn hóa metadata thành mảng object có `id`, giới hạn 30 phần tử khi ghi cache.
+  - Cache lưu cấu trúc `{ answer, meta, tier }`; kết quả cache khôi phục được metadata và giữ thông tin tầng nguồn.
+  - Giữ khả năng đọc cache chuỗi cũ trong thời gian tương thích.
+  - `callMoc()` ghi cache RAG dưới dạng object có answer, meta và tier 3.
+- `tests/master-agent-dispatch.test.mjs`:
+  - Thêm test Tier 1 cho mẫu tác giả, danh sách tác phẩm, thể loại; kiểm tra ID được lưu trong `MemoryEngine`.
+  - Kiểm tra cache Tier 1 không làm mất metadata.
+  - Thêm test Tier 2 cho quốc tịch, danh sách tác phẩm và mood.
+  - Dùng localStorage giả lập trong test; khôi phục các hàm DataHub và storage sau mỗi lần chạy.
+- Không cần sửa `MemoryEngine`: hợp đồng hiện tại đã nhận `result.meta` là mảng record có ID; lỗi nằm ở các tầng Hybrid không trả đủ metadata.
+
+### Kiểm tra
+
+- Validate Văn Hiến native runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605765912
+  - JavaScript syntax: success.
+  - Relative module imports: success.
+  - OutputAI regression tests: success.
+  - MasterAI registered-agent dispatch tests (bao gồm test metadata Tier 1/Tier 2 và MemoryEngine): success.
+  - Python compile, native model CLI và capability catalog: success.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605765924
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47605765919
+
+### Ghi chú CI
+
+- CI lần đầu phát hiện ký tự escape thừa trong template literal và sau đó phát hiện import `askHybrid` bị khai báo trùng trong file test.
+- Hai lỗi được sửa trực tiếp trên `main`; commit cuối cùng nêu trên đã chạy lại toàn bộ runtime regression suite thành công.
+- Workflow Auto Update Manifests không tạo thay đổi manifest cần commit trong đợt này.
+
+Code được commit trực tiếp trên `main`; không tạo branch hoặc Pull Request.
