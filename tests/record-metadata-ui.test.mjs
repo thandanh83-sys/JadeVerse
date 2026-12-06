@@ -26,7 +26,7 @@ test('reader and Service Worker assets use refreshed cache versions', () => {
     const main = readRepoFile('../js/main.js');
     const worker = readRepoFile('../sw.js');
 
-    assert.match(html, /href="css\/reader\.css\?v=107"/);
-    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.4\.9'\)/);
-    assert.match(worker, /const CACHE_VERSION = 'v1\.4\.9'/);
+    assert.match(html, /href="css\/reader\.css\?v=108"/);
+    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.0'\)/);
+    assert.match(worker, /const CACHE_VERSION = 'v1\.5\.0'/);
 });
