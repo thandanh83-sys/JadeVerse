@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const baseURL = process.env.BASE_URL || 'http://127.0.0.1:4173';
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+const pageErrors = [];
+page.on('pageerror', error => pageErrors.push(error.message));
+
+try {
+    const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
+    assert.ok(response?.ok(), `Homepage returned HTTP ${response?.status()}`);
+    await page.waitForSelector('#view-home');
+
+    // Wait for the real application bootstrap, not merely the static HTML shell.
+    await page.waitForFunction(async () => {
+        const { APP_DATA, STATE } = await import('/js/config.js');
+        return Array.isArray(APP_DATA.WORKS_DATA)
+            && APP_DATA.WORKS_DATA.length > 0
+            && Array.isArray(APP_DATA.AUTHOR_DATA)
+            && APP_DATA.AUTHOR_DATA.length > 0
+            && Array.isArray(STATE.GLOBAL_RECORDS)
+            && STATE.GLOBAL_RECORDS.length > 0;
+    }, null, { timeout: 30000 });
+
+    const runtime = await page.evaluate(async () => {
+        const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
+            import('/js/ai.js'),
+            import('/js/config.js')
+        ]);
+        const validation = MocAI.validate();
+        return {
+            valid: validation.ok,
+            totalCapabilities: validation.totalCapabilities,
+            totalAgents: validation.totalAgents,
+            errors: validation.errors,
+            works: APP_DATA.WORKS_DATA.length,
+            authors: APP_DATA.AUTHOR_DATA.length,
+            indexedRecords: STATE.GLOBAL_RECORDS.length
+        };
+    });
+    assert.equal(runtime.valid, true, `Mộc validation failed: ${runtime.errors.join('; ')}`);
+    assert.equal(runtime.totalCapabilities, 11, 'Mộc must expose all 11 registered capabilities');
+    assert.ok(runtime.totalAgents > 0, 'Mộc agent compatibility registry is empty');
+    assert.ok(runtime.works > 0 && runtime.authors > 0 && runtime.indexedRecords > 0);
+
+    // Public catalogue route and the configured five-item page size.
+    await page.locator('#nav-heritage').click();
+    await page.waitForFunction(
+        () => document.querySelector('#view-heritage')?.classList.contains('active'),
+        null,
+        { timeout: 7000 }
+    );
+    await page.waitForFunction(
+        () => document.querySelector('#heritage-grid')?.children.length > 0,
+        null,
+        { timeout: 12000 }
+    );
+    const cardCount = await page.locator('#heritage-grid').locator(':scope > *').count();
+    assert.ok(cardCount > 0 && cardCount <= 5, `Expected 1–5 works on the first page, got ${cardCount}`);
+
+    // Exercise the same input + Enter path used by the public search UI.
+    await page.locator('#search-input').fill('Truyện Kiều');
+    await page.locator('#search-input').press('Enter');
+    await page.waitForFunction(
+        () => document.querySelector('#heritage-grid')?.textContent?.includes('Truyện Kiều'),
+        null,
+        { timeout: 15000 }
+    );
+
+    // Verify a grounded factoid and a subsequent entity-reference turn.
+    const memoryFlow = await page.evaluate(async () => {
+        const [{ MocAI }, { MemoryEngine }] = await Promise.all([
+            import('/js/ai.js'),
+            import('/js/ai/memory-engine.js')
+        ]);
+        MocAI.clearConversationMemory();
+        const first = await MocAI.dispatch('Ai viết Truyện Kiều?');
+        const context = MemoryEngine.resolveContext('Tác phẩm này thuộc thể loại nào?');
+        const followUp = await MocAI.dispatch('Tác phẩm này thuộc thể loại nào?');
+        return {
+            firstAnswer: String(first?.answer || ''),
+            firstSource: String(first?.source || ''),
+            context,
+            followUpAnswer: String(followUp?.answer || ''),
+            historyLength: MemoryEngine.getData().history.length
+        };
+    });
+    assert.match(memoryFlow.firstAnswer, /Nguyễn Du/i, 'Mộc did not identify the recorded author');
+    assert.ok(memoryFlow.context?.isFollowUp, 'Conversation memory did not resolve the work reference');
+    assert.ok(memoryFlow.followUpAnswer.trim(), 'Mộc returned an empty follow-up answer');
+    assert.ok(memoryFlow.historyLength >= 2, 'Conversation turns were not persisted locally');
+
+    // Verify that Mộc owns the RAG route and emits retrieval progress.
+    const ragFlow = await page.evaluate(async () => {
+        const [{ MocAI }, { RagEngine }] = await Promise.all([
+            import('/js/ai.js'),
+            import('/js/runtime/rag-engine.js')
+        ]);
+        const question = 'Những thông tin nào có trong hồ sơ Truyện Kiều?';
+        const parsed = MocAI.parseIntent(question);
+        const eligible = RagEngine.isQuestion(question, parsed);
+        const stages = [];
+        const result = eligible
+            ? await MocAI.dispatch(question, { onProgress: state => stages.push(state?.stage || '') })
+            : null;
+        return {
+            eligible,
+            source: String(result?.source || ''),
+            answer: String(result?.answer || ''),
+            stages
+        };
+    });
+    assert.equal(ragFlow.eligible, true, 'RAG smoke question was classified outside the RAG route');
+    assert.ok(ragFlow.stages.includes('retrieval'), 'RAG did not emit retrieval progress');
+    assert.match(ragFlow.source, /^moc-rag/, `Expected Mộc RAG source, got ${ragFlow.source}`);
+    assert.ok(ragFlow.answer.trim(), 'RAG returned an empty answer');
+
+    // Service Worker cache validation uses the version actually declared by sw.js.
+    await page.waitForFunction(
+        () => Boolean(navigator.serviceWorker?.controller),
+        null,
+        { timeout: 30000 }
+    );
+    const cacheState = await page.evaluate(async () => {
+        const source = await fetch('./sw.js', { cache: 'no-store' }).then(response => response.text());
+        const version = source.match(/const CACHE_VERSION = ['"]([^'"]+)['"]/)?.[1];
+        if (!version) return { version: null, staticCache: false, appModule: false, masterModule: false };
+        const cache = await caches.open(`vandao-static-${version}`);
+        const absolute = path => new URL(path, location.href).href;
+        return {
+            version,
+            staticCache: true,
+            appModule: Boolean(await cache.match(absolute('./js/ai.js'))),
+            masterModule: Boolean(await cache.match(absolute('./js/ai/moc-master.js'))),
+            html: Boolean(await cache.match(absolute('./index.html')))
+        };
+    });
+    assert.ok(cacheState.version, 'Could not read the active Service Worker cache version');
+    assert.equal(cacheState.appModule, true, 'Mộc public facade is missing from static precache');
+    assert.equal(cacheState.masterModule, true, 'Mộc orchestrator is missing from static precache');
+    assert.equal(cacheState.html, true, 'Homepage is missing from static precache');
+
+    // Offline reload must still open the app shell and load the local Mộc facade.
+    await page.context().setOffline(true);
+    try {
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+        await page.waitForSelector('#view-home', { timeout: 10000 });
+        const offlineRuntime = await page.evaluate(async () => {
+            const { MocAI } = await import('/js/ai.js');
+            const validation = MocAI.validate();
+            return {
+                online: navigator.onLine,
+                valid: validation.ok,
+                totalCapabilities: validation.totalCapabilities
+            };
+        });
+        assert.equal(offlineRuntime.online, false, 'Browser should be in offline mode');
+        assert.equal(offlineRuntime.valid, true, 'Mộc facade did not load from cache while offline');
+        assert.equal(offlineRuntime.totalCapabilities, 11);
+    } finally {
+        await page.context().setOffline(false);
+    }
+
+    assert.deepEqual(pageErrors, [], `Uncaught browser errors: ${pageErrors.join('; ')}`);
+    console.log(JSON.stringify({
+        status: 'passed',
+        runtime,
+        cardCount,
+        memoryFlow: {
+            firstSource: memoryFlow.firstSource,
+            followUpAnswered: Boolean(memoryFlow.followUpAnswer.trim()),
+            historyLength: memoryFlow.historyLength
+        },
+        ragFlow: { source: ragFlow.source, stages: ragFlow.stages },
+        cacheVersion: cacheState.version
+    }));
+} finally {
+    await browser.close();
+}
