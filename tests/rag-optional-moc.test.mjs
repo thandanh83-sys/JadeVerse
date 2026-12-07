@@ -91,5 +91,6 @@ test('Factoid, chuyên môn và tìm kiếm danh mục không phụ thuộc RAG'
     assert.equal(RagEngine.isQuestion('Ai viết Truyện Kiều?'), false);
     assert.equal(RagEngine.isQuestion('Phân tích Truyện Kiều'), false);
     assert.equal(RagEngine.isQuestion('Truyện Kiều'), false);
-    assert.equal(RagEngine.isQuestion('Xin chào'), true);
+    assert.equal(RagEngine.isQuestion('Xin chào'), false);
+    assert.equal(RagEngine.isQuestion('Cảm ơn'), false);
 });

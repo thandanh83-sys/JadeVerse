@@ -16,7 +16,8 @@ export class RagEngine {
         const text = String(input || '').trim();
         if (!text) return false;
         const opening = /^(?:xin\s+chào|xin\s+chao|chào|chao|hello|hi|cảm\s+ơn|cam\s+on|thank)(?=$|[\s,!.?;:…])/i.test(text);
-        if (opening) return true;
+        // Greetings and thanks are handled by the dialogue route before RAG.
+        if (opening) return false;
         const parsed = SmartInputParser.parse(text);
         const specialist = new Set([
             'find-works-by-era', 'find-authors-by-era', 'get-historical-context',
