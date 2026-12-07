@@ -39,11 +39,21 @@ test('Mộc giữ hợp đồng phân biệt tìm kiếm danh mục và câu tr�
         MocAI.dispatch = async () => ({
             answer: 'Kết quả tra cứu danh mục.',
             source: 'agent-guided-search',
-            meta: []
+            meta: [{ id: 'truyen-kieu', title: 'Truyện Kiều' }]
         });
         assert.deepEqual(
             await MocAI.processQuery({ value: 'Truyện Kiều' }, null),
             { type: 'search' }
+        );
+
+        MocAI.dispatch = async () => ({
+            answer: 'Chưa tìm thấy dữ liệu đủ phù hợp.',
+            source: 'agent-guided-search',
+            meta: []
+        });
+        assert.deepEqual(
+            await MocAI.processQuery({ value: 'Từ khóa không có trong kho' }, null),
+            { type: 'answered' }
         );
 
         MocAI.dispatch = async () => ({
