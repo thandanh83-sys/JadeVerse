@@ -284,7 +284,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
         detail: 'Phân tích đa chiều do Mộc điều phối; các nhận định được giới hạn theo dữ liệu và văn bản đã truy xuất.',
         source: 'master-pipeline',
         meta: [work, ...relatedByMood],
-        evidenceText: [work.title, work.author, stripHtml(fullText)].filter(value => typeof value === 'string' && value.trim()).join('\\n'),
+        evidenceText: [work.title, work.author, stripHtml(fullText)].filter(value => typeof value === 'string' && value.trim()).join(' '),
         agentInsights: {
             focus,
             symbolCount: Array.isArray(symbols) ? symbols.length : 0,
