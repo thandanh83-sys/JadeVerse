@@ -4118,8 +4118,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 7469,
-      "sha256": "8c6542a9cfc41ba524f3ad8430f29111a6a63af08bf3c291c8005e645ee66ff4"
+      "bytes": 3392,
+      "sha256": "00776deb3b5f28e1b40fea35c6ef9ca145613cc578e6d513fea3bf861d3ad97f"
     },
     {
       "id": "file:./js/ai/agent-context-provider.js",
@@ -4944,8 +4944,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 2462,
-      "sha256": "918aa69b521fa46d48e8f9766dcfabe0207f2d8192d5c24678e8037f7f012ce3"
+      "bytes": 2577,
+      "sha256": "be460766b63a4b2d747f5cda18247c3ea8e40f82efc6fe41c48c12504d28d450"
     },
     {
       "id": "file:./js/offline.js",
@@ -8301,12 +8301,6 @@
     },
     {
       "from": "file:./js/ai.js",
-      "to": "file:./js/ai/agents/index.js",
-      "relation": "module-import",
-      "specifier": "./ai/agents/index.js"
-    },
-    {
-      "from": "file:./js/ai.js",
       "to": "file:./js/ai/capabilities/analysis.js",
       "relation": "module-import",
       "specifier": "./ai/capabilities/analysis.js"
@@ -8340,6 +8334,12 @@
       "to": "file:./js/ai/capabilities/history.js",
       "relation": "module-import",
       "specifier": "./ai/capabilities/history.js"
+    },
+    {
+      "from": "file:./js/ai.js",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "module-import",
+      "specifier": "./ai/capabilities/index.js"
     },
     {
       "from": "file:./js/ai.js",
@@ -9423,9 +9423,9 @@
     },
     {
       "from": "file:./js/network/index.js",
-      "to": "file:./js/ai/agents/index.js",
+      "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
-      "specifier": "../ai/agents/index.js"
+      "specifier": "../ai/capabilities/index.js"
     },
     {
       "from": "file:./js/network/index.js",
