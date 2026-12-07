@@ -4117,8 +4117,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3392,
-      "sha256": "00776deb3b5f28e1b40fea35c6ef9ca145613cc578e6d513fea3bf861d3ad97f"
+      "bytes": 3199,
+      "sha256": "daee08ed0e6678a5126ea3caa7c2c903fe5bbfe0033b6b4ba3ec311f64d18183"
     },
     {
       "id": "file:./js/ai/agent-context-provider.js",
@@ -4383,8 +4383,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14107,
-      "sha256": "6aace02efc3e11facf0dd358017f30989da3e67e3f022b1732782e5a827e8e58"
+      "bytes": 14177,
+      "sha256": "934ecf52403a7013c86ae92b577a1da62396d158bffce78409024e0c27be772a"
     },
     {
       "id": "file:./js/ai/capabilities/goi-mo.js",
@@ -4425,8 +4425,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 4421,
-      "sha256": "7c3b67f75b63389b83e23f4bcec6b0c771b0ba3c790ae015adfb6a75b85141f5"
+      "bytes": 4531,
+      "sha256": "13e68f94527c3ccd48574dcea3942f08f184f5a477ac5ddae29ded4ef9f82fd0"
     },
     {
       "id": "file:./js/ai/capabilities/khuc-tan-thuong.js",
