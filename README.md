@@ -6,7 +6,7 @@
   <h3><i>"Không chấm điểm. Mỗi bài thơ đều có hồn, nét đẹp riêng."</i></h3>
   <p>Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.<br/>Nơi ngôn từ được phân tách, và vẻ đẹp được tôn vinh.</p>
   
-  ![Version](https://img.shields.io/badge/version-1.3.0-8bb8a8?style=for-the-badge)
+  ![Version](https://img.shields.io/badge/version-1.3.2-8bb8a8?style=for-the-badge)
   ![PWA](https://img.shields.io/badge/PWA-Ready-557a6f?style=for-the-badge)
   ![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-No_Framework-d4c4a8?style=for-the-badge)
   ![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub_Pages-2c3e38?style=for-the-badge)
@@ -18,7 +18,7 @@
 
 **VĂN ĐẠO** là một hệ thống tri thức tự vận hành, được thiết kế với triết lý **"Bạch Ngọc"** (Tĩnh tại, thanh tao, không phô trương).
 
-Ở phiên bản **v1.3.0**, Văn Đạo tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
+Ở phiên bản **v1.3.2**, Văn Đạo tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
 
 > **"Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."**
 
@@ -30,7 +30,7 @@ Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng
 
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
-Văn Đạo v1.3.0 vận hành dựa trên 3 trụ cột:
+Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
 
 ### 1. Không Chấm Điểm (No Scoring)
 - Không chấm điểm hoặc xếp hạng chất lượng văn chương. Trường `score` trong mã tìm kiếm chỉ biểu thị độ phù hợp của kết quả truy vấn, không phải điểm đánh giá tác phẩm.
@@ -107,7 +107,8 @@ vandao/
 │   ├── ai/                      # HỆ TRÍ TUỆ (Multi-Agent)
 │   │   ├── core.js              # Cache, Fortune Levels, Dictionary
 │   │   ├── input-ai.js          # Nhận diện câu hỏi (Semantic Parser)
-│   │   ├── master.js            # Nhạc trưởng điều phối (v11.0.0)
+│   │   ├── moc-master.js        # Bộ điều phối production duy nhất (Mộc)
+│   │   ├── master.js            # Facade tương thích MasterAI/AIDispatcher
 │   │   ├── output-ai.js         # Định dạng câu trả lời (v7.0.0)
 │   │   ├── identity.js          # Bản sắc (Ta - Bạn)
 │   │   ├── dialogue-engine.js   # Intro, Follow-up, Outro
@@ -202,7 +203,7 @@ vandao/
 
 Repository dùng `node:test` và `node:assert` có sẵn trong Node.js 22; không cần `package.json`, Vitest hay dependency chỉ để chạy test. Chạy toàn bộ suite bằng các lệnh trong `.github/workflows/validate-runtime.yml`.
 
-Luồng định tuyến production là `ask-dao.js → MasterAI → SmartInputParser → handler/agent`. `InputAI` là parser tương thích/diagnostic được giữ lại cho `auditAIPipeline()`; nó không quyết định route của giao diện chính. Xem [docs/AI_ROUTING_ARCHITECTURE.md](docs/AI_ROUTING_ARCHITECTURE.md).
+Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → capability, Agent hoặc Native RAG`. `MasterAI` và `AIDispatcher` là bí danh tương thích của cùng object Mộc. `InputAI` là parser tương thích/diagnostic được giữ lại cho `auditAIPipeline()`; nó không quyết định route của giao diện chính. Xem [docs/AI_ROUTING_ARCHITECTURE.md](docs/AI_ROUTING_ARCHITECTURE.md).
 
 
 
@@ -214,7 +215,7 @@ Luồng định tuyến production là `ask-dao.js → MasterAI → SmartInputPa
 
 - **Mộc** chạy bằng mã JavaScript nội bộ trong js/runtime/moc-core.js.
 - **RAG** lấy metadata và nội dung chi tiết qua DataHub trước khi tổng hợp.
-- MasterAI là bộ điều phối; 11 Agent hiện có tiếp tục xử lý các năng lực chuyên môn đã đăng ký.
+- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. 11 Agent hiện có tiếp tục xử lý các năng lực chuyên môn đã đăng ký.
 - Không tải Wllama, WebAssembly inference runtime, GGUF hoặc trọng số từ Hugging Face; không gọi API suy luận AI từ xa.
 - Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
 - Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.

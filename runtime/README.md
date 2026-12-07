@@ -8,7 +8,8 @@ Runtime production của website hiện dùng Native JavaScript Mộc Core:
 
 - `js/runtime/moc-core.js`: Language, Evidence, Reasoning, Synthesis và Verification Engine dựa trên quy tắc/dữ liệu nội bộ.
 - `js/runtime/rag-engine.js`: truy xuất DataHub và chuyển bản ghi cho Native Mộc Core.
-- `js/ai/master.js`: MasterAI điều phối luồng hỏi đáp và các Agent hiện có.
+- `js/ai/moc-master.js`: MocAI là bộ điều phối production duy nhất, nối input, Memory, capability, Agent, catalogue search và Native RAG.
+- `js/ai/master.js`: facade tương thích; MasterAI và AIDispatcher là bí danh của cùng object MocAI.
 - Không dùng Wllama, Qwen GGUF, model weights, hosted inference API hoặc Web Worker suy luận.
 - Không cần tải trọng số mô hình và không cần huấn luyện mô hình cho runtime website này.
 
@@ -28,6 +29,6 @@ Các hướng nghiên cứu OM-0 chỉ được tiếp tục như một nhánh k
 ## Runtime boundaries
 
 - GitHub Pages chỉ chạy HTML/CSS/JavaScript và các API trình duyệt.
-- MasterAI giữ quyền điều phối; không tạo một bộ điều phối Mộc song song.
+- MocAI giữ quyền điều phối duy nhất; MasterAI/AIDispatcher chỉ là tên tương thích, không tạo bộ điều phối song song.
 - 11 Agent hiện có tiếp tục xử lý năng lực chuyên môn; không tạo Agent mới trong đợt chuyển runtime.
 - Không được tuyên bố chất lượng LLM hoặc thời gian phản hồi dưới một giây nếu chưa có bộ đánh giá và benchmark thực tế.
