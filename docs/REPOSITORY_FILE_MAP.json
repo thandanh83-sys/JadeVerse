@@ -12,8 +12,8 @@
   "summary": {
     "fileCount": 383,
     "directoryCount": 26,
-    "referenceEdgeCount": 322,
-    "unresolvedStaticReferenceCount": 0,
+    "referenceEdgeCount": 328,
+    "unresolvedStaticReferenceCount": 208,
     "filesByCategory": {
       "application-code": 69,
       "assets": 12,
@@ -3149,8 +3149,8 @@
       "path": "./tools/build_repository_map.py",
       "category": "build-and-validation-tools",
       "format": "py",
-      "bytes": 9554,
-      "sha256": "0a63bface2306dcf73bec556ada16e0c61d67b9c739a2c5cca53b8d2ebc16f43"
+      "bytes": 9865,
+      "sha256": "03e8d22943f09df0605bca1ea1b33710a515bd31a114a20f2d5e77a8f5a65e9f"
     },
     {
       "id": "file:./tools/enrich_metadata.py",
@@ -3202,6 +3202,42 @@
     }
   ],
   "references": [
+    {
+      "from": "file:./README.md",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "markdown-code-path",
+      "specifier": ".github/workflows/validate-runtime.yml"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./data/manifests/data-version.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tools/auto_fill_content.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/auto_fill_content.py"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tools/enrich_metadata.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/enrich_metadata.py"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tools/update_manifests.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/update_manifests.py"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tools/validate_data.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/validate_data.py"
+    },
     {
       "from": "file:./README.md",
       "to": "file:./data/ai/capability-catalog.json",
@@ -5135,5 +5171,1254 @@
       "specifier": "../js/ai/skills-engine.js"
     }
   ],
-  "unresolvedReferences": []
+  "unresolvedReferences": [
+    {
+      "source": "./README.md",
+      "specifier": "tests/author-facets.test.mjs",
+      "resolvedPath": "./tests/author-facets.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./README.md",
+      "specifier": "tests/data-hub-detail.test.mjs",
+      "resolvedPath": "./tests/data-hub-detail.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./README.md",
+      "specifier": "tests/data-hub-metadata.test.mjs",
+      "resolvedPath": "./tests/data-hub-metadata.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./README.md",
+      "specifier": "tests/data-quality-contract.test.mjs",
+      "resolvedPath": "./tests/data-quality-contract.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./README.md",
+      "specifier": "tests/history-agent.test.mjs",
+      "resolvedPath": "./tests/history-agent.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./README.md",
+      "specifier": "tests/render-metadata.test.mjs",
+      "resolvedPath": "./tests/render-metadata.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./README.md",
+      "specifier": "tests/search-metadata.test.mjs",
+      "resolvedPath": "./tests/search-metadata.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./README.md",
+      "specifier": "tests/search-qa-stress.test.mjs",
+      "resolvedPath": "./tests/search-qa-stress.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/DATA_AUDIT_2026-12-04.md",
+      "specifier": "data/tu-dien/dien-tich.json",
+      "resolvedPath": "./docs/data/tu-dien/dien-tich.json",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/DATA_AUDIT_2026-12-04.md",
+      "specifier": "tools/auto_fill_content.py",
+      "resolvedPath": "./docs/tools/auto_fill_content.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/DATA_AUDIT_2026-12-04.md",
+      "specifier": "tools/enrich_metadata.py",
+      "resolvedPath": "./docs/tools/enrich_metadata.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai.js",
+      "resolvedPath": "./docs/js/ai.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai/agents/agent-semantics.js",
+      "resolvedPath": "./docs/js/ai/agents/agent-semantics.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai/input-understanding.js",
+      "resolvedPath": "./docs/js/ai/input-understanding.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai/language-adaptation.js",
+      "resolvedPath": "./docs/js/ai/language-adaptation.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai/master.js",
+      "resolvedPath": "./docs/js/ai/master.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai/memory-engine.js",
+      "resolvedPath": "./docs/js/ai/memory-engine.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai/moc-hybrid.js",
+      "resolvedPath": "./docs/js/ai/moc-hybrid.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai/moc-master.js",
+      "resolvedPath": "./docs/js/ai/moc-master.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai/output-ai.js",
+      "resolvedPath": "./docs/js/ai/output-ai.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/ai/smart-input-parser.js",
+      "resolvedPath": "./docs/js/ai/smart-input-parser.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/network/data-hub.js",
+      "resolvedPath": "./docs/js/network/data-hub.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/runtime/moc-core.js",
+      "resolvedPath": "./docs/js/runtime/moc-core.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/runtime/rag-engine.js",
+      "resolvedPath": "./docs/js/runtime/rag-engine.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "specifier": "js/utils.js",
+      "resolvedPath": "./docs/js/utils.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "./js/ai/agents/agent-semantics.js",
+      "resolvedPath": "./docs/js/ai/agents/agent-semantics.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "./js/ai/capabilities/index.js",
+      "resolvedPath": "./docs/js/ai/capabilities/index.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": ".github/workflows/auto-update-manifests.yml",
+      "resolvedPath": "./docs/.github/workflows/auto-update-manifests.yml",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": ".github/workflows/browser-e2e.yml",
+      "resolvedPath": "./docs/.github/workflows/browser-e2e.yml",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": ".github/workflows/deploy.yml",
+      "resolvedPath": "./docs/.github/workflows/deploy.yml",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": ".github/workflows/validate-data.yml",
+      "resolvedPath": "./docs/.github/workflows/validate-data.yml",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": ".github/workflows/validate-runtime.yml",
+      "resolvedPath": "./docs/.github/workflows/validate-runtime.yml",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "assets/loading-spinner.webp",
+      "resolvedPath": "./docs/assets/loading-spinner.webp",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "css/components.css",
+      "resolvedPath": "./docs/css/components.css",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "css/layouts.css",
+      "resolvedPath": "./docs/css/layouts.css",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "css/reader.css",
+      "resolvedPath": "./docs/css/reader.css",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "data/ai/capability-catalog.json",
+      "resolvedPath": "./docs/data/ai/capability-catalog.json",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "data/contemplative-prompts.json",
+      "resolvedPath": "./docs/data/contemplative-prompts.json",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "data/data-danh-ngon.json",
+      "resolvedPath": "./docs/data/data-danh-ngon.json",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "data/manifests/data-version.json",
+      "resolvedPath": "./docs/data/manifests/data-version.json",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "data/manifests/static-assets.json",
+      "resolvedPath": "./docs/data/manifests/static-assets.json",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "data/manifests/system-map.json",
+      "resolvedPath": "./docs/data/manifests/system-map.json",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "docs/AI_ROUTING_ARCHITECTURE.md",
+      "resolvedPath": "./docs/docs/AI_ROUTING_ARCHITECTURE.md",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "docs/OPERATIONAL_ARCHITECTURE.md",
+      "resolvedPath": "./docs/docs/OPERATIONAL_ARCHITECTURE.md",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "docs/REPOSITORY_FILE_MAP.json",
+      "resolvedPath": "./docs/docs/REPOSITORY_FILE_MAP.json",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai.js",
+      "resolvedPath": "./docs/js/ai.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agent-context-provider.js",
+      "resolvedPath": "./docs/js/ai/agent-context-provider.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/agent-semantics.js",
+      "resolvedPath": "./docs/js/ai/agents/agent-semantics.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/analysis.js",
+      "resolvedPath": "./docs/js/ai/agents/analysis.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/character.js",
+      "resolvedPath": "./docs/js/ai/agents/character.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/comparison.js",
+      "resolvedPath": "./docs/js/ai/agents/comparison.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/fortune.js",
+      "resolvedPath": "./docs/js/ai/agents/fortune.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/goi-mo.js",
+      "resolvedPath": "./docs/js/ai/agents/goi-mo.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/history.js",
+      "resolvedPath": "./docs/js/ai/agents/history.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/index.js",
+      "resolvedPath": "./docs/js/ai/agents/index.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/khuc-tan-thuong.js",
+      "resolvedPath": "./docs/js/ai/agents/khuc-tan-thuong.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/knowledge.js",
+      "resolvedPath": "./docs/js/ai/agents/knowledge.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/literature.js",
+      "resolvedPath": "./docs/js/ai/agents/literature.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/poetics.js",
+      "resolvedPath": "./docs/js/ai/agents/poetics.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/agents/translation.js",
+      "resolvedPath": "./docs/js/ai/agents/translation.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/capabilities/*.js",
+      "resolvedPath": "./docs/js/ai/capabilities/*.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/capabilities/index.js",
+      "resolvedPath": "./docs/js/ai/capabilities/index.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/contemplative-engine.js",
+      "resolvedPath": "./docs/js/ai/contemplative-engine.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/core.js",
+      "resolvedPath": "./docs/js/ai/core.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/dialogue-engine.js",
+      "resolvedPath": "./docs/js/ai/dialogue-engine.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/html-sanitizer.js",
+      "resolvedPath": "./docs/js/ai/html-sanitizer.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/identity.js",
+      "resolvedPath": "./docs/js/ai/identity.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/input-ai.js",
+      "resolvedPath": "./docs/js/ai/input-ai.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/input-understanding.js",
+      "resolvedPath": "./docs/js/ai/input-understanding.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/language-adaptation.js",
+      "resolvedPath": "./docs/js/ai/language-adaptation.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/literary-engine.js",
+      "resolvedPath": "./docs/js/ai/literary-engine.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/master.js",
+      "resolvedPath": "./docs/js/ai/master.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/math-utils.js",
+      "resolvedPath": "./docs/js/ai/math-utils.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/memory-engine.js",
+      "resolvedPath": "./docs/js/ai/memory-engine.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/moc-hybrid.js",
+      "resolvedPath": "./docs/js/ai/moc-hybrid.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/moc-master.js",
+      "resolvedPath": "./docs/js/ai/moc-master.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/moc-style.js",
+      "resolvedPath": "./docs/js/ai/moc-style.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/nlp-tools.js",
+      "resolvedPath": "./docs/js/ai/nlp-tools.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/nlp/entity-extractor.js",
+      "resolvedPath": "./docs/js/ai/nlp/entity-extractor.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/nlp/intent-definitions.js",
+      "resolvedPath": "./docs/js/ai/nlp/intent-definitions.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/nlp/language-signals.js",
+      "resolvedPath": "./docs/js/ai/nlp/language-signals.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/output-ai.js",
+      "resolvedPath": "./docs/js/ai/output-ai.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/skills-engine.js",
+      "resolvedPath": "./docs/js/ai/skills-engine.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/smart-input-parser.js",
+      "resolvedPath": "./docs/js/ai/smart-input-parser.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/validators/insight-validator.js",
+      "resolvedPath": "./docs/js/ai/validators/insight-validator.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ai/work-policy.js",
+      "resolvedPath": "./docs/js/ai/work-policy.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/ask-dao.js",
+      "resolvedPath": "./docs/js/ask-dao.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/audit.js",
+      "resolvedPath": "./docs/js/audit.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/config.js",
+      "resolvedPath": "./docs/js/config.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/main.js",
+      "resolvedPath": "./docs/js/main.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/moc-ai.js",
+      "resolvedPath": "./docs/js/moc-ai.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/network/README.md",
+      "resolvedPath": "./docs/js/network/README.md",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/network/bus.js",
+      "resolvedPath": "./docs/js/network/bus.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/network/data-hub.js",
+      "resolvedPath": "./docs/js/network/data-hub.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/network/dictionary-db.js",
+      "resolvedPath": "./docs/js/network/dictionary-db.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/network/index.js",
+      "resolvedPath": "./docs/js/network/index.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/offline.js",
+      "resolvedPath": "./docs/js/offline.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/render.js",
+      "resolvedPath": "./docs/js/render.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/router.js",
+      "resolvedPath": "./docs/js/router.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/runtime/README.md",
+      "resolvedPath": "./docs/js/runtime/README.md",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/runtime/llm-client.js",
+      "resolvedPath": "./docs/js/runtime/llm-client.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/runtime/llm.worker.js",
+      "resolvedPath": "./docs/js/runtime/llm.worker.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/runtime/moc-core.js",
+      "resolvedPath": "./docs/js/runtime/moc-core.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/runtime/rag-engine.js",
+      "resolvedPath": "./docs/js/runtime/rag-engine.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/search.js",
+      "resolvedPath": "./docs/js/search.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "js/utils.js",
+      "resolvedPath": "./docs/js/utils.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/README.md",
+      "resolvedPath": "./docs/runtime/README.md",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/assistant.mjs",
+      "resolvedPath": "./docs/runtime/assistant.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/assistant.test.mjs",
+      "resolvedPath": "./docs/runtime/assistant.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/model/om0_model.py",
+      "resolvedPath": "./docs/runtime/model/om0_model.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/model/om0_preflight.py",
+      "resolvedPath": "./docs/runtime/model/om0_preflight.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/model/om0_server.py",
+      "resolvedPath": "./docs/runtime/model/om0_server.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/model/om0_training.py",
+      "resolvedPath": "./docs/runtime/model/om0_training.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/model/om0_worker.py",
+      "resolvedPath": "./docs/runtime/model/om0_worker.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/model/openmind_lm.py",
+      "resolvedPath": "./docs/runtime/model/openmind_lm.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/model/teacher_data_pipeline.py",
+      "resolvedPath": "./docs/runtime/model/teacher_data_pipeline.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/model/test_cli_path_safety.py",
+      "resolvedPath": "./docs/runtime/model/test_cli_path_safety.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "runtime/model/test_teacher_data_validation.py",
+      "resolvedPath": "./docs/runtime/model/test_teacher_data_validation.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/accordion-request-race.test.mjs",
+      "resolvedPath": "./docs/tests/accordion-request-race.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/agent-context-provider.test.mjs",
+      "resolvedPath": "./docs/tests/agent-context-provider.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/agent-deepening.test.mjs",
+      "resolvedPath": "./docs/tests/agent-deepening.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/assistant-runtime.test.mjs",
+      "resolvedPath": "./docs/tests/assistant-runtime.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/audit-diagnostics.test.mjs",
+      "resolvedPath": "./docs/tests/audit-diagnostics.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/author-work-routing.test.mjs",
+      "resolvedPath": "./docs/tests/author-work-routing.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/browser-smoke.mjs",
+      "resolvedPath": "./docs/tests/browser-smoke.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/contemplative-engine.test.js",
+      "resolvedPath": "./docs/tests/contemplative-engine.test.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/data-hub-detail.test.mjs",
+      "resolvedPath": "./docs/tests/data-hub-detail.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/data-hub-metadata.test.mjs",
+      "resolvedPath": "./docs/tests/data-hub-metadata.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/data-hub-rag-search.test.mjs",
+      "resolvedPath": "./docs/tests/data-hub-rag-search.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/data-quality-contract.test.mjs",
+      "resolvedPath": "./docs/tests/data-quality-contract.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/data-system-map.test.mjs",
+      "resolvedPath": "./docs/tests/data-system-map.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/fate-work-title-ui.test.mjs",
+      "resolvedPath": "./docs/tests/fate-work-title-ui.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/fortune-reflection-ui.test.mjs",
+      "resolvedPath": "./docs/tests/fortune-reflection-ui.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/history-agent.test.mjs",
+      "resolvedPath": "./docs/tests/history-agent.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/history-attribution-status.test.mjs",
+      "resolvedPath": "./docs/tests/history-attribution-status.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/html-sanitizer.test.mjs",
+      "resolvedPath": "./docs/tests/html-sanitizer.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/hybrid-rag.test.mjs",
+      "resolvedPath": "./docs/tests/hybrid-rag.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/input-understanding-semantic-matrix.test.mjs",
+      "resolvedPath": "./docs/tests/input-understanding-semantic-matrix.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/insight-validator.test.js",
+      "resolvedPath": "./docs/tests/insight-validator.test.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/language-adaptation-benchmark.test.mjs",
+      "resolvedPath": "./docs/tests/language-adaptation-benchmark.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/literary-engine.test.js",
+      "resolvedPath": "./docs/tests/literary-engine.test.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/master-agent-dispatch.test.mjs",
+      "resolvedPath": "./docs/tests/master-agent-dispatch.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/master-skill-registry.test.mjs",
+      "resolvedPath": "./docs/tests/master-skill-registry.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/memory-dialogue-literary.test.mjs",
+      "resolvedPath": "./docs/tests/memory-dialogue-literary.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/memory-routing.test.mjs",
+      "resolvedPath": "./docs/tests/memory-routing.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/metadata-verification.test.mjs",
+      "resolvedPath": "./docs/tests/metadata-verification.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-browser-runtime.test.mjs",
+      "resolvedPath": "./docs/tests/moc-browser-runtime.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-capability-contract.test.mjs",
+      "resolvedPath": "./docs/tests/moc-capability-contract.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-capability-integration.test.mjs",
+      "resolvedPath": "./docs/tests/moc-capability-integration.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-capability-migration.test.mjs",
+      "resolvedPath": "./docs/tests/moc-capability-migration.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-capability-public-api.test.mjs",
+      "resolvedPath": "./docs/tests/moc-capability-public-api.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-capability-registry.test.mjs",
+      "resolvedPath": "./docs/tests/moc-capability-registry.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-core-v2.test.mjs",
+      "resolvedPath": "./docs/tests/moc-core-v2.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-core.test.mjs",
+      "resolvedPath": "./docs/tests/moc-core.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-orchestrator-contract.test.mjs",
+      "resolvedPath": "./docs/tests/moc-orchestrator-contract.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-rag-engine.test.mjs",
+      "resolvedPath": "./docs/tests/moc-rag-engine.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/moc-style-prompt.test.mjs",
+      "resolvedPath": "./docs/tests/moc-style-prompt.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/modal-ui.test.mjs",
+      "resolvedPath": "./docs/tests/modal-ui.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/navigation-ui.test.mjs",
+      "resolvedPath": "./docs/tests/navigation-ui.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/offline-cache.test.mjs",
+      "resolvedPath": "./docs/tests/offline-cache.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/offline-lifecycle.test.mjs",
+      "resolvedPath": "./docs/tests/offline-lifecycle.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/offline-moc-manifest.test.mjs",
+      "resolvedPath": "./docs/tests/offline-moc-manifest.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/output-validation.test.mjs",
+      "resolvedPath": "./docs/tests/output-validation.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/pagination-config.test.mjs",
+      "resolvedPath": "./docs/tests/pagination-config.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/rag-context-forwarding.test.mjs",
+      "resolvedPath": "./docs/tests/rag-context-forwarding.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/rag-optional-moc.test.mjs",
+      "resolvedPath": "./docs/tests/rag-optional-moc.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/record-metadata-ui.test.mjs",
+      "resolvedPath": "./docs/tests/record-metadata-ui.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/release-version-contract.test.mjs",
+      "resolvedPath": "./docs/tests/release-version-contract.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/render-metadata.test.mjs",
+      "resolvedPath": "./docs/tests/render-metadata.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/resilience-security.test.mjs",
+      "resolvedPath": "./docs/tests/resilience-security.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/search-metadata.test.mjs",
+      "resolvedPath": "./docs/tests/search-metadata.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/search-qa-stress.test.mjs",
+      "resolvedPath": "./docs/tests/search-qa-stress.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/service-worker-cache.test.mjs",
+      "resolvedPath": "./docs/tests/service-worker-cache.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/site-metadata.test.mjs",
+      "resolvedPath": "./docs/tests/site-metadata.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/skills-engine.test.mjs",
+      "resolvedPath": "./docs/tests/skills-engine.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/test_om0_model_validation.py",
+      "resolvedPath": "./docs/tests/test_om0_model_validation.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/test_om0_training_integrity.py",
+      "resolvedPath": "./docs/tests/test_om0_training_integrity.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/test_om0_worker_protocol.py",
+      "resolvedPath": "./docs/tests/test_om0_worker_protocol.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/test_python_normalization.py",
+      "resolvedPath": "./docs/tests/test_python_normalization.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/test_python_tooling.py",
+      "resolvedPath": "./docs/tests/test_python_tooling.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/ui-contract.test.mjs",
+      "resolvedPath": "./docs/tests/ui-contract.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tests/work-policy.test.mjs",
+      "resolvedPath": "./docs/tests/work-policy.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/auto_fill_content.py",
+      "resolvedPath": "./docs/tools/auto_fill_content.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/build_data_map.py",
+      "resolvedPath": "./docs/tools/build_data_map.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/build_repository_map.py",
+      "resolvedPath": "./docs/tools/build_repository_map.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/enrich_metadata.py",
+      "resolvedPath": "./docs/tools/enrich_metadata.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/minify_data.py",
+      "resolvedPath": "./docs/tools/minify_data.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/normalize_all.py",
+      "resolvedPath": "./docs/tools/normalize_all.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/split_authors.py",
+      "resolvedPath": "./docs/tools/split_authors.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/split_works.py",
+      "resolvedPath": "./docs/tools/split_works.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/update_manifests.py",
+      "resolvedPath": "./docs/tools/update_manifests.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/REVIEW_CHECKPOINT.md",
+      "specifier": "tools/validate_data.py",
+      "resolvedPath": "./docs/tools/validate_data.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "specifier": ".github/workflows/normalize-data.yml",
+      "resolvedPath": "./docs/.github/workflows/normalize-data.yml",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "specifier": "js/ai/html-sanitizer.js",
+      "resolvedPath": "./docs/js/ai/html-sanitizer.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "specifier": "js/ai/input-ai.js",
+      "resolvedPath": "./docs/js/ai/input-ai.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "specifier": "js/ai/master.js",
+      "resolvedPath": "./docs/js/ai/master.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "specifier": "runtime/assistant.mjs",
+      "resolvedPath": "./docs/runtime/assistant.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "specifier": "tests/author-work-routing.test.mjs",
+      "resolvedPath": "./docs/tests/author-work-routing.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "specifier": "tests/system-question-matrix.test.mjs",
+      "resolvedPath": "./docs/tests/system-question-matrix.test.mjs",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "specifier": "tools/validate_data.py",
+      "resolvedPath": "./docs/tools/validate_data.py",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./js/network/README.md",
+      "specifier": "data/tu-dien/han-viet.json",
+      "resolvedPath": "./js/network/data/tu-dien/han-viet.json",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./js/network/README.md",
+      "specifier": "js/config.js",
+      "resolvedPath": "./js/network/js/config.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./js/network/README.md",
+      "specifier": "js/network/dictionary-db.js",
+      "resolvedPath": "./js/network/js/network/dictionary-db.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./js/network/README.md",
+      "specifier": "js/offline.js",
+      "resolvedPath": "./js/network/js/offline.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./runtime/README.md",
+      "specifier": "js/ai/master.js",
+      "resolvedPath": "./runtime/js/ai/master.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./runtime/README.md",
+      "specifier": "js/ai/moc-master.js",
+      "resolvedPath": "./runtime/js/ai/moc-master.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./runtime/README.md",
+      "specifier": "js/runtime/moc-core.js",
+      "resolvedPath": "./runtime/js/runtime/moc-core.js",
+      "relation": "markdown-code-path"
+    },
+    {
+      "source": "./runtime/README.md",
+      "specifier": "js/runtime/rag-engine.js",
+      "resolvedPath": "./runtime/js/runtime/rag-engine.js",
+      "relation": "markdown-code-path"
+    }
+  ]
 }
