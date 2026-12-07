@@ -4342,8 +4342,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14265,
-      "sha256": "f88e7038a6f933ca207ad22a4f009b1dcf55e96e1a116f1f92fba0197d2ef664"
+      "bytes": 14270,
+      "sha256": "4e50ca7ce7b0221eccf3b51782aaa096aa4674af5c5e7d22025f04578cf626ac"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4356,8 +4356,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9897,
-      "sha256": "83dde555da77357ce71e0057db89318739749922f5e5dfc20cf1c4d6d21156dc"
+      "bytes": 9902,
+      "sha256": "9c46cc9777dd380729b31cc8734c258b1034f99759e1203b6f8daed60f4afa35"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -4370,8 +4370,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19747,
-      "sha256": "240bc0fb6221efd66bdd6153cd8bc881c66f9e19972ffbcd861edf6d0ee6fbdb"
+      "bytes": 19752,
+      "sha256": "2b88e2bd239f89c1dc25af0f83d2a4f3bed8811fd170854830478afa6f3a771d"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4384,8 +4384,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14092,
-      "sha256": "860c948b9814fc3c1543547261a8b0329082b3b01230356b5ce278201347a499"
+      "bytes": 14097,
+      "sha256": "086cd1262f83cda60713834dc3ffb068e93157fa1d481fb25172a9ebaeb4736c"
     },
     {
       "id": "file:./js/ai/capabilities/goi-mo.js",
@@ -4398,8 +4398,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 27470,
-      "sha256": "36c6f9d99884994fd877cd36563090c9b63226483f63f10da0b718b9d96ac925"
+      "bytes": 27475,
+      "sha256": "0c32b4d1f9840babb73d431f6837d3278e001f4c93c3f5254462ee1ab7f95425"
     },
     {
       "id": "file:./js/ai/capabilities/history.js",
@@ -4412,8 +4412,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14333,
-      "sha256": "3ea40d3892a394d3fabedcad8410900e19f6755fd5cdbd0f68761ed72066c1d2"
+      "bytes": 14338,
+      "sha256": "406fed8050f7614b3440256b9b73a636c331fa5738c01c6fe38d17c82abc3b0f"
     },
     {
       "id": "file:./js/ai/capabilities/index.js",
@@ -4426,8 +4426,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 4416,
-      "sha256": "feaa3a976bbd1b9882013e9632fe0c0a6149cdbbe5e22374bd717da424951ab6"
+      "bytes": 4421,
+      "sha256": "7c3b67f75b63389b83e23f4bcec6b0c771b0ba3c790ae015adfb6a75b85141f5"
     },
     {
       "id": "file:./js/ai/capabilities/khuc-tan-thuong.js",
@@ -4440,8 +4440,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 28174,
-      "sha256": "568bf11ca7658d7a370ed05c81bb2865611a5f6a3b892a7d52c26f4d696a0efb"
+      "bytes": 28179,
+      "sha256": "2dddadd072c84fc5c5636452a317167f4645a8782666ab188091c65640c37104"
     },
     {
       "id": "file:./js/ai/capabilities/knowledge.js",
@@ -4454,8 +4454,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 22700,
-      "sha256": "8bfa4f026be3b8c3fb3e3c14c95cb62e492157720dd670df1de259c46f7030be"
+      "bytes": 22705,
+      "sha256": "efcf5688a6895a47f77c4db14d392244b7e45403c9e9a1ed733ed01cab477a40"
     },
     {
       "id": "file:./js/ai/capabilities/literature.js",
@@ -4468,8 +4468,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15601,
-      "sha256": "6f7d05eea03a2d453f32e18afd45a7c5727cc79209d390cff46b59b3ae995313"
+      "bytes": 15606,
+      "sha256": "1520e92f29f7bc4fb3fde5b407ee41671b1ece155404f763ab1b301fd4a443cd"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4482,8 +4482,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11605,
-      "sha256": "f7314c48b7714dd6095dadc77da6a82efdfe8db2f31c5ae3079400fe939b9233"
+      "bytes": 11610,
+      "sha256": "3ba343a260f2e5f39f22f81ec2040dcce5ee9d111c4fbac71fa98056a4a068b2"
     },
     {
       "id": "file:./js/ai/capabilities/translation.js",
@@ -4496,8 +4496,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 1912,
-      "sha256": "c8b3385c0a82d3af9ca618d814e315c68358866dc7056cf5e4cb03f2e03566f9"
+      "bytes": 1917,
+      "sha256": "e1ad310b98af72358647739b5ac31970b5673c0f2402ddb9dc254ec08a87a907"
     },
     {
       "id": "file:./js/ai/contemplative-engine.js",
