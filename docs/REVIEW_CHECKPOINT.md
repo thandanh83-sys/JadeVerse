@@ -4155,3 +4155,12 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Native Runtime run `47845353404`: success. Validate Data runs `47845963508` và `47846022514`: success; bước kiểm tra repository-wide map hoàn tất. Deploy run `47846022724`: success.
 - Các thay đổi chính: builder `95cc08133d61ea47d4b6cf44bd4027584656c17d`, root-relative path handling `8741145dde7c9850f01b5bc06ebf3b3b8fabadbc`, README cleanup `4b2d160fc6414a772e65b9baa0655027a4574756`, remediation path update `0893d6b87c5fa106556e7eb5072b6e4b3cc56ff6`, strict workflow commits `26aec8ea58c1a71de23b8228daa55968ca024440` and `65f04759ed12c4d57ff422c66eac1ec5542bd8f4`.
 - Batch bản đồ repo đã được kiểm định; không có đổi tên/di chuyển file hoặc thay đổi API/schema. Đợt 2 toàn dự án vẫn chưa nghiệm thu; Đợt 3 chưa bắt đầu.
+
+
+### Chốt bản đồ repository tại HEAD (2026-12-07)
+- HEAD đã kiểm tra trước checkpoint này: `bc60e7369aeb6482b14ce7c575e7eff72a05368e`.
+- Git Trees recursive trên commit này trả về `truncated=false`, đúng **383 blob/file** và **26 directory**; khớp chính xác với `docs/REPOSITORY_FILE_MAP.json` (383 file, 26 thư mục).
+- Map SHA: `b034a2a48c01f4bebb549f806598551243f9da8c`; 363 tham chiếu tĩnh, 0 unresolved.
+- Validate Data run `47846636209`: success, bao gồm `build_data_map.py --check` và `build_repository_map.py --check --strict`.
+- Deploy run `47846636293`: success.
+- Sau lần ghi checkpoint này, Auto Update Manifests sẽ tái tạo repository map để cập nhật SHA-256 của chính checkpoint; lần kiểm tra cuối phải đối chiếu HEAD mới và CI tương ứng, không dùng lại map SHA cũ.
