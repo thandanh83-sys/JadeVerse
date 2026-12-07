@@ -71,3 +71,28 @@ test('LiteraryEngine recognizes syllabic meter patterns and labels tone checks a
     assert.equal(tone.pattern.split('-').length, 3);
     assert.match(tone.explanation, /cần xét thêm|không thể/i);
 });
+
+test('MemoryEngine keeps a rolling window of 10 turns and evicts turn 1 on turn 11', () => {
+    withStorage(() => {
+        for (let index = 1; index <= 10; index++) {
+            assert.equal(MemoryEngine.saveTurn(`Lượt ${index}`, {
+                answer: `Trả lời ${index}`,
+                meta: [{ id: `work-${index}` }]
+            }), true);
+        }
+        let history = MemoryEngine.getData().history;
+        assert.equal(history.length, 10, 'Phải lưu đủ 10 lượt hội thoại');
+        assert.equal(history[0].query, 'Lượt 1');
+        assert.equal(history[9].query, 'Lượt 10');
+
+        assert.equal(MemoryEngine.saveTurn('Lượt 11', {
+            answer: 'Trả lời 11',
+            meta: [{ id: 'work-11' }]
+        }), true);
+        history = MemoryEngine.getData().history;
+        assert.equal(history.length, 10, 'Không được vượt quá 10 lượt');
+        assert.equal(history[0].query, 'Lượt 2', 'Lượt 1 phải bị loại khi thêm lượt 11');
+        assert.equal(history[9].query, 'Lượt 11');
+        assert.equal(history.some(turn => turn.query === 'Lượt 1'), false);
+    });
+});
