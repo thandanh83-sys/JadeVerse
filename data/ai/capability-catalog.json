@@ -8,8 +8,8 @@
   },
   "architecture": {
     "policy": "one-generative-model",
-    "runtime": "runtime/assistant.mjs",
-    "modelDirectory": "runtime/model/",
+    "runtime": "experiments/om0/assistant.mjs",
+    "modelDirectory": "experiments/om0/model/",
     "inference": "private Python worker over stdin/stdout; no HTTP listener",
     "memory": "local JSON store scoped by local actor and conversation",
     "externalInferenceApis": false,

@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+MODEL_DIR = Path(__file__).resolve().parents[2] / "experiments" / "om0" / "model"
+sys.path.insert(0, str(MODEL_DIR))
 
 from om0_model import ByteTokenizer
 from om0_training import _read_teacher_jsonl_documents

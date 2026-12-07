@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_PROMPTS = Path(__file__).with_name("teacher_prompts.jsonl")
 DEFAULT_CHECKPOINT = REPOSITORY_ROOT / "artifacts" / "openmind-om0.pt"
 MAX_RESPONSE_CHARS = 40_000

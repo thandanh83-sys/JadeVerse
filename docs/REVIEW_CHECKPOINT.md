@@ -4164,3 +4164,12 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Validate Data run `47846636209`: success, bao gồm `build_data_map.py --check` và `build_repository_map.py --check --strict`.
 - Deploy run `47846636293`: success.
 - Sau lần ghi checkpoint này, Auto Update Manifests sẽ tái tạo repository map để cập nhật SHA-256 của chính checkpoint; lần kiểm tra cuối phải đối chiếu HEAD mới và CI tương ứng, không dùng lại map SHA cũ.
+
+
+## Chuẩn hóa tên và phân tầng thư mục (2026-12-07)
+- Chuyển các tài liệu thông thường sang tên kebab-case: `ai-routing-architecture.md`, `data-audit-2026-12-04.md`, `operational-architecture.md`, `van-hien-remediation-audit-2026-12-04.md`; bản đồ sinh tự động chuyển sang `docs/repository-file-map.json`. Giữ nguyên `docs/REVIEW_CHECKPOINT.md` vì đây là đường dẫn checkpoint điều phối đã dùng xuyên suốt lịch sử dự án.
+- Chuyển prototype OM-0 khỏi thư mục gốc `runtime/` sang `experiments/om0/`; runtime JavaScript production của website tiếp tục ở `js/runtime/`.
+- Gom cả ba kiểm thử riêng của OM-0 vào `tests/om0/`; các kiểm thử JavaScript và Python đều được quản lý từ cây `tests/`.
+- Cập nhật workflow, capability catalog, README, architecture docs, map builder, đường dẫn checkpoint mặc định và cách nạp module Python trong test. Giữ nguyên tên file theo quy ước từng ngôn ngữ: JS kebab-case, Python snake_case, dữ liệu theo tên thực thể/ID.
+- Không đổi public API, ID bản ghi hoặc schema dữ liệu; không đổi tên các tệp định danh bắt buộc của GitHub Pages; không sửa nội dung dữ liệu tác giả/tác phẩm.
+- CI kiểm tra sau commit này là điều kiện xác nhận cuối cho batch; chưa ghi nhận kết quả trước khi workflow thực sự hoàn tất.

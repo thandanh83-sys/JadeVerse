@@ -11,7 +11,7 @@
 - 20 hồ sơ ngoài danh mục: 18 cần nguồn, 1 bản ghi trùng và 1 điển tích đã phân loại lại.
 - Các khoảng trống metadata chính: 60 tác giả chưa có era, 9 thiếu style; 4 tác phẩm chưa có era, 16 thiếu cam_xuc.
 - Công cụ enrich/fill được chuyển sang chế độ chỉ đọc; scripts tách dữ liệu giữ lại Master và từ chối ID trùng/lỗi.
-- Chi tiết và giới hạn nguồn: xem [DATA_AUDIT_2026-12-04.md](DATA_AUDIT_2026-12-04.md).
+- Chi tiết và giới hạn nguồn: xem [data-audit-2026-12-04.md](data-audit-2026-12-04.md).
 
 ### Xác minh có nguồn
 - Chiếu Dời Đô: Viện Nghiên cứu Hán Nôm xác nhận văn bản gắn với sự kiện dời đô năm 1010 và Lý Thái Tổ; bài nghiên cứu cũng đối chiếu các dị bản. https://hannom.vass.gov.vn/nghien-cuu-van-ban/ve-bai-thien-do-chieu-trong-dai-viet-su-ky-toan-thu-va-cac-tai-lieu-lien-quan-tap-chi-han-nom-so-4-101-2010-tr-21-29-506648
@@ -89,7 +89,7 @@ Tài liệu chính sách trong OpenMind xác nhận mã mô hình có thể kh�
 
 ### 5.2. Runtime cục bộ chưa nối với luồng PWA
 
-`js/ai/master.js` vẫn điều phối `SmartInputParser`, `AgentMap` và các agent xác định. `runtime/assistant.mjs` là đường chạy riêng. PWA chạy trên GitHub Pages không thể tự khởi chạy tiến trình Node/Python cục bộ. Vì vậy, hiện chưa có bằng chứng giao diện hỏi đáp trên Pages đang dùng OM-0.
+`js/ai/master.js` vẫn điều phối `SmartInputParser`, `AgentMap` và các agent xác định. `experiments/om0/assistant.mjs` là đường chạy riêng. PWA chạy trên GitHub Pages không thể tự khởi chạy tiến trình Node/Python cục bộ. Vì vậy, hiện chưa có bằng chứng giao diện hỏi đáp trên Pages đang dùng OM-0.
 
 Muốn dùng một mô hình local thực sự, cần một host cục bộ đáng tin cậy chạy runtime và một cơ chế giao tiếp local được giới hạn quyền; không thể giải quyết bằng cách import file runtime vào mã trình duyệt.
 

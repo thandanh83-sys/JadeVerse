@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import argparse
-
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+MODEL_DIR = Path(__file__).resolve().parents[2] / "experiments" / "om0" / "model"
+sys.path.insert(0, str(MODEL_DIR))
 
 from om0_preflight import validate_report_output_path
 from teacher_data_pipeline import reject_output_overwrite

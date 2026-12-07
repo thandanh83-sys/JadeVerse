@@ -17,7 +17,7 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MODEL_DIR = join(HERE, "model");
-const DEFAULT_CHECKPOINT = resolve(HERE, "..", "artifacts", "openmind-om0.pt");
+const DEFAULT_CHECKPOINT = resolve(HERE, "..", "..", "artifacts", "openmind-om0.pt");
 const ID_PATTERN = /^[a-z0-9][a-z0-9._:-]{0,127}$/;
 const DEFAULT_SYSTEM_PROMPT = [
   "ROLE:",
@@ -517,7 +517,7 @@ async function runCli(argv) {
   const args = new Map();
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--help" || argv[i] === "-h") {
-      process.stdout.write("Văn Hiến native assistant\n\nnode runtime/assistant.mjs --checkpoint artifacts/openmind-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode runtime/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
+      process.stdout.write("Văn Hiến native assistant\n\nnode experiments/om0/assistant.mjs --checkpoint artifacts/openmind-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode experiments/om0/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
       return 0;
     }
     if (argv[i] === "--clear-memory") {
