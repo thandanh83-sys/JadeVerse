@@ -255,8 +255,8 @@
       "path": "./data/data-tac-pham.json",
       "category": "work-catalog",
       "format": "json",
-      "bytes": 71283,
-      "sha256": "f8792ebf9923b55f4990cd51164a5f0c68e65830d06f8cec5e4fdfe24bf99196",
+      "bytes": 71515,
+      "sha256": "5bbf21679fe75b7453d963300ef10a5058ce28256950fbd6c4452bef5b70c785",
       "rootType": "array",
       "topLevelKeys": [],
       "recordCount": 94,
@@ -9392,7 +9392,6 @@
         "attributionNote",
         "author",
         "authorshipStatus",
-        "cam_xuc",
         "desc",
         "era",
         "id",
@@ -9401,7 +9400,9 @@
         "sourceReferences",
         "tags",
         "the_loai",
-        "title"
+        "title",
+        "verificationNote",
+        "verificationStatus"
       ]
     },
     {
