@@ -2492,6 +2492,12 @@ Base commit: `bd914bc52224d6700fb4bb96ce6bfb311b34e9a4`.
 - `34b62e5`, `79d41cf`, `cd59f7c`, `748ffae` — updated architecture documentation.
 
 ### Validation
-- Pending Native Runtime, data validation, manifest and deployment workflows.
+- Native Runtime: **success**, **102/102 JavaScript regression tests passed**, 0 failed; all JavaScript syntax checks, relative-import checks, native model source compilation, native CLI checks and capability-catalog validation passed. Run [47740924635](https://github.com/thandanh83-sys/van_hien/actions/runs/47740924635).
+- Validate Data: **success**. Run [47740924671](https://github.com/thandanh83-sys/van_hien/actions/runs/47740924671).
+- Deploy to GitHub Pages: **success**. Run [47740924750](https://github.com/thandanh83-sys/van_hien/actions/runs/47740924750).
+- The generated `data/manifests/static-assets.json` includes both `js/ai/moc-master.js` and the compatibility facade `js/ai/master.js`.
+- Two intermediate Runtime attempts exposed integration issues and were not treated as successful: capability adapters initially captured function references and blocked runtime instrumentation; this was corrected to resolve specialist methods at call time. The RAG contract test also still expected the retired Hybrid fallback and was updated to assert the centralized Mộc route. The final 102-test run above passed.
+- GitHub Pages' separate `pages build and deployment` workflow remained pending when this checkpoint was updated; the repository's Deploy to GitHub Pages workflow had already succeeded.
+- Browser-level interactive verification of search, RAG progress rendering, multi-turn follow-up, and stale-request suppression remains outstanding. CI has validated syntax/imports and JavaScript contracts, but that is not a substitute for a real browser session.
 - Browser verification of search, question answering, RAG evidence citations, follow-up memory, loading/progress, and stale-request suppression is still required.
 - Do not close this batch until CI passes and the browser/UI flow is verified. Classify any failures as production defects, obsolete expectations, fixtures or workflow/environment issues before repair.
