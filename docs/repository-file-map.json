@@ -4341,8 +4341,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14264,
-      "sha256": "7addb7237a8d9764b774152d5634232ecea1bad82ec80c17d3621c6898206b76"
+      "bytes": 14274,
+      "sha256": "8f06601d252460aa4f6ead1d187c1193d56373d6b0e8b4c7838e6fdfe592924e"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4383,8 +4383,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14097,
-      "sha256": "086cd1262f83cda60713834dc3ffb068e93157fa1d481fb25172a9ebaeb4736c"
+      "bytes": 14107,
+      "sha256": "6aace02efc3e11facf0dd358017f30989da3e67e3f022b1732782e5a827e8e58"
     },
     {
       "id": "file:./js/ai/capabilities/goi-mo.js",
@@ -4411,8 +4411,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14352,
-      "sha256": "5f16668ff175a7da23bb5ecf3fb0d792caeab8744c3040faa1e1c24066ef133c"
+      "bytes": 14362,
+      "sha256": "5dea5e203d694df83d6fb722eee849864bb776e084fe0d3c18868b40541f7c9b"
     },
     {
       "id": "file:./js/ai/capabilities/index.js",
@@ -4453,8 +4453,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 22709,
-      "sha256": "841cab17528db475234b3ad9c6d5f23212904b7af2c541701903d6c1ef0d769e"
+      "bytes": 22724,
+      "sha256": "972a2aefe85968838934e127be3a567add101b02043c98e9bc302797c82154ee"
     },
     {
       "id": "file:./js/ai/capabilities/literature.js",
@@ -4467,8 +4467,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15630,
-      "sha256": "72d5baaa775215bc88d1745c4fc65bd03c24d572f2a362cdcfb6a4c122151099"
+      "bytes": 15640,
+      "sha256": "dd5c200a32f877f7996eeae8b9942ce6d5076c4886b22fd42a61dd66c3414cf8"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4481,8 +4481,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11619,
-      "sha256": "baa91cecc70d4d8d74b968d91c7b561df4dd0f0e9c615fd34e9fefc140a84c53"
+      "bytes": 11629,
+      "sha256": "f80110fe53f6f92aecf3e2248d51daf8a47d9bccc546df47c66933badd4495fa"
     },
     {
       "id": "file:./js/ai/capabilities/semantics.js",
