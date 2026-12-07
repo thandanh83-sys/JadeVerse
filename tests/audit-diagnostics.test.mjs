@@ -98,3 +98,40 @@ test('VDBus does not open a Node BroadcastChannel outside a browser', () => {
     assert.equal(typeof window, 'undefined');
     assert.equal(VDBus.debug().adapter, 'none');
 });
+
+test('auditStaticFiles rejects external and parent paths in the manifest without fetching them', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalConsole = {
+        group: console.group,
+        groupEnd: console.groupEnd,
+        error: console.error,
+        log: console.log,
+        table: console.table
+    };
+    const calls = [];
+    globalThis.fetch = async (url, options = {}) => {
+        calls.push({ url: String(url), method: options.method || 'GET' });
+        if (String(url).endsWith('data/manifests/static-assets.json')) {
+            return {
+                ok: true,
+                json: async () => ({
+                    root: ['https://outside.example/track', '../outside.json', 'index.html'],
+                    css: [], js_core: [], js_ai: [], js_agents: [],
+                    js_network: [], json_data: [], json_manifests: [], assets: []
+                })
+            };
+        }
+        return { ok: true, status: 200 };
+    };
+    console.group = console.groupEnd = console.error = console.log = console.table = () => {};
+    try {
+        const result = await auditStaticFiles();
+        assert.equal(calls.length, 2, 'only the manifest and valid local asset may be fetched');
+        assert.equal(result.missingFiles.length, 2);
+        assert.ok(result.missingFiles.some(item => item.file === 'https://outside.example/track'));
+        assert.ok(result.missingFiles.some(item => item.file === '../outside.json'));
+    } finally {
+        globalThis.fetch = originalFetch;
+        Object.assign(console, originalConsole);
+    }
+});
