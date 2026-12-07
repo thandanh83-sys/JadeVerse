@@ -954,6 +954,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             fallbackRenderFn: fallbackFn
         };
 
+        // Deep links must invalidate an in-flight answer before the router
+        // replaces the encyclopedia view with the requested record.
+        if (inputId === 'encyclopedia-search') {
+            setCancelSearch(() => cancelSmartSearch(config));
+        }
+
         const renderInputState = debounce(() => {
             if (!input.value.trim()) {
                 resetSearchState(config);
