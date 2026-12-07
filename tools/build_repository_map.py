@@ -22,16 +22,32 @@ HTML_ATTR_RE = re.compile(r"""\b(?:src|href|poster|data-src)\s*=\s*["']([^"']+)[
 CSS_URL_RE = re.compile(r"""url\(\s*["']?([^)'"]+)["']?\s*\)|@import\s+["']([^"']+)["']""", re.I)
 MD_LINK_RE = re.compile(r"""!?\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+["'][^"']*["'])?\s*\)""")
 MD_CODE_PATH_RE = re.compile(r"\x60((?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools)/[^\x60\s]*\.(?:js|mjs|cjs|py|json|yml|yaml|md|css|html|png|svg|ico|webp|jpg|woff2|txt|jsonl|toml))\x60")
-ROOT_CODE_PATH_RE = re.compile(
-    r"\x60(?P<path>(?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[^\x60\s]+)\x60"
-)
 ROOT_PREFIXES = {".github", "assets", "css", "data", "docs", "js", "experiments", "tests", "tools", "runtime"}
+JSON_PATH_KEYS = {"runtime", "modelDirectory", "source", "path", "src", "href", "file", "files", "assets", "manifest", "entrypoint", "script", "directory"}
+ROOT_CODE_PATH_RE = re.compile(
+    r"\x60(?P<path>(?:\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[^\x60\s]+)\x60"
+)
 ROOT_PATH_LITERAL_RE = re.compile(
-    r"""(?P<quote>["'\x60])(?P<path>(?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)(?:/[A-Za-z0-9_.*?{}@+\-]+)*/?)(?P=quote)"""
+    r"""(?P<quote>["'\x60])(?P<path>(?:\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)(?:/[A-Za-z0-9_.*?{}@+\-]+)*/?)(?P=quote)"""
+)
+ROOT_PATH_UNQUOTED_RE = re.compile(
+    r"""(?<![A-Za-z0-9_.-])(?P<path>(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[A-Za-z0-9_.*?{}@+\-]+(?:/[A-Za-z0-9_.*?{}@+\-]+)*)"""
 )
 COMMAND_PATH_RE = re.compile(
     r"""\b(?:python|python3|node)\s+(?P<path>(?:\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[A-Za-z0-9_./*?{}@+\-]+)"""
 )
+WEB_CALL_PATH_RE = re.compile(
+    r"""(?:\bimport\s*\(|\bfetch\s*\(|\bimportScripts\s*\()\s*["'](?P<path>/(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[^"']+)["']"""
+)
+WEB_ROOT_FILE_RE = re.compile(
+    r"""(?:\bfetch\s*\(|\bnew\s+URL\s*\()\s*["'](?P<path>\./(?:index\.html|manifest\.json|sw\.js|README\.md|VERSION))["']"""
+)
+OPTIONAL_INPUT_PATHS = {
+    (".github/workflows/auto-split-authors.yml", "data/data-tac-gia-master.json"):
+        "Optional master snapshot; the workflow checks for the file before processing it.",
+    (".github/workflows/auto-split-works.yml", "data/data-tac-pham-master.json"):
+        "Optional master snapshot; the workflow checks for the file before processing it.",
+}
 SKIP_PREFIXES = (".git/",)
 
 
@@ -152,11 +168,44 @@ def python_references(source: str, content: str, known: set[str]) -> list[tuple[
                         refs.append((target, "python-import"))
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             value = node.value
-            # A literal filename is local only when the sibling file exists beside this module.
             if value and "/" not in value and "\\" not in value and PurePosixPath(value).suffix:
                 sibling = (PurePosixPath(source).parent / value).as_posix()
                 if sibling in known:
                     refs.append((value, "python-sibling-path"))
+    return refs
+
+
+def json_references(source: str, content: str) -> list[tuple[str, str]]:
+    """Read only path-bearing JSON fields; ignore embedded upstream documents and free text."""
+    try:
+        document = json.loads(content)
+    except (json.JSONDecodeError, TypeError):
+        return []
+
+    refs: list[tuple[str, str]] = []
+
+    def add_value(value: object) -> None:
+        if isinstance(value, str):
+            if value.startswith(("./",) + tuple(prefix + "/" for prefix in ROOT_PREFIXES)):
+                refs.append((value, "json-path-literal"))
+        elif isinstance(value, list):
+            for item in value:
+                add_value(item)
+
+    def visit(value: object) -> None:
+        if isinstance(value, dict):
+            for child_key, child in value.items():
+                if child_key in JSON_PATH_KEYS:
+                    add_value(child)
+                # Capability catalog embeds imported source documents as long text.
+                # Their internal path names are provenance text, not local dependencies.
+                if child_key not in {"content", "description", "prompt", "notes", "text"}:
+                    visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    visit(document)
     return refs
 
 
@@ -175,52 +224,56 @@ def normalize_target(source: str, raw: str, relation: str) -> tuple[str | None, 
     is_glob = any(char in value for char in "*?{}")
     if is_glob:
         wildcard = min((value.find(char) for char in "*?{}" if char in value), default=-1)
-        value = value[:wildcard].rstrip("/")
-        if not value:
+        prefix = value[:wildcard]
+        value = prefix.rstrip("/") if prefix.endswith("/") else PurePosixPath(prefix).parent.as_posix()
+        if value in {"", "."}:
             return None, True
     else:
-        # Directory references often carry a trailing slash; normalize to the directory ID.
         value = value.rstrip("/")
 
-    first_part = value.lstrip("./").split("/", 1)[0]
-    root_relative = (
-        relation in {"markdown-code-path", "json-path-literal", "workflow-path-literal", "command-path"}
-        or (first_part in ROOT_PREFIXES and not value.startswith("../"))
-    )
+    first_part = value.split("/", 1)[0]
+    root_relative = relation in {
+        "json-path-literal", "workflow-path-literal", "command-path", "web-root-path"
+    } or (relation == "markdown-code-path" and not value.startswith("../")) or (first_part in ROOT_PREFIXES and not value.startswith("../"))
     if value.startswith("./") and relation in {"json-path-literal", "workflow-path-literal"}:
         root_relative = True
 
-    target = resolve_local(source, "/" + value.lstrip("./")) if root_relative else resolve_local(source, value)
+    if root_relative:
+        root_value = value[2:] if value.startswith("./") else value
+        target = resolve_local(source, "/" + root_value)
+    else:
+        target = resolve_local(source, value)
     return target, is_glob
 
 
-def references_for(path: str, content: str, known: set[str], known_dirs: set[str]) -> tuple[list[dict], list[dict]]:
+def references_for(
+    path: str, content: str, known: set[str], known_dirs: set[str]
+) -> tuple[list[dict], list[dict], list[dict]]:
     refs: list[tuple[str, str]] = []
     suffix = Path(path).suffix.lower()
     if suffix in {".js", ".mjs", ".cjs"}:
-        # Ignore examples in documentation comments; only executable import syntax is mapped.
         source = re.sub(r"(?s)/\*.*?\*/", "", content)
         source = re.sub(r"(?m)^\s*//.*$", "", source)
         refs.extend((m.group(1), "module-import") for m in IMPORT_RE.finditer(source))
+        refs.extend((m.group("path"), "web-root-path") for m in WEB_CALL_PATH_RE.finditer(source))
+        refs.extend((m.group("path"), "web-root-path") for m in WEB_ROOT_FILE_RE.finditer(source))
     if suffix in {".html", ".htm", ".webmanifest"}:
         refs.extend((m.group(1), "html-resource") for m in HTML_ATTR_RE.finditer(content))
     if suffix == ".css":
         refs.extend(((m.group(1) or m.group(2)), "css-resource") for m in CSS_URL_RE.finditer(content))
-    if suffix == ".md":
+    if suffix == ".md" and path != "docs/REVIEW_CHECKPOINT.md":
         refs.extend((m.group(1), "markdown-link") for m in MD_LINK_RE.finditer(content))
-        if path != "docs/REVIEW_CHECKPOINT.md":
-            refs.extend((m.group(1), "markdown-code-path") for m in MD_CODE_PATH_RE.finditer(content))
-            refs.extend((m.group("path"), "markdown-code-path") for m in ROOT_CODE_PATH_RE.finditer(content))
+        refs.extend((m.group("path"), "markdown-code-path") for m in ROOT_CODE_PATH_RE.finditer(content))
     if suffix == ".py":
         refs.extend(python_references(path, content, known))
-    if suffix in {".js", ".mjs", ".cjs", ".py", ".json", ".yml", ".yaml", ".toml", ".sh", ".txt"}:
-        literal_relation = "json-path-literal" if suffix == ".json" else (
-            "workflow-path-literal" if suffix in {".yml", ".yaml"} else "static-path-literal"
-        )
-        refs.extend((m.group("path"), literal_relation) for m in ROOT_PATH_LITERAL_RE.finditer(content))
+    if suffix == ".json":
+        refs.extend(json_references(path, content))
+    if suffix in {".yml", ".yaml"}:
+        refs.extend((m.group("path"), "workflow-path-literal") for m in ROOT_PATH_LITERAL_RE.finditer(content))
+        refs.extend((m.group("path"), "workflow-path-literal") for m in ROOT_PATH_UNQUOTED_RE.finditer(content))
         refs.extend((m.group("path"), "command-path") for m in COMMAND_PATH_RE.finditer(content))
 
-    edges, unresolved = [], []
+    edges, unresolved, optional = [], [], []
     seen = set()
     for raw, relation in refs:
         target, _is_glob = normalize_target(path, raw, relation)
@@ -239,16 +292,19 @@ def references_for(path: str, content: str, known: set[str], known_dirs: set[str
         elif directory:
             edges.append({"from": "file:./" + path, "to": "dir:./" + directory,
                           "relation": relation, "specifier": raw})
+        elif (path, raw) in OPTIONAL_INPUT_PATHS:
+            optional.append({"source": "./" + path, "specifier": raw,
+                             "reason": OPTIONAL_INPUT_PATHS[(path, raw)]})
         else:
             unresolved.append({"source": "./" + path, "specifier": raw,
                                "resolvedPath": "./" + target, "relation": relation})
-    return edges, unresolved
+    return edges, unresolved, optional
 
 def build_map() -> dict:
     paths = tracked_paths()
     known = set(paths)
     known_dirs = {parent.as_posix() for rel in paths for parent in PurePosixPath(rel).parents if str(parent) != "."}
-    files, directories, edges, unresolved = [], set(), [], []
+    files, directories, edges, unresolved, optional = [], set(), [], [], []
     for rel in paths:
         full = ROOT / rel
         if not full.is_file():
@@ -275,9 +331,10 @@ def build_map() -> dict:
                 content = raw.decode("utf-8")
             except UnicodeDecodeError:
                 continue
-            found, missing = references_for(rel, content, known, known_dirs)
+            found, missing, expected = references_for(rel, content, known, known_dirs)
             edges.extend(found)
             unresolved.extend(missing)
+            optional.extend(expected)
 
     # Include the generated map in the inventory even on its first build, before Git tracks it.
     map_path = OUTPUT.relative_to(ROOT).as_posix()
@@ -297,7 +354,7 @@ def build_map() -> dict:
     counts = Counter(item["category"] for item in files)
     return {
         "schemaVersion": SCHEMA_VERSION,
-        "mapVersion": "1.0.0",
+        "mapVersion": "1.1.0",
         "description": "Repository-wide inventory of tracked files and statically declared local resource/module references, including JavaScript/Python imports, HTML/CSS resources, Markdown links/code paths, JSON path literals and workflow/CLI paths. The map lists itself but omits its own hash and size to avoid recursion.",
         "scope": {
             "root": "./",
@@ -308,6 +365,7 @@ def build_map() -> dict:
         },
         "referenceCoverage": {
             "javascriptImports": True,
+            "javascriptRootPathCalls": True,
             "pythonImports": True,
             "pythonSiblingFiles": True,
             "htmlAndCssResources": True,
@@ -321,12 +379,14 @@ def build_map() -> dict:
             "directoryCount": len(directories),
             "referenceEdgeCount": len(edges),
             "unresolvedStaticReferenceCount": len(unresolved),
+            "optionalReferenceCount": len(optional),
             "filesByCategory": dict(sorted(counts.items())),
         },
         "directories": [{"id": "dir:./" + p, "path": "./" + p + "/"} for p in sorted(directories)],
         "files": files,
         "references": edges,
         "unresolvedReferences": unresolved,
+        "optionalReferences": sorted(optional, key=lambda x: (x["source"], x["specifier"])),
     }
 
 
