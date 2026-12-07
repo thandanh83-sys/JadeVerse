@@ -27,19 +27,20 @@ test('Mộc registry có đủ các năng lực chuyên môn hiện hữu, khôn
     assert.deepEqual(MocCapabilityRegistry.getAllCapabilityIds().sort(), AgentRegistry.getAllAgentKeys().sort());
 });
 
-test('Mỗi capability adapter giữ đủ method đã khai báo trong metadata nguồn', () => {
+test('Capability modules là implementation chuẩn; AgentMap chỉ re-export cùng implementation', () => {
     for (const id of EXPECTED_CAPABILITIES) {
         const source = AgentMap[id];
         const capability = MocCapabilityMap[id];
         const info = getMocCapabilityInfo(id);
 
-        assert.ok(source, `Thiếu module chuyên môn nguồn: ${id}`);
-        assert.ok(capability, `Thiếu capability adapter: ${id}`);
+        assert.ok(source, `Thiếu compatibility export: ${id}`);
+        assert.ok(capability, `Thiếu capability implementation: ${id}`);
+        assert.strictEqual(source, capability, `Legacy AgentMap phải trỏ đúng implementation ${id}`);
         assert.equal(info.id, id);
 
         for (const methodName of Object.values(info.methods)) {
             assert.equal(typeof source[methodName], 'function', `Nguồn thiếu ${id}.${methodName}`);
-            assert.equal(typeof capability[methodName], 'function', `Adapter thiếu ${id}.${methodName}`);
+            assert.equal(typeof capability[methodName], 'function', `Capability thiếu ${id}.${methodName}`);
         }
     }
 });
@@ -57,4 +58,21 @@ test('Task lookup trả về capability và method đã đăng ký, không suy �
     assert.equal(MocCapabilityRegistry.findCapabilityForTask('analyze-work'), 'analysis');
     assert.equal(MocCapabilityRegistry.getMethodName('literature', 'summarize-work'), 'summarize');
     assert.equal(MocCapabilityRegistry.getMethodName('literature', 'task-khong-ton-tai'), null);
+});
+
+
+test('Production parsers và context enrichment không phụ thuộc Agent compatibility facade', async () => {
+    const { readFileSync } = await import('node:fs');
+    const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+    for (const path of [
+        '../js/ai/smart-input-parser.js',
+        '../js/ai/input-ai.js',
+        '../js/ai/agent-context-provider.js'
+    ]) {
+        const source = read(path);
+        assert.doesNotMatch(source, /agents\/index\.js/,
+            path + ' không được import Agent compatibility facade');
+        assert.doesNotMatch(source, /agents\/agent-semantics\.js/,
+            path + ' phải dùng capability semantics');
+    }
 });

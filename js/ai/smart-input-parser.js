@@ -18,7 +18,6 @@
 // [FIX] Đảm bảo import đúng đường dẫn lùi 1 cấp ra js/utils.js
 import { normalizeRouteText } from '../utils.js';
 import { MocCapabilityRegistry, MocCapabilityIntentPatterns } from './capabilities/index.js';
-import { AgentRegistry } from './agents/index.js';
 import { InputUnderstanding } from './input-understanding.js';
 import { detectAnalysisFocus } from './capabilities/agent-semantics.js';
 
@@ -109,8 +108,8 @@ export const SmartInputParser = {
     // -----------------------------------------------------------------
     let detectedIntent = 'search'; // Mặc định là tìm kiếm
     
-    // Ưu tiên các capability chuyên trách đã được AgentRegistry công bố.
-    // Chỉ kích hoạt các nhóm MasterAI đã có adapter trực tiếp.
+    // Ưu tiên các capability chuyên trách đã được Capability Registry công bố.
+    // Chỉ kích hoạt các capability đã được Mộc đăng ký.
     for (const intent of REGISTERED_INTENT_PRIORITY) {
       const keywords = MocCapabilityIntentPatterns[intent];
       if (Array.isArray(keywords) && keywords.some(keyword =>
@@ -127,7 +126,7 @@ export const SmartInputParser = {
     // specialDetector xác nhận X xuất hiện trong một bản ghi tác phẩm.
     if (detectedIntent === 'search') {
       try {
-        const detector = AgentRegistry.getAgentInfo('character')?.specialDetector;
+        const detector = MocCapabilityRegistry.getCapabilityInfo('character')?.specialDetector;
         const specialIntent = typeof detector === 'function' ? detector(normText) : null;
         if (specialIntent === 'get-character-info') detectedIntent = specialIntent;
       } catch (error) {

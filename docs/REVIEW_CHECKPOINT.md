@@ -3820,3 +3820,47 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đã cập nhật manifest static assets và Service Worker precache cho implementation mới. Generator manifest có nhóm `js_capabilities`.
 - Commit code hiện tại: `3a004a3688faf64334b20405306733ad5cd517f2`; commit thêm các implementation Capability: `00870a26c3fb1fe19661cb05142d29f1ae5a387b`.
 - **Chưa nghiệm thu:** cần CI trên commit tích hợp mới, kiểm tra syntax/import, regression, manifest generation, offline cache và Browser E2E. Cần rà soát các consumer legacy còn chủ động dùng Agent facade trước khi loại bỏ compatibility layer.
+
+
+## Đợt 2 — Batch 8: hoàn tất chuyển luồng nội bộ sang Capability-native (2026-12-07)
+
+### Thay đổi trên `main`
+- Chuyển `js/ai/smart-input-parser.js` sang lấy special detector trực tiếp từ `MocCapabilityRegistry.getCapabilityInfo('character')`; bỏ import AgentRegistry khỏi parser production.
+- Chuyển `js/ai/input-ai.js` (parser diagnostic/compatibility) sang duyệt metadata và special detector của Capability Registry.
+- Chuyển `js/ai/agent-context-provider.js` sang dùng `MocCapabilityMap` và `capabilities/agent-semantics.js`; không còn gọi AgentMap hoặc import semantics từ thư mục agents.
+- Chuyển `js/audit.js` sang kiểm định Capability Registry làm nguồn chuẩn; thêm nhóm `js_capabilities` vào danh sách bucket được audit để các implementation canonical không bị bỏ sót.
+- Giữ `js/ai/agents/` và `AgentRegistry/AgentMap` làm compatibility facade có chủ đích; test xác nhận mỗi legacy AgentMap entry là cùng object implementation với Capability Map, không phải implementation thứ hai.
+- Bổ sung regression test cấm các production parser/context-provider phụ thuộc Agent compatibility facade.
+- Không xóa public API legacy, không đổi signature các API UI, không đổi schema dữ liệu.
+
+### Commits trực tiếp trên `main`
+- `0d4a41e2881429e283a3471709788a2329259228` — parser production dùng Capability Registry.
+- `11e858fc1b26cb284dc0adb20ab0ad3daaf02c75` — diagnostic InputAI dùng Capability Registry.
+- `9b61749da46897cc6093d19051aa126bbe81e8e0` — context enrichment dùng Capability Map.
+- `08482e4f59c447832cf294b1b545a12c440a824a` — audit dùng Capability Registry.
+- `11ac1acdf955e40419d1bd3366b25c2930977064` — test khóa hợp đồng implementation và compatibility facade.
+- `0ad700ef7e9e6da794c681d0c8443b5ff2a9212e` — sửa assertion test migration.
+- `62c8253de6955896a9d69597fdd475210b06c4ef` — audit manifest bao gồm `js_capabilities`.
+
+### Kiểm định
+- Workflow push gắn với commit `62c8253de6955896a9d69597fdd475210b06c4ef`: Native Runtime, Validate Data, Auto Update Manifests, Browser E2E và Deploy to GitHub Pages đã được kích hoạt; tại thời điểm ghi checkpoint, các workflow còn đang chạy/pending.
+- Chưa đánh dấu test hoặc deploy là PASS cho đến khi lấy được kết luận và log của đúng commit.
+- Compatibility facade được giữ lại có chủ đích; chỉ được loại bỏ trong một thay đổi riêng sau khi chứng minh không còn consumer public/legacy cần nó.
+
+### Kết luận Batch 8
+- Đã chuyển các luồng parser, diagnostic, context enrichment và audit nội bộ sang Capability Registry/Map làm nguồn chuẩn.
+- Phần migration code của Batch 8 đã được commit; nghiệm thu kỹ thuật vẫn chờ CI, Browser E2E và xác minh manifest trên đúng commit.
+- Đợt 2 chưa nghiệm thu toàn đợt; Đợt 1 vẫn chưa nghiệm thu riêng; Đợt 3 chưa bắt đầu.
+
+
+### Bằng chứng CI bổ sung cho Batch 8
+- Native Runtime run `47823197558` trên code checkpoint `62c8253de6955896a9d69597fdd475210b06c4ef`: **success**; log xác nhận **192/192 JavaScript tests passed, 0 failed**.
+- Browser E2E run `47823197682` trên cùng code checkpoint: **success**; runtime Mộc hợp lệ với 11 capabilities, 94 works, 82 authors, 218 indexed records; memory follow-up 2 lượt; RAG có retrieval/reasoning/validation; cache Service Worker `v1.5.8`.
+- Validate Data run `47823197569`: **success**.
+- Auto Update Manifests run `47823498131` sau khi bổ sung kiểm định bucket: **success**; log xác nhận `js_capabilities` có 13 file và manifest validator yêu cầu bucket này, không chỉ giữ như key tùy chọn.
+- Validate Data run `47823498217`: **success**.
+- Deploy run `47823197581` và `47823498165` bị **cancelled** trong lúc các commit liên tiếp cập nhật; chưa có bằng chứng deploy success cho code checkpoint này. Cần một lượt deploy cuối trên commit ổn định.
+
+### Kết luận cập nhật
+- Luồng nội bộ parser, InputAI, context enrichment và audit đã chuyển sang Capability-native; manifest generator và CI validator cũng nhận diện bucket `js_capabilities` như nhóm bắt buộc.
+- **Migration code + regression + Browser E2E + manifest validation đã qua trên checkpoint đã nêu.** Deploy production cuối và rà soát toàn bộ consumer legacy/public vẫn là điều kiện chưa khép lại.
