@@ -433,6 +433,11 @@ let sharedRagEngine = null;
 
 async function internalHandle(rawQuery, options = {}) {
     const safeQuery = String(rawQuery ?? '').trim();
+    const saveTurn = result => {
+        const current = !options.signal?.aborted
+            && (typeof options.isCurrent !== 'function' || options.isCurrent());
+        return current ? MemoryEngine.saveTurn(safeQuery, result) : false;
+    };
     if (!safeQuery) {
         return {
             answer: 'Hãy nhập câu hỏi trước khi tra cứu.',
@@ -548,7 +553,7 @@ async function internalHandle(rawQuery, options = {}) {
     // -----------------------------------------------------------------
     const registeredAgentResult = await dispatchRegisteredAgentIntent(parsed, dispatchContext);
     if (registeredAgentResult) {
-        MemoryEngine.saveTurn(safeQuery, registeredAgentResult);
+        saveTurn(registeredAgentResult);
         return registeredAgentResult;
     }
 
@@ -556,7 +561,7 @@ async function internalHandle(rawQuery, options = {}) {
         const result = await MocCapabilityMap['comparison'].compare(safeQuery, dispatchContext);
         if (result?.answer && Array.isArray(result.meta) && result.meta.length >= 2) {
             const normalized = normalizeResult(result, 'comparison');
-            MemoryEngine.saveTurn(safeQuery, normalized);
+            saveTurn(normalized);
             return normalized;
         }
     }
@@ -565,7 +570,7 @@ async function internalHandle(rawQuery, options = {}) {
         const result = await MocCapabilityMap['poetics'].explainSymbol(safeQuery, dispatchContext);
         if (result?.answer && !result.answer.startsWith('Hiện chưa tìm thấy')) {
             const normalized = normalizeResult(result, 'poetics');
-            MemoryEngine.saveTurn(safeQuery, normalized);
+            saveTurn(normalized);
             return normalized;
         }
     }
@@ -576,7 +581,7 @@ async function internalHandle(rawQuery, options = {}) {
     if (parsed.isFactoid) {
         const factoidResult = await handleFactoid(parsed, dispatchContext);
         if (factoidResult) {
-            MemoryEngine.saveTurn(safeQuery, factoidResult);
+            saveTurn(factoidResult);
             return factoidResult;
         }
     }
@@ -587,7 +592,7 @@ async function internalHandle(rawQuery, options = {}) {
     if (parsed.isDeepQuery || (parsed.resolvedEntity && ['ending', 'opening', 'stanza', 'rhetoric'].includes(dispatchContext.focus))) {
         const pipelineResult = await runMultiPerspectivePipeline(parsed, dispatchContext);
         if (pipelineResult) {
-            MemoryEngine.saveTurn(safeQuery, pipelineResult);
+            saveTurn(pipelineResult);
             return pipelineResult;
         }
     }
@@ -613,10 +618,11 @@ async function internalHandle(rawQuery, options = {}) {
             };
             const ragResult = await sharedRagEngine.ask(safeQuery, {
                 onProgress: options?.onProgress,
+                signal: options?.signal,
                 resolveConversationContext: () => ragContext
             });
             const normalizedRag = normalizeResult(ragResult, 'moc-rag');
-            MemoryEngine.saveTurn(safeQuery, normalizedRag);
+            saveTurn(normalizedRag);
             return normalizedRag;
         } catch (error) {
             errorLog('Native RAG không khả dụng:', error);
@@ -626,7 +632,7 @@ async function internalHandle(rawQuery, options = {}) {
                 source: 'moc-rag-error',
                 meta: []
             };
-            MemoryEngine.saveTurn(safeQuery, fallback);
+            saveTurn(fallback);
             return fallback;
         }
     }
@@ -688,7 +694,7 @@ async function internalHandle(rawQuery, options = {}) {
         source: 'agent-guided-search',
         meta: results.slice(0, 5)
     };
-    MemoryEngine.saveTurn(safeQuery, finalResult);
+    saveTurn(finalResult);
     return finalResult;
 }
 
@@ -696,6 +702,7 @@ async function internalHandle(rawQuery, options = {}) {
 // PHẦN 7: PUBLIC API — MASTER AI
 // =====================================================================
 const requestVersions = new WeakMap();
+const requestControllers = new WeakMap();
 
 export const MocAI = {
     // ---- Phiên bản ----
@@ -746,6 +753,11 @@ export const MocAI = {
     cancelPendingQuery(container) {
         if (!container || (typeof container !== 'object' && typeof container !== 'function')) return false;
         requestVersions.set(container, (requestVersions.get(container) || 0) + 1);
+        const controller = requestControllers.get(container);
+        if (controller) {
+            controller.abort();
+            requestControllers.delete(container);
+        }
         return true;
     },
 
@@ -756,8 +768,14 @@ export const MocAI = {
 
         // UI requests and direct API requests share the exact same dispatcher.
         const canTrackRequest = container && typeof container === 'object';
+        const previousController = canTrackRequest ? requestControllers.get(container) : null;
+        if (previousController) previousController.abort();
+        const controller = canTrackRequest ? new AbortController() : null;
         const requestId = canTrackRequest ? (requestVersions.get(container) || 0) + 1 : 0;
-        if (canTrackRequest) requestVersions.set(container, requestId);
+        if (canTrackRequest) {
+            requestVersions.set(container, requestId);
+            requestControllers.set(container, controller);
+        }
 
         const parsed = SmartInputParser.parse(text);
         const needsRagProgress = RagEngine.isQuestion(text, parsed)
@@ -783,11 +801,21 @@ export const MocAI = {
             catch (error) { errorLog('Lỗi render Loading:', error); }
         }
 
-        const result = await this.dispatch(text, {
-            onProgress: state => {
-                if (progress && typeof state?.message === 'string') progress.textContent = state.message;
+        let result;
+        try {
+            result = await this.dispatch(text, {
+                signal: controller?.signal,
+                isCurrent: () => !canTrackRequest || requestVersions.get(container) === requestId,
+                onProgress: state => {
+                    if (progress && typeof state?.message === 'string') progress.textContent = state.message;
+                }
+            });
+        } finally {
+            if (canTrackRequest && requestControllers.get(container) === controller
+                && requestVersions.get(container) === requestId) {
+                requestControllers.delete(container);
             }
-        });
+        }
 
         if (canTrackRequest && requestVersions.get(container) !== requestId) return { type: 'superseded' };
 
