@@ -154,6 +154,11 @@ test('Văn Hiến catalogue search matches structured genre, mood, style and era
         renderHeritage();
         assert.match(grid.innerHTML, /work-metadata-search/);
         assert.doesNotMatch(grid.innerHTML, /work-unmatched-search/);
+
+        input.value = '!!!';
+        renderHeritage();
+        assert.doesNotMatch(grid.innerHTML, /work-metadata-search|work-unmatched-search/);
+        assert.match(grid.innerHTML, /Không tìm thấy mục từ nào phù hợp/);
     } finally {
         APP_DATA.WORKS_DATA = originalWorks;
         STATE.currentMainCat = originalState.currentMainCat;
