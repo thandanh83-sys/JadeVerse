@@ -18,7 +18,15 @@ function createCapabilityAdapter(id, implementation, sourceInfo) {
     for (const [name, value] of Object.entries(implementation)) {
         if (name === 'agentInfo') continue;
         adapter[name] = typeof value === 'function'
-            ? (...args) => value.apply(implementation, args)
+            ? (...args) => {
+                // Resolve the implementation at call time so instrumentation,
+                // tests and controlled runtime patches keep the original contract.
+                const current = implementation[name];
+                if (typeof current !== 'function') {
+                    throw new TypeError(`Capability "${id}" method "${name}" is not callable.`);
+                }
+                return current.apply(implementation, args);
+            }
             : value;
     }
 
