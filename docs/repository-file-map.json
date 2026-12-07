@@ -28,13 +28,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 384,
+    "fileCount": 383,
     "directoryCount": 28,
-    "referenceEdgeCount": 741,
+    "referenceEdgeCount": 739,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 69,
+      "application-code": 68,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
@@ -51,7 +51,7 @@
       "architectural-memory": 7,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 24,
+      "cognitive-engine": 23,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
@@ -69,7 +69,7 @@
       "verification": 35,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 384
+    "filesWithMocFootprint": 383
   },
   "directories": [
     {
@@ -954,7 +954,7 @@
       },
       "format": "json",
       "bytes": 19661,
-      "sha256": "4c27164e78bf2fc64eb863504934d2d483829ec0cbacdbb2c99b1ad347801f1a"
+      "sha256": "f147793d304482cbbf3cf6cb0f89b58a8031fb5c29fb156e7aa9aeefd3470855"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1037,8 +1037,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 4252,
-      "sha256": "78e0ee8a84cecf0020122a8d8d03067a069f9a6e4bbb4cb35753503e297478f1"
+      "bytes": 4227,
+      "sha256": "e3429e4987010a240e9970315eb437ec48ece93155c40baa018542311b917bfd"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -3851,8 +3851,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 354486,
-      "sha256": "5c04bf57c47a9cf046ff2e5473c4baba5183d267d1c84b55ff1585aad9b35c4b"
+      "bytes": 357734,
+      "sha256": "3592fd2d84d043cf53e778f9502010766c0bfe412579be0aa1131f923e4d1d96"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -3865,8 +3865,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 8363,
-      "sha256": "734549619699b8cfcd89bb4b01e73aafd17e060f8a5a955f00fe4d7ab1dc062f"
+      "bytes": 8409,
+      "sha256": "419b3f2df05663f98d5184aff3d95b57da7e32b9695b5cc0a61b9797292128f3"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
@@ -3893,8 +3893,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 12685,
-      "sha256": "a8bb7ab704cfa8181aedec8668a44f13a0596ff47fae35652b3856fc1051a70e"
+      "bytes": 12678,
+      "sha256": "bcc9d98b40c8c35373eefd869aaa100c19ed3f432de89a246538c9bcd83eb6da"
     },
     {
       "id": "file:./docs/repository-file-map.json",
@@ -3936,8 +3936,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 23833,
-      "sha256": "681f87de1b5eeb821deb2cb9f30002ec46caaf4af818c6e48e124eef05a9ff69"
+      "bytes": 23940,
+      "sha256": "354d43dc25c50933da707b4a041beff239f09eeb666f269afaaf43d3a6d39cc7"
     },
     {
       "id": "file:./experiments/om0/README.md",
@@ -4104,8 +4104,8 @@
         "runtime": "presentation"
       },
       "format": "html",
-      "bytes": 23405,
-      "sha256": "184212d5efd069363c7575e21e29978babd0246127510efe870938aa6551a083"
+      "bytes": 23409,
+      "sha256": "3555234520fd8f9f0f107f38886a340c112f8699deaace711c1c0a396d253e86"
     },
     {
       "id": "file:./js/ai.js",
@@ -4118,8 +4118,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 7465,
-      "sha256": "f4904914a08a7e0330f622b7430b7b2b11f1cef07076ab6769882c65d2dc5748"
+      "bytes": 7469,
+      "sha256": "8c6542a9cfc41ba524f3ad8430f29111a6a63af08bf3c291c8005e645ee66ff4"
     },
     {
       "id": "file:./js/ai/agent-context-provider.js",
@@ -4626,20 +4626,6 @@
       "sha256": "307fd0bf6bc584d75099ff2ab70f26728b61a240c337ca4a0c22ea29165dae36"
     },
     {
-      "id": "file:./js/ai/master.js",
-      "path": "./js/ai/master.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 353,
-      "sha256": "58c298d1de05253dff9ec21a5477343717ac52ac86256fbef9ac1e6ea148d948"
-    },
-    {
       "id": "file:./js/ai/math-utils.js",
       "path": "./js/ai/math-utils.js",
       "category": "application-code",
@@ -4692,8 +4678,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 51994,
-      "sha256": "1ea0a496b6c7d5cd8e130ab4174d1a622232ad82b3c8602987d88f5109bbe063"
+      "bytes": 66992,
+      "sha256": "790363a3eb365a8a8ac57a3603ae2fccccb4189af0600823523ed367d9ecf11b"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4888,8 +4874,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 55752,
-      "sha256": "b1f167f12198ce8286ab83269875121d57625754491bbd4984974e63fd4bc8b4"
+      "bytes": 59341,
+      "sha256": "334b2b1ed7e46772157ce85fcc4ecd423c4fd1b7a2c1c7f2bf530e77438c65e7"
     },
     {
       "id": "file:./js/network/README.md",
@@ -5112,8 +5098,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 25812,
-      "sha256": "d37d5de844566b41478655066995a888220d486d7de82ee87eb95e18d678e26e"
+      "bytes": 25787,
+      "sha256": "42a3c8676b7b7099f422e24052674eb7a041bd7b535c5631634eb9bd2b45bd72"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -5154,8 +5140,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 24655,
-      "sha256": "deb27676b720f47bdf45694e17ed28fef3d6f4036c2002d5292c776b424ee62d"
+      "bytes": 24659,
+      "sha256": "787ce6496754f69c172b108c380281f0f2d86b5d1ed689cb24d84fe405a0534f"
     },
     {
       "id": "file:./tests/audit-diagnostics.test.mjs",
@@ -5280,8 +5266,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 24937,
-      "sha256": "554ba941750c1211cbb489b50390b66130cb8e2fb558bfaef1d5ae477620579c"
+      "bytes": 24941,
+      "sha256": "7de67bb72160c5b4048ba25bdb9ac902d9f1fa0eec4b0c6a3caffd1a0241c9b7"
     },
     {
       "id": "file:./tests/master-agent-dispatch.test.mjs",
@@ -5308,8 +5294,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 453,
-      "sha256": "c1026793035de77c698dc03283b1d859a70b2d680cecbe1e1d9d24deee01c554"
+      "bytes": 457,
+      "sha256": "693e5d02f2a14231e05f2de2e36d7f478c23cd3e108a458df3e6fa6a4b0befd4"
     },
     {
       "id": "file:./tests/memory-dialogue-literary.test.mjs",
@@ -5378,8 +5364,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 9878,
-      "sha256": "65eebb55d55fa29e2f91901608a1c418eb83701ebf24146cdb3e2447febb5cba"
+      "bytes": 9904,
+      "sha256": "5a5939c72f3e1958a26ccf010c47531fea51fd390394c29d02aa4bf653f57d7c"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -7955,12 +7941,6 @@
     },
     {
       "from": "file:./docs/operational-architecture.md",
-      "to": "file:./js/ai/master.js",
-      "relation": "markdown-code-path",
-      "specifier": "js/ai/master.js"
-    },
-    {
-      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/memory-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/memory-engine.js"
@@ -8111,9 +8091,9 @@
     },
     {
       "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
-      "to": "file:./js/ai/master.js",
+      "to": "file:./js/ai/moc-master.js",
       "relation": "markdown-code-path",
-      "specifier": "js/ai/master.js"
+      "specifier": "js/ai/moc-master.js"
     },
     {
       "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
@@ -8291,9 +8271,9 @@
     },
     {
       "from": "file:./index.html",
-      "to": "file:./js/ai/master.js",
+      "to": "file:./js/ai/moc-master.js",
       "relation": "html-resource",
-      "specifier": "js/ai/master.js"
+      "specifier": "js/ai/moc-master.js"
     },
     {
       "from": "file:./index.html",
@@ -8435,12 +8415,6 @@
     },
     {
       "from": "file:./js/ai.js",
-      "to": "file:./js/ai/master.js",
-      "relation": "module-import",
-      "specifier": "./ai/master.js"
-    },
-    {
-      "from": "file:./js/ai.js",
       "to": "file:./js/ai/math-utils.js",
       "relation": "module-import",
       "specifier": "./ai/math-utils.js"
@@ -8450,6 +8424,12 @@
       "to": "file:./js/ai/memory-engine.js",
       "relation": "module-import",
       "specifier": "./ai/memory-engine.js"
+    },
+    {
+      "from": "file:./js/ai.js",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "./ai/moc-master.js"
     },
     {
       "from": "file:./js/ai.js",
@@ -9082,12 +9062,6 @@
       "specifier": "./nlp-tools.js"
     },
     {
-      "from": "file:./js/ai/master.js",
-      "to": "file:./js/ai/moc-master.js",
-      "relation": "module-import",
-      "specifier": "./moc-master.js"
-    },
-    {
       "from": "file:./js/ai/memory-engine.js",
       "to": "file:./js/utils.js",
       "relation": "module-import",
@@ -9362,6 +9336,12 @@
       "to": "file:./js/config.js",
       "relation": "module-import",
       "specifier": "./config.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "./network/data-hub.js"
     },
     {
       "from": "file:./js/main.js",
@@ -9677,15 +9657,15 @@
     },
     {
       "from": "file:./tests/agent-deepening.test.mjs",
-      "to": "file:./js/ai/master.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/master.js"
-    },
-    {
-      "from": "file:./tests/agent-deepening.test.mjs",
       "to": "file:./js/ai/memory-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./tests/agent-deepening.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
     },
     {
       "from": "file:./tests/agent-deepening.test.mjs",
@@ -9833,15 +9813,15 @@
     },
     {
       "from": "file:./tests/language-adaptation-benchmark.test.mjs",
-      "to": "file:./js/ai/master.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/master.js"
-    },
-    {
-      "from": "file:./tests/language-adaptation-benchmark.test.mjs",
       "to": "file:./js/ai/memory-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./tests/language-adaptation-benchmark.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
     },
     {
       "from": "file:./tests/language-adaptation-benchmark.test.mjs",
@@ -9911,9 +9891,9 @@
     },
     {
       "from": "file:./tests/master-skill-registry.test.mjs",
-      "to": "file:./js/ai/master.js",
+      "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
-      "specifier": "../js/ai/master.js"
+      "specifier": "../js/ai/moc-master.js"
     },
     {
       "from": "file:./tests/memory-dialogue-literary.test.mjs",
@@ -9986,12 +9966,6 @@
       "to": "file:./js/ai/input-ai.js",
       "relation": "module-import",
       "specifier": "../js/ai/input-ai.js"
-    },
-    {
-      "from": "file:./tests/moc-orchestrator-contract.test.mjs",
-      "to": "file:./js/ai/master.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/master.js"
     },
     {
       "from": "file:./tests/moc-orchestrator-contract.test.mjs",

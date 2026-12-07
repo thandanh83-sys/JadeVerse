@@ -49,7 +49,6 @@
     "./js/ai/input-understanding.js",
     "./js/ai/language-adaptation.js",
     "./js/ai/literary-engine.js",
-    "./js/ai/master.js",
     "./js/ai/math-utils.js",
     "./js/ai/memory-engine.js",
     "./js/ai/moc-hybrid.js",

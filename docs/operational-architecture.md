@@ -82,9 +82,9 @@ The legacy parser remains responsible for the compatibility intent fields. The n
 
 ### Layer 3 — Mộc production orchestration
 
-Files: `js/ai/moc-master.js`, `js/ai/master.js` (compatibility facade)
+Files: `js/ai/moc-master.js` (single production orchestrator)
 
-`MocAI` is the single production application coordinator. `MasterAI` and `AIDispatcher` are compatibility aliases of the same object; `js/ai/master.js` re-exports those aliases and does not implement a second dispatcher. The inspected production path:
+`MocAI` is the single production application coordinator. `MasterAI` and `AIDispatcher` are legacy export aliases of the same object from `js/ai/moc-master.js`; no separate Master implementation or facade file is required. The inspected production path:
 
 1. Parses and adapts the input through `SmartInputParser` and `InputUnderstanding`.
 2. Resolves supported conversational references through `MemoryEngine` and `EntityExtractor`.

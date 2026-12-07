@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * VĂN ĐẠO — MASTER MODULE (Bộ điều phối trung tâm)
- * Vị trí: js/ai/master.js
+ * Vị trí: js/ai/moc-master.js
  * Version: 11.0.0 (Contemplative Orchestrator — No Scoring)
  * ==========================================================
  *
@@ -172,6 +172,49 @@ function normalizeResult(raw, sourceKey) {
  * @param {Object} parsedInput - Kết quả từ SmartInputParser.parse()
  * @returns {Promise<Object|null>} Kết quả chuẩn hoặc null nếu không xử lý được
  */
+let requestSequence = 0;
+
+/**
+ * One RequestContext spans input through output. The capability ledger shares
+ * in-flight promises and completed results so identical work is not repeated.
+ */
+function createMocRequestContext(rawInput) {
+    return {
+        id: 'moc-request-' + (++requestSequence),
+        input: { raw: rawInput },
+        stage: 'received',
+        parsedInput: null,
+        understanding: null,
+        executionPlan: [],
+        capabilityLedger: new Map(),
+        evidence: new Map(),
+        trace: [{ stage: 'input', status: 'received' }],
+        output: null
+    };
+}
+
+function runMocTaskOnce(dispatchContext, capabilityId, methodName, target, execute) {
+    const request = dispatchContext?.requestContext;
+    if (!request || !(request.capabilityLedger instanceof Map)) return Promise.resolve().then(execute);
+    const targetKey = typeof target === 'string' && target.trim() ? target.trim() : 'global';
+    const key = [capabilityId, methodName, targetKey].join(':');
+    const previous = request.capabilityLedger.get(key);
+    if (previous) return previous.promise;
+    const entry = { capabilityId, methodName, target: targetKey, status: 'running', calls: 1, startedAt: Date.now(), finishedAt: null };
+    const promise = Promise.resolve().then(execute).then(result => {
+        entry.status = 'completed';
+        entry.finishedAt = Date.now();
+        return result;
+    }, error => {
+        entry.status = 'failed';
+        entry.finishedAt = Date.now();
+        entry.error = String(error?.message || 'capability-execution-failed');
+        throw error;
+    });
+    request.capabilityLedger.set(key, { entry, promise });
+    request.trace.push({ stage: 'capability', ...entry });
+    return promise;
+}
 async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     debugLog(`[PIPELINE] Khởi chạy Pipeline đa chiều cho: "${parsedInput.raw}".`);
 
@@ -186,10 +229,9 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
                 };
             }
         }
-        const recommendation = await MocCapabilityMap['literature'].recommend(
-            parsedInput.facetQuery || parsedInput.coreKeyword || '',
-            dispatchContext
-        ).catch(() => null);
+        const recommendationQuery = parsedInput.facetQuery || parsedInput.coreKeyword || '';
+        const recommendation = await runMocTaskOnce(dispatchContext, 'literature', 'recommend', recommendationQuery,
+            () => MocCapabilityMap['literature'].recommend(recommendationQuery, dispatchContext)).catch(() => null);
         if (recommendation?.meta?.length) return recommendation;
     }
 
@@ -199,7 +241,8 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
         || parsedInput.raw;
     let workInfo;
     try {
-        workInfo = await MocCapabilityMap['literature'].getWorkInfo(lookupTarget, dispatchContext);
+        workInfo = await runMocTaskOnce(dispatchContext, 'literature', 'getWorkInfo', lookupTarget,
+            () => MocCapabilityMap['literature'].getWorkInfo(lookupTarget, dispatchContext));
     } catch (err) {
         errorLog('Không lấy được work info:', err);
         return null;
@@ -218,7 +261,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     // Khúc Tán Thưởng và Lời Gợi Mở; gọi riêng hai năng lực đó ở đây sẽ
     // lặp tính toán và lặp nội dung trong cùng một báo cáo.
     const [analysis, symbols, relatedInfo] = await Promise.all([
-        Promise.resolve().then(() => MocCapabilityMap['analysis'].analyze(work, {
+        runMocTaskOnce(dispatchContext, 'analysis', 'analyze', work.id || work.title, () => MocCapabilityMap['analysis'].analyze(work, {
             focus,
             question: parsedInput.raw,
             understanding,
@@ -228,10 +271,10 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
             return { answer: 'Cần thêm thời gian để phân tích văn bản.' };
         }),
         (MocCapabilityMap['poetics']?.extractSymbols && fullText)
-            ? Promise.resolve().then(() => MocCapabilityMap['poetics'].extractSymbols(fullText, 3)).catch(() => [])
+            ? runMocTaskOnce(dispatchContext, 'poetics', 'extractSymbols', work.id || work.title, () => MocCapabilityMap['poetics'].extractSymbols(fullText, 3)).catch(() => [])
             : Promise.resolve([]),
         (MocCapabilityMap['knowledge']?.findRelated && work.id)
-            ? Promise.resolve().then(() => MocCapabilityMap['knowledge'].findRelated(work.id, dispatchContext)).catch(() => null)
+            ? runMocTaskOnce(dispatchContext, 'knowledge', 'findRelated', work.id, () => MocCapabilityMap['knowledge'].findRelated(work.id, dispatchContext)).catch(() => null)
             : Promise.resolve(null)
     ]);
 
@@ -309,17 +352,17 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
     // -----------------------------------------------------------------
     try {
         if (parsedInput.intent === 'find-authors-by-nationality') {
-            result = await MocCapabilityMap['knowledge'].findAuthorsByNationality(parsedInput.facetQuery || keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'knowledge', 'findAuthorsByNationality', parsedInput.facetQuery || keyword, () => MocCapabilityMap['knowledge'].findAuthorsByNationality(parsedInput.facetQuery || keyword, dispatchContext));
         } else if (parsedInput.intent === 'find-authors-by-style') {
-            result = await MocCapabilityMap['knowledge'].findAuthorsByStyle(parsedInput.facetQuery || keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'knowledge', 'findAuthorsByStyle', parsedInput.facetQuery || keyword, () => MocCapabilityMap['knowledge'].findAuthorsByStyle(parsedInput.facetQuery || keyword, dispatchContext));
         } else if (parsedInput.intent === 'list-author-works') {
-            result = await MocCapabilityMap['knowledge'].listAuthorWorks(keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'knowledge', 'listAuthorWorks', keyword, () => MocCapabilityMap['knowledge'].listAuthorWorks(keyword, dispatchContext));
         } else if (norm.includes('ai viet') || norm.includes('tac gia') || norm.includes('cua ai')) {
-            result = await MocCapabilityMap['literature'].findAuthor(keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'literature', 'findAuthor', keyword, () => MocCapabilityMap['literature'].findAuthor(keyword, dispatchContext));
         } else if (norm.includes('tom tat') || norm.includes('noi dung')) {
-            result = await MocCapabilityMap['literature'].summarize(keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'literature', 'summarize', keyword, () => MocCapabilityMap['literature'].summarize(keyword, dispatchContext));
         } else if (norm.includes('la ai') || norm.includes('la gi')) {
-            result = await MocCapabilityMap['poetics'].explainSymbol(keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'poetics', 'explainSymbol', keyword, () => MocCapabilityMap['poetics'].explainSymbol(keyword, dispatchContext));
         }
     } catch (err) {
         errorLog('Lỗi xử lý factoid:', err);
@@ -394,7 +437,7 @@ async function dispatchRegisteredCapabilityIntent(parsedInput, dispatchContext =
         : (parsedInput.facetQuery || parsedInput.coreKeyword || parsedInput.raw || '');
 
     try {
-        const rawResult = await handler.call(capability, query, dispatchContext);
+        const rawResult = await runMocTaskOnce(dispatchContext, capabilityKey, methodName, query, () => handler.call(capability, query, dispatchContext));
         if (!rawResult) {
             return {
                 answer: 'Năng lực chưa tìm được kết quả phù hợp trong dữ liệu hiện có.',
@@ -437,7 +480,14 @@ async function internalHandle(rawQuery, options = {}) {
     const saveTurn = result => {
         const current = !options.signal?.aborted
             && (typeof options.isCurrent !== 'function' || options.isCurrent());
-        return current ? MemoryEngine.saveTurn(safeQuery, result) : false;
+        if (!current) return false;
+        requestContext.stage = 'output';
+        requestContext.output = {
+            source: result?.source || null,
+            hasAnswer: typeof result?.answer === 'string' && Boolean(result.answer.trim())
+        };
+        requestContext.trace.push({ stage: 'output', status: 'completed', source: requestContext.output.source });
+        return MemoryEngine.saveTurn(safeQuery, result);
     };
     if (!safeQuery) {
         return {
@@ -451,8 +501,18 @@ async function internalHandle(rawQuery, options = {}) {
     // -----------------------------------------------------------------
     // BƯỚC 1: Phân tích input
     // -----------------------------------------------------------------
-    const parsed = SmartInputParser.parse(safeQuery);
-    const understanding = parsed.understanding || InputUnderstanding.analyze(safeQuery);
+    const requestContext = options?.requestContext || createMocRequestContext(safeQuery);
+    const reusedParsed = options?.parsedInput
+        && typeof options.parsedInput === 'object'
+        && options.parsedInput.raw === safeQuery
+        ? options.parsedInput
+        : null;
+    const parsed = reusedParsed || SmartInputParser.parse(safeQuery);
+    const understanding = options?.understanding || parsed.understanding || InputUnderstanding.analyze(safeQuery);
+    requestContext.parsedInput = parsed;
+    requestContext.understanding = understanding;
+    requestContext.stage = 'understood';
+    requestContext.trace.push({ stage: 'understanding', status: 'completed', intent: understanding.intent || parsed.intent || null });
 
     // Tầng hiểu đầu vào có quyền yêu cầu làm rõ trước khi Mộc gọi năng lực/RAG.
     if (!parsed.resolvedEntity && understanding.reference?.resolved && understanding.reference?.primaryId) {
@@ -546,8 +606,15 @@ async function internalHandle(rawQuery, options = {}) {
         understanding,
         focus: parsed.focus || 'general',
         activeEntity: parsed.resolvedEntity || understanding.reference?.primaryEntity || null,
-        originalQuery: safeQuery
+        originalQuery: safeQuery,
+        requestContext
     };
+    requestContext.stage = 'planning';
+    requestContext.executionPlan = [{
+        route: parsed.intent || 'unknown',
+        isFactoid: Boolean(parsed.isFactoid),
+        isDeepQuery: Boolean(parsed.isDeepQuery)
+    }];
 
     // -----------------------------------------------------------------
     // BƯỚC 2: Dispatch capability chuyên trách qua MocCapabilityRegistry
@@ -559,7 +626,7 @@ async function internalHandle(rawQuery, options = {}) {
     }
 
     if (parsed.intent === 'compare' && MocCapabilityMap['comparison']?.compare) {
-        const result = await MocCapabilityMap['comparison'].compare(safeQuery, dispatchContext);
+        const result = await runMocTaskOnce(dispatchContext, 'comparison', 'compare', safeQuery, () => MocCapabilityMap['comparison'].compare(safeQuery, dispatchContext));
         if (result?.answer && Array.isArray(result.meta) && result.meta.length >= 2) {
             const normalized = normalizeResult(result, 'comparison');
             saveTurn(normalized);
@@ -568,7 +635,7 @@ async function internalHandle(rawQuery, options = {}) {
     }
 
     if (understanding.intent === 'POETICS_ANALYSIS' && MocCapabilityMap['poetics']?.explainSymbol) {
-        const result = await MocCapabilityMap['poetics'].explainSymbol(safeQuery, dispatchContext);
+        const result = await runMocTaskOnce(dispatchContext, 'poetics', 'explainSymbol', safeQuery, () => MocCapabilityMap['poetics'].explainSymbol(safeQuery, dispatchContext));
         if (result?.answer && !result.answer.startsWith('Hiện chưa tìm thấy')) {
             const normalized = normalizeResult(result, 'poetics');
             saveTurn(normalized);
@@ -651,7 +718,7 @@ async function internalHandle(rawQuery, options = {}) {
     // -----------------------------------------------------------------
     let results = [];
     try {
-        results = VDSearchEngine.search(parsed.coreKeyword)
+        results = (await runMocTaskOnce(dispatchContext, 'search', 'search', parsed.coreKeyword, () => VDSearchEngine.search(parsed.coreKeyword)))
             .filter(r => Number.isFinite(r.score) && r.score >= 500)
             .map(r => DataHub.getMetadata(r.id)?.data)
             .filter(Boolean);
@@ -713,6 +780,16 @@ async function internalHandle(rawQuery, options = {}) {
 // =====================================================================
 const requestVersions = new WeakMap();
 const requestControllers = new WeakMap();
+const systemModules = new Map();
+let systemFootprintCache = null;
+
+function isSuccessfulModuleOutcome(value) {
+    if (value === false) return false;
+    if (value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'ok')) {
+        return value.ok === true;
+    }
+    return true;
+}
 const workspaceAdapters = {
     switchView: null,
     navigateToRecord: null,
@@ -722,8 +799,195 @@ let localModelRuntime = null;
 
 
 export const MocAI = {
-    // ---- Phiên bản ----
+    // Mộc là đầu mối duy nhất điều phối trí tuệ và vòng đời các module Ngọc Thanh.
     version: MOC_VERSION,
+    role: 'Mộc — trí tuệ điều phối thống nhất của Ngọc Thanh',
+
+    registerSystemModule(id, instance, descriptor = {}) {
+        const moduleId = typeof id === 'string' ? id.trim() : '';
+        if (!/^[a-z0-9][a-z0-9-]*$/.test(moduleId) || !instance) {
+            return { ok: false, error: 'Mã module hoặc instance không hợp lệ.' };
+        }
+        const phases = Array.isArray(descriptor.phases)
+            ? [...new Set(descriptor.phases.filter(value => typeof value === 'string' && value.trim()))]
+            : [];
+        const dependencies = Array.isArray(descriptor.dependencies)
+            ? [...new Set(descriptor.dependencies.filter(value => typeof value === 'string' && value.trim()))]
+            : [];
+        const previous = systemModules.get(moduleId);
+        if (previous && previous.status === 'ready' && previous.instance !== instance) {
+            return { ok: false, id: moduleId, error: 'Module đã sẵn sàng; không thể thay instance trong runtime.' };
+        }
+        const record = {
+            id: moduleId,
+            path: typeof descriptor.path === 'string' ? descriptor.path : '',
+            layer: typeof descriptor.layer === 'string' ? descriptor.layer : 'support',
+            dependencies,
+            phases,
+            instance,
+            initialize: typeof descriptor.initialize === 'function' ? descriptor.initialize : null,
+            healthCheck: typeof descriptor.healthCheck === 'function' ? descriptor.healthCheck : null,
+            status: 'registered',
+            lastError: null
+        };
+        systemModules.set(moduleId, record);
+        return { ok: true, id: moduleId, path: record.path, status: record.status };
+    },
+
+    async coordinateSystem(phase, context = {}) {
+        const phaseId = typeof phase === 'string' ? phase.trim() : '';
+        if (!phaseId) {
+            return { ok: false, phase: '', total: 0, ready: 0, modules: [], error: 'Thiếu phase điều phối.' };
+        }
+        const pending = new Map([...systemModules.values()]
+            .filter(record => record.phases.includes(phaseId))
+            .map(record => [record.id, record]));
+        const results = [];
+
+        while (pending.size > 0) {
+            let progressed = false;
+            for (const [moduleId, record] of pending) {
+                const missing = record.dependencies.filter(id => !systemModules.has(id));
+                if (missing.length) {
+                    record.status = 'blocked';
+                    record.lastError = 'Không tìm thấy dependency: ' + missing.join(', ');
+                    results.push({ id: moduleId, status: record.status, error: record.lastError });
+                    pending.delete(moduleId);
+                    progressed = true;
+                    continue;
+                }
+                const waiting = record.dependencies.some(id => {
+                    const dependency = systemModules.get(id);
+                    return dependency.phases.includes(phaseId) && pending.has(id);
+                });
+                if (waiting) continue;
+
+                const unavailable = record.dependencies.filter(id => {
+                    const dependency = systemModules.get(id);
+                    return dependency.status !== 'ready';
+                });
+                if (unavailable.length) {
+                    record.status = 'blocked';
+                    record.lastError = 'Dependency chưa sẵn sàng: ' + unavailable.join(', ');
+                    results.push({ id: moduleId, status: record.status, error: record.lastError });
+                    pending.delete(moduleId);
+                    progressed = true;
+                    continue;
+                }
+
+                try {
+                    const initialized = record.initialize
+                        ? await record.initialize(context, record.instance)
+                        : true;
+                    const healthy = record.healthCheck
+                        ? await record.healthCheck(context, record.instance)
+                        : true;
+                    if (!isSuccessfulModuleOutcome(initialized) || !isSuccessfulModuleOutcome(healthy)) {
+                        throw new Error('Module không vượt qua bước khởi tạo hoặc kiểm tra sức khỏe.');
+                    }
+                    record.status = 'ready';
+                    record.lastError = null;
+                    results.push({ id: moduleId, status: record.status });
+                } catch (error) {
+                    record.status = 'failed';
+                    record.lastError = String(error?.message || 'Lỗi module không xác định.');
+                    results.push({ id: moduleId, status: record.status, error: record.lastError });
+                }
+                pending.delete(moduleId);
+                progressed = true;
+            }
+
+            if (!progressed) {
+                const cycle = [...pending.keys()];
+                for (const [moduleId, record] of pending) {
+                    record.status = 'blocked';
+                    record.lastError = 'Phát hiện chu trình dependency: ' + cycle.join(' → ');
+                    results.push({ id: moduleId, status: record.status, error: record.lastError });
+                }
+                pending.clear();
+            }
+        }
+
+        return {
+            ok: results.every(item => item.status === 'ready'),
+            phase: phaseId,
+            total: results.length,
+            ready: results.filter(item => item.status === 'ready').length,
+            modules: results
+        };
+    },
+
+    getSystemStatus() {
+        const modules = [...systemModules.values()].map(record => ({
+            id: record.id,
+            path: record.path,
+            layer: record.layer,
+            dependencies: [...record.dependencies],
+            phases: [...record.phases],
+            status: record.status,
+            lastError: record.lastError
+        }));
+        return {
+            role: this.role,
+            totalModules: modules.length,
+            ready: modules.filter(item => item.status === 'ready').length,
+            pending: modules.filter(item => item.status === 'registered').length,
+            failed: modules.filter(item => ['failed', 'degraded', 'blocked'].includes(item.status)).length,
+            modules
+        };
+    },
+
+    async loadSystemFootprint({ refresh = false } = {}) {
+        if (systemFootprintCache?.ok && !refresh) return systemFootprintCache;
+        if (typeof fetch !== 'function') {
+            return { ok: false, error: 'Môi trường hiện tại không hỗ trợ fetch.' };
+        }
+        try {
+            const url = new URL('../../docs/repository-file-map.json', import.meta.url);
+            const response = await fetch(url, { cache: 'no-cache' });
+            if (!response.ok) throw new Error('Không tải được bản đồ hệ thống: HTTP ' + response.status);
+            const map = await response.json();
+            if (!map || map.schemaVersion !== 2 || !Array.isArray(map.files)) {
+                throw new Error('Bản đồ repository không đúng schema Mộc.');
+            }
+            const files = map.files.filter(file => file && typeof file.path === 'string');
+            const marked = files.filter(file => file.mocFootprint?.owner === 'moc');
+            if (files.length === 0 || marked.length !== files.length) {
+                throw new Error('Bản đồ chưa ghi nhận dấu chân Mộc cho toàn bộ tệp.');
+            }
+            systemFootprintCache = {
+                ok: true,
+                schemaVersion: map.schemaVersion,
+                mapVersion: map.mapVersion || null,
+                totalFiles: files.length,
+                totalEdges: Number(map.summary?.referenceEdgeCount) || 0,
+                map
+            };
+            return systemFootprintCache;
+        } catch (error) {
+            return { ok: false, error: error?.message || 'Không đọc được bản đồ hệ thống.' };
+        }
+    },
+
+    getFileFootprint(path) {
+        if (typeof path !== 'string' || !systemFootprintCache?.ok) return null;
+        const normalized = path.trim().replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
+        if (!normalized) return null;
+        const key = './' + normalized;
+        const file = systemFootprintCache.map.files.find(item => item.path === key || item.path === normalized);
+        return file ? { ...file, mocFootprint: { ...(file.mocFootprint || {}) } } : null;
+    },
+
+    getSystemFootprintSummary() {
+        if (!systemFootprintCache?.ok) return { ok: false, loaded: false, totalFiles: 0, totalEdges: 0 };
+        return {
+            ok: true,
+            loaded: true,
+            totalFiles: systemFootprintCache.totalFiles,
+            totalEdges: systemFootprintCache.totalEdges,
+            mapVersion: systemFootprintCache.mapVersion
+        };
+    },
 
     /**
      * Kết nối các bộ phận giao diện với Mộc bằng adapter được tiêm từ entry point.
@@ -767,6 +1031,45 @@ export const MocAI = {
     prepareSearchIndex() {
         if (VDSearchEngine.getIndexStatus()) return Promise.resolve(true);
         return VDSearchEngine.buildIndexAsync();
+    },
+
+    ensureSearchReady() {
+        return this.prepareSearchIndex().then(() => ({ ok: this.isSearchReady() }));
+    },
+
+    isSearchReady() {
+        return VDSearchEngine.getIndexStatus() === true;
+    },
+
+    getRecordMetadata(id) {
+        return typeof id === 'string' && id.trim() ? DataHub.getMetadata(id) : null;
+    },
+
+    getRecordGraph(id) {
+        return typeof id === 'string' && id.trim() ? DataHub.getGraph(id) : null;
+    },
+
+    clearDataCache() {
+        return typeof DataHub.clearCache === 'function' ? DataHub.clearCache() : false;
+    },
+
+    searchRecords(query, { limit = 20, group = null } = {}) {
+        if (typeof query !== 'string' || !query.trim()) return [];
+        const safeLimit = Number.isInteger(limit) ? Math.max(1, Math.min(500, limit)) : 20;
+        return VDSearchEngine.search(query)
+            .filter(hit => !group || hit.group === group)
+            .map(hit => {
+                const metadata = DataHub.getMetadata(hit.id);
+                return {
+                    ...hit,
+                    metadata,
+                    data: metadata?.data && typeof metadata.data === 'object' && !Array.isArray(metadata.data)
+                        ? metadata.data
+                        : null
+                };
+            })
+            .filter(hit => hit.data)
+            .slice(0, safeLimit);
     },
 
     searchCatalog(query, { limit = 5 } = {}) {
@@ -997,8 +1300,9 @@ export const MocAI = {
         }
 
         const parsed = SmartInputParser.parse(text);
+        const understanding = parsed.understanding || InputUnderstanding.analyze(text);
         const needsRagProgress = RagEngine.isQuestion(text, parsed)
-            || InputUnderstanding.analyze(text).intent === 'SOURCE_VERIFICATION';
+            || understanding.intent === 'SOURCE_VERIFICATION';
         let progress = null;
 
         if (container && typeof document !== 'undefined' && needsRagProgress) {
@@ -1023,6 +1327,8 @@ export const MocAI = {
         let result;
         try {
             result = await this.dispatch(text, {
+                parsedInput: parsed,
+                understanding,
                 signal: controller?.signal,
                 isCurrent: () => !canTrackRequest || requestVersions.get(container) === requestId,
                 onProgress: state => {
