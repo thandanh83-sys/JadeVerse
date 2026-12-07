@@ -2,9 +2,9 @@
 
 ## Luồng request production
 
-ask-dao.js → MasterAI.processQuery() → SmartInputParser → MasterAI/Agent hoặc RagEngine
+ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding
 
-MasterAI là bộ điều phối của giao diện hỏi đáp. Các truy vấn tra cứu, factoid và ý định chuyên môn đã đăng ký tiếp tục đi qua MasterAI.dispatch(), AgentRegistry và 11 Agent hiện có. RAG nhận các câu hỏi tự nhiên mà bộ định tuyến hiện tại dành cho nhánh này. Mộc chỉ được khởi chạy qua luồng do MasterAI điều khiển, không tự tạo phiên hỏi đáp hoặc điều phối Agent riêng.
+Mộc là bộ điều phối production duy nhất. MasterAI và AIDispatcher chỉ là bí danh tương thích trỏ tới cùng một object; chúng không có logic điều phối riêng. Mọi yêu cầu từ UI và API đi qua cùng một tuyến: hiểu đầu vào, giải quyết ngữ cảnh MemoryEngine, gọi capability chuyên trách hoặc pipeline phân tích, sau đó mới gọi Native RAG khi phù hợp. RAG truy xuất qua DataHub và chỉ chấp nhận kết quả được NativeMocCore kiểm chứng ID nguồn. Không còn bộ định tuyến ba tầng/cache độc lập trong Hybrid.
 
 ## Native Mộc Core
 
