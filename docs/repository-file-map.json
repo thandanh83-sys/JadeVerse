@@ -23,7 +23,7 @@
   "summary": {
     "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 731,
+    "referenceEdgeCount": 732,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -2977,8 +2977,8 @@
       "path": "./tests/master-agent-dispatch.test.mjs",
       "category": "tests",
       "format": "mjs",
-      "bytes": 15721,
-      "sha256": "7c307c597747b683b5a9ebfe8ac848093e4fc082fdc2fa99410164cd5d393bd8"
+      "bytes": 15127,
+      "sha256": "90fcc113d0b8787d2c368b24731f814b2a69a32250915c55e34fd29992d5f690"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
@@ -7315,6 +7315,12 @@
       "to": "file:./js/ai/agents/index.js",
       "relation": "module-import",
       "specifier": "../js/ai/agents/index.js"
+    },
+    {
+      "from": "file:./tests/master-agent-dispatch.test.mjs",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/capabilities/index.js"
     },
     {
       "from": "file:./tests/master-agent-dispatch.test.mjs",
