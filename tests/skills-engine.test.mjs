@@ -70,6 +70,8 @@ test("coordination builds bounded DAG layers and rejects cycles", () => {
 
 test("calculator evaluates bounded arithmetic without eval and rejects invalid expressions", () => {
     assert.equal(calculateExpression("sqrt(81) + 2^3").value,17);
+    assert.equal(calculateExpression("-2^2").value,-4);
+    assert.equal(calculateExpression("2^-2").value,0.25);
     assert.throws(()=>calculateExpression("1 / 0"),/zero/);
     assert.throws(()=>calculateExpression("process.exit()"),/unsupported token/);
 });
@@ -78,4 +80,15 @@ test("literary insight validator checks exact quotes and rejects unsupported gen
     assert.equal(validateLiteraryInsight({quote:"Mặt trời xuống biển",originalText:"Mặt trời xuống biển"}).valid,true);
     assert.equal(validateLiteraryInsight({quote:"Câu không có",originalText:"Văn bản gốc"}).valid,false);
     assert.equal(validateLiteraryInsight({content:"Tác phẩm rất tuyệt vời"}).valid,false);
+});
+
+test("evidence QA uses whole tokens and ignores generic Vietnamese stopwords", () => {
+    assert.equal(
+        answerFromEvidence({question:"đây là",evidence:[{id:"a",text:"Đây là một câu văn học."}]}).status,
+        "unknown"
+    );
+    assert.equal(
+        answerFromEvidence({question:"ai",evidence:[{id:"a",text:"Hai câu thơ được ghi trong văn bản."}]}).status,
+        "unknown"
+    );
 });
