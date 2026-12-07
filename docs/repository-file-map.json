@@ -2769,8 +2769,8 @@
       "path": "./js/network/data-hub.js",
       "category": "application-code",
       "format": "js",
-      "bytes": 23081,
-      "sha256": "f6bddf3f4c7dfccd46d49cc0530133e02a488fcff53d1b6849df583a483a4c20"
+      "bytes": 23080,
+      "sha256": "b951b6219d9ec8fd040158b5be35828c043e3a799845752e2914c1274e3eba83"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -3049,8 +3049,8 @@
       "path": "./tests/navigation-ui.test.mjs",
       "category": "tests",
       "format": "mjs",
-      "bytes": 6388,
-      "sha256": "b33dadbc5243fd71884c7b9a6caabac4a93504893c47d228658bf981d24fb012"
+      "bytes": 6558,
+      "sha256": "eb12e5c468ee87458776097507643c16df2702f6fc4ab79f68a99bb7698ffec8"
     },
     {
       "id": "file:./tests/offline-lifecycle.test.mjs",
