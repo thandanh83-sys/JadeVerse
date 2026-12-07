@@ -4173,3 +4173,15 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Cập nhật workflow, capability catalog, README, architecture docs, map builder, đường dẫn checkpoint mặc định và cách nạp module Python trong test. Giữ nguyên tên file theo quy ước từng ngôn ngữ: JS kebab-case, Python snake_case, dữ liệu theo tên thực thể/ID.
 - Không đổi public API, ID bản ghi hoặc schema dữ liệu; không đổi tên các tệp định danh bắt buộc của GitHub Pages; không sửa nội dung dữ liệu tác giả/tác phẩm.
 - CI kiểm tra sau commit này là điều kiện xác nhận cuối cho batch; chưa ghi nhận kết quả trước khi workflow thực sự hoàn tất.
+
+
+### Kết quả kiểm tra sau di chuyển/đổi tên (2026-12-07)
+- Commit cấu trúc: `a3cabcc94761f541d57a52be9d4429ead39e2c54`; sửa liên kết tài liệu production: `f6e28eb7174d2c6f209f8cb7e04358c3c41cea88`; commit auto-generated manifest/map hiện tại: `55c4dc871f5ad696d054113f14420b2eaa980095`.
+- Git recursive tree sau thay đổi: 383 file, 28 thư mục, `truncated=false`; không còn thư mục gốc `runtime/`. OM-0 nằm trong `experiments/om0/`, bài test OM-0 nằm trong `tests/om0/`.
+- Repository map được sinh lại tại `docs/repository-file-map.json`: **383 file, 28 thư mục, 358 tham chiếu tĩnh, 0 unresolved**.
+- Native Runtime run `47849962182` trên commit cấu trúc: success; 101 JS/MJS file được syntax-check, 295 relative imports được kiểm tra, **204/204 JavaScript test pass**, 14 Python path-safety/teacher-data tests pass, compileall, CLI và capability catalog đều pass.
+- Browser E2E run `47849962359` trên commit cấu trúc: success. Deploy run `47849962201`: success.
+- Lần CI đầu phát hiện hai vấn đề được xử lý riêng: (1) link web README bị thay nhầm từ `js/runtime/README.md` thành `js/experiments/om0/README.md`; đã khôi phục link production bằng commit `f6e28eb...`; (2) bản đồ sinh chưa kịp cập nhật trong snapshot Validate Data chạy song song, sau đó Auto Update Manifests run `47850350503` thành công, sinh/cập nhật manifest và map, đẩy commit `55c4dc8...`.
+- Validate Data run `47850409388` trên commit map mới: success, bao gồm data integrity, data system map `--check` và repository map `--check --strict`. Deploy workflow_run `47850409357` trên cùng commit: success.
+- Không sửa ID/schema của dữ liệu tác giả/tác phẩm. Các tên file theo loại ngôn ngữ được giữ nguyên quy ước; chỉ đổi những đường dẫn có lý do cấu trúc hoặc tên tài liệu chưa đồng nhất.
+- Batch chuẩn hóa cấu trúc/tên file đạt các kiểm tra CI nêu trên. Đây không phải xác nhận hoàn tất toàn bộ Đợt 2 hay nghiệm thu dự án; Đợt 3 chưa bắt đầu.
