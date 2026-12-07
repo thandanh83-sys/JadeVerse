@@ -9,7 +9,7 @@
 import { getDictionaryIndex } from '../core.js';
 import { DictionaryDB } from '../../network/dictionary-db.js';
 import { normalizeRouteText } from '../../utils.js';
-import { adaptAgentQuery, formatVietnameseList } from './agent-semantics.js';
+import { adaptCapabilityQuery, formatVietnameseList } from './semantics.js';
 
 function cleanPoeticsKeyword(text) {
     const cleaned = String(text || '')
@@ -37,7 +37,7 @@ export const PoeticsAgent = {
             };
         }
 
-        const adapted = adaptAgentQuery(keyword, context);
+        const adapted = adaptCapabilityQuery(keyword, context);
         const rawNorm = normalizeRouteText(adapted.adaptedText || keyword);
         if (!rawNorm) {
             return {
@@ -201,7 +201,7 @@ export const PoeticsAgent = {
             return { answer: 'Vui lòng nhập từ khóa cần tìm.', source: 'dictionary', meta: [] };
         }
 
-        const adapted = adaptAgentQuery(query);
+        const adapted = adaptCapabilityQuery(query);
         const q = normalizeRouteText(cleanPoeticsKeyword(adapted.adaptedText) || adapted.adaptedText);
         if (!q) {
             return { answer: 'Vui lòng nhập từ khóa có chữ hoặc số để tra cứu.', source: 'dictionary', meta: [] };
