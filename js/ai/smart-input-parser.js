@@ -33,6 +33,13 @@ const REGISTERED_INTENT_PRIORITY = Object.freeze([
   'get-character-info'
 ]);
 
+function hasNormalizedPhrase(text, phrase) {
+  const normalizedText = normalizeRouteText(text);
+  const normalizedPhrase = normalizeRouteText(phrase);
+  if (!normalizedText || !normalizedPhrase) return false;
+  const escaped = normalizedPhrase.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\const SEMANTIC_DICTIONARY = {');
+  return new RegExp('(?:^|\\\\s)' + escaped + '(?=\\\\s|$)').test(normalizedText);
+}
 const SEMANTIC_DICTIONARY = {
   // 1. Từ điển cảm xúc (Mood)
   moods: {
@@ -110,7 +117,7 @@ export const SmartInputParser = {
       if (Array.isArray(keywords) && keywords.some(keyword =>
         typeof keyword === 'string'
         && keyword.trim()
-        && normText.includes(normalizeRouteText(keyword))
+        && hasNormalizedPhrase(normText, keyword)
       )) {
         detectedIntent = intent;
         break;
@@ -132,7 +139,7 @@ export const SmartInputParser = {
     // Các intent nền dùng từ điển ngữ nghĩa riêng của SmartInputParser.
     if (detectedIntent === 'search') {
       for (const [intent, keywords] of Object.entries(SEMANTIC_DICTIONARY.intents)) {
-        if (keywords.some(keyword => normText.includes(normalizeRouteText(keyword)))) {
+        if (keywords.some(keyword => hasNormalizedPhrase(normText, keyword))) {
           detectedIntent = intent;
           break;
         }
@@ -147,7 +154,7 @@ export const SmartInputParser = {
     // -----------------------------------------------------------------
     let detectedMood = null;
     for (const [moodKey, synonyms] of Object.entries(SEMANTIC_DICTIONARY.moods)) {
-      if (synonyms.some(syn => normText.includes(syn))) {
+      if (synonyms.some(syn => hasNormalizedPhrase(normText, syn))) {
         detectedMood = moodKey;
         break;
       }

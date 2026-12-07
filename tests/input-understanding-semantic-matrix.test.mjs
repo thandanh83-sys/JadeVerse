@@ -156,3 +156,8 @@ test('SmartInputParser phải giữ nguyên kết quả phân tích đầu vào 
     assert.equal(parsed.understanding.route, 'Dialogue');
     assert.equal(parsed.understanding.raw, 'Xin chào Mộc!');
 });
+
+test('SmartInputParser uses phrase boundaries for mood signals', () => {
+    assert.equal(SmartInputParser.parse('Tôi buồn trong chiều mưa').mood, 'buon');
+    assert.equal(SmartInputParser.parse('Buông tay trong chiều mưa').mood, null);
+});
