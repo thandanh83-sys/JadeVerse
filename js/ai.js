@@ -72,20 +72,20 @@ export { AgentRegistry, AgentMap } from './ai/agents/index.js';
 // =====================================================================
 
 // ---- Nhóm Văn học & Tri thức ----
-export { LiteratureAgent }  from './ai/agents/literature.js';
-export { PoeticsAgent }     from './ai/agents/poetics.js';
-export { KnowledgeAgent }   from './ai/agents/knowledge.js';
-export { HistoryAgent }     from './ai/agents/history.js';
+export { LiteratureAgent }  from './ai/capabilities/literature.js';
+export { PoeticsAgent }     from './ai/capabilities/poetics.js';
+export { KnowledgeAgent }   from './ai/capabilities/knowledge.js';
+export { HistoryAgent }     from './ai/capabilities/history.js';
 
 // ---- Nhóm Phân tích & Cảm thụ ----
-export { AnalysisAgent, analyzeWork } from './ai/agents/analysis.js';
-export { KhucTanThuongAgent } from './ai/agents/khuc-tan-thuong.js';  // [NEW] Thay PraiserAgent
-export { GoiMoAgent }         from './ai/agents/goi-mo.js';           // [NEW] Thay CriticAgent
+export { AnalysisAgent, analyzeWork } from './ai/capabilities/analysis.js';
+export { KhucTanThuongAgent } from './ai/capabilities/khuc-tan-thuong.js';  // [NEW] Thay PraiserAgent
+export { GoiMoAgent }         from './ai/capabilities/goi-mo.js';           // [NEW] Thay CriticAgent
 
 // ---- Nhóm Thực thể & So sánh ----
-export { CharacterAgent }   from './ai/agents/character.js';
-export { ComparisonAgent }  from './ai/agents/comparison.js';
-export { TranslationAgent } from './ai/agents/translation.js';
+export { CharacterAgent }   from './ai/capabilities/character.js';
+export { ComparisonAgent }  from './ai/capabilities/comparison.js';
+export { TranslationAgent } from './ai/capabilities/translation.js';
 
 // ---- Nhóm Vận khí ----
 export {
@@ -93,7 +93,7 @@ export {
     calculateFortune,
     getFortuneInfo,
     synthesizeDynamicFortune
-} from './ai/agents/fortune.js';
+} from './ai/capabilities/fortune.js';
 
 // =====================================================================
 // 5. HẠ TẦNG DÙNG CHUNG (CORE & UTILS)
@@ -154,7 +154,7 @@ export const AI_PHILOSOPHY = Object.freeze({
 // =====================================================================
 /**
  * Ghi chú bảo trì:
- * - Agent được đăng ký tập trung tại ./ai/agents/index.js.
+ * - Agent được đăng ký tập trung tại ./ai/capabilities/index.js.
  * - MasterAI.parseIntent() là đường định tuyến sản xuất; InputAI được giữ
  *   cho tương thích và chẩn đoán.
  * - Khi sửa mã được precache, đồng bộ CACHE_VERSION trong sw.js với URL

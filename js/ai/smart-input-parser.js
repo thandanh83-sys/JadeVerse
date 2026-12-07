@@ -17,9 +17,9 @@
 
 // [FIX] Đảm bảo import đúng đường dẫn lùi 1 cấp ra js/utils.js
 import { normalizeRouteText } from '../utils.js';
-import { AgentRegistry, DynamicIntentPatterns } from './agents/index.js';
+import { MocCapabilityRegistry, MocCapabilityIntentPatterns } from './capabilities/index.js';
 import { InputUnderstanding } from './input-understanding.js';
-import { detectAnalysisFocus } from './agents/agent-semantics.js';
+import { detectAnalysisFocus } from './capabilities/agent-semantics.js';
 
 // =====================================================================
 // I. TỪ ĐIỂN NGỮ NGHĨA (SEMANTIC DICTIONARY)
@@ -111,7 +111,7 @@ export const SmartInputParser = {
     // Ưu tiên các capability chuyên trách đã được AgentRegistry công bố.
     // Chỉ kích hoạt các nhóm MasterAI đã có adapter trực tiếp.
     for (const intent of REGISTERED_INTENT_PRIORITY) {
-      const keywords = DynamicIntentPatterns[intent];
+      const keywords = MocCapabilityIntentPatterns[intent];
       if (Array.isArray(keywords) && keywords.some(keyword =>
         typeof keyword === 'string'
         && keyword.trim()
@@ -126,7 +126,7 @@ export const SmartInputParser = {
     // specialDetector xác nhận X xuất hiện trong một bản ghi tác phẩm.
     if (detectedIntent === 'search') {
       try {
-        const detector = AgentRegistry.getAgentInfo('character')?.specialDetector;
+        const detector = MocCapabilityRegistry.getCapabilityInfo('character')?.specialDetector;
         const specialIntent = typeof detector === 'function' ? detector(normText) : null;
         if (specialIntent === 'get-character-info') detectedIntent = specialIntent;
       } catch (error) {
