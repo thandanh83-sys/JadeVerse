@@ -181,17 +181,25 @@ export async function auditWorks() {
     logGroup('[BÁC SĨ] KHÁM DỮ LIỆU TÁC PHẨM...');
     const issues = [];
 
-    for (const item of APP_DATA.WORKS_DATA) {
-        if (!item.id) continue;
+    const records = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+    for (const item of records) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)
+            || typeof item.id !== 'string' || !item.id.trim()) {
+            issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
+            continue;
+        }
         const relPath = `data/tac-pham/${encodeURIComponent(item.id)}.json`;
         const { data, error } = await fetchJson(relPath);
 
         if (error) {
             issues.push({ id: item.id, title: item.title, error });
+        } else if (!data || typeof data !== 'object' || Array.isArray(data)) {
+            issues.push({ id: item.id, title: item.title, error: 'JSON chi tiết không phải object hợp lệ' });
         } else {
-            const cleanText = (data.content || '').replace(/<[^>]*>/g, '').trim();
+            const rawContent = typeof data.content === 'string' ? data.content : '';
+            const cleanText = rawContent.replace(/<[^>]*>/g, '').trim();
             if (cleanText.length < 50) {
-                issues.push({ id: item.id, title: item.title, error: 'Rỗng hoặc thiếu content' });
+                issues.push({ id: item.id, title: item.title, error: 'Rỗng hoặc thiếu content dạng văn bản' });
             }
         }
     }
@@ -201,7 +209,7 @@ export async function auditWorks() {
         console.table(issues);
         logAdvice('Chạy tool auto_fill_content.py để bổ sung file rỗng.');
     } else {
-        logSuccessShort(`Tất cả ${APP_DATA.WORKS_DATA.length} Tác phẩm đều hoàn hảo.`);
+        logSuccessShort(`Tất cả ${records.length} Tác phẩm đều hoàn hảo.`);
     }
     console.groupEnd();
     return { issues };
@@ -212,17 +220,25 @@ export async function auditAuthors() {
     logGroup('[BÁC SĨ] KHÁM DỮ LIỆU TÁC GIẢ...');
     const issues = [];
 
-    for (const item of APP_DATA.AUTHOR_DATA) {
-        if (!item.id) continue;
+    const records = Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [];
+    for (const item of records) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)
+            || typeof item.id !== 'string' || !item.id.trim()) {
+            issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
+            continue;
+        }
         const relPath = `data/tac-gia/${encodeURIComponent(item.id)}.json`;
         const { data, error } = await fetchJson(relPath);
 
         if (error) {
             issues.push({ id: item.id, title: item.title, error });
+        } else if (!data || typeof data !== 'object' || Array.isArray(data)) {
+            issues.push({ id: item.id, title: item.title, error: 'JSON chi tiết không phải object hợp lệ' });
         } else {
-            const cleanText = (data.content || '').replace(/<[^>]*>/g, '').trim();
+            const rawContent = typeof data.content === 'string' ? data.content : '';
+            const cleanText = rawContent.replace(/<[^>]*>/g, '').trim();
             if (cleanText.length < 50) {
-                issues.push({ id: item.id, title: item.title, error: 'Rỗng hoặc thiếu content' });
+                issues.push({ id: item.id, title: item.title, error: 'Rỗng hoặc thiếu content dạng văn bản' });
             }
         }
     }
@@ -232,7 +248,7 @@ export async function auditAuthors() {
         console.table(issues);
         logAdvice('Chạy tool split_authors.py để bổ sung file.');
     } else {
-        logSuccessShort(`Tất cả ${APP_DATA.AUTHOR_DATA.length} Tác giả đều hoàn hảo.`);
+        logSuccessShort(`Tất cả ${records.length} Tác giả đều hoàn hảo.`);
     }
     console.groupEnd();
     return { issues };
@@ -440,13 +456,15 @@ export async function runFullDiagnosis() {
 // ==========================================================
 // PHẦN 4: XUẤT RA WINDOW
 // ==========================================================
-window.audit = runFullDiagnosis;
-window.auditStaticFiles = auditStaticFiles;
-window.auditNetwork = auditNetwork;
-window.auditWorks = auditWorks;
-window.auditAuthors = auditAuthors;
-window.auditDictionaryDB = auditDictionaryDB;
-window.auditAIPipeline = auditAIPipeline;
+if (typeof window !== 'undefined') {
+    window.audit = runFullDiagnosis;
+    window.auditStaticFiles = auditStaticFiles;
+    window.auditNetwork = auditNetwork;
+    window.auditWorks = auditWorks;
+    window.auditAuthors = auditAuthors;
+    window.auditDictionaryDB = auditDictionaryDB;
+    window.auditAIPipeline = auditAIPipeline;
+}
 
 export default {
     runFullDiagnosis,
