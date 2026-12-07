@@ -21,11 +21,15 @@ import {
     changePage, findSymbols,
     showToast, renderContemplativeQuestions, renderCopyButton, renderSkeleton
 } from './render.js';
-import { triggerAsyncSearchIndex } from './search.js';
 import { downloadAllOffline, clearOfflineData, cancelDownload, checkStorageSize } from './offline.js';
 import { MocAI } from './ai.js';
+MocAI.connectWorkspace({
+    switchView,
+    navigateToRecord: gotoEncyclopediaById,
+    setCancelNavigationSearch: setCancelSearch
+});
 import { runFullDiagnosis } from './audit.js';
-import { bootstrapNetwork, DataHub } from './network/index.js';
+import { bootstrapNetwork } from './network/index.js';
 import { handleSmartSearch, resetSearchState, cancelSmartSearch } from './ask-dao.js';
 
 // =====================================================================
@@ -444,7 +448,7 @@ async function loadAllData() {
                     await bootstrapNetwork();
                     renderEncyclopedia();
                     refreshNetworkStatus();
-                    triggerAsyncSearchIndex();
+                    await MocAI.prepareSearchIndex();
 
                     if (isContemplativeReady()) {
                         const dimCount = Object.keys(APP_DATA.CONTEMPLATIVE_PROMPTS).filter(k => !k.startsWith('_')).length;
@@ -534,7 +538,7 @@ async function randomPoem() {
 
     let fullContent = typeof randomWork.content === 'string' ? randomWork.content : '';
     try {
-        const detail = await DataHub.getDetail(randomWork.id);
+        const detail = await MocAI.getRecordDetail(randomWork.id);
         if (typeof detail?.content === 'string' && detail.content.trim()) {
             fullContent = detail.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
         }
@@ -634,7 +638,7 @@ async function randomPoem() {
         gotoBtn.onclick = () => {
             overlay.classList.remove('show');
             setTimeout(() => { overlay.style.display = 'none'; }, 300);
-            gotoEncyclopediaById({
+            MocAI.navigateToRecord({
                 id: randomWork.id,
                 group: 'tinh-hoa',
                 title: randomWork.title,
@@ -681,9 +685,9 @@ function refreshNetworkStatus() {
 // =====================================================================
 window.executePipeline = executePipeline;
 window.randomPoem = randomPoem;
-window.switchView = switchView;
+window.switchView = viewId => MocAI.switchView(viewId);
 window.toggleMobileMenu = toggleMobileMenu;
-window.gotoEncyclopediaById = gotoEncyclopediaById;
+window.gotoEncyclopediaById = target => MocAI.navigateToRecord(target);
 window.filterMainCategory = filterMainCategory;
 window.filterSubGenre = filterSubGenre;
 window.filterEncyclopediaGroup = filterEncyclopediaGroup;
@@ -953,7 +957,7 @@ const initializeApplication = async () => {
         // Deep links must cancel both the active Mộc request and any queued
         // debounced catalogue render before the router selects its target.
         if (inputId === 'encyclopedia-search') {
-            setCancelSearch(() => {
+            MocAI.setNavigationSearchCanceller(() => {
                 renderInputState.cancel();
                 cancelSmartSearch(config);
             });
@@ -987,7 +991,7 @@ const initializeApplication = async () => {
     const urlParams = new URLSearchParams(window.location.search);
     const initialTab = urlParams.get('tab');
     if (initialTab && ['heritage', 'encyclopedia', 'analyze'].includes(initialTab)) {
-        setTimeout(() => switchView(initialTab), 500);
+        setTimeout(() => MocAI.switchView(initialTab), 500);
         history.replaceState(null, '', window.location.pathname);
     }
 
@@ -1008,7 +1012,7 @@ const initializeApplication = async () => {
             if (routeControl.dataset.routeHref) route.href = routeControl.dataset.routeHref;
             if (routeControl.dataset.routeKey) route.key = routeControl.dataset.routeKey;
             if (routeControl.dataset.routeValue) route.value = routeControl.dataset.routeValue;
-            gotoEncyclopediaById(route);
+            MocAI.navigateToRecord(route);
             return;
         }
 

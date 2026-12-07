@@ -713,10 +713,143 @@ async function internalHandle(rawQuery, options = {}) {
 // =====================================================================
 const requestVersions = new WeakMap();
 const requestControllers = new WeakMap();
+const workspaceAdapters = {
+    switchView: null,
+    navigateToRecord: null,
+    setCancelNavigationSearch: null
+};
+let localModelRuntime = null;
+
 
 export const MocAI = {
     // ---- Phiên bản ----
     version: MOC_VERSION,
+
+    /**
+     * Kết nối các bộ phận giao diện với Mộc bằng adapter được tiêm từ entry point.
+     * Mộc không import ngược Router để tránh vòng phụ thuộc.
+     */
+    connectWorkspace(adapters = {}) {
+        workspaceAdapters.switchView = typeof adapters.switchView === 'function' ? adapters.switchView : null;
+        workspaceAdapters.navigateToRecord = typeof adapters.navigateToRecord === 'function'
+            ? adapters.navigateToRecord : null;
+        workspaceAdapters.setCancelNavigationSearch = typeof adapters.setCancelNavigationSearch === 'function'
+            ? adapters.setCancelNavigationSearch : null;
+        return {
+            ok: true,
+            connected: {
+                router: Boolean(workspaceAdapters.switchView),
+                recordNavigation: Boolean(workspaceAdapters.navigateToRecord),
+                navigationCancellation: Boolean(workspaceAdapters.setCancelNavigationSearch)
+            }
+        };
+    },
+
+    switchView(viewId) {
+        if (!workspaceAdapters.switchView) return false;
+        return workspaceAdapters.switchView(viewId);
+    },
+
+    navigateToRecord(target) {
+        if (!workspaceAdapters.navigateToRecord) {
+            return { ok: false, reason: 'workspace-router-not-connected' };
+        }
+        return workspaceAdapters.navigateToRecord(target);
+    },
+
+    setNavigationSearchCanceller(callback) {
+        if (!workspaceAdapters.setCancelNavigationSearch) return false;
+        if (typeof callback !== 'function') return false;
+        workspaceAdapters.setCancelNavigationSearch(callback);
+        return true;
+    },
+
+    prepareSearchIndex() {
+        if (VDSearchEngine.getIndexStatus()) return Promise.resolve(true);
+        return VDSearchEngine.buildIndexAsync();
+    },
+
+    searchCatalog(query, { limit = 5 } = {}) {
+        if (typeof query !== 'string' || !query.trim()) return [];
+        if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+            throw new RangeError('limit must be an integer between 1 and 50');
+        }
+        return VDSearchEngine.search(query).slice(0, limit).map(hit => {
+            const metadata = DataHub.getMetadata(hit.id);
+            return {
+                ...hit,
+                title: metadata?.data?.title || metadata?.data?.name || '',
+                record: metadata?.data || null
+            };
+        });
+    },
+
+    getRecordDetail(id, options = {}) {
+        if (typeof id !== 'string' || !id.trim()) return Promise.resolve(null);
+        return DataHub.getDetail(id, options);
+    },
+
+    /**
+     * Mộc là chủ thể duy nhất được phép gọi adapter mô hình cục bộ của Ngọc Thanh.
+     * Không tự tải model, không chấp nhận URL/API từ xa và mặc định không có model.
+     */
+    attachLocalModelRuntime(adapter) {
+        if (adapter === null || adapter === undefined) {
+            localModelRuntime = null;
+            return { ok: true, connected: false };
+        }
+        if (!adapter || typeof adapter !== 'object' || Array.isArray(adapter)
+            || adapter.kind !== 'local'
+            || adapter.product !== 'ngoc-thanh'
+            || typeof adapter.modelId !== 'string' || !adapter.modelId.trim()
+            || typeof adapter.infer !== 'function') {
+            return {
+                ok: false,
+                connected: false,
+                reason: 'invalid-local-ngoc-thanh-model-adapter'
+            };
+        }
+        localModelRuntime = adapter;
+        return { ok: true, connected: true, modelId: adapter.modelId };
+    },
+
+    getModelRuntimeStatus() {
+        return localModelRuntime
+            ? { connected: true, kind: 'local', product: 'ngoc-thanh', modelId: localModelRuntime.modelId }
+            : { connected: false, kind: 'local', product: 'ngoc-thanh', modelId: null };
+    },
+
+    async invokeLocalModel(task, input, options = {}) {
+        if (!localModelRuntime) {
+            return { status: 'unavailable', reason: 'no-local-ngoc-thanh-model-connected' };
+        }
+        if (typeof task !== 'string' || !task.trim()) {
+            return { status: 'invalid-request', reason: 'task-required' };
+        }
+        if (options?.signal?.aborted) {
+            return { status: 'cancelled', reason: 'request-aborted' };
+        }
+        try {
+            const result = await localModelRuntime.infer({
+                task: task.trim(),
+                input,
+                signal: options.signal
+            });
+            if (!result || typeof result !== 'object' || Array.isArray(result)) {
+                return { status: 'invalid-output', modelId: localModelRuntime.modelId };
+            }
+            return { status: 'ok', modelId: localModelRuntime.modelId, result };
+        } catch (error) {
+            if (options?.signal?.aborted || error?.name === 'AbortError') {
+                return { status: 'cancelled', modelId: localModelRuntime.modelId };
+            }
+            return {
+                status: 'error',
+                modelId: localModelRuntime.modelId,
+                reason: String(error?.message || 'local-model-inference-failed')
+            };
+        }
+    },
 
     /**
      * Phân tích input — trả về kết quả từ SmartInputParser.
