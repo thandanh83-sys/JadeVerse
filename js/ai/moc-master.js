@@ -59,7 +59,7 @@ import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/agent-semantics.js';
-import { validateAgentSkillRegistry } from './skills-engine.js';
+import { validateCapabilitySkillRegistry } from './skills-engine.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
 import { APP_DATA } from '../config.js';
@@ -1437,7 +1437,7 @@ export const MocAI = {
         return {
             ok: errors.length === 0,
             version: MASTER_VERSION,
-            totalAgents: Array.isArray(keys) ? keys.length : 0,
+            
             skillRegistry,
             capabilityRegistry,
             totalCapabilities: capabilityRegistry?.totalCapabilities || 0,
