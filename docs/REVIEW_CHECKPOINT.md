@@ -4000,3 +4000,36 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Kiểm thử chạy trong Chromium headless với localStorage/IndexedDB của browser context CI; chưa phải kiểm thử trên thiết bị người dùng thật hoặc ma trận đa trình duyệt.
 - Batch 4 hoàn tất trong phạm vi luồng xóa Memory qua UI; Đợt 2 chưa nghiệm thu toàn đợt.
 
+
+
+## Đợt 2 — Batch 5: kiểm thử xác nhận xóa dữ liệu offline (2026-12-07)
+
+### Phạm vi
+- Bổ sung Chromium E2E cho nhánh người dùng xác nhận xóa dữ liệu offline, không chỉ nhánh chọn Hủy.
+- Tạo fixture cache `vandao-core-v1.3.1` và version marker trong browser context CI.
+- Thao tác qua giao diện Cài đặt → Xóa Dữ Liệu Offline → Đồng ý.
+- Xác nhận:
+  - Hộp thoại thông báo thành công xuất hiện.
+  - Cache dữ liệu tải về `vandao-core-v1.3.1` bị xóa.
+  - Marker `vandao_core_version` bị xóa.
+  - Cache Service Worker `vandao-static-*` vẫn tồn tại.
+- Luồng này thực thi `DictionaryDB.count()` và `DictionaryDB.clear()` trong Chromium thật; không mock IndexedDB.
+
+### Files changed
+- `tests/browser-smoke.mjs`
+
+### Commit
+- `abb088e1672b032a43a4da7e2f8482e694e8d723` — test: verify confirmed offline data clear in browser UI.
+
+### Validation trên code checkpoint `abb088e1672b032a43a4da7e2f8482e694e8d723`
+- Native Runtime run `47835777253`: **success**; JavaScript syntax/import checks, toàn bộ regression tests, Python compile, native path-safety, CLI và capability catalog đều success.
+- Validate Data run `47835777207`: **success**.
+- Deploy to GitHub Pages run `47835777277`: **success**.
+- Browser E2E run `47835777274`: **success**; ngoài các luồng Mộc/Memory/RAG và offline reload hiện có, nhánh xác nhận xóa offline đã chạy thành công trong Chromium.
+- Kết quả tổng hợp Browser E2E: Mộc 11 capabilities/11 agents, 94 works, 82 authors, 218 indexed records; trang danh mục 5 thẻ; Memory 2 lượt; RAG `moc-native-grounded` qua retrieval/reasoning/validation; Service Worker cache `v1.5.8`.
+
+### Giới hạn
+- Fixture chỉ kiểm tra một cache dữ liệu offline có kiểm soát; chưa mô phỏng quota cạn, storage bị khóa hoặc nhiều tab cùng ghi/xóa.
+- Browser E2E không thay thế kiểm thử trên Safari iOS, Firefox hoặc thiết bị vật lý.
+- Batch 5 xác nhận nhánh xóa offline trong browser; Đợt 2 chưa nghiệm thu toàn đợt.
+
