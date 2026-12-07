@@ -193,27 +193,77 @@ function createMocRequestContext(rawInput) {
     };
 }
 
+function capabilityLedgerKey(capabilityId, methodName, target) {
+    const targetKey = typeof target === 'string' && target.trim() ? target.trim() : 'global';
+    return [capabilityId, methodName, targetKey].join(':');
+}
+
 function runMocTaskOnce(dispatchContext, capabilityId, methodName, target, execute) {
     const request = dispatchContext?.requestContext;
     if (!request || !(request.capabilityLedger instanceof Map)) return Promise.resolve().then(execute);
     const targetKey = typeof target === 'string' && target.trim() ? target.trim() : 'global';
-    const key = [capabilityId, methodName, targetKey].join(':');
+    const key = capabilityLedgerKey(capabilityId, methodName, targetKey);
     const previous = request.capabilityLedger.get(key);
     if (previous) return previous.promise;
+
     const entry = { capabilityId, methodName, target: targetKey, status: 'running', calls: 1, startedAt: Date.now(), finishedAt: null };
+    const traceEntry = { stage: 'capability', ...entry };
+    const record = { entry, promise: null, value: undefined };
     const promise = Promise.resolve().then(execute).then(result => {
         entry.status = 'completed';
         entry.finishedAt = Date.now();
+        record.value = result;
+        Object.assign(traceEntry, entry);
         return result;
     }, error => {
         entry.status = 'failed';
         entry.finishedAt = Date.now();
         entry.error = String(error?.message || 'capability-execution-failed');
+        Object.assign(traceEntry, entry);
         throw error;
     });
-    request.capabilityLedger.set(key, { entry, promise });
-    request.trace.push({ stage: 'capability', ...entry });
+    record.promise = promise;
+    request.capabilityLedger.set(key, record);
+    request.trace.push(traceEntry);
     return promise;
+}
+
+/**
+ * Synchronous composite capabilities can register child calls without turning
+ * the complete analysis engine into an async API. Both sync and async calls
+ * share the same per-request ledger key and stored result.
+ */
+function runMocSyncTaskOnce(dispatchContext, capabilityId, methodName, target, execute) {
+    const request = dispatchContext?.requestContext;
+    if (!request || !(request.capabilityLedger instanceof Map)) return execute();
+    const targetKey = typeof target === 'string' && target.trim() ? target.trim() : 'global';
+    const key = capabilityLedgerKey(capabilityId, methodName, targetKey);
+    const previous = request.capabilityLedger.get(key);
+    if (previous && Object.prototype.hasOwnProperty.call(previous, 'value')) return previous.value;
+    if (previous && previous.entry?.status === 'running') {
+        throw new Error('Capability is already running in this request: ' + key);
+    }
+
+    const entry = { capabilityId, methodName, target: targetKey, status: 'running', calls: 1, startedAt: Date.now(), finishedAt: null };
+    const traceEntry = { stage: 'capability', ...entry };
+    const record = { entry, promise: null, value: undefined };
+    request.capabilityLedger.set(key, record);
+    request.trace.push(traceEntry);
+    try {
+        const value = execute();
+        entry.status = 'completed';
+        entry.finishedAt = Date.now();
+        record.value = value;
+        record.promise = Promise.resolve(value);
+        Object.assign(traceEntry, entry);
+        return value;
+    } catch (error) {
+        entry.status = 'failed';
+        entry.finishedAt = Date.now();
+        entry.error = String(error?.message || 'capability-execution-failed');
+        Object.assign(traceEntry, entry);
+        throw error;
+    }
 }
 async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     debugLog(`[PIPELINE] Khởi chạy Pipeline đa chiều cho: "${parsedInput.raw}".`);
@@ -261,11 +311,13 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     // Khúc Tán Thưởng và Lời Gợi Mở; gọi riêng hai năng lực đó ở đây sẽ
     // lặp tính toán và lặp nội dung trong cùng một báo cáo.
     const [analysis, symbols, relatedInfo] = await Promise.all([
-        runMocTaskOnce(dispatchContext, 'analysis', 'analyze', work.id || work.title, () => MocCapabilityMap['analysis'].analyze(work, {
+        runMocTaskOnce(dispatchContext, 'analysis', 'analyze', [work.id || work.title, focus, parsedInput.raw].join('|'), () => MocCapabilityMap['analysis'].analyze(work, {
             focus,
             question: parsedInput.raw,
             understanding,
-            activeEntity: work
+            activeEntity: work,
+            runCapabilityOnce: (capabilityId, methodName, target, execute) =>
+                runMocSyncTaskOnce(dispatchContext, capabilityId, methodName, target, execute)
         })).catch(err => {
             console.warn('[PIPELINE] Năng lực phân tích lỗi:', err);
             return { answer: 'Cần thêm thời gian để phân tích văn bản.' };
