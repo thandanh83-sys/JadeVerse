@@ -114,7 +114,8 @@ def references_for(path: str, content: str, known: set[str]) -> tuple[list[dict]
     edges, unresolved = [], []
     seen = set()
     for raw, relation in refs:
-        target = resolve_local(path, raw)
+        # Markdown inline-code paths in project documentation are written from repo root.
+        target = resolve_local(path, "/" + raw.lstrip("./")) if relation == "markdown-code-path" else resolve_local(path, raw)
         if target is None:
             continue
         match = next((candidate for candidate in candidates(target) if candidate in known), None)
