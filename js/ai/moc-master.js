@@ -742,6 +742,12 @@ export const MocAI = {
      * @param {HTMLElement} container
      * @returns {Promise<{ type: string }>}
      */
+    cancelPendingQuery(container) {
+        if (!container || (typeof container !== 'object' && typeof container !== 'function')) return false;
+        requestVersions.set(container, (requestVersions.get(container) || 0) + 1);
+        return true;
+    },
+
     async processQuery(inputElement, container) {
         if (!inputElement || typeof inputElement.value !== 'string') return { type: 'empty' };
         const text = inputElement.value.trim();

@@ -74,6 +74,11 @@ export async function handleSmartSearch(options) {
     }
 }
 
+export function cancelSmartSearch(options) {
+    const container = document.getElementById(options?.containerId);
+    return container ? MocAI.cancelPendingQuery(container) : false;
+}
+
 export function resetSearchState(options) {
     const { inputId, containerId, filterBarId, paginationId, fallbackRenderFn, btnId } = options;
     const input = document.getElementById(inputId);
@@ -83,6 +88,7 @@ export function resetSearchState(options) {
     if (clearBtn) clearBtn.classList.remove('show');
 
     const container = document.getElementById(containerId);
+    if (container) MocAI.cancelPendingQuery(container);
     if (container && containerId === 'heritage-grid') container.style.display = 'grid';
 
     const filterBar = document.getElementById(filterBarId);
