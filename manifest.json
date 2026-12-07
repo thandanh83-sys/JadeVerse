@@ -60,29 +60,6 @@
       "purpose": "any"
     }
   ],
-  "screenshots": [
-    {
-      "src": "assets/khung.jpg",
-      "sizes": "1080x1920",
-      "type": "image/jpeg",
-      "form_factor": "narrow",
-      "label": "Giao diện Bạch Ngọc - Trang chủ trên điện thoại"
-    },
-    {
-      "src": "assets/nen.jpg",
-      "sizes": "1080x1920",
-      "type": "image/jpeg",
-      "form_factor": "narrow",
-      "label": "Không gian đọc Văn Đạo trên điện thoại"
-    },
-    {
-      "src": "assets/khung.jpg",
-      "sizes": "1920x1080",
-      "type": "image/jpeg",
-      "form_factor": "wide",
-      "label": "Không gian đọc Văn Đạo trên máy tính"
-    }
-  ],
   "shortcuts": [
     {
       "name": "Văn Hiến (Tác phẩm)",
@@ -118,7 +95,7 @@
       "icons": [
         {
           "src": "assets/web-app-manifest-192x192.png",
-        "sizes": "192x192",
+          "sizes": "192x192",
           "type": "image/png"
         }
       ]
