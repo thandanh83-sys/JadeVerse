@@ -2,29 +2,29 @@
  * MỘC CAPABILITY REGISTRY — canonical implementation surface.
  * Specialist implementations live here; legacy Agent APIs are derived facades.
  */
-import { LiteratureAgent } from './literature.js';
-import { PoeticsAgent } from './poetics.js';
-import { AnalysisAgent } from './analysis.js';
-import { FortuneAgent } from './fortune.js';
-import { KnowledgeAgent } from './knowledge.js';
-import { HistoryAgent } from './history.js';
-import { TranslationAgent } from './translation.js';
-import { CharacterAgent } from './character.js';
-import { ComparisonAgent } from './comparison.js';
-import { KhucTanThuongAgent } from './khuc-tan-thuong.js';
-import { GoiMoAgent } from './goi-mo.js';
+import { LiteratureCapability } from './literature.js';
+import { PoeticsCapability } from './poetics.js';
+import { AnalysisCapability } from './analysis.js';
+import { FortuneCapability } from './fortune.js';
+import { KnowledgeCapability } from './knowledge.js';
+import { HistoryCapability } from './history.js';
+import { TranslationCapability } from './translation.js';
+import { CharacterCapability } from './character.js';
+import { ComparisonCapability } from './comparison.js';
+import { KhucTanThuongCapability } from './khuc-tan-thuong.js';
+import { GoiMoCapability } from './goi-mo.js';
 const moduleMap = Object.freeze({
-    'literature': LiteratureAgent,
-    'poetics': PoeticsAgent,
-    'analysis': AnalysisAgent,
-    'fortune': FortuneAgent,
-    'knowledge': KnowledgeAgent,
-    'history': HistoryAgent,
-    'translation': TranslationAgent,
-    'character': CharacterAgent,
-    'comparison': ComparisonAgent,
-    'khuc-tan-thuong': KhucTanThuongAgent,
-    'goi-mo': GoiMoAgent,
+    'literature': LiteratureCapability,
+    'poetics': PoeticsCapability,
+    'analysis': AnalysisCapability,
+    'fortune': FortuneCapability,
+    'knowledge': KnowledgeCapability,
+    'history': HistoryCapability,
+    'translation': TranslationCapability,
+    'character': CharacterCapability,
+    'comparison': ComparisonCapability,
+    'khuc-tan-thuong': KhucTanThuongCapability,
+    'goi-mo': GoiMoCapability,
 });
 const capabilityRecords = Object.create(null);
 const intentPatterns = Object.create(null);
