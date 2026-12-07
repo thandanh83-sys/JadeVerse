@@ -78,7 +78,7 @@ function debugLog(...args) {
     }
 }
 function errorLog(...args) {
-    console.error('[MASTER]', ...args);
+    console.error('[MOC]', ...args);
 }
 
 // =====================================================================
@@ -373,8 +373,8 @@ async function dispatchRegisteredAgentIntent(parsedInput, dispatchContext = {}) 
     const task = parsedInput?.intent;
     if (!MASTER_AGENT_INTENTS.has(task)) return null;
 
-    const agentKey = AgentRegistry.findAgentForTask(task);
-    const methodName = agentKey ? AgentRegistry.getMethodName(agentKey, task) : null;
+    const agentKey = MocCapabilityRegistry.findCapabilityForTask(task);
+    const methodName = agentKey ? MocCapabilityRegistry.getMethodName(agentKey, task) : null;
     const agent = agentKey ? MocCapabilityMap[agentKey] : null;
     const handler = agent && methodName ? agent[methodName] : null;
 
@@ -508,15 +508,6 @@ async function internalHandle(rawQuery, options = {}) {
             ? 'Bạn có thể nêu tên tác phẩm, đoạn thơ hoặc phần đang vướng mắc; Mộc sẽ hỗ trợ theo từng bước.'
             : 'Mộc đã ghi nhận cảm nhận của Bạn. Có thể tiếp tục từ một hình ảnh, chi tiết hoặc luận điểm cụ thể trong tác phẩm.';
         return { answer, detail: 'Đối thoại chia sẻ và hỗ trợ.', source: 'dialogue-empathy', meta: [], understanding };
-    }
-    if (understanding.intent === 'SOURCE_VERIFICATION') {
-        return {
-            answer: 'Mộc đối chiếu dữ kiện với các bản ghi và ID nguồn được cung cấp. Khi thiếu chứng cứ hoặc nguồn mâu thuẫn, hệ thống phải nêu rõ giới hạn thay vì tự kết luận.',
-            detail: 'Tuyến kiểm chứng bằng chứng.',
-            source: 'evidence-verification',
-            meta: [],
-            understanding
-        };
     }
     if (understanding.intent === 'CREATIVE_WRITING') {
         return {
@@ -766,7 +757,7 @@ export const MocAI = {
             || parsed?.understanding?.intent === 'SOURCE_VERIFICATION';
         let progress = null;
 
-        if (container && needsRagProgress) {
+        if (container && typeof document !== 'undefined' && needsRagProgress) {
             const root = document.createElement('div');
             root.className = 'ask-result ask-rag-live';
             const source = document.createElement('div');
