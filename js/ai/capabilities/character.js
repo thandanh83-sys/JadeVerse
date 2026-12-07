@@ -17,7 +17,7 @@ import {
     safeRecordTitle
 } from './semantics.js';
 
-export const CharacterAgent = {
+export const CharacterCapability = {
     async analyze(input, context = {}) {
         return this.getCharacterInfo(input, context);
     },
@@ -197,7 +197,7 @@ export const CharacterAgent = {
     }
 };
 
-CharacterAgent.capabilityInfo = {
+CharacterCapability.capabilityInfo = {
     key: 'character',
     name: 'Nhân Vật AI',
     description: 'Chuyên trách tra cứu nhân vật văn học.',
@@ -227,7 +227,7 @@ CharacterAgent.capabilityInfo = {
         if (!entityName) return null;
 
         const normalizedQuery = normalizeRouteText(entityName);
-        const findings = CharacterAgent._scanWorksForCharacter(normalizedQuery);
+        const findings = CharacterCapability._scanWorksForCharacter(normalizedQuery);
         if (findings.length > 0) {
             return 'get-character-info';
         }
