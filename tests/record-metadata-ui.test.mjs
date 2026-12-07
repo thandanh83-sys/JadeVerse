@@ -38,3 +38,13 @@ test('author profile does not render disputed works as confirmed linked works', 
     assert.match(render, /disputed-attribution/);
     assert.match(render, /Quy thuộc tác giả còn tranh luận; không liên kết như tác phẩm đã xác nhận/);
 });
+
+
+test('daily and splash quote displays share a fail-closed verification allowlist', () => {
+    const main = readRepoFile('../js/main.js');
+    assert.match(main, /DISPLAYABLE_QUOTE_STATUSES = new Set\(\['verified', 'original-in-repository'\]\)/);
+    assert.match(main, /function getDisplayableQuotes\(\)/);
+    assert.match(main, /const eligibleQuotes = getDisplayableQuotes\(\)/);
+    assert.match(main, /const splashQuotes = getDisplayableQuotes\(\)/);
+    assert.doesNotMatch(main, /quote\.verificationStatus !== 'needs-source'/);
+});
