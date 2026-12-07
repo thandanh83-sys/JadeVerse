@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 736,
+    "referenceEdgeCount": 735,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -448,8 +448,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 4988,
-      "sha256": "e2a54ac3c2cf5c8641c8a21245bce7fa60b6e900ca981a6f4a024c8df04259d2"
+      "bytes": 4926,
+      "sha256": "5c3d96c44f09fe1b325d437eddf2ce67ba6e33403d4fcf74b1c0c0b741026d63"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6001,12 +6001,6 @@
       "to": "file:./.github/workflows/deploy.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/deploy.yml"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
-      "to": "file:./data/manifests/agents-manifest.json",
-      "relation": "workflow-path-literal",
-      "specifier": "data/manifests/agents-manifest.json"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
