@@ -85,8 +85,10 @@ van_hien/
 │   ├── network/             # DataHub, bus, DictionaryDB và facade
 │   ├── runtime/             # Native Mộc Core và RAG cho website
 │   └── *.js                 # Entry points, UI, router, search, offline
-├── runtime/                 # Prototype OM-0 và runtime bản địa Python/Node
-├── tests/                   # Kiểm thử JavaScript, trình duyệt và hợp đồng hệ thống
+├── experiments/
+│   └── om0/                 # Prototype Node.js/Python tách biệt với website
+├── tests/                   # Kiểm thử JavaScript, trình duyệt, Python và hợp đồng hệ thống
+│   └── om0/                 # Kiểm thử prototype OM-0
 ├── tools/                   # Build map, manifests, split, audit và validate
 ├── index.html               # Entry point của website
 ├── manifest.json            # PWA manifest
@@ -98,13 +100,13 @@ van_hien/
 └── README.md
 ```
 
-Bản cây trên là tóm tắt các nhóm chức năng. Danh sách đường dẫn đầy đủ, SHA-256, kích thước, phân loại và các tham chiếu tĩnh được sinh tự động tại [docs/REPOSITORY_FILE_MAP.json](docs/REPOSITORY_FILE_MAP.json) bằng [tools/build_repository_map.py](tools/build_repository_map.py). Bản đồ dữ liệu và quan hệ bản ghi vẫn được duy trì riêng tại [data/manifests/system-map.json](data/manifests/system-map.json) bằng [tools/build_data_map.py](tools/build_data_map.py). Hai bản đồ có phạm vi khác nhau và không thay thế lẫn nhau.
+Bản cây trên là tóm tắt các nhóm chức năng. Danh sách đường dẫn đầy đủ, SHA-256, kích thước, phân loại và các tham chiếu tĩnh được sinh tự động tại [docs/repository-file-map.json](docs/repository-file-map.json) bằng [tools/build_repository_map.py](tools/build_repository_map.py). Bản đồ dữ liệu và quan hệ bản ghi vẫn được duy trì riêng tại [data/manifests/system-map.json](data/manifests/system-map.json) bằng [tools/build_data_map.py](tools/build_data_map.py). Hai bản đồ có phạm vi khác nhau và không thay thế lẫn nhau.
 
 ### Kiểm thử JavaScript
 
 Repository dùng `node:test` và `node:assert` có sẵn trong Node.js 22; không cần `package.json`, Vitest hay dependency chỉ để chạy test. Chạy toàn bộ suite bằng các lệnh trong `.github/workflows/validate-runtime.yml`.
 
-Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → capability, Agent hoặc Native RAG`. `MasterAI` và `AIDispatcher` là bí danh tương thích của cùng object Mộc. `InputAI` là parser tương thích/diagnostic được giữ lại cho `auditAIPipeline()`; nó không quyết định route của giao diện chính. Xem [docs/AI_ROUTING_ARCHITECTURE.md](docs/AI_ROUTING_ARCHITECTURE.md).
+Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → capability, Agent hoặc Native RAG`. `MasterAI` và `AIDispatcher` là bí danh tương thích của cùng object Mộc. `InputAI` là parser tương thích/diagnostic được giữ lại cho `auditAIPipeline()`; nó không quyết định route của giao diện chính. Xem [docs/ai-routing-architecture.md](docs/ai-routing-architecture.md).
 
 
 
@@ -121,15 +123,15 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 - Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
 - Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.
 
-Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
+Tài liệu triển khai web: [js/experiments/om0/README.md](js/experiments/om0/README.md).
 
 ### Runtime OM-0 bản địa
 
-- runtime/ là prototype Python/Node riêng, có worker/model/preflight và CLI.
+- `experiments/om0/` chứa prototype Python/Node riêng, có worker/model/preflight và CLI.
 - Đây không phải backend mà website GitHub Pages đang sử dụng và không được khởi chạy từ trình duyệt.
 - Checkpoint chưa được huấn luyện/đánh giá không được xem là mô hình sẵn sàng.
 
-Hướng dẫn runtime native: [runtime/README.md](runtime/README.md).
+Hướng dẫn prototype OM-0: [experiments/om0/README.md](experiments/om0/README.md).
 
 Registry prompt/skill tham khảo và provenance được hợp nhất tại [data/ai/capability-catalog.json](data/ai/capability-catalog.json). Các bot còn trạng thái draft chỉ là tài liệu tham khảo, không được tự động kích hoạt.
 
@@ -137,7 +139,7 @@ Registry prompt/skill tham khảo và provenance được hợp nhất tại [da
 
 Danh mục hiện tại có 82 tác giả, 94 tác phẩm, 24 mục từ điển thể loại và 18 quyển lý thuyết. Dữ liệu được kiểm tra cấu trúc/ID/index-detail bằng `tools/validate_data.py` cùng các regression test liên quan trong thư mục `tests/`.
 
-Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền không được tự động suy ra từ từ khóa. Công cụ `tools/enrich_metadata.py` và `tools/auto_fill_content.py` chỉ báo cáo những trường còn thiếu; chúng không sửa dữ liệu. Xem [báo cáo kiểm toán dữ liệu](docs/DATA_AUDIT_2026-12-04.md) để biết nguồn, khoảng trống và giới hạn xác minh.
+Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền không được tự động suy ra từ từ khóa. Công cụ `tools/enrich_metadata.py` và `tools/auto_fill_content.py` chỉ báo cáo những trường còn thiếu; chúng không sửa dữ liệu. Xem [báo cáo kiểm toán dữ liệu](docs/data-audit-2026-12-04.md) để biết nguồn, khoảng trống và giới hạn xác minh.
 
 ### Tích hợp dữ liệu vào hệ thống
 
@@ -147,4 +149,4 @@ Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền kh
 - **Import/offline:** `tools/update_manifests.py` tạo lại static-assets và đồng bộ Git blob SHA-1 trong `data/manifests/data-version.json`. Bộ tải offline chỉ tải các file có revision token thay đổi; file detail tác giả/tác phẩm cũng nằm trong manifest này.
 - **Service Worker:** cache version được tăng khi có thay đổi cần cài lại worker, tránh giữ module cũ trong cache.
 
-Các kiểm thử tích hợp hiện hành được quản lý trong thư mục `tests/`; tên file và đường dẫn chính xác được đồng bộ tự động trong [bản đồ toàn repo](docs/REPOSITORY_FILE_MAP.json).
+Các kiểm thử tích hợp hiện hành được quản lý trong thư mục `tests/`; tên file và đường dẫn chính xác được đồng bộ tự động trong [bản đồ toàn repo](docs/repository-file-map.json).

@@ -28,7 +28,7 @@ on:
       - '!data/manifests/agents-manifest.json'
       - '!data/manifests/data-version.json'
       - '!data/manifests/system-map.json'
-      - '!docs/REPOSITORY_FILE_MAP.json'
+      - '!docs/repository-file-map.json'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -199,7 +199,7 @@ jobs:
         id: git-check
         if: github.event.inputs.dry_run != 'true'
         run: |
-          if [ -z "$(git status --porcelain -- "${{ env.STATIC_MANIFEST }}" "${{ env.AGENTS_MANIFEST }}" "${{ env.DATA_VERSION_MANIFEST }}" data/manifests/system-map.json docs/REPOSITORY_FILE_MAP.json)" ]; then
+          if [ -z "$(git status --porcelain -- "${{ env.STATIC_MANIFEST }}" "${{ env.AGENTS_MANIFEST }}" "${{ env.DATA_VERSION_MANIFEST }}" data/manifests/system-map.json docs/repository-file-map.json)" ]; then
             echo "changes=false" >> $GITHUB_OUTPUT
           else
             echo "changes=true" >> $GITHUB_OUTPUT
@@ -233,7 +233,7 @@ jobs:
             python tools/build_repository_map.py --strict
             python tools/build_repository_map.py --check --strict
             python tools/validate_data.py
-            git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json data/manifests/system-map.json docs/REPOSITORY_FILE_MAP.json
+            git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
             if git diff --cached --quiet; then
               echo "Manifests are already up to date on latest main."
               exit 0

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createJsonMemoryStore, createLocalAssistantLoop, startOm0Worker } from './assistant.mjs';
+import { createJsonMemoryStore, createLocalAssistantLoop, startOm0Worker } from '../../experiments/om0/assistant.mjs';
 
 async function withTempDirectory(run) {
     const directory = await mkdtemp(join(tmpdir(), 'van-hien-assistant-'));
@@ -97,7 +97,7 @@ test('native assistant --clear-memory clears the configured store without starti
         });
 
         const child = spawn(process.execPath, [
-            fileURLToPath(new URL('./assistant.mjs', import.meta.url)),
+            fileURLToPath(new URL('../../experiments/om0/assistant.mjs', import.meta.url)),
             '--clear-memory'
         ], {
             env: { ...process.env, VAN_HIEN_MEMORY_PATH: filePath },

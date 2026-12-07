@@ -13,14 +13,14 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT = ROOT / "docs" / "REPOSITORY_FILE_MAP.json"
+OUTPUT = ROOT / "docs" / "repository-file-map.json"
 SCHEMA_VERSION = 1
 TEXT_SUFFIXES = {".js", ".mjs", ".cjs", ".html", ".htm", ".css", ".md", ".json", ".py", ".yml", ".yaml", ".xml", ".webmanifest"}
 IMPORT_RE = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)["'](\.{1,2}/[^"']+)["']""")
 HTML_ATTR_RE = re.compile(r"""\b(?:src|href|poster|data-src)\s*=\s*["']([^"']+)["']""", re.I)
 CSS_URL_RE = re.compile(r"""url\(\s*["']?([^)'"]+)["']?\s*\)|@import\s+["']([^"']+)["']""", re.I)
 MD_LINK_RE = re.compile(r"""!?\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+["'][^"']*["'])?\s*\)""")
-MD_CODE_PATH_RE = re.compile(r"\x60((?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|runtime|tests|tools)/[^\x60\s]*\.(?:js|mjs|cjs|py|json|yml|yaml|md|css|html|png|svg|ico|webp|jpg|woff2|txt|jsonl|toml))\x60")
+MD_CODE_PATH_RE = re.compile(r"\x60((?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools)/[^\x60\s]*\.(?:js|mjs|cjs|py|json|yml|yaml|md|css|html|png|svg|ico|webp|jpg|woff2|txt|jsonl|toml))\x60")
 SKIP_PREFIXES = (".git/",)
 
 
@@ -44,7 +44,7 @@ def tracked_paths() -> list[str]:
 def category(path: str) -> str:
     p = PurePosixPath(path)
     first = p.parts[0] if p.parts else ""
-    if path == "docs/REPOSITORY_FILE_MAP.json":
+    if path == "docs/repository-file-map.json":
         return "generated-repository-map"
     return {
         ".github": "automation",
@@ -53,7 +53,7 @@ def category(path: str) -> str:
         "data": "data",
         "docs": "documentation",
         "js": "application-code",
-        "runtime": "native-runtime",
+        "experiments": "experimental-runtime",
         "tests": "tests",
         "tools": "build-and-validation-tools",
     }.get(first, "root-or-configuration")
@@ -218,7 +218,7 @@ def main() -> int:
     serialized = json.dumps(generated, ensure_ascii=False, indent=2) + "\n"
     if args.check:
         if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != serialized:
-            print("ERROR: docs/REPOSITORY_FILE_MAP.json is missing or stale; run python tools/build_repository_map.py")
+            print("ERROR: docs/repository-file-map.json is missing or stale; run python tools/build_repository_map.py")
             return 1
         print(f"OK: {generated['summary']['fileCount']} tracked files, {generated['summary']['referenceEdgeCount']} references, {generated['summary']['unresolvedStaticReferenceCount']} unresolved static references.")
     else:

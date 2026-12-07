@@ -6,7 +6,7 @@ on:
     paths:
       - "js/**"
       - "tests/**"
-      - "runtime/**"
+      - "experiments/om0/**"
       - "tools/**"
       - "css/**"
       - "assets/**"
@@ -26,7 +26,7 @@ on:
     paths:
       - "js/**"
       - "tests/**"
-      - "runtime/**"
+      - "experiments/om0/**"
       - "tools/**"
       - "css/**"
       - "assets/**"
@@ -65,7 +65,7 @@ jobs:
       - name: Check syntax of all JavaScript modules
         shell: bash
         run: |
-          for dir in js tests runtime; do
+          for dir in js tests experiments/om0; do
             if [ -d "$dir" ]; then
               find "$dir" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 |
                 while IFS= read -r -d '' file; do
@@ -82,7 +82,7 @@ jobs:
           import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
           import { dirname, extname, resolve } from "node:path";
 
-          const roots = ["js", "tests", "runtime"];
+          const roots = ["js", "tests", "experiments/om0"];
           const files = [];
           const walk = (directory) => {
             for (const entry of readdirSync(directory)) {
@@ -128,9 +128,6 @@ jobs:
               find tests -type f -name '*.test.js' -print0
               find tests -type f -name '*.test.mjs' -print0
               find tests -type f -name '*.test.cjs' -print0
-              find runtime -type f -name '*.test.js' -print0
-              find runtime -type f -name '*.test.mjs' -print0
-              find runtime -type f -name '*.test.cjs' -print0
             } | sort -z
           )
           if [ "${#TEST_FILES[@]}" -eq 0 ]; then
@@ -142,13 +139,13 @@ jobs:
           node --experimental-default-type=module --test "${TEST_FILES[@]}"
 
       - name: Compile native model sources
-        run: python -m compileall -q runtime/model
+        run: python -m compileall -q experiments/om0/model
 
       - name: Run native model path-safety tests
-        run: python -m unittest discover -s runtime/model -p 'test_*.py'
+        run: python -m unittest discover -s tests/om0 -p 'test_*.py'
 
       - name: Check native model CLI
-        run: python runtime/model/openmind_lm.py --help
+        run: python experiments/om0/model/openmind_lm.py --help
         
       - name: Validate imported capability catalog
         run: python -c "import json; json.load(open('data/ai/capability-catalog.json', encoding='utf-8'))"
