@@ -109,13 +109,15 @@ def references_for(path: str, content: str, known: set[str]) -> tuple[list[dict]
         refs.extend(((m.group(1) or m.group(2)), "css-resource") for m in CSS_URL_RE.finditer(content))
     if suffix == ".md":
         refs.extend((m.group(1), "markdown-link") for m in MD_LINK_RE.finditer(content))
-        refs.extend((m.group(1), "markdown-code-path") for m in MD_CODE_PATH_RE.finditer(content))
+        if path != "docs/REVIEW_CHECKPOINT.md":
+            refs.extend((m.group(1), "markdown-code-path") for m in MD_CODE_PATH_RE.finditer(content))
 
     edges, unresolved = [], []
     seen = set()
     for raw, relation in refs:
         # Markdown inline-code paths in project documentation are written from repo root.
-        target = resolve_local(path, "/" + raw.lstrip("./")) if relation == "markdown-code-path" else resolve_local(path, raw)
+        root_path = raw[2:] if raw.startswith("./") else raw
+        target = resolve_local(path, "/" + root_path) if relation == "markdown-code-path" else resolve_local(path, raw)
         if target is None:
             continue
         match = next((candidate for candidate in candidates(target) if candidate in known), None)
