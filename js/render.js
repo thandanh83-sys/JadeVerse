@@ -309,22 +309,28 @@ export function renderHeritage() {
         ]);
         const query = normalizeRouteText(keyword);
         const terms = query.split(/\s+/).filter(term => term.length > 1 && !stopwords.has(term));
-        data = data.filter(item => {
-            const asSearchText = value => Array.isArray(value)
-                ? value.filter(entry => typeof entry === 'string').join(' ')
-                : (typeof value === 'string' ? value : '');
-            const searchable = normalizeRouteText([
-                item.title, item.name, item.author, item.desc, item.description,
-                item.content, item.era, item.script, item.loai_hinh, item.genre,
-                item.category, item.nationality, item.recordType,
-                item.authorshipStatus, item.attributionNote, item.verificationStatus,
-                item.verificationNote, asSearchText(item.the_loai), asSearchText(item.tags),
-                asSearchText(item.cam_xuc), asSearchText(item.style), asSearchText(item.aliases)
-            ].filter(value => typeof value === 'string' && value.trim()).join(' '));
-            return terms.length
-                ? terms.every(term => searchable.includes(term))
-                : searchable.includes(query);
-        });
+        if (!query) {
+            // Punctuation-only or symbol-only input must not become an empty
+            // substring search, because every record includes the empty string.
+            data = [];
+        } else {
+            data = data.filter(item => {
+                const asSearchText = value => Array.isArray(value)
+                    ? value.filter(entry => typeof entry === 'string').join(' ')
+                    : (typeof value === 'string' ? value : '');
+                const searchable = normalizeRouteText([
+                    item.title, item.name, item.author, item.desc, item.description,
+                    item.content, item.era, item.script, item.loai_hinh, item.genre,
+                    item.category, item.nationality, item.recordType,
+                    item.authorshipStatus, item.attributionNote, item.verificationStatus,
+                    item.verificationNote, asSearchText(item.the_loai), asSearchText(item.tags),
+                    asSearchText(item.cam_xuc), asSearchText(item.style), asSearchText(item.aliases)
+                ].filter(value => typeof value === 'string' && value.trim()).join(' '));
+                return terms.length
+                    ? terms.every(term => searchable.includes(term))
+                    : searchable.includes(query);
+            });
+        }
     }
 
     if (!data.length) {
