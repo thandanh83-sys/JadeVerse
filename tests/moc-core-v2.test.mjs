@@ -65,3 +65,14 @@ test('Evidence selection matches whole normalized tokens, not substrings inside 
     ], LanguageEngine.understand('hoa'));
     assert.deepEqual(result.map(item => item.id), ['hoa']);
 });
+
+
+test('Mộc does not claim a shared era when one compared record has no era metadata', () => {
+    const result = new NativeMocCore().answer('So sánh Truyện A và Truyện B', [
+        sample('work-a', 'Truyện A', { era: 'Thế kỷ XIX' }),
+        sample('work-b', 'Truyện B', {})
+    ]);
+    assert.equal(result.source, 'moc-native-grounded');
+    assert.doesNotMatch(result.answer, /Cùng thời kỳ được ghi/);
+    assert.match(result.answer, /chưa đủ để kết luận điểm chung về nội dung hoặc phong cách/);
+});

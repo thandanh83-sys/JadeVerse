@@ -179,12 +179,17 @@ export const ReasoningEngine = {
             ? evidence[0].genres.filter(genre => evidence.every(record => record.genres.includes(genre)))
             : [];
         const sameConfirmedAuthor = evidence.length > 1 && allAuthorsConfirmed && authors.length === 1;
+        // A shared value is only a confirmed relation when every compared
+        // record actually supplies that field; missing metadata is not agreement.
+        const sameEra = evidence.length > 1
+            && evidence.every(record => typeof record.era === 'string' && record.era.trim())
+            && eras.length === 1;
         const relations = {
             sameAuthor: sameConfirmedAuthor,
-            sameEra: evidence.length > 1 && eras.length === 1,
+            sameEra,
             sameGenre: evidence.length > 1 && commonGenres.length > 0,
             sharedAuthor: sameConfirmedAuthor ? authors[0] : null,
-            sharedEra: evidence.length > 1 && eras.length === 1 ? eras[0] : null,
+            sharedEra: sameEra ? eras[0] : null,
             sharedGenres: commonGenres,
             authors, eras, nationalities,
             isComparison: understanding.intent === 'comparison'
