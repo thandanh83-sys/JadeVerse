@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { clearOfflineData } from '../js/offline.js';
+import { DictionaryDB } from '../js/network/dictionary-db.js';
 import { readFileSync } from 'node:fs';
 
 const readRepoFile = relativePath =>
@@ -86,5 +88,49 @@ test('auto-split workflows detect new files and stage only generated data', () =
         assert.match(workflow, /git status --porcelain --untracked-files=all/);
         assert.match(workflow, /add: "data\/tac-(?:gia|pham) data\/data-tac-(?:gia|pham)\.json"/);
         assert.match(workflow, /Master source is preserved/);
+    }
+});
+
+
+test('clearOfflineData removes data caches but preserves the offline app shell', async () => {
+    const originals = {
+        window: globalThis.window,
+        caches: globalThis.caches,
+        localStorage: globalThis.localStorage,
+        document: globalThis.document,
+        count: DictionaryDB.count,
+        clear: DictionaryDB.clear
+    };
+    const deleted = [];
+    globalThis.window = { caches: true };
+    globalThis.caches = {
+        keys: async () => [
+            'vandao-static-v1.5.5',
+            'vandao-html-v1.5.5',
+            'vandao-data-v1.5.5',
+            'vandao-runtime-v1.5.5',
+            'vandao-core-v1.3.1',
+            'unrelated-cache'
+        ],
+        delete: async name => { deleted.push(name); return true; }
+    };
+    globalThis.localStorage = { removeItem: () => {} };
+    globalThis.document = { getElementById: () => null };
+    DictionaryDB.count = async () => 0;
+    DictionaryDB.clear = async () => {};
+    try {
+        assert.equal(await clearOfflineData(), true);
+        assert.deepEqual(deleted.sort(), [
+            'vandao-core-v1.3.1',
+            'vandao-data-v1.5.5',
+            'vandao-runtime-v1.5.5'
+        ]);
+    } finally {
+        for (const key of ['window', 'caches', 'localStorage', 'document']) {
+            if (originals[key] === undefined) delete globalThis[key];
+            else globalThis[key] = originals[key];
+        }
+        DictionaryDB.count = originals.count;
+        DictionaryDB.clear = originals.clear;
     }
 });

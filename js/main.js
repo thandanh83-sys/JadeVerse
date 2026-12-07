@@ -48,6 +48,7 @@ function initWaterCanvas() {
     if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     let ripples = [], animating = false;
 
     const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
@@ -810,9 +811,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     mobileMenuButton?.addEventListener('click', toggleMobileMenu);
 
     if (navigator.storage && navigator.storage.persist) {
-        navigator.storage.persist().then(granted => {
-            if (granted) console.log("[MỘC] Đã được cấp quyền lưu trữ vĩnh viễn.");
-        });
+        navigator.storage.persist()
+            .then(granted => {
+                if (granted) console.log("[MỘC] Đã được cấp quyền lưu trữ vĩnh viễn.");
+            })
+            .catch(error => console.info("[MỘC] Không thể xin quyền lưu trữ lâu dài:", error));
     }
 
     initServiceWorkerUpdates();
@@ -905,11 +908,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 1000);
     }
 
-    const draft = localStorage.getItem('vandao_draft_poem');
-    if (draft) {
-        const pi = document.getElementById('analyze-input') || document.getElementById('poemInput');
-        if (pi) pi.value = draft;
-        localStorage.removeItem('vandao_draft_poem');
+    try {
+        const draft = localStorage.getItem('vandao_draft_poem');
+        if (draft) {
+            const pi = document.getElementById('analyze-input') || document.getElementById('poemInput');
+            if (pi) pi.value = draft;
+            localStorage.removeItem('vandao_draft_poem');
+        }
+    } catch (storageError) {
+        console.info('[MỘC] Không thể khôi phục bản nháp từ bộ nhớ cục bộ:', storageError);
     }
 
     const analyzeButton = document.getElementById('btn-analyze');
@@ -1109,8 +1116,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         btnOfflineClear.addEventListener('click', async () => {
             const isConfirmed = await showConfirm("Bạn có chắc chắn muốn xóa toàn bộ dữ liệu Offline?", "Xóa dữ liệu");
             if (isConfirmed) {
-                await clearOfflineData();
-                await showAlert("Đã xóa dữ liệu Offline thành công!", "Thành công", 2000);
+                const cleared = await clearOfflineData();
+                if (!cleared) {
+                    await showAlert("Không thể xóa đầy đủ dữ liệu Offline. Một phần dữ liệu có thể vẫn còn.", "Lỗi");
+                    return;
+                }
+                await showAlert("Đã xóa dữ liệu Offline; bộ khung trang vẫn được giữ lại.", "Thành công", 2000);
                 if (progressSection) progressSection.style.display = 'none';
                 if (progressBar) progressBar.style.width = '0%';
                 if (progressPercent) progressPercent.textContent = '0%';
