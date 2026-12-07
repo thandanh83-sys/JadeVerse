@@ -466,6 +466,10 @@ export async function startOm0Worker({
           child.stdin.write(JSON.stringify({id: randomUUID(), op: "shutdown"}) + "\n");
           child.stdin.end();
         }
+      } catch {
+        try { child.kill(); } catch {}
+      }
+      try {
         await Promise.race([exitPromise, timeoutPromise]);
         if (timedOut) {
           closed = true;
@@ -474,9 +478,6 @@ export async function startOm0Worker({
           pending.clear();
           try { child.kill(); } catch {}
         }
-      } catch {
-        try { child.kill(); } catch {}
-        await Promise.race([exitPromise, timeoutPromise]);
       } finally {
         if (shutdownTimer !== null) clearTimeout(shutdownTimer);
         child.off("exit", finishExit);
