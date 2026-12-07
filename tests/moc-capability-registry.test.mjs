@@ -70,9 +70,9 @@ test('Production parsers và context enrichment không phụ thuộc Agent compa
         '../js/ai/agent-context-provider.js'
     ]) {
         const source = read(path);
-        assert.doesNotMatch(source, /from ['\"][^'\"]*agents\\/index\\.js['\"]/,
+        assert.doesNotMatch(source, /agents\/index\.js/,
             path + ' không được import Agent compatibility facade');
-        assert.doesNotMatch(source, /from ['\"][^'\"]*agents\\/agent-semantics\\.js['\"]/,
+        assert.doesNotMatch(source, /agents\/agent-semantics\.js/,
             path + ' phải dùng capability semantics');
     }
 });
