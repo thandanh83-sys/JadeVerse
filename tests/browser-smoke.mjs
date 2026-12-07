@@ -72,6 +72,9 @@ try {
     // legacy catalogue-search result contract).
     await page.locator('#search-input').fill('Nguồn nào xác nhận thông tin về Truyện Kiều?');
     await page.locator('#search-input').press('Enter');
+    await page.waitForSelector('#heritage-grid .ask-result.ask-rag-live .ask-intro', { timeout: 5000 });
+    const ragProgressText = await page.locator('#heritage-grid .ask-result.ask-rag-live .ask-intro').innerText();
+    assert.ok(ragProgressText.trim(), 'RAG progress UI did not display a status message');
     await page.waitForFunction(
         () => Boolean(document.querySelector('#heritage-grid .ask-result .ask-answer')?.textContent?.trim()),
         null,
