@@ -1,9 +1,9 @@
 # Văn Hiến — Repository Review Checkpoint
 
-Updated: 2026-12-05
+Updated: 2026-12-07
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
-Code-review checkpoint: `6af774c1f8a821ce114541c226cb1d154acf6b5e`
+Code-review checkpoint: `3d8b4473467ae2fa5b6305f2128e7f2e7b605cc2`
 
 ## Scope and method
 
@@ -2500,3 +2500,38 @@ Base commit: `bd914bc52224d6700fb4bb96ce6bfb311b34e9a4`.
 - The separate GitHub Pages build workflow for code SHA `8239ad7` was cancelled when a newer checkpoint-only commit superseded it; the repository's Deploy to GitHub Pages workflow for that code SHA succeeded.
 - Browser-level interactive verification of catalogue search, Q&A, RAG evidence citations, multi-turn memory, loading/progress updates and stale-request suppression has not been performed in a real browser session. The JavaScript contracts and deploy workflow pass, but this does not establish full browser acceptance.
 - Batch 2 implementation and CI validation are complete. Keep browser/UI acceptance explicitly open until those interactive flows are exercised; do not describe the whole UI as browser-verified.
+
+
+## Completed batch: align application release metadata (2026-12-07)
+
+### Finding
+- The deployed HTML declared application version `1.3.2`, while root `VERSION` declared `1.3.0` and the PWA `manifest.json` declared `1.3.1`.
+- The offline download module and Service Worker both declared `vandao-core-v1.3.1`. This is a separate offline-cache namespace, not the application release version; it was intentionally kept unchanged and checked for equality.
+
+### Repair
+- Set root `VERSION` to `1.3.2`, matching the existing runtime global and HTML app-version metadata.
+- Set `manifest.json.version` to `1.3.2`.
+- Added `tests/release-version-contract.test.mjs`:
+  - Confirms the root release version, `window.VD_APP_VERSION`, HTML app-version metadata and PWA manifest version are identical.
+  - Confirms the offline download cache name and Service Worker offline cache name remain identical.
+- No application logic, data records, UI behavior or Service Worker cache version was changed.
+
+### Files changed
+- `VERSION`
+- `manifest.json`
+- `tests/release-version-contract.test.mjs`
+
+### Commits
+- `d99656bcadc85e367e82bd7009a7bed743f9bc64` — add release-version and offline-cache contracts.
+- `bc3005259eb3e8d36b2cc6ceb19119ad8e4d483d` — align canonical `VERSION` to 1.3.2.
+- `3d8b4473467ae2fa5b6305f2128e7f2e7b605cc2` — align PWA manifest to 1.3.2.
+
+### Validation on code commit `3d8b4473467ae2fa5b6305f2128e7f2e7b605cc2`
+- Native Runtime: **success**, **104/104 tests passed**, 0 failed. The two new release/offline cache contract tests passed.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47741702012
+- Validate Data: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47741701991
+- Deploy to GitHub Pages: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47741702143
+
+This batch closes the release metadata mismatch. Browser-level interaction acceptance remains open; these checks do not replace real browser testing.
