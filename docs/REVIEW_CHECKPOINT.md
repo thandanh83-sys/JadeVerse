@@ -4089,3 +4089,12 @@ Browser-level interaction acceptance remains open. CI validates source contracts
   - Browser E2E run 47840213203: đang chạy tại thời điểm ghi checkpoint.
 - Các kết quả trên commit production chưa bao gồm hai regression test được thêm ở commit 8f641420...; cần CI trên commit chứa cả code và test để xác nhận cuối cùng.
 - Đợt 2 chưa nghiệm thu toàn đợt; Đợt 3 chưa bắt đầu.
+
+
+### Cập nhật Batch 7 — hoàn tất phạm vi sửa mã (2026-12-07)
+- Bổ sung guard ngay đầu internalHandle(): request có AbortSignal đã hủy hoặc isCurrent() trả false sẽ dừng trước khi phân tích/định tuyến.
+- Bổ sung nhánh xử lý AbortError ở public MocAI.dispatch() để không biến trạng thái hủy thành câu trả lời lỗi chung, kể cả khi AbortError phát sinh ngoài RAG.
+- Commit bổ sung: 4c9cf5c2c5c7b1912102b9c72f29212e04beb7e2 (early cancellation guard), 6fc66913d5d06295dae68fc5b1273bd0025e6462 (test already-aborted request), 998659ab70548120f88e98f7e1e0827ae95b0392 (clarify guard contract), 1effe762eec8f6b9292773e5c7f88e4d85ecaf7d (preserve AbortError across public dispatch).
+- Tập regression mới có 3 kiểm tra ở cấp Mộc: sentinel cancellation được bảo toàn; AbortError được chuyển thành cancellation; request đã abort dừng trước khi gọi RAG.
+- CI Native Runtime/Browser E2E/Deploy trên commit code 4c9cf5c... được khởi chạy, nhưng test commit 6fc669... được tạo ngay sau đó; do đó run khởi chạy ở thời điểm trước test commit không đủ để chứng minh ba regression test mới đã chạy. Các commit source tiếp theo chưa có run gắn chính xác trong kết quả truy vấn hiện tại. Không đánh dấu Batch 7 đã pass CI cho đến khi có run chứa cả code và test.
+- Đợt 2 vẫn chưa nghiệm thu toàn đợt; Đợt 3 chưa bắt đầu.
