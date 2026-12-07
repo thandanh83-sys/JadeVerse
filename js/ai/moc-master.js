@@ -1393,7 +1393,7 @@ export const MocAI = {
     /**
      * Validate registry — kiểm tra tính toàn vẹn của MocCapabilityRegistry.
      *
-     * @returns {{ ok: boolean, version: string, totalCapabilities: number, totalAgents: number, errors: string[] }}
+     * @returns {{ ok: boolean, version: string, totalCapabilities: number, errors: string[] }}
      */
     validate() {
         const errors = [];
@@ -1427,7 +1427,7 @@ export const MocAI = {
                 + (capabilityRegistry?.invalid || []).join(', '));
         }
 
-        const skillRegistry = validateAgentSkillRegistry(Array.isArray(keys) ? keys : []);
+        const skillRegistry = validateCapabilitySkillRegistry(Array.isArray(keys) ? keys : []);
         if (!skillRegistry.ok) {
             errors.push('Capability skill registry không khớp MocCapabilityRegistry hiện tại: '
                 + 'missing=' + skillRegistry.missingProfiles.join(',')
