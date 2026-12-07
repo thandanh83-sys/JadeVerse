@@ -4239,3 +4239,54 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Trên commit map mới `1dd178e...`: map/tree đối chiếu **384 file, 28 thư mục; 0 missing, 0 stale; 718 cạnh tham chiếu tĩnh; 0 unresolved**.
 - Validate Data run **47856230999**: success trên commit `1dd178e...`; Deploy run **47856231001**: success trên cùng commit.
 - Kết luận: inventory, repository map, data-system map và revision/static-assets manifests đã đồng bộ tại snapshot `1dd178e...`. Nếu checkpoint tiếp tục thay đổi, workflow Auto Update Manifests phải tái tạo repository map theo cùng cơ chế; không dùng map hash của snapshot cũ.
+
+
+## Chuẩn hóa kiến trúc Mộc — năng lực thống nhất, không có Agent độc lập (2026-12-07)
+
+### Mô hình được xác nhận
+- Mộc là bộ điều phối production duy nhất.
+- `MocCapabilityRegistry` tại `js/ai/capabilities/index.js` là registry chuẩn; 11 mục đăng ký là **năng lực của Mộc**, không phải 11 Agent/model/actor độc lập.
+- `js/ai/capabilities/` là nơi triển khai chuẩn. `js/ai/agents/`, `AgentMap`, `AgentRegistry`, tên symbol lịch sử và một số trường trả về cũ chỉ được giữ để tương thích nguồn/API; chúng không tạo thêm tầng điều phối, bộ nhớ hoặc mô hình.
+- Parser, MemoryEngine, OutputAI, Native RAG, NativeMocCore và DataHub là engine/hạ tầng hỗ trợ Mộc, không phải một AI/Agent thứ hai.
+- Cập nhật README, tài liệu routing/runtime và capability catalog để phân biệt rõ production runtime `js/ai/moc-master.js` + Native Core với prototype nghiên cứu `experiments/om0/`. Catalog liệt kê đủ 11 capability production cùng các supporting engine; không còn mô tả OM-0 như runtime website hay Mộc như mô hình LLM đã chạy.
+
+### Phát hiện lỗi chạy trùng và sửa chữa
+Finding:
+- `runMultiPerspectivePipeline()` trong `js/ai/moc-master.js` gọi `MocCapabilityMap.analysis.analyze()`, đồng thời gọi riêng `khuc-tan-thuong.analyze()` và `goi-mo.analyze()`.
+- Nhưng implementation chuẩn của năng lực `analysis` tại `js/ai/capabilities/analysis.js` đã gọi và tổng hợp hai năng lực thành phần này.
+- Vì vậy cùng một lượt phân tích đã thực thi Khúc Tán Thưởng và Lời Gợi Mở hai lần, đồng thời ghép câu trả lời trùng trong báo cáo.
+
+Repair:
+- Pipeline Mộc chỉ gọi năng lực `analysis` một lần; năng lực này tự tổng hợp phần cấu trúc, Khúc Tán Thưởng và Lời Gợi Mở.
+- Bỏ hai lời gọi riêng bị trùng và bỏ hai khối report lặp; phần output hiển thị một khối phân tích tổng hợp.
+- Giữ các lời gọi `poetics.extractSymbols()` và `knowledge.findRelated()` như năng lực bổ trợ vì chúng cung cấp dữ liệu bổ sung khác, không chạy lại phần phân tích tổng hợp.
+- Đổi tên các biến/hàm điều phối nội bộ từ Agent sang capability, cập nhật log và thông báo lỗi theo mô hình năng lực. Giữ trường `agentInsights` và `totalAgents` như alias tương thích; đồng thời cung cấp `capabilityInsights` và `totalCapabilities`.
+- API UI, ID capability, định tuyến, schema dữ liệu và public compatibility facade được giữ nguyên.
+
+### Kiểm thử hồi quy
+- `tests/agent-deepening.test.mjs`: thêm kiểm thử đếm số lần gọi; xác nhận một lượt dispatch chỉ chạy đúng một lần `analysis`, một lần Khúc Tán Thưởng và một lần Lời Gợi Mở (được gọi bên trong capability tổng hợp); mỗi phần chỉ xuất hiện một lần trong báo cáo.
+- `tests/master-agent-dispatch.test.mjs`: thay hợp đồng cũ yêu cầu ba Agent độc lập chạy song song bằng hợp đồng mới: Mộc chỉ gọi capability phân tích tổng hợp và không gọi lại hai thành phần của nó.
+- Native Runtime workflow chạy toàn bộ JavaScript regression tests thành công trên commit `a562aa2e75b5ec43bb1f4f4d0f464e0fcc952fa6`.
+
+### Các commit trong batch
+- `23967c843f47bf2f3d8ecd32ab197b874e18fbac` — bỏ gọi trùng các năng lực trong pipeline Mộc.
+- `24700fdcd01792f49427d8012cf92978cbc3435c` — thêm test xác nhận không chạy trùng.
+- `a72a47278a5f130d6c07a3fd53db9f4da9426d1d`, `795da09135af8140fdce7733b114209e1b625292`, `f735dd300bc8ccb67aede0a0b76039e4860a9b7f` — đồng bộ tài liệu kiến trúc, runtime và README.
+- `c4552f6c02342e4b669b1ba2c3a859dab113a312` — sửa capability catalog theo production architecture.
+- `f451b34cbc48ace1b65900f34a526d63409cd6e9` — cập nhật kiểm thử cũ sang mô hình capability tổng hợp.
+- `a562aa2e75b5ec43bb1f4f4d0f464e0fcc952fa6` — chuẩn hóa tên điều phối nội bộ và giữ alias tương thích.
+- `d814d9f7cbadf9a7fbb25f04b2d2ca2dc2f3a656` — Auto Update Manifests tái tạo map và đồng bộ inventory.
+
+### CI xác nhận
+- Native Runtime run **47858937811**: success.
+- Browser E2E run **47858937522**: success.
+- Auto Update Manifests run **47858937495**: success.
+- Validate Data run **47859031383** trên map mới `d814d9f...`: success.
+- Deploy run **47858937505** và **47859028668**: success.
+- Validate Data run **47858937457** trên commit mã nguồn trước khi map được tự sinh lại thất bại ở bước repository map stale; sau Auto Update Manifests, lần kiểm tra trên HEAD `d814d9f...` đã success.
+
+### Trạng thái và giới hạn
+- Batch xác nhận luồng phân tích tổng hợp không còn gọi trùng các năng lực thành phần.
+- Repository map hiện tại: **384 file, 28 thư mục, 732 cạnh tham chiếu tĩnh, 0 unresolved, 2 optional references**; đối chiếu Git tree: 0 missing / 0 stale.
+- Tên Agent cũ còn ở các compatibility facade, test legacy, tên trường hoặc tên một số symbol/file lịch sử. Không được diễn giải chúng thành Agent đang hoạt động độc lập; việc dọn sạch toàn bộ tên lịch sử mà không phá API cần thực hiện theo một batch tương thích riêng.
+- Batch này không đồng nghĩa nghiệm thu toàn bộ Đợt 1/2/3 hoặc đã đọc/đánh giá nội dung của mọi file trong repository.
