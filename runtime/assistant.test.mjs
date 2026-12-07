@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { EventEmitter } from 'node:events';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -80,6 +82,36 @@ test('JSON memory can be explicitly cleared, including an unsupported prior sche
 
         await writeFile(filePath, JSON.stringify({ schemaVersion: 99, entries: [] }), 'utf8');
         await memory.clear();
+        const saved = JSON.parse(await readFile(filePath, 'utf8'));
+        assert.deepEqual(saved, { schemaVersion: 1, entries: [] });
+    });
+});
+
+test('native assistant --clear-memory clears the configured store without starting the worker', async () => {
+    await withTempDirectory(async directory => {
+        const filePath = join(directory, 'memory.json');
+        const memory = createJsonMemoryStore({ filePath });
+        await memory.remember({
+            scopeId: 'scope-a', actorId: 'reader-a',
+            userText: 'Bản ghi trước khi chạy CLI', assistantText: 'Cần được xóa.'
+        });
+
+        const child = spawn(process.execPath, [
+            fileURLToPath(new URL('./assistant.mjs', import.meta.url)),
+            '--clear-memory'
+        ], {
+            env: { ...process.env, VAN_HIEN_MEMORY_PATH: filePath },
+            stdio: ['ignore', 'pipe', 'pipe']
+        });
+        let stdout = '';
+        child.stdout.setEncoding('utf8');
+        child.stdout.on('data', chunk => { stdout += chunk; });
+        const exitCode = await new Promise((resolve, reject) => {
+            child.once('error', reject);
+            child.once('exit', code => resolve(code));
+        });
+        assert.equal(exitCode, 0);
+        assert.match(stdout, /Đã xóa trí nhớ cục bộ của Mộc/);
         const saved = JSON.parse(await readFile(filePath, 'utf8'));
         assert.deepEqual(saved, { schemaVersion: 1, entries: [] });
     });
