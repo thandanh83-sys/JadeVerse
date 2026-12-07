@@ -3348,3 +3348,26 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Chưa xem đây là kiểm thử chéo nhiều trình duyệt/thiết bị; responsive viewport, malformed data, cancellation trong trình duyệt và cache-update lifecycle vẫn cần kiểm tra bổ sung.
 - Đợt 1 vẫn đang thực hiện; semantic/provenance audit dữ liệu, kiểm tra tài sản nhị phân và các file chưa có bằng chứng review vẫn còn.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
+
+
+## Đợt 1 — Batch 30: sửa trạng thái trợ năng của menu mobile (2026-12-07)
+
+### Phát hiện và sửa chữa
+- Browser viewport audit phát hiện switchView() đóng class show của navMenu nhưng không đồng bộ aria-expanded của nút mobile-menu-btn; trạng thái trợ năng có thể báo menu vẫn mở sau khi menu đã đóng.
+- router.js hiện đặt aria-expanded=false cùng lúc đóng menu khi chuyển view.
+- Bổ sung regression contract trong tests/navigation-ui.test.mjs.
+- Bổ sung Browser E2E viewport 390x844: mở menu, xác nhận aria-expanded=true, chọn Trang Chủ, xác nhận menu đóng và aria-expanded=false; sau đó khôi phục viewport desktop.
+- Commits: d299b992 (production fix), 0a0f4063 (unit contract), 65983a05 (browser E2E).
+
+### Validation trên commit 65983a05554933714e0f0e590b4d98509e65fdb8
+- Native Runtime run 47798956617: success; 87 JS/MJS syntax checks; 268 relative imports; regression tests 183/183 passed, 0 failed; Python compile, native path-safety, CLI và capability catalog đều success.
+- Browser E2E run 47798956672: success, gồm mobile navigation accessibility flow.
+- Validate Data run 47798956727: success.
+- GitHub Pages build run 47798954963: success.
+- Deploy to GitHub Pages run 47798963271: success.
+
+### Trạng thái sau Batch 30
+- Menu mobile và trạng thái ARIA đã được kiểm tra bằng regression test và Chromium Browser E2E ở viewport hẹp.
+- Đây vẫn là kiểm thử viewport mô phỏng, không thay thế kiểm tra trên thiết bị thật hoặc nhiều trình duyệt.
+- Đợt 1 vẫn đang thực hiện; kiểm toán semantic/provenance dữ liệu, kiểm tra các tài nguyên nhị phân còn lại và các hạng mục review chưa có bằng chứng vẫn phải hoàn tất.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
