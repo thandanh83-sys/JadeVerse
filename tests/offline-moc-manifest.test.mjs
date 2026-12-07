@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clearOfflineData } from '../js/offline.js';
+import { clearOfflineData, isSafeOfflineAssetUrl } from '../js/offline.js';
 import { DictionaryDB } from '../js/network/dictionary-db.js';
 import { readFileSync } from 'node:fs';
 
@@ -133,4 +133,13 @@ test('clearOfflineData removes data caches but preserves the offline app shell',
         DictionaryDB.count = originals.count;
         DictionaryDB.clear = originals.clear;
     }
+});
+
+test('offline manifest paths must remain relative to the application base', () => {
+    assert.equal(isSafeOfflineAssetUrl('./data/example.json'), true);
+    assert.equal(isSafeOfflineAssetUrl('data/manifests/index.json'), true);
+    assert.equal(isSafeOfflineAssetUrl('https://outside.example/file.json'), false);
+    assert.equal(isSafeOfflineAssetUrl('../outside.json'), false);
+    assert.equal(isSafeOfflineAssetUrl('%2e%2e%2foutside.json'), false);
+    assert.equal(isSafeOfflineAssetUrl('..\\\\outside.json'), false);
 });
