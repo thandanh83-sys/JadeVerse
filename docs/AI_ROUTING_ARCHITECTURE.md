@@ -44,3 +44,4 @@ Kiểm thử JavaScript dùng node:test và node:assert có sẵn trong Node.js 
 
 
 - Local conversation memory is bounded and can be cleared explicitly from Settings through `MocAI.clearConversationMemory()`; the action removes only the conversation-memory key.
+- Native CLI memory is a separate JSON store (`~/.van-hien/memory.json` or `VAN_HIEN_MEMORY_PATH`) and can be cleared without starting the worker via `node runtime/assistant.mjs --clear-memory`; browser and native memory clears are independent.
