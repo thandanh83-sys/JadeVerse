@@ -230,13 +230,18 @@ export function createLocalAssistantLoop({
       }
     };
     throwIfAborted();
-    const recalledResult = memory && maxMemoryItems
-      ? await memory.search({scopeId, actorId, query: userText, limit: maxMemoryItems})
-      : [];
-    throwIfAborted();
-    if (!Array.isArray(recalledResult)) {
-      throw new TypeError("memory.search must return an array");
+    let recalledResult = [];
+    let memoryReadError = null;
+    if (memory && maxMemoryItems) {
+      try {
+        recalledResult = await memory.search({scopeId, actorId, query: userText, limit: maxMemoryItems});
+        if (!Array.isArray(recalledResult)) throw new TypeError("memory.search must return an array");
+      } catch (error) {
+        memoryReadError = error?.message || String(error);
+        recalledResult = [];
+      }
     }
+    throwIfAborted();
     const recalled = recalledResult
       .filter(item => item && typeof item === "object" && typeof item.text === "string")
       .slice(0, maxMemoryItems);
@@ -266,10 +271,22 @@ export function createLocalAssistantLoop({
       throw Object.assign(new Error("Local model response exceeded the configured output limit"), {code: "ASSISTANT_OUTPUT_TOO_LARGE"});
     }
     throwIfAborted();
-    const memoryWrite = remember && memory
-      ? await memory.remember({scopeId, actorId, userText, assistantText: answer.trim()})
-      : null;
-    return {text: answer.trim(), model: "openmind-om0", displayName: "Mộc", recalled: recalled.length, memory: memoryWrite};
+    let memoryWrite = null;
+    if (remember && memory) {
+      try {
+        memoryWrite = await memory.remember({scopeId, actorId, userText, assistantText: answer.trim()});
+      } catch (error) {
+        memoryWrite = {stored: false, error: error?.message || String(error)};
+      }
+    }
+    return {
+      text: answer.trim(),
+      model: "openmind-om0",
+      displayName: "Mộc",
+      recalled: recalled.length,
+      memory: memoryWrite,
+      memoryReadError
+    };
   }
 
   return Object.freeze({
