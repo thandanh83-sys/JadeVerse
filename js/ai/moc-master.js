@@ -482,11 +482,23 @@ async function internalHandle(rawQuery, options = {}) {
             && (typeof options.isCurrent !== 'function' || options.isCurrent());
         if (!current) return false;
         requestContext.stage = 'output';
+        const evidenceIds = Array.isArray(result?.meta)
+            ? [...new Set(result.meta.map(item => item?.id).filter(id => typeof id === 'string' && id.trim()))]
+            : [];
+        if (evidenceIds.length) {
+            requestContext.evidence.set(result?.source || 'retrieved', evidenceIds);
+        }
         requestContext.output = {
             source: result?.source || null,
-            hasAnswer: typeof result?.answer === 'string' && Boolean(result.answer.trim())
+            hasAnswer: typeof result?.answer === 'string' && Boolean(result.answer.trim()),
+            evidenceIds
         };
-        requestContext.trace.push({ stage: 'output', status: 'completed', source: requestContext.output.source });
+        requestContext.trace.push({
+            stage: 'output',
+            status: 'completed',
+            source: requestContext.output.source,
+            evidenceCount: evidenceIds.length
+        });
         return MemoryEngine.saveTurn(safeQuery, result);
     };
     if (!safeQuery) {
@@ -590,12 +602,21 @@ async function internalHandle(rawQuery, options = {}) {
     // SmartInputParser remains the single production intent classifier; memory
     // only supplies the missing entity name to the selected handler.
     const context = MemoryEngine.resolveContext(parsed.normalized);
+    let contextualEntity = null;
     if (context && context.targetEntity) {
-        const resolvedEntity = EntityExtractor.resolveEntity(context.targetEntity);
-        if (resolvedEntity) {
-            parsed.coreKeyword = resolvedEntity.name;
-            parsed.resolvedEntity = resolvedEntity;
-            debugLog('Resolved conversational entity:', resolvedEntity);
+        contextualEntity = EntityExtractor.resolveEntity(context.targetEntity)
+            || DataHub.getMetadata(String(context.targetEntity))?.data
+            || null;
+        if (contextualEntity && typeof contextualEntity === 'object') {
+            contextualEntity = {
+                ...contextualEntity,
+                id: contextualEntity.id || String(context.targetEntity),
+                name: contextualEntity.name || contextualEntity.title || String(context.targetEntity),
+                title: contextualEntity.title || contextualEntity.name || ''
+            };
+            parsed.coreKeyword = contextualEntity.name || contextualEntity.title || parsed.coreKeyword;
+            parsed.resolvedEntity = contextualEntity;
+            debugLog('Mộc restored conversational entity:', contextualEntity);
         }
     }
 
@@ -667,7 +688,10 @@ async function internalHandle(rawQuery, options = {}) {
 
     // -----------------------------------------------------------------
     // Native RAG is a route owned by Mộc, not a second orchestration layer.
-    if (understanding.intent === 'SOURCE_VERIFICATION' || RagEngine.isQuestion(safeQuery, parsed)) {
+    const hasResolvedFollowUp = Boolean(contextualEntity?.id || parsed.resolvedEntity?.id);
+    if (understanding.intent === 'SOURCE_VERIFICATION'
+        || hasResolvedFollowUp
+        || RagEngine.isQuestion(safeQuery, parsed)) {
         try {
             if (!sharedRagEngine) sharedRagEngine = new RagEngine();
             const previousEntity = context?.targetEntity
