@@ -70,7 +70,7 @@ test('Service Worker keeps stale-while-revalidate alive until the cache write co
 test('Service Worker install bounds manifest and precache requests with a timeout', () => {
     assert.match(source, /fetchWithTimeout\(MANIFEST_URL, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
     assert.match(source, /fetchWithTimeout\(url, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
-    assert.match(source, /const CACHE_VERSION = 'v1\.5\.6'/);
+    assert.match(source, /const CACHE_VERSION = 'v1.5.7'/);
 });
 
 test('Service Worker rejects external and traversal manifest paths before fetch', () => {
@@ -95,4 +95,89 @@ test('Service Worker rejects external and traversal manifest paths before fetch'
         context.resolveLocalAssetUrl('./js/main.js'),
         'https://example.test/van_hien/js/main.js'
     );
+});
+
+test('Service Worker serves the precached app shell when first navigation missed HTML_CACHE', async () => {
+    const listeners = new Map();
+    const shellResponse = { ok: true, type: 'basic', clone() { return this; } };
+    const htmlCache = { async match() { return null; }, async put() {} };
+    const staticCache = {
+        async match(url) {
+            return url === 'https://example.test/van_hien/' ? shellResponse : null;
+        }
+    };
+    const context = {
+        self: {
+            location: { origin: 'https://example.test', href: 'https://example.test/van_hien/sw.js' },
+            registration: {},
+            addEventListener(name, handler) { listeners.set(name, handler); }
+        },
+        caches: {
+            async open(name) {
+                return name === 'vandao-html-v1.5.7' ? htmlCache : staticCache;
+            },
+            async keys() { return []; },
+            async delete() { return true; }
+        },
+        fetch: async () => { throw new Error('offline'); },
+        URL, Response, AbortController, setTimeout, clearTimeout, console,
+        Promise, Set, Array, Object, String, RegExp, Map
+    };
+    vm.runInNewContext(source, context, { filename: 'sw.js' });
+
+    const handler = listeners.get('fetch');
+    let responsePromise;
+    handler({
+        request: {
+            method: 'GET',
+            url: 'https://example.test/van_hien/',
+            mode: 'navigate',
+            headers: { get: () => 'text/html' }
+        },
+        preloadResponse: Promise.resolve(null),
+        respondWith(promise) { responsePromise = promise; }
+    });
+
+    assert.strictEqual(
+        await responsePromise,
+        shellResponse,
+        'offline navigation must fall back to the precached root document'
+    );
+});
+
+test('Service Worker ignores a failed navigation preload and still checks the app-shell cache', async () => {
+    const listeners = new Map();
+    const shellResponse = { ok: true, type: 'basic', clone() { return this; } };
+    const htmlCache = { async match() { return null; }, async put() {} };
+    const staticCache = { async match() { return shellResponse; } };
+    const context = {
+        self: {
+            location: { origin: 'https://example.test', href: 'https://example.test/van_hien/sw.js' },
+            registration: {},
+            addEventListener(name, handler) { listeners.set(name, handler); }
+        },
+        caches: {
+            async open(name) { return name === 'vandao-html-v1.5.7' ? htmlCache : staticCache; },
+            async keys() { return []; },
+            async delete() { return true; }
+        },
+        fetch: async () => { throw new Error('offline'); },
+        URL, Response, AbortController, setTimeout, clearTimeout, console,
+        Promise, Set, Array, Object, String, RegExp, Map
+    };
+    vm.runInNewContext(source, context, { filename: 'sw.js' });
+
+    let responsePromise;
+    listeners.get('fetch')({
+        request: {
+            method: 'GET',
+            url: 'https://example.test/van_hien/',
+            mode: 'navigate',
+            headers: { get: () => 'text/html' }
+        },
+        preloadResponse: Promise.resolve({ ok: false, type: 'basic' }),
+        respondWith(promise) { responsePromise = promise; }
+    });
+
+    assert.strictEqual(await responsePromise, shellResponse);
 });
