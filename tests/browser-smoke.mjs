@@ -143,8 +143,24 @@ try {
     // Offline reload must still open the app shell and load the local Mộc facade.
     await page.context().setOffline(true);
     try {
-        await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
-        await page.waitForSelector('#view-home', { timeout: 10000 });
+        const offlineResponse = await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+        try {
+            await page.waitForSelector('#view-home', { timeout: 10000 });
+        } catch (error) {
+            const diagnostics = await page.evaluate(async () => {
+                const home = document.querySelector('#view-home');
+                return {
+                    url: location.href,
+                    hasHome: Boolean(home),
+                    homeDisplay: home ? getComputedStyle(home).display : null,
+                    homeClass: home?.className || null,
+                    bodyText: String(document.body?.innerText || '').slice(0, 300),
+                    controllerScript: navigator.serviceWorker.controller?.scriptURL || null,
+                    cacheNames: await caches.keys()
+                };
+            });
+            throw new Error(`Offline reload did not restore the visible app shell (HTTP ${offlineResponse?.status() ?? 'unknown'}): ${JSON.stringify(diagnostics)}; ${error.message}`);
+        }
         const offlineRuntime = await page.evaluate(async () => {
             const { MocAI } = await import('/js/ai.js');
             const validation = MocAI.validate();
