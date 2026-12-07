@@ -30,7 +30,8 @@ export class RagEngine {
         return stripHtml(typeof value === 'string' ? value : '');
     }
 
-    async retrieve(question) {
+    async retrieve(question, { signal } = {}) {
+        if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
         // A failed retrieval is not equivalent to a successful search with
         // zero matches. Let ask() classify infrastructure failures separately.
         const response = await DataHub.search(question);
@@ -48,9 +49,10 @@ export class RagEngine {
             let detail = {};
             if (record.type === 'tinh-hoa' || record.type === 'ky-tai') {
                 try {
-                    const result = await DataHub.getDetail(record.id);
+                    const result = await DataHub.getDetail(record.id, { signal });
                     if (result && typeof result === 'object' && !Array.isArray(result)) detail = result;
                 } catch (error) {
+                    if (signal?.aborted || error?.name === 'AbortError') throw error;
                     console.warn('[RAG] Không tải được hồ sơ chi tiết:', record.id, error);
                 }
             }
@@ -69,16 +71,18 @@ export class RagEngine {
         return { records };
     }
 
-    async ask(question, { onProgress, onToken, resolveConversationContext } = {}) {
+    async ask(question, { onProgress, onToken, resolveConversationContext, signal } = {}) {
         const text = typeof question === 'string' ? question.trim().slice(0, 5000) : '';
         if (!text) return { answer: 'Hãy nhập câu hỏi trước khi tra cứu.', source: 'empty', meta: [] };
         try {
             const context = typeof resolveConversationContext === 'function' ? await resolveConversationContext() : {};
+            if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             const retrievalQuery = typeof context?.retrievalQuery === 'string' && context.retrievalQuery.trim()
                 ? context.retrievalQuery.trim()
                 : text;
             onProgress?.({ stage: 'retrieval', message: 'Đang tra cứu kho dữ liệu Văn Hiến...' });
-            const retrieved = await this.retrieve(retrievalQuery);
+            const retrieved = await this.retrieve(retrievalQuery, { signal });
+            if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             if (!retrieved.records.length) {
                 return {
                     answer: 'Chưa tìm thấy bản ghi đủ liên quan trong dữ liệu Văn Hiến để trả lời câu hỏi này. Mộc không tự bổ sung thông tin ngoài kho dữ liệu.',
@@ -94,6 +98,9 @@ export class RagEngine {
             onToken?.(result.answer);
             return result;
         } catch (error) {
+            if (signal?.aborted || error?.name === 'AbortError') {
+                return { answer: '', source: 'moc-rag-cancelled', meta: [] };
+            }
             console.error('[RAG] Lỗi xử lý bằng Native Mộc:', error);
             return {
                 answer: 'Đã tra cứu dữ liệu nhưng Mộc chưa thể hoàn tất việc đối chiếu. Hãy thử lại sau.',
