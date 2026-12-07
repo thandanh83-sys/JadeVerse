@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * VĂN ĐẠO — FORTUNE AGENT (Bói Thơ)
- * Vị trí: js/ai/agents/fortune.js
+ * Vị trí: js/ai/capabilities/fortune.js
  * Version: 4.0.0 (Contemplative Fortune — No Scoring)
  * ==========================================================
  *
@@ -313,7 +313,7 @@ FortuneCapability.capabilityInfo = {
     // ---- Loại dữ liệu có thể đọc ----
     canRead: ['work', 'author'],
 
-    // ---- Agent được phép ủy thác ----
+    // ---- Năng lực được phép ủy thác ----
     canDelegate: ['khuc-tan-thuong', 'goi-mo', 'analysis'],
 
     // ---- Từ khóa nhận diện Intent ----
