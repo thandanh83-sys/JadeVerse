@@ -31,7 +31,7 @@ import { KhucTanThuongAgent } from './ai/agents/khuc-tan-thuong.js';
 import { GoiMoAgent } from './ai/agents/goi-mo.js';
 import { runFullDiagnosis } from './audit.js';
 import { bootstrapNetwork, DataHub, AgentRegistry } from './network/index.js';
-import { handleSmartSearch, resetSearchState } from './ask-dao.js';
+import { handleSmartSearch, resetSearchState, cancelSmartSearch } from './ask-dao.js';
 
 // =====================================================================
 // 2. HELPER: SVG SPARKLE ICON
@@ -945,13 +945,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             fallbackRenderFn: fallbackFn
         };
 
-        input.addEventListener('input', debounce(() => {
+        const renderInputState = debounce(() => {
             if (!input.value.trim()) {
                 resetSearchState(config);
             } else {
                 fallbackFn();
             }
-        }, 300));
+        }, 300);
+        input.addEventListener('input', () => {
+            // Invalidate an in-flight answer immediately; the debounced catalogue
+            // render must not be overwritten by a stale response.
+            cancelSmartSearch(config);
+            renderInputState();
+        });
 
         input.addEventListener('keydown', e => {
             if (e.key === 'Enter') {

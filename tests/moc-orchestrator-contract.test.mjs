@@ -75,3 +75,24 @@ test('Legacy Hybrid module chỉ forward sang Mộc, không giữ cache hay temp
     assert.match(source, /return MocAI\.dispatch\(question, options\)/);
     assert.doesNotMatch(source, /answerCache|TEMPLATES|tryAgentResponse|callMoc/);
 });
+
+test('typing or clearing a search invalidates an older in-flight Mộc response', async () => {
+    const container = {};
+    const originalDispatch = MocAI.dispatch;
+    let finishDispatch;
+    try {
+        MocAI.dispatch = () => new Promise(resolve => { finishDispatch = resolve; });
+        const pending = MocAI.processQuery({ value: 'Câu hỏi cũ' }, container);
+        while (!finishDispatch) await new Promise(resolve => setImmediate(resolve));
+        assert.equal(MocAI.cancelPendingQuery(container), true);
+        finishDispatch({ answer: 'Phản hồi cũ không được phép hiển thị.', source: 'moc-rag', meta: [] });
+        assert.deepEqual(await pending, { type: 'superseded' });
+    } finally {
+        MocAI.dispatch = originalDispatch;
+    }
+});
+
+test('Mộc cancellation API safely ignores missing containers', () => {
+    assert.equal(MocAI.cancelPendingQuery(null), false);
+    assert.equal(MocAI.cancelPendingQuery(undefined), false);
+});
