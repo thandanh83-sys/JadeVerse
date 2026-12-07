@@ -3401,3 +3401,35 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Các kiểm tra dữ liệu trên chỉ xác nhận cấu trúc, metadata completeness và integrity; không chứng minh từng phát biểu văn học/lịch sử có nguồn độc lập. Semantic/provenance audit vẫn còn.
 - Chưa giải mã trực quan favicon.ico; tài sản nhị phân khác và font cần tiếp tục đối chiếu theo yêu cầu thực tế.
 - Đợt 1 vẫn đang thực hiện; Đợt 2 và Đợt 3 chưa bắt đầu.
+
+
+## Đợt 1 — Batch 32: rà soát và đánh dấu metadata của bản ghi chưa xác minh (2026-12-07)
+
+### Phát hiện
+- Bản ghi tuoi-tho-tho được đánh dấu authorshipStatus=unverified và sourceReferences rỗng có chủ đích, nhưng detail JSON vẫn chứa loai_hinh khác index, các tags không khớp với cảnh báo trong index và cam_xuc không có căn cứ nội dung.
+- Bản ghi này đã có mô tả nói rõ chưa đủ tư liệu thư mục; không được tự bổ sung nguồn hoặc coi tên gọi/tác giả/niên đại là dữ kiện đã xác nhận.
+
+### Sửa chữa
+- Đồng bộ loai_hinh và tags của detail với thông tin cảnh báo trong index; bỏ cam_xuc không có căn cứ.
+- Thêm verificationStatus=needs-source và verificationNote cho cả index/detail; giữ authorshipStatus=unverified và sourceReferences=[] để không tạo nguồn giả.
+- Bổ sung nội dung giải thích rằng thể loại, mốc thời gian và nhãn tìm kiếm chỉ là metadata tạm thời.
+- Mở rộng validator để thử so sánh toàn bộ facet index/detail đã tạo quá nhiều lỗi giả vì tags/the_loai/era/style có thể được chi tiết hóa riêng ở hồ sơ detail. Đã thu hẹp lại validator về các trường được hợp đồng hiện tại quy định phải đồng nhất; không ép hai lớp dữ liệu bằng nhau ở các facet không có quy định.
+- Auto Update Manifests ban đầu gặp conflict khi hai lần cập nhật cùng chạm data-version.json; sau lần cập nhật dữ liệu tiếp theo, workflow đã sinh lại manifest và system map thành công.
+- Commits liên quan: e6bf0d47, 2e702a3c, be75e9df, 90ac1913, b64f4bd8, 71cac9ff.
+
+### Validation trên code/data commit b64f4bd8 và manifest commit 71cac9ff
+- Native Runtime run 47800202493 trên code/data commit: success.
+- Browser E2E run 47800202369 trên code/data commit: success.
+- Validate Data run 47800258127 trên manifest commit: success.
+  - Detail structure audit: 176 file, 0 errors, 0 warnings.
+  - Metadata completeness: 94 works và 82 authors; sourceReferences không thiếu ở các bản ghi cần nguồn; 1 bản ghi tuoi-tho-tho được chủ ý để trống vì chưa xác minh.
+  - Content completeness: 0 missing/short, 0 placeholder ở data/tac-pham và data/tac-gia.
+  - Integrity: 94 works, 82 authors, 24 genres, 18 theory volumes; 0 errors, 0 warnings.
+  - System map: 217 files, 235 records, 890 edges; current.
+- Deploy to GitHub Pages run 47800258182: success.
+
+### Trạng thái sau Batch 32
+- Cấu trúc, completeness và integrity của dữ liệu đạt CI; điều này không thay thế việc đọc và xác minh từng nguồn tham khảo.
+- Bản ghi tuoi-tho-tho được giữ lại ở trạng thái needs-source/unverified, không được coi là một tác phẩm hoặc quy thuộc đã xác minh.
+- Semantic/provenance audit của toàn bộ nội dung và URL nguồn vẫn chưa hoàn tất; Đợt 1 chưa được nghiệm thu.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
