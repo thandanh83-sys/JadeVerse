@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 383,
     "directoryCount": 28,
-    "referenceEdgeCount": 738,
+    "referenceEdgeCount": 739,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4874,8 +4874,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 55752,
-      "sha256": "b1f167f12198ce8286ab83269875121d57625754491bbd4984974e63fd4bc8b4"
+      "bytes": 59341,
+      "sha256": "334b2b1ed7e46772157ce85fcc4ecd423c4fd1b7a2c1c7f2bf530e77438c65e7"
     },
     {
       "id": "file:./js/network/README.md",
@@ -9336,6 +9336,12 @@
       "to": "file:./js/config.js",
       "relation": "module-import",
       "specifier": "./config.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "./network/data-hub.js"
     },
     {
       "from": "file:./js/main.js",
