@@ -142,6 +142,20 @@ export function createJsonMemoryStore({
       throw error;
     }
   }
+  // Serialize read-modify-write operations. Concurrent UI requests may finish
+  // generation together; without this queue, their memory writes can overwrite
+  // one another after both have read the same previous snapshot.
+  let mutationQueue = Promise.resolve();
+  function mutateStore(mutator) {
+    const operation = mutationQueue.then(async () => {
+      const entries = await readStore();
+      const nextEntries = mutator(entries);
+      await writeStore(nextEntries);
+      return nextEntries;
+    });
+    mutationQueue = operation.catch(() => {});
+    return operation;
+  }
   return Object.freeze({
     path: target,
     async search({scopeId, actorId, query, limit = 5} = {}) {
@@ -170,10 +184,17 @@ export function createJsonMemoryStore({
       requireId(actorId, "actorId");
       const text = ("Người dùng: " + requireText(userText, "userText", 12000) +
         "\nMộc: " + requireText(assistantText, "assistantText", 8000)).slice(0, maxCharacters);
-      const entries = await readStore();
-      entries.push({id: "turn-" + randomUUID().replaceAll("-", ""), scopeId, actorId, text, createdAt: new Date().toISOString()});
-      await writeStore(entries.slice(-maxEntries));
-      return {stored: true, count: Math.min(entries.length, maxEntries)};
+      const entries = await mutateStore(currentEntries => {
+        currentEntries.push({
+          id: "turn-" + randomUUID().replaceAll("-", ""),
+          scopeId,
+          actorId,
+          text,
+          createdAt: new Date().toISOString()
+        });
+        return currentEntries.slice(-maxEntries);
+      });
+      return {stored: true, count: entries.length};
     }
   });
 }

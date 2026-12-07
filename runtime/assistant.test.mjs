@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createJsonMemoryStore, createLocalAssistantLoop } from './assistant.mjs';
+
+async function withTempDirectory(run) {
+    const directory = await mkdtemp(join(tmpdir(), 'van-hien-assistant-'));
+    try {
+        await run(directory);
+    } finally {
+        await rm(directory, { recursive: true, force: true });
+    }
+}
+
+test('JSON memory serializes concurrent writes without losing turns', async () => {
+    await withTempDirectory(async directory => {
+        const filePath = join(directory, 'memory.json');
+        const memory = createJsonMemoryStore({ filePath, maxEntries: 100 });
+        const writes = await Promise.all(Array.from({ length: 32 }, (_, index) =>
+            memory.remember({
+                scopeId: 'scope-a',
+                actorId: 'reader-a',
+                userText: 'Câu hỏi số ' + index,
+                assistantText: 'Câu trả lời số ' + index
+            })
+        ));
+        const saved = JSON.parse(await readFile(filePath, 'utf8'));
+        assert.equal(writes.length, 32);
+        assert.equal(saved.entries.length, 32);
+        assert.equal(new Set(saved.entries.map(entry => entry.id)).size, 32);
+    });
+});
+
+test('JSON memory search isolates scope and actor identities', async () => {
+    await withTempDirectory(async directory => {
+        const memory = createJsonMemoryStore({ filePath: join(directory, 'memory.json') });
+        await memory.remember({
+            scopeId: 'scope-a', actorId: 'reader-a',
+            userText: 'Truyện Kiều và Nguyễn Du', assistantText: 'Dữ liệu của người đọc A.'
+        });
+        await memory.remember({
+            scopeId: 'scope-a', actorId: 'reader-b',
+            userText: 'Truyện Kiều và Nguyễn Du', assistantText: 'Dữ liệu của người đọc B.'
+        });
+        await memory.remember({
+            scopeId: 'scope-b', actorId: 'reader-a',
+            userText: 'Truyện Kiều và Nguyễn Du', assistantText: 'Dữ liệu của phạm vi B.'
+        });
+
+        const results = await memory.search({
+            scopeId: 'scope-a', actorId: 'reader-a', query: 'Nguyễn Du', limit: 10
+        });
+        assert.equal(results.length, 1);
+        assert.match(results[0].text, /người đọc A/);
+    });
+});
+
+test('JSON memory rejects unsupported schema instead of silently replacing it', async () => {
+    await withTempDirectory(async directory => {
+        const filePath = join(directory, 'memory.json');
+        await writeFile(filePath, JSON.stringify({ schemaVersion: 99, entries: [] }), 'utf8');
+        const memory = createJsonMemoryStore({ filePath });
+        await assert.rejects(
+            memory.search({ scopeId: 'scope-a', actorId: 'reader-a', query: 'văn học' }),
+            /unsupported schema/
+        );
+    });
+});
+
+test('local assistant loop aborts before generation and advertises no external inference API', async () => {
+    let generated = false;
+    const loop = createLocalAssistantLoop({
+        generate: async () => {
+            generated = true;
+            return 'Không được gọi';
+        }
+    });
+    assert.equal(loop.capabilities.externalInferenceApis, false);
+    assert.equal(loop.capabilities.httpInferenceServer, false);
+    const controller = new AbortController();
+    controller.abort();
+    await assert.rejects(
+        loop.processText({ text: 'Tra cứu văn học', signal: controller.signal }),
+        error => error.code === 'ASSISTANT_ABORTED'
+    );
+    assert.equal(generated, false);
+});
