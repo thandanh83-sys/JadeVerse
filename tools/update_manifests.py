@@ -158,6 +158,7 @@ def build_js_ai() -> List[str]:
     files.update(scan_glob("js/ai", "*.js"))             # Cấp 1
     files.update(scan_glob("js/ai/nlp", "*.js"))         # Cấp 2 (nlp)
     files.update(scan_glob("js/ai/validators", "*.js"))  # Cấp 2 (validators)
+    files.update(scan_glob("js/ai/capabilities", "*.js"))  # Cấp 2 (capabilities)
     return sorted(files)
 
 def build_json_manifests() -> List[str]:

@@ -171,6 +171,10 @@ const FALLBACK_ASSETS = [
     './js/ai/nlp-tools.js',
     './js/ai/input-ai.js',
     './js/ai/master.js',
+    './js/ai/moc-master.js',
+    './js/ai/capabilities/index.js',
+    './js/ai/input-understanding.js',
+    './js/ai/language-adaptation.js',
     './js/ai/output-ai.js',
     './js/ai/html-sanitizer.js',
     './js/ai/smart-input-parser.js',
@@ -193,6 +197,7 @@ const FALLBACK_ASSETS = [
 
     // ---- Agents (11 agents) ----
     './js/ai/agents/index.js',
+    './js/ai/agents/agent-semantics.js',
     './js/ai/agents/literature.js',
     './js/ai/agents/poetics.js',
     './js/ai/agents/knowledge.js',
