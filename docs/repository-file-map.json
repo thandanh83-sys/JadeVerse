@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 739,
+    "referenceEdgeCount": 737,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4342,8 +4342,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14270,
-      "sha256": "4e50ca7ce7b0221eccf3b51782aaa096aa4674af5c5e7d22025f04578cf626ac"
+      "bytes": 14264,
+      "sha256": "7addb7237a8d9764b774152d5634232ecea1bad82ec80c17d3621c6898206b76"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4356,8 +4356,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9902,
-      "sha256": "9c46cc9777dd380729b31cc8734c258b1034f99759e1203b6f8daed60f4afa35"
+      "bytes": 9906,
+      "sha256": "587a14028d1cfffcefcad4beaffd8ae2395e731bdfa710c91a130ba29f606751"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -4370,8 +4370,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19752,
-      "sha256": "2b88e2bd239f89c1dc25af0f83d2a4f3bed8811fd170854830478afa6f3a771d"
+      "bytes": 19756,
+      "sha256": "f7a2e095c9d058db563b23acaca08ef3f31a5cbb70cabecc080f223dee26cc26"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4412,8 +4412,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14338,
-      "sha256": "406fed8050f7614b3440256b9b73a636c331fa5738c01c6fe38d17c82abc3b0f"
+      "bytes": 14352,
+      "sha256": "5f16668ff175a7da23bb5ecf3fb0d792caeab8744c3040faa1e1c24066ef133c"
     },
     {
       "id": "file:./js/ai/capabilities/index.js",
@@ -4454,8 +4454,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 22705,
-      "sha256": "efcf5688a6895a47f77c4db14d392244b7e45403c9e9a1ed733ed01cab477a40"
+      "bytes": 22709,
+      "sha256": "841cab17528db475234b3ad9c6d5f23212904b7af2c541701903d6c1ef0d769e"
     },
     {
       "id": "file:./js/ai/capabilities/literature.js",
@@ -4468,8 +4468,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15606,
-      "sha256": "1520e92f29f7bc4fb3fde5b407ee41671b1ece155404f763ab1b301fd4a443cd"
+      "bytes": 15630,
+      "sha256": "72d5baaa775215bc88d1745c4fc65bd03c24d572f2a362cdcfb6a4c122151099"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4482,8 +4482,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11610,
-      "sha256": "3ba343a260f2e5f39f22f81ec2040dcce5ee9d111c4fbac71fa98056a4a068b2"
+      "bytes": 11619,
+      "sha256": "baa91cecc70d4d8d74b968d91c7b561df4dd0f0e9c615fd34e9fefc140a84c53"
     },
     {
       "id": "file:./js/ai/capabilities/semantics.js",
@@ -5154,8 +5154,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 24659,
-      "sha256": "787ce6496754f69c172b108c380281f0f2d86b5d1ed689cb24d84fe405a0534f"
+      "bytes": 23675,
+      "sha256": "eec3aa39617fdd75084fe9f26962cd68300b7e35c132a5a63f35d121aefc87a3"
     },
     {
       "id": "file:./tests/audit-diagnostics.test.mjs",
@@ -5336,8 +5336,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3364,
-      "sha256": "fce4a472038a967bb2886659e06db614d257c2f68b993f3bc724a824aadb565b"
+      "bytes": 3184,
+      "sha256": "57654868230f33d175fb8b115ed22e1fb517bf69d71588c699f220f80e6585f3"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -8651,12 +8651,6 @@
     },
     {
       "from": "file:./js/ai/capabilities/analysis.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
-      "relation": "module-import",
-      "specifier": "./agent-semantics.js"
-    },
-    {
-      "from": "file:./js/ai/capabilities/analysis.js",
       "to": "file:./js/ai/capabilities/goi-mo.js",
       "relation": "module-import",
       "specifier": "./goi-mo.js"
@@ -8666,6 +8660,12 @@
       "to": "file:./js/ai/capabilities/khuc-tan-thuong.js",
       "relation": "module-import",
       "specifier": "./khuc-tan-thuong.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/analysis.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
+      "relation": "module-import",
+      "specifier": "./semantics.js"
     },
     {
       "from": "file:./js/ai/capabilities/analysis.js",
@@ -8681,9 +8681,9 @@
     },
     {
       "from": "file:./js/ai/capabilities/character.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
-      "specifier": "./agent-semantics.js"
+      "specifier": "./semantics.js"
     },
     {
       "from": "file:./js/ai/capabilities/character.js",
@@ -8705,9 +8705,9 @@
     },
     {
       "from": "file:./js/ai/capabilities/comparison.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
-      "specifier": "./agent-semantics.js"
+      "specifier": "./semantics.js"
     },
     {
       "from": "file:./js/ai/capabilities/comparison.js",
@@ -8771,9 +8771,9 @@
     },
     {
       "from": "file:./js/ai/capabilities/history.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
-      "specifier": "./agent-semantics.js"
+      "specifier": "./semantics.js"
     },
     {
       "from": "file:./js/ai/capabilities/history.js",
@@ -8879,9 +8879,9 @@
     },
     {
       "from": "file:./js/ai/capabilities/knowledge.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
-      "specifier": "./agent-semantics.js"
+      "specifier": "./semantics.js"
     },
     {
       "from": "file:./js/ai/capabilities/knowledge.js",
@@ -8903,9 +8903,9 @@
     },
     {
       "from": "file:./js/ai/capabilities/literature.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
-      "specifier": "./agent-semantics.js"
+      "specifier": "./semantics.js"
     },
     {
       "from": "file:./js/ai/capabilities/literature.js",
@@ -8939,9 +8939,9 @@
     },
     {
       "from": "file:./js/ai/capabilities/poetics.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
-      "specifier": "./agent-semantics.js"
+      "specifier": "./semantics.js"
     },
     {
       "from": "file:./js/ai/capabilities/poetics.js",
@@ -9653,21 +9653,15 @@
     },
     {
       "from": "file:./tests/agent-deepening.test.mjs",
-      "to": "file:./js/ai/agent-context-provider.js",
+      "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
-      "specifier": "../js/ai/agent-context-provider.js"
+      "specifier": "../js/ai/capabilities/index.js"
     },
     {
       "from": "file:./tests/agent-deepening.test.mjs",
-      "to": "file:./js/ai/agents/agent-semantics.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
-      "specifier": "../js/ai/agents/agent-semantics.js"
-    },
-    {
-      "from": "file:./tests/agent-deepening.test.mjs",
-      "to": "file:./js/ai/agents/index.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/agents/index.js"
+      "specifier": "../js/ai/capabilities/semantics.js"
     },
     {
       "from": "file:./tests/agent-deepening.test.mjs",
@@ -9938,12 +9932,6 @@
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "../js/ai/moc-master.js"
-    },
-    {
-      "from": "file:./tests/moc-capability-registry.test.mjs",
-      "to": "file:./js/ai/agents/index.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/agents/index.js"
     },
     {
       "from": "file:./tests/moc-capability-registry.test.mjs",

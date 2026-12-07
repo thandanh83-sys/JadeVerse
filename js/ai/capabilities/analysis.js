@@ -15,7 +15,7 @@ import {
     formatVietnameseList,
     normalizeFieldArray,
     cleanPlainText
-} from './agent-semantics.js';
+} from './semantics.js';
 
 const LABELS = Object.freeze({
     praise: 'Khúc Tán Thưởng',

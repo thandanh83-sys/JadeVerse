@@ -10,7 +10,7 @@ import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
 import { normalizeRouteText } from '../../utils.js';
 import {
-    adaptAgentQuery,
+    adaptCapabilityQuery,
     buildWorkAttributionNote,
     cleanPlainText,
     extractMatchedTargets,
@@ -18,7 +18,7 @@ import {
     normalizeFieldArray,
     safeAuthorName,
     safeRecordTitle
-} from './agent-semantics.js';
+} from './semantics.js';
 
 function resolveTargetFromInput(input, context = {}, preferredGroups = null) {
     const direct = DataHub.resolveIdFromQuery(input);
@@ -26,7 +26,7 @@ function resolveTargetFromInput(input, context = {}, preferredGroups = null) {
         return direct;
     }
 
-    const adapted = adaptAgentQuery(input, context);
+    const adapted = adaptCapabilityQuery(input, context);
     if (adapted.normText) {
         const adaptedDirect = DataHub.resolveIdFromQuery(adapted.normText);
         if (adaptedDirect && (!preferredGroups || preferredGroups.includes(adaptedDirect.group))) {

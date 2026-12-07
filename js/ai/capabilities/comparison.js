@@ -10,14 +10,14 @@ import { DataHub } from '../../network/data-hub.js';
 import { resolveAndFetch } from '../core.js';
 import { escapeHTML, normalizeRouteText } from '../../utils.js';
 import {
-    adaptAgentQuery,
+    adaptCapabilityQuery,
     extractMatchedTargets,
     formatVietnameseList,
     normalizeFieldArray,
     safeAuthorName,
     safeRecordTitle,
     splitAuthorNames
-} from './agent-semantics.js';
+} from './semantics.js';
 
 const INVALID_INPUT_ANSWER = 'Vui lòng nhập rõ 2 đối tượng cách nhau bằng chữ "và" hoặc "với". (VD: So sánh Nguyễn Du và Nam Cao)';
 
@@ -96,7 +96,7 @@ export const ComparisonAgent = {
             return { answer: INVALID_INPUT_ANSWER, source: 'comparison', meta: [] };
         }
 
-        const adapted = adaptAgentQuery(input, context);
+        const adapted = adaptCapabilityQuery(input, context);
         const pair = this._extractTargets(input, adapted, context);
 
         if (!pair) {

@@ -12,13 +12,13 @@ import { DataHub } from '../../network/data-hub.js';
 import { resolveAndFetch } from '../core.js';
 import { normalizeRouteText } from '../../utils.js';
 import {
-    adaptAgentQuery,
+    adaptCapabilityQuery,
     cleanPlainText,
     extractMatchedTargets,
     formatVietnameseList,
     normalizeFieldArray,
     safeRecordTitle
-} from './agent-semantics.js';
+} from './semantics.js';
 
 function authorshipLabel(work) {
     if (work?.authorshipStatus === 'unverified') {
@@ -72,7 +72,7 @@ export const LiteratureAgent = {
         }
 
         // Trích xuất tên tác phẩm nằm trong câu hỏi tiếng Việt tự nhiên / thiếu dấu / teencode
-        const adapted = adaptAgentQuery(input, context);
+        const adapted = adaptCapabilityQuery(input, context);
         const matches = extractMatchedTargets(adapted.adaptedText || input, q => DataHub.resolveIdFromQuery(q));
         const workMatch = matches.find(m => m.group === 'tinh-hoa');
         if (workMatch) {
@@ -128,7 +128,7 @@ export const LiteratureAgent = {
 
         if (workInfo.ok) {
             const work = workInfo.record;
-            const adapted = adaptAgentQuery(input, context);
+            const adapted = adaptCapabilityQuery(input, context);
             const genres = normalizeFieldArray(work.the_loai);
             const moods = normalizeFieldArray(work.cam_xuc);
 
@@ -177,7 +177,7 @@ export const LiteratureAgent = {
             return { answer: 'Vui lòng nhập nội dung cần tìm.', source: 'search-engine', meta: [] };
         }
 
-        const adapted = adaptAgentQuery(query);
+        const adapted = adaptCapabilityQuery(query);
         const searchTerms = adapted.normText || query.trim();
         const results = VDSearchEngine.search(searchTerms);
         if (results.length > 0) {
@@ -212,7 +212,7 @@ export const LiteratureAgent = {
             : [];
 
         const rawFilter = typeof genre === 'string' ? genre.trim() : '';
-        const adapted = adaptAgentQuery(rawFilter, context);
+        const adapted = adaptCapabilityQuery(rawFilter, context);
         const normalizedGenre = normalizeRouteText(rawFilter);
 
         if (rawFilter && !normalizedGenre) {
@@ -271,7 +271,7 @@ export const LiteratureAgent = {
             return { answer: 'Vui lòng nhập tên hoặc ID thể loại cần tra cứu.', source: 'local-data', meta: [] };
         }
 
-        const adapted = adaptAgentQuery(input, context);
+        const adapted = adaptCapabilityQuery(input, context);
         const rawNorm = normalizeRouteText(adapted.adaptedText || input);
         const query = cleanGenreQuery(adapted.adaptedText || input) || rawNorm;
         if (!query) {

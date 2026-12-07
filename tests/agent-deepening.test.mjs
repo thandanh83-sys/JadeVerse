@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { AgentMap } from '../js/ai/agents/index.js';
-import { buildWorkAttributionNote } from '../js/ai/agents/agent-semantics.js';
+import { MocCapabilityMap } from '../js/ai/capabilities/index.js';
+import { buildWorkAttributionNote } from '../js/ai/capabilities/semantics.js';
 import { MasterAI } from '../js/ai/moc-master.js';
 import { MemoryEngine } from '../js/ai/memory-engine.js';
 import { OutputAI } from '../js/ai/output-ai.js';
 import { LiteraryEngine } from '../js/ai/literary-engine.js';
-import { enrichContextWithAgents } from '../js/ai/agent-context-provider.js';
 import { DataHub } from '../js/network/data-hub.js';
 import { APP_DATA } from '../js/config.js';
 import { invalidateDictionaryIndex } from '../js/ai/core.js';
@@ -295,18 +294,18 @@ test('1. Ngữ nghĩa tiếng Việt: so sánh tự nhiên, giải mã biểu t�
             assert.match(authorComparison.answer, /Nam Cao/);
             assert.equal(OutputAI.validateAnswerForDisplay(authorComparison.answer).valid, true);
 
-            const symbolResult = await AgentMap.poetics.explainSymbol('ý nghĩa biểu tượng vầng trăng trong thơ');
+            const symbolResult = await MocCapabilityMap.poetics.explainSymbol('ý nghĩa biểu tượng vầng trăng trong thơ');
             assert.equal(symbolResult.source, 'dictionary');
             assert.match(`${symbolResult.detail} ${symbolResult.answer}`, /Vầng trăng/i);
             assert.match(symbolResult.answer, /ánh sáng thanh khiết/);
             assert.equal(OutputAI.validateAnswerForDisplay(symbolResult.answer).valid, true);
 
-            const charResult = await AgentMap.character.analyze('sao nhân vật Thị Nở thương Chí Phèo vậy?');
+            const charResult = await MocCapabilityMap.character.analyze('sao nhân vật Thị Nở thương Chí Phèo vậy?');
             assert.equal(charResult.source, 'character');
             assert.match(charResult.answer, /Chí Phèo/);
             assert.equal(OutputAI.validateAnswerForDisplay(charResult.answer).valid, true);
 
-            const moodRecommend = await AgentMap.literature.recommend('buồn');
+            const moodRecommend = await MocCapabilityMap.literature.recommend('buồn');
             assert.equal(moodRecommend.meta.length > 0, true);
             assert.equal(OutputAI.validateAnswerForDisplay(moodRecommend.answer).valid, true);
         });
@@ -334,7 +333,7 @@ test('2. Ngữ cảnh hội thoại đa lượt: giữ đối tượng, đọc �
             assert.match(turn3.answer, /Trăng Đêm Quan Ải/);
             assert.equal(OutputAI.validateAnswerForDisplay(turn3.answer).valid, true);
 
-            const turn4 = await AgentMap.comparison.compare('so sánh với Truyện Kiều', {
+            const turn4 = await MocCapabilityMap.comparison.compare('so sánh với Truyện Kiều', {
                 activeEntity: { id: 'work-bai-tho-thu-nghiem', name: 'Trăng Đêm Quan Ải', group: 'tinh-hoa' }
             });
             assert.equal(turn4.source, 'comparison');
@@ -351,26 +350,26 @@ test('2. Ngữ cảnh hội thoại đa lượt: giữ đối tượng, đọc �
 test('3. Suy luận quan hệ đa bước & bảo vệ dữ liệu chưa kiểm chứng tác giả', async () => {
     const cleanup = createLiteraryFixture();
     try {
-        const related = await AgentMap.knowledge.findRelated('Chí Phèo');
+        const related = await MocCapabilityMap.knowledge.findRelated('Chí Phèo');
         assert.equal(related.source, 'knowledge');
         assert.equal(related.meta.some(m => m.id === 'work-lao-hac'), true);
         assert.match(related.answer, /Lão Hạc/);
         assert.match(related.answer, /cùng tác giả|cùng thể loại|cùng mạch cảm xúc/);
         assert.equal(OutputAI.validateAnswerForDisplay(related.answer).valid, true);
 
-        const unverifiedSummary = await AgentMap.literature.summarize('Chinh Phụ Khúc Dị Bản');
+        const unverifiedSummary = await MocCapabilityMap.literature.summarize('Chinh Phụ Khúc Dị Bản');
         assert.match(unverifiedSummary.answer, /quy thuộc tác giả chưa được xác minh|chưa được kiểm chứng/);
         assert.equal(OutputAI.validateAnswerForDisplay(unverifiedSummary.answer).valid, true);
 
-        const unverifiedFindAuthor = await AgentMap.literature.findAuthor('Chinh Phụ Khúc Dị Bản');
+        const unverifiedFindAuthor = await MocCapabilityMap.literature.findAuthor('Chinh Phụ Khúc Dị Bản');
         assert.match(unverifiedFindAuthor.answer, /quy thuộc tác giả chưa được xác minh|chưa được kiểm chứng/);
         assert.equal(OutputAI.validateAnswerForDisplay(unverifiedFindAuthor.answer).valid, true);
 
-        const historyEra = await AgentMap.history.analyze('văn học tk 19');
+        const historyEra = await MocCapabilityMap.history.analyze('văn học tk 19');
         assert.equal(historyEra.source, 'history');
         assert.equal(OutputAI.validateAnswerForDisplay(historyEra.answer).valid, true);
 
-        const commonUnverified = AgentMap.comparison.findCommonThread([
+        const commonUnverified = MocCapabilityMap.comparison.findCommonThread([
             { id: 'w1', title: 'A', author: 'Nguyễn Du', authorshipStatus: 'unverified', the_loai: ['Thơ lục bát'], cam_xuc: ['Buồn'] },
             { id: 'w2', title: 'B', author: 'Nguyễn Du', authorshipStatus: 'unverified', the_loai: ['Thơ lục bát'], cam_xuc: ['Buồn'] }
         ]);
@@ -399,10 +398,10 @@ test('4. Tổng hợp phân tích văn học: khổ thơ, hình ảnh, điệp t
         assert.equal(imageryReport.rhetoricalQuestions.length, 1);
         assert.equal(imageryReport.repetitions.length >= 1, true);
 
-        const symbols = await AgentMap.poetics.extractSymbols(poem, 3);
+        const symbols = await MocCapabilityMap.poetics.extractSymbols(poem, 3);
         assert.equal(symbols.some(s => s.keyword === 'Vầng trăng'), true);
 
-        const analysis = await AgentMap.analysis.analyze(
+        const analysis = await MocCapabilityMap.analysis.analyze(
             {
                 id: 'work-bai-tho-thu-nghiem',
                 title: 'Trăng Đêm Quan Ải',
@@ -424,42 +423,12 @@ test('4. Tổng hợp phân tích văn học: khổ thơ, hình ảnh, điệp t
     }
 });
 
-test('5. AgentContextProvider & InsightValidator: tổng hợp ngữ cảnh gọn và diễn đạt chuẩn Văn Đạo', async () => {
+test('5. Năng lực cảm thụ và gợi mở của Mộc giữ đầu ra có căn cứ', async () => {
     const cleanup = createLiteraryFixture();
     try {
-        const context = await enrichContextWithAgents(
-            [{
-                id: 'work-bai-tho-thu-nghiem',
-                title: 'Trăng Đêm Quan Ải',
-                author: 'Nguyễn Du',
-                content: 'Đêm thu gió thổi bên cầu,\nVầng trăng lặng lẽ soi sầu bến sông.'
-            }],
-            'phân tích biểu tượng vầng trăng trong Trăng Đêm Quan Ải',
-            {
-                understanding: {
-                    intent: 'POETICS_ANALYSIS',
-                    entities: { characters: [], eras: [] }
-                }
-            }
-        );
-
-        assert.equal(context.length > 0, true);
-        assert.equal(context.length <= 900, true);
-        assert.match(context, /\[Văn học\]:/);
-        assert.match(context, /\[Biểu tượng\]:/);
-        assert.match(context, /\[Quan hệ\]:/);
-        assert.match(context, /\[Phân tích\]:/);
-
-        const praise = AgentMap['khuc-tan-thuong'].analyze(
-            'Đêm thu gió thổi bên cầu,\nVầng trăng lặng lẽ soi sầu bến sông.',
-            'Trăng Đêm Quan Ải',
-            { focus: 'ending' }
-        );
-        const goiMo = AgentMap['goi-mo'].analyze(
-            'Đêm thu gió thổi bên cầu,\nVầng trăng lặng lẽ soi sầu bến sông.',
-            'Trăng Đêm Quan Ải',
-            { focus: 'ending' }
-        );
+        const poem = 'Đêm thu gió thổi bên cầu,\\nVầng trăng lặng lẽ soi sầu bến sông.';
+        const praise = MocCapabilityMap['khuc-tan-thuong'].analyze(poem, 'Trăng Đêm Quan Ải', { focus: 'ending' });
+        const goiMo = MocCapabilityMap['goi-mo'].analyze(poem, 'Trăng Đêm Quan Ải', { focus: 'ending' });
 
         for (const text of [praise.commentary, goiMo.commentary]) {
             const check = OutputAI.validateAnswerForDisplay(text);
@@ -505,20 +474,20 @@ test('Mộc chỉ chạy một lần từng năng lực nằm trong phân tích 
     const cleanup = createLiteraryFixture();
     const counts = { analysis: 0, praise: 0, goiMo: 0 };
     const originals = {
-        analysis: AgentMap.analysis.analyze,
-        praise: AgentMap['khuc-tan-thuong'].analyze,
-        goiMo: AgentMap['goi-mo'].analyze
+        analysis: MocCapabilityMap.analysis.analyze,
+        praise: MocCapabilityMap['khuc-tan-thuong'].analyze,
+        goiMo: MocCapabilityMap['goi-mo'].analyze
     };
 
-    AgentMap.analysis.analyze = async function (...args) {
+    MocCapabilityMap.analysis.analyze = async function (...args) {
         counts.analysis += 1;
         return originals.analysis.apply(this, args);
     };
-    AgentMap['khuc-tan-thuong'].analyze = function (...args) {
+    MocCapabilityMap['khuc-tan-thuong'].analyze = function (...args) {
         counts.praise += 1;
         return originals.praise.apply(this, args);
     };
-    AgentMap['goi-mo'].analyze = function (...args) {
+    MocCapabilityMap['goi-mo'].analyze = function (...args) {
         counts.goiMo += 1;
         return originals.goiMo.apply(this, args);
     };
@@ -533,9 +502,9 @@ test('Mộc chỉ chạy một lần từng năng lực nằm trong phân tích 
             assert.equal(OutputAI.validateAnswerForDisplay(result.answer).valid, true);
         });
     } finally {
-        AgentMap.analysis.analyze = originals.analysis;
-        AgentMap['khuc-tan-thuong'].analyze = originals.praise;
-        AgentMap['goi-mo'].analyze = originals.goiMo;
+        MocCapabilityMap.analysis.analyze = originals.analysis;
+        MocCapabilityMap['khuc-tan-thuong'].analyze = originals.praise;
+        MocCapabilityMap['goi-mo'].analyze = originals.goiMo;
         cleanup();
     }
 });

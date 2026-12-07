@@ -11,13 +11,13 @@ import { normalizeRouteText } from '../../utils.js';
 import { DataHub } from '../../network/data-hub.js';
 import { resolveAndFetch } from '../core.js';
 import {
-    adaptAgentQuery,
+    adaptCapabilityQuery,
     extractMatchedTargets,
     formatVietnameseList,
     normalizeFieldArray,
     safeAuthorName,
     safeRecordTitle
-} from './agent-semantics.js';
+} from './semantics.js';
 
 function eraMatches(recordEra, normalizedQuery) {
     if (!recordEra || !normalizedQuery) return false;
@@ -64,7 +64,7 @@ function summarizeEraLandscape(works) {
 
 export const HistoryAgent = {
     async analyze(query, context = {}) {
-        const adapted = adaptAgentQuery(query, context);
+        const adapted = adaptCapabilityQuery(query, context);
         const norm = adapted.normText;
         if (/\b(tac gia|nha tho|nha van)\b/.test(norm) && /\b(thoi|trieu dai|the ky)\b/.test(norm)) {
             return this.findAuthorsByEra(query, context);
@@ -87,7 +87,7 @@ export const HistoryAgent = {
             };
         }
 
-        const adapted = adaptAgentQuery(eraQuery, context);
+        const adapted = adaptCapabilityQuery(eraQuery, context);
         const normalizedQuery = normalizeRouteText(adapted.adaptedText || eraQuery);
         if (!normalizedQuery) {
             return {
@@ -151,7 +151,7 @@ export const HistoryAgent = {
             return { answer: 'Bạn muốn tìm tác giả thuộc thời kỳ nào?', source: 'history', meta: [] };
         }
 
-        const adapted = adaptAgentQuery(eraQuery, context);
+        const adapted = adaptCapabilityQuery(eraQuery, context);
         const normalizedQuery = normalizeRouteText(adapted.adaptedText || eraQuery);
         if (!normalizedQuery) {
             return {
