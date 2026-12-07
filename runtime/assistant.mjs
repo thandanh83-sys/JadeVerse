@@ -291,9 +291,13 @@ export async function startOm0Worker({
   checkpoint = DEFAULT_CHECKPOINT,
   python = process.env.VAN_HIEN_PYTHON || "python",
   device = "auto",
-  spawnProcess = spawn
+  spawnProcess = spawn,
+  startupTimeoutMs = 30000
 } = {}) {
   if (typeof spawnProcess !== "function") throw new TypeError("spawnProcess must be a function");
+  if (!Number.isInteger(startupTimeoutMs) || startupTimeoutMs < 1 || startupTimeoutMs > 120000) {
+    throw new RangeError("startupTimeoutMs must be an integer between 1 and 120000");
+  }
   const workerPath = join(MODEL_DIR, "om0_worker.py");
   const child = spawnProcess(python, ["-I", workerPath, "--checkpoint", resolve(checkpoint), "--device", device], {
     cwd: resolve(HERE, ".."),
@@ -355,10 +359,22 @@ export async function startOm0Worker({
   });
 
   let readyInfo;
-  try { readyInfo = await readyPromise; }
-  catch (error) {
-    child.kill();
+  let startupTimer = null;
+  try {
+    const timeoutPromise = new Promise((_, reject) => {
+      startupTimer = setTimeout(() => {
+        const error = new Error("Mộc worker startup timed out after " + startupTimeoutMs + "ms");
+        rejectReady(error);
+        try { child.kill(); } catch {}
+        reject(error);
+      }, startupTimeoutMs);
+    });
+    readyInfo = await Promise.race([readyPromise, timeoutPromise]);
+  } catch (error) {
+    try { child.kill(); } catch {}
     throw error;
+  } finally {
+    if (startupTimer !== null) clearTimeout(startupTimer);
   }
 
   return Object.freeze({
