@@ -4678,8 +4678,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 68068,
-      "sha256": "4984957038c1ef69f16df943c8c9a2a59cd70f0fdfeb2ad2333307f2c51d332f"
+      "bytes": 68052,
+      "sha256": "7cfdcae2bd2fc82933279ca80597fa859f308f273b157a5a92485c364a40c4c4"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4776,8 +4776,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 26567,
-      "sha256": "b102f9b8cc749d18b02e20905347fd38523b428bab6fd0ee0e002c7b927bba63"
+      "bytes": 26582,
+      "sha256": "d4a43f04d4a1e2a433b20933553fc075a96f0fb85d05980ca2dfa65fefeb5c89"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -5014,8 +5014,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 26397,
-      "sha256": "26c6d846d3858419ec7e5c232bdd38ee19dd86653689709b34016c4d56005f1c"
+      "bytes": 26407,
+      "sha256": "6c822d707e1db4807e488d9b86c795de7f518986d8938e08a5d73252d8f77a52"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
