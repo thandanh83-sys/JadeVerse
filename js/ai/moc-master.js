@@ -925,7 +925,7 @@ export const MocAI = {
      */
     validate() {
         const errors = [];
-        const keys = MocCapabilityRegistry && typeof MocCapabilityRegistry.getAllAgentKeys === 'function'
+        const keys = MocCapabilityRegistry && typeof MocCapabilityRegistry.getAllCapabilityIds === 'function'
             ? MocCapabilityRegistry.getAllCapabilityIds()
             : [];
 

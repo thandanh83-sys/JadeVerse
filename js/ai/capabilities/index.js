@@ -2,29 +2,29 @@
  * MỘC CAPABILITY REGISTRY — canonical implementation surface.
  * Specialist implementations live here; legacy Agent APIs are derived facades.
  */
-import { AnalysisAgent } from './analysis.js';
-import { CharacterAgent } from './character.js';
-import { ComparisonAgent } from './comparison.js';
-import { FortuneAgent } from './fortune.js';
-import { GoiMoAgent } from './goi-mo.js';
-import { HistoryAgent } from './history.js';
-import { KhucTanThuongAgent } from './khuc-tan-thuong.js';
-import { KnowledgeAgent } from './knowledge.js';
 import { LiteratureAgent } from './literature.js';
 import { PoeticsAgent } from './poetics.js';
+import { AnalysisAgent } from './analysis.js';
+import { FortuneAgent } from './fortune.js';
+import { KnowledgeAgent } from './knowledge.js';
+import { HistoryAgent } from './history.js';
 import { TranslationAgent } from './translation.js';
+import { CharacterAgent } from './character.js';
+import { ComparisonAgent } from './comparison.js';
+import { KhucTanThuongAgent } from './khuc-tan-thuong.js';
+import { GoiMoAgent } from './goi-mo.js';
 const moduleMap = Object.freeze({
-    'analysis': AnalysisAgent,
-    'character': CharacterAgent,
-    'comparison': ComparisonAgent,
-    'fortune': FortuneAgent,
-    'goi-mo': GoiMoAgent,
-    'history': HistoryAgent,
-    'khuc-tan-thuong': KhucTanThuongAgent,
-    'knowledge': KnowledgeAgent,
     'literature': LiteratureAgent,
     'poetics': PoeticsAgent,
+    'analysis': AnalysisAgent,
+    'fortune': FortuneAgent,
+    'knowledge': KnowledgeAgent,
+    'history': HistoryAgent,
     'translation': TranslationAgent,
+    'character': CharacterAgent,
+    'comparison': ComparisonAgent,
+    'khuc-tan-thuong': KhucTanThuongAgent,
+    'goi-mo': GoiMoAgent,
 });
 const capabilityRecords = Object.create(null);
 const intentPatterns = Object.create(null);
