@@ -65,3 +65,21 @@ test('genre records needing source review retain their caveat in the AI answer d
     assert.match(output, /ask-detail-content/,
         'the answer UI must render the verification detail');
 });
+
+
+test('project-authored quote allowlist matches exact text in its declared repository source', () => {
+    const quotes = JSON.parse(readRepoFile('../data/data-danh-ngon.json'));
+    const volumes = JSON.parse(readRepoFile('../data/data-ly-thuyet.json'));
+    const originals = quotes.filter(item => item.verificationStatus === 'original-in-repository');
+    assert.ok(originals.length > 0, 'project-authored quote allowlist must be explicit');
+
+    const source = volumes.find(volume => volume.id === 'quyen-0');
+    assert.ok(source, 'declared project source volume must exist');
+    assert.equal(source.contentType, 'project-authored-methodology');
+    for (const quote of originals) {
+        assert.equal(quote.author, 'Văn Đạo');
+        assert.equal(quote.source, 'Tuyên ngôn Văn Đạo - Quyển 0');
+        assert.ok(source.content.includes(quote.text),
+            `original-in-repository quote must exactly occur in its declared source: ${quote.text}`);
+    }
+});
