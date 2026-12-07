@@ -7,7 +7,7 @@ Repository: https://github.com/thandanh83-sys/van_hien
 ## Current execution state
 
 - **Đợt 1:** Chưa nghiệm thu; các tồn đọng được giữ nguyên theo phạm vi đã xác lập.
-- **Đợt 2:** Đang thực hiện — Tích hợp và kiểm thử. Batch 1 đã hoàn thành trên commit `59ec79052bc00cf29fe9ae0dc43d740a5ee0d453` với Browser E2E, Native Runtime, Validate Data và Deploy thành công.
+- **Đợt 2:** Đang thực hiện — Tích hợp và kiểm thử. Batch 1 và Batch 2 đã hoàn thành; Browser E2E, Native Runtime, Validate Data và Deploy đều thành công trên code checkpoint `ff54a95f5454cdf091344ae5a84eaf6595ffd271`.
 - **Đợt 3:** Chưa bắt đầu; không chuyển sang nghiệm thu trước khi Đợt 2 đáp ứng tiêu chí kết thúc.
 - Mọi trạng thái “Đợt 2 chưa bắt đầu” trong các batch lịch sử bên dưới phản ánh thời điểm ghi nhận cũ, không phải trạng thái hiện tại.
 Source-code checkpoint before this document update: `8952890cfd0dcca73e76a34b459ad9fda7862c16`
@@ -3574,3 +3574,47 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đây là một smoke flow tích hợp trên Chromium, chưa thay thế kiểm thử ma trận nhiều trình duyệt/thiết bị, nhiều ca dữ liệu biên, race/cancellation hoặc kiểm thử tải.
 - Không có module từ repo thử nghiệm được sao chép vào production trong batch này; không phát hiện nhu cầu thêm một bộ điều phối thứ hai.
 - Đợt 2 **đang tiếp tục**, chưa nghiệm thu. Đợt 3 chưa bắt đầu. Đợt 1 vẫn chưa được nghiệm thu riêng; các tồn đọng của Đợt 1 không được xem là đã xử lý nhờ các workflow trên.
+
+
+## Đợt 2 — Batch 2: kiểm thử luồng Thi Pháp, Bài thơ hôm nay và sửa menu mobile cùng trang (2026-12-07)
+
+### Đối chiếu repo thử nghiệm
+
+- Tiếp tục dùng `thandanh83-sys/thunghiem` làm nguồn tham khảo test flow; smoke test của repo thử nghiệm có kiểm tra Thi Pháp, Bói Thơ/Bài thơ hôm nay và trạng thái các thao tác offline.
+- Đối chiếu markup và handler production trước khi bổ sung test: `index.html` có `#nav-analyze`, `#analyze-input`, `#btn-analyze`, `#analyze-result`, `#btn-daily-poem`, `#fate-modal-overlay`; `js/main.js` nối các điều khiển này với `executePipeline()` và `randomPoem()`.
+- Không sao chép implementation từ repo thử nghiệm; chỉ mở rộng smoke test production theo DOM/API thực tế của `van_hien`.
+
+### Luồng kiểm thử được bổ sung
+
+- Thi Pháp: chuyển view, nhập hai câu thơ nhiều dòng, chạy phân tích, kiểm tra các bước kết quả và nội dung Khúc Tán Thưởng/Gợi Mở.
+- Bài thơ hôm nay: mở modal, chờ tác phẩm và phần bình luận hoàn tất, kiểm tra các phần nội dung, đóng modal và chờ modal thực sự ẩn trước khi tiếp tục.
+- Duy trì các luồng Browser E2E trước đó: tìm kiếm, hỏi đáp giao diện, RAG, Memory nhiều lượt, danh mục 5 thẻ, Mộc registry, menu mobile, Service Worker và offline reload.
+
+### Lỗi tích hợp phát hiện và sửa
+
+- Browser E2E run `47808261843` trên commit `4e6f8ff8c684482a4da0dd19ae9f8f4b55060c51` đã chạy qua các assertion Thi Pháp và Bài thơ hôm nay, nhưng thất bại ở kiểm tra menu mobile: khi người dùng chọn lại view đang mở (Trang Chủ), `aria-expanded` vẫn là `true`.
+- Truy nguyên `js/router.js`: `switchView()` trả về sớm khi `currentViewId === viewId`, trước đoạn đóng menu mobile. Vì vậy trường hợp điều hướng đến chính trang hiện tại không đồng bộ trạng thái menu và ARIA.
+- Sửa `js/router.js`: đóng menu và đặt `aria-expanded=false` trước nhánh trả về sớm; loại bỏ đoạn đóng menu bị trùng ở phía dưới.
+- Bổ sung test hành vi trong `tests/navigation-ui.test.mjs`: giả lập DOM ở trạng thái menu mở, chọn lại view đang hoạt động và xác nhận class menu được gỡ cùng ARIA reset.
+- Điều chỉnh smoke test để đợi modal Bài thơ hôm nay đóng hoàn toàn trước khi bắt đầu kiểm tra menu; dùng fixture thơ nhiều dòng thật.
+- Commits: `9989503a3255232ed0eed8e7dc5bafeb32d78f2d` (production fix), `4e938c2e340c1bf467c9a2b92c6de8e5b39f5187` (unit regression), `ff54a95f5454cdf091344ae5a84eaf6595ffd271` (browser test fixture).
+
+### Validation trên code checkpoint `ff54a95f5454cdf091344ae5a84eaf6595ffd271`
+
+- Browser E2E run `47808817085`: **success**; toàn bộ smoke test Chromium đã qua, gồm Thi Pháp, Bài thơ hôm nay, menu mobile sau khi đóng modal, Q&A/RAG/Memory và offline.
+  - Runtime Mộc: 11 capabilities, 11 agents, 94 works, 82 authors, 218 indexed records.
+  - Danh mục: 5 thẻ ở trang đầu.
+  - Memory: follow-up có câu trả lời; lịch sử 2 lượt.
+  - RAG: `moc-native-grounded`; các stage retrieval/reasoning/validation được ghi nhận.
+  - Service Worker cache: `v1.5.7`; offline reload và Mộc facade từ cache thành công.
+- Native Runtime run `47808817082`: **success**.
+- Validate Data run `47808817121`: **success**.
+- Deploy to GitHub Pages run `47808817065`: **success**.
+- Pages build and deployment run `47808815258`: **success**.
+
+### Kết luận Batch 2
+
+- Đã phát hiện và sửa lỗi thực tế của router khi người dùng chọn lại trang đang mở trên mobile; có cả regression test hành vi và Browser E2E xác nhận.
+- Các luồng Thi Pháp và Bài thơ hôm nay đã được kiểm tra bằng Chromium, không chỉ bằng đọc mã hoặc test đơn vị.
+- Phạm vi browser hiện vẫn là Chromium/headless trên viewport desktop/mobile mô phỏng; chưa phải kiểm thử thiết bị vật lý hoặc ma trận nhiều trình duyệt.
+- Đợt 2 tiếp tục; chưa nghiệm thu. Đợt 3 chưa bắt đầu.
