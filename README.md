@@ -100,7 +100,7 @@ van_hien/
 └── README.md
 ```
 
-Bản cây trên là tóm tắt các nhóm chức năng. Danh sách đường dẫn đầy đủ, SHA-256, kích thước, phân loại và các tham chiếu tĩnh được sinh tự động tại [docs/repository-file-map.json](docs/repository-file-map.json) bằng [tools/build_repository_map.py](tools/build_repository_map.py). Bản đồ dữ liệu và quan hệ bản ghi vẫn được duy trì riêng tại [data/manifests/system-map.json](data/manifests/system-map.json) bằng [tools/build_data_map.py](tools/build_data_map.py). Hai bản đồ có phạm vi khác nhau và không thay thế lẫn nhau.
+Bản cây trên là tóm tắt các nhóm chức năng. Danh sách đầy đủ file/thư mục, SHA-256, kích thước, phân loại và đồ thị tham chiếu được sinh tự động tại [docs/repository-file-map.json](docs/repository-file-map.json) bằng [tools/build_repository_map.py](tools/build_repository_map.py). Bộ quét kiểm tra import JavaScript/Python, tài nguyên HTML/CSS, liên kết và đường dẫn trong Markdown, path literal trong JSON, đường dẫn workflow và lệnh CLI; `--strict` làm CI thất bại khi tham chiếu tĩnh nội bộ không phân giải được. Hệ thống chưa chứng minh được mọi đường dẫn được ghép động lúc chạy. Xem [hướng dẫn repository map](docs/repository-map-guide.md). Bản đồ dữ liệu và quan hệ bản ghi vẫn được duy trì riêng tại [data/manifests/system-map.json](data/manifests/system-map.json) bằng [tools/build_data_map.py](tools/build_data_map.py). Hai bản đồ có phạm vi khác nhau và không thay thế lẫn nhau.
 
 ### Kiểm thử JavaScript
 
