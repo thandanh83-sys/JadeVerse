@@ -303,7 +303,7 @@ export async function auditAIPipeline() {
 
             // InputAI is retained as a diagnostic classifier. The live UI route
             // is MocAI.parseIntent() -> SmartInputParser -> MocAI.dispatch().
-            const productionRoute = MasterAI.parseIntent(tc.input);
+            const productionRoute = MocAI.parseIntent(tc.input);
             const isIntentCorrect = intent.type === tc.expectedType;
 
             // Always exercise the actual production dispatcher. Never let the
@@ -311,7 +311,7 @@ export async function auditAIPipeline() {
             let result = null;
             let isOutputOk = false;
             try {
-                result = await MasterAI.dispatch(tc.input);
+                result = await MocAI.dispatch(tc.input);
             } catch (err) {
                 result = { answer: `Lỗi dispatch: ${err.message}`, source: 'error' };
             }
