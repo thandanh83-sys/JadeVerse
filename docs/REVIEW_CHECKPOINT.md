@@ -3802,3 +3802,10 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đối chiếu sâu các hợp đồng RAG, Memory, Search, OutputAI và luồng UI; bổ sung kiểm thử tích hợp thay vì chỉ test hình thức API.
 - Đánh giá khác biệt kiến trúc Agent adapter ở production so với Capability-native trong repo thử nghiệm; chỉ migration khi có ma trận tương thích và bằng chứng hồi quy đầy đủ.
 - Đợt 2 chưa nghiệm thu; Đợt 1 vẫn chưa nghiệm thu riêng; Đợt 3 chưa bắt đầu.
+
+### Kết quả CI cho API compatibility contract (commit `aabccf833897bccbc586b416888cd05ad5e17bf0`)
+- Validate Văn Hiến native runtime run `47820541209`: **success**. Bước `Run all JavaScript regression tests` thành công, bao gồm test mới trong `tests/moc-orchestrator-contract.test.mjs`.
+- Validate Data run `47820541252`: **success**.
+- Deploy to GitHub Pages run `47820541158`: **success**.
+- Browser E2E không được kích hoạt cho commit test-only này theo path filter hiện tại (chỉ kích hoạt khi `tests/browser-smoke.mjs` thay đổi); không diễn giải là Browser E2E vừa được chạy lại.
+- Sau khi ghi checkpoint, commit tài liệu hiện tại là `b38fb3e321112c9a2e8f36070fbd76bf532f3159`; CI runtime/data/deploy trên commit tài liệu mới hơn đang chạy/được kiểm tra riêng. Các bằng chứng test API thuộc code commit `aabccf8`, không phải commit docs.
