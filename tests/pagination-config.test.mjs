@@ -10,9 +10,9 @@ import {
 const readRepoFile = relativePath =>
     readFileSync(new URL(relativePath, import.meta.url), 'utf8');
 
-test('Văn Hiến shows six works per page while Bách Khoa shows ten', () => {
-    assert.equal(ITEMS_PER_PAGE, 6);
-    assert.equal(ENCY_ITEMS_PER_PAGE, 10);
+test('Văn Hiến and Bách Khoa show five records per page', () => {
+    assert.equal(ITEMS_PER_PAGE, 5);
+    assert.equal(ENCY_ITEMS_PER_PAGE, 5);
 
     const render = readRepoFile('../js/render.js');
     const router = readRepoFile('../js/router.js');
