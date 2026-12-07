@@ -23,14 +23,9 @@ import {
 } from './render.js';
 import { triggerAsyncSearchIndex } from './search.js';
 import { downloadAllOffline, clearOfflineData, cancelDownload, checkStorageSize } from './offline.js';
-import {
-    AIDispatcher, analyzeWork, calculateFortune, synthesizeDynamicFortune,
-    MasterAI, OutputAI, LiteraryEngine, Identity
-} from './ai.js';
-import { KhucTanThuongAgent } from './ai/agents/khuc-tan-thuong.js';
-import { GoiMoAgent } from './ai/agents/goi-mo.js';
+import { MocAI } from './ai.js';
 import { runFullDiagnosis } from './audit.js';
-import { bootstrapNetwork, DataHub, AgentRegistry } from './network/index.js';
+import { bootstrapNetwork, DataHub } from './network/index.js';
 import { handleSmartSearch, resetSearchState, cancelSmartSearch } from './ask-dao.js';
 
 // =====================================================================
@@ -219,23 +214,16 @@ async function executePipeline() {
     if (!report) { panel.innerHTML = ''; return; }
 
     const workName = 'Bài thơ của Bạn';
-    let praise = { commentary: '' };
-    let goiMo = { commentary: '' };
-
-    try { praise = KhucTanThuongAgent.analyze(raw, workName); }
-    catch (err) { praise.commentary = 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.'; }
-
-    try { goiMo = GoiMoAgent.analyze(raw, workName); }
-    catch (err) { goiMo.commentary = 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.'; }
-
-    let contemplativeQuestions = [];
-    try {
-        const mod = await import('./ai/contemplative-engine.js');
-        if (mod && mod.ContemplativeEngine) {
-            const prompts = APP_DATA.CONTEMPLATIVE_PROMPTS || {};
-            contemplativeQuestions = mod.ContemplativeEngine.generate(raw, prompts) || [];
-        }
-    } catch (err) { console.info('[MAIN] ContemplativeEngine chưa sẵn sàng:', err); }
+    const reflection = await MocAI.analyzePoem(raw, {
+        title: workName,
+        question: raw,
+        prompts: APP_DATA.CONTEMPLATIVE_PROMPTS || {}
+    });
+    const praise = { commentary: reflection.praiseCommentary || '' };
+    const goiMo = { commentary: reflection.goiMoCommentary || '' };
+    const contemplativeQuestions = Array.isArray(reflection.contemplativeQuestions)
+        ? reflection.contemplativeQuestions
+        : [];
 
     const tier0 = `
         <div style="margin-bottom: 20px; padding: 15px; background: rgba(139,184,168,0.05); border-radius: 8px; border: 1px dashed var(--border-color);">
@@ -556,9 +544,9 @@ async function randomPoem() {
 
     const enhancedWork = { ...randomWork, content: fullContent };
 
-    const analysis = analyzeWork(enhancedWork);
-    const fortuneKey = calculateFortune();
-    const aiResult = synthesizeDynamicFortune(enhancedWork, fortuneKey, analysis);
+    const analysis = await MocAI.analyzeWork(enhancedWork);
+    const fortuneKey = MocAI.calculateFortune();
+    const aiResult = MocAI.synthesizeFortune(enhancedWork, fortuneKey, analysis);
     const fortuneInfo = aiResult.fortuneInfo || {};
     const safeFortuneColor = /^#[0-9a-f]{3,8}$/i.test(String(fortuneInfo.color || ''))
         ? fortuneInfo.color
