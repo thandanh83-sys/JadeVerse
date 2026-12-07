@@ -5280,8 +5280,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 15765,
-      "sha256": "a05d31189fb381a09f5d39640d9c416aa0e96a8cdb10085227bd8138b9eb3816"
+      "bytes": 15698,
+      "sha256": "eb7140f48ca68b68fd91c48323a6419a0cf3a07d0392f024351b682423659fe8"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
@@ -5364,8 +5364,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 9804,
-      "sha256": "78b591de642a0439d7a40aeed6bf5061c6ab8c02baf78aaf9c93b031de55b880"
+      "bytes": 9755,
+      "sha256": "e7d070805b6fe5187082360bab2c010905cefd8ea0cdb067ee538b2ab8b988e3"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -5588,8 +5588,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4887,
-      "sha256": "ac54b854252d6778dac03566bd8998d59feb94ad5eb47508cf3607ed11ef808f"
+      "bytes": 4898,
+      "sha256": "275dc968aed1251454c78da0da9d032fc1c6f8bc1c978175c527b650a96407ae"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
