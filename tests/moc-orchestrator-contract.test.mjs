@@ -17,6 +17,41 @@ test('Mộc là orchestrator duy nhất; MasterAI và AIDispatcher chỉ là ali
     }
 });
 
+test('Mộc giữ đầy đủ API công khai đang được giao diện sử dụng', () => {
+    for (const method of [
+        'parseIntent',
+        'analyzeInput',
+        'dispatch',
+        'processQuery',
+        'cancelPendingQuery',
+        'clearConversationMemory',
+        'analyzePoem',
+        'analyzeWork',
+        'calculateFortune',
+        'synthesizeFortune',
+        'validate'
+    ]) {
+        assert.equal(typeof MocAI[method], 'function', 'Thiếu API giao diện đang sử dụng: MocAI.' + method);
+    }
+
+    const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+    const askDao = read('../js/ask-dao.js');
+    assert.match(main, /MocAI\.analyzePoem\(/);
+    assert.match(main, /MocAI\.analyzeWork\(/);
+    assert.match(main, /MocAI\.calculateFortune\(/);
+    assert.match(main, /MocAI\.synthesizeFortune\(/);
+    assert.match(main, /MocAI\.clearConversationMemory\(/);
+    assert.match(askDao, /MocAI\.processQuery\(/);
+    assert.match(askDao, /MocAI\.cancelPendingQuery\(/);
+});
+
+test('Mộc analyzePoem preserves the production string-input result contract', async () => {
+    const result = await MocAI.analyzePoem('Dòng sông lặng lẽ trôi qua miền ký ức.', { title: 'Bài thơ kiểm thử' });
+    assert.equal(typeof result.praiseCommentary, 'string');
+    assert.equal(typeof result.goiMoCommentary, 'string');
+    assert.ok(Array.isArray(result.contemplativeQuestions));
+});
+
 test('Mộc điều phối qua capability registry và xác thực đủ 11 năng lực', () => {
     const validation = MocAI.validate();
     assert.equal(validation.ok, true, JSON.stringify(validation.errors));
