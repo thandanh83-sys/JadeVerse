@@ -2666,3 +2666,25 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745224440; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745223605.
 - Validate Data và Deploy follow-up sau manifest workflow: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745263110 và https://github.com/thandanh83-sys/van_hien/actions/runs/47745263123.
 - RAG retrieval và các tương tác trình duyệt vẫn cần kiểm thử thực tế trong đợt 2/3.
+
+
+## Đợt 1 — Batch 4: đồng bộ thứ tự sinh system-map và offline revision manifest (2026-12-07)
+
+### Phát hiện
+- Workflow `.github/workflows/auto-update-manifests.yml` tạo `system-map.json` trước khi `update_manifests.py` cập nhật danh sách đường dẫn trong `data-version.json`.
+- Khi thêm hoặc bỏ một file dữ liệu trong cùng lượt chạy, system map có thể ghi thiếu hoặc giữ thừa cạnh `tracks-revision-of`, dù manifest revision sau đó đã được cập nhật.
+- Regression guard cũ chỉ xác nhận system map tồn tại và có file/edge; chưa đối chiếu đầy đủ các đường dẫn được version manifest theo dõi.
+
+### Sửa chữa
+- Đổi thứ tự: sinh static/data-version manifests trước; sau đó tạo system map từ danh sách cuối; chạy lại manifest generator để cập nhật Git blob SHA-1 của system map; cuối cùng chạy `build_data_map.py --check`.
+- Bổ sung guard xác nhận mọi đường dẫn revision (trừ chính system-map) đều có file node và cạnh `tracks-revision-of` tương ứng.
+- Bổ sung test workflow-order vào `tests/offline-moc-manifest.test.mjs`.
+- Không thay đổi dữ liệu, ID, schema hoặc đường dẫn tài nguyên.
+
+### Files changed
+- `.github/workflows/auto-update-manifests.yml`
+- `tests/offline-moc-manifest.test.mjs`
+
+### Validation
+- Chưa chạy workflow tự động sau thay đổi; cần xác nhận Native Runtime và kiểm tra workflow syntax/manifest order trên commit mới.
+- Cần chạy thủ công Auto Update Manifests để xác minh chuỗi hai lượt manifest + system-map check trong môi trường Actions.

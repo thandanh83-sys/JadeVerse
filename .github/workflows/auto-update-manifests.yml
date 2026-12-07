@@ -73,16 +73,7 @@ jobs:
           python -m py_compile "${{ env.SCRIPT_PATH }}"
           echo "✅ Cú pháp hợp lệ."
 
-      - name: '5. Build complete data-system map'
-        run: |
-          python -m py_compile tools/build_data_map.py
-          if [ "${{ github.event.inputs.dry_run || 'false' }}" != "true" ]; then
-            python tools/build_data_map.py
-          else
-            python tools/build_data_map.py --check || echo "Map will be regenerated outside dry-run."
-          fi
-
-      - name: '6. Run Update Manifests Script'
+      - name: '5. Generate static and revision manifests'
         id: run-script
         run: |
           DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
@@ -90,6 +81,19 @@ jobs:
             python "${{ env.SCRIPT_PATH }}" --dry-run --verbose
           else
             python "${{ env.SCRIPT_PATH }}" --verbose
+          fi
+
+      - name: '6. Rebuild data-system map from finalized manifests'
+        run: |
+          python -m py_compile tools/build_data_map.py
+          if [ "${{ github.event.inputs.dry_run || 'false' }}" = "true" ]; then
+            python tools/build_data_map.py --check || echo "Map will be regenerated outside dry-run."
+          else
+            python tools/build_data_map.py
+            # Refresh the Git blob token for the newly generated system map.
+            python "${{ env.SCRIPT_PATH }}" --verbose
+            # The second manifest pass changes hash values, not the path graph.
+            python tools/build_data_map.py --check
           fi
 
       - name: '7. Verify manifest output (Regression Guard)'
@@ -121,6 +125,28 @@ jobs:
               sys.exit("❌ data-version.json chưa theo dõi system-map.json.")
           if "./data/manifests/system-map.json" not in static_data.get("json_manifests", []):
               sys.exit("❌ static-assets.json chưa đăng ký system-map.json.")
+
+          versioned_paths = set(version_data.get("files", {}))
+          map_paths = {
+              item.get("path") for item in system_map.get("files", [])
+              if isinstance(item, dict) and isinstance(item.get("path"), str)
+          }
+          system_map_path = "./data/manifests/system-map.json"
+          expected_map_paths = versioned_paths - {system_map_path}
+          missing_map_paths = sorted(expected_map_paths - map_paths)
+          if missing_map_paths:
+              sys.exit(f"❌ system-map.json thiếu file đang được data-version theo dõi: {missing_map_paths[:10]}")
+
+          revision_edges = {
+              edge.get("to", "").removeprefix("file:")
+              for edge in system_map.get("edges", [])
+              if isinstance(edge, dict)
+              and edge.get("relation") == "tracks-revision-of"
+              and isinstance(edge.get("to"), str)
+          }
+          missing_revision_edges = sorted(expected_map_paths - revision_edges)
+          if missing_revision_edges:
+              sys.exit(f"❌ system-map.json thiếu tracks-revision-of edges: {missing_revision_edges[:10]}")
 
           REQUIRED_KEYS = ["root", "css", "js_core", "js_ai", "js_agents", "js_network", "json_data", "json_manifests", "assets"]
           missing = [k for k in REQUIRED_KEYS if k not in static_data]

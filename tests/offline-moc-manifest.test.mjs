@@ -38,6 +38,20 @@ test('Service Worker fallback contains the complete Mộc startup dependency set
     }
 });
 
+test('manifest workflow builds the system map after finalizing data-version paths', () => {
+    const workflow = readRepoFile('../.github/workflows/auto-update-manifests.yml');
+    const firstManifestPass = workflow.indexOf('python "${{ env.SCRIPT_PATH }}" --verbose');
+    const mapBuild = workflow.indexOf('python tools/build_data_map.py', firstManifestPass + 1);
+    const secondManifestPass = workflow.indexOf('python "${{ env.SCRIPT_PATH }}" --verbose', mapBuild);
+    const mapCheck = workflow.indexOf('python tools/build_data_map.py --check', secondManifestPass);
+
+    assert.ok(firstManifestPass >= 0, 'workflow must generate static/data-version manifests');
+    assert.ok(mapBuild > firstManifestPass, 'system map must be built after data-version paths are finalized');
+    assert.ok(secondManifestPass > mapBuild, 'data-version must refresh the system-map blob token');
+    assert.ok(mapCheck > secondManifestPass, 'system map must remain stable after the hash refresh');
+    assert.match(workflow, /missing_revision_edges/, 'workflow must verify graph edges for every tracked file');
+});
+
 test('GitHub Pages deploys again after the automatic manifest workflow updates main', () => {
     const deployWorkflow = readRepoFile('../.github/workflows/deploy.yml');
 
