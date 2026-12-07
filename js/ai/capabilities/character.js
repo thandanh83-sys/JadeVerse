@@ -197,7 +197,7 @@ export const CharacterAgent = {
     }
 };
 
-CharacterAgent.agentInfo = {
+CharacterAgent.capabilityInfo = {
     key: 'character',
     name: 'Nhân Vật AI',
     description: 'Chuyên trách tra cứu nhân vật văn học.',
