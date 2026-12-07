@@ -393,7 +393,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         const cache = await caches.open('vandao-core-v1.3.1');
         return (await cache.keys()).some(request => request.url.includes('offline-ui-confirm-fixture.json'));
     });
-    assert.equal(preservedOfflineCache, true, 'Cancelling offline clear must preserve the user's downloaded cache');
+    assert.equal(preservedOfflineCache, true, "Cancelling offline clear must preserve the user's downloaded cache");
     await page.locator('#btn-close-settings').click();
     await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
     await page.evaluate(() => caches.delete('vandao-core-v1.3.1'));
