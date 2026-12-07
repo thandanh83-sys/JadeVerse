@@ -19,7 +19,7 @@
 import { normalizeRouteText } from '../utils.js';
 import { MocCapabilityRegistry, MocCapabilityIntentPatterns } from './capabilities/index.js';
 import { InputUnderstanding } from './input-understanding.js';
-import { detectAnalysisFocus } from './capabilities/agent-semantics.js';
+import { detectAnalysisFocus } from './capabilities/semantics.js';
 
 // =====================================================================
 // I. TỪ ĐIỂN NGỮ NGHĨA (SEMANTIC DICTIONARY)
