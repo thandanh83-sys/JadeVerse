@@ -162,7 +162,7 @@ export function buildWorkAttributionNote(work) {
     if (work.recordType === 'collection') {
         return `"${title}" là bản ghi nhóm chủ đề / tuyển tập trong kho dữ liệu.`;
     }
-    if (work.authorshipStatus === 'verified' || work.verificationStatus === 'verified') {
+    if (work.authorshipStatus === 'verified') {
         return `Tác phẩm "${title}" do ${author} sáng tác theo hồ sơ đã xác minh.`;
     }
     return `Bản ghi "${title}" hiện nêu tên tác giả là "${author}"; trạng thái xác minh quy thuộc chưa được ghi rõ.`;

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { AgentMap } from '../js/ai/agents/index.js';
+import { buildWorkAttributionNote } from '../js/ai/agents/agent-semantics.js';
 import { MasterAI } from '../js/ai/master.js';
 import { MemoryEngine } from '../js/ai/memory-engine.js';
 import { OutputAI } from '../js/ai/output-ai.js';
@@ -467,4 +468,22 @@ test('5. AgentContextProvider & InsightValidator: tổng hợp ngữ cảnh gọ
     } finally {
         cleanup();
     }
+});
+
+test('general record verification cannot be misreported as verified authorship', () => {
+    const note = buildWorkAttributionNote({
+        title: 'Tác phẩm thử nghiệm',
+        author: 'Tên tác giả',
+        verificationStatus: 'verified'
+    });
+    assert.match(note, /trạng thái xác minh quy thuộc chưa được ghi rõ/);
+    assert.doesNotMatch(note, /sáng tác theo hồ sơ đã xác minh/);
+
+    const verifiedAttribution = buildWorkAttributionNote({
+        title: 'Tác phẩm đã xác minh',
+        author: 'Tên tác giả',
+        authorshipStatus: 'verified',
+        verificationStatus: 'needs-source'
+    });
+    assert.match(verifiedAttribution, /sáng tác theo hồ sơ đã xác minh/);
 });
