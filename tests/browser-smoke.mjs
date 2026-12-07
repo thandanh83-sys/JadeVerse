@@ -71,15 +71,29 @@ try {
     // verification phrasing explicitly selects Mộc's RAG answer route (not the
     // legacy catalogue-search result contract).
     await page.locator('#search-input').fill('Nguồn nào xác nhận thông tin về Truyện Kiều?');
+    await page.evaluate(() => {
+        const container = document.querySelector('#heritage-grid');
+        window.__ragProgressObservation = { observed: false, text: '' };
+        window.__ragProgressObserver = new MutationObserver(() => {
+            const progress = container?.querySelector('.ask-result.ask-rag-live .ask-intro');
+            if (progress) {
+                window.__ragProgressObservation = { observed: true, text: progress.textContent || '' };
+            }
+        });
+        window.__ragProgressObserver.observe(container, { childList: true, subtree: true });
+    });
     await page.locator('#search-input').press('Enter');
-    await page.waitForSelector('#heritage-grid .ask-result.ask-rag-live .ask-intro', { timeout: 5000 });
-    const ragProgressText = await page.locator('#heritage-grid .ask-result.ask-rag-live .ask-intro').innerText();
-    assert.ok(ragProgressText.trim(), 'RAG progress UI did not display a status message');
     await page.waitForFunction(
         () => Boolean(document.querySelector('#heritage-grid .ask-result .ask-answer')?.textContent?.trim()),
         null,
         { timeout: 20000 }
     );
+    const ragProgressObservation = await page.evaluate(() => {
+        window.__ragProgressObserver?.disconnect();
+        return window.__ragProgressObservation;
+    });
+    assert.equal(ragProgressObservation?.observed, true, 'RAG progress UI was never rendered');
+    assert.ok(ragProgressObservation.text.trim(), 'RAG progress UI did not display a status message');
     const firstUiAnswer = await page.locator('#heritage-grid .ask-result .ask-answer').innerText();
     assert.ok(firstUiAnswer.trim(), 'Public Q&A UI did not render the grounded RAG answer');
     assert.equal(await page.locator('#main-filter-bar').evaluate(element => getComputedStyle(element).display), 'none', 'Q&A mode should hide catalogue filters');
