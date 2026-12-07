@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { APP_DATA } from '../js/config.js';
 import { DictionaryDB } from '../js/network/dictionary-db.js';
+import { VDBus } from '../js/network/bus.js';
 import { auditStaticFiles, auditWorks, auditAuthors, auditDictionaryDB, countDiagnosisErrors } from '../js/audit.js';
 
 async function withAuditFixtures(run) {
@@ -91,4 +92,9 @@ test('runFullDiagnosis can count IndexedDB failures instead of reporting a healt
         DictionaryDB.count = originalCount;
         Object.assign(console, originalConsole);
     }
+});
+
+test('VDBus does not open a Node BroadcastChannel outside a browser', () => {
+    assert.equal(typeof window, 'undefined');
+    assert.equal(VDBus.debug().adapter, 'none');
 });

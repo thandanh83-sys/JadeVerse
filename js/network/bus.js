@@ -39,7 +39,9 @@ function generateNodeId() {
 }
 
 function createBroadcastChannelAdapter() {
-    if (typeof BroadcastChannel === 'undefined') return null;
+    // Cross-tab messaging is a browser feature; Node's global BroadcastChannel
+    // must not keep test runners or native CLI processes alive after imports.
+    if (typeof window === 'undefined' || typeof BroadcastChannel === 'undefined') return null;
     try {
         const channel = new BroadcastChannel(CONFIG.CHANNEL_NAME);
         return {
