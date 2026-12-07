@@ -3897,3 +3897,31 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đây không phải xác nhận toàn bộ ứng dụng đã an toàn hoặc toàn bộ repository đã hết lỗi.
 - Tiếp tục rà soát từng nhóm mã nguồn, Python/workflows, dữ liệu, giao diện, runtime, API consumer và các khoảng trống kiểm thử còn lại; sửa đến đâu chạy kiểm thử phù hợp đến đó.
 - Đợt 1 của kế hoạch ba đợt vẫn chưa được nghiệm thu; Đợt 2 chưa nghiệm thu toàn đợt; Đợt 3 chưa bắt đầu. Không thay đổi trạng thái nghiệm thu chỉ vì Batch 1 này đã pass.
+
+
+## Đợt sửa chữa toàn diện — Batch 2: kiểm thử vòng đời dữ liệu offline production (2026-12-07)
+
+### Phạm vi
+- Đối chiếu khoảng trống đã ghi ở checkpoint với repo thử nghiệm `thunghiem`: production có logic tải/hủy/xóa riêng trong `js/offline.js`, nhưng chưa có test lifecycle chuyên biệt tương ứng.
+- Chỉ tham khảo kịch bản kiểm thử ở repo thử nghiệm; test mới import trực tiếp implementation production `js/offline.js`, không copy module offline-manager từ repo thử nghiệm.
+
+### Thay đổi
+- Thêm `tests/offline-lifecycle.test.mjs` với 4 kịch bản:
+  1. Xóa thư viện offline nhưng giữ cache shell/runtime của Service Worker và tùy chọn cá nhân.
+  2. IndexedDB clear thất bại thì fail-closed, giữ cache và version marker.
+  3. Hủy tải dừng trước batch tiếp theo, không ghi version marker hoàn tất.
+  4. Cache write thất bại thì kết quả partial và không ghi version marker hoàn tất.
+- Không thay đổi production runtime, API, ID, schema dữ liệu hoặc Service Worker.
+- Commit trực tiếp trên `main`: `576536a75059298f9f9179bd2b829fe654586cd7` — `test: cover production offline download and clear lifecycle`.
+
+### Bằng chứng CI trên đúng commit
+- Native Runtime run `47831150755`: **success**; 197/197 JavaScript tests passed, 0 failed; 100 JS/MJS files và 293 relative imports được kiểm tra.
+- Bốn test offline lifecycle mới đều pass (subtests 133–136 trong log).
+- Validate Data run `47831150731`: **success**.
+- Deploy to GitHub Pages run `47831150724`: **success**.
+- Browser E2E không được kích hoạt bởi thay đổi test-only không sửa `tests/browser-smoke.mjs`; không diễn giải là vừa chạy lại Browser E2E.
+
+### Kết luận
+- Batch 2 hoàn thành trong phạm vi khóa các hợp đồng tải/hủy/xóa offline hiện tại của production.
+- Đây là kiểm thử bằng mock Cache API/IndexedDB ở Node; chưa thay thế browser E2E cho tải thật, hủy thật, quota/storage pressure hoặc thiết bị di động.
+- Đợt 1 và Đợt 2 vẫn chưa nghiệm thu toàn đợt; Đợt 3 chưa bắt đầu.
