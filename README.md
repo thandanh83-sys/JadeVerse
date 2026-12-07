@@ -268,7 +268,7 @@ Registry prompt/skill tham khảo và provenance được hợp nhất tại [da
 
 ## Kiểm toán dữ liệu và provenance
 
-Danh mục hiện tại có 82 tác giả, 94 tác phẩm, 24 mục từ điển thể loại và 18 quyển lý thuyết. Dữ liệu được kiểm tra cấu trúc/ID/index-detail bằng `tools/validate_data.py` và `tests/data-quality-contract.test.mjs`.
+Danh mục hiện tại có 82 tác giả, 94 tác phẩm, 24 mục từ điển thể loại và 18 quyển lý thuyết. Dữ liệu được kiểm tra cấu trúc/ID/index-detail bằng `tools/validate_data.py` cùng các regression test liên quan trong thư mục `tests/`.
 
 Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền không được tự động suy ra từ từ khóa. Công cụ `tools/enrich_metadata.py` và `tools/auto_fill_content.py` chỉ báo cáo những trường còn thiếu; chúng không sửa dữ liệu. Xem [báo cáo kiểm toán dữ liệu](docs/DATA_AUDIT_2026-12-04.md) để biết nguồn, khoảng trống và giới hạn xác minh.
 
