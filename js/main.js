@@ -954,12 +954,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             fallbackRenderFn: fallbackFn
         };
 
-        // Deep links must invalidate an in-flight answer before the router
-        // replaces the encyclopedia view with the requested record.
-        if (inputId === 'encyclopedia-search') {
-            setCancelSearch(() => cancelSmartSearch(config));
-        }
-
         const renderInputState = debounce(() => {
             if (!input.value.trim()) {
                 resetSearchState(config);
@@ -967,6 +961,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                 fallbackFn();
             }
         }, 300);
+
+        // Deep links must cancel both the active Mộc request and any queued
+        // debounced catalogue render before the router selects its target.
+        if (inputId === 'encyclopedia-search') {
+            setCancelSearch(() => {
+                renderInputState.cancel();
+                cancelSmartSearch(config);
+            });
+        }
         input.addEventListener('input', () => {
             // Invalidate an in-flight answer immediately; the debounced catalogue
             // render must not be overwritten by a stale response.
