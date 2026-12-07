@@ -377,7 +377,7 @@ export const DataHub = {
                 : '';
         } else if (target.group === 'tinh-hoa') {
             const workMeta = SourceManager.getMetadata(target.id);
-            if (workMeta?.data?.authorshipStatus === 'unverified') return [];
+            if (['unverified', 'disputed'].includes(workMeta?.data?.authorshipStatus)) return [];
             authorName = typeof workMeta?.data?.author === 'string' ? workMeta.data.author.trim() : '';
         } else {
             return [];

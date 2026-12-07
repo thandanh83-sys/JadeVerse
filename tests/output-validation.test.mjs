@@ -83,3 +83,16 @@ test('OutputAI rejects a multi-quote answer when any quoted passage is unsupport
     assert.equal(result.valid, false);
     assert.ok(result.failures.some(failure => failure.criterion === 'evidence'));
 });
+
+
+test('OutputAI labels disputed authorship in related-record metadata', () => {
+    const label = OutputAI._resolveMetaSubText({
+        author: 'Khuyết danh',
+        authorshipStatus: 'disputed',
+        attributionNote: 'Nên ghi tác giả là Khuyết danh; Lý Thường Kiệt chỉ là truyền thống quy thuộc.'
+    });
+    assert.match(label, /Tác quyền còn tranh luận/);
+    assert.match(label, /Khuyết danh/);
+    assert.match(label, /Lý Thường Kiệt/);
+    assert.doesNotMatch(label, /^Tác giả:/);
+});
