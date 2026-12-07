@@ -2441,4 +2441,12 @@ Base commit: `75d96b3e10e3c83c8ebe2b8301f1e4dc223d3d31`.
 - The next migration batch must wire the Mộc orchestrator against this registry while retaining the current public API as a compatibility facade; do not remove the legacy specialist modules until their imports and runtime contracts have been migrated and tested.
 
 ### Validation
-- Pending Native Runtime and data/deploy workflow results for this commit.
+
+- Test fixture follow-up: commit `d807dfdf93eb0a3b4f83ac69b199f8d5eb072dbd` corrected the explicit expected capability ordering; no production runtime code changed in that correction.
+- Native Runtime: **success**, **100/100 JavaScript tests passed**, 0 failed; JavaScript syntax and relative imports passed; native model source compilation, CLI check and capability-catalog validation passed. Run [47739100243](https://github.com/thandanh83-sys/van_hien/actions/runs/47739100243).
+- Validate Data: **success**; detail structure, metadata and content audits passed; data integrity reported 94 works, 82 authors, 24 genres and 18 theory volumes with 0 errors and 0 warnings; generated data-system map is current. Run [47739100279](https://github.com/thandanh83-sys/van_hien/actions/runs/47739100279).
+- Auto Update Manifests: **success**; generated manifest update commit `1b13c2b0b91a2c8c6ac5ef749c94aec1c6af71af`.
+- Deploy to GitHub Pages: **success**. Run [47739100298](https://github.com/thandanh83-sys/van_hien/actions/runs/47739100298).
+- GitHub Pages build and deployment: **success** on final code commit `d807dfdf93eb0a3b4f83ac69b199f8d5eb072dbd`. Run [47739099455](https://github.com/thandanh83-sys/van_hien/actions/runs/47739099455).
+
+Batch 1 is validated and closed. The Mộc capability registry is available, but `MasterAI` remains the active application orchestrator. The next batch must migrate orchestration behind compatibility-preserving APIs and must not remove legacy entry points until all callers and tests are covered.
