@@ -375,7 +375,25 @@ async function fetchWithTimeout(request, timeout) {
  * Chiến lược: Stale-While-Revalidate
  * Trả cache cũ ngay lập tức, ngầm cập nhật bản mới.
  */
-async function staleWhileRevalidate(request, cacheName, fallbackCacheName = null) {
+async function staleWhileRevalidate(request, cacheName, fallbackCacheName = null, lifetimeEvent = null) {
+    const fetchPromise = fetch(request)
+        .then(async (response) => {
+            if (response && response.ok && response.type === 'basic') {
+                // Complete the cache write before the background task is considered finished.
+                await caches.open(cacheName)
+                    .then(cache => cache.put(request, response.clone()))
+                    .catch(() => {});
+            }
+            return response;
+        })
+        .catch(() => null);
+
+    // A cached response can finish immediately. Keep revalidation alive for the
+    // lifetime of the FetchEvent so the browser cannot terminate it mid-write.
+    if (lifetimeEvent && typeof lifetimeEvent.waitUntil === 'function') {
+        lifetimeEvent.waitUntil(fetchPromise);
+    }
+
     const cache = await caches.open(cacheName);
     const cached = await cache.match(request);
     let fallback = null;
@@ -384,15 +402,6 @@ async function staleWhileRevalidate(request, cacheName, fallbackCacheName = null
         const fallbackCache = await caches.open(fallbackCacheName);
         fallback = await fallbackCache.match(request);
     }
-
-    const fetchPromise = fetch(request)
-        .then((response) => {
-            if (response && response.ok && response.type === 'basic') {
-                cache.put(request, response.clone()).catch(() => {});
-            }
-            return response;
-        })
-        .catch(() => null);
 
     return cached || fallback || await fetchPromise || new Response('Offline', { status: 503 });
 }
@@ -450,7 +459,7 @@ self.addEventListener('fetch', (event) => {
     // 2. JSON trong /data/ → Stale-While-Revalidate
     // -----------------------------------------------------------------
     if (url.pathname.includes('/data/') && url.pathname.endsWith('.json')) {
-        event.respondWith(staleWhileRevalidate(request, DATA_CACHE, OFFLINE_CACHE));
+        event.respondWith(staleWhileRevalidate(request, DATA_CACHE, OFFLINE_CACHE, event));
         return;
     }
 
@@ -458,7 +467,7 @@ self.addEventListener('fetch', (event) => {
     // 3. CSS, JS, Font, WASM và tài nguyên trình duyệt → Stale-While-Revalidate
     // -----------------------------------------------------------------
     if (/\.(css|js|mjs|wasm|woff2?|ttf|otf|eot)$/i.test(url.pathname)) {
-        event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
+        event.respondWith(staleWhileRevalidate(request, STATIC_CACHE, null, event));
         return;
     }
 
@@ -466,7 +475,7 @@ self.addEventListener('fetch', (event) => {
     // 4. Hình ảnh (jpg, png, svg...) → Stale-While-Revalidate
     // -----------------------------------------------------------------
     if (/\.(png|jpe?g|gif|svg|webp|ico|bmp)$/i.test(url.pathname)) {
-        event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE));
+        event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE, null, event));
         return;
     }
 
