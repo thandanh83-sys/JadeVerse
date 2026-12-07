@@ -8,7 +8,7 @@ export const CAPABILITY_IDS = Object.freeze([
 ]);
 
 export const SHARED_SKILLS = Object.freeze([
-    {id:"domain-expertise", objectives:["Chọn đúng Agent chuyên môn từ intent và capability đã đăng ký.","Nêu rõ phạm vi dữ liệu và giới hạn chuyên môn."]},
+    {id:"domain-expertise", objectives:["Chọn đúng năng lực chuyên môn từ ý định và registry của Mộc.","Nêu rõ phạm vi dữ liệu và giới hạn chuyên môn."]},
     {id:"synthesis", objectives:["Tách dữ kiện, suy luận, mâu thuẫn và điều chưa biết.","Không hợp nhất các giá trị mâu thuẫn thành một kết luận giả."]},
     {id:"collaboration", objectives:["Lập kế hoạch phụ thuộc hữu hạn giữa các capability.","Giữ Mộc làm bộ điều phối duy nhất."]},
     {id:"information-management", objectives:["Giữ nguồn, ID, thời điểm và trạng thái xác minh.","Không biến ký ức hội thoại thành bằng chứng sự kiện."]},
@@ -66,7 +66,7 @@ export function validateCapabilitySkillRegistry(capabilityIds = Object.keys(CAPA
         registeredCapabilityCount: actual.length,
         missingProfiles,
         staleProfiles,
-        createsAgents: false
+        createsIndependentAgents: false
     };
 }
 
