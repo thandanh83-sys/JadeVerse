@@ -150,9 +150,8 @@ def build_js_agents(agents: List[str]) -> List[str]:
 def build_js_ai() -> List[str]:
     """
     Xây dựng danh sách file JS AI.
-    [v3.0.1 - FIX] Phải quét CẢ cấp 1 (js/ai/*.js) VÀ cấp 2 (js/ai/nlp/*.js).
-    Tuyệt đối không dùng recursive=True ở đây vì sẽ lẫn sang thư mục agents/
-    (vốn đã có nhóm riêng là js_agents).
+    Quét cấp 1, các thư mục nlp/, validators/ và capabilities/; thư mục
+    agents/ vẫn được quản lý riêng trong nhóm js_agents.
     """
     files: Set[str] = set()
     files.update(scan_glob("js/ai", "*.js"))             # Cấp 1
