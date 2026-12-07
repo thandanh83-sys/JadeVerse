@@ -3925,3 +3925,49 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Batch 2 hoàn thành trong phạm vi khóa các hợp đồng tải/hủy/xóa offline hiện tại của production.
 - Đây là kiểm thử bằng mock Cache API/IndexedDB ở Node; chưa thay thế browser E2E cho tải thật, hủy thật, quota/storage pressure hoặc thiết bị di động.
 - Đợt 1 và Đợt 2 vẫn chưa nghiệm thu toàn đợt; Đợt 3 chưa bắt đầu.
+
+
+## Đợt 2 — Batch 3: kiểm thử hủy tải và xác nhận xóa offline qua giao diện (2026-12-07)
+
+### Phát hiện và sửa chữa
+- Mở rộng Browser E2E để thao tác trực tiếp trên Cài đặt: chạy tải offline với manifest thử nghiệm 8 tệp, hủy khi 5 yêu cầu đầu đang chạy, xác nhận không tải batch thứ hai, không ghi version marker hoàn tất và cache của batch đã hoàn tất vẫn được giữ.
+- Kiểm thử giao diện xác nhận xóa offline bằng cách mở hộp thoại, chọn Hủy và xác nhận cache người dùng không bị xóa.
+- Browser E2E phát hiện lỗi production: `index.html` khai báo hộp thoại `<dialog id="custom-modal">`, nhưng `showAlert()` và `showConfirm()` trong `js/utils.js` lại tìm `custom-modal-overlay`. Cả hai hàm vì vậy rơi về alert/confirm mặc định của trình duyệt thay vì hộp thoại tùy chỉnh.
+- Sửa hai selector trong `js/utils.js` về `custom-modal`.
+- Thêm `tests/modal-ui.test.mjs` để kiểm tra showAlert, xác nhận/khước từ showConfirm và vòng đời mở/đóng dialog.
+- Sửa Browser E2E để xác nhận thông báo Hủy và hộp thoại xác nhận qua đúng dialog; chỉ kiểm tra trạng thái nút tải sau khi người dùng đóng thông báo.
+
+### Files changed
+- `js/utils.js`
+- `tests/modal-ui.test.mjs` (mới)
+- `tests/browser-smoke.mjs`
+
+### Commit trail
+- `a0bee84bc17e9a62b5d0fbd34ebe72998cd41bc0` — thêm kiểm thử hủy tải qua giao diện; bản đầu sử dụng network route và chưa kết luận do request của Service Worker không được Playwright route theo cách giả định.
+- `6473872b9395a858a7548b83cc7f155502cf4847` — cô lập fixture bằng fetch stub trong trang; lần Browser E2E đầu phát hiện hộp thoại thông báo không mở theo selector mà test đang chờ.
+- `2f17c38fca900aa005f7fd5ebf31fa75508ba873` — sửa selector custom modal trong production.
+- `553a1130cfa35828de6bb1360748537b4593d797` — cập nhật Browser E2E sang dialog ID thực tế.
+- `a21245e1629a09f81903b25a0cef3b090f8f7156` — thêm unit test hợp đồng modal.
+- `93b06962672bdb3f0a186e7e2f8212b4ea909f8d` — bổ sung Browser E2E cho xác nhận xóa offline; CI phát hiện lỗi dấu nháy trong assertion test, không phải lỗi production.
+- `e591a2d294e8897dc8b814727da6f2cdf00e7af6` — sửa cú pháp assertion; Browser E2E sau đó cho thấy trạng thái nút chỉ được khôi phục sau khi hộp thoại thông báo đóng.
+- `8abae2d0c6e8393b031d5b373282b4c959848c95` — điều chỉnh thứ tự kiểm thử, chờ đóng hộp thoại trước khi xác nhận trạng thái cuối.
+
+### Validation trên code checkpoint `8abae2d0c6e8393b031d5b373282b4c959848c95`
+- Native Runtime run `47834768936`: **success**; JavaScript syntax/import checks, **198/198 JavaScript regression tests passed**, Python compile, native path-safety, CLI và capability catalog đều success. Test modal mới pass (subtest 126).
+- Validate Data run `47834768884`: **success**; detail structure, metadata/content completeness, integrity và generated system map đều success.
+- Browser E2E run `47834768946`: **success**. Chromium smoke xác nhận:
+  - Mộc: 11 capabilities, 11 agents tương thích; 94 works, 82 authors, 218 indexed records.
+  - Danh mục trang đầu: 5 thẻ.
+  - Memory: câu hỏi tiếp nối thành công, lịch sử 2 lượt.
+  - RAG: nguồn `moc-native-grounded`, đủ stage retrieval/reasoning/validation.
+  - Hủy tải offline: dừng sau batch đầu 5/8, không ghi version marker hoàn tất; trạng thái nút trở lại bình thường sau khi đóng thông báo.
+  - Xác nhận xóa offline: dialog tùy chỉnh hiện đúng; chọn Hủy giữ nguyên cache.
+  - Service Worker cache `v1.5.8`; offline reload và Mộc từ cache thành công.
+- Deploy to GitHub Pages run `47834768984`: **success**.
+- HTML Browser E2E report artifact: https://github.com/thandanh83-sys/van_hien/actions/runs/47834768946/artifacts/16066343215
+
+### Giới hạn
+- Các tệp tải trong bài test vòng đời là fixture có kiểm soát; đây không phải tải toàn bộ kho dữ liệu thực tế hoặc kiểm thử quota/storage pressure trên thiết bị di động.
+- Browser E2E là Chromium headless với viewport mô phỏng; chưa thay thế ma trận đa trình duyệt/thiết bị vật lý.
+- Batch này đóng lỗi hộp thoại tùy chỉnh và bổ sung kiểm thử giao diện hủy/xác nhận xóa offline; không đồng nghĩa toàn bộ Đợt 2 đã nghiệm thu.
+
