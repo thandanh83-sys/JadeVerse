@@ -180,6 +180,11 @@ try {
     assert.match(fateText, /Lời Gợi Mở/i);
     assert.match(fateText, /Lời bình/i);
     await page.locator('#fate-close-btn').click();
+    await page.waitForFunction(
+        () => document.querySelector('#fate-modal-overlay')?.style.display === 'none',
+        null,
+        { timeout: 3000 }
+    );
 
     // Exercise the real mobile navigation state and its accessibility contract.
     await page.setViewportSize({ width: 390, height: 844 });
