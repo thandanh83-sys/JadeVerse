@@ -6,6 +6,7 @@ import json
 import math
 import random
 import re
+from datetime import datetime
 from dataclasses import asdict
 from uuid import uuid4
 from pathlib import Path
@@ -129,6 +130,15 @@ def _read_teacher_jsonl_documents(file_path: Path, tokenizer: ByteTokenizer) -> 
             reviewer = record.get("reviewed_by")
             if not isinstance(reviewer, str) or not reviewer.strip():
                 raise ValueError(f"{file_path}:{line_number}: approved rows require reviewed_by")
+            reviewed_at = record.get("reviewed_at")
+            if not isinstance(reviewed_at, str) or not reviewed_at.strip():
+                raise ValueError(f"{file_path}:{line_number}: approved rows require reviewed_at")
+            try:
+                review_timestamp = datetime.fromisoformat(reviewed_at.strip().replace("Z", "+00:00"))
+            except ValueError as error:
+                raise ValueError(f"{file_path}:{line_number}: reviewed_at must be a valid ISO 8601 timestamp") from error
+            if review_timestamp.tzinfo is None or review_timestamp.utcoffset() is None:
+                raise ValueError(f"{file_path}:{line_number}: reviewed_at must include a timezone")
             prompt = record.get("prompt")
             response = record.get("response")
             if not isinstance(prompt, str) or not prompt.strip():

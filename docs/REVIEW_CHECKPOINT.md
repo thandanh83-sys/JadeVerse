@@ -2718,3 +2718,23 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745763453.
 - Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745763441; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745761818.
 - Python unittest path-safety đã chạy trong workflow và toàn bộ bước đều thành công; không có thay đổi corpus, checkpoint, prompt source hoặc manifest dữ liệu.
+
+
+## Đợt 1 — Batch 6: bắt buộc dấu thời gian kiểm duyệt cho dữ liệu teacher (2026-12-07)
+
+### Phát hiện
+- `teacher_data_pipeline.review_dataset()` luôn ghi `reviewed_by` và `reviewed_at` khi duyệt mẫu.
+- Tuy nhiên, `_read_teacher_jsonl_documents()` chỉ yêu cầu người duyệt; một hàng `approved` thiếu ngày giờ hoặc có timestamp sai định dạng vẫn được đưa vào tập huấn luyện, làm mất khả năng truy vết quyết định duyệt.
+
+### Sửa chữa
+- Bắt buộc hàng `approved` có `reviewed_at` là timestamp ISO 8601 hợp lệ và có múi giờ.
+- Giữ nguyên hành vi bỏ qua hàng `pending` và `rejected`.
+- Bổ sung kiểm thử cho timestamp thiếu, timestamp không có múi giờ, hàng hợp lệ và trạng thái chưa duyệt.
+- Không sửa bất kỳ corpus, teacher sample, checkpoint hoặc manifest hiện có.
+
+### Files changed
+- `runtime/model/om0_training.py`
+- `runtime/model/test_teacher_data_validation.py` (test mới)
+
+### Validation
+- Chờ Python unittest, compileall và Native Runtime trên commit mới.
