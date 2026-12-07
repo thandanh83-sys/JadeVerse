@@ -301,22 +301,36 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
             throw new Error(`Offline reload did not restore the visible app shell (HTTP ${offlineResponse?.status() ?? 'unknown'}): ${JSON.stringify(diagnostics)}; ${error.message}`);
         }
         const offlineRuntime = await page.evaluate(async () => {
-            const { MocAI } = await import('/js/ai.js');
+            const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
+                import('/js/ai.js'),
+                import('/js/config.js')
+            ]);
             const validation = MocAI.validate();
+            const answer = await MocAI.dispatch('Ai viết Truyện Kiều?');
             return {
                 online: navigator.onLine,
                 valid: validation.ok,
-                totalCapabilities: validation.totalCapabilities
+                totalCapabilities: validation.totalCapabilities,
+                works: APP_DATA.WORKS_DATA.length,
+                authors: APP_DATA.AUTHOR_DATA.length,
+                indexedRecords: STATE.GLOBAL_RECORDS.length,
+                answer: String(answer?.answer || ''),
+                source: String(answer?.source || '')
             };
         });
         assert.equal(offlineRuntime.online, false, 'Browser should be in offline mode');
         assert.equal(offlineRuntime.valid, true, 'Mộc facade did not load from cache while offline');
         assert.equal(offlineRuntime.totalCapabilities, 11);
+        assert.ok(offlineRuntime.works > 0 && offlineRuntime.authors > 0 && offlineRuntime.indexedRecords > 0,
+            'Offline bootstrap did not restore the local knowledge records');
+        assert.match(offlineRuntime.answer, /Nguyễn Du/i, 'Mộc could not answer a grounded factoid while offline');
+        assert.ok(offlineRuntime.source, 'Offline Mộc response is missing its source label');
     } finally {
         await page.context().setOffline(false);
     }
 
     assert.deepEqual(pageErrors, [], `Uncaught browser errors: ${pageErrors.join('; ')}`);
+    assert.deepEqual(consoleErrors, [], `Browser console errors: ${consoleErrors.join('; ')}`);
     console.log(JSON.stringify({
         status: 'passed',
         runtime,
