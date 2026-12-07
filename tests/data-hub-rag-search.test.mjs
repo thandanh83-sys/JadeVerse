@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { APP_DATA, STATE } from '../js/config.js';
 import { DataHub } from '../js/network/data-hub.js';
+import { VDSearchEngine } from '../js/search.js';
 
 test('DataHub RAG search retrieves author records by structured nationality, era and style metadata', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
@@ -97,6 +98,44 @@ test('DataHub search normalizes whitespace in returned evidence excerpts', () =>
         STATE.GLOBAL_INDEX = originalIndex;
         APP_DATA.WORKS_DATA = originalWorks;
         APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});
+
+
+test('DataHub hydrates the single VDSearchEngine ranking instead of maintaining a second search algorithm', () => {
+    const originalSearch = VDSearchEngine.search;
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const record = {
+        id: 'moc-search-single-source',
+        group: 'tinh-hoa',
+        data: {
+            title: 'Dấu chân Mộc',
+            author: 'Ngọc Thanh',
+            desc: 'Dữ liệu thử nghiệm cho hợp đồng tìm kiếm thống nhất.'
+        }
+    };
+    let receivedQuery = '';
+    try {
+        STATE.GLOBAL_RECORDS = [record];
+        STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+        DataHub.clearCache();
+        VDSearchEngine.search = query => {
+            receivedQuery = query;
+            return [{ id: record.id, group: record.group, score: 321 }];
+        };
+
+        const results = DataHub.search('Mộc và Ngọc Thanh');
+        assert.equal(receivedQuery, 'Mộc và Ngọc Thanh');
+        assert.equal(results.length, 1);
+        assert.equal(results[0].id, record.id);
+        assert.equal(results[0].score, 321);
+        assert.equal(results[0].title, 'Dấu chân Mộc');
+    } finally {
+        VDSearchEngine.search = originalSearch;
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
         DataHub.clearCache();
     }
 });
