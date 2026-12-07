@@ -64,7 +64,7 @@ Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
 
 ## IV. CẤU TRÚC THƯ MỤC CHUẨN (BẮT BUỘC TUÂN THỦ)
 
-Nếu cấu trúc này bị thay đổi, hệ thống sẽ sụp đổ (trắng trang). Hãy đối chiếu kỹ trước khi thêm/xóa file.
+Sơ đồ dưới đây tóm tắt các nhóm chính. Danh mục đường dẫn đầy đủ được duy trì tự động trong repository map; khi thêm, xóa hoặc di chuyển file, CI sẽ tái tạo map và kiểm tra các tham chiếu tĩnh.
 
 ```text
 van_hien/
