@@ -3433,3 +3433,28 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Bản ghi tuoi-tho-tho được giữ lại ở trạng thái needs-source/unverified, không được coi là một tác phẩm hoặc quy thuộc đã xác minh.
 - Semantic/provenance audit của toàn bộ nội dung và URL nguồn vẫn chưa hoàn tất; Đợt 1 chưa được nghiệm thu.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
+
+
+## Đợt 1 — Batch 33: kiểm tra trạng thái provenance và đường hiển thị cảnh báo (2026-12-07)
+
+### Kiểm kê trạng thái dữ liệu hiện hành
+- Works: 94 bản ghi; 93 có sourceReferences; tuoi-tho-tho là bản ghi duy nhất chủ ý để trống và được gắn needs-source/unverified.
+- Authors: 82/82 có sourceReferences.
+- Genre dictionary: 24 mục; 20 needs-source và 4 source-listed-unreviewed. Các mục có trạng thái chờ rà soát đều mang verificationNote.
+- Danh ngôn: 75 mục; 70 needs-source, 4 original-in-repository, 1 translated-paraphrase. main.js chỉ đưa verified và original-in-repository vào tập trích dẫn hiển thị; các mục needs-source và translated-paraphrase không được dùng làm quote ngẫu nhiên.
+
+### Kiểm tra đường hiển thị cảnh báo
+- KnowledgeAgent chuyển genre.verificationNote vào trường detail.
+- OutputAI.render hiển thị result.detail trong ask-detail-box / Tiểu dẫn, nên cảnh báo nguồn không bị bỏ khỏi thẻ trả lời.
+- Thêm regression test vào tests/record-metadata-ui.test.mjs để bảo đảm các genre needs-source/source-listed-unreviewed có verificationNote và ghi chú được chuyển tới UI.
+
+### Validation
+- Native Runtime run 47800579305 trên commit 9abf17a4: success; 87 JS/MJS syntax checks; 268 relative imports; regression tests 185/185 passed, 0 failed; Python compile, native path-safety, CLI và capability catalog success.
+- Validate Data run 47800371759 trên commit a2568798: success; detail structure, metadata/content completeness, integrity và system map đều success.
+- Deploy to GitHub Pages run 47800371812 trên commit a2568798: success.
+
+### Trạng thái sau Batch 33
+- Cảnh báo provenance đã được kiểm tra trên các đường hiển thị AI và quote ngẫu nhiên; dữ liệu chờ nguồn không được coi là trích dẫn đã xác minh.
+- Việc có URL trong sourceReferences chưa chứng minh nguồn đó thực sự hỗ trợ mọi mệnh đề. Chưa mở và đối chiếu độc lập toàn bộ URL nguồn của tác giả, tác phẩm và từ điển thể loại.
+- Semantic/provenance audit toàn bộ nội dung vẫn chưa hoàn tất; Đợt 1 chưa được nghiệm thu.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
