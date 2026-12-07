@@ -7,7 +7,8 @@ Repository: https://github.com/thandanh83-sys/van_hien
 ## Current execution state
 
 - **Đợt 1:** Chưa nghiệm thu; các tồn đọng được giữ nguyên theo phạm vi đã xác lập.
-- **Đợt 2:** Đang thực hiện — Tích hợp và kiểm thử. Batch 1, Batch 2 và Batch 3 đã hoàn thành; Browser E2E, Native Runtime, Validate Data và Deploy đều thành công trên code checkpoint `35157c49a0c07330474ed0c4f699f4d0bf6f6d25`.
+- **Đợt 2:** Đang thực hiện theo chỉ đạo bắt đầu của người dùng — Tích hợp và kiểm thử. Batch 1–4 đã hoàn thành với các workflow tương ứng thành công trên code checkpoint `b8eb56ea4c8c4b499ac12b7d94c3ed498b6066f0`.
+- **Điều kiện thứ tự:** Đợt 1 vẫn chưa được nghiệm thu. Vì vậy, dù đã tiến hành các công việc Đợt 2 theo chỉ đạo mới nhất, cổng chuyển đợt theo quy trình cố định chưa được xác nhận thông qua nghiệm thu Đợt 1; không được đánh dấu Đợt 2 hoặc Đợt 3 là đã nghiệm thu.
 - **Đợt 3:** Chưa bắt đầu; không chuyển sang nghiệm thu trước khi Đợt 2 đáp ứng tiêu chí kết thúc.
 - Mọi trạng thái “Đợt 2 chưa bắt đầu” trong các batch lịch sử bên dưới phản ánh thời điểm ghi nhận cũ, không phải trạng thái hiện tại.
 Source-code checkpoint before this document update: `8952890cfd0dcca73e76a34b459ad9fda7862c16`
@@ -3656,3 +3657,34 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Có kiểm thử Chromium cho dialog Cài đặt và sự hiện diện của các điều khiển offline/Memory.
 - Các test này không chứng minh việc tải toàn bộ kho offline thành công trên mọi thiết bị/mạng; chưa thực hiện tải full dataset trong Browser E2E.
 - Đợt 2 vẫn đang tiếp tục, chưa nghiệm thu. Đợt 3 chưa bắt đầu.
+
+
+## Đợt 2 — Batch 4: kiểm chứng tiến trình RAG hiển thị trong luồng hỏi đáp công khai (2026-12-07)
+
+### Phát hiện khi kiểm thử
+
+- `MocAI.processQuery()` tạo một node tiến trình tạm thời có class `ask-result ask-rag-live` và `ask-intro` trước khi gọi dispatch RAG; node này được thay bằng thẻ trả lời sau khi xử lý xong.
+- Lần thử đầu dùng `waitForSelector()` để đợi node tiến trình sau thao tác Enter. Browser E2E run `47809514061` thất bại vì node có vòng đời ngắn và đã bị thay thế trước khi Playwright polling thấy nó. Đây là giả định đồng bộ không phù hợp trong test, chưa phải bằng chứng node không được render.
+- Kiểm tra trực tiếp `js/ai/moc-master.js` xác nhận node được tạo trước `await this.dispatch()`, và callback `onProgress` cập nhật nội dung node khi còn tồn tại.
+
+### Điều chỉnh kiểm thử
+
+- Thay cách chờ node tồn tại bằng `MutationObserver` được cài đặt trước khi nhấn Enter.
+- Observer ghi nhận node `ask-rag-live .ask-intro` ngay khi được thêm vào DOM; sau khi thẻ trả lời xuất hiện, test ngắt observer và xác nhận tiến trình đã thực sự được render với nội dung không rỗng.
+- Giữ nguyên assertion kết quả RAG cuối cùng và các stage retrieval/reasoning/validation.
+- Commit test cuối batch: `b8eb56ea4c8c4b499ac12b7d94c3ed498b6066f0`.
+
+### Validation trên code checkpoint `b8eb56ea4c8c4b499ac12b7d94c3ed498b6066f0`
+
+- Browser E2E run `47809931446`: **success**; tiến trình RAG được quan sát trong DOM trước khi kết quả cuối được render.
+- Native Runtime run `47809931570`: **success**; 87 tệp JS/MJS syntax-checked, 268 relative imports, 30 test files; **188/188 tests passed, 0 failed**.
+- Validate Data run `47809931432`: **success**.
+- Deploy to GitHub Pages run `47809931516`: **success**.
+- Pages build and deployment run `47809929972`: **success**.
+
+### Kết luận Batch 4
+
+- Có bằng chứng Browser E2E cho trạng thái tiến trình RAG thực tế trong UI, không chỉ kiểm tra callback hoặc gọi trực tiếp dispatch.
+- Không thay đổi production code trong batch này.
+- Đợt 2 tiếp tục; các Batch 1–4 là các nhóm kiểm thử đã qua, không đồng nghĩa toàn bộ Đợt 2 đã hoàn tất.
+- Đợt 1 chưa được nghiệm thu và cổng chuyển đợt theo thứ tự cố định chưa được xác nhận; Đợt 3 chưa bắt đầu.
