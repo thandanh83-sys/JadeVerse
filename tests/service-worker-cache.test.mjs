@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const source = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+
+test('Service Worker keeps stale-while-revalidate alive until the cache write completes', async () => {
+    const listeners = new Map();
+    const waitUntilPromises = [];
+    let cacheWriteCompleted = false;
+    const cachedResponse = { ok: true, type: 'basic', clone() { return this; } };
+    const networkResponse = { ok: true, type: 'basic', clone() { return this; } };
+    const cache = {
+        async match() { return cachedResponse; },
+        async put() {
+            await Promise.resolve();
+            cacheWriteCompleted = true;
+        }
+    };
+    const context = {
+        self: {
+            location: { origin: 'https://example.test' },
+            registration: {},
+            addEventListener(name, handler) { listeners.set(name, handler); }
+        },
+        caches: {
+            async open() { return cache; },
+            async keys() { return []; },
+            async delete() { return true; }
+        },
+        fetch: async () => networkResponse,
+        URL,
+        Response,
+        AbortController,
+        setTimeout,
+        clearTimeout,
+        console,
+        Promise,
+        Set,
+        Array,
+        Object,
+        String,
+        RegExp,
+        Map
+    };
+    vm.runInNewContext(source, context, { filename: 'sw.js' });
+
+    const handler = listeners.get('fetch');
+    assert.equal(typeof handler, 'function');
+    let responsePromise;
+    const event = {
+        request: {
+            method: 'GET',
+            url: 'https://example.test/js/main.js',
+            mode: 'cors',
+            headers: { get: () => '' }
+        },
+        respondWith(promise) { responsePromise = promise; },
+        waitUntil(promise) { waitUntilPromises.push(promise); }
+    };
+    handler(event);
+
+    assert.equal(waitUntilPromises.length, 1, 'revalidation must extend FetchEvent lifetime');
+    assert.strictEqual(await responsePromise, cachedResponse, 'stale cache should be returned immediately');
+    await Promise.all(waitUntilPromises);
+    assert.equal(cacheWriteCompleted, true, 'background cache update must finish before waitUntil resolves');
+});
