@@ -3873,3 +3873,27 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Validate Data run `47826467809`: **success**.
 - Deploy to GitHub Pages run `47826467855`: **success** trên code commit `04eff7000eab4256e5dcf07661b1c35b52fdbbff`.
 - Commit test: `04eff7000eab4256e5dcf07661b1c35b52fdbbff`.
+
+
+## Đợt sửa chữa toàn diện — Batch 1: Browser sanitizer verification (2026-12-07)
+
+### Phạm vi và phát hiện
+- Đối chiếu remediation audit ngày 2026-12-04 cho thấy nhánh DOMParser allowlist của `js/ai/html-sanitizer.js` mới có kiểm thử fallback escape trong Node; nhánh trình duyệt thực tế chưa có regression assertion chuyên biệt.
+- Đây là khoảng trống kiểm thử bảo mật đã được ghi nhận trước đó; không kết luận sanitizer có lỗ hổng thực thi chỉ từ việc thiếu test.
+
+### Thay đổi
+- Bổ sung vào `tests/browser-smoke.mjs` kiểm thử trực tiếp nhánh DOMParser: loại script/iframe/img, loại event-handler attributes, loại javascript: href, giữ định dạng được allowlist và giữ liên kết HTTPS hợp lệ.
+- Không thay đổi mã production, API, ID, schema dữ liệu, manifest hoặc Service Worker.
+- Commit trực tiếp trên `main`: `fe26be8d8b1411983914bc4299bc78fa3896aeb1` — `test: cover browser DOMParser sanitizer allowlist`.
+
+### Bằng chứng kiểm thử trên đúng commit
+- Browser E2E run `47830359953`: **success**; bước `Run browser smoke and Mộc integration tests` thành công; HTML report artifact `16064731201`.
+- Native Runtime run `47830359969`: **success**; 193/193 JavaScript tests passed, 0 failed; syntax/import checks thành công (99 JS/MJS files, 290 relative imports); Python compile, native path-safety, CLI và capability catalog thành công.
+- Validate Data run `47830359952`: **success**.
+- Deploy to GitHub Pages run `47830359725`: **success**.
+
+### Kết luận và phần còn mở
+- Batch 1 hoàn thành trong phạm vi bổ sung browser regression test cho sanitizer.
+- Đây không phải xác nhận toàn bộ ứng dụng đã an toàn hoặc toàn bộ repository đã hết lỗi.
+- Tiếp tục rà soát từng nhóm mã nguồn, Python/workflows, dữ liệu, giao diện, runtime, API consumer và các khoảng trống kiểm thử còn lại; sửa đến đâu chạy kiểm thử phù hợp đến đó.
+- Đợt 1 của kế hoạch ba đợt vẫn chưa được nghiệm thu; Đợt 2 chưa nghiệm thu toàn đợt; Đợt 3 chưa bắt đầu. Không thay đổi trạng thái nghiệm thu chỉ vì Batch 1 này đã pass.
