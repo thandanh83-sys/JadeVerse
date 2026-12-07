@@ -437,6 +437,10 @@ let sharedRagEngine = null;
 
 async function internalHandle(rawQuery, options = {}) {
     const safeQuery = String(rawQuery ?? '').trim();
+    if (options?.signal?.aborted
+        || (typeof options?.isCurrent === 'function' && !options.isCurrent())) {
+        return { answer: '', source: 'moc-rag-cancelled', meta: [] };
+    }
     const saveTurn = result => {
         const current = !options.signal?.aborted
             && (typeof options.isCurrent !== 'function' || options.isCurrent());
