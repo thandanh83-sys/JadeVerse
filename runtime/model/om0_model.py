@@ -23,6 +23,7 @@ except ImportError:
 TOKENIZER_VERSION = "openmind-byte-v1"
 CHECKPOINT_SCHEMA_VERSION = 1
 MAX_HTTP_BODY_BYTES = 1_048_576
+MAX_GENERATION_TOKENS = 4096
 
 class ByteTokenizer:
     """UTF-8 byte tokenizer. IDs 0..255 represent literal bytes."""
@@ -370,8 +371,12 @@ if torch is not None:
                      temperature: float = 0.8, top_k: int = 40,
                      eos_token_id: int | None = ByteTokenizer.EOS_ID,
                      constrain_utf8: bool = True):
-            if isinstance(max_new_tokens, bool) or not isinstance(max_new_tokens, int) or max_new_tokens < 0:
-                raise ValueError("max_new_tokens must be a non-negative integer")
+            if (
+                isinstance(max_new_tokens, bool)
+                or not isinstance(max_new_tokens, int)
+                or not 0 <= max_new_tokens <= MAX_GENERATION_TOKENS
+            ):
+                raise ValueError(f"max_new_tokens must be an integer between 0 and {MAX_GENERATION_TOKENS}")
             if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 0:
                 raise ValueError("top_k must be a non-negative integer")
             if (

@@ -6,11 +6,11 @@ import json
 import math
 from pathlib import Path
 if __package__:
-    from .om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION
+    from .om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
     from .om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint, validate_training_output_path, validate_evaluation_output_path
     from .om0_server import serve
 else:
-    from om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION
+    from om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
     from om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint, validate_training_output_path, validate_evaluation_output_path
     from om0_server import serve
 
@@ -83,6 +83,17 @@ def validate_evaluate_args(args):
     return args
 
 
+def validate_generate_args(args):
+    """Bound CLI generation work to the same maximum used by the private worker."""
+    value = args.max_new_tokens
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_GENERATION_TOKENS:
+        raise SystemExit(
+            "--max-new-tokens must be an integer between 0 and "
+            + str(MAX_GENERATION_TOKENS)
+        )
+    return args
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description="OpenMind OM-0 from-scratch byte-level language model")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -146,6 +157,8 @@ def main(argv: list[str] | None = None):
         validate_train_args(args)
     elif args.command == "evaluate":
         validate_evaluate_args(args)
+    elif args.command == "generate":
+        validate_generate_args(args)
     args.handler(args)
 
 if __name__ == "__main__":
