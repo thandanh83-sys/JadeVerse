@@ -5168,8 +5168,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 35919,
-      "sha256": "4f420686a8e64df411d33aaf3f2953c78b886cede2b708c78e2b7316c7e07ad9"
+      "bytes": 36440,
+      "sha256": "cc824823d8068a772622e44382c7eb0b89bd44bbb38dd31695db446da25210b6"
     },
     {
       "id": "file:./tests/data-hub-rag-search.test.mjs",
@@ -5280,8 +5280,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 15419,
-      "sha256": "b74f898f1a3f1c91e71424bd267dd46975b03b82bb9709e09bbd451f8081c2b7"
+      "bytes": 15550,
+      "sha256": "d0a6bfe5b7f5f20846c21ca2a1c49b564f7e11b962b056d42d2691eeb71a1a29"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
