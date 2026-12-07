@@ -9,7 +9,7 @@ js/network/
 ├── data-hub.js       # Truy xuất catalogue, chi tiết, metadata và knowledge graph
 ├── bus.js            # Giao tiếp giữa các tab cùng origin
 ├── dictionary-db.js  # IndexedDB chuyên biệt cho từ điển Hán Việt
-├── index.js          # Facade xuất DataHub, VDBus và AgentRegistry
+├── index.js          # Facade xuất DataHub, VDBus và MocCapabilityRegistry
 └── README.md
 ```
 
@@ -71,7 +71,7 @@ Dữ liệu Hán Việt được tải bởi luồng offline trong `js/offline.j
 
 - `DataHub`
 - `VDBus`
-- `AgentRegistry`
+- `MocCapabilityRegistry`
 - `NetworkLayer` và `bootstrapNetwork()`
 
 `NetworkLayer.bootstrap()` ghi nhận trạng thái tổng quan; `NetworkLayer.debug()` trả về số lượng dữ liệu, agent và trạng thái bus. `DictionaryDB` là module chuyên biệt, được import trực tiếp từ `js/network/dictionary-db.js`.
