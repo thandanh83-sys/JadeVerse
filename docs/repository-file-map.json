@@ -28,13 +28,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 371,
-    "directoryCount": 28,
-    "referenceEdgeCount": 705,
+    "fileCount": 367,
+    "directoryCount": 27,
+    "referenceEdgeCount": 701,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 58,
+      "application-code": 54,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
@@ -51,7 +51,7 @@
       "architectural-memory": 7,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 26,
+      "cognitive-engine": 22,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
@@ -68,7 +68,7 @@
       "verification": 34,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 371
+    "filesWithMocFootprint": 367
   },
   "directories": [
     {
@@ -258,16 +258,6 @@
         "owner": "moc",
         "role": "application-organ",
         "relation": "web-interface-or-service-coordinated-by-moc",
-        "runtime": "active"
-      }
-    },
-    {
-      "id": "dir:./js/ai/agents",
-      "path": "./js/ai/agents/",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
         "runtime": "active"
       }
     },
@@ -4105,62 +4095,6 @@
       "format": "js",
       "bytes": 3120,
       "sha256": "5a2792a0bb3814462a12e4759e34382e1b5933e70450d71de64a5e6e9aa883ae"
-    },
-    {
-      "id": "file:./js/ai/agents/knowledge.js",
-      "path": "./js/ai/agents/knowledge.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 90,
-      "sha256": "2d69d8cc157237dd180da2c599441b0b3cbde0992b03c9b1372e7e87df12e3c4"
-    },
-    {
-      "id": "file:./js/ai/agents/literature.js",
-      "path": "./js/ai/agents/literature.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 91,
-      "sha256": "d16480451d8959bfa1a2684ed33b13867e0da973879313ab419dd4df58ad5e0b"
-    },
-    {
-      "id": "file:./js/ai/agents/poetics.js",
-      "path": "./js/ai/agents/poetics.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 88,
-      "sha256": "dabf6e2bba2f2fd4d9b2753b6fc8fb93a20a0f34a1db2a915108237440c61d0f"
-    },
-    {
-      "id": "file:./js/ai/agents/translation.js",
-      "path": "./js/ai/agents/translation.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 92,
-      "sha256": "68484bf31ca7a502526e5afbd3091d05c5751625dede4599e3a205db0492c7d4"
     },
     {
       "id": "file:./js/ai/capabilities/analysis.js",
@@ -8267,30 +8201,6 @@
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
       "specifier": "./network/data-hub.js"
-    },
-    {
-      "from": "file:./js/ai/agents/knowledge.js",
-      "to": "file:./js/ai/capabilities/knowledge.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/knowledge.js"
-    },
-    {
-      "from": "file:./js/ai/agents/literature.js",
-      "to": "file:./js/ai/capabilities/literature.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/literature.js"
-    },
-    {
-      "from": "file:./js/ai/agents/poetics.js",
-      "to": "file:./js/ai/capabilities/poetics.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/poetics.js"
-    },
-    {
-      "from": "file:./js/ai/agents/translation.js",
-      "to": "file:./js/ai/capabilities/translation.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/translation.js"
     },
     {
       "from": "file:./js/ai/capabilities/analysis.js",
