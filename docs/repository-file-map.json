@@ -2633,8 +2633,8 @@
       "path": "./js/ai/moc-master.js",
       "category": "application-code",
       "format": "js",
-      "bytes": 46940,
-      "sha256": "387c7efa3fb784843a7bab2e8a0d2a91eab2864488a904a97058d4835145d435"
+      "bytes": 46089,
+      "sha256": "531d478b61767fdb9d370e9f48587e683a5806b15ea635061a6c1584cc3534b6"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -2897,8 +2897,8 @@
       "path": "./tests/agent-deepening.test.mjs",
       "category": "tests",
       "format": "mjs",
-      "bytes": 23054,
-      "sha256": "a5fb16a77fc776875c0def90169da126b052244ef890a4fc7be28ece16465d23"
+      "bytes": 24655,
+      "sha256": "deb27676b720f47bdf45694e17ed28fef3d6f4036c2002d5292c776b424ee62d"
     },
     {
       "id": "file:./tests/audit-diagnostics.test.mjs",
