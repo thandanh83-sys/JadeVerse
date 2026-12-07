@@ -33,6 +33,33 @@ test('Không còn import Hybrid router trong Mộc Master; UI đi qua cùng disp
     assert.match(ui, /MocAI\.processQuery/);
 });
 
+test('Mộc giữ hợp đồng phân biệt tìm kiếm danh mục và câu trả lời AI', async () => {
+    const originalDispatch = MocAI.dispatch;
+    try {
+        MocAI.dispatch = async () => ({
+            answer: 'Kết quả tra cứu danh mục.',
+            source: 'agent-guided-search',
+            meta: []
+        });
+        assert.deepEqual(
+            await MocAI.processQuery({ value: 'Truyện Kiều' }, null),
+            { type: 'search' }
+        );
+
+        MocAI.dispatch = async () => ({
+            answer: 'Câu trả lời có đối chiếu.',
+            source: 'moc-rag',
+            meta: []
+        });
+        assert.deepEqual(
+            await MocAI.processQuery({ value: 'Truyện Kiều được viết khi nào?' }, null),
+            { type: 'answered' }
+        );
+    } finally {
+        MocAI.dispatch = originalDispatch;
+    }
+});
+
 test('Legacy Hybrid module chỉ forward sang Mộc, không giữ cache hay template router', () => {
     const source = read('../js/ai/moc-hybrid.js');
     assert.match(source, /return MocAI\.dispatch\(question, options\)/);

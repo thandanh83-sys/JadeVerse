@@ -36,6 +36,10 @@ export async function handleSmartSearch(options) {
         // Lưu ý: Mộc sẽ tự động render HTML (streaming) vào container.
         const resultType = await MocAI.processQuery(input, container);
 
+        // A newer request owns the container; do not let an older request
+        // overwrite its filter/pagination state when it eventually resolves.
+        if (resultType?.type === 'superseded') return;
+
         if (resultType && resultType.type === 'search') {
             // ---> TRƯỜNG HỢP 1: LÀ TÌM KIẾM
             // Hiện lại thanh filter và phân trang

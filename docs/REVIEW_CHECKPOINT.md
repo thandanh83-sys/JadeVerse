@@ -2589,3 +2589,27 @@ For code checkpoint `58bcc20f6a6617b612a5ec02f0523f4a033e0b59`:
 An intermediate Validate Data run failed because the checked-in static manifest had changed before its generated Git blob revision token was refreshed. The automatic manifest workflow refreshed that token; subsequent push and workflow-run validations passed. The intermediate failure is retained here rather than being represented as a clean uninterrupted run.
 
 Browser-level interaction acceptance remains open. CI validates source contracts and build/deployment workflows; it does not yet prove the actual catalogue, Q&A/RAG, multi-turn Memory, progress, stale-request or offline interactions in a real browser.
+
+
+## Đợt 1 — Batch 1: khôi phục hợp đồng tìm kiếm danh mục sau tích hợp Mộc (2026-12-07)
+
+### Phát hiện
+- `js/ask-dao.js` vẫn phân biệt hai kết quả UI theo hợp đồng `type === 'search'` và nhánh còn lại là hỏi đáp.
+- `MocAI.processQuery()` sau đợt chuyển điều phối luôn trả `type: 'answered'` sau khi render, kể cả khi nguồn kết quả là `agent-guided-search`. Vì vậy controller không thể vào nhánh khôi phục bộ lọc/phân trang và gọi render danh mục.
+- Khi một request cũ bị thay thế, controller cũng tiếp tục thay đổi trạng thái bộ lọc/phân trang dù kết quả đã bị đánh dấu `superseded`.
+
+### Sửa chữa
+- `js/ai/moc-master.js`: trả `{ type: 'search' }` cho nguồn `agent-guided-search` trước bước render câu trả lời AI; kết quả tìm kiếm tiếp tục được render bởi catalogue UI hiện hữu.
+- `js/ask-dao.js`: bỏ qua request `superseded`, không để request cũ ghi đè trạng thái giao diện của request mới.
+- `tests/moc-orchestrator-contract.test.mjs`: thêm kiểm thử hợp đồng phân biệt kết quả tìm kiếm danh mục với câu trả lời RAG.
+- Không thay đổi API dispatch, ID dữ liệu, cấu trúc dữ liệu hoặc luồng RAG.
+
+### Files changed
+- `js/ai/moc-master.js`
+- `js/ask-dao.js`
+- `tests/moc-orchestrator-contract.test.mjs`
+
+### Validation
+- Kiểm thử hợp đồng mới đã được bổ sung; chưa có kết quả chạy CI cho commit này tại thời điểm ghi checkpoint.
+- Cần xác nhận Native Runtime, Validate Data và GitHub Pages sau khi commit được đẩy lên `main`.
+- Kiểm thử tương tác trình duyệt cho tìm kiếm danh mục và trạng thái request cũ/mới vẫn còn mở.
