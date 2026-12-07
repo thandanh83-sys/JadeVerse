@@ -10,9 +10,9 @@
     "recordNodes": "All top-level JSON records with canonical IDs, including archived records and category keys."
   },
   "summary": {
-    "fileCount": 217,
+    "fileCount": 216,
     "recordCount": 235,
-    "edgeCount": 890,
+    "edgeCount": 888,
     "directoryCount": 2,
     "unresolvedReferenceCount": 23,
     "filesByCategory": {
@@ -25,7 +25,7 @@
       "fortune": 1,
       "genre-category-catalog": 1,
       "genre-dictionary": 1,
-      "manifest": 8,
+      "manifest": 7,
       "quotes": 1,
       "theory-catalog": 1,
       "unverified-archive": 20,
@@ -46,8 +46,8 @@
       "path": "./data/ai/capability-catalog.json",
       "category": "ai-catalog",
       "format": "json",
-      "bytes": 118120,
-      "sha256": "28e3f63a0ee92bf574d3c60ddda957b16e12b71d7f3c5fdf04cb059640aec76d",
+      "bytes": 118281,
+      "sha256": "91678bc7194118caf35c4dca8b6bd1c69cef5b0ae879644084b1784d621e3e80",
       "rootType": "dict",
       "topLevelKeys": [
         "architecture",
@@ -455,20 +455,6 @@
         "_note",
         "advice",
         "config"
-      ],
-      "recordCount": 0,
-      "recordIds": []
-    },
-    {
-      "id": "file:./data/manifests/agents-manifest.json",
-      "path": "./data/manifests/agents-manifest.json",
-      "category": "manifest",
-      "format": "json",
-      "bytes": 231,
-      "sha256": "b3f4510b681ddce1aac0bf583e1bf9ae73d36a8c81bde0a9943057e2d088b7a8",
-      "rootType": "dict",
-      "topLevelKeys": [
-        "agents"
       ],
       "recordCount": 0,
       "recordIds": []
@@ -9565,12 +9551,6 @@
     },
     {
       "from": "file:./data/manifests/data-version.json",
-      "to": "file:./data/manifests/agents-manifest.json",
-      "relation": "tracks-revision-of",
-      "field": "files"
-    },
-    {
-      "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/manifests/index.json",
       "relation": "tracks-revision-of",
       "field": "files"
@@ -10912,12 +10892,6 @@
       "to": "file:./data/data-van-khi.json",
       "relation": "includes-data-asset",
       "field": "json_data"
-    },
-    {
-      "from": "file:./data/manifests/static-assets.json",
-      "to": "file:./data/manifests/agents-manifest.json",
-      "relation": "includes-data-asset",
-      "field": "json_manifests"
     },
     {
       "from": "file:./data/manifests/static-assets.json",

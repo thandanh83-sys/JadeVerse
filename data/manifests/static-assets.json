@@ -26,8 +26,6 @@
     "./js/utils.js"
   ],
   "js_ai": [
-    "./js/ai/agent-context-provider.js",
-    "./js/ai/capabilities/agent-semantics.js",
     "./js/ai/capabilities/analysis.js",
     "./js/ai/capabilities/character.js",
     "./js/ai/capabilities/comparison.js",
@@ -66,7 +64,6 @@
     "./js/ai/work-policy.js"
   ],
   "js_capabilities": [
-    "./js/ai/capabilities/agent-semantics.js",
     "./js/ai/capabilities/analysis.js",
     "./js/ai/capabilities/character.js",
     "./js/ai/capabilities/comparison.js",
@@ -99,7 +96,6 @@
     "./data/data-van-khi.json"
   ],
   "json_manifests": [
-    "./data/manifests/agents-manifest.json",
     "./data/manifests/data-version.json",
     "./data/manifests/index.json",
     "./data/manifests/node-ky-tai.json",
