@@ -2689,7 +2689,7 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Native Runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745565708. Các bước kiểm tra cú pháp JavaScript, import tương đối, toàn bộ JavaScript regression tests, biên dịch native model và capability catalog đều thành công.
 - Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745565692. Đã xác nhận hai lượt sinh manifest, tạo system map, làm mới blob token và kiểm tra graph đều thành công.
 - Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745600560.
-- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745565658; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745564924.
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745565745; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745564924; follow-up Deploy sau manifest workflow: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745600558.
 - Đã kiểm tra trực tiếp manifest sau workflow: 216 đường dẫn trong data-version, 217 node trong system-map; không thiếu node hoặc cạnh `tracks-revision-of` cho bất kỳ đường dẫn versioned nào; static-assets đăng ký system-map.
 - Kiểm thử trình duyệt thực tế cho offline, cache cũ/mới và phục hồi mạng vẫn thuộc phần tích hợp/kiểm định tiếp theo.
 
