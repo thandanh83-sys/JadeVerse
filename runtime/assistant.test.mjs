@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createJsonMemoryStore, createLocalAssistantLoop } from './assistant.mjs';
+import { createJsonMemoryStore, createLocalAssistantLoop, startOm0Worker } from './assistant.mjs';
 
 async function withTempDirectory(run) {
     const directory = await mkdtemp(join(tmpdir(), 'van-hien-assistant-'));
@@ -86,4 +88,23 @@ test('local assistant loop aborts before generation and advertises no external i
         error => error.code === 'ASSISTANT_ABORTED'
     );
     assert.equal(generated, false);
+});
+
+test('native worker startup has a bounded timeout and terminates a hung child', async () => {
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.stdin = new PassThrough();
+    child.killed = false;
+    child.kill = () => {
+        child.killed = true;
+        queueMicrotask(() => child.emit('exit', null, 'SIGTERM'));
+        return true;
+    };
+
+    await assert.rejects(
+        startOm0Worker({ spawnProcess: () => child, startupTimeoutMs: 10 }),
+        /startup timed out/
+    );
+    assert.equal(child.killed, true);
 });
