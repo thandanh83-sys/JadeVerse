@@ -307,3 +307,12 @@ test('MasterAI starts all three perspective agents concurrently and keeps per-ag
         if (resultPromise) await resultPromise.catch(() => {});
     }
 });
+
+test('TranslationAgent reports a limited capability instead of fabricating a translation', async () => {
+    const result = await MocAI.dispatch('Dịch Truyện Kiều sang tiếng Anh');
+
+    assert.equal(result.source, 'capability-limited');
+    assert.equal(result.status, 'limited');
+    assert.match(result.answer, /không tạo ra một bản dịch giả/);
+    assert.equal(typeof AgentMap.translation._mockTranslateText, 'undefined');
+});

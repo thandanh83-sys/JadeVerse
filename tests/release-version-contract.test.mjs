@@ -31,3 +31,27 @@ test('offline download and Service Worker use the same offline cache namespace',
     assert.equal(serviceWorkerCache, downloadCache,
         'offline downloads and Service Worker must share the same cache namespace');
 });
+
+test('viewport metadata must preserve pinch zoom for accessibility', () => {
+    const html = readRepoFile('../index.html');
+    const viewport = html.match(/<meta\s+name=['"]viewport['"][^>]*>/i)?.[0];
+
+    assert.ok(viewport, 'viewport metadata must exist');
+    assert.doesNotMatch(viewport, /user-scalable\s*=\s*no/i,
+        'the page must not disable user zoom');
+    assert.doesNotMatch(viewport, /maximum-scale\s*=\s*1(?:\.0)?/i,
+        'the page must not cap zoom at the initial scale');
+});
+
+test('document and installed PWA advertise the implemented light color scheme consistently', () => {
+    const html = readRepoFile('../index.html');
+    const manifest = JSON.parse(readRepoFile('../manifest.json'));
+    const colorScheme = html.match(/<meta\s+name=['"]color-scheme['"]\s+content=['"]([^'"]+)['"]/i)?.[1];
+    const themeColor = html.match(/<meta\s+name=['"]theme-color['"]\s+content=['"]([^'"]+)['"]/i)?.[1];
+
+    assert.equal(colorScheme, 'light');
+    assert.equal(themeColor, manifest.theme_color);
+    assert.equal(themeColor, '#f7fcf9');
+    assert.doesNotMatch(html, /prefers-color-scheme:\s*dark/i,
+        'the document must not advertise an unimplemented dark theme');
+});

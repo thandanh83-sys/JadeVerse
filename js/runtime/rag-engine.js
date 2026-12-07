@@ -12,12 +12,17 @@ export class RagEngine {
         this.moc = getNativeMocCore();
     }
 
-    static isQuestion(input) {
+    static isQuestion(input, parsedInput = null) {
         const text = String(input || '').trim();
         if (!text) return false;
         const opening = /^(?:xin\s+chào|xin\s+chao|chào|chao|hello|hi|cảm\s+ơn|cam\s+on|thank)(?=$|[\s,!.?;:…])/i.test(text);
         if (opening) return true;
-        const parsed = SmartInputParser.parse(text);
+        // Mộc has already parsed this request before deciding whether it belongs
+        // to RAG. Reuse that result to keep routing consistent and avoid parsing twice.
+        const parsed = parsedInput && typeof parsedInput === 'object'
+            && !Array.isArray(parsedInput) && typeof parsedInput.intent === 'string'
+            ? parsedInput
+            : SmartInputParser.parse(text);
         const specialist = new Set([
             'find-works-by-era', 'find-authors-by-era', 'get-historical-context',
             'translate-work', 'get-character-info', 'fortune'

@@ -3,11 +3,11 @@
 Updated: 2026-12-07
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
-Code-review checkpoint: `58bcc20f6a6617b612a5ec02f0523f4a033e0b59`
+Source-code checkpoint before this document update: `122846a47aff300ffc6b96bb2ec23c19a8683ab8`
 
 ## Scope and method
 
-- Enumerated the current Git tree recursively: 374 entries, `truncated=false`.
+- Enumerated the source-code checkpoint recursively: **391 entries, 365 blobs, 26 trees, `truncated=false`**. This is a file inventory, not proof that every file has been semantically reviewed.
 - Reviewed selected complete files in batches, including AI orchestration, RAG/runtime, DataHub/search, input parser, HTML sanitizer, security tests, data-validation tools, manifests and workflows.
 - This is an incremental audit. **The contents of every repository file have not yet been individually reviewed.** Do not claim full completion until every tracked file is reviewed and logged.
 - All changes are committed directly to `main`. No PRs are created.
@@ -49,7 +49,7 @@ For `baf4a43e140c8e102260769244d36cd80689859a`:
 - [x] Repair dynamic agent-output HTML insertion.
 - [x] Review selected AI agents, NLP, search, dialogue, validators and literature-analysis modules in the 2026-12-05 batch.
 - [x] Add regression coverage for each confirmed issue in the reviewed batch.
-- [x] Pass runtime, data-validation, manifest and deployment workflows for the latest batch.
+- [x] Pass runtime, data-validation, manifest and deployment workflows for previously validated code batches. Batch 16 workflow results are recorded separately and were pending at the time of this update.
 - [ ] Review every remaining JavaScript module, file by file.
 - [ ] Review every JSON data file: IDs, schemas, references, duplicates, provenance and verification status.
 - [ ] Review Python tools for correctness, determinism and non-destructive behavior.
@@ -2985,6 +2985,48 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Các tệp dữ liệu JSON, tài nguyên nhị phân, HTML/CSS và các module chưa có nhật ký đọc đầy đủ vẫn phải được đối chiếu theo danh mục file. Không đánh dấu Đợt 1 hoàn tất chỉ dựa trên số lượng CI xanh.
 
 ### Trạng thái sau Batch 15
+- Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn repository**.
+- Đợt 2: chưa bắt đầu.
+- Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 16: đối chiếu repo thử nghiệm và sửa năng lực chuyển ngữ giả (2026-12-07)
+
+### Baseline và inventory
+- Source `van_hien`, branch `main`, code commit trước checkpoint update: `122846a47aff300ffc6b96bb2ec23c19a8683ab8`.
+- Recursive tree của source: **391 entries, 365 blobs, 26 trees, truncated=false**.
+- Trial `thunghiem`, branch `main`, HEAD được đối chiếu: `7761a78463ddf1715591adbca308cecf71c92852`; recursive tree: **387 entries, 357 blobs, 30 trees, truncated=false**.
+
+### Kết quả so sánh source và trial
+- Có 303 blob path dùng chung; 248 blob giống hệt và 55 blob khác nội dung.
+- Trong 217 file dưới `data/` dùng chung: **213 giống hệt**, 4 khác gồm `data/ai/capability-catalog.json`, `data/manifests/data-version.json`, `data/manifests/static-assets.json`, `data/manifests/system-map.json`.
+- Trong 30 file JavaScript dùng chung: 7 giống hệt, **23 khác nội dung**. Ngoài ra source có 25 file JS chỉ source có và trial có 25 file JS chỉ trial có; nhiều đường dẫn facade/core/platform/UI đã được tái cấu trúc.
+- Không thay thế nguyên repository bằng trial và không chép nguyên các module khác cấu trúc. Mọi phần chuyển sang source phải được điều chỉnh theo API, đường dẫn và kiểm thử hiện hành.
+
+### Kiểm tra dữ liệu
+- `data/manifests/system-map.json` hiện ghi **217 file, 235 record, 890 cạnh, 23 tham chiếu chưa liên kết cá nhân**.
+- Đã đọc toàn bộ 23 mục chưa liên kết: tất cả đều có loại `collective-or-anonymous-attribution`, gồm quy thuộc dân gian, khuyết danh hoặc nhiều tác giả; đây là quan hệ tác giả tập thể/không xác định có chủ đích, không phải 23 liên kết tệp bị thiếu.
+- Validate Data trên commit trước batch này đã success: run `47779580963`. Kết quả này là kiểm tra cấu trúc/dữ liệu tự động, không thay thế thẩm định nguồn gốc học thuật từng câu trích dẫn.
+
+### Phát hiện và sửa chữa
+- `js/ai/agents/translation.js` trước đây dùng từ điển mini và fallback pseudo-English `[Translated] ...`, dù không có bộ dịch offline được kiểm chứng.
+- Thay phần giả lập bằng phản hồi trạng thái `limited`; không tự tạo bản dịch, không gọi API ngoài; giữ method `translate(input)`, agent key `translation`, intent `translate-work` và đường định tuyến hiện hữu.
+- Bổ sung kiểm thử tích hợp xác nhận Mộc trả `source: capability-limited`, `status: limited` và không còn helper `_mockTranslateText`.
+- Files changed: `js/ai/agents/translation.js`, `tests/master-agent-dispatch.test.mjs`.
+- Commits: `8d336ab47c5c3c3178223937e4e577c21d015e78` (implementation), `122846a47aff300ffc6b96bb2ec23c19a8683ab8` (regression test).
+
+### Đối chiếu kiểm thử trial — giới hạn
+- Checkpoint của trial báo 155 JavaScript tests và Browser E2E success trên SHA `3fc09a204fb62c968e43591f78bf38b157e74c18`; không được coi đó là kết quả trên HEAD trial `7761a...` hoặc trên source.
+- Checkpoint trial cũng ghi rõ semantic review từng file và offline download/cancel/clear end-to-end chưa hoàn tất. Vì vậy trial là nguồn tham khảo có ích, không phải chứng nhận nghiệm thu hoàn chỉnh.
+
+### Validation source tại thời điểm ghi nhận
+- Trên source commit `122846a47aff300ffc6b96bb2ec23c19a8683ab8`, các workflow mới đang chạy/chờ:
+  - Native Runtime: run `47780555869` — in progress.
+  - Validate Data: run `47780555901` — in progress.
+  - Deploy: run `47780556036` — pending.
+  - Pages build/deployment: run `47780554896` — pending.
+- Không ghi nhận các workflow này là success cho đến khi trạng thái cuối được xác minh.
+
+### Trạng thái sau Batch 16
 - Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn repository**.
 - Đợt 2: chưa bắt đầu.
 - Đợt 3: chưa bắt đầu.
