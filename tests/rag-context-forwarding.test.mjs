@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 import { DataHub } from '../js/network/data-hub.js';
 import { SmartInputParser } from '../js/ai/smart-input-parser.js';
+import { MocAI } from '../js/ai/moc-master.js';
 
 test('RAG passes resolved conversation context into Native Mộc', async () => {
     const engine=new RagEngine();
@@ -159,5 +160,35 @@ test('RAG propagates cancellation from a pending detail fetch without emitting a
     } finally {
         Object.assign(DataHub, original);
         DataHub.clearCache();
+    }
+});
+
+
+test('Mộc preserves the RAG cancellation result instead of normalizing it into an error answer', async () => {
+    const originalAsk = RagEngine.prototype.ask;
+    let calls = 0;
+    RagEngine.prototype.ask = async () => {
+        calls += 1;
+        return { answer: '', source: 'moc-rag-cancelled', meta: [] };
+    };
+    try {
+        const result = await MocAI.dispatch('Nguồn nào xác nhận thông tin về Truyện Kiều?');
+        assert.deepEqual(result, { answer: '', source: 'moc-rag-cancelled', meta: [] });
+        assert.equal(calls, 1, 'The source-verification request should use Mộc-owned RAG');
+    } finally {
+        RagEngine.prototype.ask = originalAsk;
+    }
+});
+
+test('Mộc returns cancellation when a RAG AbortError occurs', async () => {
+    const originalAsk = RagEngine.prototype.ask;
+    RagEngine.prototype.ask = async () => {
+        throw Object.assign(new Error('Request aborted.'), { name: 'AbortError' });
+    };
+    try {
+        const result = await MocAI.dispatch('Nguồn nào xác nhận thông tin về Truyện Kiều?');
+        assert.deepEqual(result, { answer: '', source: 'moc-rag-cancelled', meta: [] });
+    } finally {
+        RagEngine.prototype.ask = originalAsk;
     }
 });
