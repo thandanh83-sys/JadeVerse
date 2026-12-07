@@ -6,7 +6,7 @@
  * ==========================================================
  * TRIẾT LÝ THIẾT KẾ:
  * 1. Phân luồng thông minh (Omnibox Routing):
- *    - Nếu hỏi "ai viết truyện kiều" -> Factoid (Trả lời ngắn, gọi thẳng Agent).
+ *    - Nếu hỏi "ai viết truyện kiều" -> Factoid (Trả lời ngắn, chuyển ý định tới năng lực tương ứng).
  *    - Nếu hỏi "phân tích truyện kiều" -> Deep Query (Gọi Pipeline đa chiều).
  *    - Nếu gõ "truyện kiều" -> Search (Tìm danh sách tác phẩm).
  * 2. Bóc tách từ khóa cốt lõi (coreKeyword): Tự động loại bỏ các từ thừa
@@ -189,7 +189,7 @@ export const SmartInputParser = {
     coreKeyword = coreKeyword.replace(/\s+/g, ' ').trim();
 
     // Nếu sau khi lọc mà không còn gì (VD: người dùng chỉ gõ "phân tích"),
-    // trả về nguyên bản normText để Agent tự xử lý.
+    // trả về nguyên bản normText để Mộc điều phối năng lực tương ứng.
     if (!coreKeyword) coreKeyword = normText;
 
     let facetQuery = coreKeyword;

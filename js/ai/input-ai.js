@@ -12,7 +12,7 @@
  * TRIẾT LÝ:
  * - Không chỉ nhận diện từ khóa, mà hiểu ý định (Intent).
  * - Tích hợp MemoryEngine để giải quyết đại từ (nó, ông ấy, tác phẩm này).
- * - Sử dụng Special Detector của từng Agent để xử lý logic phức tạp.
+ * - Sử dụng special detector của từng capability để xử lý logic phức tạp.
  * ==========================================================
  */
 
@@ -67,7 +67,7 @@ function detectSpecialQuestion(text) {
 }
 
 function classifyIntent(text, entities) {
-    // 1. Ưu tiên tuyệt đối: Special Detector (Từng Agent tự nhận diện)
+    // 1. Ưu tiên tuyệt đối: Special detector của năng lực đã đăng ký
     const special = detectSpecialQuestion(text);
     if (special) {
         return { intent: special, confidence: 0.9, source: 'special-detector' };
@@ -116,7 +116,7 @@ function classifyIntent(text, entities) {
 }
 
 // =====================================================================
-// PHẦN 3: INPUT AI - BỘ ĐIỀU PHỐI CHÍNH
+// PHẦN 3: INPUT AI - BỘ PHÂN TÍCH CHẨN ĐOÁN
 // =====================================================================
 
 /** @deprecated Use MasterAI.parseIntent() for production request routing. */

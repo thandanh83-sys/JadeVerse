@@ -28,47 +28,47 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 384,
-    "directoryCount": 28,
-    "referenceEdgeCount": 734,
+    "fileCount": 367,
+    "directoryCount": 27,
+    "referenceEdgeCount": 701,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 69,
+      "application-code": 54,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
-      "data": 218,
+      "data": 217,
       "documentation": 6,
       "experimental-runtime": 11,
       "generated-repository-map": 1,
       "root-or-configuration": 8,
       "styles": 5,
-      "tests": 35
+      "tests": 34
     },
     "filesByMocRole": {
       "application-organ": 5,
       "architectural-memory": 7,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 36,
+      "cognitive-engine": 22,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
-      "knowledge-substrate": 218,
+      "knowledge-substrate": 217,
       "lifecycle-governance": 10,
       "model-research": 11,
       "native-runtime-engine": 3,
       "navigation-adapter": 1,
-      "owned-capability": 13,
+      "owned-capability": 12,
       "public-interface": 2,
       "retrieval-index": 1,
       "system-configuration": 6,
       "system-maintenance": 9,
-      "verification": 35,
+      "verification": 34,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 384
+    "filesWithMocFootprint": 367
   },
   "directories": [
     {
@@ -258,16 +258,6 @@
         "owner": "moc",
         "role": "application-organ",
         "relation": "web-interface-or-service-coordinated-by-moc",
-        "runtime": "active"
-      }
-    },
-    {
-      "id": "dir:./js/ai/agents",
-      "path": "./js/ai/agents/",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
         "runtime": "active"
       }
     },
@@ -798,8 +788,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 118120,
-      "sha256": "28e3f63a0ee92bf574d3c60ddda957b16e12b71d7f3c5fdf04cb059640aec76d"
+      "bytes": 118281,
+      "sha256": "91678bc7194118caf35c4dca8b6bd1c69cef5b0ae879644084b1784d621e3e80"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -928,20 +918,6 @@
       "sha256": "ba8351793a3d9f9284d2ceff3aded0c0850cb5c83f5ff38fff3512e8b21089eb"
     },
     {
-      "id": "file:./data/manifests/agents-manifest.json",
-      "path": "./data/manifests/agents-manifest.json",
-      "category": "data",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "knowledge-substrate",
-        "relation": "retrieved-and-governed-as-evidence",
-        "runtime": "data"
-      },
-      "format": "json",
-      "bytes": 231,
-      "sha256": "b3f4510b681ddce1aac0bf583e1bf9ae73d36a8c81bde0a9943057e2d088b7a8"
-    },
-    {
       "id": "file:./data/manifests/data-version.json",
       "path": "./data/manifests/data-version.json",
       "category": "data",
@@ -952,8 +928,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 19661,
-      "sha256": "b00cc6b2136b56209021f639b00dece1b2117efab23a057b5acf02c55af054b8"
+      "bytes": 19572,
+      "sha256": "f578beb1a2d8c764a149553a2fa216507a7d5135ee023f49da74238373b4e7c0"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1036,8 +1012,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3831,
-      "sha256": "6cf1b350f450d6a67305e428ed560f087b2ab33222d2fd834bd7f955a473ca7d"
+      "bytes": 3651,
+      "sha256": "2198b0e2042776c766f9ee7928705acd14d2e3e8d61d029d2965aa84df7fdb33"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -1050,8 +1026,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 392170,
-      "sha256": "d455be0bef7adb3862d4ec3c88b970f6b8d3ffe56e4c8a045fec314bdafe3571"
+      "bytes": 391371,
+      "sha256": "df38ad5b78ece6254c34d633a50ff6f09a1f8037fc53d211a27af83c51951765"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3892,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 12859,
-      "sha256": "728ed230711a673bf1e757875eb63eff012672618a306262c1ce4e1da9279de7"
+      "bytes": 12953,
+      "sha256": "addd522402c781fb4e3a6b1183fe3e0f3e1eb1a37c9456dbd2c031e62eb506b4"
     },
     {
       "id": "file:./docs/repository-file-map.json",
@@ -4117,218 +4093,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3199,
-      "sha256": "daee08ed0e6678a5126ea3caa7c2c903fe5bbfe0033b6b4ba3ec311f64d18183"
-    },
-    {
-      "id": "file:./js/ai/agent-context-provider.js",
-      "path": "./js/ai/agent-context-provider.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 10689,
-      "sha256": "6a0e0d5bbcd8b17bbcf4b5d16c917259a719ed12dfcb4e2c3e266ab086a1c70d"
-    },
-    {
-      "id": "file:./js/ai/agents/agent-semantics.js",
-      "path": "./js/ai/agents/agent-semantics.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 96,
-      "sha256": "65a9ea0338f3609fb7064cecbbd30291f42c28d7f173306d60afaa2766bc3e61"
-    },
-    {
-      "id": "file:./js/ai/agents/analysis.js",
-      "path": "./js/ai/agents/analysis.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 89,
-      "sha256": "3e0554fbaa13536524de059750baf6da71f55beee1eb799a71fbde80793d8953"
-    },
-    {
-      "id": "file:./js/ai/agents/character.js",
-      "path": "./js/ai/agents/character.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 90,
-      "sha256": "719404fab5ac5bc1f2e75b4bec7f917ec8fd18360cc9303a1bb787eb76423de6"
-    },
-    {
-      "id": "file:./js/ai/agents/comparison.js",
-      "path": "./js/ai/agents/comparison.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 91,
-      "sha256": "fd329ba768f32e0abeb1cadc845b482ef149dbaf95a408f4c44d6a695adee066"
-    },
-    {
-      "id": "file:./js/ai/agents/fortune.js",
-      "path": "./js/ai/agents/fortune.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 88,
-      "sha256": "2a5dc8ce762fe02c70c738f435237d9c3f1b685ed6580314b47f70fddb85e50d"
-    },
-    {
-      "id": "file:./js/ai/agents/goi-mo.js",
-      "path": "./js/ai/agents/goi-mo.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 87,
-      "sha256": "14220f15c08b05467e12b15019e4a06209e53df46dc21d2fdfbd6000d49543e7"
-    },
-    {
-      "id": "file:./js/ai/agents/history.js",
-      "path": "./js/ai/agents/history.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 88,
-      "sha256": "b613f95e16c33d551bcef813bbd54be1cc89f268fe6015ba1b95f355387943dc"
-    },
-    {
-      "id": "file:./js/ai/agents/index.js",
-      "path": "./js/ai/agents/index.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 2530,
-      "sha256": "f48dc0735f5fc4b3c92f153ca6415838884e0edb0c9a6c82902ba5d603674983"
-    },
-    {
-      "id": "file:./js/ai/agents/khuc-tan-thuong.js",
-      "path": "./js/ai/agents/khuc-tan-thuong.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 96,
-      "sha256": "75be40e50b86ec4a9acfd2fa5ac9fc02eb541586d78c85265690a73808158261"
-    },
-    {
-      "id": "file:./js/ai/agents/knowledge.js",
-      "path": "./js/ai/agents/knowledge.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 90,
-      "sha256": "2d69d8cc157237dd180da2c599441b0b3cbde0992b03c9b1372e7e87df12e3c4"
-    },
-    {
-      "id": "file:./js/ai/agents/literature.js",
-      "path": "./js/ai/agents/literature.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 91,
-      "sha256": "d16480451d8959bfa1a2684ed33b13867e0da973879313ab419dd4df58ad5e0b"
-    },
-    {
-      "id": "file:./js/ai/agents/poetics.js",
-      "path": "./js/ai/agents/poetics.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 88,
-      "sha256": "dabf6e2bba2f2fd4d9b2753b6fc8fb93a20a0f34a1db2a915108237440c61d0f"
-    },
-    {
-      "id": "file:./js/ai/agents/translation.js",
-      "path": "./js/ai/agents/translation.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 92,
-      "sha256": "68484bf31ca7a502526e5afbd3091d05c5751625dede4599e3a205db0492c7d4"
-    },
-    {
-      "id": "file:./js/ai/capabilities/agent-semantics.js",
-      "path": "./js/ai/capabilities/agent-semantics.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "owned-capability",
-        "relation": "invoked-through-moc-registry",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 10034,
-      "sha256": "a4210b75f9bbcbd261349b720c3c05e0e4b09a5e2a085c6aaf5e7b9fd0d4ccce"
+      "bytes": 3120,
+      "sha256": "5a2792a0bb3814462a12e4759e34382e1b5933e70450d71de64a5e6e9aa883ae"
     },
     {
       "id": "file:./js/ai/capabilities/analysis.js",
@@ -4341,8 +4107,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14280,
-      "sha256": "156d8dea835d6f6f5a55f7a33733ea5c0c1dacc3b5e19fab363893b23646a70b"
+      "bytes": 14690,
+      "sha256": "3185526eda38fa6f7318498cd9e946483630eb2902b588e147b5ea479ef512b9"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4425,8 +4191,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 4531,
-      "sha256": "13e68f94527c3ccd48574dcea3942f08f184f5a477ac5ddae29ded4ef9f82fd0"
+      "bytes": 4528,
+      "sha256": "3c10f74abb9ff1543a2c186b9f8bf45a9f5b0299e661c70179fd87a3a190904e"
     },
     {
       "id": "file:./js/ai/capabilities/khuc-tan-thuong.js",
@@ -4593,8 +4359,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 7894,
-      "sha256": "ee909b2608642e18846527a37054e8d729bc51c6b5fa0c1df26483d48462235c"
+      "bytes": 7903,
+      "sha256": "d0b65e273b3eedcb0445f092b7dcbd7f9416f67a8a1add9da4b431da30050bf9"
     },
     {
       "id": "file:./js/ai/input-understanding.js",
@@ -4691,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 68046,
-      "sha256": "1aa348f2f2b577dd942339c9d981d11d0e7f9bda60e86ff4ac6d765ccea9e5b2"
+      "bytes": 70488,
+      "sha256": "87f4ecb0fa188679bfcaf3d984b905106aa592bc3d4fc10dd28b5d7e3ad83b80"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4747,8 +4513,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12624,
-      "sha256": "63a77a03dcf65caaa6ab3933f0c2f920ac7e46e9e4ce006c8077a903c31d579e"
+      "bytes": 12796,
+      "sha256": "7dfaa8f53eee7e0631bdd5cea771bfb89a325059649979d9aeeb5426c7294903"
     },
     {
       "id": "file:./js/ai/nlp/language-signals.js",
@@ -4803,8 +4569,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12737,
-      "sha256": "fea0e7953b12344ebb7ef25d4648c3207e479cf13bec9f0925d3ed20f23df1c3"
+      "bytes": 12796,
+      "sha256": "05719d3ea0ae0117368873653ae15adab7115768823d52f512a425d5f6804314"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -4901,8 +4667,8 @@
         "runtime": "active"
       },
       "format": "md",
-      "bytes": 4878,
-      "sha256": "7936adca0339c7fba179ff441b03a639bda4b300bfb228d1906105a9154c35ae"
+      "bytes": 4894,
+      "sha256": "a931789dd40c90127ec15dcbaa74e4858e098b8d3d738c4b3d671f89300ef5e6"
     },
     {
       "id": "file:./js/network/bus.js",
@@ -5127,20 +4893,6 @@
       "format": "mjs",
       "bytes": 2659,
       "sha256": "36d42f217fc724ecb3388af1f6491638ae5f5f24c71aeb01a8ac609deee1ad23"
-    },
-    {
-      "id": "file:./tests/agent-context-provider.test.mjs",
-      "path": "./tests/agent-context-provider.test.mjs",
-      "category": "tests",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "verification",
-        "relation": "regression-and-system-contracts",
-        "runtime": "development"
-      },
-      "format": "mjs",
-      "bytes": 2730,
-      "sha256": "d01ae5f7f74e5b77dedf378d4eb58926bc1ae83d78aaa3c82535d9d90accd07a"
     },
     {
       "id": "file:./tests/agent-deepening.test.mjs",
@@ -5559,8 +5311,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4506,
-      "sha256": "05902e97cf09071bce243c26a47b000332d1128c034d0afe577940456b5ad3b4"
+      "bytes": 4511,
+      "sha256": "b707e6db673c6e0cd058460ebc00accd87f12c2f35bf5e42cfc647a195892c68"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
@@ -6631,12 +6383,6 @@
       "to": "file:./data/data-van-khi.json",
       "relation": "json-path-literal",
       "specifier": "./data/data-van-khi.json"
-    },
-    {
-      "from": "file:./data/manifests/system-map.json",
-      "to": "file:./data/manifests/agents-manifest.json",
-      "relation": "json-path-literal",
-      "specifier": "./data/manifests/agents-manifest.json"
     },
     {
       "from": "file:./data/manifests/system-map.json",
@@ -8457,180 +8203,6 @@
       "specifier": "./network/data-hub.js"
     },
     {
-      "from": "file:./js/ai/agent-context-provider.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
-      "relation": "module-import",
-      "specifier": "./capabilities/agent-semantics.js"
-    },
-    {
-      "from": "file:./js/ai/agent-context-provider.js",
-      "to": "file:./js/ai/capabilities/index.js",
-      "relation": "module-import",
-      "specifier": "./capabilities/index.js"
-    },
-    {
-      "from": "file:./js/ai/agent-context-provider.js",
-      "to": "file:./js/ai/input-understanding.js",
-      "relation": "module-import",
-      "specifier": "./input-understanding.js"
-    },
-    {
-      "from": "file:./js/ai/agents/agent-semantics.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/agent-semantics.js"
-    },
-    {
-      "from": "file:./js/ai/agents/analysis.js",
-      "to": "file:./js/ai/capabilities/analysis.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/analysis.js"
-    },
-    {
-      "from": "file:./js/ai/agents/character.js",
-      "to": "file:./js/ai/capabilities/character.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/character.js"
-    },
-    {
-      "from": "file:./js/ai/agents/comparison.js",
-      "to": "file:./js/ai/capabilities/comparison.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/comparison.js"
-    },
-    {
-      "from": "file:./js/ai/agents/fortune.js",
-      "to": "file:./js/ai/capabilities/fortune.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/fortune.js"
-    },
-    {
-      "from": "file:./js/ai/agents/goi-mo.js",
-      "to": "file:./js/ai/capabilities/goi-mo.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/goi-mo.js"
-    },
-    {
-      "from": "file:./js/ai/agents/history.js",
-      "to": "file:./js/ai/capabilities/history.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/history.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/analysis.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/analysis.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/character.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/character.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/comparison.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/comparison.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/fortune.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/fortune.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/goi-mo.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/goi-mo.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/history.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/history.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/index.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/index.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/khuc-tan-thuong.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/khuc-tan-thuong.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/knowledge.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/knowledge.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/literature.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/literature.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/poetics.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/poetics.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/translation.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/translation.js"
-    },
-    {
-      "from": "file:./js/ai/agents/khuc-tan-thuong.js",
-      "to": "file:./js/ai/capabilities/khuc-tan-thuong.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/khuc-tan-thuong.js"
-    },
-    {
-      "from": "file:./js/ai/agents/knowledge.js",
-      "to": "file:./js/ai/capabilities/knowledge.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/knowledge.js"
-    },
-    {
-      "from": "file:./js/ai/agents/literature.js",
-      "to": "file:./js/ai/capabilities/literature.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/literature.js"
-    },
-    {
-      "from": "file:./js/ai/agents/poetics.js",
-      "to": "file:./js/ai/capabilities/poetics.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/poetics.js"
-    },
-    {
-      "from": "file:./js/ai/agents/translation.js",
-      "to": "file:./js/ai/capabilities/translation.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/translation.js"
-    },
-    {
-      "from": "file:./js/ai/capabilities/agent-semantics.js",
-      "to": "file:./js/ai/language-adaptation.js",
-      "relation": "module-import",
-      "specifier": "../language-adaptation.js"
-    },
-    {
-      "from": "file:./js/ai/capabilities/agent-semantics.js",
-      "to": "file:./js/utils.js",
-      "relation": "module-import",
-      "specifier": "../../utils.js"
-    },
-    {
       "from": "file:./js/ai/capabilities/analysis.js",
       "to": "file:./js/ai/capabilities/goi-mo.js",
       "relation": "module-import",
@@ -9613,24 +9185,6 @@
       "to": "file:./js/render.js",
       "relation": "module-import",
       "specifier": "../js/render.js"
-    },
-    {
-      "from": "file:./tests/agent-context-provider.test.mjs",
-      "to": "file:./js/ai/agent-context-provider.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/agent-context-provider.js"
-    },
-    {
-      "from": "file:./tests/agent-context-provider.test.mjs",
-      "to": "file:./js/ai/agents/index.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/agents/index.js"
-    },
-    {
-      "from": "file:./tests/agent-context-provider.test.mjs",
-      "to": "file:./js/network/data-hub.js",
-      "relation": "module-import",
-      "specifier": "../js/network/data-hub.js"
     },
     {
       "from": "file:./tests/agent-deepening.test.mjs",

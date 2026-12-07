@@ -1,14 +1,14 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — ANALYSIS AGENT (Phân tích Thi pháp)
+ * VĂN ĐẠO — ANALYSIS CAPABILITY (Phân tích Thi pháp)
  * Vị trí: js/ai/capabilities/analysis.js
  * Version: 3.2.0 (Grounded Literary Synthesis & Focus Awareness)
  * ==========================================================
  */
 
 import { LiteraryEngine } from '../literary-engine.js';
-import { KhucTanThuongAgent } from './khuc-tan-thuong.js';
-import { GoiMoAgent } from './goi-mo.js';
+import { KhucTanThuongCapability } from './khuc-tan-thuong.js';
+import { GoiMoCapability } from './goi-mo.js';
 import { escapeHTML } from '../../utils.js';
 import {
     detectAnalysisFocus,
@@ -209,17 +209,24 @@ export function analyzeWork(work = {}, options = {}) {
         ? work.content
         : sourceText;
 
+    const componentTarget = [work.id || work.title || 'untitled-work', focus].join('|');
+    const runComponent = typeof options?.runCapabilityOnce === 'function'
+        ? options.runCapabilityOnce
+        : (_id, _method, _target, execute) => execute();
+
     try {
-        praise = KhucTanThuongAgent.analyze(sentimentText, work.title || '', { focus });
+        praise = runComponent('khuc-tan-thuong', 'analyze', componentTarget,
+            () => KhucTanThuongCapability.analyze(sentimentText, work.title || '', { focus }));
     } catch (err) {
-        console.warn('[ANALYSIS] KhucTanThuongAgent lỗi:', err);
+        console.warn('[ANALYSIS] KhucTanThuongCapability lỗi:', err);
         praise = { commentary: FALLBACK.praise, isValid: false, evidence: {} };
     }
 
     try {
-        goiMo = GoiMoAgent.analyze(sentimentText, work.title || '', { focus });
+        goiMo = runComponent('goi-mo', 'analyze', componentTarget,
+            () => GoiMoCapability.analyze(sentimentText, work.title || '', { focus }));
     } catch (err) {
-        console.warn('[ANALYSIS] GoiMoAgent lỗi:', err);
+        console.warn('[ANALYSIS] GoiMoCapability lỗi:', err);
         goiMo = { commentary: FALLBACK.goiMo, isValid: false, evidence: {} };
     }
 
@@ -263,7 +270,7 @@ export function analyzeWork(work = {}, options = {}) {
 
 export const AnalysisCapability = {
     /**
-     * Phương thức phân tích — được gọi từ MasterAI hoặc AgentContextProvider.
+     * Phương thức phân tích — được gọi từ Mộc.
      *
      * @param {string|Object} input - ID, tên, hoặc object tác phẩm
      * @param {Object} options - Tùy chọn ngữ cảnh hội thoại (focus, question, understanding)

@@ -12,7 +12,7 @@
  *   + mode:        'ask' | 'search'
  *   + action:      Hành động (summarize, explain, analyze...)
  *   + targetType:  Đối tượng (work, author, symbol...)
- *   + agent:       Agent nào xử lý intent này
+ *   + capability:       Năng lực nào của Mộc xử lý ý định này
  *   + relation?:   Quan hệ (nếu có)
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -24,19 +24,19 @@
  *
  * 2. THAY THẾ CRITIC BẰNG GỢI MỞ (Critic → Open-Depth):
  *    - Intent cũ `'criticize-work'` → đổi thành `'open-depth'`.
- *    - Agent cũ `'critic'`           → đổi thành `'goi-mo'`.
+ *    - Tên capability cũ `'critic'`           → đổi thành `'goi-mo'`.
  *    - Key mới phản ánh đúng bản chất: không phê bình, chỉ gợi mở.
  *
  * 3. THAY THẾ PRAISER BẰNG KHÚC TÁN THƯỞNG:
  *    - Intent `'praise-work'` giữ nguyên key (backward compat),
- *      nhưng agent đổi từ `'praiser'` → `'khuc-tan-thuong'`.
+ *      nhưng capability đổi từ `'praiser'` → `'khuc-tan-thuong'`.
  *
  * LỊCH SỬ PHIÊN BẢN:
  * - v1.0.0: Định nghĩa intent cơ bản (dùng praiser/critic).
  * - v2.0.0: Contemplative Intents.
  *   - [ĐỔI] `'criticize-work'` → `'open-depth'`.
- *   - [ĐỔI] agent `'critic'` → `'goi-mo'`.
- *   - [ĐỔI] agent `'praiser'` → `'khuc-tan-thuong'`.
+ *   - [ĐỔI] capability `'critic'` → `'goi-mo'`.
+ *   - [ĐỔI] capability `'praiser'` → `'khuc-tan-thuong'`.
  *   - [THÊM] comment giải thích triết lý cho từng intent.
  *
  * ==========================================================
@@ -58,7 +58,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'summarize',
         targetType: 'work',
-        agent: 'literature'
+        capability: 'literature'
     },
 
     /**
@@ -69,7 +69,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'find',
         targetType: 'author',
-        agent: 'literature'
+        capability: 'literature'
     },
 
     /**
@@ -80,7 +80,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'recommend',
         targetType: 'work',
-        agent: 'literature'
+        capability: 'literature'
     },
 
     /**
@@ -91,7 +91,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'explain',
         targetType: 'genre',
-        agent: 'literature'
+        capability: 'literature'
     },
 
     // =================================================================
@@ -108,7 +108,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'explain',
         targetType: 'symbol',
-        agent: 'poetics'
+        capability: 'poetics'
     },
 
     /**
@@ -119,7 +119,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'explain',
         targetType: 'allusion',
-        agent: 'poetics'
+        capability: 'poetics'
     },
 
     /**
@@ -130,7 +130,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'explain',
         targetType: 'term',
-        agent: 'poetics'
+        capability: 'poetics'
     },
 
     // =================================================================
@@ -148,7 +148,7 @@ export const INTENT_DEFINITIONS = {
         action: 'find',
         targetType: 'work',
         relation: 'related_to',
-        agent: 'knowledge'
+        capability: 'knowledge'
     },
 
     /**
@@ -159,7 +159,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'explain',
         targetType: 'author',
-        agent: 'knowledge'
+        capability: 'knowledge'
     },
 
     /**
@@ -171,7 +171,7 @@ export const INTENT_DEFINITIONS = {
         action: 'list',
         targetType: 'work',
         relation: 'written_by',
-        agent: 'knowledge'
+        capability: 'knowledge'
     },
 
     // =================================================================
@@ -191,7 +191,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'analyze',
         targetType: 'work',
-        agent: 'analysis'
+        capability: 'analysis'
     },
 
     // =================================================================
@@ -209,7 +209,7 @@ export const INTENT_DEFINITIONS = {
         action: 'find',
         targetType: 'work',
         relation: 'belongs_to_era',
-        agent: 'history'
+        capability: 'history'
     },
 
     /**
@@ -221,7 +221,7 @@ export const INTENT_DEFINITIONS = {
         action: 'find',
         targetType: 'author',
         relation: 'belongs_to_era',
-        agent: 'history'
+        capability: 'history'
     },
 
     /**
@@ -232,7 +232,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'explain',
         targetType: 'era',
-        agent: 'history'
+        capability: 'history'
     },
 
     // =================================================================
@@ -247,7 +247,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'translate',
         targetType: 'work',
-        agent: 'translation'
+        capability: 'translation'
     },
 
     // =================================================================
@@ -262,7 +262,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'explain',
         targetType: 'character',
-        agent: 'character'
+        capability: 'character'
     },
 
     // =================================================================
@@ -277,7 +277,7 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'compare',
         targetType: 'entity',
-        agent: 'comparison'
+        capability: 'comparison'
     },
 
     // =================================================================
@@ -291,13 +291,13 @@ export const INTENT_DEFINITIONS = {
      * Câu hỏi: "Khen bài thơ này", "Tìm vẻ đẹp của bài thơ"
      *
      * Lưu ý: Key 'praise-work' giữ nguyên (backward compat),
-     * nhưng agent đã đổi sang KhucTanThuongAgent.
+     * nhưng agent đã đổi sang KhucTanThuongCapability.
      */
     'praise-work': {
         mode: 'ask',
         action: 'praise',
         targetType: 'work',
-        agent: 'khuc-tan-thuong'  // [v2.0.0] Đổi từ 'praiser'
+        capability: 'khuc-tan-thuong'  // [v2.0.0] Đổi từ 'praiser'
     },
 
     // =================================================================
@@ -314,13 +314,13 @@ export const INTENT_DEFINITIONS = {
      * - Không phê bình, không phán xét.
      * - Chỉ "mở ra một chiều sâu mới" để người đọc tự chiêm nghiệm.
      *
-     * Agent: GoiMoAgent (thay CriticAgent).
+     * Capability: GoiMoCapability (thay CriticAgent).
      */
     'open-depth': {
         mode: 'ask',
         action: 'open',           // Hành động mới: "mở ra"
         targetType: 'work',
-        agent: 'goi-mo'           // [v2.0.0] Thay thế 'critic'
+        capability: 'goi-mo'           // [v2.0.0] Thay thế 'critic'
     }
 
     // =================================================================
@@ -341,8 +341,8 @@ export const INTENT_DEFINITIONS = {
  *
  * 1. Đã thay đổi intent:
  *    - `'criticize-work'` (Phê bình) → `'open-depth'` (Gợi mở)
- *    - Agent `'critic'` → `'goi-mo'`
- *    - Agent `'praiser'` → `'khuc-tan-thuong'`
+ *    - Capability `'critic'` → `'goi-mo'`
+ *    - Capability `'praiser'` → `'khuc-tan-thuong'`
  *
  * 2. Các file sau cần cập nhật:
  *    - js/ai/nlp/language-signals.js: đổi `criticize` → `open-depth`
