@@ -10,10 +10,8 @@
 #   (tách tác giả, điền nội dung, deploy).
 # - Trung thực: Kiểm tra cú pháp và sự thay đổi trước khi commit, 
 #   không bao giờ tạo ra "commit rác".
-# - Thanh tịnh: Xử lý xong thì tự động dọn dẹp (xóa file master) để 
-#   kho lưu trữ luôn gọn gàng.
-# - Bất khả xâm phạm: Lá chắn "rm -f" đảm bảo file Master bị xóa tuyệt đối 
-#   trước khi commit, chặn đứng mọi nguy cơ vòng lặp vô tận (infinite loop).
+# - Bảo toàn nguồn: Luôn giữ file Master gốc; các file chi tiết và index được cập nhật riêng.
+# - Kiểm soát thay đổi: Phát hiện cả file đã sửa, đã xóa và file mới chưa được Git theo dõi.
 # =====================================================================
 
 name: Auto Split Works Data
@@ -94,7 +92,7 @@ jobs:
       # BƯỚC 4: CHẠY FILE PYTHON ĐỂ TÁCH DỮ LIỆU
       # -----------------------------------------------------------------
       - name: 4. Run split works script (Chạy script tách tác phẩm)
-        # Gọi file script nằm trong thư mục tools/ để tách file và xóa file Master
+        # Gọi script để cập nhật file chi tiết và index; giữ nguyên file Master nguồn.
         run: python tools/split_works.py
 
       # -----------------------------------------------------------------
@@ -113,11 +111,14 @@ jobs:
       # -----------------------------------------------------------------
       - name: 6. Check for changes (Kiểm tra thay đổi)
         id: git-check
-        # Lệnh git diff --exit-code sẽ trả về mã lỗi nếu có thay đổi.
-        # Nếu có thay đổi, ta ghi "changes=true" vào biến môi trường của bước này.
-        # Điều này tránh việc bot báo lỗi đỏ khi chạy lần 2 mà không có gì mới để commit.
+        # git diff không phát hiện file mới chưa được theo dõi; dùng status porcelain
+        # để bắt cả modified/deleted và untracked generated detail files.
         run: |
-          git diff --exit-code || echo "changes=true" >> $GITHUB_OUTPUT
+          if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
+            echo "changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changes=false" >> "$GITHUB_OUTPUT"
+          fi
 
       # -----------------------------------------------------------------
       # BƯỚC 7: TỰ ĐỘNG COMMIT VÀ PUSH (CÓ CƠ CHẾ THỬ LẠI)
@@ -130,6 +131,7 @@ jobs:
           # Tin nhắn commit. ĐÃ XÓA [skip ci] để bot deploy.yml có thể chạy ngay lập tức
           # giúp đẩy các tác phẩm mới lên web cho người dùng đọc.
           message: "chore: auto-split works data and update index"
+          add: "data/tac-pham data/data-tac-pham.json"
           
           # Tự động thử lại 5 lần nếu việc Push bị lỗi do xung đột mạng hoặc Git lag.
           # GitHub Pages đôi khi bị chậm, việc retry giúp tăng tỷ lệ thành công lên 99.9%.
