@@ -280,4 +280,4 @@ Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền kh
 - **Import/offline:** `tools/update_manifests.py` tạo lại static-assets và đồng bộ Git blob SHA-1 trong `data/manifests/data-version.json`. Bộ tải offline chỉ tải các file có revision token thay đổi; file detail tác giả/tác phẩm cũng nằm trong manifest này.
 - **Service Worker:** cache version được tăng khi có thay đổi cần cài lại worker, tránh giữ module cũ trong cache.
 
-Các kiểm thử tích hợp tương ứng nằm trong `tests/search-qa-stress.test.mjs`, `tests/search-metadata.test.mjs`, `tests/history-agent.test.mjs`, `tests/data-hub-detail.test.mjs`, `tests/data-hub-metadata.test.mjs`, `tests/render-metadata.test.mjs` và `tests/author-facets.test.mjs`.
+Các kiểm thử tích hợp hiện hành được quản lý trong thư mục `tests/`; tên file và đường dẫn chính xác được đồng bộ tự động trong [bản đồ toàn repo](docs/REPOSITORY_FILE_MAP.json).
