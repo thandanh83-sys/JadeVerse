@@ -55,3 +55,19 @@ test('document and installed PWA advertise the implemented light color scheme co
     assert.doesNotMatch(html, /prefers-color-scheme:\s*dark/i,
         'the document must not advertise an unimplemented dark theme');
 });
+
+test('PWA icon declarations resolve to existing repository assets', () => {
+    const manifest = JSON.parse(readRepoFile('../manifest.json'));
+    const icons = [
+        ...(Array.isArray(manifest.icons) ? manifest.icons : []),
+        ...(Array.isArray(manifest.shortcuts) ? manifest.shortcuts.flatMap(item => item.icons || []) : [])
+    ];
+    assert.ok(icons.length > 0, 'PWA manifest must declare at least one icon');
+    for (const icon of icons) {
+        assert.equal(typeof icon.src, 'string');
+        assert.doesNotThrow(
+            () => readFileSync(new URL('../' + icon.src, import.meta.url)),
+            `PWA icon asset is missing: ${icon.src}`
+        );
+    }
+});
