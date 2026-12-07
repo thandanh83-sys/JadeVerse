@@ -6,6 +6,7 @@ from pathlib import Path
 
 from om0_preflight import validate_report_output_path
 from teacher_data_pipeline import reject_output_overwrite
+from om0_training import validate_training_output_path
 
 
 class OutputPathSafetyTests(unittest.TestCase):
@@ -31,6 +32,33 @@ class OutputPathSafetyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_report_output_path(corpus_file, manifest)
             validate_report_output_path(corpus_file, Path(temporary) / "report.json")
+
+    def test_training_rejects_default_manifest_and_outputs_inside_corpus(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            corpus = root / "corpus"
+            corpus.mkdir()
+            (corpus / "manifest.json").write_text("{}", encoding="utf-8")
+
+            with self.assertRaisesRegex(ValueError, "outside the selected corpus"):
+                validate_training_output_path(corpus, None, corpus / "checkpoint.pt")
+            with self.assertRaisesRegex(ValueError, "manifest"):
+                validate_training_output_path(corpus, None, corpus / "manifest.json")
+            validate_training_output_path(corpus, None, root / "checkpoint.pt")
+
+    def test_training_rejects_file_corpus_and_explicit_manifest_overwrites(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            corpus_file = root / "corpus.txt"
+            manifest_file = root / "rights.json"
+            corpus_file.write_text("approved source", encoding="utf-8")
+            manifest_file.write_text("{}", encoding="utf-8")
+
+            with self.assertRaisesRegex(ValueError, "corpus"):
+                validate_training_output_path(corpus_file, manifest_file, corpus_file)
+            with self.assertRaisesRegex(ValueError, "manifest"):
+                validate_training_output_path(corpus_file, manifest_file, manifest_file)
+            validate_training_output_path(corpus_file, manifest_file, root / "checkpoint.pt")
 
     def test_teacher_generation_rejects_checkpoint_and_prompt_overwrite(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

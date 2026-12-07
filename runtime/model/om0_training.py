@@ -20,6 +20,29 @@ def _require_torch():
         raise RuntimeError("PyTorch is required. Install it in the local Python environment first.")
 
 
+def validate_training_output_path(
+    data_path: str | Path,
+    manifest_path: str | Path | None,
+    output_path: str | Path,
+) -> None:
+    """Keep training artifacts outside the selected corpus and its manifest."""
+    selected_data = Path(data_path).expanduser().resolve()
+    if output_path is None:
+        raise ValueError("training output path is required")
+    output = Path(output_path).expanduser().resolve()
+    corpus_root = selected_data if selected_data.is_dir() else selected_data.parent
+    selected_manifest = (
+        Path(manifest_path).expanduser().resolve()
+        if manifest_path
+        else corpus_root / "manifest.json"
+    )
+
+    if selected_data.is_dir() and output.is_relative_to(selected_data):
+        raise ValueError("training output must be outside the selected corpus directory")
+    if output in {selected_data, selected_manifest}:
+        raise ValueError("training output must not overwrite the corpus or its manifest")
+
+
 def _validate_corpus_manifest(data_path: Path, manifest_path: Path | None = None) -> dict:
     """Require an explicit, integrity-checked rights and privacy review before training."""
     data_path = data_path.expanduser().resolve()
@@ -296,6 +319,11 @@ def _atomic_torch_save(checkpoint: dict, output_path: Path) -> None:
 
 
 def train(args) -> dict:
+    validate_training_output_path(
+        args.data,
+        getattr(args, "manifest", None),
+        args.output,
+    )
     _require_torch()
     random.seed(args.seed)
     torch.manual_seed(args.seed)

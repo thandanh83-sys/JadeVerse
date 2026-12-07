@@ -2741,3 +2741,25 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746017171.
 - Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746017195; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746016829.
 - Regression tests xác nhận mẫu `approved` thiếu timestamp hoặc timestamp không có múi giờ bị từ chối; mẫu có timestamp ISO 8601 hợp lệ được chấp nhận; `pending` và `rejected` tiếp tục bị loại khỏi dữ liệu huấn luyện.
+
+
+## Đợt 1 — Batch 7: khóa đường dẫn checkpoint khỏi corpus và manifest mặc định (2026-12-07)
+
+### Phát hiện
+- CLI chỉ so sánh output với `--data` và `--manifest` được truyền tường minh; khi bỏ `--manifest`, đường dẫn mặc định `manifest.json` không nằm trong danh sách bảo vệ.
+- Hàm `train(args)` có thể được gọi trực tiếp qua API Python mà không đi qua `validate_train_args()`, nên lớp bảo vệ chỉ đặt ở CLI chưa đủ.
+- Với corpus dạng thư mục, đặt checkpoint bên trong thư mục nguồn có thể làm lẫn tài nguyên huấn luyện và đầu ra mô hình.
+
+### Sửa chữa
+- Tạo một kiểm tra đường dẫn dùng chung trong module training: bảo vệ corpus file, manifest tường minh hoặc mặc định và toàn bộ thư mục corpus.
+- Gọi kiểm tra tại cả CLI và đầu vào lõi `train(args)`; giữ tương thích signature và các tham số hiện tại.
+- Mở rộng Python unittest cho corpus thư mục, corpus file, manifest mặc định, manifest tường minh và output hợp lệ bên ngoài nguồn.
+- Không sửa corpus, manifest, checkpoint hoặc dữ liệu hiện có.
+
+### Files changed
+- `runtime/model/om0_training.py`
+- `runtime/model/openmind_lm.py`
+- `runtime/model/test_cli_path_safety.py`
+
+### Validation
+- Chờ Python unittest, compileall, JavaScript regression suite và GitHub Actions trên commit mới.
