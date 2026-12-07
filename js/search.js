@@ -23,6 +23,15 @@ export const VDSearchEngine = (() => {
     let isIndexed = false;
     let indexBuildPromise = null;
 
+    function getRecordKey(record) {
+        if (typeof record?.key === 'string' && record.key.trim()) return record.key;
+        if (typeof record?.id !== 'string' || !record.id.trim()) return '';
+        const group = typeof record.group === 'string' && record.group.trim()
+            ? record.group.trim()
+            : 'record';
+        return group + ':' + record.id;
+    }
+
     const STOPWORDS = new Set([
         "cua", "va", "la", "co", "trong", "cho", "nhung", "cac", "mot", 
         "duoc", "voi", "da", "de", "khi", "ra", "ve", "tu", "nhu", "nguoi", 
@@ -46,8 +55,8 @@ export const VDSearchEngine = (() => {
             const entries = Array.isArray(STATE.GLOBAL_RECORDS)
                 ? STATE.GLOBAL_RECORDS.filter(record =>
                     record && typeof record === 'object' && !Array.isArray(record)
+                    && typeof record.id === 'string' && record.id.trim()
                     && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
-                    && typeof record.key === 'string' && record.key.trim()
                 )
                 : [];
             totalDocs = entries.length;
@@ -62,7 +71,7 @@ export const VDSearchEngine = (() => {
                 const chunk = entries.slice(i, i + CHUNK_SIZE);
                 chunk.forEach(record => {
                     const item = record.data;
-                    const key = record.key;
+                    const key = getRecordKey(record);
 
                     const titleText = typeof item.title === 'string'
                         ? item.title
@@ -127,13 +136,13 @@ export const VDSearchEngine = (() => {
         const records = Array.isArray(STATE.GLOBAL_RECORDS)
             ? STATE.GLOBAL_RECORDS.filter(record =>
                 record && typeof record === 'object' && !Array.isArray(record)
+                && typeof record.id === 'string' && record.id.trim()
                 && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
-                && typeof record.key === 'string' && record.key.trim()
             )
             : [];
-        const recordsByKey = STATE.GLOBAL_INDEX_BY_KEY instanceof Map
-            ? STATE.GLOBAL_INDEX_BY_KEY
-            : new Map(records.map(record => [record.key, record]));
+        // GLOBAL_RECORDS is the canonical index source. Derive a stable key
+        // for valid fixtures/importers that do not carry the UI's composite key.
+        const recordsByKey = new Map(records.map(record => [getRecordKey(record), record]));
 
         const asText = value => typeof value === 'string' ? value : '';
         const joinText = value => Array.isArray(value)
@@ -192,7 +201,7 @@ export const VDSearchEngine = (() => {
                 else if (matchCount > 0) score += matchCount * 150;
             }
 
-            if (score > 0) scores.set(record.key, score);
+            if (score > 0) scores.set(getRecordKey(record), score);
         }
 
         // TẦNG 2: FUZZY MATCH (TF-IDF).

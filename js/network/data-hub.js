@@ -18,6 +18,7 @@
 
 import { APP_DATA, STATE } from '../config.js';
 import { normalizeRouteText } from '../utils.js';
+import { VDSearchEngine } from '../search.js';
 
 // =====================================================================
 // I. CÁC MODULE NỘI BỘ (PRIVATE MODULES)
@@ -465,98 +466,50 @@ export const DataHub = {
     },
 
     // =================================================================
-    // [MỚI v4.2.0] TRÌM KIẾM NGỮ NGHĨA TỔNG QUÁT (DÀNH CHO RAG)
+    // MỘT NGUỒN TÌM KIẾM — xếp hạng tại VDSearchEngine, hydrate tại DataHub
     // =================================================================
     /**
-     * Tìm kiếm toàn văn (Full-text search) đơn giản phục vụ RAG cho Mộc.
-     * Nhận câu hỏi tự nhiên, chấm điểm các bản ghi dựa trên sự xuất hiện 
-     * của từ khóa trong Tiêu đề, Tác giả, Thể loại và Nội dung.
-     * @param {string} query - Câu hỏi của người dùng
-     * @returns {Array} Mảng các bản ghi phù hợp nhất (Top 3).
+     * DataHub không tạo thuật toán xếp hạng thứ hai.
+     * VDSearchEngine là nguồn kết quả tìm kiếm duy nhất; DataHub chỉ bổ sung
+     * metadata và trích đoạn nội dung cho RAG.
+     * @param {string} query
+     * @returns {Array<{id:string,title:string,author:string,type:string,content:string,score:number}>}
      */
     search: (query) => {
         if (typeof query !== 'string' || !query.trim()) return [];
-        const normalizedQuery = normalizeRouteText(query);
-        if (!normalizedQuery) return [];
-
-        const stopwords = new Set([
-            'cua', 'va', 'la', 'co', 'trong', 'cho', 'nhung', 'cac', 'mot',
-            'duoc', 'voi', 'da', 'de', 'khi', 'ra', 've', 'tu', 'nhu',
-            'nguoi', 'tai', 'thi', 'ma', 'nay', 'do', 'se', 'dang',
-            'tac', 'gia', 'pham', 'nha', 'tho', 'van', 'hoc'
-        ]);
-        const keywords = normalizedQuery.split(' ').filter(k => k.length > 1 && !stopwords.has(k));
-        if (!keywords.length) return [];
-
-        const asText = value => typeof value === 'string' ? value : '';
-        const joinText = value => Array.isArray(value)
-            ? value.filter(entry => typeof entry === 'string' && entry.trim()).join(' ')
-            : asText(value);
-        const records = Array.isArray(STATE.GLOBAL_RECORDS)
-            ? STATE.GLOBAL_RECORDS.filter(record =>
-                record && typeof record === 'object' && !Array.isArray(record)
-                && typeof record.id === 'string' && record.id.trim()
-                && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
-            )
-            : [];
-        const results = [];
-
-        for (const record of records) {
-            const item = record.data;
-            let score = 0;
-
-            // 1. Tiêu đề / tên.
-            const title = asText(item.title) || asText(item.name);
-            const normalizedTitle = normalizeRouteText(title);
-            if (normalizedTitle.includes(normalizedQuery)) score += 10;
-            else if (keywords.some(k => normalizedTitle.includes(k))) score += 5;
-
-            // 2. Tác giả.
-            const author = asText(item.author);
-            const normalizedAuthor = normalizeRouteText(author);
-            if (normalizedAuthor.includes(normalizedQuery)) score += 8;
-
-            // 3. Metadata có cấu trúc: RAG phải tìm được thực thể qua
-            // quốc tịch, thời kỳ, phong cách, cảm xúc, thể loại và bí danh,
-            // không chỉ qua tiêu đề hoặc phần mô tả.
-            const metadata = [
-                joinText(item.the_loai), joinText(item.tags), joinText(item.cam_xuc),
-                joinText(item.style), asText(item.nationality), asText(item.era),
-                asText(item.script), asText(item.loai_hinh), asText(item.genre),
-                asText(item.category), joinText(item.aliases), asText(item.recordType),
-                asText(item.authorshipStatus), asText(item.attributionNote),
-                asText(item.verificationStatus), asText(item.verificationNote)
-            ].filter(Boolean).join(' ');
-            const searchableMeta = normalizeRouteText(metadata);
-            if (searchableMeta.includes(normalizedQuery)) score += 8;
-            score += keywords.filter(keyword => searchableMeta.includes(keyword)).length * 3;
-
-            // 4. Nội dung mô tả/tiểu sử/văn bản; bỏ qua trường không phải chuỗi.
-            const desc = asText(item.desc) || asText(item.description)
-                || asText(item.bio) || asText(item.content);
-            const cleanDesc = desc.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
-            const normalizedDesc = normalizeRouteText(cleanDesc);
-            if (normalizedDesc.includes(normalizedQuery)) score += 6;
-            score += keywords.filter(keyword => normalizedDesc.includes(keyword)).length * 2;
-
-            if (score > 0) {
-                results.push({
-                    score,
-                    record: {
-                        id: record.id,
-                        title: title || 'Không tên',
-                        author: author || 'Khuyết danh',
-                        type: asText(record.group),
-                        content: cleanDesc.substring(0, 800) + (cleanDesc.length > 800 ? '...' : '')
-                    }
-                });
-            }
-        }
-
-        return results
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 3)
-            .map(result => result.record);
+        const hits = VDSearchEngine.search(query).slice(0, 3);
+        return hits.map(hit => {
+            const metadata = IDRouter.getMetadata(hit.id);
+            const fallback = Array.isArray(STATE.GLOBAL_RECORDS)
+                ? STATE.GLOBAL_RECORDS.find(record =>
+                    record && record.id === hit.id
+                    && (!hit.group || record.group === hit.group)
+                    && record.data && typeof record.data === 'object'
+                    && !Array.isArray(record.data)
+                )
+                : null;
+            const data = metadata?.data || fallback?.data || {};
+            const title = typeof data.title === 'string' && data.title.trim()
+                ? data.title.trim()
+                : (typeof data.name === 'string' && data.name.trim() ? data.name.trim() : 'Không tên');
+            const author = typeof data.author === 'string' && data.author.trim()
+                ? data.author.trim()
+                : 'Khuyết danh';
+            const rawContent = [data.desc, data.description, data.bio, data.content]
+                .find(value => typeof value === 'string' && value.trim()) || '';
+            const content = rawContent
+                .replace(/<[^>]*>?/gm, ' ')
+                .replace(/\\s+/g, ' ')
+                .trim();
+            return {
+                id: hit.id,
+                title,
+                author,
+                type: metadata?.group || hit.group || '',
+                content: content.substring(0, 800) + (content.length > 800 ? '...' : ''),
+                score: Number.isFinite(hit.score) ? hit.score : 0
+            };
+        }).filter(record => record.id);
     },
 
     clearCache: () => {
