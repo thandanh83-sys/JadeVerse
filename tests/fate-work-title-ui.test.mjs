@@ -11,6 +11,7 @@ test('Bói Thơ work title is separately styled with larger, lighter-weight call
     const html = readRepoFile('../index.html');
     const worker = readRepoFile('../sw.js');
 
+    assert.match(main, /Khí vận: \\$\\{escapeHTML\\(fortuneInfo\\.name \\|\\| 'Bình hòa'\\)\\}/);
     assert.match(main, /<span class="fate-work-title">\$\{escapeHTML\(randomWork\.title \|\| ''\)\}<\/span>/);
     assert.match(css, /#fate-title \.fate-work-title\s*\{[^}]*font-size:\s*clamp\(2\.4rem, 5vw, 3rem\)/s);
     assert.match(css, /#fate-title \.fate-work-title\s*\{[^}]*color:\s*var\(--accent\)/s);
