@@ -345,7 +345,9 @@ test('main UI delegates poem and work analysis to Mộc instead of importing spe
     assert.match(main, /MocAI\.clearConversationMemory\(/);
     assert.doesNotMatch(main, /KhucTanThuongAgent|GoiMoAgent|synthesizeDynamicFortune/);
     assert.match(main, /MocAI\.connectWorkspace\(/);
-    assert.match(main, /MocAI\.prepareSearchIndex\(/);
+    assert.match(main, /MocAI\.registerSystemModule\('search'/);
+    assert.match(main, /MocAI\.coordinateSystem\('data-ready'/);
+    assert.match(main, /MocAI\.loadSystemFootprint\(/);
     assert.match(main, /MocAI\.getRecordDetail\(/);
     assert.match(main, /MocAI\.navigateToRecord\(/);
     assert.doesNotMatch(main, /DataHub\.getDetail|triggerAsyncSearchIndex\(/);
