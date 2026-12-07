@@ -85,7 +85,8 @@ export async function checkStorageSize() {
  * XÓA SẠCH TỦ SÁCH OFFLINE (Safe Clear)
  * 
  * Hành động:
- * 1. Xóa toàn bộ Cache API (vandao-*).
+ * 1. Xóa cache dữ liệu/runtime/offline (vandao-data-*, vandao-runtime-*, vandao-core-*).
+ *    Giữ cache static và HTML để trang vẫn có thể mở offline.
  * 2. Xóa toàn bộ IndexedDB (Hán Việt).
  * 3. Xóa dấu vết Version (LocalStorage).
  * 
@@ -103,7 +104,10 @@ export async function clearOfflineData() {
     try {
         // 1. Xóa Cache API
         const cacheNames = await caches.keys();
-        const vandaoCaches = cacheNames.filter(name => name.startsWith('vandao-'));
+        const removablePrefixes = ['vandao-data-', 'vandao-runtime-', 'vandao-core-'];
+        const vandaoCaches = cacheNames.filter(name =>
+            removablePrefixes.some(prefix => name.startsWith(prefix))
+        );
         
         if (vandaoCaches.length > 0) {
             await Promise.all(vandaoCaches.map(name => caches.delete(name)));
