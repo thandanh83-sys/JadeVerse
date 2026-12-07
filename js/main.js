@@ -28,8 +28,103 @@ MocAI.connectWorkspace({
     navigateToRecord: gotoEncyclopediaById,
     setCancelNavigationSearch: setCancelSearch
 });
+
+// Mộc đăng ký và điều phối các dịch vụ sản xuất sau khi dữ liệu được nạp.
+MocAI.registerSystemModule('core-state', { APP_DATA, STATE }, {
+    path: 'js/config.js',
+    layer: 'foundation',
+    phases: ['data-ready'],
+    healthCheck: () => STATE?.GLOBAL_INDEX instanceof Map && STATE?.GLOBAL_INDEX_BY_KEY instanceof Map
+});
+MocAI.registerSystemModule('data-hub', DataHub, {
+    path: 'js/network/data-hub.js',
+    layer: 'knowledge',
+    dependencies: ['core-state'],
+    phases: ['data-ready'],
+    healthCheck: () => typeof DataHub.getMetadata === 'function' && typeof DataHub.getDetail === 'function'
+});
+MocAI.registerSystemModule('capabilities', MocAI, {
+    path: 'js/ai/capabilities/index.js',
+    layer: 'intelligence',
+    dependencies: ['data-hub'],
+    phases: ['data-ready'],
+    healthCheck: () => MocAI.validate().ok
+});
+MocAI.registerSystemModule('application-index', { buildGlobalIndex }, {
+    path: 'js/main.js',
+    layer: 'application-state',
+    dependencies: ['data-hub'],
+    phases: ['data-ready'],
+    initialize: () => buildGlobalIndex(),
+    healthCheck: () => Array.isArray(STATE.GLOBAL_RECORDS)
+        && STATE.GLOBAL_INDEX instanceof Map
+        && STATE.GLOBAL_INDEX_BY_KEY instanceof Map
+});
+MocAI.registerSystemModule('network', NetworkLayer, {
+    path: 'js/network/index.js',
+    layer: 'infrastructure',
+    dependencies: ['application-index'],
+    phases: ['data-ready'],
+    initialize: () => bootstrapNetwork(),
+    healthCheck: () => Boolean(NetworkLayer.debug()?.bus)
+});
+MocAI.registerSystemModule('search', MocAI, {
+    path: 'js/search.js',
+    layer: 'retrieval',
+    dependencies: ['application-index', 'network'],
+    phases: ['data-ready'],
+    initialize: () => MocAI.ensureSearchReady(),
+    healthCheck: () => MocAI.isSearchReady()
+});
+MocAI.registerSystemModule('ui-renderer', {
+    initMainFilters, renderHeritage, renderEncyclopedia, searchEncyclopedia
+}, {
+    path: 'js/render.js',
+    layer: 'presentation',
+    dependencies: ['application-index'],
+    phases: ['data-ready']
+});
+MocAI.registerSystemModule('ui-router', {
+    switchView, gotoEncyclopediaById, setCancelSearch
+}, {
+    path: 'js/router.js',
+    layer: 'navigation',
+    dependencies: ['application-index'],
+    phases: ['data-ready']
+});
+MocAI.registerSystemModule('ui-search', {
+    handleSmartSearch, resetSearchState, cancelSmartSearch
+}, {
+    path: 'js/ask-dao.js',
+    layer: 'interaction',
+    dependencies: ['search', 'ui-router'],
+    phases: ['data-ready']
+});
+MocAI.registerSystemModule('offline', {
+    downloadAllOffline, clearOfflineData, cancelDownload, checkStorageSize
+}, {
+    path: 'js/offline.js',
+    layer: 'platform',
+    dependencies: ['data-hub'],
+    phases: ['data-ready']
+});
+MocAI.registerSystemModule('diagnostics', { runFullDiagnosis }, {
+    path: 'js/audit.js',
+    layer: 'observability',
+    dependencies: ['data-hub', 'capabilities'],
+    phases: ['data-ready']
+});
+MocAI.registerSystemModule('system-footprint', MocAI, {
+    path: 'docs/repository-file-map.json',
+    layer: 'governance',
+    dependencies: ['capabilities'],
+    phases: ['data-ready'],
+    initialize: () => MocAI.loadSystemFootprint(),
+    healthCheck: async () => (await MocAI.loadSystemFootprint()).ok
+});
 import { runFullDiagnosis } from './audit.js';
-import { bootstrapNetwork } from './network/index.js';
+import { bootstrapNetwork, NetworkLayer } from './network/index.js';
+import { DataHub } from './network/data-hub.js';
 import { handleSmartSearch, resetSearchState, cancelSmartSearch } from './ask-dao.js';
 
 // =====================================================================
@@ -444,11 +539,15 @@ async function loadAllData() {
                     APP_DATA.CONTEMPLATIVE_PROMPTS = asObject(results[6]);
 
                     initMainFilters();
-                    buildGlobalIndex();
-                    await bootstrapNetwork();
+                    const coordination = await MocAI.coordinateSystem('data-ready', {
+                        recordCount: STATE.GLOBAL_RECORDS.length,
+                        dataReady: true
+                    });
+                    if (!coordination.ok) {
+                        console.warn('[MỘC SYSTEM] Một số module chưa sẵn sàng:', coordination.modules);
+                    }
                     renderEncyclopedia();
                     refreshNetworkStatus();
-                    await MocAI.prepareSearchIndex();
 
                     if (isContemplativeReady()) {
                         const dimCount = Object.keys(APP_DATA.CONTEMPLATIVE_PROMPTS).filter(k => !k.startsWith('_')).length;
