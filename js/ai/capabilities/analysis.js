@@ -261,7 +261,7 @@ export function analyzeWork(work = {}, options = {}) {
     };
 }
 
-export const AnalysisAgent = {
+export const AnalysisCapability = {
     /**
      * Phương thức phân tích — được gọi từ MasterAI hoặc AgentContextProvider.
      *
@@ -301,7 +301,7 @@ export const AnalysisAgent = {
     }
 };
 
-AnalysisAgent.capabilityInfo = {
+AnalysisCapability.capabilityInfo = {
     key: 'analysis',
     name: 'Phân Tích AI',
     description: 'Chuyên trách Đọc hiểu văn bản, Tìm chủ đề, Biểu tượng (không chấm điểm).',
