@@ -28,13 +28,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 383,
+    "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 737,
+    "referenceEdgeCount": 739,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 68,
+      "application-code": 69,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
@@ -61,7 +61,7 @@
       "model-research": 11,
       "native-runtime-engine": 3,
       "navigation-adapter": 1,
-      "owned-capability": 12,
+      "owned-capability": 13,
       "public-interface": 2,
       "retrieval-index": 1,
       "system-configuration": 6,
@@ -69,7 +69,7 @@
       "verification": 35,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 383
+    "filesWithMocFootprint": 384
   },
   "directories": [
     {
@@ -954,7 +954,7 @@
       },
       "format": "json",
       "bytes": 19661,
-      "sha256": "f147793d304482cbbf3cf6cb0f89b58a8031fb5c29fb156e7aa9aeefd3470855"
+      "sha256": "943e8f0fe13dbb77593260168d407dcb8f8fc2c52ed694da647c2580a41dc598"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1037,8 +1037,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 4227,
-      "sha256": "e3429e4987010a240e9970315eb437ec48ece93155c40baa018542311b917bfd"
+      "bytes": 4309,
+      "sha256": "64646a02cdcf5b0fdf004e77962941e81423aa1058209203d73ed29c790cf1e6"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -4486,6 +4486,20 @@
       "sha256": "3ba343a260f2e5f39f22f81ec2040dcce5ee9d111c4fbac71fa98056a4a068b2"
     },
     {
+      "id": "file:./js/ai/capabilities/semantics.js",
+      "path": "./js/ai/capabilities/semantics.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 10044,
+      "sha256": "8e6f3f7548233f29b527b6a63ffc2388ff194c08f6bfb619795b3b0dc418ac42"
+    },
+    {
       "id": "file:./js/ai/capabilities/translation.js",
       "path": "./js/ai/capabilities/translation.js",
       "category": "application-code",
@@ -4678,8 +4692,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 68052,
-      "sha256": "7cfdcae2bd2fc82933279ca80597fa859f308f273b157a5a92485c364a40c4c4"
+      "bytes": 68046,
+      "sha256": "1aa348f2f2b577dd942339c9d981d11d0e7f9bda60e86ff4ac6d765ccea9e5b2"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4790,8 +4804,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12743,
-      "sha256": "5021962f5031dc29954931b0b213878ff1113eb2ff4007784065e7dcda2666e4"
+      "bytes": 12737,
+      "sha256": "fea0e7953b12344ebb7ef25d4648c3207e479cf13bec9f0925d3ed20f23df1c3"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -8948,6 +8962,18 @@
       "specifier": "../../utils.js"
     },
     {
+      "from": "file:./js/ai/capabilities/semantics.js",
+      "to": "file:./js/ai/language-adaptation.js",
+      "relation": "module-import",
+      "specifier": "../language-adaptation.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/semantics.js",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../../utils.js"
+    },
+    {
       "from": "file:./js/ai/contemplative-engine.js",
       "to": "file:./js/ai/literary-engine.js",
       "relation": "module-import",
@@ -9075,12 +9101,6 @@
     },
     {
       "from": "file:./js/ai/moc-master.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
-      "relation": "module-import",
-      "specifier": "./capabilities/agent-semantics.js"
-    },
-    {
-      "from": "file:./js/ai/moc-master.js",
       "to": "file:./js/ai/capabilities/fortune.js",
       "relation": "module-import",
       "specifier": "./capabilities/fortune.js"
@@ -9090,6 +9110,12 @@
       "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
       "specifier": "./capabilities/index.js"
+    },
+    {
+      "from": "file:./js/ai/moc-master.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
+      "relation": "module-import",
+      "specifier": "./capabilities/semantics.js"
     },
     {
       "from": "file:./js/ai/moc-master.js",
@@ -9231,15 +9257,15 @@
     },
     {
       "from": "file:./js/ai/smart-input-parser.js",
-      "to": "file:./js/ai/capabilities/agent-semantics.js",
-      "relation": "module-import",
-      "specifier": "./capabilities/agent-semantics.js"
-    },
-    {
-      "from": "file:./js/ai/smart-input-parser.js",
       "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
       "specifier": "./capabilities/index.js"
+    },
+    {
+      "from": "file:./js/ai/smart-input-parser.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
+      "relation": "module-import",
+      "specifier": "./capabilities/semantics.js"
     },
     {
       "from": "file:./js/ai/smart-input-parser.js",
