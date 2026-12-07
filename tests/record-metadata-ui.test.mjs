@@ -48,3 +48,20 @@ test('daily and splash quote displays share a fail-closed verification allowlist
     assert.match(main, /const splashQuotes = getDisplayableQuotes\(\)/);
     assert.doesNotMatch(main, /quote\.verificationStatus !== 'needs-source'/);
 });
+
+test('genre records needing source review retain their caveat in the AI answer detail', () => {
+    const genres = JSON.parse(readRepoFile('../data/data-tu-dien-the-loai.json'));
+    const flagged = genres.filter(item => ['needs-source', 'source-listed-unreviewed'].includes(item.verificationStatus));
+    assert.ok(flagged.length > 0, 'genre source-review states must remain represented');
+    assert.ok(flagged.every(item => typeof item.verificationNote === 'string' && item.verificationNote.trim()),
+        'every unreviewed genre definition must carry a verification note');
+
+    const knowledge = readRepoFile('../js/ai/agents/knowledge.js');
+    const output = readRepoFile('../js/ai/output-ai.js');
+    assert.match(knowledge, /detail = typeof genre\.verificationNote === 'string'/,
+        'KnowledgeAgent must forward the genre verification note');
+    assert.match(output, /const detailRaw = result\.detail == null \? '' : String\(result\.detail\)/,
+        'OutputAI must preserve the detail supplied by the agent');
+    assert.match(output, /ask-detail-content/,
+        'the answer UI must render the verification detail');
+});
