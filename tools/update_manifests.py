@@ -44,11 +44,9 @@ C_RESET = "\033[0m"
 ROOT_DIR = Path(__file__).parent.parent.resolve()
 os.chdir(ROOT_DIR)
 
-AGENTS_DIR      = ROOT_DIR / "js" / "ai" / "agents"
 CAPABILITIES_DIR = ROOT_DIR / "js" / "ai" / "capabilities"
 MANIFESTS_DIR   = ROOT_DIR / "data" / "manifests"
 
-AGENTS_MANIFEST = MANIFESTS_DIR / "agents-manifest.json"
 STATIC_MANIFEST = MANIFESTS_DIR / "static-assets.json"
 DATA_DIR = ROOT_DIR / "data"
 DATA_VERSION_MANIFEST = MANIFESTS_DIR / "data-version.json"
@@ -127,27 +125,9 @@ def scan_glob(sub_dir: str, pattern: str, recursive: bool = False) -> List[str]:
 
     return sorted(result)
 
-def scan_agents() -> List[str]:
-    if not AGENTS_DIR.exists():
-        print_warn(f"Không tìm thấy thư mục {AGENTS_DIR}")
-        return []
-
-    agents: List[str] = []
-    for p in AGENTS_DIR.glob("*.js"):
-        if p.is_file() and p.stem != "index":
-            agents.append(p.stem)
-
-    return sorted(set(agents))
-
 # =====================================================================
-# V. CÁC HÀM BUILD
+# V. CÁC HÀM BUILD — MỘT REGISTRY NĂNG LỰC CỦA MỘC
 # =====================================================================
-def build_js_agents(agents: List[str]) -> List[str]:
-    files: Set[str] = {"./js/ai/agents/index.js"}
-    for agent in agents:
-        files.add(f"./js/ai/agents/{agent}.js")
-    return sorted(files)
-
 def build_js_capabilities() -> List[str]:
     files: Set[str] = set()
     for path in CAPABILITIES_DIR.glob("*.js"):
@@ -158,8 +138,8 @@ def build_js_capabilities() -> List[str]:
 def build_js_ai() -> List[str]:
     """
     Xây dựng danh sách file JS AI.
-    Quét cấp 1, các thư mục nlp/, validators/ và capabilities/; thư mục
-    agents/ vẫn được quản lý riêng trong nhóm js_agents.
+    Quét cấp 1 và các thư mục con nlp/, validators/, capabilities/.
+    Các năng lực của Mộc chỉ được quản lý trong capabilities/.
     """
     files: Set[str] = set()
     files.update(scan_glob("js/ai", "*.js"))             # Cấp 1
@@ -170,17 +150,15 @@ def build_js_ai() -> List[str]:
 
 def build_json_manifests() -> List[str]:
     files: Set[str] = set(scan_glob("data/manifests", "*.json"))
-    files.add("./data/manifests/agents-manifest.json")
     files.add("./data/manifests/static-assets.json")
     return sorted(files)
 
-def build_static_assets(agents: List[str]) -> Dict[str, List[str]]:
+def build_static_assets() -> Dict[str, List[str]]:
     return {
         "root":           list(ROOT_FILES),
         "css":            scan_glob("css", "*.css"),
         "js_core":        sorted(set(scan_glob("js", "*.js") + scan_glob("js/runtime", "*.js", recursive=True))),
         "js_ai":          build_js_ai(),              # Đã fix
-        "js_agents":      build_js_agents(agents),
         "js_capabilities": build_js_capabilities(),
         "js_network":     scan_glob("js/network", "*.js"),
         "json_data":      sorted(set(scan_glob("data", "data-*.json") + ["./data/contemplative-prompts.json"])),
@@ -202,14 +180,14 @@ def preserve_unknown_keys(new_data: Dict[str, List[str]]) -> Dict[str, Any]:
     schema_keys = set(new_data.keys())
 
     for key, value in old_data.items():
+        if key == "js_agents":
+            print(f"  {C_GRAY}[NGỪNG DÙNG]{C_RESET} Bỏ key legacy '{key}' — Mộc chỉ dùng js_capabilities.")
+            continue
         if key not in schema_keys:
             new_data[key] = value
             print(f"  {C_GOLD}[BẢO TOÀN]{C_RESET} Giữ nguyên key lạ '{key}'")
 
     return new_data
-
-def write_agents_manifest(agents: List[str]) -> None:
-    write_json(AGENTS_MANIFEST, {"agents": agents})
 
 def write_static_manifest(static: Dict[str, List[str]]) -> None:
     final_data = preserve_unknown_keys(static)
@@ -259,7 +237,6 @@ def print_summary(static: Dict[str, List[str]]) -> int:
         ("css",            "CSS"),
         ("js_core",        "JS Core"),
         ("js_ai",          "JS AI"),
-        ("js_agents",      "JS Agents (compatibility)"),
         ("js_capabilities", "JS Capabilities"),
         ("js_network",     "JS Network"),
         ("json_data",      "JSON Data"),
@@ -294,29 +271,15 @@ def main() -> int:
         print_warn("Chế độ DRY-RUN: Sẽ không ghi file nào ra đĩa.")
 
     try:
-        # 1. Quét Agents
-        print_step(1, "Quét thư mục js/ai/agents/")
-        agents = scan_agents()
-        if not agents:
-            print_warn("Không tìm thấy Agent nào.")
-        else:
-            print_ok(f"Tìm thấy {len(agents)} agent: {', '.join(agents)}")
-
-        # 2. Ghi agents-manifest
-        print_step(2, "Cập nhật agents-manifest.json")
-        if not args.dry_run:
-            write_agents_manifest(agents)
-            print_ok("Đã ghi agents-manifest.json")
-
-        # 3. Build static-assets
-        print_step(3, "Quét toàn bộ dự án và xây dựng static-assets")
-        static = build_static_assets(agents)
+        # 1. Build the canonical Mộc capability/application manifest.
+        print_step(1, "Quét hệ thống Ngọc Thanh và registry năng lực của Mộc")
+        static = build_static_assets()
         for key, items in static.items():
             if key != "root" and not items:
                 print_warn(f"Nhóm '{key}' rỗng - có thể thư mục tương ứng chưa tồn tại.")
 
-        # 4. Ghi static-assets
-        print_step(4, "Cập nhật static-assets.json")
+        # 2. Write the static asset manifest and offline revision tokens.
+        print_step(2, "Cập nhật static-assets.json và data-version.json")
         if not args.dry_run:
             write_static_manifest(static)
             print_ok("Đã ghi static-assets.json")
@@ -324,7 +287,7 @@ def main() -> int:
             write_data_version_manifest()
             print_ok("Đã cập nhật data-version.json cho import delta/offline")
 
-        # 5. Tổng kết
+        # 3. Print manifest coverage.
         total = print_summary(static)
         if args.verbose:
             print(f"\n{C_GOLD}  DANH SÁCH CHI TIẾT:{C_RESET}")
@@ -338,7 +301,7 @@ def main() -> int:
             print_warn("Tổng số file = 0. Kiểm tra lại cấu trúc dự án.")
             return 1
 
-        print_ok("Hoàn tất quá trình cập nhật manifests.")
+        print_ok("Hoàn tất quá trình cập nhật manifests của Mộc.")
         return 0
 
     except Exception as e:
