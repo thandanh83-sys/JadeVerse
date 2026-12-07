@@ -192,7 +192,7 @@ jobs:
         id: git-check
         if: github.event.inputs.dry_run != 'true'
         run: |
-          if [ -z "$(git status --porcelain -- "${{ env.STATIC_MANIFEST }}" ""${{ env.DATA_VERSION_MANIFEST }}" data/manifests/system-map.json docs/repository-file-map.json)" ]; then
+          if [ -z "$(git status --porcelain -- "${{ env.STATIC_MANIFEST }}" "${{ env.DATA_VERSION_MANIFEST }}" data/manifests/system-map.json docs/repository-file-map.json)" ]; then
             echo "changes=false" >> $GITHUB_OUTPUT
           else
             echo "changes=true" >> $GITHUB_OUTPUT
