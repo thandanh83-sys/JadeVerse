@@ -2737,4 +2737,7 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - `runtime/model/test_teacher_data_validation.py` (test mới)
 
 ### Validation
-- Chờ Python unittest, compileall và Native Runtime trên commit mới.
+- Native Runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746017138. Đã chạy thành công toàn bộ JavaScript regression tests, `compileall`, Python unittest path-safety + teacher-data validation, CLI và capability catalog.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746017171.
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746017195; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746016829.
+- Regression tests xác nhận mẫu `approved` thiếu timestamp hoặc timestamp không có múi giờ bị từ chối; mẫu có timestamp ISO 8601 hợp lệ được chấp nhận; `pending` và `rejected` tiếp tục bị loại khỏi dữ liệu huấn luyện.
