@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { APP_DATA } from '../js/config.js';
-import { auditStaticFiles, auditWorks, auditAuthors, countDiagnosisErrors } from '../js/audit.js';
+import { DictionaryDB } from '../js/network/dictionary-db.js';
+import { auditStaticFiles, auditWorks, auditAuthors, auditDictionaryDB, countDiagnosisErrors } from '../js/audit.js';
 
 async function withAuditFixtures(run) {
     const originalWorks = APP_DATA.WORKS_DATA;
@@ -67,6 +68,27 @@ test('auditStaticFiles counts an invalid manifest as a diagnostic error', async 
         assert.equal(countDiagnosisErrors({ staticResult: result }), 1);
     } finally {
         globalThis.fetch = originalFetch;
+        Object.assign(console, originalConsole);
+    }
+});
+
+test('runFullDiagnosis can count IndexedDB failures instead of reporting a healthy system', async () => {
+    const originalCount = DictionaryDB.count;
+    const originalConsole = {
+        group: console.group,
+        groupEnd: console.groupEnd,
+        error: console.error,
+        log: console.log
+    };
+    DictionaryDB.count = async () => { throw new Error('IndexedDB unavailable'); };
+    console.group = console.groupEnd = console.error = console.log = () => {};
+    try {
+        const result = await auditDictionaryDB();
+        assert.equal(result.errors.length, 1);
+        assert.equal(result.errors[0].node, 'DictionaryDB');
+        assert.equal(countDiagnosisErrors({ dictionaryResult: result }), 1);
+    } finally {
+        DictionaryDB.count = originalCount;
         Object.assign(console, originalConsole);
     }
 });
