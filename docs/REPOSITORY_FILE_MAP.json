@@ -236,8 +236,8 @@
       "path": "./README.md",
       "category": "root-or-configuration",
       "format": "md",
-      "bytes": 11767,
-      "sha256": "868d0648511c5bff4d5b635aa8fd306f324cf60a79beb24eaa385aee3f68995a"
+      "bytes": 11875,
+      "sha256": "bb0da7a5128ae1c68ff4aaeb1864af8bbc4dede6ed536bc0ebaab258874b0dcb"
     },
     {
       "id": "file:./VERSION",
