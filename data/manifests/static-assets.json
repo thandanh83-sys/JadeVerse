@@ -40,6 +40,7 @@
     "./js/ai/math-utils.js",
     "./js/ai/memory-engine.js",
     "./js/ai/moc-hybrid.js",
+    "./js/ai/moc-master.js",
     "./js/ai/moc-style.js",
     "./js/ai/nlp-tools.js",
     "./js/ai/nlp/entity-extractor.js",

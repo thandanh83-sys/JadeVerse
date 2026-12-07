@@ -50,7 +50,7 @@
 // =====================================================================
 // 1. BỘ ĐIỀU PHỐI TRUNG TÂM (MASTER AI)
 // =====================================================================
-export { MasterAI, AIDispatcher } from './ai/master.js';
+export { MocAI, MasterAI, AIDispatcher, MOC_VERSION, MASTER_VERSION } from './ai/master.js';
 
 // =====================================================================
 // 2. BỘ XỬ LÝ ĐẦU VÀO & ĐẦU RA (INPUT/OUTPUT AI)
