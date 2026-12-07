@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NativeMocCore } from '../js/runtime/moc-core.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
+import { buildStyledSystemPrompt } from '../js/ai/moc-style.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
