@@ -2688,3 +2688,26 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 ### Validation
 - Chưa chạy workflow tự động sau thay đổi; cần xác nhận Native Runtime và kiểm tra workflow syntax/manifest order trên commit mới.
 - Thêm workflow vào path filter của chính nó để thay đổi workflow kích hoạt kiểm định; chờ kết quả Actions trên commit tiếp theo.
+
+
+## Đợt 1 — Batch 5: bảo vệ tệp corpus khỏi đường dẫn output trùng nguồn (2026-12-07)
+
+### Phát hiện
+- `om0_preflight.py --json` có thể ghi báo cáo lên đúng tệp corpus hoặc `manifest.json` đã được kiểm tra, làm hỏng nguồn dữ liệu dù công cụ tự mô tả là read-only.
+- `teacher_data_pipeline.py generate --append` có thể mở checkpoint hoặc prompt source ở chế độ append nếu người dùng đặt `--output` trùng đường dẫn đầu vào.
+
+### Sửa chữa
+- Thêm kiểm tra đường dẫn output của preflight: cấm ghi báo cáo bên trong thư mục corpus và cấm ghi đè corpus/manifest.
+- Thêm kiểm tra output của teacher-data pipeline: cấm output trùng checkpoint hoặc prompt source sau khi resolve symlink/relative path.
+- Thêm Python unittest cho các trường hợp trùng đường dẫn và cho phép output độc lập.
+- Đưa unittest này vào workflow Native Runtime.
+- Không thay đổi corpus, checkpoint, manifest dữ liệu hoặc nội dung sinh.
+
+### Files changed
+- `runtime/model/om0_preflight.py`
+- `runtime/model/teacher_data_pipeline.py`
+- `runtime/model/test_cli_path_safety.py` (test mới)
+- `.github/workflows/validate-runtime.yml`
+
+### Validation
+- Chưa có kết quả CI cho commit chứa các thay đổi này; cần kiểm tra Python unittest, py_compile và Native Runtime.

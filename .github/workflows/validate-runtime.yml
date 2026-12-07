@@ -138,7 +138,10 @@ jobs:
 
       - name: Compile native model sources
         run: python -m compileall -q runtime/model
-        
+
+      - name: Run native model path-safety tests
+        run: python -m unittest discover -s runtime/model -p 'test_*.py'
+
       - name: Check native model CLI
         run: python runtime/model/openmind_lm.py --help
         

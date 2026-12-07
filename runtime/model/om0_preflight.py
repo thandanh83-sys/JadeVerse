@@ -119,12 +119,31 @@ def build_report(repo_root: Path, data_path: Path | None = None) -> dict:
     return report
 
 
+def validate_report_output_path(data_path: Path | None, output_path: Path | None) -> None:
+    """Prevent a readiness report from overwriting its corpus or manifest."""
+    if data_path is None or output_path is None:
+        return
+    selected = Path(data_path).expanduser().resolve()
+    output = Path(output_path).expanduser().resolve()
+    if selected.is_dir() or not selected.exists():
+        if output.is_relative_to(selected):
+            raise ValueError("JSON report output must be outside the selected corpus directory.")
+        return
+    protected = {selected, (selected.parent / "manifest.json").resolve()}
+    if output in protected:
+        raise ValueError("JSON report output must not overwrite the selected corpus file or its manifest.")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--data", type=Path, help="Optional approved corpus path to validate")
     parser.add_argument("--json", type=Path, help="Optional path to write the JSON report")
     args = parser.parse_args(argv)
+    try:
+        validate_report_output_path(args.data, args.json)
+    except ValueError as error:
+        parser.error(str(error))
     report = build_report(args.repo_root, args.data)
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     print(rendered)

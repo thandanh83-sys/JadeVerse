@@ -124,6 +124,17 @@ def _generate_local_answer(model, tokenizer, torch_module, prompt: str, *, max_t
     return answer
 
 
+def reject_output_overwrite(output_path: Path, input_paths: list[Path]) -> None:
+    """Reject output paths that resolve to a checkpoint or prompt source."""
+    output = Path(output_path).expanduser().resolve()
+    for input_path in input_paths:
+        if input_path is None:
+            continue
+        source = Path(input_path).expanduser().resolve()
+        if output == source:
+            raise ValueError(f"output path must not overwrite an input file: {source}")
+
+
 def generate_samples(args) -> int:
     if __package__:
         from .om0_model import ByteTokenizer, torch
@@ -133,6 +144,10 @@ def generate_samples(args) -> int:
         from om0_training import _choose_device, load_model
 
     checkpoint_path = Path(args.checkpoint).expanduser().resolve()
+    prompts_path = Path(args.prompts).expanduser().resolve()
+    output_path = Path(args.output).expanduser()
+    reject_output_overwrite(output_path, [checkpoint_path, prompts_path])
+
     device = _choose_device(args.device)
     model, checkpoint = load_model(checkpoint_path, device)
     training = checkpoint.get("training", {})
@@ -141,11 +156,10 @@ def generate_samples(args) -> int:
         raise ValueError("Teacher generation requires a checkpoint with at least one completed training step.")
     checkpoint_hash = _sha256_file(checkpoint_path)
     profile = load_teacher_registry()["openmind-om0"]
-    prompts = read_prompts(Path(args.prompts))
+    prompts = read_prompts(prompts_path)
     if args.limit:
         prompts = prompts[:args.limit]
 
-    output_path = Path(args.output).expanduser()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if output_path.exists() and not args.append:
         raise FileExistsError(f"{output_path} already exists; use --append or choose another output path")
