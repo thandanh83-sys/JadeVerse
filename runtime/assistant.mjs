@@ -199,6 +199,14 @@ export function createJsonMemoryStore({
       });
       return {stored: true, count: entries.length};
     }
+    async clear() {
+      const operation = mutationQueue.then(async () => {
+        await writeStore([]);
+        return {cleared: true, count: 0};
+      });
+      mutationQueue = operation.catch(() => {});
+      return operation;
+    }
   });
 }
 
@@ -509,10 +517,23 @@ async function runCli(argv) {
   const args = new Map();
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--help" || argv[i] === "-h") {
-      process.stdout.write("Văn Hiến native assistant\n\nnode runtime/assistant.mjs --checkpoint artifacts/openmind-om0.pt [--python python] [--device auto|cpu|cuda|mps]\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
+      process.stdout.write("Văn Hiến native assistant\n\nnode runtime/assistant.mjs --checkpoint artifacts/openmind-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode runtime/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
       return 0;
     }
-    if (argv[i].startsWith("--")) args.set(argv[i].slice(2), argv[i + 1]);
+    if (argv[i] === "--clear-memory") {
+      args.set("clear-memory", true);
+      continue;
+    }
+    if (argv[i].startsWith("--")) {
+      args.set(argv[i].slice(2), argv[i + 1]);
+      i += 1;
+    }
+  }
+  if (args.has("clear-memory")) {
+    const memory = createJsonMemoryStore({filePath: process.env.VAN_HIEN_MEMORY_PATH});
+    await memory.clear();
+    process.stdout.write("Đã xóa trí nhớ cục bộ của Mộc.\n");
+    return 0;
   }
   const runtime = await createVanHienAssistant({
     checkpoint: args.get("checkpoint") || process.env.VAN_HIEN_CHECKPOINT || DEFAULT_CHECKPOINT,
