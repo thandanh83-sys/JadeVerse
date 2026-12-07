@@ -3773,3 +3773,32 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đợt 2: **chưa nghiệm thu toàn đợt**; còn phải đối chiếu các hợp đồng API và ma trận tích hợp tổng thể với phạm vi nghiệm thu đã chốt.
 - Đợt 1: vẫn chưa được nghiệm thu riêng. Theo quy trình thứ tự cố định, không công nhận chuyển cổng nghiệm thu khi Đợt 1 chưa đạt điều kiện kết thúc.
 - Đợt 3: chưa bắt đầu.
+
+## Đợt 2 — API compatibility review sau đối chiếu repo thử nghiệm (2026-12-07)
+
+### Repository tham chiếu
+- Đã kiểm tra cấu trúc và các hợp đồng trong `thandanh83-sys/thunghiem`, nhánh `main`.
+- Các nguồn tham chiếu chính: `js/moc-ai.js`, `js/ai/capabilities/index.js`, `tests/moc-capability-public-api.test.mjs`, `tests/moc-capability-contract.test.mjs`, `tests/moc-capability-integration.test.mjs`, `tests/moc-capability-migration.test.mjs`.
+- Repo thử nghiệm đã chuyển chuyên môn sang Capability thuần; production hiện vẫn có Capability adapter bọc AgentRegistry. Không thực hiện thay thế/xóa Agent trong đợt này vì cần migration đầy đủ cho import paths, manifests, service-worker precache và API tương thích; tránh migration nửa vời.
+
+### Hợp đồng production được đối chiếu
+- `js/main.js` đang gọi `MocAI.analyzePoem`, `analyzeWork`, `calculateFortune`, `synthesizeFortune`, `clearConversationMemory`.
+- `js/ask-dao.js` đang gọi `MocAI.processQuery`, `cancelPendingQuery`.
+- `MocAI` công khai thêm `parseIntent`, `analyzeInput`, `dispatch`, `validate`; `MasterAI` và `AIDispatcher` vẫn là alias cùng object.
+- `MocAI.validate()` hiện kiểm tra AgentRegistry, CapabilityRegistry và skill registry; kết quả vẫn có `totalAgents` vì đây là hợp đồng tương thích đang tồn tại. Không đổi shape response.
+
+### Thay đổi thực hiện
+- Bổ sung test trong `tests/moc-orchestrator-contract.test.mjs` để khóa toàn bộ API Mộc đang được UI sử dụng và xác nhận hợp đồng đầu ra của `analyzePoem(string, options)`.
+- Commit trực tiếp trên `main`: `aabccf833897bccbc586b416888cd05ad5e17bf0` — `test: lock Mộc UI public API compatibility`.
+- Không thay đổi API production, ID, cấu trúc dữ liệu hoặc module runtime trong nhóm việc này.
+
+### Kiểm thử và bằng chứng
+- Test mới đã được commit nhưng **chưa có workflow run hoặc status check gắn với commit `aabccf833897bccbc586b416888cd05ad5e17bf0` tại thời điểm checkpoint này**.
+- Không được đánh dấu nhóm test API mới là pass cho đến khi CI chạy trên đúng commit và có log.
+- Browser E2E pass trước đó thuộc code checkpoint `8bda5c6304ffc88eb8d48f8b7b6a605be45375fd`, không tự động chứng minh commit mới đã pass.
+
+### Việc tiếp tục
+- Xác minh CI trigger/kiểm tra test mới trên đúng commit.
+- Đối chiếu sâu các hợp đồng RAG, Memory, Search, OutputAI và luồng UI; bổ sung kiểm thử tích hợp thay vì chỉ test hình thức API.
+- Đánh giá khác biệt kiến trúc Agent adapter ở production so với Capability-native trong repo thử nghiệm; chỉ migration khi có ma trận tương thích và bằng chứng hồi quy đầy đủ.
+- Đợt 2 chưa nghiệm thu; Đợt 1 vẫn chưa nghiệm thu riêng; Đợt 3 chưa bắt đầu.
