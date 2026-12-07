@@ -23,7 +23,44 @@
       "status": "experimental-not-production",
       "note": "OM-0 is an isolated local research prototype and is not the GitHub Pages runtime."
     },
-    "legacyCompatibility": "Former Agent names, AgentMap and AgentRegistry remain only as source/API compatibility surfaces; they do not represent production actors."
+    "legacyCompatibility": "Former Agent names, AgentMap and AgentRegistry remain only as source/API compatibility surfaces; they do not represent production actors.",
+    "modelOrchestration": {
+      "owner": "Mộc",
+      "adapterApi": [
+        "MocAI.attachLocalModelRuntime",
+        "MocAI.invokeLocalModel"
+      ],
+      "product": "ngoc-thanh",
+      "acceptedRuntime": {
+        "kind": "local",
+        "product": "ngoc-thanh",
+        "requiredFields": [
+          "modelId",
+          "infer"
+        ]
+      },
+      "inferencePolicy": "local-only; no hosted inference endpoint",
+      "status": "adapter-contract-ready-model-not-connected",
+      "activeModelId": null,
+      "prototype": "experiments/om0/",
+      "prototypeStatus": "research-only-not-production"
+    },
+    "workspace": {
+      "owner": "Mộc",
+      "bootstrap": "js/main.js",
+      "routerAdapter": "MocAI.connectWorkspace",
+      "searchEngine": "js/search.js",
+      "dataHub": "js/network/data-hub.js",
+      "navigation": "js/router.js",
+      "searchRankingOwner": "VDSearchEngine",
+      "dataHubRole": "hydrate metadata/detail/relationships; does not run a second ranking algorithm"
+    },
+    "fileFootprint": {
+      "source": "tools/build_repository_map.py",
+      "field": "mocFootprint",
+      "coverage": "all Git-tracked files and directories",
+      "semantics": "owner, role, relation and runtime status; not a requirement for every file to import or execute Mộc"
+    }
   },
   "currentVanHienCapabilities": [
     {

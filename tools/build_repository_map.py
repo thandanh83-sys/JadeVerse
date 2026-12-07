@@ -86,6 +86,52 @@ def category(path: str) -> str:
     }.get(first, "root-or-configuration")
 
 
+def moc_footprint(path: str) -> dict[str, str]:
+    """Describe how every tracked path belongs to the Mộc/Ngọc Thanh system."""
+    rel = path.rstrip("/")
+    if rel == "js/ai/moc-master.js":
+        return {"owner": "moc", "role": "central-intelligence", "relation": "single-orchestrator", "runtime": "active"}
+    if rel == "js/ai/capabilities/index.js":
+        return {"owner": "moc", "role": "capability-registry", "relation": "canonical-capability-entry", "runtime": "active"}
+    if rel.startswith("js/ai/capabilities/"):
+        return {"owner": "moc", "role": "owned-capability", "relation": "invoked-through-moc-registry", "runtime": "active"}
+    if rel.startswith("js/ai/agents/"):
+        return {"owner": "moc", "role": "legacy-compatibility", "relation": "compatibility-facade-not-independent-agent", "runtime": "compatibility"}
+    if rel == "js/network/data-hub.js":
+        return {"owner": "moc", "role": "knowledge-access", "relation": "metadata-detail-and-relationship-service", "runtime": "active"}
+    if rel == "js/search.js":
+        return {"owner": "moc", "role": "retrieval-index", "relation": "single-search-ranking-engine", "runtime": "active"}
+    if rel == "js/router.js":
+        return {"owner": "moc", "role": "navigation-adapter", "relation": "commands-injected-into-moc", "runtime": "active"}
+    if rel == "js/main.js":
+        return {"owner": "moc", "role": "web-bootstrap", "relation": "connects-ui-and-workspace-adapters-to-moc", "runtime": "active"}
+    if rel == "js/ai.js" or rel == "js/ask-dao.js":
+        return {"owner": "moc", "role": "public-interface", "relation": "delegates-to-moc", "runtime": "active"}
+    if rel.startswith("js/runtime/"):
+        return {"owner": "moc", "role": "native-runtime-engine", "relation": "retrieval-evidence-and-synthesis-subsystem", "runtime": "active"}
+    if rel.startswith("js/network/"):
+        return {"owner": "moc", "role": "knowledge-network", "relation": "data-and-event-services", "runtime": "active"}
+    if rel.startswith("js/ai/"):
+        return {"owner": "moc", "role": "cognitive-engine", "relation": "supporting-engine-or-validation", "runtime": "active"}
+    if rel.startswith("js/"):
+        return {"owner": "moc", "role": "application-organ", "relation": "web-interface-or-service-coordinated-by-moc", "runtime": "active"}
+    if rel.startswith("data/"):
+        return {"owner": "moc", "role": "knowledge-substrate", "relation": "retrieved-and-governed-as-evidence", "runtime": "data"}
+    if rel.startswith("experiments/om0/"):
+        return {"owner": "moc", "role": "model-research", "relation": "isolated-prototype-not-production-runtime", "runtime": "experimental"}
+    if rel.startswith("assets/") or rel.startswith("css/") or rel == "index.html" or rel == "manifest.json":
+        return {"owner": "moc", "role": "experience-surface", "relation": "presentation-and-brand-surface", "runtime": "presentation"}
+    if rel.startswith(".github/"):
+        return {"owner": "moc", "role": "lifecycle-governance", "relation": "build-validation-and-deployment", "runtime": "automation"}
+    if rel.startswith("tests/"):
+        return {"owner": "moc", "role": "verification", "relation": "regression-and-system-contracts", "runtime": "development"}
+    if rel.startswith("tools/"):
+        return {"owner": "moc", "role": "system-maintenance", "relation": "build-audit-and-integrity-tools", "runtime": "development"}
+    if rel.startswith("docs/"):
+        return {"owner": "moc", "role": "architectural-memory", "relation": "system-contracts-and-maintainer-guidance", "runtime": "documentation"}
+    return {"owner": "moc", "role": "system-configuration", "relation": "application-packaging-or-project-governance", "runtime": "configuration"}
+
+
 def resolve_local(source: str, raw: str) -> str | None:
     value = unquote(raw.strip())
     if not value or value.startswith(("#", "//")):
@@ -339,6 +385,7 @@ def build_map() -> dict:
             "id": "file:./" + rel,
             "path": "./" + rel,
             "category": category(rel),
+            "mocFootprint": moc_footprint(rel),
             "format": full.suffix.lstrip(".").lower() or "binary",
             "bytes": len(raw),
             "sha256": hashlib.sha256(raw).hexdigest(),
@@ -363,7 +410,7 @@ def build_map() -> dict:
     if map_path not in known:
         files.append({
             "id": "file:./" + map_path, "path": "./" + map_path,
-            "category": "generated-repository-map", "format": "json",
+            "category": "generated-repository-map", "mocFootprint": moc_footprint(map_path), "format": "json",
             "bytes": None, "sha256": None, "selfReference": True,
         })
         for parent in PurePosixPath(map_path).parents:
@@ -374,10 +421,18 @@ def build_map() -> dict:
     edges.sort(key=lambda x: (x["from"], x["relation"], x["to"], x["specifier"]))
     unresolved.sort(key=lambda x: (x["source"], x["specifier"]))
     counts = Counter(item["category"] for item in files)
+    moc_counts = Counter(item["mocFootprint"]["role"] for item in files)
     return {
-        "schemaVersion": SCHEMA_VERSION,
-        "mapVersion": "1.1.0",
-        "description": "Repository-wide inventory of tracked files and statically declared local resource/module references, including JavaScript/Python imports, HTML/CSS resources, Markdown links/code paths, JSON path literals and workflow/CLI paths. The map lists itself but omits its own hash and size to avoid recursion.",
+        "schemaVersion": 2,
+        "mapVersion": "1.2.0",
+        "description": "Repository-wide inventory, static dependency graph and per-file Mộc ownership/role/relation/runtime footprint. Every tracked file belongs to the Ngọc Thanh system without implying that every file executes AI. The map omits its own hash and size to avoid recursion.",
+        "mocSystem": {
+            "owner": "moc",
+            "singleOrchestrator": "./js/ai/moc-master.js",
+            "capabilityRegistry": "./js/ai/capabilities/index.js",
+            "fileFootprintPolicy": "Every tracked file has a Mộc role and relation. Static assets, data, documentation and automation are part of the system but do not execute AI.",
+            "localModelPort": "Mộc may call a local Ngọc Thanh model adapter; no active model is asserted by this map.",
+        },
         "scope": {
             "root": "./",
             "source": "git ls-files",
@@ -403,8 +458,10 @@ def build_map() -> dict:
             "unresolvedStaticReferenceCount": len(unresolved),
             "optionalReferenceCount": len(optional),
             "filesByCategory": dict(sorted(counts.items())),
+            "filesByMocRole": dict(sorted(moc_counts.items())),
+            "filesWithMocFootprint": sum(1 for item in files if item.get("mocFootprint", {}).get("owner") == "moc"),
         },
-        "directories": [{"id": "dir:./" + p, "path": "./" + p + "/"} for p in sorted(directories)],
+        "directories": [{"id": "dir:./" + p, "path": "./" + p + "/", "mocFootprint": moc_footprint(p)} for p in sorted(directories)],
         "files": files,
         "references": edges,
         "unresolvedReferences": unresolved,
