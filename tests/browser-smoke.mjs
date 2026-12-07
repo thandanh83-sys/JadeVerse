@@ -204,6 +204,24 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
     assert.equal(await page.locator('#navMenu').evaluate(element => element.classList.contains('show')), false);
     await page.setViewportSize({ width: 1365, height: 900 });
 
+    // Verify the real settings dialog exposes offline and local-memory controls.
+    await page.locator('#btn-open-settings').click();
+    await page.waitForFunction(
+        () => document.querySelector('#settings-modal')?.open === true,
+        null,
+        { timeout: 5000 }
+    );
+    assert.equal(await page.locator('#offline-btn-start').count(), 1);
+    assert.equal(await page.locator('#offline-btn-cancel').count(), 1);
+    assert.equal(await page.locator('#offline-btn-clear').count(), 1);
+    assert.equal(await page.locator('#memory-btn-clear').count(), 1);
+    await page.locator('#btn-close-settings').click();
+    await page.waitForFunction(
+        () => document.querySelector('#settings-modal')?.open === false,
+        null,
+        { timeout: 5000 }
+    );
+
     // Service Worker cache validation uses the version actually declared by sw.js.
     await page.waitForFunction(
         () => Boolean(navigator.serviceWorker?.controller),
