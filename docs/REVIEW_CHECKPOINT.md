@@ -2450,3 +2450,48 @@ Base commit: `75d96b3e10e3c83c8ebe2b8301f1e4dc223d3d31`.
 - GitHub Pages build and deployment: **success** on final code commit `d807dfdf93eb0a3b4f83ac69b199f8d5eb072dbd`. Run [47739099455](https://github.com/thandanh83-sys/van_hien/actions/runs/47739099455).
 
 Batch 1 is validated and closed. The Mộc capability registry is available, but `MasterAI` remains the active application orchestrator. The next batch must migrate orchestration behind compatibility-preserving APIs and must not remove legacy entry points until all callers and tests are covered.
+
+
+## Migration Batch 2 — Mộc becomes the single production orchestrator (2026-12-07)
+
+Base commit: `bd914bc52224d6700fb4bb96ce6bfb311b34e9a4`.
+
+### Architecture changes
+- Moved the existing production orchestration implementation into `js/ai/moc-master.js`; Mộc now owns input understanding, memory context resolution, capability dispatch, literary multi-perspective processing, catalogue fallback, Native RAG, progress callbacks and output rendering.
+- Replaced `js/ai/master.js` with a compatibility facade. `MocAI`, `MasterAI` and `AIDispatcher` resolve to the exact same object; the legacy names no longer contain separate orchestration logic.
+- Replaced the former three-tier template/agent/cache implementation in `js/ai/moc-hybrid.js` with a compatibility adapter that forwards to `MocAI.dispatch()`. No independent Hybrid brain or answer cache remains.
+- Mộc now dispatches registered tasks through `MocCapabilityRegistry` and `MocCapabilityMap`, not directly through the old AgentMap task router.
+- Moved Native RAG into the central Mộc request path. The UI's `processQuery()` now delegates every request to the same `MocAI.dispatch()`; it no longer performs a separate Hybrid/RAG pass or a second fallback dispatch.
+- Source-verification requests are routed through Native RAG so the NativeMocCore evidence-ID verifier can check retrieved evidence instead of returning only a generic verification promise.
+- Preserved the public methods `parseIntent`, `analyzeInput`, `dispatch`, `processQuery`, and `validate`, plus the `MasterAI` and `AIDispatcher` export names.
+- Updated `js/ai.js`, `js/ask-dao.js`, `js/audit.js`, and routing/operational architecture documentation to use or describe the single Mộc route.
+- Added `tests/moc-orchestrator-contract.test.mjs`; updated legacy Hybrid tests to verify forwarding rather than retired three-tier behavior.
+
+### Files changed
+- `js/ai/moc-master.js`
+- `js/ai/master.js`
+- `js/ai/moc-hybrid.js`
+- `js/ai.js`
+- `js/ask-dao.js`
+- `js/audit.js`
+- `tests/master-agent-dispatch.test.mjs`
+- `tests/moc-orchestrator-contract.test.mjs`
+- `docs/AI_ROUTING_ARCHITECTURE.md`
+- `docs/OPERATIONAL_ARCHITECTURE.md`
+
+### Commit trail
+- `a07a738` — moved production orchestration implementation into Mộc Master.
+- `9f4c327` — replaced MasterAI implementation with compatibility facade.
+- `6493806` — exported canonical Mộc API from `js/ai.js`.
+- `5c7d0ab` — routed the search UI controller through Mộc.
+- `4972084` — retired the independent Hybrid cache/router in favor of a forwarding adapter.
+- `a8a19ca` — replaced tests for retired Hybrid tiers with single-dispatch contracts.
+- `a262467` — added Mộc orchestrator contract tests.
+- `07ca82a`, `608c937` — updated audit network validation and production dispatcher.
+- `c91186a`, `f184422` — routed registered tasks through Mộc capabilities and source verification through RAG; hardened UI progress detection.
+- `34b62e5`, `79d41cf`, `cd59f7c`, `748ffae` — updated architecture documentation.
+
+### Validation
+- Pending Native Runtime, data validation, manifest and deployment workflows.
+- Browser verification of search, question answering, RAG evidence citations, follow-up memory, loading/progress, and stale-request suppression is still required.
+- Do not close this batch until CI passes and the browser/UI flow is verified. Classify any failures as production defects, obsolete expectations, fixtures or workflow/environment issues before repair.
