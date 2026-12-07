@@ -29,8 +29,7 @@ function resolveLocalAuditUrl(relativePath) {
         throw new Error('Đường dẫn kiểm tra phải là chuỗi tương đối hợp lệ.');
     }
     const raw = relativePath.trim();
-    if (raw.startsWith('/') || raw.startsWith('\\\\')
-        || /^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.includes('\\\\')) {
+    if (raw.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(raw)) {
         throw new Error('Từ chối đường dẫn tuyệt đối hoặc khác origin.');
     }
     const rawPath = raw.split(/[?#]/, 1)[0];
@@ -40,7 +39,9 @@ function resolveLocalAuditUrl(relativePath) {
     } catch {
         throw new Error('Đường dẫn chứa escape không hợp lệ.');
     }
-    if (decodedPath.split('/').some(segment => segment === '..')) {
+    const backslash = String.fromCharCode(92);
+    if (decodedPath.startsWith('/') || decodedPath.includes(backslash)
+        || decodedPath.split('/').some(segment => segment === '..')) {
         throw new Error('Từ chối đường dẫn vượt khỏi thư mục ứng dụng.');
     }
     const base = new URL(BASE_URL);
