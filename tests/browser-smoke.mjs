@@ -288,6 +288,73 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         { timeout: 5000 }
     );
 
+    // Exercise the real settings UI cancellation path with a deterministic
+    // eight-file manifest. The first five requests form one production batch;
+    // cancellation must prevent the second batch and must not commit a version marker.
+    await page.evaluate(async () => {
+        localStorage.removeItem('vandao_core_version');
+        await caches.delete('vandao-core-v1.3.1');
+    });
+    let fixtureRequests = [];
+    let resolveFirstBatch;
+    const firstBatchObserved = new Promise(resolve => { resolveFirstBatch = resolve; });
+    await page.route('**/data/manifests/data-version.json', route => route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+            files: Object.fromEntries(Array.from({ length: 8 }, (_, index) => [
+                `./data/offline-e2e-fixture-${index}.json`,
+                `fixture-hash-${index}`
+            ]))
+        })
+    }));
+    await page.route('**/data/offline-e2e-fixture-*.json', async route => {
+        fixtureRequests.push(route.request().url());
+        if (fixtureRequests.length === 5) resolveFirstBatch();
+        await new Promise(resolve => setTimeout(resolve, 700));
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    });
+    try {
+        await page.locator('#btn-open-settings').click();
+        await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === true);
+        await page.locator('#offline-btn-start').click();
+        await firstBatchObserved;
+        await page.locator('#offline-btn-cancel').click();
+        await page.waitForFunction(
+            () => document.querySelector('#custom-modal-overlay')?.open === true
+                && document.querySelector('#custom-modal-title')?.textContent === 'Đã hủy',
+            null,
+            { timeout: 10000 }
+        );
+        const offlineCancelState = await page.evaluate(async () => {
+            const cache = await caches.open('vandao-core-v1.3.1');
+            return {
+                marker: localStorage.getItem('vandao_core_version'),
+                cachedFixtureCount: (await cache.keys()).length,
+                startEnabled: !document.querySelector('#offline-btn-start')?.disabled,
+                cancelHidden: getComputedStyle(document.querySelector('#offline-btn-cancel')).display === 'none',
+                message: document.querySelector('#custom-modal-message')?.textContent || ''
+            };
+        });
+        assert.equal(fixtureRequests.length, 5, 'Cancellation should stop before requesting the second download batch');
+        assert.equal(offlineCancelState.marker, null, 'Cancelled download must not write the complete version marker');
+        assert.equal(offlineCancelState.cachedFixtureCount, 5, 'The completed first batch should remain cached');
+        assert.equal(offlineCancelState.startEnabled, true, 'Download control should be re-enabled after cancellation');
+        assert.equal(offlineCancelState.cancelHidden, true, 'Cancel control should be hidden after cancellation');
+        assert.match(offlineCancelState.message, /Đã hủy/i);
+        await page.locator('#custom-modal-confirm').click();
+        await page.waitForFunction(() => document.querySelector('#custom-modal-overlay')?.open === false);
+        await page.locator('#btn-close-settings').click();
+        await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
+    } finally {
+        await page.unroute('**/data/manifests/data-version.json');
+        await page.unroute('**/data/offline-e2e-fixture-*.json');
+        await page.evaluate(async () => {
+            localStorage.removeItem('vandao_core_version');
+            await caches.delete('vandao-core-v1.3.1');
+        });
+    }
+
     // Service Worker cache validation uses the version actually declared by sw.js.
     await page.waitForFunction(
         () => Boolean(navigator.serviceWorker?.controller),
