@@ -205,14 +205,14 @@ export function resolveEncyclopediaTarget(input) {
     // 1. Khớp chính xác cả Tác giả và Tác phẩm
     if (authorNorm && titleNorm) {
         const paired = records.filter(r => r.group === 'tinh-hoa' && normalizeRouteText(r.data.author) === authorNorm && normalizeRouteText(r.data.title) === titleNorm);
-        if (paired.length === 1) return { ok: true, record: paired[0] };
+        if (paired.length === 1) return { ok: true, record: paired[0], matchedBy: 'author-title' };
         if (paired.length > 1) return { ok: false, reason: 'ambiguous', candidates: paired };
     }
 
     // 2. Khớp ID
     if (idNorm) {
         const exactId = records.filter(r => normalizeRouteId(r.id) === idNorm);
-        if (exactId.length === 1) return { ok: true, record: exactId[0] };
+        if (exactId.length === 1) return { ok: true, record: exactId[0], matchedBy: 'id' };
         if (exactId.length > 1) return { ok: false, reason: 'ambiguous', candidates: exactId };
     }
 
@@ -222,7 +222,7 @@ export function resolveEncyclopediaTarget(input) {
     if (romanMatch && (!explicitGroup || explicitGroup === 'triet-thuyet')) {
         const volumeId = `quyen-${romanMatch[1].toLowerCase()}`;
         const volumeRecord = records.find(r => r.group === 'triet-thuyet' && normalizeRouteId(r.id) === volumeId);
-        if (volumeRecord) return { ok: true, record: volumeRecord };
+        if (volumeRecord) return { ok: true, record: volumeRecord, matchedBy: 'volume' };
     }
 
     // 4. Khớp Tiêu đề chính xác
@@ -232,12 +232,12 @@ export function resolveEncyclopediaTarget(input) {
         const names = [itemName, getRecordTitleAlias(r.data, r.group)].filter(Boolean).map(normalizeRouteText);
         return names.includes(titleNorm) || names.map(removeAccents).includes(cleanQuery);
     });
-    if (exactTitle.length === 1) return { ok: true, record: exactTitle[0] };
+    if (exactTitle.length === 1) return { ok: true, record: exactTitle[0], matchedBy: 'title' };
     if (exactTitle.length > 1) return { ok: false, reason: 'ambiguous', candidates: exactTitle };
 
     // 5. Khớp Hồ sơ tác giả (Alias)
     const exactAuthorProfiles = records.filter(r => r.group === 'ky-tai' && normalizeRouteText(getRecordTitleAlias(r.data, r.group)) === queryNorm);
-    if (exactAuthorProfiles.length === 1) return { ok: true, record: exactAuthorProfiles[0] };
+    if (exactAuthorProfiles.length === 1) return { ok: true, record: exactAuthorProfiles[0], matchedBy: 'author-alias' };
     if (exactAuthorProfiles.length > 1) return { ok: false, reason: 'ambiguous', candidates: exactAuthorProfiles };
 
     // 6. Khớp Mờ (Tìm gần đúng)
@@ -248,7 +248,7 @@ export function resolveEncyclopediaTarget(input) {
                    removeAccents(normalizeRouteText(itemName)).includes(cleanQuery) ||
                    normalizeRouteText(r.data.author).includes(queryNorm);
         });
-        if (partial.length === 1) return { ok: true, record: partial[0] };
+        if (partial.length === 1) return { ok: true, record: partial[0], matchedBy: 'partial' };
         if (partial.length > 1) return { ok: false, reason: 'ambiguous', candidates: partial };
     }
 
