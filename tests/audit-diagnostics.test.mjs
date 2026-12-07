@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { APP_DATA } from '../js/config.js';
 import { DictionaryDB } from '../js/network/dictionary-db.js';
 import { VDBus } from '../js/network/bus.js';
-import { auditStaticFiles, auditWorks, auditAuthors, auditDictionaryDB, countDiagnosisErrors } from '../js/audit.js';
+import { auditStaticFiles, auditWorks, auditAuthors, auditDictionaryDB, auditAIPipeline, countDiagnosisErrors } from '../js/audit.js';
+import { InputAI } from '../js/ai/input-ai.js';
+import { MocAI } from '../js/ai/moc-master.js';
+import { OutputAI } from '../js/ai/output-ai.js';
 
 async function withAuditFixtures(run) {
     const originalWorks = APP_DATA.WORKS_DATA;
@@ -135,5 +138,52 @@ test('auditStaticFiles rejects external and parent paths in the manifest without
     } finally {
         globalThis.fetch = originalFetch;
         Object.assign(console, originalConsole);
+    }
+});
+test('auditAIPipeline does not fail production when the legacy InputAI diagnostic parser is unavailable', async () => {
+    const originals = {
+        inputParse: InputAI.parseIntent,
+        mocParse: MocAI.parseIntent,
+        mocDispatch: MocAI.dispatch,
+        render: OutputAI.render,
+        document: Object.getOwnPropertyDescriptor(globalThis, 'document'),
+        group: console.group,
+        groupEnd: console.groupEnd,
+        error: console.error,
+        log: console.log,
+        warn: console.warn,
+        table: console.table
+    };
+    const expectedKeywords = [
+        'Nguyễn Du', 'Chí Phèo', 'Nguyễn Du', 'Nguyễn Du', 'Truyện Kiều',
+        'Lê', 'TK 19', 'trăng', 'The Tale of Kieu', 'Truyện Kiều',
+        'Nguyễn Du', 'Tây Tiến', 'Lời Gợi Mở'
+    ];
+    InputAI.parseIntent = () => { throw new Error('legacy diagnostic parser unavailable'); };
+    MocAI.parseIntent = () => ({ intent: 'test-production-route' });
+    MocAI.dispatch = async () => ({ answer: expectedKeywords.join(' '), source: 'test', meta: [] });
+    OutputAI.render = (container, result) => { container.innerHTML = result.answer; };
+    globalThis.document = { createElement: () => ({ innerHTML: '' }) };
+    console.group = console.groupEnd = console.error = console.log = console.warn = console.table = () => {};
+
+    try {
+        const result = await auditAIPipeline();
+        assert.equal(result.results.length, expectedKeywords.length);
+        assert.equal(result.failedCases.length, 0);
+        assert.equal(result.diagnosticMismatches.length, expectedKeywords.length);
+        assert.ok(result.results.every(row => row.productionRouteValid && row.resultOk && row.renderedOk));
+    } finally {
+        InputAI.parseIntent = originals.inputParse;
+        MocAI.parseIntent = originals.mocParse;
+        MocAI.dispatch = originals.mocDispatch;
+        OutputAI.render = originals.render;
+        if (originals.document) Object.defineProperty(globalThis, 'document', originals.document);
+        else delete globalThis.document;
+        console.group = originals.group;
+        console.groupEnd = originals.groupEnd;
+        console.error = originals.error;
+        console.log = originals.log;
+        console.warn = originals.warn;
+        console.table = originals.table;
     }
 });
