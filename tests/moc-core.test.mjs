@@ -101,7 +101,7 @@ test('Native Mộc labels disputed authorship and never infers a shared author f
     ];
     const result = new NativeMocCore().answer('So sánh hai tác phẩm', records);
     assert.equal(result.source, 'moc-native-grounded');
-    assert.match(result.answer, /quy thuộc tác giả còn tranh luận/i);
+    assert.match(result.answer, /tác quyền của bản ghi còn tranh luận/i);
     assert.match(result.answer, /Khuyết danh/);
     assert.match(result.answer, /không khẳng định Lý Thường Kiệt là tác giả/i);
     assert.doesNotMatch(result.answer, /Cùng tên tác giả được ghi trong hồ sơ: Lý Thường Kiệt/);
