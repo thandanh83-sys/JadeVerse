@@ -387,6 +387,9 @@ export class NativeMocCore {
             detail: 'Đã đối chiếu ' + validation.citedIds.length + ' ID bản ghi nội bộ.',
             source: 'moc-native-grounded',
             meta: evidence.map(record => ({ ...record.data, id: record.id, title: record.title, _group: record.type })),
+            // Keep the exact retrieved text available to OutputAI so quoted
+            // passages are checked against source material before display.
+            evidenceText: evidence.map(record => record.content).filter(Boolean).join('\n\n'),
             evidenceIds: validation.citedIds,
             engine: MOC_CORE_VERSION,
             internalContext: {

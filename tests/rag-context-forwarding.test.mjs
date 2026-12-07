@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RagEngine } from '../js/runtime/rag-engine.js';
+import { DataHub } from '../js/network/data-hub.js';
 
 test('RAG passes resolved conversation context into Native Mộc', async () => {
     const engine=new RagEngine();
@@ -15,4 +16,41 @@ test('RAG passes resolved conversation context into Native Mộc', async () => {
     assert.equal(result.source,'moc-native-grounded');
     assert.equal(received.context.targetEntity.id,'work-a');
     assert.equal(received.question,'Ý nghĩa nhan đề của tác phẩm này?');
+});
+
+test('RAG prefers full metadata content over a short search excerpt', async () => {
+    const original = {
+        search: DataHub.search,
+        getMetadata: DataHub.getMetadata,
+        getDetail: DataHub.getDetail
+    };
+    DataHub.search = async () => [{
+        id: 'work-rag-content',
+        title: 'Truyện A',
+        type: 'tinh-hoa',
+        content: 'Đoạn mô tả ngắn.'
+    }];
+    DataHub.getMetadata = () => ({
+        data: { title: 'Truyện A', content: 'Toàn văn gốc đầy đủ để đối chiếu.' }
+    });
+    DataHub.getDetail = async () => ({});
+    try {
+        const result = await new RagEngine().retrieve('Truyện A');
+        assert.equal(result.records[0].content, 'Toàn văn gốc đầy đủ để đối chiếu.');
+    } finally {
+        Object.assign(DataHub, original);
+        DataHub.clearCache();
+    }
+});
+
+test('RAG reports retrieval failures separately from an empty search result', async () => {
+    const originalSearch = DataHub.search;
+    DataHub.search = async () => { throw new Error('DataHub unavailable'); };
+    try {
+        const result = await new RagEngine().ask('Tra cứu Truyện A');
+        assert.equal(result.source, 'moc-rag-error');
+        assert.match(result.detail, /DataHub unavailable/);
+    } finally {
+        DataHub.search = originalSearch;
+    }
 });
