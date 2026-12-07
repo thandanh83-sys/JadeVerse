@@ -66,3 +66,9 @@ test('Service Worker keeps stale-while-revalidate alive until the cache write co
     await Promise.all(waitUntilPromises);
     assert.equal(cacheWriteCompleted, true, 'background cache update must finish before waitUntil resolves');
 });
+
+test('Service Worker install bounds manifest and precache requests with a timeout', () => {
+    assert.match(source, /fetchWithTimeout\(MANIFEST_URL, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
+    assert.match(source, /fetchWithTimeout\(url, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
+    assert.match(source, /const CACHE_VERSION = 'v1\\.5\\.5'/);
+});

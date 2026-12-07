@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.5.4';
+const CACHE_VERSION = 'v1.5.5';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
@@ -230,7 +230,7 @@ const FALLBACK_ASSETS = [
 // =====================================================================
 async function getDynamicPrecacheAssets() {
     try {
-        const res = await fetch(MANIFEST_URL, { cache: 'no-store' });
+        const res = await fetchWithTimeout(MANIFEST_URL, NETWORK_TIMEOUT, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const manifest = await res.json();
 
@@ -283,7 +283,7 @@ self.addEventListener('install', (event) => {
             const results = await Promise.allSettled(
                 assets.map(async (url) => {
                     try {
-                        const response = await fetch(url, { cache: 'no-store' });
+                        const response = await fetchWithTimeout(url, NETWORK_TIMEOUT, { cache: 'no-store' });
                         // Chỉ cache nếu hợp lệ (200 OK và cùng origin)
                         if (response.ok && response.type === 'basic') {
                             await cache.put(url, response);
@@ -358,16 +358,14 @@ self.addEventListener('activate', (event) => {
 /**
  * Fetch có timeout (Tránh treo web khi mạng chập chờn).
  */
-async function fetchWithTimeout(request, timeout) {
+async function fetchWithTimeout(request, timeout, options = {}) {
+    if (typeof AbortController === 'undefined') return fetch(request, options);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
     try {
-        const response = await fetch(request, { signal: controller.signal });
+        return await fetch(request, { ...options, signal: controller.signal });
+    } finally {
         clearTimeout(timer);
-        return response;
-    } catch (err) {
-        clearTimeout(timer);
-        throw err;
     }
 }
 
