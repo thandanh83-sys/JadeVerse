@@ -37,10 +37,10 @@ def validate_training_output_path(
         else corpus_root / "manifest.json"
     )
 
-    if selected_data.is_dir() and output.is_relative_to(selected_data):
-        raise ValueError("training output must be outside the selected corpus directory")
     if output in {selected_data, selected_manifest}:
         raise ValueError("training output must not overwrite the corpus or its manifest")
+    if selected_data.is_dir() and output.is_relative_to(selected_data):
+        raise ValueError("training output must be outside the selected corpus directory")
 
 
 def _validate_corpus_manifest(data_path: Path, manifest_path: Path | None = None) -> dict:
