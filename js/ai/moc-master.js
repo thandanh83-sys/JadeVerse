@@ -754,7 +754,7 @@ export const MocAI = {
 
         const parsed = SmartInputParser.parse(text);
         const needsRagProgress = RagEngine.isQuestion(text, parsed)
-            || parsed?.understanding?.intent === 'SOURCE_VERIFICATION';
+            || InputUnderstanding.analyze(text).intent === 'SOURCE_VERIFICATION';
         let progress = null;
 
         if (container && typeof document !== 'undefined' && needsRagProgress) {
