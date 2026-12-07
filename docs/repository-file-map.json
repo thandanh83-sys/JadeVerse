@@ -6,13 +6,13 @@
     "root": "./",
     "source": "git ls-files",
     "includesTrackedFiles": true,
-    "selfFile": "./docs/REPOSITORY_FILE_MAP.json",
+    "selfFile": "./docs/repository-file-map.json",
     "selfHashExcluded": true
   },
   "summary": {
     "fileCount": 383,
-    "directoryCount": 26,
-    "referenceEdgeCount": 363,
+    "directoryCount": 28,
+    "referenceEdgeCount": 358,
     "unresolvedStaticReferenceCount": 0,
     "filesByCategory": {
       "application-code": 69,
@@ -21,11 +21,11 @@
       "build-and-validation-tools": 9,
       "data": 218,
       "documentation": 5,
+      "experimental-runtime": 11,
       "generated-repository-map": 1,
-      "native-runtime": 14,
       "root-or-configuration": 8,
       "styles": 5,
-      "tests": 32
+      "tests": 35
     }
   },
   "directories": [
@@ -86,6 +86,18 @@
       "path": "./docs/"
     },
     {
+      "id": "dir:./experiments",
+      "path": "./experiments/"
+    },
+    {
+      "id": "dir:./experiments/om0",
+      "path": "./experiments/om0/"
+    },
+    {
+      "id": "dir:./experiments/om0/model",
+      "path": "./experiments/om0/model/"
+    },
+    {
       "id": "dir:./js",
       "path": "./js/"
     },
@@ -118,16 +130,12 @@
       "path": "./js/runtime/"
     },
     {
-      "id": "dir:./runtime",
-      "path": "./runtime/"
-    },
-    {
-      "id": "dir:./runtime/model",
-      "path": "./runtime/model/"
-    },
-    {
       "id": "dir:./tests",
       "path": "./tests/"
+    },
+    {
+      "id": "dir:./tests/om0",
+      "path": "./tests/om0/"
     },
     {
       "id": "dir:./tools",
@@ -173,7 +181,7 @@
       "category": "automation",
       "format": "yml",
       "bytes": 11405,
-      "sha256": "6cf8be84e50a5ae646be397a9c81b0949b61df49055277917ee54829b3d417c9"
+      "sha256": "91c4f7a712a20d1f408fc87acb0887433aa5e72f6e3f5723be1319e8c64b4a36"
     },
     {
       "id": "file:./.github/workflows/browser-e2e.yml",
@@ -205,15 +213,15 @@
       "category": "automation",
       "format": "yml",
       "bytes": 1415,
-      "sha256": "5a8d76e59483fa020761e1901ce13bbde148b4cef3169889460027fa90fae0a8"
+      "sha256": "a3474ad6257612176dbcca1f81c4bca2131e02df33651746c2762e737095604a"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
       "path": "./.github/workflows/validate-runtime.yml",
       "category": "automation",
       "format": "yml",
-      "bytes": 5206,
-      "sha256": "54fb613a450c732687b9e3632f4b7be27dc25096176e900cb607f005c61696d7"
+      "bytes": 5065,
+      "sha256": "795226c28acc47a5533a759dcc9774ef7ff7dfc963d01590c7a942b62e5a1511"
     },
     {
       "id": "file:./.gitignore",
@@ -236,8 +244,8 @@
       "path": "./README.md",
       "category": "root-or-configuration",
       "format": "md",
-      "bytes": 11875,
-      "sha256": "bb0da7a5128ae1c68ff4aaeb1864af8bbc4dede6ed536bc0ebaab258874b0dcb"
+      "bytes": 12004,
+      "sha256": "a6dc396ba25a4a7706ac97806883a5c72b8e73f4d2f665b685044e6e46ad17c7"
     },
     {
       "id": "file:./VERSION",
@@ -388,8 +396,8 @@
       "path": "./data/ai/capability-catalog.json",
       "category": "data",
       "format": "json",
-      "bytes": 114563,
-      "sha256": "0560876602194b0d845dc773903fff44ed6679a0ef03d8a741e08e68541a2e4a"
+      "bytes": 114579,
+      "sha256": "bcd56a4077ce78134ac515cf51daab2be610375fa927cbe8c38f7eb43cc56c60"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -477,7 +485,7 @@
       "category": "data",
       "format": "json",
       "bytes": 19661,
-      "sha256": "40955d6609a3abc72b7f32e2076180b75fb87572607468e3634dd972903365a5"
+      "sha256": "069ce4ef6eb44b89beb7fb6ace114b94188c4823061ee8c92ded0726d0a2e822"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -533,7 +541,7 @@
       "category": "data",
       "format": "json",
       "bytes": 392231,
-      "sha256": "5af41a1512694240b8b9765d0a5c86a8918e4121fcdc472de7cfa6226c96cbd7"
+      "sha256": "5bac03aa485237da1c714d527f554559afd1d79a809ef52862ce8a8da59ecef6"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -2128,32 +2136,40 @@
       "sha256": "179c999a23042952330a178ffd16bc9917570614db1d8f3ffb82998936292b69"
     },
     {
-      "id": "file:./docs/AI_ROUTING_ARCHITECTURE.md",
-      "path": "./docs/AI_ROUTING_ARCHITECTURE.md",
+      "id": "file:./docs/REVIEW_CHECKPOINT.md",
+      "path": "./docs/REVIEW_CHECKPOINT.md",
       "category": "documentation",
       "format": "md",
-      "bytes": 4384,
-      "sha256": "deebd01f30ffafcf60e9d16f6966cc18be8a7b64f28693abd69dde463664c6b1"
+      "bytes": 338383,
+      "sha256": "9e3c95bc0318b7ddcaf0fb9a1aae655fa87af69851b2e0627fe8493e9004e6af"
     },
     {
-      "id": "file:./docs/DATA_AUDIT_2026-12-04.md",
-      "path": "./docs/DATA_AUDIT_2026-12-04.md",
+      "id": "file:./docs/ai-routing-architecture.md",
+      "path": "./docs/ai-routing-architecture.md",
+      "category": "documentation",
+      "format": "md",
+      "bytes": 4392,
+      "sha256": "9a42824297093ab46567c57f530b48f9af6f52087120a7caf8c9ccda97dabf20"
+    },
+    {
+      "id": "file:./docs/data-audit-2026-12-04.md",
+      "path": "./docs/data-audit-2026-12-04.md",
       "category": "documentation",
       "format": "md",
       "bytes": 8372,
       "sha256": "1e1af9f2c04002a00c63763a1aa54c4ad0ef514eaa23b6070ad8b7d50cba3644"
     },
     {
-      "id": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
-      "path": "./docs/OPERATIONAL_ARCHITECTURE.md",
+      "id": "file:./docs/operational-architecture.md",
+      "path": "./docs/operational-architecture.md",
       "category": "documentation",
       "format": "md",
       "bytes": 12685,
       "sha256": "a8bb7ab704cfa8181aedec8668a44f13a0596ff47fae35652b3856fc1051a70e"
     },
     {
-      "id": "file:./docs/REPOSITORY_FILE_MAP.json",
-      "path": "./docs/REPOSITORY_FILE_MAP.json",
+      "id": "file:./docs/repository-file-map.json",
+      "path": "./docs/repository-file-map.json",
       "category": "generated-repository-map",
       "format": "json",
       "bytes": null,
@@ -2161,20 +2177,100 @@
       "selfReference": true
     },
     {
-      "id": "file:./docs/REVIEW_CHECKPOINT.md",
-      "path": "./docs/REVIEW_CHECKPOINT.md",
+      "id": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
+      "path": "./docs/van-hien-remediation-audit-2026-12-04.md",
       "category": "documentation",
       "format": "md",
-      "bytes": 336922,
-      "sha256": "c2889b3fac1bc96ae287293c5c1ce2b061fa0b578155d208b8ffd9fba92e4102"
+      "bytes": 23833,
+      "sha256": "681f87de1b5eeb821deb2cb9f30002ec46caaf4af818c6e48e124eef05a9ff69"
     },
     {
-      "id": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
-      "path": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
-      "category": "documentation",
+      "id": "file:./experiments/om0/README.md",
+      "path": "./experiments/om0/README.md",
+      "category": "experimental-runtime",
       "format": "md",
-      "bytes": 23825,
-      "sha256": "3783c09975a8730a99b0211939347606e9ad23330c78d2a993f4677fbaf654cb"
+      "bytes": 1642,
+      "sha256": "d1d3fefeb6779aa4a58deb89cdf0b171aaf5bdcd0ea8781904dd5c3a5cb0fd00"
+    },
+    {
+      "id": "file:./experiments/om0/assistant.mjs",
+      "path": "./experiments/om0/assistant.mjs",
+      "category": "experimental-runtime",
+      "format": "mjs",
+      "bytes": 24580,
+      "sha256": "b239381f92c8cc904c024bdd57b2ca7d2248b89d7f6f485bb1e5f8b4aaf6f606"
+    },
+    {
+      "id": "file:./experiments/om0/model/om0_model.py",
+      "path": "./experiments/om0/model/om0_model.py",
+      "category": "experimental-runtime",
+      "format": "py",
+      "bytes": 21307,
+      "sha256": "b28656cc116153af0f7ea4617431776d75b59fba3b986b4448580c540bfdc7f0"
+    },
+    {
+      "id": "file:./experiments/om0/model/om0_preflight.py",
+      "path": "./experiments/om0/model/om0_preflight.py",
+      "category": "experimental-runtime",
+      "format": "py",
+      "bytes": 7105,
+      "sha256": "75897443a62ef32b804df564763e1a5d239355423ea9c99537eaeb1f7e18f2d7"
+    },
+    {
+      "id": "file:./experiments/om0/model/om0_server.py",
+      "path": "./experiments/om0/model/om0_server.py",
+      "category": "experimental-runtime",
+      "format": "py",
+      "bytes": 438,
+      "sha256": "1ebb79c681c2d82f58ffe72a47394f51ad4b157356a30f6b74717af035b64bc3"
+    },
+    {
+      "id": "file:./experiments/om0/model/om0_training.py",
+      "path": "./experiments/om0/model/om0_training.py",
+      "category": "experimental-runtime",
+      "format": "py",
+      "bytes": 32691,
+      "sha256": "cc5227cbd02774bd2afa3b15cd87639a3ca5f4634a6029188f86c782bed85e7c"
+    },
+    {
+      "id": "file:./experiments/om0/model/om0_worker.py",
+      "path": "./experiments/om0/model/om0_worker.py",
+      "category": "experimental-runtime",
+      "format": "py",
+      "bytes": 5795,
+      "sha256": "e3671d793ad1d4650ca1a2e7a6dd65ffb4306684003ccd31649eec89d2d7a453"
+    },
+    {
+      "id": "file:./experiments/om0/model/openmind_lm.py",
+      "path": "./experiments/om0/model/openmind_lm.py",
+      "category": "experimental-runtime",
+      "format": "py",
+      "bytes": 8315,
+      "sha256": "285cf636ac413db3ee16b154d373d2e805ad2ed22e2963e45479a79c23531056"
+    },
+    {
+      "id": "file:./experiments/om0/model/teacher_data_pipeline.py",
+      "path": "./experiments/om0/model/teacher_data_pipeline.py",
+      "category": "experimental-runtime",
+      "format": "py",
+      "bytes": 16194,
+      "sha256": "3014aeb61cc06997f3b9b35c86d033e1cdb4567b8e2ce4ff56f9cb03bd8224e7"
+    },
+    {
+      "id": "file:./experiments/om0/model/teacher_prompts.jsonl",
+      "path": "./experiments/om0/model/teacher_prompts.jsonl",
+      "category": "experimental-runtime",
+      "format": "jsonl",
+      "bytes": 4171,
+      "sha256": "fd77d95c9bac79706a34ee76b5c37d73c8deb1dd01802f4285d97c482e23ae13"
+    },
+    {
+      "id": "file:./experiments/om0/requirements.txt",
+      "path": "./experiments/om0/requirements.txt",
+      "category": "experimental-runtime",
+      "format": "txt",
+      "bytes": 159,
+      "sha256": "109362bc3c1eb71061e05a0c827fbee753f7820f852c9226e4a1ad41068ca5bc"
     },
     {
       "id": "file:./index.html",
@@ -2753,118 +2849,6 @@
       "sha256": "7b5b657423acc01008c280d1e9809c54fe07416742dda94adb44f259a108aedb"
     },
     {
-      "id": "file:./runtime/README.md",
-      "path": "./runtime/README.md",
-      "category": "native-runtime",
-      "format": "md",
-      "bytes": 2787,
-      "sha256": "ce5582435d548449adbb53dcc17e427ef0b936a21921c9d2fae8c0d32bcaba42"
-    },
-    {
-      "id": "file:./runtime/assistant.mjs",
-      "path": "./runtime/assistant.mjs",
-      "category": "native-runtime",
-      "format": "mjs",
-      "bytes": 24558,
-      "sha256": "57b606672ffd7ec5d2586ebfb4ca936164d71fc3b537f1c6414cacabbd18056b"
-    },
-    {
-      "id": "file:./runtime/assistant.test.mjs",
-      "path": "./runtime/assistant.test.mjs",
-      "category": "native-runtime",
-      "format": "mjs",
-      "bytes": 11815,
-      "sha256": "5767148bafc9f38ce933083a038d4c8e87d84ee15b1ea73af07063080f0ad048"
-    },
-    {
-      "id": "file:./runtime/model/om0_model.py",
-      "path": "./runtime/model/om0_model.py",
-      "category": "native-runtime",
-      "format": "py",
-      "bytes": 21307,
-      "sha256": "b28656cc116153af0f7ea4617431776d75b59fba3b986b4448580c540bfdc7f0"
-    },
-    {
-      "id": "file:./runtime/model/om0_preflight.py",
-      "path": "./runtime/model/om0_preflight.py",
-      "category": "native-runtime",
-      "format": "py",
-      "bytes": 7105,
-      "sha256": "dcdb1b38547f50a22851b24b298f0c59cde1b78cfc37331a2f5c676e20b88934"
-    },
-    {
-      "id": "file:./runtime/model/om0_server.py",
-      "path": "./runtime/model/om0_server.py",
-      "category": "native-runtime",
-      "format": "py",
-      "bytes": 438,
-      "sha256": "1ebb79c681c2d82f58ffe72a47394f51ad4b157356a30f6b74717af035b64bc3"
-    },
-    {
-      "id": "file:./runtime/model/om0_training.py",
-      "path": "./runtime/model/om0_training.py",
-      "category": "native-runtime",
-      "format": "py",
-      "bytes": 32691,
-      "sha256": "cc5227cbd02774bd2afa3b15cd87639a3ca5f4634a6029188f86c782bed85e7c"
-    },
-    {
-      "id": "file:./runtime/model/om0_worker.py",
-      "path": "./runtime/model/om0_worker.py",
-      "category": "native-runtime",
-      "format": "py",
-      "bytes": 5795,
-      "sha256": "e3671d793ad1d4650ca1a2e7a6dd65ffb4306684003ccd31649eec89d2d7a453"
-    },
-    {
-      "id": "file:./runtime/model/openmind_lm.py",
-      "path": "./runtime/model/openmind_lm.py",
-      "category": "native-runtime",
-      "format": "py",
-      "bytes": 8315,
-      "sha256": "285cf636ac413db3ee16b154d373d2e805ad2ed22e2963e45479a79c23531056"
-    },
-    {
-      "id": "file:./runtime/model/teacher_data_pipeline.py",
-      "path": "./runtime/model/teacher_data_pipeline.py",
-      "category": "native-runtime",
-      "format": "py",
-      "bytes": 16194,
-      "sha256": "1ac723ea087ee6d80e6f3b5ee63a566686671b3aff567305faa25be36a567edb"
-    },
-    {
-      "id": "file:./runtime/model/teacher_prompts.jsonl",
-      "path": "./runtime/model/teacher_prompts.jsonl",
-      "category": "native-runtime",
-      "format": "jsonl",
-      "bytes": 4171,
-      "sha256": "fd77d95c9bac79706a34ee76b5c37d73c8deb1dd01802f4285d97c482e23ae13"
-    },
-    {
-      "id": "file:./runtime/model/test_cli_path_safety.py",
-      "path": "./runtime/model/test_cli_path_safety.py",
-      "category": "native-runtime",
-      "format": "py",
-      "bytes": 6491,
-      "sha256": "22d48f8b70a503a2cd9b6e4df3622c93c58c29a9539d8772d27a71511c210e1e"
-    },
-    {
-      "id": "file:./runtime/model/test_teacher_data_validation.py",
-      "path": "./runtime/model/test_teacher_data_validation.py",
-      "category": "native-runtime",
-      "format": "py",
-      "bytes": 2338,
-      "sha256": "1a1e83d56003eb2638a34980d00967687623e707e59d06b0101084e1ae93a3f9"
-    },
-    {
-      "id": "file:./runtime/requirements.txt",
-      "path": "./runtime/requirements.txt",
-      "category": "native-runtime",
-      "format": "txt",
-      "bytes": 151,
-      "sha256": "7ae8f63a83dbe1d15f371c02ed4df1964cb2b3531b244eaa76b074af3325639a"
-    },
-    {
       "id": "file:./sw.js",
       "path": "./sw.js",
       "category": "root-or-configuration",
@@ -3065,6 +3049,30 @@
       "sha256": "2fa65b19484aab6ca999298c36cecd196648fab870f930b798e55b52f15cbd6f"
     },
     {
+      "id": "file:./tests/om0/assistant.test.mjs",
+      "path": "./tests/om0/assistant.test.mjs",
+      "category": "tests",
+      "format": "mjs",
+      "bytes": 11855,
+      "sha256": "ce37570e1b52b2be2fffe885cebe998dc641cff082731c7abc529ef970bc5da8"
+    },
+    {
+      "id": "file:./tests/om0/test_cli_path_safety.py",
+      "path": "./tests/om0/test_cli_path_safety.py",
+      "category": "tests",
+      "format": "py",
+      "bytes": 6619,
+      "sha256": "4f8e5e8f97f3c52addd88067976fefaed48c28e9a17c3b5a0acae9ae52c792f1"
+    },
+    {
+      "id": "file:./tests/om0/test_teacher_data_validation.py",
+      "path": "./tests/om0/test_teacher_data_validation.py",
+      "category": "tests",
+      "format": "py",
+      "bytes": 2467,
+      "sha256": "a8ef784b6be8f6f31efcd64f2f91664a8f6358deec1b07bcc425ea5a64d05ac9"
+    },
+    {
       "id": "file:./tests/output-validation.test.mjs",
       "path": "./tests/output-validation.test.mjs",
       "category": "tests",
@@ -3149,8 +3157,8 @@
       "path": "./tools/build_repository_map.py",
       "category": "build-and-validation-tools",
       "format": "py",
-      "bytes": 10146,
-      "sha256": "59d2f5438cdfe4bee6a0295745929f53780efa6359b4474978f17e9558d4329a"
+      "bytes": 10160,
+      "sha256": "4dce7d6dd19b16ea18ffa901425e3af9e69594ca96d83e3f1f97d8133c2bbf8d"
     },
     {
       "id": "file:./tools/enrich_metadata.py",
@@ -3252,33 +3260,33 @@
     },
     {
       "from": "file:./README.md",
-      "to": "file:./docs/AI_ROUTING_ARCHITECTURE.md",
+      "to": "file:./docs/ai-routing-architecture.md",
       "relation": "markdown-link",
-      "specifier": "docs/AI_ROUTING_ARCHITECTURE.md"
+      "specifier": "docs/ai-routing-architecture.md"
     },
     {
       "from": "file:./README.md",
-      "to": "file:./docs/DATA_AUDIT_2026-12-04.md",
+      "to": "file:./docs/data-audit-2026-12-04.md",
       "relation": "markdown-link",
-      "specifier": "docs/DATA_AUDIT_2026-12-04.md"
+      "specifier": "docs/data-audit-2026-12-04.md"
     },
     {
       "from": "file:./README.md",
-      "to": "file:./docs/REPOSITORY_FILE_MAP.json",
+      "to": "file:./docs/repository-file-map.json",
       "relation": "markdown-link",
-      "specifier": "docs/REPOSITORY_FILE_MAP.json"
+      "specifier": "docs/repository-file-map.json"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./experiments/om0/README.md",
+      "relation": "markdown-link",
+      "specifier": "experiments/om0/README.md"
     },
     {
       "from": "file:./README.md",
       "to": "file:./js/runtime/README.md",
       "relation": "markdown-link",
       "specifier": "js/runtime/README.md"
-    },
-    {
-      "from": "file:./README.md",
-      "to": "file:./runtime/README.md",
-      "relation": "markdown-link",
-      "specifier": "runtime/README.md"
     },
     {
       "from": "file:./README.md",
@@ -3305,172 +3313,172 @@
       "specifier": "../assets/nen.jpg"
     },
     {
-      "from": "file:./docs/DATA_AUDIT_2026-12-04.md",
+      "from": "file:./docs/data-audit-2026-12-04.md",
       "to": "file:./data/tu-dien/dien-tich.json",
       "relation": "markdown-code-path",
       "specifier": "data/tu-dien/dien-tich.json"
     },
     {
-      "from": "file:./docs/DATA_AUDIT_2026-12-04.md",
+      "from": "file:./docs/data-audit-2026-12-04.md",
       "to": "file:./tools/auto_fill_content.py",
       "relation": "markdown-code-path",
       "specifier": "tools/auto_fill_content.py"
     },
     {
-      "from": "file:./docs/DATA_AUDIT_2026-12-04.md",
+      "from": "file:./docs/data-audit-2026-12-04.md",
       "to": "file:./tools/enrich_metadata.py",
       "relation": "markdown-code-path",
       "specifier": "tools/enrich_metadata.py"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/agents/agent-semantics.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/agents/agent-semantics.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/input-understanding.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/input-understanding.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/language-adaptation.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/language-adaptation.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/master.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/master.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/memory-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/memory-engine.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/moc-hybrid.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/moc-hybrid.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/moc-master.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/moc-master.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/output-ai.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/output-ai.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/ai/smart-input-parser.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/smart-input-parser.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/network/data-hub.js",
       "relation": "markdown-code-path",
       "specifier": "js/network/data-hub.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/runtime/moc-core.js",
       "relation": "markdown-code-path",
       "specifier": "js/runtime/moc-core.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/runtime/rag-engine.js"
     },
     {
-      "from": "file:./docs/OPERATIONAL_ARCHITECTURE.md",
+      "from": "file:./docs/operational-architecture.md",
       "to": "file:./js/utils.js",
       "relation": "markdown-code-path",
       "specifier": "js/utils.js"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./.github/workflows/normalize-data.yml",
       "relation": "markdown-code-path",
       "specifier": ".github/workflows/normalize-data.yml"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./.github/workflows/validate-runtime.yml",
       "relation": "markdown-code-path",
       "specifier": ".github/workflows/validate-runtime.yml"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
+      "to": "file:./experiments/om0/assistant.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "experiments/om0/assistant.mjs"
+    },
+    {
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./js/ai/html-sanitizer.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/html-sanitizer.js"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./js/ai/input-ai.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/input-ai.js"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./js/ai/master.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/master.js"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
-      "to": "file:./runtime/assistant.mjs",
-      "relation": "markdown-code-path",
-      "specifier": "runtime/assistant.mjs"
-    },
-    {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./tests/data-hub-rag-search.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/data-hub-rag-search.test.mjs"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./tests/input-understanding-semantic-matrix.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/input-understanding-semantic-matrix.test.mjs"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./tests/master-agent-dispatch.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/master-agent-dispatch.test.mjs"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
     },
     {
-      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
-      "to": "file:./docs/DATA_AUDIT_2026-12-04.md",
+      "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
+      "to": "file:./docs/data-audit-2026-12-04.md",
       "relation": "markdown-link",
-      "specifier": "DATA_AUDIT_2026-12-04.md"
+      "specifier": "data-audit-2026-12-04.md"
     },
     {
       "from": "file:./index.html",
@@ -4841,42 +4849,6 @@
       "specifier": "./utils.js"
     },
     {
-      "from": "file:./runtime/README.md",
-      "to": "file:./js/ai/master.js",
-      "relation": "markdown-code-path",
-      "specifier": "js/ai/master.js"
-    },
-    {
-      "from": "file:./runtime/README.md",
-      "to": "file:./js/ai/moc-master.js",
-      "relation": "markdown-code-path",
-      "specifier": "js/ai/moc-master.js"
-    },
-    {
-      "from": "file:./runtime/README.md",
-      "to": "file:./js/runtime/moc-core.js",
-      "relation": "markdown-code-path",
-      "specifier": "js/runtime/moc-core.js"
-    },
-    {
-      "from": "file:./runtime/README.md",
-      "to": "file:./js/runtime/rag-engine.js",
-      "relation": "markdown-code-path",
-      "specifier": "js/runtime/rag-engine.js"
-    },
-    {
-      "from": "file:./runtime/README.md",
-      "to": "file:./js/runtime/README.md",
-      "relation": "markdown-link",
-      "specifier": "../js/runtime/README.md"
-    },
-    {
-      "from": "file:./runtime/assistant.test.mjs",
-      "to": "file:./runtime/assistant.mjs",
-      "relation": "module-import",
-      "specifier": "./assistant.mjs"
-    },
-    {
       "from": "file:./tests/accordion-request-race.test.mjs",
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
@@ -5301,6 +5273,12 @@
       "to": "file:./js/offline.js",
       "relation": "module-import",
       "specifier": "../js/offline.js"
+    },
+    {
+      "from": "file:./tests/om0/assistant.test.mjs",
+      "to": "file:./experiments/om0/assistant.mjs",
+      "relation": "module-import",
+      "specifier": "../../experiments/om0/assistant.mjs"
     },
     {
       "from": "file:./tests/output-validation.test.mjs",
