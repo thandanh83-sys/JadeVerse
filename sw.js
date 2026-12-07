@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.5.6';
+const CACHE_VERSION = 'v1.5.7';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
@@ -460,25 +460,38 @@ self.addEventListener('fetch', (event) => {
             (async () => {
                 try {
                     const preloadResponse = await event.preloadResponse;
-                    if (preloadResponse) {
-                        if (preloadResponse.ok && preloadResponse.type === 'basic') {
-                            const cache = await caches.open(HTML_CACHE);
-                            cache.put(request, preloadResponse.clone()).catch(() => {});
-                        }
+                    if (preloadResponse?.ok && preloadResponse.type === 'basic') {
+                        const cache = await caches.open(HTML_CACHE);
+                        cache.put(request, preloadResponse.clone()).catch(() => {});
                         return preloadResponse;
                     }
 
                     const networkResponse = await fetchWithTimeout(request, NETWORK_TIMEOUT);
-                    if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+                    if (networkResponse?.ok && networkResponse.type === 'basic') {
                         const cache = await caches.open(HTML_CACHE);
                         cache.put(request, networkResponse.clone()).catch(() => {});
+                        return networkResponse;
                     }
-                    return networkResponse;
+                    throw new Error('Navigation response is unavailable.');
+
                 } catch (error) {
-                    const cache = await caches.open(HTML_CACHE);
-                    const cached = await cache.match(request);
-                    if (cached) return cached;
-                    // Nếu không có mạng và không có cache → Hiện trang Offline
+                    const htmlCache = await caches.open(HTML_CACHE);
+                    const cachedHtml = await htmlCache.match(request);
+                    if (cachedHtml) return cachedHtml;
+
+                    // First navigation may have populated STATIC_CACHE rather than HTML_CACHE.
+                    // Fall back to the precached application shell before showing the offline page.
+                    const staticCache = await caches.open(STATIC_CACHE);
+                    const shellUrls = [
+                        request.url,
+                        new URL('./', APP_BASE_URL).href,
+                        new URL('./index.html', APP_BASE_URL).href
+                    ];
+                    for (const shellUrl of [...new Set(shellUrls)]) {
+                        const cachedShell = await staticCache.match(shellUrl);
+                        if (cachedShell) return cachedShell;
+                    }
+
                     return new Response(OFFLINE_HTML, {
                         status: 503,
                         headers: { 'Content-Type': 'text/html; charset=utf-8' }
