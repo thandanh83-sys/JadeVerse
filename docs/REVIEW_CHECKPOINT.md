@@ -3323,3 +3323,28 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Browser E2E vẫn chưa được nghiệm thu; lần chạy trước 47795698727 thất bại ở bước offline reload khi không tìm thấy #view-home. Cần tiếp tục chẩn đoán và chạy lại trên commit mới.
 - Đợt 1 vẫn đang thực hiện; chưa xác nhận hoàn tất toàn bộ mã nguồn, dữ liệu, tài nguyên và trải nghiệm trình duyệt.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
+
+
+## Đợt 1 — Batch 29: chẩn đoán và chạy lại Browser E2E trên production (2026-12-07)
+
+### Thay đổi bài kiểm thử
+- Giữ nguyên tiêu chí yêu cầu app shell hiển thị sau offline reload.
+- Bổ sung diagnostics khi offline reload không khôi phục được app shell: URL, sự hiện diện và display của #view-home, nội dung body, controller script URL và danh sách cache. Không hạ tiêu chí kiểm thử xuống chỉ còn DOM attached.
+- Không thay đổi Service Worker hoặc mã production trong batch này; lần lỗi trước không tái hiện ở lượt chạy mới, vì vậy chưa kết luận được nguyên nhân gốc của timeout cũ.
+
+### Browser E2E trên commit 486e2f28344b095fb643b8280b7dfb3897c971dd
+- Browser E2E run 47798605552: success.
+- Browser smoke output: status passed; Mộc validation ok; 11 capabilities; 11 agents tương thích; 94 works, 82 authors, 218 indexed records.
+- UI catalogue: 5 cards trên trang đầu.
+- Memory flow: nguồn local-data; follow-up được trả lời; lịch sử 2 lượt.
+- RAG flow: source moc-native-grounded; các giai đoạn retrieval, reasoning, validation đều được ghi nhận.
+- Service Worker cache version được kiểm tra: v1.5.7; offline reload và nạp Mộc từ cache thành công.
+- Native Runtime run 47798605536: success.
+- Validate Data run 47798605503: success.
+- Deploy to GitHub Pages run 47798605498: success.
+
+### Trạng thái sau Batch 29
+- Đường đi Browser E2E chính từ khởi động, danh mục, tìm kiếm, phân tích, Bói Thơ, Memory nhiều lượt, RAG và offline đã có một lượt Chromium thành công trên commit hiện hành.
+- Chưa xem đây là kiểm thử chéo nhiều trình duyệt/thiết bị; responsive viewport, malformed data, cancellation trong trình duyệt và cache-update lifecycle vẫn cần kiểm tra bổ sung.
+- Đợt 1 vẫn đang thực hiện; semantic/provenance audit dữ liệu, kiểm tra tài sản nhị phân và các file chưa có bằng chứng review vẫn còn.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
