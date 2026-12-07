@@ -1044,6 +1044,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btnOfflineStart = document.getElementById('offline-btn-start');
     const btnOfflineCancel = document.getElementById('offline-btn-cancel');
     const btnOfflineClear = document.getElementById('offline-btn-clear');
+    const btnMemoryClear = document.getElementById('memory-btn-clear');
     const progressSection = document.getElementById('offline-progress-section');
     const progressBar = document.getElementById('offline-progress-bar');
     const progressText = document.getElementById('offline-progress-text');
@@ -1125,6 +1126,22 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (progressText) progressText.textContent = 'Sẵn sàng tải dữ liệu.';
                 if (progressTrack) progressTrack.setAttribute('aria-valuenow', '0');
             }
+        });
+    }
+
+    if (btnMemoryClear) {
+        btnMemoryClear.addEventListener('click', async () => {
+            const isConfirmed = await showConfirm(
+                "Xóa lịch sử hội thoại, bài học và khoảng trống tri thức đã lưu trên thiết bị này?",
+                "Xóa trí nhớ hội thoại"
+            );
+            if (!isConfirmed) return;
+            const cleared = MocAI.clearConversationMemory();
+            if (!cleared) {
+                await showAlert("Không thể xóa trí nhớ hội thoại trong bộ nhớ trình duyệt.", "Lỗi");
+                return;
+            }
+            await showAlert("Đã xóa trí nhớ hội thoại trên thiết bị này.", "Thành công", 2000);
         });
     }
 
