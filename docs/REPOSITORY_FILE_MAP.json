@@ -12,8 +12,8 @@
   "summary": {
     "fileCount": 383,
     "directoryCount": 26,
-    "referenceEdgeCount": 359,
-    "unresolvedStaticReferenceCount": 2,
+    "referenceEdgeCount": 363,
+    "unresolvedStaticReferenceCount": 0,
     "filesByCategory": {
       "application-code": 69,
       "assets": 12,
@@ -236,8 +236,8 @@
       "path": "./README.md",
       "category": "root-or-configuration",
       "format": "md",
-      "bytes": 19085,
-      "sha256": "fa7bce476cd7d0875bda97b1ad79a66e492bd612c862b08aa9362ef5042d2fca"
+      "bytes": 11767,
+      "sha256": "868d0648511c5bff4d5b635aa8fd306f324cf60a79beb24eaa385aee3f68995a"
     },
     {
       "id": "file:./VERSION",
@@ -2173,8 +2173,8 @@
       "path": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
       "category": "documentation",
       "format": "md",
-      "bytes": 23621,
-      "sha256": "e7b3e2faeee9f3c225c2019a7228fa40c12ee2294e011b4dd3052fd2d226f7ce"
+      "bytes": 23825,
+      "sha256": "3783c09975a8730a99b0211939347606e9ad23330c78d2a993f4677fbaf654cb"
     },
     {
       "id": "file:./index.html",
@@ -3414,6 +3414,12 @@
     },
     {
       "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "markdown-code-path",
+      "specifier": ".github/workflows/validate-runtime.yml"
+    },
+    {
+      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
       "to": "file:./js/ai/html-sanitizer.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/html-sanitizer.js"
@@ -3435,6 +3441,24 @@
       "to": "file:./runtime/assistant.mjs",
       "relation": "markdown-code-path",
       "specifier": "runtime/assistant.mjs"
+    },
+    {
+      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "to": "file:./tests/data-hub-rag-search.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/data-hub-rag-search.test.mjs"
+    },
+    {
+      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "to": "file:./tests/input-understanding-semantic-matrix.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/input-understanding-semantic-matrix.test.mjs"
+    },
+    {
+      "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
+      "to": "file:./tests/master-agent-dispatch.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/master-agent-dispatch.test.mjs"
     },
     {
       "from": "file:./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
@@ -5357,18 +5381,5 @@
       "specifier": "../js/ai/skills-engine.js"
     }
   ],
-  "unresolvedReferences": [
-    {
-      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
-      "specifier": "tests/author-work-routing.test.mjs",
-      "resolvedPath": "./tests/author-work-routing.test.mjs",
-      "relation": "markdown-code-path"
-    },
-    {
-      "source": "./docs/VAN_HIEN_REMEDIATION_AUDIT_2026-12-04.md",
-      "specifier": "tests/system-question-matrix.test.mjs",
-      "resolvedPath": "./tests/system-question-matrix.test.mjs",
-      "relation": "markdown-code-path"
-    }
-  ]
+  "unresolvedReferences": []
 }
