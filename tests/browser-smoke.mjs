@@ -95,9 +95,10 @@ try {
             import('/js/ai.js'),
             import('/js/runtime/rag-engine.js')
         ]);
-        const question = 'Những thông tin nào có trong hồ sơ Truyện Kiều?';
+        const question = 'Nguồn nào xác nhận thông tin về Truyện Kiều?';
         const parsed = MocAI.parseIntent(question);
-        const eligible = RagEngine.isQuestion(question, parsed);
+        const eligible = parsed?.understanding?.intent === 'SOURCE_VERIFICATION'
+            || RagEngine.isQuestion(question, parsed);
         const stages = [];
         const result = eligible
             ? await MocAI.dispatch(question, { onProgress: state => stages.push(state?.stage || '') })
