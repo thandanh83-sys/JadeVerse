@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NativeMocCore, LanguageEngine, EvidenceEngine, MOC_CORE_VERSION } from '../js/runtime/moc-core.js';
+import { OutputAI } from '../js/ai/output-ai.js';
 
 const sample = (id,title,fields={}) => ({
     id,title,type:'tinh-hoa',data:{title,desc:'Mô tả có căn cứ trong hồ sơ.',...fields}
@@ -41,4 +42,17 @@ test('Mộc carries prior entity context into its internal interpretation withou
     assert.equal(result.internalContext.hasConversationContext,true);
     assert.deepEqual(result.evidenceIds,['work-a']);
     assert.equal(result.engine,MOC_CORE_VERSION);
+});
+
+test('Native Mộc exposes retrieved source text for output quote verification', () => {
+    const sourceText = 'Dòng sông lặng lẽ trôi qua miền ký ức.';
+    const result = new NativeMocCore().answer('Truyện A', [
+        sample('work-a', 'Truyện A', { content: sourceText })
+    ]);
+    assert.equal(result.source, 'moc-native-grounded');
+    assert.equal(result.evidenceText, sourceText);
+    const supported = OutputAI.validateAnswerForDisplay('Ta tự hỏi: “Dòng sông lặng lẽ trôi qua miền ký ức.”', result.evidenceText);
+    const unsupported = OutputAI.validateAnswerForDisplay('Ta tự hỏi: “Một câu không có trong văn bản.”', result.evidenceText);
+    assert.equal(supported.valid, true);
+    assert.equal(unsupported.valid, false);
 });

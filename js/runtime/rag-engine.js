@@ -31,13 +31,10 @@ export class RagEngine {
     }
 
     async retrieve(question) {
-        let found = [];
-        try {
-            const response = await DataHub.search(question);
-            found = Array.isArray(response) ? response : [];
-        } catch (error) {
-            console.warn('[RAG] Không truy xuất được DataHub:', error);
-        }
+        // A failed retrieval is not equivalent to a successful search with
+        // zero matches. Let ask() classify infrastructure failures separately.
+        const response = await DataHub.search(question);
+        const found = Array.isArray(response) ? response : [];
 
         const candidates = found.filter(record =>
             record && typeof record === 'object' && !Array.isArray(record)
@@ -58,7 +55,8 @@ export class RagEngine {
                 }
             }
             const data = { ...base, ...detail };
-            const content = detail.content || record.content || data.content || data.desc || data.description || data.bio || '';
+            // Prefer the full detail/metadata text over the short search excerpt.
+            const content = detail.content || data.content || record.content || data.desc || data.description || data.bio || '';
             return {
                 ...record,
                 title: record.title || data.title || data.name || '',
