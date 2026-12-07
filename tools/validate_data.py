@@ -118,8 +118,7 @@ def catalog(label, index_path, detail_dir, required):
         # Older detail prose may intentionally omit catalogue facets, so absence is
         # not treated as a data error and this validator never rewrites data files.
         optional_metadata = (
-            "aliases", "recordType", "loai_hinh", "the_loai", "era", "script",
-            "tags", "cam_xuc", "style", "authorshipStatus", "attributionNote",
+            "aliases", "recordType", "authorshipStatus", "attributionNote",
             "verificationStatus", "verificationNote"
         )
         for field in optional_metadata:
