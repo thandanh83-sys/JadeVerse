@@ -124,17 +124,29 @@ export const EvidenceEngine = {
             seen.add(record.id);
             return true;
         });
-        const tokens = Array.isArray(understanding?.tokens) ? understanding.tokens : [];
-        const compounds = Array.isArray(understanding?.compounds) ? understanding.compounds : [];
+        const stopwords = new Set([
+            'cua', 'va', 'la', 'gi', 'co', 'trong', 'cho', 'nhung', 'cac',
+            'mot', 'duoc', 'voi', 'da', 'de', 'khi', 'ra', 've', 'tu',
+            'nhu', 'nguoi', 'tai', 'thi', 'ma', 'nay', 'do', 'se', 'dang',
+            'tac', 'gia', 'pham', 'nha', 'tho', 'van', 'hoc'
+        ]);
+        const tokens = (Array.isArray(understanding?.tokens) ? understanding.tokens : [])
+            .filter(token => typeof token === 'string' && token.length > 1 && !stopwords.has(token));
+        const compounds = (Array.isArray(understanding?.compounds) ? understanding.compounds : [])
+            .filter(compound => typeof compound === 'string' && compound.trim());
         return uniqueRecords.map((record, index) => {
             const searchable = normalizeRouteText([
                 record.title, record.author, record.summary, record.content,
                 record.era, record.nationality, ...record.genres, ...record.tags
             ].join(' '));
+            const searchableTokens = new Set(searchable.split(/\\s+/).filter(Boolean));
+            const paddedSearchable = ' ' + searchable + ' ';
             const title = normalizeRouteText(record.title);
             const author = normalizeRouteText(record.author || '');
-            const tokenOverlap = tokens.filter(token => searchable.includes(token)).length;
-            const compoundOverlap = compounds.filter(compound => searchable.includes(compound)).length * 15;
+            const tokenOverlap = tokens.filter(token => searchableTokens.has(token)).length;
+            const compoundOverlap = compounds.filter(compound =>
+                paddedSearchable.includes(' ' + compound + ' ')
+            ).length * 15;
             const exactTitle = Boolean(understanding?.normalized && title.includes(understanding.normalized));
             const exactAuthor = Boolean(author && understanding?.normalized && understanding.normalized.includes(author));
             let relevance = tokenOverlap + compoundOverlap;

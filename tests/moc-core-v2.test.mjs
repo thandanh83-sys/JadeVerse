@@ -56,3 +56,12 @@ test('Native Mộc exposes retrieved source text for output quote verification',
     assert.equal(supported.valid, true);
     assert.equal(unsupported.valid, false);
 });
+
+
+test('Evidence selection matches whole normalized tokens, not substrings inside other words', () => {
+    const result = EvidenceEngine.select([
+        sample('khoa', 'Khoa học'),
+        sample('hoa', 'Hoa sen')
+    ], LanguageEngine.understand('hoa'));
+    assert.deepEqual(result.map(item => item.id), ['hoa']);
+});
