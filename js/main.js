@@ -41,7 +41,7 @@ MocAI.registerSystemModule('data-hub', DataHub, {
     layer: 'knowledge',
     dependencies: ['core-state'],
     phases: ['data-ready'],
-    healthCheck: () => typeof DataHub.getMetadata === 'function' && typeof DataHub.getDetail === 'function'
+    healthCheck: (_context, dataHub) => typeof dataHub?.getMetadata === 'function' && typeof dataHub?.getDetail === 'function'
 });
 MocAI.registerSystemModule('capabilities', MocAI, {
     path: 'js/ai/capabilities/index.js',
