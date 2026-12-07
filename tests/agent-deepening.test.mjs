@@ -486,4 +486,16 @@ test('general record verification cannot be misreported as verified authorship',
         verificationStatus: 'needs-source'
     });
     assert.match(verifiedAttribution, /sáng tác theo hồ sơ đã xác minh/);
+
+    const disputedAttribution = buildWorkAttributionNote({
+        title: 'Nam Quốc Sơn Hà',
+        author: 'Khuyết danh',
+        traditionalAttribution: 'Truyền thống gắn bài thơ với Lý Thường Kiệt; chưa phải kết luận xác nhận.',
+        attributionNote: 'Nên ghi tác giả là Khuyết danh và trình bày Lý Thường Kiệt dưới dạng truyền thống quy thuộc.',
+        authorshipStatus: 'disputed'
+    });
+    assert.match(disputedAttribution, /quy thuộc tác giả còn tranh luận/);
+    assert.match(disputedAttribution, /Khuyết danh/);
+    assert.match(disputedAttribution, /Lý Thường Kiệt/);
+    assert.doesNotMatch(disputedAttribution, /gắn với "Khuyết danh" theo truyền thống/);
 });
