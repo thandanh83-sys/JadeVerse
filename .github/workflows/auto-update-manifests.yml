@@ -20,6 +20,7 @@ on:
       - 'data/manifests/node-*.json'
       - 'tools/update_manifests.py'
       - 'tools/build_data_map.py'
+      - '.github/workflows/auto-update-manifests.yml'
       - 'sw.js'
   workflow_dispatch:
     inputs:

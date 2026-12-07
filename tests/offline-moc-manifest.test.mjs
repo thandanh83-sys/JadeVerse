@@ -50,6 +50,11 @@ test('manifest workflow builds the system map after finalizing data-version path
     assert.ok(secondManifestPass > mapBuild, 'data-version must refresh the system-map blob token');
     assert.ok(mapCheck > secondManifestPass, 'system map must remain stable after the hash refresh');
     assert.match(workflow, /missing_revision_edges/, 'workflow must verify graph edges for every tracked file');
+    assert.match(
+        workflow,
+        /\.github\/workflows\/auto-update-manifests\.yml/,
+        'changes to the manifest workflow itself must execute its validation path'
+    );
 });
 
 test('GitHub Pages deploys again after the automatic manifest workflow updates main', () => {
