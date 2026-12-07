@@ -34,7 +34,7 @@
  *
  * LỊCH SỬ PHIÊN BẢN:
  * - v3.6.0: (tiền thân) Tích hợp PraiserAgent + CriticAgent.
- * - v4.0.0: Đổi sang KhucTanThuongAgent + GoiMoAgent.
+ * - v4.0.0: Đổi sang KhucTanThuongCapability + GoiMoCapability.
  *           Bỏ hoàn toàn ngôn ngữ "critic/phê bình".
  *           Thêm `goiMoCommentary` (alias mới cho `criticCommentary`).
  *
@@ -44,8 +44,8 @@
 import { APP_DATA } from '../../config.js';
 import { escapeHTML } from '../../utils.js';
 import { FORTUNE_LEVELS, FORTUNE_MAP } from '../core.js';
-import { KhucTanThuongAgent } from './khuc-tan-thuong.js';
-import { GoiMoAgent }         from './goi-mo.js';
+import { KhucTanThuongCapability } from './khuc-tan-thuong.js';
+import { GoiMoCapability }         from './goi-mo.js';
 
 // ==========================================================
 // PHẦN 1: TÍNH TOÁN VẬN KHÍ (Ngẫu nhiên có trọng số)
@@ -95,8 +95,8 @@ export function getFortuneInfo(fortuneKey) {
  * Tổng hợp 3 góc nhìn thành một kết quả Fortune hoàn chỉnh.
  *
  * 3 góc nhìn:
- * 1. Tán thưởng (Khúc Tán Thưởng) — từ KhucTanThuongAgent
- * 2. Gợi mở (Lời Gợi Mở) — từ GoiMoAgent
+ * 1. Tán thưởng (Khúc Tán Thưởng) — từ KhucTanThuongCapability
+ * 2. Gợi mở (Lời Gợi Mở) — từ GoiMoCapability
  * 3. Chiêm nghiệm (Fortune Reflection) — từ fortune_texts (thiền vị)
  *
  * @param {Object} work - Object tác phẩm (từ DataHub)
@@ -121,23 +121,23 @@ export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', ana
     // -----------------------------------------------------------------
     // BƯỚC 2: Lấy lời bình từ 2 agents mới (thay vì 2 agents cũ)
     // -----------------------------------------------------------------
-    // - KhucTanThuongAgent.getQuickComment: khen ngắn, có căn cứ
-    // - GoiMoAgent.getQuickComment: gợi mở ngắn, không phán xét
+    // - KhucTanThuongCapability.getQuickComment: khen ngắn, có căn cứ
+    // - GoiMoCapability.getQuickComment: gợi mở ngắn, không phán xét
     // -----------------------------------------------------------------
     let praiseCommentary = '';
     let goiMoCommentary = '';
 
     try {
-        praiseCommentary = KhucTanThuongAgent.getQuickComment(work);
+        praiseCommentary = KhucTanThuongCapability.getQuickComment(work);
     } catch (err) {
-        console.warn('[FORTUNE] KhucTanThuongAgent lỗi:', err);
+        console.warn('[FORTUNE] KhucTanThuongCapability lỗi:', err);
         praiseCommentary = 'Áng văn này có một nét đẹp riêng, cần thêm thời gian để cảm nhận.';
     }
 
     try {
-        goiMoCommentary = GoiMoAgent.getQuickComment(work);
+        goiMoCommentary = GoiMoCapability.getQuickComment(work);
     } catch (err) {
-        console.warn('[FORTUNE] GoiMoAgent lỗi:', err);
+        console.warn('[FORTUNE] GoiMoCapability lỗi:', err);
         goiMoCommentary = 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.';
     }
 
@@ -212,10 +212,10 @@ export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', ana
         // ---- Chiêm nghiệm (thiền vị) ----
         fortuneReflection: escapeHTML(randomCommentary),
 
-        // ---- Tán thưởng (từ KhucTanThuongAgent) ----
+        // ---- Tán thưởng (từ KhucTanThuongCapability) ----
         praiseCommentary,
 
-        // ---- Gợi mở (từ GoiMoAgent) ----
+        // ---- Gợi mở (từ GoiMoCapability) ----
         // LƯU Ý: Giữ cả 2 field name để tương thích ngược:
         // - 'criticCommentary': tên cũ (main.js cũ có thể đọc)
         // - 'goiMoCommentary':  tên mới (khuyến nghị dùng)
