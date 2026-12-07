@@ -78,3 +78,24 @@ Static scan không chứng minh được các đường dẫn được tạo ho�
 - Data: giữ tên và ID đã được hệ thống dữ liệu sử dụng; không đổi tên hàng loạt.
 - PWA special files: giữ `index.html`, `manifest.json`, `sw.js` và `.nojekyll` ở root.
 - Website runtime: `js/runtime/`; OM-0 research prototype: `experiments/om0/`; kiểm thử tập trung: `tests/`.
+
+
+## Dấu chân Mộc trên toàn repository
+
+Bản đồ repository còn gắn `mocFootprint` cho **mọi file và thư mục được Git theo dõi**. Mỗi dấu chân khai báo:
+- `owner`: chủ thể hệ thống sở hữu trách nhiệm tích hợp (hiện là `moc`).
+- `role`: vai trò của file trong Ngọc Thanh (trí tuệ trung tâm, năng lực, engine, dữ liệu, giao diện, điều hướng, kiểm thử, tài liệu...).
+- `relation`: cách file kết nối với Mộc.
+- `runtime`: trạng thái tham gia (active, data, presentation, automation, development, documentation, experimental...).
+
+Dấu chân là metadata kiến trúc và hợp đồng sở hữu, **không có nghĩa mọi file phải import hoặc thực thi Mộc**. Ảnh, font, CSS, HTML, JSON dữ liệu, workflow và tài liệu thuộc hệ thống theo những vai trò khác nhau. Không thêm import Mộc vào file tĩnh chỉ để tạo liên kết giả.
+
+Quy ước trung tâm:
+- `js/ai/moc-master.js`: một bộ điều phối duy nhất.
+- `js/ai/capabilities/index.js`: registry canonical của năng lực.
+- `js/ai/agents/`: bề mặt tương thích cũ, không phải các actor độc lập.
+- `js/search.js`: thuật toán xếp hạng tìm kiếm duy nhất.
+- `js/network/data-hub.js`: cung cấp metadata, nội dung và quan hệ; không tạo thuật toán xếp hạng thứ hai.
+- `js/router.js`: adapter thực thi điều hướng được tiêm vào Mộc từ bootstrap, không import ngược Mộc.
+- `experiments/om0/`: nghiên cứu mô hình tách biệt; không được coi là model runtime production.
+

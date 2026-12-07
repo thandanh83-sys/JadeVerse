@@ -4,7 +4,7 @@ Mộc được triển khai bằng các module JavaScript nội bộ, không dù
 
 ## Request flow
 
-ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → MocCapabilityRegistry / Native RAG (khi phù hợp) → OutputAI
+main.js / ask-dao.js → MocAI → SmartInputParser / InputUnderstanding → MocCapabilityRegistry / Search / DataHub / Native RAG → OutputAI và Router adapter
 
 - MocAI giữ quyền điều phối request duy nhất; MasterAI và AIDispatcher là bí danh tương thích của cùng object.
 - Mộc sở hữu và điều phối 11 năng lực chuyên môn đã đăng ký trong MocCapabilityRegistry; không có Agent độc lập.
@@ -36,3 +36,15 @@ ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / 
 NativeMocCore.answer(question, records) trả về answer, detail, source, meta, evidenceIds và engine.
 
 RagEngine.ask(question, callbacks) giữ giao diện bất đồng bộ cho Mộc. Callback onToken, nếu được truyền, nhận toàn bộ câu trả lời sau khi tổng hợp thay vì luồng token từ mô hình.
+
+
+## Mộc là cổng của website
+
+- `main.js` kết nối Router bằng adapter `MocAI.connectWorkspace()`; Mộc không import Router ngược nên không tạo vòng phụ thuộc.
+- Điều hướng view và điều hướng bản ghi được gọi qua `MocAI.switchView()` và `MocAI.navigateToRecord()`.
+- Tải nội dung chi tiết, chuẩn bị chỉ mục tìm kiếm và truy vấn catalog có cổng Mộc tương ứng.
+- VDSearchEngine là bộ xếp hạng duy nhất. DataHub chỉ hydrate kết quả từ index, không chạy thuật toán search thứ hai.
+
+## Model adapter riêng cho Ngọc Thanh
+
+`MocAI.attachLocalModelRuntime()` là cổng gắn một runtime local có `kind: "local"`, `product: "ngoc-thanh"`, `modelId` và `infer()`. Mộc duy nhất có quyền gọi adapter. Mặc định không có adapter, vì vậy hệ thống không giả định model đã được cài đặt. OM-0 vẫn là prototype độc lập, không phải runtime website.

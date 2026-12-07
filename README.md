@@ -150,3 +150,6 @@ Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền kh
 - **Service Worker:** cache version được tăng khi có thay đổi cần cài lại worker, tránh giữ module cũ trong cache.
 
 Các kiểm thử tích hợp hiện hành được quản lý trong thư mục `tests/`; tên file và đường dẫn chính xác được đồng bộ tự động trong [bản đồ toàn repo](docs/repository-file-map.json).
+
+
+Mộc là lớp trí tuệ xuyên suốt Ngọc Thanh: mọi file trong repository được đánh dấu vai trò và quan hệ với Mộc tại [repository-file-map.json](docs/repository-file-map.json). Dấu chân này là metadata kiến trúc, không có nghĩa mọi file tĩnh phải import Mộc. Search có một nguồn xếp hạng; DataHub cung cấp bằng chứng; Router là adapter được Mộc điều phối; `main.js` chỉ bootstrap và kết nối hệ thống.

@@ -56,3 +56,25 @@ Kiểm thử JavaScript dùng node:test và node:assert có sẵn trong Node.js 
 - `poetics.extractSymbols()` và `knowledge.findRelated()` chỉ được gọi như năng lực bổ trợ khi cần thêm thông tin khác biệt, không thay thế hay chạy lại phân tích.
 - `js/ai/agents/` và các tên `*Agent`/AgentRegistry còn lại chỉ được giữ như tương thích nguồn/API cũ trong quá trình chuyển đổi; không được mô hình hóa thành các actor có bộ nhớ, quyền điều phối hoặc mô hình riêng.
 - `MemoryEngine`, `InputUnderstanding`, `SmartInputParser`, `OutputAI`, `RagEngine`, `NativeMocCore` là các engine/hạ tầng phục vụ năng lực và luồng của Mộc, không phải một AI/Agent thứ hai.
+
+
+## Mộc là lớp trí tuệ xuyên suốt Ngọc Thanh
+
+Mộc không chỉ là một module hỏi đáp. Mộc là chủ thể điều phối duy nhất cho các tương tác của website và là nơi các năng lực được hợp nhất. Các mô-đun nền tảng không tự trở thành một Mộc thứ hai:
+- Search cung cấp một thuật toán xếp hạng thống nhất; DataHub hydrate metadata, detail và relationship.
+- Router được nối vào Mộc bằng adapter do `main.js` tiêm vào `MocAI.connectWorkspace()`. Mộc quyết định điều hướng; Router thực thi DOM/view transition.
+- `main.js` chỉ bootstrap ứng dụng và nối adapter. Phân tích, truy xuất hồ sơ, xây chỉ mục tìm kiếm và điều hướng đều đi qua API của Mộc.
+- Mọi file được đánh dấu bằng `mocFootprint` trong `docs/repository-file-map.json`; dấu chân xác định owner/role/relation/runtime, không ép tài nguyên tĩnh phải import Mộc.
+
+### Cổng mô hình riêng cho Ngọc Thanh
+
+Mộc có hợp đồng `attachLocalModelRuntime()` / `invokeLocalModel()` để quản lý một runtime mô hình cục bộ dành riêng cho sản phẩm Ngọc Thanh. Adapter phải khai báo `kind: local`, `product: ngoc-thanh`, `modelId` và hàm `infer`. Mộc là nơi duy nhất gọi adapter này; kết quả vẫn phải đi qua các lớp căn cứ và kiểm chứng của Mộc. Không chấp nhận hosted inference endpoint trong hợp đồng này.
+
+**Trạng thái hiện tại:** chỉ có cổng tích hợp và hợp đồng adapter; chưa kết nối mô hình local đã được huấn luyện/đánh giá. OM-0 vẫn là prototype nghiên cứu riêng, không phải model đang chạy trên GitHub Pages. Không được tuyên bố website đã có LLM hoạt động khi chưa có adapter và checkpoint thực tế.
+
+### Chống thực thi năng lực trùng
+
+- Mộc giữ một registry năng lực chuẩn và một bộ tìm kiếm xếp hạng.
+- DataHub chỉ lấy hồ sơ theo ID do Search trả về; không chấm xếp hạng lần hai.
+- Pipeline phân tích tổng hợp gọi một lần `analysis.analyze()`; không gọi lại Khúc Tán Thưởng/Lời Gợi Mở ở cùng pipeline.
+- Router, Search, DataHub và UI không tạo bộ điều phối độc lập bên cạnh Mộc.
