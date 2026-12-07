@@ -3,7 +3,7 @@
 Updated: 2026-12-07
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
-Source-code checkpoint before this document update: `7082841d46e29b7cd1b3713272a91a10143d3f10`
+Source-code checkpoint before this document update: `f903f843852489603d92ceceb52d4816699a1cf0`
 
 ## Scope and method
 
@@ -3134,4 +3134,37 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
 - 13 path còn thiếu dấu vết review đã được xử lý; điều này không đồng nghĩa toàn bộ 87 file JS/MJS đã được đọc line-by-line trong một lượt duy nhất.
 - Còn lại: rà soát sâu các module JS/MJS theo từng file và các luồng chưa có test thực tế; semantic/provenance audit dữ liệu; kiểm tra nội dung và hiển thị tài sản nhị phân; đối chiếu capability/system-module khác biệt giữa source và trial.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 22: quyền xóa trí nhớ hội thoại cục bộ (2026-12-07)
+
+### Phát hiện
+- `MemoryEngine` lưu lịch sử hội thoại, bài học và khoảng trống tri thức trong `localStorage`, có giới hạn số lượng/kích thước nhưng trước batch này chưa có API xóa rõ ràng hoặc nút xóa trong Cài đặt.
+- Điều này khiến người dùng không có đường xóa riêng phần trí nhớ hội thoại mà không xóa toàn bộ dữ liệu offline hoặc dữ liệu trang khác.
+
+### Sửa chữa
+- Thêm `MemoryEngine.clear()`, chỉ xóa key `vandao_memory_v2`; không xóa bản nháp, dữ liệu offline hoặc storage khác.
+- Thêm `MocAI.clearConversationMemory()` làm API duy nhất để giao diện yêu cầu xóa.
+- Thêm nút `Xóa Trí Nhớ Hội Thoại` trong Cài đặt; yêu cầu xác nhận trước khi xóa và hiển thị kết quả.
+- Cập nhật comment kiến trúc: Mộc lưu lượt hội thoại trước khi render.
+- Thêm test xóa history/lessons/gaps và test hợp đồng xác nhận main UI gọi qua Mộc.
+- Files changed: `js/ai/memory-engine.js`, `js/ai/moc-master.js`, `js/main.js`, `index.html`, `tests/memory-dialogue-literary.test.mjs`, `tests/master-agent-dispatch.test.mjs`.
+- Commits:
+  - `a5704f4998544924dc24fa6285521ea5df060abd`
+  - `9a0c34a775ca6bacc1e277007c04443e3b063f52`
+  - `9ae2db83b1e22ad68944695d54e2fea9609ee9f5`
+  - `21a71d17b32250cff94ece8c28bc426675ad73ac`
+  - `80fd01e8e371c275fde4b4e18acea50f220fb7c7`
+  - `f903f843852489603d92ceceb52d4816699a1cf0`
+
+### Validation trên code commit f903f84
+- Native Runtime run `47783425645`: **success**; JavaScript syntax/import, toàn bộ regression suite, Python compile, native path-safety, CLI và capability catalog đều success.
+- Validate Data run `47783440765`: **success**.
+- Deploy to GitHub Pages run `47783440650`: **success**.
+- Pages build/deployment run `47783424273`: in progress tại thời điểm ghi nhận.
+
+### Trạng thái Đợt 1 sau Batch 22
+- Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
+- Đã bổ sung quyền xóa riêng trí nhớ cục bộ; chưa có kiểm thử trình duyệt thực tế để xác nhận thao tác trên thiết bị thật.
+- Còn lại: rà soát sâu các JS/MJS theo từng file; kiểm toán ngữ nghĩa/provenance dữ liệu; kiểm tra tài sản nhị phân; kiểm thử tích hợp trình duyệt và các luồng offline theo kế hoạch Đợt 2.
 - Đợt 2 và Đợt 3: chưa bắt đầu.

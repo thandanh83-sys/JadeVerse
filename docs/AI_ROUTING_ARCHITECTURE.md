@@ -41,3 +41,6 @@ Mộc lưu turn và phân giải follow-up bằng MemoryEngine cùng EntityExtra
 ## Kiểm thử và phiên bản
 
 Kiểm thử JavaScript dùng node:test và node:assert có sẵn trong Node.js 22. Service Worker cache version phải được tăng khi thay đổi tài nguyên runtime được cache.
+
+
+- Local conversation memory is bounded and can be cleared explicitly from Settings through `MocAI.clearConversationMemory()`; the action removes only the conversation-memory key.
