@@ -2633,8 +2633,8 @@
       "path": "./js/ai/moc-master.js",
       "category": "application-code",
       "format": "js",
-      "bytes": 46089,
-      "sha256": "531d478b61767fdb9d370e9f48587e683a5806b15ea635061a6c1584cc3534b6"
+      "bytes": 46664,
+      "sha256": "c2ac54ebdd9db25e4d39e764ca97b0cdb83442ddf2b51750ce5146e8dabfa338"
     },
     {
       "id": "file:./js/ai/moc-style.js",
