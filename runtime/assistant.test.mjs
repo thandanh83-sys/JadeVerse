@@ -111,3 +111,19 @@ test('native worker startup has a bounded timeout and terminates a hung child', 
     );
     assert.equal(child.killed, true);
 });
+
+test('local assistant continues when persistent memory read and write fail', async () => {
+    const loop = createLocalAssistantLoop({
+        memory: {
+            async search() { throw new Error('memory file is unreadable'); },
+            async remember() { throw new Error('memory file is read-only'); }
+        },
+        generate: async () => 'Câu trả lời vẫn được tạo.'
+    });
+    const result = await loop.processText({ text: 'Tra cứu một tác phẩm.' });
+    assert.equal(result.text, 'Câu trả lời vẫn được tạo.');
+    assert.equal(result.recalled, 0);
+    assert.match(result.memoryReadError, /unreadable/);
+    assert.equal(result.memory.stored, false);
+    assert.match(result.memory.error, /read-only/);
+});
