@@ -14,6 +14,7 @@ Website không dùng mô hình Qwen, Wllama, Web Worker suy luận, GGUF, tải 
 - js/runtime/moc-core.js: xử lý câu hỏi, chuẩn hóa và chọn bằng chứng, suy luận theo quy tắc, tổng hợp văn bản có căn cứ, kiểm tra citation ID.
 - js/network/data-hub.js: nguồn metadata, hồ sơ chi tiết và quan hệ dữ liệu.
 - js/ai/moc-master.js: bộ điều phối production duy nhất, nối input, MemoryEngine, capability, pipeline phân tích và Native RAG.
+- js/main.js: gọi các API Mộc cho phân tích thơ/tác phẩm và luồng chiêm nghiệm; không import trực tiếp specialist Agent.
 - js/ai/master.js: facade tương thích; MasterAI và AIDispatcher là alias cùng object Mộc.
 - js/ai/moc-hybrid.js: adapter tương thích cũ, chỉ forward request sang MocAI.dispatch(), không còn cache hay router ba tầng.
 - js/ai/agents/: 11 Agent chuyên môn hiện có; không phải các mô hình sinh độc lập và không bị Mộc thay thế.
