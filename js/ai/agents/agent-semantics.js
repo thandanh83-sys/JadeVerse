@@ -157,7 +157,13 @@ export function buildWorkAttributionNote(work) {
         return `Bản ghi "${title}" hiện gắn với tên "${author}", nhưng quy thuộc tác giả chưa được xác minh.`;
     }
     if (work.authorshipStatus === 'disputed') {
-        return `Tác phẩm "${title}" hiện được ghi nhận gắn với "${author}" theo truyền thống quy thuộc, nhưng tác quyền vẫn còn ý kiến khác nhau.`;
+        const attributionNote = typeof work.attributionNote === 'string' ? work.attributionNote.trim() : '';
+        const traditionalAttribution = typeof work.traditionalAttribution === 'string'
+            ? work.traditionalAttribution.trim()
+            : '';
+        const context = attributionNote || traditionalAttribution
+            || `Tên thường được quy thuộc: "${author}".`;
+        return `Tác phẩm "${title}" có quy thuộc tác giả còn tranh luận. ${context}`;
     }
     if (work.recordType === 'collection') {
         return `"${title}" là bản ghi nhóm chủ đề / tuyển tập trong kho dữ liệu.`;
