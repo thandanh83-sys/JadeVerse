@@ -59,7 +59,7 @@ test('genre records needing source review retain their caveat in the AI answer d
     const knowledge = readRepoFile('../js/ai/capabilities/knowledge.js');
     const output = readRepoFile('../js/ai/output-ai.js');
     assert.match(knowledge, /detail = typeof genre\.verificationNote === 'string'/,
-        'KnowledgeAgent must forward the genre verification note');
+        'KnowledgeCapability must forward the genre verification note');
     assert.match(output, /const detailRaw = result\.detail == null \? '' : String\(result\.detail\)/,
         'OutputAI must preserve the detail supplied by the agent');
     assert.match(output, /ask-detail-content/,
