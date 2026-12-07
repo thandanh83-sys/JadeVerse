@@ -8,12 +8,12 @@ import {
 
 test("OpenMind skills map exactly to the eleven Mộc capabilities", () => {
     const currentCapabilities = ["analysis","character","comparison","fortune","goi-mo","history","khuc-tan-thuong","knowledge","literature","poetics","translation"];
-    const result = SkillEngine.validateCapabilitySkillRegistry(currentAgents);
+    const result = SkillEngine.validateCapabilitySkillRegistry(currentCapabilities);
     assert.equal(result.ok, true);
     assert.equal(result.expectedCapabilityCount, 11);
     assert.equal(result.missingProfiles.length, 0);
     assert.equal(result.staleProfiles.length, 0);
-    assert.equal(Object.keys(AGENT_SKILL_PROFILES).length, 11);
+    assert.equal(Object.keys(CAPABILITY_SKILL_PROFILES).length, 11);
 });
 
 test("language skill preserves names, URLs, IDs and numbers without claiming full language identification", () => {
