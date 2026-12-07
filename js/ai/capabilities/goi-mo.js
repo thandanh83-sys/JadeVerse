@@ -590,7 +590,7 @@ export const GoiMoAgent = {
  * AgentRegistry và các bộ điều phối tiêu thụ metadata qua key 'goi-mo'.
  * Khi thay đổi key hoặc method, cần cập nhật capability và các consumer tương ứng.
  */
-GoiMoAgent.agentInfo = {
+GoiMoAgent.capabilityInfo = {
     // ---- Định danh ----
     key: 'goi-mo',
     name: 'Lời Gợi Mở AI',
