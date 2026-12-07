@@ -1,0 +1,360 @@
+/**
+ * ==========================================================
+ * VĂN ĐẠO AI - LITERATURE AGENT (js/ai/agents/literature.js)
+ * Vị trí: js/ai/agents/literature.js
+ * Version: 4.0.0 (Context-Aware Summaries, Mood/Dialect Recommendations & Genre Linking)
+ * ==========================================================
+ */
+
+import { APP_DATA } from '../../config.js';
+import { VDSearchEngine } from '../../search.js';
+import { DataHub } from '../../network/data-hub.js';
+import { resolveAndFetch } from '../core.js';
+import { normalizeRouteText } from '../../utils.js';
+import {
+    adaptAgentQuery,
+    cleanPlainText,
+    extractMatchedTargets,
+    formatVietnameseList,
+    normalizeFieldArray,
+    safeRecordTitle
+} from './agent-semantics.js';
+
+function authorshipLabel(work) {
+    if (work?.authorshipStatus === 'unverified') {
+        return `Bản ghi hiện gắn với tên ${work.author || 'chưa rõ tác giả'}, nhưng quy thuộc tác giả chưa được xác minh.`;
+    }
+    if (work?.authorshipStatus === 'disputed') {
+        return `Tác phẩm hiện gắn với tên ${work.author || 'chưa rõ tác giả'} theo truyền thống quy thuộc, nhưng tác quyền vẫn còn ý kiến khác nhau.`;
+    }
+    if (work?.recordType === 'collection') {
+        return 'Đây là bản ghi nhóm chủ đề / tuyển tập, không phải một tác phẩm đơn lẻ.';
+    }
+    return `Tác giả: ${work?.author || 'Không rõ'}.`;
+}
+
+function verificationCaveat(record) {
+    if (record?.verificationStatus === 'needs-source') {
+        return record.verificationNote || 'Thông tin này chưa có nguồn kiểm chứng đầy đủ.';
+    }
+    if (record?.verificationStatus === 'source-listed-unreviewed') {
+        return record.verificationNote || 'Nguồn đã được liệt kê nhưng chưa được rà soát.';
+    }
+    return '';
+}
+
+function cleanGenreQuery(text) {
+    return normalizeRouteText(text)
+        .replace(/\b(the loai|the tho|dinh nghia|khai niem|dac diem|cua|la gi|nhu the nao|ra sao|co gi dac biet|co nhung gi)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+export const LiteratureAgent = {
+    /**
+     * Lấy thông tin cơ bản và chi tiết của một tác phẩm.
+     * Hỗ trợ ID, tên tác phẩm hoặc câu hỏi tiếng Việt chứa tên tác phẩm / ngữ cảnh hội thoại.
+     */
+    async getWorkInfo(input, context = {}) {
+        if (typeof input !== 'string' || !input.trim()) return { ok: false };
+
+        let resolved = await resolveAndFetch(input);
+        if (resolved && resolved.group === 'tinh-hoa') {
+            return { ok: true, record: resolved.record, detail: resolved.detail };
+        }
+
+        const target = DataHub.resolveIdFromQuery(input);
+        if (target && target.group === 'tinh-hoa') {
+            resolved = await resolveAndFetch(target.id);
+            if (resolved) {
+                return { ok: true, record: resolved.record, detail: resolved.detail };
+            }
+        }
+
+        // Trích xuất tên tác phẩm nằm trong câu hỏi tiếng Việt tự nhiên / thiếu dấu / teencode
+        const adapted = adaptAgentQuery(input, context);
+        const matches = extractMatchedTargets(adapted.adaptedText || input, q => DataHub.resolveIdFromQuery(q));
+        const workMatch = matches.find(m => m.group === 'tinh-hoa');
+        if (workMatch) {
+            resolved = await resolveAndFetch(workMatch.id);
+            if (resolved && resolved.group === 'tinh-hoa') {
+                return { ok: true, record: resolved.record, detail: resolved.detail };
+            }
+        }
+
+        const top = VDSearchEngine.search(adapted.normText || input.trim()).find(r =>
+            r.group === 'tinh-hoa' && Number.isFinite(r.score) && r.score >= 800
+        );
+        if (top) {
+            resolved = await resolveAndFetch(top.id);
+            if (resolved) {
+                return { ok: true, record: resolved.record, detail: resolved.detail };
+            }
+        }
+
+        if (context?.activeEntity?.id) {
+            const activeResolved = await resolveAndFetch(context.activeEntity.id);
+            if (activeResolved && activeResolved.group === 'tinh-hoa') {
+                return { ok: true, record: activeResolved.record, detail: activeResolved.detail };
+            }
+        }
+
+        return { ok: false };
+    },
+
+    /**
+     * Tìm tác giả của một tác phẩm.
+     */
+    async findAuthor(input, context = {}) {
+        const workInfo = await this.getWorkInfo(input, context);
+
+        if (workInfo.ok) {
+            const work = workInfo.record;
+            return {
+                answer: authorshipLabel(work),
+                detail: `Bản ghi: "${work.title}"`,
+                source: 'local-data',
+                meta: [work]
+            };
+        }
+        return { answer: `Không tìm thấy tác phẩm "${input}".`, source: 'local-data', meta: [] };
+    },
+
+    /**
+     * Tóm tắt tác phẩm (nhận biết trọng tâm nhan đề / chủ đề / đoạn cuối khi hỏi tiếp).
+     */
+    async summarize(input, context = {}) {
+        const workInfo = await this.getWorkInfo(input, context);
+
+        if (workInfo.ok) {
+            const work = workInfo.record;
+            const adapted = adaptAgentQuery(input, context);
+            const genres = normalizeFieldArray(work.the_loai);
+            const moods = normalizeFieldArray(work.cam_xuc);
+
+            let summaryText = cleanPlainText(work.desc || work.description || '') || 'Tác phẩm này chưa có tóm tắt.';
+
+            if (workInfo.detail && workInfo.detail.content) {
+                const plainText = cleanPlainText(String(workInfo.detail.content));
+                if (plainText.length > 50) {
+                    if (adapted.focus === 'ending' && plainText.length > 260) {
+                        summaryText = `Phần cuối văn bản khép lại với đoạn: "${plainText.slice(Math.max(0, plainText.length - 260)).trim()}"`;
+                    } else if (!work.desc) {
+                        summaryText = plainText.substring(0, 300).trimEnd() + (plainText.length > 300 ? '...' : '');
+                    } else {
+                        summaryText = `${cleanPlainText(work.desc)} — Trích đoạn mở đầu: "${plainText.substring(0, 180).trimEnd()}${plainText.length > 180 ? '...' : ''}"`;
+                    }
+                }
+            }
+
+            if (adapted.focus === 'title') {
+                const metaNotes = [];
+                if (genres.length) metaNotes.push(`thể loại ${formatVietnameseList(genres)}`);
+                if (moods.length) metaNotes.push(`cảm xúc ${formatVietnameseList(moods)}`);
+                summaryText = `Nhan đề "${safeRecordTitle(work)}" gắn với mạch nội dung chính của tác phẩm`
+                    + `${metaNotes.length ? ` (${metaNotes.join(', ')})` : ''}: ${summaryText}`;
+            }
+
+            if (work.authorshipStatus === 'unverified' || work.authorshipStatus === 'disputed') {
+                summaryText = `${summaryText} (${authorshipLabel(work)})`;
+            }
+
+            return {
+                answer: summaryText,
+                detail: `Tác phẩm: "${work.title}". ${authorshipLabel(work)}`,
+                source: 'local-data',
+                meta: [work]
+            };
+        }
+        return { answer: `Không tìm thấy tác phẩm "${input}".`, source: 'local-data', meta: [] };
+    },
+
+    /**
+     * Tìm kiếm tự do
+     */
+    async search(query) {
+        if (typeof query !== 'string' || !query.trim()) {
+            return { answer: 'Vui lòng nhập nội dung cần tìm.', source: 'search-engine', meta: [] };
+        }
+
+        const adapted = adaptAgentQuery(query);
+        const searchTerms = adapted.normText || query.trim();
+        const results = VDSearchEngine.search(searchTerms);
+        if (results.length > 0) {
+            const topResults = results.slice(0, 5).map(r => {
+                const idx = APP_DATA.WORKS_DATA.find(w => w.id === r.id) || APP_DATA.AUTHOR_DATA.find(a => a.id === r.id);
+                return { id: r.id, _group: r.group, title: idx ? (idx.title || idx.name) : r.id };
+            });
+            return {
+                answer: `Tìm thấy ${results.length} mục liên quan: ${formatVietnameseList(topResults.map(t => `"${t.title}"`))}.`,
+                detail: 'Nhấn vào từng thẻ để xem chi tiết.',
+                source: 'search-engine',
+                meta: topResults
+            };
+        }
+        return { answer: 'Không tìm thấy kết quả phù hợp.', source: 'search-engine', meta: [] };
+    },
+
+    /**
+     * Gợi ý đọc tác phẩm (hỗ trợ lọc theo thể loại lẫn tâm trạng/cảm xúc tiếng Việt tự nhiên).
+     */
+    async recommend(genre, context = {}) {
+        if (genre !== undefined && genre !== null && typeof genre !== 'string') {
+            return { answer: 'Thể loại cần gợi ý phải là văn bản.', source: 'local-data', meta: [] };
+        }
+
+        let works = Array.isArray(APP_DATA.WORKS_DATA)
+            ? APP_DATA.WORKS_DATA.filter(work =>
+                work && typeof work === 'object'
+                && work.authorshipStatus !== 'unverified'
+                && work.recordType !== 'collection'
+            )
+            : [];
+
+        const rawFilter = typeof genre === 'string' ? genre.trim() : '';
+        const adapted = adaptAgentQuery(rawFilter, context);
+        const normalizedGenre = normalizeRouteText(rawFilter);
+
+        if (rawFilter && !normalizedGenre) {
+            return {
+                answer: 'Tên thể loại phải có chữ hoặc số để lọc tác phẩm.',
+                source: 'local-data',
+                meta: []
+            };
+        }
+
+        if (normalizedGenre) {
+            const byGenre = works.filter(work => {
+                const genres = normalizeFieldArray(work.the_loai);
+                return genres.some(value => normalizeRouteText(value).includes(normalizedGenre));
+            });
+
+            if (byGenre.length > 0) {
+                works = byGenre;
+            } else {
+                // Thử lọc theo cảm xúc nếu người dùng nhập mô tả tâm trạng (buồn, hào hùng, yêu nước...)
+                const normText = adapted.normText || normalizedGenre;
+                const byMood = works.filter(work => {
+                    const moods = normalizeFieldArray(work.cam_xuc);
+                    return moods.some(m => {
+                        const nm = normalizeRouteText(m);
+                        return nm && (normText.includes(nm) || nm.includes(normText));
+                    });
+                });
+                if (byMood.length > 0) works = byMood;
+                else works = [];
+            }
+        }
+
+        for (let i = works.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [works[i], works[j]] = [works[j], works[i]];
+        }
+
+        const selected = works.slice(0, 4);
+        if (selected.length > 0) {
+            return {
+                answer: `Gợi ý cho bạn: ${selected.map(w => w.title).join(' · ')}`,
+                detail: 'Tuyển chọn từ các bản ghi phù hợp trong kho dữ liệu.',
+                source: 'local-data',
+                meta: selected
+            };
+        }
+        return { answer: 'Chưa có tác phẩm phù hợp để gợi ý.', source: 'local-data', meta: [] };
+    },
+
+    /**
+     * Định nghĩa thể loại (Hỗ trợ cả ID, Tên và câu hỏi tự nhiên tiếng Việt).
+     */
+    async defineGenre(input, context = {}) {
+        if (typeof input !== 'string' || !input.trim()) {
+            return { answer: 'Vui lòng nhập tên hoặc ID thể loại cần tra cứu.', source: 'local-data', meta: [] };
+        }
+
+        const adapted = adaptAgentQuery(input, context);
+        const rawNorm = normalizeRouteText(adapted.adaptedText || input);
+        const query = cleanGenreQuery(adapted.adaptedText || input) || rawNorm;
+        if (!query) {
+            return { answer: 'Vui lòng nhập tên thể loại gồm chữ hoặc số.', source: 'local-data', meta: [] };
+        }
+
+        const resolved = await resolveAndFetch(input.trim());
+        if (resolved && resolved.group === 'the-loai') {
+            const caveat = verificationCaveat(resolved.record);
+            return {
+                answer: [resolved.record.description || 'Thể loại này chưa có mô tả chi tiết.', caveat].filter(Boolean).join(' '),
+                detail: `Thể loại: ${resolved.record.name}${caveat ? ' · Chưa được xác minh đầy đủ' : ''}`,
+                source: 'local-data',
+                meta: [resolved.record]
+            };
+        }
+
+        const genres = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
+        const genre = genres.find(g => {
+            if (typeof g?.name !== 'string') return false;
+            const gNorm = normalizeRouteText(g.name);
+            return gNorm === query || gNorm.includes(query) || rawNorm.includes(gNorm);
+        });
+
+        if (genre) {
+            const caveat = verificationCaveat(genre);
+            const sampleWorks = DataHub.getWorksByGenre(genre.name).slice(0, 3);
+            const exampleSentence = sampleWorks.length > 0
+                ? ` Một số tác phẩm tiêu biểu thuộc thể loại này trong kho: ${formatVietnameseList(sampleWorks.map(w => `"${w.title}"`))}.`
+                : '';
+            return {
+                answer: [genre.description || 'Thể loại này chưa có mô tả chi tiết.', exampleSentence, caveat].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(),
+                detail: `Thể loại: ${genre.name}${caveat ? ' · Chưa được xác minh đầy đủ' : ''}`,
+                source: 'local-data',
+                meta: [genre, ...sampleWorks]
+            };
+        }
+        return { answer: 'Thể loại không có trong từ điển.', source: 'local-data', meta: [] };
+    }
+};
+
+LiteratureAgent.agentInfo = {
+    key: 'literature',
+    name: 'Văn Học AI',
+    description: 'Chuyên trách Tác phẩm, Tác giả, Tóm tắt và Thể loại.',
+
+    capabilities: {
+        'summarize-work': 'summarize',
+        'find-author-of': 'findAuthor',
+        'recommend': 'recommend',
+        'define-genre': 'defineGenre',
+        'search': 'search'
+    },
+
+    canRead: ['work', 'author', 'genre'],
+    canDelegate: ['poetics', 'knowledge', 'history', 'character'],
+
+    intentPatterns: {
+        'summarize-work': ['tom tat', 'noi dung chinh', 'ke lai', 'trinh bay'],
+        'find-author-of': ['ai viet', 'tac gia cua', 'ai sang tac', 'nguoi viet', 'cua ai'],
+        'recommend': ['goi y', 'de xuat', 'nen doc', 'muon doc', 'tim truyen', 'tim tho'],
+        'define-genre': ['the loai', 'the tho', 'dinh nghia the loai']
+    },
+
+    specialDetector: (text) => {
+        if (!text || typeof text !== 'string') return null;
+
+        const words = new Set(text.split(' '));
+        const hasAny = (arr) => arr.some(w => words.has(w));
+
+        const poeticsKeywords = [
+            'bieu', 'tuong', 'hinh', 'anh', 'y', 'nghia',
+            'dien', 'tich', 'co', 'nguon', 'goc',
+            'dinh', 'nghia', 'khai', 'niem', 'thuat', 'ngu'
+        ];
+        if (hasAny(poeticsKeywords)) {
+            return null;
+        }
+
+        if (hasAny(['the', 'loai', 'the', 'tho'])) {
+            return 'define-genre';
+        }
+
+        return null;
+    }
+};
