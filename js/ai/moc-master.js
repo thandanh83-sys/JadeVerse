@@ -65,6 +65,11 @@ import { validateAgentSkillRegistry } from './skills-engine.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
 import { APP_DATA } from '../config.js';
+import { ContemplativeEngine } from './contemplative-engine.js';
+import {
+    calculateFortune as calculateFortuneValue,
+    synthesizeDynamicFortune
+} from './agents/fortune.js';
 
 // =====================================================================
 // PHẦN 2: PHIÊN BẢN & LOG TIỆN ÍCH
@@ -720,6 +725,75 @@ export const MocAI = {
 
     analyzeInput(input, options = {}) {
         return InputUnderstanding.analyze(input, options);
+    },
+
+    /**
+     * Mộc điều phối các góc nhìn cho bài thơ người dùng nhập.
+     * UI không gọi trực tiếp các agent chuyên môn.
+     */
+    async analyzePoem(input, options = {}) {
+        const text = typeof input === 'string' ? input.trim() : '';
+        if (!text) {
+            return { praiseCommentary: '', goiMoCommentary: '', contemplativeQuestions: [] };
+        }
+        const title = typeof options.title === 'string' && options.title.trim()
+            ? options.title.trim()
+            : 'Bài thơ của Bạn';
+        const focus = typeof options.focus === 'string' ? options.focus : 'general';
+        const [praise, goiMo] = await Promise.all([
+            Promise.resolve().then(() => MocCapabilityMap['khuc-tan-thuong']?.analyze(text, title, { focus }))
+                .catch(error => {
+                    console.warn('[MOC] Khúc Tán Thưởng chưa hoàn tất:', error);
+                    return null;
+                }),
+            Promise.resolve().then(() => MocCapabilityMap['goi-mo']?.analyze(text, title, { focus }))
+                .catch(error => {
+                    console.warn('[MOC] Lời Gợi Mở chưa hoàn tất:', error);
+                    return null;
+                })
+        ]);
+        let contemplativeQuestions = [];
+        try {
+            const prompts = options.prompts && typeof options.prompts === 'object' && !Array.isArray(options.prompts)
+                ? options.prompts
+                : {};
+            const generated = ContemplativeEngine.generate(text, prompts);
+            if (Array.isArray(generated)) contemplativeQuestions = generated;
+        } catch (error) {
+            console.info('[MOC] ContemplativeEngine chưa sẵn sàng:', error);
+        }
+        return {
+            praiseCommentary: typeof praise?.commentary === 'string' && praise.commentary.trim()
+                ? praise.commentary
+                : 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.',
+            goiMoCommentary: typeof goiMo?.commentary === 'string' && goiMo.commentary.trim()
+                ? goiMo.commentary
+                : 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.',
+            contemplativeQuestions
+        };
+    },
+
+    /** Mộc là cổng duy nhất cho phân tích tác phẩm dùng trong giao diện. */
+    async analyzeWork(work, options = {}) {
+        const capability = MocCapabilityMap.analysis;
+        if (!capability || typeof capability.analyze !== 'function') {
+            return { themes: [], commentaryText: 'Chưa có đủ dữ liệu để phân tích.', evidence: {}, strength: 'Yếu' };
+        }
+        const result = await capability.analyze(work, options);
+        return result?._raw && typeof result._raw === 'object' ? result._raw : result;
+    },
+
+    calculateFortune() {
+        try {
+            return calculateFortuneValue();
+        } catch (error) {
+            errorLog('Không thể chọn tâm thế chiêm nghiệm:', error);
+            return 'binh-hoa';
+        }
+    },
+
+    synthesizeFortune(work, fortuneKey, analysisResult = null) {
+        return synthesizeDynamicFortune(work, fortuneKey, analysisResult);
     },
 
     /**
