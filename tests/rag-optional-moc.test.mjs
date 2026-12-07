@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 import { NativeMocCore } from '../js/runtime/moc-core.js';
 import { DataHub } from '../js/network/data-hub.js';
+import { STATE } from '../js/config.js';
 
 const readRepoFile = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -17,6 +18,33 @@ function mockDataHub(replacements) {
         for (const [key, value] of Object.entries(originals)) DataHub[key] = value;
     };
 }
+
+test('DataHub RAG search ignores malformed records and non-string text fields', () => {
+    const previousRecords = STATE.GLOBAL_RECORDS;
+    STATE.GLOBAL_RECORDS = [
+        null,
+        { id: 'missing-data', group: 'tinh-hoa', data: null },
+        { id: 'array-data', group: 'tinh-hoa', data: [] },
+        { id: 'valid-record', group: 'tinh-hoa', data: {
+            id: 'valid-record',
+            title: 'Truyện thử nghiệm',
+            author: 42,
+            desc: { unsafe: true },
+            tags: ['văn học', null, 7]
+        } }
+    ];
+    try {
+        const results = DataHub.search('Truyện thử nghiệm');
+        assert.equal(results.length, 1);
+        assert.equal(results[0].id, 'valid-record');
+        assert.equal(results[0].title, 'Truyện thử nghiệm');
+        assert.equal(results[0].author, 'Khuyết danh');
+        assert.equal(results[0].content, '');
+        assert.deepEqual(DataHub.search(''), []);
+    } finally {
+        STATE.GLOBAL_RECORDS = previousRecords;
+    }
+});
 
 test('RAG tải metadata và nội dung chi tiết từ DataHub', async () => {
     const restore = mockDataHub({
