@@ -137,10 +137,10 @@ def reject_output_overwrite(output_path: Path, input_paths: list[Path]) -> None:
 
 def generate_samples(args) -> int:
     if __package__:
-        from .om0_model import ByteTokenizer, torch
+        from .om0_model import ByteTokenizer, MAX_GENERATION_TOKENS, torch
         from .om0_training import _choose_device, load_model
     else:
-        from om0_model import ByteTokenizer, torch
+        from om0_model import ByteTokenizer, MAX_GENERATION_TOKENS, torch
         from om0_training import _choose_device, load_model
 
     checkpoint_path = Path(args.checkpoint).expanduser().resolve()
@@ -341,7 +341,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if getattr(args, "max_tokens", 1) < 1 or getattr(args, "max_tokens", 1) > 4096:
+    if getattr(args, "max_tokens", 1) < 1 or getattr(args, "max_tokens", 1) > MAX_GENERATION_TOKENS:
         raise SystemExit("--max-tokens must be between 1 and 4096")
     if getattr(args, "limit", 0) < 0:
         raise SystemExit("--limit cannot be negative")
