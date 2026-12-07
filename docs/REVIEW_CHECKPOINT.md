@@ -3,7 +3,7 @@
 Updated: 2026-12-07
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
-Source-code checkpoint before this document update: `f903f843852489603d92ceceb52d4816699a1cf0`
+Source-code checkpoint before this document update: `14c4104c722b64925c24363cb22c9c1258c5b687`
 
 ## Scope and method
 
@@ -3167,4 +3167,34 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
 - Đã bổ sung quyền xóa riêng trí nhớ cục bộ; chưa có kiểm thử trình duyệt thực tế để xác nhận thao tác trên thiết bị thật.
 - Còn lại: rà soát sâu các JS/MJS theo từng file; kiểm toán ngữ nghĩa/provenance dữ liệu; kiểm tra tài sản nhị phân; kiểm thử tích hợp trình duyệt và các luồng offline theo kế hoạch Đợt 2.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 23: chặn đường dẫn ngoài ứng dụng trong audit/offline/service worker (2026-12-07)
+
+### Phát hiện
+- `audit.js` trước đây tạo URL từ đường dẫn trong static-assets manifest mà chưa chặn URL tuyệt đối, traversal hoặc đường dẫn thoát khỏi base path.
+- `offline.js` đọc key từ `data-version.json` rồi đưa thẳng vào cache/download queue.
+- `sw.js` kiểm tra response type sau khi fetch; đường dẫn manifest không an toàn có thể tạo request ra ngoài origin trước khi bị loại khỏi cache.
+
+### Sửa chữa
+- Thêm `resolveLocalAuditUrl()`; cả `checkFile()` và `fetchJson()` chỉ nhận đường dẫn tương đối nằm trong origin và thư mục ứng dụng.
+- Thêm `normalizeLocalAssetPath()` cho offline downloader; manifest có bất kỳ path không an toàn nào sẽ bị từ chối trước khi bắt đầu tải.
+- Thêm `resolveLocalAssetUrl()` cho service worker; precache bỏ qua path sai và `DOWNLOAD_BATCH` từ chối path sai trước khi gọi fetch/cache.
+- Chặn URL tuyệt đối, traversal `..`, traversal percent-encoded và backslash path.
+- Bump `CACHE_VERSION` lên `v1.5.6` và đồng bộ URL đăng ký service worker trong `main.js`.
+- Thêm regression tests cho external URL, traversal, encoded traversal và backslash ở audit/offline/service worker.
+- Files changed: `js/audit.js`, `js/offline.js`, `sw.js`, `js/main.js`, `tests/audit-diagnostics.test.mjs`, `tests/offline-moc-manifest.test.mjs`, `tests/service-worker-cache.test.mjs`, cùng các test hợp đồng cache version.
+- Commits liên quan gồm `193c7e54b0c451b6a90e0262c87f5c255a9e5ae0` và `14c4104c722b64925c24363cb22c9c1258c5b687`.
+
+### Validation trên code commit 14c4104
+- Native Runtime run `47784635044`: **success**; syntax/import checks, toàn bộ JavaScript regression tests, Python compile, native path-safety tests, CLI và capability catalog đều success.
+- Validate Data run `47784635055`: **success**.
+- Deploy to GitHub Pages run `47784635053`: **success**.
+- Pages build/deployment event run `47784633902`: pending tại thời điểm ghi nhận.
+- Một lượt trước đó trên commit `193c7e5...` thất bại do một test navigation còn kỳ vọng query version cũ `v1.5.5`; đã đồng bộ test sang `v1.5.6` và lượt Native Runtime kế tiếp success.
+
+### Trạng thái Đợt 1 sau Batch 23
+- Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
+- Đã harden đường dẫn manifest ở audit/offline/service worker; chưa có browser E2E trên thiết bị thật để xác nhận tải offline, cache update và điều hướng khi mất mạng.
+- Còn lại: rà soát sâu các module JS/MJS; semantic/provenance audit dữ liệu; kiểm tra tài sản nhị phân; kiểm thử trình duyệt tích hợp theo kế hoạch.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
