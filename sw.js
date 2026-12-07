@@ -193,7 +193,6 @@ const FALLBACK_ASSETS = [
     './js/ai/work-policy.js',
     './js/ai/nlp-tools.js',
     './js/ai/input-ai.js',
-    './js/ai/master.js',
     './js/ai/moc-master.js',
     './js/ai/capabilities/index.js',
     './js/ai/input-understanding.js',
