@@ -233,9 +233,11 @@ def normalize_target(source: str, raw: str, relation: str) -> tuple[str | None, 
 
     first_part = value.split("/", 1)[0]
     root_relative = relation in {
-        "json-path-literal", "workflow-path-literal", "command-path", "web-root-path"
-    } or (relation == "markdown-code-path" and not value.startswith("../")) or (first_part in ROOT_PREFIXES and not value.startswith("../"))
-    if value.startswith("./") and relation in {"json-path-literal", "workflow-path-literal"}:
+        "workflow-path-literal", "command-path", "web-root-path"
+    } or (relation == "markdown-code-path" and not value.startswith("../")) or (
+        first_part in ROOT_PREFIXES and not value.startswith(("../", "./"))
+    )
+    if value.startswith("./") and relation == "workflow-path-literal":
         root_relative = True
 
     if root_relative:
@@ -279,8 +281,28 @@ def references_for(
         target, _is_glob = normalize_target(path, raw, relation)
         if target is None:
             continue
-        match = next((candidate for candidate in candidates(target) if candidate in known), None)
-        directory = target if target in known_dirs else None
+
+        # JSON manifests use both conventions: ./file.json beside the manifest,
+        # and ./data/file.json from the repository root. Prefer the local sibling
+        # when it exists, then fall back to the repository root.
+        targets = [target]
+        if relation == "json-path-literal" and raw.startswith("./"):
+            root_target = resolve_local(path, "/" + raw[2:])
+            if root_target and root_target not in targets:
+                targets.append(root_target)
+
+        match = None
+        directory = None
+        resolved_target = target
+        for candidate_target in targets:
+            candidate_file = next((candidate for candidate in candidates(candidate_target) if candidate in known), None)
+            candidate_dir = candidate_target if candidate_target in known_dirs else None
+            if candidate_file or candidate_dir:
+                match = candidate_file
+                directory = candidate_dir
+                resolved_target = candidate_target
+                break
+
         resolved = match or directory
         key = (raw, resolved)
         if key in seen:
@@ -297,7 +319,7 @@ def references_for(
                              "reason": OPTIONAL_INPUT_PATHS[(path, raw)]})
         else:
             unresolved.append({"source": "./" + path, "specifier": raw,
-                               "resolvedPath": "./" + target, "relation": relation})
+                               "resolvedPath": "./" + resolved_target, "relation": relation})
     return edges, unresolved, optional
 
 def build_map() -> dict:
