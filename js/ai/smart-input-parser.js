@@ -34,10 +34,11 @@ const REGISTERED_INTENT_PRIORITY = Object.freeze([
 ]);
 
 function hasNormalizedPhrase(text, phrase) {
-  const normalizedText = normalizeRouteText(text);
+  const normalizedText = ' ' + normalizeRouteText(text) + ' ';
   const normalizedPhrase = normalizeRouteText(phrase);
-  if (!normalizedText || !normalizedPhrase) return false;
-  const escaped = normalizedPhrase.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\const SEMANTIC_DICTIONARY = {');
+  return Boolean(normalizedPhrase) && normalizedText.includes(' ' + normalizedPhrase + ' ');
+}
+const SEMANTIC_DICTIONARY = {');
   return new RegExp('(?:^|\\\\s)' + escaped + '(?=\\\\s|$)').test(normalizedText);
 }
 const SEMANTIC_DICTIONARY = {
