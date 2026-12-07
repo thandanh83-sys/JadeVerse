@@ -1,16 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-    AGENT_SKILL_PROFILES, CapabilityEngine, SkillEngine, answerFromEvidence,
+    CAPABILITY_SKILL_PROFILES, CapabilityEngine, SkillEngine, answerFromEvidence,
     buildExecutionPlan, calculateExpression, calibrateEvidence, comprehendText,
     synthesizeEvidence, validateLiteraryInsight
 } from "../js/ai/skills-engine.js";
 
-test("OpenMind skills map exactly to the eleven existing Văn Hiến Agents", () => {
-    const currentAgents = ["analysis","character","comparison","fortune","goi-mo","history","khuc-tan-thuong","knowledge","literature","poetics","translation"];
-    const result = SkillEngine.validateAgentSkillRegistry(currentAgents);
+test("OpenMind skills map exactly to the eleven Mộc capabilities", () => {
+    const currentCapabilities = ["analysis","character","comparison","fortune","goi-mo","history","khuc-tan-thuong","knowledge","literature","poetics","translation"];
+    const result = SkillEngine.validateCapabilitySkillRegistry(currentAgents);
     assert.equal(result.ok, true);
-    assert.equal(result.expectedAgentCount, 11);
+    assert.equal(result.expectedCapabilityCount, 11);
     assert.equal(result.missingProfiles.length, 0);
     assert.equal(result.staleProfiles.length, 0);
     assert.equal(Object.keys(AGENT_SKILL_PROFILES).length, 11);
