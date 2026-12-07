@@ -4185,3 +4185,13 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Validate Data run `47850409388` trên commit map mới: success, bao gồm data integrity, data system map `--check` và repository map `--check --strict`. Deploy workflow_run `47850409357` trên cùng commit: success.
 - Không sửa ID/schema của dữ liệu tác giả/tác phẩm. Các tên file theo loại ngôn ngữ được giữ nguyên quy ước; chỉ đổi những đường dẫn có lý do cấu trúc hoặc tên tài liệu chưa đồng nhất.
 - Batch chuẩn hóa cấu trúc/tên file đạt các kiểm tra CI nêu trên. Đây không phải xác nhận hoàn tất toàn bộ Đợt 2 hay nghiệm thu dự án; Đợt 3 chưa bắt đầu.
+
+### Cập nhật bản đồ toàn repository v1.1.0 (2026-12-07)
+- HEAD được kiểm tra: `03b6058128bcd0d1cbabdda58d53b7afd5865d1e`; repository map blob SHA: `c40afb197a9acc5e0b1a8d7b1001e61547ae4d28`.
+- Git recursive tree `truncated=false`: **384 file, 28 thư mục**; trùng khớp `docs/repository-file-map.json`.
+- Repository map v1.1.0 ghi nhận **718 tham chiếu tĩnh, 0 unresolved, 2 optional references**. Phạm vi scanner bao gồm JS/MJS imports và root-path calls; Python first-party imports và sibling file literals; HTML/web manifest resources; CSS URLs/imports; Markdown links/code paths; JSON path literals; workflow path patterns và CLI commands.
+- Đã thêm `docs/repository-map-guide.md`, cập nhật README và nâng `tools/build_repository_map.py`; map hiện tự kiểm kê cả chính nó nhưng bỏ hash/kích thước của map để tránh tự tham chiếu.
+- Data system map vẫn là lớp độc lập: 217 file dữ liệu, 235 record, 890 quan hệ; 23 unresolved attribution entries là các trường hợp quy thuộc tập thể/khuyết danh đã được phân loại có chủ đích, không phải đường dẫn file bị lỗi.
+- Validate Data run `47855303276` trên HEAD nêu trên: success; các bước data integrity, data system map `--check` và repository map `--check --strict` đều success. Deploy run `47855302706`: success.
+- Giới hạn còn lại: static scanner không chứng minh mọi đường dẫn được ghép động khi chạy, đường dẫn từ biến môi trường/người dùng hoặc tài nguyên sinh sau runtime. Những trường hợp này cần regression/integration test chuyên biệt; không diễn giải `0 unresolved` thành bảo đảm tuyệt đối mọi đường dẫn động.
+- Bản đồ PWA `data/manifests/static-assets.json` tiếp tục chỉ quản lý tài nguyên triển khai/cache offline; không mở rộng sang tài liệu, test hoặc công cụ phát triển.
