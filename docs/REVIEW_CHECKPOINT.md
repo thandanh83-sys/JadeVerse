@@ -4098,3 +4098,10 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Tập regression mới có 3 kiểm tra ở cấp Mộc: sentinel cancellation được bảo toàn; AbortError được chuyển thành cancellation; request đã abort dừng trước khi gọi RAG.
 - CI Native Runtime/Browser E2E/Deploy trên commit code 4c9cf5c... được khởi chạy, nhưng test commit 6fc669... được tạo ngay sau đó; do đó run khởi chạy ở thời điểm trước test commit không đủ để chứng minh ba regression test mới đã chạy. Các commit source tiếp theo chưa có run gắn chính xác trong kết quả truy vấn hiện tại. Không đánh dấu Batch 7 đã pass CI cho đến khi có run chứa cả code và test.
 - Đợt 2 vẫn chưa nghiệm thu toàn đợt; Đợt 3 chưa bắt đầu.
+
+
+### Bằng chứng bổ sung đã đọc trực tiếp từ log Native Runtime
+- Run 47840603204 trên code commit 4c9cf5c2c5c7b1912102b9c72f29212e04beb7e2: **203/203 JavaScript tests passed, 0 failed**; hai regression test từ commit 8f641420... đã có trong snapshot và đã chạy thành công.
+- Test thứ ba (request đã abort trước khi Mộc bắt đầu định tuyến), commit 6fc66913..., được thêm sau run 47840603204 nên chưa có bằng chứng CI riêng. Hai sửa chữa bổ sung ở public dispatch (commit 1effe762...) cũng được tạo sau run này.
+- Browser E2E run 47840602928 trên snapshot 4c9cf5c... vẫn đang chạy tại lần kiểm tra cuối; không ghi nhận pass khi chưa có kết quả cuối.
+- Checkpoint commit hiện tại trước mục cập nhật này: a57227691df78de721c3d51fbb0ff016e2f77f36. Source HEAD hiện tại: 1effe762eec8f6b9292773e5c7f88e4d85ecaf7d.
