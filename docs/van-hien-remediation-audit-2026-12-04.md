@@ -89,7 +89,7 @@ Tài liệu chính sách trong OpenMind xác nhận mã mô hình có thể kh�
 
 ### 5.2. Runtime cục bộ chưa nối với luồng PWA
 
-`js/ai/master.js` vẫn điều phối `SmartInputParser`, `AgentMap` và các agent xác định. `experiments/om0/assistant.mjs` là đường chạy riêng. PWA chạy trên GitHub Pages không thể tự khởi chạy tiến trình Node/Python cục bộ. Vì vậy, hiện chưa có bằng chứng giao diện hỏi đáp trên Pages đang dùng OM-0.
+Tại thời điểm kiểm toán cũ, luồng hỏi đáp còn gắn với các tên Master/Agent tương thích. Kiến trúc hiện hành dùng `js/ai/moc-master.js` và capability registry của Mộc. `experiments/om0/assistant.mjs` là đường chạy riêng. PWA chạy trên GitHub Pages không thể tự khởi chạy tiến trình Node/Python cục bộ. Vì vậy, hiện chưa có bằng chứng giao diện hỏi đáp trên Pages đang dùng OM-0.
 
 Muốn dùng một mô hình local thực sự, cần một host cục bộ đáng tin cậy chạy runtime và một cơ chế giao tiếp local được giới hạn quyền; không thể giải quyết bằng cách import file runtime vào mã trình duyệt.
 
