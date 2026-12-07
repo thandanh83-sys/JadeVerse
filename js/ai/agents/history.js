@@ -41,7 +41,7 @@ function summarizeEraLandscape(works) {
     works.forEach(work => {
         normalizeFieldArray(work.the_loai).forEach(g => genreCounts.set(g, (genreCounts.get(g) || 0) + 1));
         normalizeFieldArray(work.cam_xuc).forEach(m => moodCounts.set(m, (moodCounts.get(m) || 0) + 1));
-        if (work.author && work.authorshipStatus !== 'unverified') {
+        if (work.author && work.authorshipStatus !== 'unverified' && work.authorshipStatus !== 'disputed') {
             authorNames.add(work.author.trim());
         }
     });
@@ -99,8 +99,11 @@ export const HistoryAgent = {
 
         const worksData = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         const matchedWorks = worksData.filter(w => eraMatches(w?.era, normalizedQuery));
-        const works = matchedWorks.filter(work => work.authorshipStatus !== 'unverified');
+        const works = matchedWorks.filter(work =>
+            work.authorshipStatus !== 'unverified' && work.authorshipStatus !== 'disputed'
+        );
         const unverifiedWorks = matchedWorks.filter(work => work.authorshipStatus === 'unverified');
+        const disputedWorks = matchedWorks.filter(work => work.authorshipStatus === 'disputed');
 
         if (matchedWorks.length === 0) {
             return {
@@ -113,23 +116,27 @@ export const HistoryAgent = {
         works.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'vi'));
         const topWorks = works.slice(0, 10);
         const titles = topWorks.map(w => w.title).join(' · ');
-        const caution = unverifiedWorks.length
-            ? ` Có ${unverifiedWorks.length} bản ghi khớp thời kỳ nhưng chưa xác minh nhan đề/quy thuộc; cần đối chiếu trước khi dùng như dữ kiện.`
+        const cautionParts = [];
+        if (unverifiedWorks.length) cautionParts.push(`Có ${unverifiedWorks.length} bản ghi chưa xác minh nhan đề/quy thuộc`);
+        if (disputedWorks.length) cautionParts.push(`có ${disputedWorks.length} bản ghi có quy thuộc còn tranh luận`);
+        const caution = cautionParts.length
+            ? ` ${cautionParts.join('; ')}; không dùng các bản ghi này như xác nhận tác quyền.`
             : '';
 
         if (works.length === 0) {
+            const flaggedWorks = [...unverifiedWorks, ...disputedWorks];
             return {
-                answer: `Có ${unverifiedWorks.length} bản ghi khớp thời kỳ "${eraQuery}", nhưng chưa đủ căn cứ xác nhận.`,
-                detail: unverifiedWorks.map(work => work.attributionNote || work.title).join(' '),
+                answer: `Có ${flaggedWorks.length} bản ghi khớp thời kỳ "${eraQuery}", nhưng trạng thái quy thuộc chưa đủ để xác nhận tác quyền.`,
+                detail: flaggedWorks.map(work => work.attributionNote || work.title).join(' '),
                 source: 'history',
-                meta: unverifiedWorks.slice(0, 10)
+                meta: flaggedWorks.slice(0, 10)
             };
         }
 
         const landscape = summarizeEraLandscape(works);
 
         return {
-            answer: `Thời kỳ "${eraQuery}" có ${works.length} tác phẩm có thông tin quy thuộc không bị đánh dấu chưa xác minh. Có thể kể đến: ${titles}.${landscape}`,
+            answer: `Thời kỳ "${eraQuery}" có ${works.length} bản ghi tác phẩm không bị gắn cờ quy thuộc chưa xác minh hoặc tranh luận. Có thể kể đến: ${titles}.${landscape}`,
             detail: `Dựa trên trường niên đại trong danh mục.${caution}`,
             source: 'history',
             meta: topWorks
@@ -167,7 +174,7 @@ export const HistoryAgent = {
         });
 
         (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).forEach(work => {
-            if (!work?.era || work.authorshipStatus === 'unverified'
+            if (!work?.era || work.authorshipStatus === 'unverified' || work.authorshipStatus === 'disputed'
                 || !eraMatches(work.era, normalizedQuery) || !work.author) return;
             const target = DataHub.resolveIdFromQuery(work.author);
             if (!target || target.group !== 'ky-tai') return;
