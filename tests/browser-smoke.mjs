@@ -112,7 +112,7 @@ try {
     });
     assert.equal(ragFlow.eligible, true, 'RAG smoke question was classified outside the RAG route');
     assert.ok(ragFlow.stages.includes('retrieval'), 'RAG did not emit retrieval progress');
-    assert.match(ragFlow.source, /^moc-rag/, `Expected Mộc RAG source, got ${ragFlow.source}`);
+    assert.equal(ragFlow.source, 'moc-native-grounded', `Expected the native grounded RAG result, got ${ragFlow.source}`);
     assert.ok(ragFlow.answer.trim(), 'RAG returned an empty answer');
 
     // Service Worker cache validation uses the version actually declared by sw.js.
