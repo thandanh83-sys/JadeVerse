@@ -3458,3 +3458,22 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Việc có URL trong sourceReferences chưa chứng minh nguồn đó thực sự hỗ trợ mọi mệnh đề. Chưa mở và đối chiếu độc lập toàn bộ URL nguồn của tác giả, tác phẩm và từ điển thể loại.
 - Semantic/provenance audit toàn bộ nội dung vẫn chưa hoàn tất; Đợt 1 chưa được nghiệm thu.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 34: đối chiếu ranh giới điều phối Mộc với repo thử nghiệm (2026-12-07)
+
+### Kết quả đối chiếu
+- Production có 11 capability adapters trong js/ai/capabilities/index.js; MocCapabilityRegistry quản lý method map, delegation metadata và validate method tồn tại.
+- js/ai/moc-master.js của production là bộ điều phối chính: dispatchRegisteredAgentIntent tra cứu task qua MocCapabilityRegistry rồi gọi handler tương ứng; các luồng phân tích/RAG hiện hữu tiếp tục dùng API nội bộ đã có.
+- Repo thunghiem có js/runtime/moc-capability-engine.js với buildMocCapabilityPlan(), integrateMocCapabilities(), getMocCapabilityCatalog() và validateMocCapabilityCatalog(). Tuy nhiên js/ai/moc-master.js trong thunghiem chỉ import catalog/validator; integrateMocCapabilities không được gọi trong file master (0 occurrence).
+- Vì vậy engine này là tiện ích lập kế hoạch/thử nghiệm và kiểm tra catalog, không phải luồng điều phối production đang được repo thử nghiệm sử dụng. Không sao chép engine vào production vì sẽ tạo thêm một lớp lập lịch/điều phối trùng với dispatch hiện có và có nguy cơ gọi lặp Agent.
+- Giữ lại những phần tham khảo đã có giá trị và đã kiểm thử: Browser E2E theo API production, offline path safety/lifecycle, và các contract kiểm tra capability registry. Không thay đổi API public trong batch này.
+
+### Bằng chứng
+- Browser E2E run 47798956672 và 47800202369: 11 capabilities, 11 agents, RAG/Memory/offline flows success.
+- Native Runtime run 47800579305: 185/185 regression tests passed, bao gồm capability catalog validation.
+- Các nguồn đối chiếu: thunghiem/js/runtime/moc-capability-engine.js, thunghiem/js/ai/moc-master.js, thunghiem/tests/moc-capability-integration.test.mjs; production js/ai/capabilities/index.js và js/ai/moc-master.js.
+
+### Trạng thái sau Batch 34
+- Chưa có bằng chứng rằng cần tích hợp thêm capability engine để đáp ứng hợp đồng production hiện tại; không thêm module trùng chức năng.
+- Phần còn thiếu của Đợt 1 tập trung vào kiểm toán provenance thực chất của nguồn, các tài nguyên chưa kiểm tra pixel-level và các file chưa có bằng chứng review.
+- Đợt 1 chưa nghiệm thu; Đợt 2 và Đợt 3 chưa bắt đầu.
