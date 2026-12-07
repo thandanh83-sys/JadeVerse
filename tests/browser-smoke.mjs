@@ -363,6 +363,41 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         });
     }
 
+    // Verify the destructive offline-clear confirmation uses the same custom
+    // dialog and that choosing Cancel leaves the user's offline cache untouched.
+    await page.evaluate(async () => {
+        const cache = await caches.open('vandao-core-v1.3.1');
+        await cache.put(
+            new URL('./data/offline-ui-confirm-fixture.json', location.href).href,
+            new Response('{}', { status: 200 })
+        );
+    });
+    await page.locator('#btn-open-settings').click();
+    await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === true);
+    await page.locator('#offline-btn-clear').click();
+    await page.waitForFunction(
+        () => document.querySelector('#custom-modal')?.open === true
+            && document.querySelector('#custom-modal-title')?.textContent === 'Xóa dữ liệu',
+        null,
+        { timeout: 10000 }
+    );
+    const confirmationState = await page.evaluate(() => ({
+        cancelVisible: getComputedStyle(document.querySelector('#custom-modal-cancel')).display !== 'none',
+        confirmLabel: document.querySelector('#custom-modal-confirm')?.textContent || ''
+    }));
+    assert.equal(confirmationState.cancelVisible, true, 'Destructive confirmation must expose a Cancel action');
+    assert.equal(confirmationState.confirmLabel, 'Đồng ý');
+    await page.locator('#custom-modal-cancel').click();
+    await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
+    const preservedOfflineCache = await page.evaluate(async () => {
+        const cache = await caches.open('vandao-core-v1.3.1');
+        return (await cache.keys()).some(request => request.url.includes('offline-ui-confirm-fixture.json'));
+    });
+    assert.equal(preservedOfflineCache, true, 'Cancelling offline clear must preserve the user's downloaded cache');
+    await page.locator('#btn-close-settings').click();
+    await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
+    await page.evaluate(() => caches.delete('vandao-core-v1.3.1'));
+
     // Service Worker cache validation uses the version actually declared by sw.js.
     await page.waitForFunction(
         () => Boolean(navigator.serviceWorker?.controller),
