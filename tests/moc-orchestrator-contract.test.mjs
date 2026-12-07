@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { MocAI } from '../js/ai/moc-master.js';
 import { MasterAI, AIDispatcher } from '../js/ai/master.js';
 import { MocCapabilityRegistry } from '../js/ai/capabilities/index.js';
+import { InputAI } from '../js/ai/input-ai.js';
+import { AgentRegistry } from '../js/ai/agents/index.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -105,4 +107,18 @@ test('pressing Enter cancels the pending debounced catalogue render before Mộc
 test('empty search submission invalidates any older pending Mộc request', () => {
     const askDao = read('../js/ask-dao.js');
     assert.match(askDao, /if \(!text\) \{\s*MocAI\.cancelPendingQuery\(container\);/);
+});
+
+test('legacy InputAI continues when an individual Agent special detector throws', () => {
+    const firstAgent = Object.values(AgentRegistry.agents).find(agent => agent && typeof agent === 'object');
+    const descriptor = Object.getOwnPropertyDescriptor(firstAgent, 'specialDetector');
+    firstAgent.specialDetector = () => { throw new Error('fixture detector failure'); };
+    try {
+        const result = InputAI.parseIntent('một câu chưa phân loại');
+        assert.equal(result.type, 'search');
+        assert.equal(result.mode, 'search');
+    } finally {
+        if (descriptor) Object.defineProperty(firstAgent, 'specialDetector', descriptor);
+        else delete firstAgent.specialDetector;
+    }
 });

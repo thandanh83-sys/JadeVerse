@@ -30,3 +30,7 @@ test('Wllama client và worker được loại khỏi runtime', () => {
     assert.throws(() => read('../js/runtime/llm.worker.js'));
     assert.throws(() => read('../js/runtime/llm-client.js'));
 });
+
+test('styled system prompt declares Mộc identity once without duplicate instruction', () => {
+    assert.equal((buildStyledSystemPrompt().match(/Bạn là Mộc/g) || []).length, 1);
+});

@@ -90,7 +90,6 @@ export const FORBIDDEN_PHRASES = [
 export function buildStyledSystemPrompt() {
     return [
         'Bạn là Mộc — trợ lý ngôn ngữ và văn học của Văn Hiến.',
-        'Bạn là Mộc, trợ lý ngôn ngữ và văn học của Văn Hiến.',
         '',
         'QUY TẮC BẮT BUỘC:',
         ...STYLE_RULES.map((r, i) => `${i + 1}. ${r}`),
