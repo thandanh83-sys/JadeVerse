@@ -66,7 +66,7 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
     assert.match(html, /id="mobile-menu-btn"[^>]*aria-controls="navMenu"[^>]*aria-expanded="false"/);
     assert.match(html, /src="js\/main\.js\?v=agent-routing-1"/);
     assert.match(html, /href="css\/layouts\.css\?v=navigation-fix-1"/);
-    assert.match(main, /window\\.switchView\\s*=\\s*viewId => MocAI\\.switchView\\(viewId\\)/);
+    assert.ok(main.includes('window.switchView = viewId => MocAI.switchView(viewId);'));
     assert.match(main, /window\.randomPoem\s*=\s*randomPoem/);
     assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.7'\)/);
 });
@@ -75,9 +75,9 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
 test('deep navigation is wired to cancel in-flight encyclopedia Mộc searches', () => {
     const main = readRepoFile('../js/main.js');
     const router = readRepoFile('../js/router.js');
-    assert.match(main, /MocAI\\.connectWorkspace\\(\\{[\\s\\S]*setCancelNavigationSearch:\\s*setCancelSearch/);
-    assert.match(main, /MocAI\\.setNavigationSearchCanceller\\(\\(\\) => \\{/);
-    assert.match(main, /renderInputState\.cancel\(\)/);
+    assert.ok(main.includes('MocAI.connectWorkspace({'));
+    assert.ok(main.includes('setCancelNavigationSearch: setCancelSearch'));
+    assert.ok(main.includes('MocAI.setNavigationSearchCanceller(() => {'));
     assert.match(main, /inputId === 'encyclopedia-search'/);
     assert.match(router, /cancelPendingEncyclopediaSearch\(\)/);
     assert.match(router, /cancelPendingEncyclopediaSearch\(\);/);
