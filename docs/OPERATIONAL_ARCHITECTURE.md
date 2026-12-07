@@ -122,9 +122,9 @@ At the Native Mộc boundary, `InputUnderstanding.analyze()` rechecks the raw re
 
 Files: `js/ai/memory-engine.js`, `js/ai/output-ai.js`, `js/ai.js`, UI modules.
 
-`MemoryEngine` stores a bounded local conversation history on a best-effort basis. It is used by input understanding and Mộc to resolve supported follow-up references. `OutputAI` and the UI render the selected result.
+`MemoryEngine` stores a bounded local conversation history on a best-effort basis. It is used by input understanding and Mộc to resolve supported follow-up references. `OutputAI` is the presentation boundary that validates and renders the selected result.
 
-`DialogueEngine` and `InsightValidator` exist as exported modules, but the current Mộc import/dispatch path inspected for this batch does not directly invoke them. They must not be described as mandatory stages of every production answer until that wiring is implemented and tested.
+`OutputAI.validateAnswerForDisplay()` runs `filterStyledOutput()` and then `InsightValidator.validate()` before the answer is rendered. It passes `result.evidenceText` as the source text when available and enables evidence checking only when that text is non-empty; tone/specificity checks still run without source text. If validation fails or throws, OutputAI returns the fixed rejection message (fail-closed) rather than rendering the rejected answer. `OutputAI.render()` then calls `DialogueEngine.processConversation()` to produce the conversational intro/follow-up/outro, with a guarded fallback if the dialogue helper fails. These are presentation-stage integrations; they are not separate Mộc dispatchers and do not replace Mộc's routing or retrieval responsibilities.
 
 ## 3. Shared HTML text normalization
 
