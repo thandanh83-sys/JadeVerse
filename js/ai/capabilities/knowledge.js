@@ -438,7 +438,7 @@ export const KnowledgeAgent = {
     }
 };
 
-KnowledgeAgent.agentInfo = {
+KnowledgeAgent.capabilityInfo = {
     key: 'knowledge',
     name: 'Tri Thức AI',
     description: 'Chuyên trách liên kết tác giả - tác phẩm - thể loại và truy vấn tác giả theo quốc tịch, phong cách.',
