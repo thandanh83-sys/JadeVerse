@@ -4439,8 +4439,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 28199,
-      "sha256": "51baf9098575021db2350ba6f69edfb535d3dec952e2e22d0f4393bfa4151866"
+      "bytes": 28247,
+      "sha256": "4c36258797acf06eaecef9dffffc19308e21b79d71aae5fbab18fc9043542579"
     },
     {
       "id": "file:./js/ai/capabilities/knowledge.js",
@@ -4453,8 +4453,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 22724,
-      "sha256": "972a2aefe85968838934e127be3a567add101b02043c98e9bc302797c82154ee"
+      "bytes": 22752,
+      "sha256": "760666dc27014d3c7e7ade2150afabc2bc4f0e5c2cb01f8904576cbde2debc42"
     },
     {
       "id": "file:./js/ai/capabilities/literature.js",
@@ -4467,8 +4467,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15640,
-      "sha256": "dd5c200a32f877f7996eeae8b9942ce6d5076c4886b22fd42a61dd66c3414cf8"
+      "bytes": 15657,
+      "sha256": "d9b68062a4fe3a25212dd5a24ab46dba11e23df058425f9fabb65be58a197c8d"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4481,8 +4481,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11629,
-      "sha256": "f80110fe53f6f92aecf3e2248d51daf8a47d9bccc546df47c66933badd4495fa"
+      "bytes": 11646,
+      "sha256": "0772e1fe1c6476652b177c13198cc3dc653a6cfc25f6d70b38eb17f3a03aa054"
     },
     {
       "id": "file:./js/ai/capabilities/semantics.js",
