@@ -271,18 +271,22 @@ export async function auditAuthors() {
 // 2.5 Khám Từ Điển IndexedDB (v6.0.0)
 export async function auditDictionaryDB() {
     logGroup('[BÁC SĨ] KHÁM TỪ ĐIỂN INDEXEDDB (Hán Việt)...');
+    const errors = [];
+    let count = null;
     try {
-        const count = await DictionaryDB.count();
+        count = await DictionaryDB.count();
         if (count > 0) {
             logSuccessShort(`IndexedDB đang chứa ${count} từ Hán Việt.`);
         } else {
             logAdvice('IndexedDB trống. Hãy bấm "Tải Kho Dữ Liệu Lõi" trong Cài đặt để nạp từ điển Hán Việt.');
         }
     } catch (err) {
+        errors.push({ node: 'DictionaryDB', error: err?.message || String(err) });
         logError(`Lỗi đọc IndexedDB: ${err.message}`);
         logAdvice('Trình duyệt có thể chặn IndexedDB (VD: chế độ ẩn danh).');
     }
     console.groupEnd();
+    return { count, errors };
 }
 
 // 2.6 Khám AI (Contemplative Pipeline)
@@ -416,6 +420,7 @@ export function countDiagnosisErrors({
     networkResult = {},
     worksResult = {},
     authorsResult = {},
+    dictionaryResult = {},
     aiResult = {}
 } = {}) {
     const count = (result, field) => Array.isArray(result?.[field]) ? result[field].length : 0;
@@ -423,6 +428,7 @@ export function countDiagnosisErrors({
         + count(networkResult, 'errors')
         + count(worksResult, 'issues')
         + count(authorsResult, 'issues')
+        + count(dictionaryResult, 'errors')
         + count(aiResult, 'failedCases');
 }
 
@@ -437,7 +443,7 @@ export async function runFullDiagnosis() {
     const networkResult = await auditNetwork();
     const worksResult = await auditWorks();
     const authorsResult = await auditAuthors();
-    await auditDictionaryDB(); // [MỚI v6.0.0]
+    const dictionaryResult = await auditDictionaryDB(); // [MỚI v6.0.0]
     const aiResult = await auditAIPipeline();
 
     const totalErrors = countDiagnosisErrors({
@@ -445,6 +451,7 @@ export async function runFullDiagnosis() {
         networkResult,
         worksResult,
         authorsResult,
+        dictionaryResult,
         aiResult
     });
 
