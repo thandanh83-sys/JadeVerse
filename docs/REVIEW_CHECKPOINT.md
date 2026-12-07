@@ -4195,3 +4195,38 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Validate Data run `47855303276` trên HEAD nêu trên: success; các bước data integrity, data system map `--check` và repository map `--check --strict` đều success. Deploy run `47855302706`: success.
 - Giới hạn còn lại: static scanner không chứng minh mọi đường dẫn được ghép động khi chạy, đường dẫn từ biến môi trường/người dùng hoặc tài nguyên sinh sau runtime. Những trường hợp này cần regression/integration test chuyên biệt; không diễn giải `0 unresolved` thành bảo đảm tuyệt đối mọi đường dẫn động.
 - Bản đồ PWA `data/manifests/static-assets.json` tiếp tục chỉ quản lý tài nguyên triển khai/cache offline; không mở rộng sang tài liệu, test hoặc công cụ phát triển.
+
+
+## Kiểm kê toàn repository và xác minh đường dẫn (2026-12-07)
+
+### Snapshot đã đối chiếu
+- Source HEAD trước cập nhật checkpoint: `03b6058128bcd0d1cbabdda58d53b7afd5865d1e`.
+- Git Trees API với `recursive=1`: `truncated=false`, **384 file/blob và 28 thư mục**.
+- `docs/repository-file-map.json`: **384 file, 28 thư mục, 718 cạnh tham chiếu tĩnh, 0 tham chiếu nội bộ chưa phân giải, 2 tham chiếu tùy chọn**.
+- Đã chuẩn hóa tiền tố `./` khi đối chiếu đường dẫn map với Git tree: **không thiếu file và không có đường dẫn map cũ** (0 missing, 0 stale).
+- Các loại tham chiếu hiện được thống kê gồm JS/MJS imports, HTML resources, CSS resources, Markdown links/code paths, JSON path literals, Python imports/sibling paths, workflow path literals và web-root paths. Scanner không khẳng định mọi đường dẫn được ghép động lúc chạy.
+
+### Xác minh manifest và map dữ liệu
+- `data/manifests/static-assets.json`: 10 nhóm, 118 mục đường dẫn. Các nhóm có thể dùng chung tài nguyên nên có mục trùng; `./` là đường dẫn gốc hợp lệ, không phải file bị thiếu. Không phát hiện đường dẫn file/tài nguyên nội bộ bị hỏng.
+- `data/manifests/data-version.json`: **216 file revision**, toàn bộ đường dẫn đều tồn tại trong Git tree.
+- `data/manifests/system-map.json`: **217 file dữ liệu, 235 bản ghi, 890 cạnh**. 23 mục unresolved đều mang loại `collective-or-anonymous-attribution` (ví dụ Dân gian/Khuyết danh), được khai báo rõ là không tạo quan hệ tác giả cá nhân; đây không phải đường dẫn file hỏng hoặc ID cá nhân bị mất.
+- Không đưa docs, tests, tools hoặc prototype OM-0 vào precache PWA chỉ vì chúng có mặt trong repository map.
+
+### Kiến trúc và quy trình tạo map
+- Giữ hai bản đồ độc lập: `docs/repository-file-map.json` cho inventory/đồ thị tham chiếu file; `data/manifests/system-map.json` cho hồ sơ văn học và quan hệ bản ghi.
+- Nguồn inventory là `git ls-files`; builder `tools/build_repository_map.py` tạo file ID, directory ID, phân loại, định dạng, kích thước, SHA-256 và các cạnh tham chiếu. `--check` phát hiện map stale; `--strict` làm thất bại khi còn tham chiếu tĩnh nội bộ chưa phân giải.
+- `tools/build_data_map.py` tiếp tục quản lý data graph; `tools/update_manifests.py` và workflow Auto Update Manifests cập nhật manifest/PWA map. Validate Data chạy kiểm tra map ở chế độ strict.
+- Đã kiểm tra README và hướng dẫn vận hành: cấu trúc hiện tại phân tầng theo `.github/workflows/`, `assets/`, `css/`, `data/`, `docs/`, `experiments/om0/`, `js/`, `tests/`, `tools/` cùng các entry point PWA ở root. OM-0 được tách khỏi production runtime tại `js/runtime/`.
+
+### CI quan sát được
+- Native Runtime run **47855205275**: success trên commit mã nguồn `5e0c4dce09a695346bab92eb0914e2bf81a5838c`.
+- Validate Data run **47855303276**: success trên snapshot map/manifest commit `03b6058128bcd0d1cbabdda58d53b7afd5865d1e`.
+- GitHub Pages Deploy run **47855302706**: success trên cùng snapshot `03b6058128bcd0d1cbabdda58d53b7afd5865d1e`.
+- Trước đó, Validate Data trên commit nguồn ngay trước khi auto-regenerate map đã thất bại do snapshot map/manifest chưa đồng bộ; workflow Auto Update Manifests đã sinh commit mới, sau đó Validate Data và Deploy chạy lại thành công trên HEAD mới.
+
+### Quyết định cấu trúc và giới hạn
+- Không đổi tên hoặc di chuyển thêm file trong batch này: đối chiếu map ↔ Git tree cho kết quả 0 missing/0 stale và static scan có 0 unresolved; đổi tên tiếp lúc này không có căn cứ và có thể phá API/import hoặc đường dẫn PWA.
+- Không thay đổi public API, ID bản ghi, schema dữ liệu hay phạm vi precache. Hai đường dẫn master snapshot trong workflow tác giả/tác phẩm vẫn là đầu vào tùy chọn có kiểm tra tồn tại.
+- Runtime path được tạo từ phép nối chuỗi, cấu hình hoặc dữ liệu cần được bao phủ bằng kiểm thử chức năng riêng; static scan không thay thế browser/offline E2E.
+- Đây là xác minh inventory và tính toàn vẹn đường dẫn tĩnh tại snapshot trên, **không phải bằng chứng đã đọc/kiểm tra nội dung của toàn bộ 384 file**. Các mục rà soát nội dung còn lại tiếp tục theo danh sách chưa hoàn thành ở checkpoint.
+- Sau cập nhật tài liệu này, Auto Update Manifests cần tái tạo repository map để SHA-256 của checkpoint phản ánh nội dung mới; phải xác minh lại Validate Data trên map mới trước khi xem batch map là ổn định.
