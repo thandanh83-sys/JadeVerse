@@ -53,13 +53,13 @@ function hasSignal(text, signalGroup) {
 // =====================================================================
 
 function detectSpecialQuestion(text) {
-    for (const [agentKey, agent] of MocCapabilityRegistry.getAllCapabilityIds().map(key => [key, MocCapabilityRegistry.getCapabilityInfo(key)])) {
-        if (typeof agent.specialDetector === 'function') {
+    for (const [capabilityKey, capability] of MocCapabilityRegistry.getAllCapabilityIds().map(key => [key, MocCapabilityRegistry.getCapabilityInfo(key)])) {
+        if (typeof capability.specialDetector === 'function') {
             try {
-                const detected = agent.specialDetector(text);
+                const detected = capability.specialDetector(text);
                 if (detected) return detected;
             } catch (error) {
-                console.warn('[INPUT-AI] Special detector lỗi ở Agent ' + agentKey + ':', error);
+                console.warn('[INPUT-AI] Special detector lỗi ở capability ' + capabilityKey + ':', error);
             }
         }
     }
