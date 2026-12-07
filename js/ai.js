@@ -12,8 +12,7 @@ export { MocAI, MasterAI, AIDispatcher, MOC_VERSION, MASTER_VERSION } from './ai
 // Canonical capability registry and map.
 export { MocCapabilityMap, MocCapabilityRegistry, MocCapabilityIntentPatterns, getMocCapabilityInfo } from './ai/capabilities/index.js';
 
-// Capability implementations. The source modules retain old internal export
-// identifiers for compatibility, while this public facade uses Capability names.
+// Canonical capability implementations exported under their Mộc-owned names.
 export { LiteratureCapability } from './ai/capabilities/literature.js';
 export { PoeticsCapability } from './ai/capabilities/poetics.js';
 export { KnowledgeCapability } from './ai/capabilities/knowledge.js';

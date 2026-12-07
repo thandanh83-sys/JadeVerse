@@ -1,7 +1,7 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - CHARACTER AGENT (js/ai/agents/character.js)
- * Vị trí: js/ai/agents/character.js
+ * VĂN ĐẠO AI - CHARACTER CAPABILITY (js/ai/capabilities/character.js)
+ * Vị trí: js/ai/capabilities/character.js
  * Version: 2.0.0 (Psychological Focus, Safe Prose & Relation Links)
  * ==========================================================
  */

@@ -1,7 +1,7 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - POETICS AGENT (js/ai/agents/poetics.js)
- * Vị trí: js/ai/agents/poetics.js
+ * VĂN ĐẠO AI - POETICS CAPABILITY (js/ai/capabilities/poetics.js)
+ * Vị trí: js/ai/capabilities/poetics.js
  * Version: 2.0.0 (Hybrid Dictionary + Semantic Symbol Extraction)
  * ==========================================================
  */

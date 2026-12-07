@@ -1,7 +1,7 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - KNOWLEDGE AGENT (js/ai/agents/knowledge.js)
- * Vị trí: js/ai/agents/knowledge.js
+ * VĂN ĐẠO AI - KNOWLEDGE CAPABILITY (js/ai/capabilities/knowledge.js)
+ * Vị trí: js/ai/capabilities/knowledge.js
  * Version: 3.0.0 (Multi-Hop Relational Reasoning & Natural Synthesis)
  * ==========================================================
  */
@@ -96,7 +96,7 @@ export const KnowledgeCapability = {
     },
 
     /**
-     * Lấy đồ thị quan hệ qua KnowledgeCapability để các thành phần dùng Agent
+     * Lấy đồ thị quan hệ qua KnowledgeCapability để các thành phần dùng năng lực này
      * không phải truy cập DataHub trực tiếp.
      */
     async getRelationGraph(entityId) {

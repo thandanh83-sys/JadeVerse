@@ -1,14 +1,14 @@
 /**
  * ==========================================================
  * VĂN ĐẠO — LỜI GỢI MỞ AGENT
- * Vị trí: js/ai/agents/goi-mo.js
+ * Vị trí: js/ai/capabilities/goi-mo.js
  * Version: 4.1.0 (Contemplative Open-Depth — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
  *
  * 1. GỢI MỞ, KHÔNG PHÁN XÉT (Open, Don't Judge):
- *    Agent này THAY THẾ CriticAgent cũ. Nó không "phê bình" —
+ *    Năng lực này THAY THẾ CriticAgent cũ. Nó không "phê bình" —
  *    nó "mở ra một chiều sâu mới". Như người bạn chỉ cho ta
  *    thấy một lối nhỏ mà ta chưa từng để ý.
  *
@@ -584,10 +584,10 @@ export const GoiMoCapability = {
 /**
  * Metadata tự mô tả của GoiMoCapability.
  *
- * Được đọc bởi AgentRegistry trong index.js để tự động đăng ký.
+ * Được đọc bởi MocCapabilityRegistry trong index.js để tự động đăng ký.
  * Key 'goi-mo' THAY THẾ hoàn toàn 'critic' cũ.
  *
- * AgentRegistry và các bộ điều phối tiêu thụ metadata qua key 'goi-mo'.
+ * MocCapabilityRegistry và các bộ điều phối tiêu thụ metadata qua key 'goi-mo'.
  * Khi thay đổi key hoặc method, cần cập nhật capability và các consumer tương ứng.
  */
 GoiMoCapability.capabilityInfo = {
@@ -605,7 +605,7 @@ GoiMoCapability.capabilityInfo = {
     // ---- Loại dữ liệu có thể đọc ----
     canRead: ['work', 'symbol', 'author'],
 
-    // ---- Agent được phép ủy thác ----
+    // ---- Năng lực được phép ủy thác ----
     canDelegate: ['poetics', 'literature'],
 
     // ---- Từ khóa nhận diện Intent ----

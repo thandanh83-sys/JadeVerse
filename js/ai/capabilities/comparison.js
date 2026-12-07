@@ -1,7 +1,7 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - COMPARISON AGENT (js/ai/agents/comparison.js)
- * Vị trí: js/ai/agents/comparison.js
+ * VĂN ĐẠO AI - COMPARISON CAPABILITY (js/ai/capabilities/comparison.js)
+ * Vị trí: js/ai/capabilities/comparison.js
  * Version: 2.0.0 (Relational Synthesis & Natural Vietnamese Phrasing)
  * ==========================================================
  */
