@@ -50,7 +50,7 @@ function cleanGenreQuery(text) {
         .trim();
 }
 
-export const LiteratureAgent = {
+export const LiteratureCapability = {
     /**
      * Lấy thông tin cơ bản và chi tiết của một tác phẩm.
      * Hỗ trợ ID, tên tác phẩm hoặc câu hỏi tiếng Việt chứa tên tác phẩm / ngữ cảnh hội thoại.
@@ -313,7 +313,7 @@ export const LiteratureAgent = {
     }
 };
 
-LiteratureAgent.capabilityInfo = {
+LiteratureCapability.capabilityInfo = {
     key: 'literature',
     name: 'Văn Học AI',
     description: 'Chuyên trách Tác phẩm, Tác giả, Tóm tắt và Thể loại.',
