@@ -2763,4 +2763,7 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 
 ### Validation
 - Lượt CI đầu tiên phát hiện sai thứ tự ưu tiên thông báo trong kiểm thử manifest mặc định; guard vẫn từ chối output, nhưng thông báo directory xuất hiện trước thông báo manifest. Đã đổi thứ tự kiểm tra để ưu tiên đường dẫn corpus/manifest trùng khớp chính xác.
-- Chờ chạy lại Python unittest, compileall, JavaScript regression suite và GitHub Actions trên commit sửa lỗi.
+- Native Runtime sau sửa: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746274804. JavaScript regression suite, Python `compileall`, toàn bộ path-safety unittests, CLI và capability catalog đều thành công.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746274741.
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746274713; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746273730.
+- Đã xác nhận CLI và lời gọi trực tiếp `train(args)` cùng áp dụng một quy tắc đường dẫn; corpus thư mục, corpus file, manifest mặc định/tường minh đều được bảo vệ.
