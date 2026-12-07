@@ -58,8 +58,8 @@ import { VDSearchEngine } from '../search.js';
 import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
-import { buildWorkAttributionNote } from './capabilities/agent-semantics.js';
-import { validateAgentSkillRegistry } from './skills-engine.js';
+import { buildWorkAttributionNote } from './capabilities/semantics.js';
+import { validateCapabilitySkillRegistry } from './skills-engine.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
 import { APP_DATA } from '../config.js';
@@ -1393,7 +1393,7 @@ export const MocAI = {
     /**
      * Validate registry — kiểm tra tính toàn vẹn của MocCapabilityRegistry.
      *
-     * @returns {{ ok: boolean, version: string, totalCapabilities: number, totalAgents: number, errors: string[] }}
+     * @returns {{ ok: boolean, version: string, totalCapabilities: number, errors: string[] }}
      */
     validate() {
         const errors = [];
@@ -1427,7 +1427,7 @@ export const MocAI = {
                 + (capabilityRegistry?.invalid || []).join(', '));
         }
 
-        const skillRegistry = validateAgentSkillRegistry(Array.isArray(keys) ? keys : []);
+        const skillRegistry = validateCapabilitySkillRegistry(Array.isArray(keys) ? keys : []);
         if (!skillRegistry.ok) {
             errors.push('Capability skill registry không khớp MocCapabilityRegistry hiện tại: '
                 + 'missing=' + skillRegistry.missingProfiles.join(',')
@@ -1437,7 +1437,7 @@ export const MocAI = {
         return {
             ok: errors.length === 0,
             version: MASTER_VERSION,
-            totalAgents: Array.isArray(keys) ? keys.length : 0,
+            
             skillRegistry,
             capabilityRegistry,
             totalCapabilities: capabilityRegistry?.totalCapabilities || 0,

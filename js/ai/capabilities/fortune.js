@@ -299,7 +299,7 @@ export const FortuneAgent = {
 // PHẦN 5: AUTO-REGISTRY METADATA
 // ==========================================================
 
-FortuneAgent.agentInfo = {
+FortuneAgent.capabilityInfo = {
     // ---- Định danh ----
     key: 'fortune',
     name: 'Vận Khí AI',

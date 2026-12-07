@@ -594,7 +594,7 @@ export const KhucTanThuongAgent = {
  * Được đọc bởi AgentRegistry trong index.js để tự động đăng ký.
  * Key 'khuc-tan-thuong' là định danh đang dùng trong AgentMap và intent registry.
  */
-KhucTanThuongAgent.agentInfo = {
+KhucTanThuongAgent.capabilityInfo = {
     // ---- Định danh ----
     key: 'khuc-tan-thuong',
     name: 'Khúc Tán Thưởng AI',

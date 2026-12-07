@@ -301,7 +301,7 @@ export const AnalysisAgent = {
     }
 };
 
-AnalysisAgent.agentInfo = {
+AnalysisAgent.capabilityInfo = {
     key: 'analysis',
     name: 'Phân Tích AI',
     description: 'Chuyên trách Đọc hiểu văn bản, Tìm chủ đề, Biểu tượng (không chấm điểm).',

@@ -29,7 +29,7 @@ export const TranslationAgent = {
     }
 };
 
-TranslationAgent.agentInfo = {
+TranslationAgent.capabilityInfo = {
     key: 'translation',
     name: 'Chuyển ngữ (giới hạn)',
     description: 'Nhận diện yêu cầu chuyển ngữ; chưa có bộ máy dịch offline hoặc dữ liệu song ngữ đã kiểm chứng.',

@@ -45,16 +45,21 @@ try {
         return {
             valid: validation.ok,
             totalCapabilities: validation.totalCapabilities,
-            totalAgents: validation.totalAgents,
             errors: validation.errors,
             works: APP_DATA.WORKS_DATA.length,
             authors: APP_DATA.AUTHOR_DATA.length,
-            indexedRecords: STATE.GLOBAL_RECORDS.length
+            indexedRecords: STATE.GLOBAL_RECORDS.length,
+            system: MocAI.getSystemStatus(),
+            footprint: await MocAI.loadSystemFootprint(),
+            mainFootprint: MocAI.getFileFootprint('js/main.js')
         };
     });
     assert.equal(runtime.valid, true, `Mộc validation failed: ${runtime.errors.join('; ')}`);
     assert.equal(runtime.totalCapabilities, 11, 'Mộc must expose all 11 registered capabilities');
-    assert.ok(runtime.totalAgents > 0, 'Mộc agent compatibility registry is empty');
+    assert.ok(runtime.system.totalModules >= 10, 'Mộc did not register the application modules');
+    assert.equal(runtime.system.failed, 0, 'One or more Mộc-owned modules did not become ready: ' + JSON.stringify(runtime.system.modules));
+    assert.equal(runtime.footprint.ok, true, 'Repository-wide Mộc footprint did not load: ' + JSON.stringify(runtime.footprint));
+    assert.equal(runtime.mainFootprint?.mocFootprint?.owner, 'moc', 'Mộc footprint is missing for js/main.js');
     assert.ok(runtime.works > 0 && runtime.authors > 0 && runtime.indexedRecords > 0, 'Application data did not finish bootstrapping: ' + JSON.stringify(runtime));
 
     // Exercise the browser-only DOMParser allowlist branch of the production sanitizer.

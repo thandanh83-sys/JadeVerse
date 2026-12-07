@@ -317,7 +317,7 @@ export const VerificationEngine = {
     }
 };
 
-function selectSkillAgent(intent) {
+function selectSkillCapability(intent) {
     if (intent === 'poetics') return 'poetics';
     if (intent === 'analysis') return 'analysis';
     if (intent === 'history_context') return 'history';
@@ -412,9 +412,9 @@ export class NativeMocCore {
         if (!validation.ok) {
             return { answer: '', source: 'moc-native-invalid', detail: validation.reason, meta: [], evidenceIds: [] };
         }
-        const skillAgent = selectSkillAgent(language.intent);
+        const skillCapability = selectSkillCapability(language.intent);
         const languageProfile = CapabilityEngine.analyzeLanguageTask({ text: effectiveQuestion });
-        const skillProfile = SkillEngine.getAgentSkillProfile(skillAgent);
+        const skillProfile = SkillEngine.getCapabilitySkillProfile(skillCapability);
         return {
             answer: draft,
             detail: 'Đã đối chiếu ' + validation.citedIds.length + ' ID bản ghi nội bộ.',
