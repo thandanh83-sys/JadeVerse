@@ -341,6 +341,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if __package__:
+        from .om0_model import MAX_GENERATION_TOKENS
+    else:
+        from om0_model import MAX_GENERATION_TOKENS
     if getattr(args, "max_tokens", 1) < 1 or getattr(args, "max_tokens", 1) > MAX_GENERATION_TOKENS:
         raise SystemExit("--max-tokens must be between 1 and 4096")
     if getattr(args, "limit", 0) < 0:
