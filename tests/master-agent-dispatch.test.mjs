@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { MocCapabilityMap, MocCapabilityRegistry } from '../js/ai/capabilities/index.js';
-import { MocCapabilityMap } from '../js/ai/capabilities/index.js';
 import { MasterAI, MocAI } from '../js/ai/moc-master.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 import { DataHub } from '../js/network/data-hub.js';
