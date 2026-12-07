@@ -65,3 +65,11 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
     assert.match(main, /window\.randomPoem\s*=\s*randomPoem/);
     assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.5'\)/);
 });
+
+
+test('deep navigation is wired to cancel in-flight encyclopedia Mộc searches', () => {
+    const main = readRepoFile('../js/main.js');
+    assert.match(main, /setCancelSearch\(\(\) => cancelSmartSearch\(config\)\)/);
+    assert.match(main, /inputId === 'encyclopedia-search'/);
+    assert.match(main, /cancelPendingEncyclopediaSearch\(\)/);
+});
