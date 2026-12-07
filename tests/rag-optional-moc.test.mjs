@@ -53,7 +53,8 @@ test('Mộc sở hữu một tuyến RAG tập trung; UI không chạy Hybrid/RA
     const master = readRepoFile('../js/ai/moc-master.js');
     assert.match(master, /sharedRagEngine\.ask/);
     assert.match(master, /moc-rag-error/);
-    assert.match(master, /moc-rag-empty/);
+    const rag = readRepoFile('../js/runtime/rag-engine.js');
+    assert.match(rag, /moc-rag-empty/);
     assert.match(master, /await this\.dispatch\(text,/);
     assert.doesNotMatch(master, /askHybrid|needsAgentFallback/);
 });
