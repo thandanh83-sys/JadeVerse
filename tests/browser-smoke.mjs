@@ -13,11 +13,13 @@ try {
     await page.waitForSelector('#view-home');
 
     // Wait for the real application bootstrap, not merely the static HTML shell.
-    await page.waitForFunction(() => {
-        const heritage = document.querySelector('#heritage-grid');
-        const encyclopedia = document.querySelector('#encyclopedia-container');
-        return Boolean(heritage?.children.length > 0 && encyclopedia?.children.length > 0);
-    }, null, { timeout: 30000 });
+    // The encyclopedia is rendered during background bootstrap; the heritage
+    // grid is rendered only after the user enters that view.
+    await page.waitForFunction(
+        () => Boolean(document.querySelector('#encyclopedia-container')?.children.length > 0),
+        null,
+        { timeout: 30000 }
+    );
 
     const runtime = await page.evaluate(async () => {
         const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
