@@ -2610,8 +2610,11 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - `tests/moc-orchestrator-contract.test.mjs`
 
 ### Validation
-- Kiểm thử hợp đồng mới đã được bổ sung; chưa có kết quả chạy CI cho commit này tại thời điểm ghi checkpoint.
-- Cần xác nhận Native Runtime, Validate Data và GitHub Pages sau khi commit được đẩy lên `main`.
+- Native Runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47744935507 (syntax/import checks và toàn bộ JavaScript regression tests đều thành công).
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47744935539.
+- Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47744935490.
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47744935547; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47744934906.
+- Validate Data và Deploy follow-up sau manifest workflow: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47744971222 và https://github.com/thandanh83-sys/van_hien/actions/runs/47744971247.
 - Kiểm thử tương tác trình duyệt cho tìm kiếm danh mục và trạng thái request cũ/mới vẫn còn mở.
 
 
@@ -2634,8 +2637,9 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - `README.md`
 
 ### Validation
-- Đây là thay đổi tài liệu; Native Runtime, Validate Data và GitHub Pages đều đã chạy thành công trên commit mã nguồn trước đó `91a9fcc2215f7726a4e589b3bdf096d927fcfe58`.
-- Cần xác nhận lại CI sau commit tài liệu này; chưa có kiểm thử trình duyệt thực tế cho nhóm thay đổi này.
+- Trên commit tài liệu `a15a65ca3a1e6599518394f5bf6f135f4e9cf469`: Native Runtime **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745055405; Validate Data **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745055325; Auto Update Manifests **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745055343.
+- Deploy to GitHub Pages **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745055351; Pages build/deployment **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745054143; follow-up Validate Data/Deploy sau manifest workflow đều **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745098683 và https://github.com/thandanh83-sys/van_hien/actions/runs/47745098735.
+- Không có kiểm thử tương tác trình duyệt thực tế cho nhóm thay đổi tài liệu.
 
 
 ## Đợt 1 — Batch 3: gia cố truy xuất RAG trước bản ghi lỗi (2026-12-07)
@@ -2657,5 +2661,8 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - `tests/rag-optional-moc.test.mjs`
 
 ### Validation
-- Đã bổ sung regression test; cần chờ Native Runtime, Validate Data, manifest và GitHub Pages của commit mới.
+- Native Runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745224393; toàn bộ bước syntax/import và JavaScript regression tests thành công.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745224514; Auto Update Manifests: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745224472.
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745224440; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745223605.
+- Validate Data và Deploy follow-up sau manifest workflow: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745263110 và https://github.com/thandanh83-sys/van_hien/actions/runs/47745263123.
 - RAG retrieval và các tương tác trình duyệt vẫn cần kiểm thử thực tế trong đợt 2/3.
