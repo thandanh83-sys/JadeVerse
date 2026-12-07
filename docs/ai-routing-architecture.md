@@ -17,7 +17,7 @@ Website không dùng mô hình Qwen, Wllama, Web Worker suy luận, GGUF, tải 
 - js/main.js: gọi API của Mộc cho phân tích thơ/tác phẩm và luồng chiêm nghiệm; không tự điều phối năng lực.
 - js/ai/capabilities/: 11 năng lực chuyên môn là implementation chuẩn, thuộc quyền điều phối của Mộc.
 - js/ai/agents/: facade/re-export tương thích cũ (AgentMap, AgentRegistry và tên symbol lịch sử); không đại diện cho các thực thể tự vận hành và không phải một tầng điều phối production.
-- js/ai/master.js: facade tương thích; MasterAI và AIDispatcher là alias cùng object Mộc.
+- js/ai/moc-master.js: bộ điều phối duy nhất; MasterAI và AIDispatcher chỉ là tên export tương thích của cùng object Mộc.
 - js/ai/moc-hybrid.js: adapter tương thích cũ, chỉ forward request sang MocAI.dispatch(), không còn cache hay router ba tầng.
 
 Mộc Core chỉ trình bày trường thực sự có trong bản ghi. Trạng thái quy thuộc tác giả và trạng thái kiểm chứng được giữ lại. Mỗi phần thông tin được dẫn bằng ID của bản ghi đã truy xuất. Nếu không có bằng chứng, Mộc trả trạng thái thiếu dữ liệu; không tự dựng câu trả lời hoặc chuyển sang một bộ điều phối thứ hai.
