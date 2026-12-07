@@ -24,11 +24,43 @@ import { MocCapabilityRegistry } from './ai/capabilities/index.js';
 // Tính toán đường dẫn gốc (Từ thư mục js/ lùi ra ngoài 1 cấp)
 const BASE_URL = new URL('../', import.meta.url).href;
 
+function resolveLocalAuditUrl(relativePath) {
+    if (typeof relativePath !== 'string' || !relativePath.trim()) {
+        throw new Error('Đường dẫn kiểm tra phải là chuỗi tương đối hợp lệ.');
+    }
+    const raw = relativePath.trim();
+    if (raw.startsWith('/') || raw.startsWith('\\\\')
+        || /^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.includes('\\\\')) {
+        throw new Error('Từ chối đường dẫn tuyệt đối hoặc khác origin.');
+    }
+    const rawPath = raw.split(/[?#]/, 1)[0];
+    let decodedPath;
+    try {
+        decodedPath = decodeURIComponent(rawPath);
+    } catch {
+        throw new Error('Đường dẫn chứa escape không hợp lệ.');
+    }
+    if (decodedPath.split('/').some(segment => segment === '..')) {
+        throw new Error('Từ chối đường dẫn vượt khỏi thư mục ứng dụng.');
+    }
+    const base = new URL(BASE_URL);
+    const url = new URL(raw, base);
+    if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {
+        throw new Error('Đường dẫn nằm ngoài origin hoặc thư mục ứng dụng.');
+    }
+    return url.href;
+}
+
 // ==========================================================
 // PHẦN 1: UTILITIES & LOGGING
 // ==========================================================
 async function checkFile(relativePath) {
-    const absoluteUrl = new URL(relativePath, BASE_URL).href;
+    let absoluteUrl;
+    try {
+        absoluteUrl = resolveLocalAuditUrl(relativePath);
+    } catch (err) {
+        return { ok: false, url: String(relativePath), error: err.message };
+    }
     try {
         const res = await fetch(absoluteUrl, { method: 'HEAD' });
         return { ok: res.ok, url: absoluteUrl, status: res.status };
@@ -38,7 +70,12 @@ async function checkFile(relativePath) {
 }
 
 async function fetchJson(relativePath) {
-    const absoluteUrl = new URL(relativePath, BASE_URL).href;
+    let absoluteUrl;
+    try {
+        absoluteUrl = resolveLocalAuditUrl(relativePath);
+    } catch (err) {
+        return { data: null, error: err.message, url: String(relativePath) };
+    }
     try {
         const res = await fetch(absoluteUrl);
         if (!res.ok) return { data: null, error: `HTTP ${res.status}`, url: absoluteUrl };
