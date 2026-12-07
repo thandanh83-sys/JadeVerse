@@ -3,7 +3,7 @@
 Updated: 2026-12-07
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
-Source-code checkpoint before this document update: `780a9981f5c6728b97e5826eca01cfcc74d3c960`
+Source-code checkpoint before this document update: `c4c0a9b82eccb9d0fbb31a6685a98d2fd0ace295`
 
 ## Scope and method
 
@@ -2937,7 +2937,7 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - 3f4d64709c50b4e6f270941d62c6d4f5cf336ff0 — test(moc): use identifiable titles in evidence fixtures.
 
 
-## Đợt 1 — Kết luận rà soát mã nguồn (2026-12-07)
+## Kết luận lịch sử — phạm vi mã nguồn tại snapshot 3f4d (2026-12-07)
 
 ### Phạm vi đã rà soát
 - Điều phối Mộc và hợp đồng API với MasterAI/AIDispatcher, ask-dao.js và các luồng UI.
@@ -3069,4 +3069,36 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 ### Trạng thái Đợt 1 sau Batch 19
 - Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
 - Các phần còn lại gồm rà soát đầy đủ các JS/MJS chưa có biên bản theo từng file; hoàn tất kiểm toán 17 file Python ngoài nhóm tools đã đọc; rà soát ngữ nghĩa/provenance của dữ liệu và các tài sản nhị phân; đối chiếu hợp đồng capability/system-module còn khác giữa source và trial.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 20: kiểm toán native model runtime và giới hạn sinh token (2026-12-07)
+
+### Phạm vi
+- Rà soát 9 file trong `runtime/model/`: preflight, model, training, worker, CLI, teacher-data pipeline, server stub và hai nhóm kiểm thử.
+- Đối chiếu đường chạy: `openmind_lm.py` là CLI cục bộ; `om0_worker.py` trao đổi qua stdin/stdout; `om0_server.py` là stub deprecated và không mở HTTP inference server.
+- Rà soát path-safety, corpus manifest/provenance, quyền sử dụng dữ liệu, kiểm tra hash, atomic checkpoint, split train/validation theo document và các điều kiện human-review của teacher data.
+
+### Phát hiện và sửa chữa
+- Phát hiện `openmind_lm.py generate` chưa giới hạn trên cho `--max-new-tokens`, trong khi worker và teacher pipeline đã giới hạn 4096; `OpenMindDecoderLM.generate()` cũng chưa có giới hạn chung.
+- Thêm `MAX_GENERATION_TOKENS = 4096` làm giới hạn dùng chung; áp dụng cho model API, CLI, worker và teacher pipeline.
+- Thêm `validate_generate_args()` và ba unit tests: từ chối vượt trần, từ chối boolean giả dạng integer, chấp nhận đúng mức trần.
+- Giữ nguyên giao thức stdin/stdout, CLI command names và các tham số hiện có trong giới hạn hợp lệ.
+- Files changed: `runtime/model/om0_model.py`, `openmind_lm.py`, `om0_worker.py`, `teacher_data_pipeline.py`, `test_cli_path_safety.py`.
+- Commits:
+  - `aaed8137ed3c84042f0f89994ca5fc2a2bd378db`
+  - `b00a40905a698248392d5ea743d8a103bf70c733`
+  - `8d2e19719d2172d196d2ec3db584a65d01242828`
+  - `3350555f8e66cbf2685568b20a7f469e0ea2ae69`
+  - `f41eda1b67b7d1f84fee624aae72f8677512bd95`
+  - `c4c0a9b82eccb9d0fbb31a6685a98d2fd0ace295`
+
+### Validation trên code commit c4c0a9b
+- Native Runtime run `47782346084`: **success**; syntax JS, relative imports, toàn bộ JavaScript regression tests, Python compile, native model path-safety tests, CLI và capability catalog đều success.
+- Validate Data run `47782346080`: **success**.
+- Deploy to GitHub Pages run `47782346071`: **success**.
+- Pages build/deployment event run `47782345017`: pending tại thời điểm ghi nhận; deploy workflow đã success.
+
+### Trạng thái Đợt 1 sau Batch 20
+- Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
+- Đã rà soát các workflow, nhóm tools Python và native model runtime; vẫn còn các JS/MJS chưa có biên bản theo từng file, kiểm toán ngữ nghĩa/provenance của dữ liệu, và tài sản nhị phân chưa được kiểm tra nội dung/hiển thị.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
