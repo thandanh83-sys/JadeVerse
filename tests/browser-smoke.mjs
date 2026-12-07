@@ -327,7 +327,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         await page.waitForFunction(() => window.__offlineFixtureRequests === 5, null, { timeout: 10000 });
         await page.locator('#offline-btn-cancel').click();
         await page.waitForFunction(
-            () => document.querySelector('#custom-modal-overlay')?.open === true
+            () => document.querySelector('#custom-modal')?.open === true
                 && document.querySelector('#custom-modal-title')?.textContent === 'Đã hủy',
             null,
             { timeout: 10000 }
@@ -350,7 +350,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         assert.equal(offlineCancelState.cancelHidden, true, 'Cancel control should be hidden after cancellation');
         assert.match(offlineCancelState.message, /Đã hủy/i);
         await page.locator('#custom-modal-confirm').click();
-        await page.waitForFunction(() => document.querySelector('#custom-modal-overlay')?.open === false);
+        await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
         await page.locator('#btn-close-settings').click();
         await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
     } finally {

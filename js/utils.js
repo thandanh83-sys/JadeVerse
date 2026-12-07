@@ -159,7 +159,7 @@ export function formatContent(html) {
  */
 export function showConfirm(message, title = 'Xác nhận') {
     return new Promise((resolve) => {
-        const dialog = document.getElementById('custom-modal-overlay');
+        const dialog = document.getElementById('custom-modal');
         const titleEl = document.getElementById('custom-modal-title');
         const msgEl = document.getElementById('custom-modal-message');
         const btnCancel = document.getElementById('custom-modal-cancel');
@@ -197,7 +197,7 @@ export function showConfirm(message, title = 'Xác nhận') {
  */
 export function showAlert(message, title = 'Thông báo', autoCloseMs = 0) {
     return new Promise((resolve) => {
-        const dialog = document.getElementById('custom-modal-overlay');
+        const dialog = document.getElementById('custom-modal');
         const titleEl = document.getElementById('custom-modal-title');
         const msgEl = document.getElementById('custom-modal-message');
         const btnCancel = document.getElementById('custom-modal-cancel');
