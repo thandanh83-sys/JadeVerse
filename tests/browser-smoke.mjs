@@ -402,6 +402,49 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
     await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
     await page.evaluate(() => caches.delete('vandao-core-v1.3.1'));
 
+    // Confirm offline-data deletion through the real settings UI. The
+    // DictionaryDB transaction must succeed, the downloaded cache/version marker
+    // must be removed, and the Service Worker app-shell cache must remain.
+    await page.evaluate(async () => {
+        localStorage.setItem('vandao_core_version', JSON.stringify({ files: { './data/offline-ui-clear-fixture.json': 'fixture' } }));
+        const cache = await caches.open('vandao-core-v1.3.1');
+        await cache.put(
+            new URL('./data/offline-ui-clear-fixture.json', location.href).href,
+            new Response('{}', { status: 200 })
+        );
+    });
+    await page.locator('#btn-open-settings').click();
+    await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === true);
+    await page.locator('#offline-btn-clear').click();
+    await page.waitForFunction(
+        () => document.querySelector('#custom-modal')?.open === true
+            && document.querySelector('#custom-modal-title')?.textContent === 'Xóa dữ liệu',
+        null,
+        { timeout: 10000 }
+    );
+    await page.locator('#custom-modal-confirm').click();
+    await page.waitForFunction(
+        () => document.querySelector('#custom-modal')?.open === true
+            && document.querySelector('#custom-modal-title')?.textContent === 'Thành công',
+        null,
+        { timeout: 10000 }
+    );
+    const clearedOfflineState = await page.evaluate(async () => {
+        const names = await caches.keys();
+        return {
+            marker: localStorage.getItem('vandao_core_version'),
+            coreCacheExists: names.includes('vandao-core-v1.3.1'),
+            staticCacheCount: names.filter(name => name.startsWith('vandao-static-')).length
+        };
+    });
+    assert.equal(clearedOfflineState.marker, null, 'Confirmed offline clear must remove the offline version marker');
+    assert.equal(clearedOfflineState.coreCacheExists, false, 'Confirmed offline clear must remove the downloaded data cache');
+    assert.ok(clearedOfflineState.staticCacheCount > 0, 'Offline clear must preserve the Service Worker app-shell cache');
+    await page.locator('#custom-modal-confirm').click();
+    await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
+    await page.locator('#btn-close-settings').click();
+    await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
+
     // Exercise the real conversation-memory confirmation flow: Cancel must
     // preserve history; Confirm must remove only the local conversation key.
     await page.locator('#btn-open-settings').click();
