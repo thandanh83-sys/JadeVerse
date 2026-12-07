@@ -14,18 +14,18 @@ export { MocCapabilityMap, MocCapabilityRegistry, MocCapabilityIntentPatterns, g
 
 // Capability implementations. The source modules retain old internal export
 // identifiers for compatibility, while this public facade uses Capability names.
-export { LiteratureAgent as LiteratureCapability } from './ai/capabilities/literature.js';
-export { PoeticsAgent as PoeticsCapability } from './ai/capabilities/poetics.js';
-export { KnowledgeAgent as KnowledgeCapability } from './ai/capabilities/knowledge.js';
-export { HistoryAgent as HistoryCapability } from './ai/capabilities/history.js';
-export { AnalysisAgent as AnalysisCapability, analyzeWork } from './ai/capabilities/analysis.js';
-export { KhucTanThuongAgent as KhucTanThuongCapability } from './ai/capabilities/khuc-tan-thuong.js';
-export { GoiMoAgent as GoiMoCapability } from './ai/capabilities/goi-mo.js';
-export { CharacterAgent as CharacterCapability } from './ai/capabilities/character.js';
-export { ComparisonAgent as ComparisonCapability } from './ai/capabilities/comparison.js';
-export { TranslationAgent as TranslationCapability } from './ai/capabilities/translation.js';
+export { LiteratureCapability } from './ai/capabilities/literature.js';
+export { PoeticsCapability } from './ai/capabilities/poetics.js';
+export { KnowledgeCapability } from './ai/capabilities/knowledge.js';
+export { HistoryCapability } from './ai/capabilities/history.js';
+export { AnalysisCapability , analyzeWork } from './ai/capabilities/analysis.js';
+export { KhucTanThuongCapability } from './ai/capabilities/khuc-tan-thuong.js';
+export { GoiMoCapability } from './ai/capabilities/goi-mo.js';
+export { CharacterCapability } from './ai/capabilities/character.js';
+export { ComparisonCapability } from './ai/capabilities/comparison.js';
+export { TranslationCapability } from './ai/capabilities/translation.js';
 export {
-    FortuneAgent as FortuneCapability,
+    FortuneCapability ,
     calculateFortune,
     getFortuneInfo,
     synthesizeDynamicFortune
