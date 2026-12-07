@@ -115,7 +115,7 @@ test('auditStaticFiles rejects external and parent paths in the manifest without
             return {
                 ok: true,
                 json: async () => ({
-                    root: ['https://outside.example/track', '../outside.json', 'index.html'],
+                    root: ['https://outside.example/track', '../outside.json', '%2e%2e%2foutside.json', '..\\\\outside.json', 'index.html'],
                     css: [], js_core: [], js_ai: [], js_agents: [],
                     js_network: [], json_data: [], json_manifests: [], assets: []
                 })
@@ -127,9 +127,11 @@ test('auditStaticFiles rejects external and parent paths in the manifest without
     try {
         const result = await auditStaticFiles();
         assert.equal(calls.length, 2, 'only the manifest and valid local asset may be fetched');
-        assert.equal(result.missingFiles.length, 2);
+        assert.equal(result.missingFiles.length, 4);
         assert.ok(result.missingFiles.some(item => item.file === 'https://outside.example/track'));
         assert.ok(result.missingFiles.some(item => item.file === '../outside.json'));
+        assert.ok(result.missingFiles.some(item => item.file === '%2e%2e%2foutside.json'));
+        assert.ok(result.missingFiles.some(item => item.file.includes('outside.json') && item.file.includes('\\\\')));
     } finally {
         globalThis.fetch = originalFetch;
         Object.assign(console, originalConsole);
