@@ -55,6 +55,7 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
         ];
         DataHub.clearCache();
         assert.deepEqual(DataHub.getWorksByAuthor('Tác giả A').map(item => item.id), [confirmed.id]);
+        assert.deepEqual(DataHub.getWorksByAuthor('Tác phẩm tranh luận'), []);
         assert.deepEqual(DataHub.getGraph(author.id).works.map(item => item.id), [confirmed.id]);
         assert.equal(DataHub.getGraph(disputed.id).author, null);
         assert.equal(DataHub.getGraph(unverified.id).author, null);
