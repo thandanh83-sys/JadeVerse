@@ -3371,3 +3371,33 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đây vẫn là kiểm thử viewport mô phỏng, không thay thế kiểm tra trên thiết bị thật hoặc nhiều trình duyệt.
 - Đợt 1 vẫn đang thực hiện; kiểm toán semantic/provenance dữ liệu, kiểm tra các tài nguyên nhị phân còn lại và các hạng mục review chưa có bằng chứng vẫn phải hoàn tất.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
+
+
+## Đợt 1 — Batch 31: kiểm tra tài nguyên tĩnh và sửa metadata PWA sai (2026-12-07)
+
+### Kiểm tra tài nguyên
+- Đối chiếu assets/ với static-assets.json; các đường dẫn PWA icon được khai báo trong manifest.json đều tồn tại.
+- Kiểm tra hình ảnh chính: khung.jpg là 720x1200; nen.jpg là 1080x1822; apple-touch-icon.png là 180x180; web-app-manifest icons là 192x192 và 512x512.
+- Kiểm tra trực quan khung.jpg, nen.jpg, loading-spinner.webp, apple-touch-icon và các PWA PNG: không phát hiện file hỏng; biểu tượng chính dùng hình lá ngọc.
+- favicon.svg được xác nhận là SVG biểu tượng lá ngọc; font AlexBrush-Regular.woff2 có signature WOFF2 hợp lệ.
+- assets/models/README.md xác nhận production dùng Native JavaScript Mộc Core và không chứa trọng số GGUF hoặc bộ tải mô hình.
+- favicon-16x16.png và favicon-32x32.png là hình spinner; index.html không liên kết trực tiếp hai file này, mà dùng favicon.svg và PWA icon 192x192. favicon.ico có các biến thể 48/32/16 px; chưa giải mã pixel để xác nhận hình bên trong.
+
+### Phát hiện và sửa chữa
+- manifest.json từng khai báo ảnh artwork khung.jpg và nen.jpg như ảnh chụp màn hình ứng dụng, đồng thời khai sai kích thước và gán khung.jpg thành form_factor wide dù file thực tế là ảnh dọc.
+- Gỡ thuộc tính screenshots khỏi PWA manifest cho đến khi có ảnh chụp giao diện ứng dụng thực sự; giữ nguyên các artwork đang được dùng trong giao diện.
+- Thêm regression test bảo đảm mọi icon được khai báo trong manifest và shortcuts đều trỏ tới file tồn tại: tests/release-version-contract.test.mjs.
+- Commits: 83f4d550 (sửa manifest), 16cb5d9c (icon asset contract test).
+
+### Validation trên commit 16cb5d9c6499840d70fefd283fbb7024c68fd278
+- Native Runtime run 47799450384: success; 87 JS/MJS syntax checks; 268 relative imports; regression tests 184/184 passed, 0 failed; Python compile, native path-safety, CLI và capability catalog success.
+- Validate Data run 47799450263: success; 176 file JSON trong data/tac-pham và data/tac-gia được kiểm tra cấu trúc; 0 errors, 0 warnings.
+- Data integrity: 94 works, 82 authors, 24 genres, 18 theory volumes; 0 errors, 0 warnings.
+- System map: 217 files, 235 records, 890 edges; build current.
+- Deploy to GitHub Pages run 47799450465: success.
+
+### Trạng thái sau Batch 31
+- PWA manifest không còn khai báo artwork như screenshot ứng dụng; các icon PWA được kiểm tra tồn tại và version 1.3.2 nhất quán giữa VERSION, HTML và manifest.
+- Các kiểm tra dữ liệu trên chỉ xác nhận cấu trúc, metadata completeness và integrity; không chứng minh từng phát biểu văn học/lịch sử có nguồn độc lập. Semantic/provenance audit vẫn còn.
+- Chưa giải mã trực quan favicon.ico; tài sản nhị phân khác và font cần tiếp tục đối chiếu theo yêu cầu thực tế.
+- Đợt 1 vẫn đang thực hiện; Đợt 2 và Đợt 3 chưa bắt đầu.
