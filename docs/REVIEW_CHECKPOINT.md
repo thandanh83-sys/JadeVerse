@@ -4230,3 +4230,12 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Runtime path được tạo từ phép nối chuỗi, cấu hình hoặc dữ liệu cần được bao phủ bằng kiểm thử chức năng riêng; static scan không thay thế browser/offline E2E.
 - Đây là xác minh inventory và tính toàn vẹn đường dẫn tĩnh tại snapshot trên, **không phải bằng chứng đã đọc/kiểm tra nội dung của toàn bộ 384 file**. Các mục rà soát nội dung còn lại tiếp tục theo danh sách chưa hoàn thành ở checkpoint.
 - Sau cập nhật tài liệu này, Auto Update Manifests cần tái tạo repository map để SHA-256 của checkpoint phản ánh nội dung mới; phải xác minh lại Validate Data trên map mới trước khi xem batch map là ổn định.
+
+
+### Kết quả tái tạo map và CI sau cập nhật checkpoint
+- Commit cập nhật checkpoint: `2888e5d67590b37669cf916de62aab7ecac78f9f`.
+- Validate Data lần chạy trực tiếp trên commit checkpoint (`47856141039`) thất bại duy nhất ở `python tools/build_repository_map.py --check --strict`: map cũ chưa chứa SHA-256 mới của checkpoint. Các bước audit cấu trúc, metadata, nội dung, integrity và `build_data_map.py --check` đều thành công.
+- Auto Update Manifests run **47856140743**: success; tái tạo manifests và repository map, sau đó tạo commit `1dd178eccaace335f7a4b62a681fbb26b653ba50`.
+- Trên commit map mới `1dd178e...`: map/tree đối chiếu **384 file, 28 thư mục; 0 missing, 0 stale; 718 cạnh tham chiếu tĩnh; 0 unresolved**.
+- Validate Data run **47856230999**: success trên commit `1dd178e...`; Deploy run **47856231001**: success trên cùng commit.
+- Kết luận: inventory, repository map, data-system map và revision/static-assets manifests đã đồng bộ tại snapshot `1dd178e...`. Nếu checkpoint tiếp tục thay đổi, workflow Auto Update Manifests phải tái tạo repository map theo cùng cơ chế; không dùng map hash của snapshot cũ.
