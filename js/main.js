@@ -962,6 +962,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         input.addEventListener('keydown', e => {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                renderInputState.cancel();
                 handleSmartSearch(config);
             }
         });
