@@ -2762,4 +2762,5 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - `runtime/model/test_cli_path_safety.py`
 
 ### Validation
-- Chờ Python unittest, compileall, JavaScript regression suite và GitHub Actions trên commit mới.
+- Lượt CI đầu tiên phát hiện sai thứ tự ưu tiên thông báo trong kiểm thử manifest mặc định; guard vẫn từ chối output, nhưng thông báo directory xuất hiện trước thông báo manifest. Đã đổi thứ tự kiểm tra để ưu tiên đường dẫn corpus/manifest trùng khớp chính xác.
+- Chờ chạy lại Python unittest, compileall, JavaScript regression suite và GitHub Actions trên commit sửa lỗi.
