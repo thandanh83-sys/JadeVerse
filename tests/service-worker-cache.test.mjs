@@ -70,5 +70,5 @@ test('Service Worker keeps stale-while-revalidate alive until the cache write co
 test('Service Worker install bounds manifest and precache requests with a timeout', () => {
     assert.match(source, /fetchWithTimeout\(MANIFEST_URL, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
     assert.match(source, /fetchWithTimeout\(url, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
-    assert.match(source, /const CACHE_VERSION = 'v1\\.5\\.5'/);
+    assert.match(source, /const CACHE_VERSION = 'v1\.5\.5'/);
 });
