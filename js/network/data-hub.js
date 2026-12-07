@@ -223,7 +223,7 @@ const GraphEngine = {
 
         if (meta.group === 'tinh-hoa') {
             const authorName = typeof item.author === 'string' ? item.author.trim() : '';
-            if (authorName && item.authorshipStatus !== 'unverified') {
+            if (authorName && !['unverified', 'disputed'].includes(item.authorshipStatus)) {
                 const authorRecord = authors.find(record => {
                     const title = typeof record.title === 'string' ? record.title : '';
                     const cleanTitle = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
@@ -257,7 +257,7 @@ const GraphEngine = {
             const authorName = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
             if (authorName) {
                 const worksByAuthor = works.filter(work =>
-                    work.authorshipStatus !== 'unverified'
+                    !['unverified', 'disputed'].includes(work.authorshipStatus)
                     && typeof work.author === 'string'
                     && normalizeRouteText(work.author) === normalizeRouteText(authorName)
                     && typeof work.id === 'string' && work.id.trim()
@@ -388,7 +388,7 @@ export const DataHub = {
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         return works.filter(work =>
             work && typeof work === 'object' && !Array.isArray(work)
-            && work.authorshipStatus !== 'unverified'
+            && !['unverified', 'disputed'].includes(work.authorshipStatus)
             && typeof work.author === 'string'
             && normalizeRouteText(work.author) === normalizedAuthor
         );

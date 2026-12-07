@@ -32,3 +32,37 @@ test('DataHub RAG search retrieves author records by structured nationality, era
         DataHub.clearCache();
     }
 });
+
+
+test('DataHub author relations exclude disputed and unverified attributions', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const author = { id: 'author-relation-a', group: 'ky-tai', data: { title: 'Tác giả A' } };
+    const confirmed = { id: 'work-relation-confirmed', group: 'tinh-hoa', data: { title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorshipStatus: 'verified' } };
+    const disputed = { id: 'work-relation-disputed', group: 'tinh-hoa', data: { title: 'Tác phẩm tranh luận', author: 'Tác giả A', authorshipStatus: 'disputed' } };
+    const unverified = { id: 'work-relation-unverified', group: 'tinh-hoa', data: { title: 'Tác phẩm chưa xác minh', author: 'Tác giả A', authorshipStatus: 'unverified' } };
+    const records = [author, confirmed, disputed, unverified];
+    try {
+        STATE.GLOBAL_RECORDS = records;
+        STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
+        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Tác giả A' }];
+        APP_DATA.WORKS_DATA = [
+            { id: confirmed.id, title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorshipStatus: 'verified' },
+            { id: disputed.id, title: 'Tác phẩm tranh luận', author: 'Tác giả A', authorshipStatus: 'disputed' },
+            { id: unverified.id, title: 'Tác phẩm chưa xác minh', author: 'Tác giả A', authorshipStatus: 'unverified' }
+        ];
+        DataHub.clearCache();
+        assert.deepEqual(DataHub.getWorksByAuthor('Tác giả A').map(item => item.id), [confirmed.id]);
+        assert.deepEqual(DataHub.getGraph(author.id).works.map(item => item.id), [confirmed.id]);
+        assert.equal(DataHub.getGraph(disputed.id).author, null);
+        assert.equal(DataHub.getGraph(unverified.id).author, null);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});

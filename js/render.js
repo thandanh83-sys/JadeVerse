@@ -942,7 +942,7 @@ export function appendRelatedSection(container, item, group, detail = null) {
             if (seen.has(displayKey)) continue;
             seen.add(displayKey);
 
-            if (catalogued && catalogued.authorshipStatus !== 'unverified') {
+            if (catalogued && !['unverified', 'disputed'].includes(catalogued.authorshipStatus)) {
                 relatedWorks.push(catalogued);
             } else {
                 profileOnlyWorks.push({
@@ -950,7 +950,9 @@ export function appendRelatedSection(container, item, group, detail = null) {
                     type: typeof entry.type === 'string' ? entry.type : '',
                     status: catalogued?.authorshipStatus === 'unverified'
                         ? 'unverified-attribution'
-                        : 'profile-only'
+                        : catalogued?.authorshipStatus === 'disputed'
+                            ? 'disputed-attribution'
+                            : 'profile-only'
                 });
             }
         }
@@ -1009,7 +1011,7 @@ export function appendRelatedSection(container, item, group, detail = null) {
                             <div class="work-related-title">${escapeHTML(work.title)}</div>
                             <div class="work-related-meta">
                                 <span class="work-related-author">${escapeHTML(work.type || 'Tác phẩm')}</span>
-                                <span class="work-related-reason">${work.status === 'unverified-attribution' ? 'Quy thuộc tác giả chưa được xác minh; không liên kết như tác phẩm đã xác nhận' : 'Chỉ được ghi nhận trong hồ sơ tác giả; chưa có trang chi tiết'}</span>
+                                <span class="work-related-reason">${work.status === 'unverified-attribution' ? 'Quy thuộc tác giả chưa được xác minh; không liên kết như tác phẩm đã xác nhận' : (work.status === 'disputed-attribution' ? 'Quy thuộc tác giả còn tranh luận; không liên kết như tác phẩm đã xác nhận' : 'Chỉ được ghi nhận trong hồ sơ tác giả; chưa có trang chi tiết')}</span>
                             </div>
                         </div>`).join('')}
                 </div>
