@@ -2961,3 +2961,30 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Không có lỗi CI hoặc lỗi mã nguồn đã xác định còn mở trong phạm vi rà soát Đợt 1.
 - Không coi workflow Deploy là kiểm thử tương tác trình duyệt; xác minh trực tiếp trên thiết bị desktop/mobile, offline thực tế và hành vi sau cập nhật cache thuộc Đợt 2.
 - Đợt 1 kết thúc ở mức rà soát mã nguồn và kiểm thử tự động. Đợt 2 chưa được khởi động trong checkpoint này.
+
+
+## Đợt 1 — Batch 15: đối chiếu inventory và hiệu chỉnh ranh giới kết luận (2026-12-07)
+
+### Baseline repository hiện tại
+- Nhánh: `main`.
+- Commit trước khi cập nhật checkpoint này: `5348bb8ac6782876ee0ce6335abc497c4b6d29a0`.
+- Recursive Git tree: **391 entries, 365 blobs, 26 trees, truncated=false**.
+- Phân loại blob theo phần mở rộng: 219 JSON, 56 JS, 31 MJS, 17 Python, 9 YAML, 5 CSS, 1 HTML, 2 TXT, 1 JSONL và các tài nguyên hình ảnh/font/biểu tượng.
+- Checkpoint trước đó ghi inventory 374 entries / 349 blobs ở một snapshot cũ; không được dùng con số đó làm inventory hiện tại.
+
+### Phạm vi đối chiếu trong batch
+- Đọc và đối chiếu 9 workflow YAML: audit metadata/content, split authors/works, update manifests, deploy, normalize data, validate data và validate runtime.
+- Rà soát các công cụ Python trong `tools/` và các luồng kiểm soát đường dẫn/corpus của OM-0 ở mức đọc mã nguồn có chọn lọc.
+- Xác nhận workflow hiện có các bước syntax/import checks, JavaScript regression suite, Python compileall, path-safety/teacher-data unittests, CLI và data validation.
+- Các kết quả CI hiện có trên commit `5348bb8ac6782876ee0ce6335abc497c4b6d29a0`: Deploy to GitHub Pages, Validate Data và Pages build/deployment đều success. Đây là kết quả của workflow đã chạy trên commit đó, không phải lượt chạy mới do batch này khởi tạo.
+
+### Kết quả và giới hạn
+- Trong phần workflow và Python được đối chiếu ở batch này, chưa xác nhận được lỗi cần sửa với bằng chứng đủ mạnh; không tạo thay đổi mã nguồn chỉ để tạo commit.
+- Việc kiểm kê tree không đồng nghĩa đã đọc/kiểm toán nội dung của mọi blob.
+- Kết luận rà soát mã nguồn ở Batch 14 chỉ áp dụng cho phạm vi module và kiểm thử được liệt kê tại Batch 14; không được diễn giải thành xác nhận rằng toàn bộ 365 blob đã được đọc độc lập.
+- Các tệp dữ liệu JSON, tài nguyên nhị phân, HTML/CSS và các module chưa có nhật ký đọc đầy đủ vẫn phải được đối chiếu theo danh mục file. Không đánh dấu Đợt 1 hoàn tất chỉ dựa trên số lượng CI xanh.
+
+### Trạng thái sau Batch 15
+- Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn repository**.
+- Đợt 2: chưa bắt đầu.
+- Đợt 3: chưa bắt đầu.
