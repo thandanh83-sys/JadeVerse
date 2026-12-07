@@ -172,6 +172,49 @@ function normalizeResult(raw, sourceKey) {
  * @param {Object} parsedInput - Kết quả từ SmartInputParser.parse()
  * @returns {Promise<Object|null>} Kết quả chuẩn hoặc null nếu không xử lý được
  */
+let requestSequence = 0;
+
+/**
+ * One RequestContext spans input through output. The capability ledger shares
+ * in-flight promises and completed results so identical work is not repeated.
+ */
+function createMocRequestContext(rawInput) {
+    return {
+        id: 'moc-request-' + (++requestSequence),
+        input: { raw: rawInput },
+        stage: 'received',
+        parsedInput: null,
+        understanding: null,
+        executionPlan: [],
+        capabilityLedger: new Map(),
+        evidence: new Map(),
+        trace: [{ stage: 'input', status: 'received' }],
+        output: null
+    };
+}
+
+function runMocTaskOnce(dispatchContext, capabilityId, methodName, target, execute) {
+    const request = dispatchContext?.requestContext;
+    if (!request || !(request.capabilityLedger instanceof Map)) return Promise.resolve().then(execute);
+    const targetKey = typeof target === 'string' && target.trim() ? target.trim() : 'global';
+    const key = [capabilityId, methodName, targetKey].join(':');
+    const previous = request.capabilityLedger.get(key);
+    if (previous) return previous.promise;
+    const entry = { capabilityId, methodName, target: targetKey, status: 'running', calls: 1, startedAt: Date.now(), finishedAt: null };
+    const promise = Promise.resolve().then(execute).then(result => {
+        entry.status = 'completed';
+        entry.finishedAt = Date.now();
+        return result;
+    }, error => {
+        entry.status = 'failed';
+        entry.finishedAt = Date.now();
+        entry.error = String(error?.message || 'capability-execution-failed');
+        throw error;
+    });
+    request.capabilityLedger.set(key, { entry, promise });
+    request.trace.push({ stage: 'capability', ...entry });
+    return promise;
+}
 async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     debugLog(`[PIPELINE] Khởi chạy Pipeline đa chiều cho: "${parsedInput.raw}".`);
 
@@ -437,7 +480,14 @@ async function internalHandle(rawQuery, options = {}) {
     const saveTurn = result => {
         const current = !options.signal?.aborted
             && (typeof options.isCurrent !== 'function' || options.isCurrent());
-        return current ? MemoryEngine.saveTurn(safeQuery, result) : false;
+        if (!current) return false;
+        requestContext.stage = 'output';
+        requestContext.output = {
+            source: result?.source || null,
+            hasAnswer: typeof result?.answer === 'string' && Boolean(result.answer.trim())
+        };
+        requestContext.trace.push({ stage: 'output', status: 'completed', source: requestContext.output.source });
+        return MemoryEngine.saveTurn(safeQuery, result);
     };
     if (!safeQuery) {
         return {
@@ -451,8 +501,18 @@ async function internalHandle(rawQuery, options = {}) {
     // -----------------------------------------------------------------
     // BƯỚC 1: Phân tích input
     // -----------------------------------------------------------------
-    const parsed = SmartInputParser.parse(safeQuery);
-    const understanding = parsed.understanding || InputUnderstanding.analyze(safeQuery);
+    const requestContext = options?.requestContext || createMocRequestContext(safeQuery);
+    const reusedParsed = options?.parsedInput
+        && typeof options.parsedInput === 'object'
+        && options.parsedInput.raw === safeQuery
+        ? options.parsedInput
+        : null;
+    const parsed = reusedParsed || SmartInputParser.parse(safeQuery);
+    const understanding = options?.understanding || parsed.understanding || InputUnderstanding.analyze(safeQuery);
+    requestContext.parsedInput = parsed;
+    requestContext.understanding = understanding;
+    requestContext.stage = 'understood';
+    requestContext.trace.push({ stage: 'understanding', status: 'completed', intent: understanding.intent || parsed.intent || null });
 
     // Tầng hiểu đầu vào có quyền yêu cầu làm rõ trước khi Mộc gọi năng lực/RAG.
     if (!parsed.resolvedEntity && understanding.reference?.resolved && understanding.reference?.primaryId) {
@@ -546,8 +606,15 @@ async function internalHandle(rawQuery, options = {}) {
         understanding,
         focus: parsed.focus || 'general',
         activeEntity: parsed.resolvedEntity || understanding.reference?.primaryEntity || null,
-        originalQuery: safeQuery
+        originalQuery: safeQuery,
+        requestContext
     };
+    requestContext.stage = 'planning';
+    requestContext.executionPlan = [{
+        route: parsed.intent || 'unknown',
+        isFactoid: Boolean(parsed.isFactoid),
+        isDeepQuery: Boolean(parsed.isDeepQuery)
+    }];
 
     // -----------------------------------------------------------------
     // BƯỚC 2: Dispatch capability chuyên trách qua MocCapabilityRegistry
@@ -1194,8 +1261,9 @@ export const MocAI = {
         }
 
         const parsed = SmartInputParser.parse(text);
+        const understanding = parsed.understanding || InputUnderstanding.analyze(text);
         const needsRagProgress = RagEngine.isQuestion(text, parsed)
-            || InputUnderstanding.analyze(text).intent === 'SOURCE_VERIFICATION';
+            || understanding.intent === 'SOURCE_VERIFICATION';
         let progress = null;
 
         if (container && typeof document !== 'undefined' && needsRagProgress) {
@@ -1220,6 +1288,8 @@ export const MocAI = {
         let result;
         try {
             result = await this.dispatch(text, {
+                parsedInput: parsed,
+                understanding,
                 signal: controller?.signal,
                 isCurrent: () => !canTrackRequest || requestVersions.get(container) === requestId,
                 onProgress: state => {
