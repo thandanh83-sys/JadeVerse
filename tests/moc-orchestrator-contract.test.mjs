@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { MocAI } from '../js/ai/moc-master.js';
+import { MasterAI, AIDispatcher } from '../js/ai/master.js';
+import { MocCapabilityRegistry } from '../js/ai/capabilities/index.js';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('Mộc là orchestrator duy nhất; MasterAI và AIDispatcher chỉ là alias cùng object', () => {
+    assert.strictEqual(MocAI, MasterAI);
+    assert.strictEqual(MocAI, AIDispatcher);
+    for (const method of ['parseIntent', 'analyzeInput', 'dispatch', 'processQuery', 'validate']) {
+        assert.equal(typeof MocAI[method], 'function', 'Mộc thiếu API ' + method);
+    }
+});
+
+test('Mộc điều phối qua capability registry và xác thực đủ 11 năng lực', () => {
+    const validation = MocAI.validate();
+    assert.equal(validation.ok, true, JSON.stringify(validation.errors));
+    assert.equal(validation.totalCapabilities, 11);
+    assert.deepEqual(validation.capabilityRegistry.invalid, []);
+    assert.equal(MocCapabilityRegistry.getAllCapabilityIds().length, 11);
+});
+
+test('Không còn import Hybrid router trong Mộc Master; UI đi qua cùng dispatch', () => {
+    const source = read('../js/ai/moc-master.js');
+    const facade = read('../js/ai/master.js');
+    const ui = read('../js/ask-dao.js');
+    assert.doesNotMatch(source, /from ['"].*moc-hybrid\.js['"]/);
+    assert.match(source, /await this\.dispatch\(text,\s*\{/);
+    assert.match(facade, /MocAI as MasterAI/);
+    assert.match(ui, /MocAI\.processQuery/);
+});
+
+test('Legacy Hybrid module chỉ forward sang Mộc, không giữ cache hay template router', () => {
+    const source = read('../js/ai/moc-hybrid.js');
+    assert.match(source, /return MocAI\.dispatch\(question, options\)/);
+    assert.doesNotMatch(source, /answerCache|TEMPLATES|tryAgentResponse|callMoc/);
+});
