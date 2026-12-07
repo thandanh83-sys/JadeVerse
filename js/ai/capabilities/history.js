@@ -1,7 +1,7 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - HISTORY AGENT (js/ai/agents/history.js)
- * Vị trí: js/ai/agents/history.js
+ * VĂN ĐẠO AI - HISTORY CAPABILITY (js/ai/capabilities/history.js)
+ * Vị trí: js/ai/capabilities/history.js
  * Version: 2.0.0 (Era Synthesis & Cross-Author Contextualization)
  * ==========================================================
  */
