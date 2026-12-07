@@ -96,3 +96,8 @@ test('Mộc cancellation API safely ignores missing containers', () => {
     assert.equal(MocAI.cancelPendingQuery(null), false);
     assert.equal(MocAI.cancelPendingQuery(undefined), false);
 });
+
+test('pressing Enter cancels the pending debounced catalogue render before Mộc responds', () => {
+    const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+    assert.match(main, /renderInputState\.cancel\(\);\s*handleSmartSearch\(config\);/);
+});
