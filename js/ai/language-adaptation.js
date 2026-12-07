@@ -670,6 +670,8 @@ export const DialectRecognition = {
 
         const tokens = out.split(/\s+/).filter(Boolean);
         const mappedTokens = tokens.map((tok, idx) => {
+            const prev = tokens[idx - 1] || '';
+            const next = tokens[idx + 1] || '';
             // "chi" chỉ là đại từ hỏi miền Trung khi đi kèm ngữ cảnh hỏi ("noi chi", "lam chi", "chi rang", "co chi", "viet chi")
             if (tok === 'chi') {
                 const prev = tokens[idx - 1] || '';
