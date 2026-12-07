@@ -42,7 +42,7 @@ try {
     assert.equal(runtime.valid, true, `Mộc validation failed: ${runtime.errors.join('; ')}`);
     assert.equal(runtime.totalCapabilities, 11, 'Mộc must expose all 11 registered capabilities');
     assert.ok(runtime.totalAgents > 0, 'Mộc agent compatibility registry is empty');
-    assert.ok(runtime.works > 0 && runtime.authors > 0 && runtime.indexedRecords > 0);
+    assert.ok(runtime.works > 0 && runtime.authors > 0 && runtime.indexedRecords > 0, 'Application data did not finish bootstrapping: ' + JSON.stringify(runtime));
 
     // Public catalogue route and the configured five-item page size.
     await page.locator('#nav-heritage').click();
