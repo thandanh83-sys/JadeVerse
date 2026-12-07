@@ -480,14 +480,20 @@ async function loadAllData() {
     }
 }
 
-function renderRandomQuote() {
-    const c = document.getElementById('daily-quote-container');
-    const eligibleQuotes = (Array.isArray(APP_DATA.QUOTES_DATA) ? APP_DATA.QUOTES_DATA : [])
+const DISPLAYABLE_QUOTE_STATUSES = new Set(['verified', 'original-in-repository']);
+
+function getDisplayableQuotes() {
+    return (Array.isArray(APP_DATA.QUOTES_DATA) ? APP_DATA.QUOTES_DATA : [])
         .filter(quote =>
             quote && typeof quote === 'object' && !Array.isArray(quote)
             && typeof quote.text === 'string' && quote.text.trim()
-            && quote.verificationStatus !== 'needs-source'
+            && DISPLAYABLE_QUOTE_STATUSES.has(quote.verificationStatus)
         );
+}
+
+function renderRandomQuote() {
+    const c = document.getElementById('daily-quote-container');
+    const eligibleQuotes = getDisplayableQuotes();
     if (!c || eligibleQuotes.length === 0) return;
 
     c.style.opacity = 0;
@@ -844,11 +850,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await new Promise(r => setTimeout(r, 1000));
     }
 
-    const splashQuotes = (Array.isArray(APP_DATA.QUOTES_DATA) ? APP_DATA.QUOTES_DATA : [])
-        .filter(quote =>
-            quote && typeof quote === 'object' && !Array.isArray(quote)
-            && typeof quote.text === 'string' && quote.text.trim()
-        );
+    const splashQuotes = getDisplayableQuotes();
     if (splashQuotes.length && qc && qt) {
         const quote = splashQuotes[Math.floor(Math.random() * splashQuotes.length)];
         const author = typeof quote.author === 'string' && quote.author.trim()
