@@ -86,7 +86,7 @@ function cleanComparisonFragment(text) {
         .trim();
 }
 
-export const ComparisonAgent = {
+export const ComparisonCapability = {
     async analyze(input, context = {}) {
         return this.compare(input, context);
     },
@@ -401,7 +401,7 @@ export const ComparisonAgent = {
     }
 };
 
-ComparisonAgent.capabilityInfo = {
+ComparisonCapability.capabilityInfo = {
     key: 'comparison',
     name: 'So Sánh AI',
     description: 'Chuyên trách so sánh 2 tác giả, 2 tác phẩm.',

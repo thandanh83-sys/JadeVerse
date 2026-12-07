@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 737,
+    "referenceEdgeCount": 736,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -51,12 +51,11 @@
       "architectural-memory": 7,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 23,
+      "cognitive-engine": 36,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
       "knowledge-substrate": 218,
-      "legacy-compatibility": 13,
       "lifecycle-governance": 10,
       "model-research": 11,
       "native-runtime-engine": 3,
@@ -421,8 +420,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 11405,
-      "sha256": "91c4f7a712a20d1f408fc87acb0887433aa5e72f6e3f5723be1319e8c64b4a36"
+      "bytes": 10817,
+      "sha256": "460d9e1b016faeb879fe095cc80df9f02a24afaa6373972957f291462a2b2dd4"
     },
     {
       "id": "file:./.github/workflows/browser-e2e.yml",
@@ -954,7 +953,7 @@
       },
       "format": "json",
       "bytes": 19661,
-      "sha256": "943e8f0fe13dbb77593260168d407dcb8f8fc2c52ed694da647c2580a41dc598"
+      "sha256": "1335b31d7ef1e3351d8ad3accad66924b835e0ee0b7b003b89159aef28f5e80a"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1037,8 +1036,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 4309,
-      "sha256": "64646a02cdcf5b0fdf004e77962941e81423aa1058209203d73ed29c790cf1e6"
+      "bytes": 3831,
+      "sha256": "6cf1b350f450d6a67305e428ed560f087b2ab33222d2fd834bd7f955a473ca7d"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -1051,8 +1050,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 392260,
-      "sha256": "e82d5c4956798252431263f51eca18ad31c78813cd086070dba83f68efc3fbe3"
+      "bytes": 392239,
+      "sha256": "cf46e30fa3d73ddbdb3bb01bdc8754c78e8e2e69dc8e818c6cd6bfa3c8a57765"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3893,8 +3892,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 12678,
-      "sha256": "bcc9d98b40c8c35373eefd869aaa100c19ed3f432de89a246538c9bcd83eb6da"
+      "bytes": 12859,
+      "sha256": "728ed230711a673bf1e757875eb63eff012672618a306262c1ce4e1da9279de7"
     },
     {
       "id": "file:./docs/repository-file-map.json",
@@ -3922,8 +3921,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 6115,
-      "sha256": "400ac88964edb1a46b487069206ab5c56918746f35a80d757ca3842581a925b4"
+      "bytes": 6026,
+      "sha256": "7284dba1fe9e31fc09126c375c968573b4d3f87e0136e4e54331a79efe5d7b43"
     },
     {
       "id": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
@@ -4118,8 +4117,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3392,
-      "sha256": "00776deb3b5f28e1b40fea35c6ef9ca145613cc578e6d513fea3bf861d3ad97f"
+      "bytes": 3199,
+      "sha256": "daee08ed0e6678a5126ea3caa7c2c903fe5bbfe0033b6b4ba3ec311f64d18183"
     },
     {
       "id": "file:./js/ai/agent-context-provider.js",
@@ -4141,9 +4140,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 96,
@@ -4155,9 +4154,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 89,
@@ -4169,9 +4168,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 90,
@@ -4183,9 +4182,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 91,
@@ -4197,9 +4196,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 88,
@@ -4211,9 +4210,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 87,
@@ -4225,9 +4224,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 88,
@@ -4239,9 +4238,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 2530,
@@ -4253,9 +4252,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 96,
@@ -4267,9 +4266,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 90,
@@ -4281,9 +4280,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 91,
@@ -4295,9 +4294,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 88,
@@ -4309,9 +4308,9 @@
       "category": "application-code",
       "mocFootprint": {
         "owner": "moc",
-        "role": "legacy-compatibility",
-        "relation": "compatibility-facade-not-independent-agent",
-        "runtime": "compatibility"
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
       },
       "format": "js",
       "bytes": 92,
@@ -4342,8 +4341,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14264,
-      "sha256": "7addb7237a8d9764b774152d5634232ecea1bad82ec80c17d3621c6898206b76"
+      "bytes": 14274,
+      "sha256": "8f06601d252460aa4f6ead1d187c1193d56373d6b0e8b4c7838e6fdfe592924e"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4356,8 +4355,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9906,
-      "sha256": "587a14028d1cfffcefcad4beaffd8ae2395e731bdfa710c91a130ba29f606751"
+      "bytes": 9921,
+      "sha256": "231e1925cde8cbbd44c0d82e3c26c8d42293c58edb68fbfde4a701aad546f376"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -4370,8 +4369,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19756,
-      "sha256": "f7a2e095c9d058db563b23acaca08ef3f31a5cbb70cabecc080f223dee26cc26"
+      "bytes": 19766,
+      "sha256": "38acd1a3395c915c46d6be83f511bb6424c9a0515cb7589c174eb420bd2be1a5"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4384,8 +4383,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14097,
-      "sha256": "086cd1262f83cda60713834dc3ffb068e93157fa1d481fb25172a9ebaeb4736c"
+      "bytes": 14177,
+      "sha256": "934ecf52403a7013c86ae92b577a1da62396d158bffce78409024e0c27be772a"
     },
     {
       "id": "file:./js/ai/capabilities/goi-mo.js",
@@ -4398,8 +4397,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 27475,
-      "sha256": "0c32b4d1f9840babb73d431f6837d3278e001f4c93c3f5254462ee1ab7f95425"
+      "bytes": 27495,
+      "sha256": "c44da16e498e8383be7d02b354e11c0c43359900f54e7d57d19ef8c42da923b1"
     },
     {
       "id": "file:./js/ai/capabilities/history.js",
@@ -4412,8 +4411,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14352,
-      "sha256": "5f16668ff175a7da23bb5ecf3fb0d792caeab8744c3040faa1e1c24066ef133c"
+      "bytes": 14362,
+      "sha256": "5dea5e203d694df83d6fb722eee849864bb776e084fe0d3c18868b40541f7c9b"
     },
     {
       "id": "file:./js/ai/capabilities/index.js",
@@ -4426,8 +4425,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 4421,
-      "sha256": "7c3b67f75b63389b83e23f4bcec6b0c771b0ba3c790ae015adfb6a75b85141f5"
+      "bytes": 4531,
+      "sha256": "13e68f94527c3ccd48574dcea3942f08f184f5a477ac5ddae29ded4ef9f82fd0"
     },
     {
       "id": "file:./js/ai/capabilities/khuc-tan-thuong.js",
@@ -4440,8 +4439,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 28179,
-      "sha256": "2dddadd072c84fc5c5636452a317167f4645a8782666ab188091c65640c37104"
+      "bytes": 28199,
+      "sha256": "51baf9098575021db2350ba6f69edfb535d3dec952e2e22d0f4393bfa4151866"
     },
     {
       "id": "file:./js/ai/capabilities/knowledge.js",
@@ -4454,8 +4453,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 22709,
-      "sha256": "841cab17528db475234b3ad9c6d5f23212904b7af2c541701903d6c1ef0d769e"
+      "bytes": 22724,
+      "sha256": "972a2aefe85968838934e127be3a567add101b02043c98e9bc302797c82154ee"
     },
     {
       "id": "file:./js/ai/capabilities/literature.js",
@@ -4468,8 +4467,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15630,
-      "sha256": "72d5baaa775215bc88d1745c4fc65bd03c24d572f2a362cdcfb6a4c122151099"
+      "bytes": 15640,
+      "sha256": "dd5c200a32f877f7996eeae8b9942ce6d5076c4886b22fd42a61dd66c3414cf8"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4482,8 +4481,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11619,
-      "sha256": "baa91cecc70d4d8d74b968d91c7b561df4dd0f0e9c615fd34e9fefc140a84c53"
+      "bytes": 11629,
+      "sha256": "f80110fe53f6f92aecf3e2248d51daf8a47d9bccc546df47c66933badd4495fa"
     },
     {
       "id": "file:./js/ai/capabilities/semantics.js",
@@ -4510,8 +4509,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 1917,
-      "sha256": "e1ad310b98af72358647739b5ac31970b5673c0f2402ddb9dc254ec08a87a907"
+      "bytes": 1927,
+      "sha256": "dd393033c0425d3e391f366cba433da8d4b9e5c4eaa7f39a16e691a0f50584c8"
     },
     {
       "id": "file:./js/ai/contemplative-engine.js",
@@ -5112,8 +5111,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 25787,
-      "sha256": "42a3c8676b7b7099f422e24052674eb7a041bd7b535c5631634eb9bd2b45bd72"
+      "bytes": 25292,
+      "sha256": "23c126502b21098238f218ec97d1165fb03af1e626baeb6f88c59103f8a56f1b"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -5449,7 +5448,7 @@
       },
       "format": "mjs",
       "bytes": 11316,
-      "sha256": "2fa65b19484aab6ca999298c36cecd196648fab870f930b798e55b52f15cbd6f"
+      "sha256": "db9b2c57f4ba5ea5ec28cce4ab1071e8eba765eb615c2e44e29e9825664b0b7f"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
@@ -5644,8 +5643,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 24357,
-      "sha256": "f99b8b74be72e24d41bee97d028245c4002c064e09b7f625c93e36769b9be4da"
+      "bytes": 24372,
+      "sha256": "f66408dade49e9bbad2fb09e9464ca356699b9a5350db1bdb2a2b2756c1666ad"
     },
     {
       "id": "file:./tools/enrich_metadata.py",
@@ -5714,8 +5713,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 13086,
-      "sha256": "c8884dedf3b77c87071f414014880749fb7cc7d781087f56a656f301e7137342"
+      "bytes": 12012,
+      "sha256": "1aa1c72c57cf77c0e6a6cca8848cf96c23fa1d3a177d1482fa2bbf18a53b1303"
     },
     {
       "id": "file:./tools/validate_data.py",
@@ -5894,12 +5893,6 @@
       "to": "file:./data/contemplative-prompts.json",
       "relation": "workflow-path-literal",
       "specifier": "data/contemplative-prompts.json"
-    },
-    {
-      "from": "file:./.github/workflows/auto-update-manifests.yml",
-      "to": "file:./data/manifests/agents-manifest.json",
-      "relation": "workflow-path-literal",
-      "specifier": "data/manifests/agents-manifest.json"
     },
     {
       "from": "file:./.github/workflows/auto-update-manifests.yml",
@@ -7937,9 +7930,15 @@
     },
     {
       "from": "file:./docs/operational-architecture.md",
-      "to": "file:./js/ai/agents/agent-semantics.js",
+      "to": "file:./js/ai/capabilities/index.js",
       "relation": "markdown-code-path",
-      "specifier": "js/ai/agents/agent-semantics.js"
+      "specifier": "js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./docs/operational-architecture.md",
+      "to": "file:./js/ai/capabilities/semantics.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/semantics.js"
     },
     {
       "from": "file:./docs/operational-architecture.md",
@@ -8030,12 +8029,6 @@
       "to": "file:./docs/repository-file-map.json",
       "relation": "markdown-code-path",
       "specifier": "docs/repository-file-map.json"
-    },
-    {
-      "from": "file:./docs/repository-map-guide.md",
-      "to": "file:./js/ai/agents/index.js",
-      "relation": "markdown-code-path",
-      "specifier": "js/ai/agents/"
     },
     {
       "from": "file:./docs/repository-map-guide.md",

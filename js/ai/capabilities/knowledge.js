@@ -52,7 +52,7 @@ function resolveTargetFromInput(input, context = {}, preferredGroups = null) {
     return direct;
 }
 
-export const KnowledgeAgent = {
+export const KnowledgeCapability = {
     /**
      * Tìm tác giả theo quốc tịch lấy trực tiếp từ metadata đã lập chỉ mục.
      */
@@ -96,7 +96,7 @@ export const KnowledgeAgent = {
     },
 
     /**
-     * Lấy đồ thị quan hệ qua KnowledgeAgent để các thành phần dùng Agent
+     * Lấy đồ thị quan hệ qua KnowledgeCapability để các thành phần dùng Agent
      * không phải truy cập DataHub trực tiếp.
      */
     async getRelationGraph(entityId) {
@@ -438,7 +438,7 @@ export const KnowledgeAgent = {
     }
 };
 
-KnowledgeAgent.capabilityInfo = {
+KnowledgeCapability.capabilityInfo = {
     key: 'knowledge',
     name: 'Tri Thức AI',
     description: 'Chuyên trách liên kết tác giả - tác phẩm - thể loại và truy vấn tác giả theo quốc tịch, phong cách.',

@@ -65,21 +65,6 @@
     "./js/ai/validators/insight-validator.js",
     "./js/ai/work-policy.js"
   ],
-  "js_agents": [
-    "./js/ai/agents/agent-semantics.js",
-    "./js/ai/agents/analysis.js",
-    "./js/ai/agents/character.js",
-    "./js/ai/agents/comparison.js",
-    "./js/ai/agents/fortune.js",
-    "./js/ai/agents/goi-mo.js",
-    "./js/ai/agents/history.js",
-    "./js/ai/agents/index.js",
-    "./js/ai/agents/khuc-tan-thuong.js",
-    "./js/ai/agents/knowledge.js",
-    "./js/ai/agents/literature.js",
-    "./js/ai/agents/poetics.js",
-    "./js/ai/agents/translation.js"
-  ],
   "js_capabilities": [
     "./js/ai/capabilities/agent-semantics.js",
     "./js/ai/capabilities/analysis.js",

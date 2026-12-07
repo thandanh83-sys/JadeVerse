@@ -32,7 +32,7 @@
  *
  * LỊCH SỬ PHIÊN BẢN:
  * - v3.3.0: (tiền thân — CriticAgent) Phê bình dựa trên nhịp điệu.
- * - v4.0.0: Đổi tên GoiMoAgent, bỏ ngôn ngữ phán xét, thêm
+ * - v4.0.0: Đổi tên GoiMoCapability, bỏ ngôn ngữ phán xét, thêm
  *           validation chống cay nghiệt, thêm fallback graceful.
  * - v4.1.0: Chuẩn hóa escapeHTML cho mọi trường, thêm builder
  *           `_buildContrastiveOpen` (gợi mở tương phản), cải thiện
@@ -68,7 +68,7 @@ function normalizeEvidenceQuote(value) {
 // PHẦN 1: AGENT CHÍNH
 // ==========================================================
 
-export const GoiMoAgent = {
+export const GoiMoCapability = {
 
     // =================================================================
     // 1. HÀM XỬ LÝ CHÍNH (Main Method)
@@ -582,7 +582,7 @@ export const GoiMoAgent = {
 // ==========================================================
 
 /**
- * Metadata tự mô tả của GoiMoAgent.
+ * Metadata tự mô tả của GoiMoCapability.
  *
  * Được đọc bởi AgentRegistry trong index.js để tự động đăng ký.
  * Key 'goi-mo' THAY THẾ hoàn toàn 'critic' cũ.
@@ -590,7 +590,7 @@ export const GoiMoAgent = {
  * AgentRegistry và các bộ điều phối tiêu thụ metadata qua key 'goi-mo'.
  * Khi thay đổi key hoặc method, cần cập nhật capability và các consumer tương ứng.
  */
-GoiMoAgent.capabilityInfo = {
+GoiMoCapability.capabilityInfo = {
     // ---- Định danh ----
     key: 'goi-mo',
     name: 'Lời Gợi Mở AI',

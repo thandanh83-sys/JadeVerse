@@ -9,7 +9,7 @@
  * không tạo pseudo-English hoặc gọi dịch vụ suy luận từ xa.
  */
 
-export const TranslationAgent = {
+export const TranslationCapability = {
     async translate(input) {
         if (typeof input !== 'string' || !input.trim()) {
             return {
@@ -29,7 +29,7 @@ export const TranslationAgent = {
     }
 };
 
-TranslationAgent.capabilityInfo = {
+TranslationCapability.capabilityInfo = {
     key: 'translation',
     name: 'Chuyển ngữ (giới hạn)',
     description: 'Nhận diện yêu cầu chuyển ngữ; chưa có bộ máy dịch offline hoặc dữ liệu song ngữ đã kiểm chứng.',

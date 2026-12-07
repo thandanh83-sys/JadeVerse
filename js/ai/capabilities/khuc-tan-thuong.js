@@ -35,7 +35,7 @@
  *
  * LỊCH SỬ PHIÊN BẢN:
  * - v3.3.0: (tiền thân — PraiserAgent) Tán thưởng dựa trên nhịp điệu.
- * - v4.0.0: Đổi tên KhucTanThuongAgent, bỏ ngôn ngữ đánh giá,
+ * - v4.0.0: Đổi tên KhucTanThuongCapability, bỏ ngôn ngữ đánh giá,
  *           thêm validation chống sáo rỗng, thêm fallback graceful.
  * - v4.1.0: Chuẩn hóa escapeHTML cho mọi trường, thêm builder
  *           `_buildStructuralPraise` (khen cấu trúc), cải thiện
@@ -71,7 +71,7 @@ function normalizeEvidenceQuote(value) {
 // PHẦN 1: AGENT CHÍNH
 // ==========================================================
 
-export const KhucTanThuongAgent = {
+export const KhucTanThuongCapability = {
 
     // =================================================================
     // 1. HÀM XỬ LÝ CHÍNH (Main Method)
@@ -589,12 +589,12 @@ export const KhucTanThuongAgent = {
 // ==========================================================
 
 /**
- * Metadata tự mô tả của KhucTanThuongAgent.
+ * Metadata tự mô tả của KhucTanThuongCapability.
  *
  * Được đọc bởi AgentRegistry trong index.js để tự động đăng ký.
  * Key 'khuc-tan-thuong' là định danh đang dùng trong AgentMap và intent registry.
  */
-KhucTanThuongAgent.capabilityInfo = {
+KhucTanThuongCapability.capabilityInfo = {
     // ---- Định danh ----
     key: 'khuc-tan-thuong',
     name: 'Khúc Tán Thưởng AI',

@@ -19,7 +19,7 @@ function cleanPoeticsKeyword(text) {
     return cleaned;
 }
 
-export const PoeticsAgent = {
+export const PoeticsCapability = {
     /**
      * Giải nghĩa Biểu tượng / Điển tích / Từ Hán Việt / Thuật ngữ thi pháp.
      * Hỗ trợ cả từ khóa đơn lẻ lẫn câu hỏi tự nhiên tiếng Việt.
@@ -245,7 +245,7 @@ export const PoeticsAgent = {
     }
 };
 
-PoeticsAgent.capabilityInfo = {
+PoeticsCapability.capabilityInfo = {
     key: 'poetics',
     name: 'Thi Pháp AI',
     description: 'Chuyên trách Từ điển, Biểu tượng, Điển tích, Thuật ngữ.',
