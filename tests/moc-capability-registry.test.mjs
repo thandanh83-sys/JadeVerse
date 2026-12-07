@@ -5,7 +5,6 @@ import {
     MocCapabilityRegistry,
     getMocCapabilityInfo
 } from '../js/ai/capabilities/index.js';
-import { AgentMap, AgentRegistry } from '../js/ai/agents/index.js';
 
 const EXPECTED_CAPABILITIES = [
     'analysis',
@@ -21,31 +20,28 @@ const EXPECTED_CAPABILITIES = [
     'translation'
 ];
 
-test('Mộc registry có đủ các năng lực chuyên môn hiện hữu, không tự tạo registry song song', () => {
+test('Mộc có đúng một capability registry chuẩn và đủ các năng lực hiện hành', () => {
     assert.deepEqual(MocCapabilityRegistry.getAllCapabilityIds().sort(), EXPECTED_CAPABILITIES);
     assert.deepEqual(Object.keys(MocCapabilityMap).sort(), EXPECTED_CAPABILITIES);
-    assert.deepEqual(MocCapabilityRegistry.getAllCapabilityIds().sort(), AgentRegistry.getAllAgentKeys().sort());
+    assert.equal(MocCapabilityRegistry.validate().totalCapabilities, EXPECTED_CAPABILITIES.length);
 });
 
-test('Capability modules là implementation chuẩn; AgentMap chỉ re-export cùng implementation', () => {
+test('Mỗi năng lực có metadata capability và implementation thống nhất', () => {
     for (const id of EXPECTED_CAPABILITIES) {
-        const source = AgentMap[id];
         const capability = MocCapabilityMap[id];
         const info = getMocCapabilityInfo(id);
 
-        assert.ok(source, `Thiếu compatibility export: ${id}`);
-        assert.ok(capability, `Thiếu capability implementation: ${id}`);
-        assert.strictEqual(source, capability, `Legacy AgentMap phải trỏ đúng implementation ${id}`);
-        assert.equal(info.id, id);
+        assert.ok(capability, 'Thiếu capability implementation: ' + id);
+        assert.ok(capability.capabilityInfo, 'Thiếu capabilityInfo: ' + id);
+        assert.ok(info, 'Thiếu thông tin registry: ' + id);
 
         for (const methodName of Object.values(info.methods)) {
-            assert.equal(typeof source[methodName], 'function', `Nguồn thiếu ${id}.${methodName}`);
-            assert.equal(typeof capability[methodName], 'function', `Capability thiếu ${id}.${methodName}`);
+            assert.equal(typeof capability[methodName], 'function', 'Năng lực thiếu method ' + id + '.' + methodName);
         }
     }
 });
 
-test('Mộc registry xác thực toàn bộ method và giữ quan hệ ủy thác phân tích', () => {
+test('Mộc xác thực toàn bộ method và khai báo quan hệ phân tích tổng hợp', () => {
     const validation = MocCapabilityRegistry.validate();
 
     assert.equal(validation.totalCapabilities, 11);
@@ -54,25 +50,23 @@ test('Mộc registry xác thực toàn bộ method và giữ quan hệ ủy thá
     assert.equal(MocCapabilityRegistry.canDelegateWithin('analysis', 'goi-mo'), true);
 });
 
-test('Task lookup trả về capability và method đã đăng ký, không suy đoán tên hàm', () => {
+test('Task lookup chỉ trả về năng lực và method đã đăng ký', () => {
     assert.equal(MocCapabilityRegistry.findCapabilityForTask('analyze-work'), 'analysis');
     assert.equal(MocCapabilityRegistry.getMethodName('literature', 'summarize-work'), 'summarize');
     assert.equal(MocCapabilityRegistry.getMethodName('literature', 'task-khong-ton-tai'), null);
 });
 
-
-test('Production parsers và context enrichment không phụ thuộc Agent compatibility facade', async () => {
+test('Public AI facade và NetworkLayer dùng registry duy nhất của Mộc', async () => {
     const { readFileSync } = await import('node:fs');
     const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-    for (const path of [
-        '../js/ai/smart-input-parser.js',
-        '../js/ai/input-ai.js',
-        '../js/ai/agent-context-provider.js'
-    ]) {
-        const source = read(path);
-        assert.doesNotMatch(source, /agents\/index\.js/,
-            path + ' không được import Agent compatibility facade');
-        assert.doesNotMatch(source, /agents\/agent-semantics\.js/,
-            path + ' phải dùng capability semantics');
+    const facade = read('../js/ai.js');
+    const network = read('../js/network/index.js');
+    const master = read('../js/ai/moc-master.js');
+    for (const [name, source] of [['ai.js', facade], ['network/index.js', network], ['moc-master.js', master]]) {
+        assert.doesNotMatch(source, /ai\/agents\/index\.js/, name + ' còn import Agent facade');
+        assert.doesNotMatch(source, /AgentRegistry|AgentMap/, name + ' còn phụ thuộc registry Agent');
     }
+    assert.match(facade, /MocCapabilityRegistry/);
+    assert.match(network, /MocCapabilityRegistry/);
+    assert.match(master, /MocCapabilityRegistry/);
 });
