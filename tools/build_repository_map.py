@@ -218,10 +218,11 @@ def main() -> int:
         OUTPUT.write_text(serialized, encoding="utf-8")
         print(f"Generated {OUTPUT.relative_to(ROOT)}")
         print(json.dumps(generated["summary"], ensure_ascii=False, indent=2))
-    if args.strict and generated["unresolvedReferences"]:
-        print("ERROR: unresolved local references:")
+    if generated["unresolvedReferences"]:
+        print("Unresolved local references:")
         for item in generated["unresolvedReferences"][:50]:
             print(f" - {item['source']} -> {item['specifier']} ({item['resolvedPath']})")
+    if args.strict and generated["unresolvedReferences"]:
         return 1
     return 0
 
