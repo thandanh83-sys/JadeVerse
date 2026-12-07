@@ -499,3 +499,43 @@ test('general record verification cannot be misreported as verified authorship',
     assert.match(disputedAttribution, /Lý Thường Kiệt/);
     assert.doesNotMatch(disputedAttribution, /gắn với "Khuyết danh" theo truyền thống/);
 });
+
+
+test('Mộc chỉ chạy một lần từng năng lực nằm trong phân tích tổng hợp', async () => {
+    const cleanup = createLiteraryFixture();
+    const counts = { analysis: 0, praise: 0, goiMo: 0 };
+    const originals = {
+        analysis: AgentMap.analysis.analyze,
+        praise: AgentMap['khuc-tan-thuong'].analyze,
+        goiMo: AgentMap['goi-mo'].analyze
+    };
+
+    AgentMap.analysis.analyze = async function (...args) {
+        counts.analysis += 1;
+        return originals.analysis.apply(this, args);
+    };
+    AgentMap['khuc-tan-thuong'].analyze = function (...args) {
+        counts.praise += 1;
+        return originals.praise.apply(this, args);
+    };
+    AgentMap['goi-mo'].analyze = function (...args) {
+        counts.goiMo += 1;
+        return originals.goiMo.apply(this, args);
+    };
+
+    try {
+        await withMemoryStorage(async () => {
+            const result = await MasterAI.dispatch('Phân tích Trăng Đêm Quan Ải');
+            assert.equal(result.source, 'master-pipeline');
+            assert.deepEqual(counts, { analysis: 1, praise: 1, goiMo: 1 });
+            assert.equal((result.answer.match(/Khúc Tán Thưởng:/g) || []).length, 1);
+            assert.equal((result.answer.match(/Lời Gợi Mở:/g) || []).length, 1);
+            assert.equal(OutputAI.validateAnswerForDisplay(result.answer).valid, true);
+        });
+    } finally {
+        AgentMap.analysis.analyze = originals.analysis;
+        AgentMap['khuc-tan-thuong'].analyze = originals.praise;
+        AgentMap['goi-mo'].analyze = originals.goiMo;
+        cleanup();
+    }
+});
