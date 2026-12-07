@@ -64,6 +64,27 @@ test('JSON memory search isolates scope and actor identities', async () => {
     });
 });
 
+test('JSON memory can be explicitly cleared, including an unsupported prior schema', async () => {
+    await withTempDirectory(async directory => {
+        const filePath = join(directory, 'memory.json');
+        const memory = createJsonMemoryStore({ filePath });
+        await memory.remember({
+            scopeId: 'scope-a', actorId: 'reader-a',
+            userText: 'Nội dung cần xóa', assistantText: 'Bản ghi cần xóa.'
+        });
+        const result = await memory.clear();
+        assert.deepEqual(result, { cleared: true, count: 0 });
+        assert.deepEqual(await memory.search({
+            scopeId: 'scope-a', actorId: 'reader-a', query: 'nội dung'
+        }), []);
+
+        await writeFile(filePath, JSON.stringify({ schemaVersion: 99, entries: [] }), 'utf8');
+        await memory.clear();
+        const saved = JSON.parse(await readFile(filePath, 'utf8'));
+        assert.deepEqual(saved, { schemaVersion: 1, entries: [] });
+    });
+});
+
 test('JSON memory rejects unsupported schema instead of silently replacing it', async () => {
     await withTempDirectory(async directory => {
         const filePath = join(directory, 'memory.json');
