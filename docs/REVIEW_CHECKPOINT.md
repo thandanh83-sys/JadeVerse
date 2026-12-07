@@ -4290,3 +4290,28 @@ Repair:
 - Repository map hiện tại: **384 file, 28 thư mục, 732 cạnh tham chiếu tĩnh, 0 unresolved, 2 optional references**; đối chiếu Git tree: 0 missing / 0 stale.
 - Tên Agent cũ còn ở các compatibility facade, test legacy, tên trường hoặc tên một số symbol/file lịch sử. Không được diễn giải chúng thành Agent đang hoạt động độc lập; việc dọn sạch toàn bộ tên lịch sử mà không phá API cần thực hiện theo một batch tương thích riêng.
 - Batch này không đồng nghĩa nghiệm thu toàn bộ Đợt 1/2/3 hoặc đã đọc/đánh giá nội dung của mọi file trong repository.
+
+
+## Mộc-centric consolidation audit — 2026-12-08
+
+Starting branch head observed: `367806580990dd301e89d0b26d44e41ad6254696`.
+
+### Confirmed safe consolidation
+- `js/ai/master.js` contained no independent orchestration logic; it only re-exported `MocAI` as `MasterAI` and `AIDispatcher` from `moc-master.js`.
+- Updated `js/ai.js` to import those exports directly from `./ai/moc-master.js`, preserving the existing public names for callers that still depend on them.
+- Deleted the redundant `js/ai/master.js` facade after updating its only production import.
+- Commits: `ceb0bb79346c6d616b184487fa9e31150e2886d6` (direct import), `34c99a4ca66facefc90b8e2079b89edacdf37778` (delete facade).
+
+### Findings — do not delete these yet
+- `js/ai/agents/index.js` is a compatibility facade over the canonical `js/ai/capabilities/index.js`; it is still imported by `js/ai.js` and `js/network/index.js`, and current tests assert compatibility identity. Migrate those consumers and tests to `MocCapabilityRegistry` / `MocCapabilityMap` before removing the facade and its re-export files.
+- The specialist implementations live under `js/ai/capabilities/`; they are not independent agents at runtime. Their current exported identifiers and metadata still carry legacy Agent terminology and need a compatibility-safe naming migration.
+- `js/ai/capabilities/agent-semantics.js` contains shared context, normalization and evidence helpers imported by production capability modules and Mộc. It is functional shared infrastructure, not an obsolete Agent. Rename/migrate its path and imports before deleting any legacy-named copy.
+- `js/ai/agent-context-provider.js` is not imported by the production entry flow found in this scan; references are limited to tests/docs/manifests. Its implementation fans out many specialist calls (including a separate analysis call) and can duplicate work. Its useful enrichment behavior must be compared with Mộc's current DataHub/Search/RAG/context pipeline; selectively integrate missing behavior into Mộc with execution-ledger deduplication, then retire this helper and its tests if no unique behavior remains.
+- `js/ai/moc-hybrid.js` is a thin compatibility adapter to `MocAI.dispatch`, not a second router/cache. Confirm all consumers before removing it.
+- `data/manifests/agents-manifest.json` and workflow/tool references are generated metadata. They must be migrated to a Mộc capability manifest generator before deleting the old manifest; do not hand-delete generated outputs.
+
+### Current scope and safeguards
+- The recursive Git tree at the starting checkpoint contained 384 blobs and was not truncated.
+- This is a targeted architecture/file-dependency audit, not a complete semantic review of all 384 files.
+- No Agent directory, capability implementation, provider, manifest, or runtime feature has been removed in this batch except the proven no-logic `js/ai/master.js` facade.
+- Next work: migrate `js/ai.js` and `js/network/index.js` from Agent registry concepts to Mộc capability concepts; review provider enrichment feature-by-feature; then rename shared semantics and remove only proven redundant compatibility files. Run runtime, browser, manifest and deploy workflows after each cohesive batch.
