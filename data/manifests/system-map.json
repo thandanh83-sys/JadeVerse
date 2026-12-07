@@ -683,7 +683,6 @@
       "topLevelKeys": [
         "assets",
         "css",
-        "js_agents",
         "js_ai",
         "js_capabilities",
         "js_core",
