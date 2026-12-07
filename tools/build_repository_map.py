@@ -21,6 +21,9 @@ HTML_ATTR_RE = re.compile(r"""\b(?:src|href|poster|data-src)\s*=\s*["']([^"']+)[
 CSS_URL_RE = re.compile(r"""url\(\s*["']?([^)'"]+)["']?\s*\)|@import\s+["']([^"']+)["']""", re.I)
 MD_LINK_RE = re.compile(r"""!?\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+["'][^"']*["'])?\s*\)""")
 MD_CODE_PATH_RE = re.compile(r"\x60((?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools)/[^\x60\s]*\.(?:js|mjs|cjs|py|json|yml|yaml|md|css|html|png|svg|ico|webp|jpg|woff2|txt|jsonl|toml))\x60")
+ROOT_CODE_PATH_RE = re.compile(
+    r"\x60(?P<path>(?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[^\x60\s]+)\x60"
+)
 SKIP_PREFIXES = (".git/",)
 
 
@@ -111,6 +114,7 @@ def references_for(path: str, content: str, known: set[str]) -> tuple[list[dict]
         refs.extend((m.group(1), "markdown-link") for m in MD_LINK_RE.finditer(content))
         if path != "docs/REVIEW_CHECKPOINT.md":
             refs.extend((m.group(1), "markdown-code-path") for m in MD_CODE_PATH_RE.finditer(content))
+            refs.extend((m.group("path"), "markdown-code-path") for m in ROOT_CODE_PATH_RE.finditer(content))
 
     edges, unresolved = [], []
     seen = set()
@@ -187,13 +191,23 @@ def build_map() -> dict:
     return {
         "schemaVersion": SCHEMA_VERSION,
         "mapVersion": "1.0.0",
-        "description": "Repository-wide inventory of tracked files and statically declared local resource/module references. The map lists itself but omits its own hash and size to avoid recursion.",
+        "description": "Repository-wide inventory of tracked files and statically declared local resource/module references, including JavaScript/Python imports, HTML/CSS resources, Markdown links/code paths, JSON path literals and workflow/CLI paths. The map lists itself but omits its own hash and size to avoid recursion.",
         "scope": {
             "root": "./",
             "source": "git ls-files",
             "includesTrackedFiles": True,
             "selfFile": "./" + map_path,
             "selfHashExcluded": True,
+        },
+        "referenceCoverage": {
+            "javascriptImports": True,
+            "pythonImports": True,
+            "pythonSiblingFiles": True,
+            "htmlAndCssResources": True,
+            "markdownLinksAndCodePaths": True,
+            "jsonPathLiterals": True,
+            "workflowPathPatternsAndCliCommands": True,
+            "dynamicRuntimePathConstruction": False,
         },
         "summary": {
             "fileCount": len(files),
