@@ -17,7 +17,7 @@
  */
 
 import { APP_DATA, STATE } from './config.js';
-import { DataHub, AgentRegistry, VDBus } from './network/index.js';
+import { DataHub, VDBus } from './network/index.js';
 import { DictionaryDB } from './network/dictionary-db.js';
 import { MocCapabilityRegistry } from './ai/capabilities/index.js';
 
@@ -173,7 +173,7 @@ export async function auditStaticFiles() {
 
 // 2.2 Khám Mạng Lưới
 export async function auditNetwork() {
-    logGroup('[BÁC SĨ] KHÁM MẠNG LƯỚI (DataHub & AgentRegistry)...');
+    logGroup('[BÁC SĨ] KHÁM MẠNG LƯỚI (DataHub & Capability Registry)...');
     const errors = [];
 
     try {
@@ -187,22 +187,22 @@ export async function auditNetwork() {
     }
 
     try {
-        const agentKeys = AgentRegistry.getAllAgentKeys();
+        const agentKeys = MocCapabilityRegistry.getAllCapabilityIds();
         if (agentKeys.length === 0) {
-            errors.push({ node: 'AgentRegistry', error: 'Không có Agent nào được đăng ký.' });
+            errors.push({ node: 'MocCapabilityRegistry', error: 'Không có capability nào được đăng ký.' });
         } else {
-            if (typeof AgentRegistry.validate === 'function') {
-                const validation = AgentRegistry.validate();
+            if (typeof MocCapabilityRegistry.validate === 'function') {
+                const validation = MocCapabilityRegistry.validate();
                 if (validation.invalid.length > 0) {
                     errors.push({
-                        node: 'AgentRegistry',
-                        error: `Các Agent không hợp lệ: ${validation.invalid.join(', ')}`
+                        node: 'MocCapabilityRegistry',
+                        error: `Các capability không hợp lệ: ${validation.invalid.join(', ')}`
                     });
                 }
             }
         }
     } catch (err) {
-        errors.push({ node: 'AgentRegistry', error: err.message });
+        errors.push({ node: 'MocCapabilityRegistry', error: err.message });
     }
 
     try {
@@ -222,7 +222,7 @@ export async function auditNetwork() {
         logError(`Mạng lưới gặp ${errors.length} sự cố.`);
         console.table(errors);
     } else {
-        logSuccessShort('DataHub và AgentRegistry hoạt động tốt.');
+        logSuccessShort('DataHub và Capability Registry hoạt động tốt.');
     }
     console.groupEnd();
     return { errors };
