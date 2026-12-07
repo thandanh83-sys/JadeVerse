@@ -1,0 +1,56 @@
+name: Browser E2E — Mộc and public UI
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "js/**"
+      - "css/**"
+      - "data/**"
+      - "assets/**"
+      - "sw.js"
+      - "tests/browser-smoke.mjs"
+      - ".github/workflows/browser-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Start static site
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/van-hien-http.log 2>&1 &
+          echo $! > /tmp/van-hien-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/van-hien-http.log
+          exit 1
+      - name: Run browser smoke and Mộc integration tests
+        env:
+          BASE_URL: http://127.0.0.1:4173
+        run: node tests/browser-smoke.mjs
+      - name: Stop static site
+        if: always()
+        run: |
+          if [ -f /tmp/van-hien-http.pid ]; then
+            kill "$(cat /tmp/van-hien-http.pid)" || true
+          fi
