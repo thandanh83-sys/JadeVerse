@@ -823,6 +823,9 @@ export const MocAI = {
         try {
             return await internalHandle(String(rawQuery ?? ''), options);
         } catch (err) {
+            if (options?.signal?.aborted || err?.name === 'AbortError') {
+                return { answer: '', source: 'moc-rag-cancelled', meta: [] };
+            }
             errorLog('Lỗi điều phối câu hỏi:', err);
             return {
                 answer: 'Hệ thống chưa thể xử lý câu hỏi này do một thành phần nội bộ gặp lỗi.',
