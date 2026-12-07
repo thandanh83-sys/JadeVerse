@@ -1,7 +1,14 @@
 {
-  "schemaVersion": 1,
-  "mapVersion": "1.1.0",
-  "description": "Repository-wide inventory of tracked files and statically declared local resource/module references, including JavaScript/Python imports, HTML/CSS resources, Markdown links/code paths, JSON path literals and workflow/CLI paths. The map lists itself but omits its own hash and size to avoid recursion.",
+  "schemaVersion": 2,
+  "mapVersion": "1.2.0",
+  "description": "Repository-wide inventory, static dependency graph and per-file Mộc ownership/role/relation/runtime footprint. Every tracked file belongs to the Ngọc Thanh system without implying that every file executes AI. The map omits its own hash and size to avoid recursion.",
+  "mocSystem": {
+    "owner": "moc",
+    "singleOrchestrator": "./js/ai/moc-master.js",
+    "capabilityRegistry": "./js/ai/capabilities/index.js",
+    "fileFootprintPolicy": "Every tracked file has a Mộc role and relation. Static assets, data, documentation and automation are part of the system but do not execute AI.",
+    "localModelPort": "Mộc may call a local Ngọc Thanh model adapter; no active model is asserted by this map."
+  },
   "scope": {
     "root": "./",
     "source": "git ls-files",
@@ -23,7 +30,7 @@
   "summary": {
     "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 733,
+    "referenceEdgeCount": 741,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -38,120 +45,312 @@
       "root-or-configuration": 8,
       "styles": 5,
       "tests": 35
-    }
+    },
+    "filesByMocRole": {
+      "application-organ": 5,
+      "architectural-memory": 7,
+      "capability-registry": 1,
+      "central-intelligence": 1,
+      "cognitive-engine": 24,
+      "experience-surface": 19,
+      "knowledge-access": 1,
+      "knowledge-network": 4,
+      "knowledge-substrate": 218,
+      "legacy-compatibility": 13,
+      "lifecycle-governance": 10,
+      "model-research": 11,
+      "native-runtime-engine": 3,
+      "navigation-adapter": 1,
+      "owned-capability": 12,
+      "public-interface": 2,
+      "retrieval-index": 1,
+      "system-configuration": 6,
+      "system-maintenance": 9,
+      "verification": 35,
+      "web-bootstrap": 1
+    },
+    "filesWithMocFootprint": 384
   },
   "directories": [
     {
       "id": "dir:./.github",
-      "path": "./.github/"
+      "path": "./.github/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     },
     {
       "id": "dir:./.github/workflows",
-      "path": "./.github/workflows/"
+      "path": "./.github/workflows/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      }
     },
     {
       "id": "dir:./assets",
-      "path": "./assets/"
+      "path": "./assets/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     },
     {
       "id": "dir:./assets/fonts",
-      "path": "./assets/fonts/"
+      "path": "./assets/fonts/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      }
     },
     {
       "id": "dir:./assets/models",
-      "path": "./assets/models/"
+      "path": "./assets/models/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      }
     },
     {
       "id": "dir:./css",
-      "path": "./css/"
+      "path": "./css/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     },
     {
       "id": "dir:./data",
-      "path": "./data/"
+      "path": "./data/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     },
     {
       "id": "dir:./data/ai",
-      "path": "./data/ai/"
+      "path": "./data/ai/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      }
     },
     {
       "id": "dir:./data/manifests",
-      "path": "./data/manifests/"
+      "path": "./data/manifests/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      }
     },
     {
       "id": "dir:./data/tac-gia",
-      "path": "./data/tac-gia/"
+      "path": "./data/tac-gia/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      }
     },
     {
       "id": "dir:./data/tac-pham",
-      "path": "./data/tac-pham/"
+      "path": "./data/tac-pham/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      }
     },
     {
       "id": "dir:./data/tac-pham-chua-xac-minh",
-      "path": "./data/tac-pham-chua-xac-minh/"
+      "path": "./data/tac-pham-chua-xac-minh/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      }
     },
     {
       "id": "dir:./data/tu-dien",
-      "path": "./data/tu-dien/"
+      "path": "./data/tu-dien/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      }
     },
     {
       "id": "dir:./docs",
-      "path": "./docs/"
+      "path": "./docs/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     },
     {
       "id": "dir:./experiments",
-      "path": "./experiments/"
+      "path": "./experiments/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     },
     {
       "id": "dir:./experiments/om0",
-      "path": "./experiments/om0/"
+      "path": "./experiments/om0/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     },
     {
       "id": "dir:./experiments/om0/model",
-      "path": "./experiments/om0/model/"
+      "path": "./experiments/om0/model/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      }
     },
     {
       "id": "dir:./js",
-      "path": "./js/"
+      "path": "./js/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     },
     {
       "id": "dir:./js/ai",
-      "path": "./js/ai/"
+      "path": "./js/ai/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      }
     },
     {
       "id": "dir:./js/ai/agents",
-      "path": "./js/ai/agents/"
+      "path": "./js/ai/agents/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      }
     },
     {
       "id": "dir:./js/ai/capabilities",
-      "path": "./js/ai/capabilities/"
+      "path": "./js/ai/capabilities/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      }
     },
     {
       "id": "dir:./js/ai/nlp",
-      "path": "./js/ai/nlp/"
+      "path": "./js/ai/nlp/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      }
     },
     {
       "id": "dir:./js/ai/validators",
-      "path": "./js/ai/validators/"
+      "path": "./js/ai/validators/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      }
     },
     {
       "id": "dir:./js/network",
-      "path": "./js/network/"
+      "path": "./js/network/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      }
     },
     {
       "id": "dir:./js/runtime",
-      "path": "./js/runtime/"
+      "path": "./js/runtime/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      }
     },
     {
       "id": "dir:./tests",
-      "path": "./tests/"
+      "path": "./tests/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     },
     {
       "id": "dir:./tests/om0",
-      "path": "./tests/om0/"
+      "path": "./tests/om0/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      }
     },
     {
       "id": "dir:./tools",
-      "path": "./tools/"
+      "path": "./tools/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
     }
   ],
   "files": [
@@ -159,6 +358,12 @@
       "id": "file:./.github/workflows/auto-enrich-data.yml",
       "path": "./.github/workflows/auto-enrich-data.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 402,
       "sha256": "409af1d294625f4914ed68eedc3cb27dd5b92fc91a1df96ef2961a06ce807fcf"
@@ -167,6 +372,12 @@
       "id": "file:./.github/workflows/auto-fill.yml",
       "path": "./.github/workflows/auto-fill.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 427,
       "sha256": "3e5bd9a2b6a285e3cc40c70b1c4d73472d81d19dd3b89266f598af5c42af6e59"
@@ -175,6 +386,12 @@
       "id": "file:./.github/workflows/auto-split-authors.yml",
       "path": "./.github/workflows/auto-split-authors.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 7466,
       "sha256": "7962d07b6124f0cb5513cb5f44c69dc619e3ad3d5e006b0c4399f9d183322303"
@@ -183,6 +400,12 @@
       "id": "file:./.github/workflows/auto-split-works.yml",
       "path": "./.github/workflows/auto-split-works.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 7462,
       "sha256": "5e7d2781d4c987228b14300eacd3bdf799441e860410cf2dd16e85521c8b40c7"
@@ -191,6 +414,12 @@
       "id": "file:./.github/workflows/auto-update-manifests.yml",
       "path": "./.github/workflows/auto-update-manifests.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 11405,
       "sha256": "91c4f7a712a20d1f408fc87acb0887433aa5e72f6e3f5723be1319e8c64b4a36"
@@ -199,6 +428,12 @@
       "id": "file:./.github/workflows/browser-e2e.yml",
       "path": "./.github/workflows/browser-e2e.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 2637,
       "sha256": "462a9a782e33d6a61ce614588359e00d0a1d75a4dcdddd2e141e1b0431f619a8"
@@ -207,6 +442,12 @@
       "id": "file:./.github/workflows/deploy.yml",
       "path": "./.github/workflows/deploy.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 4988,
       "sha256": "e2a54ac3c2cf5c8641c8a21245bce7fa60b6e900ca981a6f4a024c8df04259d2"
@@ -215,6 +456,12 @@
       "id": "file:./.github/workflows/normalize-data.yml",
       "path": "./.github/workflows/normalize-data.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 764,
       "sha256": "df437ab4001f60ba36a858a9cd35c29347ee81d39804e5831ebfea4968141bff"
@@ -223,6 +470,12 @@
       "id": "file:./.github/workflows/validate-data.yml",
       "path": "./.github/workflows/validate-data.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 1415,
       "sha256": "a3474ad6257612176dbcca1f81c4bca2131e02df33651746c2762e737095604a"
@@ -231,6 +484,12 @@
       "id": "file:./.github/workflows/validate-runtime.yml",
       "path": "./.github/workflows/validate-runtime.yml",
       "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
       "format": "yml",
       "bytes": 5065,
       "sha256": "795226c28acc47a5533a759dcc9774ef7ff7dfc963d01590c7a942b62e5a1511"
@@ -239,6 +498,12 @@
       "id": "file:./.gitignore",
       "path": "./.gitignore",
       "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
       "format": "binary",
       "bytes": 5655,
       "sha256": "60826a4a90ee4f5e86234061de5b3b7176e12992a0e34a5adbd3b4332c5572e4"
@@ -247,6 +512,12 @@
       "id": "file:./.nojekyll",
       "path": "./.nojekyll",
       "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
       "format": "binary",
       "bytes": 1,
       "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
@@ -255,14 +526,26 @@
       "id": "file:./README.md",
       "path": "./README.md",
       "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
       "format": "md",
-      "bytes": 12546,
-      "sha256": "1b931fcda8feff8ac231fab617f0c859ff3dc850a1f6b6dd7eadfbbd1cc6b1d7"
+      "bytes": 13033,
+      "sha256": "1696d26b6d031c951e3cc340d12b65c76e7f87f621019d9a1188094054975a7d"
     },
     {
       "id": "file:./VERSION",
       "path": "./VERSION",
       "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
       "format": "binary",
       "bytes": 6,
       "sha256": "33158972a53877b421cfe2598b8d93cab169963a4964b45ee889e85349979018"
@@ -271,6 +554,12 @@
       "id": "file:./assets/apple-touch-icon.png",
       "path": "./assets/apple-touch-icon.png",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "png",
       "bytes": 6384,
       "sha256": "2e3a7a6d402baba9fa298bc3a2e97a9e9c274b6914bdf6f86d0879e1cdabaf8c"
@@ -279,6 +568,12 @@
       "id": "file:./assets/favicon-16x16.png",
       "path": "./assets/favicon-16x16.png",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "png",
       "bytes": 616,
       "sha256": "fd825557b38c6736bd9c9043ae9d5718fe106791e8af6a1191be0c24a7bf47fa"
@@ -287,6 +582,12 @@
       "id": "file:./assets/favicon-32x32.png",
       "path": "./assets/favicon-32x32.png",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "png",
       "bytes": 1442,
       "sha256": "91adf614d68f6659f385e940dddc8fe2a60ca82a05dad5496287b4d2012a8833"
@@ -295,6 +596,12 @@
       "id": "file:./assets/favicon.ico",
       "path": "./assets/favicon.ico",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "ico",
       "bytes": 15086,
       "sha256": "0386b4ae7f6b04ea8f05a67a0869f6e884cf49f03cd924151048dc4f6d9625f2"
@@ -303,6 +610,12 @@
       "id": "file:./assets/favicon.svg",
       "path": "./assets/favicon.svg",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "svg",
       "bytes": 1501,
       "sha256": "564cbcaffa94b6cb378196836f84466a04dba4c893e37ff46789800a9ffb9d47"
@@ -311,6 +624,12 @@
       "id": "file:./assets/fonts/AlexBrush-Regular.woff2",
       "path": "./assets/fonts/AlexBrush-Regular.woff2",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "woff2",
       "bytes": 51720,
       "sha256": "13f042945a1b38e2b262f2636ee6e84d0bf707064d83c69ff7d9b0069697fab1"
@@ -319,6 +638,12 @@
       "id": "file:./assets/khung.jpg",
       "path": "./assets/khung.jpg",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "jpg",
       "bytes": 103788,
       "sha256": "116d62c9972c9095220f5868d6b0578b805c15eb5d0083a0a895a357b0a05df9"
@@ -327,6 +652,12 @@
       "id": "file:./assets/loading-spinner.webp",
       "path": "./assets/loading-spinner.webp",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "webp",
       "bytes": 5796,
       "sha256": "77fef64b5b888b3d2c8d99eb429bb00d06674d2549fe43cb73caf036d4f1f693"
@@ -335,6 +666,12 @@
       "id": "file:./assets/models/README.md",
       "path": "./assets/models/README.md",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "md",
       "bytes": 447,
       "sha256": "df2fb4a6fe7451e43ac3ca6d872184c7ad8dce22275f3d2a1f85645c40a82e42"
@@ -343,6 +680,12 @@
       "id": "file:./assets/nen.jpg",
       "path": "./assets/nen.jpg",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "jpg",
       "bytes": 119114,
       "sha256": "71146c33f6b5a6e591f2b87138bc6dbbbb28639a53422b86e3647c49d1c748f3"
@@ -351,6 +694,12 @@
       "id": "file:./assets/web-app-manifest-192x192.png",
       "path": "./assets/web-app-manifest-192x192.png",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "png",
       "bytes": 6816,
       "sha256": "00ea41612d53f7288d247aa918084dabbc7a1c9ace6abe9e3c34c034c269905a"
@@ -359,6 +708,12 @@
       "id": "file:./assets/web-app-manifest-512x512.png",
       "path": "./assets/web-app-manifest-512x512.png",
       "category": "assets",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "png",
       "bytes": 23877,
       "sha256": "3fcd5cb6d514b92f861c089a7a22013fb5d92500e20f95f91de2c7c093a5cfe9"
@@ -367,6 +722,12 @@
       "id": "file:./css/base.css",
       "path": "./css/base.css",
       "category": "styles",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "css",
       "bytes": 5578,
       "sha256": "1bdfb2e104cfaba6d4569ec29f3c40336d1461e38e690fadcd1c582fa7acd449"
@@ -375,6 +736,12 @@
       "id": "file:./css/components.css",
       "path": "./css/components.css",
       "category": "styles",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "css",
       "bytes": 23039,
       "sha256": "7967c0da516aaaf46dda94927b6c8032246dddafe5c74dc77c5618a15146b90a"
@@ -383,6 +750,12 @@
       "id": "file:./css/layouts.css",
       "path": "./css/layouts.css",
       "category": "styles",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "css",
       "bytes": 21665,
       "sha256": "310e77aaecdb6634c5df219ddec23e80c0f54dcbb6fe45a517b8790d167a8cce"
@@ -391,6 +764,12 @@
       "id": "file:./css/reader.css",
       "path": "./css/reader.css",
       "category": "styles",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "css",
       "bytes": 28104,
       "sha256": "a7a18c39143cdfd5fededdb3928b946646e2506a44b58b58b946aa895cfdd769"
@@ -399,6 +778,12 @@
       "id": "file:./css/variables.css",
       "path": "./css/variables.css",
       "category": "styles",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "css",
       "bytes": 4479,
       "sha256": "4baedc56de4eddb6391fad61915077de96ad87445717f1b51bff2886458386e4"
@@ -407,14 +792,26 @@
       "id": "file:./data/ai/capability-catalog.json",
       "path": "./data/ai/capability-catalog.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
-      "bytes": 116810,
-      "sha256": "b1aa8d80ef4e2ec9b0b8aecebc09d4a7b7e7905a3ab8c0d385f0c5de27664583"
+      "bytes": 118120,
+      "sha256": "28e3f63a0ee92bf574d3c60ddda957b16e12b71d7f3c5fdf04cb059640aec76d"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
       "path": "./data/contemplative-prompts.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 5533,
       "sha256": "96e4de9bf33e694493531bd4361a9a51ad33941defd131ccec0adbee2c449447"
@@ -423,6 +820,12 @@
       "id": "file:./data/data-danh-ngon.json",
       "path": "./data/data-danh-ngon.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 32381,
       "sha256": "f2dbc6ca644f8c33b2aabcde6e55876f04cd342ead8337e9f84d3b4bc3288979"
@@ -431,6 +834,12 @@
       "id": "file:./data/data-loi-binh.json",
       "path": "./data/data-loi-binh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 13205,
       "sha256": "f9442e6a0c5a1600df52477cf413e313f81f43686f0fcb21acbc4c63a7fecfae"
@@ -439,6 +848,12 @@
       "id": "file:./data/data-ly-thuyet.json",
       "path": "./data/data-ly-thuyet.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 33882,
       "sha256": "ee8baae72693d1af5b5b531e5c9ccff71e111f3592cca4687ebb1484814daee1"
@@ -447,6 +862,12 @@
       "id": "file:./data/data-tac-gia.json",
       "path": "./data/data-tac-gia.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 61017,
       "sha256": "87625c1117e50855e343d7786d5189792e4507b73baecad270bddefdce092386"
@@ -455,6 +876,12 @@
       "id": "file:./data/data-tac-pham.json",
       "path": "./data/data-tac-pham.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 71515,
       "sha256": "5bbf21679fe75b7453d963300ef10a5058ce28256950fbd6c4452bef5b70c785"
@@ -463,6 +890,12 @@
       "id": "file:./data/data-the-loai.json",
       "path": "./data/data-the-loai.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 794,
       "sha256": "d51b638d798db0a080c87f8d1e3fa747549f35de30a4f50fd28f1b5245bd8b5e"
@@ -471,6 +904,12 @@
       "id": "file:./data/data-tu-dien-the-loai.json",
       "path": "./data/data-tu-dien-the-loai.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 20969,
       "sha256": "86add528eb7a022a348a55b83196364e1d1a5ccb7832abfb7cb53be3c2b9af39"
@@ -479,6 +918,12 @@
       "id": "file:./data/data-van-khi.json",
       "path": "./data/data-van-khi.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2821,
       "sha256": "ba8351793a3d9f9284d2ceff3aded0c0850cb5c83f5ff38fff3512e8b21089eb"
@@ -487,6 +932,12 @@
       "id": "file:./data/manifests/agents-manifest.json",
       "path": "./data/manifests/agents-manifest.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 231,
       "sha256": "b3f4510b681ddce1aac0bf583e1bf9ae73d36a8c81bde0a9943057e2d088b7a8"
@@ -495,14 +946,26 @@
       "id": "file:./data/manifests/data-version.json",
       "path": "./data/manifests/data-version.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 19661,
-      "sha256": "b1c082f637a16d0acb1962401069956d15c95888f9a5c82225e0a4dd78d3e908"
+      "sha256": "4c27164e78bf2fc64eb863504934d2d483829ec0cbacdbb2c99b1ad347801f1a"
     },
     {
       "id": "file:./data/manifests/index.json",
       "path": "./data/manifests/index.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2420,
       "sha256": "a82e3d4674e44f8d89de49bf5dcda5ea1bc42be8cb2da0170a9d056914fa1e62"
@@ -511,6 +974,12 @@
       "id": "file:./data/manifests/node-ky-tai.json",
       "path": "./data/manifests/node-ky-tai.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 8959,
       "sha256": "b2b2ec57fd2e11bb6a24009488d32a77a959e2a0a4f605f34812d36b2c37835e"
@@ -519,6 +988,12 @@
       "id": "file:./data/manifests/node-the-loai.json",
       "path": "./data/manifests/node-the-loai.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 4808,
       "sha256": "9a913a82e8a66259db771bc8cea0234ac7a0aafb6270b28e834282794a7c12c4"
@@ -527,6 +1002,12 @@
       "id": "file:./data/manifests/node-tinh-hoa.json",
       "path": "./data/manifests/node-tinh-hoa.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 6974,
       "sha256": "16a52e9b7aee33c533d00ed4bc8dadb313db7fe0d8683898277eafb20035a0a8"
@@ -535,6 +1016,12 @@
       "id": "file:./data/manifests/node-triet-thuyet.json",
       "path": "./data/manifests/node-triet-thuyet.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 3793,
       "sha256": "62547e86ec2d86d1e05bddf834458a470d8f44cbd9d2d4ad32781767e7e9e8d3"
@@ -543,6 +1030,12 @@
       "id": "file:./data/manifests/static-assets.json",
       "path": "./data/manifests/static-assets.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 4252,
       "sha256": "78e0ee8a84cecf0020122a8d8d03067a069f9a6e4bbb4cb35753503e297478f1"
@@ -551,14 +1044,26 @@
       "id": "file:./data/manifests/system-map.json",
       "path": "./data/manifests/system-map.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 392260,
-      "sha256": "7e30775228f67fc6a89ecad8d3031f70c6642ef05ee27e21484d18b0f5b65b32"
+      "sha256": "e82d5c4956798252431263f51eca18ad31c78813cd086070dba83f68efc3fbe3"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
       "path": "./data/tac-gia/tac-gia-aesop.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2568,
       "sha256": "f349ef55740273dfd85ea6faf92c98c0908e5a39347bcb5fdd9d4f8dcbbaaf97"
@@ -567,6 +1072,12 @@
       "id": "file:./data/tac-gia/tac-gia-albert-camus.json",
       "path": "./data/tac-gia/tac-gia-albert-camus.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2434,
       "sha256": "8ed56ca31a9178b2bc92e1bf26f7bbfad8aa004fcec06142e9a4b070ee06e097"
@@ -575,6 +1086,12 @@
       "id": "file:./data/tac-gia/tac-gia-alexander-pushkin.json",
       "path": "./data/tac-gia/tac-gia-alexander-pushkin.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1372,
       "sha256": "253256271cc4415fa2272d64c9e7094a529219f01e015f37b665de09d7327e43"
@@ -583,6 +1100,12 @@
       "id": "file:./data/tac-gia/tac-gia-alexandre-dumas.json",
       "path": "./data/tac-gia/tac-gia-alexandre-dumas.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2224,
       "sha256": "4db0a9747a1f1850b5760f4ece55882aa505d076e5530c169ba29d07ea1d1e77"
@@ -591,6 +1114,12 @@
       "id": "file:./data/tac-gia/tac-gia-anh-em-grimm.json",
       "path": "./data/tac-gia/tac-gia-anh-em-grimm.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1195,
       "sha256": "fe3e52f997c4aa1807a9c2d460a649a80ad4f1a49cc54d04dcf1b8c8aaba17e9"
@@ -599,6 +1128,12 @@
       "id": "file:./data/tac-gia/tac-gia-antoine-de-saint-exupery.json",
       "path": "./data/tac-gia/tac-gia-antoine-de-saint-exupery.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1079,
       "sha256": "cd2acb0f14b3a83e4ca67579aec1e5f7d62047e1cf1b3b48767f2f33056461c5"
@@ -607,6 +1142,12 @@
       "id": "file:./data/tac-gia/tac-gia-anton-chekhov.json",
       "path": "./data/tac-gia/tac-gia-anton-chekhov.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1515,
       "sha256": "7dbdf664a15ee7740e9b058c8c4a89aa1413c19814533b6bcd6c170d99e9fe1c"
@@ -615,6 +1156,12 @@
       "id": "file:./data/tac-gia/tac-gia-ba-huyen-thanh-quan.json",
       "path": "./data/tac-gia/tac-gia-ba-huyen-thanh-quan.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1614,
       "sha256": "80c3efa3983601ff59a97bb0da2e7669f166eeb9f2e2c9a6e78697b200db4955"
@@ -623,6 +1170,12 @@
       "id": "file:./data/tac-gia/tac-gia-cao-van-lau.json",
       "path": "./data/tac-gia/tac-gia-cao-van-lau.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2802,
       "sha256": "89777a10355e2f7abbc10127beb5e196b21309a9b085ae765ce5ade35ce38dd8"
@@ -631,6 +1184,12 @@
       "id": "file:./data/tac-gia/tac-gia-che-lan-vien.json",
       "path": "./data/tac-gia/tac-gia-che-lan-vien.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1449,
       "sha256": "bed2afbcc4ecb395d482e984fd623ff2763dcc37f4ae2380f0ce39c8bea2a76b"
@@ -639,6 +1198,12 @@
       "id": "file:./data/tac-gia/tac-gia-chinh-huu.json",
       "path": "./data/tac-gia/tac-gia-chinh-huu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2070,
       "sha256": "fa268040e9b4d9ee6d0b1b8874e529ae3cbdd81a4c2c81ac932f0e32b27ea1b4"
@@ -647,6 +1212,12 @@
       "id": "file:./data/tac-gia/tac-gia-dang-tran-con.json",
       "path": "./data/tac-gia/tac-gia-dang-tran-con.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2668,
       "sha256": "b79f6f6de167d239b70842ad72c47918032323f69a5dc5cfb9f00439955738aa"
@@ -655,6 +1226,12 @@
       "id": "file:./data/tac-gia/tac-gia-dante-alighieri.json",
       "path": "./data/tac-gia/tac-gia-dante-alighieri.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2353,
       "sha256": "242fca44144563e93e14af4fc897ac1dd5e709a92920d2513016d21e5736faf8"
@@ -663,6 +1240,12 @@
       "id": "file:./data/tac-gia/tac-gia-do-phu.json",
       "path": "./data/tac-gia/tac-gia-do-phu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1436,
       "sha256": "732c2defe519a17a545f665039ad6ea39643aa1943a33f8ace2b630e9eec73d6"
@@ -671,6 +1254,12 @@
       "id": "file:./data/tac-gia/tac-gia-ernest-hemingway.json",
       "path": "./data/tac-gia/tac-gia-ernest-hemingway.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1736,
       "sha256": "eac4eb7c45bcf95b33809f3d6b6809502e41634f67d6d9f1065d5a5f688429e3"
@@ -679,6 +1268,12 @@
       "id": "file:./data/tac-gia/tac-gia-franz-kafka.json",
       "path": "./data/tac-gia/tac-gia-franz-kafka.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1771,
       "sha256": "053ba10c8b9f95da5dc3a32503802d40765a7fab1672bd5e45937d5e1a3add79"
@@ -687,6 +1282,12 @@
       "id": "file:./data/tac-gia/tac-gia-fyodor-dostoevsky.json",
       "path": "./data/tac-gia/tac-gia-fyodor-dostoevsky.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2499,
       "sha256": "a0d2d217ebee93f508fbd616c17cbfec5bb0b0bdaf4e25299ce44eb5462903bb"
@@ -695,6 +1296,12 @@
       "id": "file:./data/tac-gia/tac-gia-gabriel-garcia-marquez.json",
       "path": "./data/tac-gia/tac-gia-gabriel-garcia-marquez.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1759,
       "sha256": "5ca89b48b6689cac8b035d4a8405e0394cc43c0e73a924985a8859f596bcd127"
@@ -703,6 +1310,12 @@
       "id": "file:./data/tac-gia/tac-gia-han-mac-tu.json",
       "path": "./data/tac-gia/tac-gia-han-mac-tu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1597,
       "sha256": "03d50d8a4ee5c0e3c8ba757f7062da0ebd286e9b2cb281242fd63f78f81eaf97"
@@ -711,6 +1324,12 @@
       "id": "file:./data/tac-gia/tac-gia-hans-christian-andersen.json",
       "path": "./data/tac-gia/tac-gia-hans-christian-andersen.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1084,
       "sha256": "737aa8531124df04babc1a69bf57cca2b9c64657c4f73422f75f1059a7c00fe9"
@@ -719,6 +1338,12 @@
       "id": "file:./data/tac-gia/tac-gia-ho-chi-minh.json",
       "path": "./data/tac-gia/tac-gia-ho-chi-minh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1786,
       "sha256": "ecc062fea3725cac6bdad8e438b0a35d91af60ee43c72fea4ce0c86bd7b793ac"
@@ -727,6 +1352,12 @@
       "id": "file:./data/tac-gia/tac-gia-ho-xuan-huong.json",
       "path": "./data/tac-gia/tac-gia-ho-xuan-huong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2835,
       "sha256": "a877fcb47230200e7cc269f5dae0a7a92d54c18402f007d6d4404010072fb2a4"
@@ -735,6 +1366,12 @@
       "id": "file:./data/tac-gia/tac-gia-hoai-nam-tu.json",
       "path": "./data/tac-gia/tac-gia-hoai-nam-tu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2116,
       "sha256": "a328703da5aa5edfe22538ad18addcf65aedd632377e8716dcbe77b4f6ba96c7"
@@ -743,6 +1380,12 @@
       "id": "file:./data/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json",
       "path": "./data/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1424,
       "sha256": "649f3f3d011da0f9d2d1ecedc9ea23e109a2a212d236779542a497329bbfc610"
@@ -751,6 +1394,12 @@
       "id": "file:./data/tac-gia/tac-gia-homer.json",
       "path": "./data/tac-gia/tac-gia-homer.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2578,
       "sha256": "c10c879529bf59d23d487912533c56fa5122ae2e749b20a8ef9531d9c9b81f2e"
@@ -759,6 +1408,12 @@
       "id": "file:./data/tac-gia/tac-gia-huu-thinh.json",
       "path": "./data/tac-gia/tac-gia-huu-thinh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1369,
       "sha256": "5f230a4c8efea55b66f648339b2c3e18ca74e55da8ee6b8514396e16d82c686f"
@@ -767,6 +1422,12 @@
       "id": "file:./data/tac-gia/tac-gia-johann-wolfgang-von-goethe.json",
       "path": "./data/tac-gia/tac-gia-johann-wolfgang-von-goethe.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2237,
       "sha256": "30374851612469f699f254d008e3e0fc464475e6c7b67e952179fc68f57313cd"
@@ -775,6 +1436,12 @@
       "id": "file:./data/tac-gia/tac-gia-khong-tu.json",
       "path": "./data/tac-gia/tac-gia-khong-tu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2190,
       "sha256": "659ac4254260732d32456b059c242eda85ac820393a09346f2c8cb176237186e"
@@ -783,6 +1450,12 @@
       "id": "file:./data/tac-gia/tac-gia-khuat-nguyen.json",
       "path": "./data/tac-gia/tac-gia-khuat-nguyen.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1698,
       "sha256": "7b3719004307e6081662d373656669c4e1540ee86ef886f55ae247df3fe86e9e"
@@ -791,6 +1464,12 @@
       "id": "file:./data/tac-gia/tac-gia-kim-lan.json",
       "path": "./data/tac-gia/tac-gia-kim-lan.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1349,
       "sha256": "eb71bcd50cc92a17dd8b400553b00f287762eb4a9e1de8d996da03c580b215fe"
@@ -799,6 +1478,12 @@
       "id": "file:./data/tac-gia/tac-gia-la-quan-trung.json",
       "path": "./data/tac-gia/tac-gia-la-quan-trung.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2438,
       "sha256": "503e3785c78b36cde0902406b7c26945c74a0261ec464d55e2e0c6c297272f39"
@@ -807,6 +1492,12 @@
       "id": "file:./data/tac-gia/tac-gia-lao-tu.json",
       "path": "./data/tac-gia/tac-gia-lao-tu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2456,
       "sha256": "6aad8f62cfd15ed58ed6a6f4a12b7ffa06b3e1c5558be8d0334eef094b26e993"
@@ -815,6 +1506,12 @@
       "id": "file:./data/tac-gia/tac-gia-le-huu-trac.json",
       "path": "./data/tac-gia/tac-gia-le-huu-trac.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1790,
       "sha256": "5afda8c2f30116a301356870c3b2902e839274ad7979425b58a686073e576b7a"
@@ -823,6 +1520,12 @@
       "id": "file:./data/tac-gia/tac-gia-le-minh-khue.json",
       "path": "./data/tac-gia/tac-gia-le-minh-khue.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1592,
       "sha256": "ee378007406c8f5566f406342ced74f9540a279c942643ab348b27ee6f8777f4"
@@ -831,6 +1534,12 @@
       "id": "file:./data/tac-gia/tac-gia-leo-tolstoy.json",
       "path": "./data/tac-gia/tac-gia-leo-tolstoy.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1564,
       "sha256": "55e6d370cea005a904fdd7bd44a44330e62ce06ba04a78063db6799d85c3caef"
@@ -839,6 +1548,12 @@
       "id": "file:./data/tac-gia/tac-gia-luu-quang-vu.json",
       "path": "./data/tac-gia/tac-gia-luu-quang-vu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1669,
       "sha256": "bfa2054d8bdb3b1fdd4a27feb4afbd489d35f4c7a8b83f522256c9e2925c8ab3"
@@ -847,6 +1562,12 @@
       "id": "file:./data/tac-gia/tac-gia-ly-bach.json",
       "path": "./data/tac-gia/tac-gia-ly-bach.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1940,
       "sha256": "0a74d83e5d39c2ff5eea3b0f5d94c345223266e6d0d4efa585b6fb5e18d93573"
@@ -855,6 +1576,12 @@
       "id": "file:./data/tac-gia/tac-gia-ly-cong-uan.json",
       "path": "./data/tac-gia/tac-gia-ly-cong-uan.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1751,
       "sha256": "28c5e9616171571694ec963df4fd53e34dd522f794efbe7ba82d141ad98ce8c5"
@@ -863,6 +1590,12 @@
       "id": "file:./data/tac-gia/tac-gia-ly-thuong-kiet.json",
       "path": "./data/tac-gia/tac-gia-ly-thuong-kiet.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1357,
       "sha256": "d0f186c0a419b513af7bf139a93bd933a1855e9acf91e05ecc8a40a3f0ec7e51"
@@ -871,6 +1604,12 @@
       "id": "file:./data/tac-gia/tac-gia-matsuo-basho.json",
       "path": "./data/tac-gia/tac-gia-matsuo-basho.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1475,
       "sha256": "865562bc6a28bf474976af12e224809b07d28be5a7c7259a458276039d4e947d"
@@ -879,6 +1618,12 @@
       "id": "file:./data/tac-gia/tac-gia-nam-cao.json",
       "path": "./data/tac-gia/tac-gia-nam-cao.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1974,
       "sha256": "34860935539046f832d25513ed288956392460b0360e54486e8c7903ba1eea83"
@@ -887,6 +1632,12 @@
       "id": "file:./data/tac-gia/tac-gia-ngo-tat-to.json",
       "path": "./data/tac-gia/tac-gia-ngo-tat-to.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1443,
       "sha256": "7ab4918afd8ad5119906e8106962d7fee4ce4a0820178899816d88a8eb563357"
@@ -895,6 +1646,12 @@
       "id": "file:./data/tac-gia/tac-gia-ngo-thua-an.json",
       "path": "./data/tac-gia/tac-gia-ngo-thua-an.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2028,
       "sha256": "2147c5dff7ebc220bb953f586abe219a2304dd5698ccbdd8bf9a36e9b61da226"
@@ -903,6 +1660,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-binh-khiem.json",
       "path": "./data/tac-gia/tac-gia-nguyen-binh-khiem.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1701,
       "sha256": "327f96e02ec23dd192d613b24be56c409200d0caa913d593946225e98ed71c8c"
@@ -911,6 +1674,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-binh.json",
       "path": "./data/tac-gia/tac-gia-nguyen-binh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1669,
       "sha256": "4ebf7ad47bd49b1ae803c1a95a202bc04efd1f70a49e67926e0ae6b5a593e34f"
@@ -919,6 +1688,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-cong-hoan.json",
       "path": "./data/tac-gia/tac-gia-nguyen-cong-hoan.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2039,
       "sha256": "98cad9fa5332a6cfcfe1f66e55519f024c54c9cedf845e140fd4460de42dae71"
@@ -927,6 +1702,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-cong-tru.json",
       "path": "./data/tac-gia/tac-gia-nguyen-cong-tru.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1757,
       "sha256": "123975895426ef49981c4c2115ec64949756ea20521308ec56af369d915a4957"
@@ -935,6 +1716,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-dinh-chieu.json",
       "path": "./data/tac-gia/tac-gia-nguyen-dinh-chieu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1906,
       "sha256": "a1043620a803eb43bda1385f7f2fa3e1e0ad1f8991ef06dddc00f0d8f5d07c84"
@@ -943,6 +1730,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-du.json",
       "path": "./data/tac-gia/tac-gia-nguyen-du.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 3923,
       "sha256": "4cb6af3089f1e11e031c669c5afb06b99be745691b81605fb71c6aef9d1efea6"
@@ -951,6 +1744,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-duy.json",
       "path": "./data/tac-gia/tac-gia-nguyen-duy.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1412,
       "sha256": "5c112d8b9871208fa11480ac10299ccc644a0c682212d6afc3d6e4f2ea01712c"
@@ -959,6 +1758,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-gia-thieu.json",
       "path": "./data/tac-gia/tac-gia-nguyen-gia-thieu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1880,
       "sha256": "111a17d4e0843274aa75942c4890cadfc632b3107ef438e7f97e95a98847ae8e"
@@ -967,6 +1772,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-hong.json",
       "path": "./data/tac-gia/tac-gia-nguyen-hong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1952,
       "sha256": "437b465c135ff458a4b5195e54f305b0cf1a58bb43188bf9e53597a9b26a901e"
@@ -975,6 +1786,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-huy-tuong.json",
       "path": "./data/tac-gia/tac-gia-nguyen-huy-tuong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1522,
       "sha256": "610c37e58f3d254f59db621b6fda75e28a9d6b384cfdacd33f811b7fa6915a3d"
@@ -983,6 +1800,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-khai.json",
       "path": "./data/tac-gia/tac-gia-nguyen-khai.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1392,
       "sha256": "91f2a14892a8b26e710b9b74bfc3cb2b0b33d511bff5dd7a18f3cc175fcf22ed"
@@ -991,6 +1814,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-khoa-diem.json",
       "path": "./data/tac-gia/tac-gia-nguyen-khoa-diem.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1927,
       "sha256": "fdbf3f8acf5364c8bef19cda9e6fb962c39031cf3afaf8a3329a43597958a58c"
@@ -999,6 +1828,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-khuyen.json",
       "path": "./data/tac-gia/tac-gia-nguyen-khuyen.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1670,
       "sha256": "9c77d786ec5c10f81a2d19d163f688dc0135aaaa27d19706ddc06abda0913918"
@@ -1007,6 +1842,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-minh-chau.json",
       "path": "./data/tac-gia/tac-gia-nguyen-minh-chau.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1426,
       "sha256": "9979bac6630eebe785231e8d42c45b36c6811223cc4a4eb616b86ee297c8270d"
@@ -1015,6 +1856,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-quang-sang.json",
       "path": "./data/tac-gia/tac-gia-nguyen-quang-sang.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1462,
       "sha256": "4527887533b1dd08f4b81b4e88640db6fea002a5f6e062ff085321ffbee332ea"
@@ -1023,6 +1870,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-trai.json",
       "path": "./data/tac-gia/tac-gia-nguyen-trai.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2440,
       "sha256": "5b140dad042ed0ba64bd9bd09d1501f4adf21d8fde227723a0c69b0980246cd5"
@@ -1031,6 +1884,12 @@
       "id": "file:./data/tac-gia/tac-gia-nguyen-tuan.json",
       "path": "./data/tac-gia/tac-gia-nguyen-tuan.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2202,
       "sha256": "1770f83c0f204114407557c4893b59e484795d87399a412c60f48af120f9a835"
@@ -1039,6 +1898,12 @@
       "id": "file:./data/tac-gia/tac-gia-nhieu-tac-gia.json",
       "path": "./data/tac-gia/tac-gia-nhieu-tac-gia.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1029,
       "sha256": "1d68e118fe371193309657cdb74cc7ebd7d1626f92e4f0ea18f27ecd51729c72"
@@ -1047,6 +1912,12 @@
       "id": "file:./data/tac-gia/tac-gia-pham-tien-duat.json",
       "path": "./data/tac-gia/tac-gia-pham-tien-duat.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1575,
       "sha256": "9108719bd102326a4bf3d543417309d8f8a61d59f7cbdee20a7c61e78e40ac18"
@@ -1055,6 +1926,12 @@
       "id": "file:./data/tac-gia/tac-gia-quang-dung.json",
       "path": "./data/tac-gia/tac-gia-quang-dung.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1413,
       "sha256": "b9037b5b9e7ac52963619983424449348cd68ffde9c3bc583587aa8d678ace62"
@@ -1063,6 +1940,12 @@
       "id": "file:./data/tac-gia/tac-gia-rabindranath-tagore.json",
       "path": "./data/tac-gia/tac-gia-rabindranath-tagore.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1526,
       "sha256": "e5c05aade19a15f49ca8c4e64b79f2d49ed3168f73eb3da3e769efda986c6858"
@@ -1071,6 +1954,12 @@
       "id": "file:./data/tac-gia/tac-gia-tan-da.json",
       "path": "./data/tac-gia/tac-gia-tan-da.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1240,
       "sha256": "af4637c6330c347aa39d37f2d77954b1346a5532877b8d24f10dfc87c06f16a7"
@@ -1079,6 +1968,12 @@
       "id": "file:./data/tac-gia/tac-gia-tao-tuyet-can.json",
       "path": "./data/tac-gia/tac-gia-tao-tuyet-can.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1960,
       "sha256": "1adad512aaf831a9a6d998c0a118b217f66f2d30bd238d6807666868110e4074"
@@ -1087,6 +1982,12 @@
       "id": "file:./data/tac-gia/tac-gia-thach-lam.json",
       "path": "./data/tac-gia/tac-gia-thach-lam.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1756,
       "sha256": "b837b965a3aba2385cec71177225b92ef890a2869c3353eaf01cb710f6ddbcb0"
@@ -1095,6 +1996,12 @@
       "id": "file:./data/tac-gia/tac-gia-thanh-hai.json",
       "path": "./data/tac-gia/tac-gia-thanh-hai.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1340,
       "sha256": "86d98e6a79cecce1885fe848b7384eb05810157cf575903a9bc6f931dc0bef26"
@@ -1103,6 +2010,12 @@
       "id": "file:./data/tac-gia/tac-gia-thanh-tinh.json",
       "path": "./data/tac-gia/tac-gia-thanh-tinh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1415,
       "sha256": "026158a1bcd4cc467aa9fe6a331745bd8fb6d932d601a7627b56efe8072166aa"
@@ -1111,6 +2024,12 @@
       "id": "file:./data/tac-gia/tac-gia-the-lu.json",
       "path": "./data/tac-gia/tac-gia-the-lu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1352,
       "sha256": "f1a0c6d766c4bcf0dc9b758f2d050de0a54ad08e71d7f51a3fdf6680cf3f74f6"
@@ -1119,6 +2038,12 @@
       "id": "file:./data/tac-gia/tac-gia-thoi-hieu.json",
       "path": "./data/tac-gia/tac-gia-thoi-hieu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1930,
       "sha256": "eedccdfe10ef88141c555c9ea58fc034bbc55f075ab39a37a4699aa3aebb743b"
@@ -1127,6 +2052,12 @@
       "id": "file:./data/tac-gia/tac-gia-to-hoai.json",
       "path": "./data/tac-gia/tac-gia-to-hoai.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1398,
       "sha256": "500d79079cc3f2c8b93b648188060eb30fd325da94fef35507eacece5986650a"
@@ -1135,6 +2066,12 @@
       "id": "file:./data/tac-gia/tac-gia-to-huu.json",
       "path": "./data/tac-gia/tac-gia-to-huu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2258,
       "sha256": "a919b48d91e37c8200826bbbf86cdf2f19747d6bedfb1bdf7b58327a7f8c4828"
@@ -1143,6 +2080,12 @@
       "id": "file:./data/tac-gia/tac-gia-to-thuc.json",
       "path": "./data/tac-gia/tac-gia-to-thuc.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1700,
       "sha256": "df50cef0181c6ce7a6e85b704317032a1348cca4389e2e0624f45cf78a6b137f"
@@ -1151,6 +2094,12 @@
       "id": "file:./data/tac-gia/tac-gia-tran-quoc-tuan.json",
       "path": "./data/tac-gia/tac-gia-tran-quoc-tuan.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2418,
       "sha256": "3230e7c2f1672f5122d850d22c8f822069182db4d47a4596d78682631b4ab8f2"
@@ -1159,6 +2108,12 @@
       "id": "file:./data/tac-gia/tac-gia-victor-hugo.json",
       "path": "./data/tac-gia/tac-gia-victor-hugo.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1594,
       "sha256": "2477c36581cf93105a69469d48401165526c5c93403daf809255b6e6119f8be0"
@@ -1167,6 +2122,12 @@
       "id": "file:./data/tac-gia/tac-gia-vien-phuong.json",
       "path": "./data/tac-gia/tac-gia-vien-phuong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1384,
       "sha256": "2f8a662eda63c05d5a9d1c4bc16bd38267b54bd6d9b0af7cd3300bdab3ded3f9"
@@ -1175,6 +2136,12 @@
       "id": "file:./data/tac-gia/tac-gia-vu-trong-phung.json",
       "path": "./data/tac-gia/tac-gia-vu-trong-phung.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1480,
       "sha256": "a0572f3afd29a5a8e24ce5aa5bf1aeab2386d3ac509bda47149295cae1dd8348"
@@ -1183,6 +2150,12 @@
       "id": "file:./data/tac-gia/tac-gia-william-shakespeare.json",
       "path": "./data/tac-gia/tac-gia-william-shakespeare.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2506,
       "sha256": "3fe833e12f1b63ba172ed4e081e82bc1a41f1ce77bbcc184bdfa1b57e9e0e455"
@@ -1191,6 +2164,12 @@
       "id": "file:./data/tac-gia/tac-gia-xuan-dieu.json",
       "path": "./data/tac-gia/tac-gia-xuan-dieu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2354,
       "sha256": "29ba1fac68b1ee0a336d73351b41011b8ebe5ea914c7cf6d5ea82aa216b26a42"
@@ -1199,6 +2178,12 @@
       "id": "file:./data/tac-gia/tac-gia-xuan-quynh.json",
       "path": "./data/tac-gia/tac-gia-xuan-quynh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1534,
       "sha256": "f0c1759df2b9bc9cacfb793fb36ca58201153a60484899ecd0ef45a0e7ecf62b"
@@ -1207,6 +2192,12 @@
       "id": "file:./data/tac-gia/tac-gia-y-phuong.json",
       "path": "./data/tac-gia/tac-gia-y-phuong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1407,
       "sha256": "d30ec89beaedaa8fb70804d7c2d06a49b3ca3b4c1afac167c6351309dee8c3da"
@@ -1215,6 +2206,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/an-may.json",
       "path": "./data/tac-pham-chua-xac-minh/an-may.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1863,
       "sha256": "5b33b9652b630c2ddecb625df5a571c888f492f08e6282626d7f89ee44e7576c"
@@ -1223,6 +2220,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/binh-minh-tren-canh-dong.json",
       "path": "./data/tac-pham-chua-xac-minh/binh-minh-tren-canh-dong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2181,
       "sha256": "6fa94b8a93c4b7dd4184b02e68b4a8566125ea0bb9b1cac21692b8d361e9c330"
@@ -1231,6 +2234,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/cay-lua-con-dao.json",
       "path": "./data/tac-pham-chua-xac-minh/cay-lua-con-dao.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1843,
       "sha256": "873e1b695f99387c87096044f34bade4eff0faa86d1cc30b4d2cb730535af8ca"
@@ -1239,6 +2248,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/dong-song-xanh.json",
       "path": "./data/tac-pham-chua-xac-minh/dong-song-xanh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1702,
       "sha256": "b1441ab7e29717aff026b86b3a97a2eac3e74e62663d3ab59db4a425681d9e66"
@@ -1247,6 +2262,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/giot-sau.json",
       "path": "./data/tac-pham-chua-xac-minh/giot-sau.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1784,
       "sha256": "4ab617277d5548df629de5953c0e0212bb77a488dee8e8ae5f39b33504c9669f"
@@ -1255,6 +2276,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/hoa-tren-dat.json",
       "path": "./data/tac-pham-chua-xac-minh/hoa-tren-dat.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1873,
       "sha256": "fb63992454065651a0ed92cc008c81b145ce66f07f118bd2c4c4510d12441389"
@@ -1263,6 +2290,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/hoan-chau.json",
       "path": "./data/tac-pham-chua-xac-minh/hoan-chau.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1845,
       "sha256": "1be933035a42f0d7c8c228a7075f61ea42e671c9f0e052299413175246785dfe"
@@ -1271,6 +2304,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/kiep-lieu.json",
       "path": "./data/tac-pham-chua-xac-minh/kiep-lieu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1813,
       "sha256": "6e178555a617cafd7e0b4d9f47599a85ccbc77af43ef45e3c6dce71a23cf5870"
@@ -1279,6 +2318,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/lang-du.json",
       "path": "./data/tac-pham-chua-xac-minh/lang-du.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1755,
       "sha256": "3924cae720d68e360815a6b88ce68e32ab8185e042e2c38ed809c84eb3c3c565"
@@ -1287,6 +2332,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/loi-ru-cua-me.json",
       "path": "./data/tac-pham-chua-xac-minh/loi-ru-cua-me.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1917,
       "sha256": "fff4b81b6075fc55d4878bd98af35ee896a002d95fb92b8cb91b7051c2943128"
@@ -1295,6 +2346,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/long-thuong-tuong.json",
       "path": "./data/tac-pham-chua-xac-minh/long-thuong-tuong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2006,
       "sha256": "e1c7438ffcf9bf3b8c7358ec9f4505d796b6ee90a0ef5303467efe820afbb5c1"
@@ -1303,6 +2360,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/muoi-cua-nghe.json",
       "path": "./data/tac-pham-chua-xac-minh/muoi-cua-nghe.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1758,
       "sha256": "69b3e8fbf88c249f8460347a67344e400240e717aac01e2fdcf713e891d1cb86"
@@ -1311,6 +2374,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/nguoi-tu-tu.json",
       "path": "./data/tac-pham-chua-xac-minh/nguoi-tu-tu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2087,
       "sha256": "49c9a1ee3c22935a78a55c85095f066df93f59f2efa4b1fb67ba33d9c7377421"
@@ -1319,6 +2388,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
       "path": "./data/tac-pham-chua-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1836,
       "sha256": "0f1984db5da923822ccda8df706e90ca6abb66ec2f3ee860c89eb280b8cb922a"
@@ -1327,6 +2402,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/su-tich-chuon-chuon.json",
       "path": "./data/tac-pham-chua-xac-minh/su-tich-chuon-chuon.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1935,
       "sha256": "82fbe59a5b93493eb79f5ec1c69864f0a0bbacfb4e6f4364084ee6c538d0fbe7"
@@ -1335,6 +2416,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/tai-ong-that-ma.json",
       "path": "./data/tac-pham-chua-xac-minh/tai-ong-that-ma.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2245,
       "sha256": "6ba3513ceac08561069acdc0515f2136b2d68d61d6cd253af330b868c4e07fe6"
@@ -1343,6 +2430,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/thoi-xa.json",
       "path": "./data/tac-pham-chua-xac-minh/thoi-xa.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1761,
       "sha256": "619cf37816bb7c23eb96721300eaacfdc2d18aa543b89e0bca98dc1cf595d6fb"
@@ -1351,6 +2444,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/to-lam.json",
       "path": "./data/tac-pham-chua-xac-minh/to-lam.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1810,
       "sha256": "1547c859adf42dc69d301f30809fcc5371d4d87a92188efcc3c253ab6e6efbce"
@@ -1359,6 +2458,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/trai-tim-dung-cam.json",
       "path": "./data/tac-pham-chua-xac-minh/trai-tim-dung-cam.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2029,
       "sha256": "a330d07aa75cc5ba3d979232815b8e83cefa1dacbec5b1ec7b891a749e892a24"
@@ -1367,6 +2472,12 @@
       "id": "file:./data/tac-pham-chua-xac-minh/truyen-mua.json",
       "path": "./data/tac-pham-chua-xac-minh/truyen-mua.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1820,
       "sha256": "c2cd8ff94c5e6c01228c86fcc6a3e34962a25b233281f96e3f6370b30f556726"
@@ -1375,6 +2486,12 @@
       "id": "file:./data/tac-pham/ai-da-dat-ten-cho-dong-song.json",
       "path": "./data/tac-pham/ai-da-dat-ten-cho-dong-song.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2199,
       "sha256": "ecfe7373dd51994afcb9c5ecb10ad67a42ea0b0353fb80f660753d288b56edce"
@@ -1383,6 +2500,12 @@
       "id": "file:./data/tac-pham/ba-nguoi-linh-ngu.json",
       "path": "./data/tac-pham/ba-nguoi-linh-ngu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2005,
       "sha256": "4ee4f0be8157e98a01be2d54d1caf8a2018be49d110c07daf147da8b295ee7ac"
@@ -1391,6 +2514,12 @@
       "id": "file:./data/tac-pham/ban-den-choi-nha.json",
       "path": "./data/tac-pham/ban-den-choi-nha.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1807,
       "sha256": "f699d6c0c6d7e1b78f1d7fea4fbb01641a2cf8fdb780a88ce20b341d0730a806"
@@ -1399,6 +2528,12 @@
       "id": "file:./data/tac-pham/banh-troi-nuoc.json",
       "path": "./data/tac-pham/banh-troi-nuoc.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2041,
       "sha256": "3369ce5761c4fe232256bc2ef91cbd08c4055021e8a5d945aa0ec893ac976ffa"
@@ -1407,6 +2542,12 @@
       "id": "file:./data/tac-pham/ben-que.json",
       "path": "./data/tac-pham/ben-que.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1959,
       "sha256": "d8ffa80e9c0c8f3595cc5b9eae60bd04c656510184a0a68c5a2de403f63aceb2"
@@ -1415,6 +2556,12 @@
       "id": "file:./data/tac-pham/bi-vo.json",
       "path": "./data/tac-pham/bi-vo.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1841,
       "sha256": "8c6b87f930490908f782f31a8cec57c6ca2e07dea16f201aeffe97dfbc67f818"
@@ -1423,6 +2570,12 @@
       "id": "file:./data/tac-pham/binh-ngo-dai-cao.json",
       "path": "./data/tac-pham/binh-ngo-dai-cao.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2025,
       "sha256": "f40a2e11287e6eae46847a36cff6dbb1dd2301efeb41498106ce74c31b093816"
@@ -1431,6 +2584,12 @@
       "id": "file:./data/tac-pham/buoc-duong-cung.json",
       "path": "./data/tac-pham/buoc-duong-cung.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1776,
       "sha256": "90e0d1fec0457e28c2b626bc42718ccf29924106823f96f7b6a1d7784a9ef531"
@@ -1439,6 +2598,12 @@
       "id": "file:./data/tac-pham/ca-dao-than-than.json",
       "path": "./data/tac-pham/ca-dao-than-than.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1446,
       "sha256": "e06884bce95ecae39b55b9bc6216d2c09387be9fd8e600a45da13b5be12b99e1"
@@ -1447,6 +2612,12 @@
       "id": "file:./data/tac-pham/ca-dao-tinh-yeu.json",
       "path": "./data/tac-pham/ca-dao-tinh-yeu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1535,
       "sha256": "856a8e81bd325a7afed429585431f676df9974fdb83b208cba277669b151c4b4"
@@ -1455,6 +2626,12 @@
       "id": "file:./data/tac-pham/cay-tre-tram-dot.json",
       "path": "./data/tac-pham/cay-tre-tram-dot.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2055,
       "sha256": "9ca458207341879ff160d5ea0fdcc5df121ad0aebb32e92398e6df4397d95659"
@@ -1463,6 +2640,12 @@
       "id": "file:./data/tac-pham/chi-pheo.json",
       "path": "./data/tac-pham/chi-pheo.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2505,
       "sha256": "6178ae937e08e436bf5e618cdac5ec47b8445a679cdcb2c3f373d4e7c63beed5"
@@ -1471,6 +2654,12 @@
       "id": "file:./data/tac-pham/chiec-luoc-nga.json",
       "path": "./data/tac-pham/chiec-luoc-nga.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1857,
       "sha256": "8a57218a7115853b24ef471bf58469ca1fdffcafa3b78eb81627b7b855e8182a"
@@ -1479,6 +2668,12 @@
       "id": "file:./data/tac-pham/chiec-thuyen-ngoai-xa.json",
       "path": "./data/tac-pham/chiec-thuyen-ngoai-xa.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2254,
       "sha256": "cb706a5d6b975d2cadd20da658ce866a4d3182d4b3a81e28d2f63a285fee618f"
@@ -1487,6 +2682,12 @@
       "id": "file:./data/tac-pham/chien-tranh-va-hoa-binh.json",
       "path": "./data/tac-pham/chien-tranh-va-hoa-binh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2009,
       "sha256": "d9c6980918825ce3af7b451b8907ed3af651542ba5cb0a865bdee25a90751bfd"
@@ -1495,6 +2696,12 @@
       "id": "file:./data/tac-pham/chieu-doi-do.json",
       "path": "./data/tac-pham/chieu-doi-do.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1427,
       "sha256": "3adc290cd14b4622e59511ea65719966b78e32fc48e0441790500f90650900ce"
@@ -1503,6 +2710,12 @@
       "id": "file:./data/tac-pham/chinh-phu-ngam-khuc.json",
       "path": "./data/tac-pham/chinh-phu-ngam-khuc.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2299,
       "sha256": "79e675dea7dbad67486098f4b8d435ed130ab8a2391cd0e0e6001bdaf64ca7aa"
@@ -1511,6 +2724,12 @@
       "id": "file:./data/tac-pham/chu-nguoi-tu-tu.json",
       "path": "./data/tac-pham/chu-nguoi-tu-tu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1836,
       "sha256": "8eb264809a9419f0d79d71356f33516d6092a862dd24990a112e575e46faf3c4"
@@ -1519,6 +2738,12 @@
       "id": "file:./data/tac-pham/co-to.json",
       "path": "./data/tac-pham/co-to.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1900,
       "sha256": "41f800d4da4441aafdcb7b4cd8c00ace44e1be437a323058f04e85aad691e18b"
@@ -1527,6 +2752,12 @@
       "id": "file:./data/tac-pham/con-co-be-ban-diem.json",
       "path": "./data/tac-pham/con-co-be-ban-diem.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2013,
       "sha256": "20f98be79b911ca1fc5ed3ff3bf9616066178b441b3b9c22529353df0374c4f2"
@@ -1535,6 +2766,12 @@
       "id": "file:./data/tac-pham/con-rong-chau-tien.json",
       "path": "./data/tac-pham/con-rong-chau-tien.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1758,
       "sha256": "e76030b94de81d5501b6d1d7ffa73b49ccb824aab1eef9f9665580e67cff75be"
@@ -1543,6 +2780,12 @@
       "id": "file:./data/tac-pham/cung-oan-ngam-khuc.json",
       "path": "./data/tac-pham/cung-oan-ngam-khuc.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2072,
       "sha256": "43628e0777f923e5148465f98fa14829bf530fd7a455beb93e81c21aaa10fc06"
@@ -1551,6 +2794,12 @@
       "id": "file:./data/tac-pham/dam-san.json",
       "path": "./data/tac-pham/dam-san.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1513,
       "sha256": "b22e03c1b1cdc5bae80e4f22e64b147f80d7051a68fb92273e317b776900fefc"
@@ -1559,6 +2808,12 @@
       "id": "file:./data/tac-pham/dat-nuoc.json",
       "path": "./data/tac-pham/dat-nuoc.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2157,
       "sha256": "6e2dbbfc741e5eb0bd1873054febc11574a9d1e0f117ae5db5a94aca196683cd"
@@ -1567,6 +2822,12 @@
       "id": "file:./data/tac-pham/day-thon-vi-da.json",
       "path": "./data/tac-pham/day-thon-vi-da.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2226,
       "sha256": "690b78c70b43dc40dc1dc99c616971f0f5a6cec89c411f643893c0f885e1a02e"
@@ -1575,6 +2836,12 @@
       "id": "file:./data/tac-pham/de-men-phieu-luu-ky.json",
       "path": "./data/tac-pham/de-men-phieu-luu-ky.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2162,
       "sha256": "f100c6abc9cd25e5e87574118ea75cb3bf8fff61a510e6e2bf593e0e10399601"
@@ -1583,6 +2850,12 @@
       "id": "file:./data/tac-pham/dong-chi.json",
       "path": "./data/tac-pham/dong-chi.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1986,
       "sha256": "dfccc1634a3c8b009da92c181e544404d9bc776daee0ccb3855a7940ce3b102f"
@@ -1591,6 +2864,12 @@
       "id": "file:./data/tac-pham/duyen-so.json",
       "path": "./data/tac-pham/duyen-so.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1453,
       "sha256": "b40adbb7b548bffaf5e5215930992b7d0fce491d2ce95054ded5a722a464cccb"
@@ -1599,6 +2878,12 @@
       "id": "file:./data/tac-pham/ech-ngoi-day-gieng.json",
       "path": "./data/tac-pham/ech-ngoi-day-gieng.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1618,
       "sha256": "e7b74d8d68e854b527a5ed6e182700116c201cceacbc2e4d68818b31674c2970"
@@ -1607,6 +2892,12 @@
       "id": "file:./data/tac-pham/gio-lanh-dau-mua.json",
       "path": "./data/tac-pham/gio-lanh-dau-mua.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1942,
       "sha256": "9c67da48ebabc2c0eb528a7f97b13441499253a42629bc65c1699eb3a6d739ea"
@@ -1615,6 +2906,12 @@
       "id": "file:./data/tac-pham/hamlet.json",
       "path": "./data/tac-pham/hamlet.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1950,
       "sha256": "bf7013e9aa0b653459ba00d0a5d163270c460514d0145feacdbce9124e642daf"
@@ -1623,6 +2920,12 @@
       "id": "file:./data/tac-pham/hich-tuong-si.json",
       "path": "./data/tac-pham/hich-tuong-si.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2294,
       "sha256": "7175cc842a1d6029f43616d0398b10c1dc203d17d0b25f3d068fc6b906081d78"
@@ -1631,6 +2934,12 @@
       "id": "file:./data/tac-pham/hoang-hac-lau.json",
       "path": "./data/tac-pham/hoang-hac-lau.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1417,
       "sha256": "a2c328693a1805cd917a2a6e26ba40a5de81b17469540ecfd778e20301a3aff6"
@@ -1639,6 +2948,12 @@
       "id": "file:./data/tac-pham/hoang-tu-be.json",
       "path": "./data/tac-pham/hoang-tu-be.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2161,
       "sha256": "a95e3003e420d940112efa422920444eb6b1552bd4722bf87a5fdb5b26113787"
@@ -1647,6 +2962,12 @@
       "id": "file:./data/tac-pham/hong-lau.json",
       "path": "./data/tac-pham/hong-lau.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1685,
       "sha256": "3857857d6515f9b2ec8445a26405bb6e948fe936d9ea439a31a74506d6cf9941"
@@ -1655,6 +2976,12 @@
       "id": "file:./data/tac-pham/huyen-thoai-thoi-hung-vuong.json",
       "path": "./data/tac-pham/huyen-thoai-thoi-hung-vuong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1730,
       "sha256": "45a07e53d210112d4c581418f09759ebf76d86d15f61b4d2f56f3f922389298b"
@@ -1663,6 +2990,12 @@
       "id": "file:./data/tac-pham/lang.json",
       "path": "./data/tac-pham/lang.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2107,
       "sha256": "8aed76f02de231f31119c6a61c2d8b5aaa4683d20f45053acdaa51eead91de91"
@@ -1671,6 +3004,12 @@
       "id": "file:./data/tac-pham/lao-hac.json",
       "path": "./data/tac-pham/lao-hac.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2065,
       "sha256": "bed016b6d4688e994ef9b7db9470611769cf0d5ff876952d725f0b231ab77295"
@@ -1679,6 +3018,12 @@
       "id": "file:./data/tac-pham/luc-van-tien.json",
       "path": "./data/tac-pham/luc-van-tien.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2214,
       "sha256": "ea260e8bae0d5e60fcb651256b5427d1116455ed75c7304b3a87a0b63839d794"
@@ -1687,6 +3032,12 @@
       "id": "file:./data/tac-pham/luu-huong-ky.json",
       "path": "./data/tac-pham/luu-huong-ky.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 3008,
       "sha256": "a4042b97cccb2530cc23accc6bef61ddecd4c8bbfc0f81c1a39d15c9497f0308"
@@ -1695,6 +3046,12 @@
       "id": "file:./data/tac-pham/mat-duong-khat-vong.json",
       "path": "./data/tac-pham/mat-duong-khat-vong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1332,
       "sha256": "04dff0f5656e3445231ba5a883b0d245825338377729d7d4a41a041429eff4d0"
@@ -1703,6 +3060,12 @@
       "id": "file:./data/tac-pham/mot-nguoi-ha-noi.json",
       "path": "./data/tac-pham/mot-nguoi-ha-noi.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1853,
       "sha256": "fd0f1be1f308e6367a41acaac2166ebd926e82d992030baea649335560259f1b"
@@ -1711,6 +3074,12 @@
       "id": "file:./data/tac-pham/mua-xuan-nho-nho.json",
       "path": "./data/tac-pham/mua-xuan-nho-nho.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1763,
       "sha256": "2bee2606bb9dd04b779f284a3361f82ffe0eb8da3207f88fdcde767e56170434"
@@ -1719,6 +3088,12 @@
       "id": "file:./data/tac-pham/nam-quoc-son-ha.json",
       "path": "./data/tac-pham/nam-quoc-son-ha.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2693,
       "sha256": "4fb9c49b81f99969dd83a7c85c23863f0a2874d2b9b64d51f16aa8b1237bacf5"
@@ -1727,6 +3102,12 @@
       "id": "file:./data/tac-pham/nang-bach-tuyet.json",
       "path": "./data/tac-pham/nang-bach-tuyet.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1868,
       "sha256": "0c960a764bb65a3067140406e7a6effcf8c2c25cf5487b208e33c89fa6eb2e9a"
@@ -1735,6 +3116,12 @@
       "id": "file:./data/tac-pham/nguoi-lai-do-song-da.json",
       "path": "./data/tac-pham/nguoi-lai-do-song-da.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1965,
       "sha256": "c05bf6ea703f13d11b4a856a8f4745afe6a3f7c95480a038564c5c3283a7ef79"
@@ -1743,6 +3130,12 @@
       "id": "file:./data/tac-pham/nhat-ky-trong-tu.json",
       "path": "./data/tac-pham/nhat-ky-trong-tu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1663,
       "sha256": "b092eed8934bf9d9f8a2ef7da08657f990a576af520a7ea26478cdd19a9ff8e4"
@@ -1751,6 +3144,12 @@
       "id": "file:./data/tac-pham/nho-dong.json",
       "path": "./data/tac-pham/nho-dong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2116,
       "sha256": "ea4038e37e5bb2f6fefd02bc4004f2e67899ae3bb1c03ddefe4d0bf65bb32829"
@@ -1759,6 +3158,12 @@
       "id": "file:./data/tac-pham/nho-rung.json",
       "path": "./data/tac-pham/nho-rung.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1770,
       "sha256": "795a2dc93c4d5401b05ac047dc28c519661652089f80fac9947709e56a627dca"
@@ -1767,6 +3172,12 @@
       "id": "file:./data/tac-pham/nhung-ngay-tho-au.json",
       "path": "./data/tac-pham/nhung-ngay-tho-au.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2016,
       "sha256": "94412b46f6d66f2af953e6a92ba48c2a371573480d04750a617fe947765a6527"
@@ -1775,6 +3186,12 @@
       "id": "file:./data/tac-pham/nhung-ngoi-sao-xa-xoi.json",
       "path": "./data/tac-pham/nhung-ngoi-sao-xa-xoi.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2021,
       "sha256": "c1e40f9f26dfdf3e31d82dbc021c99a6c382fe74d5bd7f24b52dfd16d5dc95e8"
@@ -1783,6 +3200,12 @@
       "id": "file:./data/tac-pham/nhung-nguoi-khon-kho.json",
       "path": "./data/tac-pham/nhung-nguoi-khon-kho.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2041,
       "sha256": "218afadb245ce151143323511db03b69acbdfe323b769b1cda4524eab74d0c0d"
@@ -1791,6 +3214,12 @@
       "id": "file:./data/tac-pham/noi-voi-con.json",
       "path": "./data/tac-pham/noi-voi-con.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1640,
       "sha256": "74dfe5c1adb8fc8c42349568b1824e100ca3744c4db1a29434e5bc8c97d09b40"
@@ -1799,6 +3228,12 @@
       "id": "file:./data/tac-pham/ong-gia-va-bien-ca.json",
       "path": "./data/tac-pham/ong-gia-va-bien-ca.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1939,
       "sha256": "27df8e3223b387e73eb5220a4dbccb6d975f8c128b1eefbb6fb7d2fdbae80481"
@@ -1807,6 +3242,12 @@
       "id": "file:./data/tac-pham/qua-deo-ngang.json",
       "path": "./data/tac-pham/qua-deo-ngang.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1867,
       "sha256": "ba1c37ff63b4a69cc8cc223114c052750d387909e6924dcd328593bdb66a5286"
@@ -1815,6 +3256,12 @@
       "id": "file:./data/tac-pham/quoc-am-thi-tap.json",
       "path": "./data/tac-pham/quoc-am-thi-tap.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2038,
       "sha256": "4dacb10d3303b6f42e783583095b259e4cc676f3985bbb22259efeca45f15ea7"
@@ -1823,6 +3270,12 @@
       "id": "file:./data/tac-pham/sang-thu.json",
       "path": "./data/tac-pham/sang-thu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2015,
       "sha256": "ad25bb96ae743205877878c9d1dc57db5911576e02f97b38dda8539f3ddd0564"
@@ -1831,6 +3284,12 @@
       "id": "file:./data/tac-pham/so-do.json",
       "path": "./data/tac-pham/so-do.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1890,
       "sha256": "142561b6a2f4c5d1aebd49b11e34bf17799d14854165e22d15e148a4f251aaaa"
@@ -1839,6 +3298,12 @@
       "id": "file:./data/tac-pham/son-tinh-thuy-tinh.json",
       "path": "./data/tac-pham/son-tinh-thuy-tinh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1928,
       "sha256": "a1095737db3cf5dea651b728743ee49883566853947d90abef243d8788bfb9d7"
@@ -1847,6 +3312,12 @@
       "id": "file:./data/tac-pham/song.json",
       "path": "./data/tac-pham/song.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2097,
       "sha256": "5763a19f022242034400361ee1827b2b5b019181d8455afb315babeee52737b4"
@@ -1855,6 +3326,12 @@
       "id": "file:./data/tac-pham/su-tich-banh-chung-banh-giay.json",
       "path": "./data/tac-pham/su-tich-banh-chung-banh-giay.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1729,
       "sha256": "33d6b8a421d85856d058bc118c3e606bdc59be14d2f282c7523ce0a3260bbd41"
@@ -1863,6 +3340,12 @@
       "id": "file:./data/tac-pham/su-tich-ca-voi.json",
       "path": "./data/tac-pham/su-tich-ca-voi.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1633,
       "sha256": "03dc7d49e21ad2030b340e867e1717049cad7108aba6a797281ee6b7d076b560"
@@ -1871,6 +3354,12 @@
       "id": "file:./data/tac-pham/su-tich-dua-hau.json",
       "path": "./data/tac-pham/su-tich-dua-hau.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2209,
       "sha256": "a6326723860cc6f59ed469ceb6a86bdf35e6474f700288a881b1813a6b3c563b"
@@ -1879,6 +3368,12 @@
       "id": "file:./data/tac-pham/su-tich-trau-cau.json",
       "path": "./data/tac-pham/su-tich-trau-cau.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1664,
       "sha256": "f50bb2e2b0f0500245f43b52f235aa4e6adfd324f0f0dfa41cab3d5059bd8031"
@@ -1887,6 +3382,12 @@
       "id": "file:./data/tac-pham/tam-cam.json",
       "path": "./data/tac-pham/tam-cam.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1752,
       "sha256": "180213fcb824d81f63bd947d3681eb0a63ae0eca9c0ce40c23225472ffa8b9c2"
@@ -1895,6 +3396,12 @@
       "id": "file:./data/tac-pham/tam-quoc-dien-nghia.json",
       "path": "./data/tac-pham/tam-quoc-dien-nghia.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1712,
       "sha256": "1ab16777fe5c658c3fd0867afa5d82c6ea85a7a131196bb65dd574cec7ec10bf"
@@ -1903,6 +3410,12 @@
       "id": "file:./data/tac-pham/tat-den.json",
       "path": "./data/tac-pham/tat-den.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2068,
       "sha256": "b704e32721a3f6d0fed357979e85411bf53e9cf322150050f250263b4cea057d"
@@ -1911,6 +3424,12 @@
       "id": "file:./data/tac-pham/tay-du-ky.json",
       "path": "./data/tac-pham/tay-du-ky.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2962,
       "sha256": "7da35631c789e4e3f3c0033d9c1b05c8201bf354feed88e9eb90c4795d19e004"
@@ -1919,6 +3438,12 @@
       "id": "file:./data/tac-pham/tay-tien.json",
       "path": "./data/tac-pham/tay-tien.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2343,
       "sha256": "1a193440babac2d13cf7e051411dd8826bf47cea25d6971b90fcffbcfd9d314a"
@@ -1927,6 +3452,12 @@
       "id": "file:./data/tac-pham/thach-sanh.json",
       "path": "./data/tac-pham/thach-sanh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1662,
       "sha256": "0f656e04a34e73fe6ecbef8cb35deba87ccb9dbfd5bd6398981cb1690ead758e"
@@ -1935,6 +3466,12 @@
       "id": "file:./data/tac-pham/thanh-giong.json",
       "path": "./data/tac-pham/thanh-giong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1923,
       "sha256": "70c5ecf64dee1f9988622ed62d7c8441f5d50e78b4bcc5d07225f58bd3c2e28c"
@@ -1943,6 +3480,12 @@
       "id": "file:./data/tac-pham/thay-boi-xem-voi.json",
       "path": "./data/tac-pham/thay-boi-xem-voi.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1896,
       "sha256": "feb75f18540112dcfc8505af5f1f4f64b87e17eaaf50de6cefafca39bae73d1d"
@@ -1951,6 +3494,12 @@
       "id": "file:./data/tac-pham/tho-che-lan-vien.json",
       "path": "./data/tac-pham/tho-che-lan-vien.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2558,
       "sha256": "d5d9af069a30f8b13441428727760689523697826a5b7f21e6be71bea9c2230e"
@@ -1959,6 +3508,12 @@
       "id": "file:./data/tac-pham/tho-moi-tuyen-tap.json",
       "path": "./data/tac-pham/tho-moi-tuyen-tap.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2311,
       "sha256": "f0e329085896fc0cf43c83e335f86a35b389b29054ad483dad02d8b4ed4908ea"
@@ -1967,6 +3522,12 @@
       "id": "file:./data/tac-pham/tho-nguyen-binh-ve-que-huong.json",
       "path": "./data/tac-pham/tho-nguyen-binh-ve-que-huong.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2218,
       "sha256": "8721495e72fd7ba49f8d035bdabace6cf093d0d842db2f14efb1138fd071e048"
@@ -1975,6 +3536,12 @@
       "id": "file:./data/tac-pham/thu-dieu.json",
       "path": "./data/tac-pham/thu-dieu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1747,
       "sha256": "f99c3b180ed4d66757bf91167a15836ec7455d27bf395086a5b352bb670aa03b"
@@ -1983,6 +3550,12 @@
       "id": "file:./data/tac-pham/tieu-doi-xe-khong-kinh.json",
       "path": "./data/tac-pham/tieu-doi-xe-khong-kinh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1954,
       "sha256": "3473f647aeb4e9f735cc514d7540fb24145e2dbdeb6cde82129c970975928dc5"
@@ -1991,6 +3564,12 @@
       "id": "file:./data/tac-pham/tinh-da-tu.json",
       "path": "./data/tac-pham/tinh-da-tu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1700,
       "sha256": "0a9f4c834054b66c8ef1504b78f1192b4f7d11e51d4c316a911d679a32909fa7"
@@ -1999,6 +3578,12 @@
       "id": "file:./data/tac-pham/tinh-nghia-thay-tro.json",
       "path": "./data/tac-pham/tinh-nghia-thay-tro.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1303,
       "sha256": "1a5087c0c16a1dca5160422f1ce7ab12c6c3bea1edeb4f31537f3bcb5ea95191"
@@ -2007,6 +3592,12 @@
       "id": "file:./data/tac-pham/toi-ac-va-hinh-phat.json",
       "path": "./data/tac-pham/toi-ac-va-hinh-phat.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2415,
       "sha256": "b9f46393c84996d1ef9ee3e352bd3597a334389ed6b95ed0b1a7a00e9a880697"
@@ -2015,6 +3606,12 @@
       "id": "file:./data/tac-pham/toi-di-hoc.json",
       "path": "./data/tac-pham/toi-di-hoc.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1667,
       "sha256": "6507e1ad2ee9604766b2382bd01d25c6006fd6cc8ba4f80e61589ad198f69450"
@@ -2023,6 +3620,12 @@
       "id": "file:./data/tac-pham/truyen-cay-khe.json",
       "path": "./data/tac-pham/truyen-cay-khe.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1745,
       "sha256": "34dab67d65cdbbc37d21c084493c293fae1ebfe88c3180df0f115d9f68702740"
@@ -2031,6 +3634,12 @@
       "id": "file:./data/tac-pham/truyen-kieu.json",
       "path": "./data/tac-pham/truyen-kieu.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2556,
       "sha256": "ebd61bc8deb6e8fdbddec1b5c61b846e511a06fde121c5501b00ceaa287c3827"
@@ -2039,6 +3648,12 @@
       "id": "file:./data/tac-pham/truyen-ngan-nam-cao.json",
       "path": "./data/tac-pham/truyen-ngan-nam-cao.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1915,
       "sha256": "880c1f3b8a5a5fafa6f039233eab911b6aceabc34949c07266be26afc8835112"
@@ -2047,6 +3662,12 @@
       "id": "file:./data/tac-pham/truyen-ngu-ngon-viet-nam.json",
       "path": "./data/tac-pham/truyen-ngu-ngon-viet-nam.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2054,
       "sha256": "9c22c501c9a9c2437efd16ff4f25c86c2298b10050b1c05dbddc59de37826c90"
@@ -2055,6 +3676,12 @@
       "id": "file:./data/tac-pham/truyen-thuyet-den-hung.json",
       "path": "./data/tac-pham/truyen-thuyet-den-hung.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1803,
       "sha256": "eb3706c21c9e6b390d612f5a51a6f91951bfb9ef9460b858d2ed2ad591efa502"
@@ -2063,6 +3690,12 @@
       "id": "file:./data/tac-pham/tu-tinh.json",
       "path": "./data/tac-pham/tu-tinh.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1932,
       "sha256": "a58980a928930af380f54b85e689e6d500f7056da1d4c5fe21c7d8952fc7f5be"
@@ -2071,6 +3704,12 @@
       "id": "file:./data/tac-pham/tuc-ngu-ve-thien-nhien.json",
       "path": "./data/tac-pham/tuc-ngu-ve-thien-nhien.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1529,
       "sha256": "f4eea546fc346b0bc0629ba2699ef302e09391ea481a139140592de23b5bfe08"
@@ -2079,6 +3718,12 @@
       "id": "file:./data/tac-pham/tuoi-tho-tho.json",
       "path": "./data/tac-pham/tuoi-tho-tho.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2124,
       "sha256": "6295316f1f0ebce2e057e66cb8c6b9761ae881bf2552b6aa36b727e29a22a903"
@@ -2087,6 +3732,12 @@
       "id": "file:./data/tac-pham/van-te-nghia-si-can-giuoc.json",
       "path": "./data/tac-pham/van-te-nghia-si-can-giuoc.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1866,
       "sha256": "248680f9f2851ee93f6f7d91884ad1d0b5414df1a1f50010d7f57cdcfca64a1c"
@@ -2095,6 +3746,12 @@
       "id": "file:./data/tac-pham/vieng-lang-bac.json",
       "path": "./data/tac-pham/vieng-lang-bac.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1744,
       "sha256": "f9ba87c360fcc8717e108699fdba7ae6dfd25c9b7a1659f8929557b3ac19b30c"
@@ -2103,6 +3760,12 @@
       "id": "file:./data/tac-pham/vo-nhat.json",
       "path": "./data/tac-pham/vo-nhat.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2339,
       "sha256": "5391e953ac5fa687be5b8cf84931ca5c8be17e47af21bf99ccdbdc25ba4e347f"
@@ -2111,6 +3774,12 @@
       "id": "file:./data/tac-pham/voi-vang.json",
       "path": "./data/tac-pham/voi-vang.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 1820,
       "sha256": "96268a30b2114fa81843f1880d95e2b1a158dae14ff46da734d7dd23efdb0030"
@@ -2119,6 +3788,12 @@
       "id": "file:./data/tac-pham/vu-nhu-to.json",
       "path": "./data/tac-pham/vu-nhu-to.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 2070,
       "sha256": "8a32e2182680cdae8a298433fe4fd15cdc32ef06652aaadfd713147926e24f82"
@@ -2127,6 +3802,12 @@
       "id": "file:./data/tu-dien/dien-tich.json",
       "path": "./data/tu-dien/dien-tich.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 10453,
       "sha256": "bf5774a6a696fae0a6908622617d45ec228f67235210fbc1299ba22bb7d54c79"
@@ -2135,6 +3816,12 @@
       "id": "file:./data/tu-dien/han-viet.json",
       "path": "./data/tu-dien/han-viet.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 22921,
       "sha256": "d2b4a2ef036b833c1f4cc542dd0e1a2f06da1d7bcc1a1882d2a144874a42ad3b"
@@ -2143,6 +3830,12 @@
       "id": "file:./data/tu-dien/symbols.json",
       "path": "./data/tu-dien/symbols.json",
       "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
       "format": "json",
       "bytes": 17119,
       "sha256": "179c999a23042952330a178ffd16bc9917570614db1d8f3ffb82998936292b69"
@@ -2151,6 +3844,12 @@
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
       "path": "./docs/REVIEW_CHECKPOINT.md",
       "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
       "format": "md",
       "bytes": 354486,
       "sha256": "5c04bf57c47a9cf046ff2e5473c4baba5183d267d1c84b55ff1585aad9b35c4b"
@@ -2159,14 +3858,26 @@
       "id": "file:./docs/ai-routing-architecture.md",
       "path": "./docs/ai-routing-architecture.md",
       "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
       "format": "md",
-      "bytes": 5986,
-      "sha256": "fb7fdaf759152665e40bf595504b116346a5e8beb27a5af4e3a02dbb503e6eaf"
+      "bytes": 8363,
+      "sha256": "734549619699b8cfcd89bb4b01e73aafd17e060f8a5a955f00fe4d7ab1dc062f"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
       "path": "./docs/data-audit-2026-12-04.md",
       "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
       "format": "md",
       "bytes": 8372,
       "sha256": "1e1af9f2c04002a00c63763a1aa54c4ad0ef514eaa23b6070ad8b7d50cba3644"
@@ -2175,6 +3886,12 @@
       "id": "file:./docs/operational-architecture.md",
       "path": "./docs/operational-architecture.md",
       "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
       "format": "md",
       "bytes": 12685,
       "sha256": "a8bb7ab704cfa8181aedec8668a44f13a0596ff47fae35652b3856fc1051a70e"
@@ -2183,6 +3900,12 @@
       "id": "file:./docs/repository-file-map.json",
       "path": "./docs/repository-file-map.json",
       "category": "generated-repository-map",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
       "format": "json",
       "bytes": null,
       "sha256": null,
@@ -2192,14 +3915,26 @@
       "id": "file:./docs/repository-map-guide.md",
       "path": "./docs/repository-map-guide.md",
       "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
       "format": "md",
-      "bytes": 4475,
-      "sha256": "69cf9fb330d8c75f85c6ff6590ebccc3259ad76cf7a5e7c4599f0f88028816cb"
+      "bytes": 6115,
+      "sha256": "400ac88964edb1a46b487069206ab5c56918746f35a80d757ca3842581a925b4"
     },
     {
       "id": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "path": "./docs/van-hien-remediation-audit-2026-12-04.md",
       "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
       "format": "md",
       "bytes": 23833,
       "sha256": "681f87de1b5eeb821deb2cb9f30002ec46caaf4af818c6e48e124eef05a9ff69"
@@ -2208,6 +3943,12 @@
       "id": "file:./experiments/om0/README.md",
       "path": "./experiments/om0/README.md",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "md",
       "bytes": 1642,
       "sha256": "d1d3fefeb6779aa4a58deb89cdf0b171aaf5bdcd0ea8781904dd5c3a5cb0fd00"
@@ -2216,6 +3957,12 @@
       "id": "file:./experiments/om0/assistant.mjs",
       "path": "./experiments/om0/assistant.mjs",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "mjs",
       "bytes": 24580,
       "sha256": "b239381f92c8cc904c024bdd57b2ca7d2248b89d7f6f485bb1e5f8b4aaf6f606"
@@ -2224,6 +3971,12 @@
       "id": "file:./experiments/om0/model/om0_model.py",
       "path": "./experiments/om0/model/om0_model.py",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "py",
       "bytes": 21307,
       "sha256": "b28656cc116153af0f7ea4617431776d75b59fba3b986b4448580c540bfdc7f0"
@@ -2232,6 +3985,12 @@
       "id": "file:./experiments/om0/model/om0_preflight.py",
       "path": "./experiments/om0/model/om0_preflight.py",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "py",
       "bytes": 7105,
       "sha256": "75897443a62ef32b804df564763e1a5d239355423ea9c99537eaeb1f7e18f2d7"
@@ -2240,6 +3999,12 @@
       "id": "file:./experiments/om0/model/om0_server.py",
       "path": "./experiments/om0/model/om0_server.py",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "py",
       "bytes": 438,
       "sha256": "1ebb79c681c2d82f58ffe72a47394f51ad4b157356a30f6b74717af035b64bc3"
@@ -2248,6 +4013,12 @@
       "id": "file:./experiments/om0/model/om0_training.py",
       "path": "./experiments/om0/model/om0_training.py",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "py",
       "bytes": 32691,
       "sha256": "cc5227cbd02774bd2afa3b15cd87639a3ca5f4634a6029188f86c782bed85e7c"
@@ -2256,6 +4027,12 @@
       "id": "file:./experiments/om0/model/om0_worker.py",
       "path": "./experiments/om0/model/om0_worker.py",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "py",
       "bytes": 5795,
       "sha256": "e3671d793ad1d4650ca1a2e7a6dd65ffb4306684003ccd31649eec89d2d7a453"
@@ -2264,6 +4041,12 @@
       "id": "file:./experiments/om0/model/openmind_lm.py",
       "path": "./experiments/om0/model/openmind_lm.py",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "py",
       "bytes": 8315,
       "sha256": "285cf636ac413db3ee16b154d373d2e805ad2ed22e2963e45479a79c23531056"
@@ -2272,6 +4055,12 @@
       "id": "file:./experiments/om0/model/teacher_data_pipeline.py",
       "path": "./experiments/om0/model/teacher_data_pipeline.py",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "py",
       "bytes": 16194,
       "sha256": "3014aeb61cc06997f3b9b35c86d033e1cdb4567b8e2ce4ff56f9cb03bd8224e7"
@@ -2280,6 +4069,12 @@
       "id": "file:./experiments/om0/model/teacher_prompts.jsonl",
       "path": "./experiments/om0/model/teacher_prompts.jsonl",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "jsonl",
       "bytes": 4171,
       "sha256": "fd77d95c9bac79706a34ee76b5c37d73c8deb1dd01802f4285d97c482e23ae13"
@@ -2288,6 +4083,12 @@
       "id": "file:./experiments/om0/requirements.txt",
       "path": "./experiments/om0/requirements.txt",
       "category": "experimental-runtime",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "model-research",
+        "relation": "isolated-prototype-not-production-runtime",
+        "runtime": "experimental"
+      },
       "format": "txt",
       "bytes": 159,
       "sha256": "109362bc3c1eb71061e05a0c827fbee753f7820f852c9226e4a1ad41068ca5bc"
@@ -2296,6 +4097,12 @@
       "id": "file:./index.html",
       "path": "./index.html",
       "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "html",
       "bytes": 23405,
       "sha256": "184212d5efd069363c7575e21e29978babd0246127510efe870938aa6551a083"
@@ -2304,6 +4111,12 @@
       "id": "file:./js/ai.js",
       "path": "./js/ai.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "public-interface",
+        "relation": "delegates-to-moc",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 7465,
       "sha256": "f4904914a08a7e0330f622b7430b7b2b11f1cef07076ab6769882c65d2dc5748"
@@ -2312,6 +4125,12 @@
       "id": "file:./js/ai/agent-context-provider.js",
       "path": "./js/ai/agent-context-provider.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 10689,
       "sha256": "6a0e0d5bbcd8b17bbcf4b5d16c917259a719ed12dfcb4e2c3e266ab086a1c70d"
@@ -2320,6 +4139,12 @@
       "id": "file:./js/ai/agents/agent-semantics.js",
       "path": "./js/ai/agents/agent-semantics.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 96,
       "sha256": "65a9ea0338f3609fb7064cecbbd30291f42c28d7f173306d60afaa2766bc3e61"
@@ -2328,6 +4153,12 @@
       "id": "file:./js/ai/agents/analysis.js",
       "path": "./js/ai/agents/analysis.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 89,
       "sha256": "3e0554fbaa13536524de059750baf6da71f55beee1eb799a71fbde80793d8953"
@@ -2336,6 +4167,12 @@
       "id": "file:./js/ai/agents/character.js",
       "path": "./js/ai/agents/character.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 90,
       "sha256": "719404fab5ac5bc1f2e75b4bec7f917ec8fd18360cc9303a1bb787eb76423de6"
@@ -2344,6 +4181,12 @@
       "id": "file:./js/ai/agents/comparison.js",
       "path": "./js/ai/agents/comparison.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 91,
       "sha256": "fd329ba768f32e0abeb1cadc845b482ef149dbaf95a408f4c44d6a695adee066"
@@ -2352,6 +4195,12 @@
       "id": "file:./js/ai/agents/fortune.js",
       "path": "./js/ai/agents/fortune.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 88,
       "sha256": "2a5dc8ce762fe02c70c738f435237d9c3f1b685ed6580314b47f70fddb85e50d"
@@ -2360,6 +4209,12 @@
       "id": "file:./js/ai/agents/goi-mo.js",
       "path": "./js/ai/agents/goi-mo.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 87,
       "sha256": "14220f15c08b05467e12b15019e4a06209e53df46dc21d2fdfbd6000d49543e7"
@@ -2368,6 +4223,12 @@
       "id": "file:./js/ai/agents/history.js",
       "path": "./js/ai/agents/history.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 88,
       "sha256": "b613f95e16c33d551bcef813bbd54be1cc89f268fe6015ba1b95f355387943dc"
@@ -2376,6 +4237,12 @@
       "id": "file:./js/ai/agents/index.js",
       "path": "./js/ai/agents/index.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 2530,
       "sha256": "f48dc0735f5fc4b3c92f153ca6415838884e0edb0c9a6c82902ba5d603674983"
@@ -2384,6 +4251,12 @@
       "id": "file:./js/ai/agents/khuc-tan-thuong.js",
       "path": "./js/ai/agents/khuc-tan-thuong.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 96,
       "sha256": "75be40e50b86ec4a9acfd2fa5ac9fc02eb541586d78c85265690a73808158261"
@@ -2392,6 +4265,12 @@
       "id": "file:./js/ai/agents/knowledge.js",
       "path": "./js/ai/agents/knowledge.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 90,
       "sha256": "2d69d8cc157237dd180da2c599441b0b3cbde0992b03c9b1372e7e87df12e3c4"
@@ -2400,6 +4279,12 @@
       "id": "file:./js/ai/agents/literature.js",
       "path": "./js/ai/agents/literature.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 91,
       "sha256": "d16480451d8959bfa1a2684ed33b13867e0da973879313ab419dd4df58ad5e0b"
@@ -2408,6 +4293,12 @@
       "id": "file:./js/ai/agents/poetics.js",
       "path": "./js/ai/agents/poetics.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 88,
       "sha256": "dabf6e2bba2f2fd4d9b2753b6fc8fb93a20a0f34a1db2a915108237440c61d0f"
@@ -2416,6 +4307,12 @@
       "id": "file:./js/ai/agents/translation.js",
       "path": "./js/ai/agents/translation.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "legacy-compatibility",
+        "relation": "compatibility-facade-not-independent-agent",
+        "runtime": "compatibility"
+      },
       "format": "js",
       "bytes": 92,
       "sha256": "68484bf31ca7a502526e5afbd3091d05c5751625dede4599e3a205db0492c7d4"
@@ -2424,6 +4321,12 @@
       "id": "file:./js/ai/capabilities/agent-semantics.js",
       "path": "./js/ai/capabilities/agent-semantics.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 10034,
       "sha256": "a4210b75f9bbcbd261349b720c3c05e0e4b09a5e2a085c6aaf5e7b9fd0d4ccce"
@@ -2432,6 +4335,12 @@
       "id": "file:./js/ai/capabilities/analysis.js",
       "path": "./js/ai/capabilities/analysis.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 14265,
       "sha256": "f88e7038a6f933ca207ad22a4f009b1dcf55e96e1a116f1f92fba0197d2ef664"
@@ -2440,6 +4349,12 @@
       "id": "file:./js/ai/capabilities/character.js",
       "path": "./js/ai/capabilities/character.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 9897,
       "sha256": "83dde555da77357ce71e0057db89318739749922f5e5dfc20cf1c4d6d21156dc"
@@ -2448,6 +4363,12 @@
       "id": "file:./js/ai/capabilities/comparison.js",
       "path": "./js/ai/capabilities/comparison.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 19747,
       "sha256": "240bc0fb6221efd66bdd6153cd8bc881c66f9e19972ffbcd861edf6d0ee6fbdb"
@@ -2456,6 +4377,12 @@
       "id": "file:./js/ai/capabilities/fortune.js",
       "path": "./js/ai/capabilities/fortune.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 14092,
       "sha256": "860c948b9814fc3c1543547261a8b0329082b3b01230356b5ce278201347a499"
@@ -2464,6 +4391,12 @@
       "id": "file:./js/ai/capabilities/goi-mo.js",
       "path": "./js/ai/capabilities/goi-mo.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 27470,
       "sha256": "36c6f9d99884994fd877cd36563090c9b63226483f63f10da0b718b9d96ac925"
@@ -2472,6 +4405,12 @@
       "id": "file:./js/ai/capabilities/history.js",
       "path": "./js/ai/capabilities/history.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 14333,
       "sha256": "3ea40d3892a394d3fabedcad8410900e19f6755fd5cdbd0f68761ed72066c1d2"
@@ -2480,6 +4419,12 @@
       "id": "file:./js/ai/capabilities/index.js",
       "path": "./js/ai/capabilities/index.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "capability-registry",
+        "relation": "canonical-capability-entry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 4416,
       "sha256": "feaa3a976bbd1b9882013e9632fe0c0a6149cdbbe5e22374bd717da424951ab6"
@@ -2488,6 +4433,12 @@
       "id": "file:./js/ai/capabilities/khuc-tan-thuong.js",
       "path": "./js/ai/capabilities/khuc-tan-thuong.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 28174,
       "sha256": "568bf11ca7658d7a370ed05c81bb2865611a5f6a3b892a7d52c26f4d696a0efb"
@@ -2496,6 +4447,12 @@
       "id": "file:./js/ai/capabilities/knowledge.js",
       "path": "./js/ai/capabilities/knowledge.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 22700,
       "sha256": "8bfa4f026be3b8c3fb3e3c14c95cb62e492157720dd670df1de259c46f7030be"
@@ -2504,6 +4461,12 @@
       "id": "file:./js/ai/capabilities/literature.js",
       "path": "./js/ai/capabilities/literature.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 15601,
       "sha256": "6f7d05eea03a2d453f32e18afd45a7c5727cc79209d390cff46b59b3ae995313"
@@ -2512,6 +4475,12 @@
       "id": "file:./js/ai/capabilities/poetics.js",
       "path": "./js/ai/capabilities/poetics.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 11605,
       "sha256": "f7314c48b7714dd6095dadc77da6a82efdfe8db2f31c5ae3079400fe939b9233"
@@ -2520,6 +4489,12 @@
       "id": "file:./js/ai/capabilities/translation.js",
       "path": "./js/ai/capabilities/translation.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 1912,
       "sha256": "c8b3385c0a82d3af9ca618d814e315c68358866dc7056cf5e4cb03f2e03566f9"
@@ -2528,6 +4503,12 @@
       "id": "file:./js/ai/contemplative-engine.js",
       "path": "./js/ai/contemplative-engine.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 19853,
       "sha256": "fe860ddc7f3cdab03d7f2f9994863dbf52dbde0bca57d51fbb81f1dd33d5f812"
@@ -2536,6 +4517,12 @@
       "id": "file:./js/ai/core.js",
       "path": "./js/ai/core.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 16335,
       "sha256": "ddd3c5e46c501bcff125da9cd69deb90ce23d732c8ea844b635b5a20b49bdd0a"
@@ -2544,6 +4531,12 @@
       "id": "file:./js/ai/dialogue-engine.js",
       "path": "./js/ai/dialogue-engine.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 6656,
       "sha256": "0b755a002ee8a0727322b5e646f14b5c3bf4c8d1fa3daaf58e1024c4a9d0b0c7"
@@ -2552,6 +4545,12 @@
       "id": "file:./js/ai/html-sanitizer.js",
       "path": "./js/ai/html-sanitizer.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 2279,
       "sha256": "d68472c08aa2645513db8186bb6dc76fec60cca18abcf98a6b57b8afc36f654a"
@@ -2560,6 +4559,12 @@
       "id": "file:./js/ai/identity.js",
       "path": "./js/ai/identity.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 3382,
       "sha256": "ee4d5c5e02c36755e627486c375e49eb91d3bbfccab919b5a5cbd7d5b3f2cc1f"
@@ -2568,6 +4573,12 @@
       "id": "file:./js/ai/input-ai.js",
       "path": "./js/ai/input-ai.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 7894,
       "sha256": "ee909b2608642e18846527a37054e8d729bc51c6b5fa0c1df26483d48462235c"
@@ -2576,6 +4587,12 @@
       "id": "file:./js/ai/input-understanding.js",
       "path": "./js/ai/input-understanding.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 61795,
       "sha256": "ebc5661371b26184603b85660d22aba3d5d911d75b1fe9e6ca069434f2b8ed50"
@@ -2584,6 +4601,12 @@
       "id": "file:./js/ai/language-adaptation.js",
       "path": "./js/ai/language-adaptation.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 37289,
       "sha256": "610400d0dfda1da5825500c532b8adac06d3fe4926d96754eb3ac260696d7f5c"
@@ -2592,6 +4615,12 @@
       "id": "file:./js/ai/literary-engine.js",
       "path": "./js/ai/literary-engine.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 32807,
       "sha256": "307fd0bf6bc584d75099ff2ab70f26728b61a240c337ca4a0c22ea29165dae36"
@@ -2600,6 +4629,12 @@
       "id": "file:./js/ai/master.js",
       "path": "./js/ai/master.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 353,
       "sha256": "58c298d1de05253dff9ec21a5477343717ac52ac86256fbef9ac1e6ea148d948"
@@ -2608,6 +4643,12 @@
       "id": "file:./js/ai/math-utils.js",
       "path": "./js/ai/math-utils.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 3369,
       "sha256": "e608a282919500662f4aafab2c1ee1d8be3deb6640343da4039b9c463fe8641e"
@@ -2616,6 +4657,12 @@
       "id": "file:./js/ai/memory-engine.js",
       "path": "./js/ai/memory-engine.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 5402,
       "sha256": "145c7a97b08da2b3cccc45a4cb79a90cbee330b57c45505b181c66b2b1eb0e83"
@@ -2624,6 +4671,12 @@
       "id": "file:./js/ai/moc-hybrid.js",
       "path": "./js/ai/moc-hybrid.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 482,
       "sha256": "f3188d7910c55adfaa93eb4cedbfad90e9aeaec980e805bf6a32a722ce604402"
@@ -2632,6 +4685,12 @@
       "id": "file:./js/ai/moc-master.js",
       "path": "./js/ai/moc-master.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "central-intelligence",
+        "relation": "single-orchestrator",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 51994,
       "sha256": "1ea0a496b6c7d5cd8e130ab4174d1a622232ad82b3c8602987d88f5109bbe063"
@@ -2640,6 +4699,12 @@
       "id": "file:./js/ai/moc-style.js",
       "path": "./js/ai/moc-style.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 9332,
       "sha256": "50da7429dfc5c1e82d10b1f6b04e5a509fe1789165dcdf6e7a58ee88d755a6df"
@@ -2648,6 +4713,12 @@
       "id": "file:./js/ai/nlp-tools.js",
       "path": "./js/ai/nlp-tools.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 6880,
       "sha256": "a7acc6d952b3b9e82b9ac05d2e76bc4930a3b853212f983d8221045ecd26484c"
@@ -2656,6 +4727,12 @@
       "id": "file:./js/ai/nlp/entity-extractor.js",
       "path": "./js/ai/nlp/entity-extractor.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 3363,
       "sha256": "b8f973286bbcab2437168f7d7503ca6ac1b0e2b976849716241f3008adad5eb1"
@@ -2664,6 +4741,12 @@
       "id": "file:./js/ai/nlp/intent-definitions.js",
       "path": "./js/ai/nlp/intent-definitions.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 12624,
       "sha256": "63a77a03dcf65caaa6ab3933f0c2f920ac7e46e9e4ce006c8077a903c31d579e"
@@ -2672,6 +4755,12 @@
       "id": "file:./js/ai/nlp/language-signals.js",
       "path": "./js/ai/nlp/language-signals.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 8653,
       "sha256": "7b5d29cc77418f1a8b8c485ff332f461fc7c46cbbfa1e399f78cae64b453a468"
@@ -2680,6 +4769,12 @@
       "id": "file:./js/ai/output-ai.js",
       "path": "./js/ai/output-ai.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 33016,
       "sha256": "df49e10b45f3f935cdd385a02cc334221b170ef718e5a8b0b22a09047f7a84bc"
@@ -2688,6 +4783,12 @@
       "id": "file:./js/ai/skills-engine.js",
       "path": "./js/ai/skills-engine.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 26424,
       "sha256": "7806e590503c0d3e2bd81f7327eb3a6fc9501ad0f97e385f46adcc3034ffc810"
@@ -2696,6 +4797,12 @@
       "id": "file:./js/ai/smart-input-parser.js",
       "path": "./js/ai/smart-input-parser.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 12743,
       "sha256": "5021962f5031dc29954931b0b213878ff1113eb2ff4007784065e7dcda2666e4"
@@ -2704,6 +4811,12 @@
       "id": "file:./js/ai/validators/insight-validator.js",
       "path": "./js/ai/validators/insight-validator.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 19130,
       "sha256": "388501ca9627a7a769c4c9a3f4cf6eec68da90bf52008d382c7ffbb87b1138cd"
@@ -2712,6 +4825,12 @@
       "id": "file:./js/ai/work-policy.js",
       "path": "./js/ai/work-policy.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 1034,
       "sha256": "d3c7612a7784710460c613b9aeb0243690eaa821ae99603acd8cd29563f87a98"
@@ -2720,6 +4839,12 @@
       "id": "file:./js/ask-dao.js",
       "path": "./js/ask-dao.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "public-interface",
+        "relation": "delegates-to-moc",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 4475,
       "sha256": "0e123c747d29eb2cf0ebf3cdefcb8aab28f88d529862b6db7959653fe3d5f9b2"
@@ -2728,6 +4853,12 @@
       "id": "file:./js/audit.js",
       "path": "./js/audit.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 23988,
       "sha256": "044e3f263540cd8bb59f7c69d296053cc24a2533d82fbc96b6fdf29a0f6c839e"
@@ -2736,6 +4867,12 @@
       "id": "file:./js/config.js",
       "path": "./js/config.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 14504,
       "sha256": "3394f128750ee9bec6ae3246f5cba250327e6cc05e8ffd7df583cffd77ab8e8c"
@@ -2744,6 +4881,12 @@
       "id": "file:./js/main.js",
       "path": "./js/main.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "web-bootstrap",
+        "relation": "connects-ui-and-workspace-adapters-to-moc",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 55752,
       "sha256": "b1f167f12198ce8286ab83269875121d57625754491bbd4984974e63fd4bc8b4"
@@ -2752,6 +4895,12 @@
       "id": "file:./js/network/README.md",
       "path": "./js/network/README.md",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-network",
+        "relation": "data-and-event-services",
+        "runtime": "active"
+      },
       "format": "md",
       "bytes": 4878,
       "sha256": "7936adca0339c7fba179ff441b03a639bda4b300bfb228d1906105a9154c35ae"
@@ -2760,6 +4909,12 @@
       "id": "file:./js/network/bus.js",
       "path": "./js/network/bus.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-network",
+        "relation": "data-and-event-services",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 9974,
       "sha256": "df09c851a231699eb2e3b067913a5ac095e2816053f31522fb0adaf1d6ced0dd"
@@ -2768,6 +4923,12 @@
       "id": "file:./js/network/data-hub.js",
       "path": "./js/network/data-hub.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-access",
+        "relation": "metadata-detail-and-relationship-service",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 23080,
       "sha256": "b951b6219d9ec8fd040158b5be35828c043e3a799845752e2914c1274e3eba83"
@@ -2776,6 +4937,12 @@
       "id": "file:./js/network/dictionary-db.js",
       "path": "./js/network/dictionary-db.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-network",
+        "relation": "data-and-event-services",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 9887,
       "sha256": "1b53b010e9aafbd988536ad52ce5eaa34e517e421b4361a1a3622983548df14a"
@@ -2784,6 +4951,12 @@
       "id": "file:./js/network/index.js",
       "path": "./js/network/index.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-network",
+        "relation": "data-and-event-services",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 2462,
       "sha256": "918aa69b521fa46d48e8f9766dcfabe0207f2d8192d5c24678e8037f7f012ce3"
@@ -2792,6 +4965,12 @@
       "id": "file:./js/offline.js",
       "path": "./js/offline.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 12657,
       "sha256": "54cdaa44e73275138af4dd682568e3e247f97a9af244e49e258d3e04dbf6ad6e"
@@ -2800,6 +4979,12 @@
       "id": "file:./js/render.js",
       "path": "./js/render.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 54348,
       "sha256": "faf7c70abe630a09a7f9abafed21a4778ff88e09cf73fd588aa37fe3d4870910"
@@ -2808,6 +4993,12 @@
       "id": "file:./js/router.js",
       "path": "./js/router.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "navigation-adapter",
+        "relation": "commands-injected-into-moc",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 20569,
       "sha256": "5d36f1adc0d68e2bb2802444999241c011b775b7a03a87dec8884417fc7be26e"
@@ -2816,14 +5007,26 @@
       "id": "file:./js/runtime/README.md",
       "path": "./js/runtime/README.md",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "native-runtime-engine",
+        "relation": "retrieval-evidence-and-synthesis-subsystem",
+        "runtime": "active"
+      },
       "format": "md",
-      "bytes": 3111,
-      "sha256": "6a5b46f8f7e28dc26cd5a635e9f75f930ac911ac230dac3f7d257ccd3a5eaa2f"
+      "bytes": 4095,
+      "sha256": "f4e4bf806006a4ddb0949d4166aa1814dc5620b7be5031fe94bafc5ba0dcbf2d"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
       "path": "./js/runtime/moc-core.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "native-runtime-engine",
+        "relation": "retrieval-evidence-and-synthesis-subsystem",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 26382,
       "sha256": "2ad56441e60f521907af8cf1d9f696ccc87532b7060d5862e5a864a23d7f8dd8"
@@ -2832,6 +5035,12 @@
       "id": "file:./js/runtime/rag-engine.js",
       "path": "./js/runtime/rag-engine.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "native-runtime-engine",
+        "relation": "retrieval-evidence-and-synthesis-subsystem",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 6332,
       "sha256": "a64fc3059786362a5456ff86d5f192ab1ca689db13be7d6c06b77e3baa6ddc31"
@@ -2840,6 +5049,12 @@
       "id": "file:./js/search.js",
       "path": "./js/search.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "retrieval-index",
+        "relation": "single-search-ranking-engine",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 12785,
       "sha256": "b668fa4b5d27356e5fc6789cf5c9a5c6def9472c490c7e842736521a12b5e262"
@@ -2848,6 +5063,12 @@
       "id": "file:./js/utils.js",
       "path": "./js/utils.js",
       "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      },
       "format": "js",
       "bytes": 8629,
       "sha256": "916012525c46704583b57737cacc6a7a59d68587ba62c4b9f17cb81466dc41e5"
@@ -2856,6 +5077,12 @@
       "id": "file:./manifest.json",
       "path": "./manifest.json",
       "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
       "format": "json",
       "bytes": 2866,
       "sha256": "cfa978a4a70361fecff54aa5d4e44e8fb248efedd9e64912360ba0cd8285e43e"
@@ -2864,6 +5091,12 @@
       "id": "file:./requirements.txt",
       "path": "./requirements.txt",
       "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
       "format": "txt",
       "bytes": 14056,
       "sha256": "7b5b657423acc01008c280d1e9809c54fe07416742dda94adb44f259a108aedb"
@@ -2872,6 +5105,12 @@
       "id": "file:./sw.js",
       "path": "./sw.js",
       "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
       "format": "js",
       "bytes": 25812,
       "sha256": "d37d5de844566b41478655066995a888220d486d7de82ee87eb95e18d678e26e"
@@ -2880,6 +5119,12 @@
       "id": "file:./tests/accordion-request-race.test.mjs",
       "path": "./tests/accordion-request-race.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 2659,
       "sha256": "36d42f217fc724ecb3388af1f6491638ae5f5f24c71aeb01a8ac609deee1ad23"
@@ -2888,6 +5133,12 @@
       "id": "file:./tests/agent-context-provider.test.mjs",
       "path": "./tests/agent-context-provider.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 2730,
       "sha256": "d01ae5f7f74e5b77dedf378d4eb58926bc1ae83d78aaa3c82535d9d90accd07a"
@@ -2896,6 +5147,12 @@
       "id": "file:./tests/agent-deepening.test.mjs",
       "path": "./tests/agent-deepening.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 24655,
       "sha256": "deb27676b720f47bdf45694e17ed28fef3d6f4036c2002d5292c776b424ee62d"
@@ -2904,6 +5161,12 @@
       "id": "file:./tests/audit-diagnostics.test.mjs",
       "path": "./tests/audit-diagnostics.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 8424,
       "sha256": "43d8e153286fa0a8854f073138efcd3548b7b2328cfacceaaf622225f594db55"
@@ -2912,6 +5175,12 @@
       "id": "file:./tests/browser-smoke.mjs",
       "path": "./tests/browser-smoke.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 35919,
       "sha256": "4f420686a8e64df411d33aaf3f2953c78b886cede2b708c78e2b7316c7e07ad9"
@@ -2920,6 +5189,12 @@
       "id": "file:./tests/data-hub-rag-search.test.mjs",
       "path": "./tests/data-hub-rag-search.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 6463,
       "sha256": "1a4577dc2b6279fc50b58252e8e381d77636da2e1cb8529a1fd46028c859ed69"
@@ -2928,6 +5203,12 @@
       "id": "file:./tests/fate-work-title-ui.test.mjs",
       "path": "./tests/fate-work-title-ui.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 1564,
       "sha256": "bbea4c7c8cccd5274a4c59af0861af647427da61f5ed933cd155a15b18fa6064"
@@ -2936,6 +5217,12 @@
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
       "path": "./tests/fortune-reflection-ui.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 1491,
       "sha256": "e3303607ad9cf188c6ae23f2ef78ade996ad3f5c3d31090448e06fb5b4a09ce9"
@@ -2944,6 +5231,12 @@
       "id": "file:./tests/history-attribution-status.test.mjs",
       "path": "./tests/history-attribution-status.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 2062,
       "sha256": "fb502be0ff1ca4d535971f3b762f4872ad1f1fc1cbba1d0d309f8cf7db29eb9c"
@@ -2952,6 +5245,12 @@
       "id": "file:./tests/html-sanitizer.test.mjs",
       "path": "./tests/html-sanitizer.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 3952,
       "sha256": "35bf13d71b5f1262b2a5809d6b38d05fcd829f4caf2e4aca4f76c289d339cade"
@@ -2960,6 +5259,12 @@
       "id": "file:./tests/input-understanding-semantic-matrix.test.mjs",
       "path": "./tests/input-understanding-semantic-matrix.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 7375,
       "sha256": "ba2eeaeb0affe2466bc97952cb1e0d7dd7d66675c92f17baf4dd845eedc9263f"
@@ -2968,6 +5273,12 @@
       "id": "file:./tests/language-adaptation-benchmark.test.mjs",
       "path": "./tests/language-adaptation-benchmark.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 24937,
       "sha256": "554ba941750c1211cbb489b50390b66130cb8e2fb558bfaef1d5ae477620579c"
@@ -2976,6 +5287,12 @@
       "id": "file:./tests/master-agent-dispatch.test.mjs",
       "path": "./tests/master-agent-dispatch.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 15419,
       "sha256": "b74f898f1a3f1c91e71424bd267dd46975b03b82bb9709e09bbd451f8081c2b7"
@@ -2984,6 +5301,12 @@
       "id": "file:./tests/master-skill-registry.test.mjs",
       "path": "./tests/master-skill-registry.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 453,
       "sha256": "c1026793035de77c698dc03283b1d859a70b2d680cecbe1e1d9d24deee01c554"
@@ -2992,6 +5315,12 @@
       "id": "file:./tests/memory-dialogue-literary.test.mjs",
       "path": "./tests/memory-dialogue-literary.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 4700,
       "sha256": "c6eb696a70e6f33f32facc35f48e6c62b3cdfc7c2e130d967f7717bd048f3190"
@@ -3000,6 +5329,12 @@
       "id": "file:./tests/moc-capability-registry.test.mjs",
       "path": "./tests/moc-capability-registry.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 3364,
       "sha256": "fce4a472038a967bb2886659e06db614d257c2f68b993f3bc724a824aadb565b"
@@ -3008,6 +5343,12 @@
       "id": "file:./tests/moc-core-v2.test.mjs",
       "path": "./tests/moc-core-v2.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 4039,
       "sha256": "a86f0952681c905df4aa636ef5319086333e841537f559d4cadd9c5bcbd6f0e1"
@@ -3016,6 +5357,12 @@
       "id": "file:./tests/moc-core.test.mjs",
       "path": "./tests/moc-core.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 5847,
       "sha256": "7a1d39dbc3a8bb2cf2a2df6c2fc2981b82b6d8eecdeea1899df9f6e6e66b9000"
@@ -3024,6 +5371,12 @@
       "id": "file:./tests/moc-orchestrator-contract.test.mjs",
       "path": "./tests/moc-orchestrator-contract.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 9878,
       "sha256": "65eebb55d55fa29e2f91901608a1c418eb83701ebf24146cdb3e2447febb5cba"
@@ -3032,6 +5385,12 @@
       "id": "file:./tests/moc-style-prompt.test.mjs",
       "path": "./tests/moc-style-prompt.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 1859,
       "sha256": "379ff32d6fa35da7a40cb5f347cccfbbebd97c147fa0453fde9c296779daaf48"
@@ -3040,6 +5399,12 @@
       "id": "file:./tests/modal-ui.test.mjs",
       "path": "./tests/modal-ui.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 2827,
       "sha256": "ba33867388fff46d3d155dae294eb870dbbf9c7b5d97a477eb5a215fd3fdd9ca"
@@ -3048,6 +5413,12 @@
       "id": "file:./tests/navigation-ui.test.mjs",
       "path": "./tests/navigation-ui.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 6558,
       "sha256": "eb12e5c468ee87458776097507643c16df2702f6fc4ab79f68a99bb7698ffec8"
@@ -3056,6 +5427,12 @@
       "id": "file:./tests/offline-lifecycle.test.mjs",
       "path": "./tests/offline-lifecycle.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 8774,
       "sha256": "f19580a798ff81ce2e7770412cd3b149424e9ea6c411118d1833c52235908828"
@@ -3064,6 +5441,12 @@
       "id": "file:./tests/offline-moc-manifest.test.mjs",
       "path": "./tests/offline-moc-manifest.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 11316,
       "sha256": "2fa65b19484aab6ca999298c36cecd196648fab870f930b798e55b52f15cbd6f"
@@ -3072,6 +5455,12 @@
       "id": "file:./tests/om0/assistant.test.mjs",
       "path": "./tests/om0/assistant.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 11855,
       "sha256": "ce37570e1b52b2be2fffe885cebe998dc641cff082731c7abc529ef970bc5da8"
@@ -3080,6 +5469,12 @@
       "id": "file:./tests/om0/test_cli_path_safety.py",
       "path": "./tests/om0/test_cli_path_safety.py",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 6619,
       "sha256": "4f8e5e8f97f3c52addd88067976fefaed48c28e9a17c3b5a0acae9ae52c792f1"
@@ -3088,6 +5483,12 @@
       "id": "file:./tests/om0/test_teacher_data_validation.py",
       "path": "./tests/om0/test_teacher_data_validation.py",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 2467,
       "sha256": "a8ef784b6be8f6f31efcd64f2f91664a8f6358deec1b07bcc425ea5a64d05ac9"
@@ -3096,6 +5497,12 @@
       "id": "file:./tests/output-validation.test.mjs",
       "path": "./tests/output-validation.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 4318,
       "sha256": "58a8faf4477f8839b974d7b8c0cddd01945b609e9777282af8c179edbeb6038f"
@@ -3104,6 +5511,12 @@
       "id": "file:./tests/pagination-config.test.mjs",
       "path": "./tests/pagination-config.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 7128,
       "sha256": "42eeaedf2a28542b07c6d311c39fbffea3ab618f2400746aee9040c621442e6a"
@@ -3112,6 +5525,12 @@
       "id": "file:./tests/rag-context-forwarding.test.mjs",
       "path": "./tests/rag-context-forwarding.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 8825,
       "sha256": "aa797766e7ef3467291943bc06dcb0d806d4590bffa8f55d57b68f0d548d5b76"
@@ -3120,6 +5539,12 @@
       "id": "file:./tests/rag-optional-moc.test.mjs",
       "path": "./tests/rag-optional-moc.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 4404,
       "sha256": "e23122c74efa342262742faeff63ae088c624205a535d582b9a35240ec3a9242"
@@ -3128,6 +5553,12 @@
       "id": "file:./tests/record-metadata-ui.test.mjs",
       "path": "./tests/record-metadata-ui.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 4506,
       "sha256": "05902e97cf09071bce243c26a47b000332d1128c034d0afe577940456b5ad3b4"
@@ -3136,6 +5567,12 @@
       "id": "file:./tests/release-version-contract.test.mjs",
       "path": "./tests/release-version-contract.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 3683,
       "sha256": "6dc1d2f217cf40e332dc16e76984a38863dc7227dbf1a702e7d383bd358adf11"
@@ -3144,6 +5581,12 @@
       "id": "file:./tests/service-worker-cache.test.mjs",
       "path": "./tests/service-worker-cache.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 9461,
       "sha256": "81f04b7a0ff76c499f4a5b397a9c4c62c5e3277dd472d3bff47d98502bdd98ab"
@@ -3152,6 +5595,12 @@
       "id": "file:./tests/skills-engine.test.mjs",
       "path": "./tests/skills-engine.test.mjs",
       "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
       "format": "mjs",
       "bytes": 4875,
       "sha256": "8086574953d04ac49d2a06bc7affdb46959020278187153c7d1b0bf0f604613a"
@@ -3160,6 +5609,12 @@
       "id": "file:./tools/auto_fill_content.py",
       "path": "./tools/auto_fill_content.py",
       "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 2389,
       "sha256": "ff63dba170c7a1bc164f02b496df30aa16b3b64509bc7772f9d4faf6196d8624"
@@ -3168,6 +5623,12 @@
       "id": "file:./tools/build_data_map.py",
       "path": "./tools/build_data_map.py",
       "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 18402,
       "sha256": "711dd290ef84ccc785164b9dfdfe5c0363d334b27090ad2e4340f508d31635ad"
@@ -3176,14 +5637,26 @@
       "id": "file:./tools/build_repository_map.py",
       "path": "./tools/build_repository_map.py",
       "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
       "format": "py",
-      "bytes": 19770,
-      "sha256": "875d8cf9c80870cbf175b248030231a5886d0abf1299aa6878e532c0435e4fb9"
+      "bytes": 24357,
+      "sha256": "f99b8b74be72e24d41bee97d028245c4002c064e09b7f625c93e36769b9be4da"
     },
     {
       "id": "file:./tools/enrich_metadata.py",
       "path": "./tools/enrich_metadata.py",
       "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 2962,
       "sha256": "0ef4660732965ef55805fe54ee24187c2b160bfc0a107f6d649dab1f9e316cc0"
@@ -3192,6 +5665,12 @@
       "id": "file:./tools/normalize_all.py",
       "path": "./tools/normalize_all.py",
       "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 3651,
       "sha256": "eca69a9cdf36c98928f0c13da487d35af2774d8e0c31a443c633d0de6acd1faa"
@@ -3200,6 +5679,12 @@
       "id": "file:./tools/split_authors.py",
       "path": "./tools/split_authors.py",
       "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 3559,
       "sha256": "2c2f9870f5f0fae404e62632e3659f7b2620880034d8d813e4b14153030a14da"
@@ -3208,6 +5693,12 @@
       "id": "file:./tools/split_works.py",
       "path": "./tools/split_works.py",
       "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 3558,
       "sha256": "b47129371b10f91e27c3b1eeb45e0e4390fa342e34ae4af5e22784649a49b368"
@@ -3216,6 +5707,12 @@
       "id": "file:./tools/update_manifests.py",
       "path": "./tools/update_manifests.py",
       "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 13086,
       "sha256": "c8884dedf3b77c87071f414014880749fb7cc7d781087f56a656f301e7137342"
@@ -3224,6 +5721,12 @@
       "id": "file:./tools/validate_data.py",
       "path": "./tools/validate_data.py",
       "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
       "format": "py",
       "bytes": 22120,
       "sha256": "ace067f145bbbe45d1e5584771931f16104f81f9495840a46e708e095dcb0d9a"
@@ -3967,6 +6470,12 @@
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "json-path-literal",
       "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./tools/build_repository_map.py",
+      "relation": "json-path-literal",
+      "specifier": "tools/build_repository_map.py"
     },
     {
       "from": "file:./data/manifests/index.json",
@@ -5380,6 +7889,12 @@
     },
     {
       "from": "file:./docs/ai-routing-architecture.md",
+      "to": "file:./docs/repository-file-map.json",
+      "relation": "markdown-code-path",
+      "specifier": "docs/repository-file-map.json"
+    },
+    {
+      "from": "file:./docs/ai-routing-architecture.md",
       "to": "file:./js/ai/agents/index.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/agents/"
@@ -5521,6 +8036,42 @@
       "to": "file:./docs/repository-file-map.json",
       "relation": "markdown-code-path",
       "specifier": "docs/repository-file-map.json"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "file:./js/ai/agents/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/agents/"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/data-hub.js"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "file:./js/router.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/router.js"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "file:./js/search.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/search.js"
     },
     {
       "from": "file:./docs/repository-map-guide.md",
