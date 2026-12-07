@@ -56,7 +56,7 @@ export const MemoryEngine = {
     const data = this._loadData();
     if (!data.history.length) return null;
 
-    // MasterAI persists before rendering. RAG resolves before persistence.
+    // Mộc persists the completed turn before rendering. RAG resolves before persistence.
     const offset = options && options.excludeLatest === true ? 2 : 1;
     const lastTurn = data.history[data.history.length - offset];
     if (!lastTurn) return null;
@@ -87,6 +87,16 @@ export const MemoryEngine = {
 
   getData() {
     return this._loadData();
+  },
+
+  clear() {
+    try {
+      if (typeof localStorage === 'undefined') return false;
+      localStorage.removeItem(MEMORY_KEY);
+      return true;
+    } catch {
+      return false;
+    }
   },
 
   _loadData() {

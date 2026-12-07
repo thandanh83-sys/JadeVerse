@@ -351,5 +351,6 @@ test('main UI delegates poem and work analysis to Mộc instead of importing spe
     assert.match(main, /MocAI\.analyzeWork\(/);
     assert.match(main, /MocAI\.calculateFortune\(/);
     assert.match(main, /MocAI\.synthesizeFortune\(/);
+    assert.match(main, /MocAI\.clearConversationMemory\(/);
     assert.doesNotMatch(main, /KhucTanThuongAgent|GoiMoAgent|synthesizeDynamicFortune/);
 });

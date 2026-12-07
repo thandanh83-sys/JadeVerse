@@ -727,6 +727,10 @@ export const MocAI = {
         return InputUnderstanding.analyze(input, options);
     },
 
+    clearConversationMemory() {
+        return MemoryEngine.clear();
+    },
+
     /**
      * Mộc điều phối các góc nhìn cho bài thơ người dùng nhập.
      * UI không gọi trực tiếp các agent chuyên môn.
