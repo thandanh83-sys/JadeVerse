@@ -36,10 +36,10 @@ test('responsive navigation rules stay inside the mobile media query', () => {
     assert.match(mobileRules, /\.nav-btn:hover,\s*\.nav-btn\.active/);
 });
 
-test('mobile hamburger is wired to the router before asynchronous startup', () => {
+test('mobile hamburger is wired before asynchronous startup and bootstrap survives late module execution', () => {
     const main = readRepoFile('../js/main.js');
-    const readyStart = main.indexOf("document.addEventListener('DOMContentLoaded', async () => {");
-    assert.notEqual(readyStart, -1, 'main bootstrap listener must exist');
+    const readyStart = main.indexOf('const initializeApplication = async () => {');
+    assert.notEqual(readyStart, -1, 'main bootstrap function must exist');
 
     const readyHandler = main.slice(readyStart);
     const bindingIndex = readyHandler.indexOf("mobileMenuButton?.addEventListener('click', toggleMobileMenu)");
@@ -47,6 +47,9 @@ test('mobile hamburger is wired to the router before asynchronous startup', () =
     assert.ok(bindingIndex >= 0, 'mobile-menu button must call toggleMobileMenu');
     assert.ok(firstAwaitIndex < 0 || bindingIndex < firstAwaitIndex,
         'mobile menu must be bound before asynchronous startup can delay initialization');
+
+    assert.match(main, /if \(document\.readyState === 'loading'\)\s*\{\s*document\.addEventListener\('DOMContentLoaded', initializeApplication, \{ once: true \}\);\s*\}\s*else\s*\{\s*void initializeApplication\(\);\s*\}/,
+        'bootstrap must run immediately when DOMContentLoaded has already fired');
 });
 
 test('navigation markup, home actions and cache-busted entry assets remain connected', () => {
