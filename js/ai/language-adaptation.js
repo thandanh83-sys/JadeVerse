@@ -283,7 +283,8 @@ export const RawInputKeeper = {
             hasAbnormalPunctSpacing,
             hasIrregularCasing,
             hasQuestionMark,
-            hasPunctuationNoise
+            hasPunctuationNoise,
+            hasEquationContext: hasEquationContext(trimmed)
         };
     }
 };
@@ -752,6 +753,25 @@ export const LanguageAdaptation = {
                 mixedLanguage: { isMixedLanguage: false, foreignTokens: [] },
                 dialects: { hasDialect: false, detectedDialects: [], preservedOriginalIntent: true },
                 surfaceTraits: []
+            };
+        }
+
+        if (rawMeta.hasEquationContext) {
+            return {
+                raw: rawMeta.trimmed,
+                rawMeta,
+                normalized,
+                adaptedText: rawMeta.trimmed,
+                abbreviations: { detected: [], ambiguous: [] },
+                slangAndTeencode: {
+                    hasTeencode: false, hasSlang: false, teencodeHits: [],
+                    slangHits: [], ambiguous: [], isSarcastic: false, sarcasmReason: null
+                },
+                typos: { hasTypos: false, corrections: [], homophones: [] },
+                speechErrors: { hasSpeechErrors: false, speechFixes: [] },
+                mixedLanguage: { isMixedLanguage: false, foreignTokens: [] },
+                dialects: { hasDialect: false, detectedDialects: [], preservedOriginalIntent: true },
+                surfaceTraits: ['technical-expression-preserved']
             };
         }
 
