@@ -479,66 +479,67 @@ export const DataHub = {
         const normalizedQuery = normalizeRouteText(query);
         if (!normalizedQuery) return [];
 
-        // Tách câu hỏi thành các từ khóa (bỏ các từ quá ngắn như 'là', 'và', 'của')
         const keywords = normalizedQuery.split(' ').filter(k => k.length > 1);
-        if (keywords.length === 0) return [];
+        if (!keywords.length) return [];
 
-        const records = STATE.GLOBAL_RECORDS || [];
+        const asText = value => typeof value === 'string' ? value : '';
+        const joinText = value => Array.isArray(value)
+            ? value.filter(entry => typeof entry === 'string' && entry.trim()).join(' ')
+            : asText(value);
+        const records = Array.isArray(STATE.GLOBAL_RECORDS)
+            ? STATE.GLOBAL_RECORDS.filter(record =>
+                record && typeof record === 'object' && !Array.isArray(record)
+                && typeof record.id === 'string' && record.id.trim()
+                && record.data && typeof record.data === 'object' && !Array.isArray(record.data)
+            )
+            : [];
         const results = [];
 
         for (const record of records) {
             const item = record.data;
             let score = 0;
-            let matchedDesc = '';
 
-            // 1. Kiểm tra Tiêu đề / Tên (Điểm cao nhất)
-            const title = item.title || item.name || '';
+            // 1. Tiêu đề / tên.
+            const title = asText(item.title) || asText(item.name);
             const normalizedTitle = normalizeRouteText(title);
             if (normalizedTitle.includes(normalizedQuery)) score += 10;
             else if (keywords.some(k => normalizedTitle.includes(k))) score += 5;
 
-            // 2. Kiểm tra Tác giả (Nếu là tác phẩm)
-            const author = item.author || '';
+            // 2. Tác giả.
+            const author = asText(item.author);
             const normalizedAuthor = normalizeRouteText(author);
             if (normalizedAuthor.includes(normalizedQuery)) score += 8;
 
-            // 3. Kiểm tra Thể loại / Tags
-            const genres = Array.isArray(item.the_loai) ? item.the_loai.join(' ') : (item.the_loai || '');
-            const tags = Array.isArray(item.tags) ? item.tags.join(' ') : (item.tags || '');
+            // 3. Thể loại / tags.
+            const genres = joinText(item.the_loai);
+            const tags = joinText(item.tags);
             const searchableMeta = normalizeRouteText(`${genres} ${tags}`);
             if (keywords.some(k => searchableMeta.includes(k))) score += 3;
 
-            // 4. Kiểm tra Nội dung (Desc / Content)
-            const desc = item.desc || item.description || item.content || '';
-            // Loại bỏ HTML tags nếu có
-            const cleanDesc = desc.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+            // 4. Nội dung mô tả; bỏ qua trường không phải chuỗi.
+            const desc = asText(item.desc) || asText(item.description) || asText(item.content);
+            const cleanDesc = desc.replace(/<[^>]*>?/gm, ' ').replace(/\\s+/g, ' ').trim();
             const normalizedDesc = normalizeRouteText(cleanDesc);
-            
-            if (keywords.some(k => normalizedDesc.includes(k))) {
-                score += 2;
-                matchedDesc = cleanDesc;
-            }
+            if (keywords.some(k => normalizedDesc.includes(k))) score += 2;
 
             if (score > 0) {
                 results.push({
                     score,
                     record: {
-                        id: item.id,
+                        id: record.id,
                         title: title || 'Không tên',
                         author: author || 'Khuyết danh',
-                        type: record.group,
-                        // Giới hạn độ dài content để không làm tràn token của mô hình 0.5B
+                        type: asText(record.group),
                         content: cleanDesc.substring(0, 800) + (cleanDesc.length > 800 ? '...' : '')
                     }
                 });
             }
         }
 
-        // Sắp xếp theo điểm giảm dần và lấy top 3 kết quả tốt nhất
         return results
             .sort((a, b) => b.score - a.score)
             .slice(0, 3)
-            .map(r => r.record);
+            .map(result => result.record);
     },
 
     clearCache: () => {

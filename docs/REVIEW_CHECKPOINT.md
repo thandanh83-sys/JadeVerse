@@ -2636,3 +2636,26 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 ### Validation
 - Đây là thay đổi tài liệu; Native Runtime, Validate Data và GitHub Pages đều đã chạy thành công trên commit mã nguồn trước đó `91a9fcc2215f7726a4e589b3bdf096d927fcfe58`.
 - Cần xác nhận lại CI sau commit tài liệu này; chưa có kiểm thử trình duyệt thực tế cho nhóm thay đổi này.
+
+
+## Đợt 1 — Batch 3: gia cố truy xuất RAG trước bản ghi lỗi (2026-12-07)
+
+### Phát hiện
+- `DataHub.search()` lặp trực tiếp qua `STATE.GLOBAL_RECORDS || []` và truy cập `record.data` mà không xác nhận mảng, bản ghi hoặc data là object hợp lệ.
+- Trường `desc` / `description` / `content` không phải chuỗi có thể làm lỗi lời gọi `replace()`, khiến RAG phải rơi về nhánh lỗi thay vì bỏ qua trường hỏng.
+- Kết quả tìm kiếm lấy ID từ `item.id` thay vì ID đã được xác thực ở bản ghi index.
+
+### Sửa chữa
+- Chỉ duyệt mảng global records hợp lệ, lọc bản ghi có ID chuỗi và data object.
+- Chuẩn hóa an toàn tiêu đề, tác giả, thể loại, tags và mô tả; trường không đúng kiểu được bỏ qua.
+- Trả ID từ record index đã kiểm tra; giữ nguyên giới hạn top 3 và cách tính điểm tìm kiếm.
+- Bổ sung kiểm thử malformed records và non-string text fields trong test RAG hiện có.
+- Không thay đổi schema dữ liệu, ID hoặc hợp đồng `DataHub.search(query)`.
+
+### Files changed
+- `js/network/data-hub.js`
+- `tests/rag-optional-moc.test.mjs`
+
+### Validation
+- Đã bổ sung regression test; cần chờ Native Runtime, Validate Data, manifest và GitHub Pages của commit mới.
+- RAG retrieval và các tương tác trình duyệt vẫn cần kiểm thử thực tế trong đợt 2/3.
