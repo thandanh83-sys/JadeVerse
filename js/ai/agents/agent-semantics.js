@@ -6,7 +6,7 @@
  * ==========================================================
  * Cung cấp hạ tầng dùng chung cho 11 Agent:
  * - Chuyển đổi đầu vào tiếng Việt tự nhiên / thiếu dấu / viết tắt / tiếng lóng
- *   thông qua LanguageAdaptation & ngữ cảnh từ MasterAI.
+ *   thông qua LanguageAdaptation và ngữ cảnh do Mộc điều phối.
  * - Nhận diện trọng tâm câu hỏi hội thoại (từng khổ, đoạn cuối, nhan đề,
  *   tâm lý nhân vật, biện pháp tu từ, bối cảnh...).
  * - Chuẩn hóa tên tác giả/tác phẩm và bảo toàn cảnh báo quy thuộc chưa xác minh.
