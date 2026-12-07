@@ -953,7 +953,7 @@
       },
       "format": "json",
       "bytes": 19661,
-      "sha256": "1335b31d7ef1e3351d8ad3accad66924b835e0ee0b7b003b89159aef28f5e80a"
+      "sha256": "b00cc6b2136b56209021f639b00dece1b2117efab23a057b5acf02c55af054b8"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1050,8 +1050,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 392239,
-      "sha256": "cf46e30fa3d73ddbdb3bb01bdc8754c78e8e2e69dc8e818c6cd6bfa3c8a57765"
+      "bytes": 392170,
+      "sha256": "d455be0bef7adb3862d4ec3c88b970f6b8d3ffe56e4c8a045fec314bdafe3571"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -4859,8 +4859,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 23988,
-      "sha256": "044e3f263540cd8bb59f7c69d296053cc24a2533d82fbc96b6fdf29a0f6c839e"
+      "bytes": 23975,
+      "sha256": "46690a750019e44485f2926a3b3a76dd3e733ffd426d9210e6c2aabe01d2432e"
     },
     {
       "id": "file:./js/config.js",
@@ -5167,8 +5167,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8424,
-      "sha256": "43d8e153286fa0a8854f073138efcd3548b7b2328cfacceaaf622225f594db55"
+      "bytes": 8409,
+      "sha256": "977829047625cdb896a725452d97f0b806750d5ab779373f2d50106d850221a1"
     },
     {
       "id": "file:./tests/browser-smoke.mjs",
@@ -5237,8 +5237,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 2062,
-      "sha256": "fb502be0ff1ca4d535971f3b762f4872ad1f1fc1cbba1d0d309f8cf7db29eb9c"
+      "bytes": 2088,
+      "sha256": "5d542fed241dc00c32bd643b686e0995334f0c5898c7d98d47386818ea860625"
     },
     {
       "id": "file:./tests/html-sanitizer.test.mjs",
@@ -5629,8 +5629,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 18402,
-      "sha256": "711dd290ef84ccc785164b9dfdfe5c0363d334b27090ad2e4340f508d31635ad"
+      "bytes": 18351,
+      "sha256": "20adf504f9c2221fccb96d8458723a6803ef946194834c5761a5e197049fde63"
     },
     {
       "id": "file:./tools/build_repository_map.py",
@@ -9772,9 +9772,9 @@
     },
     {
       "from": "file:./tests/history-attribution-status.test.mjs",
-      "to": "file:./js/ai/agents/history.js",
+      "to": "file:./js/ai/capabilities/history.js",
       "relation": "module-import",
-      "specifier": "../js/ai/agents/history.js"
+      "specifier": "../js/ai/capabilities/history.js"
     },
     {
       "from": "file:./tests/history-attribution-status.test.mjs",

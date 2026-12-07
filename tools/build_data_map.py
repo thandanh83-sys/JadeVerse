@@ -108,7 +108,6 @@ def build_map() -> dict:
         fid = file_id(rel)
         raw = path.read_bytes()
         generated_manifest = rel in {
-            "data/manifests/agents-manifest.json",
             "data/manifests/static-assets.json",
             "data/manifests/data-version.json",
         }

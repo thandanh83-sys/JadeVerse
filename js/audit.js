@@ -122,7 +122,7 @@ export async function auditStaticFiles() {
             throw new Error('static-assets.json phải là một object JSON.');
         }
         const buckets = [
-            'root', 'css', 'js_core', 'js_ai', 'js_agents', 'js_capabilities',
+            'root', 'css', 'js_core', 'js_ai', 'js_capabilities',
             'js_network', 'json_data', 'json_manifests', 'assets'
         ];
         const allUrls = [];
