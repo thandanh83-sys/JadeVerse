@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 import { DataHub } from '../js/network/data-hub.js';
+import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 
 test('RAG passes resolved conversation context into Native Mộc', async () => {
     const engine=new RagEngine();
@@ -52,5 +53,21 @@ test('RAG reports retrieval failures separately from an empty search result', as
         assert.match(result.detail, /DataHub unavailable/);
     } finally {
         DataHub.search = originalSearch;
+    }
+});
+
+test('RagEngine.isQuestion reuses the intent already parsed by Mộc', () => {
+    const originalParse = SmartInputParser.parse;
+    SmartInputParser.parse = () => {
+        throw new Error('RAG must not parse the same request a second time.');
+    };
+    try {
+        assert.equal(RagEngine.isQuestion('Tác phẩm thời nhà Lê', {
+            intent: 'find-works-by-era',
+            isFactoid: false,
+            isDeepQuery: false
+        }), false);
+    } finally {
+        SmartInputParser.parse = originalParse;
     }
 });
