@@ -25,7 +25,6 @@ on:
       - 'sw.js'
       # Exclude generated outputs so the bot commit does not retrigger itself.
       - '!data/manifests/static-assets.json'
-      - '!data/manifests/agents-manifest.json'
       - '!data/manifests/data-version.json'
       - '!data/manifests/system-map.json'
       - '!docs/repository-file-map.json'
@@ -49,7 +48,6 @@ env:
   PYTHON_VERSION: '3.10'
   SCRIPT_PATH: 'tools/update_manifests.py'
   STATIC_MANIFEST: 'data/manifests/static-assets.json'
-  AGENTS_MANIFEST: 'data/manifests/agents-manifest.json'
   DATA_VERSION_MANIFEST: 'data/manifests/data-version.json'
 
 jobs:
@@ -115,16 +113,14 @@ jobs:
           from pathlib import Path
 
           STATIC = Path("data/manifests/static-assets.json")
-          AGENTS = Path("data/manifests/agents-manifest.json")
           DATA_VERSION = Path("data/manifests/data-version.json")
           SYSTEM_MAP = Path("data/manifests/system-map.json")
 
-          if not STATIC.exists() or not AGENTS.exists() or not DATA_VERSION.exists() or not SYSTEM_MAP.exists():
+          if not STATIC.exists() or not DATA_VERSION.exists() or not SYSTEM_MAP.exists():
               sys.exit("❌ THIẾU FILE MANIFEST")
 
           try:
               static_data = json.loads(STATIC.read_text(encoding="utf-8"))
-              agents_data = json.loads(AGENTS.read_text(encoding="utf-8"))
               version_data = json.loads(DATA_VERSION.read_text(encoding="utf-8"))
           except json.JSONDecodeError as e:
               sys.exit(f"❌ JSON HỎNG: {e}")
@@ -159,12 +155,12 @@ jobs:
           if missing_revision_edges:
               sys.exit(f"❌ system-map.json thiếu tracks-revision-of edges: {missing_revision_edges[:10]}")
 
-          REQUIRED_KEYS = ["root", "css", "js_core", "js_ai", "js_agents", "js_capabilities", "js_network", "json_data", "json_manifests", "assets"]
+          REQUIRED_KEYS = ["root", "css", "js_core", "js_ai", "js_capabilities", "js_network", "json_data", "json_manifests", "assets"]
           missing = [k for k in REQUIRED_KEYS if k not in static_data]
           if missing:
               sys.exit(f"❌ THIẾU KEY: {missing}")
 
-          for key in ["js_core", "js_ai", "js_agents", "js_capabilities", "root"]:
+          for key in ["js_core", "js_ai", "js_capabilities", "root"]:
               if not static_data[key]:
                   sys.exit(f"❌ KEY '{key}' RỖNG")
 
@@ -181,8 +177,6 @@ jobs:
           if "./data/contemplative-prompts.json" not in static_data["json_data"]:
               sys.exit("❌ REGRESSION: json_data KHÔNG chứa contemplative-prompts.json.")
 
-          if "agents" not in agents_data or not agents_data["agents"]:
-              sys.exit("❌ agents-manifest.json rỗng hoặc thiếu key 'agents'.")
           if version_data.get("hashAlgorithm") != "git-blob-sha1" or not version_data.get("files"):
               sys.exit("❌ data-version.json thiếu thuật toán hoặc danh sách revision.")
           if "./data/manifests/static-assets.json" not in version_data["files"]:
@@ -191,7 +185,6 @@ jobs:
           print("\n=== Tổng kết manifest ===")
           for key in REQUIRED_KEYS:
               print(f"  {key:<16} : {len(static_data[key]):>4} file")
-          print(f"  {'agents':<16} : {len(agents_data['agents']):>4} agent")
           print(f"\n✅ Manifest hợp lệ 100%.")
           PY
 
@@ -199,7 +192,7 @@ jobs:
         id: git-check
         if: github.event.inputs.dry_run != 'true'
         run: |
-          if [ -z "$(git status --porcelain -- "${{ env.STATIC_MANIFEST }}" "${{ env.AGENTS_MANIFEST }}" "${{ env.DATA_VERSION_MANIFEST }}" data/manifests/system-map.json docs/repository-file-map.json)" ]; then
+          if [ -z "$(git status --porcelain -- "${{ env.STATIC_MANIFEST }}" ""${{ env.DATA_VERSION_MANIFEST }}" data/manifests/system-map.json docs/repository-file-map.json)" ]; then
             echo "changes=false" >> $GITHUB_OUTPUT
           else
             echo "changes=true" >> $GITHUB_OUTPUT
@@ -233,12 +226,12 @@ jobs:
             python tools/build_repository_map.py --strict
             python tools/build_repository_map.py --check --strict
             python tools/validate_data.py
-            git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
+            git add data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
             if git diff --cached --quiet; then
               echo "Manifests are already up to date on latest main."
               exit 0
             fi
-            git commit -m "chore: auto-update manifests for agents and static assets"
+            git commit -m "chore: auto-update Mộc capability and repository manifests"
             if git push origin HEAD:main; then
               echo "Manifest update pushed to main."
               exit 0
