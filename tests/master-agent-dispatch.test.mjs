@@ -345,6 +345,14 @@ test('Mộc owns poem reflection and analysis entry points used by the UI', asyn
     assert.ok(MocAI.synthesizeFortune({}, 'binh-hoa').fortuneInfo);
 });
 
+test('ask-dao UI controller delegates requests to Mộc only', () => {
+    const askDao = readFileSync(new URL('../js/ask-dao.js', import.meta.url), 'utf8');
+    assert.match(askDao, /import \{ MocAI \}/);
+    assert.match(askDao, /MocAI\.processQuery\(/);
+    assert.match(askDao, /MocAI\.cancelPendingQuery\(/);
+    assert.doesNotMatch(askDao, /MasterAI/);
+});
+
 test('main UI delegates poem and work analysis to Mộc instead of importing specialist agents', () => {
     const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
     assert.match(main, /MocAI\.analyzePoem\(/);
