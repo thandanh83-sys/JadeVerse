@@ -4033,3 +4033,31 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Browser E2E không thay thế kiểm thử trên Safari iOS, Firefox hoặc thiết bị vật lý.
 - Batch 5 xác nhận nhánh xóa offline trong browser; Đợt 2 chưa nghiệm thu toàn đợt.
 
+
+
+## Đợt 2 — Batch 6: kiểm thử hủy RAG ở các điểm chờ bất đồng bộ (2026-12-07)
+
+### Phạm vi
+- Bổ sung ba kiểm thử cho hợp đồng hủy của `RagEngine.ask()`:
+  1. Signal đã bị abort trước khi bắt đầu: trả `moc-rag-cancelled`, không phát tiến trình hoặc token.
+  2. Abort khi `DataHub.search()` còn pending: kết quả truy xuất đến muộn bị loại bỏ, Native Mộc không chạy reasoning và không phát câu trả lời.
+  3. Abort khi `DataHub.getDetail()` còn pending: lỗi AbortError được truyền qua nhánh hủy, không phát câu trả lời một phần.
+- Không thay đổi code production hoặc chữ ký API. Các test khôi phục DataHub methods sau khi chạy.
+
+### Files changed
+- `tests/rag-context-forwarding.test.mjs`
+
+### Commit
+- `641f01cd4f9e4515300d223d8ccdaadada42e61b` — test: cover RAG cancellation during retrieval and detail loading.
+
+### Validation trên code checkpoint `641f01cd4f9e4515300d223d8ccdaadada42e61b`
+- Native Runtime run `47836451528`: **success**; **201/201 JavaScript regression tests passed**, toàn bộ syntax/import checks, Python compile, native path-safety, CLI và capability catalog đều success.
+- Ba test RAG cancellation mới pass (subtests 166–168).
+- Validate Data run `47836451707`: **success**.
+- Deploy to GitHub Pages run `47836451522`: **success**.
+- Browser E2E không được kích hoạt bởi thay đổi chỉ trong file test RAG. Browser E2E gần nhất trên code production không đổi, commit `abb088e1672b032a43a4da7e2f8482e694e8d723`, run `47835777274`: **success**.
+
+### Giới hạn
+- Các test hủy RAG sử dụng deferred promises và AbortController trong Node; chưa đo độ trễ hủy trên thiết bị yếu hoặc mạng chậm thực tế.
+- Batch 6 tăng độ phủ hủy truy xuất/chi tiết RAG; không xác nhận toàn bộ chất lượng nội dung hoặc độ đầy đủ của mọi câu trả lời RAG.
+
