@@ -24,6 +24,7 @@ export async function handleSmartSearch(options) {
     
     // Nếu ô tìm kiếm trống, khôi phục lại trạng thái ban đầu
     if (!text) {
+        MocAI.cancelPendingQuery(container);
         if (fallbackRenderFn) fallbackRenderFn();
         return;
     }

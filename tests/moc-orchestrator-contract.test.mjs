@@ -101,3 +101,8 @@ test('pressing Enter cancels the pending debounced catalogue render before Mộc
     const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
     assert.match(main, /renderInputState\.cancel\(\);\s*handleSmartSearch\(config\);/);
 });
+
+test('empty search submission invalidates any older pending Mộc request', () => {
+    const askDao = read('../js/ask-dao.js');
+    assert.match(askDao, /if \(!text\) \{\s*MocAI\.cancelPendingQuery\(container\);/);
+});
