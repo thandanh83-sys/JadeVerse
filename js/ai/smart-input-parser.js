@@ -38,9 +38,6 @@ function hasNormalizedPhrase(text, phrase) {
   const normalizedPhrase = normalizeRouteText(phrase);
   return Boolean(normalizedPhrase) && normalizedText.includes(' ' + normalizedPhrase + ' ');
 }
-const SEMANTIC_DICTIONARY = {');
-  return new RegExp('(?:^|\\\\s)' + escaped + '(?=\\\\s|$)').test(normalizedText);
-}
 const SEMANTIC_DICTIONARY = {
   // 1. Từ điển cảm xúc (Mood)
   moods: {
