@@ -53,9 +53,9 @@ test('agent context provider obtains relationship context through KnowledgeAgent
 
 test('agent context provider selects the first valid indexed record as activeEntity', async () => {
     let activeEntity = null;
-    const restore = replaceMethod(AgentMap.knowledge, 'getRelationGraph', async (id, context) => {
+    const restore = replaceMethod(AgentMap.literature, 'findAuthor', async (query, context) => {
         activeEntity = context.activeEntity;
-        return { author: { title: 'Tác giả thử' }, relatedWorks: [] };
+        return { answer: 'Hồ sơ tác giả thử nghiệm đã được tìm thấy.' };
     });
     try {
         const context = await enrichContextWithAgents([
@@ -64,7 +64,7 @@ test('agent context provider selects the first valid indexed record as activeEnt
             { id: 'fixture-valid', title: 'Bản ghi hợp lệ', content: { unsafe: true } }
         ], 'truy vấn thử nghiệm');
         assert.equal(activeEntity.id, 'fixture-valid');
-        assert.match(context, /Tác giả thử/);
+        assert.match(context, /Hồ sơ tác giả thử nghiệm/);
     } finally {
         restore();
     }

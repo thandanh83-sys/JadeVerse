@@ -122,7 +122,7 @@ export function answerFromEvidence({question,evidence=[]}={}) {
     if (!Array.isArray(evidence)) throw new TypeError("evidence must be an array");
     const stopwords = new Set([
         "cua","la","va","mot","nhung","cac","duoc","voi","trong","tai","the",
-        "nay","do","se","dang","gi","sao","ai","theo","toi","ban","ta","nhu",
+        "nay","day","do","se","dang","gi","sao","ai","theo","toi","ban","ta","nhu",
         "ve","co","khong","den","tu","rat","nhieu","tac","gia","pham","van","hoc"
     ]);
     const terms = [...new Set(normalize(question).split(" ").filter(token =>
