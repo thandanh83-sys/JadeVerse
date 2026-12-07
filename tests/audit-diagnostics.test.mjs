@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { APP_DATA } from '../js/config.js';
-import { auditWorks, auditAuthors } from '../js/audit.js';
+import { auditStaticFiles, auditWorks, auditAuthors, countDiagnosisErrors } from '../js/audit.js';
 
 async function withAuditFixtures(run) {
     const originalWorks = APP_DATA.WORKS_DATA;
@@ -43,4 +43,30 @@ test('auditAuthors reports malformed detail JSON and missing IDs without crashin
         assert.match(result.issues[0].error, /content dạng văn bản/);
         assert.match(result.issues[1].error, /thiếu ID/i);
     });
+});
+
+test('auditStaticFiles counts an invalid manifest as a diagnostic error', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalConsole = {
+        group: console.group,
+        groupEnd: console.groupEnd,
+        error: console.error,
+        log: console.log,
+        table: console.table
+    };
+    globalThis.fetch = async () => ({
+        ok: true,
+        json: async () => ({ root: [], css: {} })
+    });
+    console.group = console.groupEnd = console.error = console.log = console.table = () => {};
+    try {
+        const result = await auditStaticFiles();
+        assert.equal(result.missingFiles.length, 1);
+        assert.equal(result.missingFiles[0].file, 'data/manifests/static-assets.json');
+        assert.match(result.missingFiles[0].status, /css.*mảng/);
+        assert.equal(countDiagnosisErrors({ staticResult: result }), 1);
+    } finally {
+        globalThis.fetch = originalFetch;
+        Object.assign(console, originalConsole);
+    }
 });
