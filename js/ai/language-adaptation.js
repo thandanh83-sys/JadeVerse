@@ -677,9 +677,34 @@ export const DialectRecognition = {
             }
             // "no" chỉ là "không" miền Trung khi đứng trước động từ và không phải đại từ "nó"
             if (tok === 'no') {
-                const isDialectNo = /(?:^|[\s\p{P}])nỏ(?=$|[\s\p{P}])/iu.test(rawText) && ['biet', 'hieu', 'co', 'thay', 'lam', 'doc'].includes(tokens[idx + 1] || '');
+                const isDialectNo = rawText.toLowerCase().includes('nỏ')
+                    && ['biet', 'hieu', 'co', 'thay', 'lam', 'doc'].includes(tokens[idx + 1] || '');
                 if (!isDialectNo) return tok;
             }
+            // Các âm tiết đồng dạng sau bỏ dấu chỉ được đổi khi có ngữ cảnh địa phương đủ rõ.
+            if (tok === 'rang') {
+                const isDialectRang = ['lam', 'noi', 'chi', 'sao'].includes(prev)
+                    || (idx === tokens.length - 1 && /[?？]/.test(rawText)
+                        && tokens.some(token => ['chi', 'lam', 'sao'].includes(token)));
+                if (!isDialectRang) return tok;
+            }
+            if (tok === 'te' && prev !== 'mo') return tok;
+            if (tok === 'hi') {
+                const isDialectHi = idx > 0 && idx === tokens.length - 1
+                    && ['dep', 'hay', 'vui', 'buon', 'la', 'the', 'roi'].includes(prev);
+                const explicitDialectHi = rawText.toLowerCase().includes('hỉ') && idx > 0;
+                if (!isDialectHi && !explicitDialectHi) return tok;
+            }
+            if (tok === 'chu' && !rawText.toLowerCase().includes('chừ')) return tok;
+            if (tok === 'rua') {
+                const explicitDialectRua = rawText.toLowerCase().includes('rứa');
+                if (!explicitDialectRua || !['rang', 'the', 'nhu'].includes(prev)) return tok;
+            }
+            if (tok === 'ni' && !['ngay', 'hom', 'bua', 'chieu', 'sang', 'toi'].includes(prev)) return tok;
+            if (tok === 'ri' && !['the', 'nhu', 'sao', 'lam'].includes(prev)
+                && !['ha', 'ne', 'vay'].includes(tokens[idx + 1] || '')) return tok;
+            if (tok === 'mi' && !['noi', 'hoi', 'goi', 'cho'].includes(prev)
+                && !['co', 'biet', 'lam', 'noi', 'thich', 'muon', 'di', 'o', 'rang'].includes(tokens[idx + 1] || '')) return tok;
             if (Object.prototype.hasOwnProperty.call(DIALECT_MAP, tok)) {
                 detectedDialects.push({ dialect: tok, standard: DIALECT_MAP[tok] });
                 return hasQuotes ? tok : DIALECT_MAP[tok];
