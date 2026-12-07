@@ -28,13 +28,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 379,
+    "fileCount": 371,
     "directoryCount": 28,
-    "referenceEdgeCount": 724,
+    "referenceEdgeCount": 705,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 66,
+      "application-code": 58,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
@@ -51,7 +51,7 @@
       "architectural-memory": 7,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 34,
+      "cognitive-engine": 26,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
@@ -68,7 +68,7 @@
       "verification": 34,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 379
+    "filesWithMocFootprint": 371
   },
   "directories": [
     {
@@ -4105,118 +4105,6 @@
       "format": "js",
       "bytes": 3120,
       "sha256": "5a2792a0bb3814462a12e4759e34382e1b5933e70450d71de64a5e6e9aa883ae"
-    },
-    {
-      "id": "file:./js/ai/agents/analysis.js",
-      "path": "./js/ai/agents/analysis.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 89,
-      "sha256": "3e0554fbaa13536524de059750baf6da71f55beee1eb799a71fbde80793d8953"
-    },
-    {
-      "id": "file:./js/ai/agents/character.js",
-      "path": "./js/ai/agents/character.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 90,
-      "sha256": "719404fab5ac5bc1f2e75b4bec7f917ec8fd18360cc9303a1bb787eb76423de6"
-    },
-    {
-      "id": "file:./js/ai/agents/comparison.js",
-      "path": "./js/ai/agents/comparison.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 91,
-      "sha256": "fd329ba768f32e0abeb1cadc845b482ef149dbaf95a408f4c44d6a695adee066"
-    },
-    {
-      "id": "file:./js/ai/agents/fortune.js",
-      "path": "./js/ai/agents/fortune.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 88,
-      "sha256": "2a5dc8ce762fe02c70c738f435237d9c3f1b685ed6580314b47f70fddb85e50d"
-    },
-    {
-      "id": "file:./js/ai/agents/goi-mo.js",
-      "path": "./js/ai/agents/goi-mo.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 87,
-      "sha256": "14220f15c08b05467e12b15019e4a06209e53df46dc21d2fdfbd6000d49543e7"
-    },
-    {
-      "id": "file:./js/ai/agents/history.js",
-      "path": "./js/ai/agents/history.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 88,
-      "sha256": "b613f95e16c33d551bcef813bbd54be1cc89f268fe6015ba1b95f355387943dc"
-    },
-    {
-      "id": "file:./js/ai/agents/index.js",
-      "path": "./js/ai/agents/index.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 2530,
-      "sha256": "f48dc0735f5fc4b3c92f153ca6415838884e0edb0c9a6c82902ba5d603674983"
-    },
-    {
-      "id": "file:./js/ai/agents/khuc-tan-thuong.js",
-      "path": "./js/ai/agents/khuc-tan-thuong.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 96,
-      "sha256": "75be40e50b86ec4a9acfd2fa5ac9fc02eb541586d78c85265690a73808158261"
     },
     {
       "id": "file:./js/ai/agents/knowledge.js",
@@ -8379,120 +8267,6 @@
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
       "specifier": "./network/data-hub.js"
-    },
-    {
-      "from": "file:./js/ai/agents/analysis.js",
-      "to": "file:./js/ai/capabilities/analysis.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/analysis.js"
-    },
-    {
-      "from": "file:./js/ai/agents/character.js",
-      "to": "file:./js/ai/capabilities/character.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/character.js"
-    },
-    {
-      "from": "file:./js/ai/agents/comparison.js",
-      "to": "file:./js/ai/capabilities/comparison.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/comparison.js"
-    },
-    {
-      "from": "file:./js/ai/agents/fortune.js",
-      "to": "file:./js/ai/capabilities/fortune.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/fortune.js"
-    },
-    {
-      "from": "file:./js/ai/agents/goi-mo.js",
-      "to": "file:./js/ai/capabilities/goi-mo.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/goi-mo.js"
-    },
-    {
-      "from": "file:./js/ai/agents/history.js",
-      "to": "file:./js/ai/capabilities/history.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/history.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/analysis.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/analysis.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/character.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/character.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/comparison.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/comparison.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/fortune.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/fortune.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/goi-mo.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/goi-mo.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/history.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/history.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/index.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/index.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/khuc-tan-thuong.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/khuc-tan-thuong.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/knowledge.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/knowledge.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/literature.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/literature.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/poetics.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/poetics.js"
-    },
-    {
-      "from": "file:./js/ai/agents/index.js",
-      "to": "file:./js/ai/capabilities/translation.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/translation.js"
-    },
-    {
-      "from": "file:./js/ai/agents/khuc-tan-thuong.js",
-      "to": "file:./js/ai/capabilities/khuc-tan-thuong.js",
-      "relation": "module-import",
-      "specifier": "../capabilities/khuc-tan-thuong.js"
     },
     {
       "from": "file:./js/ai/agents/knowledge.js",
