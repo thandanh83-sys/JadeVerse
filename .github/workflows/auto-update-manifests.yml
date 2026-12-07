@@ -212,20 +212,26 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json data/manifests/system-map.json
-          if git diff --cached --quiet; then
-            echo "Manifests are already up to date."
-            exit 0
-          fi
-          git commit -m "chore: auto-update manifests for agents and static assets"
           for attempt in 1 2 3 4 5; do
+            # Always regenerate from the latest main; never rebase stale generated hashes.
             git fetch origin main
-            git rebase origin/main
+            git reset --hard origin/main
+            python "${{ env.SCRIPT_PATH }}" --verbose
+            python tools/build_data_map.py
+            python "${{ env.SCRIPT_PATH }}" --verbose
+            python tools/build_data_map.py --check
+            python tools/validate_data.py
+            git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json data/manifests/system-map.json
+            if git diff --cached --quiet; then
+              echo "Manifests are already up to date on latest main."
+              exit 0
+            fi
+            git commit -m "chore: auto-update manifests for agents and static assets"
             if git push origin HEAD:main; then
               echo "Manifest update pushed to main."
               exit 0
             fi
-            echo "Push attempt $attempt failed; retrying after fetching latest main."
+            echo "Push attempt $attempt failed; regenerating from latest main."
             sleep $((attempt * 2))
           done
           echo "Unable to push manifest update after five attempts."
