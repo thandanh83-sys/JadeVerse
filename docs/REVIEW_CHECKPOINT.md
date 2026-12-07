@@ -3,7 +3,7 @@
 Updated: 2026-12-07
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
-Source-code checkpoint before this document update: `122846a47aff300ffc6b96bb2ec23c19a8683ab8`
+Source-code checkpoint before this document update: `780a9981f5c6728b97e5826eca01cfcc74d3c960`
 
 ## Scope and method
 
@@ -2958,9 +2958,9 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Checkpoint tổng hợp đã được cập nhật trên main. Commit checkpoint: 96e1c7d78dde8c32f7d0207b9dc656592a094e59.
 
 ### Giới hạn và ranh giới nghiệm thu
-- Không có lỗi CI hoặc lỗi mã nguồn đã xác định còn mở trong phạm vi rà soát Đợt 1.
+- Tại snapshot này, không có lỗi CI hoặc lỗi mã nguồn đã xác định còn mở trong phạm vi module/test được ghi nhận; không suy rộng kết luận này sang toàn bộ repository.
 - Không coi workflow Deploy là kiểm thử tương tác trình duyệt; xác minh trực tiếp trên thiết bị desktop/mobile, offline thực tế và hành vi sau cập nhật cache thuộc Đợt 2.
-- Đợt 1 kết thúc ở mức rà soát mã nguồn và kiểm thử tự động. Đợt 2 chưa được khởi động trong checkpoint này.
+- Batch kiểm thử tại snapshot này đã hoàn tất trong phạm vi được ghi nhận; không chứng minh mọi file trong repository đã được rà soát. Trạng thái Đợt 1 hiện hành được quyết định bởi các batch cập nhật phía dưới. Đợt 2 chưa được khởi động trong checkpoint này.
 
 
 ## Đợt 1 — Batch 15: đối chiếu inventory và hiệu chỉnh ranh giới kết luận (2026-12-07)
@@ -3030,3 +3030,43 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn repository**.
 - Đợt 2: chưa bắt đầu.
 - Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 17: tái sử dụng kết quả phân tích khi định tuyến RAG (2026-12-07)
+
+- `MocAI` đã phân tích câu hỏi trước khi gọi RAG nhưng `RagEngine.isQuestion()` bỏ qua đối số phân tích và tự parse lại.
+- Sửa signature thành `isQuestion(input, parsedInput = null)`; dùng đối tượng đã parse nếu hợp lệ, vẫn giữ tương thích với mọi lời gọi một tham số.
+- Thêm regression test buộc parser không được gọi lần hai khi Mộc đã truyền intent.
+- Commits: `aff0256782a69a6031e36050b9984fb97b025eb7`, `48b48b949d30dd7e33c75083311e74845acacd5c`.
+- Đối chiếu trial: không sao chép cách trial `RagEngine.retrieve()` nuốt lỗi truy xuất thành mảng rỗng; source hiện vẫn phân biệt lỗi truy xuất với trường hợp không có bằng chứng, để không biến lỗi hệ thống thành câu trả lời “không tìm thấy”.
+
+## Đợt 1 — Batch 18: rà soát HTML/CSS và sửa khả năng tiếp cận (2026-12-07)
+
+### Static audit
+- Rà soát `index.html` và 5 stylesheet: `base.css`, `components.css`, `layouts.css`, `reader.css`, `variables.css`.
+- HTML có 68 ID, không có ID trùng; 2 ảnh đều có thuộc tính `alt`; các tham chiếu tài nguyên cục bộ đã được đối chiếu với Git tree.
+- CSS có 36 custom properties được khai báo, 24 biến được sử dụng, không có biến `var(--...)` chưa khai báo; ngoặc khối CSS cân bằng ở cả 5 file.
+- Không tìm thấy cơ chế theme tối trong CSS/JS, trong khi metadata lại quảng bá `color-scheme: light dark`. Sửa metadata thành light-only và đồng bộ `theme-color` với `manifest.json`.
+- Bỏ `maximum-scale=1` và `user-scalable=no` khỏi viewport để không khóa phóng to bằng cử chỉ.
+- Bổ sung regression tests cho viewport zoom và tính nhất quán color-scheme/PWA manifest.
+- Một lượt CI ban đầu bắt lỗi escape kép trong regex của test viewport; đã sửa trong commit `17c1918362db43527bcafe97423a3b68b9ba6c18`. Không ghi nhận lỗi runtime từ bản sửa giao diện.
+- Commits: `a7d59b7c940882c4c656e8e54a5d08b3fac2b9a4`, `58f68ca9013d9c68940856426e97fc50d8264a78`, `0e1e14f05d313ce899d1536f81257a26f30302eb`, `443165c7afb6e258d9d2459da446066d4df7f4fa`, `17c1918362db43527bcafe97423a3b68b9ba6c18`.
+
+## Đợt 1 — Batch 19: chuyển luồng phân tích giao diện qua Mộc (2026-12-07)
+
+- Bổ sung các API công khai `MocAI.analyzePoem()`, `MocAI.analyzeWork()`, `MocAI.calculateFortune()`, `MocAI.synthesizeFortune()`.
+- `main.js` dùng các API Mộc cho phân tích thơ người dùng nhập và luồng tác phẩm/chiêm nghiệm; bỏ import trực tiếp `KhucTanThuongAgent`, `GoiMoAgent`, `AgentRegistry`, `MasterAI`, `AIDispatcher` cùng các helper không dùng.
+- Các export legacy ở `ai.js` không bị xóa; API tương thích cũ vẫn được giữ.
+- Thêm kiểm thử hợp đồng xác nhận giao diện gọi qua Mộc và Mộc điều phối các capability chuyên môn.
+- Commits: `ea8d883b2f310fbd5aa574f68c0699a607142865`, `d33f634dd2d5c48c55f24f0e5f31e7b4c723b615`, `780a9981f5c6728b97e5826eca01cfcc74d3c960`.
+
+### Validation follow-up trên code commit 780a998
+- Native Runtime run `47781678202`: **success**. Các bước syntax, relative imports, toàn bộ JavaScript regression tests, compile native model, path-safety, CLI và capability catalog đều success.
+- Validate Data run `47781703446`: **success**; các bước detail structure, metadata, content audit, integrity và generated data-system map đều success.
+- Deploy to GitHub Pages run `47781759415`: **success**.
+- Auto Update Manifests run `47781670439` trên commit trước đó trong cùng batch: **success**.
+- Các kết quả này xác nhận các workflow tự động trên code commit 780a; chưa thay thế kiểm thử trình duyệt thực tế hoặc kiểm tra hành vi offline end-to-end.
+
+### Trạng thái Đợt 1 sau Batch 19
+- Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
+- Các phần còn lại gồm rà soát đầy đủ các JS/MJS chưa có biên bản theo từng file; hoàn tất kiểm toán 17 file Python ngoài nhóm tools đã đọc; rà soát ngữ nghĩa/provenance của dữ liệu và các tài sản nhị phân; đối chiếu hợp đồng capability/system-module còn khác giữa source và trial.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
