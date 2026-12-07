@@ -126,6 +126,9 @@ jobs:
               find tests -type f -name '*.test.js' -print0
               find tests -type f -name '*.test.mjs' -print0
               find tests -type f -name '*.test.cjs' -print0
+              find runtime -type f -name '*.test.js' -print0
+              find runtime -type f -name '*.test.mjs' -print0
+              find runtime -type f -name '*.test.cjs' -print0
             } | sort -z
           )
           if [ "${#TEST_FILES[@]}" -eq 0 ]; then
