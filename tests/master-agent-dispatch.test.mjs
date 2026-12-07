@@ -291,6 +291,65 @@ test('Mộc invokes one composite analysis capability and does not execute its c
     }
 });
 
+
+test('Mộc ghi nhận cả năng lực tổng hợp và năng lực con trong cùng RequestContext', async () => {
+    const calls = { praise: 0, openDepth: 0 };
+    const work = {
+        id: 'moc-ledger-fixture',
+        title: 'Tác phẩm thử nghiệm',
+        author: 'Tác giả thử nghiệm',
+        desc: 'Mô tả tác phẩm dùng cho bài kiểm tra.',
+        content: 'Đêm thu gió thổi bên cầu,\\nVầng trăng lặng lẽ soi sầu bến sông.',
+        recordType: 'work',
+        authorshipStatus: 'verified',
+        cam_xuc: []
+    };
+    const requestContext = {
+        id: 'moc-ledger-test',
+        capabilityLedger: new Map(),
+        evidence: new Map(),
+        trace: []
+    };
+    const originals = [
+        [MocCapabilityMap.literature, 'getWorkInfo', MocCapabilityMap.literature.getWorkInfo],
+        [MocCapabilityMap['khuc-tan-thuong'], 'analyze', MocCapabilityMap['khuc-tan-thuong'].analyze],
+        [MocCapabilityMap['goi-mo'], 'analyze', MocCapabilityMap['goi-mo'].analyze]
+    ];
+
+    try {
+        MocCapabilityMap.literature.getWorkInfo = async () => ({
+            ok: true,
+            record: work,
+            detail: { content: work.content }
+        });
+        MocCapabilityMap['khuc-tan-thuong'].analyze = () => {
+            calls.praise++;
+            return { commentary: 'Nhận xét có căn cứ.', isValid: true, evidence: {} };
+        };
+        MocCapabilityMap['goi-mo'].analyze = () => {
+            calls.openDepth++;
+            return { commentary: 'Một hướng gợi mở.', isValid: true, evidence: {} };
+        };
+
+        const result = await MocAI.dispatch('Phân tích Tác phẩm thử nghiệm', { requestContext });
+        const entries = [...requestContext.capabilityLedger.values()].map(record => record.entry);
+        const executed = new Set(entries.map(entry => entry.capabilityId + ':' + entry.methodName));
+
+        assert.ok(result?.answer, 'Mộc phải hoàn tất câu trả lời');
+        assert.equal(calls.praise, 1);
+        assert.equal(calls.openDepth, 1);
+        assert.ok(executed.has('literature:getWorkInfo'));
+        assert.ok(executed.has('analysis:analyze'));
+        assert.ok(executed.has('khuc-tan-thuong:analyze'));
+        assert.ok(executed.has('goi-mo:analyze'));
+        assert.ok(entries.every(entry => entry.status === 'completed'));
+        assert.equal(entries.filter(entry => entry.capabilityId === 'khuc-tan-thuong').length, 1);
+        assert.equal(entries.filter(entry => entry.capabilityId === 'goi-mo').length, 1);
+    } finally {
+        for (const [capability, method, original] of originals) capability[method] = original;
+    }
+});
+
 test('Translation capability reports a limited capability instead of fabricating a translation', async () => {
     const result = await MocAI.dispatch('Dịch Truyện Kiều sang tiếng Anh');
 
