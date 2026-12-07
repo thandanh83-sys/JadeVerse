@@ -3,6 +3,13 @@
 Updated: 2026-12-07
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
+
+## Current execution state
+
+- **Đợt 1:** Chưa nghiệm thu; các tồn đọng được giữ nguyên theo phạm vi đã xác lập.
+- **Đợt 2:** Đang thực hiện — Tích hợp và kiểm thử. Batch 1 đã hoàn thành trên commit `59ec79052bc00cf29fe9ae0dc43d740a5ee0d453` với Browser E2E, Native Runtime, Validate Data và Deploy thành công.
+- **Đợt 3:** Chưa bắt đầu; không chuyển sang nghiệm thu trước khi Đợt 2 đáp ứng tiêu chí kết thúc.
+- Mọi trạng thái “Đợt 2 chưa bắt đầu” trong các batch lịch sử bên dưới phản ánh thời điểm ghi nhận cũ, không phải trạng thái hiện tại.
 Source-code checkpoint before this document update: `8952890cfd0dcca73e76a34b459ad9fda7862c16`
 
 ## Scope and method
@@ -3523,3 +3530,47 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Tài liệu kiến trúc đã khớp với đường gọi thực tế của OutputAI theo mã nguồn hiện tại.
 - Đây là sửa lỗi tài liệu; không thay đổi runtime code hay API.
 - Đợt 1 chưa nghiệm thu; vẫn còn semantic/provenance audit nguồn ngoài và các nhóm file/tài nguyên chưa có bằng chứng rà soát đầy đủ.
+
+## Đợt 2 — Batch 1: kiểm thử giao diện hỏi đáp xuyên luồng Mộc/RAG (2026-12-07)
+
+### Phạm vi đối chiếu
+
+- Repository đích: `thandanh83-sys/van_hien`, nhánh `main`.
+- Repository tham khảo: `thandanh83-sys/thunghiem`, nhánh `main`.
+- Snapshot tham khảo tại thời điểm kiểm tra: `thunghiem` HEAD `7761a78463ddf1715591adbca308cecf71c92852`.
+- Snapshot đích trước khi bắt đầu batch: `van_hien` HEAD `228d0a1431b06a4456695ff21c32275e39cdaf7f`.
+- Cả hai Git tree được đọc đệ quy và trả về `truncated=false`: production 393 entries; thử nghiệm 387 entries.
+- Đối chiếu `.github/workflows/browser-e2e.yml`, `tests/browser-smoke.mjs`, các test RAG/Memory và offline. Repo thử nghiệm cung cấp thêm ví dụ cho phân tích văn bản, Bói Thơ, settings/offline lifecycle; chỉ dùng làm tiêu chí tham khảo, không sao chép module hoặc API khác kiến trúc production.
+
+### Thay đổi kiểm thử
+
+- Mở rộng `tests/browser-smoke.mjs` để đi qua controller giao diện công khai bằng ô `#search-input`, thay vì chỉ gọi trực tiếp `MocAI.dispatch()`.
+- Kiểm tra luồng hỏi xác minh nguồn được chuyển vào RAG, thẻ trả lời được render trong `#heritage-grid`, thanh lọc danh mục được ẩn ở chế độ hỏi đáp, và câu hỏi tiếp nối “Tác phẩm này thuộc thể loại nào?” nhận được câu trả lời.
+- Không thay đổi mã production, API public, ID dữ liệu hoặc cấu trúc dữ liệu trong batch này.
+
+### Diễn biến kiểm thử và hiệu chỉnh
+
+- Commit thử đầu tiên `94583cda9bec4e7380aa3df6775b6e215242b208` dùng câu “Ai viết Truyện Kiều?” nhưng kỳ vọng UI render thẻ hỏi đáp. Browser E2E run `47807629920` thất bại tại assertion đó. Phân tích đường đi `MocAI.processQuery()` cho thấy kết quả có nguồn `agent-guided-search` được giữ theo hợp đồng tìm kiếm danh mục cũ; vì vậy giả định của test không đúng với contract UI, chưa đủ căn cứ kết luận lỗi production.
+- Điều chỉnh smoke test sang câu xác minh nguồn, vốn chọn rõ tuyến RAG; commit cuối batch `59ec79052bc00cf29fe9ae0dc43d740a5ee0d453`.
+
+### Kết quả trên commit `59ec79052bc00cf29fe9ae0dc43d740a5ee0d453`
+
+- Browser E2E run `47807872932`: **success**. Chromium smoke output xác nhận:
+  - Mộc validation `ok`, 11 capabilities, 11 agents tương thích.
+  - Dữ liệu bootstrap: 94 works, 82 authors, 218 indexed records.
+  - Trang danh mục hiển thị 5 thẻ ở trang đầu.
+  - Memory flow: nguồn `local-data`, câu hỏi tiếp nối có câu trả lời, lịch sử 2 lượt.
+  - RAG flow: nguồn `moc-native-grounded`; các giai đoạn `retrieval`, `reasoning`, `validation` đều được ghi nhận.
+  - Service Worker cache version `v1.5.7`; offline reload và tải Mộc từ cache thành công.
+  - Các assertion bổ sung về Q&A giao diện và câu hỏi tiếp nối đã qua.
+- Native Runtime run `47807872553`: **success**; 87 tệp JS/MJS syntax-checked, 268 relative imports, 30 test files; toàn bộ bước kiểm tra runtime, Python compile, native path-safety, CLI và capability catalog thành công.
+- Validate Data run `47807872923`: **success**; 94 works, 82 authors, 24 genres, 18 theory volumes; 0 errors, 0 warnings; generated system map current.
+- Deploy to GitHub Pages run `47807872679`: **success**.
+- Pages build and deployment run `47807871118`: **success**.
+
+### Kết luận Batch 1
+
+- Đã có bằng chứng Chromium E2E cho luồng tìm kiếm danh mục, Q&A giao diện, RAG, Memory nhiều lượt, Mộc registry, phân trang 5 mục, menu mobile, Service Worker cache và offline reload trên commit ghi nhận.
+- Đây là một smoke flow tích hợp trên Chromium, chưa thay thế kiểm thử ma trận nhiều trình duyệt/thiết bị, nhiều ca dữ liệu biên, race/cancellation hoặc kiểm thử tải.
+- Không có module từ repo thử nghiệm được sao chép vào production trong batch này; không phát hiện nhu cầu thêm một bộ điều phối thứ hai.
+- Đợt 2 **đang tiếp tục**, chưa nghiệm thu. Đợt 3 chưa bắt đầu. Đợt 1 vẫn chưa được nghiệm thu riêng; các tồn đọng của Đợt 1 không được xem là đã xử lý nhờ các workflow trên.
