@@ -3,7 +3,7 @@
 Updated: 2026-12-07
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
-Source-code checkpoint before this document update: `c4c0a9b82eccb9d0fbb31a6685a98d2fd0ace295`
+Source-code checkpoint before this document update: `7082841d46e29b7cd1b3713272a91a10143d3f10`
 
 ## Scope and method
 
@@ -3101,4 +3101,37 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 ### Trạng thái Đợt 1 sau Batch 20
 - Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
 - Đã rà soát các workflow, nhóm tools Python và native model runtime; vẫn còn các JS/MJS chưa có biên bản theo từng file, kiểm toán ngữ nghĩa/provenance của dữ liệu, và tài sản nhị phân chưa được kiểm tra nội dung/hiển thị.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 21: hoàn tất rà soát các path JS/MJS còn thiếu biên bản (2026-12-07)
+
+### Phạm vi bổ sung
+- Đối chiếu danh sách 87 file `.js/.mjs` với các path đã được ghi trong checkpoint; 13 path trước đó chưa có dấu vết review rõ ràng đã được mở và kiểm tra trong batch này.
+- Source module: `js/ai/skills-engine.js`.
+- Test/runtime paths: `runtime/assistant.test.mjs`, `tests/accordion-request-race.test.mjs`, `tests/audit-diagnostics.test.mjs`, `tests/data-hub-rag-search.test.mjs`, `tests/history-attribution-status.test.mjs`, `tests/html-sanitizer.test.mjs`, `tests/memory-dialogue-literary.test.mjs`, `tests/moc-core-v2.test.mjs`, `tests/rag-context-forwarding.test.mjs`, `tests/service-worker-cache.test.mjs`, `tests/skills-engine.test.mjs`, `tests/master-skill-registry.test.mjs`.
+- Rà soát các biên: memory scope/actor, worker line protocol và timeout, request race, diagnostic error counting, authorship status, sanitizer allowlists, RAG error-vs-empty, cache lifetime, evidence calibration và calculator không dùng `eval`.
+
+### Phát hiện và sửa chữa
+- `skills-engine.js` còn mô tả `MasterAI` là bộ điều phối duy nhất, không còn đúng với kiến trúc production hiện tại.
+- Đổi boundary wording sang Mộc; giữ nguyên tên `MasterAI` ở facade/test tương thích.
+- Sửa `master-skill-registry.test.mjs` để xác nhận `MocAI` là object canonical và `MasterAI` là alias nghiêm ngặt cùng object.
+- Cập nhật `AI_ROUTING_ARCHITECTURE.md` và `OPERATIONAL_ARCHITECTURE.md` để ghi nhận các API Mộc mà `main.js` hiện dùng, đồng thời loại bỏ cách diễn đạt như thể còn một tuyến MasterAI riêng.
+- Files changed: `js/ai/skills-engine.js`, `tests/master-skill-registry.test.mjs`, `docs/AI_ROUTING_ARCHITECTURE.md`, `docs/OPERATIONAL_ARCHITECTURE.md`.
+- Commits:
+  - `2ec9062d2810b0c574288778b1bd1f36d745c231`
+  - `7082841d46e29b7cd1b3713272a91a10143d3f10`
+  - `063db4551bc06c5be3b5b76f7ef6763d183666ea`
+  - `66cb6ad6cc111b1d374f1c8dd037204df3fa2950`
+
+### Validation trên code commit 7082841
+- Native Runtime run `47782741127`: **success**; JavaScript syntax/import checks, toàn bộ regression suite, native Python compile, path-safety tests, CLI và capability catalog đều success.
+- Validate Data run `47782796628`: **success**.
+- Deploy run `47782796550`: **success**.
+- Pages build/deployment run `47782739666`: **success**.
+- Hai commit tài liệu sau đó (`063db45...`, `66cb6a...`) không đổi mã nguồn; Validate Data/Deploy/Pages cho HEAD tài liệu mới đang được chạy riêng.
+
+### Trạng thái Đợt 1 sau Batch 21
+- Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
+- 13 path còn thiếu dấu vết review đã được xử lý; điều này không đồng nghĩa toàn bộ 87 file JS/MJS đã được đọc line-by-line trong một lượt duy nhất.
+- Còn lại: rà soát sâu các module JS/MJS theo từng file và các luồng chưa có test thực tế; semantic/provenance audit dữ liệu; kiểm tra nội dung và hiển thị tài sản nhị phân; đối chiếu capability/system-module khác biệt giữa source và trial.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
