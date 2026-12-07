@@ -2904,3 +2904,34 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 
 ### Commit
 - 447bbe5355f72a4b773c3835968e1fb4375d1deb — fix(network): avoid Node BroadcastChannel leak.
+
+
+## Đợt 1 — Batch 14: kiểm tra tích hợp Mộc, RAG, Memory, Search, Verification, Output và UI (2026-12-07)
+
+### Phạm vi rà soát
+- Đối chiếu luồng điều phối Mộc với API tương thích của MasterAI/AIDispatcher, MocAI.dispatch(), MocAI.processQuery() và cầu nối js/ask-dao.js.
+- Rà soát hủy truy vấn cũ, chống render phản hồi lỗi thời, và điều kiện ghi bộ nhớ sau truy vấn.
+- Rà soát tuyến RAG: phân biệt kết quả rỗng với lỗi truy xuất, chuyển ngữ cảnh hội thoại, tải metadata/nội dung chi tiết và xác minh ID bằng chứng.
+- Rà soát tìm kiếm metadata có cấu trúc, lọc dữ liệu malformed, điều hướng sâu, phân trang năm mục và Service Worker/offline cache.
+- Rà soát OutputAI/InsightValidator và sanitizer theo allowlist; dữ liệu động được escape hoặc sanitize trước khi đưa vào HTML.
+- Rà soát native assistant: memory scope/actor, ghi đồng thời, worker protocol, startup timeout, abort và fallback khi memory lỗi.
+
+### Phát hiện và xử lý
+- CI trên snapshot trước đó có 2 test thất bại do fixture dùng tên chung “Tác phẩm A/B” và câu hỏi không chứa token đủ nhận diện. Không hạ tiêu chuẩn truy xuất bằng chứng; cập nhật fixture sang tên tác phẩm cụ thể và truy vấn đúng tên.
+- Không thay đổi logic khớp bằng chứng để làm xanh test; quy tắc whole-token/whole-phrase được giữ nguyên.
+- Không thay đổi API công khai của Mộc, MasterAI/AIDispatcher, ask-dao hoặc DataHub trong batch này.
+
+### Files changed
+- tests/moc-core.test.mjs
+
+### Validation
+- Native Runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47770476768.
+- JavaScript regression suite: 162/162 passed, 0 failed.
+- Kiểm tra cú pháp JavaScript và import tương đối: success.
+- Python compileall, path-safety/teacher-data unittests, CLI và capability catalog: success.
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47770476813.
+- Deploy to GitHub Pages: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47770476887.
+- Không xác nhận kiểm thử trình duyệt thực tế từ workflow deploy; URL Pages không truy cập được bằng công cụ kiểm tra trong lượt này.
+
+### Commit
+- 3f4d64709c50b4e6f270941d62c6d4f5cf336ff0 — test(moc): use identifiable titles in evidence fixtures.
