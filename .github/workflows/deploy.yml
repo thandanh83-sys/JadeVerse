@@ -76,8 +76,7 @@ jobs:
           fi
 
           for FILE in "manifest.json" "sw.js" ".nojekyll" \
-                      "data/manifests/static-assets.json" \
-; do
+                      "data/manifests/static-assets.json"; do
             if [ ! -f "$FILE" ]; then
               echo "⚠️  WARNING: Thiếu $FILE (không chặn deploy)."
               MISSING_WARN=$((MISSING_WARN + 1))
