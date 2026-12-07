@@ -99,3 +99,67 @@ test('Bách Khoa tabs are ordered, centered, and do not expose the all filter', 
     assert.match(router, /const isActive = button\.dataset\.filter === group/);
     assert.doesNotMatch(router, /const index = \{\s*'triet-thuyet'/);
 });
+
+test('Văn Hiến catalogue search matches structured genre, mood, style and era metadata', async () => {
+    const { APP_DATA, STATE } = await import('../js/config.js');
+    const { renderHeritage } = await import('../js/render.js');
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalState = {
+        currentMainCat: STATE.currentMainCat,
+        currentGenre: STATE.currentGenre,
+        currentPage: STATE.currentPage
+    };
+    const grid = { innerHTML: '', dataset: {} };
+    const pagination = { innerHTML: '', replaceChildren() { this.innerHTML = ''; } };
+    const input = { value: 'lãng mạn' };
+    const originalDocument = globalThis.document;
+    APP_DATA.WORKS_DATA = [
+        {
+            id: 'work-metadata-search',
+            title: 'Tác phẩm thử nghiệm',
+            author: 'Tác giả thử nghiệm',
+            the_loai: ['Lãng mạn'],
+            cam_xuc: ['Hoài niệm'],
+            style: ['Cổ điển'],
+            era: 'Thế kỷ 19',
+            desc: 'Hồ sơ minh họa.'
+        },
+        {
+            id: 'work-unmatched-search',
+            title: 'Tác phẩm khác',
+            author: 'Tác giả khác',
+            the_loai: ['Sử thi'],
+            era: 'Thế kỷ 20',
+            desc: 'Hồ sơ khác.'
+        }
+    ];
+    STATE.currentMainCat = 'all';
+    STATE.currentGenre = 'all';
+    STATE.currentPage = 1;
+    globalThis.document = {
+        getElementById(id) {
+            if (id === 'heritage-grid') return grid;
+            if (id === 'search-input') return input;
+            if (id === 'pagination-container') return pagination;
+            return null;
+        },
+        querySelectorAll() { return []; }
+    };
+    try {
+        renderHeritage();
+        assert.match(grid.innerHTML, /work-metadata-search/);
+        assert.doesNotMatch(grid.innerHTML, /work-unmatched-search/);
+
+        input.value = 'thế kỷ 19';
+        renderHeritage();
+        assert.match(grid.innerHTML, /work-metadata-search/);
+        assert.doesNotMatch(grid.innerHTML, /work-unmatched-search/);
+    } finally {
+        APP_DATA.WORKS_DATA = originalWorks;
+        STATE.currentMainCat = originalState.currentMainCat;
+        STATE.currentGenre = originalState.currentGenre;
+        STATE.currentPage = originalState.currentPage;
+        if (originalDocument === undefined) delete globalThis.document;
+        else globalThis.document = originalDocument;
+    }
+});
