@@ -2767,3 +2767,25 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746274741.
 - Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746274713; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746273730.
 - Đã xác nhận CLI và lời gọi trực tiếp `train(args)` cùng áp dụng một quy tắc đường dẫn; corpus thư mục, corpus file, manifest mặc định/tường minh đều được bảo vệ.
+
+
+## Đợt 1 — Batch 8: bảo vệ đầu ra đánh giá khỏi checkpoint, corpus và manifest (2026-12-07)
+
+### Phát hiện
+- Lệnh `evaluate --output` chỉ chặn đường dẫn trùng checkpoint, corpus và manifest khi `--manifest` được truyền tường minh.
+- Khi dùng manifest mặc định, báo cáo có thể ghi đè `manifest.json`; đầu ra đặt trong thư mục corpus cũng có thể làm thay đổi nguồn đánh giá.
+- Hàm `evaluate_command(args)` có thể được gọi trực tiếp, nên chỉ kiểm tra ở CLI không bảo vệ đầy đủ API Python.
+
+### Sửa chữa
+- Thêm helper dùng chung bảo vệ checkpoint, corpus file, manifest mặc định/tường minh và toàn bộ thư mục corpus.
+- Áp dụng guard ở cả `validate_evaluate_args()` và `evaluate_command()`.
+- Bổ sung unittest cho đường dẫn mặc định, đường dẫn tường minh, output trong corpus và output độc lập hợp lệ.
+- Giữ nguyên chữ ký lệnh CLI, cấu trúc manifest và dữ liệu đánh giá.
+
+### Files changed
+- `runtime/model/om0_training.py`
+- `runtime/model/openmind_lm.py`
+- `runtime/model/test_cli_path_safety.py`
+
+### Validation
+- Chờ Python unittest, compileall, JavaScript regression suite và GitHub Actions trên commit mới.

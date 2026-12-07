@@ -6,7 +6,7 @@ from pathlib import Path
 
 from om0_preflight import validate_report_output_path
 from teacher_data_pipeline import reject_output_overwrite
-from om0_training import validate_training_output_path
+from om0_training import validate_training_output_path, validate_evaluation_output_path
 
 
 class OutputPathSafetyTests(unittest.TestCase):
@@ -59,6 +59,45 @@ class OutputPathSafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "manifest"):
                 validate_training_output_path(corpus_file, manifest_file, manifest_file)
             validate_training_output_path(corpus_file, manifest_file, root / "checkpoint.pt")
+
+    def test_evaluation_rejects_default_manifest_and_outputs_inside_corpus(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            corpus = root / "corpus"
+            corpus.mkdir()
+            checkpoint = root / "model.pt"
+            checkpoint.write_bytes(b"checkpoint")
+            (corpus / "manifest.json").write_text("{}", encoding="utf-8")
+
+            with self.assertRaisesRegex(ValueError, "manifest"):
+                validate_evaluation_output_path(
+                    checkpoint, corpus, None, corpus / "manifest.json"
+                )
+            with self.assertRaisesRegex(ValueError, "outside the selected corpus"):
+                validate_evaluation_output_path(
+                    checkpoint, corpus, None, corpus / "report.json"
+                )
+            validate_evaluation_output_path(
+                checkpoint, corpus, None, root / "report.json"
+            )
+
+    def test_evaluation_rejects_checkpoint_and_explicit_manifest_overwrites(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            checkpoint = root / "model.pt"
+            corpus_file = root / "corpus.txt"
+            manifest_file = root / "rights.json"
+            for path in (checkpoint, corpus_file, manifest_file):
+                path.write_text("protected", encoding="utf-8")
+
+            for protected in (checkpoint, corpus_file, manifest_file):
+                with self.assertRaises(ValueError):
+                    validate_evaluation_output_path(
+                        checkpoint, corpus_file, manifest_file, protected
+                    )
+            validate_evaluation_output_path(
+                checkpoint, corpus_file, manifest_file, root / "report.json"
+            )
 
     def test_teacher_generation_rejects_checkpoint_and_prompt_overwrite(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
