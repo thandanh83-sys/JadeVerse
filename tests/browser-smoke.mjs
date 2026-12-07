@@ -279,6 +279,16 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
     assert.equal(cacheState.masterModule, true, 'Mộc orchestrator is missing from static precache');
     assert.equal(cacheState.html, true, 'Homepage is missing from static precache');
 
+    // Warm the current page's data cache before simulating a network outage.
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#view-home');
+    await page.waitForFunction(async () => {
+        const { APP_DATA, STATE } = await import('/js/config.js');
+        return APP_DATA.WORKS_DATA.length > 0
+            && APP_DATA.AUTHOR_DATA.length > 0
+            && STATE.GLOBAL_RECORDS.length > 0;
+    }, null, { timeout: 20000 });
+
     // Offline reload must still open the app shell and load the local Mộc facade.
     await page.context().setOffline(true);
     try {
