@@ -12,11 +12,10 @@
  *    - Deep Query:  Phân tích đa chiều (phân tích, cảm nhận, so sánh...)
  *    - Search:      Tìm kiếm danh sách (gõ tên tác phẩm...)
  *
- * 2. CONTEMPLATIVE PIPELINE (Pipeline chiêm nghiệm):
- *    - runMultiPerspectivePipeline giờ gọi:
- *      + AnalysisAgent          → phân tích cấu trúc
- *      + KhucTanThuongAgent     → Khúc Tán Thưởng (thay PraiserAgent)
- *      + GoiMoAgent             → Lời Gợi Mở (thay CriticAgent)
+ * 2. UNIFIED CAPABILITY PIPELINE:
+ *    - Mộc gọi năng lực phân tích tổng hợp đúng một lần.
+ *    - Năng lực phân tích tự kết hợp cấu trúc, Khúc Tán Thưởng và Lời Gợi Mở.
+ *    - Năng lực bổ trợ chỉ chạy khi cung cấp góc nhìn dữ liệu khác biệt.
  *    - KHÔNG có bất kỳ điểm số nào trong báo cáo.
  *
  * 3. TRÍ NHỚ (Memory):
@@ -24,8 +23,8 @@
  *    - Giải quyết đại từ ("nó", "ông ấy", "tác phẩm này").
  *
  * 4. AN TOÀN (Fallback):
- *    - Luôn có fallback graceful khi agent lỗi.
- *    - Không bao giờ crash vì agent không trả về kết quả.
+ *    - Luôn có fallback graceful khi một năng lực lỗi.
+ *    - Không bao giờ crash vì năng lực không trả về kết quả.
  *
  * 5. TƯƠNG THÍCH NGƯỢC (Backward Compatible):
  *    - Giữ nguyên API công khai: MasterAI, AIDispatcher.
@@ -217,27 +216,19 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     const focus = dispatchContext.focus || parsedInput.focus || 'general';
     const understanding = dispatchContext.understanding || parsedInput.understanding || null;
 
-    // Các Agent chỉ nhận cùng một hồ sơ ngữ nghĩa và trọng tâm, không tự điều phối lẫn nhau.
-    const [analysis, praise, goiMo, symbols, relatedInfo] = await Promise.all([
+    // Mộc chỉ gọi năng lực phân tích một lần. Năng lực này đã tích hợp
+    // Khúc Tán Thưởng và Lời Gợi Mở; gọi riêng hai năng lực đó ở đây sẽ
+    // lặp tính toán và lặp nội dung trong cùng một báo cáo.
+    const [analysis, symbols, relatedInfo] = await Promise.all([
         Promise.resolve().then(() => MocCapabilityMap['analysis'].analyze(work, {
             focus,
             question: parsedInput.raw,
             understanding,
             activeEntity: work
         })).catch(err => {
-            console.warn('[PIPELINE] AnalysisAgent lỗi:', err);
-            return { answer: 'Cần thêm thời gian để phân tích cấu trúc bài thơ.' };
+            console.warn('[PIPELINE] Năng lực phân tích lỗi:', err);
+            return { answer: 'Cần thêm thời gian để phân tích văn bản.' };
         }),
-        Promise.resolve().then(() => MocCapabilityMap['khuc-tan-thuong'].analyze(fullText, work.title, { focus }))
-            .catch(err => {
-                console.warn('[PIPELINE] KhucTanThuongAgent lỗi:', err);
-                return { commentary: 'Chưa thể hoàn tất phần cảm thụ từ văn bản hiện có.' };
-            }),
-        Promise.resolve().then(() => MocCapabilityMap['goi-mo'].analyze(fullText, work.title, { focus }))
-            .catch(err => {
-                console.warn('[PIPELINE] GoiMoAgent lỗi:', err);
-                return { commentary: 'Chưa thể hoàn tất phần gợi mở từ văn bản hiện có.' };
-            }),
         (MocCapabilityMap['poetics']?.extractSymbols && fullText)
             ? Promise.resolve().then(() => MocCapabilityMap['poetics'].extractSymbols(fullText, 3)).catch(() => [])
             : Promise.resolve([]),
@@ -259,9 +250,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
 
     const attribution = sanitizeHTML(buildWorkAttributionNote(work));
     let report = `${attribution} ${Identity.pronouns.self} xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n`;
-    report += `<div style="margin-bottom:15px;"><b>1. Phân tích thi pháp:</b><br>${sanitizeHTML(analysis?.answer || 'Chưa có đủ dữ liệu để phân tích.')}</div>`;
-    report += `<div style="margin-bottom:15px;"><b>2. Khúc Tán Thưởng:</b><br>${sanitizeHTML(praise?.commentary || 'Chưa có đủ dữ liệu để cảm thụ.')}</div>`;
-    report += `<div style="margin-bottom:15px;"><b>3. Lời Gợi Mở:</b><br>${sanitizeHTML(goiMo?.commentary || 'Chưa có đủ dữ liệu để gợi mở.')}</div>`;
+    report += `<div style="margin-bottom:15px;"><b>1. Năng lực phân tích tổng hợp của Mộc:</b><br>${sanitizeHTML(analysis?.answer || 'Chưa có đủ dữ liệu để phân tích.')}</div>`;
 
     if (Array.isArray(symbols) && symbols.length > 0) {
         const symbolSummary = symbols.slice(0, 3).map(item => {
@@ -289,7 +278,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
         source: 'master-pipeline',
         meta: [work, ...relatedByMood],
         evidenceText: [work.title, work.author, stripHtml(fullText)].filter(value => typeof value === 'string' && value.trim()).join(' '),
-        agentInsights: {
+        capabilityInsights: {
             focus,
             symbolCount: Array.isArray(symbols) ? symbols.length : 0,
             relationSource: relatedInfo?.source || null
