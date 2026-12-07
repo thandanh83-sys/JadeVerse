@@ -58,7 +58,7 @@ import { VDSearchEngine } from '../search.js';
 import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
-import { buildWorkAttributionNote } from './capabilities/agent-semantics.js';
+import { buildWorkAttributionNote } from './capabilities/semantics.js';
 import { validateCapabilitySkillRegistry } from './skills-engine.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
