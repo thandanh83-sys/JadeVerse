@@ -322,7 +322,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         assert.equal(offlineRuntime.valid, true, 'Mộc facade did not load from cache while offline');
         assert.equal(offlineRuntime.totalCapabilities, 11);
         assert.ok(offlineRuntime.works > 0 && offlineRuntime.authors > 0 && offlineRuntime.indexedRecords > 0,
-            'Offline bootstrap did not restore the local knowledge records');
+            'Offline bootstrap did not restore the local knowledge records: ' + JSON.stringify({ works: offlineRuntime.works, authors: offlineRuntime.authors, indexedRecords: offlineRuntime.indexedRecords }));
         assert.match(offlineRuntime.answer, /Nguyễn Du/i, 'Mộc could not answer a grounded factoid while offline');
         assert.ok(offlineRuntime.source, 'Offline Mộc response is missing its source label');
     } finally {

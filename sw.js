@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.5.7';
+const CACHE_VERSION = 'v1.5.8';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
@@ -431,9 +431,13 @@ async function staleWhileRevalidate(request, cacheName, fallbackCacheName = null
     const cache = await caches.open(cacheName);
     const cached = await cache.match(request);
     let fallback = null;
+    const fallbackNames = Array.isArray(fallbackCacheName)
+        ? fallbackCacheName
+        : (fallbackCacheName ? [fallbackCacheName] : []);
 
-    if (!cached && fallbackCacheName) {
-        const fallbackCache = await caches.open(fallbackCacheName);
+    for (const fallbackName of fallbackNames) {
+        if (cached || fallback) break;
+        const fallbackCache = await caches.open(fallbackName);
         fallback = await fallbackCache.match(request);
     }
 
@@ -506,7 +510,7 @@ self.addEventListener('fetch', (event) => {
     // 2. JSON trong /data/ → Stale-While-Revalidate
     // -----------------------------------------------------------------
     if (url.pathname.includes('/data/') && url.pathname.endsWith('.json')) {
-        event.respondWith(staleWhileRevalidate(request, DATA_CACHE, OFFLINE_CACHE, event));
+        event.respondWith(staleWhileRevalidate(request, DATA_CACHE, [OFFLINE_CACHE, STATIC_CACHE], event));
         return;
     }
 
