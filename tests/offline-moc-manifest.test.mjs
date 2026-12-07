@@ -80,8 +80,8 @@ test('offline version manifest uses the bounded retry/timeout fetch helper', () 
 
 
 test('auto-split workflows detect new files and stage only generated data', () => {
-    const authors = read('../.github/workflows/auto-split-authors.yml');
-    const works = read('../.github/workflows/auto-split-works.yml');
+    const authors = readRepoFile('../.github/workflows/auto-split-authors.yml');
+    const works = readRepoFile('../.github/workflows/auto-split-works.yml');
     for (const workflow of [authors, works]) {
         assert.match(workflow, /git status --porcelain --untracked-files=all/);
         assert.match(workflow, /add: "data\/tac-(?:gia|pham) data\/data-tac-(?:gia|pham)\.json"/);
