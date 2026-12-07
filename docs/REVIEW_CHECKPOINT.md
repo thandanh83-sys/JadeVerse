@@ -7,7 +7,7 @@ Repository: https://github.com/thandanh83-sys/van_hien
 ## Current execution state
 
 - **Đợt 1:** Chưa nghiệm thu; các tồn đọng được giữ nguyên theo phạm vi đã xác lập.
-- **Đợt 2:** Đang thực hiện — Tích hợp và kiểm thử. Batch 1 và Batch 2 đã hoàn thành; Browser E2E, Native Runtime, Validate Data và Deploy đều thành công trên code checkpoint `ff54a95f5454cdf091344ae5a84eaf6595ffd271`.
+- **Đợt 2:** Đang thực hiện — Tích hợp và kiểm thử. Batch 1, Batch 2 và Batch 3 đã hoàn thành; Browser E2E, Native Runtime, Validate Data và Deploy đều thành công trên code checkpoint `35157c49a0c07330474ed0c4f699f4d0bf6f6d25`.
 - **Đợt 3:** Chưa bắt đầu; không chuyển sang nghiệm thu trước khi Đợt 2 đáp ứng tiêu chí kết thúc.
 - Mọi trạng thái “Đợt 2 chưa bắt đầu” trong các batch lịch sử bên dưới phản ánh thời điểm ghi nhận cũ, không phải trạng thái hiện tại.
 Source-code checkpoint before this document update: `8952890cfd0dcca73e76a34b459ad9fda7862c16`
@@ -3618,3 +3618,41 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Các luồng Thi Pháp và Bài thơ hôm nay đã được kiểm tra bằng Chromium, không chỉ bằng đọc mã hoặc test đơn vị.
 - Phạm vi browser hiện vẫn là Chromium/headless trên viewport desktop/mobile mô phỏng; chưa phải kiểm thử thiết bị vật lý hoặc ma trận nhiều trình duyệt.
 - Đợt 2 tiếp tục; chưa nghiệm thu. Đợt 3 chưa bắt đầu.
+
+
+## Đợt 2 — Batch 3: kiểm thử hủy tải offline và giao diện Cài đặt (2026-12-07)
+
+### Phạm vi kiểm tra
+
+- Đối chiếu luồng offline production trong `js/offline.js`, phần điều khiển Cài đặt trong `js/main.js`, markup `index.html`, cùng các test `tests/offline-moc-manifest.test.mjs` và `tests/service-worker-cache.test.mjs`.
+- So sánh với `thunghiem/tests/offline-lifecycle.test.mjs` để chọn các contract có thể áp dụng trực tiếp mà không sao chép implementation thử nghiệm.
+
+### Thay đổi kiểm thử
+
+- Mở rộng `tests/offline-moc-manifest.test.mjs` với test hủy tải giữa hai batch:
+  - Tạo manifest giả có 8 tệp.
+  - Hủy sau khi batch đầu hoàn tất 5 tệp.
+  - Xác nhận trạng thái `cancelled`, số tệp hoàn tất/lỗi, không tải batch tiếp theo.
+  - Xác nhận không ghi dấu phiên bản hoàn tất và trạng thái `isDownloadingNow()` được reset.
+- Mở rộng `tests/browser-smoke.mjs` để mở/đóng dialog Cài đặt thật trên Chromium và xác nhận các điều khiển Tải Toàn Bộ, Hủy tải, Xóa Dữ Liệu Offline và Xóa Trí Nhớ Hội Thoại hiện diện.
+- Không thay đổi mã production hoặc hợp đồng API trong batch này.
+
+### Commits
+
+- `78a4dbe4a411cd252ef9862062696f1b96ac70b0` — thêm test hủy tải offline.
+- `35157c49a0c07330474ed0c4f699f4d0bf6f6d25` — bổ sung kiểm thử dialog Cài đặt trên trình duyệt.
+
+### Validation trên code checkpoint `35157c49a0c07330474ed0c4f699f4d0bf6f6d25`
+
+- Browser E2E run `47809241954`: **success**; Chromium smoke flow hoàn tất.
+- Native Runtime run `47809241891`: **success**; 87 tệp JS/MJS syntax-checked, 268 relative imports, 30 test files; **188/188 tests passed, 0 failed**; Python compile, native path-safety, CLI và capability catalog success.
+- Validate Data run `47809241995`: **success**.
+- Deploy to GitHub Pages run `47809241955`: **success**.
+- Pages build and deployment run `47809240760`: **success**.
+
+### Kết luận Batch 3
+
+- Có kiểm thử hồi quy cho hành vi hủy tải offline và không ghi nhầm version marker khi tải chưa hoàn tất.
+- Có kiểm thử Chromium cho dialog Cài đặt và sự hiện diện của các điều khiển offline/Memory.
+- Các test này không chứng minh việc tải toàn bộ kho offline thành công trên mọi thiết bị/mạng; chưa thực hiện tải full dataset trong Browser E2E.
+- Đợt 2 vẫn đang tiếp tục, chưa nghiệm thu. Đợt 3 chưa bắt đầu.
