@@ -2,11 +2,11 @@
  * ==========================================================
  * NGỌC THANH - HỎI ĐẠO UI CONTROLLER (js/ask-dao.js)
  * Vị trí: js/ask-dao.js
- * Version: 4.1.0 (Clean UI Controller - Delegates to MasterAI)
+ * Version: 4.1.0 (Clean UI Controller - Delegates to Mộc)
  * ==========================================================
  * CHỨC NĂNG:
  * - Chỉ đóng vai trò cầu nối giao diện (UI).
- * - Chuyển câu hỏi cho MasterAI (đã tích hợp sẵn RAG + Mộc AI).
+ * - Chuyển câu hỏi cho Mộc (đã tích hợp sẵn RAG và capability chuyên trách).
  * - Tự động ẩn/hiện thanh lọc (filter) và phân trang dựa trên kết quả.
  * ==========================================================
  */
@@ -61,7 +61,7 @@ export async function handleSmartSearch(options) {
     } catch (err) {
         console.error('[SMART SEARCH UI] Lỗi:', err);
         
-        // Hiển thị thông báo lỗi nếu MasterAI bị crash
+        // Hiển thị thông báo lỗi nếu Mộc gặp sự cố
         const errorCard = document.createElement('div');
         errorCard.className = 'ask-result ask-error';
         const errorText = document.createElement('div');
