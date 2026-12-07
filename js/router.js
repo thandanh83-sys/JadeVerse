@@ -91,7 +91,10 @@ export async function switchView(viewId) {
 
     // Đóng menu mobile nếu đang mở
     const navMenu = document.getElementById('navMenu');
-    if (navMenu) navMenu.classList.remove('show');
+    if (navMenu) {
+        navMenu.classList.remove('show');
+        document.getElementById('mobile-menu-btn')?.setAttribute('aria-expanded', 'false');
+    }
 
     // 5. Render dữ liệu cho View mới (nếu chưa render)
     if (viewId === 'heritage') {

@@ -95,3 +95,8 @@ test('deep-link resolver reports which matching rule selected the record', () =>
         STATE.GLOBAL_RECORDS = originalRecords;
     }
 });
+
+test('switching views resets the mobile menu expanded state', () => {
+    const router = readRepoFile('../js/router.js');
+    assert.match(router, /navMenu\.classList\.remove\('show'\)[\s\S]*?mobile-menu-btn[\s\S]*?setAttribute\('aria-expanded', 'false'\)/);
+});
