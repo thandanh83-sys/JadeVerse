@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import argparse
+
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +9,7 @@ from pathlib import Path
 from om0_preflight import validate_report_output_path
 from teacher_data_pipeline import reject_output_overwrite
 from om0_training import validate_training_output_path, validate_evaluation_output_path
+from openmind_lm import validate_generate_args
 
 
 class OutputPathSafetyTests(unittest.TestCase):
@@ -111,6 +114,20 @@ class OutputPathSafetyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reject_output_overwrite(prompts, [checkpoint, prompts])
             reject_output_overwrite(root / "samples.jsonl", [checkpoint, prompts])
+
+
+class GenerationLimitTests(unittest.TestCase):
+    def test_cli_rejects_generation_budget_above_shared_cap(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "between 0 and 4096"):
+            validate_generate_args(argparse.Namespace(max_new_tokens=4097))
+
+    def test_cli_rejects_boolean_generation_budget(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "between 0 and 4096"):
+            validate_generate_args(argparse.Namespace(max_new_tokens=True))
+
+    def test_cli_accepts_generation_budget_at_shared_cap(self) -> None:
+        args = argparse.Namespace(max_new_tokens=4096)
+        self.assertIs(validate_generate_args(args), args)
 
 
 if __name__ == "__main__":
