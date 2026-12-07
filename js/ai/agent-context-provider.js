@@ -1,9 +1,9 @@
 /**
  * AGENT CONTEXT PROVIDER — Huy động đủ 11 Agent, chạy song song có ngữ cảnh ngữ nghĩa
  */
-import { AgentMap } from './agents/index.js';
+import { MocCapabilityMap } from './capabilities/index.js';
 import { InputUnderstanding } from './input-understanding.js';
-import { cleanPlainText } from './agents/agent-semantics.js';
+import { cleanPlainText } from './capabilities/agent-semantics.js';
 
 export async function enrichContextWithAgents(records, question, options = {}) {
     if (!Array.isArray(records) || records.length === 0) return '';
@@ -32,7 +32,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         // 1. LiteratureAgent
         (async () => {
             try {
-                const agent = AgentMap['literature'];
+                const agent = MocCapabilityMap['literature'];
                 if (agent?.findAuthor) {
                     const result = await agent.findAuthor(safeQuestion, agentContext);
                     if (result?.answer && !result.answer.startsWith('Không tìm thấy')) {
@@ -46,7 +46,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         // 2. PoeticsAgent — trích xuất biểu tượng thật trong văn bản
         (async () => {
             try {
-                const agent = AgentMap['poetics'];
+                const agent = MocCapabilityMap['poetics'];
                 if (agent?.extractSymbols && topRecordContent.trim()) {
                     const symbols = await agent.extractSymbols(topRecordContent, 3);
                     if (symbols?.length) {
@@ -60,7 +60,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         // 3. KnowledgeAgent — luôn đi qua Agent để lấy đồ thị quan hệ
         (async () => {
             try {
-                const agent = AgentMap['knowledge'];
+                const agent = MocCapabilityMap['knowledge'];
                 if (agent?.getRelationGraph) {
                     const graph = await agent.getRelationGraph(topRecord.id);
                     if (graph) {
@@ -77,7 +77,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         // 4. HistoryAgent — gọi khi có tín hiệu thời kỳ/bối cảnh lịch sử
         (async () => {
             try {
-                const agent = AgentMap['history'];
+                const agent = MocCapabilityMap['history'];
                 const needsHistory = Boolean(
                     understanding?.entities?.eras?.length
                     || /\b(thoi|trieu dai|the ky|lich su|boi canh|hoan canh|nam nao)\b/i.test(adaptedNorm)
@@ -96,7 +96,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         // 5. CharacterAgent — kích hoạt khi câu hỏi chạm tới nhân vật/tâm lý
         (async () => {
             try {
-                const agent = AgentMap['character'];
+                const agent = MocCapabilityMap['character'];
                 const hasCharCue = Boolean(
                     understanding?.entities?.characters?.length
                     || /\b(nhan vat|tam ly|so phan|tinh cach|bi kich)\b/i.test(adaptedNorm)
@@ -119,7 +119,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         // 6. AnalysisAgent — phân tích cấu trúc khi bản ghi có nội dung
         (async () => {
             try {
-                const agent = AgentMap['analysis'];
+                const agent = MocCapabilityMap['analysis'];
                 if (agent?.analyze && topRecordContent.trim()) {
                     const result = await agent.analyze(
                         {
@@ -145,7 +145,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
                 const isCompare = understanding?.intent === 'COMPARISON_ARGUMENT'
                     || /\b(so sanh|giong|khac|doi chieu|versus|vs)\b/i.test(adaptedNorm);
                 if (!isCompare || topRecords.length < 2) return null;
-                const agent = AgentMap['comparison'];
+                const agent = MocCapabilityMap['comparison'];
                 const method = agent?.compare || agent?.analyze;
                 if (typeof method === 'function') {
                     const result = await method.call(agent, safeQuestion, agentContext);
@@ -159,7 +159,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         (async () => {
             try {
                 if (!/\b(han|chu nho|phien am|dich|chuyen ngu|translate)\b|漢/i.test(adaptedNorm)) return null;
-                const agent = AgentMap['translation'];
+                const agent = MocCapabilityMap['translation'];
                 const method = agent?.translate || agent?.analyze;
                 if (typeof method === 'function') {
                     const result = await method.call(agent, safeQuestion);
@@ -173,7 +173,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         (async () => {
             try {
                 if (!/\b(dep|hay|tan thuong|cam nhan|phan tich tho)\b/i.test(adaptedNorm) || !topRecordContent.trim()) return null;
-                const agent = AgentMap['khuc-tan-thuong'];
+                const agent = MocCapabilityMap['khuc-tan-thuong'];
                 if (agent?.analyze) {
                     const result = await agent.analyze(topRecordContent, topRecordTitle);
                     if (result?.commentary) return `[Tán thưởng]: ${cleanPlainText(result.commentary, 220)}`;
@@ -186,7 +186,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         (async () => {
             try {
                 if (!/\b(goi mo|chiem nghiem|sau|y nghia)\b/i.test(adaptedNorm) || !topRecord.content) return null;
-                const agent = AgentMap['goi-mo'];
+                const agent = MocCapabilityMap['goi-mo'];
                 if (agent?.analyze) {
                     const result = await agent.analyze(topRecord.content, topRecord.title);
                     if (result?.commentary) return `[Gợi mở]: ${cleanPlainText(result.commentary, 220)}`;
@@ -199,7 +199,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         (async () => {
             try {
                 if (!/\b(van khi|boi|gieo que|loi khuyen|may man)\b/i.test(adaptedNorm)) return null;
-                const agent = AgentMap['fortune'];
+                const agent = MocCapabilityMap['fortune'];
                 const method = agent?.getFortune || agent?.analyze;
                 if (typeof method === 'function') {
                     const result = await method.call(agent, safeQuestion);
