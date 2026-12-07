@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -23,6 +24,13 @@ MD_LINK_RE = re.compile(r"""!?\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+["'][^"']*["'])
 MD_CODE_PATH_RE = re.compile(r"\x60((?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools)/[^\x60\s]*\.(?:js|mjs|cjs|py|json|yml|yaml|md|css|html|png|svg|ico|webp|jpg|woff2|txt|jsonl|toml))\x60")
 ROOT_CODE_PATH_RE = re.compile(
     r"\x60(?P<path>(?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[^\x60\s]+)\x60"
+)
+ROOT_PREFIXES = {".github", "assets", "css", "data", "docs", "js", "experiments", "tests", "tools", "runtime"}
+ROOT_PATH_LITERAL_RE = re.compile(
+    r"""(?P<quote>["'\x60])(?P<path>(?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)(?:/[A-Za-z0-9_.*?{}@+\-]+)*/?)(?P=quote)"""
+)
+COMMAND_PATH_RE = re.compile(
+    r"""\b(?:python|python3|node)\s+(?P<path>(?:\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[A-Za-z0-9_./*?{}@+\-]+)"""
 )
 SKIP_PREFIXES = (".git/",)
 
@@ -98,7 +106,95 @@ def candidates(path: str) -> list[str]:
             path + "/index.js", path + "/index.mjs"]
 
 
-def references_for(path: str, content: str, known: set[str]) -> tuple[list[dict], list[dict]]:
+def python_module_path(source: str, module: str, level: int, known: set[str]) -> str | None:
+    """Resolve first-party Python imports without treating stdlib/third-party imports as errors."""
+    source_dir = PurePosixPath(source).parent
+    search_dirs = [source_dir]
+    if source.startswith("tests/om0/"):
+        search_dirs.append(PurePosixPath("experiments/om0/model"))
+
+    module_path = PurePosixPath(*module.split(".")) if module else PurePosixPath()
+    for original_base in search_dirs:
+        base = original_base
+        if level:
+            for _ in range(max(0, level - 1)):
+                base = base.parent
+        candidate = (base / module_path).as_posix()
+        for item in (candidate + ".py", (PurePosixPath(candidate) / "__init__.py").as_posix()):
+            if item in known:
+                return item
+    return None
+
+
+def python_references(source: str, content: str, known: set[str]) -> list[tuple[str, str]]:
+    """Collect local Python imports and same-directory file references from literal constants."""
+    try:
+        tree = ast.parse(content, filename=source)
+    except SyntaxError:
+        return []
+
+    refs: list[tuple[str, str]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                target = python_module_path(source, alias.name, 0, known)
+                if target:
+                    refs.append((target, "python-import"))
+        elif isinstance(node, ast.ImportFrom):
+            module = node.module or ""
+            target = python_module_path(source, module, node.level, known)
+            if target:
+                refs.append((target, "python-import"))
+            elif not module:
+                for alias in node.names:
+                    target = python_module_path(source, alias.name, node.level, known)
+                    if target:
+                        refs.append((target, "python-import"))
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            value = node.value
+            # A literal filename is local only when the sibling file exists beside this module.
+            if value and "/" not in value and "\\" not in value and PurePosixPath(value).suffix:
+                sibling = (PurePosixPath(source).parent / value).as_posix()
+                if sibling in known:
+                    refs.append((value, "python-sibling-path"))
+    return refs
+
+
+def normalize_target(source: str, raw: str, relation: str) -> tuple[str | None, bool]:
+    """Return normalized repository path and whether the reference denotes a glob."""
+    value = unquote(raw.strip())
+    if not value or value.startswith(("#", "//")):
+        return None, False
+    parts = urlsplit(value)
+    if parts.scheme or parts.netloc:
+        return None, False
+    value = parts.path
+    if not value or value.startswith(("data:", "mailto:", "javascript:")):
+        return None, False
+
+    is_glob = any(char in value for char in "*?{}")
+    if is_glob:
+        wildcard = min((value.find(char) for char in "*?{}" if char in value), default=-1)
+        value = value[:wildcard].rstrip("/")
+        if not value:
+            return None, True
+    else:
+        # Directory references often carry a trailing slash; normalize to the directory ID.
+        value = value.rstrip("/")
+
+    first_part = value.lstrip("./").split("/", 1)[0]
+    root_relative = (
+        relation in {"markdown-code-path", "json-path-literal", "workflow-path-literal", "command-path"}
+        or (first_part in ROOT_PREFIXES and not value.startswith("../"))
+    )
+    if value.startswith("./") and relation in {"json-path-literal", "workflow-path-literal"}:
+        root_relative = True
+
+    target = resolve_local(source, "/" + value.lstrip("./")) if root_relative else resolve_local(source, value)
+    return target, is_glob
+
+
+def references_for(path: str, content: str, known: set[str], known_dirs: set[str]) -> tuple[list[dict], list[dict]]:
     refs: list[tuple[str, str]] = []
     suffix = Path(path).suffix.lower()
     if suffix in {".js", ".mjs", ".cjs"}:
@@ -115,32 +211,43 @@ def references_for(path: str, content: str, known: set[str]) -> tuple[list[dict]
         if path != "docs/REVIEW_CHECKPOINT.md":
             refs.extend((m.group(1), "markdown-code-path") for m in MD_CODE_PATH_RE.finditer(content))
             refs.extend((m.group("path"), "markdown-code-path") for m in ROOT_CODE_PATH_RE.finditer(content))
+    if suffix == ".py":
+        refs.extend(python_references(path, content, known))
+    if suffix in {".js", ".mjs", ".cjs", ".py", ".json", ".yml", ".yaml", ".toml", ".sh", ".txt"}:
+        literal_relation = "json-path-literal" if suffix == ".json" else (
+            "workflow-path-literal" if suffix in {".yml", ".yaml"} else "static-path-literal"
+        )
+        refs.extend((m.group("path"), literal_relation) for m in ROOT_PATH_LITERAL_RE.finditer(content))
+        refs.extend((m.group("path"), "command-path") for m in COMMAND_PATH_RE.finditer(content))
 
     edges, unresolved = [], []
     seen = set()
     for raw, relation in refs:
-        # Markdown inline-code paths in project documentation are written from repo root.
-        root_path = raw[2:] if raw.startswith("./") else raw
-        target = resolve_local(path, "/" + root_path) if relation == "markdown-code-path" else resolve_local(path, raw)
+        target, _is_glob = normalize_target(path, raw, relation)
         if target is None:
             continue
         match = next((candidate for candidate in candidates(target) if candidate in known), None)
-        key = (raw, relation, match)
+        directory = target if target in known_dirs else None
+        resolved = match or directory
+        key = (raw, resolved)
         if key in seen:
             continue
         seen.add(key)
         if match:
             edges.append({"from": "file:./" + path, "to": "file:./" + match,
                           "relation": relation, "specifier": raw})
+        elif directory:
+            edges.append({"from": "file:./" + path, "to": "dir:./" + directory,
+                          "relation": relation, "specifier": raw})
         else:
             unresolved.append({"source": "./" + path, "specifier": raw,
                                "resolvedPath": "./" + target, "relation": relation})
     return edges, unresolved
 
-
 def build_map() -> dict:
     paths = tracked_paths()
     known = set(paths)
+    known_dirs = {parent.as_posix() for rel in paths for parent in PurePosixPath(rel).parents if str(parent) != "."}
     files, directories, edges, unresolved = [], set(), [], []
     for rel in paths:
         full = ROOT / rel
@@ -168,7 +275,7 @@ def build_map() -> dict:
                 content = raw.decode("utf-8")
             except UnicodeDecodeError:
                 continue
-            found, missing = references_for(rel, content, known)
+            found, missing = references_for(rel, content, known, known_dirs)
             edges.extend(found)
             unresolved.extend(missing)
 
