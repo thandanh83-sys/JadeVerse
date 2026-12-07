@@ -102,9 +102,9 @@ jobs:
             python "${{ env.SCRIPT_PATH }}" --verbose
             # The second manifest pass changes hash values, not the path graph.
             python tools/build_data_map.py --check
-          python -m py_compile tools/build_repository_map.py
-          python tools/build_repository_map.py
-          python tools/build_repository_map.py --check
+            python -m py_compile tools/build_repository_map.py
+            python tools/build_repository_map.py
+            python tools/build_repository_map.py --check
           fi
 
       - name: '7. Verify manifest output (Regression Guard)'
