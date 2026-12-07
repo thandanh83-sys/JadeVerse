@@ -27,7 +27,7 @@ flowchart TD
     MEM <--> M
 ```
 
-The parser runs the input-adaptation and understanding layers before its legacy intent classification. `MasterAI` remains the central application coordinator. `RagEngine.isQuestion()` uses the same parser to distinguish natural-language questions from catalogue-style searches.
+The parser runs the input-adaptation and understanding layers before its legacy intent classification. `MocAI` is the only production application coordinator. `MasterAI` and `AIDispatcher` are compatibility aliases of the same object. `RagEngine` is invoked by Mộc inside the central dispatch path; the UI does not run a separate RAG or Hybrid pass.
 
 ## 2. Seven operational layers
 

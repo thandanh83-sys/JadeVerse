@@ -13,10 +13,12 @@ Website không dùng mô hình Qwen, Wllama, Web Worker suy luận, GGUF, tải 
 - js/runtime/rag-engine.js: truy xuất bản ghi từ DataHub và quản lý tiến trình RAG.
 - js/runtime/moc-core.js: xử lý câu hỏi, chuẩn hóa và chọn bằng chứng, suy luận theo quy tắc, tổng hợp văn bản có căn cứ, kiểm tra citation ID.
 - js/network/data-hub.js: nguồn metadata, hồ sơ chi tiết và quan hệ dữ liệu.
-- js/ai/master.js: điều phối request và giữ fallback sang Agent khi RAG thiếu dữ liệu hoặc gặp lỗi.
+- js/ai/moc-master.js: bộ điều phối production duy nhất, nối input, MemoryEngine, capability, pipeline phân tích và Native RAG.
+- js/ai/master.js: facade tương thích; MasterAI và AIDispatcher là alias cùng object Mộc.
+- js/ai/moc-hybrid.js: adapter tương thích cũ, chỉ forward request sang MocAI.dispatch(), không còn cache hay router ba tầng.
 - js/ai/agents/: 11 Agent chuyên môn hiện có; không phải các mô hình sinh độc lập và không bị Mộc thay thế.
 
-Mộc Core chỉ trình bày trường thực sự có trong bản ghi. Trạng thái quy thuộc tác giả và trạng thái kiểm chứng được giữ lại. Mỗi phần thông tin được dẫn bằng ID của bản ghi đã truy xuất. Nếu không có bằng chứng, Mộc trả trạng thái thiếu dữ liệu để MasterAI có thể dùng đường dispatch hiện có.
+Mộc Core chỉ trình bày trường thực sự có trong bản ghi. Trạng thái quy thuộc tác giả và trạng thái kiểm chứng được giữ lại. Mỗi phần thông tin được dẫn bằng ID của bản ghi đã truy xuất. Nếu không có bằng chứng, Mộc trả trạng thái thiếu dữ liệu; không tự dựng câu trả lời hoặc chuyển sang một bộ điều phối thứ hai.
 
 ## Năng lực và giới hạn
 
@@ -26,7 +28,7 @@ Mục tiêu độ trễ dưới một giây là chỉ tiêu benchmark, không ph
 
 ## Bộ nhớ hội thoại
 
-MasterAI tiếp tục lưu turn và phân giải follow-up bằng MemoryEngine cùng EntityExtractor. Context hội thoại chỉ được dùng làm gợi ý truy xuất; nó không thay thế bằng chứng từ DataHub.
+Mộc lưu turn và phân giải follow-up bằng MemoryEngine cùng EntityExtractor. Context hội thoại chỉ được dùng làm gợi ý truy xuất; nó không thay thế bằng chứng từ DataHub.
 
 ## Bảo mật và hiển thị
 
