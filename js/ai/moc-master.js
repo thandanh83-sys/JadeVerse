@@ -784,6 +784,10 @@ export const MocAI = {
 
         if (canTrackRequest && requestVersions.get(container) !== requestId) return { type: 'superseded' };
 
+        // Preserve the legacy catalogue-search contract. Search results are
+        // rendered by the catalogue controller, not as an AI answer card.
+        if (result?.source === 'agent-guided-search') return { type: 'search' };
+
         if (container) {
             try { OutputAI.render(container, result, text); }
             catch (error) {
