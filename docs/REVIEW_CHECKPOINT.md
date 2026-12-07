@@ -4061,3 +4061,31 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Các test hủy RAG sử dụng deferred promises và AbortController trong Node; chưa đo độ trễ hủy trên thiết bị yếu hoặc mạng chậm thực tế.
 - Batch 6 tăng độ phủ hủy truy xuất/chi tiết RAG; không xác nhận toàn bộ chất lượng nội dung hoặc độ đầy đủ của mọi câu trả lời RAG.
 
+
+
+## Đợt 2 — Batch 7: bảo toàn trạng thái hủy RAG qua bộ điều phối Mộc (2026-12-07)
+
+### Phát hiện
+- Rà soát luồng MocAI.dispatch() → RagEngine.ask() cho thấy RAG đã trả đúng sentinel { answer: '', source: 'moc-rag-cancelled', meta: [] }, nhưng bộ điều phối tiếp tục đưa kết quả rỗng qua normalizeResult().
+- normalizeResult() biến kết quả điều khiển bị hủy thành câu trả lời lỗi chung. Điều này làm sai hợp đồng API của Mộc đối với caller gọi trực tiếp dispatch(), dù UI có thể đã loại kết quả cũ bằng request-version guard.
+- Nhánh AbortError bị ném ra cũng có thể bị chuyển thành fallback lỗi chung thay vì trạng thái hủy.
+
+### Sửa chữa
+- Trong js/ai/moc-master.js, giữ nguyên sentinel hủy nếu AbortSignal đã abort, RAG trả moc-rag-cancelled, hoặc request không còn là request hiện hành.
+- Bắt AbortError ở nhánh RAG và trả sentinel hủy; không lưu lượt hủy vào Memory.
+- Bổ sung hai regression test vào tests/rag-context-forwarding.test.mjs: kết quả RAG đã hủy được giữ nguyên qua Mộc; AbortError được chuyển thành sentinel hủy.
+- Không đổi chữ ký API, ID, schema dữ liệu hoặc logic truy xuất RAG.
+
+### Commit
+- 699fdca590e788e1572ab20370bdc2454c4684f7 — fix: preserve RAG cancellation through Mộc dispatcher.
+- 8f641420be71e9c40480ab04732c4f8fa86adb1f — test: cover Mộc dispatcher RAG cancellation contract.
+
+### Validation ban đầu
+- Trên commit production 699fdca590e788e1572ab20370bdc2454c4684f7:
+  - Native Runtime run 47840213326: success.
+  - Validate Data run 47840213289: success.
+  - Deploy to GitHub Pages run 47840213376: success.
+  - Auto Update Manifests run 47840213208: success, không phát sinh thay đổi manifest.
+  - Browser E2E run 47840213203: đang chạy tại thời điểm ghi checkpoint.
+- Các kết quả trên commit production chưa bao gồm hai regression test được thêm ở commit 8f641420...; cần CI trên commit chứa cả code và test để xác nhận cuối cùng.
+- Đợt 2 chưa nghiệm thu toàn đợt; Đợt 3 chưa bắt đầu.
