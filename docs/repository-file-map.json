@@ -23,7 +23,7 @@
   "summary": {
     "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 718,
+    "referenceEdgeCount": 731,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -256,8 +256,8 @@
       "path": "./README.md",
       "category": "root-or-configuration",
       "format": "md",
-      "bytes": 12452,
-      "sha256": "d83de5fd5c77d0597e88b6bf47bdc8744546fdaf9856b66c8827d9693f2b4613"
+      "bytes": 12546,
+      "sha256": "1b931fcda8feff8ac231fab617f0c859ff3dc850a1f6b6dd7eadfbbd1cc6b1d7"
     },
     {
       "id": "file:./VERSION",
@@ -408,8 +408,8 @@
       "path": "./data/ai/capability-catalog.json",
       "category": "data",
       "format": "json",
-      "bytes": 114579,
-      "sha256": "bcd56a4077ce78134ac515cf51daab2be610375fa927cbe8c38f7eb43cc56c60"
+      "bytes": 116810,
+      "sha256": "b1aa8d80ef4e2ec9b0b8aecebc09d4a7b7e7905a3ab8c0d385f0c5de27664583"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -497,7 +497,7 @@
       "category": "data",
       "format": "json",
       "bytes": 19661,
-      "sha256": "069ce4ef6eb44b89beb7fb6ace114b94188c4823061ee8c92ded0726d0a2e822"
+      "sha256": "b1c082f637a16d0acb1962401069956d15c95888f9a5c82225e0a4dd78d3e908"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -552,8 +552,8 @@
       "path": "./data/manifests/system-map.json",
       "category": "data",
       "format": "json",
-      "bytes": 392231,
-      "sha256": "5bac03aa485237da1c714d527f554559afd1d79a809ef52862ce8a8da59ecef6"
+      "bytes": 392260,
+      "sha256": "7e30775228f67fc6a89ecad8d3031f70c6642ef05ee27e21484d18b0f5b65b32"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -2160,8 +2160,8 @@
       "path": "./docs/ai-routing-architecture.md",
       "category": "documentation",
       "format": "md",
-      "bytes": 4392,
-      "sha256": "9a42824297093ab46567c57f530b48f9af6f52087120a7caf8c9ccda97dabf20"
+      "bytes": 5986,
+      "sha256": "fb7fdaf759152665e40bf595504b116346a5e8beb27a5af4e3a02dbb503e6eaf"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
@@ -2817,8 +2817,8 @@
       "path": "./js/runtime/README.md",
       "category": "application-code",
       "format": "md",
-      "bytes": 2861,
-      "sha256": "ca9955b72a4a38248e7063a9cd8dc0a43c087e3851883566a5dd0ffecad64673"
+      "bytes": 3111,
+      "sha256": "6a5b46f8f7e28dc26cd5a635e9f75f930ac911ac230dac3f7d257ccd3a5eaa2f"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -3850,45 +3850,69 @@
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
-      "to": "file:./js/ai/agents/analysis.js",
+      "to": "file:./js/ai/capabilities/analysis.js",
       "relation": "json-path-literal",
-      "specifier": "js/ai/agents/analysis.js"
+      "specifier": "js/ai/capabilities/analysis.js"
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
-      "to": "file:./js/ai/agents/character.js",
+      "to": "file:./js/ai/capabilities/character.js",
       "relation": "json-path-literal",
-      "specifier": "js/ai/agents/character.js"
+      "specifier": "js/ai/capabilities/character.js"
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
-      "to": "file:./js/ai/agents/comparison.js",
+      "to": "file:./js/ai/capabilities/comparison.js",
       "relation": "json-path-literal",
-      "specifier": "js/ai/agents/comparison.js"
+      "specifier": "js/ai/capabilities/comparison.js"
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
-      "to": "file:./js/ai/agents/history.js",
+      "to": "file:./js/ai/capabilities/fortune.js",
       "relation": "json-path-literal",
-      "specifier": "js/ai/agents/history.js"
+      "specifier": "js/ai/capabilities/fortune.js"
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
-      "to": "file:./js/ai/agents/knowledge.js",
+      "to": "file:./js/ai/capabilities/goi-mo.js",
       "relation": "json-path-literal",
-      "specifier": "js/ai/agents/knowledge.js"
+      "specifier": "js/ai/capabilities/goi-mo.js"
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
-      "to": "file:./js/ai/agents/poetics.js",
+      "to": "file:./js/ai/capabilities/history.js",
       "relation": "json-path-literal",
-      "specifier": "js/ai/agents/poetics.js"
+      "specifier": "js/ai/capabilities/history.js"
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
-      "to": "file:./js/ai/agents/translation.js",
+      "to": "file:./js/ai/capabilities/khuc-tan-thuong.js",
       "relation": "json-path-literal",
-      "specifier": "js/ai/agents/translation.js"
+      "specifier": "js/ai/capabilities/khuc-tan-thuong.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/capabilities/knowledge.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/capabilities/knowledge.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/capabilities/literature.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/capabilities/literature.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/capabilities/poetics.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/capabilities/poetics.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/capabilities/translation.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/capabilities/translation.js"
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
@@ -3898,9 +3922,51 @@
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/input-understanding.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/input-understanding.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
       "to": "file:./js/ai/memory-engine.js",
       "relation": "json-path-literal",
       "specifier": "js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/output-ai.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/output-ai.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "json-path-literal",
+      "specifier": "js/network/data-hub.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/runtime/moc-core.js",
+      "relation": "json-path-literal",
+      "specifier": "js/runtime/moc-core.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "json-path-literal",
+      "specifier": "js/runtime/rag-engine.js"
     },
     {
       "from": "file:./data/manifests/index.json",
@@ -5311,6 +5377,18 @@
       "to": "file:./data/tu-dien/symbols.json",
       "relation": "json-path-literal",
       "specifier": "./data/tu-dien/symbols.json"
+    },
+    {
+      "from": "file:./docs/ai-routing-architecture.md",
+      "to": "file:./js/ai/agents/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/agents/"
+    },
+    {
+      "from": "file:./docs/ai-routing-architecture.md",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/index.js"
     },
     {
       "from": "file:./docs/data-audit-2026-12-04.md",
