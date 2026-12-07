@@ -3234,3 +3234,58 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
 - Các luồng worker/native memory đã được kiểm tra và bổ sung test; vẫn còn rà soát sâu JS/MJS, semantic/provenance dữ liệu và kiểm tra tài sản nhị phân.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 26: sửa an toàn thao tác xóa dữ liệu offline (2026-12-07)
+
+### Phát hiện và sửa chữa
+- Đối chiếu js/offline.js với thunghiem/js/platform/offline-manager.js cho thấy production trước đó bắt lỗi IndexedDB ở một khối try/catch con, chỉ ghi cảnh báo rồi vẫn xóa version marker và trả về thành công.
+- Chuyển thứ tự thao tác: đếm và xóa IndexedDB trước; chỉ khi thành công mới xóa cache dữ liệu offline và version marker.
+- Chỉ xóa các cache người dùng tải về có prefix vandao-core-*; giữ các cache Service Worker vandao-static-*, vandao-html-*, vandao-data-*, vandao-runtime-* để không làm mất app shell và cache vận hành.
+- Nếu IndexedDB lỗi, hàm trả false, không xóa cache và không xóa version marker.
+- Cập nhật regression test: xác nhận thứ tự IndexedDB → cache → version marker; xác nhận lỗi IndexedDB không làm xóa cache hoặc version marker.
+- Files changed: js/offline.js, tests/offline-moc-manifest.test.mjs.
+- Commits:
+  - 95d135b7e2590bf421c9470db24950e4af61d21d
+  - 70001929e928ca1796faef19b0821992fb5f720a
+
+### Validation
+- Native Runtime run 47795698736 trên code/test HEAD ac23392...: success; JavaScript syntax/import, toàn bộ regression tests, Python compile, native path-safety, CLI và capability catalog đều success.
+- Validate Data run 47795698747: success.
+- Deploy to GitHub Pages run 47795698595: success.
+- Pages build/deployment event run 47795696795: in progress tại thời điểm ghi nhận.
+
+### Trạng thái sau Batch 26
+- Đợt 1: đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository.
+- Lỗi báo xóa offline thành công dù IndexedDB lỗi đã được sửa và có regression test.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 27: bổ sung kiểm thử trình duyệt theo API production (2026-12-07)
+
+### Đối chiếu với repo thử nghiệm
+- Đã dùng thunghiem làm nguồn tham khảo cho browser smoke test và luồng kiểm tra offline.
+- Không sao chép nguyên bài test: test thử nghiệm giả định MocAI.getSystemStatus() và cache v1.6.5, trong khi production công bố MocAI.validate() và Service Worker cache v1.5.6.
+- Bài test production được viết theo API thực tế và kiểm tra khởi động dữ liệu, 11 capability, điều hướng danh mục, tìm kiếm giao diện, hỏi đáp, memory follow-up, RAG source-verification, cache Service Worker và tải lại khi offline.
+
+### Files và commits
+- Thêm .github/workflows/browser-e2e.yml và tests/browser-smoke.mjs.
+- Commits:
+  - e0a5eb36b00c7452e76badc7b7d2f5cf6076dda8
+  - 1291894e0a73c2e83ca3302f627a7fd39b76a6cf
+  - 0e1984756d305c63aac0ae4625c8aafd70b120ab
+  - b37a057d189ce6958a21d0be122cad5814c868d7
+  - bbf120637ab56291caff0b28f02389c07768e2e2
+  - 3a0a7f74bb308fd5443be2973e037e9480690f99
+  - ac23392d5f296e11d8fe09a069c8fff2d5ab23e8
+
+### Validation và lỗi test đã xử lý
+- Các lượt Browser E2E trước đó thất bại do bài test chưa bám đúng hợp đồng production: file test chưa có ở commit tạo workflow; readiness probe bất đồng bộ; chờ lưới Văn Hiến trước khi điều hướng; kiểm tra sai điều kiện vào RAG; và kỳ vọng sai source label (production trả moc-native-grounded).
+- Các giả định trên đã được điều chỉnh trong các commit kế tiếp; không dùng các lượt thất bại đó làm bằng chứng ứng dụng đã đạt hoặc không đạt.
+- Browser E2E run 47795698727 trên commit ac23392...: in progress tại thời điểm ghi checkpoint. Chưa công nhận browser smoke đạt cho đến khi job hoàn tất success.
+- Native Runtime, Validate Data và Deploy trên cùng code/test HEAD đều success như ghi ở Batch 26.
+
+### Trạng thái sau Batch 27
+- Đợt 1: đang thực hiện — browser E2E chưa nghiệm thu; chưa đủ bằng chứng hoàn tất toàn bộ repository.
+- Browser test hiện bao phủ một đường đi chính; chưa thay thế kiểm thử chéo nhiều trình duyệt, kích thước màn hình, tình huống dữ liệu lỗi, hủy truy vấn, cập nhật cache và thiết bị thật.
+- Còn lại: hoàn tất rà soát module/data/assets chưa có bằng chứng; xử lý các lỗi thực tế do browser E2E phát hiện nếu có; xác nhận toàn bộ CI trên commit mã cuối cùng; cập nhật checkpoint nghiệm thu.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
+
