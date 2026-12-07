@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { AgentMap, AgentRegistry } from '../js/ai/agents/index.js';
+import { MocCapabilityMap } from '../js/ai/capabilities/index.js';
 import { MasterAI, MocAI } from '../js/ai/moc-master.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 import { DataHub } from '../js/network/data-hub.js';
@@ -226,7 +227,7 @@ test('Legacy Hybrid adapter forwards requests and options to the one Mộc orche
     }
 });
 
-test('MasterAI starts all three perspective agents concurrently and keeps per-agent fallbacks', async () => {
+test('Mộc invokes one composite analysis capability and does not execute its components again', async () => {
     const work = {
         id: 'test-work-concurrency',
         title: 'Tác phẩm kiểm thử',
@@ -237,73 +238,55 @@ test('MasterAI starts all three perspective agents concurrently and keeps per-ag
         cam_xuc: []
     };
 
-    const createDeferred = () => {
-        let resolve;
-        let reject;
-        const promise = new Promise((res, rej) => {
-            resolve = res;
-            reject = rej;
-        });
-        return { promise, resolve, reject };
-    };
-
-    const pending = {
-        analysis: createDeferred(),
-        praise: createDeferred(),
-        goiMo: createDeferred()
-    };
+    let resolveAnalysis;
+    let rejectAnalysis;
+    const pendingAnalysis = new Promise((resolve, reject) => {
+        resolveAnalysis = resolve;
+        rejectAnalysis = reject;
+    });
     const started = [];
     const replacements = [
-        [AgentMap.literature, 'getWorkInfo', async () => ({
+        [MocCapabilityMap.literature, 'getWorkInfo', async () => ({
             ok: true,
             record: work,
             detail: { content: 'Nội dung đầy đủ dùng trong kiểm thử.' }
         })],
-        [AgentMap.analysis, 'analyze', () => {
+        [MocCapabilityMap.analysis, 'analyze', () => {
             started.push('analysis');
-            return pending.analysis.promise;
+            return pendingAnalysis;
         }],
-        [AgentMap['khuc-tan-thuong'], 'analyze', () => {
+        [MocCapabilityMap['khuc-tan-thuong'], 'analyze', () => {
             started.push('praise');
-            return pending.praise.promise;
+            return { commentary: 'Không được gọi ngoài năng lực tổng hợp.' };
         }],
-        [AgentMap['goi-mo'], 'analyze', () => {
+        [MocCapabilityMap['goi-mo'], 'analyze', () => {
             started.push('goiMo');
-            return pending.goiMo.promise;
+            return { commentary: 'Không được gọi ngoài năng lực tổng hợp.' };
         }]
     ];
-    const originals = replacements.map(([agent, method]) => [agent, method, agent[method]]);
+    const originals = replacements.map(([capability, method]) => [capability, method, capability[method]]);
     let resultPromise;
 
     try {
-        for (const [agent, method, implementation] of replacements) {
-            assert.ok(agent, 'All pipeline agents must be registered');
-            agent[method] = implementation;
+        for (const [capability, method, implementation] of replacements) {
+            assert.ok(capability, 'All required Mộc capabilities must be registered');
+            capability[method] = implementation;
         }
 
         resultPromise = MasterAI.dispatch('Phân tích Truyện Kiều');
         await new Promise(resolve => setImmediate(resolve));
 
-        const allStartedBeforeCompletion = ['analysis', 'praise', 'goiMo']
-            .every(name => started.includes(name));
-
-        // Một Agent lỗi không được làm mất kết quả của hai Agent còn lại.
-        pending.analysis.reject(new Error('analysis test failure'));
-        pending.praise.resolve({ commentary: 'Khúc tán thưởng kiểm thử.' });
-        pending.goiMo.resolve({ commentary: 'Gợi mở kiểm thử.' });
+        assert.deepEqual(started, ['analysis'], 'Mộc must invoke only the composite analysis capability');
+        rejectAnalysis(new Error('analysis test failure'));
 
         const result = await resultPromise;
-        assert.equal(allStartedBeforeCompletion, true, 'All three agents should start before any one is resolved');
-        assert.match(result.answer, /Cần thêm thời gian để phân tích cấu trúc bài thơ/);
-        assert.match(result.answer, /Khúc tán thưởng kiểm thử/);
-        assert.match(result.answer, /Gợi mở kiểm thử/);
+        assert.equal(result.source, 'master-pipeline');
+        assert.match(result.answer, /Cần thêm thời gian để phân tích văn bản/);
+        assert.doesNotMatch(result.answer, /Không được gọi ngoài năng lực tổng hợp/);
     } finally {
-        // Tránh để pipeline treo nếu một assertion xảy ra trước lúc giải phóng deferred promises.
-        pending.analysis.resolve({ answer: 'Analysis fallback cleanup.' });
-        pending.praise.resolve({ commentary: 'Praise cleanup.' });
-        pending.goiMo.resolve({ commentary: 'GoiMo cleanup.' });
-        for (const [agent, method, original] of originals) {
-            agent[method] = original;
+        resolveAnalysis({ answer: 'Analysis fallback cleanup.' });
+        for (const [capability, method, original] of originals) {
+            capability[method] = original;
         }
         if (resultPromise) await resultPromise.catch(() => {});
     }
