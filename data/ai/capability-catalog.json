@@ -3,64 +3,83 @@
   "product": "Văn Hiến",
   "assistant": {
     "name": "Mộc",
-    "modelId": "openmind-om0",
-    "role": "single-native-generative-model"
+    "role": "single-production-orchestrator"
   },
   "architecture": {
-    "policy": "one-generative-model",
-    "runtime": "experiments/om0/assistant.mjs",
-    "modelDirectory": "experiments/om0/model/",
-    "inference": "private Python worker over stdin/stdout; no HTTP listener",
-    "memory": "local JSON store scoped by local actor and conversation",
+    "policy": "single-orchestrator-native-capabilities",
+    "runtime": "js/ai/moc-master.js",
+    "capabilityRegistry": "js/ai/capabilities/index.js",
+    "core": "js/runtime/moc-core.js",
+    "retrieval": "js/runtime/rag-engine.js",
+    "dataHub": "js/network/data-hub.js",
+    "inference": "deterministic native JavaScript; no LLM weights, model inference worker, or remote inference API",
+    "memory": "browser conversation context managed by js/ai/memory-engine.js",
     "externalInferenceApis": false,
     "externalModelFallbacks": false,
-    "toolsAndCapabilities": "deterministic local code only; no independent generative agents"
+    "toolsAndCapabilities": "Mộc invokes its registered local capabilities through MocCapabilityRegistry; capabilities do not create independent agents, models, memories, or orchestration layers.",
+    "researchPrototype": {
+      "runtime": "experiments/om0/assistant.mjs",
+      "modelDirectory": "experiments/om0/model/",
+      "status": "experimental-not-production",
+      "note": "OM-0 is an isolated local research prototype and is not the GitHub Pages runtime."
+    },
+    "legacyCompatibility": "Former Agent names, AgentMap and AgentRegistry remain only as source/API compatibility surfaces; they do not represent production actors."
   },
   "currentVanHienCapabilities": [
     {
-      "id": "literary-analysis",
-      "source": "js/ai/agents/analysis.js",
+      "id": "literary-knowledge",
+      "source": "js/ai/capabilities/knowledge.js",
       "kind": "deterministic-domain-capability"
     },
     {
-      "id": "literary-knowledge",
-      "source": "js/ai/agents/knowledge.js",
+      "id": "literature",
+      "source": "js/ai/capabilities/literature.js",
       "kind": "deterministic-domain-capability"
     },
     {
       "id": "poetics",
-      "source": "js/ai/agents/poetics.js",
+      "source": "js/ai/capabilities/poetics.js",
       "kind": "deterministic-domain-capability"
     },
     {
       "id": "history",
-      "source": "js/ai/agents/history.js",
+      "source": "js/ai/capabilities/history.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "literary-analysis",
+      "source": "js/ai/capabilities/analysis.js",
+      "kind": "composite-deterministic-capability"
+    },
+    {
+      "id": "khuc-tan-thuong",
+      "source": "js/ai/capabilities/khuc-tan-thuong.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "goi-mo",
+      "source": "js/ai/capabilities/goi-mo.js",
       "kind": "deterministic-domain-capability"
     },
     {
       "id": "character-analysis",
-      "source": "js/ai/agents/character.js",
+      "source": "js/ai/capabilities/character.js",
       "kind": "deterministic-domain-capability"
     },
     {
       "id": "comparison",
-      "source": "js/ai/agents/comparison.js",
+      "source": "js/ai/capabilities/comparison.js",
       "kind": "deterministic-domain-capability"
     },
     {
       "id": "translation",
-      "source": "js/ai/agents/translation.js",
+      "source": "js/ai/capabilities/translation.js",
       "kind": "deterministic-domain-capability"
     },
     {
-      "id": "contemplation",
-      "source": "js/ai/contemplative-engine.js",
+      "id": "fortune",
+      "source": "js/ai/capabilities/fortune.js",
       "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "memory",
-      "source": "js/ai/memory-engine.js",
-      "kind": "existing-browser-memory"
     }
   ],
   "importedRegistries": {
@@ -1774,7 +1793,7 @@
     "sourceRepository": "https://github.com/thandanh83-sys/OpenMind",
     "sourceBranch": "main",
     "sourceCommit": "35c85d2f2cdd1280a471e1e8b97f92568ee66521",
-    "policy": "Registry and prompt material is reference-only until reviewed. Draft or unimplemented bots are not activated. Mộc is the only generative model."
+    "policy": "Imported registries, prompts, task bots and expert templates are reference-only until separately reviewed and explicitly implemented. Mộc is the sole production orchestrator; the current website uses deterministic native JavaScript capabilities and does not run an LLM or independent generative agents."
   },
   "deferredOrExcluded": [
     {
@@ -1796,6 +1815,48 @@
     {
       "path": "library/agent_systems/unified_runtime/",
       "reason": "Superseded multi-layer orchestration proposal; not activated under the single-model policy."
+    }
+  ],
+  "supportingEngines": [
+    {
+      "id": "contemplative-engine",
+      "source": "js/ai/contemplative-engine.js",
+      "kind": "supporting-engine"
+    },
+    {
+      "id": "conversation-memory",
+      "source": "js/ai/memory-engine.js",
+      "kind": "supporting-engine"
+    },
+    {
+      "id": "input-understanding",
+      "source": "js/ai/input-understanding.js",
+      "kind": "supporting-engine"
+    },
+    {
+      "id": "smart-input-parser",
+      "source": "js/ai/smart-input-parser.js",
+      "kind": "supporting-engine"
+    },
+    {
+      "id": "output-validation",
+      "source": "js/ai/output-ai.js",
+      "kind": "supporting-engine"
+    },
+    {
+      "id": "native-rag",
+      "source": "js/runtime/rag-engine.js",
+      "kind": "retrieval-engine"
+    },
+    {
+      "id": "native-moc-core",
+      "source": "js/runtime/moc-core.js",
+      "kind": "evidence-and-synthesis-engine"
+    },
+    {
+      "id": "data-hub",
+      "source": "js/network/data-hub.js",
+      "kind": "data-access-layer"
     }
   ]
 }
