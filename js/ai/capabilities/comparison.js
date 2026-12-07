@@ -401,7 +401,7 @@ export const ComparisonAgent = {
     }
 };
 
-ComparisonAgent.agentInfo = {
+ComparisonAgent.capabilityInfo = {
     key: 'comparison',
     name: 'So Sánh AI',
     description: 'Chuyên trách so sánh 2 tác giả, 2 tác phẩm.',
