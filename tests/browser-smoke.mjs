@@ -1,16 +1,31 @@
 import assert from 'node:assert/strict';
+import { mkdir, writeFile, rm, copyFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 
 const baseURL = process.env.BASE_URL || 'http://127.0.0.1:4173';
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
-const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+const resultsDir = 'test-results';
+await mkdir(resultsDir, { recursive: true });
+const context = await browser.newContext({ viewport: { width: 1365, height: 900 }, recordVideo: { dir: resultsDir + '/videos', size: { width: 1365, height: 900 } } });
+const page = await context.newPage();
 const pageErrors = [];
+const consoleErrors = [];
+const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, accessibility: null, error: null };
+page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
+let failed = false;
+let videoPath = null;
 page.on('pageerror', error => pageErrors.push(error.message));
 
 try {
     const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
+    report.httpStatus = response?.status() ?? null;
     assert.ok(response?.ok(), `Homepage returned HTTP ${response?.status()}`);
     await page.waitForSelector('#view-home');
+
+    const accessibility = await new AxeBuilder({ page }).analyze();
+    report.accessibility = { violations: accessibility.violations.map(item => ({ id: item.id, impact: item.impact, description: item.description, help: item.help, nodes: item.nodes.length })), passes: accessibility.passes.length, incomplete: accessibility.incomplete.length };
 
     // Wait for the real application bootstrap, not merely the static HTML shell.
     // The encyclopedia is rendered during background bootstrap; the heritage
@@ -314,6 +329,34 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         ragFlow: { source: ragFlow.source, stages: ragFlow.stages },
         cacheVersion: cacheState.version
     }));
+} catch (error) {
+    failed = true;
+    report.status = 'failed';
+    report.error = { name: error?.name || 'Error', message: error?.message || String(error), stack: error?.stack || '' };
+    await mkdir(resultsDir + '/screenshots', { recursive: true });
+    try { await page.screenshot({ path: resultsDir + '/screenshots/failure.png', fullPage: true }); } catch {}
+    try { await context.tracing.stop({ path: resultsDir + '/trace.zip' }); } catch {}
+    try { videoPath = await page.video()?.path(); } catch {}
+    throw error;
 } finally {
+    report.finishedAt = new Date().toISOString();
+    if (!failed) {
+        report.status = 'passed';
+        try { await context.tracing.stop(); } catch {}
+        try { videoPath = await page.video()?.path(); } catch {}
+    }
+    try { await context.close(); } catch {}
+    if (failed && videoPath) {
+        try { await mkdir(resultsDir + '/videos', { recursive: true }); await copyFile(videoPath, resultsDir + '/videos/failure.webm'); } catch {}
+    } else if (!failed) {
+        await rm(resultsDir + '/videos', { recursive: true, force: true });
+    }
     await browser.close();
+    const json = JSON.stringify(report, null, 2);
+    await writeFile(resultsDir + '/report.json', json);
+    const escapeHtml = value => String(value).replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]);
+    const rows = [['Status', report.status], ['HTTP status', report.httpStatus ?? 'not recorded'], ['Page errors', pageErrors.length], ['Console errors', consoleErrors.length], ['Accessibility violations', report.accessibility?.violations?.length ?? 'not run'], ['Started', report.startedAt], ['Finished', report.finishedAt]].map(([label, value]) => '<tr><th>' + escapeHtml(label) + '</th><td>' + escapeHtml(value) + '</td></tr>').join('');
+    const details = report.error ? '<h2>Failure</h2><pre>' + escapeHtml(report.error.stack || report.error.message) + '</pre>' : '';
+    const a11y = report.accessibility ? '<h2>Accessibility findings</h2><pre>' + escapeHtml(JSON.stringify(report.accessibility, null, 2)) + '</pre>' : '';
+    await writeFile(resultsDir + '/report.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Browser E2E report</title><style>body{font:16px system-ui;max-width:960px;margin:40px auto;padding:0 20px;color:#18212b}table{border-collapse:collapse;width:100%}th,td{text-align:left;border:1px solid #d7dde5;padding:10px}th{width:240px;background:#f4f7fa}pre{white-space:pre-wrap;background:#f4f7fa;padding:16px;overflow:auto}.status{font-weight:700;color:' + (failed ? '#a32121' : '#176b43') + '}</style><h1>Browser E2E — Mộc and public UI</h1><p class="status">' + escapeHtml(report.status.toUpperCase()) + '</p><table>' + rows + '</table>' + details + a11y + '<h2>Raw report</h2><pre>' + escapeHtml(json) + '</pre></html>');
 }
