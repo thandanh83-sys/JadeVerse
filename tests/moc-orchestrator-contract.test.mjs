@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MocAI } from '../js/ai/moc-master.js';
-import { MasterAI, AIDispatcher } from '../js/ai/master.js';
+import { MasterAI, AIDispatcher } from '../js/ai/moc-master.js';
 import { MocCapabilityRegistry } from '../js/ai/capabilities/index.js';
 import { InputAI } from '../js/ai/input-ai.js';
 import { AgentRegistry } from '../js/ai/agents/index.js';
@@ -62,11 +62,11 @@ test('Mộc điều phối qua capability registry và xác thực đủ 11 năn
 
 test('Không còn import Hybrid router trong Mộc Master; UI đi qua cùng dispatch', () => {
     const source = read('../js/ai/moc-master.js');
-    const facade = read('../js/ai/master.js');
+    const canonical = read('../js/ai/moc-master.js');
     const ui = read('../js/ask-dao.js');
     assert.doesNotMatch(source, /from ['"].*moc-hybrid\.js['"]/);
     assert.match(source, /await this\.dispatch\(text,\s*\{/);
-    assert.match(facade, /MocAI as MasterAI/);
+    assert.match(canonical, /export const MasterAI = MocAI/);
     assert.match(ui, /MocAI\.processQuery/);
 });
 
