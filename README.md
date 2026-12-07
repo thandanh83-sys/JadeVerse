@@ -67,6 +67,40 @@ Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
 Nếu cấu trúc này bị thay đổi, hệ thống sẽ sụp đổ (trắng trang). Hãy đối chiếu kỹ trước khi thêm/xóa file.
 
 ```text
+van_hien/
+├── .github/workflows/       # CI, kiểm định, cập nhật manifest và deploy
+├── assets/                  # Biểu tượng, font, ảnh và tài nguyên giao diện
+├── css/                     # Design tokens, nền tảng, components, layouts, reader
+├── data/
+│   ├── ai/                  # Capability catalog
+│   ├── manifests/           # Routing, offline revisions, static assets, data map
+│   ├── tac-gia/             # Hồ sơ tác giả
+│   ├── tac-pham/            # Hồ sơ tác phẩm đã xác minh
+│   ├── tac-pham-chua-xac-minh/ # Hồ sơ lưu trữ chờ xác minh
+│   ├── tu-dien/             # Các bộ từ điển
+│   └── *.json               # Danh mục, chỉ mục và dữ liệu dùng chung
+├── docs/                    # Kiến trúc, kiểm toán, checkpoint và repository file map
+├── js/
+│   ├── ai/                  # Mộc, NLP, capabilities, agents, memory, validation
+│   ├── network/             # DataHub, bus, DictionaryDB và facade
+│   ├── runtime/             # Native Mộc Core và RAG cho website
+│   └── *.js                 # Entry points, UI, router, search, offline
+├── runtime/                 # Prototype OM-0 và runtime bản địa Python/Node
+├── tests/                   # Kiểm thử JavaScript, trình duyệt và hợp đồng hệ thống
+├── tools/                   # Build map, manifests, split, audit và validate
+├── index.html               # Entry point của website
+├── manifest.json            # PWA manifest
+├── sw.js                    # Service Worker
+├── requirements.txt         # Dependencies Python cấp repo
+├── VERSION                  # Phiên bản dự án
+├── .gitignore
+├── .nojekyll
+└── README.md
+```
+
+Bản cây trên là tóm tắt các nhóm chức năng. Danh sách đường dẫn đầy đủ, SHA-256, kích thước, phân loại và các tham chiếu tĩnh được sinh tự động tại [docs/REPOSITORY_FILE_MAP.json](docs/REPOSITORY_FILE_MAP.json) bằng [tools/build_repository_map.py](tools/build_repository_map.py). Bản đồ dữ liệu và quan hệ bản ghi vẫn được duy trì riêng tại [data/manifests/system-map.json](data/manifests/system-map.json) bằng [tools/build_data_map.py](tools/build_data_map.py). Hai bản đồ có phạm vi khác nhau và không thay thế lẫn nhau.
+
+text
 vandao/
 ├── .github/workflows/          # Bot tự động (deploy, split, validate)
 ├── assets/                      # Font, Hình nền, Icons
