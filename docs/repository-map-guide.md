@@ -93,7 +93,6 @@ Dấu chân là metadata kiến trúc và hợp đồng sở hữu, **không có
 Quy ước trung tâm:
 - `js/ai/moc-master.js`: một bộ điều phối duy nhất.
 - `js/ai/capabilities/index.js`: registry canonical của năng lực.
-- `js/ai/agents/`: bề mặt tương thích cũ, không phải các actor độc lập.
 - `js/search.js`: thuật toán xếp hạng tìm kiếm duy nhất.
 - `js/network/data-hub.js`: cung cấp metadata, nội dung và quan hệ; không tạo thuật toán xếp hạng thứ hai.
 - `js/router.js`: adapter thực thi điều hướng được tiêm vào Mộc từ bootstrap, không import ngược Mộc.

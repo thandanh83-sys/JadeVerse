@@ -138,21 +138,21 @@ A 100/100 benchmark score means the selected assertions passed. It does not esta
 
 
 
-## 7. Agent semantics, conversational focus and multi-perspective synthesis
+## 7. Mộc semantics, conversational focus and composite capabilities
 
-The Agent layer uses `js/ai/agents/agent-semantics.js` as shared support rather than letting every Agent implement unrelated text-normalization rules. It provides:
+Mộc uses `js/ai/capabilities/semantics.js` as shared support for the canonical capability modules. It provides:
 
-- `adaptAgentQuery()`: preserves the raw query while deriving adapted Vietnamese text, normalized text, current entity, expression traits and an analysis focus.
+- `adaptCapabilityQuery()`: preserves the raw query while deriving adapted Vietnamese text, normalized text, current entity, expression traits and analysis focus.
 - `detectAnalysisFocus()`: recognizes supported focus areas such as title, opening, ending, stanza, psychology, rhetoric, context and theme.
 - Safe record-name/list helpers, plain-text cleaning through the shared `stripHtml()`, entity n-gram extraction through DataHub resolution, and explicit notes for unverified/disputed/collection authorship records.
 
-The focused specialist Agents accept an optional context object while preserving their existing one-argument call forms. Mộc constructs one dispatch context from the parser, InputUnderstanding and the resolved active entity, then passes it into registered Agent methods and factoid handlers. Mộc remains the sole top-level dispatcher.
+The capability registry in `js/ai/capabilities/index.js` is the only specialist registry. Mộc creates one request context at Ask Đạo input, carries understanding and restored conversation references through routing, shares capability execution promises in its request ledger, and records evidence IDs and output state. Public UI modules do not call specialist implementations directly.
 
-For a deep literary query, the Mộc multi-perspective pipeline calls Analysis, Khúc Tán Thưởng and Lời Gợi Mở together, and may add Poetics symbol extraction and Knowledge relationship results. Each contribution is optional and independently guarded. The pipeline sanitizes generated HTML before displaying it and keeps authorship status explicit rather than converting missing verification into a definitive authorship claim.
+For deep literary analysis, Mộc invokes the composite Analysis capability once. Analysis internally composes structural reading, Khúc Tán Thưởng and Lời Gợi Mở. The outer Mộc pipeline must not invoke those component capabilities again. Other capabilities such as Poetics symbol extraction or Knowledge relationship lookup are added only when they contribute distinct information. DataHub supplies records and relationships; Search retrieves and ranks; Router performs navigation through adapters injected at bootstrap.
 
-`AgentContextProvider` is a bounded optional enrichment helper. It filters malformed input records, only invokes HistoryAgent when a historical cue is present, and limits its combined context. It does not replace Mộc or independently answer the user.
+The retired `AgentContextProvider` fan-out was not part of the production request path and repeated multiple specialist calls, including a separate analysis call. Its unique work is now covered by Mộc's request context, canonical capabilities, DataHub and RAG retrieval; the helper is removed rather than retained as a second enrichment pipeline.
 
-`LiteraryEngine.analyzeImageryAndDevices()` reports only patterns found in the supplied text (stanza blocks, opening/closing lines, repeated tokens, imagery terms, contrast pairs and question/exclamation lines). These are deterministic textual observations, not a model's unrestricted interpretation. Meter recognition remains provisional unless the full checks support a stronger conclusion.
+`LiteraryEngine.analyzeImageryAndDevices()` reports deterministic patterns found in the supplied text (stanza blocks, opening/closing lines, repeated tokens, imagery terms, contrast pairs and question/exclamation lines). These are textual observations, not unrestricted model interpretation. Meter recognition remains provisional unless the full checks support a stronger conclusion.
 
 ## 8. Validation scope
 
