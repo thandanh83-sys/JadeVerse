@@ -310,6 +310,13 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
             });
             throw new Error(`Offline reload did not restore the visible app shell (HTTP ${offlineResponse?.status() ?? 'unknown'}): ${JSON.stringify(diagnostics)}; ${error.message}`);
         }
+        await page.waitForFunction(async () => {
+            const { APP_DATA, STATE } = await import('/js/config.js');
+            return APP_DATA.WORKS_DATA.length > 0
+                && APP_DATA.AUTHOR_DATA.length > 0
+                && STATE.GLOBAL_RECORDS.length > 0;
+        }, null, { timeout: 20000 });
+
         const offlineRuntime = await page.evaluate(async () => {
             const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
                 import('/js/ai.js'),
