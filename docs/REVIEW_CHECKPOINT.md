@@ -7,7 +7,7 @@ Repository: https://github.com/thandanh83-sys/van_hien
 ## Current execution state
 
 - **Đợt 1:** Chưa nghiệm thu; các tồn đọng được giữ nguyên theo phạm vi đã xác lập.
-- **Đợt 2:** Đang thực hiện — Batch 1–5 đã hoàn thành theo các checkpoint được ghi bên dưới; Batch 6 đang xử lý lỗi kiểm thử offline trên Chromium. Chưa nghiệm thu Đợt 2.
+- **Đợt 2:** Đang thực hiện — Batch 1–6 đã hoàn thành các nhóm công việc/kiểm thử đã ghi nhận; chưa nghiệm thu toàn đợt. Browser E2E hiện có bằng chứng offline bootstrap thành công trên code checkpoint `8bda5c6304ffc88eb8d48f8b7b6a605be45375fd`.
 - **Điều kiện thứ tự:** Đợt 1 vẫn chưa được nghiệm thu. Vì vậy, dù đã tiến hành các công việc Đợt 2 theo chỉ đạo mới nhất, cổng chuyển đợt theo quy trình cố định chưa được xác nhận thông qua nghiệm thu Đợt 1; không được đánh dấu Đợt 2 hoặc Đợt 3 là đã nghiệm thu.
 - **Đợt 3:** Chưa bắt đầu; không chuyển sang nghiệm thu trước khi Đợt 2 đáp ứng tiêu chí kết thúc.
 - Mọi trạng thái “Đợt 2 chưa bắt đầu” trong các batch lịch sử bên dưới phản ánh thời điểm ghi nhận cũ, không phải trạng thái hiện tại.
@@ -3733,32 +3733,43 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đợt 2 tiếp tục; Batch 5 hoàn thành, chưa nghiệm thu toàn đợt. Đợt 3 chưa bắt đầu.
 
 
-## Đợt 2 — Batch 6: điều tra lỗi khôi phục dữ liệu khi offline (2026-12-07)
+## Đợt 2 — Batch 6: xác minh và khắc phục khôi phục dữ liệu offline (2026-12-07)
 
-### Mốc kiểm tra
-- Repository đích: `thandanh83-sys/van_hien`, nhánh `main`.
-- Repository tham khảo: `thandanh83-sys/thunghiem`, nhánh `main`.
-- Code checkpoint được kiểm tra: `abd667e14f0bb23f13be706942f32a007edfb696`.
-- Đối chiếu luồng offline của repo thử nghiệm với production. Repo thử nghiệm dùng `js/platform/offline-manager.js`; production hiện dùng `js/offline.js` và Service Worker trong `sw.js`. Không sao chép implementation khác kiến trúc.
+### Phát hiện ban đầu
+- Code checkpoint `abd667e14f0bb23f13be706942f32a007edfb696` có Browser E2E thất bại tại assertion offline bootstrap: `works=0`, `authors=0`, `indexedRecords=0`.
+- Failure evidence artifact: `16055877886`; trace xác nhận lỗi xảy ra trong lần offline reload, không có page error hoặc console error được ghi nhận.
+- Repo tham khảo `thandanh83-sys/thunghiem` dùng kiến trúc offline manager khác production. Chỉ tham khảo vòng đời tải/hủy/xóa và tiêu chí kiểm thử; không sao chép implementation.
 
-### Bằng chứng CI tại code checkpoint
-- Native Runtime run `47813348053`: **success**.
-- Validate Data run `47813348198`: **success**.
-- Deploy to GitHub Pages run `47813348222`: **success**.
-- Browser E2E run `47813348086`: **failure**.
-- Failure job `146609127523`, bước `Run browser smoke and Mộc integration tests`.
-- Assertion thất bại tại `tests/browser-smoke.mjs:341`: offline bootstrap trả về `works=0`, `authors=0`, `indexedRecords=0`.
-- HTML report artifact: `16056107646`.
-- Failure evidence artifact: `16055877886`.
+### Sửa chữa và kiểm thử
+- `js/main.js`: chuyển phần khởi chạy sang `initializeApplication`; nếu `DOMContentLoaded` chưa xảy ra thì đăng ký listener một lần, nếu đã xảy ra thì gọi bootstrap ngay. Mục tiêu là tránh bỏ lỡ khởi tạo trong lần reload từ cache/Service Worker.
+- `tests/navigation-ui.test.mjs`: cập nhật regression contract để kiểm tra cả listener và nhánh khởi chạy ngay.
+- `tests/browser-smoke.mjs`: sau offline reload, chờ vùng nội dung bách khoa thực sự được render trước khi kiểm tra trạng thái dữ liệu; tránh chỉ dựa vào việc import module trong một execution context có thể đang bị thay thế.
+- Commits trực tiếp trên `main`:
+  - `99a51ac5a46738b4c4e782c577580f2e4aa08089` — sửa bootstrap.
+  - `244882fb5bd618899f48f25217b6ad3998ed21ec` — regression test bootstrap.
+  - `8bda5c6304ffc88eb8d48f8b7b6a605be45375fd` — chờ DOM bootstrap trong offline E2E.
 
-### Phân tích hiện tại
-- Batch 1–5 đã kiểm chứng các luồng Q&A/RAG, Memory nhiều lượt, Thi Pháp, Bài thơ hôm nay, dialog Cài đặt, hủy tải offline và hiển thị tiến trình RAG.
-- Batch 6 đang tập trung vào khả năng khôi phục dữ liệu lõi sau offline reload. Kết quả CI hiện tại cho thấy phần vỏ ứng dụng và một số workflow CI khác không đủ để kết luận dữ liệu tri thức đã được khôi phục.
-- Cần xác minh cache key và nội dung của `vandao-data-v1.5.8`, trạng thái điều khiển Service Worker sau reload, cùng các request `data-tac-pham.json` và `data-tac-gia.json`; chỉ sửa khi có bằng chứng xác định nguyên nhân.
-- Không hạ assertion về dữ liệu thành công xuống chỉ kiểm tra Mộc facade hoặc app shell. Offline acceptance phải xác nhận dữ liệu thật và câu trả lời có nguồn.
+### Validation cuối trên code checkpoint `8bda5c6304ffc88eb8d48f8b7b6a605be45375fd`
+- Browser E2E run `47816370053`: **success**.
+  - HTTP 200; page errors 0; console errors 0.
+  - Accessibility violations 0; axe passes 34, incomplete 2.
+  - Mộc: 11 capabilities, 11 agents; 94 works, 82 authors, 218 indexed records.
+  - Catalogue: 5 cards on first page.
+  - Memory: 2 turns; contextual follow-up answered.
+  - RAG: source `moc-native-grounded`; stages `retrieval`, `reasoning`, `validation`.
+  - Offline reload and local knowledge bootstrap passed; offline factoid answer and source assertions passed.
+  - HTML report artifact `16058207612`.
+- Native Runtime run `47816370004`: **success**; all 189 JavaScript regression tests passed; syntax/import checks, Python compile, native path-safety, CLI and capability catalog passed.
+- Validate Data run `47816370003`: **success**.
+- Deploy to GitHub Pages run `47816370067`: **success**.
 
-### Trạng thái
-- Batch 6: **đang điều tra, chưa hoàn thành**.
-- Chưa có commit sửa lỗi offline được xác nhận.
-- Không nghiệm thu Đợt 2 và không bắt đầu Đợt 3.
-- Đợt 1 vẫn chưa được nghiệm thu riêng; các công việc Đợt 2 không thay thế cổng nghiệm thu Đợt 1.
+### Kết luận Batch 6
+- Lỗi offline bootstrap được khắc phục và kiểm chứng lại bằng Browser E2E trên checkpoint nêu trên.
+- Batch 6: **hoàn thành theo phạm vi lỗi offline và regression được xác định**.
+- Đây không phải bằng chứng cho mọi thiết bị, mọi trình duyệt hoặc mọi điều kiện mạng; chưa thay thế kiểm thử đa trình duyệt/thiết bị vật lý và tải offline toàn bộ kho dữ liệu.
+
+### Trạng thái Đợt 2
+- Batch 1–6: các nhóm công việc đã ghi nhận hoàn thành.
+- Đợt 2: **chưa nghiệm thu toàn đợt**; còn phải đối chiếu các hợp đồng API và ma trận tích hợp tổng thể với phạm vi nghiệm thu đã chốt.
+- Đợt 1: vẫn chưa được nghiệm thu riêng. Theo quy trình thứ tự cố định, không công nhận chuyển cổng nghiệm thu khi Đợt 1 chưa đạt điều kiện kết thúc.
+- Đợt 3: chưa bắt đầu.
