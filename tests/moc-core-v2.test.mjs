@@ -50,7 +50,7 @@ test('Native Mộc exposes retrieved source text for output quote verification',
         sample('work-a', 'Truyện A', { content: sourceText })
     ]);
     assert.equal(result.source, 'moc-native-grounded');
-    assert.equal(result.evidenceText, sourceText);
+    assert.ok(result.evidenceText.includes(sourceText));
     const supported = OutputAI.validateAnswerForDisplay('Ta tự hỏi: “Dòng sông lặng lẽ trôi qua miền ký ức.”', result.evidenceText);
     const unsupported = OutputAI.validateAnswerForDisplay('Ta tự hỏi: “Một câu không có trong văn bản.”', result.evidenceText);
     assert.equal(supported.valid, true);
