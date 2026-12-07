@@ -2714,4 +2714,7 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - `.github/workflows/validate-runtime.yml`
 
 ### Validation
-- Chưa có kết quả CI cho commit chứa các thay đổi này; cần kiểm tra Python unittest, py_compile và Native Runtime.
+- Native Runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745763473. Các bước kiểm tra cú pháp JavaScript, import, toàn bộ regression tests JavaScript, `compileall`, Python unittest path-safety, CLI và capability catalog đều thành công.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745763453.
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745763441; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47745761818.
+- Python unittest path-safety đã chạy trong workflow và toàn bộ bước đều thành công; không có thay đổi corpus, checkpoint, prompt source hoặc manifest dữ liệu.
