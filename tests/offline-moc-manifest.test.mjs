@@ -37,3 +37,18 @@ test('Service Worker fallback contains the complete Mộc startup dependency set
         );
     }
 });
+
+test('GitHub Pages deploys again after the automatic manifest workflow updates main', () => {
+    const deployWorkflow = readRepoFile('../.github/workflows/deploy.yml');
+
+    assert.match(
+        deployWorkflow,
+        /workflow_run:\s+workflows:\s+\[\"Auto Update Manifests\"\]\s+types:\s+\[completed\]\s+branches:\s+\[main\]/,
+        'deploy workflow must listen for completed Auto Update Manifests runs'
+    );
+    assert.match(
+        deployWorkflow,
+        /if:\s*github\.event_name\s*!=\s*'workflow_run'\s*\|\|\s*github\.event\.workflow_run\.conclusion\s*==\s*'success'/,
+        'workflow_run deployment must be gated on successful manifest generation'
+    );
+});
