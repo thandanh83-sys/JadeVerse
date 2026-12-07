@@ -86,7 +86,10 @@ function requireText(value, name, max) {
 }
 
 function tokenize(value) {
-  return String(value).normalize("NFKC").toLocaleLowerCase("vi")
+  return String(value).normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
+    .replace(/[đĐ]/g, "d")
+    .toLocaleLowerCase("vi")
     .match(/[\p{L}\p{N}]{2,}/gu) || [];
 }
 
