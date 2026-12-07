@@ -56,6 +56,11 @@ test('JSON memory search isolates scope and actor identities', async () => {
         });
         assert.equal(results.length, 1);
         assert.match(results[0].text, /người đọc A/);
+        const unaccented = await memory.search({
+            scopeId: 'scope-a', actorId: 'reader-a', query: 'truyen kieu', limit: 10
+        });
+        assert.equal(unaccented.length, 1);
+        assert.match(unaccented[0].text, /Truyện Kiều/);
     });
 });
 
