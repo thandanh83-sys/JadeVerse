@@ -13,14 +13,10 @@ try {
     await page.waitForSelector('#view-home');
 
     // Wait for the real application bootstrap, not merely the static HTML shell.
-    await page.waitForFunction(async () => {
-        const { APP_DATA, STATE } = await import('/js/config.js');
-        return Array.isArray(APP_DATA.WORKS_DATA)
-            && APP_DATA.WORKS_DATA.length > 0
-            && Array.isArray(APP_DATA.AUTHOR_DATA)
-            && APP_DATA.AUTHOR_DATA.length > 0
-            && Array.isArray(STATE.GLOBAL_RECORDS)
-            && STATE.GLOBAL_RECORDS.length > 0;
+    await page.waitForFunction(() => {
+        const heritage = document.querySelector('#heritage-grid');
+        const encyclopedia = document.querySelector('#encyclopedia-container');
+        return Boolean(heritage?.children.length > 0 && encyclopedia?.children.length > 0);
     }, null, { timeout: 30000 });
 
     const runtime = await page.evaluate(async () => {
