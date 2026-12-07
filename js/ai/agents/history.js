@@ -248,7 +248,9 @@ export const HistoryAgent = {
         }
 
         const authorName = isAuthor ? safeAuthorName(record) : '';
-        const linkedWorks = isAuthor ? DataHub.getWorksByAuthor(record.id) : [];
+        const linkedWorks = isAuthor
+            ? DataHub.getWorksByAuthor(record.id).filter(work => work.authorshipStatus !== 'disputed' && work.authorshipStatus !== 'unverified')
+            : [];
         const eras = new Set();
 
         if (record.era) eras.add(String(record.era).trim());
@@ -262,7 +264,7 @@ export const HistoryAgent = {
         const normalizedEras = Array.from(eras).map(normalizeRouteText).filter(Boolean);
         const contemporaryWorks = normalizedEras.length
             ? (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).filter(work => {
-                if (!work?.era || work.id === record.id || work.authorshipStatus === 'unverified') return false;
+                if (!work?.era || work.id === record.id || work.authorshipStatus === 'unverified' || work.authorshipStatus === 'disputed') return false;
                 if (isAuthor && normalizeRouteText(work.author || '') === normalizeRouteText(authorName)) return false;
                 const workEra = normalizeRouteText(work.era);
                 return normalizedEras.some(value => workEra === value || workEra.includes(value) || value.includes(workEra));
