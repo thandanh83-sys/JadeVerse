@@ -98,7 +98,10 @@ def references_for(path: str, content: str, known: set[str]) -> tuple[list[dict]
     refs: list[tuple[str, str]] = []
     suffix = Path(path).suffix.lower()
     if suffix in {".js", ".mjs", ".cjs"}:
-        refs.extend((m.group(1), "module-import") for m in IMPORT_RE.finditer(content))
+        # Ignore examples in documentation comments; only executable import syntax is mapped.
+        source = re.sub(r"/\\*[\\s\\S]*?\\*/", "", content)
+        source = re.sub(r"^\\s*//.*$", "", source, flags=re.M)
+        refs.extend((m.group(1), "module-import") for m in IMPORT_RE.finditer(source))
     if suffix in {".html", ".htm", ".webmanifest"}:
         refs.extend((m.group(1), "html-resource") for m in HTML_ATTR_RE.finditer(content))
     if suffix == ".css":
