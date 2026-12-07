@@ -245,7 +245,7 @@ export const PoeticsAgent = {
     }
 };
 
-PoeticsAgent.agentInfo = {
+PoeticsAgent.capabilityInfo = {
     key: 'poetics',
     name: 'Thi Pháp AI',
     description: 'Chuyên trách Từ điển, Biểu tượng, Điển tích, Thuật ngữ.',
