@@ -3851,3 +3851,16 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đã chuyển các luồng parser, diagnostic, context enrichment và audit nội bộ sang Capability Registry/Map làm nguồn chuẩn.
 - Phần migration code của Batch 8 đã được commit; nghiệm thu kỹ thuật vẫn chờ CI, Browser E2E và xác minh manifest trên đúng commit.
 - Đợt 2 chưa nghiệm thu toàn đợt; Đợt 1 vẫn chưa nghiệm thu riêng; Đợt 3 chưa bắt đầu.
+
+
+### Bằng chứng CI bổ sung cho Batch 8
+- Native Runtime run `47823197558` trên code checkpoint `62c8253de6955896a9d69597fdd475210b06c4ef`: **success**; log xác nhận **192/192 JavaScript tests passed, 0 failed**.
+- Browser E2E run `47823197682` trên cùng code checkpoint: **success**; runtime Mộc hợp lệ với 11 capabilities, 94 works, 82 authors, 218 indexed records; memory follow-up 2 lượt; RAG có retrieval/reasoning/validation; cache Service Worker `v1.5.8`.
+- Validate Data run `47823197569`: **success**.
+- Auto Update Manifests run `47823498131` sau khi bổ sung kiểm định bucket: **success**; log xác nhận `js_capabilities` có 13 file và manifest validator yêu cầu bucket này, không chỉ giữ như key tùy chọn.
+- Validate Data run `47823498217`: **success**.
+- Deploy run `47823197581` và `47823498165` bị **cancelled** trong lúc các commit liên tiếp cập nhật; chưa có bằng chứng deploy success cho code checkpoint này. Cần một lượt deploy cuối trên commit ổn định.
+
+### Kết luận cập nhật
+- Luồng nội bộ parser, InputAI, context enrichment và audit đã chuyển sang Capability-native; manifest generator và CI validator cũng nhận diện bucket `js_capabilities` như nhóm bắt buộc.
+- **Migration code + regression + Browser E2E + manifest validation đã qua trên checkpoint đã nêu.** Deploy production cuối và rà soát toàn bộ consumer legacy/public vẫn là điều kiện chưa khép lại.
