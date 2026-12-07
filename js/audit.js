@@ -80,17 +80,27 @@ export async function auditStaticFiles() {
         if (!res.ok) throw new Error(`Không tải được static-assets.json (HTTP ${res.status})`);
 
         const manifest = await res.json();
-        const allUrls = [
-            ...(manifest.root || []),
-            ...(manifest.css || []),
-            ...(manifest.js_core || []),
-            ...(manifest.js_ai || []),
-            ...(manifest.js_agents || []),
-            ...(manifest.js_network || []),
-            ...(manifest.json_data || []),
-            ...(manifest.json_manifests || []),
-            ...(manifest.assets || [])
+        if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+            throw new Error('static-assets.json phải là một object JSON.');
+        }
+        const buckets = [
+            'root', 'css', 'js_core', 'js_ai', 'js_agents',
+            'js_network', 'json_data', 'json_manifests', 'assets'
         ];
+        const allUrls = [];
+        for (const bucket of buckets) {
+            const entries = manifest[bucket] ?? [];
+            if (!Array.isArray(entries)) {
+                throw new Error('Nhóm ' + bucket + ' trong static-assets.json phải là một mảng.');
+            }
+            for (const relPath of entries) {
+                if (typeof relPath !== 'string' || !relPath.trim()) {
+                    missingFiles.push({ file: 'static-assets.json#' + bucket, status: 'Đường dẫn tĩnh không phải chuỗi hợp lệ.' });
+                    continue;
+                }
+                allUrls.push(relPath.trim());
+            }
+        }
 
         const uniqueUrls = [...new Set(allUrls)];
         totalFiles = uniqueUrls.length;
@@ -112,8 +122,12 @@ export async function auditStaticFiles() {
             logSuccessShort(`Toàn bộ ${totalFiles} file tĩnh đều tồn tại.`);
         }
     } catch (err) {
+        missingFiles.push({
+            file: 'data/manifests/static-assets.json',
+            status: err?.message || String(err)
+        });
         logError(`Lỗi tải Manifest: ${err.message}`);
-        logAdvice('Hãy chắc chắn file data/manifests/static-assets.json đã tồn tại và đúng cú pháp JSON.');
+        logAdvice('Hãy chắc chắn file data/manifests/static-assets.json đã tồn tại và đúng cấu trúc.');
     }
     console.groupEnd();
     return { missingFiles, validFiles, totalFiles };
