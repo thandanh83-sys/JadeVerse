@@ -56,7 +56,7 @@ test('genre records needing source review retain their caveat in the AI answer d
     assert.ok(flagged.every(item => typeof item.verificationNote === 'string' && item.verificationNote.trim()),
         'every unreviewed genre definition must carry a verification note');
 
-    const knowledge = readRepoFile('../js/ai/agents/knowledge.js');
+    const knowledge = readRepoFile('../js/ai/capabilities/knowledge.js');
     const output = readRepoFile('../js/ai/output-ai.js');
     assert.match(knowledge, /detail = typeof genre\.verificationNote === 'string'/,
         'KnowledgeAgent must forward the genre verification note');
