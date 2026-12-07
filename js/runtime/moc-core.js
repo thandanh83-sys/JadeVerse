@@ -147,8 +147,12 @@ export const EvidenceEngine = {
             const compoundOverlap = compounds.filter(compound =>
                 paddedSearchable.includes(' ' + compound + ' ')
             ).length * 15;
-            const exactTitle = Boolean(understanding?.normalized && title.includes(understanding.normalized));
-            const exactAuthor = Boolean(author && understanding?.normalized && understanding.normalized.includes(author));
+            const paddedTitle = ' ' + title + ' ';
+            const paddedQuery = ' ' + (understanding?.normalized || '') + ' ';
+            const exactTitle = Boolean(understanding?.normalized
+                && paddedTitle.includes(paddedQuery));
+            const exactAuthor = Boolean(author && understanding?.normalized
+                && paddedQuery.includes(' ' + author + ' '));
             let relevance = tokenOverlap + compoundOverlap;
             if (exactTitle) relevance += 120;
             if (exactAuthor) relevance += 60;
