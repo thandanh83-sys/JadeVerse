@@ -62,7 +62,7 @@ function summarizeEraLandscape(works) {
     return parts.length ? ` Trong bức tranh chung ấy, ${parts.join(', ')}.` : '';
 }
 
-export const HistoryAgent = {
+export const HistoryCapability = {
     async analyze(query, context = {}) {
         const adapted = adaptCapabilityQuery(query, context);
         const norm = adapted.normText;
@@ -290,7 +290,7 @@ export const HistoryAgent = {
     }
 };
 
-HistoryAgent.capabilityInfo = {
+HistoryCapability.capabilityInfo = {
     key: 'history',
     name: 'Lịch Sử AI',
     description: 'Chuyên trách Bối cảnh lịch sử, Thời đại văn học.',
