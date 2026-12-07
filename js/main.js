@@ -596,7 +596,7 @@ async function randomPoem() {
                         ${sparkleSvg(12, 'var(--accent-text)')} Lời bình
                     </div>
                     <div class="fortune-reflection-badge">
-                        Khí vận: ${fortuneInfo.name || 'Bình hòa'}
+                        Khí vận: ${escapeHTML(fortuneInfo.name || 'Bình hòa')}
                     </div>
                 </div>
                 <p class="fortune-reflection-text">${sanitizeHTML(aiResult.fortuneReflection || '')}</p>
