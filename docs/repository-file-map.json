@@ -23,7 +23,7 @@
   "summary": {
     "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 732,
+    "referenceEdgeCount": 733,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -2921,8 +2921,8 @@
       "path": "./tests/data-hub-rag-search.test.mjs",
       "category": "tests",
       "format": "mjs",
-      "bytes": 5006,
-      "sha256": "2e476afd1087b6b67c31a8b31080aa0e11a87d673078cbb9c64e00c63c468500"
+      "bytes": 6463,
+      "sha256": "1a4577dc2b6279fc50b58252e8e381d77636da2e1cb8529a1fd46028c859ed69"
     },
     {
       "id": "file:./tests/fate-work-title-ui.test.mjs",
@@ -2977,8 +2977,8 @@
       "path": "./tests/master-agent-dispatch.test.mjs",
       "category": "tests",
       "format": "mjs",
-      "bytes": 15127,
-      "sha256": "90fcc113d0b8787d2c368b24731f814b2a69a32250915c55e34fd29992d5f690"
+      "bytes": 15419,
+      "sha256": "b74f898f1a3f1c91e71424bd267dd46975b03b82bb9709e09bbd451f8081c2b7"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
@@ -3025,8 +3025,8 @@
       "path": "./tests/moc-orchestrator-contract.test.mjs",
       "category": "tests",
       "format": "mjs",
-      "bytes": 6963,
-      "sha256": "34de3498e4706699294245e586f140760d760cd579d4db1f9d141391b9afc627"
+      "bytes": 9878,
+      "sha256": "65eebb55d55fa29e2f91901608a1c418eb83701ebf24146cdb3e2447febb5cba"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -7219,6 +7219,12 @@
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
       "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/data-hub-rag-search.test.mjs",
+      "to": "file:./js/search.js",
+      "relation": "module-import",
+      "specifier": "../js/search.js"
     },
     {
       "from": "file:./tests/history-attribution-status.test.mjs",
