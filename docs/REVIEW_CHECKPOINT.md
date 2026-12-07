@@ -2935,3 +2935,29 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 
 ### Commit
 - 3f4d64709c50b4e6f270941d62c6d4f5cf336ff0 — test(moc): use identifiable titles in evidence fixtures.
+
+
+## Đợt 1 — Kết luận rà soát mã nguồn (2026-12-07)
+
+### Phạm vi đã rà soát
+- Điều phối Mộc và hợp đồng API với MasterAI/AIDispatcher, ask-dao.js và các luồng UI.
+- RAG, DataHub, metadata có cấu trúc, hội thoại nhiều lượt và bộ nhớ cục bộ.
+- Tìm kiếm, hủy truy vấn lỗi thời, điều hướng sâu, phân trang và cập nhật giao diện.
+- Kiểm chứng bằng chứng/trích dẫn, OutputAI, InsightValidator và HTML sanitizer.
+- Native assistant, memory serialization, worker protocol, timeout, abort và xử lý lỗi bộ nhớ.
+- Offline cache, Service Worker, manifest tài nguyên, phiên bản phát hành và các workflow xác thực/triển khai.
+
+### Kết quả chốt
+- Trạng thái mã nguồn được kiểm tra: commit 3f4d64709c50b4e6f270941d62c6d4f5cf336ff0.
+- JavaScript regression tests: 162/162 passed, 0 failed.
+- JavaScript syntax và relative import checks: success.
+- Python compileall, native path-safety/teacher-data tests, CLI và capability catalog: success.
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47770476813.
+- Deploy to GitHub Pages: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47770476887.
+- Native Runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47770476768.
+- Checkpoint tổng hợp đã được cập nhật trên main. Commit checkpoint: 96e1c7d78dde8c32f7d0207b9dc656592a094e59.
+
+### Giới hạn và ranh giới nghiệm thu
+- Không có lỗi CI hoặc lỗi mã nguồn đã xác định còn mở trong phạm vi rà soát Đợt 1.
+- Không coi workflow Deploy là kiểm thử tương tác trình duyệt; xác minh trực tiếp trên thiết bị desktop/mobile, offline thực tế và hành vi sau cập nhật cache thuộc Đợt 2.
+- Đợt 1 kết thúc ở mức rà soát mã nguồn và kiểm thử tự động. Đợt 2 chưa được khởi động trong checkpoint này.
