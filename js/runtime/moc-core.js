@@ -48,8 +48,10 @@ function normalizeRecord(record) {
         tags: list(data.tags || data.cam_xuc || data.themes),
         era: field(data, ['era', 'period', 'thoi_ky', 'thoi_dai'], 160),
         nationality: field(data, ['nationality', 'quoc_tich'], 120),
-        authorshipStatus: clean(data.authorshipStatus, 80),
-        verificationStatus: clean(data.verificationStatus, 80),
+        authorshipStatus: clean(data.authorshipStatus || record.authorshipStatus, 80),
+        traditionalAttribution: field(data, ['traditionalAttribution'], 500) || field(record, ['traditionalAttribution'], 500),
+        attributionNote: field(data, ['attributionNote'], 700) || field(record, ['attributionNote'], 700),
+        verificationStatus: clean(data.verificationStatus || record.verificationStatus, 80),
         verificationNote: field(data, ['verificationNote'], 300),
         data
     };
@@ -154,17 +156,22 @@ export const ReasoningEngine = {
         if (!Array.isArray(evidence) || evidence.length === 0) {
             return { supported: false, reason: 'no-local-evidence', evidence: [] };
         }
-        const authors = unique(evidence.map(record => record.author));
+        const confirmedAuthorRecords = evidence.filter(record =>
+            record.author && !['unverified', 'disputed'].includes(record.authorshipStatus)
+        );
+        const authors = unique(confirmedAuthorRecords.map(record => record.author));
+        const allAuthorsConfirmed = confirmedAuthorRecords.length === evidence.length;
         const eras = unique(evidence.map(record => record.era));
         const nationalities = unique(evidence.map(record => record.nationality));
         const commonGenres = evidence.length > 1
             ? evidence[0].genres.filter(genre => evidence.every(record => record.genres.includes(genre)))
             : [];
+        const sameConfirmedAuthor = evidence.length > 1 && allAuthorsConfirmed && authors.length === 1;
         const relations = {
-            sameAuthor: evidence.length > 1 && authors.length === 1,
+            sameAuthor: sameConfirmedAuthor,
             sameEra: evidence.length > 1 && eras.length === 1,
             sameGenre: evidence.length > 1 && commonGenres.length > 0,
-            sharedAuthor: evidence.length > 1 && authors.length === 1 ? authors[0] : null,
+            sharedAuthor: sameConfirmedAuthor ? authors[0] : null,
             sharedEra: evidence.length > 1 && eras.length === 1 ? eras[0] : null,
             sharedGenres: commonGenres,
             authors, eras, nationalities,
@@ -188,7 +195,12 @@ function shorten(value, limit) {
 function describe(record) {
     const parts = [];
     if (record.type === 'tinh-hoa') {
-        if (record.author) {
+        if (record.authorshipStatus === 'disputed') {
+            parts.push('Tác quyền của bản ghi còn tranh luận.');
+            if (record.author) parts.push('Tên tác giả được ghi trong hồ sơ: ' + record.author + '.');
+            if (record.traditionalAttribution) parts.push('Thông tin quy thuộc truyền thống: ' + record.traditionalAttribution);
+            if (record.attributionNote) parts.push(record.attributionNote);
+        } else if (record.author) {
             parts.push(record.authorshipStatus === 'unverified'
                 ? 'Bản ghi gắn với tên tác giả ' + record.author + ', nhưng quy thuộc này chưa được xác minh.'
                 : 'Tác giả được ghi trong bản ghi: ' + record.author + '.');
@@ -389,7 +401,9 @@ export class NativeMocCore {
             meta: evidence.map(record => ({ ...record.data, id: record.id, title: record.title, _group: record.type })),
             // Keep the exact retrieved text available to OutputAI so quoted
             // passages are checked against source material before display.
-            evidenceText: evidence.map(record => record.content).filter(Boolean).join('\n\n'),
+            evidenceText: evidence.map(record => [
+                record.content, record.summary, record.attributionNote, record.traditionalAttribution
+            ].filter(Boolean).join('\n')).filter(Boolean).join('\n\n'),
             evidenceIds: validation.citedIds,
             engine: MOC_CORE_VERSION,
             internalContext: {

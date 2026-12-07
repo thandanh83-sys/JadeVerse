@@ -77,3 +77,33 @@ test('Native Mộc chặn yêu cầu ngoài phạm vi trước khi suy luận v�
     assert.equal(result.source, 'moc-input-out-of-domain');
     assert.match(result.answer, /ngoài phạm vi/i);
 });
+
+
+test('Native Mộc labels disputed authorship and never infers a shared author from partial evidence', () => {
+    const records = [
+        {
+            id: 'work-disputed-a',
+            title: 'Nam Quốc Sơn Hà',
+            type: 'tinh-hoa',
+            data: {
+                author: 'Khuyết danh',
+                authorshipStatus: 'disputed',
+                traditionalAttribution: 'Truyền thống gắn bài thơ với Lý Thường Kiệt.',
+                attributionNote: 'Nên ghi tác giả là Khuyết danh; không khẳng định Lý Thường Kiệt là tác giả.'
+            }
+        },
+        {
+            id: 'work-verified-b',
+            title: 'Tác phẩm B',
+            type: 'tinh-hoa',
+            data: { author: 'Lý Thường Kiệt', authorshipStatus: 'verified' }
+        }
+    ];
+    const result = new NativeMocCore().answer('So sánh hai tác phẩm', records);
+    assert.equal(result.source, 'moc-native-grounded');
+    assert.match(result.answer, /quy thuộc tác giả còn tranh luận/i);
+    assert.match(result.answer, /Khuyết danh/);
+    assert.match(result.answer, /không khẳng định Lý Thường Kiệt là tác giả/i);
+    assert.doesNotMatch(result.answer, /Cùng tên tác giả được ghi trong hồ sơ: Lý Thường Kiệt/);
+    assert.match(result.evidenceText, /Truyền thống gắn bài thơ với Lý Thường Kiệt/);
+});
