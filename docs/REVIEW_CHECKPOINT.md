@@ -3971,3 +3971,32 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Browser E2E là Chromium headless với viewport mô phỏng; chưa thay thế ma trận đa trình duyệt/thiết bị vật lý.
 - Batch này đóng lỗi hộp thoại tùy chỉnh và bổ sung kiểm thử giao diện hủy/xác nhận xóa offline; không đồng nghĩa toàn bộ Đợt 2 đã nghiệm thu.
 
+
+
+## Đợt 2 — Batch 4: kiểm thử xóa trí nhớ hội thoại qua giao diện (2026-12-07)
+
+### Phạm vi
+- Mở rộng Chromium Browser E2E để đi qua nút `Xóa Trí Nhớ Hội Thoại` trong Cài đặt, không gọi trực tiếp API xóa từ test.
+- Sau luồng hội thoại nhiều lượt, kiểm tra:
+  - Chọn Hủy trong hộp thoại xác nhận thì `vandao_memory_v2` vẫn được giữ nguyên.
+  - Chọn Đồng ý thì Mộc xóa key trí nhớ hội thoại.
+  - Hộp thoại thông báo thành công xuất hiện và có thể đóng bằng nút Đóng.
+- Không thay đổi logic MemoryEngine, schema lưu trữ hoặc API công khai; batch này chỉ bổ sung kiểm thử tích hợp trình duyệt.
+
+### Files changed
+- `tests/browser-smoke.mjs`
+
+### Commit
+- `2242dede9d04c49f39609a31a1f6eed4b463dbf8` — test: verify conversation memory clear through settings UI.
+
+### Validation trên code checkpoint `2242dede9d04c49f39609a31a1f6eed4b463dbf8`
+- Native Runtime run `47835415086`: **success**; toàn bộ JavaScript syntax/import, regression tests, Python compile, native path-safety, CLI và capability catalog đều success.
+- Validate Data run `47835415043`: **success**.
+- Deploy to GitHub Pages run `47835414993`: **success**.
+- Browser E2E run `47835414851`: **success**. Browser smoke tiếp tục xác nhận Mộc 11 capabilities, 94 works, 82 authors, 218 indexed records; Memory hai lượt; RAG `moc-native-grounded` với retrieval/reasoning/validation; cache Service Worker `v1.5.8`; offline reload thành công.
+- Các assertion mới xác nhận cả hai nhánh Hủy/Đồng ý của thao tác xóa trí nhớ hội thoại qua UI.
+
+### Giới hạn
+- Kiểm thử chạy trong Chromium headless với localStorage/IndexedDB của browser context CI; chưa phải kiểm thử trên thiết bị người dùng thật hoặc ma trận đa trình duyệt.
+- Batch 4 hoàn tất trong phạm vi luồng xóa Memory qua UI; Đợt 2 chưa nghiệm thu toàn đợt.
+
