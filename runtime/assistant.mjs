@@ -198,7 +198,7 @@ export function createJsonMemoryStore({
         return currentEntries.slice(-maxEntries);
       });
       return {stored: true, count: entries.length};
-    }
+    },
     async clear() {
       const operation = mutationQueue.then(async () => {
         await writeStore([]);
