@@ -10,7 +10,7 @@ export const CAPABILITY_IDS = Object.freeze([
 export const SHARED_SKILLS = Object.freeze([
     {id:"domain-expertise", objectives:["Chọn đúng Agent chuyên môn từ intent và capability đã đăng ký.","Nêu rõ phạm vi dữ liệu và giới hạn chuyên môn."]},
     {id:"synthesis", objectives:["Tách dữ kiện, suy luận, mâu thuẫn và điều chưa biết.","Không hợp nhất các giá trị mâu thuẫn thành một kết luận giả."]},
-    {id:"collaboration", objectives:["Lập kế hoạch phụ thuộc hữu hạn giữa các capability.","Giữ MasterAI làm bộ điều phối duy nhất."]},
+    {id:"collaboration", objectives:["Lập kế hoạch phụ thuộc hữu hạn giữa các capability.","Giữ Mộc làm bộ điều phối duy nhất."]},
     {id:"information-management", objectives:["Giữ nguồn, ID, thời điểm và trạng thái xác minh.","Không biến ký ức hội thoại thành bằng chứng sự kiện."]},
     {id:"communication", objectives:["Diễn đạt trung lập, tôn trọng và không chẩn đoán người dùng.","Điều chỉnh cách trình bày theo yêu cầu, không suy diễn tâm lý."]},
     {id:"question-answering", objectives:["Trả lời đúng trọng tâm từ bằng chứng được cung cấp.","Từ chối kết luận khi bằng chứng không đủ."]},
@@ -43,7 +43,7 @@ export const AGENT_SKILL_PROFILES = Object.freeze(Object.fromEntries(
             specialtySkills: [...specialtySkills],
             boundaries: Object.freeze([
                 "Không tự tạo nguồn, dữ kiện hoặc trích dẫn.",
-                "Không vượt quyền MasterAI hoặc tự khởi tạo Agent khác.",
+                "Không vượt quyền Mộc hoặc tự khởi tạo Agent khác.",
                 "Không tuyên bố kỹ năng đã được huấn luyện trọng số nếu chưa có checkpoint và đánh giá."
             ])
         })

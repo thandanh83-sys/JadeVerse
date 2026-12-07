@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MasterAI } from '../js/ai/master.js';
+import { MocAI, MasterAI } from '../js/ai/master.js';
 
-test('MasterAI validates that skill profiles match its existing AgentRegistry', () => {
-    const result=MasterAI.validate();
-    assert.equal(result.totalAgents,11);
-    assert.equal(result.skillRegistry.expectedAgentCount,11);
-    assert.equal(result.skillRegistry.ok,true);
+test('Mộc validates skill profiles and MasterAI remains a strict compatibility alias', () => {
+    assert.equal(MasterAI, MocAI);
+    const result = MocAI.validate();
+    assert.equal(result.totalAgents, 11);
+    assert.equal(result.skillRegistry.expectedAgentCount, 11);
+    assert.equal(result.skillRegistry.ok, true);
 });
