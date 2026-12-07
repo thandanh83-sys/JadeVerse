@@ -246,6 +246,11 @@ function hasAnyWord(text, list) {
     });
 }
 
+function hasEquationContext(text) {
+    const value = String(text ?? '');
+    return /(?:\b[A-Za-z]\s*=\s*[A-Za-z0-9(]|\b[A-Za-z]\s*[*/^]\s*[A-Za-z0-9])/u.test(value);
+}
+
 // =====================================================================
 // 1. RAW INPUT KEEPER
 // =====================================================================
@@ -411,7 +416,9 @@ export const AbbreviationDictionary = {
 
         // Không mở rộng "hok" thành "khong" nếu đi sau "van" (lỗi chính tả "văn họk" -> "văn học")
         const rawLower = normalizeRouteText(options.rawText || '');
+        const equationContext = hasEquationContext(options.rawText || out);
         for (const [abbr, expanded] of Object.entries(UNCONDITIONAL_ABBREV)) {
+            if (equationContext && abbr.length <= 2) continue;
             if (abbr === 'hok' && (/\bvan\s+hok\b/.test(out) || /(?:^|[\s\p{P}])văn\s+họk(?=$|[\s\p{P}])/iu.test(options.rawText || '') || /\bvan\s+hok\b/.test(rawLower))) {
                 continue;
             }
@@ -426,7 +433,7 @@ export const AbbreviationDictionary = {
         const tokens = out.split(/\s+/).filter(Boolean);
         const hasNonLiteraryContext = hasAnyWord(out, ['tai khoan', 'ngan hang', 'mat khau', 'dang nhap', 'thong ke']);
         for (const [abbr, workName] of Object.entries(LITERARY_WORK_ABBREV)) {
-            if (tokens.includes(abbr) && !hasNonLiteraryContext) {
+            if (tokens.includes(abbr) && !hasNonLiteraryContext && !equationContext) {
                 out = replaceWithBoundaries(out, abbr, workName);
                 detected.push({ abbr, expanded: workName, mode: 'literary-context' });
             }
@@ -476,8 +483,10 @@ export const SlangAndTeencodeDetector = {
         const teencodeHits = [];
         const slangHits = [];
         const ambiguous = [];
+        const equationContext = hasEquationContext(rawMeta?.raw || out);
 
         for (const [tc, expanded] of Object.entries(TEENCODE_BASE)) {
+            if (equationContext && tc.length <= 1) continue;
             if (new RegExp(`(?:^|\\s)${tc}(?=\\s|$)`).test(out)) {
                 out = replaceWithBoundaries(out, tc, expanded);
                 teencodeHits.push({ token: tc, expanded });
@@ -485,7 +494,7 @@ export const SlangAndTeencodeDetector = {
         }
 
         // "z" xét ngữ cảnh: "đỉnh z", "sao z", "là sao z", "vậy z", "nhiều z", "lạ z" -> "vay"
-        if (/(?:^|\s)z(?=\s|$)/.test(out)) {
+        if (!equationContext && /(?:^|\s)z(?=\s|$)/.test(out)) {
             const zAsVay = /(?:^|\s)(?:dinh|sao|gi|j|hay|la|vay|dep|cang|kho|vui|buon|nhieu|it|the|ma)\s+z(?=\s|$)/.test(out)
                 || /(?:^|\s)z$/.test(out) && !/(?:^|\s)(?:chu|bien|truc|phuong trinh)\s+z(?=\s|$)/.test(out);
             if (zAsVay) {
@@ -497,7 +506,7 @@ export const SlangAndTeencodeDetector = {
         }
 
         // "j" xét ngữ cảnh: "nói j", "làm j", "là j", "cái j", "về j" -> "gi"
-        if (/(?:^|\s)j(?=\s|$)/.test(out)) {
+        if (!equationContext && /(?:^|\s)j(?=\s|$)/.test(out)) {
             const jAsGi = /(?:^|\s)(?:noi|lam|la|cai|ve|co|duoc|nhung|dieu|chuyen|nguoi|bai|the)\s+j(?=\s|$)/.test(out)
                 || /(?:^|\s)j(?:\s+(?:vay|day|the|nua|khong))?$/.test(out);
             if (jAsGi) {

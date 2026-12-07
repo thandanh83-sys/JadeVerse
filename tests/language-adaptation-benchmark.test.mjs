@@ -503,3 +503,11 @@ test('DialectRecognition still maps dialect forms when their context is explicit
     assert.equal(DialectRecognition.recognize('chu di', 'chừ đi').text, 'bay gio di');
     assert.equal(DialectRecognition.recognize('dep hi', 'đẹp hỉ').text, 'dep nhi');
 });
+
+test('LanguageAdaptation preserves single-letter variables and short tokens in equations', () => {
+    const result = LanguageAdaptation.adapt('v = s/t; r = 5; tk = 2');
+    assert.doesNotMatch(result.adaptedText, /vay\s*=|roi\s*=|truyen kieu\s*=/);
+    assert.match(result.adaptedText, /v\s*=\s*s\/t/);
+    assert.match(result.adaptedText, /r\s*=\s*5/);
+    assert.match(result.adaptedText, /tk\s*=\s*2/);
+});
