@@ -127,3 +127,54 @@ test('local assistant continues when persistent memory read and write fail', asy
     assert.equal(result.memory.stored, false);
     assert.match(result.memory.error, /read-only/);
 });
+
+test('native worker exchanges the line protocol and shuts down cleanly', async () => {
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.stdin = new PassThrough();
+    child.killed = false;
+    child.received = [];
+    let buffer = '';
+    child.stdin.on('data', chunk => {
+        buffer += chunk.toString('utf8');
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (const line of lines) {
+            if (!line.trim()) continue;
+            const message = JSON.parse(line);
+            child.received.push(message);
+            if (message.op === 'generate') {
+                child.stdout.write(JSON.stringify({
+                    id: message.id, ok: true, text: 'Mộc phản hồi từ worker.'
+                }) + '\n');
+            } else if (message.op === 'shutdown') {
+                child.stdout.end();
+                child.stderr.end();
+                queueMicrotask(() => child.emit('exit', 0, null));
+            }
+        }
+    });
+    child.kill = () => {
+        child.killed = true;
+        child.stdout.end();
+        child.stderr.end();
+        queueMicrotask(() => child.emit('exit', null, 'SIGTERM'));
+        return true;
+    };
+    queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true, model: 'openmind-om0' }) + '\n'));
+
+    const worker = await startOm0Worker({ spawnProcess: () => child, startupTimeoutMs: 100 });
+    const response = await worker.generate(
+        [{ role: 'user', content: 'Xin chào Mộc' }],
+        { maxNewTokens: 17, temperature: 0.3 }
+    );
+    assert.equal(response.text, 'Mộc phản hồi từ worker.');
+    const request = child.received.find(message => message.op === 'generate');
+    assert.equal(request.max_new_tokens, 17);
+    assert.equal(request.temperature, 0.3);
+
+    await worker.close();
+    assert.equal(child.received.at(-1).op, 'shutdown');
+    assert.equal(child.killed, false);
+});
