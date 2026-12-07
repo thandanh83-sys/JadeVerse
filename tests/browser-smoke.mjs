@@ -140,6 +140,47 @@ try {
     assert.equal(ragFlow.source, 'moc-native-grounded', `Expected the native grounded RAG result, got ${ragFlow.source}`);
     assert.ok(ragFlow.answer.trim(), 'RAG returned an empty answer');
 
+    // Compare the production literary-analysis and daily-poem UI paths with the
+    // broader smoke coverage used in the experimental repository.
+    await page.locator('#nav-analyze').click();
+    await page.waitForFunction(
+        () => document.querySelector('#view-analyze')?.classList.contains('active'),
+        null,
+        { timeout: 7000 }
+    );
+    const samplePoem = 'Trăm năm trong cõi người ta\\nChữ tài chữ mệnh khéo là ghét nhau';
+    await page.locator('#analyze-input').fill(samplePoem);
+    await page.locator('#btn-analyze').click();
+    await page.waitForFunction(
+        () => document.querySelectorAll('#analyze-result .result-step').length >= 5,
+        null,
+        { timeout: 20000 }
+    );
+    const analysisText = await page.locator('#analyze-result').innerText();
+    assert.match(analysisText, /THỂ THƠ & VẦN/i);
+    assert.match(analysisText, /Khúc Tán Thưởng/i);
+    assert.match(analysisText, /Lời Gợi Mở/i);
+    assert.match(analysisText, /Trăm năm trong cõi người ta/);
+
+    await page.locator('#nav-home').click();
+    await page.locator('#btn-daily-poem').click();
+    await page.waitForFunction(
+        () => document.querySelector('#fate-modal-overlay')?.classList.contains('show'),
+        null,
+        { timeout: 7000 }
+    );
+    await page.waitForFunction(
+        () => document.querySelector('#fate-result')?.classList.contains('show')
+            && Boolean(document.querySelector('#fate-title .fate-work-title')?.textContent?.trim()),
+        null,
+        { timeout: 20000 }
+    );
+    const fateText = await page.locator('#fate-modal').innerText();
+    assert.match(fateText, /Khúc Tán Thưởng/i);
+    assert.match(fateText, /Lời Gợi Mở/i);
+    assert.match(fateText, /Lời bình/i);
+    await page.locator('#fate-close-btn').click();
+
     // Exercise the real mobile navigation state and its accessibility contract.
     await page.setViewportSize({ width: 390, height: 844 });
     const mobileMenuButton = page.locator('#mobile-menu-btn');
