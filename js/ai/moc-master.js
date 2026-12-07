@@ -437,6 +437,7 @@ let sharedRagEngine = null;
 
 async function internalHandle(rawQuery, options = {}) {
     const safeQuery = String(rawQuery ?? '').trim();
+    // Do not parse, route, or persist work for an already-cancelled request.
     if (options?.signal?.aborted
         || (typeof options?.isCurrent === 'function' && !options.isCurrent())) {
         return { answer: '', source: 'moc-rag-cancelled', meta: [] };

@@ -192,3 +192,24 @@ test('Mộc returns cancellation when a RAG AbortError occurs', async () => {
         RagEngine.prototype.ask = originalAsk;
     }
 });
+
+
+test('Mộc stops an already-aborted request before parsing or invoking RAG', async () => {
+    const originalAsk = RagEngine.prototype.ask;
+    const controller = new AbortController();
+    controller.abort();
+    let calls = 0;
+    RagEngine.prototype.ask = async () => {
+        calls += 1;
+        return { answer: 'Không được chạy.', source: 'moc-native-grounded', meta: [] };
+    };
+    try {
+        const result = await MocAI.dispatch('Nguồn nào xác nhận thông tin về Truyện Kiều?', {
+            signal: controller.signal
+        });
+        assert.deepEqual(result, { answer: '', source: 'moc-rag-cancelled', meta: [] });
+        assert.equal(calls, 0, 'An already-aborted request must not start RAG');
+    } finally {
+        RagEngine.prototype.ask = originalAsk;
+    }
+});
