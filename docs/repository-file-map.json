@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 12965,
-      "sha256": "6045f7f0aa00e4d4ca7969e2f797e29dd573e5c2b712a70445fb79731e463078"
+      "bytes": 12953,
+      "sha256": "addd522402c781fb4e3a6b1183fe3e0f3e1eb1a37c9456dbd2c031e62eb506b4"
     },
     {
       "id": "file:./docs/repository-file-map.json",
@@ -4359,8 +4359,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 7894,
-      "sha256": "ee909b2608642e18846527a37054e8d729bc51c6b5fa0c1df26483d48462235c"
+      "bytes": 7903,
+      "sha256": "d0b65e273b3eedcb0445f092b7dcbd7f9416f67a8a1add9da4b431da30050bf9"
     },
     {
       "id": "file:./js/ai/input-understanding.js",
@@ -4513,8 +4513,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12624,
-      "sha256": "63a77a03dcf65caaa6ab3933f0c2f920ac7e46e9e4ce006c8077a903c31d579e"
+      "bytes": 12796,
+      "sha256": "7dfaa8f53eee7e0631bdd5cea771bfb89a325059649979d9aeeb5426c7294903"
     },
     {
       "id": "file:./js/ai/nlp/language-signals.js",
@@ -4569,8 +4569,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12737,
-      "sha256": "fea0e7953b12344ebb7ef25d4648c3207e479cf13bec9f0925d3ed20f23df1c3"
+      "bytes": 12796,
+      "sha256": "05719d3ea0ae0117368873653ae15adab7115768823d52f512a425d5f6804314"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
