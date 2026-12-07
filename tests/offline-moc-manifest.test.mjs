@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const readRepoFile = relativePath =>
+    readFileSync(new URL(relativePath, import.meta.url), 'utf8');
+
+test('generated static manifest includes the nested Mộc capability registry', () => {
+    const manifest = JSON.parse(readRepoFile('../data/manifests/static-assets.json'));
+    const updateTool = readRepoFile('../tools/update_manifests.py');
+
+    assert.ok(
+        manifest.js_ai.includes('./js/ai/capabilities/index.js'),
+        'static-assets.json must precache js/ai/capabilities/index.js'
+    );
+    assert.match(
+        updateTool,
+        /scan_glob\(["']js\/ai\/capabilities["'],\s*["']\*\.js["']\)/,
+        'manifest generator must scan the capabilities directory'
+    );
+});
+
+test('Service Worker fallback contains the complete Mộc startup dependency set', () => {
+    const serviceWorker = readRepoFile('../sw.js');
+    const requiredFallbackAssets = [
+        './js/ai/moc-master.js',
+        './js/ai/capabilities/index.js',
+        './js/ai/input-understanding.js',
+        './js/ai/language-adaptation.js',
+        './js/ai/agents/agent-semantics.js'
+    ];
+
+    for (const asset of requiredFallbackAssets) {
+        assert.ok(
+            serviceWorker.includes(`'${asset}'`),
+            `Service Worker fallback must include ${asset}`
+        );
+    }
+});
