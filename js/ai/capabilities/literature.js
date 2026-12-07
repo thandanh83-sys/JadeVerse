@@ -313,7 +313,7 @@ export const LiteratureAgent = {
     }
 };
 
-LiteratureAgent.agentInfo = {
+LiteratureAgent.capabilityInfo = {
     key: 'literature',
     name: 'Văn Học AI',
     description: 'Chuyên trách Tác phẩm, Tác giả, Tóm tắt và Thể loại.',
