@@ -20,7 +20,7 @@ test('Service Worker keeps stale-while-revalidate alive until the cache write co
     };
     const context = {
         self: {
-            location: { origin: 'https://example.test' },
+            location: { origin: 'https://example.test', href: 'https://example.test/van_hien/sw.js' },
             registration: {},
             addEventListener(name, handler) { listeners.set(name, handler); }
         },
@@ -52,7 +52,7 @@ test('Service Worker keeps stale-while-revalidate alive until the cache write co
     const event = {
         request: {
             method: 'GET',
-            url: 'https://example.test/js/main.js',
+            url: 'https://example.test/van_hien/js/main.js',
             mode: 'cors',
             headers: { get: () => '' }
         },
@@ -71,4 +71,28 @@ test('Service Worker install bounds manifest and precache requests with a timeou
     assert.match(source, /fetchWithTimeout\(MANIFEST_URL, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
     assert.match(source, /fetchWithTimeout\(url, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
     assert.match(source, /const CACHE_VERSION = 'v1\.5\.5'/);
+});
+
+test('Service Worker rejects external and traversal manifest paths before fetch', () => {
+    const listeners = new Map();
+    const context = {
+        self: {
+            location: { origin: 'https://example.test', href: 'https://example.test/van_hien/sw.js' },
+            registration: { scope: 'https://example.test/van_hien/' },
+            addEventListener(name, handler) { listeners.set(name, handler); }
+        },
+        caches: { async open() { return {}; }, async keys() { return []; }, async delete() { return true; } },
+        fetch: async () => ({ ok: true, type: 'basic' }),
+        URL, Response, AbortController, setTimeout, clearTimeout, console,
+        Promise, Set, Array, Object, String, RegExp, Map
+    };
+    vm.runInNewContext(source, context, { filename: 'sw.js' });
+    assert.equal(context.resolveLocalAssetUrl('https://outside.example/track'), null);
+    assert.equal(context.resolveLocalAssetUrl('../outside.json'), null);
+    assert.equal(context.resolveLocalAssetUrl('%2e%2e%2foutside.json'), null);
+    assert.equal(context.resolveLocalAssetUrl('..\\\\outside.json'), null);
+    assert.equal(
+        context.resolveLocalAssetUrl('./js/main.js'),
+        'https://example.test/van_hien/js/main.js'
+    );
 });
