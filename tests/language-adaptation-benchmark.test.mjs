@@ -481,3 +481,25 @@ test('Native Mộc LanguageEngine recognizes the shared literary n-gram dictiona
     assert.ok(result.compounds.includes('uoc le tuong trung'));
     assert.ok(result.compounds.includes('ta canh ngu tinh'));
 });
+
+test('DialectRecognition preserves ordinary Vietnamese and English words that collide after accent stripping', () => {
+    const cases = [
+        ['chu de', 'chủ đề'],
+        ['rua mat', 'rửa mặt'],
+        ['te buot', 'tê buốt'],
+        ['hi moc', 'hi Mộc'],
+        ['rang ca phe', 'rang cà phê']
+    ];
+    for (const [normalized, raw] of cases) {
+        const result = DialectRecognition.recognize(normalized, raw);
+        assert.equal(result.text, normalized, raw);
+    }
+});
+
+test('DialectRecognition still maps dialect forms when their context is explicit', () => {
+    assert.equal(DialectRecognition.recognize('noi chi rang', 'nói chi răng?').text, 'noi gi sao');
+    assert.equal(DialectRecognition.recognize('bua ni', 'bữa ni').text, 'hom nay');
+    assert.equal(DialectRecognition.recognize('mo te', 'mô tê').text, 'dau kia');
+    assert.equal(DialectRecognition.recognize('chu di', 'chừ đi').text, 'bay gio di');
+    assert.equal(DialectRecognition.recognize('dep hi', 'đẹp hỉ').text, 'dep nhi');
+});
