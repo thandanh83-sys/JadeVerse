@@ -464,9 +464,8 @@
       "path": "./data/manifests/agents-manifest.json",
       "category": "manifest",
       "format": "json",
-      "bytes": null,
-      "sha256": null,
-      "hashNote": "Content metadata omitted because this generated manifest is rewritten later in the same automation pipeline.",
+      "bytes": 231,
+      "sha256": "b3f4510b681ddce1aac0bf583e1bf9ae73d36a8c81bde0a9943057e2d088b7a8",
       "rootType": "dict",
       "topLevelKeys": [
         "agents"
