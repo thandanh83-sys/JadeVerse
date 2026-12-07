@@ -29,7 +29,7 @@ test('Service Worker fallback contains the complete Mộc startup dependency set
         './js/ai/capabilities/index.js',
         './js/ai/input-understanding.js',
         './js/ai/language-adaptation.js',
-        './js/ai/agents/agent-semantics.js'
+        './js/ai/capabilities/semantics.js'
     ];
 
     for (const asset of requiredFallbackAssets) {
