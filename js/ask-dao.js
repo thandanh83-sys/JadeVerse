@@ -11,7 +11,7 @@
  * ==========================================================
  */
 
-import { MasterAI } from './ai/master.js';
+import { MocAI } from './ai/moc-master.js';
 
 export async function handleSmartSearch(options) {
     const { inputId, containerId, filterBarId, paginationId, fallbackRenderFn } = options;
@@ -32,9 +32,9 @@ export async function handleSmartSearch(options) {
     const pagination = document.getElementById(paginationId);
 
     try {
-        // Gọi MasterAI xử lý toàn bộ (Phân luồng Search/Q&A, gọi RAG, gọi Mộc)
-        // Lưu ý: MasterAI sẽ tự động render HTML (streaming) vào container.
-        const resultType = await MasterAI.processQuery(input, container);
+        // Gọi Mộc xử lý toàn bộ (Phân luồng Search/Q&A, gọi RAG, gọi Mộc)
+        // Lưu ý: Mộc sẽ tự động render HTML (streaming) vào container.
+        const resultType = await MocAI.processQuery(input, container);
 
         if (resultType && resultType.type === 'search') {
             // ---> TRƯỜNG HỢP 1: LÀ TÌM KIẾM
