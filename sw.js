@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.5.5';
+const CACHE_VERSION = 'v1.5.6';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
@@ -46,6 +46,29 @@ const OFFLINE_CACHE = 'vandao-core-v1.3.1';
 
 const NETWORK_TIMEOUT = 4000; // 4 giây
 const MANIFEST_URL = './data/manifests/static-assets.json';
+const APP_BASE_URL = new URL('./', self.location.href);
+
+function resolveLocalAssetUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    const raw = value.trim();
+    if (raw !== value || raw.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return null;
+    let decodedPath;
+    try {
+        decodedPath = decodeURIComponent(raw.split(/[?#]/, 1)[0]);
+    } catch {
+        return null;
+    }
+    const backslash = String.fromCharCode(92);
+    if (decodedPath.startsWith('/') || decodedPath.includes(backslash)
+        || decodedPath.split('/').some(segment => segment === '..')) return null;
+    try {
+        const url = new URL(raw, APP_BASE_URL);
+        if (url.origin !== self.location.origin || !url.pathname.startsWith(APP_BASE_URL.pathname)) return null;
+        return url.href;
+    } catch {
+        return null;
+    }
+}
 
 // =====================================================================
 // II. GIAO DIỆN OFFLINE (Khi mất mạng hoàn toàn) — Bạch Ngọc Style
@@ -234,7 +257,9 @@ async function getDynamicPrecacheAssets() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const manifest = await res.json();
 
-        const allAssets = new Set(['./']);
+        const rootUrl = resolveLocalAssetUrl('./');
+        const allAssets = new Set(rootUrl ? [rootUrl] : []);
+        const rejectedAssets = [];
         const groups = [
             manifest.root,
             manifest.css,
@@ -251,12 +276,20 @@ async function getDynamicPrecacheAssets() {
             if (!Array.isArray(group)) continue;
             for (const item of group) {
                 if (typeof item !== 'string' || !item.trim()) continue;
+                const safeUrl = resolveLocalAssetUrl(item);
+                if (!safeUrl) {
+                    rejectedAssets.push(String(item).slice(0, 120));
+                    continue;
+                }
 
                 // Loại bỏ ảnh nặng và file từ điển lớn khỏi Precache.
                 const isHeavyAsset = /\.(jpe?g|png|gif|webp|ico|bmp)$/i.test(item);
                 const isDictionary = item.includes('tu-dien');
-                if (!isHeavyAsset && !isDictionary) allAssets.add(item);
+                if (!isHeavyAsset && !isDictionary) allAssets.add(safeUrl);
             }
+        }
+        if (rejectedAssets.length) {
+            console.warn('[SW] Bỏ qua đường dẫn precache không an toàn:', rejectedAssets);
         }
 
         const result = Array.from(allAssets).sort();
@@ -265,7 +298,10 @@ async function getDynamicPrecacheAssets() {
     } catch (err) {
         console.warn(`[SW ${CACHE_VERSION}] Lỗi Manifest. Dùng FALLBACK_ASSETS.`, err.message);
         // Lọc bỏ ảnh trong fallback để đồng bộ logic
-        return [...FALLBACK_ASSETS].filter(a => !/\.(jpe?g|png|gif|webp|ico|bmp)$/i.test(a));
+        return [...FALLBACK_ASSETS]
+            .filter(a => !/\.(jpe?g|png|gif|webp|ico|bmp)$/i.test(a))
+            .map(resolveLocalAssetUrl)
+            .filter(Boolean);
     }
 }
 
@@ -515,11 +551,16 @@ self.addEventListener('message', (event) => {
                     if (!item || typeof item.url !== 'string') continue;
 
                     try {
-                        const res = await fetch(item.url, { cache: 'no-store' });
+                        const safeUrl = resolveLocalAssetUrl(item.url);
+                        if (!safeUrl) {
+                            results.push({ id: item.id, status: 'error', reason: 'Unsafe local asset path' });
+                            continue;
+                        }
+                        const res = await fetch(safeUrl, { cache: 'no-store' });
                         if (!res.ok || res.type !== 'basic') continue;
                         // Ép kiểu JSON để kiểm tra tính hợp lệ trước khi cache
                         await res.clone().json();
-                        await cache.put(item.url, res);
+                        await cache.put(safeUrl, res);
                         results.push({ id: item.id, status: 'success' });
                     } catch (err) {
                         results.push({ id: item.id, status: 'error', reason: err.message });
