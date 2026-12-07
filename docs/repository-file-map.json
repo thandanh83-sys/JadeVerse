@@ -4888,8 +4888,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 59341,
-      "sha256": "334b2b1ed7e46772157ce85fcc4ecd423c4fd1b7a2c1c7f2bf530e77438c65e7"
+      "bytes": 59360,
+      "sha256": "d2749c1493d505664eed85a4b27d87dd15426cd50723f3d22cfed0681dfac3e8"
     },
     {
       "id": "file:./js/network/README.md",
