@@ -22,7 +22,7 @@
 
 > **"Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."**
 
-Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), Văn Đạo chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi AI Agents đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
+Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), Văn Đạo chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi năng lực của Mộc đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
 Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tải mô hình, không dùng Wllama, GGUF, Hugging Face model download hay API suy luận từ xa. Runtime OM-0 dùng Node.js và Python/PyTorch vẫn là prototype riêng, không phải backend của website.
 
@@ -38,8 +38,8 @@ Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
 - KHÔNG có hàm `calculateScore()`, `ratePoem()`, `gradeWork()` trong code.
 
 ### 2. Tôn Vinh Vẻ Đẹp (Celebrate Beauty)
-- **Khúc Tán Thưởng** (thay PraiserAgent): Chỉ ra vẻ đẹp ĐÃ CÓ trong bài thơ.
-- **Lời Gợi Mở** (thay CriticAgent): Mở ra chiều sâu CÓ THỂ CÓ — không phán xét.
+- **Năng lực Khúc Tán Thưởng**: Chỉ ra vẻ đẹp ĐÃ CÓ trong bài thơ.
+- **Năng lực Lời Gợi Mở**: Mở ra chiều sâu CÓ THỂ CÓ — không phán xét.
 
 ### 3. Chiêm Nghiệm (Contemplation)
 - **ContemplativeEngine**: Sinh câu hỏi để người đọc tự hỏi mình.
@@ -57,7 +57,7 @@ Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
    - **VDBus:** Giao tiếp thời gian thực (BroadcastChannel).
 5. **Tầng 5 — HTML (Khung xương):** Cấu trúc PWA, Splash Screen, các View.
 6. **Tầng 6 — CSS (Da thịt):** Giao diện Bạch Ngọc, 5 file chuyên biệt.
-7. **Tầng 7 — Trí tuệ thống nhất:** Website dùng Native Mộc Core bằng JavaScript, kết hợp NLP, DataHub và 11 Agent chuyên môn; runtime OM-0 là prototype độc lập.
+7. **Tầng 7 — Trí tuệ thống nhất:** Website dùng Native Mộc Core bằng JavaScript, kết hợp NLP, DataHub và 11 năng lực chuyên môn do Mộc điều phối; runtime OM-0 là prototype độc lập.
 8. **Tầng 8 — Service Worker (Bộ nhớ):** Hybrid Caching, quản lý Offline.
 
 ---
@@ -81,7 +81,7 @@ van_hien/
 │   └── *.json               # Danh mục, chỉ mục và dữ liệu dùng chung
 ├── docs/                    # Kiến trúc, kiểm toán, checkpoint và repository file map
 ├── js/
-│   ├── ai/                  # Mộc, NLP, capabilities, agents, memory, validation
+│   ├── ai/                  # Mộc, NLP, capabilities, memory, validation; agents/ chỉ giữ facade tương thích
 │   ├── network/             # DataHub, bus, DictionaryDB và facade
 │   ├── runtime/             # Native Mộc Core và RAG cho website
 │   └── *.js                 # Entry points, UI, router, search, offline
@@ -106,7 +106,7 @@ Bản cây trên là tóm tắt các nhóm chức năng. Danh sách đầy đủ
 
 Repository dùng `node:test` và `node:assert` có sẵn trong Node.js 22; không cần `package.json`, Vitest hay dependency chỉ để chạy test. Chạy toàn bộ suite bằng các lệnh trong `.github/workflows/validate-runtime.yml`.
 
-Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → capability, Agent hoặc Native RAG`. `MasterAI` và `AIDispatcher` là bí danh tương thích của cùng object Mộc. `InputAI` là parser tương thích/diagnostic được giữ lại cho `auditAIPipeline()`; nó không quyết định route của giao diện chính. Xem [docs/ai-routing-architecture.md](docs/ai-routing-architecture.md).
+Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → MocCapabilityRegistry hoặc Native RAG`. `MasterAI` và `AIDispatcher` là bí danh tương thích của cùng object Mộc. `InputAI` là parser tương thích/diagnostic được giữ lại cho `auditAIPipeline()`; nó không quyết định route của giao diện chính. Xem [docs/ai-routing-architecture.md](docs/ai-routing-architecture.md).
 
 
 
@@ -118,7 +118,7 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 
 - **Mộc** chạy bằng mã JavaScript nội bộ trong js/runtime/moc-core.js.
 - **RAG** lấy metadata và nội dung chi tiết qua DataHub trước khi tổng hợp.
-- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. 11 Agent hiện có tiếp tục xử lý các năng lực chuyên môn đã đăng ký.
+- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. Mộc sở hữu và điều phối 11 năng lực chuyên môn; không có Agent độc lập.
 - Không tải Wllama, WebAssembly inference runtime, GGUF hoặc trọng số từ Hugging Face; không gọi API suy luận AI từ xa.
 - Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
 - Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.
@@ -145,7 +145,7 @@ Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền kh
 
 - **Tìm kiếm:** lập chỉ mục tên, bí danh/nhan đề khác, tác giả, mô tả, thể loại, thời đại, chữ viết, quốc tịch, phong cách, cảm xúc, thẻ và ghi chú quy thuộc/kiểm chứng.
 - **Hồ sơ chi tiết:** DataHub lấy các trường bổ sung từ file detail; giao diện hiển thị thời đại, quốc tịch, phong cách, thể loại, sắc thái, nhan đề khác, trạng thái quy thuộc/kiểm chứng và liên kết nguồn. Danh ngôn đủ điều kiện hiển thị cũng kèm nguồn và ghi chú provenance.
-- **Truy vấn AI:** KnowledgeAgent hỗ trợ lọc tác giả theo quốc tịch và phong cách; HistoryAgent dùng ID thật trong danh mục khi trả kết quả tác giả theo thời đại.
+- **Truy vấn AI:** Năng lực tri thức hỗ trợ lọc tác giả theo quốc tịch và phong cách; năng lực lịch sử dùng ID thật trong danh mục khi trả kết quả tác giả theo thời đại.
 - **Import/offline:** `tools/update_manifests.py` tạo lại static-assets và đồng bộ Git blob SHA-1 trong `data/manifests/data-version.json`. Bộ tải offline chỉ tải các file có revision token thay đổi; file detail tác giả/tác phẩm cũng nằm trong manifest này.
 - **Service Worker:** cache version được tăng khi có thay đổi cần cài lại worker, tránh giữ module cũ trong cache.
 
