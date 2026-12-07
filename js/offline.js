@@ -37,13 +37,13 @@ const CONFIG = Object.freeze({
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function fetchWithRetry(url, attempts = CONFIG.RETRY_PER_FILE) {
+async function fetchWithRetry(url, attempts = CONFIG.RETRY_PER_FILE, options = {}) {
     for (let i = 0; i <= attempts; i++) {
         let timer = null;
         try {
             const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
             if (controller) timer = setTimeout(() => controller.abort(), CONFIG.TIMEOUT);
-            const res = await fetch(url, controller ? { signal: controller.signal } : {});
+            const res = await fetch(url, { ...options, ...(controller ? { signal: controller.signal } : {}) });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res;
         } catch (err) {
@@ -139,7 +139,8 @@ export async function clearOfflineData() {
 // PHẦN 3: DELTA UPDATE LOGIC (CHỈ TẢI FILE THAY ĐỔI)
 // ==========================================================
 async function getFilesToDownload() {
-    const res = await fetch(VERSION_URL, { cache: 'no-store' });
+    const res = await fetchWithRetry(VERSION_URL, CONFIG.RETRY_PER_FILE, { cache: 'no-store' });
+    if (!res) throw new Error('Không thể tải data-version.json sau các lần thử.');
     if (!res.ok) throw new Error('Không thể tải data-version.json');
     const serverManifest = await res.json();
     if (!serverManifest || !serverManifest.files || typeof serverManifest.files !== 'object' || Array.isArray(serverManifest.files)) {
