@@ -1033,6 +1033,45 @@ export const MocAI = {
         return VDSearchEngine.buildIndexAsync();
     },
 
+    ensureSearchReady() {
+        return this.prepareSearchIndex().then(() => ({ ok: this.isSearchReady() }));
+    },
+
+    isSearchReady() {
+        return VDSearchEngine.getIndexStatus() === true;
+    },
+
+    getRecordMetadata(id) {
+        return typeof id === 'string' && id.trim() ? DataHub.getMetadata(id) : null;
+    },
+
+    getRecordGraph(id) {
+        return typeof id === 'string' && id.trim() ? DataHub.getGraph(id) : null;
+    },
+
+    clearDataCache() {
+        return typeof DataHub.clearCache === 'function' ? DataHub.clearCache() : false;
+    },
+
+    searchRecords(query, { limit = 20, group = null } = {}) {
+        if (typeof query !== 'string' || !query.trim()) return [];
+        const safeLimit = Number.isInteger(limit) ? Math.max(1, Math.min(500, limit)) : 20;
+        return VDSearchEngine.search(query)
+            .filter(hit => !group || hit.group === group)
+            .map(hit => {
+                const metadata = DataHub.getMetadata(hit.id);
+                return {
+                    ...hit,
+                    metadata,
+                    data: metadata?.data && typeof metadata.data === 'object' && !Array.isArray(metadata.data)
+                        ? metadata.data
+                        : null
+                };
+            })
+            .filter(hit => hit.data)
+            .slice(0, safeLimit);
+    },
+
     searchCatalog(query, { limit = 5 } = {}) {
         if (typeof query !== 'string' || !query.trim()) return [];
         if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
