@@ -5,7 +5,7 @@ import { MocAI } from '../js/ai/moc-master.js';
 import { MasterAI, AIDispatcher } from '../js/ai/moc-master.js';
 import { MocCapabilityRegistry } from '../js/ai/capabilities/index.js';
 import { InputAI } from '../js/ai/input-ai.js';
-import { AgentRegistry } from '../js/ai/agents/index.js';
+import { getMocCapabilityInfo } from '../js/ai/capabilities/index.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -144,17 +144,17 @@ test('empty search submission invalidates any older pending Mộc request', () =
     assert.match(askDao, /if \(!text\) \{\s*MocAI\.cancelPendingQuery\(container\);/);
 });
 
-test('legacy InputAI continues when an individual Agent special detector throws', () => {
-    const firstAgent = Object.values(AgentRegistry.agents).find(agent => agent && typeof agent === 'object');
-    const descriptor = Object.getOwnPropertyDescriptor(firstAgent, 'specialDetector');
-    firstAgent.specialDetector = () => { throw new Error('fixture detector failure'); };
+test('diagnostic InputAI continues when one registered capability detector throws', () => {
+    const capabilityId = MocCapabilityRegistry.getAllCapabilityIds()[0];
+    const info = getMocCapabilityInfo(capabilityId);
+    const originalDetector = info.specialDetector;
+    info.specialDetector = () => { throw new Error('fixture detector failure'); };
     try {
         const result = InputAI.parseIntent('một câu chưa phân loại');
         assert.equal(result.type, 'search');
         assert.equal(result.mode, 'search');
     } finally {
-        if (descriptor) Object.defineProperty(firstAgent, 'specialDetector', descriptor);
-        else delete firstAgent.specialDetector;
+        info.specialDetector = originalDetector;
     }
 });
 
