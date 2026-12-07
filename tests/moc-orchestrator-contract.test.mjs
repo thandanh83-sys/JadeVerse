@@ -12,7 +12,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 test('Mộc là orchestrator duy nhất; MasterAI và AIDispatcher chỉ là alias cùng object', () => {
     assert.strictEqual(MocAI, MasterAI);
     assert.strictEqual(MocAI, AIDispatcher);
-    for (const method of ['parseIntent', 'analyzeInput', 'dispatch', 'processQuery', 'validate']) {
+    for (const method of ['parseIntent', 'analyzeInput', 'dispatch', 'processQuery', 'validate', 'connectWorkspace', 'switchView', 'navigateToRecord', 'prepareSearchIndex', 'searchCatalog', 'getRecordDetail', 'attachLocalModelRuntime', 'getModelRuntimeStatus', 'invokeLocalModel']) {
         assert.equal(typeof MocAI[method], 'function', 'Mộc thiếu API ' + method);
     }
 });
@@ -156,4 +156,79 @@ test('legacy InputAI continues when an individual Agent special detector throws'
         if (descriptor) Object.defineProperty(firstAgent, 'specialDetector', descriptor);
         else delete firstAgent.specialDetector;
     }
+});
+
+
+test('Mộc is the single gateway to the router through injected workspace adapters', async () => {
+    const calls = [];
+    const connected = MocAI.connectWorkspace({
+        switchView: async viewId => { calls.push(['view', viewId]); return true; },
+        navigateToRecord: async target => { calls.push(['record', target.id]); return { ok: true, id: target.id }; },
+        setCancelNavigationSearch: callback => { calls.push(['cancel-adapter', typeof callback]); }
+    });
+
+    assert.equal(connected.ok, true);
+    assert.deepEqual(connected.connected, {
+        router: true,
+        recordNavigation: true,
+        navigationCancellation: true
+    });
+    assert.equal(await MocAI.switchView('encyclopedia'), true);
+    assert.deepEqual(
+        await MocAI.navigateToRecord({ id: 'work-moc-fixture' }),
+        { ok: true, id: 'work-moc-fixture' }
+    );
+    assert.equal(MocAI.setNavigationSearchCanceller(() => {}), true);
+    assert.deepEqual(calls, [
+        ['view', 'encyclopedia'],
+        ['record', 'work-moc-fixture'],
+        ['cancel-adapter', 'function']
+    ]);
+
+    MocAI.connectWorkspace({});
+    assert.equal(MocAI.switchView('home'), false);
+    assert.deepEqual(MocAI.navigateToRecord('work-moc-fixture'), {
+        ok: false,
+        reason: 'workspace-router-not-connected'
+    });
+});
+
+test('Mộc exposes a local Ngọc Thanh model port but does not pretend a model is installed', async () => {
+    assert.deepEqual(MocAI.getModelRuntimeStatus(), {
+        connected: false,
+        kind: 'local',
+        product: 'ngoc-thanh',
+        modelId: null
+    });
+    assert.deepEqual(
+        await MocAI.invokeLocalModel('literary-analysis', { text: 'fixture' }),
+        { status: 'unavailable', reason: 'no-local-ngoc-thanh-model-connected' }
+    );
+
+    const rejected = MocAI.attachLocalModelRuntime({
+        kind: 'remote',
+        product: 'ngoc-thanh',
+        modelId: 'remote-fixture',
+        infer: async () => ({ text: 'not allowed' })
+    });
+    assert.equal(rejected.ok, false);
+
+    const attached = MocAI.attachLocalModelRuntime({
+        kind: 'local',
+        product: 'ngoc-thanh',
+        modelId: 'ngoc-thanh-fixture',
+        infer: async request => ({ task: request.task, accepted: true })
+    });
+    assert.equal(attached.ok, true);
+    assert.equal(MocAI.getModelRuntimeStatus().modelId, 'ngoc-thanh-fixture');
+    assert.deepEqual(
+        await MocAI.invokeLocalModel('literary-analysis', { text: 'fixture' }),
+        {
+            status: 'ok',
+            modelId: 'ngoc-thanh-fixture',
+            result: { task: 'literary-analysis', accepted: true }
+        }
+    );
+
+    assert.deepEqual(MocAI.attachLocalModelRuntime(null), { ok: true, connected: false });
 });
