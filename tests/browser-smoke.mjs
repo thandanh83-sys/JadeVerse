@@ -332,6 +332,14 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
             null,
             { timeout: 10000 }
         );
+        const cancellationNotice = await page.evaluate(() => ({
+            title: document.querySelector('#custom-modal-title')?.textContent || '',
+            message: document.querySelector('#custom-modal-message')?.textContent || ''
+        }));
+        assert.equal(cancellationNotice.title, 'Đã hủy');
+        assert.match(cancellationNotice.message, /Đã hủy/i);
+        await page.locator('#custom-modal-confirm').click();
+        await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
         const offlineCancelState = await page.evaluate(async () => {
             const cache = await caches.open('vandao-core-v1.3.1');
             return {
@@ -339,8 +347,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
                 marker: localStorage.getItem('vandao_core_version'),
                 cachedFixtureCount: (await cache.keys()).length,
                 startEnabled: !document.querySelector('#offline-btn-start')?.disabled,
-                cancelHidden: getComputedStyle(document.querySelector('#offline-btn-cancel')).display === 'none',
-                message: document.querySelector('#custom-modal-message')?.textContent || ''
+                cancelHidden: getComputedStyle(document.querySelector('#offline-btn-cancel')).display === 'none'
             };
         });
         assert.equal(offlineCancelState.requests, 5, 'Cancellation should stop before requesting the second download batch');
@@ -348,9 +355,6 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         assert.equal(offlineCancelState.cachedFixtureCount, 5, 'The completed first batch should remain cached');
         assert.equal(offlineCancelState.startEnabled, true, 'Download control should be re-enabled after cancellation');
         assert.equal(offlineCancelState.cancelHidden, true, 'Cancel control should be hidden after cancellation');
-        assert.match(offlineCancelState.message, /Đã hủy/i);
-        await page.locator('#custom-modal-confirm').click();
-        await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
         await page.locator('#btn-close-settings').click();
         await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
     } finally {
