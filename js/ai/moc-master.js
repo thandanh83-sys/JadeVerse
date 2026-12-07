@@ -713,6 +713,16 @@ async function internalHandle(rawQuery, options = {}) {
 // =====================================================================
 const requestVersions = new WeakMap();
 const requestControllers = new WeakMap();
+const systemModules = new Map();
+let systemFootprintCache = null;
+
+function isSuccessfulModuleOutcome(value) {
+    if (value === false) return false;
+    if (value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'ok')) {
+        return value.ok === true;
+    }
+    return true;
+}
 const workspaceAdapters = {
     switchView: null,
     navigateToRecord: null,
@@ -722,8 +732,195 @@ let localModelRuntime = null;
 
 
 export const MocAI = {
-    // ---- Phiên bản ----
+    // Mộc là đầu mối duy nhất điều phối trí tuệ và vòng đời các module Ngọc Thanh.
     version: MOC_VERSION,
+    role: 'Mộc — trí tuệ điều phối thống nhất của Ngọc Thanh',
+
+    registerSystemModule(id, instance, descriptor = {}) {
+        const moduleId = typeof id === 'string' ? id.trim() : '';
+        if (!/^[a-z0-9][a-z0-9-]*$/.test(moduleId) || !instance) {
+            return { ok: false, error: 'Mã module hoặc instance không hợp lệ.' };
+        }
+        const phases = Array.isArray(descriptor.phases)
+            ? [...new Set(descriptor.phases.filter(value => typeof value === 'string' && value.trim()))]
+            : [];
+        const dependencies = Array.isArray(descriptor.dependencies)
+            ? [...new Set(descriptor.dependencies.filter(value => typeof value === 'string' && value.trim()))]
+            : [];
+        const previous = systemModules.get(moduleId);
+        if (previous && previous.status === 'ready' && previous.instance !== instance) {
+            return { ok: false, id: moduleId, error: 'Module đã sẵn sàng; không thể thay instance trong runtime.' };
+        }
+        const record = {
+            id: moduleId,
+            path: typeof descriptor.path === 'string' ? descriptor.path : '',
+            layer: typeof descriptor.layer === 'string' ? descriptor.layer : 'support',
+            dependencies,
+            phases,
+            instance,
+            initialize: typeof descriptor.initialize === 'function' ? descriptor.initialize : null,
+            healthCheck: typeof descriptor.healthCheck === 'function' ? descriptor.healthCheck : null,
+            status: 'registered',
+            lastError: null
+        };
+        systemModules.set(moduleId, record);
+        return { ok: true, id: moduleId, path: record.path, status: record.status };
+    },
+
+    async coordinateSystem(phase, context = {}) {
+        const phaseId = typeof phase === 'string' ? phase.trim() : '';
+        if (!phaseId) {
+            return { ok: false, phase: '', total: 0, ready: 0, modules: [], error: 'Thiếu phase điều phối.' };
+        }
+        const pending = new Map([...systemModules.values()]
+            .filter(record => record.phases.includes(phaseId))
+            .map(record => [record.id, record]));
+        const results = [];
+
+        while (pending.size > 0) {
+            let progressed = false;
+            for (const [moduleId, record] of pending) {
+                const missing = record.dependencies.filter(id => !systemModules.has(id));
+                if (missing.length) {
+                    record.status = 'blocked';
+                    record.lastError = 'Không tìm thấy dependency: ' + missing.join(', ');
+                    results.push({ id: moduleId, status: record.status, error: record.lastError });
+                    pending.delete(moduleId);
+                    progressed = true;
+                    continue;
+                }
+                const waiting = record.dependencies.some(id => {
+                    const dependency = systemModules.get(id);
+                    return dependency.phases.includes(phaseId) && pending.has(id);
+                });
+                if (waiting) continue;
+
+                const unavailable = record.dependencies.filter(id => {
+                    const dependency = systemModules.get(id);
+                    return dependency.status !== 'ready';
+                });
+                if (unavailable.length) {
+                    record.status = 'blocked';
+                    record.lastError = 'Dependency chưa sẵn sàng: ' + unavailable.join(', ');
+                    results.push({ id: moduleId, status: record.status, error: record.lastError });
+                    pending.delete(moduleId);
+                    progressed = true;
+                    continue;
+                }
+
+                try {
+                    const initialized = record.initialize
+                        ? await record.initialize(context, record.instance)
+                        : true;
+                    const healthy = record.healthCheck
+                        ? await record.healthCheck(context, record.instance)
+                        : true;
+                    if (!isSuccessfulModuleOutcome(initialized) || !isSuccessfulModuleOutcome(healthy)) {
+                        throw new Error('Module không vượt qua bước khởi tạo hoặc kiểm tra sức khỏe.');
+                    }
+                    record.status = 'ready';
+                    record.lastError = null;
+                    results.push({ id: moduleId, status: record.status });
+                } catch (error) {
+                    record.status = 'failed';
+                    record.lastError = String(error?.message || 'Lỗi module không xác định.');
+                    results.push({ id: moduleId, status: record.status, error: record.lastError });
+                }
+                pending.delete(moduleId);
+                progressed = true;
+            }
+
+            if (!progressed) {
+                const cycle = [...pending.keys()];
+                for (const [moduleId, record] of pending) {
+                    record.status = 'blocked';
+                    record.lastError = 'Phát hiện chu trình dependency: ' + cycle.join(' → ');
+                    results.push({ id: moduleId, status: record.status, error: record.lastError });
+                }
+                pending.clear();
+            }
+        }
+
+        return {
+            ok: results.every(item => item.status === 'ready'),
+            phase: phaseId,
+            total: results.length,
+            ready: results.filter(item => item.status === 'ready').length,
+            modules: results
+        };
+    },
+
+    getSystemStatus() {
+        const modules = [...systemModules.values()].map(record => ({
+            id: record.id,
+            path: record.path,
+            layer: record.layer,
+            dependencies: [...record.dependencies],
+            phases: [...record.phases],
+            status: record.status,
+            lastError: record.lastError
+        }));
+        return {
+            role: this.role,
+            totalModules: modules.length,
+            ready: modules.filter(item => item.status === 'ready').length,
+            pending: modules.filter(item => item.status === 'registered').length,
+            failed: modules.filter(item => ['failed', 'degraded', 'blocked'].includes(item.status)).length,
+            modules
+        };
+    },
+
+    async loadSystemFootprint({ refresh = false } = {}) {
+        if (systemFootprintCache?.ok && !refresh) return systemFootprintCache;
+        if (typeof fetch !== 'function') {
+            return { ok: false, error: 'Môi trường hiện tại không hỗ trợ fetch.' };
+        }
+        try {
+            const url = new URL('../../docs/repository-file-map.json', import.meta.url);
+            const response = await fetch(url, { cache: 'no-cache' });
+            if (!response.ok) throw new Error('Không tải được bản đồ hệ thống: HTTP ' + response.status);
+            const map = await response.json();
+            if (!map || map.schemaVersion !== 2 || !Array.isArray(map.files)) {
+                throw new Error('Bản đồ repository không đúng schema Mộc.');
+            }
+            const files = map.files.filter(file => file && typeof file.path === 'string');
+            const marked = files.filter(file => file.mocFootprint?.owner === 'moc');
+            if (files.length === 0 || marked.length !== files.length) {
+                throw new Error('Bản đồ chưa ghi nhận dấu chân Mộc cho toàn bộ tệp.');
+            }
+            systemFootprintCache = {
+                ok: true,
+                schemaVersion: map.schemaVersion,
+                mapVersion: map.mapVersion || null,
+                totalFiles: files.length,
+                totalEdges: Number(map.summary?.referenceEdgeCount) || 0,
+                map
+            };
+            return systemFootprintCache;
+        } catch (error) {
+            return { ok: false, error: error?.message || 'Không đọc được bản đồ hệ thống.' };
+        }
+    },
+
+    getFileFootprint(path) {
+        if (typeof path !== 'string' || !systemFootprintCache?.ok) return null;
+        const normalized = path.trim().replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
+        if (!normalized) return null;
+        const key = './' + normalized;
+        const file = systemFootprintCache.map.files.find(item => item.path === key || item.path === normalized);
+        return file ? { ...file, mocFootprint: { ...(file.mocFootprint || {}) } } : null;
+    },
+
+    getSystemFootprintSummary() {
+        if (!systemFootprintCache?.ok) return { ok: false, loaded: false, totalFiles: 0, totalEdges: 0 };
+        return {
+            ok: true,
+            loaded: true,
+            totalFiles: systemFootprintCache.totalFiles,
+            totalEdges: systemFootprintCache.totalEdges,
+            mapVersion: systemFootprintCache.mapVersion
+        };
+    },
 
     /**
      * Kết nối các bộ phận giao diện với Mộc bằng adapter được tiêm từ entry point.
