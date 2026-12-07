@@ -1,6 +1,6 @@
 /**
  * MỘC CAPABILITY REGISTRY — canonical implementation surface.
- * Specialist implementations live here; legacy Agent APIs are derived facades.
+ * Canonical specialist capability implementations owned by Mộc live here.
  */
 import { LiteratureCapability } from './literature.js';
 import { PoeticsCapability } from './poetics.js';
