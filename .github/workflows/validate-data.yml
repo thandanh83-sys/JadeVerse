@@ -48,4 +48,4 @@ jobs:
 
       - name: Verify repository-wide file and path map is current
         if: hashFiles('docs/REPOSITORY_FILE_MAP.json') != ''
-        run: python tools/build_repository_map.py --check
+        run: python tools/build_repository_map.py --check --strict
