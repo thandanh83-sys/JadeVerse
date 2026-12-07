@@ -55,8 +55,12 @@ function hasSignal(text, signalGroup) {
 function detectSpecialQuestion(text) {
     for (const [agentKey, agent] of Object.entries(AgentRegistry.agents)) {
         if (typeof agent.specialDetector === 'function') {
-            const detected = agent.specialDetector(text);
-            if (detected) return detected;
+            try {
+                const detected = agent.specialDetector(text);
+                if (detected) return detected;
+            } catch (error) {
+                console.warn('[INPUT-AI] Special detector lỗi ở Agent ' + agentKey + ':', error);
+            }
         }
     }
     return null;
