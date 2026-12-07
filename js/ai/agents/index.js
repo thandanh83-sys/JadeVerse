@@ -23,8 +23,14 @@ for (const id of MocCapabilityRegistry.getAllCapabilityIds()) {
     agents[id] = {
         id: 'agent:' + id, key: id, name: info.name, description: info.description,
         capabilities: { ...info.methods }, canRead: [...info.dataScopes],
-        canDelegate: [...info.delegatedCapabilities], specialDetector: info.specialDetector
+        canDelegate: [...info.delegatedCapabilities]
     };
+    Object.defineProperty(agents[id], 'specialDetector', {
+        enumerable: true,
+        configurable: true,
+        get() { return info.specialDetector; },
+        set(value) { info.specialDetector = typeof value === 'function' ? value : null; }
+    });
 }
 export const AgentRegistry = {
     agents,
