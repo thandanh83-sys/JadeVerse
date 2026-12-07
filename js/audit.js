@@ -19,6 +19,7 @@
 import { APP_DATA, STATE } from './config.js';
 import { DataHub, AgentRegistry, VDBus } from './network/index.js';
 import { DictionaryDB } from './network/dictionary-db.js';
+import { MocCapabilityRegistry } from './ai/capabilities/index.js';
 
 // Tính toán đường dẫn gốc (Từ thư mục js/ lùi ra ngoài 1 cấp)
 const BASE_URL = new URL('../', import.meta.url).href;
@@ -152,6 +153,19 @@ export async function auditNetwork() {
         errors.push({ node: 'AgentRegistry', error: err.message });
     }
 
+    try {
+        const capabilityValidation = MocCapabilityRegistry.validate();
+        if (!capabilityValidation || !Array.isArray(capabilityValidation.invalid)
+            || capabilityValidation.invalid.length > 0) {
+            errors.push({
+                node: 'MocCapabilityRegistry',
+                error: 'Năng lực không hợp lệ: ' + (capabilityValidation?.invalid || []).join(', ')
+            });
+        }
+    } catch (err) {
+        errors.push({ node: 'MocCapabilityRegistry', error: err?.message || String(err) });
+    }
+
     if (errors.length > 0) {
         logError(`Mạng lưới gặp ${errors.length} sự cố.`);
         console.table(errors);
@@ -274,7 +288,7 @@ export async function auditAIPipeline() {
 
     try {
         const { InputAI } = await import('./ai/input-ai.js');
-        const { MasterAI } = await import('./ai/master.js');
+        const { MocAI } = await import('./ai/moc-master.js');
         const { OutputAI } = await import('./ai/output-ai.js');
         const dummyContainer = document.createElement('div');
 
@@ -288,7 +302,7 @@ export async function auditAIPipeline() {
             }
 
             // InputAI is retained as a diagnostic classifier. The live UI route
-            // is MasterAI.parseIntent() -> SmartInputParser -> MasterAI.dispatch().
+            // is MocAI.parseIntent() -> SmartInputParser -> MocAI.dispatch().
             const productionRoute = MasterAI.parseIntent(tc.input);
             const isIntentCorrect = intent.type === tc.expectedType;
 
@@ -332,7 +346,7 @@ export async function auditAIPipeline() {
                     'Câu hỏi': tc.input,
                     'Intent diagnostic dự kiến': tc.expectedType,
                     'InputAI': intent.type,
-                    'MasterAI active route': productionRoute.intent,
+                    'Mộc active route': productionRoute.intent,
                     'Khớp Type diagnostic': isIntentCorrect ? 'ĐÚNG' : 'SAI',
                     'Khớp Data': isResultOk ? 'ĐÚNG' : 'SAI',
                     'Render HTML': isOutputOk ? 'ĐÚNG' : 'SAI'
