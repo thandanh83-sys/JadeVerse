@@ -119,7 +119,7 @@ test('auditStaticFiles rejects external and parent paths in the manifest without
                 ok: true,
                 json: async () => ({
                     root: ['https://outside.example/track', '../outside.json', '%2e%2e%2foutside.json', '..\\\\outside.json', 'index.html'],
-                    css: [], js_core: [], js_ai: [], js_agents: [],
+                    css: [], js_core: [], js_ai: [],
                     js_network: [], json_data: [], json_manifests: [], assets: []
                 })
             };
