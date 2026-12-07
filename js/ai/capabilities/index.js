@@ -29,7 +29,7 @@ const moduleMap = Object.freeze({
 const capabilityRecords = Object.create(null);
 const intentPatterns = Object.create(null);
 for (const [id, implementation] of Object.entries(moduleMap)) {
-    const info = implementation && implementation.agentInfo;
+    const info = implementation && implementation.capabilityInfo;
     if (!info || typeof info !== 'object') continue;
     const methods = info.capabilities && typeof info.capabilities === 'object' ? { ...info.capabilities } : {};
     const specialDetector = typeof info.specialDetector === 'function' ? info.specialDetector : null;
