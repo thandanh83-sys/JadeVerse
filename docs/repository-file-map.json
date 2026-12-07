@@ -4341,8 +4341,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14274,
-      "sha256": "8f06601d252460aa4f6ead1d187c1193d56373d6b0e8b4c7838e6fdfe592924e"
+      "bytes": 14280,
+      "sha256": "156d8dea835d6f6f5a55f7a33733ea5c0c1dacc3b5e19fab363893b23646a70b"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4355,8 +4355,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9921,
-      "sha256": "231e1925cde8cbbd44c0d82e3c26c8d42293c58edb68fbfde4a701aad546f376"
+      "bytes": 9938,
+      "sha256": "dccbcbc216459310465dda025b10388a3a83e5980fb9e98925f32853a10b490b"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -4369,8 +4369,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19766,
-      "sha256": "38acd1a3395c915c46d6be83f511bb6424c9a0515cb7589c174eb420bd2be1a5"
+      "bytes": 19783,
+      "sha256": "04c2e68e55747a5e8a5687d405fb9a60c76e45c1257635e7c757941bcd6fbc2c"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4383,8 +4383,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14177,
-      "sha256": "934ecf52403a7013c86ae92b577a1da62396d158bffce78409024e0c27be772a"
+      "bytes": 14189,
+      "sha256": "42ebbd5beaf60b67d07b0a100f44089ffebebd38c512e1a8e35979d00d5af13f"
     },
     {
       "id": "file:./js/ai/capabilities/goi-mo.js",
@@ -4397,8 +4397,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 27495,
-      "sha256": "c44da16e498e8383be7d02b354e11c0c43359900f54e7d57d19ef8c42da923b1"
+      "bytes": 27529,
+      "sha256": "a41ce306b0993d4d6ffd279238d64daf97b847b69674f2da6a2d9456e7f43f41"
     },
     {
       "id": "file:./js/ai/capabilities/history.js",
@@ -4411,8 +4411,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14362,
-      "sha256": "5dea5e203d694df83d6fb722eee849864bb776e084fe0d3c18868b40541f7c9b"
+      "bytes": 14379,
+      "sha256": "9ba69ed29a6a9f400f6ebcebd79d74cd68e10c64be538405d302cd940bc4fc04"
     },
     {
       "id": "file:./js/ai/capabilities/index.js",
