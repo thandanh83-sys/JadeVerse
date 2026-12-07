@@ -3,7 +3,7 @@
 Updated: 2026-12-07
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
-Source-code checkpoint before this document update: `14c4104c722b64925c24363cb22c9c1258c5b687`
+Source-code checkpoint before this document update: `8952890cfd0dcca73e76a34b459ad9fda7862c16`
 
 ## Scope and method
 
@@ -3197,4 +3197,40 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
 - Đã harden đường dẫn manifest ở audit/offline/service worker; chưa có browser E2E trên thiết bị thật để xác nhận tải offline, cache update và điều hướng khi mất mạng.
 - Còn lại: rà soát sâu các module JS/MJS; semantic/provenance audit dữ liệu; kiểm tra tài sản nhị phân; kiểm thử trình duyệt tích hợp theo kế hoạch.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
+
+## Đợt 1 — Batch 24: làm chắc vòng đời native worker (2026-12-07)
+
+- Rà soát lại `runtime/assistant.mjs` tại luồng khởi tạo worker, line protocol, abort, đóng tiến trình và xử lý lỗi.
+- Khi worker phát ra protocol line sai JSON, Mộc đánh dấu worker đóng, reject mọi request đang chờ và terminate child process; không tiếp tục dùng worker đã hỏng giao thức.
+- Thêm `shutdownTimeoutMs` mặc định 5000 ms, giới hạn cấu hình 1–120000 ms; thao tác `close()` không chờ vô hạn khi worker không thoát.
+- Bổ sung test cho malformed protocol, shutdown timeout và kiểm tra giới hạn timeout.
+- Files changed: `runtime/assistant.mjs`, `runtime/assistant.test.mjs`.
+- Commits: `8cd603904339340a6f10c12155e7dce520c2d273`, `310492c57968c625133b69ccbdc890cfc2bcb877`, `a26bc17794b2e4c063e9fa2d67d6d13fc26bcdb0`.
+- Native Runtime run `47784985354` trên commit `a26bc17...`: **success**.
+
+## Đợt 1 — Batch 25: xóa riêng native JSON memory (2026-12-07)
+
+- Bổ sung `createJsonMemoryStore.clear()`; thao tác được nối vào mutation queue, không bị ghi đè bởi các lượt remember đang chờ.
+- Lệnh clear ghi lại schema rỗng, vì vậy vẫn khôi phục được file memory có schema cũ/không hợp lệ.
+- Thêm CLI flag `node runtime/assistant.mjs --clear-memory`; lệnh dùng `VAN_HIEN_MEMORY_PATH` nếu có, nếu không dùng đường dẫn mặc định, và không khởi động worker/model.
+- Thêm test API clear, phục hồi schema lỗi và integration test chạy CLI thật bằng child process.
+- Files changed: `runtime/assistant.mjs`, `runtime/assistant.test.mjs`.
+- Commits: `c17d997004354644d7bf64217f2d10ea0c44fd92`, `e25c940f079f3b0bb207d41dd8a78340b5082af0`, `402c1dd81c2cb4169d537987a7e8351193727de0`, `8952890cfd0dcca73e76a34b459ad9fda7862c16`.
+- Một lượt Native Runtime trên commit `e25c940...` phát hiện lỗi cú pháp do thiếu dấu phẩy giữa hai method; đã sửa ở `402c1dd...`. Lượt cuối trên commit `8952890...` **success**.
+
+### Validation trên code commit 8952890
+- Native Runtime run `47785387862`: **success**; toàn bộ bước syntax/import, JS regression, Python compile, native path-safety, CLI và capability catalog đều success.
+- Validate Data run `47785387663`: **success**.
+- Deploy to GitHub Pages run `47785387739`: **success**.
+- Pages build/deployment run `47785385317`: in progress tại thời điểm ghi nhận.
+
+### Phân biệt hai vùng nhớ
+- Nút Cài đặt trong trình duyệt chỉ xóa key `vandao_memory_v2` của MemoryEngine.
+- Native CLI dùng JSON store riêng tại `~/.van-hien/memory.json` hoặc `VAN_HIEN_MEMORY_PATH`; xóa bằng `--clear-memory`.
+- Hai thao tác không xóa vùng nhớ của nhau.
+
+### Trạng thái Đợt 1 sau Batch 25
+- Đợt 1: **đang thực hiện — chưa đủ bằng chứng nghiệm thu toàn bộ repository**.
+- Các luồng worker/native memory đã được kiểm tra và bổ sung test; vẫn còn rà soát sâu JS/MJS, semantic/provenance dữ liệu và kiểm tra tài sản nhị phân.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
