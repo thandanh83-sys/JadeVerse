@@ -49,12 +49,13 @@ test('RAG trả lời bằng Native Mộc mà không khởi tạo mô hình hay 
     } finally { restore(); }
 });
 
-test('MasterAI vẫn giữ fallback sang Agent khi RAG thiếu dữ liệu hoặc lỗi', () => {
-    const master = readRepoFile('../js/ai/master.js');
-    assert.match(master, /needsAgentFallback/);
+test('Mộc sở hữu một tuyến RAG tập trung; UI không chạy Hybrid/RAG lần hai', () => {
+    const master = readRepoFile('../js/ai/moc-master.js');
+    assert.match(master, /sharedRagEngine\.ask/);
     assert.match(master, /moc-rag-error/);
     assert.match(master, /moc-rag-empty/);
-    assert.match(master, /result = await this\.dispatch\(text\)/);
+    assert.match(master, /await this\.dispatch\(text,/);
+    assert.doesNotMatch(master, /askHybrid|needsAgentFallback/);
 });
 
 test('Factoid, chuyên môn và tìm kiếm danh mục không phụ thuộc RAG', () => {
