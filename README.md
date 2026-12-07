@@ -123,7 +123,7 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 - Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
 - Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.
 
-Tài liệu triển khai web: [js/experiments/om0/README.md](js/experiments/om0/README.md).
+Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 
 ### Runtime OM-0 bản địa
 
