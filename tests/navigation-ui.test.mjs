@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { resolveEncyclopediaTarget } from '../js/router.js';
+import { resolveEncyclopediaTarget, switchView } from '../js/router.js';
 import { STATE } from '../js/config.js';
 
 const readRepoFile = relativePath =>
@@ -99,4 +99,38 @@ test('deep-link resolver reports which matching rule selected the record', () =>
 test('switching views resets the mobile menu expanded state', () => {
     const router = readRepoFile('../js/router.js');
     assert.match(router, /navMenu\.classList\.remove\('show'\)[\s\S]*?mobile-menu-btn[\s\S]*?setAttribute\('aria-expanded', 'false'\)/);
+});
+
+
+test('selecting the already active view closes the mobile menu and resets aria-expanded', async () => {
+    const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    const removedClasses = [];
+    const attributes = {};
+    const targetView = { id: 'view-home' };
+    const navMenu = { classList: { remove: value => removedClasses.push(value) } };
+    const mobileButton = { setAttribute: (name, value) => { attributes[name] = value; } };
+
+    Object.defineProperty(globalThis, 'document', {
+        configurable: true,
+        value: {
+            getElementById(id) {
+                if (id === 'view-home') return targetView;
+                if (id === 'navMenu') return navMenu;
+                if (id === 'mobile-menu-btn') return mobileButton;
+                return null;
+            },
+            querySelector(selector) {
+                return selector === '.view.active' ? targetView : null;
+            }
+        }
+    });
+
+    try {
+        assert.equal(await switchView('home'), true);
+        assert.deepEqual(removedClasses, ['show']);
+        assert.equal(attributes['aria-expanded'], 'false');
+    } finally {
+        if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument);
+        else delete globalThis.document;
+    }
 });
