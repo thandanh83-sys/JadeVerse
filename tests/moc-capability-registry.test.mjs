@@ -14,8 +14,8 @@ const EXPECTED_CAPABILITIES = [
     'fortune',
     'goi-mo',
     'history',
-    'knowledge',
     'khuc-tan-thuong',
+    'knowledge',
     'literature',
     'poetics',
     'translation'
