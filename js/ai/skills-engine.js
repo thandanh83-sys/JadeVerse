@@ -120,15 +120,25 @@ export function comprehendText({text=""}={}) {
 export function answerFromEvidence({question,evidence=[]}={}) {
     if (typeof question !== "string" || !question.trim()) throw new TypeError("question is required");
     if (!Array.isArray(evidence)) throw new TypeError("evidence must be an array");
-    const terms = [...new Set(normalize(question).split(" ").filter(token=>token.length>1))];
+    const stopwords = new Set([
+        "cua","la","va","mot","nhung","cac","duoc","voi","trong","tai","the",
+        "nay","do","se","dang","gi","sao","ai","theo","toi","ban","ta","nhu",
+        "ve","co","khong","den","tu","rat","nhieu","tac","gia","pham","van","hoc"
+    ]);
+    const terms = [...new Set(normalize(question).split(" ").filter(token =>
+        token.length > 1 && !stopwords.has(token)
+    ))];
     const ranked = evidence.map((item,index)=>{
         const text = typeof item === "string" ? item : String(item?.text ?? item?.summary ?? "");
         const sourceId = typeof item === "object" && item ? item.sourceId ?? item.id ?? null : null;
-        const searchable = normalize(text);
-        const matchedTerms = terms.filter(term=>searchable.includes(term));
-        return {text,sourceId,score:terms.length?matchedTerms.length/terms.length:0,matchedTerms,index};
-    }).filter(item=>item.text.trim()).sort((a,b)=>b.score-a.score||a.index-b.index);
-    const selected = ranked.filter(item=>item.score>0).slice(0,5);
+        const searchableTokens = new Set(normalize(text).split(" ").filter(Boolean));
+        const matchedTerms = terms.filter(term=>searchableTokens.has(term));
+        const score = terms.length ? matchedTerms.length / terms.length : 0;
+        const minimumMatches = terms.length <= 1 ? 1 : Math.max(2, Math.ceil(terms.length * 0.5));
+        return {text,sourceId,score,matchedTerms,index,minimumMatches};
+    }).filter(item=>item.text.trim() && terms.length > 0 && item.matchedTerms.length >= item.minimumMatches)
+      .sort((a,b)=>b.score-a.score||a.index-b.index);
+    const selected = ranked.slice(0,5);
     if (!selected.length) return {
         ok:true,status:"unknown",capability:"question-answering",answer:null,evidence:[],
         reason:"Không có bằng chứng được cung cấp khớp đủ với câu hỏi."
@@ -262,7 +272,7 @@ export function calculateExpression(expression) {
         const token=take();
         if(token.type==="number") return token.value;
         if(token.type==="+"||token.type==="-") {
-            const value=expressionAt(4);
+            const value=expressionAt(3);
             return token.type==="-"?-value:value;
         }
         if(token.type==="(") {
