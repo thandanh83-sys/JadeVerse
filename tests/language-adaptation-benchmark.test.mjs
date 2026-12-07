@@ -26,7 +26,7 @@ import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 import { stripHtml } from '../js/utils.js';
 import { LanguageEngine } from '../js/runtime/moc-core.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
-import { MasterAI } from '../js/ai/master.js';
+import { MasterAI } from '../js/ai/moc-master.js';
 
 function withMockStorage(fn) {
     const store = new Map();
