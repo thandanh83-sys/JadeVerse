@@ -139,7 +139,7 @@ export const EvidenceEngine = {
                 record.title, record.author, record.summary, record.content,
                 record.era, record.nationality, ...record.genres, ...record.tags
             ].join(' '));
-            const searchableTokens = new Set(searchable.split(/\\s+/).filter(Boolean));
+            const searchableTokens = new Set(searchable.split(/\s+/).filter(Boolean));
             const paddedSearchable = ' ' + searchable + ' ';
             const title = normalizeRouteText(record.title);
             const author = normalizeRouteText(record.author || '');
