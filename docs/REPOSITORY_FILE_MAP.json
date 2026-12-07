@@ -172,8 +172,8 @@
       "path": "./.github/workflows/auto-update-manifests.yml",
       "category": "automation",
       "format": "yml",
-      "bytes": 11369,
-      "sha256": "4e7c6b67402442e82baa62cd62f6a745fd158087fdfe1f080373ffa52c8a91cf"
+      "bytes": 11405,
+      "sha256": "6cf8be84e50a5ae646be397a9c81b0949b61df49055277917ee54829b3d417c9"
     },
     {
       "id": "file:./.github/workflows/browser-e2e.yml",
@@ -204,8 +204,8 @@
       "path": "./.github/workflows/validate-data.yml",
       "category": "automation",
       "format": "yml",
-      "bytes": 1406,
-      "sha256": "976a4f760a955670a0d941199c9020e93c6b4f7fcc25100d9446fa800adf2c83"
+      "bytes": 1415,
+      "sha256": "5a8d76e59483fa020761e1901ce13bbde148b4cef3169889460027fa90fae0a8"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
