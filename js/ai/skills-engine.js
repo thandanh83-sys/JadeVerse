@@ -34,36 +34,36 @@ const SPECIALTY_SKILLS = Object.freeze({
     fortune:["chiem-nghiem-van-hoc","khong-du-doan-van-menh"]
 });
 
-export const AGENT_SKILL_PROFILES = Object.freeze(Object.fromEntries(
-    Object.entries(SPECIALTY_SKILLS).map(([agentKey, specialtySkills]) => [
-        agentKey,
+export const CAPABILITY_SKILL_PROFILES = Object.freeze(Object.fromEntries(
+    Object.entries(SPECIALTY_SKILLS).map(([capabilityId, specialtySkills]) => [
+        capabilityId,
         Object.freeze({
-            agentKey,
+            capabilityId,
             sharedSkills: SHARED_SKILLS.map(skill => skill.id),
             specialtySkills: [...specialtySkills],
             boundaries: Object.freeze([
                 "Không tự tạo nguồn, dữ kiện hoặc trích dẫn.",
-                "Không vượt quyền Mộc hoặc tự khởi tạo Agent khác.",
+                "Không vượt quyền Mộc hoặc tự khởi chạy ngoài Capability Registry.",
                 "Không tuyên bố kỹ năng đã được huấn luyện trọng số nếu chưa có checkpoint và đánh giá."
             ])
         })
     ])
 ));
 
-export function getAgentSkillProfile(agentKey) {
-    return AGENT_SKILL_PROFILES[agentKey] ? structuredClone(AGENT_SKILL_PROFILES[agentKey]) : null;
+export function getCapabilitySkillProfile(capabilityId) {
+    return CAPABILITY_SKILL_PROFILES[capabilityId] ? structuredClone(CAPABILITY_SKILL_PROFILES[capabilityId]) : null;
 }
 
-export function validateAgentSkillRegistry(agentKeys = Object.keys(AGENT_SKILL_PROFILES)) {
-    if (!Array.isArray(agentKeys)) throw new TypeError("agentKeys must be an array");
-    const required = Object.keys(AGENT_SKILL_PROFILES).sort();
-    const actual = [...new Set(agentKeys)].sort();
-    const missingProfiles = actual.filter(key => !AGENT_SKILL_PROFILES[key]);
+export function validateCapabilitySkillRegistry(capabilityIds = Object.keys(CAPABILITY_SKILL_PROFILES)) {
+    if (!Array.isArray(capabilityIds)) throw new TypeError("capabilityIds must be an array");
+    const required = Object.keys(CAPABILITY_SKILL_PROFILES).sort();
+    const actual = [...new Set(capabilityIds)].sort();
+    const missingProfiles = actual.filter(key => !CAPABILITY_SKILL_PROFILES[key]);
     const staleProfiles = required.filter(key => !actual.includes(key));
     return {
         ok: missingProfiles.length === 0 && staleProfiles.length === 0,
-        expectedAgentCount: required.length,
-        registeredAgentCount: actual.length,
+        expectedCapabilityCount: required.length,
+        registeredCapabilityCount: actual.length,
         missingProfiles,
         staleProfiles,
         createsAgents: false
@@ -391,11 +391,11 @@ export function preparePresentation({text="",format="structured"}={}) {
     };
 }
 
-export function resolveDomainExpertise({agentKey}={}) {
-    const profile=getAgentSkillProfile(agentKey);
+export function resolveDomainExpertise({capabilityId}={}) {
+    const profile=getCapabilitySkillProfile(capabilityId);
     return profile
         ? {ok:true,capability:"domain-expertise",profile}
-        : {ok:false,status:"unavailable",code:"AGENT_SKILL_PROFILE_NOT_FOUND"};
+        : {ok:false,status:"unavailable",code:"CAPABILITY_SKILL_PROFILE_NOT_FOUND"};
 }
 
 export function preparePracticalExecution({goal,tasks=[],maxTasks=32}={}) {
@@ -448,7 +448,7 @@ export const CapabilityEngine = Object.freeze({
 export const SkillEngine = Object.freeze({
     listCapabilities:()=>[...CAPABILITY_IDS],
     listSharedSkills:()=>SHARED_SKILLS.map(item=>({...item,objectives:[...item.objectives]})),
-    listAgentKeys:()=>Object.keys(AGENT_SKILL_PROFILES).sort(),
-    getAgentSkillProfile,
-    validateAgentSkillRegistry
+    listCapabilityIds:()=>Object.keys(CAPABILITY_SKILL_PROFILES).sort(),
+    getCapabilitySkillProfile,
+    validateCapabilitySkillRegistry
 });
