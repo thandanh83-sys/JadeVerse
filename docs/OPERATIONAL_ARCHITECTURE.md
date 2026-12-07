@@ -78,7 +78,7 @@ File: `js/ai/smart-input-parser.js`
 - `isDeepQuery`, `isFactoid`
 - `understanding` (the detailed analysis record)
 
-The legacy parser remains responsible for the compatibility intent fields. The new route and agent-target fields are available for auditing and guarded handling; they do not replace every existing MasterAI route.
+The legacy parser remains responsible for the compatibility intent fields. The new route and agent-target fields are available for auditing and guarded handling; they do not replace every existing Mộc intent route or legacy dispatch contract. `MasterAI` remains a compatibility alias only.
 
 ### Layer 3 — Mộc production orchestration
 
@@ -93,6 +93,7 @@ Files: `js/ai/moc-master.js`, `js/ai/master.js` (compatibility facade)
 5. Handles factoid and multi-perspective literary paths.
 6. Invokes Native RAG inside the same Mộc dispatch path when the request requires evidence retrieval.
 7. Uses the catalogue-search fallback when the preceding paths do not return a result.
+8. Provides UI-facing `MocAI.analyzePoem()`, `analyzeWork()`, `calculateFortune()` and `synthesizeFortune()` entry points so the main page does not call specialist Agents directly.
 
 The clarification and out-of-domain guards are enforced before capability/RAG handling. Other classifications still pass through the existing parser and Mộc handling; this document does not claim that every route label in `RouteSelector` has a separate production handler.
 
