@@ -308,7 +308,7 @@ export function renderHeritage() {
             'tac', 'gia', 'pham', 'nha', 'tho', 'van', 'hoc'
         ]);
         const query = normalizeRouteText(keyword);
-        const terms = query.split(/\\s+/).filter(term => term.length > 1 && !stopwords.has(term));
+        const terms = query.split(/\s+/).filter(term => term.length > 1 && !stopwords.has(term));
         data = data.filter(item => {
             const asSearchText = value => Array.isArray(value)
                 ? value.filter(entry => typeof entry === 'string').join(' ')
