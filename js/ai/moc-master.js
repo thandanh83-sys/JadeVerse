@@ -625,10 +625,19 @@ async function internalHandle(rawQuery, options = {}) {
                 signal: options?.signal,
                 resolveConversationContext: () => ragContext
             });
+            // Preserve cancellation as a control-flow result. Normalizing an empty
+            // cancelled answer would turn it into a misleading generic error card.
+            if (options?.signal?.aborted || ragResult?.source === 'moc-rag-cancelled'
+                || (typeof options?.isCurrent === 'function' && !options.isCurrent())) {
+                return { answer: '', source: 'moc-rag-cancelled', meta: [] };
+            }
             const normalizedRag = normalizeResult(ragResult, 'moc-rag');
             saveTurn(normalizedRag);
             return normalizedRag;
         } catch (error) {
+            if (options?.signal?.aborted || error?.name === 'AbortError') {
+                return { answer: '', source: 'moc-rag-cancelled', meta: [] };
+            }
             errorLog('Native RAG không khả dụng:', error);
             const fallback = {
                 answer: 'Mộc chưa thể hoàn tất việc đối chiếu dữ liệu nội bộ. Hệ thống không tự tạo câu trả lời thay cho bằng chứng còn thiếu.',
