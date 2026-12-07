@@ -534,7 +534,7 @@ export const DataHub = {
             // 4. Nội dung mô tả/tiểu sử/văn bản; bỏ qua trường không phải chuỗi.
             const desc = asText(item.desc) || asText(item.description)
                 || asText(item.bio) || asText(item.content);
-            const cleanDesc = desc.replace(/<[^>]*>?/gm, ' ').replace(/\\s+/g, ' ').trim();
+            const cleanDesc = desc.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
             const normalizedDesc = normalizeRouteText(cleanDesc);
             if (normalizedDesc.includes(normalizedQuery)) score += 6;
             score += keywords.filter(keyword => normalizedDesc.includes(keyword)).length * 2;

@@ -56,9 +56,42 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
         DataHub.clearCache();
         assert.deepEqual(DataHub.getWorksByAuthor('Tác giả A').map(item => item.id), [confirmed.id]);
         assert.deepEqual(DataHub.getWorksByAuthor('Tác phẩm tranh luận'), []);
+        assert.deepEqual(DataHub.getWorksByAuthor('Tác phẩm tranh luận'), []);
         assert.deepEqual(DataHub.getGraph(author.id).works.map(item => item.id), [confirmed.id]);
         assert.equal(DataHub.getGraph(disputed.id).author, null);
         assert.equal(DataHub.getGraph(unverified.id).author, null);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});
+
+
+test('DataHub search normalizes whitespace in returned evidence excerpts', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const record = {
+        id: 'work-whitespace',
+        group: 'tinh-hoa',
+        data: {
+            title: 'Tác phẩm khoảng trắng',
+            desc: 'Một   câu\n\n  có nhiều     khoảng trắng.'
+        }
+    };
+    try {
+        STATE.GLOBAL_RECORDS = [record];
+        STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+        APP_DATA.WORKS_DATA = [];
+        APP_DATA.AUTHOR_DATA = [];
+        DataHub.clearCache();
+        const result = DataHub.search('Tác phẩm khoảng trắng');
+        assert.equal(result.length, 1);
+        assert.equal(result[0].content, 'Một câu có nhiều khoảng trắng.');
     } finally {
         STATE.GLOBAL_RECORDS = originalRecords;
         STATE.GLOBAL_INDEX = originalIndex;
