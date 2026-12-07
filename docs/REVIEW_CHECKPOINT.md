@@ -4105,3 +4105,41 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Test thứ ba (request đã abort trước khi Mộc bắt đầu định tuyến), commit 6fc66913..., được thêm sau run 47840603204 nên chưa có bằng chứng CI riêng. Hai sửa chữa bổ sung ở public dispatch (commit 1effe762...) cũng được tạo sau run này.
 - Browser E2E run 47840602928 trên snapshot 4c9cf5c... vẫn đang chạy tại lần kiểm tra cuối; không ghi nhận pass khi chưa có kết quả cuối.
 - Checkpoint commit hiện tại trước mục cập nhật này: a57227691df78de721c3d51fbb0ff016e2f77f36. Source HEAD hiện tại: 1effe762eec8f6b9292773e5c7f88e4d85ecaf7d.
+
+
+## Tổng hợp repo và bản đồ đường dẫn toàn dự án (2026-12-07)
+
+### Hiện trạng đã lập chỉ mục
+- Cây Git `main` được đọc bằng Git Trees API với `recursive=1`; không bị cắt cụt. Bản đồ repo được sinh lại từ `git ls-files`, nên chỉ đưa file được theo dõi trong Git vào inventory, không lẫn cache hoặc file local bị ignore.
+- `docs/REPOSITORY_FILE_MAP.json` hiện liệt kê **383 đường dẫn file** trong **26 thư mục**, chia theo nhóm: application-code 69, assets 12, automation 10, build-and-validation-tools 9, data 218, documentation 5, native-runtime 14, root/configuration 8, styles 5, tests 32 và repository-map 1.
+- Bản đồ ghi path chuẩn tương đối từ root, file ID, category, định dạng, kích thước byte và SHA-256. Bản thân map được liệt kê nhưng bỏ bytes/hash để tránh tự tham chiếu.
+- Bộ quét tham chiếu tĩnh phát hiện **322 liên kết/import nội bộ** từ JS/MJS, HTML, CSS và Markdown; sau khi loại các ví dụ import nằm trong comment, **0 đường dẫn tham chiếu tĩnh chưa phân giải**.
+- `data/manifests/system-map.json` vẫn là bản đồ chuyên biệt cho dữ liệu: 217 file dữ liệu, 235 record, 890 cạnh. 23 mục unresolved đều là `collective-or-anonymous-attribution` (Dân gian/Khuyết danh/Nhiều tác giả), được ghi rõ là quy thuộc tập thể có chủ ý, không phải đường dẫn hỏng hay dangling ID.
+
+### Hệ thống xây dựng và cập nhật
+- Thêm `tools/build_repository_map.py` với chế độ tạo map, `--check` để xác nhận map không stale và `--strict` để yêu cầu không còn tham chiếu tĩnh chưa phân giải.
+- Mở rộng `.github/workflows/auto-update-manifests.yml` để tái tạo repository map sau thay đổi repo, kiểm tra map và commit map cùng các manifest khi cần. Bộ phát hiện thay đổi dùng `git status --porcelain`, bao gồm cả file map mới chưa được Git track.
+- Bổ sung kiểm tra `python tools/build_repository_map.py --check` vào `.github/workflows/validate-data.yml` sau khi map đã được tạo.
+- Cập nhật cây thư mục trong README để phản ánh các nhóm thư mục và công cụ hiện có; liên kết đến repository map đầy đủ và data system map riêng.
+- Giữ nguyên phạm vi `static-assets.json` dành cho tài nguyên website/PWA; không đưa docs, tests, Python tools hoặc native prototype vào cache trình duyệt chỉ vì chúng nằm trong repository map.
+
+### Sửa lỗi trong quá trình triển khai
+- Lần chạy đầu phát hiện bộ quét đọc nhầm 3 ví dụ import trong block comment thành đường dẫn hỏng. Đã sửa bộ quét bỏ qua comment JavaScript; kết quả cuối là 0 unresolved static references.
+- Lần validate trên commit nguồn trước khi workflow sinh map mới thất bại do map còn stale; workflow tự động sau đó đã sinh và đẩy map mới. Validate Data chạy theo sự kiện `workflow_run` trên HEAD mới đã thành công, gồm cả bước kiểm tra repository map.
+
+### Commit và CI cuối cùng
+- Builder: `96ff5280e10c1150beaca685921b72cebdc81abd`.
+- Tích hợp workflow: `94120702c6e337a4c3bcb84c200f99961d1d6c52`, các sửa tiếp theo `5969f276a8d1c2507a12613d042f2507d962355b`, `60b77d7ea916ac74404c1ae22717b55c618c029d`, `ef2e6bb8f59cccb07ba6b55fc76c968b647116ef`.
+- Loại comment mẫu khỏi path scan: `7d0c1af5a22c9acbc72d1e57de3eb21ab2cd0f50`.
+- Sinh repository map: `0eb0c70c3934a808eeef06fded4982787ffe48b0`.
+- Tài liệu cây repo: `f64353384a2dbeb7aaeed6e4608dc9a21bfc6444`.
+- Auto Update Manifests run `47844069856`: success; sinh map và push commit `0eb0c70...`.
+- Native Runtime run `47844070057`: success.
+- Deploy run `47844070427`: success.
+- Validate Data run `47844145546` trên commit map đã cập nhật `0eb0c70...`: success; cả `system-map` và `REPOSITORY_FILE_MAP` đều được xác nhận current.
+
+### Giới hạn và trạng thái
+- Đây là inventory của **file được Git theo dõi**, không bao gồm `.git/`, file bị ignore hoặc file chỉ tồn tại trên máy cá nhân.
+- Path scan hiện kiểm tra import JS/MJS, tài nguyên HTML, URL CSS và liên kết Markdown; không khẳng định đã phân tích hết mọi chuỗi path động được ghép trong JavaScript/Python hoặc đường dẫn runtime sinh từ dữ liệu. Các luồng đó vẫn cần kiểm thử chức năng chuyên biệt.
+- Không có thay đổi tên/di chuyển file trong batch này; không có căn cứ để đổi hàng loạt path hợp lệ. Thay vào đó, map chuẩn hóa inventory và xác nhận tất cả tham chiếu tĩnh đã quét đều phân giải.
+- Batch tổng hợp repo/map đã hoàn thành và có CI xác nhận. Điều này không đồng nghĩa toàn bộ Đợt 2 hoặc dự án Văn Hiến đã nghiệm thu; Đợt 3 vẫn chưa bắt đầu.
