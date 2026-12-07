@@ -412,9 +412,9 @@ export class NativeMocCore {
         if (!validation.ok) {
             return { answer: '', source: 'moc-native-invalid', detail: validation.reason, meta: [], evidenceIds: [] };
         }
-        const skillCapability = selectSkillAgent(language.intent);
+        const skillCapability = selectSkillCapability(language.intent);
         const languageProfile = CapabilityEngine.analyzeLanguageTask({ text: effectiveQuestion });
-        const skillProfile = SkillEngine.getCapabilitySkillProfile(skillAgent);
+        const skillProfile = SkillEngine.getCapabilitySkillProfile(skillCapability);
         return {
             answer: draft,
             detail: 'Đã đối chiếu ' + validation.citedIds.length + ' ID bản ghi nội bộ.',
