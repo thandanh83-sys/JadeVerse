@@ -4,12 +4,13 @@ Mộc được triển khai bằng các module JavaScript nội bộ, không dù
 
 ## Request flow
 
-ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → capability / Agent / Native RAG (khi phù hợp) → OutputAI
+ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → MocCapabilityRegistry / Native RAG (khi phù hợp) → OutputAI
 
 - MocAI giữ quyền điều phối request duy nhất; MasterAI và AIDispatcher là bí danh tương thích của cùng object.
-- 11 Agent hiện có tiếp tục xử lý các năng lực chuyên môn đã đăng ký.
+- Mộc sở hữu và điều phối 11 năng lực chuyên môn đã đăng ký trong MocCapabilityRegistry; không có Agent độc lập.
 - DataHub là nguồn dữ liệu nội bộ của nhánh RAG.
 - NativeMocCore phân tích câu hỏi, chuẩn hóa bằng chứng, sắp xếp bản ghi, tổng hợp câu trả lời theo trường dữ liệu và kiểm tra ID trích dẫn.
+- Năng lực phân tích tổng hợp tự gọi phần cấu trúc, Khúc Tán Thưởng và Lời Gợi Mở trong cùng một lượt; pipeline Mộc không gọi lặp các năng lực này.
 - Khi không có căn cứ phù hợp, Mộc trả về trạng thái thiếu dữ liệu; không chuyển sang một bộ điều phối độc lập khác.
 
 ## Internal processing stages
