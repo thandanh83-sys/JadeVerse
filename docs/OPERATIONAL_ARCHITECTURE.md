@@ -12,10 +12,10 @@ flowchart TD
     I --> G{Input boundary}
     G -->|Ambiguous| C[Clarification response]
     G -->|Out of domain| O[Out-of-domain guard]
-    G -->|Accepted| M[MasterAI]
-    M --> A[AgentRegistry / Agents]
+    G -->|Accepted| M[Mộc Master]
+    M --> A[Mộc Capability Registry / 11 năng lực]
     M --> R[Catalogue search / DataHub]
-    M --> H[askHybrid / RagEngine]
+    M --> H[Native RagEngine]
     H --> D[DataHub retrieval]
     D --> N[Native Mộc Core]
     N --> V[VerificationEngine]
