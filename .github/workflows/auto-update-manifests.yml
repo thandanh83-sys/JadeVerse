@@ -154,12 +154,12 @@ jobs:
           if missing_revision_edges:
               sys.exit(f"❌ system-map.json thiếu tracks-revision-of edges: {missing_revision_edges[:10]}")
 
-          REQUIRED_KEYS = ["root", "css", "js_core", "js_ai", "js_agents", "js_network", "json_data", "json_manifests", "assets"]
+          REQUIRED_KEYS = ["root", "css", "js_core", "js_ai", "js_agents", "js_capabilities", "js_network", "json_data", "json_manifests", "assets"]
           missing = [k for k in REQUIRED_KEYS if k not in static_data]
           if missing:
               sys.exit(f"❌ THIẾU KEY: {missing}")
 
-          for key in ["js_core", "js_ai", "js_agents", "root"]:
+          for key in ["js_core", "js_ai", "js_agents", "js_capabilities", "root"]:
               if not static_data[key]:
                   sys.exit(f"❌ KEY '{key}' RỖNG")
 
