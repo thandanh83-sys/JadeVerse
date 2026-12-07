@@ -103,8 +103,8 @@ jobs:
             # The second manifest pass changes hash values, not the path graph.
             python tools/build_data_map.py --check
             python -m py_compile tools/build_repository_map.py
-            python tools/build_repository_map.py
-            python tools/build_repository_map.py --check
+            python tools/build_repository_map.py --strict
+            python tools/build_repository_map.py --check --strict
           fi
 
       - name: '7. Verify manifest output (Regression Guard)'
@@ -230,8 +230,8 @@ jobs:
             python tools/build_data_map.py
             python "${{ env.SCRIPT_PATH }}" --verbose
             python tools/build_data_map.py --check
-            python tools/build_repository_map.py
-            python tools/build_repository_map.py --check
+            python tools/build_repository_map.py --strict
+            python tools/build_repository_map.py --check --strict
             python tools/validate_data.py
             git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json data/manifests/system-map.json docs/REPOSITORY_FILE_MAP.json
             if git diff --cached --quiet; then
