@@ -3809,3 +3809,14 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Deploy to GitHub Pages run `47820541158`: **success**.
 - Browser E2E không được kích hoạt cho commit test-only này theo path filter hiện tại (chỉ kích hoạt khi `tests/browser-smoke.mjs` thay đổi); không diễn giải là Browser E2E vừa được chạy lại.
 - Sau khi ghi checkpoint, commit tài liệu hiện tại là `b38fb3e321112c9a2e8f36070fbd76bf532f3159`; CI runtime/data/deploy trên commit tài liệu mới hơn đang chạy/được kiểm tra riêng. Các bằng chứng test API thuộc code commit `aabccf8`, không phải commit docs.
+
+
+## Đợt 2 — Batch 7: registry và compatibility layer (2026-12-07)
+
+- `MocCapabilityRegistry` hiện đăng ký trực tiếp 11 implementation từ `js/ai/capabilities/`; method map, data scope, delegation và special detector được đọc từ metadata của từng capability.
+- `MocCapabilityMap` giữ nguyên object triển khai gốc để instrumentation và regression tests quan sát cùng một implementation.
+- `js/ai/agents/index.js` trở thành compatibility facade được dẫn xuất từ Capability Registry; các đường dẫn module cũ chỉ re-export implementation mới, không còn chứa implementation độc lập.
+- Mộc Master và InputAI chuyển sang registry Capability; SmartInputParser dùng intent patterns Capability và chỉ giữ compatibility lookup cho special detector để bảo toàn test/consumer cũ.
+- Đã cập nhật manifest static assets và Service Worker precache cho implementation mới. Generator manifest có nhóm `js_capabilities`.
+- Commit code hiện tại: `3a004a3688faf64334b20405306733ad5cd517f2`; commit thêm các implementation Capability: `00870a26c3fb1fe19661cb05142d29f1ae5a387b`.
+- **Chưa nghiệm thu:** cần CI trên commit tích hợp mới, kiểm tra syntax/import, regression, manifest generation, offline cache và Browser E2E. Cần rà soát các consumer legacy còn chủ động dùng Agent facade trước khi loại bỏ compatibility layer.

@@ -45,6 +45,7 @@ ROOT_DIR = Path(__file__).parent.parent.resolve()
 os.chdir(ROOT_DIR)
 
 AGENTS_DIR      = ROOT_DIR / "js" / "ai" / "agents"
+CAPABILITIES_DIR = ROOT_DIR / "js" / "ai" / "capabilities"
 MANIFESTS_DIR   = ROOT_DIR / "data" / "manifests"
 
 AGENTS_MANIFEST = MANIFESTS_DIR / "agents-manifest.json"
@@ -147,6 +148,13 @@ def build_js_agents(agents: List[str]) -> List[str]:
         files.add(f"./js/ai/agents/{agent}.js")
     return sorted(files)
 
+def build_js_capabilities() -> List[str]:
+    files: Set[str] = set()
+    for path in CAPABILITIES_DIR.glob("*.js"):
+        if path.is_file():
+            files.add(f"./js/ai/capabilities/{path.name}")
+    return sorted(files)
+
 def build_js_ai() -> List[str]:
     """
     Xây dựng danh sách file JS AI.
@@ -173,6 +181,7 @@ def build_static_assets(agents: List[str]) -> Dict[str, List[str]]:
         "js_core":        sorted(set(scan_glob("js", "*.js") + scan_glob("js/runtime", "*.js", recursive=True))),
         "js_ai":          build_js_ai(),              # Đã fix
         "js_agents":      build_js_agents(agents),
+        "js_capabilities": build_js_capabilities(),
         "js_network":     scan_glob("js/network", "*.js"),
         "json_data":      sorted(set(scan_glob("data", "data-*.json") + ["./data/contemplative-prompts.json"])),
         "json_manifests": build_json_manifests(),
@@ -250,7 +259,8 @@ def print_summary(static: Dict[str, List[str]]) -> int:
         ("css",            "CSS"),
         ("js_core",        "JS Core"),
         ("js_ai",          "JS AI"),
-        ("js_agents",      "JS Agents"),
+        ("js_agents",      "JS Agents (compatibility)"),
+        ("js_capabilities", "JS Capabilities"),
         ("js_network",     "JS Network"),
         ("json_data",      "JSON Data"),
         ("json_manifests", "JSON Manifests"),

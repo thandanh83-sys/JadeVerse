@@ -33,13 +33,13 @@ for (const [id, implementation] of Object.entries(moduleMap)) {
     if (!info || typeof info !== 'object') continue;
     const methods = info.capabilities && typeof info.capabilities === 'object' ? { ...info.capabilities } : {};
     const specialDetector = typeof info.specialDetector === 'function' ? info.specialDetector : null;
-    capabilityRecords[id] = Object.freeze({
+    capabilityRecords[id] = {
         id, key: id, name: info.name || id, description: info.description || '',
         methods: Object.freeze(methods),
         dataScopes: Object.freeze(Array.isArray(info.canRead) ? [...info.canRead] : []),
         delegatedCapabilities: Object.freeze(Array.isArray(info.canDelegate) ? [...info.canDelegate] : []),
         specialDetector, intentDetector: specialDetector
-    });
+    };
     if (info.intentPatterns && typeof info.intentPatterns === 'object') {
         for (const [intent, values] of Object.entries(info.intentPatterns)) {
             if (!Array.isArray(values)) continue;
