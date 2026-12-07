@@ -98,6 +98,9 @@ test('native worker startup has a bounded timeout and terminates a hung child', 
     child.killed = false;
     child.kill = () => {
         child.killed = true;
+        child.stdout.end();
+        child.stderr.end();
+        child.stdin.destroy();
         queueMicrotask(() => child.emit('exit', null, 'SIGTERM'));
         return true;
     };
