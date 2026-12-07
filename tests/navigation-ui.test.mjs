@@ -72,7 +72,8 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
 test('deep navigation is wired to cancel in-flight encyclopedia Mộc searches', () => {
     const main = readRepoFile('../js/main.js');
     const router = readRepoFile('../js/router.js');
-    assert.match(main, /setCancelSearch\(\(\) => cancelSmartSearch\(config\)\)/);
+    assert.match(main, /setCancelSearch\(\(\) => \{/);
+    assert.match(main, /renderInputState\.cancel\(\)/);
     assert.match(main, /inputId === 'encyclopedia-search'/);
     assert.match(router, /cancelPendingEncyclopediaSearch\(\)/);
     assert.match(router, /cancelPendingEncyclopediaSearch\(\);/);
