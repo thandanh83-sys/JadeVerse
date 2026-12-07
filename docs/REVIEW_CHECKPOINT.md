@@ -3289,3 +3289,37 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Còn lại: hoàn tất rà soát module/data/assets chưa có bằng chứng; xử lý các lỗi thực tế do browser E2E phát hiện nếu có; xác nhận toàn bộ CI trên commit mã cuối cùng; cập nhật checkpoint nghiệm thu.
 - Đợt 2 và Đợt 3: chưa bắt đầu.
 
+
+
+## Đợt 1 — Batch 28: đồng bộ hợp đồng phiên bản cache trong regression tests (2026-12-07)
+
+### Phát hiện
+- js/main.js đăng ký Service Worker bằng query version v1.5.7 và sw.js khai báo CACHE_VERSION = v1.5.7.
+- Năm regression tests vẫn giữ một phần kỳ vọng v1.5.6; điều này tạo ra 5 lỗi kiểm thử dù mã nguồn production đã được nâng lên v1.5.7.
+- Một số test đã được đồng bộ một phần nhưng vẫn còn query-version assertion cũ; CI tiếp tục phát hiện 3 lỗi còn lại. Không sửa mã production chỉ để thỏa kỳ vọng cache cũ.
+
+### Sửa chữa
+- Đồng bộ cả CACHE_VERSION và URL đăng ký Service Worker trong:
+  - tests/fate-work-title-ui.test.mjs
+  - tests/fortune-reflection-ui.test.mjs
+  - tests/navigation-ui.test.mjs
+  - tests/pagination-config.test.mjs
+  - tests/record-metadata-ui.test.mjs
+- Không thay đổi API, ID, cấu trúc dữ liệu hoặc mã runtime production.
+- Commits liên quan: 0f20140e, 85abb5af, 4024d8b1, ab1bf056, c7ace326, 1a237cbe, 101877a9, e4bfa26f.
+
+### Validation trên commit e4bfa26f9045d3f8a42aadb2559ad5b274e8db72
+- Native Runtime run 47798382477: success.
+  - 87 file JavaScript/MJS được kiểm tra cú pháp.
+  - 268 relative imports được kiểm tra.
+  - Regression tests: 182/182 passed, 0 failed.
+  - Các bước Python compile, native path-safety, CLI và capability catalog hoàn tất trong workflow thành công.
+- Validate Data run 47798382330: success.
+- Deploy to GitHub Pages run 47798382474: success.
+- Pages build/deployment run 47798380701: success.
+
+### Trạng thái sau Batch 28
+- Nhóm regression tests liên quan đến cache version đã đạt trên commit nêu trên.
+- Browser E2E vẫn chưa được nghiệm thu; lần chạy trước 47795698727 thất bại ở bước offline reload khi không tìm thấy #view-home. Cần tiếp tục chẩn đoán và chạy lại trên commit mới.
+- Đợt 1 vẫn đang thực hiện; chưa xác nhận hoàn tất toàn bộ mã nguồn, dữ liệu, tài nguyên và trải nghiệm trình duyệt.
+- Đợt 2 và Đợt 3: chưa bắt đầu.
