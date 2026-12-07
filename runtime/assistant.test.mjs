@@ -183,3 +183,57 @@ test('native worker exchanges the line protocol and shuts down cleanly', async (
     assert.equal(child.received.at(-1).op, 'shutdown');
     assert.equal(child.killed, false);
 });
+
+test('native worker treats malformed protocol output as fatal', async () => {
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.stdin = new PassThrough();
+    child.killed = false;
+    child.kill = () => {
+        child.killed = true;
+        child.stdout.end();
+        child.stderr.end();
+        child.stdin.destroy();
+        queueMicrotask(() => child.emit('exit', null, 'SIGTERM'));
+        return true;
+    };
+    queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true }) + '\n'));
+
+    const worker = await startOm0Worker({ spawnProcess: () => child, startupTimeoutMs: 100 });
+    const pending = worker.generate([{ role: 'user', content: 'Kiểm thử giao thức' }]);
+    child.stdout.write('not-json\n');
+    await assert.rejects(pending, /malformed protocol line/);
+    assert.equal(child.killed, true);
+});
+
+test('native worker shutdown has a bounded timeout and kills a hung child', async () => {
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.stdin = new PassThrough();
+    child.killed = false;
+    child.kill = () => {
+        child.killed = true;
+        child.stdout.destroy();
+        child.stderr.destroy();
+        child.stdin.destroy();
+        return true;
+    };
+    queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true }) + '\n'));
+
+    const worker = await startOm0Worker({
+        spawnProcess: () => child,
+        startupTimeoutMs: 100,
+        shutdownTimeoutMs: 10
+    });
+    await worker.close();
+    assert.equal(child.killed, true);
+});
+
+test('native worker validates shutdown timeout bounds', async () => {
+    await assert.rejects(
+        startOm0Worker({ spawnProcess: () => ({}), shutdownTimeoutMs: 0 }),
+        /shutdownTimeoutMs must be an integer/
+    );
+});
