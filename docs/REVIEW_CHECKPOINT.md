@@ -2792,3 +2792,115 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746423820.
 - Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746423881; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746422844.
 - Regression tests xác nhận báo cáo đánh giá không thể ghi đè checkpoint, corpus hoặc manifest mặc định/tường minh, và không thể được ghi vào bên trong thư mục corpus; đường dẫn output độc lập vẫn hợp lệ.
+
+
+## Đợt 1 — Batch 9: không làm mất phản hồi khi tìm kiếm rỗng (2026-12-07)
+
+### Phát hiện
+- MocAI.processQuery() phân loại mọi kết quả có source: 'agent-guided-search' thành type: 'search', kể cả khi meta rỗng.
+- ask-dao.js nhận type: 'search' sẽ gọi fallbackRenderFn() để dựng lại danh mục, làm mất câu trả lời báo không tìm thấy dữ liệu của Mộc.
+
+### Sửa chữa
+- Chỉ trả type: 'search' khi meta là mảng có ít nhất một bản ghi.
+- Kết quả tìm kiếm rỗng được render như câu trả lời của Mộc; giữ nguyên kết quả tìm kiếm có dữ liệu và hợp đồng UI hiện tại.
+- Bổ sung kiểm thử cho cả nhánh có kết quả và nhánh rỗng.
+
+### Files changed
+- js/ai/moc-master.js
+- tests/moc-orchestrator-contract.test.mjs
+
+### Validation
+- Native Runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47749519104.
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47749519123.
+- Auto Update Manifests: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47749519101.
+- Deploy to GitHub Pages: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47749519173.
+
+### Commit
+- 3a564d66cb86be2a87bfbf3d45993c47dd522393 — fix(moc): preserve empty search results in UI.
+
+
+## Đợt 1 — Batch 10: kiểm định an toàn bản ghi tác phẩm và tác giả (2026-12-07)
+
+### Phát hiện
+- auditWorks() và auditAuthors() bỏ qua bản ghi thiếu ID, khiến báo cáo không thể hiện dữ liệu chỉ mục không hợp lệ.
+- Hai hàm giả định data.content luôn là chuỗi; JSON sai kiểu có thể làm lỗi toàn bộ lượt kiểm định.
+- audit.js gán trực tiếp các hàm lên window, khiến module không thể được import trong môi trường Node để kiểm thử.
+
+### Sửa chữa
+- Ghi nhận bản ghi thiếu ID hoặc ID không hợp lệ thành lỗi kiểm định.
+- Xác nhận JSON chi tiết là object và chỉ xử lý content khi là chuỗi.
+- Chỉ gắn API chẩn đoán lên window khi môi trường trình duyệt tồn tại.
+- Bổ sung test cho dữ liệu malformed và thiếu ID.
+
+### Files changed
+- js/audit.js
+- tests/audit-diagnostics.test.mjs (test mới)
+
+### Commit
+- 2c0d11ec446cac871a235d29d2545044036dab81 — fix(audit): handle malformed records safely.
+
+
+## Đợt 1 — Batch 11: không báo khỏe mạnh khi manifest tài nguyên sai (2026-12-07)
+
+### Phát hiện
+- Khi không tải hoặc parse được static-assets.json, auditStaticFiles() chỉ ghi console mà trả missingFiles: [].
+- Cấu trúc nhóm đường dẫn sai kiểu có thể bị bỏ qua hoặc làm dừng lượt kiểm định; countDiagnosisErrors() không nhận được lỗi manifest.
+
+### Sửa chữa
+- Kiểm tra manifest phải là object và từng nhóm đường dẫn phải là mảng.
+- Bỏ qua đường dẫn không phải chuỗi hợp lệ nhưng ghi nhận thành lỗi.
+- Khi manifest không tải/parse được hoặc sai cấu trúc, thêm lỗi vào missingFiles để tổng kiểm định không thể báo 0 lỗi giả.
+- Bổ sung test cho manifest có nhóm css sai kiểu và xác nhận lỗi được tính vào tổng.
+
+### Files changed
+- js/audit.js
+- tests/audit-diagnostics.test.mjs
+
+### Commit
+- f38eb9751711127c2b487ed889824edacee7f37d — fix(audit): count invalid static asset manifests.
+
+
+## Đợt 1 — Batch 12: đưa lỗi IndexedDB vào tổng chẩn đoán (2026-12-07)
+
+### Phát hiện
+- auditDictionaryDB() chỉ ghi lỗi IndexedDB ra console, không trả kết quả có cấu trúc.
+- runFullDiagnosis() không đưa lỗi từ điển vào countDiagnosisErrors(); hệ thống có thể kết luận không có lỗi dù kiểm định IndexedDB thất bại.
+
+### Sửa chữa
+- auditDictionaryDB() trả { count, errors }; trạng thái từ điển trống vẫn là cảnh báo, không tự động tính lỗi.
+- Bổ sung dictionaryResult vào countDiagnosisErrors() và luồng runFullDiagnosis().
+- Bổ sung test xác nhận lỗi đọc IndexedDB được tính vào tổng.
+
+### Files changed
+- js/audit.js
+- tests/audit-diagnostics.test.mjs
+
+### Commit
+- 7e206e06544c3ca40a39aa4153136ae6e3526854 — fix(audit): include dictionary failures in health summary.
+
+
+## Đợt 1 — Batch 13: không để BroadcastChannel giữ tiến trình Node sống sau import (2026-12-07)
+
+### Phát hiện
+- Node.js 22 cung cấp global BroadcastChannel. Module js/network/bus.js khởi tạo channel ngay khi import, kể cả ngoài trình duyệt.
+- Khi test import audit.js, chuỗi import network/index.js mở BroadcastChannel nhưng môi trường Node không có window.beforeunload để đóng channel. Node test runner vì vậy không kết thúc tiến trình sau khi test xong.
+- Lượt CI trước bị giữ ở bước JavaScript regression tests; chưa có kết quả kết luận cho các commit kiểm định audit trước đó.
+
+### Sửa chữa
+- Chỉ tạo BroadcastChannel khi window tồn tại; môi trường Node/native không mở adapter liên-tab.
+- Giữ nguyên hành vi BroadcastChannel trong trình duyệt và fallback localStorage hiện có.
+- Bổ sung test xác nhận VDBus không mở BroadcastChannel khi import ngoài browser.
+
+### Files changed
+- js/network/bus.js
+- tests/audit-diagnostics.test.mjs
+
+### Validation tích lũy cho Batch 10–13
+- Native Runtime: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47750105627. Bao gồm kiểm tra cú pháp JS, import tương đối, 115/115 JavaScript tests passed, Python compileall, Python path-safety/teacher-data unittests, CLI và capability catalog.
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47750105565.
+- Auto Update Manifests: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47750105682.
+- Deploy to GitHub Pages: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47750105655.
+- Lưu ý: công cụ duyệt web không truy cập trực tiếp được URL Pages trong lượt kiểm tra này; kết quả Deploy workflow thành công không được diễn giải thành xác nhận độc lập rằng trình duyệt người dùng đã tải được trang.
+
+### Commit
+- 447bbe5355f72a4b773c3835968e1fb4375d1deb — fix(network): avoid Node BroadcastChannel leak.
