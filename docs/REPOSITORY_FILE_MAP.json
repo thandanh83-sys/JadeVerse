@@ -12,7 +12,7 @@
   "summary": {
     "fileCount": 383,
     "directoryCount": 26,
-    "referenceEdgeCount": 319,
+    "referenceEdgeCount": 323,
     "unresolvedStaticReferenceCount": 3,
     "filesByCategory": {
       "application-code": 69,
@@ -236,8 +236,8 @@
       "path": "./README.md",
       "category": "root-or-configuration",
       "format": "md",
-      "bytes": 16609,
-      "sha256": "7849067d1de40634d15b6f21a23c6d739a532ccd8fe9fed48b871dc12841d785"
+      "bytes": 19130,
+      "sha256": "b5e0c790746a810c2c5ac0ee1151574ce921d60bc7db09228eb46aa6ceaf54e2"
     },
     {
       "id": "file:./VERSION",
@@ -3210,6 +3210,12 @@
     },
     {
       "from": "file:./README.md",
+      "to": "file:./data/manifests/system-map.json",
+      "relation": "markdown-link",
+      "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./README.md",
       "to": "file:./docs/AI_ROUTING_ARCHITECTURE.md",
       "relation": "markdown-link",
       "specifier": "docs/AI_ROUTING_ARCHITECTURE.md"
@@ -3222,6 +3228,12 @@
     },
     {
       "from": "file:./README.md",
+      "to": "file:./docs/REPOSITORY_FILE_MAP.json",
+      "relation": "markdown-link",
+      "specifier": "docs/REPOSITORY_FILE_MAP.json"
+    },
+    {
+      "from": "file:./README.md",
       "to": "file:./js/runtime/README.md",
       "relation": "markdown-link",
       "specifier": "js/runtime/README.md"
@@ -3231,6 +3243,18 @@
       "to": "file:./runtime/README.md",
       "relation": "markdown-link",
       "specifier": "runtime/README.md"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tools/build_data_map.py",
+      "relation": "markdown-link",
+      "specifier": "tools/build_data_map.py"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tools/build_repository_map.py",
+      "relation": "markdown-link",
+      "specifier": "tools/build_repository_map.py"
     },
     {
       "from": "file:./css/base.css",
