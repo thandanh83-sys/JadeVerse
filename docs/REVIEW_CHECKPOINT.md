@@ -3510,3 +3510,16 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 ### Trạng thái sau Batch 36
 - Root Service Worker đã được đưa vào syntax gate của CI; không thay đổi runtime behavior.
 - Đợt 1 vẫn chưa nghiệm thu: còn rà soát semantic/provenance nguồn ngoài, các module và tài nguyên chưa có bằng chứng kiểm tra trực tiếp. Đợt 2 và Đợt 3 chưa bắt đầu.
+
+## Đợt 1 — Batch 37: sửa sai lệch tài liệu kiến trúc về OutputAI (2026-12-07)
+
+### Phát hiện và sửa chữa
+- docs/OPERATIONAL_ARCHITECTURE.md trước đây ghi DialogueEngine và InsightValidator chưa được gọi trong luồng production. Kiểm tra trực tiếp js/ai/output-ai.js cho thấy nhận định đó sai: OutputAI.validateAnswerForDisplay() gọi filterStyledOutput() rồi InsightValidator.validate(); OutputAI.render() gọi DialogueEngine.processConversation() và có fallback khi lỗi.
+- Sửa tài liệu để phân biệt đúng ranh giới: Mộc là dispatcher duy nhất; InsightValidator và DialogueEngine được gọi ở presentation boundary của OutputAI, không phải dispatcher/RAG riêng.
+- Ghi rõ kiểm định fail-closed: nếu validation fail hoặc throw, OutputAI trả thông báo từ chối cố định; evidence check chỉ bật khi result.evidenceText có văn bản nguồn.
+- Commits: e953f112 (architecture documentation).
+
+### Trạng thái sau Batch 37
+- Tài liệu kiến trúc đã khớp với đường gọi thực tế của OutputAI theo mã nguồn hiện tại.
+- Đây là sửa lỗi tài liệu; không thay đổi runtime code hay API.
+- Đợt 1 chưa nghiệm thu; vẫn còn semantic/provenance audit nguồn ngoài và các nhóm file/tài nguyên chưa có bằng chứng rà soát đầy đủ.
