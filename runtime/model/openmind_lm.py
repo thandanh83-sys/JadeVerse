@@ -7,11 +7,11 @@ import math
 from pathlib import Path
 if __package__:
     from .om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION
-    from .om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint
+    from .om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint, validate_training_output_path
     from .om0_server import serve
 else:
     from om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION
-    from om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint
+    from om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint, validate_training_output_path
     from om0_server import serve
 
 def checkpoint_status(args):
@@ -69,7 +69,10 @@ def validate_train_args(args):
             raise SystemExit(f"{label} must be a finite positive number")
     if not math.isfinite(args.dropout) or not 0 <= args.dropout < 1:
         raise SystemExit("dropout must be finite and in [0, 1)")
-    _reject_output_overwrite(args.output, [args.data, args.manifest])
+    try:
+        validate_training_output_path(args.data, args.manifest, args.output)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
     return args
 
 
