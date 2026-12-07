@@ -461,7 +461,8 @@ export async function ensureAccordionContent(details) {
     try {
         const data = await ContentManager.load(item, group, controller.signal);
 
-        if (!details.isConnected || !details.open || details.dataset.id !== itemId) return;
+        if (accordionAbortControllers.get(cacheKey) !== controller || controller.signal.aborted
+            || !details.isConnected || !details.open || details.dataset.id !== itemId) return;
 
         if (data.content && data.content.trim()) {
             contentDiv.innerHTML = sanitizeHTML(formatContent(String(data.content)));
@@ -478,8 +479,10 @@ export async function ensureAccordionContent(details) {
         if (!details.isConnected || !details.open) return;
         contentDiv.innerHTML = `<p style="padding:10px;color:var(--text-muted);">Không thể tải nội dung. Hãy thử lại.</p>`;
     } finally {
-        delete contentDiv.dataset.loading;
-        if (accordionAbortControllers.get(cacheKey) === controller) accordionAbortControllers.delete(cacheKey);
+        if (accordionAbortControllers.get(cacheKey) === controller) {
+            delete contentDiv.dataset.loading;
+            accordionAbortControllers.delete(cacheKey);
+        }
     }
 }
 
