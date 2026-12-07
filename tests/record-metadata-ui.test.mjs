@@ -34,7 +34,7 @@ test('reader and Service Worker assets use refreshed cache versions', () => {
 
 test('author profile does not render disputed works as confirmed linked works', () => {
     const render = readRepoFile('../js/render.js');
-    assert.match(render, /!\['unverified', 'disputed'\]\.includes\(catalogued\?\.authorshipStatus\)/);
+    assert.match(render, /!\['unverified', 'disputed'\]\.includes\(catalogued\.authorshipStatus\)/);
     assert.match(render, /disputed-attribution/);
     assert.match(render, /Quy thuộc tác giả còn tranh luận; không liên kết như tác phẩm đã xác nhận/);
 });
