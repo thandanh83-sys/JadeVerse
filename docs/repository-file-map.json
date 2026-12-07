@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 735,
+    "referenceEdgeCount": 734,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 8409,
-      "sha256": "419b3f2df05663f98d5184aff3d95b57da7e32b9695b5cc0a61b9797292128f3"
+      "bytes": 8257,
+      "sha256": "68238b9143d69f3edb6b29164371baaa38732b01bbc8e06da77a1899c5b9addb"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
@@ -7879,12 +7879,6 @@
       "to": "file:./docs/repository-file-map.json",
       "relation": "markdown-code-path",
       "specifier": "docs/repository-file-map.json"
-    },
-    {
-      "from": "file:./docs/ai-routing-architecture.md",
-      "to": "file:./js/ai/agents/index.js",
-      "relation": "markdown-code-path",
-      "specifier": "js/ai/agents/"
     },
     {
       "from": "file:./docs/ai-routing-architecture.md",
