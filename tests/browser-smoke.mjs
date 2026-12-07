@@ -148,7 +148,8 @@ try {
         null,
         { timeout: 7000 }
     );
-    const samplePoem = 'Trăm năm trong cõi người ta\\nChữ tài chữ mệnh khéo là ghét nhau';
+    const samplePoem = `Trăm năm trong cõi người ta
+Chữ tài chữ mệnh khéo là ghét nhau`;
     await page.locator('#analyze-input').fill(samplePoem);
     await page.locator('#btn-analyze').click();
     await page.waitForFunction(
