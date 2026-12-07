@@ -52,3 +52,15 @@ test('render validates commentary fallback before inserting it into the page', (
     assert.ok(container.innerHTML.includes(REJECTION_MESSAGE));
     assert.ok(!container.innerHTML.includes('tầm thường'));
 });
+
+test('OutputAI verifies quoted evidence when the orchestrator supplies source text', () => {
+    const answer = 'Ta tự hỏi: "Dòng sông lặng lẽ trôi qua miền ký ức."';
+    const source = 'Dòng sông lặng lẽ trôi qua miền ký ức.\nMột câu khác trong văn bản.';
+    const valid = OutputAI.validateAnswerForDisplay(answer, source);
+    const invalid = OutputAI.validateAnswerForDisplay(answer, 'Văn bản nguồn không chứa câu được trích.');
+
+    assert.equal(valid.valid, true);
+    assert.equal(valid.answer, answer);
+    assert.equal(invalid.valid, false);
+    assert.ok(invalid.failures.some(failure => failure.criterion === 'evidence'));
+});

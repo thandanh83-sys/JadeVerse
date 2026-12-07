@@ -57,7 +57,7 @@ import { Identity } from './identity.js';
 import { OutputAI } from './output-ai.js';
 import { DataHub } from '../network/data-hub.js';
 import { VDSearchEngine } from '../search.js';
-import { escapeHTML } from '../utils.js';
+import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './agents/agent-semantics.js';
@@ -284,6 +284,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
         detail: 'Phân tích đa chiều do Mộc điều phối; các nhận định được giới hạn theo dữ liệu và văn bản đã truy xuất.',
         source: 'master-pipeline',
         meta: [work, ...relatedByMood],
+        evidenceText: stripHtml(fullText),
         agentInsights: {
             focus,
             symbolCount: Array.isArray(symbols) ? symbols.length : 0,

@@ -251,7 +251,7 @@ export const OutputAI = {
      * @param {string} answer
      * @returns {{answer: string, valid: boolean, failures: Array, wasFiltered: boolean}}
      */
-    validateAnswerForDisplay(answer) {
+    validateAnswerForDisplay(answer, originalText = '') {
         const styled = filterStyledOutput(String(answer ?? ''));
         const content = styled.text;
 
@@ -262,8 +262,8 @@ export const OutputAI = {
         try {
             const validation = InsightValidator.validate(
                 { content },
-                '',
-                { checkEvidence: false }
+                typeof originalText === 'string' ? originalText : '',
+                { checkEvidence: typeof originalText === 'string' && originalText.length > 0 }
             );
 
             if (!validation.valid) {
@@ -322,7 +322,10 @@ export const OutputAI = {
         }
 
         // Kiểm định đúng nội dung cuối cùng sẽ hiển thị (kể cả commentary fallback).
-        const displayResult = this.validateAnswerForDisplay(answerRaw);
+        const displayResult = this.validateAnswerForDisplay(
+            answerRaw,
+            typeof result.evidenceText === 'string' ? result.evidenceText : ''
+        );
         answerRaw = displayResult.answer;
         result.answer = answerRaw;
 
