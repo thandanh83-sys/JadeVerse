@@ -71,3 +71,93 @@ test('RagEngine.isQuestion reuses the intent already parsed by Mộc', () => {
         SmartInputParser.parse = originalParse;
     }
 });
+
+
+test('RAG returns a cancelled result when the signal is already aborted', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    let progressCalls = 0;
+    let tokenCalls = 0;
+    const result = await new RagEngine().ask('Câu hỏi đã bị hủy', {
+        signal: controller.signal,
+        onProgress: () => { progressCalls += 1; },
+        onToken: () => { tokenCalls += 1; }
+    });
+    assert.deepEqual(result, { answer: '', source: 'moc-rag-cancelled', meta: [] });
+    assert.equal(progressCalls, 0);
+    assert.equal(tokenCalls, 0);
+});
+
+test('RAG discards a retrieval result if cancellation occurs while DataHub search is pending', async () => {
+    const originalSearch = DataHub.search;
+    const controller = new AbortController();
+    let resolveSearch;
+    let answerCalls = 0;
+    let tokenCalls = 0;
+    DataHub.search = () => new Promise(resolve => { resolveSearch = resolve; });
+    const engine = new RagEngine();
+    engine.moc = { answer: () => { answerCalls += 1; return { answer: 'Không được phát câu trả lời cũ.' }; } };
+    try {
+        const pending = engine.ask('Câu hỏi đang truy xuất', {
+            signal: controller.signal,
+            onToken: () => { tokenCalls += 1; }
+        });
+        while (!resolveSearch) await new Promise(resolve => setImmediate(resolve));
+        controller.abort();
+        resolveSearch([{
+            id: 'cancelled-search-record',
+            title: 'Bản ghi thử',
+            type: 'work',
+            content: 'Nội dung đã truy xuất nhưng yêu cầu bị hủy.'
+        }]);
+        const result = await pending;
+        assert.deepEqual(result, { answer: '', source: 'moc-rag-cancelled', meta: [] });
+        assert.equal(answerCalls, 0, 'Native Mộc must not reason over a superseded retrieval');
+        assert.equal(tokenCalls, 0, 'Cancelled RAG must not emit an answer');
+    } finally {
+        DataHub.search = originalSearch;
+    }
+});
+
+test('RAG propagates cancellation from a pending detail fetch without emitting a partial answer', async () => {
+    const original = {
+        search: DataHub.search,
+        getMetadata: DataHub.getMetadata,
+        getDetail: DataHub.getDetail
+    };
+    const controller = new AbortController();
+    let signalDetailStarted;
+    const detailStarted = new Promise(resolve => { signalDetailStarted = resolve; });
+    let tokenCalls = 0;
+    DataHub.search = async () => [{
+        id: 'cancelled-detail-record',
+        title: 'Hồ sơ thử',
+        type: 'tinh-hoa',
+        content: 'Trích đoạn ngắn.'
+    }];
+    DataHub.getMetadata = () => ({
+        id: 'cancelled-detail-record',
+        group: 'tinh-hoa',
+        data: { title: 'Hồ sơ thử' }
+    });
+    DataHub.getDetail = (_id, { signal } = {}) => new Promise((resolve, reject) => {
+        signalDetailStarted();
+        const abort = () => reject(Object.assign(new Error('Detail fetch aborted.'), { name: 'AbortError' }));
+        if (signal?.aborted) abort();
+        else signal?.addEventListener('abort', abort, { once: true });
+    });
+    try {
+        const pending = new RagEngine().ask('Câu hỏi cần hồ sơ chi tiết', {
+            signal: controller.signal,
+            onToken: () => { tokenCalls += 1; }
+        });
+        await detailStarted;
+        controller.abort();
+        const result = await pending;
+        assert.deepEqual(result, { answer: '', source: 'moc-rag-cancelled', meta: [] });
+        assert.equal(tokenCalls, 0);
+    } finally {
+        Object.assign(DataHub, original);
+        DataHub.clearCache();
+    }
+});
