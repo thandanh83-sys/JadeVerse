@@ -20,18 +20,34 @@ permissions:
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install Playwright
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-v1
+          restore-keys: |
+            ${{ runner.os }}-playwright-chromium-
+
+      - name: Install browser test dependencies
         run: |
-          npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          npm install --no-save --package-lock=false playwright @axe-core/playwright
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+
       - name: Start static site
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/van-hien-http.log 2>&1 &
@@ -44,10 +60,34 @@ jobs:
           done
           cat /tmp/van-hien-http.log
           exit 1
+
       - name: Run browser smoke and Mộc integration tests
         env:
           BASE_URL: http://127.0.0.1:4173
         run: node tests/browser-smoke.mjs
+
+      - name: Upload HTML E2E report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-e2e-html-report
+          path: test-results/report.html
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-e2e-failure-evidence
+          path: |
+            test-results/screenshots/
+            test-results/videos/
+            test-results/trace.zip
+            test-results/report.json
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Stop static site
         if: always()
         run: |
