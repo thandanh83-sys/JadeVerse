@@ -73,7 +73,9 @@ jobs:
                 done
             fi
           done
-            
+          if [ -f sw.js ]; then
+            node --check sw.js
+          fi
       - name: Check relative JavaScript module imports
         run: |
           node --input-type=module <<'NODE'
