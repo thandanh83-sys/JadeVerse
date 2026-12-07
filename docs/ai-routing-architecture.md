@@ -15,8 +15,8 @@ Website không dùng mô hình Qwen, Wllama, Web Worker suy luận, GGUF, tải 
 - js/network/data-hub.js: nguồn metadata, hồ sơ chi tiết và quan hệ dữ liệu.
 - js/ai/moc-master.js: bộ điều phối production duy nhất, nối input, MemoryEngine, capability, pipeline phân tích và Native RAG.
 - js/main.js: gọi API của Mộc cho phân tích thơ/tác phẩm và luồng chiêm nghiệm; không tự điều phối năng lực.
-- js/ai/capabilities/: 11 năng lực chuyên môn là implementation chuẩn, thuộc quyền điều phối của Mộc.
-- js/ai/agents/: facade/re-export tương thích cũ (AgentMap, AgentRegistry và tên symbol lịch sử); không đại diện cho các thực thể tự vận hành và không phải một tầng điều phối production.
+- js/ai/capabilities/: 11 năng lực chuyên môn là implementation chuẩn, thuộc quyền điều phối của Mộc; metadata được đăng ký qua một registry duy nhất.
+- js/ai/capabilities/semantics.js: bộ chuẩn hóa, ngữ cảnh và quy thuộc dùng chung, không phải một năng lực độc lập.
 - js/ai/moc-master.js: bộ điều phối duy nhất; MasterAI và AIDispatcher chỉ là tên export tương thích của cùng object Mộc.
 - js/ai/moc-hybrid.js: adapter tương thích cũ, chỉ forward request sang MocAI.dispatch(), không còn cache hay router ba tầng.
 
@@ -51,10 +51,10 @@ Kiểm thử JavaScript dùng node:test và node:assert có sẵn trong Node.js 
 ## Quy tắc thực thi năng lực — không phân tích trùng
 
 - Mộc là bộ điều phối duy nhất; registry canonical là `MocCapabilityRegistry` trong `js/ai/capabilities/index.js`.
-- Các ID như `analysis`, `literature`, `poetics`, `knowledge`, `history`, `character`, `comparison`, `translation`, `fortune`, `khuc-tan-thuong` và `goi-mo` là các năng lực của Mộc, không phải Agent độc lập hoặc mô hình AI riêng.
+- Các ID như `analysis`, `literature`, `poetics`, `knowledge`, `history`, `character`, `comparison`, `translation`, `fortune`, `khuc-tan-thuong` và `goi-mo` là các năng lực nội tại của Mộc; không có Agent độc lập hoặc registry thứ hai.
 - Tuyến phân tích đa chiều gọi `analysis.analyze()` một lần. Implementation của năng lực `analysis` đã tổng hợp cấu trúc, Khúc Tán Thưởng và Lời Gợi Mở; Mộc không gọi lại hai năng lực con ở cùng pipeline.
 - `poetics.extractSymbols()` và `knowledge.findRelated()` chỉ được gọi như năng lực bổ trợ khi cần thêm thông tin khác biệt, không thay thế hay chạy lại phân tích.
-- `js/ai/agents/` và các tên `*Agent`/AgentRegistry còn lại chỉ được giữ như tương thích nguồn/API cũ trong quá trình chuyển đổi; không được mô hình hóa thành các actor có bộ nhớ, quyền điều phối hoặc mô hình riêng.
+- Registry và module triển khai dùng tên `*Capability`; không duy trì namespace Agent hoặc lớp điều phối Agent riêng.
 - `MemoryEngine`, `InputUnderstanding`, `SmartInputParser`, `OutputAI`, `RagEngine`, `NativeMocCore` là các engine/hạ tầng phục vụ năng lực và luồng của Mộc, không phải một AI/Agent thứ hai.
 
 
