@@ -4630,14 +4630,13 @@
       "path": "./data/tac-pham/tuoi-tho-tho.json",
       "category": "work-detail",
       "format": "json",
-      "bytes": 1539,
-      "sha256": "b8b6a42c2413205ebe7d72eaa560fe686f427be6e4d6cc6feb6d7f186170f0cf",
+      "bytes": 2124,
+      "sha256": "6295316f1f0ebce2e057e66cb8c6b9761ae881bf2552b6aa36b727e29a22a903",
       "rootType": "dict",
       "topLevelKeys": [
         "attributionNote",
         "author",
         "authorshipStatus",
-        "cam_xuc",
         "content",
         "desc",
         "era",
@@ -4647,7 +4646,9 @@
         "sourceReferences",
         "tags",
         "the_loai",
-        "title"
+        "title",
+        "verificationNote",
+        "verificationStatus"
       ],
       "recordCount": 0,
       "recordIds": []
