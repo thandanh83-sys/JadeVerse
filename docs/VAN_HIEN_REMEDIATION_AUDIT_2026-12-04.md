@@ -49,7 +49,7 @@ Phạm vi: luồng hỏi đáp, định tuyến ý định, tra cứu tác giả
 | Tìm kiếm mờ có thể chọn tác phẩm không liên quan | `LiteratureAgent.getWorkInfo()` nhận kết quả đầu tiên mà không kiểm tra điểm | Chỉ chấp nhận kết quả có điểm tối thiểu 800 |
 | Không tìm thấy dữ liệu thì đề xuất ngẫu nhiên tác phẩm khác | Nhánh fallback của `MasterAI` lấy một tác phẩm ngẫu nhiên | Thay bằng câu trả lời từ chối đoán khi không đủ bằng chứng |
 | Tìm kiếm tổng quát vẫn có thể trả kết quả yếu | Fallback của `MasterAI` nhận mọi kết quả tìm kiếm có điểm dương | Yêu cầu điểm tối thiểu 500 trước khi hiển thị kết quả |
-| Không có kiểm thử hồi quy cho truy vấn tác giả → tác phẩm | Chưa có test tích hợp luồng parser/DataHub/KnowledgeAgent | Thêm `tests/author-work-routing.test.mjs` và đưa vào CI |
+| Không có kiểm thử hồi quy cho truy vấn tác giả → tác phẩm | Chưa có test tích hợp luồng parser/DataHub/KnowledgeAgent | Kiểm tra quan hệ tác giả–tác phẩm trong `tests/data-hub-rag-search.test.mjs` và định tuyến qua `tests/master-agent-dispatch.test.mjs` |
 | Workflow chuẩn hóa dữ liệu không hợp lệ | `.github/workflows/normalize-data.yml` chứa mã Python thay vì YAML | Khôi phục workflow YAML; chỉ chạy khi người dùng chủ động dispatch |
 
 ## 3. Dữ liệu đã kiểm tra
@@ -121,7 +121,7 @@ CI cần chạy lại sau mỗi thay đổi. Một test pass chỉ xác nhận h
 
 ## 7. Ma trận kiểm thử câu hỏi bổ sung
 
-Đã thêm `tests/system-question-matrix.test.mjs` và gắn vào workflow `validate-runtime.yml`.
+Phạm vi ma trận hiện được kiểm tra trong `tests/input-understanding-semantic-matrix.test.mjs` và `tests/master-agent-dispatch.test.mjs`, chạy qua workflow `.github/workflows/validate-runtime.yml`.
 
 Phạm vi kiểm thử:
 
