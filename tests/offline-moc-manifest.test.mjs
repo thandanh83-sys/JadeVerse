@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clearOfflineData, isSafeOfflineAssetUrl } from '../js/offline.js';
+import { clearOfflineData, isSafeOfflineAssetUrl, downloadAllOffline, cancelDownload, isDownloadingNow } from '../js/offline.js';
 import { DictionaryDB } from '../js/network/dictionary-db.js';
 import { readFileSync } from 'node:fs';
 
@@ -177,4 +177,76 @@ test('offline manifest paths must remain relative to the application base', () =
     assert.equal(isSafeOfflineAssetUrl('../outside.json'), false);
     assert.equal(isSafeOfflineAssetUrl('%2e%2e%2foutside.json'), false);
     assert.equal(isSafeOfflineAssetUrl('..\\\\outside.json'), false);
+});
+
+
+test('offline download cancellation stops before the next batch and does not commit the version marker', async () => {
+    const globalKeys = ['window', 'caches', 'localStorage', 'document', 'navigator', 'fetch'];
+    const originals = new Map(globalKeys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    const storageValues = new Map();
+    const cacheEntries = new Map();
+    const cacheWrites = [];
+
+    const storage = {
+        getItem: key => storageValues.has(key) ? storageValues.get(key) : null,
+        setItem: (key, value) => storageValues.set(key, String(value)),
+        removeItem: key => storageValues.delete(key)
+    };
+    const cache = {
+        async match(url) { return cacheEntries.get(url) || null; },
+        async put(url, response) {
+            cacheEntries.set(url, response);
+            cacheWrites.push(url);
+        }
+    };
+    const cacheApi = {
+        async open() { return cache; },
+        async keys() { return ['vandao-core-v1.3.1']; },
+        async delete() { return true; }
+    };
+    const files = Object.fromEntries(
+        Array.from({ length: 8 }, (_, index) => ['./data/cancel-fixture-' + index + '.json', 'hash-' + index])
+    );
+
+    const replacements = {
+        window: { caches: cacheApi },
+        caches: cacheApi,
+        localStorage: storage,
+        document: { getElementById: () => null },
+        navigator: { storage: { estimate: async () => ({ usage: 1024, quota: 1024 * 1024 }) } },
+        fetch: async url => {
+            if (String(url).includes('data-version.json')) {
+                return new Response(JSON.stringify({ version: 'cancel-fixture', files }), { status: 200 });
+            }
+            return new Response(JSON.stringify({ asset: String(url) }), { status: 200 });
+        }
+    };
+
+    for (const [key, value] of Object.entries(replacements)) {
+        Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+    }
+
+    try {
+        const progress = [];
+        const result = await downloadAllOffline((percent, completed, total, failed) => {
+            progress.push({ percent, completed, total, failed });
+            if (completed >= 5) cancelDownload();
+        });
+
+        assert.equal(result.status, 'cancelled');
+        assert.equal(result.success, false);
+        assert.equal(result.total, 8);
+        assert.equal(result.completed, 5);
+        assert.equal(result.failed, 0);
+        assert.deepEqual(progress, [{ percent: 63, completed: 5, total: 8, failed: 0 }]);
+        assert.equal(cacheWrites.length, 5, 'cancellation must stop before downloading the second batch');
+        assert.equal(storage.getItem('vandao_core_version'), null, 'cancelled downloads must not commit a complete version marker');
+        assert.equal(isDownloadingNow(), false, 'download state must reset after cancellation');
+    } finally {
+        for (const key of globalKeys) {
+            const descriptor = originals.get(key);
+            if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+            else delete globalThis[key];
+        }
+    }
 });
