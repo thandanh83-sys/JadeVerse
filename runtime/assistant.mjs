@@ -312,11 +312,15 @@ export async function startOm0Worker({
   python = process.env.VAN_HIEN_PYTHON || "python",
   device = "auto",
   spawnProcess = spawn,
-  startupTimeoutMs = 30000
+  startupTimeoutMs = 30000,
+  shutdownTimeoutMs = 5000
 } = {}) {
   if (typeof spawnProcess !== "function") throw new TypeError("spawnProcess must be a function");
   if (!Number.isInteger(startupTimeoutMs) || startupTimeoutMs < 1 || startupTimeoutMs > 120000) {
     throw new RangeError("startupTimeoutMs must be an integer between 1 and 120000");
+  }
+  if (!Number.isInteger(shutdownTimeoutMs) || shutdownTimeoutMs < 1 || shutdownTimeoutMs > 120000) {
+    throw new RangeError("shutdownTimeoutMs must be an integer between 1 and 120000");
   }
   const workerPath = join(MODEL_DIR, "om0_worker.py");
   const child = spawnProcess(python, ["-I", workerPath, "--checkpoint", resolve(checkpoint), "--device", device], {
@@ -357,9 +361,11 @@ export async function startOm0Worker({
     try { payload = JSON.parse(line); }
     catch {
       const error = new Error("Mộc worker returned a malformed protocol line");
+      closed = true;
       if (!ready) rejectReady(error);
       for (const entry of pending.values()) entry.reject(error);
       pending.clear();
+      try { child.kill(); } catch {}
       return;
     }
     if (!ready) {
@@ -435,20 +441,24 @@ export async function startOm0Worker({
     },
     async close() {
       if (closed) return;
+      let shutdownTimer = null;
+      let timedOut = false;
+      let finishExit;
       const exitPromise = new Promise(resolvePromise => {
-        if (closed) {
+        finishExit = () => {
+          child.off("exit", finishExit);
+          child.off("close", finishExit);
           resolvePromise();
-          return;
-        }
-        const finish = value => {
-          child.off("exit", finish);
-          child.off("close", finish);
-          resolvePromise(value);
         };
-        child.once("exit", finish);
-        child.once("close", finish);
+        child.once("exit", finishExit);
+        child.once("close", finishExit);
       });
-      if (closed) return;
+      const timeoutPromise = new Promise(resolvePromise => {
+        shutdownTimer = setTimeout(() => {
+          timedOut = true;
+          resolvePromise();
+        }, shutdownTimeoutMs);
+      });
       try {
         if (!child.stdin.writable || child.stdin.writableEnded) {
           child.kill();
@@ -456,10 +466,22 @@ export async function startOm0Worker({
           child.stdin.write(JSON.stringify({id: randomUUID(), op: "shutdown"}) + "\n");
           child.stdin.end();
         }
+        await Promise.race([exitPromise, timeoutPromise]);
+        if (timedOut) {
+          closed = true;
+          const error = new Error("Mộc worker shutdown timed out after " + shutdownTimeoutMs + "ms");
+          for (const entry of pending.values()) entry.reject(error);
+          pending.clear();
+          try { child.kill(); } catch {}
+        }
       } catch {
-        child.kill();
+        try { child.kill(); } catch {}
+        await Promise.race([exitPromise, timeoutPromise]);
+      } finally {
+        if (shutdownTimer !== null) clearTimeout(shutdownTimer);
+        child.off("exit", finishExit);
+        child.off("close", finishExit);
       }
-      await exitPromise;
     }
   });
 }
