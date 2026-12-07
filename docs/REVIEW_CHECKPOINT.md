@@ -4143,3 +4143,15 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Path scan hiện kiểm tra import JS/MJS, tài nguyên HTML, URL CSS và liên kết Markdown; không khẳng định đã phân tích hết mọi chuỗi path động được ghép trong JavaScript/Python hoặc đường dẫn runtime sinh từ dữ liệu. Các luồng đó vẫn cần kiểm thử chức năng chuyên biệt.
 - Không có thay đổi tên/di chuyển file trong batch này; không có căn cứ để đổi hàng loạt path hợp lệ. Thay vào đó, map chuẩn hóa inventory và xác nhận tất cả tham chiếu tĩnh đã quét đều phân giải.
 - Batch tổng hợp repo/map đã hoàn thành và có CI xác nhận. Điều này không đồng nghĩa toàn bộ Đợt 2 hoặc dự án Văn Hiến đã nghiệm thu; Đợt 3 vẫn chưa bắt đầu.
+
+
+### Mở rộng kiểm tra đường dẫn tài liệu và khóa CI ở chế độ nghiêm ngặt (2026-12-07)
+- Mở rộng `tools/build_repository_map.py` để quét thêm đường dẫn file được ghi trong inline code của Markdown; đường dẫn loại này được hiểu từ repo root, không phải tương đối với thư mục chứa tài liệu.
+- Không diễn giải các chuỗi path trong `docs/REVIEW_CHECKPOINT.md` như tham chiếu hiện hành, vì đây là nhật ký lịch sử có thể chứa tên file từ các thời điểm trước.
+- Path scan phát hiện các đường dẫn kiểm thử đã cũ trong README và báo cáo remediation. Đã cập nhật README bỏ cây thư mục trùng lặp/lỗi thời và bỏ các tên test không còn tồn tại; báo cáo remediation trỏ sang các test hiện hành `tests/data-hub-rag-search.test.mjs`, `tests/master-agent-dispatch.test.mjs` và `tests/input-understanding-semantic-matrix.test.mjs`.
+- Kết quả mới nhất: **383 file, 26 thư mục, 363 tham chiếu tĩnh, 0 unresolved**. Các tham chiếu gồm import JS/MJS, tài nguyên HTML, URL CSS, liên kết Markdown và đường dẫn file trong code spans Markdown.
+- Đặt `--strict` cho cả bước build/check repository map trong Auto Update Manifests và Validate Data. CI từ nay thất bại nếu xuất hiện tham chiếu tĩnh nội bộ chưa phân giải.
+- Auto Update Manifests run `47845888238`: success; lệnh build và check `--strict` đều đạt, map được sinh và đẩy lên main.
+- Native Runtime run `47845353404`: success. Validate Data runs `47845963508` và `47846022514`: success; bước kiểm tra repository-wide map hoàn tất. Deploy run `47846022724`: success.
+- Các thay đổi chính: builder `95cc08133d61ea47d4b6cf44bd4027584656c17d`, root-relative path handling `8741145dde7c9850f01b5bc06ebf3b3b8fabadbc`, README cleanup `4b2d160fc6414a772e65b9baa0655027a4574756`, remediation path update `0893d6b87c5fa106556e7eb5072b6e4b3cc56ff6`, strict workflow commits `26aec8ea58c1a71de23b8228daa55968ca024440` and `65f04759ed12c4d57ff422c66eac1ec5542bd8f4`.
+- Batch bản đồ repo đã được kiểm định; không có đổi tên/di chuyển file hoặc thay đổi API/schema. Đợt 2 toàn dự án vẫn chưa nghiệm thu; Đợt 3 chưa bắt đầu.
