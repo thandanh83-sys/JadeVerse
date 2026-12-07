@@ -231,3 +231,38 @@ test('Mộc exposes a local Ngọc Thanh model port but does not pretend a model
 
     assert.deepEqual(MocAI.attachLocalModelRuntime(null), { ok: true, connected: false });
 });
+
+test('Mộc điều phối module theo dependency và kiểm tra sức khỏe theo thứ tự', async () => {
+    const calls = [];
+    const foundation = {};
+    const retrieval = {};
+
+    assert.equal(MocAI.registerSystemModule('moc-fixture-foundation', foundation, {
+        path: 'tests/fixtures/foundation.js',
+        layer: 'fixture',
+        phases: ['moc-fixture-phase'],
+        initialize: () => { calls.push('foundation:init'); return true; },
+        healthCheck: (_context, instance) => { calls.push('foundation:health'); return instance === foundation; }
+    }).ok, true);
+
+    assert.equal(MocAI.registerSystemModule('moc-fixture-retrieval', retrieval, {
+        path: 'tests/fixtures/retrieval.js',
+        layer: 'fixture',
+        dependencies: ['moc-fixture-foundation'],
+        phases: ['moc-fixture-phase'],
+        initialize: () => { calls.push('retrieval:init'); return true; },
+        healthCheck: (_context, instance) => { calls.push('retrieval:health'); return instance === retrieval; }
+    }).ok, true);
+
+    const result = await MocAI.coordinateSystem('moc-fixture-phase', { test: true });
+    assert.equal(result.ok, true, JSON.stringify(result.modules));
+    assert.deepEqual(calls, [
+        'foundation:init',
+        'foundation:health',
+        'retrieval:init',
+        'retrieval:health'
+    ]);
+    assert.equal(result.total, 2);
+    assert.equal(result.ready, 2);
+});
+
