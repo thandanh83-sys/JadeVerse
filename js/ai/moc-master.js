@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * VĂN ĐẠO — MASTER MODULE (Bộ điều phối trung tâm)
- * Vị trí: js/ai/master.js
+ * Vị trí: js/ai/moc-master.js
  * Version: 11.0.0 (Contemplative Orchestrator — No Scoring)
  * ==========================================================
  *
