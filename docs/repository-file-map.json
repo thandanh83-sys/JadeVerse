@@ -5045,8 +5045,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 15698,
-      "sha256": "eb7140f48ca68b68fd91c48323a6419a0cf3a07d0392f024351b682423659fe8"
+      "bytes": 18375,
+      "sha256": "86ac48127eb30fd937afbebc04f17845793a6c439f4e95ac19e917640f993f26"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
