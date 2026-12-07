@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * VĂN ĐẠO — KHÚC TÁN THƯỞNG AGENT
- * Vị trí: js/ai/agents/khuc-tan-thuong.js
+ * Vị trí: js/ai/capabilities/khuc-tan-thuong.js
  * Version: 4.1.0 (Contemplative Praise — No Scoring)
  * ==========================================================
  *
@@ -9,7 +9,7 @@
  *
  * 1. KHÔNG CHẤM ĐIỂM (No Scoring):
  *    Đây là quy tắc vàng thứ 12 của Văn Đạo — "Mỗi bài thơ đều có
- *    hồn, nét đẹp riêng". Agent này KHÔNG cho điểm, KHÔNG xếp hạng.
+ *    hồn, nét đẹp riêng". Năng lực này KHÔNG cho điểm, KHÔNG xếp hạng.
  *    Nó chỉ "chỉ ra vẻ đẹp" — như người bạn chỉ cho ta thấy một
  *    vì sao trên trời đêm.
  *
@@ -591,8 +591,8 @@ export const KhucTanThuongCapability = {
 /**
  * Metadata tự mô tả của KhucTanThuongCapability.
  *
- * Được đọc bởi AgentRegistry trong index.js để tự động đăng ký.
- * Key 'khuc-tan-thuong' là định danh đang dùng trong AgentMap và intent registry.
+ * Được đọc bởi MocCapabilityRegistry trong index.js để tự động đăng ký.
+ * Key 'khuc-tan-thuong' là định danh đang dùng trong MocCapabilityMap và intent registry.
  */
 KhucTanThuongCapability.capabilityInfo = {
     // ---- Định danh ----
@@ -609,7 +609,7 @@ KhucTanThuongCapability.capabilityInfo = {
     // ---- Loại dữ liệu có thể đọc ----
     canRead: ['work', 'symbol', 'author'],
 
-    // ---- Agent được phép ủy thác ----
+    // ---- Năng lực được phép ủy thác ----
     canDelegate: ['poetics', 'literature'],
 
     // ---- Từ khóa nhận diện Intent ----
@@ -628,7 +628,7 @@ KhucTanThuongCapability.capabilityInfo = {
 // ==========================================================
 /**
  * Ghi chú bảo trì:
- * - Agent này được đăng ký qua AgentRegistry trong ./index.js.
+ * - Năng lực này được đăng ký qua MocCapabilityRegistry trong ./index.js.
  * - Giữ key và các capability đồng bộ với intent-definitions.js.
  * - Không cần module legacy praiser.js; bộ test runtime kiểm tra registry.
  */
