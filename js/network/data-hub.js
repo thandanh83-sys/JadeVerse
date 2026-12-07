@@ -499,7 +499,7 @@ export const DataHub = {
                 .find(value => typeof value === 'string' && value.trim()) || '';
             const content = rawContent
                 .replace(/<[^>]*>?/gm, ' ')
-                .replace(/\\s+/g, ' ')
+                .replace(/\s+/g, ' ')
                 .trim();
             return {
                 id: hit.id,
