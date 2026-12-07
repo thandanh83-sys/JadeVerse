@@ -3688,3 +3688,46 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Không thay đổi production code trong batch này.
 - Đợt 2 tiếp tục; các Batch 1–4 là các nhóm kiểm thử đã qua, không đồng nghĩa toàn bộ Đợt 2 đã hoàn tất.
 - Đợt 1 chưa được nghiệm thu và cổng chuyển đợt theo thứ tự cố định chưa được xác nhận; Đợt 3 chưa bắt đầu.
+
+
+## Đợt 2 — Batch 5: nâng cấp hạ tầng Browser E2E (2026-12-07)
+
+### Thay đổi workflow `.github/workflows/browser-e2e.yml`
+
+- Thêm cache Chromium bằng `actions/cache@v4`, dùng key theo hệ điều hành và phiên bản cache của browser.
+- Cài `playwright` và `@axe-core/playwright`; khi cache hit vẫn cài các system dependencies của Chromium.
+- Bỏ mọi cơ chế bỏ qua lỗi test; tiến trình E2E thất bại sẽ làm workflow thất bại.
+- Thêm upload HTML report ở mọi kết quả chạy và upload failure evidence khi workflow thất bại.
+- Giữ static server, quyền workflow tối thiểu `contents: read`, giới hạn thời gian chạy và bước dọn server.
+
+### Thay đổi `tests/browser-smoke.mjs`
+
+- Giữ runner Playwright trực tiếp bằng Node.js hiện có; không chuyển sang `@playwright/test` vì suite hiện tại không được viết theo Test Runner API.
+- Bật Playwright tracing với snapshots, screenshots và sources; khi có lỗi lưu `test-results/trace.zip`.
+- Bật video recording cho browser context; chỉ giữ video khi test thất bại.
+- Khi thất bại, chụp screenshot toàn trang vào `test-results/screenshots/failure.png`.
+- Tạo `test-results/report.json` và `test-results/report.html` với trạng thái, HTTP status, lỗi trang, lỗi console và kết quả accessibility.
+- Chạy axe accessibility scan trên trang chủ. Ở batch này các vi phạm được ghi nhận làm baseline trong báo cáo, chưa đặt thành hard gate vì chưa có baseline được rà soát và phân loại.
+- Không dùng thư viện icon; không thay thế hay sửa SVG đang có trong giao diện.
+
+### Validation trên commit `34a0294cf67774a5c14adfbe42fea70fbc71680e`
+
+- Browser E2E run `47811528079`: **success**.
+  - Runtime Mộc hợp lệ; 11 capabilities, 11 agents.
+  - 94 works, 82 authors, 218 indexed records.
+  - Danh mục trang đầu có 5 thẻ.
+  - Memory hai lượt thành công.
+  - RAG trả nguồn `moc-native-grounded` và có đủ các stage retrieval, reasoning, validation.
+  - Service Worker cache version `v1.5.7`; offline smoke thành công.
+  - HTML report artifact đã upload thành công: [browser-e2e-html-report](https://github.com/thandanh83-sys/van_hien/actions/runs/47811528079/artifacts/16055676866).
+  - Failure evidence upload được cấu hình chạy khi workflow fail; ở lần chạy thành công, bước này được skip đúng điều kiện.
+- Native Runtime run `47811528095`: **success**.
+- Validate Data run `47811528024`: **success**.
+- Deploy to GitHub Pages run `47811528197`: **success**.
+- Pages build and deployment run `47811526265`: **success**.
+
+### Giới hạn và kết luận
+
+- Batch này xác nhận pipeline và HTML report artifact hoạt động trên một lần chạy thành công; chưa có lần chạy lỗi có chủ đích để xác minh end-to-end quá trình thu thập screenshot/video/trace khi fail.
+- Accessibility scan mới tạo baseline báo cáo, chưa kết luận website đạt chuẩn WCAG và chưa chặn CI theo số vi phạm.
+- Đợt 2 tiếp tục; Batch 5 hoàn thành, chưa nghiệm thu toàn đợt. Đợt 3 chưa bắt đầu.
