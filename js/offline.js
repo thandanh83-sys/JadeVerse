@@ -109,56 +109,40 @@ export async function checkStorageSize() {
 }
 
 /**
- * XÓA SẠCH TỦ SÁCH OFFLINE (Safe Clear)
- * 
- * Hành động:
- * 1. Xóa cache dữ liệu/runtime/offline (vandao-data-*, vandao-runtime-*, vandao-core-*).
- *    Giữ cache static và HTML để trang vẫn có thể mở offline.
- * 2. Xóa toàn bộ IndexedDB (Hán Việt).
- * 3. Xóa dấu vết Version (LocalStorage).
- * 
- * KHÔNG XÓA:
- * - Theme Sáng/Tối.
- * - Bản nháp bài thơ (vandao_draft_poem).
- * - Service Worker (để web vẫn chạy offline).
+ * XÓA TỦ SÁCH OFFLINE (Safe Clear)
+ *
+ * Chỉ xóa kho dữ liệu do người dùng tải về (vandao-core-*), từ điển
+ * IndexedDB và dấu phiên bản. Giữ cache static/html/data/runtime của
+ * Service Worker để ứng dụng vẫn có thể mở và vận hành khi mất mạng.
+ *
+ * Nếu IndexedDB không xóa được, không xóa cache và không báo thành công.
  */
 export async function clearOfflineData() {
-    if (!('caches' in window)) {
+    if (typeof window === 'undefined' || !('caches' in window)) {
         console.warn("[OFFLINE] Trình duyệt không hỗ trợ Cache API.");
         return false;
     }
 
     try {
-        // 1. Xóa Cache API
+        // Xóa từ điển trước. Nếu giao dịch IndexedDB lỗi, giữ nguyên cache
+        // và version marker để tránh trạng thái xóa dở nhưng báo thành công.
+        const dictCount = await DictionaryDB.count();
+        await DictionaryDB.clear();
+        console.log(`[OFFLINE] Đã xóa IndexedDB (${dictCount} từ Hán Việt).`);
+
+        // Chỉ xóa cache dữ liệu người dùng tải về; giữ cache ứng dụng của SW.
         const cacheNames = await caches.keys();
-        const removablePrefixes = ['vandao-data-', 'vandao-runtime-', 'vandao-core-'];
-        const vandaoCaches = cacheNames.filter(name =>
-            removablePrefixes.some(prefix => name.startsWith(prefix))
-        );
-        
-        if (vandaoCaches.length > 0) {
-            await Promise.all(vandaoCaches.map(name => caches.delete(name)));
-            console.log(`[OFFLINE] Đã xóa ${vandaoCaches.length} Cache API:`, vandaoCaches);
-        } else {
-            console.log("[OFFLINE] Không có Cache API nào để xóa.");
+        const offlineCaches = cacheNames.filter(name => name.startsWith('vandao-core-'));
+        if (offlineCaches.length > 0) {
+            await Promise.all(offlineCaches.map(name => caches.delete(name)));
+            console.log(`[OFFLINE] Đã xóa ${offlineCaches.length} cache dữ liệu:`, offlineCaches);
         }
 
-        // 2. Xóa IndexedDB (Từ điển Hán Việt)
-        try {
-            const dictCount = await DictionaryDB.count();
-            await DictionaryDB.clear();
-            console.log(`[OFFLINE] Đã xóa IndexedDB (${dictCount} từ Hán Việt).`);
-        } catch (e) {
-            console.warn("[OFFLINE] Lỗi khi xóa IndexedDB (có thể chưa khởi tạo):", e);
-        }
-
-        // 3. Xóa dấu vết Version (Để lần sau tải lại từ đầu)
+        // Chỉ xóa dấu phiên bản sau khi IndexedDB và cache đã xử lý thành công.
         localStorage.removeItem(LOCAL_VERSION_KEY);
         console.log("[OFFLINE] Đã xóa dấu vết Version.");
 
-        // 4. Cập nhật lại UI
         await checkStorageSize();
-        
         return true;
     } catch (error) {
         console.error("[OFFLINE] Lỗi khi xóa dữ liệu Offline:", error);
