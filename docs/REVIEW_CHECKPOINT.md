@@ -7,7 +7,7 @@ Repository: https://github.com/thandanh83-sys/van_hien
 ## Current execution state
 
 - **Đợt 1:** Chưa nghiệm thu; các tồn đọng được giữ nguyên theo phạm vi đã xác lập.
-- **Đợt 2:** Đang thực hiện theo chỉ đạo bắt đầu của người dùng — Tích hợp và kiểm thử. Batch 1–4 đã hoàn thành với các workflow tương ứng thành công trên code checkpoint `b8eb56ea4c8c4b499ac12b7d94c3ed498b6066f0`.
+- **Đợt 2:** Đang thực hiện — Batch 1–5 đã hoàn thành theo các checkpoint được ghi bên dưới; Batch 6 đang xử lý lỗi kiểm thử offline trên Chromium. Chưa nghiệm thu Đợt 2.
 - **Điều kiện thứ tự:** Đợt 1 vẫn chưa được nghiệm thu. Vì vậy, dù đã tiến hành các công việc Đợt 2 theo chỉ đạo mới nhất, cổng chuyển đợt theo quy trình cố định chưa được xác nhận thông qua nghiệm thu Đợt 1; không được đánh dấu Đợt 2 hoặc Đợt 3 là đã nghiệm thu.
 - **Đợt 3:** Chưa bắt đầu; không chuyển sang nghiệm thu trước khi Đợt 2 đáp ứng tiêu chí kết thúc.
 - Mọi trạng thái “Đợt 2 chưa bắt đầu” trong các batch lịch sử bên dưới phản ánh thời điểm ghi nhận cũ, không phải trạng thái hiện tại.
@@ -3731,3 +3731,34 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Batch này xác nhận pipeline và HTML report artifact hoạt động trên một lần chạy thành công; chưa có lần chạy lỗi có chủ đích để xác minh end-to-end quá trình thu thập screenshot/video/trace khi fail.
 - Accessibility scan mới tạo baseline báo cáo, chưa kết luận website đạt chuẩn WCAG và chưa chặn CI theo số vi phạm.
 - Đợt 2 tiếp tục; Batch 5 hoàn thành, chưa nghiệm thu toàn đợt. Đợt 3 chưa bắt đầu.
+
+
+## Đợt 2 — Batch 6: điều tra lỗi khôi phục dữ liệu khi offline (2026-12-07)
+
+### Mốc kiểm tra
+- Repository đích: `thandanh83-sys/van_hien`, nhánh `main`.
+- Repository tham khảo: `thandanh83-sys/thunghiem`, nhánh `main`.
+- Code checkpoint được kiểm tra: `abd667e14f0bb23f13be706942f32a007edfb696`.
+- Đối chiếu luồng offline của repo thử nghiệm với production. Repo thử nghiệm dùng `js/platform/offline-manager.js`; production hiện dùng `js/offline.js` và Service Worker trong `sw.js`. Không sao chép implementation khác kiến trúc.
+
+### Bằng chứng CI tại code checkpoint
+- Native Runtime run `47813348053`: **success**.
+- Validate Data run `47813348198`: **success**.
+- Deploy to GitHub Pages run `47813348222`: **success**.
+- Browser E2E run `47813348086`: **failure**.
+- Failure job `146609127523`, bước `Run browser smoke and Mộc integration tests`.
+- Assertion thất bại tại `tests/browser-smoke.mjs:341`: offline bootstrap trả về `works=0`, `authors=0`, `indexedRecords=0`.
+- HTML report artifact: `16056107646`.
+- Failure evidence artifact: `16055877886`.
+
+### Phân tích hiện tại
+- Batch 1–5 đã kiểm chứng các luồng Q&A/RAG, Memory nhiều lượt, Thi Pháp, Bài thơ hôm nay, dialog Cài đặt, hủy tải offline và hiển thị tiến trình RAG.
+- Batch 6 đang tập trung vào khả năng khôi phục dữ liệu lõi sau offline reload. Kết quả CI hiện tại cho thấy phần vỏ ứng dụng và một số workflow CI khác không đủ để kết luận dữ liệu tri thức đã được khôi phục.
+- Cần xác minh cache key và nội dung của `vandao-data-v1.5.8`, trạng thái điều khiển Service Worker sau reload, cùng các request `data-tac-pham.json` và `data-tac-gia.json`; chỉ sửa khi có bằng chứng xác định nguyên nhân.
+- Không hạ assertion về dữ liệu thành công xuống chỉ kiểm tra Mộc facade hoặc app shell. Offline acceptance phải xác nhận dữ liệu thật và câu trả lời có nguồn.
+
+### Trạng thái
+- Batch 6: **đang điều tra, chưa hoàn thành**.
+- Chưa có commit sửa lỗi offline được xác nhận.
+- Không nghiệm thu Đợt 2 và không bắt đầu Đợt 3.
+- Đợt 1 vẫn chưa được nghiệm thu riêng; các công việc Đợt 2 không thay thế cổng nghiệm thu Đợt 1.
