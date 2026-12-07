@@ -12,8 +12,8 @@
   "summary": {
     "fileCount": 383,
     "directoryCount": 26,
-    "referenceEdgeCount": 323,
-    "unresolvedStaticReferenceCount": 3,
+    "referenceEdgeCount": 322,
+    "unresolvedStaticReferenceCount": 0,
     "filesByCategory": {
       "application-code": 69,
       "assets": 12,
@@ -3149,8 +3149,8 @@
       "path": "./tools/build_repository_map.py",
       "category": "build-and-validation-tools",
       "format": "py",
-      "bytes": 9568,
-      "sha256": "398acb634d1fd96bcc828b1d94a19e8ebed615ca91b88934a6d8effdf71741a0"
+      "bytes": 9554,
+      "sha256": "0a63bface2306dcf73bec556ada16e0c61d67b9c739a2c5cca53b8d2ebc16f43"
     },
     {
       "id": "file:./tools/enrich_metadata.py",
@@ -3375,12 +3375,6 @@
       "to": "file:./manifest.json",
       "relation": "html-resource",
       "specifier": "manifest.json"
-    },
-    {
-      "from": "file:./js/ai.js",
-      "to": "file:./js/ai.js",
-      "relation": "module-import",
-      "specifier": "./ai.js"
     },
     {
       "from": "file:./js/ai.js",
@@ -5141,24 +5135,5 @@
       "specifier": "../js/ai/skills-engine.js"
     }
   ],
-  "unresolvedReferences": [
-    {
-      "source": "./js/ai/contemplative-engine.js",
-      "specifier": "../js/ai/contemplative-engine.js",
-      "resolvedPath": "./js/js/ai/contemplative-engine.js",
-      "relation": "module-import"
-    },
-    {
-      "source": "./js/ai/contemplative-engine.js",
-      "specifier": "./ai/contemplative-engine.js",
-      "resolvedPath": "./js/ai/ai/contemplative-engine.js",
-      "relation": "module-import"
-    },
-    {
-      "source": "./js/ai/validators/insight-validator.js",
-      "specifier": "../js/ai/validators/insight-validator.js",
-      "resolvedPath": "./js/ai/js/ai/validators/insight-validator.js",
-      "relation": "module-import"
-    }
-  ]
+  "unresolvedReferences": []
 }
