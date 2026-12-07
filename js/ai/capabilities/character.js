@@ -10,12 +10,12 @@ import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
 import { normalizeRouteText } from '../../utils.js';
 import {
-    adaptAgentQuery,
+    adaptCapabilityQuery,
     cleanPlainText,
     formatVietnameseList,
     normalizeFieldArray,
     safeRecordTitle
-} from './agent-semantics.js';
+} from './semantics.js';
 
 export const CharacterAgent = {
     async analyze(input, context = {}) {
@@ -39,7 +39,7 @@ export const CharacterAgent = {
             };
         }
 
-        const adapted = adaptAgentQuery(input, context);
+        const adapted = adaptCapabilityQuery(input, context);
         const cleanName = this._cleanCharacterName(adapted.adaptedText || input);
         const normalizedQuery = normalizeRouteText(cleanName);
 
