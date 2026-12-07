@@ -229,10 +229,9 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
                 };
             }
         }
-        const recommendation = await MocCapabilityMap['literature'].recommend(
-            parsedInput.facetQuery || parsedInput.coreKeyword || '',
-            dispatchContext
-        ).catch(() => null);
+        const recommendationQuery = parsedInput.facetQuery || parsedInput.coreKeyword || '';
+        const recommendation = await runMocTaskOnce(dispatchContext, 'literature', 'recommend', recommendationQuery,
+            () => MocCapabilityMap['literature'].recommend(recommendationQuery, dispatchContext)).catch(() => null);
         if (recommendation?.meta?.length) return recommendation;
     }
 
@@ -242,7 +241,8 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
         || parsedInput.raw;
     let workInfo;
     try {
-        workInfo = await MocCapabilityMap['literature'].getWorkInfo(lookupTarget, dispatchContext);
+        workInfo = await runMocTaskOnce(dispatchContext, 'literature', 'getWorkInfo', lookupTarget,
+            () => MocCapabilityMap['literature'].getWorkInfo(lookupTarget, dispatchContext));
     } catch (err) {
         errorLog('Không lấy được work info:', err);
         return null;
@@ -261,7 +261,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     // Khúc Tán Thưởng và Lời Gợi Mở; gọi riêng hai năng lực đó ở đây sẽ
     // lặp tính toán và lặp nội dung trong cùng một báo cáo.
     const [analysis, symbols, relatedInfo] = await Promise.all([
-        Promise.resolve().then(() => MocCapabilityMap['analysis'].analyze(work, {
+        runMocTaskOnce(dispatchContext, 'analysis', 'analyze', work.id || work.title, () => MocCapabilityMap['analysis'].analyze(work, {
             focus,
             question: parsedInput.raw,
             understanding,
@@ -271,10 +271,10 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
             return { answer: 'Cần thêm thời gian để phân tích văn bản.' };
         }),
         (MocCapabilityMap['poetics']?.extractSymbols && fullText)
-            ? Promise.resolve().then(() => MocCapabilityMap['poetics'].extractSymbols(fullText, 3)).catch(() => [])
+            ? runMocTaskOnce(dispatchContext, 'poetics', 'extractSymbols', work.id || work.title, () => MocCapabilityMap['poetics'].extractSymbols(fullText, 3)).catch(() => [])
             : Promise.resolve([]),
         (MocCapabilityMap['knowledge']?.findRelated && work.id)
-            ? Promise.resolve().then(() => MocCapabilityMap['knowledge'].findRelated(work.id, dispatchContext)).catch(() => null)
+            ? runMocTaskOnce(dispatchContext, 'knowledge', 'findRelated', work.id, () => MocCapabilityMap['knowledge'].findRelated(work.id, dispatchContext)).catch(() => null)
             : Promise.resolve(null)
     ]);
 
@@ -352,17 +352,17 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
     // -----------------------------------------------------------------
     try {
         if (parsedInput.intent === 'find-authors-by-nationality') {
-            result = await MocCapabilityMap['knowledge'].findAuthorsByNationality(parsedInput.facetQuery || keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'knowledge', 'findAuthorsByNationality', parsedInput.facetQuery || keyword, () => MocCapabilityMap['knowledge'].findAuthorsByNationality(parsedInput.facetQuery || keyword, dispatchContext));
         } else if (parsedInput.intent === 'find-authors-by-style') {
-            result = await MocCapabilityMap['knowledge'].findAuthorsByStyle(parsedInput.facetQuery || keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'knowledge', 'findAuthorsByStyle', parsedInput.facetQuery || keyword, () => MocCapabilityMap['knowledge'].findAuthorsByStyle(parsedInput.facetQuery || keyword, dispatchContext));
         } else if (parsedInput.intent === 'list-author-works') {
-            result = await MocCapabilityMap['knowledge'].listAuthorWorks(keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'knowledge', 'listAuthorWorks', keyword, () => MocCapabilityMap['knowledge'].listAuthorWorks(keyword, dispatchContext));
         } else if (norm.includes('ai viet') || norm.includes('tac gia') || norm.includes('cua ai')) {
-            result = await MocCapabilityMap['literature'].findAuthor(keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'literature', 'findAuthor', keyword, () => MocCapabilityMap['literature'].findAuthor(keyword, dispatchContext));
         } else if (norm.includes('tom tat') || norm.includes('noi dung')) {
-            result = await MocCapabilityMap['literature'].summarize(keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'literature', 'summarize', keyword, () => MocCapabilityMap['literature'].summarize(keyword, dispatchContext));
         } else if (norm.includes('la ai') || norm.includes('la gi')) {
-            result = await MocCapabilityMap['poetics'].explainSymbol(keyword, dispatchContext);
+            result = await runMocTaskOnce(dispatchContext, 'poetics', 'explainSymbol', keyword, () => MocCapabilityMap['poetics'].explainSymbol(keyword, dispatchContext));
         }
     } catch (err) {
         errorLog('Lỗi xử lý factoid:', err);
@@ -437,7 +437,7 @@ async function dispatchRegisteredCapabilityIntent(parsedInput, dispatchContext =
         : (parsedInput.facetQuery || parsedInput.coreKeyword || parsedInput.raw || '');
 
     try {
-        const rawResult = await handler.call(capability, query, dispatchContext);
+        const rawResult = await runMocTaskOnce(dispatchContext, capabilityKey, methodName, query, () => handler.call(capability, query, dispatchContext));
         if (!rawResult) {
             return {
                 answer: 'Năng lực chưa tìm được kết quả phù hợp trong dữ liệu hiện có.',
@@ -626,7 +626,7 @@ async function internalHandle(rawQuery, options = {}) {
     }
 
     if (parsed.intent === 'compare' && MocCapabilityMap['comparison']?.compare) {
-        const result = await MocCapabilityMap['comparison'].compare(safeQuery, dispatchContext);
+        const result = await runMocTaskOnce(dispatchContext, 'comparison', 'compare', safeQuery, () => MocCapabilityMap['comparison'].compare(safeQuery, dispatchContext));
         if (result?.answer && Array.isArray(result.meta) && result.meta.length >= 2) {
             const normalized = normalizeResult(result, 'comparison');
             saveTurn(normalized);
@@ -635,7 +635,7 @@ async function internalHandle(rawQuery, options = {}) {
     }
 
     if (understanding.intent === 'POETICS_ANALYSIS' && MocCapabilityMap['poetics']?.explainSymbol) {
-        const result = await MocCapabilityMap['poetics'].explainSymbol(safeQuery, dispatchContext);
+        const result = await runMocTaskOnce(dispatchContext, 'poetics', 'explainSymbol', safeQuery, () => MocCapabilityMap['poetics'].explainSymbol(safeQuery, dispatchContext));
         if (result?.answer && !result.answer.startsWith('Hiện chưa tìm thấy')) {
             const normalized = normalizeResult(result, 'poetics');
             saveTurn(normalized);
@@ -718,7 +718,7 @@ async function internalHandle(rawQuery, options = {}) {
     // -----------------------------------------------------------------
     let results = [];
     try {
-        results = VDSearchEngine.search(parsed.coreKeyword)
+        results = (await runMocTaskOnce(dispatchContext, 'search', 'search', parsed.coreKeyword, () => VDSearchEngine.search(parsed.coreKeyword)))
             .filter(r => Number.isFinite(r.score) && r.score >= 500)
             .map(r => DataHub.getMetadata(r.id)?.data)
             .filter(Boolean);
