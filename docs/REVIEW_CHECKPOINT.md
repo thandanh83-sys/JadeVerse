@@ -2687,4 +2687,4 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 
 ### Validation
 - Chưa chạy workflow tự động sau thay đổi; cần xác nhận Native Runtime và kiểm tra workflow syntax/manifest order trên commit mới.
-- Cần chạy thủ công Auto Update Manifests để xác minh chuỗi hai lượt manifest + system-map check trong môi trường Actions.
+- Thêm workflow vào path filter của chính nó để thay đổi workflow kích hoạt kiểm định; chờ kết quả Actions trên commit tiếp theo.
