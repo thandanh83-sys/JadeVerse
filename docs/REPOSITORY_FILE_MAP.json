@@ -3149,8 +3149,8 @@
       "path": "./tools/build_repository_map.py",
       "category": "build-and-validation-tools",
       "format": "py",
-      "bytes": 9352,
-      "sha256": "b476e14da37880f8770b02650283f317c5ef692a94b015149184e303b999ab31"
+      "bytes": 9568,
+      "sha256": "398acb634d1fd96bcc828b1d94a19e8ebed615ca91b88934a6d8effdf71741a0"
     },
     {
       "id": "file:./tools/enrich_metadata.py",
