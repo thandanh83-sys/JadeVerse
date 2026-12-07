@@ -25,6 +25,33 @@ let isCancelled = false;
 
 const CACHE_NAME = 'vandao-core-v1.3.1';
 const VERSION_URL = './data/manifests/data-version.json';
+const APP_BASE_URL = new URL('../', import.meta.url);
+
+function normalizeLocalAssetPath(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    const raw = value.trim();
+    if (raw !== value || raw.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return null;
+    let decodedPath;
+    try {
+        decodedPath = decodeURIComponent(raw.split(/[?#]/, 1)[0]);
+    } catch {
+        return null;
+    }
+    const backslash = String.fromCharCode(92);
+    if (decodedPath.startsWith('/') || decodedPath.includes(backslash)
+        || decodedPath.split('/').some(segment => segment === '..')) return null;
+    try {
+        const url = new URL(raw, APP_BASE_URL);
+        if (url.origin !== APP_BASE_URL.origin || !url.pathname.startsWith(APP_BASE_URL.pathname)) return null;
+        return raw;
+    } catch {
+        return null;
+    }
+}
+
+export function isSafeOfflineAssetUrl(value) {
+    return normalizeLocalAssetPath(value) !== null;
+}
 const LOCAL_VERSION_KEY = 'vandao_core_version';
 
 const CONFIG = Object.freeze({
@@ -163,16 +190,25 @@ async function getFilesToDownload() {
     } catch (e) {}
 
     const queue = [];
+    const invalidPaths = [];
     const cache = await caches.open(CACHE_NAME);
 
     for (const [url, hash] of Object.entries(serverManifest.files)) {
-        if (typeof url !== 'string' || !url.trim() || typeof hash !== 'string' || !hash.trim()) continue;
+        if (typeof hash !== 'string' || !hash.trim()) continue;
+        const safeUrl = normalizeLocalAssetPath(url);
+        if (!safeUrl) {
+            invalidPaths.push(String(url).slice(0, 120));
+            continue;
+        }
         const localHash = localManifest.files[url];
-        const cachedResponse = await cache.match(url);
+        const cachedResponse = await cache.match(safeUrl);
         const cacheEntryExists = Boolean(cachedResponse && cachedResponse.ok);
-        if (hash !== localHash || !cacheEntryExists) queue.push({ url, hash });
+        if (hash !== localHash || !cacheEntryExists) queue.push({ url: safeUrl, hash });
     }
 
+    if (invalidPaths.length) {
+        throw new Error(`Manifest chứa đường dẫn không an toàn: ${invalidPaths.join(', ')}`);
+    }
     return { queue, serverManifest };
 }
 
