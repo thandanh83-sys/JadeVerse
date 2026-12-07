@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { resolveEncyclopediaTarget } from '../js/router.js';
+import { STATE } from '../js/config.js';
 
 const readRepoFile = relativePath =>
     readFileSync(new URL(relativePath, import.meta.url), 'utf8');
@@ -74,4 +76,21 @@ test('deep navigation is wired to cancel in-flight encyclopedia Mộc searches',
     assert.match(main, /inputId === 'encyclopedia-search'/);
     assert.match(router, /cancelPendingEncyclopediaSearch\(\)/);
     assert.match(router, /cancelPendingEncyclopediaSearch\(\);/);
+});
+
+
+test('deep-link resolver reports which matching rule selected the record', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    STATE.GLOBAL_RECORDS = [{
+        id: 'work-route-a',
+        group: 'tinh-hoa',
+        data: { title: 'Tác phẩm A', author: 'Tác giả A' }
+    }];
+    try {
+        assert.equal(resolveEncyclopediaTarget({ id: 'work-route-a' }).matchedBy, 'id');
+        assert.equal(resolveEncyclopediaTarget({ title: 'Tác phẩm A' }).matchedBy, 'title');
+        assert.equal(resolveEncyclopediaTarget({ title: 'Tác phẩm A', author: 'Tác giả A' }).matchedBy, 'author-title');
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+    }
 });
