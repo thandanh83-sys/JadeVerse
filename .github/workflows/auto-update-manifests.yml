@@ -8,6 +8,7 @@ name: Auto Update Manifests
 on:
   push:
     paths:
+      - '**'
       - 'js/**'
       - 'css/**'
       - 'assets/**'
@@ -27,6 +28,7 @@ on:
       - '!data/manifests/agents-manifest.json'
       - '!data/manifests/data-version.json'
       - '!data/manifests/system-map.json'
+      - '!docs/REPOSITORY_FILE_MAP.json'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -100,6 +102,9 @@ jobs:
             python "${{ env.SCRIPT_PATH }}" --verbose
             # The second manifest pass changes hash values, not the path graph.
             python tools/build_data_map.py --check
+          python -m py_compile tools/build_repository_map.py
+          python tools/build_repository_map.py
+          python tools/build_repository_map.py --check
           fi
 
       - name: '7. Verify manifest output (Regression Guard)'
@@ -194,7 +199,7 @@ jobs:
         id: git-check
         if: github.event.inputs.dry_run != 'true'
         run: |
-          if git diff --quiet "${{ env.STATIC_MANIFEST }}" "${{ env.AGENTS_MANIFEST }}" "${{ env.DATA_VERSION_MANIFEST }}" data/manifests/system-map.json; then
+          if git diff --quiet "${{ env.STATIC_MANIFEST }}" "${{ env.AGENTS_MANIFEST }}" "${{ env.DATA_VERSION_MANIFEST }}" data/manifests/system-map.json docs/REPOSITORY_FILE_MAP.json; then
             echo "changes=false" >> $GITHUB_OUTPUT
           else
             echo "changes=true" >> $GITHUB_OUTPUT
@@ -225,8 +230,10 @@ jobs:
             python tools/build_data_map.py
             python "${{ env.SCRIPT_PATH }}" --verbose
             python tools/build_data_map.py --check
+            python tools/build_repository_map.py
+            python tools/build_repository_map.py --check
             python tools/validate_data.py
-            git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json data/manifests/system-map.json
+            git add data/manifests/static-assets.json data/manifests/agents-manifest.json data/manifests/data-version.json data/manifests/system-map.json docs/REPOSITORY_FILE_MAP.json
             if git diff --cached --quiet; then
               echo "Manifests are already up to date on latest main."
               exit 0
