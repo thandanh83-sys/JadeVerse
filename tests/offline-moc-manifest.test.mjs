@@ -71,3 +71,9 @@ test('GitHub Pages deploys again after the automatic manifest workflow updates m
         'workflow_run deployment must be gated on successful manifest generation'
     );
 });
+
+test('offline version manifest uses the bounded retry/timeout fetch helper', () => {
+    const offline = readRepoFile('../js/offline.js');
+    assert.match(offline, /fetchWithRetry\(VERSION_URL, CONFIG\.RETRY_PER_FILE, \{ cache: 'no-store' \}\)/);
+    assert.doesNotMatch(offline, /fetch\(VERSION_URL,\s*\{\s*cache:\s*'no-store'/);
+});
