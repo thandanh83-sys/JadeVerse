@@ -794,7 +794,7 @@ function initServiceWorkerUpdates() {
 // =====================================================================
 // 12. KHỞI CHẠY (BOOTSTRAP) VÀ GẮN SỰ KIỆN
 // =====================================================================
-document.addEventListener('DOMContentLoaded', async () => {
+const initializeApplication = async () => {
     const mobileMenuButton = document.getElementById('mobile-menu-btn');
     mobileMenuButton?.addEventListener('click', toggleMobileMenu);
 
@@ -1159,4 +1159,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     );
 
     // Native Mộc Core không cần tải mô hình hoặc khởi tạo nền.
-});
+};
+
+// Module scripts thường chạy trước DOMContentLoaded, nhưng một lần tải lại
+// từ Service Worker/cache có thể hoàn tất sau sự kiện. Không được bỏ lỡ bootstrap.
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeApplication, { once: true });
+} else {
+    void initializeApplication();
+}
