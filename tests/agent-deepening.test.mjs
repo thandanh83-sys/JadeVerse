@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { AgentMap } from '../js/ai/agents/index.js';
 import { buildWorkAttributionNote } from '../js/ai/agents/agent-semantics.js';
-import { MasterAI } from '../js/ai/master.js';
+import { MasterAI } from '../js/ai/moc-master.js';
 import { MemoryEngine } from '../js/ai/memory-engine.js';
 import { OutputAI } from '../js/ai/output-ai.js';
 import { LiteraryEngine } from '../js/ai/literary-engine.js';
