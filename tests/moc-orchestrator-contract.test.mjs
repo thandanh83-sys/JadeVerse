@@ -3,9 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MocAI } from '../js/ai/moc-master.js';
 import { MasterAI, AIDispatcher } from '../js/ai/moc-master.js';
-import { MocCapabilityRegistry } from '../js/ai/capabilities/index.js';
+import { MocCapabilityRegistry, getMocCapabilityInfo } from '../js/ai/capabilities/index.js';
 import { InputAI } from '../js/ai/input-ai.js';
-import { getMocCapabilityInfo } from '../js/ai/capabilities/index.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
