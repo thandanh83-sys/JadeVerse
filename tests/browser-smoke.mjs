@@ -115,6 +115,23 @@ try {
     assert.equal(ragFlow.source, 'moc-native-grounded', `Expected the native grounded RAG result, got ${ragFlow.source}`);
     assert.ok(ragFlow.answer.trim(), 'RAG returned an empty answer');
 
+    // Exercise the real mobile navigation state and its accessibility contract.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileMenuButton = page.locator('#mobile-menu-btn');
+    assert.equal(await mobileMenuButton.isVisible(), true, 'Mobile menu button should be visible at a narrow viewport');
+    await mobileMenuButton.click();
+    assert.equal(await mobileMenuButton.getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('#navMenu').evaluate(element => element.classList.contains('show')), true);
+    await page.locator('#nav-home').click();
+    await page.waitForFunction(
+        () => document.querySelector('#view-home')?.classList.contains('active'),
+        null,
+        { timeout: 7000 }
+    );
+    assert.equal(await mobileMenuButton.getAttribute('aria-expanded'), 'false', 'Navigation should reset aria-expanded when it closes the mobile menu');
+    assert.equal(await page.locator('#navMenu').evaluate(element => element.classList.contains('show')), false);
+    await page.setViewportSize({ width: 1365, height: 900 });
+
     // Service Worker cache validation uses the version actually declared by sw.js.
     await page.waitForFunction(
         () => Boolean(navigator.serviceWorker?.controller),
