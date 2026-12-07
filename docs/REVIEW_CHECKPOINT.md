@@ -2421,3 +2421,24 @@ Experimental source: `thandanh83-sys/thunghiem/main`
   - GitHub Pages deploy: success — https://github.com/thandanh83-sys/van_hien/actions/runs/47644695675
   - Confirmed `data/manifests/static-assets.json` now includes `./js/ai/agents/agent-semantics.js`; the automatic manifest workflow completed successfully.
 - The source experiment's unrelated native CLI failure (`om0_model` import) and stale manifest token were not carried into production; production's own runtime and data workflows both pass.
+
+
+## Migration Batch 1 — Establish Mộc capability registry on source repository (2026-12-07)
+
+Base commit: `75d96b3e10e3c83c8ebe2b8301f1e4dc223d3d31`.
+
+### Scope
+- Added `js/ai/capabilities/index.js` as the canonical Mộc capability registry.
+- The registry currently adapts the 11 existing specialist modules from `js/ai/agents/`; it does not duplicate their implementations or change their behavior.
+- Adapter methods forward calls with the original specialist object as `this`, preserving existing method contracts.
+- Capability metadata is derived from each specialist's existing `agentInfo`, including method mappings, readable data scopes and delegation metadata.
+- Added `tests/moc-capability-registry.test.mjs` to verify the 11 registered capabilities, every declared method, task lookup, registry validity and Analysis delegation to Khúc Tán Thưởng/Gợi Mở.
+
+### Architecture boundary
+- This is a safe foundation batch, not the full Mộc migration.
+- `MasterAI` remains the active production orchestrator in this commit.
+- No data files, author/work records, UI routes, RAG behavior, Service Worker cache version or manifest files were intentionally changed.
+- The next migration batch must wire the Mộc orchestrator against this registry while retaining the current public API as a compatibility facade; do not remove the legacy specialist modules until their imports and runtime contracts have been migrated and tested.
+
+### Validation
+- Pending Native Runtime and data/deploy workflow results for this commit.
