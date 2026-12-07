@@ -10,16 +10,21 @@ export async function enrichContextWithAgents(records, question, options = {}) {
 
     const safeQuestion = typeof question === 'string' ? question : String(question ?? '');
     const understanding = options?.understanding || InputUnderstanding.analyze(safeQuestion);
+    const validRecords = records.filter(record =>
+        record && typeof record === 'object' && !Array.isArray(record)
+        && typeof record.id === 'string' && record.id.trim()
+    );
+    if (validRecords.length === 0) return '';
+    const topRecord = validRecords[0];
+    const topRecordContent = typeof topRecord.content === 'string' ? topRecord.content : '';
+    const topRecordTitle = typeof topRecord.title === 'string' ? topRecord.title : '';
     const agentContext = {
         understanding,
         originalQuery: safeQuestion,
-        activeEntity: records[0] || null
+        activeEntity: topRecord
     };
 
     const enrichments = [];
-    const validRecords = records.filter(record => record && typeof record === 'object' && !Array.isArray(record));
-    if (validRecords.length === 0) return '';
-    const topRecord = validRecords[0];
     const topRecords = validRecords.slice(0, 3);
     const adaptedNorm = understanding?.adaptedText || safeQuestion.toLowerCase();
 
@@ -42,8 +47,8 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         (async () => {
             try {
                 const agent = AgentMap['poetics'];
-                if (agent?.extractSymbols && topRecord.content) {
-                    const symbols = await agent.extractSymbols(topRecord.content, 3);
+                if (agent?.extractSymbols && topRecordContent.trim()) {
+                    const symbols = await agent.extractSymbols(topRecordContent, 3);
                     if (symbols?.length) {
                         return `[Biểu tượng]: ${symbols.slice(0, 3).map(s => s.keyword || s).join(', ')}`;
                     }
@@ -115,7 +120,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         (async () => {
             try {
                 const agent = AgentMap['analysis'];
-                if (agent?.analyze && topRecord.content) {
+                if (agent?.analyze && topRecordContent.trim()) {
                     const result = await agent.analyze(
                         {
                             title: topRecord.title,
@@ -124,7 +129,7 @@ export async function enrichContextWithAgents(records, question, options = {}) {
                             the_loai: topRecord.the_loai,
                             cam_xuc: topRecord.cam_xuc,
                             era: topRecord.era,
-                            content: topRecord.content
+                            content: topRecordContent
                         },
                         { question: safeQuestion, understanding }
                     );
@@ -167,10 +172,10 @@ export async function enrichContextWithAgents(records, question, options = {}) {
         // 9. KhucTanThuongAgent — khi có yêu cầu tán thưởng / cảm nhận
         (async () => {
             try {
-                if (!/\b(dep|hay|tan thuong|cam nhan|phan tich tho)\b/i.test(adaptedNorm) || !topRecord.content) return null;
+                if (!/\b(dep|hay|tan thuong|cam nhan|phan tich tho)\b/i.test(adaptedNorm) || !topRecordContent.trim()) return null;
                 const agent = AgentMap['khuc-tan-thuong'];
                 if (agent?.analyze) {
-                    const result = await agent.analyze(topRecord.content, topRecord.title);
+                    const result = await agent.analyze(topRecordContent, topRecordTitle);
                     if (result?.commentary) return `[Tán thưởng]: ${cleanPlainText(result.commentary, 220)}`;
                 }
             } catch (e) {}
