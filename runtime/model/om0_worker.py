@@ -12,7 +12,7 @@ from pathlib import Path
 MODEL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(MODEL_DIR))
 
-from om0_model import ByteTokenizer, torch  # noqa: E402
+from om0_model import ByteTokenizer, MAX_GENERATION_TOKENS, torch  # noqa: E402
 from om0_training import _choose_device, load_model  # noqa: E402
 
 MAX_LINE_BYTES = 1024 * 1024
@@ -71,7 +71,7 @@ def run(checkpoint: str, requested_device: str) -> int:
                 raise ValueError("messages must be a non-empty array")
             prompt = build_prompt(messages)
             max_new_tokens = request.get("max_new_tokens", 128)
-            if isinstance(max_new_tokens, bool) or not isinstance(max_new_tokens, int) or not 1 <= max_new_tokens <= 4096:
+            if isinstance(max_new_tokens, bool) or not isinstance(max_new_tokens, int) or not 1 <= max_new_tokens <= MAX_GENERATION_TOKENS:
                 raise ValueError("max_new_tokens must be an integer between 1 and 4096")
             temperature = request.get("temperature", 0.8)
             if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not 0 <= temperature <= 2:
