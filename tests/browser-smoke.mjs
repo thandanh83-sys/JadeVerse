@@ -402,6 +402,50 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
     await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
     await page.evaluate(() => caches.delete('vandao-core-v1.3.1'));
 
+    // Exercise the real conversation-memory confirmation flow: Cancel must
+    // preserve history; Confirm must remove only the local conversation key.
+    await page.locator('#btn-open-settings').click();
+    await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === true);
+    const memoryBeforeClear = await page.evaluate(() => localStorage.getItem('vandao_memory_v2'));
+    assert.ok(memoryBeforeClear, 'The preceding multi-turn conversation should have persisted local memory');
+    await page.locator('#memory-btn-clear').click();
+    await page.waitForFunction(
+        () => document.querySelector('#custom-modal')?.open === true
+            && document.querySelector('#custom-modal-title')?.textContent === 'Xóa trí nhớ hội thoại',
+        null,
+        { timeout: 10000 }
+    );
+    await page.locator('#custom-modal-cancel').click();
+    await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
+    assert.equal(
+        await page.evaluate(() => localStorage.getItem('vandao_memory_v2')),
+        memoryBeforeClear,
+        'Cancelling memory clear must preserve the conversation history'
+    );
+    await page.locator('#memory-btn-clear').click();
+    await page.waitForFunction(
+        () => document.querySelector('#custom-modal')?.open === true
+            && document.querySelector('#custom-modal-title')?.textContent === 'Xóa trí nhớ hội thoại',
+        null,
+        { timeout: 10000 }
+    );
+    await page.locator('#custom-modal-confirm').click();
+    await page.waitForFunction(
+        () => document.querySelector('#custom-modal')?.open === true
+            && document.querySelector('#custom-modal-title')?.textContent === 'Thành công',
+        null,
+        { timeout: 10000 }
+    );
+    assert.equal(
+        await page.evaluate(() => localStorage.getItem('vandao_memory_v2')),
+        null,
+        'Confirming memory clear must remove the local conversation history'
+    );
+    await page.locator('#custom-modal-confirm').click();
+    await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
+    await page.locator('#btn-close-settings').click();
+    await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
+
     // Service Worker cache validation uses the version actually declared by sw.js.
     await page.waitForFunction(
         () => Boolean(navigator.serviceWorker?.controller),
