@@ -115,19 +115,28 @@ function findFirstWord(text, words) {
  * @param {Object} insight
  * @returns {string} Quote hoặc chuỗi rỗng
  */
-function extractQuote(insight) {
-    if (!insight || typeof insight !== 'object') return '';
-    if (insight.quote && typeof insight.quote === 'string') return insight.quote.trim();
+function extractQuotes(insight) {
+    if (!insight || typeof insight !== 'object') return [];
+    const quotes = [];
+    if (typeof insight.quote === 'string' && insight.quote.trim()) {
+        quotes.push(insight.quote.trim());
+    }
 
-    // Fallback: tìm **...** hoặc "..." trong content
     const content = typeof insight.content === 'string' ? insight.content : '';
-    const boldMatch = content.match(/\*\*([^*]+)\*\*/);
-    if (boldMatch) return boldMatch[1].trim();
+    for (const match of content.matchAll(/\*\*([^*]+)\*\*/g)) {
+        if (match[1].trim()) quotes.push(match[1].trim());
+    }
+    for (const match of content.matchAll(/"([^"]{3,})"/g)) {
+        if (match[1].trim()) quotes.push(match[1].trim());
+    }
+    for (const match of content.matchAll(/“([^”]{3,})”/g)) {
+        if (match[1].trim()) quotes.push(match[1].trim());
+    }
+    return [...new Set(quotes)];
+}
 
-    const quoteMatch = content.match(/"([^"]{3,})"/);
-    if (quoteMatch) return quoteMatch[1].trim();
-
-    return '';
+function extractQuote(insight) {
+    return extractQuotes(insight)[0] || '';
 }
 
 // ==========================================================
@@ -156,30 +165,27 @@ export const InsightValidator = {
             };
         }
 
-        const quote = extractQuote(insight);
+        const quotes = extractQuotes(insight);
 
-        // Nếu không có quote → bỏ qua (không bắt buộc mọi insight phải có quote)
-        if (!quote) {
-            return { valid: true };
-        }
+        // Không có trích dẫn thì không bắt buộc phải có văn bản nguồn.
+        if (!quotes.length) return { valid: true };
 
-        // GUARD: originalText không hợp lệ
-        if (!originalText || typeof originalText !== 'string') {
+        if (typeof originalText !== 'string' || !originalText.trim()) {
             return {
                 valid: false,
-                reason: `Có trích dẫn "${quote}" nhưng không có văn bản gốc để đối chiếu.`,
+                reason: `Có trích dẫn "${quotes[0]}" nhưng không có văn bản gốc để đối chiếu.`,
                 suggestion: 'Cung cấp originalText để validator có thể kiểm chứng.'
             };
         }
 
-        // So khớp (case-insensitive, gộp khoảng trắng)
         const normalizedOriginal = normalizeText(originalText);
-        const normalizedQuote = normalizeText(quote);
-
-        if (!normalizedOriginal.includes(normalizedQuote)) {
+        const unsupportedQuote = quotes.find(quote =>
+            !normalizedOriginal.includes(normalizeText(quote))
+        );
+        if (unsupportedQuote) {
             return {
                 valid: false,
-                reason: `Trích dẫn "${quote}" không nằm trong văn bản gốc.`,
+                reason: `Trích dẫn "${unsupportedQuote}" không nằm trong văn bản gốc.`,
                 suggestion: 'Chỉ trích dẫn những câu thực sự có trong bài. Không bịa đặt.'
             };
         }
