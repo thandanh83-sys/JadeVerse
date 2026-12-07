@@ -2788,4 +2788,7 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - `runtime/model/test_cli_path_safety.py`
 
 ### Validation
-- Chờ Python unittest, compileall, JavaScript regression suite và GitHub Actions trên commit mới.
+- Native Runtime: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746423984. Toàn bộ JavaScript regression tests, Python `compileall`, path-safety unittests, CLI và capability catalog đều thành công.
+- Validate Data: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746423820.
+- Deploy to GitHub Pages: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746423881; Pages build/deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47746422844.
+- Regression tests xác nhận báo cáo đánh giá không thể ghi đè checkpoint, corpus hoặc manifest mặc định/tường minh, và không thể được ghi vào bên trong thư mục corpus; đường dẫn output độc lập vẫn hợp lệ.
