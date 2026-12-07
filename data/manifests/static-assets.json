@@ -80,6 +80,21 @@
     "./js/ai/agents/poetics.js",
     "./js/ai/agents/translation.js"
   ],
+  "js_capabilities": [
+    "./js/ai/capabilities/agent-semantics.js",
+    "./js/ai/capabilities/analysis.js",
+    "./js/ai/capabilities/character.js",
+    "./js/ai/capabilities/comparison.js",
+    "./js/ai/capabilities/fortune.js",
+    "./js/ai/capabilities/goi-mo.js",
+    "./js/ai/capabilities/history.js",
+    "./js/ai/capabilities/index.js",
+    "./js/ai/capabilities/khuc-tan-thuong.js",
+    "./js/ai/capabilities/knowledge.js",
+    "./js/ai/capabilities/literature.js",
+    "./js/ai/capabilities/poetics.js",
+    "./js/ai/capabilities/translation.js"
+  ],
   "js_network": [
     "./js/network/bus.js",
     "./js/network/data-hub.js",
@@ -121,20 +136,5 @@
     "./assets/nen.jpg",
     "./assets/web-app-manifest-192x192.png",
     "./assets/web-app-manifest-512x512.png"
-  ],
-  "js_capabilities": [
-    "./js/ai/capabilities/agent-semantics.js",
-    "./js/ai/capabilities/analysis.js",
-    "./js/ai/capabilities/character.js",
-    "./js/ai/capabilities/comparison.js",
-    "./js/ai/capabilities/fortune.js",
-    "./js/ai/capabilities/goi-mo.js",
-    "./js/ai/capabilities/history.js",
-    "./js/ai/capabilities/index.js",
-    "./js/ai/capabilities/khuc-tan-thuong.js",
-    "./js/ai/capabilities/knowledge.js",
-    "./js/ai/capabilities/literature.js",
-    "./js/ai/capabilities/poetics.js",
-    "./js/ai/capabilities/translation.js"
   ]
 }
