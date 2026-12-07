@@ -2613,3 +2613,26 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Kiểm thử hợp đồng mới đã được bổ sung; chưa có kết quả chạy CI cho commit này tại thời điểm ghi checkpoint.
 - Cần xác nhận Native Runtime, Validate Data và GitHub Pages sau khi commit được đẩy lên `main`.
 - Kiểm thử tương tác trình duyệt cho tìm kiếm danh mục và trạng thái request cũ/mới vẫn còn mở.
+
+
+## Đợt 1 — Batch 2: đồng bộ tài liệu kiến trúc với Mộc production orchestrator (2026-12-07)
+
+### Phát hiện
+- `docs/OPERATIONAL_ARCHITECTURE.md`, `js/runtime/README.md`, `runtime/README.md` và `README.md` còn mô tả MasterAI là bộ điều phối đang hoạt động hoặc đặt RAG dưới tuyến Hybrid cũ.
+- README gốc còn hiển thị phiên bản 1.3.0 trong khi `VERSION` và PWA manifest đã được đồng bộ ở 1.3.2.
+
+### Sửa chữa
+- Đồng bộ mô tả luồng production thành `MocAI.processQuery() → MocAI.dispatch()`; ghi rõ MasterAI/AIDispatcher chỉ là alias tương thích.
+- Ghi rõ Native RAG được gọi trong tuyến điều phối Mộc; `moc-hybrid.js` chỉ là adapter tương thích, không phải bộ điều phối/RAG độc lập.
+- Cập nhật README theo phiên bản 1.3.2 và mô tả đúng vai trò của `moc-master.js` / `master.js`.
+- Không thay đổi mã thực thi, API hoặc dữ liệu.
+
+### Files changed
+- `docs/OPERATIONAL_ARCHITECTURE.md`
+- `js/runtime/README.md`
+- `runtime/README.md`
+- `README.md`
+
+### Validation
+- Đây là thay đổi tài liệu; Native Runtime, Validate Data và GitHub Pages đều đã chạy thành công trên commit mã nguồn trước đó `91a9fcc2215f7726a4e589b3bdf096d927fcfe58`.
+- Cần xác nhận lại CI sau commit tài liệu này; chưa có kiểm thử trình duyệt thực tế cho nhóm thay đổi này.

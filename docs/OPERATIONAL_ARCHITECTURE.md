@@ -80,27 +80,27 @@ File: `js/ai/smart-input-parser.js`
 
 The legacy parser remains responsible for the compatibility intent fields. The new route and agent-target fields are available for auditing and guarded handling; they do not replace every existing MasterAI route.
 
-### Layer 3 — MasterAI orchestration
+### Layer 3 — Mộc production orchestration
 
-File: `js/ai/master.js`
+Files: `js/ai/moc-master.js`, `js/ai/master.js` (compatibility facade)
 
-`MasterAI` remains the owner of application dispatch. The inspected production path:
+`MocAI` is the single production application coordinator. `MasterAI` and `AIDispatcher` are compatibility aliases of the same object; `js/ai/master.js` re-exports those aliases and does not implement a second dispatcher. The inspected production path:
 
-1. Parses the input.
-2. Resolves a supported reference from the understanding record and local memory.
-3. Stops for clarification when the input is materially ambiguous or lacks a required referent.
-4. Stops for an explicitly classified out-of-domain request.
-5. Dispatches registered Agent capabilities.
-6. Handles factoid and deep-query paths.
-7. Uses the existing catalogue-search fallback when the other paths do not return a result.
+1. Parses and adapts the input through `SmartInputParser` and `InputUnderstanding`.
+2. Resolves supported conversational references through `MemoryEngine` and `EntityExtractor`.
+3. Stops for clarification or out-of-domain input when the guards require it.
+4. Dispatches registered Mộc capabilities and specialist Agents.
+5. Handles factoid and multi-perspective literary paths.
+6. Invokes Native RAG inside the same Mộc dispatch path when the request requires evidence retrieval.
+7. Uses the catalogue-search fallback when the preceding paths do not return a result.
 
-The clarification and out-of-domain guards are enforced before Agent/RAG dispatch. Other classifications still pass through the existing parser and MasterAI handling; this document does not claim that every route label in `RouteSelector` has a separate production handler.
+The clarification and out-of-domain guards are enforced before capability/RAG handling. Other classifications still pass through the existing parser and Mộc handling; this document does not claim that every route label in `RouteSelector` has a separate production handler.
 
 ### Layer 4 — Retrieval and grounded RAG
 
-Files: `js/runtime/rag-engine.js`, `js/ai/moc-hybrid.js`, `js/network/data-hub.js`
+Files: `js/runtime/rag-engine.js`, `js/network/data-hub.js`
 
-`RagEngine` retrieves candidate records from DataHub, loads available detail records, and passes the retrieved evidence to Native Mộc Core. Its `ask()` method accepts a `resolveConversationContext` callback and invokes it before retrieval. Empty or insufficient retrieval results are handled without inventing missing records.
+`RagEngine` is invoked by Mộc inside the central dispatch path. It retrieves candidate records from DataHub, loads available detail records, and passes retrieved evidence to Native Mộc Core. Its `ask()` method accepts a `resolveConversationContext` callback and invokes it before retrieval. Empty or insufficient retrieval results are handled without inventing missing records. The legacy `js/ai/moc-hybrid.js` file is only a compatibility adapter that forwards to Mộc; it is not an independent RAG or orchestration layer.
 
 ### Layer 5 — Native Mộc Core
 
@@ -115,15 +115,15 @@ The current Native Mộc Core exports five cooperating engines:
 - `SynthesisEngine` — synthesis of an answer from the supplied evidence.
 - `VerificationEngine` — checks the answer's references against the evidence available to the runtime.
 
-At the Native Mộc boundary, `InputUnderstanding.analyze()` rechecks the raw request, adapts supported language variants, resolves available dialogue references, and records intent, route, ambiguity, confidence and audit data. Mộc stops for clarification or out-of-domain input before evidence selection. For accepted input, the reconstructed/adapted query and resolved entity context are passed to `LanguageEngine`, then the existing evidence, reasoning, synthesis and verification stages continue. The parser/MasterAI input boundary remains in place for application routing; this second check is Mộc's internal guard, not a replacement for MasterAI. Native Mộc Core is deterministic JavaScript over local code and retrieved data. It is not a trained large language model and does not provide open-ended LLM reasoning. A citation check is bounded by the evidence supplied to it; it is not a guarantee that every external fact in a response is true.
+At the Native Mộc boundary, `InputUnderstanding.analyze()` rechecks the raw request, adapts supported language variants, resolves available dialogue references, and records intent, route, ambiguity, confidence and audit data. Mộc stops for clarification or out-of-domain input before evidence selection. For accepted input, the reconstructed/adapted query and resolved entity context are passed to `LanguageEngine`, then the existing evidence, reasoning, synthesis and verification stages continue. The parser and Mộc dispatch boundary remain in place for application routing; this second check is Native Mộc's internal guard, not a replacement for the outer input parser. Native Mộc Core is deterministic JavaScript over local code and retrieved data. It is not a trained large language model and does not provide open-ended LLM reasoning. A citation check is bounded by the evidence supplied to it; it is not a guarantee that every external fact in a response is true.
 
 ### Layer 6 — Memory and presentation
 
 Files: `js/ai/memory-engine.js`, `js/ai/output-ai.js`, `js/ai.js`, UI modules.
 
-`MemoryEngine` stores a bounded local conversation history on a best-effort basis. It is used by input understanding and MasterAI to resolve supported follow-up references. `OutputAI` and the UI render the selected result.
+`MemoryEngine` stores a bounded local conversation history on a best-effort basis. It is used by input understanding and Mộc to resolve supported follow-up references. `OutputAI` and the UI render the selected result.
 
-`DialogueEngine` and `InsightValidator` exist as exported modules, but the current `MasterAI` import/dispatch path inspected for this batch does not directly invoke them. They must not be described as mandatory stages of every production answer until that wiring is implemented and tested.
+`DialogueEngine` and `InsightValidator` exist as exported modules, but the current Mộc import/dispatch path inspected for this batch does not directly invoke them. They must not be described as mandatory stages of every production answer until that wiring is implemented and tested.
 
 ## 3. Shared HTML text normalization
 
@@ -145,11 +145,11 @@ The Agent layer uses `js/ai/agents/agent-semantics.js` as shared support rather 
 - `detectAnalysisFocus()`: recognizes supported focus areas such as title, opening, ending, stanza, psychology, rhetoric, context and theme.
 - Safe record-name/list helpers, plain-text cleaning through the shared `stripHtml()`, entity n-gram extraction through DataHub resolution, and explicit notes for unverified/disputed/collection authorship records.
 
-The focused specialist Agents accept an optional context object while preserving their existing one-argument call forms. MasterAI constructs one dispatch context from the parser, InputUnderstanding and the resolved active entity, then passes it into registered Agent methods and factoid handlers. MasterAI remains the sole top-level dispatcher.
+The focused specialist Agents accept an optional context object while preserving their existing one-argument call forms. Mộc constructs one dispatch context from the parser, InputUnderstanding and the resolved active entity, then passes it into registered Agent methods and factoid handlers. Mộc remains the sole top-level dispatcher.
 
-For a deep literary query, the MasterAI multi-perspective pipeline calls Analysis, Khúc Tán Thưởng and Lời Gợi Mở together, and may add Poetics symbol extraction and Knowledge relationship results. Each contribution is optional and independently guarded. The pipeline sanitizes generated HTML before displaying it and keeps authorship status explicit rather than converting missing verification into a definitive authorship claim.
+For a deep literary query, the Mộc multi-perspective pipeline calls Analysis, Khúc Tán Thưởng and Lời Gợi Mở together, and may add Poetics symbol extraction and Knowledge relationship results. Each contribution is optional and independently guarded. The pipeline sanitizes generated HTML before displaying it and keeps authorship status explicit rather than converting missing verification into a definitive authorship claim.
 
-`AgentContextProvider` is a bounded optional enrichment helper. It filters malformed input records, only invokes HistoryAgent when a historical cue is present, and limits its combined context. It does not replace MasterAI or independently answer the user.
+`AgentContextProvider` is a bounded optional enrichment helper. It filters malformed input records, only invokes HistoryAgent when a historical cue is present, and limits its combined context. It does not replace Mộc or independently answer the user.
 
 `LiteraryEngine.analyzeImageryAndDevices()` reports only patterns found in the supplied text (stanza blocks, opening/closing lines, repeated tokens, imagery terms, contrast pairs and question/exclamation lines). These are deterministic textual observations, not a model's unrestricted interpretation. Meter recognition remains provisional unless the full checks support a stronger conclusion.
 

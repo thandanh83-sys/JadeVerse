@@ -4,13 +4,13 @@ Mộc được triển khai bằng các module JavaScript nội bộ, không dù
 
 ## Request flow
 
-ask-dao.js → MasterAI.processQuery() → SmartInputParser → MasterAI/Agent hoặc RagEngine
+ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → capability / Agent / Native RAG (khi phù hợp) → OutputAI
 
-- MasterAI giữ quyền điều phối request.
+- MocAI giữ quyền điều phối request duy nhất; MasterAI và AIDispatcher là bí danh tương thích của cùng object.
 - 11 Agent hiện có tiếp tục xử lý các năng lực chuyên môn đã đăng ký.
 - DataHub là nguồn dữ liệu nội bộ của nhánh RAG.
 - NativeMocCore phân tích câu hỏi, chuẩn hóa bằng chứng, sắp xếp bản ghi, tổng hợp câu trả lời theo trường dữ liệu và kiểm tra ID trích dẫn.
-- Khi không có căn cứ phù hợp, Mộc trả về trạng thái thiếu dữ liệu; MasterAI giữ đường dispatch hiện có.
+- Khi không có căn cứ phù hợp, Mộc trả về trạng thái thiếu dữ liệu; không chuyển sang một bộ điều phối độc lập khác.
 
 ## Internal processing stages
 
@@ -34,4 +34,4 @@ ask-dao.js → MasterAI.processQuery() → SmartInputParser → MasterAI/Agent h
 
 NativeMocCore.answer(question, records) trả về answer, detail, source, meta, evidenceIds và engine.
 
-RagEngine.ask(question, callbacks) giữ giao diện bất đồng bộ cho MasterAI và UI. Callback onToken, nếu được truyền, nhận toàn bộ câu trả lời sau khi tổng hợp thay vì luồng token từ mô hình.
+RagEngine.ask(question, callbacks) giữ giao diện bất đồng bộ cho Mộc. Callback onToken, nếu được truyền, nhận toàn bộ câu trả lời sau khi tổng hợp thay vì luồng token từ mô hình.
