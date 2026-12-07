@@ -57,6 +57,40 @@ try {
     assert.ok(runtime.totalAgents > 0, 'Mộc agent compatibility registry is empty');
     assert.ok(runtime.works > 0 && runtime.authors > 0 && runtime.indexedRecords > 0, 'Application data did not finish bootstrapping: ' + JSON.stringify(runtime));
 
+    // Exercise the browser-only DOMParser allowlist branch of the production sanitizer.
+    const sanitizerResult = await page.evaluate(async () => {
+        const { sanitizeHTML } = await import('/js/ai/html-sanitizer.js');
+        window.__sanitizerExecutedPayload = false;
+        const sanitized = sanitizeHTML(
+            '<p onclick="window.__sanitizerExecutedPayload=true">Giữ <strong>định dạng</strong></p>'
+            + '<script>window.__sanitizerExecutedPayload=true</script>'
+            + '<img src="x" onerror="window.__sanitizerExecutedPayload=true">'
+            + '<iframe src="https://outside.example"></iframe>'
+            + '<a href="javascript:window.__sanitizerExecutedPayload=true">liên kết không an toàn</a>'
+            + '<a href="https://example.org/source">liên kết an toàn</a>'
+        );
+        const host = document.createElement('div');
+        host.innerHTML = sanitized;
+        return {
+            sanitized,
+            executed: window.__sanitizerExecutedPayload,
+            text: host.textContent,
+            tags: Array.from(host.querySelectorAll('*')).map(node => node.tagName),
+            attributes: Array.from(host.querySelectorAll('*')).flatMap(node => Array.from(node.attributes).map(attribute => attribute.name)),
+            unsafeLinkHasHref: host.querySelector('a')?.hasAttribute('href') ?? false,
+            safeLinkHref: host.querySelectorAll('a')[1]?.getAttribute('href') ?? null,
+            strongPreserved: Boolean(host.querySelector('strong'))
+        };
+    });
+    assert.equal(sanitizerResult.executed, false, 'Sanitizer executed attacker-controlled markup');
+    assert.equal(sanitizerResult.tags.includes('SCRIPT'), false, 'Sanitizer retained a script element');
+    assert.equal(sanitizerResult.tags.includes('IFRAME'), false, 'Sanitizer retained an iframe element');
+    assert.equal(sanitizerResult.tags.includes('IMG'), false, 'Sanitizer retained an image element');
+    assert.equal(sanitizerResult.attributes.some(name => name.toLowerCase().startsWith('on')), false, 'Sanitizer retained an event-handler attribute');
+    assert.equal(sanitizerResult.unsafeLinkHasHref, false, 'Sanitizer retained a javascript: URL');
+    assert.equal(sanitizerResult.safeLinkHref, 'https://example.org/source', 'Sanitizer removed a safe HTTPS link');
+    assert.equal(sanitizerResult.strongPreserved, true, 'Sanitizer removed allowed formatting');
+
     // Public catalogue route and the configured five-item page size.
     await page.locator('#nav-heritage').click();
     await page.waitForFunction(
