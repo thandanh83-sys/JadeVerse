@@ -20,6 +20,7 @@ IMPORT_RE = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)["'](\.{1,2
 HTML_ATTR_RE = re.compile(r"""\b(?:src|href|poster|data-src)\s*=\s*["']([^"']+)["']""", re.I)
 CSS_URL_RE = re.compile(r"""url\(\s*["']?([^)'"]+)["']?\s*\)|@import\s+["']([^"']+)["']""", re.I)
 MD_LINK_RE = re.compile(r"""!?\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+["'][^"']*["'])?\s*\)""")
+MD_CODE_PATH_RE = re.compile(r"\x60((?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|runtime|tests|tools)/[^\x60\s]*\.(?:js|mjs|cjs|py|json|yml|yaml|md|css|html|png|svg|ico|webp|jpg|woff2|txt|jsonl|toml))\x60")
 SKIP_PREFIXES = (".git/",)
 
 
@@ -108,6 +109,7 @@ def references_for(path: str, content: str, known: set[str]) -> tuple[list[dict]
         refs.extend(((m.group(1) or m.group(2)), "css-resource") for m in CSS_URL_RE.finditer(content))
     if suffix == ".md":
         refs.extend((m.group(1), "markdown-link") for m in MD_LINK_RE.finditer(content))
+        refs.extend((m.group(1), "markdown-code-path") for m in MD_CODE_PATH_RE.finditer(content))
 
     edges, unresolved = [], []
     seen = set()
