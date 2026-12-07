@@ -51,7 +51,6 @@ import { SmartInputParser } from './smart-input-parser.js';
 import { InputUnderstanding } from './input-understanding.js';
 import { MocCapabilityMap, MocCapabilityRegistry } from './capabilities/index.js';
 import { EntityExtractor } from './nlp/entity-extractor.js';
-import { AgentRegistry } from './agents/index.js';
 import { MemoryEngine } from './memory-engine.js';
 import { Identity } from './identity.js';
 import { OutputAI } from './output-ai.js';
@@ -60,7 +59,7 @@ import { VDSearchEngine } from '../search.js';
 import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
-import { buildWorkAttributionNote } from './agents/agent-semantics.js';
+import { buildWorkAttributionNote } from './capabilities/agent-semantics.js';
 import { validateAgentSkillRegistry } from './skills-engine.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
@@ -69,7 +68,7 @@ import { ContemplativeEngine } from './contemplative-engine.js';
 import {
     calculateFortune as calculateFortuneValue,
     synthesizeDynamicFortune
-} from './agents/fortune.js';
+} from './capabilities/fortune.js';
 
 // =====================================================================
 // PHẦN 2: PHIÊN BẢN & LOG TIỆN ÍCH
@@ -371,7 +370,7 @@ const MASTER_AGENT_INTENTS = new Set([
 ]);
 
 /**
- * Gọi capability theo metadata của AgentRegistry thay vì hard-code tên method.
+ * Gọi capability theo metadata của MocCapabilityRegistry thay vì hard-code tên method.
  * @param {Object} parsedInput
  * @returns {Promise<Object|null>}
  */
@@ -385,7 +384,7 @@ async function dispatchRegisteredAgentIntent(parsedInput, dispatchContext = {}) 
     const handler = agent && methodName ? agent[methodName] : null;
 
     if (!agentKey || typeof handler !== 'function') {
-        errorLog(`Không tìm thấy handler cho capability "${task}" trong AgentRegistry.`);
+        errorLog(`Không tìm thấy handler cho capability "${task}" trong MocCapabilityRegistry.`);
         return {
             answer: 'Tính năng này hiện chưa có bộ xử lý khả dụng.',
             detail: `Capability: ${task}.`,
@@ -554,7 +553,7 @@ async function internalHandle(rawQuery, options = {}) {
     };
 
     // -----------------------------------------------------------------
-    // BƯỚC 2: Dispatch capability chuyên trách qua AgentRegistry
+    // BƯỚC 2: Dispatch capability chuyên trách qua MocCapabilityRegistry
     // -----------------------------------------------------------------
     const registeredAgentResult = await dispatchRegisteredAgentIntent(parsed, dispatchContext);
     if (registeredAgentResult) {
@@ -920,23 +919,23 @@ export const MocAI = {
     },
 
     /**
-     * Validate registry — kiểm tra tính toàn vẹn của AgentRegistry.
+     * Validate registry — kiểm tra tính toàn vẹn của MocCapabilityRegistry.
      *
      * @returns {{ ok: boolean, version: string, totalAgents: number, errors: string[] }}
      */
     validate() {
         const errors = [];
-        const keys = AgentRegistry && typeof AgentRegistry.getAllAgentKeys === 'function'
-            ? AgentRegistry.getAllAgentKeys()
+        const keys = MocCapabilityRegistry && typeof MocCapabilityRegistry.getAllAgentKeys === 'function'
+            ? MocCapabilityRegistry.getAllCapabilityIds()
             : [];
 
         if (!Array.isArray(keys) || keys.length === 0) {
             errors.push('Không có Agent nào được đăng ký.');
-        } else if (typeof AgentRegistry.validate === 'function') {
+        } else if (typeof MocCapabilityRegistry.validate === 'function') {
             try {
-                const registryResult = AgentRegistry.validate();
+                const registryResult = MocCapabilityRegistry.validate();
                 if (!registryResult || !Array.isArray(registryResult.invalid)) {
-                    errors.push('AgentRegistry trả về kết quả kiểm định không hợp lệ.');
+                    errors.push('MocCapabilityRegistry trả về kết quả kiểm định không hợp lệ.');
                 } else {
                     for (const key of registryResult.invalid) {
                         const reason = registryResult.reasons?.[key] || 'Không rõ nguyên nhân.';
@@ -944,10 +943,10 @@ export const MocAI = {
                     }
                 }
             } catch (err) {
-                errors.push(`Không thể kiểm định AgentRegistry: ${err?.message || 'lỗi không xác định'}`);
+                errors.push(`Không thể kiểm định MocCapabilityRegistry: ${err?.message || 'lỗi không xác định'}`);
             }
         } else {
-            errors.push('AgentRegistry không cung cấp hàm validate().');
+            errors.push('MocCapabilityRegistry không cung cấp hàm validate().');
         }
 
         const capabilityRegistry = MocCapabilityRegistry.validate();
@@ -958,7 +957,7 @@ export const MocAI = {
 
         const skillRegistry = validateAgentSkillRegistry(Array.isArray(keys) ? keys : []);
         if (!skillRegistry.ok) {
-            errors.push('Agent skill registry không khớp AgentRegistry hiện tại: '
+            errors.push('Agent skill registry không khớp MocCapabilityRegistry hiện tại: '
                 + 'missing=' + skillRegistry.missingProfiles.join(',')
                 + '; stale=' + skillRegistry.staleProfiles.join(','));
         }
@@ -983,7 +982,7 @@ export const AIDispatcher = MocAI;
 // PHẦN 8: LOG KHỞI TẠO
 // =====================================================================
 if (typeof console !== 'undefined' && console.log) {
-    const agentCount = AgentRegistry.getAllAgentKeys().length;
+    const agentCount = MocCapabilityRegistry.getAllCapabilityIds().length;
     console.log(
         `%c[MASTER] Văn Hiến Mộc v${MOC_VERSION} (Native Orchestrator) sẵn sàng. `
         + `Điều phối ${agentCount} Agent.`,

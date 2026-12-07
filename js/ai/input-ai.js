@@ -20,7 +20,7 @@ import { preprocessText } from './nlp-tools.js';
 import { LANGUAGE_SIGNALS } from './nlp/language-signals.js';
 import { INTENT_DEFINITIONS } from './nlp/intent-definitions.js';
 import { EntityExtractor } from './nlp/entity-extractor.js';
-import { AgentRegistry } from './agents/index.js';
+import { MocCapabilityRegistry } from './capabilities/index.js';
 import { MemoryEngine } from './memory-engine.js';
 
 // =====================================================================
@@ -53,7 +53,7 @@ function hasSignal(text, signalGroup) {
 // =====================================================================
 
 function detectSpecialQuestion(text) {
-    for (const [agentKey, agent] of Object.entries(AgentRegistry.agents)) {
+    for (const [agentKey, agent] of MocCapabilityRegistry.getAllCapabilityIds().map(key => [key, MocCapabilityRegistry.getCapabilityInfo(key)])) {
         if (typeof agent.specialDetector === 'function') {
             try {
                 const detected = agent.specialDetector(text);
