@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "mapVersion": "1.0.0",
-  "description": "Repository-wide inventory of tracked files and statically declared local resource/module references. The map lists itself but omits its own hash and size to avoid recursion.",
+  "mapVersion": "1.1.0",
+  "description": "Repository-wide inventory of tracked files and statically declared local resource/module references, including JavaScript/Python imports, HTML/CSS resources, Markdown links/code paths, JSON path literals and workflow/CLI paths. The map lists itself but omits its own hash and size to avoid recursion.",
   "scope": {
     "root": "./",
     "source": "git ls-files",
@@ -9,18 +9,30 @@
     "selfFile": "./docs/repository-file-map.json",
     "selfHashExcluded": true
   },
+  "referenceCoverage": {
+    "javascriptImports": true,
+    "javascriptRootPathCalls": true,
+    "pythonImports": true,
+    "pythonSiblingFiles": true,
+    "htmlAndCssResources": true,
+    "markdownLinksAndCodePaths": true,
+    "jsonPathLiterals": true,
+    "workflowPathPatternsAndCliCommands": true,
+    "dynamicRuntimePathConstruction": false
+  },
   "summary": {
-    "fileCount": 383,
+    "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 358,
+    "referenceEdgeCount": 718,
     "unresolvedStaticReferenceCount": 0,
+    "optionalReferenceCount": 2,
     "filesByCategory": {
       "application-code": 69,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
       "data": 218,
-      "documentation": 5,
+      "documentation": 6,
       "experimental-runtime": 11,
       "generated-repository-map": 1,
       "root-or-configuration": 8,
@@ -244,8 +256,8 @@
       "path": "./README.md",
       "category": "root-or-configuration",
       "format": "md",
-      "bytes": 12004,
-      "sha256": "a6dc396ba25a4a7706ac97806883a5c72b8e73f4d2f665b685044e6e46ad17c7"
+      "bytes": 12452,
+      "sha256": "d83de5fd5c77d0597e88b6bf47bdc8744546fdaf9856b66c8827d9693f2b4613"
     },
     {
       "id": "file:./VERSION",
@@ -2177,6 +2189,14 @@
       "selfReference": true
     },
     {
+      "id": "file:./docs/repository-map-guide.md",
+      "path": "./docs/repository-map-guide.md",
+      "category": "documentation",
+      "format": "md",
+      "bytes": 4475,
+      "sha256": "69cf9fb330d8c75f85c6ff6590ebccc3259ad76cf7a5e7c4599f0f88028816cb"
+    },
+    {
       "id": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "path": "./docs/van-hien-remediation-audit-2026-12-04.md",
       "category": "documentation",
@@ -3157,8 +3177,8 @@
       "path": "./tools/build_repository_map.py",
       "category": "build-and-validation-tools",
       "format": "py",
-      "bytes": 10160,
-      "sha256": "4dce7d6dd19b16ea18ffa901425e3af9e69594ca96d83e3f1f97d8133c2bbf8d"
+      "bytes": 19770,
+      "sha256": "875d8cf9c80870cbf175b248030231a5886d0abf1299aa6878e532c0435e4fb9"
     },
     {
       "id": "file:./tools/enrich_metadata.py",
@@ -3210,6 +3230,504 @@
     }
   ],
   "references": [
+    {
+      "from": "file:./.github/workflows/auto-enrich-data.yml",
+      "to": "file:./tools/enrich_metadata.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/enrich_metadata.py"
+    },
+    {
+      "from": "file:./.github/workflows/auto-fill.yml",
+      "to": "file:./tools/auto_fill_content.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/auto_fill_content.py"
+    },
+    {
+      "from": "file:./.github/workflows/auto-split-authors.yml",
+      "to": "dir:./data/tac-gia",
+      "relation": "workflow-path-literal",
+      "specifier": "data/tac-gia"
+    },
+    {
+      "from": "file:./.github/workflows/auto-split-authors.yml",
+      "to": "file:./.github/workflows/auto-split-authors.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/auto-split-authors.yml"
+    },
+    {
+      "from": "file:./.github/workflows/auto-split-authors.yml",
+      "to": "file:./data/data-tac-gia.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/data-tac-gia.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-split-authors.yml",
+      "to": "file:./tools/split_authors.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/split_authors.py"
+    },
+    {
+      "from": "file:./.github/workflows/auto-split-works.yml",
+      "to": "dir:./data/tac-pham",
+      "relation": "workflow-path-literal",
+      "specifier": "data/tac-pham"
+    },
+    {
+      "from": "file:./.github/workflows/auto-split-works.yml",
+      "to": "file:./.github/workflows/auto-split-works.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/auto-split-works.yml"
+    },
+    {
+      "from": "file:./.github/workflows/auto-split-works.yml",
+      "to": "file:./data/data-tac-pham.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/data-tac-pham.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-split-works.yml",
+      "to": "file:./tools/split_works.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/split_works.py"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./assets",
+      "relation": "workflow-path-literal",
+      "specifier": "assets"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./assets",
+      "relation": "workflow-path-literal",
+      "specifier": "assets/**"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./css",
+      "relation": "workflow-path-literal",
+      "specifier": "css"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./css",
+      "relation": "workflow-path-literal",
+      "specifier": "css/**"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data/**"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./data/manifests",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/node-*.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./data/tac-gia",
+      "relation": "workflow-path-literal",
+      "specifier": "data/tac-gia/**"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./data/tac-pham",
+      "relation": "workflow-path-literal",
+      "specifier": "data/tac-pham/**"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./data/tu-dien",
+      "relation": "workflow-path-literal",
+      "specifier": "data/tu-dien/**"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/**"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./js/ai/nlp",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/nlp"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./js/ai/nlp",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/nlp/."
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./js/ai/validators",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/validators"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "dir:./js/ai/validators",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/validators/."
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./.github/workflows/auto-update-manifests.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/auto-update-manifests.yml"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./data/contemplative-prompts.json",
+      "relation": "workflow-path-literal",
+      "specifier": "./data/contemplative-prompts.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./data/contemplative-prompts.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/contemplative-prompts.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./data/manifests/agents-manifest.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/agents-manifest.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./data/manifests/data-version.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./data/manifests/index.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/index.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./data/manifests/static-assets.json",
+      "relation": "workflow-path-literal",
+      "specifier": "./data/manifests/static-assets.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./data/manifests/static-assets.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/static-assets.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./data/manifests/system-map.json",
+      "relation": "workflow-path-literal",
+      "specifier": "./data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./data/manifests/system-map.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./docs/repository-file-map.json",
+      "relation": "workflow-path-literal",
+      "specifier": "docs/repository-file-map.json"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./tools/build_data_map.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/build_data_map.py"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./tools/build_repository_map.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/build_repository_map.py"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./tools/update_manifests.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/update_manifests.py"
+    },
+    {
+      "from": "file:./.github/workflows/auto-update-manifests.yml",
+      "to": "file:./tools/validate_data.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "dir:./assets",
+      "relation": "workflow-path-literal",
+      "specifier": "assets/**"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "dir:./css",
+      "relation": "workflow-path-literal",
+      "specifier": "css/**"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data/**"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/**"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./.github/workflows/browser-e2e.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/browser-e2e.yml"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./tests/browser-smoke.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/browser-smoke.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "file:./.github/workflows/deploy.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/deploy.yml"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "file:./data/manifests/agents-manifest.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/agents-manifest.json"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "file:./data/manifests/static-assets.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/static-assets.json"
+    },
+    {
+      "from": "file:./.github/workflows/normalize-data.yml",
+      "to": "file:./tools/normalize_all.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/normalize_all.py"
+    },
+    {
+      "from": "file:./.github/workflows/normalize-data.yml",
+      "to": "file:./tools/validate_data.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "dir:./tools",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/*.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./data/manifests/system-map.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./docs/repository-file-map.json",
+      "relation": "workflow-path-literal",
+      "specifier": "docs/repository-file-map.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./tools/auto_fill_content.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/auto_fill_content.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./tools/build_data_map.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/build_data_map.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./tools/build_repository_map.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/build_repository_map.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./tools/enrich_metadata.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/enrich_metadata.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./tools/normalize_all.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/normalize_all.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./tools/validate_data.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./assets",
+      "relation": "workflow-path-literal",
+      "specifier": "assets/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./css",
+      "relation": "workflow-path-literal",
+      "specifier": "css/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./data/ai",
+      "relation": "workflow-path-literal",
+      "specifier": "data/ai/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./data/tac-gia",
+      "relation": "workflow-path-literal",
+      "specifier": "data/tac-gia/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./data/tac-pham",
+      "relation": "workflow-path-literal",
+      "specifier": "data/tac-pham/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./experiments/om0",
+      "relation": "workflow-path-literal",
+      "specifier": "experiments/om0"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./experiments/om0",
+      "relation": "workflow-path-literal",
+      "specifier": "experiments/om0/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./experiments/om0/model",
+      "relation": "workflow-path-literal",
+      "specifier": "experiments/om0/model"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/."
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./tests/om0",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/om0"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./tools",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-runtime.yml"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./data/ai/capability-catalog.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/ai/capability-catalog.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./data/data-tac-gia.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/data-tac-gia.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./data/data-tac-pham.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/data-tac-pham.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./data/manifests/index.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/manifests/index.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./experiments/om0/model/openmind_lm.py",
+      "relation": "workflow-path-literal",
+      "specifier": "experiments/om0/model/openmind_lm.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/ai.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/network/index.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/network/**"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "dir:./experiments/om0",
+      "relation": "markdown-code-path",
+      "specifier": "experiments/om0/"
+    },
     {
       "from": "file:./README.md",
       "to": "file:./.github/workflows/validate-runtime.yml",
@@ -3278,6 +3796,12 @@
     },
     {
       "from": "file:./README.md",
+      "to": "file:./docs/repository-map-guide.md",
+      "relation": "markdown-link",
+      "specifier": "docs/repository-map-guide.md"
+    },
+    {
+      "from": "file:./README.md",
       "to": "file:./experiments/om0/README.md",
       "relation": "markdown-link",
       "specifier": "experiments/om0/README.md"
@@ -3311,6 +3835,1488 @@
       "to": "file:./assets/nen.jpg",
       "relation": "css-resource",
       "specifier": "../assets/nen.jpg"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "dir:./experiments/om0/model",
+      "relation": "json-path-literal",
+      "specifier": "experiments/om0/model/"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./experiments/om0/assistant.mjs",
+      "relation": "json-path-literal",
+      "specifier": "experiments/om0/assistant.mjs"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/agents/analysis.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/agents/analysis.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/agents/character.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/agents/character.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/agents/comparison.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/agents/comparison.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/agents/history.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/agents/history.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/agents/knowledge.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/agents/knowledge.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/agents/poetics.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/agents/poetics.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/agents/translation.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/agents/translation.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/contemplative-engine.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/contemplative-engine.js"
+    },
+    {
+      "from": "file:./data/ai/capability-catalog.json",
+      "to": "file:./js/ai/memory-engine.js",
+      "relation": "json-path-literal",
+      "specifier": "js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./data/manifests/index.json",
+      "to": "file:./data/manifests/node-ky-tai.json",
+      "relation": "json-path-literal",
+      "specifier": "./node-ky-tai.json"
+    },
+    {
+      "from": "file:./data/manifests/index.json",
+      "to": "file:./data/manifests/node-the-loai.json",
+      "relation": "json-path-literal",
+      "specifier": "./node-the-loai.json"
+    },
+    {
+      "from": "file:./data/manifests/index.json",
+      "to": "file:./data/manifests/node-tinh-hoa.json",
+      "relation": "json-path-literal",
+      "specifier": "./node-tinh-hoa.json"
+    },
+    {
+      "from": "file:./data/manifests/index.json",
+      "to": "file:./data/manifests/node-triet-thuyet.json",
+      "relation": "json-path-literal",
+      "specifier": "./node-triet-thuyet.json"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/apple-touch-icon.png",
+      "relation": "json-path-literal",
+      "specifier": "./assets/apple-touch-icon.png"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/favicon-16x16.png",
+      "relation": "json-path-literal",
+      "specifier": "./assets/favicon-16x16.png"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/favicon-32x32.png",
+      "relation": "json-path-literal",
+      "specifier": "./assets/favicon-32x32.png"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/favicon.ico",
+      "relation": "json-path-literal",
+      "specifier": "./assets/favicon.ico"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/favicon.svg",
+      "relation": "json-path-literal",
+      "specifier": "./assets/favicon.svg"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/fonts/AlexBrush-Regular.woff2",
+      "relation": "json-path-literal",
+      "specifier": "./assets/fonts/AlexBrush-Regular.woff2"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/khung.jpg",
+      "relation": "json-path-literal",
+      "specifier": "./assets/khung.jpg"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/loading-spinner.webp",
+      "relation": "json-path-literal",
+      "specifier": "./assets/loading-spinner.webp"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/models/README.md",
+      "relation": "json-path-literal",
+      "specifier": "./assets/models/README.md"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/nen.jpg",
+      "relation": "json-path-literal",
+      "specifier": "./assets/nen.jpg"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/web-app-manifest-192x192.png",
+      "relation": "json-path-literal",
+      "specifier": "./assets/web-app-manifest-192x192.png"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./assets/web-app-manifest-512x512.png",
+      "relation": "json-path-literal",
+      "specifier": "./assets/web-app-manifest-512x512.png"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "dir:./data/tac-gia",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "dir:./data/tac-pham",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/ai/capability-catalog.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/ai/capability-catalog.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/contemplative-prompts.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/contemplative-prompts.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/data-danh-ngon.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/data-danh-ngon.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/data-loi-binh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/data-loi-binh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/data-ly-thuyet.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/data-ly-thuyet.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/data-tac-gia.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/data-tac-gia.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/data-tac-pham.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/data-tac-pham.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/data-the-loai.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/data-the-loai.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/data-tu-dien-the-loai.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/data-tu-dien-the-loai.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/data-van-khi.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/data-van-khi.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/manifests/agents-manifest.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/manifests/agents-manifest.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/manifests/data-version.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/manifests/index.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/manifests/index.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/manifests/node-ky-tai.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/manifests/node-ky-tai.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/manifests/node-the-loai.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/manifests/node-the-loai.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/manifests/node-tinh-hoa.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/manifests/node-tinh-hoa.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/manifests/node-triet-thuyet.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/manifests/node-triet-thuyet.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/manifests/static-assets.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/manifests/static-assets.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-aesop.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-aesop.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-albert-camus.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-albert-camus.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-alexander-pushkin.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-alexander-pushkin.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-alexandre-dumas.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-alexandre-dumas.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-anh-em-grimm.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-anh-em-grimm.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-antoine-de-saint-exupery.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-antoine-de-saint-exupery.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-anton-chekhov.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-anton-chekhov.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-ba-huyen-thanh-quan.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-ba-huyen-thanh-quan.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-cao-van-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-cao-van-lau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-che-lan-vien.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-che-lan-vien.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-chinh-huu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-chinh-huu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-dang-tran-con.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-dang-tran-con.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-dante-alighieri.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-dante-alighieri.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-do-phu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-do-phu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-ernest-hemingway.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-ernest-hemingway.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-franz-kafka.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-franz-kafka.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-fyodor-dostoevsky.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-fyodor-dostoevsky.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-gabriel-garcia-marquez.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-gabriel-garcia-marquez.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-han-mac-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-han-mac-tu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-hans-christian-andersen.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-hans-christian-andersen.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-ho-chi-minh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-ho-chi-minh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-ho-xuan-huong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-ho-xuan-huong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-hoai-nam-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-hoai-nam-tu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-homer.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-homer.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-huu-thinh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-huu-thinh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-johann-wolfgang-von-goethe.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-johann-wolfgang-von-goethe.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-khong-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-khong-tu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-khuat-nguyen.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-khuat-nguyen.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-kim-lan.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-kim-lan.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-la-quan-trung.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-la-quan-trung.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-lao-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-lao-tu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-le-huu-trac.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-le-huu-trac.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-le-minh-khue.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-le-minh-khue.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-leo-tolstoy.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-leo-tolstoy.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-luu-quang-vu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-luu-quang-vu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-ly-bach.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-ly-bach.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-ly-cong-uan.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-ly-cong-uan.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-ly-thuong-kiet.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-ly-thuong-kiet.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-matsuo-basho.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-matsuo-basho.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nam-cao.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nam-cao.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-ngo-tat-to.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-ngo-tat-to.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-ngo-thua-an.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-ngo-thua-an.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-binh-khiem.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-binh-khiem.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-binh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-binh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-cong-hoan.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-cong-hoan.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-cong-tru.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-cong-tru.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-dinh-chieu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-dinh-chieu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-du.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-du.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-duy.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-duy.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-gia-thieu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-gia-thieu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-hong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-hong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-huy-tuong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-huy-tuong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-khai.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-khai.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-khoa-diem.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-khoa-diem.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-khuyen.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-khuyen.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-minh-chau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-minh-chau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-quang-sang.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-quang-sang.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-trai.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-trai.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nguyen-tuan.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nguyen-tuan.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-nhieu-tac-gia.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-pham-tien-duat.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-pham-tien-duat.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-quang-dung.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-quang-dung.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-rabindranath-tagore.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-rabindranath-tagore.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-tan-da.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-tan-da.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-tao-tuyet-can.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-tao-tuyet-can.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-thach-lam.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-thach-lam.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-thanh-hai.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-thanh-hai.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-thanh-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-thanh-tinh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-the-lu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-the-lu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-thoi-hieu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-thoi-hieu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-to-hoai.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-to-hoai.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-to-huu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-to-huu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-to-thuc.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-to-thuc.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-tran-quoc-tuan.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-tran-quoc-tuan.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-victor-hugo.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-victor-hugo.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-vien-phuong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-vien-phuong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-vu-trong-phung.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-vu-trong-phung.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-william-shakespeare.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-william-shakespeare.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-xuan-dieu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-xuan-dieu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-xuan-quynh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-xuan-quynh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-gia/tac-gia-y-phuong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-gia/tac-gia-y-phuong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/an-may.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/an-may.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/binh-minh-tren-canh-dong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/binh-minh-tren-canh-dong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/cay-lua-con-dao.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/cay-lua-con-dao.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/dong-song-xanh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/dong-song-xanh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/giot-sau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/giot-sau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/hoa-tren-dat.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/hoa-tren-dat.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/hoan-chau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/hoan-chau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/kiep-lieu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/kiep-lieu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/lang-du.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/lang-du.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/loi-ru-cua-me.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/loi-ru-cua-me.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/long-thuong-tuong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/long-thuong-tuong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/muoi-cua-nghe.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/muoi-cua-nghe.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/nguoi-tu-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/nguoi-tu-tu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/su-tich-chuon-chuon.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/su-tich-chuon-chuon.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/tai-ong-that-ma.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/tai-ong-that-ma.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/thoi-xa.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/thoi-xa.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/to-lam.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/to-lam.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/trai-tim-dung-cam.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/trai-tim-dung-cam.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham-chua-xac-minh/truyen-mua.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham-chua-xac-minh/truyen-mua.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/ai-da-dat-ten-cho-dong-song.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/ai-da-dat-ten-cho-dong-song.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/ba-nguoi-linh-ngu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/ba-nguoi-linh-ngu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/ban-den-choi-nha.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/ban-den-choi-nha.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/banh-troi-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/banh-troi-nuoc.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/ben-que.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/ben-que.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/bi-vo.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/bi-vo.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/binh-ngo-dai-cao.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/binh-ngo-dai-cao.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/buoc-duong-cung.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/buoc-duong-cung.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/ca-dao-than-than.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/ca-dao-than-than.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/ca-dao-tinh-yeu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/ca-dao-tinh-yeu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/cay-tre-tram-dot.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/cay-tre-tram-dot.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/chi-pheo.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/chi-pheo.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/chiec-luoc-nga.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/chiec-luoc-nga.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/chiec-thuyen-ngoai-xa.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/chiec-thuyen-ngoai-xa.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/chien-tranh-va-hoa-binh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/chien-tranh-va-hoa-binh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/chieu-doi-do.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/chieu-doi-do.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/chinh-phu-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/chinh-phu-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/chu-nguoi-tu-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/chu-nguoi-tu-tu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/co-to.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/co-to.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/con-co-be-ban-diem.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/con-co-be-ban-diem.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/con-rong-chau-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/con-rong-chau-tien.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/cung-oan-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/cung-oan-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/dam-san.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/dam-san.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/dat-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/dat-nuoc.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/day-thon-vi-da.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/day-thon-vi-da.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/de-men-phieu-luu-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/de-men-phieu-luu-ky.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/dong-chi.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/dong-chi.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/duyen-so.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/duyen-so.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/ech-ngoi-day-gieng.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/ech-ngoi-day-gieng.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/gio-lanh-dau-mua.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/gio-lanh-dau-mua.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/hamlet.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/hamlet.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/hich-tuong-si.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/hich-tuong-si.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/hoang-hac-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/hoang-hac-lau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/hoang-tu-be.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/hoang-tu-be.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/hong-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/hong-lau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/huyen-thoai-thoi-hung-vuong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/huyen-thoai-thoi-hung-vuong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/lang.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/lang.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/lao-hac.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/lao-hac.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/luc-van-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/luc-van-tien.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/luu-huong-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/luu-huong-ky.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/mat-duong-khat-vong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/mat-duong-khat-vong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/mot-nguoi-ha-noi.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/mot-nguoi-ha-noi.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/mua-xuan-nho-nho.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/mua-xuan-nho-nho.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/nam-quoc-son-ha.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/nam-quoc-son-ha.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/nang-bach-tuyet.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/nang-bach-tuyet.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/nguoi-lai-do-song-da.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/nguoi-lai-do-song-da.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/nhat-ky-trong-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/nhat-ky-trong-tu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/nho-dong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/nho-dong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/nho-rung.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/nho-rung.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/nhung-ngay-tho-au.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/nhung-ngay-tho-au.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/nhung-ngoi-sao-xa-xoi.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/nhung-ngoi-sao-xa-xoi.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/nhung-nguoi-khon-kho.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/nhung-nguoi-khon-kho.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/noi-voi-con.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/noi-voi-con.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/ong-gia-va-bien-ca.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/ong-gia-va-bien-ca.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/qua-deo-ngang.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/qua-deo-ngang.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/quoc-am-thi-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/sang-thu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/sang-thu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/so-do.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/so-do.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/son-tinh-thuy-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/son-tinh-thuy-tinh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/song.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/song.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/su-tich-banh-chung-banh-giay.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/su-tich-banh-chung-banh-giay.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/su-tich-ca-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/su-tich-ca-voi.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/su-tich-dua-hau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/su-tich-dua-hau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/su-tich-trau-cau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/su-tich-trau-cau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tam-cam.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tam-cam.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tam-quoc-dien-nghia.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tam-quoc-dien-nghia.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tat-den.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tat-den.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tay-du-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tay-du-ky.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tay-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tay-tien.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/thach-sanh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/thach-sanh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/thanh-giong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/thanh-giong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/thay-boi-xem-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/thay-boi-xem-voi.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tho-che-lan-vien.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tho-che-lan-vien.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tho-moi-tuyen-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tho-moi-tuyen-tap.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tho-nguyen-binh-ve-que-huong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tho-nguyen-binh-ve-que-huong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/thu-dieu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/thu-dieu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tieu-doi-xe-khong-kinh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tieu-doi-xe-khong-kinh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tinh-da-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tinh-da-tu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tinh-nghia-thay-tro.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tinh-nghia-thay-tro.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/toi-ac-va-hinh-phat.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/toi-ac-va-hinh-phat.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/toi-di-hoc.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/toi-di-hoc.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/truyen-cay-khe.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/truyen-cay-khe.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/truyen-kieu.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/truyen-kieu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/truyen-ngan-nam-cao.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/truyen-ngan-nam-cao.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/truyen-ngu-ngon-viet-nam.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/truyen-ngu-ngon-viet-nam.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/truyen-thuyet-den-hung.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/truyen-thuyet-den-hung.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tu-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tu-tinh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tuc-ngu-ve-thien-nhien.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tuc-ngu-ve-thien-nhien.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/tuoi-tho-tho.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/tuoi-tho-tho.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/van-te-nghia-si-can-giuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/van-te-nghia-si-can-giuoc.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/vieng-lang-bac.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/vieng-lang-bac.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/vo-nhat.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/vo-nhat.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/voi-vang.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/voi-vang.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tac-pham/vu-nhu-to.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tac-pham/vu-nhu-to.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tu-dien/dien-tich.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tu-dien/dien-tich.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tu-dien/han-viet.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tu-dien/han-viet.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/tu-dien/symbols.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/tu-dien/symbols.json"
+    },
+    {
+      "from": "file:./docs/data-audit-2026-12-04.md",
+      "to": "dir:./data/tac-pham-chua-xac-minh",
+      "relation": "markdown-code-path",
+      "specifier": "data/tac-pham-chua-xac-minh/"
     },
     {
       "from": "file:./docs/data-audit-2026-12-04.md",
@@ -3415,6 +5421,36 @@
       "specifier": "js/utils.js"
     },
     {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "dir:./experiments/om0",
+      "relation": "markdown-code-path",
+      "specifier": "experiments/om0/"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "dir:./js/runtime",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "file:./data/manifests/system-map.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "file:./docs/repository-file-map.json",
+      "relation": "markdown-code-path",
+      "specifier": "docs/repository-file-map.json"
+    },
+    {
+      "from": "file:./docs/repository-map-guide.md",
+      "to": "file:./tools/build_repository_map.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/build_repository_map.py"
+    },
+    {
       "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
       "to": "file:./.github/workflows/normalize-data.yml",
       "relation": "markdown-code-path",
@@ -3479,6 +5515,78 @@
       "to": "file:./docs/data-audit-2026-12-04.md",
       "relation": "markdown-link",
       "specifier": "data-audit-2026-12-04.md"
+    },
+    {
+      "from": "file:./experiments/om0/README.md",
+      "to": "dir:./js/runtime",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/"
+    },
+    {
+      "from": "file:./experiments/om0/model/om0_preflight.py",
+      "to": "file:./experiments/om0/model/om0_training.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_training.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/om0_training.py",
+      "to": "file:./experiments/om0/model/om0_model.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_model.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/om0_training.py",
+      "to": "file:./experiments/om0/model/teacher_data_pipeline.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/teacher_data_pipeline.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/om0_worker.py",
+      "to": "file:./experiments/om0/model/om0_model.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_model.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/om0_worker.py",
+      "to": "file:./experiments/om0/model/om0_training.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_training.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/openmind_lm.py",
+      "to": "file:./experiments/om0/model/om0_model.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_model.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/openmind_lm.py",
+      "to": "file:./experiments/om0/model/om0_server.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_server.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/openmind_lm.py",
+      "to": "file:./experiments/om0/model/om0_training.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_training.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/teacher_data_pipeline.py",
+      "to": "file:./experiments/om0/model/om0_model.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_model.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/teacher_data_pipeline.py",
+      "to": "file:./experiments/om0/model/om0_training.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_training.py"
+    },
+    {
+      "from": "file:./experiments/om0/model/teacher_data_pipeline.py",
+      "to": "file:./experiments/om0/model/teacher_prompts.jsonl",
+      "relation": "python-sibling-path",
+      "specifier": "teacher_prompts.jsonl"
     },
     {
       "from": "file:./index.html",
@@ -4682,6 +6790,12 @@
     },
     {
       "from": "file:./js/network/README.md",
+      "to": "file:./js/network/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/"
+    },
+    {
+      "from": "file:./js/network/README.md",
       "to": "file:./js/offline.js",
       "relation": "markdown-code-path",
       "specifier": "js/offline.js"
@@ -4849,6 +6963,30 @@
       "specifier": "./utils.js"
     },
     {
+      "from": "file:./manifest.json",
+      "to": "file:./assets/favicon.svg",
+      "relation": "json-path-literal",
+      "specifier": "assets/favicon.svg"
+    },
+    {
+      "from": "file:./manifest.json",
+      "to": "file:./assets/web-app-manifest-192x192.png",
+      "relation": "json-path-literal",
+      "specifier": "assets/web-app-manifest-192x192.png"
+    },
+    {
+      "from": "file:./manifest.json",
+      "to": "file:./assets/web-app-manifest-512x512.png",
+      "relation": "json-path-literal",
+      "specifier": "assets/web-app-manifest-512x512.png"
+    },
+    {
+      "from": "file:./sw.js",
+      "to": "file:./index.html",
+      "relation": "web-root-path",
+      "specifier": "./index.html"
+    },
+    {
       "from": "file:./tests/accordion-request-race.test.mjs",
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
@@ -4985,6 +7123,12 @@
       "to": "file:./js/network/dictionary-db.js",
       "relation": "module-import",
       "specifier": "../js/network/dictionary-db.js"
+    },
+    {
+      "from": "file:./tests/browser-smoke.mjs",
+      "to": "file:./sw.js",
+      "relation": "web-root-path",
+      "specifier": "./sw.js"
     },
     {
       "from": "file:./tests/data-hub-rag-search.test.mjs",
@@ -5281,6 +7425,42 @@
       "specifier": "../../experiments/om0/assistant.mjs"
     },
     {
+      "from": "file:./tests/om0/test_cli_path_safety.py",
+      "to": "file:./experiments/om0/model/om0_preflight.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_preflight.py"
+    },
+    {
+      "from": "file:./tests/om0/test_cli_path_safety.py",
+      "to": "file:./experiments/om0/model/om0_training.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_training.py"
+    },
+    {
+      "from": "file:./tests/om0/test_cli_path_safety.py",
+      "to": "file:./experiments/om0/model/openmind_lm.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/openmind_lm.py"
+    },
+    {
+      "from": "file:./tests/om0/test_cli_path_safety.py",
+      "to": "file:./experiments/om0/model/teacher_data_pipeline.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/teacher_data_pipeline.py"
+    },
+    {
+      "from": "file:./tests/om0/test_teacher_data_validation.py",
+      "to": "file:./experiments/om0/model/om0_model.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_model.py"
+    },
+    {
+      "from": "file:./tests/om0/test_teacher_data_validation.py",
+      "to": "file:./experiments/om0/model/om0_training.py",
+      "relation": "python-import",
+      "specifier": "experiments/om0/model/om0_training.py"
+    },
+    {
       "from": "file:./tests/output-validation.test.mjs",
       "to": "file:./js/ai/output-ai.js",
       "relation": "module-import",
@@ -5359,5 +7539,17 @@
       "specifier": "../js/ai/skills-engine.js"
     }
   ],
-  "unresolvedReferences": []
+  "unresolvedReferences": [],
+  "optionalReferences": [
+    {
+      "source": "./.github/workflows/auto-split-authors.yml",
+      "specifier": "data/data-tac-gia-master.json",
+      "reason": "Optional master snapshot; the workflow checks for the file before processing it."
+    },
+    {
+      "source": "./.github/workflows/auto-split-works.yml",
+      "specifier": "data/data-tac-pham-master.json",
+      "reason": "Optional master snapshot; the workflow checks for the file before processing it."
+    }
+  ]
 }
