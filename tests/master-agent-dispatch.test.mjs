@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { AgentMap, AgentRegistry } from '../js/ai/agents/index.js';
 import { MasterAI, MocAI } from '../js/ai/moc-master.js';
@@ -315,4 +316,40 @@ test('TranslationAgent reports a limited capability instead of fabricating a tra
     assert.equal(result.status, 'limited');
     assert.match(result.answer, /không tạo ra một bản dịch giả/);
     assert.equal(typeof AgentMap.translation._mockTranslateText, 'undefined');
+});
+
+test('Mộc owns poem reflection and analysis entry points used by the UI', async () => {
+    const calls = [];
+    const reflection = await withAgentMethod('khuc-tan-thuong', 'analyze', async (text, title, options) => {
+        calls.push({ key: 'praise', text, title, options });
+        return { commentary: 'Khúc Tán Thưởng do Mộc điều phối.' };
+    }, () => withAgentMethod('goi-mo', 'analyze', async (text, title, options) => {
+        calls.push({ key: 'goi-mo', text, title, options });
+        return { commentary: 'Lời Gợi Mở do Mộc điều phối.' };
+    }, () => MocAI.analyzePoem('Bài thơ thử nghiệm', {
+        title: 'Bài thơ kiểm thử',
+        prompts: {}
+    })));
+
+    assert.equal(calls.length, 2);
+    assert.equal(reflection.praiseCommentary, 'Khúc Tán Thưởng do Mộc điều phối.');
+    assert.equal(reflection.goiMoCommentary, 'Lời Gợi Mở do Mộc điều phối.');
+    assert.ok(Array.isArray(reflection.contemplativeQuestions));
+
+    const analysis = await withAgentMethod('analysis', 'analyze', async () => ({
+        _raw: { commentaryText: 'Phân tích do Mộc điều phối.', strength: 'Vừa' }
+    }), () => MocAI.analyzeWork({ title: 'Tác phẩm kiểm thử', content: 'Nội dung kiểm thử.' }));
+    assert.equal(analysis.commentaryText, 'Phân tích do Mộc điều phối.');
+
+    assert.equal(typeof MocAI.calculateFortune(), 'string');
+    assert.ok(MocAI.synthesizeFortune({}, 'binh-hoa').fortuneInfo);
+});
+
+test('main UI delegates poem and work analysis to Mộc instead of importing specialist agents', () => {
+    const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+    assert.match(main, /MocAI\.analyzePoem\(/);
+    assert.match(main, /MocAI\.analyzeWork\(/);
+    assert.match(main, /MocAI\.calculateFortune\(/);
+    assert.match(main, /MocAI\.synthesizeFortune\(/);
+    assert.doesNotMatch(main, /KhucTanThuongAgent|GoiMoAgent|synthesizeDynamicFortune/);
 });
