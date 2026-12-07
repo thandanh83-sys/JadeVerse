@@ -479,7 +479,13 @@ export const DataHub = {
         const normalizedQuery = normalizeRouteText(query);
         if (!normalizedQuery) return [];
 
-        const keywords = normalizedQuery.split(' ').filter(k => k.length > 1);
+        const stopwords = new Set([
+            'cua', 'va', 'la', 'co', 'trong', 'cho', 'nhung', 'cac', 'mot',
+            'duoc', 'voi', 'da', 'de', 'khi', 'ra', 've', 'tu', 'nhu',
+            'nguoi', 'tai', 'thi', 'ma', 'nay', 'do', 'se', 'dang',
+            'tac', 'gia', 'pham', 'nha', 'tho', 'van', 'hoc'
+        ]);
+        const keywords = normalizedQuery.split(' ').filter(k => k.length > 1 && !stopwords.has(k));
         if (!keywords.length) return [];
 
         const asText = value => typeof value === 'string' ? value : '';
@@ -510,17 +516,28 @@ export const DataHub = {
             const normalizedAuthor = normalizeRouteText(author);
             if (normalizedAuthor.includes(normalizedQuery)) score += 8;
 
-            // 3. Thể loại / tags.
-            const genres = joinText(item.the_loai);
-            const tags = joinText(item.tags);
-            const searchableMeta = normalizeRouteText(`${genres} ${tags}`);
-            if (keywords.some(k => searchableMeta.includes(k))) score += 3;
+            // 3. Metadata có cấu trúc: RAG phải tìm được thực thể qua
+            // quốc tịch, thời kỳ, phong cách, cảm xúc, thể loại và bí danh,
+            // không chỉ qua tiêu đề hoặc phần mô tả.
+            const metadata = [
+                joinText(item.the_loai), joinText(item.tags), joinText(item.cam_xuc),
+                joinText(item.style), asText(item.nationality), asText(item.era),
+                asText(item.script), asText(item.loai_hinh), asText(item.genre),
+                asText(item.category), joinText(item.aliases), asText(item.recordType),
+                asText(item.authorshipStatus), asText(item.attributionNote),
+                asText(item.verificationStatus), asText(item.verificationNote)
+            ].filter(Boolean).join(' ');
+            const searchableMeta = normalizeRouteText(metadata);
+            if (searchableMeta.includes(normalizedQuery)) score += 8;
+            score += keywords.filter(keyword => searchableMeta.includes(keyword)).length * 3;
 
-            // 4. Nội dung mô tả; bỏ qua trường không phải chuỗi.
-            const desc = asText(item.desc) || asText(item.description) || asText(item.content);
+            // 4. Nội dung mô tả/tiểu sử/văn bản; bỏ qua trường không phải chuỗi.
+            const desc = asText(item.desc) || asText(item.description)
+                || asText(item.bio) || asText(item.content);
             const cleanDesc = desc.replace(/<[^>]*>?/gm, ' ').replace(/\\s+/g, ' ').trim();
             const normalizedDesc = normalizeRouteText(cleanDesc);
-            if (keywords.some(k => normalizedDesc.includes(k))) score += 2;
+            if (normalizedDesc.includes(normalizedQuery)) score += 6;
+            score += keywords.filter(keyword => normalizedDesc.includes(keyword)).length * 2;
 
             if (score > 0) {
                 results.push({
