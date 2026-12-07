@@ -22,14 +22,14 @@ test('Native Mộc tổng hợp dữ kiện, giữ trạng thái tác giả và 
 });
 
 test('Native Mộc loại bản ghi trùng và không tự tạo ID nguồn', () => {
-    const result = new NativeMocCore().answer('So sánh các tác phẩm', [
-        { id: 'work-a', title: 'Tác phẩm A', type: 'tinh-hoa', data: { desc: 'Mô tả A.' } },
-        { id: 'work-b', title: 'Tác phẩm B', type: 'tinh-hoa', data: { desc: 'Mô tả B.' } },
+    const result = new NativeMocCore().answer('So sánh Bài Thơ Mùa Xuân và Dòng Sông Quê', [
+        { id: 'work-a', title: 'Bài Thơ Mùa Xuân', type: 'tinh-hoa', data: { desc: 'Mô tả A.' } },
+        { id: 'work-b', title: 'Dòng Sông Quê', type: 'tinh-hoa', data: { desc: 'Mô tả B.' } },
         { id: 'work-a', title: 'Bản trùng', type: 'tinh-hoa', data: { desc: 'Không dùng.' } }
     ]);
     assert.equal(result.source, 'moc-native-grounded');
-    assert.match(result.answer, /Tác phẩm A \[work-a\]/);
-    assert.match(result.answer, /Tác phẩm B \[work-b\]/);
+    assert.match(result.answer, /Bài Thơ Mùa Xuân \[work-a\]/);
+    assert.match(result.answer, /Dòng Sông Quê \[work-b\]/);
     assert.equal(result.meta.length, 2);
     assert.deepEqual(new Set(result.evidenceIds), new Set(['work-a', 'work-b']));
 });
@@ -94,12 +94,12 @@ test('Native Mộc labels disputed authorship and never infers a shared author f
         },
         {
             id: 'work-verified-b',
-            title: 'Tác phẩm B',
+            title: 'Dòng Sông Quê',
             type: 'tinh-hoa',
             data: { author: 'Lý Thường Kiệt', authorshipStatus: 'verified' }
         }
     ];
-    const result = new NativeMocCore().answer('So sánh hai tác phẩm', records);
+    const result = new NativeMocCore().answer('So sánh Nam Quốc Sơn Hà và Dòng Sông Quê', records);
     assert.equal(result.source, 'moc-native-grounded');
     assert.match(result.answer, /tác quyền của bản ghi còn tranh luận/i);
     assert.match(result.answer, /Khuyết danh/);
