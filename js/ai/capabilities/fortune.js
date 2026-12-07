@@ -273,7 +273,7 @@ function _getEmptyFortune(fortuneKey) {
 // PHẦN 4: AGENT OBJECT (cho MasterAI / Auto-Registry)
 // ==========================================================
 
-export const FortuneAgent = {
+export const FortuneCapability = {
     /**
      * Method chính — dùng khi MasterAI gọi.
      *
@@ -299,7 +299,7 @@ export const FortuneAgent = {
 // PHẦN 5: AUTO-REGISTRY METADATA
 // ==========================================================
 
-FortuneAgent.capabilityInfo = {
+FortuneCapability.capabilityInfo = {
     // ---- Định danh ----
     key: 'fortune',
     name: 'Vận Khí AI',
