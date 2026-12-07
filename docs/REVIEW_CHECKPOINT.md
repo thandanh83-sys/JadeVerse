@@ -3496,3 +3496,17 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - 332 sourceReferences của tác phẩm/tác giả/thể loại chỉ mới được kiểm tra cú pháp URL; chưa kiểm tra URL còn truy cập được hay nguồn có hỗ trợ từng phát biểu hay không.
 - Danh ngôn needs-source vẫn được ẩn khỏi trích dẫn ngẫu nhiên; không tự bổ sung nguồn ngoài.
 - Đợt 1 chưa nghiệm thu vì semantic/provenance audit bên ngoài và rà soát nội dung toàn kho chưa hoàn tất. Đợt 2 và Đợt 3 chưa bắt đầu.
+
+## Đợt 1 — Batch 36: bổ sung kiểm tra cú pháp Service Worker gốc (2026-12-07)
+
+### Phát hiện và sửa chữa
+- Workflow validate-runtime.yml quét cú pháp JavaScript trong js/, tests/ và runtime/ nhưng bỏ sót sw.js ở thư mục gốc, dù file này chứa toàn bộ logic Service Worker.
+- Bổ sung node --check sw.js vào cùng bước kiểm tra cú pháp; giữ nguyên cấu trúc test và các API hiện có.
+
+### Validation trên commit 1587b43e
+- Validate Văn Hiến native runtime run 47801697920: success; 87 JS/MJS files syntax-checked; 268 relative imports checked; 30 test files discovered; 186/186 tests passed, 0 failed; Python compile, native path-safety, CLI và capability catalog success.
+- Validate Data run 47801697977: success; detail structure, metadata completeness, content completeness, data integrity và system map đều success.
+
+### Trạng thái sau Batch 36
+- Root Service Worker đã được đưa vào syntax gate của CI; không thay đổi runtime behavior.
+- Đợt 1 vẫn chưa nghiệm thu: còn rà soát semantic/provenance nguồn ngoài, các module và tài nguyên chưa có bằng chứng kiểm tra trực tiếp. Đợt 2 và Đợt 3 chưa bắt đầu.
