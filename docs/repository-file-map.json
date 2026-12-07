@@ -4107,8 +4107,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14280,
-      "sha256": "156d8dea835d6f6f5a55f7a33733ea5c0c1dacc3b5e19fab363893b23646a70b"
+      "bytes": 14690,
+      "sha256": "3185526eda38fa6f7318498cd9e946483630eb2902b588e147b5ea479ef512b9"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 68046,
-      "sha256": "1aa348f2f2b577dd942339c9d981d11d0e7f9bda60e86ff4ac6d765ccea9e5b2"
+      "bytes": 70488,
+      "sha256": "87f4ecb0fa188679bfcaf3d984b905106aa592bc3d4fc10dd28b5d7e3ad83b80"
     },
     {
       "id": "file:./js/ai/moc-style.js",
