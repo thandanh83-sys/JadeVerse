@@ -2152,8 +2152,8 @@
       "path": "./docs/REVIEW_CHECKPOINT.md",
       "category": "documentation",
       "format": "md",
-      "bytes": 340556,
-      "sha256": "36385c0fbf71389476d4e4cde8b740599413339bce132c54ca4ac47ff947fbe0"
+      "bytes": 342550,
+      "sha256": "91e53906e12d20fb98ae1687ff02bb50b4b944a0a6993fce7152ac575e693cad"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
