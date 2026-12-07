@@ -3864,3 +3864,12 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 ### Kết luận cập nhật
 - Luồng nội bộ parser, InputAI, context enrichment và audit đã chuyển sang Capability-native; manifest generator và CI validator cũng nhận diện bucket `js_capabilities` như nhóm bắt buộc.
 - **Migration code + regression + Browser E2E + manifest validation đã qua trên checkpoint đã nêu.** Deploy production cuối và rà soát toàn bộ consumer legacy/public vẫn là điều kiện chưa khép lại.
+
+
+## Memory — rolling window 10 lượt (2026-12-07)
+- `js/ai/memory-engine.js` hiện đặt `MAX_HISTORY = 10`; mỗi lượt hoàn tất được thêm vào cuối lịch sử. Khi thêm lượt thứ 11, `saveTurn()` loại đúng phần tử cũ nhất bằng `splice(0, data.history.length - MAX_HISTORY)`, giữ lại lượt 2–11.
+- Cơ chế này đã có trong implementation trước thay đổi; bổ sung regression test tường minh tại `tests/memory-dialogue-literary.test.mjs` để khóa hợp đồng 10 lượt, lượt 11 loại lượt 1, lịch sử luôn tối đa 10.
+- Native Runtime run `47826468025`: **success**, log xác nhận **193/193 tests passed, 0 failed**; subtest rolling-window pass.
+- Validate Data run `47826467809`: **success**.
+- Deploy to GitHub Pages run `47826467855`: **success** trên code commit `04eff7000eab4256e5dcf07661b1c35b52fdbbff`.
+- Commit test: `04eff7000eab4256e5dcf07661b1c35b52fdbbff`.
