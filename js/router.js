@@ -48,6 +48,14 @@ export async function switchView(viewId) {
     const activeView = document.querySelector('.view.active');
     const currentViewId = activeView ? activeView.id.replace('view-', '') : null;
 
+    // Navigation must close the mobile menu even when the selected view is
+    // already active; otherwise aria-expanded and the visible menu can remain open.
+    const navMenu = document.getElementById('navMenu');
+    if (navMenu) {
+        navMenu.classList.remove('show');
+        document.getElementById('mobile-menu-btn')?.setAttribute('aria-expanded', 'false');
+    }
+
     // Nếu đang ở đúng view đó rồi thì chỉ cần render lại dữ liệu (nếu chưa)
     if (currentViewId === viewId) {
         if (viewId === 'heritage') {
@@ -88,13 +96,6 @@ export async function switchView(viewId) {
     targetView.classList.add('active');
     const targetNav = document.getElementById(`nav-${viewId}`);
     if (targetNav) { targetNav.classList.add('active'); targetNav.setAttribute('aria-current', 'page'); }
-
-    // Đóng menu mobile nếu đang mở
-    const navMenu = document.getElementById('navMenu');
-    if (navMenu) {
-        navMenu.classList.remove('show');
-        document.getElementById('mobile-menu-btn')?.setAttribute('aria-expanded', 'false');
-    }
 
     // 5. Render dữ liệu cho View mới (nếu chưa render)
     if (viewId === 'heritage') {
