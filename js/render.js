@@ -301,11 +301,30 @@ export function renderHeritage() {
         Array.isArray(i.the_loai) ? i.the_loai.includes(STATE.currentGenre) : i.the_loai === STATE.currentGenre
     );
     if (keyword) {
-        data = data.filter(i =>
-            String(i.title || '').toLowerCase().includes(keyword) ||
-            String(i.author || '').toLowerCase().includes(keyword) ||
-            String(i.desc || '').toLowerCase().includes(keyword)
-        );
+        const stopwords = new Set([
+            'cua', 'va', 'la', 'co', 'trong', 'cho', 'nhung', 'cac', 'mot',
+            'duoc', 'voi', 'da', 'de', 'khi', 'ra', 've', 'tu', 'nhu',
+            'nguoi', 'tai', 'thi', 'ma', 'nay', 'do', 'se', 'dang',
+            'tac', 'gia', 'pham', 'nha', 'tho', 'van', 'hoc'
+        ]);
+        const query = normalizeRouteText(keyword);
+        const terms = query.split(/\\s+/).filter(term => term.length > 1 && !stopwords.has(term));
+        data = data.filter(item => {
+            const asSearchText = value => Array.isArray(value)
+                ? value.filter(entry => typeof entry === 'string').join(' ')
+                : (typeof value === 'string' ? value : '');
+            const searchable = normalizeRouteText([
+                item.title, item.name, item.author, item.desc, item.description,
+                item.content, item.era, item.script, item.loai_hinh, item.genre,
+                item.category, item.nationality, item.recordType,
+                item.authorshipStatus, item.attributionNote, item.verificationStatus,
+                item.verificationNote, asSearchText(item.the_loai), asSearchText(item.tags),
+                asSearchText(item.cam_xuc), asSearchText(item.style), asSearchText(item.aliases)
+            ].filter(value => typeof value === 'string' && value.trim()).join(' '));
+            return terms.length
+                ? terms.every(term => searchable.includes(term))
+                : searchable.includes(query);
+        });
     }
 
     if (!data.length) {
