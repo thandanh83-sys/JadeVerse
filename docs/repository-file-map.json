@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 739,
+    "referenceEdgeCount": 737,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -5154,8 +5154,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 24659,
-      "sha256": "787ce6496754f69c172b108c380281f0f2d86b5d1ed689cb24d84fe405a0534f"
+      "bytes": 23675,
+      "sha256": "eec3aa39617fdd75084fe9f26962cd68300b7e35c132a5a63f35d121aefc87a3"
     },
     {
       "id": "file:./tests/audit-diagnostics.test.mjs",
@@ -5336,8 +5336,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3364,
-      "sha256": "fce4a472038a967bb2886659e06db614d257c2f68b993f3bc724a824aadb565b"
+      "bytes": 3184,
+      "sha256": "57654868230f33d175fb8b115ed22e1fb517bf69d71588c699f220f80e6585f3"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -9653,21 +9653,15 @@
     },
     {
       "from": "file:./tests/agent-deepening.test.mjs",
-      "to": "file:./js/ai/agent-context-provider.js",
+      "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
-      "specifier": "../js/ai/agent-context-provider.js"
+      "specifier": "../js/ai/capabilities/index.js"
     },
     {
       "from": "file:./tests/agent-deepening.test.mjs",
-      "to": "file:./js/ai/agents/agent-semantics.js",
+      "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
-      "specifier": "../js/ai/agents/agent-semantics.js"
-    },
-    {
-      "from": "file:./tests/agent-deepening.test.mjs",
-      "to": "file:./js/ai/agents/index.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/agents/index.js"
+      "specifier": "../js/ai/capabilities/semantics.js"
     },
     {
       "from": "file:./tests/agent-deepening.test.mjs",
@@ -9938,12 +9932,6 @@
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "../js/ai/moc-master.js"
-    },
-    {
-      "from": "file:./tests/moc-capability-registry.test.mjs",
-      "to": "file:./js/ai/agents/index.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/agents/index.js"
     },
     {
       "from": "file:./tests/moc-capability-registry.test.mjs",
