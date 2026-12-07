@@ -3477,3 +3477,22 @@ Browser-level interaction acceptance remains open. CI validates source contracts
 - Chưa có bằng chứng rằng cần tích hợp thêm capability engine để đáp ứng hợp đồng production hiện tại; không thêm module trùng chức năng.
 - Phần còn thiếu của Đợt 1 tập trung vào kiểm toán provenance thực chất của nguồn, các tài nguyên chưa kiểm tra pixel-level và các file chưa có bằng chứng review.
 - Đợt 1 chưa nghiệm thu; Đợt 2 và Đợt 3 chưa bắt đầu.
+
+## Đợt 1 — Batch 35: kiểm chứng trích dẫn nội bộ và ổn định manifest workflow (2026-12-07)
+
+### Phát hiện và sửa chữa
+- 4 danh ngôn mang verificationStatus=original-in-repository đều khai báo nguồn Tuyên ngôn Văn Đạo - Quyển 0. Đã đối chiếu trực tiếp: cả 4 câu xuất hiện nguyên văn trong data/data-ly-thuyet.json, bản ghi quyen-0, contentType=project-authored-methodology.
+- Thêm regression test kiểm tra số lượng allowlist nội bộ, tác giả/nguồn, loại tài liệu và exact-text match. Test sẽ thất bại nếu câu được gắn original-in-repository nhưng không còn trùng nội dung tài liệu nguồn.
+- Sửa auto-update-manifests workflow ở commit 1e833b1: khi có cập nhật đồng thời, job fetch/reset về main mới nhất, tái sinh manifest/system-map, validate trước khi commit và thử push có giới hạn; không rebase manifest được sinh từ snapshot cũ.
+- Kiểm tra định dạng sourceReferences của 200 bản ghi tác phẩm/tác giả/thể loại: 332 URL? Không; sau khi kiểm tra bằng regex URL http/https đúng cú pháp, có 332 tham chiếu hợp lệ về mặt cú pháp, không phát hiện URL sai định dạng. Kiểm tra này không xác minh HTTP status hoặc nội dung nguồn.
+
+### Validation trên commit 0e790d30
+- Native Runtime run 47801538249: success; 87 JS/MJS files syntax-checked; 268 relative imports checked; 30 test files discovered; 186/186 tests passed, 0 failed; Python compile, native path-safety, CLI và capability catalog success.
+- Validate Data run 47801538388: success; detail structure, metadata completeness, content completeness, data integrity và generated system map đều success.
+- Deploy to GitHub Pages run 47801538599: success.
+
+### Trạng thái sau Batch 35
+- Trích dẫn nội bộ được kiểm tra bằng đối chiếu nguyên văn với tài liệu nguồn trong repository; điều này chỉ xác minh provenance nội bộ, không phải xác minh nguồn học thuật bên ngoài.
+- 332 sourceReferences của tác phẩm/tác giả/thể loại chỉ mới được kiểm tra cú pháp URL; chưa kiểm tra URL còn truy cập được hay nguồn có hỗ trợ từng phát biểu hay không.
+- Danh ngôn needs-source vẫn được ẩn khỏi trích dẫn ngẫu nhiên; không tự bổ sung nguồn ngoài.
+- Đợt 1 chưa nghiệm thu vì semantic/provenance audit bên ngoài và rà soát nội dung toàn kho chưa hoàn tất. Đợt 2 và Đợt 3 chưa bắt đầu.
