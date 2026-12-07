@@ -290,7 +290,7 @@ export const HistoryAgent = {
     }
 };
 
-HistoryAgent.agentInfo = {
+HistoryAgent.capabilityInfo = {
     key: 'history',
     name: 'Lịch Sử AI',
     description: 'Chuyên trách Bối cảnh lịch sử, Thời đại văn học.',
