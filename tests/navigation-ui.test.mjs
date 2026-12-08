@@ -68,7 +68,7 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
     assert.match(html, /href="css\/layouts\.css\?v=navigation-fix-1"/);
     assert.ok(main.includes('window.switchView = viewId => MocAI.switchView(viewId);'));
     assert.match(main, /window\.randomPoem\s*=\s*randomPoem/);
-    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.7'\)/);
+    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.8'\)/);
 });
 
 

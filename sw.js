@@ -194,7 +194,7 @@ const FALLBACK_ASSETS = [
     './js/ai/nlp-tools.js',
     './js/ai/input-ai.js',
     './js/ai/moc-master.js',
-    './js/ai/capabilities/index.js',
+
     './js/ai/input-understanding.js',
     './js/ai/language-adaptation.js',
     './js/ai/output-ai.js',

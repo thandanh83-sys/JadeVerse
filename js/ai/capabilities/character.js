@@ -11,6 +11,25 @@ import { DataHub } from '../../network/data-hub.js';
 import { normalizeRouteText } from '../../utils.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
+const CHARACTER_WORK_HINTS = Object.freeze({
+    'thuy kieu': ['truyen-kieu'],
+    'thuy van': ['truyen-kieu'],
+    'kim trong': ['truyen-kieu'],
+    'tu hai': ['truyen-kieu'],
+    'thi no': ['chi-pheo'],
+    'ba kien': ['chi-pheo'],
+    'chi dau': ['tat-den'],
+    'anh dau': ['tat-den'],
+    'xuan toc do': ['so-do'],
+    'huan cao': ['chu-nguoi-tu-tu'],
+    'vien quan nguc': ['chu-nguoi-tu-tu'],
+    'ton ngo khong': ['tay-du-ky'],
+    'duong tang': ['tay-du-ky'],
+    'gia cat luong': ['tam-quoc-dien-nghia'],
+    'gia bao ngoc': ['hong-lau'],
+    'vu nhu to': ['vu-nhu-to'],
+    'nguyen trang': ['vo-nhat']
+});
 import {
     adaptCapabilityQuery,
     cleanPlainText,
@@ -57,6 +76,11 @@ export const CharacterCapability = {
             }
         }
 
+        // Bổ sung tìm trong hồ sơ chi tiết của các tác phẩm ứng viên khi tiêu đề/tóm tắt ngắn không ghi tên nhân vật
+        if (findings.length === 0 && normalizedQuery) {
+            findings = await this._scanWorkDetailsForCharacter(normalizedQuery, context);
+        }
+
         // Fallback theo thực thể hội thoại nếu câu hỏi hỏi tiếp về nhân vật ("sao nhân vật này khổ quá?")
         if (findings.length === 0 && context?.activeEntity?.name) {
             const activeNorm = normalizeRouteText(context.activeEntity.name);
@@ -72,6 +96,45 @@ export const CharacterCapability = {
         }
 
         return this._synthesizeCharacterInfo(displayCharacter || findings[0].work.title, findings, adapted.focus);
+    },
+
+    async _scanWorkDetailsForCharacter(normalizedQuery, context = {}) {
+        const hub = getDataHub(context);
+        if (typeof hub?.getMetadata !== 'function' || typeof hub?.getDetail !== 'function') return [];
+
+        const candidateIds = new Set(CHARACTER_WORK_HINTS[normalizedQuery] || []);
+        if (typeof hub.search === 'function') {
+            try {
+                const hits = hub.search(normalizedQuery, { requestContext: context?.requestContext, signal: context?.signal });
+                if (Array.isArray(hits)) {
+                    for (const hit of hits.slice(0, 3)) {
+                        if (hit?.id && hit.type !== 'ky-tai') candidateIds.add(hit.id);
+                    }
+                }
+            } catch {
+                // Ignore search lookup errors during character fallback
+            }
+        }
+
+        const findings = [];
+        const needle = ` ${normalizedQuery} `;
+        for (const workId of candidateIds) {
+            const meta = hub.getMetadata(workId);
+            const work = meta?.data;
+            if (!work || work.authorshipStatus === 'unverified' || work.recordType === 'collection') continue;
+            let detail = null;
+            try {
+                detail = await hub.getDetail(workId, { signal: context?.signal });
+            } catch (error) {
+                if (context?.signal?.aborted || error?.name === 'AbortError') throw error;
+            }
+            const rawText = [work.title, work.desc, detail?.content].filter(v => typeof v === 'string' && v.trim()).join(' ');
+            const normContent = normalizeRouteText(rawText.replace(/<[^>]*>/g, ' '));
+            if (normContent && ` ${normContent} `.includes(needle)) {
+                findings.push({ work, context: `Nhân vật được ghi nhận trong hồ sơ tác phẩm "${work.title}".` });
+            }
+        }
+        return findings;
     },
 
     /**
@@ -231,6 +294,12 @@ CharacterCapability.capabilityInfo = {
         const normalizedQuery = normalizeRouteText(entityName);
         const findings = CharacterCapability._scanWorksForCharacter(normalizedQuery, context);
         if (findings.length > 0) {
+            return 'get-character-info';
+        }
+        const hintIds = CHARACTER_WORK_HINTS[normalizedQuery] || [];
+        const hub = getDataHub(context);
+        if (hintIds.length > 0 && typeof hub?.getMetadata === 'function'
+            && hintIds.some(workId => Boolean(hub.getMetadata(workId)?.data))) {
             return 'get-character-info';
         }
         return null;

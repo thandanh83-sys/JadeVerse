@@ -5238,3 +5238,24 @@ Scope qualification:
 
 ### Kiểm thử
 - Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 10.
+
+
+### Batch 10 — Kết quả kiểm thử ban đầu và nguyên nhân
+- Runtime tìm thấy các điểm cần sửa trước nghiệm thu: 11 kịch bản Tìm kiếm/Hỏi Đạo chưa đạt (chủ yếu là tra cứu nhân vật qua nội dung chi tiết và ngữ cảnh tham chiếu), kiểm tra đầu vào rỗng của NativeMocCore còn lỗi, danh sách fallback Service Worker có một đường dẫn trùng, và bốn test còn ghim query version cũ `1.5.7` trong khi `sw.js` dùng `v1.5.8`.
+- Các điểm này được xử lý ở Batch 11: bổ sung dò nhân vật trong nội dung tác phẩm theo ID dữ liệu hiện hữu; kiểm tra `safeQuestion` tại ranh giới NativeMocCore; bỏ mục fallback trùng; đồng bộ các assertion cache version.
+
+
+## 2026-12-08 — Đợt 2 / Batch 11: hoàn thiện tra cứu nhân vật và độ bền đầu vào
+
+### Thay đổi được chọn từ `th-nghi-m`
+- `js/ai/capabilities/character.js`: bổ sung danh mục tác phẩm gợi ý theo nhân vật và dò trong hồ sơ chi tiết tác phẩm khi tiêu đề/tóm tắt không nhắc tên nhân vật; truyền `AbortSignal` khi lấy chi tiết.
+- `js/runtime/moc-core.js`: chuẩn hóa đầu vào không phải chuỗi thành `safeQuestion`, không đọc `reference` từ kết quả phân tích chưa hợp lệ; chỉ tái sử dụng `inputUnderstanding` khi khớp đúng câu hỏi hiện tại.
+- `sw.js`: loại mục `./js/ai/capabilities/index.js` bị lặp trong `FALLBACK_ASSETS`.
+- Đồng bộ bốn test cache-version với `CACHE_VERSION` `v1.5.8`.
+
+### Bảo toàn
+- Các ID tác phẩm trong `CHARACTER_WORK_HINTS` chỉ trỏ tới bản ghi hiện có; không tạo dữ liệu nhân vật/tác phẩm mới.
+- Giữ nguyên danh sách fallback còn lại và các kiểm tra nguồn/tác quyền.
+
+### Kiểm thử
+- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 11.
