@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 371,
     "directoryCount": 27,
-    "referenceEdgeCount": 721,
+    "referenceEdgeCount": 719,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 388838,
-      "sha256": "cf6e510d984ada2899edc746909927046fe529c80932b9fcd965adda749762b5"
+      "bytes": 389761,
+      "sha256": "eddc7e5be3a41e11079b250965ebe0ff22b816734b4a05a18eff1b3dcedf6cef"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 102957,
-      "sha256": "10514ed5c62461f4815c97080acd06efe7d0b41a77d2a85b54c4b554b9c22445"
+      "bytes": 103131,
+      "sha256": "6d64979b9e047e10c117f24caec1cd4d3c8e3294c030903a3c0f6fdb8b24ac8a"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 63510,
-      "sha256": "3f0b3bf17ae47770e5a1196bbbe42d16e724c9a3dae12ae681e053af3d54c619"
+      "bytes": 63381,
+      "sha256": "4180928aac7b6e14814322ff82f7744c76306f08d7819785fdbb24ed04f77ceb"
     },
     {
       "id": "file:./js/network/README.md",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 26668,
-      "sha256": "df0b26450752872617426f4e75e416f2113b7ccb973012cfef0ce846fd826604"
+      "bytes": 27138,
+      "sha256": "ecdd5a06d79f77ba5afa0ffc3376b54eb3384a62d63ec76666d906e2c339d9be"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -8950,12 +8950,6 @@
     },
     {
       "from": "file:./js/main.js",
-      "to": "file:./js/ai/input-understanding.js",
-      "relation": "module-import",
-      "specifier": "./ai/input-understanding.js"
-    },
-    {
-      "from": "file:./js/main.js",
       "to": "file:./js/ai/memory-engine.js",
       "relation": "module-import",
       "specifier": "./ai/memory-engine.js"
@@ -8965,12 +8959,6 @@
       "to": "file:./js/ai/output-ai.js",
       "relation": "module-import",
       "specifier": "./ai/output-ai.js"
-    },
-    {
-      "from": "file:./js/main.js",
-      "to": "file:./js/ai/smart-input-parser.js",
-      "relation": "module-import",
-      "specifier": "./ai/smart-input-parser.js"
     },
     {
       "from": "file:./js/main.js",
