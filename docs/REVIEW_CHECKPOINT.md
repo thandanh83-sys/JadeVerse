@@ -4729,3 +4729,16 @@ Mốc tích hợp trên `main` tại `3d4f6642c837a2f0b7b59183b76bc6b880a4722e`.
 ### Kiểm thử
 - Bổ sung kiểm thử allowlist Input và xác nhận Memory/DataHub được gọi qua adapter theo request.
 - Chờ workflow Runtime và Browser E2E của commit tích hợp trước khi xác nhận batch ổn định.
+
+
+## 2026-12-08 — Khép kín đường truy xuất thực thể trong Mộc (batch 5)
+
+Mốc bắt đầu: `main` tại `2825dc23c624def8632f9f7e46ede469e4331624`.
+
+### Thay đổi
+- Chuyển các lần Mộc tự phân giải thực thể hội thoại qua `EntityExtractor` sang truyền adapter DataHub gắn với Request Context hiện hành.
+- Loại bỏ import trực tiếp SmartInputParser/InputUnderstanding không còn cần thiết trong entry point sau khi bootstrap chuyển sang adapter Input do Mộc cung cấp.
+- Bổ sung kiểm thử bảo vệ các điểm phân giải thực thể không bypass cổng DataHub.
+
+### Phạm vi còn lại
+Các module phụ trợ ngoài pipeline Q&A (ví dụ diagnostics, một số helper legacy và UI data loaders) vẫn cần phân loại theo call graph; không thể coi import tương thích là lỗi nếu không có bằng chứng consumer đã chuyển.

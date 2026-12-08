@@ -117,6 +117,12 @@ test('Năng lực nhận adapter dịch vụ theo request và mọi truy xuất 
     }
 });
 
+test('Các tham chiếu thực thể trong Mộc tiếp tục dùng DataHub qua Request Context', () => {
+    const master = read('../js/ai/moc-master.js');
+    assert.match(master, /EntityExtractor\.resolveEntity\(understanding\.reference\.primaryId, \{ mocServices: createMocServiceContext\(requestContext\) \}\)/);
+    assert.match(master, /EntityExtractor\.resolveEntity\(context\.targetEntity, \{ mocServices: createMocServiceContext\(requestContext\) \}\)/);
+});
+
 test('Mộc sở hữu cổng Input và chuyển Memory/DataHub qua Request Context', () => {
     const main = read('../js/main.js');
     const master = read('../js/ai/moc-master.js');

@@ -696,7 +696,7 @@ async function internalHandle(rawQuery, options = {}) {
     // Tầng hiểu đầu vào có quyền yêu cầu làm rõ trước khi Mộc gọi năng lực/RAG.
     if (!parsed.resolvedEntity && understanding.reference?.resolved && understanding.reference?.primaryId) {
         const refEntity = understanding.reference.primaryEntity
-            || EntityExtractor.resolveEntity(understanding.reference.primaryId);
+            || EntityExtractor.resolveEntity(understanding.reference.primaryId, { mocServices: createMocServiceContext(requestContext) });
         if (refEntity) {
             parsed.coreKeyword = refEntity.name || refEntity.title || parsed.coreKeyword;
             parsed.resolvedEntity = refEntity;
@@ -771,7 +771,7 @@ async function internalHandle(rawQuery, options = {}) {
     const context = await MocAI.invokeCapability('system:moc-memory', 'resolveContext', [parsed.normalized], { requestContext, target: parsed.normalized });
     let contextualEntity = null;
     if (context && context.targetEntity) {
-        contextualEntity = EntityExtractor.resolveEntity(context.targetEntity)
+        contextualEntity = EntityExtractor.resolveEntity(context.targetEntity, { mocServices: createMocServiceContext(requestContext) })
             || (await MocAI.invokeCapability('system:data-hub', 'getMetadata', [String(context.targetEntity)], { requestContext, target: String(context.targetEntity) }))?.data
             || null;
         if (contextualEntity && typeof contextualEntity === 'object') {
@@ -896,7 +896,7 @@ async function internalHandle(rawQuery, options = {}) {
         || RagEngine.isQuestion(safeQuery, parsed)) {
         try {
             const previousEntity = context?.targetEntity
-                ? EntityExtractor.resolveEntity(context.targetEntity)
+                ? EntityExtractor.resolveEntity(context.targetEntity, { mocServices: createMocServiceContext(requestContext) })
                 : null;
             const ragContext = {
                 retrievalQuery: previousEntity ? (previousEntity.name + ' ' + safeQuery) : safeQuery,

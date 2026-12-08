@@ -27,8 +27,6 @@ import { MocAI } from './ai.js';
 import { MocCapabilityMap, MocCapabilityRegistry } from './ai/capabilities/index.js';
 import { MemoryEngine } from './ai/memory-engine.js';
 import { OutputAI } from './ai/output-ai.js';
-import { SmartInputParser } from './ai/smart-input-parser.js';
-import { InputUnderstanding } from './ai/input-understanding.js';
 import { RagEngine } from './runtime/rag-engine.js';
 import { getNativeMocCore } from './runtime/moc-core.js';
 import { VDSearchEngine } from './search.js';
