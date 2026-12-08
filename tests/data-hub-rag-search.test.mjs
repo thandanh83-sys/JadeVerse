@@ -253,3 +253,29 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
         DataHub.clearCache();
     }
 });
+
+test('DataHub getEntity rejects prototype-sensitive projection keys from metadata', async () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const id = 'data-hub-prototype-field-fixture';
+    const data = JSON.parse('{"title":"Bản ghi an toàn","__proto__":{"polluted":"yes"},"constructor":{"prototype":{"polluted":"yes"}}}');
+    const record = { id, group: 'tinh-hoa', data };
+
+    try {
+        STATE.GLOBAL_RECORDS = [record];
+        STATE.GLOBAL_INDEX = new Map([[id, record]]);
+        DataHub.clearCache();
+
+        const result = await DataHub.getEntity(id, ['title', '__proto__', 'constructor', 'prototype']);
+        assert.equal(result.title, 'Bản ghi an toàn');
+        assert.equal(Object.getPrototypeOf(result), Object.prototype);
+        assert.equal(Object.hasOwn(result, '__proto__'), false);
+        assert.equal(Object.hasOwn(result, 'constructor'), false);
+        assert.equal(Object.hasOwn(result, 'prototype'), false);
+        assert.equal(Object.prototype.polluted, undefined);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        DataHub.clearCache();
+    }
+});
