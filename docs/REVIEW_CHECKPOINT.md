@@ -4763,3 +4763,11 @@ Commit:
 - `fdf11904dc41b91212b4f1a585bf44e72a075c8e` — regression test.
 
 Validation pending: the new regression test must pass the runtime workflow before this batch is marked validated.
+
+
+### Batch 2 CI follow-up
+
+- Runtime workflow on initial regression-test commit `fdf11904dc41b91212b4f1a585bf44e72a075c8e`: **failure in the newly added test assertion only**. The test incorrectly expected `getSystemCapabilityMethods('moc-input')` to appear in `moc-master.js`; the canonical registration call correctly resides in `main.js`. All other 248 tests passed; syntax and import checks passed.
+- Corrected the assertion to inspect `main.js` in commit `b0d5e37d6caa335cd65a5ef8b8a579bed254cc38`. A rerun is required before marking the batch validated.
+- Data validation on the initial test commit failed only because the repository file map had not yet been refreshed for the latest tracked-file edits. The data structure, metadata, content, integrity and data-system-map steps passed.
+- The repository map is refreshed after this correction; final CI status remains pending.
