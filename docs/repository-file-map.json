@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 373,
     "directoryCount": 27,
-    "referenceEdgeCount": 735,
+    "referenceEdgeCount": 736,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 426414,
-      "sha256": "33aa65947652dd50286d6b3dae6b77aa664383ce4284844dcce7de81b086d630"
+      "bytes": 428045,
+      "sha256": "d8293fee4d4f8b2950adfd572c7e9823417fa1a1c148ec1a6850c30b0d1d9f41"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4079,8 +4079,8 @@
         "runtime": "presentation"
       },
       "format": "html",
-      "bytes": 23409,
-      "sha256": "3555234520fd8f9f0f107f38886a340c112f8699deaace711c1c0a396d253e86"
+      "bytes": 23377,
+      "sha256": "f7187d5dada61ec5b885a36a92088189f098d32f972ff86e6cf4ca19e76d0241"
     },
     {
       "id": "file:./js/ai.js",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 63908,
-      "sha256": "ff93fe90ed847e1eea43fc962c7a967b2061284d58252bd884cd6242dd7cd195"
+      "bytes": 66105,
+      "sha256": "a51c152ba9e31dafa32d62fdd90dff61bbd8f8b3cb4736e7075eda1bf05d2048"
     },
     {
       "id": "file:./js/network/README.md",
@@ -8975,6 +8975,12 @@
       "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
       "specifier": "./ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/ai/contemplative-engine.js",
+      "relation": "module-import",
+      "specifier": "./ai/contemplative-engine.js"
     },
     {
       "from": "file:./js/main.js",
