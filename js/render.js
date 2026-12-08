@@ -41,7 +41,7 @@ import { APP_DATA, STATE, ICONS, ITEMS_PER_PAGE, ENCY_ITEMS_PER_PAGE } from './c
 import { escapeHTML, normalizeRouteId, normalizeRouteText, highlightText, formatContent, removeAccents } from './utils.js';
 import { sanitizeHTML } from './ai/html-sanitizer.js';
 import { MocAI } from './ai.js';
-import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from './ai/work-policy.js';
+import { formatWorkAttribution, isRecommendationWork, isSingleAuthorAttributionEligible, isVerifiedSingleAuthorAttribution } from './ai/work-policy.js';
 
 const encodeInlineArg = value => encodeURIComponent(String(value ?? '')).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 
@@ -950,7 +950,7 @@ export function appendRelatedSection(container, item, group, detail = null) {
 
             if (catalogued
                 && isRecommendationWork(catalogued)
-                && !['unverified', 'disputed'].includes(String(catalogued.authorshipStatus || '').trim().toLowerCase())) {
+                && isSingleAuthorAttributionEligible(catalogued)) {
                 relatedWorks.push(catalogued);
             } else {
                 const verificationStatus = typeof catalogued?.verificationStatus === 'string'
@@ -963,13 +963,17 @@ export function appendRelatedSection(container, item, group, detail = null) {
                         ? 'unverified-attribution'
                         : catalogued?.authorshipStatus === 'disputed'
                             ? 'disputed-attribution'
-                            : verificationStatus === 'needs-source'
-                                ? 'needs-source'
-                                : verificationStatus === 'source-listed-unreviewed'
-                                    ? 'source-listed-unreviewed'
-                                    : catalogued && !isRecommendationWork(catalogued)
-                                        ? 'verification-status-unknown'
-                                        : 'profile-only'
+                            : catalogued?.authorshipStatus === 'anonymous'
+                                ? 'anonymous-attribution'
+                                : catalogued?.authorshipStatus === 'co-authored'
+                                    ? 'co-authored-attribution'
+                                    : verificationStatus === 'needs-source'
+                                        ? 'needs-source'
+                                        : verificationStatus === 'source-listed-unreviewed'
+                                            ? 'source-listed-unreviewed'
+                                            : catalogued && !isRecommendationWork(catalogued)
+                                                ? 'verification-status-unknown'
+                                                : 'profile-only'
                 });
             }
         }
@@ -1032,7 +1036,11 @@ export function appendRelatedSection(container, item, group, detail = null) {
                                     ? 'Quy thuộc tác giả chưa được xác minh; không liên kết như tác phẩm đã xác nhận'
                                     : work.status === 'disputed-attribution'
                                         ? 'Quy thuộc tác giả còn tranh luận; không liên kết như tác phẩm đã xác nhận'
-                                        : work.status === 'needs-source'
+                                        : work.status === 'anonymous-attribution'
+                                            ? 'Bản ghi khuyết danh; không tạo quan hệ đơn tác giả'
+                                            : work.status === 'co-authored-attribution'
+                                                ? 'Bản ghi đồng tác giả; không tạo quan hệ đơn tác giả'
+                                                : work.status === 'needs-source'
                                             ? 'Bản ghi đang cần nguồn kiểm chứng; không liên kết như tác phẩm đã xác nhận'
                                             : work.status === 'source-listed-unreviewed'
                                                 ? 'Nguồn đã được liệt kê nhưng chưa rà soát; không liên kết như tác phẩm đã xác nhận'

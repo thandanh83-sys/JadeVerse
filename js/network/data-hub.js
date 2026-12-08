@@ -396,8 +396,12 @@ export const DataHub = {
                 : '';
         } else if (target.group === 'tinh-hoa') {
             const workMeta = SourceManager.getMetadata(target.id);
+            // A work can seed a single-author lookup only when its attribution
+            // is verified, or the record is genuinely legacy with no status.
+            // Anonymous/co-authored works remain discoverable but are not
+            // a valid source for a single-author relation.
             if (!isRecommendationWork(workMeta?.data)
-                || ['unverified', 'disputed'].includes(String(workMeta?.data?.authorshipStatus || '').trim().toLowerCase())) return [];
+                || !isSingleAuthorAttributionEligible(workMeta?.data)) return [];
             authorName = typeof workMeta?.data?.author === 'string' ? workMeta.data.author.trim() : '';
         } else {
             return [];
