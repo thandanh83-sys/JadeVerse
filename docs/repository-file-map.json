@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 15224,
-      "sha256": "37855b674c25d9a99ba7d31c609d54b5fec7ce52a12f24450a677ff012a0edb9"
+      "bytes": 15223,
+      "sha256": "6b76ddd9d65c969868e856d050de09385a22387b13986d0d12f2c1d5f0dda764"
     },
     {
       "id": "file:./docs/repository-file-map.json",
