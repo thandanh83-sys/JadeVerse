@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 371,
+    "fileCount": 372,
     "directoryCount": 27,
-    "referenceEdgeCount": 719,
+    "referenceEdgeCount": 722,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 8,
       "styles": 5,
-      "tests": 38
+      "tests": 39
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 6,
       "system-maintenance": 9,
-      "verification": 38,
+      "verification": 39,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 371
+    "filesWithMocFootprint": 372
   },
   "directories": [
     {
@@ -5371,6 +5371,20 @@
       "sha256": "6dc1d2f217cf40e332dc16e76984a38863dc7227dbf1a702e7d383bd358adf11"
     },
     {
+      "id": "file:./tests/search-regression-matrix.test.mjs",
+      "path": "./tests/search-regression-matrix.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 3171,
+      "sha256": "40fddf25368d3fb7fb5b64d3e9c9fe25079944a20167f2d834eab1aa1a482dc1"
+    },
+    {
       "id": "file:./tests/service-worker-cache.test.mjs",
       "path": "./tests/service-worker-cache.test.mjs",
       "category": "tests",
@@ -9841,6 +9855,24 @@
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "module-import",
       "specifier": "../js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./tests/search-regression-matrix.test.mjs",
+      "to": "file:./js/config.js",
+      "relation": "module-import",
+      "specifier": "../js/config.js"
+    },
+    {
+      "from": "file:./tests/search-regression-matrix.test.mjs",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/search-regression-matrix.test.mjs",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../js/utils.js"
     },
     {
       "from": "file:./tests/skills-engine.test.mjs",
