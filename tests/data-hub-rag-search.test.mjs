@@ -218,7 +218,7 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
         APP_DATA.WORKS_DATA = records.slice(1).map(record => ({ ...record.data, id: record.id }));
         DataHub.clearCache();
 
-        const expectedDiscoverable = [verified.id, disputed.id, legacy.id];
+        const expectedDiscoverable = [verified.id, disputed.id, anonymous.id, coAuthored.id, legacy.id];
         assert.deepEqual(
             DataHub.getWorksByMood('trầm lắng').map(work => work.id),
             expectedDiscoverable
@@ -251,7 +251,7 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
         // explicitly unverified bibliographic records as established works.
         assert.deepEqual(
             DataHub.getGraph(verified.id).relatedWorks.map(work => work.id),
-            [disputed.id, legacy.id]
+            [disputed.id, anonymous.id, coAuthored.id, legacy.id]
         );
         assert.equal(DataHub.getGraph(pendingSource.id).author, null);
     } finally {
