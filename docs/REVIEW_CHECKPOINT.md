@@ -5221,4 +5221,5 @@ Scope qualification:
 - Không thay đổi dữ liệu, phân trang hoặc nội dung tác phẩm.
 
 ### Kiểm thử
-- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 9.
+- Runtime lần đầu: 708/710 đạt; 2 lỗi là assertion cũ đòi allowlist tĩnh `['runFullDiagnosis']` và danh sách Offline viết cứng, trong khi bootstrap mới lấy allowlist chuẩn từ `MocAI.getSystemCapabilityMethods(...)`. Đã cập nhật assertion để kiểm tra đúng hợp đồng allowlist tập trung.
+- Browser E2E và Deploy đang/đã chạy theo commit Batch 9; chờ kết quả cuối cùng sau khi đồng bộ kiểm thử.
