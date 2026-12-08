@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 370,
+    "fileCount": 371,
     "directoryCount": 27,
-    "referenceEdgeCount": 708,
+    "referenceEdgeCount": 709,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 8,
       "styles": 5,
-      "tests": 37
+      "tests": 38
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 6,
       "system-maintenance": 9,
-      "verification": 37,
+      "verification": 38,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 370
+    "filesWithMocFootprint": 371
   },
   "directories": [
     {
@@ -4597,8 +4597,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 1034,
-      "sha256": "d3c7612a7784710460c613b9aeb0243690eaa821ae99603acd8cd29563f87a98"
+      "bytes": 3835,
+      "sha256": "8e14d2808bdbb81676a12f0bf20b51783ea383de2661d5a08d1c319509264adf"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -5397,6 +5397,20 @@
       "format": "mjs",
       "bytes": 4898,
       "sha256": "275dc968aed1251454c78da0da9d032fc1c6f8bc1c978175c527b650a96407ae"
+    },
+    {
+      "id": "file:./tests/work-policy.test.mjs",
+      "path": "./tests/work-policy.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 2832,
+      "sha256": "8aad01f094d6847a495a00ed973b274fc9ccdf7d7bccf6cb767d130dbe6de8f8"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
@@ -9773,6 +9787,12 @@
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./tests/work-policy.test.mjs",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/work-policy.js"
     }
   ],
   "unresolvedReferences": [],
