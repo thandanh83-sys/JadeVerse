@@ -1013,6 +1013,51 @@ export const MocAI = {
     // Mộc là đầu mối duy nhất điều phối trí tuệ và vòng đời các module Ngọc Thanh.
     version: MOC_VERSION,
     role: 'Mộc — trí tuệ điều phối thống nhất của Ngọc Thanh',
+
+    /**
+     * Tạo ngữ cảnh dùng chung cho toàn bộ năng lực trong một lượt yêu cầu.
+     * Các lời gọi cùng capability/method/target sẽ chia sẻ Promise đang chạy
+     * và kết quả đã hoàn tất trong chính request này.
+     */
+    createRequestContext(rawInput = '') {
+        return createMocRequestContext(String(rawInput ?? ''));
+    },
+
+    /**
+     * Cổng gọi năng lực thống nhất. Chỉ nhận method đã được capability registry
+     * công bố; không cho phép module bên ngoài tự gọi implementation tùy ý.
+     */
+    async invokeCapability(capabilityId, methodName, args = [], options = {}) {
+        const info = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
+        const implementation = MocCapabilityMap[capabilityId];
+        const registeredMethods = info && Object.values(info.methods || {});
+        if (!info || !implementation || !registeredMethods.includes(methodName)
+            || typeof implementation[methodName] !== 'function') {
+            throw new TypeError('Năng lực hoặc method chưa được Mộc đăng ký: '
+                + String(capabilityId) + '.' + String(methodName));
+        }
+
+        const safeArgs = Array.isArray(args) ? args : [args];
+        const requestContext = options.requestContext
+            || createMocRequestContext(options.input || '');
+        const dispatchContext = {
+            ...(options.context && typeof options.context === 'object' ? options.context : {}),
+            requestContext
+        };
+        const firstArg = safeArgs[0];
+        const inferredTarget = typeof firstArg === 'string'
+            ? firstArg
+            : (firstArg?.id || firstArg?.title || firstArg?.name || 'global');
+        const target = options.target ?? inferredTarget;
+
+        return runMocTaskOnce(
+            dispatchContext,
+            capabilityId,
+            methodName,
+            target,
+            () => implementation[methodName].apply(implementation, safeArgs)
+        );
+    },
     // Mọi suy luận, quyết định và kiểm chứng đầu ra đi qua cổng dispatch này.
 
     /**
@@ -1464,17 +1509,20 @@ export const MocAI = {
             ? options.title.trim()
             : 'Bài thơ của Bạn';
         const focus = typeof options.focus === 'string' ? options.focus : 'general';
+        const requestContext = this.createRequestContext(text);
         const [praise, goiMo] = await Promise.all([
-            Promise.resolve().then(() => MocCapabilityMap['khuc-tan-thuong']?.analyze(text, title, { focus }))
-                .catch(error => {
-                    console.warn('[MOC] Khúc Tán Thưởng chưa hoàn tất:', error);
-                    return null;
-                }),
-            Promise.resolve().then(() => MocCapabilityMap['goi-mo']?.analyze(text, title, { focus }))
-                .catch(error => {
-                    console.warn('[MOC] Lời Gợi Mở chưa hoàn tất:', error);
-                    return null;
-                })
+            this.invokeCapability('khuc-tan-thuong', 'analyze', [text, title, { focus }], {
+                requestContext, target: text
+            }).catch(error => {
+                console.warn('[MOC] Khúc Tán Thưởng chưa hoàn tất:', error);
+                return null;
+            }),
+            this.invokeCapability('goi-mo', 'analyze', [text, title, { focus }], {
+                requestContext, target: text
+            }).catch(error => {
+                console.warn('[MOC] Lời Gợi Mở chưa hoàn tất:', error);
+                return null;
+            })
         ]);
         let contemplativeQuestions = [];
         try {
@@ -1503,7 +1551,10 @@ export const MocAI = {
         if (!capability || typeof capability.analyze !== 'function') {
             return { themes: [], commentaryText: 'Chưa có đủ dữ liệu để phân tích.', evidence: {}, strength: 'Yếu' };
         }
-        const result = await capability.analyze(work, options);
+        const result = await this.invokeCapability('analysis', 'analyze', [work, options], {
+            requestContext: options.requestContext || this.createRequestContext(work?.id || work?.title || ''),
+            target: work?.id || work?.title || 'global'
+        });
         return result?._raw && typeof result._raw === 'object' ? result._raw : result;
     },
 

@@ -4474,3 +4474,22 @@ For implementation commit `acc36d079a760d6aed7f663aba1757e26daa30c5`:
 - `verifyResult()` checks the output contract and evidence identifiers. It does not claim to independently prove every factual statement; grounded RAG continues to use the Native Mộc Core's evidence and verification path.
 
 This batch completes the requested Mộc orchestration integration, but it does not close the repository-wide audit or certify every file in the repository.
+
+
+## 2026-12-08 — Hợp nhất cổng thực thi năng lực của Mộc (batch 1)
+
+Mốc bắt đầu: `main` tại `abde2e92da8c058b0184fc18bab79ac9339d06b4`.
+
+### Thay đổi trong batch
+- Bổ sung `MocAI.createRequestContext()` làm API tạo ngữ cảnh thống nhất cho một lượt yêu cầu.
+- Bổ sung `MocAI.invokeCapability()`: chỉ gọi method đã được `MocCapabilityRegistry` công bố; mọi lần gọi dùng cùng request context và ledger chống trùng Promise/kết quả.
+- Chuyển `analyzePoem()` và `analyzeWork()` sang cổng gọi năng lực của Mộc thay vì gọi implementation trực tiếp.
+- Bổ sung kiểm thử cho việc chia sẻ Promise khi hai lời gọi đồng thời cùng năng lực/method/target và từ chối method không đăng ký.
+- Giữ nguyên các export tương thích `MasterAI`, `AIDispatcher`, API UI và cấu trúc dữ liệu hiện hữu.
+
+### Phạm vi chưa được tuyên bố hoàn tất
+Đây là batch đầu của quá trình hợp nhất, không phải bằng chứng toàn bộ hệ thống đã được chuyển xong. Các luồng Search, DataHub, RAG, Memory, Output, Router và các điểm gọi trực tiếp còn lại cần được lần lượt đưa qua hợp đồng điều phối chung; chỉ gỡ lớp tương thích cũ sau khi xác minh không còn consumer.
+
+### Kiểm thử
+- Đã bổ sung regression tests trong `tests/moc-orchestrator-contract.test.mjs`.
+- Chưa có kết quả chạy Node test/CI cho commit này tại thời điểm ghi checkpoint; cần xác nhận workflow sau khi đẩy commit.
