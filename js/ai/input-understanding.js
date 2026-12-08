@@ -418,7 +418,17 @@ export const CorrectionDetector = {
 export const ReferenceResolver = {
     resolve(normText, entities, dialogueState, contextRecon = null, options = {}) {
         const tokens = normText ? normText.split(/\s+/).filter(Boolean) : [];
-        const hasPronoun = /(?:^|\s)(?:ong ay|ba ay|co ay|anh ay|chi ay|ong|ba|cu|thi nhan|no|ho|hai nhan vat|hai tac pham|tac pham nay|tac pham do|tac pham ay|tac pham kia|bai tho nay|bai tho do|bai nay|nhan vat nay|nhan vat do|doan van nay|doan tho nay|cau nay|nhan dinh nay|quan diem tren|the tho ay)(?=\s|$)/.test(normText);
+        let textWithoutEntityNames = normText || '';
+        for (const ent of (entities?.all || [])) {
+            const entNorm = normalizeRouteText(ent?.name);
+            if (!entNorm) continue;
+            textWithoutEntityNames = textWithoutEntityNames.replace(
+                new RegExp(`(?:^|\\s)${entNorm.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}(?=\\s|$)`, 'g'),
+                ' '
+            );
+        }
+        textWithoutEntityNames = textWithoutEntityNames.replace(/\s+/g, ' ').trim();
+        const hasPronoun = /(?:^|\s)(?:ong ay|ba ay|co ay|anh ay|chi ay|ong|ba|cu|thi nhan|no|ho|hai nhan vat|hai tac pham|tac pham nay|tac pham do|tac pham ay|tac pham kia|bai tho nay|bai tho do|bai nay|nhan vat nay|nhan vat do|doan van nay|doan tho nay|cau nay|nhan dinh nay|quan diem tren|the tho ay)(?=\s|$)/.test(textWithoutEntityNames);
 
         const isBareElliptical = /^(?:the\s+|con\s+)?(?:tac gia(?:\s+la\s+ai|\s+cua\s+no|\s+nao)?|the loai(?:\s+gi|\s+nao)?|y nghia(?:\s+la\s+gi)?|the bai nay|bai nay|noi dung chinh)$/.test(normText);
         const isMissingSubjectFragment = tokens.length <= 6 && hasAnyPhrase(normText, [
@@ -632,13 +642,16 @@ export const IntentClassifier = {
         if (hasAnyPhrase(normText, ['hai cach giai thich', 'doi lap'])) subTasks.push('multi-perspective');
         const multiTask = subTasks.length >= 2 || hasAnyPhrase(normText, ['goc do lich su xa hoi va tam ly', 'sau do rut ra']);
 
-        // Nhóm 12: Ngoài phạm vi văn học
+        // Nhóm 12: Ngoài phạm vi văn học (kiểm tra trên văn bản đã chuẩn hóa dấu để không bỏ sót biểu thức có biến toán học)
+        const oodText = normalizeRouteText(normText);
         let outOfDomainSubType = null;
-        if (hasAnyPhrase(normText, ['phuong trinh', 'toan hoc', 'dao ham', 'tich phan', 'hinh hoc'])) outOfDomainSubType = 'MATH';
-        else if (hasAnyPhrase(normText, ['newton', 'vat ly', 'khuc xa anh sang', 'nuoc soi', 'ap suat', 'nguyen tu', 'phan tu', 'hoa hoc'])) outOfDomainSubType = 'SCIENCE';
-        else if (hasAnyPhrase(normText, ['thoi tiet', 'nhiet do hom nay', 'mua hay nang'])) outOfDomainSubType = 'WEATHER';
-        else if (hasAnyPhrase(normText, ['ke hoach hoc tap', 'lich hoc'])) outOfDomainSubType = 'STUDY_PLAN';
-        else if (hasAnyPhrase(normText, ['dich cau nay sang tieng anh']) && !entities.all.length) outOfDomainSubType = 'GENERAL_TRANSLATION';
+        if (hasAnyPhrase(oodText, ['phuong trinh', 'toan hoc', 'dao ham', 'tich phan', 'hinh hoc'])) outOfDomainSubType = 'MATH';
+        else if (hasAnyPhrase(oodText, ['newton', 'vat ly', 'khuc xa anh sang', 'nuoc soi', 'ap suat', 'nguyen tu', 'phan tu', 'hoa hoc'])) outOfDomainSubType = 'SCIENCE';
+        else if (hasAnyPhrase(oodText, ['thoi tiet', 'nhiet do hom nay', 'mua hay nang'])) outOfDomainSubType = 'WEATHER';
+        else if (hasAnyPhrase(oodText, ['ke hoach hoc tap', 'lich hoc'])) outOfDomainSubType = 'STUDY_PLAN';
+        else if (hasAnyPhrase(oodText, ['quicksort', 'python', 'javascript', 'lap trinh', 'code thuat toan'])) outOfDomainSubType = 'PROGRAMMING';
+        else if (hasAnyPhrase(oodText, ['gia vang', 'chung khoan', 'bitcoin', 'ty gia ngoai te'])) outOfDomainSubType = 'FINANCE';
+        else if (hasAnyPhrase(oodText, ['dich cau nay sang tieng anh']) && !entities.all.length) outOfDomainSubType = 'GENERAL_TRANSLATION';
 
         if (outOfDomainSubType) {
             signals.push(`out-of-domain:${outOfDomainSubType}`);
