@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 429831,
-      "sha256": "5640e85b436b87c2741ad4b38e784403d7a025b162584ccccbeafa6e7b44263a"
+      "bytes": 431803,
+      "sha256": "7a3fc80a48386c404425fa1f072ca674a9201c17e633bb10441641143f483e6e"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4121,8 +4121,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10122,
-      "sha256": "e793287d3b18485f292b8d55f7bde1e8161b5b89adc2974c5a46539b29e930f9"
+      "bytes": 13258,
+      "sha256": "2084e4138b3c7292d650b250c18821e32f31f0275d3f7c1109c3d9437662d1d8"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -4793,8 +4793,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 26407,
-      "sha256": "6c822d707e1db4807e488d9b86c795de7f518986d8938e08a5d73252d8f77a52"
+      "bytes": 26684,
+      "sha256": "97f0768e50af65c597d7723eb487d5afa5e327de01998c0bc573bb6e7d716d46"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -4877,8 +4877,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 25297,
-      "sha256": "57501900746c9bafa810ceab7092bafee7c32ef0c08cecbdb10d9e4cf2166538"
+      "bytes": 25261,
+      "sha256": "cc8d74d0ba9ed47bae655f94bba8b649816033b163bdd707941869f574492cfb"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -4962,7 +4962,7 @@
       },
       "format": "mjs",
       "bytes": 1564,
-      "sha256": "bbea4c7c8cccd5274a4c59af0861af647427da61f5ed933cd155a15b18fa6064"
+      "sha256": "528a660e2b04b5790b75c29be2d6e00f579d9333410ff0e318dcd3f1fe3ed29b"
     },
     {
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
@@ -5228,7 +5228,7 @@
       },
       "format": "mjs",
       "bytes": 6513,
-      "sha256": "704613dfb458a57cc473bfdc365fe676b3bc8bf47d9fc595b13d06520dccdce2"
+      "sha256": "2a7a386fb7e1101e08e248943155d520c4868857c8d74a33d4360b48dacea7f6"
     },
     {
       "id": "file:./tests/offline-lifecycle.test.mjs",
@@ -5326,7 +5326,7 @@
       },
       "format": "mjs",
       "bytes": 7128,
-      "sha256": "42eeaedf2a28542b07c6d311c39fbffea3ab618f2400746aee9040c621442e6a"
+      "sha256": "4001d5e7e47321fe9bac30ac14cbaa1e8953702b0c3bbdf6038b0b5a6b2f1185"
     },
     {
       "id": "file:./tests/rag-context-forwarding.test.mjs",
@@ -5368,7 +5368,7 @@
       },
       "format": "mjs",
       "bytes": 4511,
-      "sha256": "b707e6db673c6e0cd058460ebc00accd87f12c2f35bf5e42cfc647a195892c68"
+      "sha256": "f96a19103bfc3207324948108ec93ecdee4efeaeb673ecf7402a2f074de6d71e"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
