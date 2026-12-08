@@ -2107,7 +2107,7 @@ export const MocAI = {
         }
 
         if (container) {
-            try { await this.invokeCapability('system:moc-output', 'render', [container, result, text, { requestContext }], { requestContext, target: 'render:' + text }); }
+            try { await this.invokeCapability('system:moc-output', 'render', [container, result, text, { requestContext, mocServices: createMocServiceContext(requestContext) }], { requestContext, target: 'render:' + text }); }
             catch (error) {
                 errorLog('Lỗi render kết quả:', error);
                 const fallback = document.createElement('div');
