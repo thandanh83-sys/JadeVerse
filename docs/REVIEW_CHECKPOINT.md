@@ -5160,3 +5160,21 @@ Scope qualification:
 - Chưa thể đối chiếu thunghiem do 404.
 - Không có module hoặc trọng số nào được tích hợp trong batch này; đây là kiểm kê và quyết định disposition để tránh trùng lặp, vi phạm provenance hoặc sai kiến trúc.
 - Đợt 1 tiếp tục; chưa đánh dấu hoàn thành.
+
+
+## 2026-12-08 — Đợt 2 / Batch 7: đồng bộ ngữ cảnh Mộc và chặn phản hồi tiếp nối sai trạng thái
+
+### Thay đổi được chọn từ `th-nghi-m`
+- `js/ai/capabilities/analysis.js`: loại mảng khỏi nhánh xử lý object tác phẩm; đầu vào mảng không còn bị coi nhầm là một tác phẩm.
+- `js/ai/input-ai.js` và `js/ai/smart-input-parser.js`: chuyển `options`/Request Context vào `specialDetector`, để detector nhận đúng dịch vụ và ngữ cảnh do Mộc cấp.
+- `js/ai/dialogue-engine.js`: không tạo câu hỏi tiếp nối sau lỗi, kết quả RAG rỗng, hủy truy vấn hoặc fallback kiểm chứng; ghi nhận khoảng trống tri thức cho trạng thái RAG rỗng/lỗi và tìm kiếm có kết quả không tìm thấy.
+- Bổ sung regression assertions ngay trong `tests/moc-orchestrator-contract.test.mjs`; không thêm module hoặc API công khai.
+
+### Bảo toàn
+- Giữ Request Context, capability ledger, Search adapter theo request và các API hiện có của `van_hien`.
+- Không chép các thay đổi làm mất phân loại ngoài phạm vi (lập trình/tài chính) hoặc ngoại lệ phân biệt cặp tác giả–tác phẩm trong `InputUnderstanding`.
+- Chưa tích hợp AbortSignal toàn tuyến, tái cấu trúc CharacterCapability, thay đổi bootstrap/router, package/server hay các test suite mới; các phần đó cần được đối chiếu và kiểm thử riêng.
+
+### Kiểm thử
+- CI được kích hoạt bởi commit của batch này; chưa có kết quả Runtime, Data Validation hoặc GitHub Pages Deploy tại thời điểm ghi nhận.
+- Chỉ đánh dấu batch hoàn tất sau khi đối chiếu kết quả CI trên cùng commit.

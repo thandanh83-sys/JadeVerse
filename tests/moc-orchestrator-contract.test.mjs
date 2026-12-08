@@ -6,6 +6,8 @@ import { DialogueEngine } from '../js/ai/dialogue-engine.js';
 import { MasterAI, AIDispatcher } from '../js/ai/moc-master.js';
 import { MocCapabilityRegistry, getMocCapabilityInfo } from '../js/ai/capabilities/index.js';
 import { InputAI } from '../js/ai/input-ai.js';
+import { SmartInputParser } from '../js/ai/smart-input-parser.js';
+import { AnalysisCapability } from '../js/ai/capabilities/analysis.js';
 import { DataHub } from '../js/network/data-hub.js';
 import { KhucTanThuongCapability } from '../js/ai/capabilities/khuc-tan-thuong.js';
 import { GoiMoCapability } from '../js/ai/capabilities/goi-mo.js';
@@ -528,11 +530,17 @@ test('diagnostic InputAI continues when one registered capability detector throw
     const capabilityId = MocCapabilityRegistry.getAllCapabilityIds()[0];
     const info = getMocCapabilityInfo(capabilityId);
     const originalDetector = info.specialDetector;
-    info.specialDetector = () => { throw new Error('fixture detector failure'); };
+    let receivedOptions = null;
+    info.specialDetector = (_text, options) => {
+        receivedOptions = options;
+        throw new Error('fixture detector failure');
+    };
     try {
         const result = InputAI.parseIntent('một câu chưa phân loại');
         assert.equal(result.type, 'search');
         assert.equal(result.mode, 'search');
+        assert.ok(receivedOptions?.requestContext);
+        assert.ok(receivedOptions?.mocServices);
     } finally {
         info.specialDetector = originalDetector;
     }
@@ -738,6 +746,21 @@ test('Dialogue output uses the request-scoped Mộc memory adapter instead of op
     assert.equal(calls[0].query, 'câu hỏi tiếp nối');
     assert.deepEqual(calls[0].options, { excludeLatest: true });
 
+    calls.length = 0;
+    for (const [source, answer] of [
+        ['moc-rag-empty', 'Không đủ căn cứ.'],
+        ['moc-rag-error', 'Lỗi truy xuất.'],
+        ['agent-guided-search', 'Chưa tìm thấy dữ liệu đủ phù hợp.']
+    ]) {
+        DialogueEngine.processConversation('truy vấn ' + source, { source, answer }, { mocServices: { memory } });
+    }
+    assert.deepEqual(calls.filter(call => call.method === 'logKnowledgeGap').map(call => call.query), [
+        'truy vấn moc-rag-empty', 'truy vấn moc-rag-error', 'truy vấn agent-guided-search'
+    ]);
+    for (const source of ['moc-rag-empty', 'moc-rag-error', 'moc-rag-cancelled', 'moc-verification-fallback']) {
+        assert.equal(DialogueEngine.generateFollowUp({ source, answer: 'x' }), '');
+    }
+
     const output = read('../js/ai/output-ai.js');
     assert.match(output, /DialogueEngine\.processConversation\(query, result, options\)/);
 });
@@ -757,4 +780,29 @@ test('Cổng async và sync dùng chung một bộ phân giải capability, allo
     assert.match(syncGateway, /prepareMocCapabilityInvocation\(capabilityId, methodName, args, options\)/);
     assert.doesNotMatch(asyncGateway, /MocCapabilityRegistry\.getCapabilityInfo/);
     assert.doesNotMatch(syncGateway, /MocCapabilityRegistry\.getCapabilityInfo/);
+});
+
+
+test('SmartInputParser forwards request-scoped Mộc services to registered special detectors', () => {
+    const info = getMocCapabilityInfo('character');
+    const originalDetector = info.specialDetector;
+    const sentinelServices = { dataHub: {} };
+    let receivedOptions = null;
+    info.specialDetector = (_text, options) => {
+        receivedOptions = options;
+        return null;
+    };
+    try {
+        SmartInputParser.parse('Nguyễn Du là ai', { mocServices: sentinelServices });
+        assert.equal(receivedOptions?.mocServices, sentinelServices);
+    } finally {
+        info.specialDetector = originalDetector;
+    }
+});
+
+test('AnalysisCapability rejects arrays instead of treating them as work records', async () => {
+    const result = await AnalysisCapability.analyze(['not', 'a', 'work']);
+    assert.equal(result.source, 'analysis');
+    assert.equal(result._raw.strength, 'Yếu');
+    assert.match(result.answer, /Chưa có đủ nội dung để phân tích/);
 });

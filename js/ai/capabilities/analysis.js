@@ -284,7 +284,7 @@ export const AnalysisCapability = {
                 title: input,
                 content: input
             };
-        } else if (input && typeof input === 'object') {
+        } else if (input && typeof input === 'object' && !Array.isArray(input)) {
             work = input;
         } else {
             return {
