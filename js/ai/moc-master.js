@@ -872,12 +872,98 @@ const workspaceAdapters = {
     setCancelNavigationSearch: null
 };
 let localModelRuntime = null;
+const backgroundSupportState = {
+    started: false,
+    online: null,
+    visibility: 'unknown',
+    lifecycle: 'stopped',
+    lastEvent: null,
+    updatedAt: null,
+    listeners: []
+};
 
+function snapshotBackgroundSupport() {
+    return {
+        started: backgroundSupportState.started,
+        online: backgroundSupportState.online,
+        visibility: backgroundSupportState.visibility,
+        lifecycle: backgroundSupportState.lifecycle,
+        lastEvent: backgroundSupportState.lastEvent,
+        updatedAt: backgroundSupportState.updatedAt
+    };
+}
 
 export const MocAI = {
     // Mộc là đầu mối duy nhất điều phối trí tuệ và vòng đời các module Ngọc Thanh.
     version: MOC_VERSION,
     role: 'Mộc — trí tuệ điều phối thống nhất của Ngọc Thanh',
+
+    /**
+     * Theo dõi trạng thái vòng đời trình duyệt một cách thụ động.
+     * Không chạy suy luận liên tục, không tạo tác vụ nền trái phép và không
+     * giả định trình duyệt giữ JavaScript hoạt động khi trang đã đóng.
+     */
+    startBackgroundSupport(options = {}) {
+        if (backgroundSupportState.started) {
+            return { ok: true, ...snapshotBackgroundSupport(), alreadyStarted: true };
+        }
+        const windowTarget = options.windowTarget
+            ?? (typeof window !== 'undefined' ? window : null);
+        const documentTarget = options.documentTarget
+            ?? (typeof document !== 'undefined' ? document : null);
+        const navigatorTarget = options.navigatorTarget
+            ?? (typeof navigator !== 'undefined' ? navigator : null);
+
+        if (typeof windowTarget?.addEventListener !== 'function'
+            && typeof documentTarget?.addEventListener !== 'function') {
+            return { ok: false, ...snapshotBackgroundSupport(), reason: 'browser-lifecycle-events-unavailable' };
+        }
+
+        const update = eventType => {
+            backgroundSupportState.online = typeof navigatorTarget?.onLine === 'boolean'
+                ? navigatorTarget.onLine
+                : backgroundSupportState.online;
+            backgroundSupportState.visibility = typeof documentTarget?.visibilityState === 'string'
+                ? documentTarget.visibilityState
+                : backgroundSupportState.visibility;
+            if (eventType === 'offline') backgroundSupportState.online = false;
+            if (eventType === 'online') backgroundSupportState.online = true;
+            if (eventType === 'pagehide') backgroundSupportState.lifecycle = 'suspended';
+            else if (eventType === 'pageshow' || eventType === 'start') backgroundSupportState.lifecycle = 'active';
+            backgroundSupportState.lastEvent = eventType;
+            backgroundSupportState.updatedAt = Date.now();
+        };
+        const bind = (target, type) => {
+            if (typeof target?.addEventListener !== 'function') return;
+            const listener = () => update(type);
+            target.addEventListener(type, listener);
+            backgroundSupportState.listeners.push({ target, type, listener });
+        };
+
+        backgroundSupportState.started = true;
+        update('start');
+        bind(windowTarget, 'online');
+        bind(windowTarget, 'offline');
+        bind(windowTarget, 'pagehide');
+        bind(windowTarget, 'pageshow');
+        bind(documentTarget, 'visibilitychange');
+        return { ok: true, ...snapshotBackgroundSupport() };
+    },
+
+    getBackgroundSupportStatus() {
+        return snapshotBackgroundSupport();
+    },
+
+    stopBackgroundSupport() {
+        for (const { target, type, listener } of backgroundSupportState.listeners.splice(0)) {
+            try { target.removeEventListener?.(type, listener); } catch (_) { /* best-effort cleanup */ }
+        }
+        backgroundSupportState.started = false;
+        backgroundSupportState.lifecycle = 'stopped';
+        backgroundSupportState.lastEvent = 'stop';
+        backgroundSupportState.updatedAt = Date.now();
+        return { ok: true, ...snapshotBackgroundSupport() };
+    },
 
     registerSystemModule(id, instance, descriptor = {}) {
         const moduleId = typeof id === 'string' ? id.trim() : '';
