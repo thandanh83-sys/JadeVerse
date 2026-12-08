@@ -41,6 +41,7 @@ import { APP_DATA, STATE, ICONS, ITEMS_PER_PAGE, ENCY_ITEMS_PER_PAGE } from './c
 import { escapeHTML, normalizeRouteId, normalizeRouteText, highlightText, formatContent, removeAccents } from './utils.js';
 import { sanitizeHTML } from './ai/html-sanitizer.js';
 import { MocAI } from './ai.js';
+import { isRecommendationWork } from './ai/work-policy.js';
 
 const encodeInlineArg = value => encodeURIComponent(String(value ?? '')).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 
@@ -875,7 +876,7 @@ export function findRelatedWorks(current, limit = 5) {
         : (Array.isArray(graph.relatedWorks) ? graph.relatedWorks : []);
     const safeLimit = Number.isFinite(limit) ? Math.max(0, Math.min(50, Math.floor(limit))) : 5;
     return related.filter(work =>
-        work && typeof work === 'object' && !Array.isArray(work)
+        isRecommendationWork(work)
         && typeof work.id === 'string' && work.id.trim()
         && ((typeof work.title === 'string' && work.title.trim())
             || (typeof work.name === 'string' && work.name.trim()))
@@ -947,9 +948,14 @@ export function appendRelatedSection(container, item, group, detail = null) {
             if (seen.has(displayKey)) continue;
             seen.add(displayKey);
 
-            if (catalogued && !['unverified', 'disputed'].includes(catalogued.authorshipStatus)) {
+            if (catalogued
+                && isRecommendationWork(catalogued)
+                && !['unverified', 'disputed'].includes(String(catalogued.authorshipStatus || '').trim().toLowerCase())) {
                 relatedWorks.push(catalogued);
             } else {
+                const verificationStatus = typeof catalogued?.verificationStatus === 'string'
+                    ? catalogued.verificationStatus.trim().toLowerCase()
+                    : '';
                 profileOnlyWorks.push({
                     title: entry.title.trim(),
                     type: typeof entry.type === 'string' ? entry.type : '',
@@ -957,7 +963,13 @@ export function appendRelatedSection(container, item, group, detail = null) {
                         ? 'unverified-attribution'
                         : catalogued?.authorshipStatus === 'disputed'
                             ? 'disputed-attribution'
-                            : 'profile-only'
+                            : verificationStatus === 'needs-source'
+                                ? 'needs-source'
+                                : verificationStatus === 'source-listed-unreviewed'
+                                    ? 'source-listed-unreviewed'
+                                    : catalogued && !isRecommendationWork(catalogued)
+                                        ? 'verification-status-unknown'
+                                        : 'profile-only'
                 });
             }
         }
@@ -1016,7 +1028,17 @@ export function appendRelatedSection(container, item, group, detail = null) {
                             <div class="work-related-title">${escapeHTML(work.title)}</div>
                             <div class="work-related-meta">
                                 <span class="work-related-author">${escapeHTML(work.type || 'Tác phẩm')}</span>
-                                <span class="work-related-reason">${work.status === 'unverified-attribution' ? 'Quy thuộc tác giả chưa được xác minh; không liên kết như tác phẩm đã xác nhận' : (work.status === 'disputed-attribution' ? 'Quy thuộc tác giả còn tranh luận; không liên kết như tác phẩm đã xác nhận' : 'Chỉ được ghi nhận trong hồ sơ tác giả; chưa có trang chi tiết')}</span>
+                                <span class="work-related-reason">${work.status === 'unverified-attribution'
+                                    ? 'Quy thuộc tác giả chưa được xác minh; không liên kết như tác phẩm đã xác nhận'
+                                    : work.status === 'disputed-attribution'
+                                        ? 'Quy thuộc tác giả còn tranh luận; không liên kết như tác phẩm đã xác nhận'
+                                        : work.status === 'needs-source'
+                                            ? 'Bản ghi đang cần nguồn kiểm chứng; không liên kết như tác phẩm đã xác nhận'
+                                            : work.status === 'source-listed-unreviewed'
+                                                ? 'Nguồn đã được liệt kê nhưng chưa rà soát; không liên kết như tác phẩm đã xác nhận'
+                                                : work.status === 'verification-status-unknown'
+                                                    ? 'Trạng thái quy thuộc hoặc nguồn thư mục chưa hợp lệ; không liên kết như tác phẩm đã xác nhận'
+                                                    : 'Chỉ được ghi nhận trong hồ sơ tác giả; chưa có trang chi tiết'}</span>
                             </div>
                         </div>`).join('')}
                 </div>

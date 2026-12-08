@@ -7,6 +7,7 @@
  */
 
 import { DataHub } from '../../network/data-hub.js';
+import { isRecommendationWork } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
@@ -361,7 +362,7 @@ export const ComparisonCapability = {
      */
     findCommonThread(results) {
         const validResults = Array.isArray(results)
-            ? results.filter(item => item && typeof item === 'object' && !Array.isArray(item))
+            ? results.filter(isRecommendationWork)
             : [];
         if (validResults.length === 0) return '';
 

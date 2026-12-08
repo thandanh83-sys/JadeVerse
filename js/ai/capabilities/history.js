@@ -9,6 +9,7 @@
 import { APP_DATA } from '../../config.js';
 import { normalizeRouteText } from '../../utils.js';
 import { DataHub } from '../../network/data-hub.js';
+import { isRecommendationWork } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
@@ -100,13 +101,18 @@ export const HistoryCapability = {
             };
         }
 
-        const worksData = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
-        const matchedWorks = worksData.filter(w => eraMatches(w?.era, normalizedQuery));
+        const worksData = typeof getDataHub(context).getAllWorks === 'function' ? getDataHub(context).getAllWorks() : [];
+        const matchedWorks = (Array.isArray(worksData) ? worksData : []).filter(work => eraMatches(work?.era, normalizedQuery));
         const works = matchedWorks.filter(work =>
-            work.authorshipStatus !== 'unverified' && work.authorshipStatus !== 'disputed'
+            isRecommendationWork(work)
+            && !['unverified', 'disputed'].includes(String(work.authorshipStatus || '').trim().toLowerCase())
         );
         const unverifiedWorks = matchedWorks.filter(work => work.authorshipStatus === 'unverified');
         const disputedWorks = matchedWorks.filter(work => work.authorshipStatus === 'disputed');
+        const bibliographicFlaggedWorks = matchedWorks.filter(work =>
+            !['unverified', 'disputed'].includes(String(work.authorshipStatus || '').trim().toLowerCase())
+            && !isRecommendationWork(work)
+        );
 
         if (matchedWorks.length === 0) {
             return {
@@ -122,15 +128,19 @@ export const HistoryCapability = {
         const cautionParts = [];
         if (unverifiedWorks.length) cautionParts.push(`Có ${unverifiedWorks.length} bản ghi chưa xác minh nhan đề/quy thuộc`);
         if (disputedWorks.length) cautionParts.push(`có ${disputedWorks.length} bản ghi có quy thuộc còn tranh luận`);
+        if (bibliographicFlaggedWorks.length) cautionParts.push(`có ${bibliographicFlaggedWorks.length} bản ghi thiếu nguồn hoặc chưa đạt kiểm chứng thư mục`);
         const caution = cautionParts.length
             ? ` ${cautionParts.join('; ')}; không dùng các bản ghi này như xác nhận tác quyền.`
             : '';
 
         if (works.length === 0) {
-            const flaggedWorks = [...unverifiedWorks, ...disputedWorks];
+            const flaggedWorks = matchedWorks.filter(work =>
+                !isRecommendationWork(work)
+                || ['unverified', 'disputed'].includes(String(work.authorshipStatus || '').trim().toLowerCase())
+            );
             return {
-                answer: `Có ${flaggedWorks.length} bản ghi khớp thời kỳ "${eraQuery}", nhưng trạng thái quy thuộc chưa đủ để xác nhận tác quyền.`,
-                detail: flaggedWorks.map(work => work.attributionNote || work.title).join(' '),
+                answer: `Có ${flaggedWorks.length} bản ghi khớp thời kỳ "${eraQuery}", nhưng trạng thái quy thuộc hoặc nguồn thư mục chưa đủ căn cứ để trình bày như tác phẩm đã xác nhận.`,
+                detail: flaggedWorks.map(work => work.verificationNote || work.attributionNote || work.title).join(' '),
                 source: 'history',
                 meta: flaggedWorks.slice(0, 10)
             };
@@ -176,9 +186,13 @@ export const HistoryCapability = {
             }
         });
 
-        (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).forEach(work => {
-            if (!work?.era || work.authorshipStatus === 'unverified' || work.authorshipStatus === 'disputed'
-                || !eraMatches(work.era, normalizedQuery) || !work.author) return;
+        const linkedWorks = typeof getDataHub(context).getAllWorks === 'function' ? getDataHub(context).getAllWorks() : [];
+        (Array.isArray(linkedWorks) ? linkedWorks : []).forEach(work => {
+            if (!isRecommendationWork(work)
+                || !work?.era
+                || ['unverified', 'disputed'].includes(String(work.authorshipStatus || '').trim().toLowerCase())
+                || !eraMatches(work.era, normalizedQuery)
+                || !work.author) return;
             const target = getDataHub(context).resolveIdFromQuery(work.author);
             if (!target || target.group !== 'ky-tai') return;
             const authorMeta = getDataHub(context).getMetadata(target.id);
@@ -241,10 +255,13 @@ export const HistoryCapability = {
 
         const { group, record } = resolved;
         const isAuthor = group === 'ky-tai';
-        if (!isAuthor && record.authorshipStatus === 'unverified') {
+        if (!isAuthor && !isRecommendationWork(record)) {
+            const isUnverifiedAttribution = record.authorshipStatus === 'unverified';
             return {
-                answer: `Bản ghi "${record.title || idOrName}" có thông tin thời kỳ "${record.era || 'chưa rõ'}", nhưng nhan đề và quy thuộc tác giả chưa được xác minh.`,
-                detail: record.attributionNote || 'Không đủ căn cứ để dùng mốc thời gian này như dữ kiện đã xác nhận.',
+                answer: isUnverifiedAttribution
+                    ? `Bản ghi "${record.title || idOrName}" có thông tin thời kỳ "${record.era || 'chưa rõ'}", nhưng nhan đề và quy thuộc tác giả chưa được xác minh.`
+                    : `Bản ghi "${record.title || idOrName}" có trường thời kỳ "${record.era || 'chưa rõ'}", nhưng nguồn thư mục chưa đạt trạng thái kiểm chứng cần thiết.`,
+                detail: record.verificationNote || record.attributionNote || 'Không đủ căn cứ để dùng các trường của bản ghi như dữ kiện đã xác nhận.',
                 source: 'history',
                 meta: [record]
             };
@@ -265,9 +282,13 @@ export const HistoryCapability = {
 
         const era = Array.from(eras).filter(Boolean).join(' / ');
         const normalizedEras = Array.from(eras).map(normalizeRouteText).filter(Boolean);
+        const catalogueWorks = typeof getDataHub(context).getAllWorks === 'function' ? getDataHub(context).getAllWorks() : [];
         const contemporaryWorks = normalizedEras.length
-            ? (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).filter(work => {
-                if (!work?.era || work.id === record.id || work.authorshipStatus === 'unverified' || work.authorshipStatus === 'disputed') return false;
+            ? (Array.isArray(catalogueWorks) ? catalogueWorks : []).filter(work => {
+                if (!isRecommendationWork(work)
+                    || !work?.era
+                    || work.id === record.id
+                    || ['unverified', 'disputed'].includes(String(work.authorshipStatus || '').trim().toLowerCase())) return false;
                 if (isAuthor && normalizeRouteText(work.author || '') === normalizeRouteText(authorName)) return false;
                 const workEra = normalizeRouteText(work.era);
                 return normalizedEras.some(value => workEra === value || workEra.includes(value) || value.includes(workEra));

@@ -8,6 +8,7 @@
 
 import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
+import { isRecommendationWork } from '../work-policy.js';
 import { normalizeRouteText } from '../../utils.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
@@ -121,7 +122,7 @@ export const CharacterCapability = {
         for (const workId of candidateIds) {
             const meta = hub.getMetadata(workId);
             const work = meta?.data;
-            if (!work || work.authorshipStatus === 'unverified' || work.recordType === 'collection') continue;
+            if (!isRecommendationWork(work) || work.recordType === 'collection') continue;
             let detail = null;
             try {
                 detail = await hub.getDetail(workId, { signal: context?.signal });
@@ -180,12 +181,13 @@ export const CharacterCapability = {
             const normalizedText = normalizeRouteText(value);
             return Boolean(normalizedText && ` ${normalizedText} `.includes(` ${normalizedQuery} `));
         };
-        const hubWorks = typeof getDataHub(context)?.getAllWorks === 'function' ? getDataHub(context).getAllWorks() : [];
-        const works = (Array.isArray(hubWorks) && hubWorks.length > 0)
+        const hub = getDataHub(context);
+        const hubWorks = typeof hub?.getAllWorks === 'function' ? hub.getAllWorks() : null;
+        const works = Array.isArray(hubWorks)
             ? hubWorks
             : (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []);
         for (const work of works) {
-            if (!work || work.authorshipStatus === 'unverified' || work.recordType === 'collection') continue;
+            if (!isRecommendationWork(work) || work.recordType === 'collection') continue;
             let matched = false;
             let context = '';
 

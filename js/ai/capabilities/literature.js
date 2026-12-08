@@ -9,6 +9,7 @@
 import { APP_DATA } from '../../config.js';
 import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
+import { isRecommendationWork } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
@@ -207,12 +208,9 @@ export const LiteratureCapability = {
             return { answer: 'Thể loại cần gợi ý phải là văn bản.', source: 'local-data', meta: [] };
         }
 
-        let works = Array.isArray(APP_DATA.WORKS_DATA)
-            ? APP_DATA.WORKS_DATA.filter(work =>
-                work && typeof work === 'object'
-                && work.authorshipStatus !== 'unverified'
-                && work.recordType !== 'collection'
-            )
+        const workRecords = getDataHub(context).getAllWorks();
+        let works = Array.isArray(workRecords)
+            ? workRecords.filter(work => isRecommendationWork(work) && work.recordType !== 'collection')
             : [];
 
         const rawFilter = typeof genre === 'string' ? genre.trim() : '';
