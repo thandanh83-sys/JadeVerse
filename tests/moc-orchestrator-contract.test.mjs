@@ -689,5 +689,5 @@ test('Dialogue output uses the request-scoped Mộc memory adapter instead of op
     assert.deepEqual(calls[0].options, { excludeLatest: true });
 
     const output = read('../js/ai/output-ai.js');
-    assert.match(output, /DialogueEngine\.processConversation\(query \|\| '', result, options\)/);
+    assert.match(output, /DialogueEngine\.processConversation\(query, result, options\)/);
 });
