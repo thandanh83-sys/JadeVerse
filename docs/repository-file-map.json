@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 372,
     "directoryCount": 27,
-    "referenceEdgeCount": 722,
+    "referenceEdgeCount": 723,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 421775,
-      "sha256": "dfbf1aceb51e8b5c20f5eb0e45eb4d57b27b4dc9422d7770a236be77750a3c92"
+      "bytes": 423546,
+      "sha256": "f0076b27098ead55d0f5527bd440c29a494df0c97142885f0c5ed08d1f07916b"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4107,8 +4107,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14690,
-      "sha256": "3185526eda38fa6f7318498cd9e946483630eb2902b588e147b5ea479ef512b9"
+      "bytes": 14715,
+      "sha256": "a1c3f1bb027d41997ad47fbbd9d833f11da7873cf25880bd63a4886e9affd668"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4317,8 +4317,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6751,
-      "sha256": "931d6db00a0404dc609c1e8d8a0b76e878e6ddb241e24a00369961a002c79666"
+      "bytes": 7109,
+      "sha256": "496028b265b20e9f34b5c8986dcb33b53a8f4042487f452d1e74304af08f5cf9"
     },
     {
       "id": "file:./js/ai/html-sanitizer.js",
@@ -4359,8 +4359,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8352,
-      "sha256": "c917285941c43cc8c696f42d3409cca2b03ac3044bf051400c4297323bc5acd0"
+      "bytes": 8414,
+      "sha256": "183d071eb3de04078337d2b9529770dac2ee8cf406abb9e4d1bf24badfb0b319"
     },
     {
       "id": "file:./js/ai/input-understanding.js",
@@ -4569,8 +4569,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12796,
-      "sha256": "05719d3ea0ae0117368873653ae15adab7115768823d52f512a425d5f6804314"
+      "bytes": 12805,
+      "sha256": "d70333a44eb150050f39997827f466d1f6ceb0123a8473f0a32c6ed1eb36ece1"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 35080,
-      "sha256": "3ad709b8dc92f69fe515b4cb4ba9e4a1964bf585155081176e565b9acea9e6b9"
+      "bytes": 37198,
+      "sha256": "e63760f42805298afec6ddd6c3f27ecdaec489af7a0192f0d6187500544139c1"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -9675,6 +9675,12 @@
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-orchestrator-contract.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
     },
     {
       "from": "file:./tests/moc-orchestrator-contract.test.mjs",
