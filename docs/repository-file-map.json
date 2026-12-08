@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 371,
     "directoryCount": 27,
-    "referenceEdgeCount": 718,
+    "referenceEdgeCount": 719,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 29520,
-      "sha256": "ffceec8f011b76e0317204409d79b353270277f1bac1e12d01a8ac29f543a3dc"
+      "bytes": 30606,
+      "sha256": "7e4508e46b9e4b7b760a4d3ea09317050e5768e43ed450e9ad70e45159d00027"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -9643,6 +9643,12 @@
       "to": "file:./js/ai/capabilities/khuc-tan-thuong.js",
       "relation": "module-import",
       "specifier": "../js/ai/capabilities/khuc-tan-thuong.js"
+    },
+    {
+      "from": "file:./tests/moc-orchestrator-contract.test.mjs",
+      "to": "file:./js/ai/dialogue-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/dialogue-engine.js"
     },
     {
       "from": "file:./tests/moc-orchestrator-contract.test.mjs",
