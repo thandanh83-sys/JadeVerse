@@ -4866,3 +4866,36 @@ Mốc tích hợp trên `main` tại `b6bfb78e540780ce98c4aff1f110bf5912d59a48`.
 - Added a regression contract preventing the two gateway methods from reintroducing separate resolution logic.
 - Commits: `c5f7167872e7dc2afef881652235798a7b3b2ed4` (shared preparation), `331c35addc562321b605e998f5621ffad48babb0` (regression test).
 - Runtime and strict map validation are pending.
+
+
+### Batch 5 final validation
+
+- Runtime workflow on shared-gateway regression commit `331c35addc562321b605e998f5621ffad48babb0`: **success** (run 48042843382).
+- Strict data integrity, generated data-system map and repository-wide file/path map validation on map-refresh commit `1bfa5e04ff291701f4ba13f77444940f1498cb13`: **success** (run 48043145167).
+- GitHub Pages deployment on the same map-refresh commit: **success** (run 48043145009).
+
+## Consolidated architecture status after batches 1–5
+
+Established:
+- One production orchestrator: `MocAI`; `MasterAI` and `AIDispatcher` remain aliases to the same object for API compatibility.
+- One specialist capability registry and one Mộc-owned system-module registry; no second dispatcher was introduced.
+- Async and sync invocation APIs now share the same capability resolution, allowlist enforcement, request-context construction, adapter injection and target inference.
+- Registered system modules own their exact method allowlists; built-in adapters are fallback-only before module registration.
+- Main registrations use canonical method contracts from Mộc for DataHub, Search, Memory, Input, RAG, Output and UI Router.
+- Request-scoped Mộc service adapters now reach input cognition, entity extraction, dialogue memory, encyclopedia search/detail/graph rendering, diagnostics and RAG retrieval.
+- Same-key work within a request uses the shared request ledger; cancellation and public sync/async APIs remain in place.
+- Runtime regression suite, strict data validation, generated data-system map, repository-wide file/path map and the latest Pages deployment all passed on the commits recorded above.
+
+Compatibility boundaries intentionally retained:
+- `RagEngine` can still use direct DataHub when instantiated without Mộc's `invokeCapability` adapter; production Mộc supplies that adapter. This preserves isolated consumers/tests without creating a production bypass.
+- `InputAI` remains a diagnostic/legacy API but now obtains request-scoped services from Mộc; it is not the production router.
+- Small diagnostic/utility paths such as `debugCore` and the legacy search-index helper still reference their underlying service directly; they are not used as production dispatch paths and should only be removed after external-consumer checks.
+
+Remaining acceptance work (not claimed complete):
+- Finish a repository-wide import/call graph review for every registered module and every remaining compatibility/diagnostic service call.
+- Verify that all module descriptors have correct dependencies, initialization phases, health checks and meaningful method allowlists; lifecycle-only utilities/assets/data must not be fabricated as agents.
+- Add or run end-to-end browser smoke coverage for search, Q&A, cancellation, follow-up memory, detail loading and offline behavior against the integrated main branch.
+- Evaluate deduplication across semantically equivalent calls with different capability/method names; current request ledger deduplicates matching invocation keys, not all semantically equivalent operations.
+- Remove or formally freeze legacy APIs only after call-graph evidence confirms no remaining external consumer.
+
+This checkpoint records completed integration batches, not full-system acceptance. No data records or public IDs were intentionally changed.
