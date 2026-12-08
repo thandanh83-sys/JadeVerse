@@ -5491,3 +5491,20 @@ Do not describe the project as fully repaired or accepted until each phase's com
 ### Kiểm thử
 - Regression test added; workflow execution is required before this batch can be marked passed.
 - Full source-file audit and three-phase acceptance remain incomplete.
+
+## Đợt 1 — Batch: không khẳng định quan hệ đơn tác giả với tác phẩm vô danh/đồng tác giả
+
+### Phát hiện
+- `DataHub.isAuthorLinkEligibleWork()` chỉ loại trạng thái `disputed` và `unverified`.
+- Trạng thái `anonymous` và `co-authored` vẫn được phép đưa vào khám phá theo chính sách, nhưng không đủ để tạo cạnh `written_by` hoặc `wrote` như một quan hệ đơn tác giả.
+- Nếu một bản ghi thuộc hai trạng thái này có trường `author` trùng tên tác giả, DataHub có thể tạo cạnh quy thuộc đơn tác giả không phù hợp với trạng thái đã khai báo.
+
+### Sửa chữa
+- Chỉ cho phép quan hệ tác giả–tác phẩm đơn tác giả khi trạng thái là `verified` hoặc trường trạng thái hoàn toàn vắng mặt ở hồ sơ legacy.
+- Giữ các tác phẩm `anonymous` và `co-authored` trong các luồng khám phá/gợi ý được chính sách thư mục cho phép; chỉ chặn quan hệ quy thuộc đơn tác giả.
+- Bổ sung hồi quy cho cạnh từ hồ sơ tác phẩm và danh sách tác phẩm của hồ sơ tác giả.
+- Không sửa dữ liệu nguồn, không đổi API, ID hoặc schema.
+
+### Kiểm thử
+- Thêm fixture `anonymous` và `co-authored` vào `tests/data-hub-rag-search.test.mjs`.
+- Chờ Runtime, Data Validation, Browser E2E, manifest và Pages trên commit này; chưa đánh dấu batch đạt trước khi workflow kết thúc.

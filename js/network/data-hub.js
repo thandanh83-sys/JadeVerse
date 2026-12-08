@@ -346,7 +346,11 @@ function isAuthorLinkEligibleWork(work) {
     const authorshipStatus = typeof work.authorshipStatus === 'string'
         ? work.authorshipStatus.trim().toLowerCase()
         : '';
-    return !['unverified', 'disputed'].includes(authorshipStatus);
+    // An author-work edge is a positive attribution claim. Keep discovery
+    // broader, but only create a single-author edge for verified relations or
+    // legacy records with no explicit authorship status. Anonymous and
+    // co-authored records need a separate explicit multi/anonymous relation.
+    return !authorshipStatus || authorshipStatus === 'verified';
 }
 
 // =====================================================================
