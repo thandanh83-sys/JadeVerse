@@ -4712,3 +4712,20 @@ Next integration work:
 - Regenerated `docs/repository-file-map.json` for the four changed tracked files (`js/ai/moc-master.js`, `js/main.js`, `tests/moc-orchestrator-contract.test.mjs`, this checkpoint). The map refresh commit is `0e9d355f16e897fc1da4132f6828cc10ce3e56f1`.
 - A new workflow run for the map-refresh commit was not returned by the Actions status endpoint at the time of this checkpoint update. Therefore the strict map check after regeneration is **not yet confirmed by CI**. The batch is not marked fully validated.
 - Pages deployment for the code/test commit was cancelled; no deployment success is claimed.
+
+
+## 2026-12-08 — Hợp nhất nhận thức đầu vào và truy cập Memory/DataHub (batch 4)
+
+Mốc tích hợp trên `main` tại `3d4f6642c837a2f0b7b59183b76bc6b880a4722e`.
+
+### Thay đổi
+- Đăng ký adapter `system:moc-input` với allowlist chuẩn `parse` và `analyze`.
+- Chuyển API `parseIntent()`, `analyzeInput()`, bước hiểu input trong dispatch và bước parse của UI `processQuery()` qua `invokeCapabilitySync()`.
+- InputUnderstanding nhận Memory qua `options.mocServices.memory` cho việc đọc trạng thái hội thoại và phân giải follow-up.
+- EntityExtractor nhận DataHub qua `context.mocServices.dataHub`; InputUnderstanding truyền Request Context xuống các bước trích xuất/tham chiếu.
+- Chuyển `clearConversationMemory()` qua cổng `system:moc-memory`.
+- Giữ fallback import trực tiếp cho consumer cũ chạy module độc lập không có Request Context.
+
+### Kiểm thử
+- Bổ sung kiểm thử allowlist Input và xác nhận Memory/DataHub được gọi qua adapter theo request.
+- Chờ workflow Runtime và Browser E2E của commit tích hợp trước khi xác nhận batch ổn định.

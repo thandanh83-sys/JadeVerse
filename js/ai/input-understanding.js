@@ -159,7 +159,7 @@ export const Normalizer = {
 // 9A. ENTITY EXTRACTOR STAGE
 // =====================================================================
 export const EntityExtractorStage = {
-    extract(normText, original = '') {
+    extract(normText, original = '', options = {}) {
         if (!normText) {
             return { authors: [], works: [], characters: [], genres: [], eras: [], all: [], competingEntities: [] };
         }
@@ -173,7 +173,7 @@ export const EntityExtractorStage = {
 
         // 1. DataHub EntityExtractor
         try {
-            const dhEntities = EntityExtractor.extract(normText);
+            const dhEntities = EntityExtractor.extract(normText, options);
             for (const ent of dhEntities) {
                 if (!ent || !ent.id || seenIds.has(ent.id)) continue;
                 seenIds.add(ent.id);
@@ -249,9 +249,13 @@ export const EntityExtractorStage = {
 // =====================================================================
 // 10. CONTEXT RECONSTRUCTION & DIALOGUE STATE TRACKER
 // =====================================================================
+function getMocMemory(options = {}) {
+    return options?.mocServices?.memory || MemoryEngine;
+}
+
 export const DialogueStateTracker = {
     getState(options = {}) {
-        const memory = options.memoryData || MemoryEngine.getData();
+        const memory = options.memoryData || getMocMemory(options).getData();
         const history = Array.isArray(memory?.history) ? memory.history : [];
         const lastTurn = history.length > 0 ? history[history.length - 1] : null;
         const entities = Array.isArray(lastTurn?.entities) ? lastTurn.entities : [];
@@ -289,7 +293,7 @@ export const DialogueStateTracker = {
 };
 
 export const ContextReconstruction = {
-    reconstruct(normText, entities, dialogueState) {
+    reconstruct(normText, entities, dialogueState, options = {}) {
         const tokens = normText ? normText.split(/\s+/).filter(Boolean) : [];
         const isSplitDetailContinuation = tokens.length <= 6 && hasAnyPhrase(normText, [
             'tung kho nha', 'tung kho nhe', 'tung kho', 'tung doan', 'tung phan',
@@ -313,7 +317,7 @@ export const ContextReconstruction = {
             : (hasAnyPhrase(lastNorm, ['tom tat']) ? 'tom tat' : (hasAnyPhrase(lastNorm, ['so sanh']) ? 'so sanh' : null));
 
         const activeId = dialogueState.activeWorkIds[0] || dialogueState.lastEntities[0] || null;
-        const activeMeta = activeId ? (EntityExtractor.resolveEntity(activeId) || FALLBACK_LEXICON.works.find(w => w.id === activeId) || FALLBACK_LEXICON.authors.find(a => a.id === activeId)) : null;
+        const activeMeta = activeId ? (EntityExtractor.resolveEntity(activeId, options) || FALLBACK_LEXICON.works.find(w => w.id === activeId) || FALLBACK_LEXICON.authors.find(a => a.id === activeId)) : null;
 
         if (isSplitDetailContinuation && !entities.all.length) {
             const parts = [];
@@ -412,7 +416,7 @@ export const CorrectionDetector = {
 // 9B. REFERENCE RESOLVER (HỢP NHẤT VỚI ENTITY EXTRACTOR -> EntityAndReferenceResolver)
 // =====================================================================
 export const ReferenceResolver = {
-    resolve(normText, entities, dialogueState, contextRecon = null) {
+    resolve(normText, entities, dialogueState, contextRecon = null, options = {}) {
         const tokens = normText ? normText.split(/\s+/).filter(Boolean) : [];
         const hasPronoun = /(?:^|\s)(?:ong ay|ba ay|co ay|anh ay|chi ay|ong|ba|cu|thi nhan|no|ho|hai nhan vat|hai tac pham|tac pham nay|tac pham do|tac pham ay|tac pham kia|bai tho nay|bai tho do|bai nay|nhan vat nay|nhan vat do|doan van nay|doan tho nay|cau nay|nhan dinh nay|quan diem tren|the tho ay)(?=\s|$)/.test(normText);
 
@@ -440,7 +444,7 @@ export const ReferenceResolver = {
         ]);
 
         if (contextRecon?.wasReconstructed && contextRecon.targetEntityId) {
-            const reconMeta = EntityExtractor.resolveEntity(contextRecon.targetEntityId)
+            const reconMeta = EntityExtractor.resolveEntity(contextRecon.targetEntityId, options)
                 || { id: contextRecon.targetEntityId, name: contextRecon.targetEntityId };
             return {
                 needsContext: true,
@@ -513,7 +517,7 @@ export const ReferenceResolver = {
             };
         }
 
-        const memCtx = MemoryEngine.resolveContext(normText);
+        const memCtx = getMocMemory(options).resolveContext(normText);
         const authorRefCue = /(?:^|\s)(?:ong ay|ba ay|co ay|ong|ba|cu|thi nhan|tac gia|nha tho|nha van|sinh nam|mat nam|que o dau)(?=\s|$)/.test(normText)
             && !hasAnyPhrase(normText, ['tac gia la ai', 'tac gia cua tac pham nay', 'tac pham nay', 'nhan vat', 'y nghia nhan de']);
         const workRefCue = /(?:^|\s)(?:tac pham nay|tac pham do|tac pham ay|bai tho nay|bai nay|the tho cua no|the tho ay|bao nhieu cau|boi canh sang tac|y nghia nhan de|nhan vat chinh|ket thuc cau chuyen|tac gia la ai|tac gia cua tac pham nay|doan cuoi|kho cuoi|tung kho|noi dung chinh)(?=\s|$)/.test(normText);
@@ -529,7 +533,7 @@ export const ReferenceResolver = {
             }
         }
 
-        const resolvedMeta = chosenId ? (EntityExtractor.resolveEntity(chosenId) || { id: chosenId, name: chosenId }) : null;
+        const resolvedMeta = chosenId ? (EntityExtractor.resolveEntity(chosenId, options) || { id: chosenId, name: chosenId }) : null;
 
         return {
             needsContext: true,
@@ -545,9 +549,9 @@ export const ReferenceResolver = {
 };
 
 export const EntityAndReferenceResolver = {
-    resolve(effectiveText, original, dialogueState, contextRecon) {
-        const entities = EntityExtractorStage.extract(effectiveText, original);
-        const reference = ReferenceResolver.resolve(effectiveText, entities, dialogueState, contextRecon);
+    resolve(effectiveText, original, dialogueState, contextRecon, options = {}) {
+        const entities = EntityExtractorStage.extract(effectiveText, original, options);
+        const reference = ReferenceResolver.resolve(effectiveText, entities, dialogueState, contextRecon, options);
         return { entities, reference };
     }
 };
@@ -1237,8 +1241,8 @@ export const InputUnderstanding = {
         const effectiveText = correction.effectiveText || adaptation.adaptedText;
 
         // Bước 2: Trích xuất thực thể & kiểm tra tái tạo ngữ cảnh chia nhiều tin nhắn
-        const preEntities = EntityExtractorStage.extract(effectiveText, adaptation.raw);
-        const contextReconstruction = ContextReconstruction.reconstruct(effectiveText, preEntities, baseState);
+        const preEntities = EntityExtractorStage.extract(effectiveText, adaptation.raw, options);
+        const contextReconstruction = ContextReconstruction.reconstruct(effectiveText, preEntities, baseState, options);
         const analysisText = contextReconstruction.wasReconstructed
             ? contextReconstruction.reconstructedQuery
             : effectiveText;
@@ -1247,7 +1251,8 @@ export const InputUnderstanding = {
             analysisText,
             adaptation.raw,
             baseState,
-            contextReconstruction
+            contextReconstruction,
+            options
         );
 
         const topicShift = DialogueStateTracker.detectTopicShift(analysisText, entities, baseState);

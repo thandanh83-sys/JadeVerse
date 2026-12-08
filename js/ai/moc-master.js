@@ -680,8 +680,14 @@ async function internalHandle(rawQuery, options = {}) {
         && options.parsedInput.raw === safeQuery
         ? options.parsedInput
         : null;
-    const parsed = reusedParsed || SmartInputParser.parse(safeQuery);
-    const understanding = options?.understanding || parsed.understanding || InputUnderstanding.analyze(safeQuery);
+    const inputOptions = { requestContext };
+    const parsed = reusedParsed || MocAI.invokeCapabilitySync('system:moc-input', 'parse', [safeQuery, inputOptions], {
+        requestContext, target: safeQuery
+    });
+    const understanding = options?.understanding || parsed.understanding
+        || MocAI.invokeCapabilitySync('system:moc-input', 'analyze', [safeQuery, inputOptions], {
+            requestContext, target: safeQuery
+        });
     requestContext.parsedInput = parsed;
     requestContext.understanding = understanding;
     requestContext.stage = 'understood';
@@ -1027,8 +1033,21 @@ function isSuccessfulModuleOutcome(value) {
     return true;
 }
 
+const mocInputService = Object.freeze({
+    parse(input, options = {}) {
+        return SmartInputParser.parse(input, options);
+    },
+    analyze(input, options = {}) {
+        return InputUnderstanding.analyze(input, options);
+    }
+});
+
 function resolveBuiltinSystemCapability(moduleId) {
     const definitions = {
+        'moc-input': {
+            instance: mocInputService,
+            methods: ['parse', 'analyze']
+        },
         'data-hub': {
             instance: DataHub,
             methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'search', 'clearCache']
@@ -1742,16 +1761,26 @@ export const MocAI = {
         return sharedRagEngine;
     },
 
+    getInputService() {
+        return mocInputService;
+    },
+
     parseIntent(input, options = {}) {
-        return SmartInputParser.parse(input, options);
+        return this.invokeCapabilitySync('system:moc-input', 'parse', [input, options], {
+            target: String(input ?? '')
+        });
     },
 
     analyzeInput(input, options = {}) {
-        return InputUnderstanding.analyze(input, options);
+        return this.invokeCapabilitySync('system:moc-input', 'analyze', [input, options], {
+            target: String(input ?? '')
+        });
     },
 
     clearConversationMemory() {
-        return MemoryEngine.clear();
+        return this.invokeCapabilitySync('system:moc-memory', 'clear', [], {
+            target: 'conversation-memory'
+        });
     },
 
     /**
@@ -2021,13 +2050,17 @@ export const MocAI = {
             requestControllers.set(container, controller);
         }
 
-        const parsed = SmartInputParser.parse(text);
-        const understanding = parsed.understanding || InputUnderstanding.analyze(text);
+        const requestContext = this.createRequestContext(text);
+        const inputOptions = { requestContext };
+        const parsed = this.invokeCapabilitySync('system:moc-input', 'parse', [text, inputOptions], {
+            requestContext, target: text
+        });
+        const understanding = parsed.understanding || this.invokeCapabilitySync(
+            'system:moc-input', 'analyze', [text, inputOptions], { requestContext, target: text }
+        );
         const needsRagProgress = RagEngine.isQuestion(text, parsed)
             || understanding.intent === 'SOURCE_VERIFICATION';
         let progress = null;
-
-        const requestContext = this.createRequestContext(text);
         if (container && typeof document !== 'undefined' && needsRagProgress) {
             const root = document.createElement('div');
             root.className = 'ask-result ask-rag-live';

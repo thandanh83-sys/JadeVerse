@@ -12,6 +12,10 @@
 
 import { DataHub } from '../../network/data-hub.js';
 
+function getMocDataHub(context = {}) {
+    return context?.mocServices?.dataHub || DataHub;
+}
+
 export const EntityExtractor = {
     /**
      * Resolve a stored entity ID to the current indexed metadata.
@@ -19,9 +23,9 @@ export const EntityExtractor = {
      * @param {string} id
      * @returns {{ id: string, group: string, name: string } | null}
      */
-    resolveEntity(id) {
+    resolveEntity(id, context = {}) {
         if (typeof id !== 'string' || !id.trim()) return null;
-        const meta = DataHub.getMetadata(id.trim());
+        const meta = getMocDataHub(context).getMetadata(id.trim());
         if (!meta || !meta.data || typeof meta.data !== 'object' || Array.isArray(meta.data)) return null;
 
         // Prefer a valid title, but fall back to name when title is absent
@@ -44,7 +48,7 @@ export const EntityExtractor = {
      * @param {string} text - Câu đã được chuẩn hóa.
      * @returns {Array<{ id: string, group: string, name: string }>}
      */
-    extract(text) {
+    extract(text, context = {}) {
         if (typeof text !== 'string' || !text.trim()) return [];
 
         const entities = [];
@@ -59,12 +63,12 @@ export const EntityExtractor = {
                 // Bỏ qua các từ quá ngắn (trừ khi là tên viết tắt đặc biệt).
                 if (phrase.length < 3) continue;
 
-                const target = DataHub.resolveIdFromQuery(phrase);
+                const target = getMocDataHub(context).resolveIdFromQuery(phrase);
                 if (!target || typeof target.id !== 'string' || !target.id.trim()) continue;
 
                 // Resolve through one canonical path so extracted entities
                 // use the same display name as memory-based entity resolution.
-                const entity = this.resolveEntity(target.id);
+                const entity = this.resolveEntity(target.id, context);
                 if (!entity || entity.group !== target.group) continue;
 
                 if (!entities.some(existing => existing.id === entity.id)) {

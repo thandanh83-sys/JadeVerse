@@ -107,3 +107,8 @@ Mỗi lần Mộc gọi một capability có context, gateway gắn `context.moc
 ### Capability data access migration
 
 Knowledge, History, Comparison, Character and Literature now prefer the request-scoped `context.mocServices.dataHub` adapter. Literature also routes search-index queries through the request-scoped Search adapter. `resolveAndFetch()` accepts an optional injected DataHub while preserving its original one-argument compatibility contract. Legacy direct imports remain fallback paths for isolated consumers that do not run under Mộc.
+
+
+### Hợp nhất nhận thức đầu vào
+
+`moc-input` được đăng ký như dịch vụ hệ thống có allowlist `parse` / `analyze`. API facade, dispatch và UI query đều gọi dịch vụ qua cổng Mộc. InputUnderstanding và EntityExtractor nhận adapter Memory/DataHub trong Request Context; fallback cũ chỉ được dùng khi module chạy độc lập ngoài luồng Mộc.

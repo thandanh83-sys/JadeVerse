@@ -117,6 +117,29 @@ test('Năng lực nhận adapter dịch vụ theo request và mọi truy xuất 
     }
 });
 
+test('Mộc sở hữu cổng Input và chuyển Memory/DataHub qua Request Context', () => {
+    const main = read('../js/main.js');
+    const master = read('../js/ai/moc-master.js');
+    const input = read('../js/ai/input-understanding.js');
+    const entity = read('../js/ai/nlp/entity-extractor.js');
+
+    assert.match(main, /registerSystemModule\('moc-input', MocAI\.getInputService\(\)/);
+    assert.match(main, /getSystemCapabilityMethods\('moc-input'\)/);
+    assert.match(master, /invokeCapabilitySync\('system:moc-input', 'parse'/);
+    assert.match(master, /invokeCapabilitySync\('system:moc-memory', 'clear'/);
+    assert.match(input, /options\?\.mocServices\?\.memory/);
+    assert.match(entity, /context\?\.mocServices\?\.dataHub/);
+    assert.deepEqual(MocAI.getSystemCapabilityMethods('moc-input'), ['parse', 'analyze']);
+
+    const requestContext = MocAI.createRequestContext('Ai viết Truyện Kiều?');
+    const parsed = MocAI.invokeCapabilitySync('system:moc-input', 'parse', [
+        'Ai viết Truyện Kiều?', { requestContext }
+    ], { requestContext, target: 'Ai viết Truyện Kiều?' });
+    assert.equal(typeof parsed.intent, 'string');
+    assert.ok(requestContext.capabilityLedger.has('system:moc-input:parse:Ai viết Truyện Kiều?'));
+    assert.ok(requestContext.capabilityLedger.has('system:moc-memory:getData:global'));
+});
+
 test('Mộc cung cấp một cổng gọi capability đã đăng ký và chia sẻ Promise trong cùng request', async () => {
     const capability = (await import('../js/ai/capabilities/analysis.js')).AnalysisCapability;
     const original = capability.analyze;
