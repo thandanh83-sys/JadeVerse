@@ -610,3 +610,20 @@ test('System module đăng ký là nguồn allowlist có thẩm quyền, kể c�
     assert.match(main, /methods: MocAI\.getSystemCapabilityMethods\('data-hub'\)/);
     assert.match(main, /methods: MocAI\.getSystemCapabilityMethods\('search'\)/);
 });
+
+
+test('Mộc truyền Request Context và service adapters vào toàn bộ bước hiểu đầu vào', () => {
+    const master = read('../js/ai/moc-master.js');
+    const input = read('../js/ai/input-understanding.js');
+    const entities = read('../js/ai/nlp/entity-extractor.js');
+    const main = read('../js/main.js');
+
+    const inputContexts = master.match(
+        /const mocServices = createMocServiceContext\(requestContext\);\s+const inputOptions = \{\s+requestContext,\s+mocServices,\s+memoryData: mocServices\.memory\.getData\(\)\s+\};/g
+    ) || [];
+    assert.equal(inputContexts.length, 2, 'dispatch and UI entry must share Mộc service adapters');
+    assert.match(input, /options\?\.mocServices\?\.memory \|\| MemoryEngine/);
+    assert.match(entities, /context\?\.mocServices\?\.dataHub \|\| DataHub/);
+    assert.match(master, /getSystemCapabilityMethods\('moc-input'\)/);
+    assert.match(main, /registerSystemModule\('moc-input',[\s\S]*?methods: MocAI\.getSystemCapabilityMethods\('moc-input'\)/);
+});
