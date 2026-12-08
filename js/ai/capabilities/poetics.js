@@ -253,7 +253,8 @@ PoeticsCapability.capabilityInfo = {
     capabilities: {
         'explain-symbol': 'explainSymbol',
         'explain-allusion': 'explainSymbol',
-        'define-term': 'explainSymbol'
+        'define-term': 'explainSymbol',
+        'extract-symbols': 'extractSymbols'
     },
 
     canRead: ['work', 'symbol', 'term', 'genre', 'allusion'],
