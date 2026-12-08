@@ -220,7 +220,7 @@ test('Legacy Hybrid adapter forwards requests and options to the one Mộc orche
         assert.equal(receivedOptions.onProgress, onProgress);
         assert.equal(result.source, 'moc-test');
         assert.equal(result.answer, 'Single Mộc dispatch.');
-        assert.equal(clearHybridCache(), true);
+        assert.equal(await clearHybridCache(), true);
     } finally {
         MocAI.dispatch = original;
     }
