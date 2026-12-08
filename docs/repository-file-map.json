@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 371,
     "directoryCount": 27,
-    "referenceEdgeCount": 719,
+    "referenceEdgeCount": 718,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4751,8 +4751,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 54348,
-      "sha256": "faf7c70abe630a09a7f9abafed21a4778ff88e09cf73fd588aa37fe3d4870910"
+      "bytes": 54435,
+      "sha256": "1ad6b89cadf816441ae9f582d5c6c4779ed96d1887b68b3f800f9144f6913ca9"
     },
     {
       "id": "file:./js/router.js",
@@ -9124,6 +9124,12 @@
     },
     {
       "from": "file:./js/render.js",
+      "to": "file:./js/ai.js",
+      "relation": "module-import",
+      "specifier": "./ai.js"
+    },
+    {
+      "from": "file:./js/render.js",
       "to": "file:./js/ai/html-sanitizer.js",
       "relation": "module-import",
       "specifier": "./ai/html-sanitizer.js"
@@ -9133,18 +9139,6 @@
       "to": "file:./js/config.js",
       "relation": "module-import",
       "specifier": "./config.js"
-    },
-    {
-      "from": "file:./js/render.js",
-      "to": "file:./js/network/data-hub.js",
-      "relation": "module-import",
-      "specifier": "./network/data-hub.js"
-    },
-    {
-      "from": "file:./js/render.js",
-      "to": "file:./js/search.js",
-      "relation": "module-import",
-      "specifier": "./search.js"
     },
     {
       "from": "file:./js/render.js",
