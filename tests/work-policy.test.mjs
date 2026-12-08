@@ -52,6 +52,10 @@ test('bibliographic verification is independent from authorship and gates establ
     { id: 'authorship-verified-bibliography-pending', authorshipStatus: 'verified', verificationStatus: 'needs-source' },
     { id: 'authorship-disputed-bibliography-pending', authorshipStatus: 'disputed', verificationStatus: 'source-listed-unreviewed' },
     { id: 'unknown-bibliography-status', authorshipStatus: 'verified', verificationStatus: 'pending-review' },
+    { id: 'blank-bibliography-status', authorshipStatus: 'verified', verificationStatus: ' ' },
+    { id: 'null-bibliography-status', authorshipStatus: 'verified', verificationStatus: null },
+    { id: 'blank-authorship-status', authorshipStatus: ' ' },
+    { id: 'null-authorship-status', authorshipStatus: null },
     { id: 'verified-bibliography', authorshipStatus: 'verified', verificationStatus: 'verified' },
     { id: 'legacy-no-bibliographic-status', authorshipStatus: 'verified' },
     { id: 'legacy-no-status' }
