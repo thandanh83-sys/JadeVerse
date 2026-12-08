@@ -4315,3 +4315,36 @@ Starting branch head observed: `367806580990dd301e89d0b26d44e41ad6254696`.
 - This is a targeted architecture/file-dependency audit, not a complete semantic review of all 384 files.
 - No Agent directory, capability implementation, provider, manifest, or runtime feature has been removed in this batch except the proven no-logic `js/ai/master.js` facade.
 - Next work: migrate `js/ai.js` and `js/network/index.js` from Agent registry concepts to Mộc capability concepts; review provider enrichment feature-by-feature; then rename shared semantics and remove only proven redundant compatibility files. Run runtime, browser, manifest and deploy workflows after each cohesive batch.
+
+
+## Tích hợp Mộc vào 10 module giao diện và vận hành — 2026-12-08
+
+### Phạm vi theo ảnh người dùng cung cấp
+- `js/ai.js`: public facade của Mộc; giữ nguyên các export tương thích.
+- `js/ask-dao.js`: cổng câu hỏi/tìm kiếm giao diện gọi `MocAI.processQuery()`.
+- `js/audit.js`: chẩn đoán DataHub và trạng thái trí tuệ.
+- `js/config.js`: nguồn trạng thái/cấu hình nền.
+- `js/main.js`: bootstrap và đăng ký module với Mộc.
+- `js/offline.js`: adapter lưu trữ/cache offline.
+- `js/render.js`: tầng trình bày.
+- `js/router.js`: adapter điều hướng.
+- `js/search.js`: chỉ mục và xếp hạng tìm kiếm duy nhất.
+- `js/utils.js`: tiện ích dùng chung.
+
+### Thay đổi trong batch
+- `js/main.js`: đăng ký tường minh public AI facade (`js/ai.js`) và shared utilities (`js/utils.js`) vào system registry của Mộc. Hai module này không tạo bộ điều phối, registry năng lực hay thuật toán tìm kiếm mới.
+- `js/audit.js`: chuyển kiểm định năng lực sang cổng `MocAI.validate()`; loại bỏ lần gọi kiểm định capability registry lặp và không còn truy cập registry chuyên môn trực tiếp.
+- `tests/moc-orchestrator-contract.test.mjs`: bổ sung hợp đồng xác nhận các module trong ảnh được bootstrap đăng ký dưới quyền sở hữu Mộc và audit đi qua Mộc.
+- Giữ nguyên public API, ID, schema dữ liệu, thuật toán search, giao diện, cache/offline và router adapter.
+
+### Commits
+- `70a65f5205f03c950ce390ad3a38b3a0c7e5d05d` — đăng ký AI facade và shared utilities.
+- `acbc0481629597dc65b6733e22f3e86a76d52e7f` — đưa audit qua Mộc, bỏ kiểm định registry trùng.
+- `bfb58f642531b65ac6cb0fea77196cbaae81c08f` — thêm hợp đồng kiểm thử.
+- `b4d53a7695fc5d8044762e4a70b708b6aced14ce` — sửa assertion kiểm thử theo dạng literal ổn định.
+
+### Trạng thái kiểm định
+- Đã xác nhận các file được đọc trên nhánh `main` và các cập nhật đã được GitHub ghi nhận.
+- Workflow run chưa được trả về tại thời điểm ghi checkpoint; chưa tuyên bố test/CI thành công.
+- Repository map và các manifest sinh tự động cần được tái tạo/đối chiếu sau các commit này. Không coi batch hoàn tất cho đến khi Native Runtime, Validate Data, Browser E2E và Deploy (nếu được kích hoạt) có kết quả tương ứng.
+- Tham khảo kiến trúc: `https://github.com/thandanh83-sys/thunghiem`. Chưa sao chép module từ nguồn thử nghiệm khi chưa xác minh từng khác biệt và lợi ích production.
