@@ -1,25 +1,128 @@
 /**
- * Shared policy for surfacing works in discovery and recommendation flows.
+ * @fileoverview Shared policy for surfacing works in discovery and recommendation flows.
+ *
  * Unverified bibliographic records must not be recommended as established works.
- * Disputed attributions may remain discoverable, but must be labelled explicitly.
+ * Disputed attributions remain discoverable when their uncertainty is labelled.
+ * Authorship status is not a substitute for bibliographic verification status.
+ *
+ * Triết lý: Tôn trọng sự thật, không phán xét sự đa nghĩa của lịch sử.
+ */
+
+/**
+ * @readonly
+ * @enum {string}
+ */
+export const AUTHORSHIP_STATUS = Object.freeze({
+  VERIFIED: 'verified',
+  DISPUTED: 'disputed',
+  UNVERIFIED: 'unverified',
+  ANONYMOUS: 'anonymous',
+  CO_AUTHORED: 'co-authored',
+  DRAFT: 'draft',
+  REJECTED: 'rejected'
+});
+
+const ALLOWED_RECOMMENDATION_STATUSES = new Set([
+  AUTHORSHIP_STATUS.VERIFIED,
+  AUTHORSHIP_STATUS.DISPUTED,
+  AUTHORSHIP_STATUS.ANONYMOUS,
+  AUTHORSHIP_STATUS.CO_AUTHORED
+]);
+
+const BLOCKED_RECOMMENDATION_STATUSES = new Set([
+  AUTHORSHIP_STATUS.UNVERIFIED,
+  AUTHORSHIP_STATUS.DRAFT,
+  AUTHORSHIP_STATUS.REJECTED
+]);
+
+/**
+ * Normalize a status token without coercing arbitrary objects.
+ * Missing status is treated as a legacy record for backwards compatibility.
+ *
+ * @param {unknown} status
+ * @returns {string}
+ * @private
+ */
+function normalizeStatus(status) {
+  return typeof status === 'string' ? status.trim().toLowerCase() : '';
+}
+
+/**
+ * @param {unknown} work
+ * @returns {work is Record<string, unknown>}
+ * @private
+ */
+function isValidWork(work) {
+  if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
+  const id = work.id;
+  if (typeof id === 'string') return id.trim().length > 0;
+  return typeof id === 'number' && Number.isFinite(id);
+}
+
+/**
+ * Determine whether a bibliographic record may enter recommendation flows.
+ *
+ * Records without authorshipStatus remain eligible for compatibility with
+ * existing catalogue data. Explicit unknown status values fail closed.
+ *
+ * @param {unknown} works
+ * @returns {Array<Record<string, unknown>>}
  */
 export function getRecommendationWorks(works) {
   if (!Array.isArray(works)) return [];
-  return works.filter(work =>
-    work && typeof work === "object" && typeof work.id === "string" &&
-    work.id.trim() && work.authorshipStatus !== "unverified"
-  );
+
+  return works.filter(work => {
+    if (!isValidWork(work)) return false;
+
+    const status = normalizeStatus(work.authorshipStatus);
+    if (!status) return true;
+    if (BLOCKED_RECOMMENDATION_STATUSES.has(status)) return false;
+    return ALLOWED_RECOMMENDATION_STATUSES.has(status);
+  });
 }
 
+/**
+ * Convert author data into a stable display string.
+ *
+ * @param {unknown} value
+ * @returns {string}
+ * @private
+ */
+function formatAuthorList(value) {
+  const values = Array.isArray(value) ? value : [value];
+  return values
+    .filter(item => typeof item === 'string' || typeof item === 'number')
+    .map(item => String(item).trim())
+    .filter(Boolean)
+    .join(', ');
+}
+
+/**
+ * Format attribution while preserving uncertainty and anonymity.
+ *
+ * @param {unknown} work
+ * @returns {string}
+ */
 export function formatWorkAttribution(work) {
-  if (!work || typeof work !== "object") return "Khuyết danh";
-  const author = String(work.author || "Khuyết danh").trim();
-  if (work.authorshipStatus === "disputed") {
-    const traditional = String(work.traditionalAttribution || author).trim();
-    return `Theo truyền thống quy thuộc: ${traditional || "chưa rõ"} (tác quyền còn tranh luận)`;
+  if (!work || typeof work !== 'object' || Array.isArray(work)) return 'Khuyết danh';
+
+  const status = normalizeStatus(work.authorshipStatus);
+  const author = formatAuthorList(work.author) || 'Khuyết danh';
+
+  switch (status) {
+    case AUTHORSHIP_STATUS.DISPUTED: {
+      const traditional = formatAuthorList(work.traditionalAttribution) || author;
+      return `Theo truyền thống quy thuộc: ${traditional} (tác quyền còn tranh luận học thuật)`;
+    }
+    case AUTHORSHIP_STATUS.UNVERIFIED:
+      return `Chưa thẩm định: ${author}`;
+    case AUTHORSHIP_STATUS.ANONYMOUS:
+      return 'Khuyết danh (Vô danh)';
+    case AUTHORSHIP_STATUS.CO_AUTHORED: {
+      const coAuthors = formatAuthorList(work.authors) || author;
+      return coAuthors === 'Khuyết danh' ? 'Đồng tác giả' : `Đồng tác giả: ${coAuthors}`;
+    }
+    default:
+      return author;
   }
-  if (work.authorshipStatus === "unverified") {
-    return `Chưa xác minh: ${author}`;
-  }
-  return author;
 }
