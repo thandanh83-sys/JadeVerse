@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MocAI } from '../js/ai/moc-master.js';
+import { DialogueEngine } from '../js/ai/dialogue-engine.js';
 import { MasterAI, AIDispatcher } from '../js/ai/moc-master.js';
 import { MocCapabilityRegistry, getMocCapabilityInfo } from '../js/ai/capabilities/index.js';
 import { InputAI } from '../js/ai/input-ai.js';
@@ -653,4 +654,30 @@ test('Giao diện Bách Khoa gọi Search và DataHub qua cổng Mộc, không g
     assert.match(render, /MocAI\.prepareSearchIndex\(/);
     assert.doesNotMatch(render, /\bDataHub\s*\./);
     assert.doesNotMatch(render, /\bVDSearchEngine\s*\./);
+});
+
+
+test('Dialogue output uses the request-scoped Mộc memory adapter instead of opening a second memory path', () => {
+    const calls = [];
+    const memory = {
+        resolveContext(query, options) {
+            calls.push({ method: 'resolveContext', query, options });
+            return { targetEntity: 'work-test' };
+        },
+        logKnowledgeGap(query) {
+            calls.push({ method: 'logKnowledgeGap', query });
+            return true;
+        }
+    };
+    DialogueEngine.processConversation('câu hỏi tiếp nối', {
+        source: 'error',
+        answer: ''
+    }, { mocServices: { memory } });
+
+    assert.deepEqual(calls.map(call => call.method), ['resolveContext', 'logKnowledgeGap']);
+    assert.equal(calls[0].query, 'câu hỏi tiếp nối');
+    assert.deepEqual(calls[0].options, { excludeLatest: true });
+
+    const output = read('../js/ai/output-ai.js');
+    assert.match(output, /DialogueEngine\.processConversation\(query \|\| '', result, \{\s*mocServices: result\?\.mocServices/);
 });
