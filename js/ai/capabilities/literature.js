@@ -29,6 +29,9 @@ function authorshipLabel(work) {
     if (work?.recordType === 'collection') {
         return 'Đây là bản ghi nhóm chủ đề / tuyển tập, không phải một tác phẩm đơn lẻ.';
     }
+    if (work?.authorshipStatus === 'unverified') {
+        return `${formatWorkAttribution(work)} (quy thuộc tác giả chưa được xác minh).`;
+    }
     return `${formatWorkAttribution(work)}.`;
 }
 

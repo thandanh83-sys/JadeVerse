@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NativeMocCore, MOC_CORE_VERSION, VerificationEngine } from '../js/runtime/moc-core.js';
+import { NativeMocCore, MOC_CORE_VERSION, VerificationEngine, ReasoningEngine } from '../js/runtime/moc-core.js';
 
 test('Native Mộc tổng hợp dữ kiện, giữ trạng thái tác giả và dẫn đúng ID', () => {
     const result = new NativeMocCore().answer('Nội dung tác phẩm này là gì?', [{
@@ -109,29 +109,22 @@ test('Native Mộc labels disputed authorship and never infers a shared author f
 });
 
 test('Native Mộc never infers a shared author from anonymous, co-authored or legacy records', () => {
-    const core = new NativeMocCore();
-    const result = core.answer('So sánh Tác phẩm A và Tác phẩm B', [
-        {
-            id: 'work-anonymous-a',
-            title: 'Tác phẩm A',
-            type: 'tinh-hoa',
-            data: { author: 'Tác giả chung', authorshipStatus: 'anonymous', desc: 'Bản ghi vô danh.' }
-        },
-        {
-            id: 'work-coauthored-b',
-            title: 'Tác phẩm B',
-            type: 'tinh-hoa',
-            data: { author: 'Tác giả chung', authors: ['Tác giả chung', 'Đồng tác giả'], authorshipStatus: 'co-authored', desc: 'Bản ghi đồng tác giả.' }
-        }
-    ]);
-    assert.equal(result.source, 'moc-native-grounded');
-    assert.doesNotMatch(result.answer, /Cùng tên tác giả được ghi trong hồ sơ: Tác giả chung/);
+    const understanding = { normalized: 'so sanh', intent: 'comparison', facet: 'comparative' };
+    const evaluate = records => ReasoningEngine.evaluate(understanding, records).relations.sameAuthor;
+    const anonymousAndCoAuthored = [
+        { id: 'a', author: 'Tác giả chung', authorshipStatus: 'anonymous', authorshipStatusPresent: true, era: 'Thế kỷ XIX', genres: [] },
+        { id: 'b', author: 'Tác giả chung', authorshipStatus: 'co-authored', authorshipStatusPresent: true, era: 'Thế kỷ XIX', genres: [] }
+    ];
+    const legacy = [
+        { id: 'c', author: 'Tác giả cũ', authorshipStatusPresent: false, era: 'Thế kỷ XIX', genres: [] },
+        { id: 'd', author: 'Tác giả cũ', authorshipStatusPresent: false, era: 'Thế kỷ XIX', genres: [] }
+    ];
+    const verified = [
+        { id: 'e', author: 'Tác giả xác minh', authorshipStatus: 'verified', authorshipStatusPresent: true, era: 'Thế kỷ XIX', genres: [] },
+        { id: 'f', author: 'Tác giả xác minh', authorshipStatus: 'verified', authorshipStatusPresent: true, era: 'Thế kỷ XIX', genres: [] }
+    ];
 
-    const legacyResult = core.answer('So sánh Tác phẩm C và Tác phẩm D', [
-        { id: 'work-legacy-c', title: 'Tác phẩm C', type: 'tinh-hoa', data: { author: 'Tác giả cũ', desc: 'Hồ sơ cũ C.' } },
-        { id: 'work-legacy-d', title: 'Tác phẩm D', type: 'tinh-hoa', data: { author: 'Tác giả cũ', desc: 'Hồ sơ cũ D.' } }
-    ]);
-    assert.equal(legacyResult.source, 'moc-native-grounded');
-    assert.doesNotMatch(legacyResult.answer, /Cùng tên tác giả được ghi trong hồ sơ: Tác giả cũ/);
-    assert.match(legacyResult.answer, /trạng thái xác minh quy thuộc chưa được ghi rõ/i);
+    assert.equal(evaluate(anonymousAndCoAuthored), false);
+    assert.equal(evaluate(legacy), false);
+    assert.equal(evaluate(verified), true);
 });
