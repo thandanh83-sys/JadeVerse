@@ -19,7 +19,7 @@
 import { APP_DATA, STATE } from './config.js';
 import { DataHub, VDBus } from './network/index.js';
 import { DictionaryDB } from './network/dictionary-db.js';
-import { MocCapabilityRegistry } from './ai/capabilities/index.js';
+import { MocAI } from './ai/moc-master.js';
 
 // Tính toán đường dẫn gốc (Từ thư mục js/ lùi ra ngoài 1 cấp)
 const BASE_URL = new URL('../', import.meta.url).href;
@@ -187,35 +187,16 @@ export async function auditNetwork() {
     }
 
     try {
-        const agentKeys = MocCapabilityRegistry.getAllCapabilityIds();
-        if (agentKeys.length === 0) {
-            errors.push({ node: 'MocCapabilityRegistry', error: 'Không có capability nào được đăng ký.' });
-        } else {
-            if (typeof MocCapabilityRegistry.validate === 'function') {
-                const validation = MocCapabilityRegistry.validate();
-                if (validation.invalid.length > 0) {
-                    errors.push({
-                        node: 'MocCapabilityRegistry',
-                        error: `Các capability không hợp lệ: ${validation.invalid.join(', ')}`
-                    });
-                }
-            }
-        }
-    } catch (err) {
-        errors.push({ node: 'MocCapabilityRegistry', error: err.message });
-    }
-
-    try {
-        const capabilityValidation = MocCapabilityRegistry.validate();
-        if (!capabilityValidation || !Array.isArray(capabilityValidation.invalid)
-            || capabilityValidation.invalid.length > 0) {
+        const validation = MocAI.validate();
+        if (!validation || validation.ok !== true) {
+            const details = Array.isArray(validation?.errors) ? validation.errors : [];
             errors.push({
-                node: 'MocCapabilityRegistry',
-                error: 'Năng lực không hợp lệ: ' + (capabilityValidation?.invalid || []).join(', ')
+                node: 'MocAI',
+                error: details.length ? details.join('; ') : 'Bộ điều phối Mộc hoặc registry năng lực chưa hợp lệ.'
             });
         }
     } catch (err) {
-        errors.push({ node: 'MocCapabilityRegistry', error: err?.message || String(err) });
+        errors.push({ node: 'MocAI', error: err?.message || String(err) });
     }
 
     if (errors.length > 0) {
