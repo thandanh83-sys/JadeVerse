@@ -81,7 +81,7 @@ export const LiteraryEngine = {
             for (let j = i + 1; j < bangTrac.length; j += 1) {
                 const match = Boolean(rhymeParts[i] && rhymeParts[i] === rhymeParts[j]);
                 details.chan.push({
-                    text: \`Câu \${i + 1} & Câu \${j + 1} ("\${lastSyllables[i]}" - "\${lastSyllables[j]}")\`,
+                    text: `Câu ${i + 1} & Câu ${j + 1} ("${lastSyllables[i]}" - "${lastSyllables[j]}")`,
                     isMatch: match,
                     rhyme: rhymeParts[i]
                 });
@@ -95,7 +95,7 @@ export const LiteraryEngine = {
             for (let wordIndex = 0; wordIndex < nextWords.length - 1; wordIndex += 1) {
                 if (normalizeVietnameseRime(nextWords[wordIndex]) === ending) {
                     details.lung.push({
-                        text: \`Cuối câu \${i + 1} vần với chữ \${wordIndex + 1} câu \${i + 2} ("\${nextWords[wordIndex]}")\`,
+                        text: `Cuối câu ${i + 1} vần với chữ ${wordIndex + 1} câu ${i + 2} ("${nextWords[wordIndex]}")`,
                         isMatch: true,
                         rhyme: ending
                     });
@@ -105,14 +105,14 @@ export const LiteraryEngine = {
 
         for (let i = 0; i < bangTrac.length - 1; i += 2) {
             details.lien.push({
-                text: \`Câu \${i + 1} & Câu \${i + 2}\`,
+                text: `Câu ${i + 1} & Câu ${i + 2}`,
                 isMatch: Boolean(rhymeParts[i] && rhymeParts[i] === rhymeParts[i + 1]),
                 rhyme: rhymeParts[i]
             });
         }
         for (let i = 0; i < bangTrac.length - 2; i += 2) {
             details.cach.push({
-                text: \`Câu \${i + 1} & Câu \${i + 3}\`,
+                text: `Câu ${i + 1} & Câu ${i + 3}`,
                 isMatch: Boolean(rhymeParts[i] && rhymeParts[i] === rhymeParts[i + 2]),
                 rhyme: rhymeParts[i]
             });
@@ -123,7 +123,7 @@ export const LiteraryEngine = {
             : this.validatePoeticForm(rawText);
         const detectedForm = this.detectPoeticMeter(rawText);
         const formNote = formValidation.isConfirmedCompliant
-            ? \`Đã kiểm chứng các dấu hiệu thi luật trên toàn bộ \${formValidation.lineCount || bangTrac.length} dòng.\`
+            ? `Đã kiểm chứng các dấu hiệu thi luật trên toàn bộ ${formValidation.lineCount || bangTrac.length} dòng.`
             : (Array.isArray(formValidation.caveats) && formValidation.caveats.length
                 ? formValidation.caveats.join(' ')
                 : detectedForm.description);
@@ -367,7 +367,7 @@ export const LiteraryEngine = {
         const words = line.match(/[\p{L}\p{N}]+/gu) || [];
         if (words.length < 6) return { pattern: '', compliesClassicRule: false, explanation: 'Câu quá ngắn' };
 
-        const getTone = classifyVietnameseTone;;
+        const getTone = classifyVietnameseTone;
 
         const t2 = getTone(words[1]);
         const t4 = getTone(words[3]);
@@ -417,7 +417,7 @@ export const LiteraryEngine = {
         }
 
         const getWords = line => line.match(/[\p{L}\p{N}]+/gu) || [];
-        const getTone = classifyVietnameseTone;;
+        const getTone = classifyVietnameseTone;
         const rimesMatch = (w1, w2) => {
             const r1 = normalizeVietnameseRime(w1);
             const r2 = normalizeVietnameseRime(w2);
