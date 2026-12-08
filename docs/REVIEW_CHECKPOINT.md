@@ -5106,3 +5106,29 @@ Scope qualification:
 - Chưa có bằng chứng trong batch này về việc đọc và kiểm toán ngữ nghĩa toàn bộ 371 tệp.
 - Các phần còn mở: import/call graph đầy đủ; xác minh bypass production; kiểm thử Search/Hỏi Đạo trên hơn 200 tình huống; security và resilience; Browser E2E đầy đủ; kiểm định độc lập.
 - Không đánh dấu Đợt 1 hoàn tất và không đánh dấu nghiệm thu.
+
+
+## 2026-12-08 — Đợt 1 / Batch 1B: bộ hồi quy Search trên toàn bộ corpus
+
+### Phạm vi và thay đổi
+- Thêm `tests/search-regression-matrix.test.mjs`.
+- Nạp dữ liệu kiểm thử trực tiếp từ bốn nguồn JSON production: `data/data-ly-thuyet.json`, `data/data-tac-gia.json`, `data/data-tac-pham.json`, `data/data-tu-dien-the-loai.json`.
+- Corpus hiện tại có 218 bản ghi hợp lệ: 18 Triết Thuyết, 82 Kỳ Tài, 94 Tinh Hoa và 24 Thể Loại.
+- Sinh 2 tình huống cho mỗi bản ghi: tìm tên chính xác có dấu và tìm tên không dấu. Tổng: 436 subtests.
+- Mỗi tình huống yêu cầu kết quả chứa đúng ID của bản ghi được kỳ vọng. Không tạo hoặc sửa bản ghi dữ liệu.
+- Commit mã kiểm thử: `e049ea027db2c29fe2872b06b32a45b82bba1ab0`.
+- Manifest và repository map được workflow tự động cập nhật tại commit `a3a6245406015ebb9681f69eaeceadac3201ee08`.
+
+### Bằng chứng kiểm thử
+- Runtime workflow: PASS — run [48051842352](https://github.com/thandanh83-sys/van_hien/actions/runs/48051842352), trên commit `e049ea027db2c29fe2872b06b32a45b82bba1ab0`.
+- Toàn bộ JavaScript regression suite: 696 tests passed, 0 failed, 0 cancelled, 0 skipped.
+- Search matrix: 436/436 subtests passed.
+- JavaScript syntax check, relative-import check, Python compile, native model path-safety tests, native CLI check và capability catalog validation đều thành công trong cùng runtime workflow.
+- Data Validation: PASS — run [48051918016](https://github.com/thandanh83-sys/van_hien/actions/runs/48051918016), trên commit `a3a6245406015ebb9681f69eaeceadac3201ee08`.
+- GitHub Pages deployment: PASS — run [48051918145](https://github.com/thandanh83-sys/van_hien/actions/runs/48051918145), trên cùng commit.
+
+### Giới hạn còn lại
+- 436 tình huống hiện xác minh tìm theo tên có dấu/không dấu trên toàn bộ corpus. Chúng chưa thay thế các ma trận riêng cho bí danh, tác giả, tác phẩm, thể loại, thời đại, nội dung, nhân vật, chủ đề, đa điều kiện, thiếu dữ kiện, sai chính tả, kết quả gần nhau và quy thuộc tranh luận.
+- Chưa đánh giá precision/recall, ranking quality hoặc chất lượng câu trả lời Hỏi Đạo.
+- Batch này không chứng minh toàn bộ 371 tệp đã được đọc và kiểm toán ngữ nghĩa.
+- Đợt 1 vẫn đang tiếp tục; chưa đánh dấu hoàn thành hoặc nghiệm thu.
