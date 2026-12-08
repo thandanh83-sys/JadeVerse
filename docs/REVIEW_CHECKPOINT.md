@@ -4810,3 +4810,19 @@ Mốc tích hợp trên `main` tại `716224e025d0aa0552fe94c51c23b6e2e68478a8`.
 ### Kiểm thử
 - Bổ sung regression contract cho đường diagnostics và hội thoại.
 - Chờ Runtime/Browser E2E trên commit mới để xác nhận batch.
+
+
+### Batch 3 final validation
+
+- Runtime workflow on request-race test fix commit `9c6467bc237d7d00215229986c97272d52719e84`: **success** (run 48040997934). All JavaScript regression tests, syntax/import checks, native source compilation, path-safety tests, CLI checks and capability catalog validation passed.
+- GitHub Pages deployment on the same commit: **success** (run 48040997935).
+- Strict repository-wide map/data validation on map-refresh commit `c7657413afc4fb3edf9e4c6767dc9a74abba4772`: pending at the time of this checkpoint update.
+
+## Mộc dialogue-memory integration — batch 4 (2026-12-08)
+
+- `DialogueEngine` already accepted a request-scoped memory adapter through its options argument. The production `OutputAI.render` path did not forward the adapter attached by Mộc to the result object.
+- `js/ai/output-ai.js` now forwards `result.mocServices` into `DialogueEngine.processConversation`, so dialogue context lookup and knowledge-gap logging use the same Mộc-owned memory service for the current request. Standalone calls retain the MemoryEngine compatibility fallback.
+- Added a regression test for adapter usage and OutputAI forwarding.
+- Commits: `559f091032aac30e7a577aaf6139a57f2e840874` (OutputAI forwarding), `5d07c9ae252044a4df5b4e5a396563606e743bd0` (regression test).
+- `auditNetwork` already uses Mộc's metadata and graph facade methods; no duplicate audit path was introduced.
+- Batch 4 validation pending.
