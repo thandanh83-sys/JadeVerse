@@ -168,10 +168,10 @@ function normalizeMocQueryText(value) {
     return String(value ?? '')
         .toLocaleLowerCase('vi')
         .normalize('NFD')
-        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd')
-        .replace(/[^a-z0-9\\s]/g, ' ')
-        .replace(/\\s+/g, ' ')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim();
 }
 
