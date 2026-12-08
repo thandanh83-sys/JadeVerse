@@ -356,6 +356,7 @@ export const VietnameseNormalizer = {
         for (let i = 0; i < normWords.length; i++) {
             const w = normWords[i];
             const rw = rawLowerWords[i];
+            // Preserve the second 'tat' in 'tom tat tat den': it belongs to the work title 'Tat Den'.
             const isCompoundOverlap = w === 'tat'
                 && i >= 2
                 && normWords[i - 2] === 'tom'
