@@ -11,6 +11,7 @@
 // =====================================================================
 import { APP_DATA, STATE, ICONS, isContemplativeReady } from './config.js';
 import { debounce, escapeHTML, showAlert, showConfirm } from './utils.js';
+import * as MocSharedUtils from './utils.js';
 import { sanitizeHTML } from './ai/html-sanitizer.js';
 import { getRecommendationWorks, formatWorkAttribution } from './ai/work-policy.js';
 import { switchView, toggleMobileMenu, gotoEncyclopediaById, setCancelSearch } from './router.js';
@@ -30,6 +31,21 @@ MocAI.connectWorkspace({
 });
 
 // Mộc đăng ký và điều phối các dịch vụ sản xuất sau khi dữ liệu được nạp.
+MocAI.registerSystemModule('ai-facade', { MocAI }, {
+    path: 'js/ai.js',
+    layer: 'intelligence-interface',
+    dependencies: ['capabilities'],
+    phases: ['data-ready'],
+    healthCheck: () => typeof MocAI.dispatch === 'function' && typeof MocAI.processQuery === 'function'
+});
+MocAI.registerSystemModule('shared-utils', MocSharedUtils, {
+    path: 'js/utils.js',
+    layer: 'foundation-utilities',
+    dependencies: ['core-state'],
+    phases: ['data-ready'],
+    healthCheck: () => typeof MocSharedUtils.normalizeRouteText === 'function'
+        && typeof MocSharedUtils.escapeHTML === 'function'
+});
 MocAI.registerSystemModule('core-state', { APP_DATA, STATE }, {
     path: 'js/config.js',
     layer: 'foundation',
