@@ -161,7 +161,7 @@ The historical experiment added higher-level tests covering natural Vietnamese c
 
 ## Unified Mộc invocation boundary
 
-Mộc invokes both specialist capabilities and system services through `MocAI.invokeCapability()`. Specialist methods are allowlisted by `MocCapabilityRegistry`; system-service methods are allowlisted by each system-module descriptor. Both paths share the same per-request ledger and in-flight Promise deduplication. The lifecycle registry remains responsible only for initialization, dependencies and health checks; it is not a second planner or dispatcher.
+Mộc invokes both specialist capabilities and system services through `MocAI.invokeCapability()`. Specialist methods are allowlisted by `MocCapabilityRegistry`; system-service methods are allowlisted by each system-module descriptor. Both paths share the same per-request ledger and in-flight Promise deduplication. The lifecycle registry remains responsible only for initialization, dependencies and health checks; it is not a second planner or dispatcher. `MocAI.validateSystemModules()` checks production module allowlists, method implementations, dependency references and dependency cycles; `MocAI.validate()` includes this result alongside the specialist and skill registries.
 
 The production request path now routes DataHub, Search, Memory, RAG and Output service calls through this gateway. Existing public methods and compatibility aliases remain available.
 

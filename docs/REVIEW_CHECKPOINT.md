@@ -5036,3 +5036,27 @@ Files changed:
 
 Validation:
 - Pending runtime, browser and data validation.
+
+
+## Mộc unification batch: validate the production system-module registry
+
+Code checkpoint: `20cecdb9ad15f9b24c3bb2ca764d242e831bb6a4`.
+
+Finding:
+- `MocAI.validate()` checked specialist capabilities and skill profiles but did not validate the system-module registry used to own DataHub, Search, Memory, RAG, Output, Offline, Router and diagnostics.
+- A registered system module could therefore expose a missing method or broken dependency without being reported by the central validation result.
+
+Repair:
+- Added `MocAI.validateSystemModules()` to validate production module instances, allowlisted method implementations, dependency references and dependency cycles.
+- Integrated the system-module report into `MocAI.validate()`.
+- Excluded test-only fixture paths from production validation so regression fixtures cannot create false failures.
+- Added a test that introduces an invalid production-like fixture, verifies detection, repairs it and confirms validation recovers.
+
+Files changed:
+- `js/ai/moc-master.js`
+- `tests/moc-orchestrator-contract.test.mjs`
+- `docs/operational-architecture.md`
+- `docs/REVIEW_CHECKPOINT.md`
+
+Validation:
+- Pending runtime, browser and data validation.

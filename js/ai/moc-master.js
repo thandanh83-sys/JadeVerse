@@ -1030,6 +1030,67 @@ const requestControllers = new WeakMap();
 const systemModules = new Map();
 let systemFootprintCache = null;
 
+function validateMocSystemModules() {
+    // Test-only fixtures must not contaminate the production system audit.
+    const records = [...systemModules.values()].filter(record =>
+        typeof record.path === 'string'
+        && record.path.trim()
+        && !record.path.replace(/\\/g, '/').startsWith('tests/')
+    );
+    const byId = new Map(records.map(record => [record.id, record]));
+    const errors = [];
+    const invalidModules = new Set();
+
+    for (const record of records) {
+        if (!record.instance || (typeof record.instance !== 'object' && typeof record.instance !== 'function')) {
+            errors.push(`Module "${record.id}" không có instance hợp lệ.`);
+            invalidModules.add(record.id);
+        }
+        for (const method of record.methods) {
+            if (typeof record.instance?.[method] !== 'function') {
+                errors.push(`Module "${record.id}" khai báo method không tồn tại: ${method}.`);
+                invalidModules.add(record.id);
+            }
+        }
+        for (const dependencyId of record.dependencies) {
+            const dependency = systemModules.get(dependencyId);
+            if (!dependency) {
+                errors.push(`Module "${record.id}" thiếu dependency: ${dependencyId}.`);
+                invalidModules.add(record.id);
+            } else if (!dependency.path || dependency.path.replace(/\\/g, '/').startsWith('tests/')) {
+                errors.push(`Module "${record.id}" phụ thuộc vào module không thuộc production: ${dependencyId}.`);
+                invalidModules.add(record.id);
+            }
+        }
+    }
+
+    const visitState = new Map();
+    const visit = (id, trail = []) => {
+        const state = visitState.get(id) || 0;
+        if (state === 2) return;
+        if (state === 1) {
+            const cycle = [...trail, id].join(' → ');
+            errors.push('Phát hiện chu trình dependency hệ thống: ' + cycle);
+            invalidModules.add(id);
+            return;
+        }
+        visitState.set(id, 1);
+        const record = byId.get(id);
+        for (const dependencyId of record?.dependencies || []) {
+            if (byId.has(dependencyId)) visit(dependencyId, [...trail, id]);
+        }
+        visitState.set(id, 2);
+    };
+    for (const id of byId.keys()) visit(id);
+
+    return {
+        ok: errors.length === 0,
+        totalModules: records.length,
+        invalidModules: [...invalidModules],
+        errors
+    };
+}
+
 function isSuccessfulModuleOutcome(value) {
     if (value === false) return false;
     if (value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'ok')) {
@@ -1475,6 +1536,10 @@ export const MocAI = {
             ready: results.filter(item => item.status === 'ready').length,
             modules: results
         };
+    },
+
+    validateSystemModules() {
+        return validateMocSystemModules();
     },
 
     getSystemStatus() {
@@ -2164,11 +2229,19 @@ export const MocAI = {
                 + '; stale=' + skillRegistry.staleProfiles.join(','));
         }
 
+        const systemModuleRegistry = this.validateSystemModules();
+        if (!systemModuleRegistry.ok) {
+            for (const issue of systemModuleRegistry.errors) {
+                errors.push('System module registry: ' + issue);
+            }
+        }
+
         return {
             ok: errors.length === 0,
             version: MASTER_VERSION,
             skillRegistry,
             capabilityRegistry,
+            systemModuleRegistry,
             totalCapabilities: capabilityRegistry?.totalCapabilities || 0,
             errors
         };

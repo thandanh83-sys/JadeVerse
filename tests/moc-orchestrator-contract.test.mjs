@@ -12,6 +12,28 @@ import { GoiMoCapability } from '../js/ai/capabilities/goi-mo.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
+test('Mộc validates production system module methods and dependencies', () => {
+    const invalid = MocAI.registerSystemModule('moc-fixture-validation', {}, {
+        path: 'js/fixtures/moc-validation.js',
+        methods: ['missingMethod'],
+        dependencies: ['moc-fixture-missing-dependency']
+    });
+    assert.equal(invalid.ok, true);
+    const rejected = MocAI.validateSystemModules();
+    assert.equal(rejected.ok, false);
+    assert.ok(rejected.errors.some(message => message.includes('missingMethod')));
+    assert.ok(rejected.errors.some(message => message.includes('moc-fixture-missing-dependency')));
+
+    const repaired = MocAI.registerSystemModule('moc-fixture-validation', {
+        read() { return true; }
+    }, {
+        path: 'js/fixtures/moc-validation.js',
+        methods: ['read']
+    });
+    assert.equal(repaired.ok, true);
+    assert.equal(MocAI.validateSystemModules().ok, true);
+});
+
 test('Mộc là orchestrator duy nhất; MasterAI và AIDispatcher chỉ là alias cùng object', () => {
     assert.strictEqual(MocAI, MasterAI);
     assert.strictEqual(MocAI, AIDispatcher);
