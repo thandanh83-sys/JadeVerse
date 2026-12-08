@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 473161,
-      "sha256": "ff78b5e9823c4efe5a924abbf1111194476a0113119545689f51cdac2f0c5399"
+      "bytes": 474004,
+      "sha256": "ec9ed36909bcce0fe9dbf1f6e655cd16f682a09300177951fcc7c32bf8e4559b"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4401,8 +4401,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 36312,
-      "sha256": "faebc72f339ac258589d653aedd5a59b3fdf085997640741eb443f1311d329d5"
+      "bytes": 36287,
+      "sha256": "8a3e665cd21d9cb321cff9726469d13e053056910315bfc4896ca9a33f4a7ff3"
     },
     {
       "id": "file:./js/ai/math-utils.js",
