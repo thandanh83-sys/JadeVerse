@@ -515,7 +515,7 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
 // PHẦN 6: DISPATCH CÁC CAPABILITY ĐƯỢC REGISTRY CÔNG BỐ
 // =====================================================================
 
-function detectRegisteredCapabilityTask(parsedInput) {
+function detectRegisteredCapabilityTask(parsedInput, dispatchContext = {}) {
     // Special detectors refine lookup-style requests only; deep analysis,
     // recommendation and RAG retain their existing Mộc planning route.
     if (!parsedInput?.isFactoid && !['factoid', 'search'].includes(parsedInput?.intent)) return null;
@@ -528,7 +528,7 @@ function detectRegisteredCapabilityTask(parsedInput) {
     if (normalized.endsWith(' la ai')) {
         const characterInfo = MocCapabilityRegistry.getCapabilityInfo('character');
         const characterTask = typeof characterInfo?.specialDetector === 'function'
-            ? characterInfo.specialDetector(text)
+            ? characterInfo.specialDetector(text, dispatchContext)
             : null;
         if (typeof characterTask === 'string'
             && MocCapabilityRegistry.getMethodName('character', characterTask)) {
@@ -548,7 +548,7 @@ function detectRegisteredCapabilityTask(parsedInput) {
         const info = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
         if (typeof info?.specialDetector !== 'function') continue;
         try {
-            const task = info.specialDetector(text);
+            const task = info.specialDetector(text, dispatchContext);
             if (typeof task === 'string'
                 && MocCapabilityRegistry.getMethodName(capabilityId, task)) {
                 return { capabilityId, task };
@@ -824,7 +824,7 @@ async function internalHandle(rawQuery, options = {}) {
 
     // BƯỚC 3: Dispatch capability chuyên trách qua MocCapabilityRegistry
     // -----------------------------------------------------------------
-    const detectedCapability = detectRegisteredCapabilityTask(parsed);
+    const detectedCapability = detectRegisteredCapabilityTask(parsed, dispatchContext);
     const registeredInput = detectedCapability
         ? { ...parsed, intent: detectedCapability.task }
         : parsed;

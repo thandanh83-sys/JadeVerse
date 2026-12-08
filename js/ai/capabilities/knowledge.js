@@ -9,6 +9,8 @@
 import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
 import { normalizeRouteText } from '../../utils.js';
+
+const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 import {
     adaptCapabilityQuery,
     buildWorkAttributionNote,
@@ -21,20 +23,20 @@ import {
 } from './semantics.js';
 
 function resolveTargetFromInput(input, context = {}, preferredGroups = null) {
-    const direct = DataHub.resolveIdFromQuery(input);
+    const direct = getDataHub(context).resolveIdFromQuery(input);
     if (direct && (!preferredGroups || preferredGroups.includes(direct.group))) {
         return direct;
     }
 
     const adapted = adaptCapabilityQuery(input, context);
     if (adapted.normText) {
-        const adaptedDirect = DataHub.resolveIdFromQuery(adapted.normText);
+        const adaptedDirect = getDataHub(context).resolveIdFromQuery(adapted.normText);
         if (adaptedDirect && (!preferredGroups || preferredGroups.includes(adaptedDirect.group))) {
             return adaptedDirect;
         }
     }
 
-    const matches = extractMatchedTargets(input, q => DataHub.resolveIdFromQuery(q));
+    const matches = extractMatchedTargets(input, q => getDataHub(context).resolveIdFromQuery(q));
     if (matches.length > 0) {
         const preferred = preferredGroups
             ? matches.find(m => preferredGroups.includes(m.group))
@@ -43,7 +45,7 @@ function resolveTargetFromInput(input, context = {}, preferredGroups = null) {
     }
 
     if (context?.activeEntity?.id) {
-        const activeMeta = DataHub.getMetadata(context.activeEntity.id);
+        const activeMeta = getDataHub(context).getMetadata(context.activeEntity.id);
         if (activeMeta && (!preferredGroups || preferredGroups.includes(activeMeta.group))) {
             return { id: activeMeta.id, group: activeMeta.group };
         }
@@ -56,11 +58,11 @@ export const KnowledgeCapability = {
     /**
      * Tìm tác giả theo quốc tịch lấy trực tiếp từ metadata đã lập chỉ mục.
      */
-    async findAuthorsByNationality(nationality) {
+    async findAuthorsByNationality(nationality, context = {}) {
         if (typeof nationality !== 'string' || !nationality.trim()) {
             return { answer: 'Vui lòng nêu quốc tịch cần tra cứu.', source: 'knowledge', meta: [] };
         }
-        const authors = DataHub.getAuthorsByNationality(nationality.trim());
+        const authors = getDataHub(context).getAuthorsByNationality(nationality.trim());
         if (!authors.length) {
             return { answer: `Chưa tìm thấy tác giả có quốc tịch "${nationality}".`, source: 'knowledge', meta: [] };
         }
@@ -78,11 +80,11 @@ export const KnowledgeCapability = {
     /**
      * Tìm tác giả theo phong cách được mô tả trong hồ sơ.
      */
-    async findAuthorsByStyle(style) {
+    async findAuthorsByStyle(style, context = {}) {
         if (typeof style !== 'string' || !style.trim()) {
             return { answer: 'Vui lòng nêu phong cách văn học cần tra cứu.', source: 'knowledge', meta: [] };
         }
-        const authors = DataHub.getAuthorsByStyle(style.trim());
+        const authors = getDataHub(context).getAuthorsByStyle(style.trim());
         if (!authors.length) {
             return { answer: `Chưa tìm thấy hồ sơ tác giả có mô tả phong cách "${style}".`, source: 'knowledge', meta: [] };
         }
@@ -99,9 +101,9 @@ export const KnowledgeCapability = {
      * Lấy đồ thị quan hệ qua KnowledgeCapability để các thành phần dùng năng lực này
      * không phải truy cập DataHub trực tiếp.
      */
-    async getRelationGraph(entityId) {
+    async getRelationGraph(entityId, context = {}) {
         if (typeof entityId !== 'string' || !entityId.trim()) return null;
-        const graph = DataHub.getGraph(entityId.trim());
+        const graph = getDataHub(context).getGraph(entityId.trim());
         if (!graph || typeof graph !== 'object' || Array.isArray(graph)) return null;
         return graph;
     },
@@ -116,9 +118,9 @@ export const KnowledgeCapability = {
             return { answer: `Không tìm thấy tác phẩm "${input}" để tìm liên kết.`, source: 'knowledge', meta: [] };
         }
 
-        const meta = DataHub.getMetadata(target.id);
+        const meta = getDataHub(context).getMetadata(target.id);
         const work = meta?.data;
-        const graph = DataHub.getGraph(target.id);
+        const graph = getDataHub(context).getGraph(target.id);
         if (!graph || !work) return { answer: 'Không thể xây dựng mạng lưới liên kết.', source: 'knowledge', meta: [] };
 
         const workTitle = safeRecordTitle(work, input);
@@ -210,7 +212,7 @@ export const KnowledgeCapability = {
         let authorId = target?.id;
 
         if (target && target.group === 'tinh-hoa') {
-            const work = DataHub.getMetadata(target.id)?.data;
+            const work = getDataHub(context).getMetadata(target.id)?.data;
             if (work?.authorshipStatus === 'unverified') {
                 return {
                     answer: `Bản ghi "${work.title}" hiện gắn với tên "${work.author || 'chưa rõ tác giả'}", nhưng quy thuộc tác giả chưa được xác minh.`,
@@ -219,23 +221,23 @@ export const KnowledgeCapability = {
                     meta: [work]
                 };
             }
-            const graph = DataHub.getGraph(target.id);
+            const graph = getDataHub(context).getGraph(target.id);
             if (graph && graph.author) authorId = graph.author.id;
         }
 
-        const meta = DataHub.getMetadata(authorId);
+        const meta = getDataHub(context).getMetadata(authorId);
         if (!meta || meta.group !== 'ky-tai') {
             return { answer: `Không tìm thấy thông tin tác giả "${input}".`, source: 'knowledge', meta: [] };
         }
 
-        const detail = await DataHub.getDetail(authorId);
+        const detail = await getDataHub(context).getDetail(authorId);
         const authorName = safeAuthorName(meta.data, input);
 
         const detailSummary = cleanPlainText(detail?.content, 260);
         const profileSummary = typeof meta.data.desc === 'string' ? cleanPlainText(meta.data.desc, 260) : '';
         const bioCore = detailSummary || profileSummary || 'Chưa có tiểu sử chi tiết.';
 
-        const linkedWorks = DataHub.getWorksByAuthor(authorId);
+        const linkedWorks = getDataHub(context).getWorksByAuthor(authorId);
         const profileWorks = Array.isArray(detail?.works) ? detail.works : [];
         const knownTitles = new Set();
 
@@ -278,7 +280,7 @@ export const KnowledgeCapability = {
         let authorId = target?.id;
 
         if (target && target.group === 'tinh-hoa') {
-            const work = DataHub.getMetadata(target.id)?.data;
+            const work = getDataHub(context).getMetadata(target.id)?.data;
             if (work?.authorshipStatus === 'unverified') {
                 return {
                     answer: `Chưa thể dùng bản ghi "${work.title}" để lập danh sách tác phẩm của "${work.author || 'tác giả chưa rõ'}" vì quy thuộc tác giả chưa được xác minh.`,
@@ -287,20 +289,20 @@ export const KnowledgeCapability = {
                     meta: [work]
                 };
             }
-            const authorTarget = work?.author ? DataHub.resolveIdFromQuery(work.author) : null;
+            const authorTarget = work?.author ? getDataHub(context).resolveIdFromQuery(work.author) : null;
             authorId = authorTarget?.group === 'ky-tai' ? authorTarget.id : null;
         }
 
-        const meta = DataHub.getMetadata(authorId);
+        const meta = getDataHub(context).getMetadata(authorId);
         if (!meta || meta.group !== 'ky-tai') {
             return { answer: `Không tìm thấy tác giả "${input}".`, source: 'knowledge', meta: [] };
         }
 
         const authorName = safeAuthorName(meta.data, input);
-        const linkedWorks = DataHub.getWorksByAuthor(authorId);
+        const linkedWorks = getDataHub(context).getWorksByAuthor(authorId);
         let detail = {};
         try {
-            detail = await DataHub.getDetail(authorId);
+            detail = await getDataHub(context).getDetail(authorId);
         } catch (error) {
             console.warn('[KNOWLEDGE] Không tải được hồ sơ tác giả:', error);
         }
@@ -366,9 +368,9 @@ export const KnowledgeCapability = {
         const target = resolveTargetFromInput(input, context);
         if (!target) return null;
 
-        const meta = DataHub.getMetadata(target.id);
+        const meta = getDataHub(context).getMetadata(target.id);
         if (!meta?.data || typeof meta.data !== 'object' || Array.isArray(meta.data)) return null;
-        const graph = DataHub.getGraph(target.id);
+        const graph = getDataHub(context).getGraph(target.id);
         if (!graph || typeof graph !== 'object') return null;
 
         let answer = '';
@@ -421,7 +423,7 @@ export const KnowledgeCapability = {
                 ? genre.related.filter(id => typeof id === 'string' && id.trim())
                 : [];
             metaList = relatedIds
-                .map(id => DataHub.getMetadata(id))
+                .map(id => getDataHub(context).getMetadata(id))
                 .filter(record => record?.group === 'tinh-hoa' && record.data)
                 .slice(0, 5)
                 .map(record => record.data);
@@ -463,7 +465,7 @@ KnowledgeCapability.capabilityInfo = {
         'find-authors-by-style': ['tac gia theo phong cach', 'tac gia phong cach', 'nha van phong cach', 'nha tho phong cach']
     },
 
-    specialDetector: (text) => {
+    specialDetector: (text, context = {}) => {
         if (!text || typeof text !== 'string') return null;
         if (!/\b(la ai|la gi)\b/.test(text)) return null;
 
@@ -475,7 +477,7 @@ KnowledgeCapability.capabilityInfo = {
             .trim();
 
         if (!entityName) return null;
-        const target = DataHub.resolveIdFromQuery(entityName);
+        const target = getDataHub(context).resolveIdFromQuery(entityName);
         if (target && target.group === 'ky-tai') {
             return 'find-author-info';
         }

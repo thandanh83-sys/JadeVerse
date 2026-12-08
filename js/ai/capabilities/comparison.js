@@ -7,6 +7,8 @@
  */
 
 import { DataHub } from '../../network/data-hub.js';
+
+const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 import { resolveAndFetch } from '../core.js';
 import { escapeHTML, normalizeRouteText } from '../../utils.js';
 import {
@@ -116,15 +118,15 @@ export const ComparisonCapability = {
         }
 
         const [data1, data2] = await Promise.all([
-            resolveAndFetch(pair.target1.id),
-            resolveAndFetch(pair.target2.id)
+            resolveAndFetch(pair.target1.id, { dataHub: getDataHub(context) }),
+            resolveAndFetch(pair.target2.id, { dataHub: getDataHub(context) })
         ]);
 
         if (!data1 || !data2) {
             return { answer: 'Lỗi khi tải dữ liệu để so sánh.', source: 'comparison', meta: [] };
         }
 
-        return this._buildComparison(data1, data2, pair.name1, pair.name2);
+        return this._buildComparison(data1, data2, pair.name1, pair.name2, context);
     },
 
     _extractTargets(input, adapted, context = {}) {
@@ -141,8 +143,8 @@ export const ComparisonCapability = {
             .filter(Boolean);
 
         if (rawSegments.length === 2) {
-            const target1 = DataHub.resolveIdFromQuery(rawSegments[0]);
-            const target2 = DataHub.resolveIdFromQuery(rawSegments[1]);
+            const target1 = getDataHub(context).resolveIdFromQuery(rawSegments[0]);
+            const target2 = getDataHub(context).resolveIdFromQuery(rawSegments[1]);
             if (target1 && target2 && target1.id !== target2.id) {
                 return { target1, target2, name1: rawSegments[0], name2: rawSegments[1] };
             }
@@ -152,7 +154,7 @@ export const ComparisonCapability = {
         }
 
         // 2. Quét thực thể theo n-gram trong toàn câu (xử lý câu dài hoặc có câu hỏi ở cuối)
-        const extracted = extractMatchedTargets(adapted.adaptedText || input, q => DataHub.resolveIdFromQuery(q));
+        const extracted = extractMatchedTargets(adapted.adaptedText || input, q => getDataHub(context).resolveIdFromQuery(q));
         if (extracted.length >= 2) {
             return {
                 target1: extracted[0],
@@ -164,7 +166,7 @@ export const ComparisonCapability = {
 
         // 3. Ngữ cảnh hội thoại: chỉ nêu 1 đối tượng ("So sánh với Lão Hạc") + đối tượng đang bàn
         if (extracted.length === 1 && context?.activeEntity?.id && context.activeEntity.id !== extracted[0].id) {
-            const activeMeta = DataHub.getMetadata(context.activeEntity.id);
+            const activeMeta = getDataHub(context).getMetadata(context.activeEntity.id);
             if (activeMeta) {
                 return {
                     target1: { id: activeMeta.id, group: activeMeta.group },
@@ -178,7 +180,7 @@ export const ComparisonCapability = {
         return null;
     },
 
-    _buildComparison(data1, data2, name1, name2) {
+    _buildComparison(data1, data2, name1, name2, context = {}) {
         const r1 = data1?.record;
         const r2 = data2?.record;
         const g1 = data1?.group;
@@ -239,7 +241,7 @@ export const ComparisonCapability = {
                 answer += `• **Thời kỳ:** ${displayValue(r1.era)} | ${displayValue(r2.era)}\n`;
             }
 
-            const synthesis = this._synthesizeWorkComparison(r1, r2);
+            const synthesis = this._synthesizeWorkComparison(r1, r2, context);
             if (synthesis) answer += `\n• **Tổng hợp đối chiếu:** ${synthesis}\n`;
             detail = 'Thông tin được đối chiếu từ hai bản ghi tác phẩm; quy thuộc chưa xác minh hoặc còn tranh luận được giữ nguyên trạng thái.';
         } else {
@@ -303,8 +305,8 @@ export const ComparisonCapability = {
             points.push(`Về bút pháp, ${escapeHTML(name1)} thiên về ${escapeHTML(formatVietnameseList(styles1))}, còn ${escapeHTML(name2)} nổi bật ở ${escapeHTML(formatVietnameseList(styles2))}.`);
         }
 
-        const works1 = r1.id ? DataHub.getWorksByAuthor(r1.id) : [];
-        const works2 = r2.id ? DataHub.getWorksByAuthor(r2.id) : [];
+        const works1 = r1.id ? getDataHub(context).getWorksByAuthor(r1.id) : [];
+        const works2 = r2.id ? getDataHub(context).getWorksByAuthor(r2.id) : [];
         if (works1.length || works2.length) {
             const genres1 = works1.flatMap(w => normalizeFieldArray(w.the_loai));
             const genres2 = works2.flatMap(w => normalizeFieldArray(w.the_loai));
@@ -317,7 +319,7 @@ export const ComparisonCapability = {
         return points.join(' ');
     },
 
-    _synthesizeWorkComparison(r1, r2) {
+    _synthesizeWorkComparison(r1, r2, context = {}) {
         const points = [];
         const t1 = escapeHTML(safeRecordTitle(r1, 'Tác phẩm 1'));
         const t2 = escapeHTML(safeRecordTitle(r2, 'Tác phẩm 2'));

@@ -4657,3 +4657,19 @@ Mốc bắt đầu: `main` tại `8433d217bc1f432cfda7ed783bbbac31836dae7b`.
 - Adapter đã được cung cấp cho các năng lực; các module chuyên môn sẽ được chuyển dần từ import trực tiếp sang `context.mocServices` trong các batch tiếp theo.
 - Các truy cập phục vụ bootstrap, chẩn đoán độc lập và UI compatibility vẫn cần phân loại riêng; không xóa import chỉ dựa trên tìm kiếm chuỗi.
 - Chưa tuyên bố toàn bộ hệ thống đã hợp nhất cho đến khi kiểm tra call graph, chạy đầy đủ test và xác nhận workflow.
+
+
+## 2026-12-08 — Chuyển truy xuất dữ liệu của capability qua adapter Mộc (batch 3)
+
+Mốc bắt đầu: `main` tại `9c49dbd8762433369ba8eea27f61f2fa14e4bad8`.
+
+### Thay đổi
+- Các capability Knowledge, History, Comparison, Character và Literature ưu tiên `context.mocServices.dataHub` thay vì gọi trực tiếp DataHub.
+- Literature chuyển truy vấn chỉ mục qua `context.mocServices.search` khi được Mộc gọi trong request.
+- `resolveAndFetch()` nhận adapter DataHub tùy chọn, giữ nguyên tương thích một tham số cho consumer cũ.
+- Các lời gọi resolve/fetch trong Literature, History và Comparison truyền adapter request-scoped.
+- Bổ sung kiểm thử hợp đồng tĩnh để ngăn tái xuất hiện những đường gọi trực tiếp DataHub trong các capability đã chuyển.
+
+### Phạm vi còn lại
+- Bộ phân tích đầu vào/NLP, một số helper lõi và giao diện còn các điểm đọc dữ liệu/bộ nhớ riêng; cần chuyển theo ngữ cảnh phù hợp.
+- Không xóa import fallback để giữ khả năng chạy độc lập trong test/consumer cũ.

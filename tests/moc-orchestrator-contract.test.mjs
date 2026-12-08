@@ -242,6 +242,23 @@ test('Mộc dùng cùng cổng và cùng Request Context để gọi dịch vụ
     );
 });
 
+test('Các capability dữ liệu dùng adapter Mộc theo Request Context thay vì gọi DataHub trực tiếp', () => {
+    for (const path of [
+        '../js/ai/capabilities/knowledge.js',
+        '../js/ai/capabilities/history.js',
+        '../js/ai/capabilities/comparison.js',
+        '../js/ai/capabilities/character.js',
+        '../js/ai/capabilities/literature.js'
+    ]) {
+        const source = read(path);
+        assert.match(source, /context\?\.mocServices\?\.dataHub/);
+        assert.doesNotMatch(source, /(?<!get)DataHub\.(?:getMetadata|getDetail|getGraph|getWorksByAuthor|getWorksByGenre|resolveIdFromQuery)\(/);
+    }
+    const core = read('../js/ai/core.js');
+    assert.match(core, /resolveAndFetch\(idOrTitle, options = \{\}\)/);
+    assert.match(core, /const dataHub = options\?\.dataHub \|\| DataHub/);
+});
+
 test('Mộc kiểm chứng hợp đồng đầu ra và không tự nhận đã xác minh sự thật khi thiếu bằng chứng', () => {
     const grounded = MocAI.verifyResult({
         answer: 'Kết quả có bản ghi đối chiếu.',

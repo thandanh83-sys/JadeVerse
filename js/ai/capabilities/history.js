@@ -9,6 +9,8 @@
 import { APP_DATA } from '../../config.js';
 import { normalizeRouteText } from '../../utils.js';
 import { DataHub } from '../../network/data-hub.js';
+
+const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 import { resolveAndFetch } from '../core.js';
 import {
     adaptCapabilityQuery,
@@ -176,9 +178,9 @@ export const HistoryCapability = {
         (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []).forEach(work => {
             if (!work?.era || work.authorshipStatus === 'unverified' || work.authorshipStatus === 'disputed'
                 || !eraMatches(work.era, normalizedQuery) || !work.author) return;
-            const target = DataHub.resolveIdFromQuery(work.author);
+            const target = getDataHub(context).resolveIdFromQuery(work.author);
             if (!target || target.group !== 'ky-tai') return;
-            const authorMeta = DataHub.getMetadata(target.id);
+            const authorMeta = getDataHub(context).getMetadata(target.id);
             if (authorMeta?.data) addAuthor(authorMeta.data);
         });
 
@@ -216,17 +218,17 @@ export const HistoryCapability = {
         }
 
         const trimmed = idOrName.trim();
-        let target = DataHub.resolveIdFromQuery(trimmed);
+        let target = getDataHub(context).resolveIdFromQuery(trimmed);
         if (!target) {
-            const matched = extractMatchedTargets(trimmed, q => DataHub.resolveIdFromQuery(q));
+            const matched = extractMatchedTargets(trimmed, q => getDataHub(context).resolveIdFromQuery(q));
             if (matched.length > 0) target = matched[0];
         }
         if (!target && context?.activeEntity?.id) {
-            const activeMeta = DataHub.getMetadata(context.activeEntity.id);
+            const activeMeta = getDataHub(context).getMetadata(context.activeEntity.id);
             if (activeMeta) target = { id: activeMeta.id, group: activeMeta.group };
         }
 
-        const resolved = await resolveAndFetch(target?.id || trimmed);
+        const resolved = await resolveAndFetch(target?.id || trimmed, { dataHub: getDataHub(context) });
 
         if (!resolved) {
             return {
@@ -249,7 +251,7 @@ export const HistoryCapability = {
 
         const authorName = isAuthor ? safeAuthorName(record) : '';
         const linkedWorks = isAuthor
-            ? DataHub.getWorksByAuthor(record.id).filter(work => work.authorshipStatus !== 'disputed' && work.authorshipStatus !== 'unverified')
+            ? getDataHub(context).getWorksByAuthor(record.id).filter(work => work.authorshipStatus !== 'disputed' && work.authorshipStatus !== 'unverified')
             : [];
         const eras = new Set();
 

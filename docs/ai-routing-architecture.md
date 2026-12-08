@@ -102,3 +102,8 @@ Các dịch vụ hệ thống hiện được đưa qua cổng chung trong tuy�
 ### Request-scoped service adapters
 
 Mỗi lần Mộc gọi một capability có context, gateway gắn `context.mocServices` với adapter theo Request Context hiện tại. Adapter cung cấp DataHub, Search và Memory; mọi thao tác được chuyển tiếp bằng `invokeCapability()` hoặc `invokeCapabilitySync()` dưới namespace hệ thống. Vì vậy, các capability có thể chuyển khỏi import trực tiếp mà vẫn giữ nguyên chữ ký công khai. Các adapter dùng chung ledger nên một lần đọc trùng service/method/target trong cùng request được chia sẻ Promise hoặc kết quả.
+
+
+### Capability data access migration
+
+Knowledge, History, Comparison, Character and Literature now prefer the request-scoped `context.mocServices.dataHub` adapter. Literature also routes search-index queries through the request-scoped Search adapter. `resolveAndFetch()` accepts an optional injected DataHub while preserving its original one-argument compatibility contract. Legacy direct imports remain fallback paths for isolated consumers that do not run under Mộc.
