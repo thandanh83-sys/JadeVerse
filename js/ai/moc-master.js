@@ -1509,7 +1509,8 @@ export const MocAI = {
             }
 
             if (options?.signal?.aborted
-                || (typeof options?.isCurrent === 'function' && !options.isCurrent())) {
+                || (typeof options?.isCurrent === 'function' && !options.isCurrent())
+                || result?.source === 'moc-rag-cancelled') {
                 requestContext.stage = 'cancelled';
                 requestContext.trace.push({ stage: 'dispatch', status: 'cancelled', attempt });
                 return { answer: '', source: 'moc-rag-cancelled', meta: [] };
