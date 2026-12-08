@@ -158,6 +158,41 @@ function normalizeResult(raw, sourceKey) {
     };
 }
 
+
+/**
+ * Kiểm chứng hợp đồng đầu ra tại cổng duy nhất của Mộc.
+ * Đây là kiểm tra cấu trúc và liên kết bằng chứng, không giả nhận là
+ * một bộ kiểm chứng sự thật độc lập với dữ liệu nguồn.
+ */
+function verifyMocResult(result) {
+    const issues = [];
+    if (!result || typeof result !== 'object' || Array.isArray(result)) {
+        return { ok: false, status: 'invalid-result', issues: ['result-not-object'], evidenceIds: [] };
+    }
+    if (typeof result.answer !== 'string' || !result.answer.trim()) {
+        issues.push('answer-missing-or-empty');
+    }
+    if (typeof result.source !== 'string' || !result.source.trim()) {
+        issues.push('source-missing');
+    }
+    if (result.meta != null && !Array.isArray(result.meta)) {
+        issues.push('metadata-not-array');
+    }
+    const metadata = Array.isArray(result.meta) ? result.meta : [];
+    if (metadata.some(item => !item || typeof item !== 'object' || Array.isArray(item))) {
+        issues.push('metadata-entry-not-object');
+    }
+    const evidenceIds = [...new Set(metadata
+        .map(item => item?.id)
+        .filter(id => typeof id === 'string' && id.trim()))];
+    return {
+        ok: issues.length === 0,
+        status: issues.length ? 'contract-invalid' : (evidenceIds.length ? 'evidence-linked' : 'no-evidence-required-or-available'),
+        issues,
+        evidenceIds
+    };
+}
+
 // =====================================================================
 // PHẦN 4: PIPELINE ĐA CHIỀU (CONTEMPLATIVE PIPELINE)
 // =====================================================================
@@ -551,7 +586,7 @@ async function internalHandle(rawQuery, options = {}) {
             source: requestContext.output.source,
             evidenceCount: evidenceIds.length
         });
-        return MemoryEngine.saveTurn(safeQuery, result);
+        return options.deferMemoryWrite === true ? true : MemoryEngine.saveTurn(safeQuery, result);
     };
     if (!safeQuery) {
         return {
@@ -684,10 +719,23 @@ async function internalHandle(rawQuery, options = {}) {
     };
     requestContext.stage = 'planning';
     requestContext.executionPlan = [{
+        owner: 'moc',
+        strategy: parsed.isDeepQuery ? 'multi-perspective'
+            : parsed.isFactoid ? 'factoid'
+                : parsed.intent === 'search' ? 'catalog-search'
+                    : RagEngine.isQuestion(safeQuery, parsed) ? 'grounded-rag' : 'capability-guided',
         route: parsed.intent || 'unknown',
+        capability: MocCapabilityRegistry.findCapabilityForTask(parsed.intent) || null,
         isFactoid: Boolean(parsed.isFactoid),
         isDeepQuery: Boolean(parsed.isDeepQuery)
     }];
+    requestContext.trace.push({
+        stage: 'planning',
+        status: 'completed',
+        owner: 'moc',
+        strategy: requestContext.executionPlan[0].strategy,
+        capability: requestContext.executionPlan[0].capability
+    });
 
     // -----------------------------------------------------------------
     // BƯỚC 2: Dispatch capability chuyên trách qua MocCapabilityRegistry
@@ -897,6 +945,7 @@ export const MocAI = {
     // Mộc là đầu mối duy nhất điều phối trí tuệ và vòng đời các module Ngọc Thanh.
     version: MOC_VERSION,
     role: 'Mộc — trí tuệ điều phối thống nhất của Ngọc Thanh',
+    // Mọi suy luận, quyết định và kiểm chứng đầu ra đi qua cổng dispatch này.
 
     /**
      * Theo dõi trạng thái vòng đời trình duyệt một cách thụ động.
@@ -1409,21 +1458,134 @@ export const MocAI = {
      * @param {string} rawQuery
      * @returns {Promise<Object>}
      */
+    /**
+     * Cổng xử lý duy nhất: Mộc lập kế hoạch, thực thi, kiểm chứng và ghi nhớ.
+     * Chỉ lặp lại một lần khi đầu ra vi phạm hợp đồng cấu trúc; không giả
+     * định việc chạy lại tự động có thể sửa một thiếu hụt bằng chứng.
+     */
     async dispatch(rawQuery, options = {}) {
-        try {
-            return await internalHandle(String(rawQuery ?? ''), options);
-        } catch (err) {
-            if (options?.signal?.aborted || err?.name === 'AbortError') {
+        const query = String(rawQuery ?? '');
+        const requestContext = options?.requestContext || createMocRequestContext(query);
+        const maxAttempts = 2;
+        let result = null;
+        let verification = null;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+            if (options?.signal?.aborted
+                || (typeof options?.isCurrent === 'function' && !options.isCurrent())) {
+                requestContext.stage = 'cancelled';
+                requestContext.trace.push({ stage: 'dispatch', status: 'cancelled', attempt });
                 return { answer: '', source: 'moc-rag-cancelled', meta: [] };
             }
-            errorLog('Lỗi điều phối câu hỏi:', err);
-            return {
-                answer: 'Hệ thống chưa thể xử lý câu hỏi này do một thành phần nội bộ gặp lỗi.',
-                detail: 'Có thể thử lại sau khi tải lại trang. Nội dung câu hỏi không bị thay thế bằng một đáp án suy đoán.',
-                source: 'error',
-                meta: []
-            };
+
+            requestContext.attempt = attempt;
+            requestContext.stage = attempt === 1 ? 'planning' : 'replanning';
+            requestContext.trace.push({
+                stage: attempt === 1 ? 'execution' : 're-execution',
+                status: 'started',
+                owner: 'moc',
+                attempt
+            });
+
+            try {
+                result = await internalHandle(query, {
+                    ...options,
+                    requestContext,
+                    deferMemoryWrite: true
+                });
+            } catch (err) {
+                if (options?.signal?.aborted || err?.name === 'AbortError') {
+                    requestContext.stage = 'cancelled';
+                    requestContext.trace.push({ stage: 'dispatch', status: 'cancelled', attempt });
+                    return { answer: '', source: 'moc-rag-cancelled', meta: [] };
+                }
+                errorLog('Lỗi điều phối câu hỏi:', err);
+                result = {
+                    answer: 'Hệ thống chưa thể xử lý câu hỏi này do một thành phần nội bộ gặp lỗi.',
+                    detail: 'Có thể thử lại sau khi tải lại trang. Nội dung câu hỏi không bị thay thế bằng một đáp án suy đoán.',
+                    source: 'error',
+                    meta: []
+                };
+            }
+
+            if (options?.signal?.aborted
+                || (typeof options?.isCurrent === 'function' && !options.isCurrent())) {
+                requestContext.stage = 'cancelled';
+                requestContext.trace.push({ stage: 'dispatch', status: 'cancelled', attempt });
+                return { answer: '', source: 'moc-rag-cancelled', meta: [] };
+            }
+
+            verification = verifyMocResult(result);
+            requestContext.verification = verification;
+            requestContext.trace.push({
+                stage: 'verification',
+                status: verification.ok ? 'passed' : 'failed',
+                verificationStatus: verification.status,
+                issues: [...verification.issues],
+                evidenceCount: verification.evidenceIds.length,
+                attempt
+            });
+
+            if (verification.ok) {
+                requestContext.stage = 'verified';
+                if (query.trim() && result.source !== 'error' && result.source !== 'moc-rag-cancelled') {
+                    const persisted = MemoryEngine.saveTurn(query, result);
+                    requestContext.trace.push({
+                        stage: 'memory',
+                        status: persisted ? 'saved' : 'unavailable',
+                        attempt
+                    });
+                }
+                requestContext.stage = 'completed';
+                requestContext.trace.push({ stage: 'dispatch', status: 'completed', attempt });
+                return result;
+            }
+
+            if (attempt < maxAttempts) {
+                // Không tái sử dụng promise lỗi của lượt trước.
+                requestContext.capabilityLedger?.clear?.();
+                requestContext.trace.push({
+                    stage: 'replanning',
+                    status: 'retrying',
+                    reason: verification.issues.join(', '),
+                    attempt
+                });
+            }
         }
+
+        requestContext.stage = 'rejected';
+        requestContext.trace.push({ stage: 'dispatch', status: 'rejected', attempts: maxAttempts });
+        return {
+            answer: 'Mộc chưa thể xác nhận kết quả nội bộ đạt yêu cầu. Hệ thống không hiển thị nội dung chưa vượt qua kiểm tra cấu trúc.',
+            detail: verification?.issues?.join(', ') || 'verification-failed',
+            source: 'moc-verification-fallback',
+            meta: []
+        };
+    },
+
+    verifyResult(result) {
+        return verifyMocResult(result);
+    },
+
+    getArchitectureStatus() {
+        const capabilityValidation = MocCapabilityRegistry.validate();
+        const modules = [...systemModules.values()].map(record => ({
+            id: record.id,
+            path: record.path,
+            layer: record.layer,
+            status: record.status,
+            dependencies: [...record.dependencies]
+        }));
+        return {
+            ok: capabilityValidation.invalid.length === 0,
+            orchestrator: 'moc',
+            orchestratorCount: 1,
+            capabilityOwner: 'moc',
+            capabilityCount: capabilityValidation.totalCapabilities,
+            invalidCapabilities: [...capabilityValidation.invalid],
+            systemModuleCount: modules.length,
+            systemModules: modules
+        };
     },
 
     /**
