@@ -483,6 +483,9 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
 // =====================================================================
 
 function detectRegisteredCapabilityTask(parsedInput) {
+    // Special detectors refine short factoid requests only; deep analysis,
+    // search and RAG retain their existing Mộc planning route.
+    if (!parsedInput?.isFactoid) return null;
     const text = typeof parsedInput?.normalized === 'string' && parsedInput.normalized.trim()
         ? parsedInput.normalized
         : (typeof parsedInput?.raw === 'string' ? parsedInput.raw : '');
@@ -514,8 +517,11 @@ async function dispatchRegisteredCapabilityIntent(parsedInput, dispatchContext =
     if (typeof task !== 'string' || !task.trim()) return null;
 
     const capabilityKey = MocCapabilityRegistry.findCapabilityForTask(task);
-    const methodName = capabilityKey ? MocCapabilityRegistry.getMethodName(capabilityKey, task) : null;
-    const capability = capabilityKey ? MocCapabilityMap[capabilityKey] : null;
+    // Generic parser intents such as "analyze", "factoid" or "recommend"
+    // are not registry task IDs; leave them to Mộc's corresponding pipeline.
+    if (!capabilityKey) return null;
+    const methodName = MocCapabilityRegistry.getMethodName(capabilityKey, task);
+    const capability = MocCapabilityMap[capabilityKey];
     const handler = capability && methodName ? capability[methodName] : null;
 
     if (!capabilityKey || typeof handler !== 'function') {
