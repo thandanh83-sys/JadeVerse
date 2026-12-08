@@ -691,3 +691,20 @@ test('Dialogue output uses the request-scoped Mộc memory adapter instead of op
     const output = read('../js/ai/output-ai.js');
     assert.match(output, /DialogueEngine\.processConversation\(query, result, options\)/);
 });
+
+
+test('Cổng async và sync dùng chung một bộ phân giải capability, allowlist và Request Context', () => {
+    const master = read('../js/ai/moc-master.js');
+    const asyncStart = master.indexOf('    async invokeCapability(');
+    const syncStart = master.indexOf('    invokeCapabilitySync(');
+    const syncEnd = master.indexOf('// Mọi suy luận, quyết định và kiểm chứng đầu ra', syncStart);
+    assert.ok(asyncStart >= 0 && syncStart > asyncStart && syncEnd > syncStart);
+    const asyncGateway = master.slice(asyncStart, syncStart);
+    const syncGateway = master.slice(syncStart, syncEnd);
+
+    assert.match(master, /function prepareMocCapabilityInvocation\(/);
+    assert.match(asyncGateway, /prepareMocCapabilityInvocation\(capabilityId, methodName, args, options\)/);
+    assert.match(syncGateway, /prepareMocCapabilityInvocation\(capabilityId, methodName, args, options\)/);
+    assert.doesNotMatch(asyncGateway, /MocCapabilityRegistry\.getCapabilityInfo/);
+    assert.doesNotMatch(syncGateway, /MocCapabilityRegistry\.getCapabilityInfo/);
+});
