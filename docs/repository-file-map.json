@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 383360,
-      "sha256": "f0adce54d6426574d09cb7ed860408d1d314c0e737a36fe6677ef8e2f57b661a"
+      "bytes": 384512,
+      "sha256": "190fd1fb0d671ed0536dd26e0ade314c0efbb5194d64580ef4bdd2b6c1c8dbaa"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -3840,8 +3840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11186,
-      "sha256": "ad153f9b151bf2f0b4a0b3d840ea9c589f273ba0ee9fbca9b72f38a7b706fbfd"
+      "bytes": 11659,
+      "sha256": "33f8dc32e8b5850cfd28e3cc1f87e9237fd04cc8ff142fe55a65e6e5f29843bb"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
@@ -4121,8 +4121,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9938,
-      "sha256": "dccbcbc216459310465dda025b10388a3a83e5980fb9e98925f32853a10b490b"
+      "bytes": 10122,
+      "sha256": "e793287d3b18485f292b8d55f7bde1e8161b5b89adc2974c5a46539b29e930f9"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -4135,8 +4135,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19833,
-      "sha256": "0d7647b8e22b1b835bfdcb952596b5137ad03065a0a66ef341cbd27f2e35567e"
+      "bytes": 20092,
+      "sha256": "f97dd87c4996c435f1cbf5a8a929e1a3945ff3603ac5b1874744aea3cd5a53a9"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4177,8 +4177,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14379,
-      "sha256": "9ba69ed29a6a9f400f6ebcebd79d74cd68e10c64be538405d302cd940bc4fc04"
+      "bytes": 14558,
+      "sha256": "a277f954822a2cfcd380ac5291da2e627bbcb815c2f736f8c82f438471be4006"
     },
     {
       "id": "file:./js/ai/capabilities/index.js",
@@ -4219,8 +4219,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 22752,
-      "sha256": "760666dc27014d3c7e7ade2150afabc2bc4f0e5c2cb01f8904576cbde2debc42"
+      "bytes": 23157,
+      "sha256": "18197b99cd5468a0dfe57c3f18a528508e5fa508e311d128337d25c8004f2262"
     },
     {
       "id": "file:./js/ai/capabilities/literature.js",
@@ -4233,8 +4233,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15697,
-      "sha256": "77e0051a522e96ab82b6aa455bbfbd3f4a8347d0633d40300cefe0cf6fb4497d"
+      "bytes": 16127,
+      "sha256": "68a062d0d76c24ab89500134a87cc74fec012b26b86afb5f5f852209837086e1"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4303,8 +4303,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16335,
-      "sha256": "ddd3c5e46c501bcff125da9cd69deb90ce23d732c8ea844b635b5a20b49bdd0a"
+      "bytes": 16398,
+      "sha256": "b11068f03691a980f07c51ede4ad6acd82e3cacaf6f9a2293c5e7f7b0099669e"
     },
     {
       "id": "file:./js/ai/dialogue-engine.js",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 100842,
-      "sha256": "d79bda5adeba1b212df732e47af92db25c66eae00fb32adfa4b9d17d25cd2542"
+      "bytes": 100915,
+      "sha256": "d0528f41efab71403fca3781515788ddf4b9ca92e1fa64d3881395accefc9ba8"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 23643,
-      "sha256": "323dd55e347c7abf7a0f57749970ee4d030e5ab9eb7d34f24305a21a3a7e071b"
+      "bytes": 24477,
+      "sha256": "9cbcbb03d86b1c49f56b515af9ff1331d0a1f0965a3124b564ab193aad36a7f5"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
