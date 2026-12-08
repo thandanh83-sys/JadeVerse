@@ -5442,3 +5442,22 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Bổ sung fixture riêng cho: `verified`, `disputed`, `needs-source`, `source-listed-unreviewed` và hồ sơ legacy không có trạng thái thư mục.
 - Test kiểm tra các luồng mood/tag/genre, liên kết tác giả và tác phẩm liên quan.
 - Chờ Runtime, Data Validation, Browser E2E, manifest generation và Pages sau commit; chỉ kết luận batch đạt sau khi có run kết thúc.
+
+
+## Đợt 1 — Batch: áp dụng chính sách nguồn thư mục thống nhất qua capability và giao diện
+
+### Phạm vi
+- Tiếp tục từ lỗi eligibility đã sửa ở DataHub; đối chiếu các đường dẫn vẫn đọc danh mục tác phẩm trực tiếp bên ngoài DataHub.
+- Giữ hai trục độc lập: trạng thái quy thuộc tác giả và trạng thái kiểm chứng thư mục. `disputed` vẫn có thể khám phá với cảnh báo; `needs-source`, `source-listed-unreviewed` và trạng thái explicit không hợp lệ không được dùng như tác phẩm đã xác lập.
+
+### Thay đổi
+- `js/ai/capabilities/literature.js`: gợi ý tác phẩm đọc lấy danh sách qua DataHub và dùng `isRecommendationWork`.
+- `js/ai/capabilities/character.js`: tra cứu nhân vật ở metadata và hồ sơ chi tiết áp dụng chung eligibility; tiếp tục loại bản ghi nhóm/tuyển tập.
+- `js/ai/capabilities/history.js`: lọc tác phẩm theo thời kỳ và quan hệ tác giả bằng chính sách chung; tách ghi chú quy thuộc tranh luận khỏi ghi chú nguồn thư mục chưa đạt; lịch sử một bản ghi thiếu nguồn không được trình bày như dữ kiện đã xác nhận.
+- `js/ai/capabilities/knowledge.js`: gợi ý quan hệ kiểm tra cả bản ghi gốc lẫn bản ghi liên quan; lấy danh sách qua DataHub; lọc tác phẩm liên quan từ danh mục thể loại.
+- `js/ai/capabilities/comparison.js`: thống kê điểm chung chỉ tính bản ghi qua eligibility chung.
+- `js/render.js`: thẻ tác phẩm trong hồ sơ tác giả không tạo liên kết xác nhận đối với bản ghi thiếu nguồn/chưa rà soát; trạng thái được trình bày riêng với quy thuộc tranh luận.
+- Bổ sung hồi quy Literature, Character, History, Knowledge, Comparison và hợp đồng UI trong các test hiện có; không tạo ID hay thay dữ liệu sản phẩm.
+
+### Kiểm thử
+- Batch đang chờ các workflow Runtime, Data Validation, Browser E2E, Manifest và Pages trên commit tương ứng. Không đánh dấu đạt trước khi các lượt này kết thúc.

@@ -8,6 +8,7 @@
 
 import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
+import { isRecommendationWork } from '../work-policy.js';
 import { normalizeRouteText } from '../../utils.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
@@ -119,13 +120,22 @@ export const KnowledgeCapability = {
             return { answer: `Không tìm thấy tác phẩm "${input}" để tìm liên kết.`, source: 'knowledge', meta: [] };
         }
 
-        const meta = getDataHub(context).getMetadata(target.id);
+        const hub = getDataHub(context);
+        const meta = hub.getMetadata(target.id);
         const work = meta?.data;
-        const graph = getDataHub(context).getGraph(target.id);
+        const graph = hub.getGraph(target.id);
         if (!graph || !work) return { answer: 'Không thể xây dựng mạng lưới liên kết.', source: 'knowledge', meta: [] };
+        if (!isRecommendationWork(work)) {
+            return {
+                answer: `Bản ghi "${safeRecordTitle(work, input)}" chưa đủ điều kiện kiểm chứng thư mục hoặc quy thuộc để đề xuất các liên kết như dữ kiện đã xác lập.`,
+                detail: work?.verificationNote || work?.attributionNote || 'Cần đối chiếu trạng thái nguồn và quy thuộc trước khi dùng bản ghi làm căn cứ liên kết.',
+                source: 'knowledge',
+                meta: []
+            };
+        }
 
         const workTitle = safeRecordTitle(work, input);
-        const allWorks = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        const allWorks = typeof hub.getAllWorks === 'function' ? hub.getAllWorks() : [];
         const workGenres = normalizeFieldArray(work.the_loai).map(normalizeRouteText);
         const workMoods = normalizeFieldArray(work.cam_xuc).map(normalizeRouteText);
         const workEra = typeof work.era === 'string' ? normalizeRouteText(work.era) : '';
@@ -138,7 +148,7 @@ export const KnowledgeCapability = {
         const candidates = allWorks.length > 0 ? allWorks : (Array.isArray(graph.relatedWorks) ? graph.relatedWorks : []);
 
         for (const cand of candidates) {
-            if (!cand || typeof cand !== 'object' || cand.id === work.id || cand.authorshipStatus === 'unverified') continue;
+            if (!isRecommendationWork(cand) || cand.id === work.id) continue;
 
             const reasons = [];
             let score = 0;
@@ -176,7 +186,7 @@ export const KnowledgeCapability = {
         // Bổ sung fallback từ graph.relatedWorks nếu WORKS_DATA trống trong môi trường mock
         if (scored.length === 0 && Array.isArray(graph.relatedWorks) && graph.relatedWorks.length > 0) {
             graph.relatedWorks.forEach(cand => {
-                if (cand && cand.id !== work.id) {
+                if (isRecommendationWork(cand) && cand.id !== work.id) {
                     scored.push({ work: cand, score: 2, reasons: ['cùng thể loại'] });
                 }
             });
@@ -428,7 +438,7 @@ export const KnowledgeCapability = {
                 : [];
             metaList = relatedIds
                 .map(id => getDataHub(context).getMetadata(id))
-                .filter(record => record?.group === 'tinh-hoa' && record.data)
+                .filter(record => record?.group === 'tinh-hoa' && isRecommendationWork(record.data))
                 .slice(0, 5)
                 .map(record => record.data);
         } else {

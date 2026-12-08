@@ -508,3 +508,88 @@ test('Mộc chỉ chạy một lần từng năng lực nằm trong phân tích 
         cleanup();
     }
 });
+
+
+test('Literature recommendations apply the shared bibliographic eligibility policy', async () => {
+    const originalWorks = APP_DATA.WORKS_DATA;
+    APP_DATA.WORKS_DATA = [
+        { id: 'recommend-verified', title: 'Tác phẩm đã xác minh', recordType: 'work', author: 'Tác giả A', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ'] },
+        { id: 'recommend-disputed', title: 'Tác phẩm quy thuộc tranh luận', recordType: 'work', author: 'Khuyết danh', authorshipStatus: 'disputed', verificationStatus: 'verified', the_loai: ['Thơ'] },
+        { id: 'recommend-legacy', title: 'Tác phẩm hồ sơ cũ', recordType: 'work', author: 'Tác giả B', authorshipStatus: 'verified', the_loai: ['Thơ'] },
+        { id: 'recommend-needs-source', title: 'Tác phẩm thiếu nguồn', recordType: 'work', author: 'Tác giả C', authorshipStatus: 'verified', verificationStatus: 'needs-source', the_loai: ['Thơ'] },
+        { id: 'recommend-unreviewed', title: 'Tác phẩm nguồn chưa rà soát', recordType: 'work', author: 'Tác giả D', authorshipStatus: 'verified', verificationStatus: 'source-listed-unreviewed', the_loai: ['Thơ'] },
+        { id: 'recommend-unknown', title: 'Tác phẩm trạng thái lạ', recordType: 'work', author: 'Tác giả E', authorshipStatus: 'verified', verificationStatus: 'pending-review', the_loai: ['Thơ'] },
+        { id: 'recommend-collection', title: 'Tuyển tập', recordType: 'collection', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ'] }
+    ];
+    try {
+        const result = await MocCapabilityMap.literature.recommend('Thơ');
+        const ids = result.meta.map(work => work.id).sort();
+        assert.deepEqual(ids, ['recommend-disputed', 'recommend-legacy', 'recommend-verified'].sort());
+    } finally {
+        APP_DATA.WORKS_DATA = originalWorks;
+    }
+});
+
+test('Character lookup does not use works with pending or unreviewed bibliographic status', async () => {
+    const workRecords = [
+        { id: 'chi-pheo-verified', title: 'Chí Phèo', recordType: 'work', authorshipStatus: 'verified', verificationStatus: 'verified', desc: 'Nhân vật Chí Phèo.' },
+        { id: 'chi-pheo-disputed', title: 'Chí Phèo dị bản', recordType: 'work', authorshipStatus: 'disputed', verificationStatus: 'verified', desc: 'Nhân vật Chí Phèo.' },
+        { id: 'chi-pheo-legacy', title: 'Chí Phèo bản ghi cũ', recordType: 'work', authorshipStatus: 'verified', desc: 'Nhân vật Chí Phèo.' },
+        { id: 'chi-pheo-pending', title: 'Chí Phèo thiếu nguồn', recordType: 'work', authorshipStatus: 'verified', verificationStatus: 'needs-source', desc: 'Nhân vật Chí Phèo.' },
+        { id: 'chi-pheo-unreviewed', title: 'Chí Phèo nguồn chưa rà soát', recordType: 'work', authorshipStatus: 'verified', verificationStatus: 'source-listed-unreviewed', desc: 'Nhân vật Chí Phèo.' },
+        { id: 'chi-pheo-unverified-author', title: 'Chí Phèo quy thuộc chưa xác minh', recordType: 'work', authorshipStatus: 'unverified', verificationStatus: 'verified', desc: 'Nhân vật Chí Phèo.' },
+        { id: 'chi-pheo-collection', title: 'Chí Phèo tuyển tập', recordType: 'collection', authorshipStatus: 'verified', verificationStatus: 'verified', desc: 'Nhân vật Chí Phèo.' }
+    ];
+    const byId = new Map(workRecords.map(work => [work.id, work]));
+    const detailCalls = [];
+    const hub = {
+        getAllWorks: () => workRecords,
+        search: () => workRecords.map(work => ({ id: work.id, type: 'tinh-hoa' })),
+        getMetadata: id => byId.has(id) ? { data: byId.get(id) } : null,
+        getDetail: async id => { detailCalls.push(id); return { content: 'Nhân vật Chí Phèo.' }; }
+    };
+    const context = { mocServices: { dataHub: hub } };
+    const indexed = MocCapabilityMap.character._scanWorksForCharacter('chi pheo', context);
+    assert.deepEqual(indexed.map(item => item.work.id).sort(), [
+        'chi-pheo-disputed', 'chi-pheo-legacy', 'chi-pheo-verified'
+    ].sort());
+
+    const detailed = await MocCapabilityMap.character._scanWorkDetailsForCharacter('chi pheo', context);
+    assert.deepEqual(detailed.map(item => item.work.id).sort(), [
+        'chi-pheo-disputed', 'chi-pheo-legacy', 'chi-pheo-verified'
+    ].sort());
+    assert.ok(!detailCalls.includes('chi-pheo-pending'));
+    assert.ok(!detailCalls.includes('chi-pheo-unreviewed'));
+});
+
+test('Knowledge related-work suggestions use DataHub eligibility for both root and candidate works', async () => {
+    const root = { id: 'knowledge-root', title: 'Tác phẩm gốc', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
+    const verified = { id: 'knowledge-verified', title: 'Tác phẩm đủ nguồn', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
+    const disputed = { id: 'knowledge-disputed', title: 'Tác phẩm quy thuộc tranh luận', authorshipStatus: 'disputed', verificationStatus: 'verified', the_loai: ['Thơ'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
+    const pending = { id: 'knowledge-pending', title: 'Tác phẩm thiếu nguồn', authorshipStatus: 'verified', verificationStatus: 'needs-source', the_loai: ['Thơ'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
+    const records = new Map([root, verified, disputed, pending].map(work => [work.id, work]));
+    const hub = {
+        resolveIdFromQuery: () => ({ id: root.id, group: 'tinh-hoa' }),
+        getMetadata: id => records.has(id) ? { id, group: 'tinh-hoa', data: records.get(id) } : null,
+        getGraph: () => ({ relatedWorks: [] }),
+        getAllWorks: () => [...records.values()]
+    };
+    const result = await MocCapabilityMap.knowledge.findRelated(root.id, { mocServices: { dataHub: hub } });
+    assert.deepEqual(result.meta.map(work => work.id).sort(), [verified.id, disputed.id].sort());
+    assert.ok(!result.meta.some(work => work.id === pending.id));
+
+    records.set(root.id, { ...root, verificationStatus: 'needs-source' });
+    const blockedRoot = await MocCapabilityMap.knowledge.findRelated(root.id, { mocServices: { dataHub: hub } });
+    assert.deepEqual(blockedRoot.meta, []);
+    assert.match(blockedRoot.answer, /chưa đủ điều kiện kiểm chứng thư mục/);
+});
+
+test('Comparison common-thread summaries exclude records without verified bibliographic status', () => {
+    const summary = MocCapabilityMap.comparison.findCommonThread([
+        { id: 'comparison-a', title: 'Tác phẩm A', author: 'Nguyễn Du', authorshipStatus: 'verified', verificationStatus: 'verified', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ'] },
+        { id: 'comparison-b', title: 'Tác phẩm B', author: 'Nguyễn Du', authorshipStatus: 'verified', verificationStatus: 'verified', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ'] },
+        { id: 'comparison-pending', title: 'Tác phẩm thiếu nguồn', author: 'Tác giả không được suy ra', authorshipStatus: 'verified', verificationStatus: 'needs-source', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ'] }
+    ]);
+    assert.match(summary, /Tất cả tác phẩm đều của cùng tác giả Nguyễn Du/);
+    assert.doesNotMatch(summary, /Tác giả không được suy ra/);
+});
