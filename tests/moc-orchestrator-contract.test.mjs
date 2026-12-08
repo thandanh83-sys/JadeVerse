@@ -5,6 +5,7 @@ import { MocAI } from '../js/ai/moc-master.js';
 import { MasterAI, AIDispatcher } from '../js/ai/moc-master.js';
 import { MocCapabilityRegistry, getMocCapabilityInfo } from '../js/ai/capabilities/index.js';
 import { InputAI } from '../js/ai/input-ai.js';
+import { DataHub } from '../js/network/data-hub.js';
 import { KhucTanThuongCapability } from '../js/ai/capabilities/khuc-tan-thuong.js';
 import { GoiMoCapability } from '../js/ai/capabilities/goi-mo.js';
 
@@ -85,6 +86,35 @@ test('Mộc analyzePoem preserves the production string-input result contract', 
     assert.equal(typeof result.praiseCommentary, 'string');
     assert.equal(typeof result.goiMoCommentary, 'string');
     assert.ok(Array.isArray(result.contemplativeQuestions));
+});
+
+test('Năng lực nhận adapter dịch vụ theo request và mọi truy xuất dữ liệu dùng chung cổng Mộc', async () => {
+    const { AnalysisCapability } = await import('../js/ai/capabilities/analysis.js');
+    const originalAnalyze = AnalysisCapability.analyze;
+    const originalMetadata = DataHub.getMetadata;
+    const fixture = { id: 'moc-service-fixture', group: 'tinh-hoa', data: { title: 'Fixture' } };
+    let hubReads = 0;
+    try {
+        DataHub.getMetadata = id => {
+            hubReads += 1;
+            return id === fixture.id ? fixture : null;
+        };
+        AnalysisCapability.analyze = async (_work, context) => ({
+            answer: context.mocServices.dataHub.getMetadata(fixture.id).data.title,
+            source: 'analysis',
+            meta: []
+        });
+        const requestContext = MocAI.createRequestContext('service adapter');
+        const result = await MocAI.invokeCapability('analysis', 'analyze', [{}, {}], {
+            requestContext, target: 'service-adapter-fixture'
+        });
+        assert.equal(result.answer, 'Fixture');
+        assert.equal(hubReads, 1);
+        assert.ok(requestContext.capabilityLedger.has('system:data-hub:getMetadata:moc-service-fixture'));
+    } finally {
+        AnalysisCapability.analyze = originalAnalyze;
+        DataHub.getMetadata = originalMetadata;
+    }
 });
 
 test('Mộc cung cấp một cổng gọi capability đã đăng ký và chia sẻ Promise trong cùng request', async () => {

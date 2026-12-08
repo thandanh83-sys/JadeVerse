@@ -339,6 +339,10 @@ export const DataHub = {
     // --- Nhóm hàm định tuyến cũ ---
     resolveIdFromQuery: (query) => IDRouter.resolveIdFromQuery(query),
 
+    getAllWorks: () => Array.isArray(APP_DATA.WORKS_DATA)
+        ? APP_DATA.WORKS_DATA.filter(work => work && typeof work === 'object' && !Array.isArray(work))
+        : [],
+
     getMetadata: (id) => {
         if (!Validator.isValidId(id)) return null;
         return SourceManager.getMetadata(id);

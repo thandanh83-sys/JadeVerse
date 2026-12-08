@@ -97,3 +97,8 @@ Các dịch vụ hệ thống hiện được đưa qua cổng chung trong tuy�
 ## Kiểm kê cổng gọi và dịch vụ
 
 `MocAI.getArchitectureStatus()` công bố số năng lực chuyên môn, số dịch vụ hệ thống có method được allowlist và tổng số method được phép gọi. `MocAI.getSystemStatus()` hiển thị allowlist theo từng module để có thể kiểm tra quyền gọi và dấu vết vận hành mà không trao quyền điều phối cho module con.
+
+
+### Request-scoped service adapters
+
+Mỗi lần Mộc gọi một capability có context, gateway gắn `context.mocServices` với adapter theo Request Context hiện tại. Adapter cung cấp DataHub, Search và Memory; mọi thao tác được chuyển tiếp bằng `invokeCapability()` hoặc `invokeCapabilitySync()` dưới namespace hệ thống. Vì vậy, các capability có thể chuyển khỏi import trực tiếp mà vẫn giữ nguyên chữ ký công khai. Các adapter dùng chung ledger nên một lần đọc trùng service/method/target trong cùng request được chia sẻ Promise hoặc kết quả.

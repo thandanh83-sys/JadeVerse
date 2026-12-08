@@ -4640,3 +4640,20 @@ Mốc bắt đầu: `main` tại `0fe4a8a8e138bf8c3ca7e1d348e550b3052efab4`.
 ### Trạng thái kiểm thử
 - Các workflow tại commit trước: Native Runtime và Validate Data đã thành công; Browser E2E đã thành công ở commit tích hợp workspace navigation trước đó.
 - Các workflow cho commit batch này sẽ được kiểm tra sau khi đẩy; chưa tuyên bố batch vượt kiểm thử trước khi có kết quả CI.
+
+
+## 2026-12-08 — Hợp nhất adapter dịch vụ theo Request Context (batch 2)
+
+Mốc bắt đầu: `main` tại `8433d217bc1f432cfda7ed783bbbac31836dae7b`.
+
+### Thay đổi
+- Bổ sung `createMocServiceContext()` làm adapter theo từng request cho DataHub, Search và Memory.
+- `invokeCapability()` và `invokeCapabilitySync()` tự gắn adapter vào context của năng lực chuyên môn; không thay đổi signature API công khai.
+- Các adapter gọi ngược về `system:data-hub`, `system:search`, `system:moc-memory` qua cùng cổng Mộc, dùng chung Request Context và ledger chống gọi trùng.
+- Đưa `resolveIdFromQuery` và `getAllWorks` vào allowlist DataHub; bổ sung `DataHub.getAllWorks()` làm điểm truy cập tập trung cho danh sách tác phẩm.
+- Bổ sung regression test xác nhận năng lực nhận adapter và việc đọc DataHub được ghi vào ledger request.
+
+### Giới hạn batch
+- Adapter đã được cung cấp cho các năng lực; các module chuyên môn sẽ được chuyển dần từ import trực tiếp sang `context.mocServices` trong các batch tiếp theo.
+- Các truy cập phục vụ bootstrap, chẩn đoán độc lập và UI compatibility vẫn cần phân loại riêng; không xóa import chỉ dựa trên tìm kiếm chuỗi.
+- Chưa tuyên bố toàn bộ hệ thống đã hợp nhất cho đến khi kiểm tra call graph, chạy đầy đủ test và xác nhận workflow.
