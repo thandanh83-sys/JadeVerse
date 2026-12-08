@@ -5288,4 +5288,28 @@ Scope qualification:
 - Không thay đổi Search ranking, dữ liệu tác phẩm hoặc quy tắc tác quyền.
 
 ### Kiểm thử
-- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 13.
+- Runtime PASS: run `48065553821`, 715/715 kiểm thử JavaScript đạt.
+- Browser E2E PASS: run `48065553889`; GitHub Pages Deploy PASS: run `48065553989`.
+- Auto Update Manifests PASS: run `48065553992`; `build_repository_map.py --strict --check` và `tools/validate_data.py` đạt, `Errors: 0 | Warnings: 0`. Dedicated Validate Data run `48065553848` cũng báo 0 lỗi dữ liệu nhưng thất bại ở bước strict check vì file map cũ trước khi Auto Update chạy; map đã được tạo lại và kiểm tra strict thành công trong Auto Update workflow.
+
+
+## Tổng kết tích hợp từ `th-nghi-m` vào `van_hien`
+
+### Đã tích hợp
+- Mộc Request Context, execution ledger, chống gọi trùng và truyền `AbortSignal` xuyên Mộc → RAG → DataHub → các capability.
+- System capability allowlists, dependency/health checks; đăng ký Diagnostics, Offline, Network, Search, UI Renderer, UI Router, UI Search, Application Index, Contemplative, System Footprint và Background Support dưới cổng Mộc.
+- Chuyển tìm kiếm giao diện và các luồng Offline/Diagnostics qua `MocAI.invokeCapability()`.
+- Cải thiện phân giải thực thể, cặp tác giả–tác phẩm, truy vấn ngoài phạm vi, tra cứu nhân vật trong hồ sơ tác phẩm và giữ nguyên cụm từ `tóm tắt Tắt đèn`.
+- Đồng bộ nhãn trạng thái ban đầu trên `index.html`; đồng bộ Service Worker query version; sửa fallback asset trùng và bổ sung asset bị thiếu.
+- Bổ sung bộ kiểm thử ledger/cancellation, 200+ kịch bản Tìm kiếm + Hỏi Đạo và security/resilience/UI-PWA; giữ nguyên ma trận tìm kiếm 436 trường hợp đang có.
+
+### Chủ động không nhập
+- Không nhập `server.js`, `package.json`, `bun.lock` hoặc yêu cầu chạy Express/Bun làm backend bắt buộc; `van_hien` tiếp tục là ứng dụng Native JavaScript tĩnh trên GitHub Pages.
+- Không nhập phiên bản `tools/build_repository_map.py` của kho thử nghiệm vì quy tắc loại trừ file phụ thuộc/build chưa tốt bằng bản production.
+- Không nhập thay đổi `poetics.js` phụ thuộc `dictionaryDB` trong `mocServices` khi chưa có adapter Mộc tương ứng.
+- Giữ guard chuẩn hóa còn lại của `van_hien`; chỉ lấy phần sửa lỗi chồng lấn có kiểm chứng, không thay toàn bộ file theo kho thử nghiệm.
+
+### Phạm vi bảo toàn
+- Không sửa dữ liệu tác phẩm/tác giả, không thêm ID hoặc alias dữ liệu, không đổi schema dữ liệu.
+- Không đổi API công khai, ID giao diện, cấu trúc tương thích; không đổi tên/xóa/di chuyển file.
+- Tất cả thay đổi được commit trực tiếp trên `main`; không tạo Pull Request.
