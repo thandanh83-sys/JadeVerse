@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 455414,
-      "sha256": "34fc733dd457867bd5f44d9a64be0acb6051f06156943eac2a94429f5f6255e1"
+      "bytes": 456911,
+      "sha256": "abea8f22912d8ce6b2c9ba58eb5cc75af723a257d2119e6dd51dd275d42c5b2e"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4695,8 +4695,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 24347,
-      "sha256": "73d3151e03a7896ab29836e3cd5d2ae9cb356fcd6a9f756b22ed475a4e7cab34"
+      "bytes": 24649,
+      "sha256": "9fa1b75c44e53b4c16eace47a1d766cc88e15cb3cb9c9bc7b706156684819b71"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -4947,8 +4947,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12264,
-      "sha256": "392289fa571ca97bf7f52523ee880a182afd229b12761b2b6e9e711320fed034"
+      "bytes": 12837,
+      "sha256": "60c882f2859b01dfec4ecfc270f24df6db2b33e08375990806f98a29d8f53dca"
     },
     {
       "id": "file:./tests/fate-work-title-ui.test.mjs",
