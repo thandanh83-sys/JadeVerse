@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  AUTHORSHIP_STATUS,
+  getRecommendationWorks,
+  formatWorkAttribution
+} from '../js/ai/work-policy.js';
+
+test('recommendation policy rejects malformed records and accepts string or finite numeric IDs', () => {
+  const works = [
+    null,
+    [],
+    {},
+    { id: '' },
+    { id: '   ' },
+    { id: NaN },
+    { id: Infinity },
+    { id: 0 },
+    { id: 'valid-id' }
+  ];
+
+  assert.deepEqual(
+    getRecommendationWorks(works).map(work => work.id),
+    [0, 'valid-id']
+  );
+});
+
+test('recommendation policy normalizes blocked and allowed authorship statuses', () => {
+  const works = [
+    { id: 'blocked-lower', authorshipStatus: 'unverified' },
+    { id: 'blocked-upper', authorshipStatus: ' UNVERIFIED ' },
+    { id: 'draft', authorshipStatus: 'draft' },
+    { id: 'rejected', authorshipStatus: 'rejected' },
+    { id: 'disputed', authorshipStatus: ' DISPUTED ' },
+    { id: 'anonymous', authorshipStatus: 'anonymous' },
+    { id: 'co-authored', authorshipStatus: 'co-authored' },
+    { id: 'verified', authorshipStatus: 'verified' },
+    { id: 'unknown', authorshipStatus: 'pending-review' },
+    { id: 'legacy-without-status' }
+  ];
+
+  assert.deepEqual(
+    getRecommendationWorks(works).map(work => work.id),
+    ['disputed', 'anonymous', 'co-authored', 'verified', 'legacy-without-status']
+  );
+});
+
+test('disputed attribution remains discoverable and explicitly qualified', () => {
+  assert.equal(
+    formatWorkAttribution({
+      author: 'Khuyết danh',
+      traditionalAttribution: 'Lý Thường Kiệt',
+      authorshipStatus: ' DISPUTED '
+    }),
+    'Theo truyền thống quy thuộc: Lý Thường Kiệt (tác quyền còn tranh luận học thuật)'
+  );
+});
+
+test('author arrays are trimmed, filtered and formatted consistently', () => {
+  assert.equal(
+    formatWorkAttribution({
+      author: [' Nguyễn Du ', '', null, 'Trần Tế Xương '],
+      authorshipStatus: AUTHORSHIP_STATUS.CO_AUTHORED
+    }),
+    'Đồng tác giả: Nguyễn Du, Trần Tế Xương'
+  );
+});
+
+test('anonymous and unverified attribution labels remain distinct', () => {
+  assert.equal(
+    formatWorkAttribution({ author: 'Tên đang gắn với hồ sơ', authorshipStatus: 'anonymous' }),
+    'Khuyết danh (Vô danh)'
+  );
+  assert.equal(
+    formatWorkAttribution({ author: 'Tố Hữu', authorshipStatus: 'UNVERIFIED' }),
+    'Chưa thẩm định: Tố Hữu'
+  );
+});
+
+test('invalid work values and non-string author fields do not throw', () => {
+  assert.equal(formatWorkAttribution(null), 'Khuyết danh');
+  assert.equal(formatWorkAttribution([]), 'Khuyết danh');
+  assert.equal(formatWorkAttribution({ author: { toString: null } }), 'Khuyết danh');
+  assert.deepEqual(getRecommendationWorks({ id: 'not-an-array' }), []);
+});
