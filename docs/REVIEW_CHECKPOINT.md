@@ -5013,3 +5013,26 @@ Files changed:
 
 Validation:
 - Pending runtime, browser and data validation on the resulting commit.
+
+
+## Mộc unification batch: diagnostics entry point through Mộc
+
+Code checkpoint: `85729874097d361f7cc03a87f0c50cd4446e6a4e`.
+
+Finding:
+- Diagnostics was registered in the Mộc lifecycle registry without an invocation allowlist, while the public `window.audit` entry point exposed `runFullDiagnosis` directly.
+
+Repair:
+- Added the `runFullDiagnosis` system capability allowlist.
+- Routed `window.audit` through `MocAI.invokeCapability('system:diagnostics', ...)`.
+- Kept diagnostics as a read-only observability module; it does not become another planner or dispatcher.
+- Added a regression contract test and updated the operational architecture.
+
+Files changed:
+- `js/main.js`
+- `tests/moc-orchestrator-contract.test.mjs`
+- `docs/operational-architecture.md`
+- `docs/REVIEW_CHECKPOINT.md`
+
+Validation:
+- Pending runtime, browser and data validation.

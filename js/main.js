@@ -188,7 +188,8 @@ MocAI.registerSystemModule('diagnostics', { runFullDiagnosis }, {
     path: 'js/audit.js',
     layer: 'observability',
     dependencies: ['data-hub', 'capabilities'],
-    phases: ['data-ready']
+    phases: ['data-ready'],
+    methods: ['runFullDiagnosis']
 });
 MocAI.registerSystemModule('system-footprint', MocAI, {
     path: 'docs/repository-file-map.json',
@@ -879,7 +880,7 @@ window.filterSubGenre = filterSubGenre;
 window.filterEncyclopediaGroup = filterEncyclopediaGroup;
 window.searchEncyclopedia = searchEncyclopedia;
 window.changePage = changePage;
-window.audit = runFullDiagnosis;
+window.audit = () => MocAI.invokeCapability('system:diagnostics', 'runFullDiagnosis', [], { target: 'full-diagnosis' });
 
 window.handleSearchInput = function (inputId = 'encyclopedia-search', btnId = 'clear-search-btn') {
     const input = document.getElementById(inputId);
