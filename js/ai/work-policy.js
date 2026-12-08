@@ -61,8 +61,8 @@ function isValidWork(work) {
 /**
  * Determine whether a bibliographic record may enter recommendation flows.
  *
- * Records without authorshipStatus remain eligible for compatibility with
- * existing catalogue data. Explicit unknown status values fail closed.
+ * Legacy records may omit status fields for backwards compatibility. Any
+ * explicitly supplied blank, malformed or unknown status fails closed.
  *
  * @param {unknown} works
  * @returns {Array<Record<string, unknown>>}
@@ -73,14 +73,18 @@ export function getRecommendationWorks(works) {
   return works.filter(work => {
     if (!isValidWork(work)) return false;
 
-    const status = normalizeStatus(work.authorshipStatus);
-    if (status && !ALLOWED_RECOMMENDATION_STATUSES.has(status)) return false;
+    if (Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')) {
+      const status = normalizeStatus(work.authorshipStatus);
+      if (!status || !ALLOWED_RECOMMENDATION_STATUSES.has(status)) return false;
+    }
 
-    const bibliographicStatus = normalizeStatus(work.verificationStatus);
-    if (bibliographicStatus && !ALLOWED_BIBLIOGRAPHIC_STATUSES.has(bibliographicStatus)) return false;
+    if (Object.prototype.hasOwnProperty.call(work, 'verificationStatus')) {
+      const bibliographicStatus = normalizeStatus(work.verificationStatus);
+      if (!bibliographicStatus || !ALLOWED_BIBLIOGRAPHIC_STATUSES.has(bibliographicStatus)) return false;
+    }
 
-    // Backward compatibility: only legacy records with no explicit status at
-    // either layer may pass without a current verification token.
+    // Older catalogue records may omit these fields entirely. An explicitly
+    // blank, malformed or unknown status is not equivalent to missing metadata.
     return true;
   });
 }

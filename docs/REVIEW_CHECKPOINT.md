@@ -5375,3 +5375,19 @@ Repair:
 - Added regression coverage for verified authorship with pending bibliography, disputed authorship with an unreviewed source, unknown states, fully verified states, and legacy records.
 
 This batch changes recommendation eligibility only; it does not rewrite catalogue content or convert missing source status into verified data.
+
+
+## Validation evidence — repository-map race and recommendation-policy corrections
+
+Source code and CI evidence after the two corrective batches:
+
+- `12ec355118d02f7388b206a5004f92bc153d76c1`: workflow ordering repair, regression test, and checkpoint update. Runtime, push-triggered Data validation and Pages deployment passed. Runs: runtime **48094468621**, Data **48094468513**, Deploy **48094468691**. Auto Update Manifests **48094468661** completed successfully; strict post-manifest Data validation **48094557455** and Pages workflow-run deployment **48094557362** also passed. Pages build **48094527843** passed on the generated-map commit.
+- `5629a92ae38c1e01fcd29d2fe12ba47ae9f2b47e` and corrected follow-up `9cf295cba2a37d4b7e0c2339d3a4d7b03c9115a6`: added the independent bibliographic-verification gate and corrected the regression fixture. The final runtime workflow **48095279230** passed **717/717 JavaScript tests**, with 0 failures, 0 cancellations and 0 skipped; Search regression matrix included **436/436** matching cases. Native Python path-safety suite passed **14 tests**.
+- Browser E2E **48095279253** passed on `9cf295c`; Data validation **48095279200** passed; Auto Update Manifests **48095279300** passed; the subsequent strict post-manifest Data validation **48095369601**, deploy **48095369591**, and GitHub Pages build/deployment **48095336939** passed on generated-map commit `bd594c26902038e90ce396b19b4505d8c7360207`.
+
+These checks validate the specific code and workflow checkpoints listed above. They do not constitute a complete semantic review of all tracked files or acceptance of all three project phases.
+
+### Additional hardening in progress
+
+- Tighten recommendation eligibility so only a truly absent status field receives legacy compatibility treatment; explicit blank, non-string, null or unknown status values fail closed.
+- Extend regression tests for malformed explicit authorship and bibliographic verification states.
