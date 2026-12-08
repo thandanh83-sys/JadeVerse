@@ -667,6 +667,15 @@ test('Giao diện Bách Khoa gọi Search và DataHub qua cổng Mộc, không g
 });
 
 
+test('Mộc injects request-scoped service adapters into OutputAI and DialogueEngine', () => {
+    const master = read('../js/ai/moc-master.js');
+    assert.match(
+        master,
+        /this\.invokeCapability\('system:moc-output', 'render', \[container, result, text, \{ requestContext, mocServices: createMocServiceContext\(requestContext\) \}\]/
+    );
+    assert.match(master, /target: 'render:' \+ text/);
+});
+
 test('Dialogue output uses the request-scoped Mộc memory adapter instead of opening a second memory path', () => {
     const calls = [];
     const memory = {

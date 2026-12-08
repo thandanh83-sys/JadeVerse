@@ -4899,3 +4899,26 @@ Remaining acceptance work (not claimed complete):
 - Remove or formally freeze legacy APIs only after call-graph evidence confirms no remaining external consumer.
 
 This checkpoint records completed integration batches, not full-system acceptance. No data records or public IDs were intentionally changed.
+
+
+## Mộc unification batch: request-scoped output and dialogue memory
+
+Code checkpoint: `d5bfb325b04a1b8577e7f0a70b984b440a48afb4`.
+
+Finding:
+- `MocAI.processQuery()` invoked the registered `moc-output` renderer through the unified gateway, but supplied only `requestContext` to `OutputAI.render()`.
+- `DialogueEngine.processConversation()` therefore fell back to the module-level `MemoryEngine` instead of using the current request's Mộc service adapter. This created a production memory access path outside the shared Request Context ledger during output composition.
+
+Repair:
+- Inject `mocServices: createMocServiceContext(requestContext)` alongside `requestContext` when Mộc invokes `system:moc-output.render`.
+- Keep the direct memory fallback for standalone compatibility callers; production Mộc rendering now receives the request-scoped adapter.
+- Add an orchestrator contract regression test and update the operational architecture description.
+
+Files changed:
+- `js/ai/moc-master.js`
+- `tests/moc-orchestrator-contract.test.mjs`
+- `docs/operational-architecture.md`
+- `docs/REVIEW_CHECKPOINT.md`
+
+Validation:
+- Pending CI on the resulting commit. This batch does not claim full-system unification or repository acceptance.
