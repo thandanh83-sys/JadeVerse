@@ -4493,3 +4493,26 @@ Mốc bắt đầu: `main` tại `abde2e92da8c058b0184fc18bab79ac9339d06b4`.
 ### Kiểm thử
 - Đã bổ sung regression tests trong `tests/moc-orchestrator-contract.test.mjs`.
 - Chưa có kết quả chạy Node test/CI cho commit này tại thời điểm ghi checkpoint; cần xác nhận workflow sau khi đẩy commit.
+
+
+## 2026-12-08 — Hợp nhất cổng gọi năng lực và dịch vụ hệ thống (batch 2)
+
+Mốc triển khai: `main` tại `57c57b575d875e5662ac0b66d18c073cebcc2567`.
+
+### Thay đổi
+- Mở rộng `MocAI.invokeCapability()` để gọi cả năng lực chuyên môn và dịch vụ hệ thống bằng cùng một cổng thực thi.
+- Thêm allowlist method cho system module; module không thể gọi method không được công bố.
+- Đưa DataHub, Search, Memory, RAG và Output vào cùng Request Context/Capability Ledger trong tuyến hỏi đáp production.
+- Đăng ký Search bằng đúng `VDSearchEngine`, không dùng nhầm facade Mộc làm instance tìm kiếm.
+- Dùng một instance RAG do Mộc sở hữu và tái sử dụng.
+- Bổ sung regression test cho dedup dịch vụ hệ thống và chặn method ngoài allowlist.
+- Cập nhật tài liệu kiến trúc.
+
+### Bảo toàn
+- Giữ API cũ `MasterAI`, `AIDispatcher`, `MocAI.processQuery()`, `MocAI.dispatch()` và các facade dữ liệu.
+- Không xóa Agent/adapter tương thích trong batch này.
+- Không thay đổi cấu trúc dữ liệu.
+
+### Kiểm định
+- Commit trước đó đã vượt qua workflow Validate Văn Hiến native runtime, Browser E2E và Deploy.
+- Batch này cần chờ GitHub Actions chạy lại trước khi xác nhận tương thích toàn diện.

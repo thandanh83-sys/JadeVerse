@@ -118,6 +118,39 @@ test('Cổng gọi capability từ chối method không được registry công 
     );
 });
 
+test('Mộc dùng cùng cổng và cùng Request Context để gọi dịch vụ hệ thống', async () => {
+    const service = {
+        calls: 0,
+        async read(key) {
+            this.calls += 1;
+            await new Promise(resolve => setImmediate(resolve));
+            return { key, calls: this.calls };
+        },
+        forbidden() { throw new Error('must-not-run'); }
+    };
+    const registration = MocAI.registerSystemModule('moc-fixture-service', service, {
+        path: 'tests/fixtures/moc-service.js',
+        methods: ['read']
+    });
+    assert.equal(registration.ok, true);
+    const requestContext = MocAI.createRequestContext('system capability fixture');
+    const [first, second] = await Promise.all([
+        MocAI.invokeCapability('system:moc-fixture-service', 'read', ['record-1'], {
+            requestContext, target: 'record-1'
+        }),
+        MocAI.invokeCapability('system:moc-fixture-service', 'read', ['record-1'], {
+            requestContext, target: 'record-1'
+        })
+    ]);
+    assert.strictEqual(first, second);
+    assert.equal(service.calls, 1);
+    assert.equal(requestContext.capabilityLedger.size, 1);
+    await assert.rejects(
+        MocAI.invokeCapability('system:moc-fixture-service', 'forbidden', [], { requestContext }),
+        /chưa được Mộc đăng ký/
+    );
+});
+
 test('Mộc kiểm chứng hợp đồng đầu ra và không tự nhận đã xác minh sự thật khi thiếu bằng chứng', () => {
     const grounded = MocAI.verifyResult({
         answer: 'Kết quả có bản ghi đối chiếu.',
