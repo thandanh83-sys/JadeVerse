@@ -78,3 +78,10 @@ Mộc có hợp đồng `attachLocalModelRuntime()` / `invokeLocalModel()` để
 - DataHub chỉ lấy hồ sơ theo ID do Search trả về; không chấm xếp hạng lần hai.
 - Pipeline phân tích tổng hợp gọi một lần `analysis.analyze()`; không gọi lại Khúc Tán Thưởng/Lời Gợi Mở ở cùng pipeline.
 - Router, Search, DataHub và UI không tạo bộ điều phối độc lập bên cạnh Mộc.
+
+
+## Mộc vận hành nền trong trình duyệt
+
+`MocAI.startBackgroundSupport()` theo dõi các sự kiện vòng đời sẵn có của trình duyệt: online/offline, visibilitychange, pagehide và pageshow. Trạng thái có thể đọc qua `MocAI.getBackgroundSupportStatus()`; listener có thể được tháo qua `MocAI.stopBackgroundSupport()`.
+
+Đây là giám sát nền thụ động do Mộc sở hữu, không phải một tiến trình luôn chạy. Khi trang bị ẩn hoặc đóng, trình duyệt có thể tạm dừng JavaScript; GitHub Pages không cung cấp tiến trình server thường trực. Mộc không chạy suy luận liên tục khi người dùng không tương tác, và Service Worker chỉ đảm nhiệm các khả năng cache/offline được trình duyệt cho phép. `main.js` khởi động cơ chế này và đăng ký nó vào vòng đời module của Mộc để health-check cùng các dịch vụ khác.
