@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 443373,
-      "sha256": "d2546a11847f21184c525cfdc07bf54439f815a93511a4264f89c389529c35aa"
+      "bytes": 445344,
+      "sha256": "3a696da1c811324e17b73470d43a01ee4d8daa49e229d02d11645c6df9b11989"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4597,8 +4597,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 4238,
-      "sha256": "0dcc73a8a6ff73353ebcf505a5ce2d6d49d549ed76506a1f12fe784dc76234cb"
+      "bytes": 4422,
+      "sha256": "36814a785cec29c15d17b783f042684ea429a51043bab204982fde9826bb22a6"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -5465,8 +5465,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3717,
-      "sha256": "c5ee86c102dee20757d120acf20348c71c57de5a386dbc10d12cbd7b581393f9"
+      "bytes": 4033,
+      "sha256": "5a0ff30bac54c4a402b2ea3cd1597f441901c0a76ecc3ff2f70c5748aa881816"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
