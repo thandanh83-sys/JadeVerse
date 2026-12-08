@@ -12,9 +12,9 @@
   "summary": {
     "fileCount": 216,
     "recordCount": 235,
-    "edgeCount": 888,
+    "edgeCount": 818,
     "directoryCount": 2,
-    "unresolvedReferenceCount": 23,
+    "unresolvedReferenceCount": 94,
     "filesByCategory": {
       "ai-catalog": 1,
       "author-catalog": 1,
@@ -12815,12 +12815,6 @@
     },
     {
       "from": "record:work:ai-da-dat-ten-cho-dong-song",
-      "to": "record:author:tac-gia-hoang-phu-ngoc-tuong",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:ai-da-dat-ten-cho-dong-song",
       "to": "record:genre:but-ky",
       "relation": "classified-as",
       "field": "the_loai"
@@ -12836,12 +12830,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:ba-nguoi-linh-ngu",
-      "to": "record:author:tac-gia-alexandre-dumas",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:ba-nguoi-linh-ngu",
@@ -12863,12 +12851,6 @@
     },
     {
       "from": "record:work:ban-den-choi-nha",
-      "to": "record:author:tac-gia-nguyen-khuyen",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:ban-den-choi-nha",
       "to": "record:genre:tho-duong-luat",
       "relation": "classified-as",
       "field": "the_loai"
@@ -12884,12 +12866,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:banh-troi-nuoc",
-      "to": "record:author:tac-gia-ho-xuan-huong",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:banh-troi-nuoc",
@@ -12911,12 +12887,6 @@
     },
     {
       "from": "record:work:ben-que",
-      "to": "record:author:tac-gia-nguyen-minh-chau",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:ben-que",
       "to": "record:genre:truyen-ngan",
       "relation": "classified-as",
       "field": "the_loai"
@@ -12932,12 +12902,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:bi-vo",
-      "to": "record:author:tac-gia-nguyen-hong",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:bi-vo",
@@ -12959,12 +12923,6 @@
     },
     {
       "from": "record:work:binh-ngo-dai-cao",
-      "to": "record:author:tac-gia-nguyen-trai",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:binh-ngo-dai-cao",
       "to": "file:./data/tac-pham/binh-ngo-dai-cao.json",
       "relation": "has-detail",
       "field": "id"
@@ -12974,12 +12932,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:buoc-duong-cung",
-      "to": "record:author:tac-gia-nguyen-cong-hoan",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:buoc-duong-cung",
@@ -13043,12 +12995,6 @@
     },
     {
       "from": "record:work:chi-pheo",
-      "to": "record:author:tac-gia-nam-cao",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:chi-pheo",
       "to": "record:genre:truyen-ngan",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13064,12 +13010,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:chiec-luoc-nga",
-      "to": "record:author:tac-gia-nguyen-quang-sang",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:chiec-luoc-nga",
@@ -13091,12 +13031,6 @@
     },
     {
       "from": "record:work:chiec-thuyen-ngoai-xa",
-      "to": "record:author:tac-gia-nguyen-minh-chau",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:chiec-thuyen-ngoai-xa",
       "to": "record:genre:truyen-ngan",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13112,12 +13046,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:chien-tranh-va-hoa-binh",
-      "to": "record:author:tac-gia-leo-tolstoy",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:chien-tranh-va-hoa-binh",
@@ -13145,12 +13073,6 @@
     },
     {
       "from": "record:work:chieu-doi-do",
-      "to": "record:author:tac-gia-ly-cong-uan",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:chieu-doi-do",
       "to": "record:genre:chieu",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13166,12 +13088,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:chinh-phu-ngam-khuc",
-      "to": "record:author:tac-gia-dang-tran-con",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:chinh-phu-ngam-khuc",
@@ -13193,12 +13109,6 @@
     },
     {
       "from": "record:work:chu-nguoi-tu-tu",
-      "to": "record:author:tac-gia-nguyen-tuan",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:chu-nguoi-tu-tu",
       "to": "record:genre:truyen-ngan",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13217,12 +13127,6 @@
     },
     {
       "from": "record:work:co-to",
-      "to": "record:author:tac-gia-nguyen-tuan",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:co-to",
       "to": "file:./data/tac-pham/co-to.json",
       "relation": "has-detail",
       "field": "id"
@@ -13232,12 +13136,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:con-co-be-ban-diem",
-      "to": "record:author:tac-gia-hans-christian-andersen",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:con-co-be-ban-diem",
@@ -13268,12 +13166,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:cung-oan-ngam-khuc",
-      "to": "record:author:tac-gia-nguyen-gia-thieu",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:cung-oan-ngam-khuc",
@@ -13313,12 +13205,6 @@
     },
     {
       "from": "record:work:dat-nuoc",
-      "to": "record:author:tac-gia-nguyen-khoa-diem",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:dat-nuoc",
       "to": "record:genre:tho-tu-do",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13343,12 +13229,6 @@
     },
     {
       "from": "record:work:day-thon-vi-da",
-      "to": "record:author:tac-gia-han-mac-tu",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:day-thon-vi-da",
       "to": "record:genre:tho-moi",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13364,12 +13244,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:de-men-phieu-luu-ky",
-      "to": "record:author:tac-gia-to-hoai",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:de-men-phieu-luu-ky",
@@ -13391,12 +13265,6 @@
     },
     {
       "from": "record:work:dong-chi",
-      "to": "record:author:tac-gia-chinh-huu",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:dong-chi",
       "to": "record:genre:tho-tu-do",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13412,12 +13280,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:duyen-so",
-      "to": "record:author:tac-gia-thach-lam",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:duyen-so",
@@ -13457,12 +13319,6 @@
     },
     {
       "from": "record:work:gio-lanh-dau-mua",
-      "to": "record:author:tac-gia-thach-lam",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:gio-lanh-dau-mua",
       "to": "record:genre:truyen-ngan",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13478,12 +13334,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:hamlet",
-      "to": "record:author:tac-gia-william-shakespeare",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:hamlet",
@@ -13505,12 +13355,6 @@
     },
     {
       "from": "record:work:hich-tuong-si",
-      "to": "record:author:tac-gia-tran-quoc-tuan",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:hich-tuong-si",
       "to": "file:./data/tac-pham/hich-tuong-si.json",
       "relation": "has-detail",
       "field": "id"
@@ -13520,12 +13364,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:hoang-hac-lau",
-      "to": "record:author:tac-gia-thoi-hieu",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:hoang-hac-lau",
@@ -13547,12 +13385,6 @@
     },
     {
       "from": "record:work:hoang-tu-be",
-      "to": "record:author:tac-gia-antoine-de-saint-exupery",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:hoang-tu-be",
       "to": "record:genre:truyen-ngan",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13568,12 +13400,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:hong-lau",
-      "to": "record:author:tac-gia-tao-tuyet-can",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:hong-lau",
@@ -13619,12 +13445,6 @@
     },
     {
       "from": "record:work:lang",
-      "to": "record:author:tac-gia-kim-lan",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:lang",
       "to": "record:genre:truyen-ngan",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13640,12 +13460,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:lao-hac",
-      "to": "record:author:tac-gia-nam-cao",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:lao-hac",
@@ -13667,12 +13481,6 @@
     },
     {
       "from": "record:work:luc-van-tien",
-      "to": "record:author:tac-gia-nguyen-dinh-chieu",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:luc-van-tien",
       "to": "record:genre:truyen-tho-nom",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13691,12 +13499,6 @@
     },
     {
       "from": "record:work:luu-huong-ky",
-      "to": "record:author:tac-gia-ho-xuan-huong",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:luu-huong-ky",
       "to": "file:./data/tac-pham/luu-huong-ky.json",
       "relation": "has-detail",
       "field": "id"
@@ -13706,12 +13508,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:mat-duong-khat-vong",
-      "to": "record:author:tac-gia-nguyen-khoa-diem",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:mat-duong-khat-vong",
@@ -13733,12 +13529,6 @@
     },
     {
       "from": "record:work:mot-nguoi-ha-noi",
-      "to": "record:author:tac-gia-nguyen-khai",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:mot-nguoi-ha-noi",
       "to": "record:genre:truyen-ngan",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13754,12 +13544,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:mua-xuan-nho-nho",
-      "to": "record:author:tac-gia-thanh-hai",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:mua-xuan-nho-nho",
@@ -13793,12 +13577,6 @@
     },
     {
       "from": "record:work:nang-bach-tuyet",
-      "to": "record:author:tac-gia-anh-em-grimm",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:nang-bach-tuyet",
       "to": "file:./data/tac-pham/nang-bach-tuyet.json",
       "relation": "has-detail",
       "field": "id"
@@ -13808,12 +13586,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:nguoi-lai-do-song-da",
-      "to": "record:author:tac-gia-nguyen-tuan",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:nguoi-lai-do-song-da",
@@ -13829,12 +13601,6 @@
     },
     {
       "from": "record:work:nhat-ky-trong-tu",
-      "to": "record:author:tac-gia-ho-chi-minh",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:nhat-ky-trong-tu",
       "to": "file:./data/tac-pham/nhat-ky-trong-tu.json",
       "relation": "has-detail",
       "field": "id"
@@ -13847,12 +13613,6 @@
     },
     {
       "from": "record:work:nho-dong",
-      "to": "record:author:tac-gia-to-huu",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:nho-dong",
       "to": "file:./data/tac-pham/nho-dong.json",
       "relation": "has-detail",
       "field": "id"
@@ -13862,12 +13622,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:nho-rung",
-      "to": "record:author:tac-gia-the-lu",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:nho-rung",
@@ -13889,12 +13643,6 @@
     },
     {
       "from": "record:work:nhung-ngay-tho-au",
-      "to": "record:author:tac-gia-nguyen-hong",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:nhung-ngay-tho-au",
       "to": "record:genre:hoi-ky",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13910,12 +13658,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:nhung-ngoi-sao-xa-xoi",
-      "to": "record:author:tac-gia-le-minh-khue",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:nhung-ngoi-sao-xa-xoi",
@@ -13937,12 +13679,6 @@
     },
     {
       "from": "record:work:nhung-nguoi-khon-kho",
-      "to": "record:author:tac-gia-victor-hugo",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:nhung-nguoi-khon-kho",
       "to": "record:genre:tieu-thuyet",
       "relation": "classified-as",
       "field": "the_loai"
@@ -13958,12 +13694,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:noi-voi-con",
-      "to": "record:author:tac-gia-y-phuong",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:noi-voi-con",
@@ -13985,12 +13715,6 @@
     },
     {
       "from": "record:work:ong-gia-va-bien-ca",
-      "to": "record:author:tac-gia-ernest-hemingway",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:ong-gia-va-bien-ca",
       "to": "record:genre:truyen-vua",
       "relation": "classified-as",
       "field": "the_loai"
@@ -14006,12 +13730,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:qua-deo-ngang",
-      "to": "record:author:tac-gia-ba-huyen-thanh-quan",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:qua-deo-ngang",
@@ -14033,12 +13751,6 @@
     },
     {
       "from": "record:work:quoc-am-thi-tap",
-      "to": "record:author:tac-gia-nguyen-trai",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:quoc-am-thi-tap",
       "to": "file:./data/tac-pham/quoc-am-thi-tap.json",
       "relation": "has-detail",
       "field": "id"
@@ -14048,12 +13760,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:sang-thu",
-      "to": "record:author:tac-gia-huu-thinh",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:sang-thu",
@@ -14072,12 +13778,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:so-do",
-      "to": "record:author:tac-gia-vu-trong-phung",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:so-do",
@@ -14114,12 +13814,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:song",
-      "to": "record:author:tac-gia-xuan-quynh",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:song",
@@ -14225,12 +13919,6 @@
     },
     {
       "from": "record:work:tam-quoc-dien-nghia",
-      "to": "record:author:tac-gia-la-quan-trung",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:tam-quoc-dien-nghia",
       "to": "record:genre:truyen-chuong-hoi",
       "relation": "classified-as",
       "field": "the_loai"
@@ -14246,12 +13934,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:tat-den",
-      "to": "record:author:tac-gia-ngo-tat-to",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:tat-den",
@@ -14273,12 +13955,6 @@
     },
     {
       "from": "record:work:tay-du-ky",
-      "to": "record:author:tac-gia-ngo-thua-an",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:tay-du-ky",
       "to": "record:genre:truyen-chuong-hoi",
       "relation": "classified-as",
       "field": "the_loai"
@@ -14294,12 +13970,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:tay-tien",
-      "to": "record:author:tac-gia-quang-dung",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:tay-tien",
@@ -14375,12 +14045,6 @@
     },
     {
       "from": "record:work:tho-che-lan-vien",
-      "to": "record:author:tac-gia-che-lan-vien",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:tho-che-lan-vien",
       "to": "file:./data/tac-pham/tho-che-lan-vien.json",
       "relation": "has-detail",
       "field": "id"
@@ -14411,12 +14075,6 @@
     },
     {
       "from": "record:work:tho-nguyen-binh-ve-que-huong",
-      "to": "record:author:tac-gia-nguyen-binh",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:tho-nguyen-binh-ve-que-huong",
       "to": "record:genre:tho-moi",
       "relation": "classified-as",
       "field": "the_loai"
@@ -14432,12 +14090,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:thu-dieu",
-      "to": "record:author:tac-gia-nguyen-khuyen",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:thu-dieu",
@@ -14459,12 +14111,6 @@
     },
     {
       "from": "record:work:tieu-doi-xe-khong-kinh",
-      "to": "record:author:tac-gia-pham-tien-duat",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:tieu-doi-xe-khong-kinh",
       "to": "record:genre:tho-tu-do",
       "relation": "classified-as",
       "field": "the_loai"
@@ -14480,12 +14126,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:tinh-da-tu",
-      "to": "record:author:tac-gia-ly-bach",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:tinh-da-tu",
@@ -14513,12 +14153,6 @@
     },
     {
       "from": "record:work:toi-ac-va-hinh-phat",
-      "to": "record:author:tac-gia-fyodor-dostoevsky",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:toi-ac-va-hinh-phat",
       "to": "file:./data/tac-pham/toi-ac-va-hinh-phat.json",
       "relation": "has-detail",
       "field": "id"
@@ -14528,12 +14162,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:toi-di-hoc",
-      "to": "record:author:tac-gia-thanh-tinh",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:toi-di-hoc",
@@ -14573,12 +14201,6 @@
     },
     {
       "from": "record:work:truyen-kieu",
-      "to": "record:author:tac-gia-nguyen-du",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:truyen-kieu",
       "to": "record:genre:truyen-tho-nom",
       "relation": "classified-as",
       "field": "the_loai"
@@ -14594,12 +14216,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:truyen-ngan-nam-cao",
-      "to": "record:author:tac-gia-nam-cao",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:truyen-ngan-nam-cao",
@@ -14657,12 +14273,6 @@
     },
     {
       "from": "record:work:tu-tinh",
-      "to": "record:author:tac-gia-ho-xuan-huong",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:tu-tinh",
       "to": "record:genre:tho-duong-luat",
       "relation": "classified-as",
       "field": "the_loai"
@@ -14705,12 +14315,6 @@
     },
     {
       "from": "record:work:van-te-nghia-si-can-giuoc",
-      "to": "record:author:tac-gia-nguyen-dinh-chieu",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:van-te-nghia-si-can-giuoc",
       "to": "record:genre:van-te",
       "relation": "classified-as",
       "field": "the_loai"
@@ -14729,12 +14333,6 @@
     },
     {
       "from": "record:work:vieng-lang-bac",
-      "to": "record:author:tac-gia-vien-phuong",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:vieng-lang-bac",
       "to": "file:./data/tac-pham/vieng-lang-bac.json",
       "relation": "has-detail",
       "field": "id"
@@ -14744,12 +14342,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:vo-nhat",
-      "to": "record:author:tac-gia-kim-lan",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:vo-nhat",
@@ -14768,12 +14360,6 @@
       "to": "file:./data/data-tac-pham.json",
       "relation": "stored-in",
       "field": "sourceFile"
-    },
-    {
-      "from": "record:work:voi-vang",
-      "to": "record:author:tac-gia-xuan-dieu",
-      "relation": "authored-by",
-      "field": "author"
     },
     {
       "from": "record:work:voi-vang",
@@ -14801,12 +14387,6 @@
     },
     {
       "from": "record:work:vu-nhu-to",
-      "to": "record:author:tac-gia-nguyen-huy-tuong",
-      "relation": "authored-by",
-      "field": "author"
-    },
-    {
-      "from": "record:work:vu-nhu-to",
       "to": "record:genre:bi-kich",
       "relation": "classified-as",
       "field": "the_loai"
@@ -14826,142 +14406,662 @@
   ],
   "unresolvedReferences": [
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:ai-da-dat-ten-cho-dong-song",
+      "value": "Hoàng Phủ Ngọc Tường",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:ba-nguoi-linh-ngu",
+      "value": "Alexandre Dumas",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:ban-den-choi-nha",
+      "value": "Nguyễn Khuyến",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:banh-troi-nuoc",
+      "value": "Hồ Xuân Hương",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:ben-que",
+      "value": "Nguyễn Minh Châu",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:bi-vo",
+      "value": "Nguyên Hồng",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:binh-ngo-dai-cao",
+      "value": "Nguyễn Trãi",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:buoc-duong-cung",
+      "value": "Nguyễn Công Hoan",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:ca-dao-than-than",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
       "record": "record:work:ca-dao-tinh-yeu",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
       "record": "record:work:cay-tre-tram-dot",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:chi-pheo",
+      "value": "Nam Cao",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:chiec-luoc-nga",
+      "value": "Nguyễn Quang Sáng",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:chiec-thuyen-ngoai-xa",
+      "value": "Nguyễn Minh Châu",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:chien-tranh-va-hoa-binh",
+      "value": "Leo Tolstoy",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:chieu-doi-do",
+      "value": "Lý Công Uẩn",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:chinh-phu-ngam-khuc",
+      "value": "Đặng Trần Côn",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:chu-nguoi-tu-tu",
+      "value": "Nguyễn Tuân",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:co-to",
+      "value": "Nguyễn Tuân",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:con-co-be-ban-diem",
+      "value": "Hans Christian Andersen",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:con-rong-chau-tien",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:cung-oan-ngam-khuc",
+      "value": "Nguyễn Gia Thiều",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:dam-san",
       "value": "Dân gian Ê-đê",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:dat-nuoc",
+      "value": "Nguyễn Khoa Điềm",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:day-thon-vi-da",
+      "value": "Hàn Mặc Tử",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:de-men-phieu-luu-ky",
+      "value": "Tô Hoài",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:dong-chi",
+      "value": "Chính Hữu",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:duyen-so",
+      "value": "Thạch Lam",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:ech-ngoi-day-gieng",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:gio-lanh-dau-mua",
+      "value": "Thạch Lam",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:hamlet",
+      "value": "William Shakespeare",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:hich-tuong-si",
+      "value": "Trần Quốc Tuấn",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:hoang-hac-lau",
+      "value": "Thôi Hiệu",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:hoang-tu-be",
+      "value": "Antoine de Saint-Exupéry",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:hong-lau",
+      "value": "Tào Tuyết Cần",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:huyen-thoai-thoi-hung-vuong",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:lang",
+      "value": "Kim Lân",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:lao-hac",
+      "value": "Nam Cao",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:luc-van-tien",
+      "value": "Nguyễn Đình Chiểu",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:luu-huong-ky",
+      "value": "Hồ Xuân Hương",
+      "status": "disputed",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:mat-duong-khat-vong",
+      "value": "Nguyễn Khoa Điềm",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:mot-nguoi-ha-noi",
+      "value": "Nguyễn Khải",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:mua-xuan-nho-nho",
+      "value": "Thanh Hải",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:nam-quoc-son-ha",
       "value": "Khuyết danh",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "disputed",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:nang-bach-tuyet",
+      "value": "Anh em Grimm",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:nguoi-lai-do-song-da",
+      "value": "Nguyễn Tuân",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:nhat-ky-trong-tu",
+      "value": "Hồ Chí Minh",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:nho-dong",
+      "value": "Tố Hữu",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:nho-rung",
+      "value": "Thế Lữ",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:nhung-ngay-tho-au",
+      "value": "Nguyên Hồng",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:nhung-ngoi-sao-xa-xoi",
+      "value": "Lê Minh Khuê",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:nhung-nguoi-khon-kho",
+      "value": "Victor Hugo",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:noi-voi-con",
+      "value": "Y Phương",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:ong-gia-va-bien-ca",
+      "value": "Ernest Hemingway",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:qua-deo-ngang",
+      "value": "Bà Huyện Thanh Quan",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:quoc-am-thi-tap",
+      "value": "Nguyễn Trãi",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:sang-thu",
+      "value": "Hữu Thỉnh",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:so-do",
+      "value": "Vũ Trọng Phụng",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:son-tinh-thuy-tinh",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:song",
+      "value": "Xuân Quỳnh",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:su-tich-banh-chung-banh-giay",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
       "record": "record:work:su-tich-ca-voi",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
       "record": "record:work:su-tich-dua-hau",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
       "record": "record:work:su-tich-trau-cau",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
       "record": "record:work:tam-cam",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tam-quoc-dien-nghia",
+      "value": "La Quán Trung",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tat-den",
+      "value": "Ngô Tất Tố",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tay-du-ky",
+      "value": "Ngô Thừa Ân",
+      "status": "disputed",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tay-tien",
+      "value": "Quang Dũng",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:thach-sanh",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
       "record": "record:work:thanh-giong",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
       "record": "record:work:thay-boi-xem-voi",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tho-che-lan-vien",
+      "value": "Chế Lan Viên",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:tho-moi-tuyen-tap",
       "value": "Nhiều tác giả",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tho-nguyen-binh-ve-que-huong",
+      "value": "Nguyễn Bính",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:thu-dieu",
+      "value": "Nguyễn Khuyến",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tieu-doi-xe-khong-kinh",
+      "value": "Phạm Tiến Duật",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tinh-da-tu",
+      "value": "Lý Bạch",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:tinh-nghia-thay-tro",
       "value": "Nhiều tác giả",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:toi-ac-va-hinh-phat",
+      "value": "Fyodor Dostoevsky",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:toi-di-hoc",
+      "value": "Thanh Tịnh",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:truyen-cay-khe",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:truyen-kieu",
+      "value": "Nguyễn Du",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:truyen-ngan-nam-cao",
+      "value": "Nam Cao",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:truyen-ngu-ngon-viet-nam",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
       "record": "record:work:truyen-thuyet-den-hung",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     },
     {
-      "type": "collective-or-anonymous-attribution",
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tu-tinh",
+      "value": "Hồ Xuân Hương",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
       "record": "record:work:tuc-ngu-ve-thien-nhien",
       "value": "Dân gian",
-      "resolution": "Intentional non-individual attribution; no individual author edge is created."
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:tuoi-tho-tho",
+      "value": "Tố Hữu",
+      "status": "unverified",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:van-te-nghia-si-can-giuoc",
+      "value": "Nguyễn Đình Chiểu",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:vieng-lang-bac",
+      "value": "Viễn Phương",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:vo-nhat",
+      "value": "Kim Lân",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:voi-vang",
+      "value": "Xuân Diệu",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+    },
+    {
+      "type": "non-verified-author-attribution",
+      "record": "record:work:vu-nhu-to",
+      "value": "Nguyễn Huy Tưởng",
+      "status": "missing-or-invalid",
+      "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
     }
   ]
 }
