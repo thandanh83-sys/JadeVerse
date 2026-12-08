@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 378439,
-      "sha256": "6540e822f0a07949d3c59a2bffab120d3d748ac0d4c91b3a14be5f679cc11671"
+      "bytes": 378799,
+      "sha256": "85fce3aeff2cd9a5d409bee92160d2f8085470be780e2268c43814106098b2e8"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 13636,
-      "sha256": "c7c24a7688b62a0c4f8ca313b57560a67c62bf6fcc9be43fa74e76bd5a288275"
+      "bytes": 13917,
+      "sha256": "4471e7162eb1c88e921d3a4fd106fda7429dd6f0072e4e8d982a41e4a8bdc26c"
     },
     {
       "id": "file:./docs/repository-file-map.json",
@@ -4261,8 +4261,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10044,
-      "sha256": "8e6f3f7548233f29b527b6a63ffc2388ff194c08f6bfb619795b3b0dc418ac42"
+      "bytes": 10069,
+      "sha256": "de29b60d64918432c7884990d08734bcc4531b34516dfe398ab5bc7d4c28121f"
     },
     {
       "id": "file:./js/ai/capabilities/translation.js",
@@ -4373,8 +4373,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 62279,
-      "sha256": "b0fba6df9fd928a6f7f3eb8b783e7e0379c05fed86b5342efa753f5ee1c13bb4"
+      "bytes": 62427,
+      "sha256": "9dc8a373ebf548c4f77ebb5f3d5c638851bbf3e163c5f2ead5cfef4271efe07c"
     },
     {
       "id": "file:./js/ai/language-adaptation.js",
@@ -4723,8 +4723,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 2577,
-      "sha256": "be460766b63a4b2d747f5cda18247c3ea8e40f82efc6fe41c48c12504d28d450"
+      "bytes": 2578,
+      "sha256": "38479e36f2abe368e76e45e01b4b603f901bbeddbe88294b752d6d0520f926ac"
     },
     {
       "id": "file:./js/offline.js",
