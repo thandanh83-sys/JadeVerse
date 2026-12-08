@@ -4673,3 +4673,33 @@ Mốc bắt đầu: `main` tại `9c49dbd8762433369ba8eea27f61f2fa14e4bad8`.
 ### Phạm vi còn lại
 - Bộ phân tích đầu vào/NLP, một số helper lõi và giao diện còn các điểm đọc dữ liệu/bộ nhớ riêng; cần chuyển theo ngữ cảnh phù hợp.
 - Không xóa import fallback để giữ khả năng chạy độc lập trong test/consumer cũ.
+
+
+## Mộc system-capability integration — batch 1 (2026-12-08)
+
+Scope: make registered system-module method allowlists authoritative and remove duplicated built-in method lists from the application entry point.
+
+Files changed:
+- `js/ai/moc-master.js`
+  - Both async and sync invocation gateways now use a registered module's exact allowlist, including an intentionally empty list.
+  - Built-in adapters are used only before a system module has been registered; registration can no longer silently inherit extra built-in methods.
+  - Added `MocAI.getSystemCapabilityMethods(moduleId)` as the canonical source for built-in system-service method contracts.
+- `js/main.js`
+  - DataHub, Memory, RAG, Output, Search and UI Router registrations now obtain their method lists from Mộc's canonical contract instead of maintaining duplicate arrays.
+- `tests/moc-orchestrator-contract.test.mjs`
+  - Added a regression test proving that an explicit empty allowlist denies invocation and that the application entry point uses the canonical method contract.
+
+Commits (directly on `main`):
+- `d661dc05ead6aa7e3c21c31ddf41e7866306ca30` — authoritative async/sync system allowlists and canonical contract accessor.
+- `5a597391b6bd764fcd585a878ce08dad211065e8` — entry-point registrations consume the canonical contracts.
+- `5a70a74c764ac2f121676999ffc64d70b56a7fca` — regression test.
+
+Validation:
+- Source edits and blob SHA updates were accepted by GitHub.
+- Automated workflow status for the final code commit must be checked before treating this batch as validated. No full repository audit or full-system merge is claimed by this batch.
+
+Next integration work:
+- Trace all direct DataHub/Search/Memory/Output/Router calls outside Mộc, distinguishing public compatibility APIs from internal execution.
+- Unify lifecycle registration and invocation metadata without making data/assets/utilities artificial agents.
+- Audit request-context propagation, deduplication keys, cancellation, error paths and verification evidence.
+- Remove legacy dispatchers only after call-graph and compatibility tests prove they are unused.
