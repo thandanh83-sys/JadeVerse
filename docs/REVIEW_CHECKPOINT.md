@@ -5620,3 +5620,23 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Chuyển sang mô hình omission-preserving: hồ sơ legacy thật sự không có trạng thái sẽ không có thuộc tính này sau chuẩn hóa; explicit blank/null/needs-source vẫn được giữ thành thuộc tính và fail-closed qua `isRecommendationWork()`.
 - Loại marker presence tùy chỉnh khỏi policy, giảm nguy cơ một record tự đặt marker giả để bỏ qua kiểm tra trạng thái.
 - Test được cập nhật để kiểm tra trực tiếp object có/không có thuộc tính. Runtime, Data Validation và E2E phải chạy lại trên commit tiếp theo.
+
+## Đợt 1 — Batch: hợp nhất phân tích thơ vào năng lực Mộc
+
+### Phát hiện
+- \`js/main.js\` sở hữu \`POETRY_ANALYZER\` riêng để phân tích thanh điệu, thể thơ, vần và biểu tượng, rồi mới gọi \`MocAI.analyzePoem()\`. Đây là một tuyến phân tích song song nằm ngoài capability registry.
+- \`LiteraryEngine\` và \`AnalysisCapability\` đã có bộ xử lý thanh điệu, vần, thể thơ, cấu trúc và kiểm tra thi luật; hai tuyến tính toán trùng nhiệm vụ và có thể đưa ra kết quả khác nhau.
+- \`AnalysisCapability.analyzeWork()\` ghép tiêu đề, tác giả, mô tả và nội dung thành một chuỗi để chọn câu thơ trung tâm; metadata có thể bị tính nhầm như dòng thơ.
+- Cùng hàm này gọi \`analyzeContext()\` (đã tính thể thơ và cấu trúc) rồi tính lại \`validatePoeticForm()\` và \`analyzeImageryAndDevices()\` lần nữa trên nội dung.
+
+### Sửa chữa
+- \`LiteraryEngine\`: tập trung quy tắc thanh Bằng/Trắc vào một helper và bổ sung báo cáo dòng/vần dùng chung bộ chuẩn hóa vần tiếng Việt hiện có.
+- \`AnalysisCapability\`: ưu tiên văn bản nội dung thật khi có; bỏ metadata khỏi quá trình đếm dòng; tái sử dụng kết quả thể thơ/cấu trúc từ \`analyzeContext()\`; trả riêng Khúc Tán Thưởng, Lời Gợi Mở và báo cáo thi pháp thô cho Mộc.
+- \`MocAI.analyzePoem()\`: chuyển sang gọi composite \`analysis.analyze\` một lần, đồng thời gọi Poetics để rút biểu tượng và Contemplative qua system capability gateway; ba năng lực dùng chung Request Context.
+- \`js/main.js\`: loại bỏ bộ phân tích độc lập, chỉ hiển thị báo cáo do Mộc trả về; giữ cấu trúc thẻ và các phần giao diện hiện có.
+- Bổ sung hồi quy cho báo cáo LiteraryEngine, Request Context/capability routing của Mộc và việc main.js không còn sở hữu bộ phân tích riêng.
+- Không thay đổi API công khai \`MocAI.analyzePoem\`, ID dữ liệu, schema hoặc tệp dữ liệu; không tạo file/module mới.
+
+### Kiểm thử
+- Chờ Runtime, Data Validation, Browser E2E, Auto Update Manifests và GitHub Pages trên commit của batch.
+- Batch chỉ được đánh dấu đạt sau khi các workflow liên quan kết thúc thành công; nghiệm thu toàn bộ Đợt 1–3 vẫn chưa được kết luận.
