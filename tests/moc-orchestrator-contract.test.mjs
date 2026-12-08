@@ -83,6 +83,41 @@ test('Mộc analyzePoem preserves the production string-input result contract', 
     assert.ok(Array.isArray(result.contemplativeQuestions));
 });
 
+test('Mộc cung cấp một cổng gọi capability đã đăng ký và chia sẻ Promise trong cùng request', async () => {
+    const capability = (await import('../js/ai/capabilities/analysis.js')).AnalysisCapability;
+    const original = capability.analyze;
+    const requestContext = MocAI.createRequestContext('fixture request');
+    let calls = 0;
+    const expected = { answer: 'Kết quả fixture' };
+    try {
+        capability.analyze = async () => {
+            calls += 1;
+            await new Promise(resolve => setImmediate(resolve));
+            return expected;
+        };
+        const args = [{ id: 'fixture-work', title: 'Tác phẩm kiểm thử' }];
+        const [first, second] = await Promise.all([
+            MocAI.invokeCapability('analysis', 'analyze', args, { requestContext, target: 'fixture-work' }),
+            MocAI.invokeCapability('analysis', 'analyze', args, { requestContext, target: 'fixture-work' })
+        ]);
+        assert.strictEqual(first, expected);
+        assert.strictEqual(second, expected);
+        assert.equal(calls, 1);
+        assert.equal(requestContext.capabilityLedger.size, 1);
+    } finally {
+        capability.analyze = original;
+    }
+});
+
+test('Cổng gọi capability từ chối method không được registry công bố', async () => {
+    await assert.rejects(
+        MocAI.invokeCapability('analysis', 'method-not-registered', [], {
+            requestContext: MocAI.createRequestContext('invalid method')
+        }),
+        /chưa được Mộc đăng ký/
+    );
+});
+
 test('Mộc kiểm chứng hợp đồng đầu ra và không tự nhận đã xác minh sự thật khi thiếu bằng chứng', () => {
     const grounded = MocAI.verifyResult({
         answer: 'Kết quả có bản ghi đối chiếu.',
