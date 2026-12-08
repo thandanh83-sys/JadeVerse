@@ -20,6 +20,13 @@ test('Mộc là orchestrator duy nhất; MasterAI và AIDispatcher chỉ là ali
     }
 });
 
+test('Mộc owns the diagnostics entry point and invokes it through the system capability gateway', () => {
+    const main = read('../js/main.js');
+    assert.match(main, /registerSystemModule\('diagnostics',[\s\S]*?methods: \['runFullDiagnosis'\]/);
+    assert.match(main, /window\.audit = \(\) => MocAI\.invokeCapability\('system:diagnostics', 'runFullDiagnosis'/);
+    assert.doesNotMatch(main, /window\.audit = runFullDiagnosis/);
+});
+
 test('Mộc owns offline lifecycle operations and the UI invokes them through its system capability', () => {
     const main = read('../js/main.js');
     assert.match(main, /registerSystemModule\('offline',[\s\S]*?methods: \['downloadAllOffline', 'clearOfflineData', 'cancelDownload', 'checkStorageSize'\]/);
