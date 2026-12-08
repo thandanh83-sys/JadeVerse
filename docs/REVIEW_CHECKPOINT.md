@@ -4624,3 +4624,19 @@ Mốc bắt đầu: `main` tại `b939b6012cb58dfd14a09141ec704c84037b2f39`.
 
 ### Điều chỉnh kiểm thử bất đồng bộ cho Router
 - Router production vốn dùng các hàm async; sau khi chuyển facade Mộc sang cổng invocation async, cập nhật kiểm thử để chờ Promise của `navigateToRecord()`.
+
+
+## 2026-12-08 — Hợp nhất RAG và API dữ liệu/tìm kiếm qua cổng Mộc (batch 2)
+
+Mốc bắt đầu: `main` tại `0fe4a8a8e138bf8c3ca7e1d348e550b3052efab4`.
+
+### Thay đổi
+- RAG nhận adapter gọi năng lực từ Mộc; trong luồng production, tìm kiếm, đọc metadata và tải detail đều đi qua `MocAI.invokeCapability()` với cùng Request Context.
+- Giữ đường tương thích DataHub trực tiếp chỉ cho trường hợp khởi tạo RagEngine độc lập, không được dùng trong luồng production của Mộc.
+- Chuyển các API công khai tìm kiếm/chỉ mục/metadata/graph/detail/cache của Mộc sang system capability gateway.
+- Bổ sung `clearCache` vào allowlist DataHub tại bootstrap và builtin fallback để giữ API cache hoạt động.
+- Bổ sung regression test cho đường RAG qua gateway và kiểm tra không còn gọi DataHub trực tiếp trong production retrieve.
+
+### Trạng thái kiểm thử
+- Các workflow tại commit trước: Native Runtime và Validate Data đã thành công; Browser E2E đã thành công ở commit tích hợp workspace navigation trước đó.
+- Các workflow cho commit batch này sẽ được kiểm tra sau khi đẩy; chưa tuyên bố batch vượt kiểm thử trước khi có kết quả CI.

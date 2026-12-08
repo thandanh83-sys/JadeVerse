@@ -160,6 +160,16 @@ test('Các helper chuyên môn được công bố trong registry trước khi M
     assert.deepEqual(MocCapabilityRegistry.validate().invalid, []);
 });
 
+test('RAG production path delegates every DataHub read through Mộc', () => {
+    const rag = read('../js/runtime/rag-engine.js');
+    const master = read('../js/ai/moc-master.js');
+    assert.match(rag, /invokeCapability\('system:data-hub', method, args/);
+    assert.match(master, /invokeCapability: \(capabilityId, methodName, args, invocationOptions = \{\}\)/);
+    assert.doesNotMatch(rag, /await DataHub\.search\(question\)/);
+    assert.doesNotMatch(rag, /DataHub\.getMetadata\?\./);
+    assert.doesNotMatch(rag, /DataHub\.getDetail\(/);
+});
+
 test('Mọi lời gọi năng lực bất đồng bộ trong Master đều đi qua cổng Mộc', () => {
     const source = read('../js/ai/moc-master.js');
     assert.match(source, /async invokeCapability\(/);
