@@ -24,6 +24,15 @@ import {
 } from './render.js';
 import { downloadAllOffline, clearOfflineData, cancelDownload, checkStorageSize } from './offline.js';
 import { MocAI } from './ai.js';
+import { MocCapabilityMap, MocCapabilityRegistry } from './ai/capabilities/index.js';
+import { MemoryEngine } from './ai/memory-engine.js';
+import { OutputAI } from './ai/output-ai.js';
+import { SmartInputParser } from './ai/smart-input-parser.js';
+import { InputUnderstanding } from './ai/input-understanding.js';
+import { RagEngine } from './runtime/rag-engine.js';
+import { getNativeMocCore } from './runtime/moc-core.js';
+
+const NativeMocCore = getNativeMocCore();
 MocAI.connectWorkspace({
     switchView,
     navigateToRecord: gotoEncyclopediaById,
@@ -34,9 +43,11 @@ MocAI.connectWorkspace({
 MocAI.registerSystemModule('ai-facade', { MocAI }, {
     path: 'js/ai.js',
     layer: 'intelligence-interface',
-    dependencies: ['capabilities'],
+    dependencies: ['capabilities', 'moc-memory', 'moc-input', 'moc-native-core', 'moc-rag', 'moc-output'],
     phases: ['data-ready'],
-    healthCheck: () => typeof MocAI.dispatch === 'function' && typeof MocAI.processQuery === 'function'
+    healthCheck: () => typeof MocAI.dispatch === 'function'
+        && typeof MocAI.processQuery === 'function'
+        && typeof MocAI.verifyResult === 'function'
 });
 MocAI.registerSystemModule('shared-utils', MocSharedUtils, {
     path: 'js/utils.js',
@@ -59,12 +70,54 @@ MocAI.registerSystemModule('data-hub', DataHub, {
     phases: ['data-ready'],
     healthCheck: (_context, dataHub) => typeof dataHub?.getMetadata === 'function' && typeof dataHub?.getDetail === 'function'
 });
-MocAI.registerSystemModule('capabilities', MocAI, {
+MocAI.registerSystemModule('capabilities', {
+    registry: MocCapabilityRegistry,
+    implementations: MocCapabilityMap
+}, {
     path: 'js/ai/capabilities/index.js',
     layer: 'intelligence',
     dependencies: ['data-hub'],
     phases: ['data-ready'],
     healthCheck: () => MocAI.validate().ok
+});
+MocAI.registerSystemModule('moc-memory', MemoryEngine, {
+    path: 'js/ai/memory-engine.js',
+    layer: 'conversation-memory',
+    dependencies: ['core-state'],
+    phases: ['data-ready'],
+    healthCheck: (_context, memory) => typeof memory?.resolveContext === 'function'
+        && typeof memory?.saveTurn === 'function'
+});
+MocAI.registerSystemModule('moc-input', { SmartInputParser, InputUnderstanding }, {
+    path: 'js/ai/smart-input-parser.js',
+    layer: 'cognition-input',
+    dependencies: ['core-state'],
+    phases: ['data-ready'],
+    healthCheck: (_context, input) => typeof input?.SmartInputParser?.parse === 'function'
+        && typeof input?.InputUnderstanding?.analyze === 'function'
+});
+MocAI.registerSystemModule('moc-native-core', NativeMocCore, {
+    path: 'js/runtime/moc-core.js',
+    layer: 'native-reasoning',
+    dependencies: ['core-state'],
+    phases: ['data-ready'],
+    healthCheck: (_context, core) => typeof core?.answer === 'function'
+});
+MocAI.registerSystemModule('moc-rag', RagEngine, {
+    path: 'js/runtime/rag-engine.js',
+    layer: 'grounded-retrieval',
+    dependencies: ['data-hub', 'moc-native-core'],
+    phases: ['data-ready'],
+    healthCheck: (_context, engine) => typeof engine?.prototype?.ask === 'function'
+        && typeof engine?.isQuestion === 'function'
+});
+MocAI.registerSystemModule('moc-output', OutputAI, {
+    path: 'js/ai/output-ai.js',
+    layer: 'response-rendering',
+    dependencies: ['core-state'],
+    phases: ['data-ready'],
+    healthCheck: (_context, output) => typeof output?.render === 'function'
+        && typeof output?.renderLoading === 'function'
 });
 MocAI.registerSystemModule('application-index', { buildGlobalIndex }, {
     path: 'js/main.js',

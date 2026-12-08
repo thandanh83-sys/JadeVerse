@@ -20,6 +20,11 @@ test('Mộc sở hữu các module giao diện, hạ tầng và tiện ích tron
     const main = read('../js/main.js');
     for (const [moduleId, path] of [
         ['ai-facade', 'js/ai.js'],
+        ['moc-memory', 'js/ai/memory-engine.js'],
+        ['moc-input', 'js/ai/smart-input-parser.js'],
+        ['moc-native-core', 'js/runtime/moc-core.js'],
+        ['moc-rag', 'js/runtime/rag-engine.js'],
+        ['moc-output', 'js/ai/output-ai.js'],
         ['core-state', 'js/config.js'],
         ['shared-utils', 'js/utils.js'],
         ['ui-search', 'js/ask-dao.js'],
