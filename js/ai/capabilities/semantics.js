@@ -16,6 +16,7 @@
 
 import { LanguageAdaptation } from '../language-adaptation.js';
 import { normalizeRouteText, stripHtml } from '../../utils.js';
+import { formatWorkAttribution } from '../work-policy.js';
 
 const FOCUS_RULES = Object.freeze([
     { key: 'title', phrases: ['y nghia nhan de', 'nhan de', 'tua de', 'ten tac pham', 'ten bai tho'] },
@@ -150,28 +151,22 @@ export function cleanPlainText(value, maxLength = 0) {
  * Xây dựng ghi chú quy thuộc an toàn theo chuẩn Văn Hiến.
  */
 export function buildWorkAttributionNote(work) {
-    if (!work || typeof work !== 'object') return '';
+    if (!work || typeof work !== 'object' || Array.isArray(work)) return '';
     const title = safeRecordTitle(work, 'bản ghi');
-    const author = typeof work.author === 'string' && work.author.trim() ? work.author.trim() : 'chưa rõ tác giả';
-    if (work.authorshipStatus === 'unverified') {
-        return `Bản ghi "${title}" hiện gắn với tên "${author}", nhưng quy thuộc tác giả chưa được xác minh.`;
-    }
-    if (work.authorshipStatus === 'disputed') {
-        const attributionNote = typeof work.attributionNote === 'string' ? work.attributionNote.trim() : '';
-        const traditionalAttribution = typeof work.traditionalAttribution === 'string'
-            ? work.traditionalAttribution.trim()
-            : '';
-        const context = attributionNote || traditionalAttribution
-            || `Tên thường được quy thuộc: "${author}".`;
-        return `Tác phẩm "${title}" có quy thuộc tác giả còn tranh luận. ${context}`;
-    }
     if (work.recordType === 'collection') {
         return `"${title}" là bản ghi nhóm chủ đề / tuyển tập trong kho dữ liệu.`;
     }
     if (work.authorshipStatus === 'verified') {
+        const author = typeof work.author === 'string' && work.author.trim() ? work.author.trim() : 'chưa rõ tác giả';
         return `Tác phẩm "${title}" do ${author} sáng tác theo hồ sơ đã xác minh.`;
     }
-    return `Bản ghi "${title}" hiện nêu tên tác giả là "${author}"; trạng thái xác minh quy thuộc chưa được ghi rõ.`;
+    const qualification = formatWorkAttribution(work);
+    const note = typeof work.attributionNote === 'string' && work.attributionNote.trim()
+        ? work.attributionNote.trim()
+        : (typeof work.traditionalAttribution === 'string' ? work.traditionalAttribution.trim() : '');
+    return note
+        ? `Bản ghi "${title}": ${qualification}. ${note}`
+        : `Bản ghi "${title}": ${qualification}.`;
 }
 
 /**

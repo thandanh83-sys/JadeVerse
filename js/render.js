@@ -41,7 +41,7 @@ import { APP_DATA, STATE, ICONS, ITEMS_PER_PAGE, ENCY_ITEMS_PER_PAGE } from './c
 import { escapeHTML, normalizeRouteId, normalizeRouteText, highlightText, formatContent, removeAccents } from './utils.js';
 import { sanitizeHTML } from './ai/html-sanitizer.js';
 import { MocAI } from './ai.js';
-import { isRecommendationWork } from './ai/work-policy.js';
+import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from './ai/work-policy.js';
 
 const encodeInlineArg = value => encodeURIComponent(String(value ?? '')).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 
@@ -1019,7 +1019,7 @@ export function appendRelatedSection(container, item, group, detail = null) {
                             data-route-author="${escapeHTML(work.author || '')}">
                             <div class="work-related-title">${escapeHTML(work.title)}</div>
                             <div class="work-related-meta">
-                                <span class="work-related-author">${escapeHTML(work.author || 'Vô danh')}</span>
+                                <span class="work-related-author">${escapeHTML(isVerifiedSingleAuthorAttribution(work) ? (work.author || 'Chưa rõ tác giả') : formatWorkAttribution(work))}</span>
                                 <span class="work-related-reason">${isAuthorProfile ? 'Mở hồ sơ tác phẩm' : escapeHTML(work._reason || '')}</span>
                             </div>
                         </button>`).join('')}

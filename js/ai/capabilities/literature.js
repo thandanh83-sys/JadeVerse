@@ -9,7 +9,7 @@
 import { APP_DATA } from '../../config.js';
 import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
-import { isRecommendationWork } from '../work-policy.js';
+import { formatWorkAttribution, isRecommendationWork } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
@@ -26,16 +26,10 @@ import {
 } from './semantics.js';
 
 function authorshipLabel(work) {
-    if (work?.authorshipStatus === 'unverified') {
-        return `Bản ghi hiện gắn với tên ${work.author || 'chưa rõ tác giả'}, nhưng quy thuộc tác giả chưa được xác minh.`;
-    }
-    if (work?.authorshipStatus === 'disputed') {
-        return `Tác phẩm hiện gắn với tên ${work.author || 'chưa rõ tác giả'} theo truyền thống quy thuộc, nhưng tác quyền vẫn còn ý kiến khác nhau.`;
-    }
     if (work?.recordType === 'collection') {
         return 'Đây là bản ghi nhóm chủ đề / tuyển tập, không phải một tác phẩm đơn lẻ.';
     }
-    return `Tác giả: ${work?.author || 'Không rõ'}.`;
+    return `${formatWorkAttribution(work)}.`;
 }
 
 function verificationCaveat(record) {

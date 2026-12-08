@@ -5529,3 +5529,32 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Pages build/deployment trên generated-map commit: run **48112465964** — success.
 - Runtime failure ban đầu run **48112092553** (723/724) được giữ lại như lịch sử kiểm thử; lỗi assertion đã được sửa và lượt Runtime kế tiếp trên commit 7414798 đạt 724/724.
 - Batch quan hệ tác giả và prototype-sensitive field projection: **đạt kiểm thử mục tiêu**. Đây không phải nghiệm thu toàn bộ Đợt 1 hoặc toàn dự án.
+
+## Đợt 1 — Batch: thống nhất chính sách quy thuộc tác giả xuyên suốt Mộc và DataHub
+
+### Phạm vi
+- Đối chiếu `work-policy.js`, DataHub, Native Mộc Core, History, Comparison, Knowledge, Literature, Semantics, Fortune, OutputAI, related-work UI và bộ sinh `system-map.json`.
+- Phân biệt rõ trạng thái thư mục của tác phẩm với trạng thái quy thuộc tác giả.
+- Giữ tương thích hồ sơ cũ không có trường trạng thái; tuy nhiên hồ sơ cũ không được mô tả như đã xác minh.
+
+### Phát hiện
+- Một số module chỉ loại `unverified` và `disputed`; vì vậy `anonymous`, `co-authored`, trạng thái lạ và hồ sơ legacy có thể tham gia vào suy luận "cùng tác giả".
+- Native Mộc Core cũng xem mọi tên tác giả không thuộc hai trạng thái bị loại là đã xác nhận.
+- `build_data_map.py` tạo cạnh `authored-by` cho bản ghi `disputed`, `anonymous`, `co-authored` và hồ sơ thiếu trạng thái.
+- Một số phần giao diện/năng lực hiển thị tên tác giả thô khi trạng thái không phải `unverified` hoặc `disputed`.
+
+### Sửa chữa triển khai trong batch
+- `work-policy.js`: thêm hai hợp đồng riêng:
+  - `isVerifiedSingleAuthorAttribution()`: chỉ true khi trường trạng thái được khai báo tường minh là `verified`.
+  - `isSingleAuthorAttributionEligible()`: cho phép `verified` và hồ sơ legacy thật sự thiếu trường trạng thái để bảo toàn tương thích link; loại mọi trạng thái explicit khác.
+- `DataHub`: dùng helper chung thay cho danh sách trạng thái tự viết; giữ anonymous/co-authored trong khám phá nhưng không tạo cạnh tác giả đơn.
+- `Native Mộc Core`: giữ dấu hiệu trạng thái có/không có trong hồ sơ chuẩn hóa; chỉ suy ra tác giả chung khi tất cả bản ghi đều có quy thuộc đơn tác giả `verified`; mô tả rõ trạng thái chưa xác nhận.
+- `History`, `Comparison`, `Knowledge`: chỉ thống kê hoặc diễn giải quan hệ cùng tác giả từ hồ sơ `verified`; các trạng thái còn lại được giữ nguyên, không bị loại khỏi khám phá khi chính sách cho phép.
+- `Semantics`, `Literature`, `Fortune`, `OutputAI`, `render.js`: dùng một formatter chung để không hiển thị tên tác giả legacy/anonymous/co-authored/unknown như một khẳng định đã xác minh.
+- `tools/build_data_map.py`: chỉ sinh cạnh cá nhân `authored-by` khi `authorshipStatus` là `verified` tường minh; các trường hợp còn lại được ghi nhận là không tạo cạnh quy thuộc đã xác nhận.
+- Bổ sung hồi quy cho helper chính sách, History và Native Mộc. Không sửa dữ liệu nguồn, ID, schema hay chữ ký API công khai.
+
+### Trạng thái kiểm thử
+- Các sửa chữa và test mới đã được ghi; cần Runtime, Data Validation, Auto Update Manifests (bao gồm sinh lại system-map), Browser E2E và Pages trên commit mới.
+- Nếu build map hoặc test chỉ ra lỗi, phải sửa nguyên nhân trước khi đánh dấu batch đạt.
+- Việc rà soát toàn bộ 375 tệp và nghiệm thu ba đợt vẫn chưa hoàn tất.

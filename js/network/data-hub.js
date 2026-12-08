@@ -18,7 +18,7 @@
 
 import { APP_DATA, STATE } from '../config.js';
 import { normalizeRouteText } from '../utils.js';
-import { isRecommendationWork } from '../ai/work-policy.js';
+import { isRecommendationWork, isSingleAuthorAttributionEligible } from '../ai/work-policy.js';
 import { VDSearchEngine } from '../search.js';
 
 // =====================================================================
@@ -342,15 +342,7 @@ const Validator = {
 };
 
 function isAuthorLinkEligibleWork(work) {
-    if (!isRecommendationWork(work)) return false;
-    const authorshipStatus = typeof work.authorshipStatus === 'string'
-        ? work.authorshipStatus.trim().toLowerCase()
-        : '';
-    // An author-work edge is a positive attribution claim. Keep discovery
-    // broader, but only create a single-author edge for verified relations or
-    // legacy records with no explicit authorship status. Anonymous and
-    // co-authored records need a separate explicit multi/anonymous relation.
-    return !authorshipStatus || authorshipStatus === 'verified';
+    return isRecommendationWork(work) && isSingleAuthorAttributionEligible(work);
 }
 
 // =====================================================================

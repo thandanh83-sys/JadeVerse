@@ -2,6 +2,7 @@ import { normalizeRouteText, stripHtml } from '../utils.js';
 import { LiteraryEngine } from '../ai/literary-engine.js';
 import { CapabilityEngine, SkillEngine } from '../ai/skills-engine.js';
 import { InputUnderstanding } from '../ai/input-understanding.js';
+import { formatWorkAttribution, isVerifiedSingleAuthorAttribution } from '../ai/work-policy.js';
 
 export const MOC_CORE_VERSION = '2.0.0';
 const MAX_RECORDS = 5;
@@ -48,7 +49,12 @@ function normalizeRecord(record) {
         tags: list(data.tags || data.cam_xuc || data.themes),
         era: field(data, ['era', 'period', 'thoi_ky', 'thoi_dai'], 160),
         nationality: field(data, ['nationality', 'quoc_tich'], 120),
-        authorshipStatus: clean(data.authorshipStatus || record.authorshipStatus, 80),
+        authorshipStatus: clean(
+            Object.prototype.hasOwnProperty.call(data, 'authorshipStatus') ? data.authorshipStatus : record.authorshipStatus,
+            80
+        ),
+        authorshipStatusPresent: Object.prototype.hasOwnProperty.call(data, 'authorshipStatus')
+            || Object.prototype.hasOwnProperty.call(record, 'authorshipStatus'),
         traditionalAttribution: field(data, ['traditionalAttribution'], 500) || field(record, ['traditionalAttribution'], 500),
         attributionNote: field(data, ['attributionNote'], 700) || field(record, ['attributionNote'], 700),
         verificationStatus: clean(data.verificationStatus || record.verificationStatus, 80),
@@ -173,7 +179,7 @@ export const ReasoningEngine = {
             return { supported: false, reason: 'no-local-evidence', evidence: [] };
         }
         const confirmedAuthorRecords = evidence.filter(record =>
-            record.author && !['unverified', 'disputed'].includes(record.authorshipStatus)
+            record.author && isVerifiedSingleAuthorAttribution(record)
         );
         const authors = unique(confirmedAuthorRecords.map(record => record.author));
         const allAuthorsConfirmed = confirmedAuthorRecords.length === evidence.length;
@@ -216,16 +222,14 @@ function shorten(value, limit) {
 function describe(record) {
     const parts = [];
     if (record.type === 'tinh-hoa') {
+        parts.push(formatWorkAttribution(record) + '.');
         if (record.authorshipStatus === 'disputed') {
-            parts.push('Tác quyền của bản ghi còn tranh luận.');
-            if (record.author) parts.push('Tên tác giả được ghi trong hồ sơ: ' + record.author + '.');
             if (record.traditionalAttribution) parts.push('Thông tin quy thuộc truyền thống: ' + record.traditionalAttribution);
             if (record.attributionNote) parts.push(record.attributionNote);
-        } else if (record.author) {
-            parts.push(record.authorshipStatus === 'unverified'
-                ? 'Bản ghi gắn với tên tác giả ' + record.author + ', nhưng quy thuộc này chưa được xác minh.'
-                : 'Tác giả được ghi trong bản ghi: ' + record.author + '.');
-        } else parts.push('Bản ghi chưa nêu tên tác giả.');
+        }
+        if (record.authorshipStatus === 'unverified') {
+            parts.push('Trạng thái quy thuộc tác giả: chưa được xác minh.');
+        }
     } else if (record.type === 'ky-tai') {
         if (record.nationality) parts.push('Quốc tịch được ghi nhận: ' + record.nationality + '.');
         if (record.era) parts.push('Thời kỳ: ' + record.era + '.');

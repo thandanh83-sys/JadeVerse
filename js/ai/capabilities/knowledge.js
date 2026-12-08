@@ -8,7 +8,7 @@
 
 import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
-import { isRecommendationWork } from '../work-policy.js';
+import { formatWorkAttribution, isRecommendationWork, isSingleAuthorAttributionEligible, isVerifiedSingleAuthorAttribution } from '../work-policy.js';
 import { normalizeRouteText } from '../../utils.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
@@ -139,8 +139,7 @@ export const KnowledgeCapability = {
         const workGenres = normalizeFieldArray(work.the_loai).map(normalizeRouteText);
         const workMoods = normalizeFieldArray(work.cam_xuc).map(normalizeRouteText);
         const workEra = typeof work.era === 'string' ? normalizeRouteText(work.era) : '';
-        const isVerifiedAuthor = work.authorshipStatus !== 'unverified' && work.authorshipStatus !== 'disputed';
-        const workAuthorNorm = isVerifiedAuthor && typeof work.author === 'string'
+        const workAuthorNorm = isVerifiedSingleAuthorAttribution(work) && typeof work.author === 'string'
             ? normalizeRouteText(work.author)
             : '';
 
@@ -153,7 +152,8 @@ export const KnowledgeCapability = {
             const reasons = [];
             let score = 0;
 
-            if (workAuthorNorm && typeof cand.author === 'string' && normalizeRouteText(cand.author) === workAuthorNorm) {
+            if (workAuthorNorm && isVerifiedSingleAuthorAttribution(cand)
+                && typeof cand.author === 'string' && normalizeRouteText(cand.author) === workAuthorNorm) {
                 score += 4;
                 reasons.push('cùng tác giả');
             }
@@ -203,9 +203,9 @@ export const KnowledgeCapability = {
         scored.sort((a, b) => b.score - a.score || safeRecordTitle(a.work).localeCompare(safeRecordTitle(b.work), 'vi'));
         const top = scored.slice(0, 5);
         const explanationList = top.map(item => `"${safeRecordTitle(item.work)}" (${item.reasons.join(', ')})`);
-        const attributionGuard = work.authorshipStatus === 'unverified'
-            ? ' Lưu ý: quy thuộc tác giả của bản ghi gốc chưa được xác minh nên không gán liên kết cùng tác giả.'
-            : '';
+        const attributionGuard = isVerifiedSingleAuthorAttribution(work)
+            ? ''
+            : ` Lưu ý: chưa sử dụng quan hệ cùng tác giả vì ${formatWorkAttribution(work)}.`;
 
         return {
             answer: `Đặt "${workTitle}" trong mạng lưới liên kết văn học, có thể đối chiếu với ${formatVietnameseList(explanationList)}.${attributionGuard}`,
@@ -224,10 +224,10 @@ export const KnowledgeCapability = {
 
         if (target && target.group === 'tinh-hoa') {
             const work = getDataHub(context).getMetadata(target.id)?.data;
-            if (work?.authorshipStatus === 'unverified') {
+            if (work && !isSingleAuthorAttributionEligible(work)) {
                 return {
-                    answer: `Bản ghi "${work.title}" hiện gắn với tên "${work.author || 'chưa rõ tác giả'}", nhưng quy thuộc tác giả chưa được xác minh.`,
-                    detail: work.attributionNote || 'Không sử dụng bản ghi này làm căn cứ xác nhận tác giả.',
+                    answer: `Không thể xác nhận một tác giả riêng cho bản ghi "${safeRecordTitle(work, input)}". ${formatWorkAttribution(work)}.`,
+                    detail: work.attributionNote || 'Không sử dụng bản ghi này làm căn cứ xác nhận một quan hệ đơn tác giả.',
                     source: 'knowledge',
                     meta: [work]
                 };
@@ -293,9 +293,9 @@ export const KnowledgeCapability = {
 
         if (target && target.group === 'tinh-hoa') {
             const work = getDataHub(context).getMetadata(target.id)?.data;
-            if (work?.authorshipStatus === 'unverified') {
+            if (work && !isSingleAuthorAttributionEligible(work)) {
                 return {
-                    answer: `Chưa thể dùng bản ghi "${work.title}" để lập danh sách tác phẩm của "${work.author || 'tác giả chưa rõ'}" vì quy thuộc tác giả chưa được xác minh.`,
+                    answer: `Chưa thể dùng bản ghi "${safeRecordTitle(work, input)}" để lập danh sách tác phẩm của một tác giả riêng. ${formatWorkAttribution(work)}.`,
                     detail: work.attributionNote || '',
                     source: 'knowledge',
                     meta: [work]

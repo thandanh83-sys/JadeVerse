@@ -9,7 +9,7 @@
 import { APP_DATA } from '../../config.js';
 import { normalizeRouteText } from '../../utils.js';
 import { DataHub } from '../../network/data-hub.js';
-import { isRecommendationWork } from '../work-policy.js';
+import { isRecommendationWork, isVerifiedSingleAuthorAttribution } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
@@ -45,7 +45,7 @@ function summarizeEraLandscape(works) {
     works.forEach(work => {
         normalizeFieldArray(work.the_loai).forEach(g => genreCounts.set(g, (genreCounts.get(g) || 0) + 1));
         normalizeFieldArray(work.cam_xuc).forEach(m => moodCounts.set(m, (moodCounts.get(m) || 0) + 1));
-        if (work.author && work.authorshipStatus !== 'unverified' && work.authorshipStatus !== 'disputed') {
+        if (work.author && isVerifiedSingleAuthorAttribution(work)) {
             authorNames.add(work.author.trim());
         }
     });
@@ -190,7 +190,7 @@ export const HistoryCapability = {
         (Array.isArray(linkedWorks) ? linkedWorks : []).forEach(work => {
             if (!isRecommendationWork(work)
                 || !work?.era
-                || ['unverified', 'disputed'].includes(String(work.authorshipStatus || '').trim().toLowerCase())
+                || !isVerifiedSingleAuthorAttribution(work)
                 || !eraMatches(work.era, normalizedQuery)
                 || !work.author) return;
             const target = getDataHub(context).resolveIdFromQuery(work.author);
