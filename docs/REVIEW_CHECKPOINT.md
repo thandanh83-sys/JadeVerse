@@ -4703,3 +4703,12 @@ Next integration work:
 - Unify lifecycle registration and invocation metadata without making data/assets/utilities artificial agents.
 - Audit request-context propagation, deduplication keys, cancellation, error paths and verification evidence.
 - Remove legacy dispatchers only after call-graph and compatibility tests prove they are unused.
+
+
+### Batch 1 CI follow-up
+
+- Runtime workflow on code/test commit `5a70a74c764ac2f121676999ffc64d70b56a7fca`: **success** (run 48038882961).
+- Data validation on that same commit: **failure only at the strict repository-file-map freshness check**; all Python syntax, detail, metadata, content, data-integrity and data-system-map checks passed. The failure was caused by the source/test edits changing tracked-file hashes and sizes.
+- Regenerated `docs/repository-file-map.json` for the four changed tracked files (`js/ai/moc-master.js`, `js/main.js`, `tests/moc-orchestrator-contract.test.mjs`, this checkpoint). The map refresh commit is `0e9d355f16e897fc1da4132f6828cc10ce3e56f1`.
+- A new workflow run for the map-refresh commit was not returned by the Actions status endpoint at the time of this checkpoint update. Therefore the strict map check after regeneration is **not yet confirmed by CI**. The batch is not marked fully validated.
+- Pages deployment for the code/test commit was cancelled; no deployment success is claimed.
