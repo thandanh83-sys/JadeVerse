@@ -5199,3 +5199,9 @@ Scope qualification:
 
 ### Kiểm thử
 - Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên cùng commit.
+
+
+### Batch 8 — Kết quả kiểm thử ban đầu và xử lý lỗi
+- Runtime lần đầu: 707/710 đạt; 3 lỗi tập trung ở adapter Search cho lời gọi DataHub không truyền options, danh mục allowlist module Offline chưa có trong builtin registry, và một assertion kiểm thử cũ chưa cập nhật theo adapter Mộc.
+- Browser E2E và GitHub Pages Deploy đạt. Validate Data ban đầu gặp bản đồ file cũ trong lúc workflow tự động tái tạo; Auto Update Manifests đã tạo lại bản đồ.
+- Đang hợp nhất cách xử lý tương ứng từ `th-nghi-m`: tự thêm options cho DataHub Search/getEntity, hoàn thiện builtin system capability allowlists (bao gồm Offline), và đồng bộ assertion với DataHub adapter được Mộc cấp.
