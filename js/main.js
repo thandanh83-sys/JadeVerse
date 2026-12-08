@@ -31,6 +31,7 @@ import { SmartInputParser } from './ai/smart-input-parser.js';
 import { InputUnderstanding } from './ai/input-understanding.js';
 import { RagEngine } from './runtime/rag-engine.js';
 import { getNativeMocCore } from './runtime/moc-core.js';
+import { VDSearchEngine } from './search.js';
 
 const NativeMocCore = getNativeMocCore();
 MocAI.connectWorkspace({
@@ -68,6 +69,7 @@ MocAI.registerSystemModule('data-hub', DataHub, {
     layer: 'knowledge',
     dependencies: ['core-state'],
     phases: ['data-ready'],
+    methods: ['getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'search'],
     healthCheck: (_context, dataHub) => typeof dataHub?.getMetadata === 'function' && typeof dataHub?.getDetail === 'function'
 });
 MocAI.registerSystemModule('capabilities', {
@@ -85,6 +87,7 @@ MocAI.registerSystemModule('moc-memory', MemoryEngine, {
     layer: 'conversation-memory',
     dependencies: ['core-state'],
     phases: ['data-ready'],
+    methods: ['resolveContext', 'saveTurn', 'getData', 'clear', 'learnLesson', 'logKnowledgeGap'],
     healthCheck: (_context, memory) => typeof memory?.resolveContext === 'function'
         && typeof memory?.saveTurn === 'function'
 });
@@ -103,19 +106,21 @@ MocAI.registerSystemModule('moc-native-core', NativeMocCore, {
     phases: ['data-ready'],
     healthCheck: (_context, core) => typeof core?.answer === 'function'
 });
-MocAI.registerSystemModule('moc-rag', RagEngine, {
+MocAI.registerSystemModule('moc-rag', MocAI.getRagEngine(), {
     path: 'js/runtime/rag-engine.js',
     layer: 'grounded-retrieval',
     dependencies: ['data-hub', 'moc-native-core'],
     phases: ['data-ready'],
-    healthCheck: (_context, engine) => typeof engine?.prototype?.ask === 'function'
-        && typeof engine?.isQuestion === 'function'
+    methods: ['ask', 'retrieve'],
+    healthCheck: (_context, engine) => typeof engine?.ask === 'function'
+        && typeof RagEngine.isQuestion === 'function'
 });
 MocAI.registerSystemModule('moc-output', OutputAI, {
     path: 'js/ai/output-ai.js',
     layer: 'response-rendering',
     dependencies: ['core-state'],
     phases: ['data-ready'],
+    methods: ['render', 'renderLoading'],
     healthCheck: (_context, output) => typeof output?.render === 'function'
         && typeof output?.renderLoading === 'function'
 });
@@ -137,13 +142,14 @@ MocAI.registerSystemModule('network', NetworkLayer, {
     initialize: () => bootstrapNetwork(),
     healthCheck: () => Boolean(NetworkLayer.debug()?.bus)
 });
-MocAI.registerSystemModule('search', MocAI, {
+MocAI.registerSystemModule('search', VDSearchEngine, {
     path: 'js/search.js',
     layer: 'retrieval',
     dependencies: ['application-index', 'network'],
     phases: ['data-ready'],
+    methods: ['search', 'buildIndexAsync', 'getIndexStatus'],
     initialize: () => MocAI.ensureSearchReady(),
-    healthCheck: () => MocAI.isSearchReady()
+    healthCheck: (_context, search) => search.getIndexStatus() === true
 });
 MocAI.registerSystemModule('ui-renderer', {
     initMainFilters, renderHeritage, renderEncyclopedia, searchEncyclopedia
@@ -159,7 +165,8 @@ MocAI.registerSystemModule('ui-router', {
     path: 'js/router.js',
     layer: 'navigation',
     dependencies: ['application-index'],
-    phases: ['data-ready']
+    phases: ['data-ready'],
+    methods: ['switchView', 'gotoEncyclopediaById', 'setCancelSearch']
 });
 MocAI.registerSystemModule('ui-search', {
     handleSmartSearch, resetSearchState, cancelSmartSearch

@@ -157,3 +157,10 @@ The former parallel enrichment fan-out was not part of the production request pa
 ## 8. Validation scope
 
 The historical experiment added higher-level tests covering natural Vietnamese comparisons and symbols, follow-up context/focus, relationship reasoning/authorship caveats and stanza/imagery analysis. The production request path now uses the canonical Mộc capability registry and no longer includes an independent context fan-out helper. The experiment's Native Runtime log recorded 89/89 JavaScript tests passing at the reviewed commit. The same workflow still failed later at the independent native CLI step because the experiment repository could not import `om0_model`; its Validate Data workflow also flagged a stale offline revision token for `static-assets.json`. These workflow failures are not treated as passing CI and the affected native/model artifacts or stale manifest are not promoted as part of this historical capability-migration batch.
+
+
+## Unified Mộc invocation boundary
+
+Mộc invokes both specialist capabilities and system services through `MocAI.invokeCapability()`. Specialist methods are allowlisted by `MocCapabilityRegistry`; system-service methods are allowlisted by each system-module descriptor. Both paths share the same per-request ledger and in-flight Promise deduplication. The lifecycle registry remains responsible only for initialization, dependencies and health checks; it is not a second planner or dispatcher.
+
+The production request path now routes DataHub, Search, Memory, RAG and Output service calls through this gateway. Existing public methods and compatibility aliases remain available.

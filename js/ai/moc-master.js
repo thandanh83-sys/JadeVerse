@@ -316,7 +316,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
 
     if (parsedInput.intent === 'recommend') {
         if (parsedInput.mood) {
-            const moodWorks = DataHub.getWorksByMood(parsedInput.mood);
+            const moodWorks = await MocAI.invokeCapability('system:data-hub', 'getWorksByMood', [parsedInput.mood], { requestContext: dispatchContext.requestContext, target: parsedInput.mood });
             if (moodWorks.length > 0) {
                 return {
                     answer: `Thấu hiểu tâm trạng của ${Identity.pronouns.user}, ${Identity.pronouns.self} xin gợi ý những áng văn mang âm hưởng <b>${escapeHTML(parsedInput.mood)}</b>:`,
@@ -379,7 +379,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     let relatedByMood = [];
     if (Array.isArray(work.cam_xuc) && work.cam_xuc.length > 0) {
         try {
-            relatedByMood = DataHub.getWorksByMood(work.cam_xuc[0])
+            relatedByMood = await MocAI.invokeCapability('system:data-hub', 'getWorksByMood', [work.cam_xuc[0]], { requestContext: dispatchContext.requestContext, target: work.cam_xuc[0] })
                 .filter(item => item && item.id !== work.id)
                 .slice(0, 3);
         } catch (err) {
@@ -473,9 +473,9 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
     if (result) {
         if (!result.meta || result.meta.length === 0) {
             try {
-                const searchRes = VDSearchEngine.search(keyword);
+                const searchRes = await MocAI.invokeCapability('system:search', 'search', [keyword], { requestContext: dispatchContext.requestContext, target: keyword });
                 if (searchRes.length > 0) {
-                    const meta = DataHub.getMetadata(searchRes[0].id);
+                    const meta = await MocAI.invokeCapability('system:data-hub', 'getMetadata', [searchRes[0].id], { requestContext: dispatchContext.requestContext, target: searchRes[0].id });
                     if (meta && meta.data) {
                         result.meta = [meta.data];
                     }
@@ -738,11 +738,11 @@ async function internalHandle(rawQuery, options = {}) {
     // Resolve references such as "tác phẩm này" against the previous turn.
     // SmartInputParser remains the single production intent classifier; memory
     // only supplies the missing entity name to the selected handler.
-    const context = MemoryEngine.resolveContext(parsed.normalized);
+    const context = await MocAI.invokeCapability('system:moc-memory', 'resolveContext', [parsed.normalized], { requestContext, target: parsed.normalized });
     let contextualEntity = null;
     if (context && context.targetEntity) {
         contextualEntity = EntityExtractor.resolveEntity(context.targetEntity)
-            || DataHub.getMetadata(String(context.targetEntity))?.data
+            || (await MocAI.invokeCapability('system:data-hub', 'getMetadata', [String(context.targetEntity)], { requestContext, target: String(context.targetEntity) }))?.data
             || null;
         if (contextualEntity && typeof contextualEntity === 'object') {
             contextualEntity = {
@@ -861,7 +861,6 @@ async function internalHandle(rawQuery, options = {}) {
         || hasResolvedFollowUp
         || RagEngine.isQuestion(safeQuery, parsed)) {
         try {
-            if (!sharedRagEngine) sharedRagEngine = new RagEngine();
             const previousEntity = context?.targetEntity
                 ? EntityExtractor.resolveEntity(context.targetEntity)
                 : null;
@@ -876,11 +875,11 @@ async function internalHandle(rawQuery, options = {}) {
                 previousQuery: context?.previousQuery || null,
                 entities: Array.isArray(context?.entities) ? context.entities : []
             };
-            const ragResult = await sharedRagEngine.ask(safeQuery, {
+            const ragResult = await MocAI.invokeCapability('system:moc-rag', 'ask', [safeQuery, {
                 onProgress: options?.onProgress,
                 signal: options?.signal,
                 resolveConversationContext: () => ragContext
-            });
+            }], { requestContext, target: safeQuery });
             // Preserve cancellation as a control-flow result. Normalizing an empty
             // cancelled answer would turn it into a misleading generic error card.
             if (options?.signal?.aborted || ragResult?.source === 'moc-rag-cancelled'
@@ -910,17 +909,23 @@ async function internalHandle(rawQuery, options = {}) {
     // -----------------------------------------------------------------
     let results = [];
     try {
-        results = (await runMocTaskOnce(dispatchContext, 'search', 'search', parsed.coreKeyword, () => VDSearchEngine.search(parsed.coreKeyword)))
-            .filter(r => Number.isFinite(r.score) && r.score >= 500)
-            .map(r => DataHub.getMetadata(r.id)?.data)
-            .filter(Boolean);
+        const searchHits = (await MocAI.invokeCapability('system:search', 'search', [parsed.coreKeyword], {
+                requestContext, target: parsed.coreKeyword
+            })).filter(r => Number.isFinite(r.score) && r.score >= 500);
+            results = (await Promise.all(searchHits.map(async hit =>
+                (await MocAI.invokeCapability('system:data-hub', 'getMetadata', [hit.id], {
+                    requestContext, target: hit.id
+                }))?.data
+            ))).filter(Boolean);
     } catch (err) {
         console.warn('[MASTER] Search lỗi:', err);
     }
 
     if (results.length === 0 && parsed.mood) {
         try {
-            results = DataHub.getWorksByMood(parsed.mood);
+            results = await MocAI.invokeCapability('system:data-hub', 'getWorksByMood', [parsed.mood], {
+                requestContext, target: parsed.mood
+            });
         } catch (err) {
             console.warn('[MASTER] Mood search lỗi:', err);
         }
@@ -982,6 +987,34 @@ function isSuccessfulModuleOutcome(value) {
     }
     return true;
 }
+
+function resolveBuiltinSystemCapability(moduleId) {
+    const definitions = {
+        'data-hub': {
+            instance: DataHub,
+            methods: ['getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph',
+                'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality',
+                'getAuthorsByStyle', 'getWorksByGenre', 'search']
+        },
+        search: {
+            instance: VDSearchEngine,
+            methods: ['search', 'buildIndexAsync', 'getIndexStatus']
+        },
+        'moc-memory': {
+            instance: MemoryEngine,
+            methods: ['resolveContext', 'saveTurn', 'getData', 'clear', 'learnLesson', 'logKnowledgeGap']
+        },
+        'moc-output': {
+            instance: OutputAI,
+            methods: ['render', 'renderLoading']
+        },
+        'moc-rag': {
+            instance: sharedRagEngine || (sharedRagEngine = new RagEngine()),
+            methods: ['ask', 'retrieve']
+        }
+    };
+    return definitions[moduleId] || null;
+}
 const workspaceAdapters = {
     switchView: null,
     navigateToRecord: null,
@@ -1028,10 +1061,24 @@ export const MocAI = {
      * công bố; không cho phép module bên ngoài tự gọi implementation tùy ý.
      */
     async invokeCapability(capabilityId, methodName, args = [], options = {}) {
-        const info = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
-        const implementation = MocCapabilityMap[capabilityId];
-        const registeredMethods = info && Object.values(info.methods || {});
-        if (!info || !implementation || !registeredMethods.includes(methodName)
+        const domainInfo = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
+        let implementation = domainInfo ? MocCapabilityMap[capabilityId] : null;
+        let registeredMethods = domainInfo ? Object.values(domainInfo.methods || {}) : [];
+
+        // The same invocation gateway governs both specialist capabilities and
+        // Mộc-owned system services. The system registry remains lifecycle-only;
+        // it cannot make routing decisions or invoke another coordinator.
+        if (!domainInfo && typeof capabilityId === 'string' && capabilityId.startsWith('system:')) {
+            const moduleId = capabilityId.slice('system:'.length);
+            const moduleRecord = systemModules.get(moduleId);
+            const builtin = resolveBuiltinSystemCapability(moduleId);
+            implementation = moduleRecord?.instance || builtin?.instance || null;
+            registeredMethods = moduleRecord?.methods?.length
+                ? moduleRecord.methods
+                : (builtin?.methods || []);
+        }
+
+        if (!implementation || !registeredMethods.includes(methodName)
             || typeof implementation[methodName] !== 'function') {
             throw new TypeError('Năng lực hoặc method chưa được Mộc đăng ký: '
                 + String(capabilityId) + '.' + String(methodName));
@@ -1149,6 +1196,9 @@ export const MocAI = {
             dependencies,
             phases,
             instance,
+            methods: Array.isArray(descriptor.methods)
+                ? [...new Set(descriptor.methods.filter(value => typeof value === 'string' && value.trim()))]
+                : [],
             initialize: typeof descriptor.initialize === 'function' ? descriptor.initialize : null,
             healthCheck: typeof descriptor.healthCheck === 'function' ? descriptor.healthCheck : null,
             status: 'registered',
@@ -1484,6 +1534,11 @@ export const MocAI = {
      * @param {string} input
      * @returns {Object}
      */
+    getRagEngine() {
+        if (!sharedRagEngine) sharedRagEngine = new RagEngine();
+        return sharedRagEngine;
+    },
+
     parseIntent(input, options = {}) {
         return SmartInputParser.parse(input, options);
     },
@@ -1649,7 +1704,9 @@ export const MocAI = {
             if (verification.ok) {
                 requestContext.stage = 'verified';
                 if (query.trim() && result.source !== 'error' && result.source !== 'moc-rag-cancelled') {
-                    const persisted = MemoryEngine.saveTurn(query, result);
+                    const persisted = await this.invokeCapability('system:moc-memory', 'saveTurn', [query, result], {
+                        requestContext, target: query
+                    });
                     requestContext.trace.push({
                         stage: 'memory',
                         status: persisted ? 'saved' : 'unavailable',
@@ -1749,6 +1806,7 @@ export const MocAI = {
             || understanding.intent === 'SOURCE_VERIFICATION';
         let progress = null;
 
+        const requestContext = this.createRequestContext(text);
         if (container && typeof document !== 'undefined' && needsRagProgress) {
             const root = document.createElement('div');
             root.className = 'ask-result ask-rag-live';
@@ -1764,7 +1822,7 @@ export const MocAI = {
             root.append(source, query, progress);
             container.replaceChildren(root);
         } else if (container) {
-            try { OutputAI.renderLoading(container); }
+            try { await this.invokeCapability('system:moc-output', 'renderLoading', [container], { requestContext, target: 'loading:' + text }); }
             catch (error) { errorLog('Lỗi render Loading:', error); }
         }
 
@@ -1773,6 +1831,7 @@ export const MocAI = {
             result = await this.dispatch(text, {
                 parsedInput: parsed,
                 understanding,
+                requestContext,
                 signal: controller?.signal,
                 isCurrent: () => !canTrackRequest || requestVersions.get(container) === requestId,
                 onProgress: state => {
@@ -1795,7 +1854,7 @@ export const MocAI = {
         }
 
         if (container) {
-            try { OutputAI.render(container, result, text); }
+            try { await this.invokeCapability('system:moc-output', 'render', [container, result, text], { requestContext, target: 'render:' + text }); }
             catch (error) {
                 errorLog('Lỗi render kết quả:', error);
                 const fallback = document.createElement('div');

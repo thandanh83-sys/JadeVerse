@@ -85,3 +85,10 @@ Mộc có hợp đồng `attachLocalModelRuntime()` / `invokeLocalModel()` để
 `MocAI.startBackgroundSupport()` theo dõi các sự kiện vòng đời sẵn có của trình duyệt: online/offline, visibilitychange, pagehide và pageshow. Trạng thái có thể đọc qua `MocAI.getBackgroundSupportStatus()`; listener có thể được tháo qua `MocAI.stopBackgroundSupport()`.
 
 Đây là giám sát nền thụ động do Mộc sở hữu, không phải một tiến trình luôn chạy. Khi trang bị ẩn hoặc đóng, trình duyệt có thể tạm dừng JavaScript; GitHub Pages không cung cấp tiến trình server thường trực. Mộc không chạy suy luận liên tục khi người dùng không tương tác, và Service Worker chỉ đảm nhiệm các khả năng cache/offline được trình duyệt cho phép. `main.js` khởi động cơ chế này và đăng ký nó vào vòng đời module của Mộc để health-check cùng các dịch vụ khác.
+
+
+## Cổng thực thi thống nhất của Mộc
+
+Mọi năng lực chuyên môn và dịch vụ hệ thống được Mộc gọi qua `MocAI.invokeCapability()`. Năng lực chuyên môn được kiểm soát bằng `MocCapabilityRegistry`; dịch vụ hệ thống được kiểm soát bằng danh sách method cho phép trong đăng ký vòng đời. Hai loại đều dùng chung `RequestContext` và `capabilityLedger`, chia sẻ Promise đang chạy theo khóa năng lực–method–đối tượng trong một lượt yêu cầu.
+
+Các dịch vụ hệ thống hiện được đưa qua cổng chung trong tuyến production gồm DataHub, Search, Memory, RAG và Output. Registry vòng đời chỉ khởi tạo, kiểm tra sức khỏe và quản lý dependency; nó không được quyền lập kế hoạch hoặc điều phối yêu cầu. API công khai cũ tiếp tục được giữ để tương thích.
