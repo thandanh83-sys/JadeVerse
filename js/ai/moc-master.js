@@ -492,7 +492,7 @@ function detectRegisteredCapabilityTask(parsedInput) {
     if (!text) return null;
 
     const normalized = normalizeRouteText(text);
-    if (/(?:^|\\s)(?:la ai)$/.test(normalized)) {
+    if (normalized.endsWith(' la ai')) {
         const characterInfo = MocCapabilityRegistry.getCapabilityInfo('character');
         const characterTask = typeof characterInfo?.specialDetector === 'function'
             ? characterInfo.specialDetector(text)
@@ -506,7 +506,7 @@ function detectRegisteredCapabilityTask(parsedInput) {
         }
     }
     if (normalized.includes('the loai')
-        && /(?:^|\\s)(?:la gi)$/.test(normalized)
+        && normalized.endsWith(' la gi')
         && MocCapabilityRegistry.getMethodName('literature', 'define-genre')) {
         return { capabilityId: 'literature', task: 'define-genre' };
     }
