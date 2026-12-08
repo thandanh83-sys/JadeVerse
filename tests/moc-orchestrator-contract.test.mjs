@@ -27,7 +27,8 @@ test('Mộc sở hữu các module giao diện, hạ tầng và tiện ích tron
         ['offline', 'js/offline.js'],
         ['ui-renderer', 'js/render.js'],
         ['ui-router', 'js/router.js'],
-        ['search', 'js/search.js']
+        ['search', 'js/search.js'],
+        ['application-index', 'js/main.js']
     ]) {
         assert.ok(
             main.includes("MocAI.registerSystemModule('" + moduleId + "'")
@@ -83,6 +84,36 @@ test('Mộc điều phối qua capability registry và xác thực đủ 11 năn
     assert.equal(validation.totalCapabilities, 11);
     assert.deepEqual(validation.capabilityRegistry.invalid, []);
     assert.equal(MocCapabilityRegistry.getAllCapabilityIds().length, 11);
+});
+
+test('MocAI.validate gọi capability registry đúng một lần và bắt lỗi tại cùng một cổng', () => {
+    const originalValidate = MocCapabilityRegistry.validate;
+    let calls = 0;
+    try {
+        MocCapabilityRegistry.validate = () => {
+            calls += 1;
+            return originalValidate.call(MocCapabilityRegistry);
+        };
+        const result = MocAI.validate();
+        assert.equal(calls, 1);
+        assert.equal(result.ok, true, JSON.stringify(result.errors));
+    } finally {
+        MocCapabilityRegistry.validate = originalValidate;
+    }
+
+    calls = 0;
+    try {
+        MocCapabilityRegistry.validate = () => {
+            calls += 1;
+            throw new Error('registry-fixture-failure');
+        };
+        const result = MocAI.validate();
+        assert.equal(calls, 1);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some(error => error.includes('registry-fixture-failure')));
+    } finally {
+        MocCapabilityRegistry.validate = originalValidate;
+    }
 });
 
 test('Không còn import Hybrid router trong Mộc Master; UI đi qua cùng dispatch', () => {
