@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 371,
     "directoryCount": 27,
-    "referenceEdgeCount": 716,
+    "referenceEdgeCount": 717,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 370228,
-      "sha256": "9a3cae7064f8ed7557f44374c0b39e937f46fe0c82c902473623fd3d9198f002"
+      "bytes": 371852,
+      "sha256": "91aa3dac0ab0d3118d87238f78046db6e2bccae8e573ec561daa533bae301d9a"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 84530,
-      "sha256": "5a788f33aa1bb1a66bac937b9a6394074bf7851c15780320f8028eb1777bc182"
+      "bytes": 86865,
+      "sha256": "19c169fdd64c29c4db7e5de47cfe5aabaf91d77f8c98259fd48bedb2cb185c52"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 15034,
-      "sha256": "436b0592f5acafec46f903f2f66f9da0248ce2009d7e0265e564c27f2b5ce5d0"
+      "bytes": 16583,
+      "sha256": "822dce25b48185fa36696e37f0edf74194824093ee4949d8b287fa4574c00e35"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -9631,6 +9631,12 @@
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
       "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/moc-orchestrator-contract.test.mjs",
+      "to": "file:./js/ai/capabilities/analysis.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/capabilities/analysis.js"
     },
     {
       "from": "file:./tests/moc-orchestrator-contract.test.mjs",
