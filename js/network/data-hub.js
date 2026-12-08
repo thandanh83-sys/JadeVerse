@@ -172,7 +172,13 @@ const SourceManager = {
         }
     },
 
-    async getEntity(id, fields = []) {
+    async getEntity(id, fields = [], options = {}) {
+        const signal = options && typeof options === 'object' ? options.signal : undefined;
+        if (signal?.aborted) {
+            const error = new Error('The entity request was aborted.');
+            error.name = 'AbortError';
+            throw error;
+        }
         const meta = this.getMetadata(id);
         if (!meta) return null;
         if (!Array.isArray(fields)) fields = [];
@@ -191,7 +197,7 @@ const SourceManager = {
         });
 
         if (missingFields.length > 0) {
-            const detail = await this.getDetail(id);
+            const detail = await this.getDetail(id, signal ? { signal } : {});
             if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
                 missingFields.forEach(field => {
                     if (detail[field] !== undefined) result[field] = detail[field];
@@ -353,9 +359,9 @@ export const DataHub = {
         return await SourceManager.getDetail(id, options);
     },
 
-    getEntity: async (id, fields = []) => {
+    getEntity: async (id, fields = [], options = {}) => {
         if (!Validator.isValidId(id)) return null;
-        return await SourceManager.getEntity(id, fields);
+        return await SourceManager.getEntity(id, fields, options);
     },
 
     getStructuredGraph: (id) => {

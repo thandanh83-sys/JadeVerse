@@ -11,6 +11,7 @@ import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
+const getSignal = context => context?.signal || context?.requestContext?.signal;
 const getSearchEngine = context => context?.mocServices?.search || VDSearchEngine;
 import { resolveAndFetch } from '../core.js';
 import { normalizeRouteText } from '../../utils.js';
@@ -61,14 +62,14 @@ export const LiteratureCapability = {
     async getWorkInfo(input, context = {}) {
         if (typeof input !== 'string' || !input.trim()) return { ok: false };
 
-        let resolved = await resolveAndFetch(input, { dataHub: getDataHub(context) });
+        let resolved = await resolveAndFetch(input, { dataHub: getDataHub(context), signal: getSignal(context) });
         if (resolved && resolved.group === 'tinh-hoa') {
             return { ok: true, record: resolved.record, detail: resolved.detail };
         }
 
         const target = getDataHub(context).resolveIdFromQuery(input);
         if (target && target.group === 'tinh-hoa') {
-            resolved = await resolveAndFetch(target.id, { dataHub: getDataHub(context) });
+            resolved = await resolveAndFetch(target.id, { dataHub: getDataHub(context), signal: getSignal(context) });
             if (resolved) {
                 return { ok: true, record: resolved.record, detail: resolved.detail };
             }
@@ -79,7 +80,7 @@ export const LiteratureCapability = {
         const matches = extractMatchedTargets(adapted.adaptedText || input, q => getDataHub(context).resolveIdFromQuery(q));
         const workMatch = matches.find(m => m.group === 'tinh-hoa');
         if (workMatch) {
-            resolved = await resolveAndFetch(workMatch.id, { dataHub: getDataHub(context) });
+            resolved = await resolveAndFetch(workMatch.id, { dataHub: getDataHub(context), signal: getSignal(context) });
             if (resolved && resolved.group === 'tinh-hoa') {
                 return { ok: true, record: resolved.record, detail: resolved.detail };
             }
@@ -89,14 +90,14 @@ export const LiteratureCapability = {
             r.group === 'tinh-hoa' && Number.isFinite(r.score) && r.score >= 800
         );
         if (top) {
-            resolved = await resolveAndFetch(top.id, { dataHub: getDataHub(context) });
+            resolved = await resolveAndFetch(top.id, { dataHub: getDataHub(context), signal: getSignal(context) });
             if (resolved) {
                 return { ok: true, record: resolved.record, detail: resolved.detail };
             }
         }
 
         if (context?.activeEntity?.id) {
-            const activeResolved = await resolveAndFetch(context.activeEntity.id, { dataHub: getDataHub(context) });
+            const activeResolved = await resolveAndFetch(context.activeEntity.id, { dataHub: getDataHub(context), signal: getSignal(context) });
             if (activeResolved && activeResolved.group === 'tinh-hoa') {
                 return { ok: true, record: activeResolved.record, detail: activeResolved.detail };
             }
@@ -281,7 +282,7 @@ export const LiteratureCapability = {
             return { answer: 'Vui lòng nhập tên thể loại gồm chữ hoặc số.', source: 'local-data', meta: [] };
         }
 
-        const resolved = await resolveAndFetch(input.trim(), { dataHub: getDataHub(context) });
+        const resolved = await resolveAndFetch(input.trim(), { dataHub: getDataHub(context), signal: getSignal(context) });
         if (resolved && resolved.group === 'the-loai') {
             const caveat = verificationCaveat(resolved.record);
             return {

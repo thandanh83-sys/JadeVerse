@@ -252,7 +252,13 @@ export function extractEntity(input, patternsToRemove = []) {
  * @returns {Promise<Object|null>} { group, record, detail }
  */
 export async function resolveAndFetch(idOrTitle, options = {}) {
-    const dataHub = options?.dataHub || DataHub;
+    const dataHub = options?.dataHub || options?.mocServices?.dataHub || DataHub;
+    const signal = options?.signal;
+    if (signal?.aborted) {
+        const error = new Error('Detail resolution was aborted.');
+        error.name = 'AbortError';
+        throw error;
+    }
     if (!idOrTitle) return null;
 
     try {
@@ -273,7 +279,7 @@ export async function resolveAndFetch(idOrTitle, options = {}) {
             return null;
         }
 
-        const detail = await dataHub.getDetail(resolvedId);
+        const detail = await dataHub.getDetail(resolvedId, signal ? { signal } : {});
 
         return {
             group: meta.group,
@@ -281,6 +287,7 @@ export async function resolveAndFetch(idOrTitle, options = {}) {
             detail: detail || {}
         };
     } catch (err) {
+        if (signal?.aborted || err?.name === 'AbortError') throw err;
         console.warn(`[CORE] Lỗi khi resolve "${idOrTitle}":`, err);
         return null;
     }

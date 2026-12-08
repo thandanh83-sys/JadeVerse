@@ -11,6 +11,7 @@ import { normalizeRouteText } from '../../utils.js';
 import { DataHub } from '../../network/data-hub.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
+const getSignal = context => context?.signal || context?.requestContext?.signal;
 import { resolveAndFetch } from '../core.js';
 import {
     adaptCapabilityQuery,
@@ -228,7 +229,7 @@ export const HistoryCapability = {
             if (activeMeta) target = { id: activeMeta.id, group: activeMeta.group };
         }
 
-        const resolved = await resolveAndFetch(target?.id || trimmed, { dataHub: getDataHub(context) });
+        const resolved = await resolveAndFetch(target?.id || trimmed, { dataHub: getDataHub(context), signal: getSignal(context) });
 
         if (!resolved) {
             return {
