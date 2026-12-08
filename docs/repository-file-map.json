@@ -4891,8 +4891,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 2659,
-      "sha256": "36d42f217fc724ecb3388af1f6491638ae5f5f24c71aeb01a8ac609deee1ad23"
+      "bytes": 2869,
+      "sha256": "dde2e1e84301dfdddce28b78b8812d81b10de5eb791f94b9ae9571912b47bcea"
     },
     {
       "id": "file:./tests/agent-deepening.test.mjs",
