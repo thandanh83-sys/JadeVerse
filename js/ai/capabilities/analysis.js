@@ -164,12 +164,16 @@ export function analyzeWork(work = {}, options = {}) {
     const themes = normalizeFieldArray(work.the_loai);
     const focus = detectAnalysisFocus(options?.question || '', options);
 
-    const sourceText = [
+    const contentText = typeof work.content === 'string' && work.content.trim()
+        ? work.content
+        : '';
+    // When actual text exists, analyze that text alone. Titles, authors and
+    // descriptions are metadata and must not be counted as poetic lines.
+    const sourceText = contentText || [
         work.title,
         work.author,
         work.desc,
-        work.description,
-        work.content
+        work.description
     ].filter(value => typeof value === 'string' && value.trim()).join('\n');
 
     if (!sourceText || sourceText.trim().length < 10) {
@@ -189,19 +193,12 @@ export function analyzeWork(work = {}, options = {}) {
         ctx = null;
     }
 
-    let poeticForm = null;
-    try {
-        const verseSource = typeof work.content === 'string' && work.content.trim()
-            ? work.content
-            : sourceText;
-        poeticForm = LiteraryEngine.validatePoeticForm(verseSource);
-        if (ctx && ctx.isValid && typeof work.content === 'string' && work.content.trim()) {
-            ctx.structure = LiteraryEngine.analyzeImageryAndDevices(work.content);
-        }
-    } catch (err) {
-        console.warn('[ANALYSIS] validatePoeticForm lỗi:', err);
-        poeticForm = null;
-    }
+    // analyzeContext already returns poeticForm and structure for sourceText;
+    // reuse those results instead of recomputing the same whole-text analysis.
+    const poeticForm = ctx?.poeticForm || null;
+    const poemReport = options?.includePoemReport === true
+        ? LiteraryEngine.analyzePoemReport(sourceText, poeticForm)
+        : null;
 
     let praise = null;
     let goiMo = null;
@@ -256,6 +253,9 @@ export function analyzeWork(work = {}, options = {}) {
     return {
         themes,
         commentaryText,
+        praiseCommentary: praise.commentary,
+        goiMoCommentary: goiMo.commentary,
+        poemReport,
         evidence: {
             focus,
             context: ctx || {},

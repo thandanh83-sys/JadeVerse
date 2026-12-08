@@ -8,6 +8,8 @@ import { MocCapabilityRegistry, getMocCapabilityInfo } from '../js/ai/capabiliti
 import { InputAI } from '../js/ai/input-ai.js';
 import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 import { AnalysisCapability } from '../js/ai/capabilities/analysis.js';
+import { PoeticsCapability } from '../js/ai/capabilities/poetics.js';
+import { ContemplativeEngine } from '../js/ai/contemplative-engine.js';
 import { DataHub } from '../js/network/data-hub.js';
 import { KhucTanThuongCapability } from '../js/ai/capabilities/khuc-tan-thuong.js';
 import { GoiMoCapability } from '../js/ai/capabilities/goi-mo.js';
@@ -123,11 +125,65 @@ test('Mộc giữ đầy đủ API công khai đang được giao diện sử d�
     assert.match(askDao, /MocAI\.cancelPendingQuery\(/);
 });
 
-test('Mộc analyzePoem preserves the production string-input result contract', async () => {
-    const result = await MocAI.analyzePoem('Dòng sông lặng lẽ trôi qua miền ký ức.', { title: 'Bài thơ kiểm thử' });
-    assert.equal(typeof result.praiseCommentary, 'string');
-    assert.equal(typeof result.goiMoCommentary, 'string');
-    assert.ok(Array.isArray(result.contemplativeQuestions));
+test('Mộc routes standalone poem analysis through its composite Analysis and Poetics capabilities', async () => {
+    const originalAnalyze = AnalysisCapability.analyze;
+    const originalExtractSymbols = PoeticsCapability.extractSymbols;
+    const originalGenerate = ContemplativeEngine.generate;
+    const called = [];
+    try {
+        AnalysisCapability.analyze = async (work, options) => {
+            called.push('analysis');
+            assert.equal(work.title, 'Bài thơ kiểm thử');
+            assert.equal(work.content, 'Dòng sông lặng lẽ trôi qua miền ký ức.');
+            assert.equal(options.includePoemReport, true);
+            assert.equal(typeof options.runCapabilityOnce, 'function');
+            return {
+                _raw: {
+                    praiseCommentary: 'Khúc tán thưởng có căn cứ.',
+                    goiMoCommentary: 'Lời gợi mở có căn cứ.',
+                    poemReport: {
+                        bangTrac: [{ lineNum: 1, text: 'Dòng sông', count: 2, pattern: 'B - B', lastSyllable: 'sông' }],
+                        form: { form: 'Thơ tự do', confidence: 'free-verse', note: 'Dấu hiệu hình thức.' },
+                        rhymes: { lastSyllables: ['sông'], rhymeParts: ['ong'], details: { chan: [], lung: [], lien: [], cach: [] } }
+                    }
+                }
+            };
+        };
+        PoeticsCapability.extractSymbols = async (text, limit) => {
+            called.push('poetics');
+            assert.equal(text, 'Dòng sông lặng lẽ trôi qua miền ký ức.');
+            assert.equal(limit, 8);
+            return [{ keyword: 'dòng sông', type: 'Biểu tượng', mean: 'Dòng chảy thời gian.' }];
+        };
+        ContemplativeEngine.generate = (text, prompts) => {
+            called.push('contemplative');
+            assert.equal(text, 'Dòng sông lặng lẽ trôi qua miền ký ức.');
+            assert.deepEqual(prompts, {});
+            return ['Câu hỏi chiêm nghiệm'];
+        };
+
+        const result = await MocAI.analyzePoem(
+            'Dòng sông lặng lẽ trôi qua miền ký ức.',
+            { title: 'Bài thơ kiểm thử' }
+        );
+        assert.equal(typeof result.praiseCommentary, 'string');
+        assert.equal(typeof result.goiMoCommentary, 'string');
+        assert.deepEqual(result.contemplativeQuestions, ['Câu hỏi chiêm nghiệm']);
+        assert.equal(result.report.form.form, 'Thơ tự do');
+        assert.deepEqual(result.report.symbols, [{ keyword: 'dòng sông', type: 'Biểu tượng', mean: 'Dòng chảy thời gian.' }]);
+        assert.deepEqual(called.sort(), ['analysis', 'contemplative', 'poetics']);
+    } finally {
+        AnalysisCapability.analyze = originalAnalyze;
+        PoeticsCapability.extractSymbols = originalExtractSymbols;
+        ContemplativeEngine.generate = originalGenerate;
+    }
+});
+
+test('Standalone poem UI no longer owns a parallel poetry-analysis implementation', () => {
+    const main = read('../js/main.js');
+    assert.doesNotMatch(main, /POETRY_ANALYZER|function analyzeBangTrac|function checkRhymeDetails/);
+    assert.match(main, /const reflection = await MocAI\.analyzePoem\(/);
+    assert.match(main, /const report = reflection\?\.report/);
 });
 
 test('Năng lực nhận adapter dịch vụ theo request và mọi truy xuất dữ liệu dùng chung cổng Mộc', async () => {

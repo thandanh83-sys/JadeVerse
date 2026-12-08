@@ -16,6 +16,11 @@
 
 import { isStopword } from './nlp-tools.js';
 
+function classifyVietnameseTone(word) {
+    const normalized = String(word ?? '').normalize('NFD');
+    return /[\u0301\u0309\u0303\u0323]/u.test(normalized) ? 'T' : 'B';
+}
+
 function normalizeVietnameseRime(syllable) {
     let normalized = String(syllable ?? '')
         .normalize('NFD')
@@ -48,6 +53,92 @@ function normalizeVietnameseRime(syllable) {
 }
 
 export const LiteraryEngine = {
+    /**
+     * Tạo báo cáo thi pháp theo một bộ quy tắc duy nhất của LiteraryEngine.
+     * Dữ liệu trả về chỉ mô tả dấu hiệu cấu trúc; mức xác nhận thi luật lấy
+     * từ validatePoeticForm và luôn giữ nguyên các caveat của bộ kiểm chứng.
+     */
+    analyzePoemReport(rawText, validatedForm = null) {
+        if (typeof rawText !== 'string' || !rawText.trim()) return null;
+        const lines = rawText.split('\n').map(line => line.trim()).filter(Boolean);
+        const bangTrac = lines.map((line, index) => {
+            const syllables = line.match(/[\p{L}\p{N}]+/gu) || [];
+            return {
+                lineNum: index + 1,
+                text: line,
+                count: syllables.length,
+                pattern: syllables.map(classifyVietnameseTone).join(' - '),
+                lastSyllable: syllables[syllables.length - 1] || ''
+            };
+        }).filter(line => line.count > 0);
+        if (!bangTrac.length) return null;
+
+        const lastSyllables = bangTrac.map(line => line.lastSyllable);
+        const rhymeParts = lastSyllables.map(normalizeVietnameseRime);
+        const details = { chan: [], lung: [], lien: [], cach: [] };
+
+        for (let i = 0; i < bangTrac.length; i += 1) {
+            for (let j = i + 1; j < bangTrac.length; j += 1) {
+                const match = Boolean(rhymeParts[i] && rhymeParts[i] === rhymeParts[j]);
+                details.chan.push({
+                    text: \`Câu \${i + 1} & Câu \${j + 1} ("\${lastSyllables[i]}" - "\${lastSyllables[j]}")\`,
+                    isMatch: match,
+                    rhyme: rhymeParts[i]
+                });
+            }
+        }
+
+        for (let i = 0; i < bangTrac.length - 1; i += 1) {
+            const ending = rhymeParts[i];
+            if (!ending) continue;
+            const nextWords = bangTrac[i + 1].text.match(/[\p{L}\p{N}]+/gu) || [];
+            for (let wordIndex = 0; wordIndex < nextWords.length - 1; wordIndex += 1) {
+                if (normalizeVietnameseRime(nextWords[wordIndex]) === ending) {
+                    details.lung.push({
+                        text: \`Cuối câu \${i + 1} vần với chữ \${wordIndex + 1} câu \${i + 2} ("\${nextWords[wordIndex]}")\`,
+                        isMatch: true,
+                        rhyme: ending
+                    });
+                }
+            }
+        }
+
+        for (let i = 0; i < bangTrac.length - 1; i += 2) {
+            details.lien.push({
+                text: \`Câu \${i + 1} & Câu \${i + 2}\`,
+                isMatch: Boolean(rhymeParts[i] && rhymeParts[i] === rhymeParts[i + 1]),
+                rhyme: rhymeParts[i]
+            });
+        }
+        for (let i = 0; i < bangTrac.length - 2; i += 2) {
+            details.cach.push({
+                text: \`Câu \${i + 1} & Câu \${i + 3}\`,
+                isMatch: Boolean(rhymeParts[i] && rhymeParts[i] === rhymeParts[i + 2]),
+                rhyme: rhymeParts[i]
+            });
+        }
+
+        const formValidation = validatedForm && typeof validatedForm === 'object'
+            ? validatedForm
+            : this.validatePoeticForm(rawText);
+        const detectedForm = this.detectPoeticMeter(rawText);
+        const formNote = formValidation.isConfirmedCompliant
+            ? \`Đã kiểm chứng các dấu hiệu thi luật trên toàn bộ \${formValidation.lineCount || bangTrac.length} dòng.\`
+            : (Array.isArray(formValidation.caveats) && formValidation.caveats.length
+                ? formValidation.caveats.join(' ')
+                : detectedForm.description);
+
+        return {
+            bangTrac,
+            form: {
+                form: formValidation.name || detectedForm.name || 'Chưa xác định',
+                confidence: formValidation.confidence || 'unconfirmed',
+                note: formNote
+            },
+            rhymes: { lastSyllables, rhymeParts, details }
+        };
+    },
+
     /**
      * Bóc tách gói ngữ cảnh từ văn bản thô.
      * 
@@ -136,13 +227,8 @@ export const LiteraryEngine = {
         let trac = 0;
 
         words.forEach(word => {
-            const nfd = word.normalize('NFD');
-            // Thanh Sắc (\u0301), Hỏi (\u0309), Ngã (\u0303), Nặng (\u0323) là Trắc
-            if (nfd.includes('\u0301') || nfd.includes('\u0309') || nfd.includes('\u0303') || nfd.includes('\u0323')) {
-                trac++;
-            } else {
-                bang++; // Ngang hoặc Huyền
-            }
+            if (classifyVietnameseTone(word) === 'T') trac++;
+            else bang++; // Ngang hoặc Huyền
         });
 
         let rhythmType = 'balanced';
@@ -281,10 +367,7 @@ export const LiteraryEngine = {
         const words = line.match(/[\p{L}\p{N}]+/gu) || [];
         if (words.length < 6) return { pattern: '', compliesClassicRule: false, explanation: 'Câu quá ngắn' };
 
-        const getTone = word => {
-            const nfd = word.normalize('NFD');
-            return (nfd.includes('\u0301') || nfd.includes('\u0309') || nfd.includes('\u0303') || nfd.includes('\u0323')) ? 'T' : 'B';
-        };
+        const getTone = classifyVietnameseTone;;
 
         const t2 = getTone(words[1]);
         const t4 = getTone(words[3]);
@@ -334,10 +417,7 @@ export const LiteraryEngine = {
         }
 
         const getWords = line => line.match(/[\p{L}\p{N}]+/gu) || [];
-        const getTone = word => {
-            const nfd = String(word || '').normalize('NFD');
-            return (nfd.includes('\u0301') || nfd.includes('\u0309') || nfd.includes('\u0303') || nfd.includes('\u0323')) ? 'T' : 'B';
-        };
+        const getTone = classifyVietnameseTone;;
         const rimesMatch = (w1, w2) => {
             const r1 = normalizeVietnameseRime(w1);
             const r2 = normalizeVietnameseRime(w2);

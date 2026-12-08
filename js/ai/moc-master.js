@@ -1965,45 +1965,78 @@ export const MocAI = {
     async analyzePoem(input, options = {}) {
         const text = typeof input === 'string' ? input.trim() : '';
         if (!text) {
-            return { praiseCommentary: '', goiMoCommentary: '', contemplativeQuestions: [] };
+            return {
+                praiseCommentary: '',
+                goiMoCommentary: '',
+                contemplativeQuestions: [],
+                report: null
+            };
         }
         const title = typeof options.title === 'string' && options.title.trim()
             ? options.title.trim()
             : 'Bài thơ của Bạn';
         const focus = typeof options.focus === 'string' ? options.focus : 'general';
-        const requestContext = this.createRequestContext(text);
-        const [praise, goiMo] = await Promise.all([
-            this.invokeCapability('khuc-tan-thuong', 'analyze', [text, title, { focus }], {
-                requestContext, target: text
+        const requestContext = options.requestContext || this.createRequestContext(text, {
+            signal: options.signal || null
+        });
+        const prompts = options.prompts && typeof options.prompts === 'object' && !Array.isArray(options.prompts)
+            ? options.prompts
+            : {};
+        const analysisOptions = {
+            focus,
+            question: typeof options.question === 'string' && options.question.trim() ? options.question : text,
+            includePoemReport: true,
+            runCapabilityOnce: (capabilityId, methodName, target, execute) =>
+                runMocSyncTaskOnce(
+                    { requestContext, signal: requestContext.signal },
+                    capabilityId,
+                    methodName,
+                    target,
+                    execute
+                )
+        };
+
+        const [analysis, symbols, contemplativeQuestions] = await Promise.all([
+            this.invokeCapability('analysis', 'analyze', [{
+                title,
+                content: text
+            }, analysisOptions], {
+                requestContext,
+                target: [title, text].join('|')
             }).catch(error => {
-                console.warn('[MOC] Khúc Tán Thưởng chưa hoàn tất:', error);
+                console.warn('[MOC] Năng lực phân tích thơ chưa hoàn tất:', error);
                 return null;
             }),
-            this.invokeCapability('goi-mo', 'analyze', [text, title, { focus }], {
-                requestContext, target: text
+            this.invokeCapability('poetics', 'extractSymbols', [text, 8], {
+                requestContext,
+                target: text
             }).catch(error => {
-                console.warn('[MOC] Lời Gợi Mở chưa hoàn tất:', error);
-                return null;
+                console.warn('[MOC] Tra cứu biểu tượng trong bài thơ chưa hoàn tất:', error);
+                return [];
+            }),
+            this.invokeCapability('system:contemplative', 'generate', [text, prompts], {
+                requestContext,
+                target: text
+            }).catch(error => {
+                console.info('[MOC] ContemplativeEngine chưa sẵn sàng:', error);
+                return [];
             })
         ]);
-        let contemplativeQuestions = [];
-        try {
-            const prompts = options.prompts && typeof options.prompts === 'object' && !Array.isArray(options.prompts)
-                ? options.prompts
-                : {};
-            const generated = ContemplativeEngine.generate(text, prompts);
-            if (Array.isArray(generated)) contemplativeQuestions = generated;
-        } catch (error) {
-            console.info('[MOC] ContemplativeEngine chưa sẵn sàng:', error);
-        }
+
+        const raw = analysis?._raw && typeof analysis._raw === 'object' ? analysis._raw : {};
+        const safeSymbols = Array.isArray(symbols) ? symbols : [];
+        const report = raw.poemReport && typeof raw.poemReport === 'object'
+            ? { ...raw.poemReport, symbols: safeSymbols }
+            : null;
         return {
-            praiseCommentary: typeof praise?.commentary === 'string' && praise.commentary.trim()
-                ? praise.commentary
+            praiseCommentary: typeof raw.praiseCommentary === 'string' && raw.praiseCommentary.trim()
+                ? raw.praiseCommentary
                 : 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.',
-            goiMoCommentary: typeof goiMo?.commentary === 'string' && goiMo.commentary.trim()
-                ? goiMo.commentary
+            goiMoCommentary: typeof raw.goiMoCommentary === 'string' && raw.goiMoCommentary.trim()
+                ? raw.goiMoCommentary
                 : 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.',
-            contemplativeQuestions
+            contemplativeQuestions: Array.isArray(contemplativeQuestions) ? contemplativeQuestions : [],
+            report
         };
     },
 

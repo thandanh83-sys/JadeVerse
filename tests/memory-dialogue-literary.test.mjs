@@ -72,6 +72,19 @@ test('LiteraryEngine recognizes syllabic meter patterns and labels tone checks a
     assert.match(tone.explanation, /cần xét thêm|không thể/i);
 });
 
+test('LiteraryEngine poem report shares its Vietnamese tone and rhyme rules with full-text validation', () => {
+    const text = 'Trăm năm trong cõi người ta\nChữ tài chữ mệnh khéo là ghét nhau';
+    const validation = LiteraryEngine.validatePoeticForm(text);
+    const report = LiteraryEngine.analyzePoemReport(text, validation);
+    assert.equal(report.bangTrac.length, 2);
+    assert.equal(report.bangTrac[0].count, 6);
+    assert.equal(report.bangTrac[1].count, 8);
+    assert.equal(report.bangTrac[0].pattern.split(' - ').length, 6);
+    assert.equal(report.form.form, validation.name);
+    assert.equal(report.form.confidence, validation.confidence);
+    assert.ok(Array.isArray(report.rhymes.details.chan));
+});
+
 test('MemoryEngine keeps a rolling window of 10 turns and evicts turn 1 on turn 11', () => {
     withStorage(() => {
         for (let index = 1; index <= 10; index++) {

@@ -19,7 +19,7 @@ import {
     initMainFilters, renderHeritage, searchEncyclopedia,
     bindEncyclopediaEvents, filterEncyclopediaGroup,
     filterMainCategory, filterSubGenre, renderEncyclopedia,
-    changePage, findSymbols,
+    changePage,
     showToast, renderContemplativeQuestions, renderCopyButton, renderSkeleton
 } from './render.js';
 import { downloadAllOffline, clearOfflineData, cancelDownload, checkStorageSize } from './offline.js';
@@ -310,103 +310,6 @@ function initDewdrops() {
 // =====================================================================
 // 4. THI PHÁP HỌC (POETRY ANALYZER)
 // =====================================================================
-const POETRY_ANALYZER = (() => {
-    function getTone(s) {
-        const nfd = s.normalize('NFD');
-        return (nfd.includes('\u0301') || nfd.includes('\u0303') || nfd.includes('\u0309') || nfd.includes('\u0323')) ? 'T' : 'B';
-    }
-
-    function getRhymePart(word) {
-        if (!word) return '';
-        const decomposed = word.toLowerCase().normalize('NFD');
-        const clean = decomposed.replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC');
-        const vowels = 'aăâeêioôơuưy';
-        const pattern = new RegExp(`[${vowels}]+[^${vowels}]*$`, 'u');
-        const match = clean.match(pattern);
-        return match ? match[0] : clean.slice(-2);
-    }
-
-    function analyzeBangTrac(text) {
-        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length);
-        return lines.map((line, i) => {
-            const syl = line.match(/[\p{L}\p{N}]+/gu) || [];
-            return {
-                lineNum: i + 1,
-                text: line,
-                count: syl.length,
-                pattern: syl.map(getTone).join(' - '),
-                lastSyllable: syl[syl.length - 1] || ''
-            };
-        });
-    }
-
-    function detectForm(lines) {
-        const counts = lines.map(line => line.count);
-        const n = counts.length;
-        if (!n) return { form: 'Chưa xác định', confidence: 'thấp', note: 'Không có câu thơ để phân tích.' };
-
-        const uniform = counts.every(count => count === counts[0]);
-        const c = counts[0];
-
-        if (n === 2 && c === 7) return { form: 'Thất ngôn (2 câu)', confidence: 'trung bình', note: '2 câu × 7 tiếng' };
-        if (n === 4 && c === 7) return { form: 'Có dạng thất ngôn tứ tuyệt', confidence: 'trung bình', note: '4 câu × 7 tiếng' };
-        if (n === 8 && c === 7) return { form: 'Có dạng thất ngôn bát cú', confidence: 'trung bình', note: '8 câu × 7 tiếng' };
-
-        if (n >= 2 && counts[0] === 6 && counts[1] === 8) {
-            const strict = n % 2 === 0 && counts.every((value, index) => value === (index % 2 === 0 ? 6 : 8));
-            if (strict) return { form: 'Có dạng lục bát', confidence: 'trung bình', note: 'Luân phiên 6-8 đều' };
-            return { form: 'Hình thức sáu-tám (biến thể)', confidence: 'trung bình', note: 'Có câu 6-8' };
-        }
-        if (!uniform) return { form: 'Thơ tự do hoặc biến thể', confidence: 'thấp', note: `Số tiếng: ${counts.join(' - ')}` };
-        return { form: `Thơ ${c} tiếng`, confidence: 'trung bình', note: `${n} câu × ${c} tiếng` };
-    }
-
-    function checkRhymeDetails(lines) {
-        const result = { chan: [], lung: [], lien: [], cach: [] };
-        const lastSyl = lines.map(l => l.lastSyllable);
-        const rhymeParts = lastSyl.map(getRhymePart);
-
-        for (let i = 0; i < lines.length; i++)
-            for (let j = i + 1; j < lines.length; j++) {
-                const match = rhymeParts[i] === rhymeParts[j] && rhymeParts[i] !== '';
-                result.chan.push({ text: `Câu ${i + 1} & Câu ${j + 1} ("${lastSyl[i]}" - "${lastSyl[j]}")`, isMatch: match, rhyme: rhymeParts[i] });
-            }
-
-        for (let i = 0; i < lines.length - 1; i++) {
-            const ep = rhymeParts[i];
-            const nw = lines[i + 1].text.match(/[\p{L}\p{N}]+/gu) || [];
-            for (let k = 0; k < nw.length - 1; k++) {
-                if (getRhymePart(nw[k]) === ep && ep !== '') {
-                    result.lung.push({ text: `Cuối câu ${i + 1} vần với chữ ${k + 1} câu ${i + 2} ("${nw[k]}")`, isMatch: true, rhyme: ep });
-                }
-            }
-        }
-
-        for (let i = 0; i < lines.length - 1; i += 2) {
-            const m = rhymeParts[i] === rhymeParts[i + 1] && rhymeParts[i] !== '';
-            result.lien.push({ text: `Câu ${i + 1} & Câu ${i + 2}`, isMatch: m, rhyme: rhymeParts[i] });
-        }
-
-        for (let i = 0; i < lines.length - 2; i += 2) {
-            const m = rhymeParts[i] === rhymeParts[i + 2] && rhymeParts[i] !== '';
-            result.cach.push({ text: `Câu ${i + 1} & Câu ${i + 3}`, isMatch: m, rhyme: rhymeParts[i] });
-        }
-
-        return { lastSyllables: lastSyl, rhymeParts, details: result };
-    }
-
-    function generateReport(text) {
-        const bangTrac = analyzeBangTrac(text);
-        if (!bangTrac.length) return null;
-        const form = detectForm(bangTrac);
-        const rhymes = checkRhymeDetails(bangTrac);
-        const symbols = findSymbols(text);
-        return { bangTrac, form, rhymes, symbols };
-    }
-
-    return { generateReport };
-})();
-
 // =====================================================================
 // 5. EXECUTE PIPELINE — Phân tích Thi Pháp Học
 // =====================================================================
@@ -427,15 +330,17 @@ async function executePipeline() {
         return;
     }
 
-    const report = POETRY_ANALYZER.generateReport(raw);
-    if (!report) { panel.innerHTML = ''; return; }
-
     const workName = 'Bài thơ của Bạn';
     const reflection = await MocAI.analyzePoem(raw, {
         title: workName,
         question: raw,
         prompts: APP_DATA.CONTEMPLATIVE_PROMPTS || {}
     });
+    const report = reflection?.report;
+    if (!report || !Array.isArray(report.bangTrac) || report.bangTrac.length === 0) {
+        panel.innerHTML = '';
+        return;
+    }
     const praise = { commentary: reflection.praiseCommentary || '' };
     const goiMo = { commentary: reflection.goiMoCommentary || '' };
     const contemplativeQuestions = Array.isArray(reflection.contemplativeQuestions)
