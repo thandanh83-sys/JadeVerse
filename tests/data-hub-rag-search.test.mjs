@@ -173,3 +173,83 @@ test('DataHub hydrates the single VDSearchEngine ranking instead of maintaining 
         DataHub.clearCache();
     }
 });
+
+
+
+test('DataHub recommendation and relationship reads share authorship and bibliographic verification policy', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const author = { id: 'author-policy-gate', group: 'ky-tai', data: { title: 'Tác giả kiểm thử' } };
+    const makeWork = (id, extra = {}) => ({
+        id,
+        group: 'tinh-hoa',
+        data: {
+            title: id,
+            author: 'Tác giả kiểm thử',
+            authorshipStatus: 'verified',
+            the_loai: ['Thơ'],
+            cam_xuc: ['trầm lắng'],
+            tags: ['thiên nhiên'],
+            ...extra
+        }
+    });
+    const verified = makeWork('work-policy-verified', { verificationStatus: 'verified' });
+    const disputed = makeWork('work-policy-disputed', {
+        authorshipStatus: 'disputed',
+        traditionalAttribution: 'Tác giả truyền thống'
+    });
+    const pendingSource = makeWork('work-policy-needs-source', { verificationStatus: 'needs-source' });
+    const unreviewedSource = makeWork('work-policy-source-unreviewed', { verificationStatus: 'source-listed-unreviewed' });
+    const legacy = makeWork('work-policy-legacy', { verificationStatus: undefined });
+    delete legacy.data.verificationStatus;
+    const records = [author, verified, disputed, pendingSource, unreviewedSource, legacy];
+
+    try {
+        STATE.GLOBAL_RECORDS = records;
+        STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
+        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Tác giả kiểm thử' }];
+        APP_DATA.WORKS_DATA = records.slice(1).map(record => ({ ...record.data, id: record.id }));
+        DataHub.clearCache();
+
+        const expectedDiscoverable = [verified.id, disputed.id, legacy.id];
+        assert.deepEqual(
+            DataHub.getWorksByMood('trầm lắng').map(work => work.id),
+            expectedDiscoverable
+        );
+        assert.deepEqual(
+            DataHub.getWorksByTag('thiên nhiên').map(work => work.id),
+            expectedDiscoverable
+        );
+        assert.deepEqual(
+            DataHub.getWorksByGenre('Thơ').map(work => work.id),
+            expectedDiscoverable
+        );
+
+        // Author-work links require a confirmed authorship relation; disputed
+        // works remain discoverable elsewhere with qualified attribution.
+        assert.deepEqual(
+            DataHub.getWorksByAuthor('Tác giả kiểm thử').map(work => work.id),
+            [verified.id, legacy.id]
+        );
+        assert.deepEqual(
+            DataHub.getGraph(author.id).works.map(work => work.id),
+            [verified.id, legacy.id]
+        );
+
+        // Related works keep disputed records discoverable, but do not present
+        // explicitly unverified bibliographic records as established works.
+        assert.deepEqual(
+            DataHub.getGraph(verified.id).relatedWorks.map(work => work.id),
+            [disputed.id, legacy.id]
+        );
+        assert.equal(DataHub.getGraph(pendingSource.id).author, null);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});
