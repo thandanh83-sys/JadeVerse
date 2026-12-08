@@ -1538,17 +1538,18 @@ export const MocAI = {
         const keys = MocCapabilityRegistry && typeof MocCapabilityRegistry.getAllCapabilityIds === 'function'
             ? MocCapabilityRegistry.getAllCapabilityIds()
             : [];
+        let capabilityRegistry = null;
 
         if (!Array.isArray(keys) || keys.length === 0) {
             errors.push('Mộc chưa đăng ký năng lực nào.');
         } else if (typeof MocCapabilityRegistry.validate === 'function') {
             try {
-                const registryResult = MocCapabilityRegistry.validate();
-                if (!registryResult || !Array.isArray(registryResult.invalid)) {
+                capabilityRegistry = MocCapabilityRegistry.validate();
+                if (!capabilityRegistry || !Array.isArray(capabilityRegistry.invalid)) {
                     errors.push('MocCapabilityRegistry trả về kết quả kiểm định không hợp lệ.');
                 } else {
-                    for (const key of registryResult.invalid) {
-                        const reason = registryResult.reasons?.[key] || 'Không rõ nguyên nhân.';
+                    for (const key of capabilityRegistry.invalid) {
+                        const reason = capabilityRegistry.reasons?.[key] || 'Không rõ nguyên nhân.';
                         errors.push(`Năng lực "${key}": ${reason}`);
                     }
                 }
@@ -1557,12 +1558,6 @@ export const MocAI = {
             }
         } else {
             errors.push('MocCapabilityRegistry không cung cấp hàm validate().');
-        }
-
-        const capabilityRegistry = MocCapabilityRegistry.validate();
-        if (!capabilityRegistry || !Array.isArray(capabilityRegistry.invalid) || capabilityRegistry.invalid.length) {
-            errors.push('Mộc capability registry không hợp lệ: '
-                + (capabilityRegistry?.invalid || []).join(', '));
         }
 
         const skillRegistry = validateCapabilitySkillRegistry(Array.isArray(keys) ? keys : []);
@@ -1575,7 +1570,6 @@ export const MocAI = {
         return {
             ok: errors.length === 0,
             version: MASTER_VERSION,
-            
             skillRegistry,
             capabilityRegistry,
             totalCapabilities: capabilityRegistry?.totalCapabilities || 0,
