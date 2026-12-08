@@ -45,6 +45,39 @@ test('RAG prefers full metadata content over a short search excerpt', async () =
     }
 });
 
+test('Production RAG delegates search, metadata and detail reads through the Mộc invocation gateway', async () => {
+    const calls = [];
+    const requestContext = MocAI.createRequestContext('RAG gateway fixture');
+    const engine = new RagEngine();
+    const records = [{
+        id: 'gateway-rag-work',
+        title: 'Tác phẩm qua cổng Mộc',
+        type: 'tinh-hoa',
+        content: 'Trích đoạn.'
+    }];
+    const invokeCapability = async (capabilityId, methodName, args, options) => {
+        calls.push({ capabilityId, methodName, args, options });
+        if (methodName === 'search') return records;
+        if (methodName === 'getMetadata') return {
+            id: args[0], group: 'tinh-hoa',
+            data: { title: 'Tác phẩm qua cổng Mộc', content: 'Toàn văn đối chiếu.' }
+        };
+        if (methodName === 'getDetail') return { content: 'Chi tiết đầy đủ.' };
+        throw new Error('Unexpected capability method: ' + methodName);
+    };
+    const result = await engine.retrieve('Tác phẩm qua cổng Mộc', {
+        requestContext, invokeCapability
+    });
+    assert.equal(result.records.length, 1);
+    assert.equal(result.records[0].content, 'Chi tiết đầy đủ.');
+    assert.deepEqual(calls.map(call => [call.capabilityId, call.methodName]), [
+        ['system:data-hub', 'search'],
+        ['system:data-hub', 'getMetadata'],
+        ['system:data-hub', 'getDetail']
+    ]);
+    assert.ok(calls.every(call => call.options.requestContext === requestContext));
+});
+
 test('RAG reports retrieval failures separately from an empty search result', async () => {
     const originalSearch = DataHub.search;
     DataHub.search = async () => { throw new Error('DataHub unavailable'); };

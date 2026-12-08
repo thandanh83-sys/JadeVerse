@@ -35,11 +35,19 @@ export class RagEngine {
         return stripHtml(typeof value === 'string' ? value : '');
     }
 
-    async retrieve(question, { signal } = {}) {
+    async retrieve(question, { signal, invokeCapability, requestContext } = {}) {
         if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
+
+        // Production calls are delegated back to Mộc's one invocation gateway.
+        // Direct DataHub access remains only as a compatibility path for isolated
+        // consumers/tests that instantiate RagEngine without the Mộc adapter.
+        const invokeDataHub = (method, args, target) => typeof invokeCapability === 'function'
+            ? invokeCapability('system:data-hub', method, args, { requestContext, target })
+            : DataHub[method](...args);
+
         // A failed retrieval is not equivalent to a successful search with
         // zero matches. Let ask() classify infrastructure failures separately.
-        const response = await DataHub.search(question);
+        const response = await invokeDataHub('search', [question], question);
         const found = Array.isArray(response) ? response : [];
 
         const candidates = found.filter(record =>
@@ -48,13 +56,13 @@ export class RagEngine {
         ).slice(0, 5);
 
         const records = await Promise.all(candidates.map(async record => {
-            const metadata = DataHub.getMetadata?.(record.id);
+            const metadata = await invokeDataHub('getMetadata', [record.id], record.id);
             const base = metadata?.data && typeof metadata.data === 'object' && !Array.isArray(metadata.data)
                 ? metadata.data : {};
             let detail = {};
             if (record.type === 'tinh-hoa' || record.type === 'ky-tai') {
                 try {
-                    const result = await DataHub.getDetail(record.id, { signal });
+                    const result = await invokeDataHub('getDetail', [record.id, { signal }], record.id);
                     if (result && typeof result === 'object' && !Array.isArray(result)) detail = result;
                 } catch (error) {
                     if (signal?.aborted || error?.name === 'AbortError') throw error;
@@ -76,7 +84,7 @@ export class RagEngine {
         return { records };
     }
 
-    async ask(question, { onProgress, onToken, resolveConversationContext, signal } = {}) {
+    async ask(question, { onProgress, onToken, resolveConversationContext, signal, invokeCapability, requestContext } = {}) {
         const text = typeof question === 'string' ? question.trim().slice(0, 5000) : '';
         if (!text) return { answer: 'Hãy nhập câu hỏi trước khi tra cứu.', source: 'empty', meta: [] };
         try {
@@ -86,7 +94,7 @@ export class RagEngine {
                 ? context.retrievalQuery.trim()
                 : text;
             onProgress?.({ stage: 'retrieval', message: 'Đang tra cứu kho dữ liệu Văn Hiến...' });
-            const retrieved = await this.retrieve(retrievalQuery, { signal });
+            const retrieved = await this.retrieve(retrievalQuery, { signal, invokeCapability, requestContext });
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             if (!retrieved.records.length) {
                 return {

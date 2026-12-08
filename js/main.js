@@ -69,7 +69,7 @@ MocAI.registerSystemModule('data-hub', DataHub, {
     layer: 'knowledge',
     dependencies: ['core-state'],
     phases: ['data-ready'],
-    methods: ['getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'search'],
+    methods: ['getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'search', 'clearCache'],
     healthCheck: (_context, dataHub) => typeof dataHub?.getMetadata === 'function' && typeof dataHub?.getDetail === 'function'
 });
 MocAI.registerSystemModule('capabilities', {

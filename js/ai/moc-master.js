@@ -906,7 +906,13 @@ async function internalHandle(rawQuery, options = {}) {
             const ragResult = await MocAI.invokeCapability('system:moc-rag', 'ask', [safeQuery, {
                 onProgress: options?.onProgress,
                 signal: options?.signal,
-                resolveConversationContext: () => ragContext
+                resolveConversationContext: () => ragContext,
+                requestContext,
+                invokeCapability: (capabilityId, methodName, args, invocationOptions = {}) =>
+                    MocAI.invokeCapability(capabilityId, methodName, args, {
+                        ...invocationOptions,
+                        requestContext
+                    })
             }], { requestContext, target: safeQuery });
             // Preserve cancellation as a control-flow result. Normalizing an empty
             // cancelled answer would turn it into a misleading generic error card.
@@ -1027,7 +1033,7 @@ function resolveBuiltinSystemCapability(moduleId) {
             instance: DataHub,
             methods: ['getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph',
                 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality',
-                'getAuthorsByStyle', 'getWorksByGenre', 'search']
+                'getAuthorsByStyle', 'getWorksByGenre', 'search', 'clearCache']
         },
         search: {
             instance: VDSearchEngine,
@@ -1498,8 +1504,12 @@ export const MocAI = {
     },
 
     prepareSearchIndex() {
-        if (VDSearchEngine.getIndexStatus()) return Promise.resolve(true);
-        return VDSearchEngine.buildIndexAsync();
+        const requestContext = this.createRequestContext('prepare-search-index');
+        return this.invokeCapability('system:search', 'getIndexStatus', [], {
+            requestContext, target: 'search-index-status'
+        }).then(ready => ready ? true : this.invokeCapability(
+            'system:search', 'buildIndexAsync', [], { requestContext, target: 'search-index-build' }
+        ));
     },
 
     ensureSearchReady() {
@@ -1507,28 +1517,37 @@ export const MocAI = {
     },
 
     isSearchReady() {
-        return VDSearchEngine.getIndexStatus() === true;
+        return this.invokeCapabilitySync('system:search', 'getIndexStatus', [], {
+            target: 'search-index-status'
+        }) === true;
     },
 
     getRecordMetadata(id) {
-        return typeof id === 'string' && id.trim() ? DataHub.getMetadata(id) : null;
+        if (typeof id !== 'string' || !id.trim()) return null;
+        return this.invokeCapabilitySync('system:data-hub', 'getMetadata', [id], { target: id });
     },
 
     getRecordGraph(id) {
-        return typeof id === 'string' && id.trim() ? DataHub.getGraph(id) : null;
+        if (typeof id !== 'string' || !id.trim()) return null;
+        return this.invokeCapabilitySync('system:data-hub', 'getGraph', [id], { target: id });
     },
 
     clearDataCache() {
-        return typeof DataHub.clearCache === 'function' ? DataHub.clearCache() : false;
+        return this.invokeCapabilitySync('system:data-hub', 'clearCache', [], { target: 'data-cache' });
     },
 
     searchRecords(query, { limit = 20, group = null } = {}) {
         if (typeof query !== 'string' || !query.trim()) return [];
         const safeLimit = Number.isInteger(limit) ? Math.max(1, Math.min(500, limit)) : 20;
-        return VDSearchEngine.search(query)
+        const requestContext = this.createRequestContext(query);
+        return this.invokeCapabilitySync('system:search', 'search', [query], {
+            requestContext, target: query
+        })
             .filter(hit => !group || hit.group === group)
             .map(hit => {
-                const metadata = DataHub.getMetadata(hit.id);
+                const metadata = this.invokeCapabilitySync('system:data-hub', 'getMetadata', [hit.id], {
+                    requestContext, target: hit.id
+                });
                 return {
                     ...hit,
                     metadata,
@@ -1546,8 +1565,13 @@ export const MocAI = {
         if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
             throw new RangeError('limit must be an integer between 1 and 50');
         }
-        return VDSearchEngine.search(query).slice(0, limit).map(hit => {
-            const metadata = DataHub.getMetadata(hit.id);
+        const requestContext = this.createRequestContext(query);
+        return this.invokeCapabilitySync('system:search', 'search', [query], {
+            requestContext, target: query
+        }).slice(0, limit).map(hit => {
+            const metadata = this.invokeCapabilitySync('system:data-hub', 'getMetadata', [hit.id], {
+                requestContext, target: hit.id
+            });
             return {
                 ...hit,
                 title: metadata?.data?.title || metadata?.data?.name || '',
@@ -1558,7 +1582,10 @@ export const MocAI = {
 
     getRecordDetail(id, options = {}) {
         if (typeof id !== 'string' || !id.trim()) return Promise.resolve(null);
-        return DataHub.getDetail(id, options);
+        const requestContext = options.requestContext || this.createRequestContext(id);
+        return this.invokeCapability('system:data-hub', 'getDetail', [id, options], {
+            requestContext, target: id
+        });
     },
 
     /**
