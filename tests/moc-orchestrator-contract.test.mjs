@@ -622,13 +622,15 @@ test('System module đăng ký là nguồn allowlist có thẩm quyền, kể c�
     assert.ok(methods.includes('getMetadata'));
     assert.ok(methods.includes('getDetail'));
 
-    const registration = MocAI.registerSystemModule('search', {
+    // Use an isolated fixture ID: replacing the production "search" module
+    // would leak an empty allowlist into later tests that exercise Mộc-owned RAG.
+    const registration = MocAI.registerSystemModule('moc-fixture-empty-allowlist', {
         search() { return []; }
     }, { methods: [] });
     assert.equal(registration.ok, true);
 
     await assert.rejects(
-        MocAI.invokeCapability('system:search', 'search', ['không được gọi']),
+        MocAI.invokeCapability('system:moc-fixture-empty-allowlist', 'search', ['không được gọi']),
         /chưa được Mộc đăng ký/
     );
 

@@ -4949,3 +4949,23 @@ Files changed:
 
 Validation:
 - Pending CI on the resulting commit. Standalone DataHub compatibility is retained; no claim of full-system completion is made.
+
+
+## Mộc unification batch: isolate the system allowlist regression fixture
+
+Code checkpoint: `29fd3503aaaeef5aafbee4f7cf20909a7943303a`.
+
+Finding:
+- The system-module allowlist test registered a fixture under the production module ID `search` with an intentionally empty method list and left that global registration in place.
+- After DataHub began delegating search through Mộc's Search capability, this test fixture could disable Search for subsequent tests in the same Node process.
+
+Repair:
+- Move the empty-allowlist test to a dedicated `moc-fixture-empty-allowlist` module ID.
+- Preserve the assertion that a registered empty allowlist is authoritative, without mutating the production Search module.
+
+Files changed:
+- `tests/moc-orchestrator-contract.test.mjs`
+- `docs/REVIEW_CHECKPOINT.md`
+
+Validation:
+- Pending runtime regression workflow on the resulting commit.
