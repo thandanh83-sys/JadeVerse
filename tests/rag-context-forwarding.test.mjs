@@ -76,6 +76,8 @@ test('Production RAG delegates search, metadata and detail reads through the Má»
         ['system:data-hub', 'getDetail']
     ]);
     assert.ok(calls.every(call => call.options.requestContext === requestContext));
+    assert.equal(calls[0].args[1].requestContext, requestContext,
+        'RAG must forward the request context into DataHub so it can invoke Search through Má»™c');
 });
 
 test('RAG reports retrieval failures separately from an empty search result', async () => {

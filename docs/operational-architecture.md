@@ -101,7 +101,7 @@ The clarification and out-of-domain guards are enforced before capability/RAG ha
 
 Files: `js/runtime/rag-engine.js`, `js/network/data-hub.js`
 
-`RagEngine` is invoked by Mộc inside the central dispatch path. It retrieves candidate records from DataHub, loads available detail records, and passes retrieved evidence to Native Mộc Core. Its `ask()` method accepts a `resolveConversationContext` callback and invokes it before retrieval. Empty or insufficient retrieval results are handled without inventing missing records. The legacy `js/ai/moc-hybrid.js` file is only a compatibility adapter that forwards to Mộc; it is not an independent RAG or orchestration layer.
+`RagEngine` is invoked by Mộc inside the central dispatch path. It retrieves candidate records from DataHub, loads available detail records, and passes retrieved evidence to Native Mộc Core. The RAG-to-DataHub search call carries the current Request Context; DataHub delegates ranking through the injected Mộc Search adapter, so the Search execution is recorded in the same capability ledger. Direct `VDSearchEngine` access remains a compatibility fallback only when DataHub is used without Mộc services. Its `ask()` method accepts a `resolveConversationContext` callback and invokes it before retrieval. Empty or insufficient retrieval results are handled without inventing missing records. The legacy `js/ai/moc-hybrid.js` file is only a compatibility adapter that forwards to Mộc; it is not an independent RAG or orchestration layer.
 
 ### Layer 5 — Native Mộc Core
 

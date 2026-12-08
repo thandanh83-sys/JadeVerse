@@ -4922,3 +4922,30 @@ Files changed:
 
 Validation:
 - Pending CI on the resulting commit. This batch does not claim full-system unification or repository acceptance.
+
+
+## Mộc unification batch: route DataHub search through Mộc Search
+
+Code checkpoint: `bd64e2690b1d632a5aecf85aac73e82a03a6d9bf`.
+
+Finding:
+- `DataHub.search()` called `VDSearchEngine.search()` directly, even when production RAG had entered DataHub through `MocAI.invokeCapability('system:data-hub', ...)`.
+- This meant the nested Search work was not represented by its own capability invocation in the request ledger.
+
+Repair:
+- `DataHub.search(query, options)` now prefers the request-scoped `options.mocServices.search` adapter and retains direct `VDSearchEngine` access only for standalone legacy consumers.
+- RAG forwards its Request Context into the DataHub search call; the Mộc gateway attaches the request-scoped service adapters.
+- The Mộc DataHub service adapter also injects the current Request Context for direct service consumers.
+- Added adapter and RAG context-forwarding regression assertions; updated operational architecture documentation.
+
+Files changed:
+- `js/network/data-hub.js`
+- `js/runtime/rag-engine.js`
+- `js/ai/moc-master.js`
+- `tests/data-hub-rag-search.test.mjs`
+- `tests/rag-context-forwarding.test.mjs`
+- `docs/operational-architecture.md`
+- `docs/REVIEW_CHECKPOINT.md`
+
+Validation:
+- Pending CI on the resulting commit. Standalone DataHub compatibility is retained; no claim of full-system completion is made.

@@ -479,9 +479,13 @@ export const DataHub = {
      * @param {string} query
      * @returns {Array<{id:string,title:string,author:string,type:string,content:string,score:number}>}
      */
-    search: (query) => {
+    search: (query, options = {}) => {
         if (typeof query !== 'string' || !query.trim()) return [];
-        const hits = VDSearchEngine.search(query).slice(0, 3);
+        // In production, Mộc injects its request-scoped Search adapter so this
+        // retrieval is visible to the same capability ledger as every other search.
+        // Keep the direct engine only for standalone legacy consumers.
+        const searchEngine = options?.mocServices?.search || VDSearchEngine;
+        const hits = searchEngine.search(query).slice(0, 3);
         return hits.map(hit => {
             const metadata = IDRouter.getMetadata(hit.id);
             const fallback = Array.isArray(STATE.GLOBAL_RECORDS)

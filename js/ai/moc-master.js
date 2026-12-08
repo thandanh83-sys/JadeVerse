@@ -1114,7 +1114,10 @@ function createMocServiceContext(requestContext) {
         getAuthorsByStyle: (...args) => invokeSync('data-hub', 'getAuthorsByStyle', args),
         getWorksByGenre: (...args) => invokeSync('data-hub', 'getWorksByGenre', args),
         getAllWorks: (...args) => invokeSync('data-hub', 'getAllWorks', args),
-        search: (...args) => invokeSync('data-hub', 'search', args),
+        search: (query, options = {}) => invokeSync('data-hub', 'search', [
+            query,
+            { ...(options && typeof options === 'object' ? options : {}), requestContext }
+        ], query),
         clearCache: (...args) => invokeSync('data-hub', 'clearCache', args)
     });
     const search = Object.freeze({

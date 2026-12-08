@@ -47,7 +47,7 @@ export class RagEngine {
 
         // A failed retrieval is not equivalent to a successful search with
         // zero matches. Let ask() classify infrastructure failures separately.
-        const response = await invokeDataHub('search', [question], question);
+        const response = await invokeDataHub('search', [question, { requestContext }], question);
         const found = Array.isArray(response) ? response : [];
 
         const candidates = found.filter(record =>
