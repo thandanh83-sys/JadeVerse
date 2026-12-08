@@ -4840,3 +4840,13 @@ Mốc tích hợp trên `main` tại `b6bfb78e540780ce98c4aff1f110bf5912d59a48`.
 
 ### Kiểm thử
 - Bổ sung kiểm thử bảo vệ InputAI không import hoặc gọi trực tiếp MemoryEngine và tiếp tục giữ hợp đồng kết quả.
+
+
+### Batch 4 CI correction
+
+- The first runtime run for the dialogue-memory change exposed two contract-test mismatches, not runtime defects: the existing contract requires OutputAI to forward its fourth `options` argument unchanged, and a legacy InputAI doc comment still contained the string `MemoryEngine` despite its implementation already using `MocAI.getRequestServices`.
+- Corrected OutputAI to call `DialogueEngine.processConversation(query, result, options)`, preserving the established method signature and forwarding the gateway-injected service context.
+- Clarified the legacy InputAI comment; its implementation already uses `mocServices.memory.resolveContext` and passes service options to EntityExtractor.
+- Corrected the regression assertion to match the established OutputAI API.
+- Commits: `211bee5757f9b575a0d467db1fc858ed35262379`, `b1c782d0ea4e7e25b193808ce1ebbb9ac45e4747`, `a312acea3fd5b329e9cdbd96d10c0c31fbc3bb58`.
+- Runtime workflow for the corrected commit is pending; do not mark batch 4 validated yet.
