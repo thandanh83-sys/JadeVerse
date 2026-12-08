@@ -107,7 +107,7 @@ Files: `js/runtime/rag-engine.js`, `js/network/data-hub.js`
 
 File: `js/runtime/moc-core.js`
 
-The current Native Mộc Core exports five cooperating engines:
+The current Native Mộc Core exports six cooperating engines:
 
 - `InputUnderstanding` — Mộc's internal input boundary for expression adaptation, semantic intent, entity/reference resolution, ambiguity, confidence and audit.
 - `LanguageEngine` — normalized text, intent/facet signals and literary n-gram extraction.
