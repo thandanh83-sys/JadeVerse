@@ -5060,3 +5060,26 @@ Files changed:
 
 Validation:
 - Pending runtime, browser and data validation.
+
+
+## Mộc unification implementation — validation snapshot
+
+Validated code and test checkpoints:
+
+- Runtime: PASS — commit `4cc1e08ac7222052b79fa643563f78164de3c254`, 259 tests passed, 0 failed. [Workflow](https://github.com/thandanh83-sys/van_hien/actions/runs/48046989212)
+- Browser E2E: PASS — commit `7f75492eea7cb063567db0ba7af7606c3e2a4662`. [Workflow](https://github.com/thandanh83-sys/van_hien/actions/runs/48046979019)
+- Data validation: PASS — HEAD `35678f6605c693d63b836fc5295b6f1e687ae226`; detail, metadata, content, integrity, data-system map and repository file map checks passed. [Workflow](https://github.com/thandanh83-sys/van_hien/actions/runs/48047046286)
+- GitHub Pages deployment: PASS — HEAD `35678f6605c693d63b836fc5295b6f1e687ae226`. [Workflow](https://github.com/thandanh83-sys/van_hien/actions/runs/48047045855)
+
+Implementation batches recorded in this checkpoint:
+1. Inject request-scoped Mộc service adapters into OutputAI/DialogueEngine so production dialogue memory uses the current Request Context.
+2. Route DataHub search ranking through Mộc's Search capability adapter, including RAG request-context forwarding.
+3. Isolate the system allowlist regression fixture from the production Search module and align the output adapter contract assertion.
+4. Register Offline operations as an allowlisted Mộc system capability and route UI download/cancel/clear/storage actions through the gateway.
+5. Register Diagnostics as an allowlisted Mộc system capability and route the public audit entry point through Mộc.
+6. Extend Mộc validation to inspect production system-module allowlists, method implementations, dependency references and cycles.
+
+Scope qualification:
+- These batches unify and verify the inspected production paths; they do not establish that every one of the repository's 371 tracked files has been semantically reviewed.
+- Full call-graph/import-graph closure, remaining legacy compatibility paths, model-runtime integration and end-to-end acceptance of all modules remain open work.
+- Đợt 1, Đợt 2 and Đợt 3 are not marked accepted by this snapshot. Project-wide acceptance remains pending the full staged review and verification process.
