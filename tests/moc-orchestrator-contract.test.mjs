@@ -5,6 +5,8 @@ import { MocAI } from '../js/ai/moc-master.js';
 import { MasterAI, AIDispatcher } from '../js/ai/moc-master.js';
 import { MocCapabilityRegistry, getMocCapabilityInfo } from '../js/ai/capabilities/index.js';
 import { InputAI } from '../js/ai/input-ai.js';
+import { KhucTanThuongCapability } from '../js/ai/capabilities/khuc-tan-thuong.js';
+import { GoiMoCapability } from '../js/ai/capabilities/goi-mo.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -60,6 +62,8 @@ test('Mộc giữ đầy đủ API công khai đang được giao diện sử d�
         'analyzeWork',
         'calculateFortune',
         'synthesizeFortune',
+        'invokeCapability',
+        'invokeCapabilitySync',
         'validate'
     ]) {
         assert.equal(typeof MocAI[method], 'function', 'Thiếu API giao diện đang sử dụng: MocAI.' + method);
@@ -116,6 +120,32 @@ test('Cổng gọi capability từ chối method không được registry công 
         }),
         /chưa được Mộc đăng ký/
     );
+});
+
+test('Mộc điều phối đồng bộ hai góc nhìn Fortune qua cổng capability chung', () => {
+    const originalPraise = KhucTanThuongCapability.getQuickComment;
+    const originalOpen = GoiMoCapability.getQuickComment;
+    let praiseCalls = 0;
+    let openCalls = 0;
+    try {
+        KhucTanThuongCapability.getQuickComment = () => { praiseCalls += 1; return 'Vẻ đẹp có căn cứ.'; };
+        GoiMoCapability.getQuickComment = () => { openCalls += 1; return 'Một hướng suy ngẫm.'; };
+        const requestContext = MocAI.createRequestContext('fortune fixture');
+        const result = MocAI.synthesizeFortune(
+            { id: 'fixture-fortune', title: 'Tác phẩm kiểm thử' },
+            'binh-hoa',
+            null,
+            { requestContext }
+        );
+        assert.equal(praiseCalls, 1);
+        assert.equal(openCalls, 1);
+        assert.equal(result.praiseCommentary, 'Vẻ đẹp có căn cứ.');
+        assert.equal(result.goiMoCommentary, 'Một hướng suy ngẫm.');
+        assert.equal(requestContext.capabilityLedger.size, 2);
+    } finally {
+        KhucTanThuongCapability.getQuickComment = originalPraise;
+        GoiMoCapability.getQuickComment = originalOpen;
+    }
 });
 
 test('Registry công bố đủ method phục vụ pipeline phân tích và truy xuất tác phẩm', () => {

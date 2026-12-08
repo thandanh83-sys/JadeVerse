@@ -1138,6 +1138,53 @@ export const MocAI = {
             () => implementation[methodName].apply(implementation, safeArgs)
         );
     },
+    /**
+     * Cổng đồng bộ cho helper chuyên môn thuần đồng bộ.
+     * Dùng cùng allowlist và Request Context với invokeCapability().
+     */
+    invokeCapabilitySync(capabilityId, methodName, args = [], options = {}) {
+        const domainInfo = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
+        let implementation = domainInfo ? MocCapabilityMap[capabilityId] : null;
+        let registeredMethods = domainInfo ? Object.values(domainInfo.methods || {}) : [];
+
+        if (!domainInfo && typeof capabilityId === 'string' && capabilityId.startsWith('system:')) {
+            const moduleId = capabilityId.slice('system:'.length);
+            const moduleRecord = systemModules.get(moduleId);
+            const builtin = resolveBuiltinSystemCapability(moduleId);
+            implementation = moduleRecord?.instance || builtin?.instance || null;
+            registeredMethods = moduleRecord?.methods?.length
+                ? moduleRecord.methods
+                : (builtin?.methods || []);
+        }
+
+        if (!implementation || !registeredMethods.includes(methodName)
+            || typeof implementation[methodName] !== 'function') {
+            throw new TypeError('Năng lực hoặc method chưa được Mộc đăng ký: '
+                + String(capabilityId) + '.' + String(methodName));
+        }
+
+        const safeArgs = Array.isArray(args) ? args : [args];
+        const requestContext = options.requestContext
+            || createMocRequestContext(options.input || '');
+        const dispatchContext = {
+            ...(options.context && typeof options.context === 'object' ? options.context : {}),
+            requestContext
+        };
+        const firstArg = safeArgs[0];
+        const inferredTarget = typeof firstArg === 'string'
+            ? firstArg
+            : (firstArg?.id || firstArg?.title || firstArg?.name || 'global');
+        const target = options.target ?? inferredTarget;
+
+        return runMocSyncTaskOnce(dispatchContext, capabilityId, methodName, target, () => {
+            const result = implementation[methodName].apply(implementation, safeArgs);
+            if (result && typeof result.then === 'function') {
+                throw new TypeError('invokeCapabilitySync chỉ nhận method đồng bộ.');
+            }
+            return result;
+        });
+    },
+
     // Mọi suy luận, quyết định và kiểm chứng đầu ra đi qua cổng dispatch này.
 
     /**
@@ -1656,8 +1703,15 @@ export const MocAI = {
         }
     },
 
-    synthesizeFortune(work, fortuneKey, analysisResult = null) {
-        return synthesizeDynamicFortune(work, fortuneKey, analysisResult);
+    synthesizeFortune(work, fortuneKey, analysisResult = null, options = {}) {
+        const requestContext = options.requestContext
+            || this.createRequestContext(work?.id || work?.title || 'fortune');
+        return synthesizeDynamicFortune(work, fortuneKey, analysisResult, {
+            invokeCapabilitySync: (capabilityId, methodName, args, target) =>
+                this.invokeCapabilitySync(capabilityId, methodName, args, {
+                    requestContext, target: target || work?.id || work?.title || 'fortune'
+                })
+        });
     },
 
     /**
@@ -1800,6 +1854,7 @@ export const MocAI = {
                 name: 'MocAI.invokeCapability',
                 requestScoped: true,
                 sharesInFlightPromises: true,
+                syncCounterpart: 'MocAI.invokeCapabilitySync',
                 specialistCapabilityCount: capabilityValidation.totalCapabilities,
                 systemServiceCount: systemServices.length,
                 systemMethodCount: systemServices.reduce((total, module) => total + module.methods.length, 0)

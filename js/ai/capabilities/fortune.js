@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — FORTUNE AGENT (Bói Thơ)
+ * VĂN ĐẠO — FORTUNE CAPABILITY (Bói Thơ)
  * Vị trí: js/ai/capabilities/fortune.js
  * Version: 4.0.0 (Contemplative Fortune — No Scoring)
  * ==========================================================
@@ -25,7 +25,7 @@
  *    - Chỉ dùng "Ta tự hỏi...", "Bạn thử xem...", "Có một gợi mở...".
  *
  * 4. FALLBACK GRACEFUL:
- *    - Nếu agents lỗi → vẫn trả về lời bình thiền vị từ fortune_texts.
+ *    - Nếu năng lực con lỗi → vẫn trả về lời bình thiền vị từ fortune_texts.
  *    - Nếu work là null/undefined → vẫn trả về khung cơ bản.
  *
  * 5. TƯƠNG THÍCH NGƯỢC:
@@ -104,7 +104,7 @@ export function getFortuneInfo(fortuneKey) {
  * @param {Object} analysisResult - Kết quả phân tích (tùy chọn)
  * @returns {Object} Kết quả Fortune đầy đủ
  */
-export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', analysisResult = null) {
+export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', analysisResult = null, options = {}) {
     // -----------------------------------------------------------------
     // GUARD: work không hợp lệ
     // -----------------------------------------------------------------
@@ -119,7 +119,7 @@ export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', ana
     const validKey = fortune.key;
 
     // -----------------------------------------------------------------
-    // BƯỚC 2: Lấy lời bình từ 2 agents mới (thay vì 2 agents cũ)
+    // BƯỚC 2: Lấy lời bình từ 2 năng lực mới (thay vì 2 agents cũ)
     // -----------------------------------------------------------------
     // - KhucTanThuongCapability.getQuickComment: khen ngắn, có căn cứ
     // - GoiMoCapability.getQuickComment: gợi mở ngắn, không phán xét
@@ -128,14 +128,18 @@ export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', ana
     let goiMoCommentary = '';
 
     try {
-        praiseCommentary = KhucTanThuongCapability.getQuickComment(work);
+        praiseCommentary = typeof options.invokeCapabilitySync === 'function'
+            ? options.invokeCapabilitySync('khuc-tan-thuong', 'getQuickComment', [work], work.id || work.title)
+            : KhucTanThuongCapability.getQuickComment(work);
     } catch (err) {
         console.warn('[FORTUNE] KhucTanThuongCapability lỗi:', err);
         praiseCommentary = 'Áng văn này có một nét đẹp riêng, cần thêm thời gian để cảm nhận.';
     }
 
     try {
-        goiMoCommentary = GoiMoCapability.getQuickComment(work);
+        goiMoCommentary = typeof options.invokeCapabilitySync === 'function'
+            ? options.invokeCapabilitySync('goi-mo', 'getQuickComment', [work], work.id || work.title)
+            : GoiMoCapability.getQuickComment(work);
     } catch (err) {
         console.warn('[FORTUNE] GoiMoCapability lỗi:', err);
         goiMoCommentary = 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.';
@@ -270,7 +274,7 @@ function _getEmptyFortune(fortuneKey) {
 }
 
 // ==========================================================
-// PHẦN 4: AGENT OBJECT (cho MasterAI / Auto-Registry)
+// PHẦN 4: CAPABILITY OBJECT (cho MasterAI / Auto-Registry)
 // ==========================================================
 
 export const FortuneCapability = {

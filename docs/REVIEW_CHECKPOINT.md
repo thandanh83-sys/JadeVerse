@@ -4580,3 +4580,15 @@ Mốc bắt đầu: `main` tại `683a1695991158f2edbfd3d461505629d92abf1e`.
 - Batch 5: workflow Validate Văn Hiến native runtime đã thành công.
 - Browser E2E đã thành công trên commit `7ecec36fb423227dbfe9396af26e0b9fcea39330`.
 - Validate Data và triển khai Pages đã thành công trên commit tự động cập nhật bản đồ `683a1695991158f2edbfd3d461505629d92abf1e`.
+
+
+## 2026-12-08 — Hợp nhất luồng Fortune và cổng đồng bộ (batch 7)
+
+Mốc bắt đầu: `main` tại `f05c77c4dc843bfbc7df9d4952dafc3dee1c14af`.
+
+### Thay đổi
+- Bổ sung `MocAI.invokeCapabilitySync()` cho các helper đồng bộ; dùng cùng registry, allowlist và Request Context ledger.
+- Chuyển hai góc nhìn Fortune (`khuc-tan-thuong`, `goi-mo`) sang cổng đồng bộ của Mộc; giữ helper Fortune độc lập ở dạng tương thích khi được gọi trực tiếp.
+- Cho luồng gieo quẻ trên trang chủ dùng chung một Request Context giữa `analyzeWork()` và `synthesizeFortune()`.
+- Bổ sung `capabilityTarget` làm trường chuẩn trong InputUnderstanding, giữ `agentTarget` làm alias tương thích.
+- Bổ sung kiểm thử Fortune và cổng đồng bộ.

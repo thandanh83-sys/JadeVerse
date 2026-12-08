@@ -1018,11 +1018,11 @@ export const RouteSelector = {
             }
         }
 
-        const agentTarget = this.selectAgentTarget(route, classification, entities);
-        return { route, agentTarget };
+        const capabilityTarget = this.selectCapabilityTarget(route, classification, entities);
+        return { route, capabilityTarget, agentTarget: capabilityTarget };
     },
 
-    selectAgentTarget(route, classification, entities) {
+    selectCapabilityTarget(route, classification, entities) {
         if (route === 'Clarification') return 'clarification-dialogue';
         if (route === 'Out-of-domain') return 'out-of-domain-guard';
         if (route === 'Context update') return 'memory';
@@ -1048,6 +1048,12 @@ export const RouteSelector = {
         }
         if (entities?.characters?.length && !entities?.works?.length) return 'character';
         return 'literature';
+    },
+
+    // Compatibility alias: selected targets are Mộc-owned capabilities,
+    // never autonomous Agents or secondary decision-makers.
+    selectAgentTarget(route, classification, entities) {
+        return this.selectCapabilityTarget(route, classification, entities);
     }
 };
 
@@ -1127,7 +1133,8 @@ export const InputAudit = {
             reconstructedQuery: contextRecon.reconstructedQuery,
             mergedWithPreviousTurn: contextRecon.mergedWithPreviousTurn,
             route: routeInfo.route,
-            agentTarget: routeInfo.agentTarget,
+            capabilityTarget: routeInfo.capabilityTarget || routeInfo.agentTarget,
+            agentTarget: routeInfo.capabilityTarget || routeInfo.agentTarget,
             ambiguity: {
                 detected: ambiguity.detected,
                 reasons: ambiguity.reasons,
@@ -1208,7 +1215,8 @@ export const InputUnderstanding = {
                 intent: 'EMPTY',
                 legacyIntent: 'search',
                 route: 'Dialogue',
-                agentTarget: 'dialogue',
+                capabilityTarget: 'dialogue',
+            agentTarget: 'dialogue',
                 entities: { authors: [], works: [], characters: [], genres: [], eras: [], all: [], competingEntities: [] },
                 reference: { needsContext: false, resolved: false, primaryId: null, ambiguous: false, missingReferent: false },
                 dialogueState: baseState,
