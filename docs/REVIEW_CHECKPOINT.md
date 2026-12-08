@@ -5357,3 +5357,21 @@ Repair in this batch:
 - Add a regression test to ensure the post-generation check cannot be accidentally moved back into the racing push path.
 
 Acceptance note: the source audit remains incremental. This fix removes a confirmed CI race; it does not by itself close Đợt 1, Đợt 2 or Đợt 3.
+
+
+## Corrective batch — independent bibliographic verification in recommendations
+
+Finding:
+
+- `js/ai/work-policy.js` documented that authorship status is not a substitute for bibliographic verification, but `getRecommendationWorks()` only checked `authorshipStatus`.
+- Therefore, a future or imported record could carry `authorshipStatus: verified` while explicitly carrying `verificationStatus: needs-source` or `source-listed-unreviewed`, and still pass into recommendation flows as an established work.
+- Current catalogue inspection found 94 works: 90 legacy records without an explicit verificationStatus, three disputed-attribution records without an explicit verificationStatus, and one `needs-source` record that is already blocked by unverified authorship. The repair preserves these legacy and disputed cases while enforcing any explicit bibliographic status.
+
+Repair:
+
+- Recommendation policy now treats explicit bibliographic verification as an independent gate.
+- Only explicit `verificationStatus: verified` passes that gate; explicit `needs-source`, `source-listed-unreviewed`, and unknown values fail closed.
+- Records without the field remain eligible for backward compatibility; disputed attributions remain discoverable only with their existing qualified attribution label.
+- Added regression coverage for verified authorship with pending bibliography, disputed authorship with an unreviewed source, unknown states, fully verified states, and legacy records.
+
+This batch changes recommendation eligibility only; it does not rewrite catalogue content or convert missing source status into verified data.
