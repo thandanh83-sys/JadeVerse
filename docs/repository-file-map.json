@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 371,
     "directoryCount": 27,
-    "referenceEdgeCount": 709,
+    "referenceEdgeCount": 716,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 60549,
-      "sha256": "8529c70bffbf3e3ceadad1e2777cb371eae55b0241e32a39099903e0d30a7073"
+      "bytes": 62853,
+      "sha256": "d8d096fb1f959a50369b7b338df51da194dadc6022b31a47a7739cfe98230e08"
     },
     {
       "id": "file:./js/network/README.md",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 14780,
-      "sha256": "3fcfbbbde2ede6d140454c4e3706981539d8d1b86132e656af6a98d1831f055c"
+      "bytes": 15034,
+      "sha256": "436b0592f5acafec46f903f2f66f9da0248ce2009d7e0265e564c27f2b5ce5d0"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -8938,9 +8938,39 @@
     },
     {
       "from": "file:./js/main.js",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "module-import",
+      "specifier": "./ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./js/main.js",
       "to": "file:./js/ai/html-sanitizer.js",
       "relation": "module-import",
       "specifier": "./ai/html-sanitizer.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/ai/input-understanding.js",
+      "relation": "module-import",
+      "specifier": "./ai/input-understanding.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/ai/memory-engine.js",
+      "relation": "module-import",
+      "specifier": "./ai/memory-engine.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/ai/output-ai.js",
+      "relation": "module-import",
+      "specifier": "./ai/output-ai.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "./ai/smart-input-parser.js"
     },
     {
       "from": "file:./js/main.js",
@@ -8995,6 +9025,18 @@
       "to": "file:./js/router.js",
       "relation": "module-import",
       "specifier": "./router.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/runtime/moc-core.js",
+      "relation": "module-import",
+      "specifier": "./runtime/moc-core.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "module-import",
+      "specifier": "./runtime/rag-engine.js"
     },
     {
       "from": "file:./js/main.js",
