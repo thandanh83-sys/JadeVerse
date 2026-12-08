@@ -491,6 +491,26 @@ function detectRegisteredCapabilityTask(parsedInput) {
         : (typeof parsedInput?.raw === 'string' ? parsedInput.raw : '');
     if (!text) return null;
 
+    const normalized = normalizeRouteText(text);
+    if (/(?:^|\\s)(?:la ai)$/.test(normalized)) {
+        const characterInfo = MocCapabilityRegistry.getCapabilityInfo('character');
+        const characterTask = typeof characterInfo?.specialDetector === 'function'
+            ? characterInfo.specialDetector(text)
+            : null;
+        if (typeof characterTask === 'string'
+            && MocCapabilityRegistry.getMethodName('character', characterTask)) {
+            return { capabilityId: 'character', task: characterTask };
+        }
+        if (MocCapabilityRegistry.getMethodName('knowledge', 'find-author-info')) {
+            return { capabilityId: 'knowledge', task: 'find-author-info' };
+        }
+    }
+    if (normalized.includes('the loai')
+        && /(?:^|\\s)(?:la gi)$/.test(normalized)
+        && MocCapabilityRegistry.getMethodName('literature', 'define-genre')) {
+        return { capabilityId: 'literature', task: 'define-genre' };
+    }
+
     for (const capabilityId of MocCapabilityRegistry.getAllCapabilityIds()) {
         const info = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
         if (typeof info?.specialDetector !== 'function') continue;
@@ -514,7 +534,7 @@ function detectRegisteredCapabilityTask(parsedInput) {
  */
 async function dispatchRegisteredCapabilityIntent(parsedInput, dispatchContext = {}) {
     const task = parsedInput?.intent;
-    if (typeof task !== 'string' || !task.trim()) return null;
+    if (typeof task !== 'string' || !task.trim() || task === 'search') return null;
 
     const capabilityKey = MocCapabilityRegistry.findCapabilityForTask(task);
     // Generic parser intents such as "analyze", "factoid" or "recommend"
@@ -757,7 +777,17 @@ async function internalHandle(rawQuery, options = {}) {
     });
 
     // -----------------------------------------------------------------
-    // BƯỚC 2: Dispatch capability chuyên trách qua MocCapabilityRegistry
+    // BƯỚC 2: Mộc xử lý ưu tiên gợi ý theo cảm xúc để không bị generic
+    // search/recommend capability chiếm tuyến và lặp truy vấn DataHub.
+    if (parsed.intent === 'recommend' && parsed.mood) {
+        const moodRecommendation = await runMultiPerspectivePipeline(parsed, dispatchContext);
+        if (moodRecommendation?.source === 'smart-recommendation') {
+            saveTurn(moodRecommendation);
+            return moodRecommendation;
+        }
+    }
+
+    // BƯỚC 3: Dispatch capability chuyên trách qua MocCapabilityRegistry
     // -----------------------------------------------------------------
     const detectedCapability = detectRegisteredCapabilityTask(parsed);
     const registeredInput = detectedCapability
