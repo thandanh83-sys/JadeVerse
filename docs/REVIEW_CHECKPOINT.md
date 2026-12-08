@@ -4400,3 +4400,22 @@ Kiểm thử:
 - Commit đã được ghi trên main.
 - GitHub chưa trả về workflow runs hoặc commit status cho SHA này; kết quả CI chưa được xác minh.
 - Chưa tuyên bố hoàn tất hợp nhất/nghiệm thu toàn hệ thống. Nếu parity test phát hiện nhánh chức năng chưa được Mộc xử lý, phải tích hợp logic thiếu vào capability canonical tương ứng, không khôi phục Hybrid router độc lập.
+
+
+## Chính sách tác quyền và gợi ý tác phẩm — 2026-12-08
+
+### Thay đổi
+- `js/ai/work-policy.js`: chuẩn hóa trạng thái tác quyền; xác thực ID chuỗi/số hữu hạn; từ chối bản ghi lỗi, trạng thái `unverified`, `draft`, `rejected` và trạng thái không nhận diện.
+- Giữ tương thích với bản ghi danh mục cũ chưa có `authorshipStatus`; trạng thái `disputed` vẫn được phép khám phá/gợi ý nhưng nhãn hiển thị nêu rõ tranh luận.
+- Bổ sung xử lý `anonymous`, `co-authored`, danh sách tác giả và dữ liệu tác giả không hợp lệ.
+- Phân biệt rõ trạng thái tác quyền với `verificationStatus`; không tự suy diễn rằng tác phẩm có tác quyền tranh luận là bản ghi thư mục chưa xác minh.
+- Thêm `tests/work-policy.test.mjs` cho ID, status normalization, trạng thái chặn/cho phép, tác giả mảng và dữ liệu lỗi.
+
+### Commits
+- `e51211d1f5338e3cf22877adba54313b55e954f3` — nâng cấp policy.
+- `3f0da24ac5f66300be9f765a7fc6cc0860471de3` — thêm regression tests.
+
+### Trạng thái kiểm định
+- Đã xác nhận nội dung hai tệp được ghi nhận trên `main`.
+- Chưa có workflow run trả về cho commit test; chưa xác nhận test thực thi thành công.
+- Chưa mở rộng các nhánh hiển thị, DataHub hoặc capability khác sang status mới; cần kiểm tra toàn bộ nơi tiêu thụ `authorshipStatus` trước khi coi policy là chuẩn thống nhất toàn hệ thống.
