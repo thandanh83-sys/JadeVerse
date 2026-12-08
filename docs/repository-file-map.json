@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 467110,
-      "sha256": "28e561779d715c8f387e5903a275a5ff2bc1e0784fa6728b1c760cfb0f3f6b2a"
+      "bytes": 468948,
+      "sha256": "7d727e558e7900aa3df1698a7dd4902952c2fcad8a791b7b544c2ebe6adc7853"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4597,8 +4597,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6625,
-      "sha256": "a921abca46717d6b3e8f0318a5515239832546f0b17325ff2650884c40e3ef67"
+      "bytes": 6899,
+      "sha256": "5b4f94b5b7a30290fb4c2d1e049d0f16dcd593fa4b2c4a28fba63338fc8f4135"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -4793,8 +4793,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 26761,
-      "sha256": "57c02383c9a5685246c2f52f5ecf81cb28c2c47cdd7c22cca02fd9894b76ceaf"
+      "bytes": 27122,
+      "sha256": "8867266d53f7d250cfb8b6bbb2be98fe2e7f0d5e5bd6dbbfa60252c52d8391f4"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -5129,8 +5129,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7239,
-      "sha256": "c5017b988728347cc0c880095d468e3dff9678d46b1547595d5087dfc1c94b47"
+      "bytes": 9087,
+      "sha256": "957a59fc65da7197e61f5178f7e4409d6e41871e4b952b468fe75b0c97c4b3e2"
     },
     {
       "id": "file:./tests/moc-hybrid-adapter.test.mjs",
@@ -5465,8 +5465,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5830,
-      "sha256": "9b988a8a884bf0b82fafaddc862bd4957239828f2fd7bfc76a6bf6b2e3c7e43e"
+      "bytes": 6403,
+      "sha256": "a1ce5e0e3a871593192d46d3abda83835127a63fdbc7c31faa931ac796a2faaa"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
