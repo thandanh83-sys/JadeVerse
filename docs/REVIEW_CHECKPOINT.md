@@ -5508,3 +5508,11 @@ Do not describe the project as fully repaired or accepted until each phase's com
 ### Kiểm thử
 - Thêm fixture `anonymous` và `co-authored` vào `tests/data-hub-rag-search.test.mjs`.
 - Chờ Runtime, Data Validation, Browser E2E, manifest và Pages trên commit này; chưa đánh dấu batch đạt trước khi workflow kết thúc.
+
+### Điều chỉnh assertion sau lượt Runtime đầu
+
+- Runtime run **48112092553** trên code commit `ac9c89a3d88360d0408f64c1ce9f9af7d8915b1b`: **723/724** đạt; test duy nhất thất bại là `DataHub recommendation and relationship reads share authorship and bibliographic verification policy`.
+- Nguyên nhân: assertion `expectedDiscoverable` và danh sách `relatedWorks` chưa tính hai trạng thái `anonymous` và `co-authored` dù chủ ý của thay đổi là tiếp tục cho phép chúng trong luồng khám phá. Kiểm tra quan hệ đơn tác giả mới là phần phải loại trừ.
+- Sửa test fixture để giữ hai bản ghi trong mood/tag/genre và related-work discovery, đồng thời vẫn xác nhận chúng không sinh cạnh đơn tác giả.
+- Không thay đổi logic production vì log xác nhận sai lệch nằm ở expected test data, không phải hành vi của DataHub.
+- Cần chạy lại toàn bộ Runtime và E2E trên commit sửa assertion trước khi đánh dấu batch đạt.
