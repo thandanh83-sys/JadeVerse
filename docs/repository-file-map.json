@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 371,
     "directoryCount": 27,
-    "referenceEdgeCount": 717,
+    "referenceEdgeCount": 718,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 371852,
-      "sha256": "91aa3dac0ab0d3118d87238f78046db6e2bccae8e573ec561daa533bae301d9a"
+      "bytes": 373228,
+      "sha256": "d8f62074d6c2c4262acc5d887ee75cbaba3049d11e14150630494008204d8779"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -3840,8 +3840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 9214,
-      "sha256": "775f8d683f4c1d16891f95e468240961c9ba460ed87291b0f37a41a905d2356d"
+      "bytes": 10139,
+      "sha256": "dbee645025da225b14039e18c705c2638b4efb0221f80c0e7b9b79362e57df59"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 12953,
-      "sha256": "addd522402c781fb4e3a6b1183fe3e0f3e1eb1a37c9456dbd2c031e62eb506b4"
+      "bytes": 13636,
+      "sha256": "c7c24a7688b62a0c4f8ca313b57560a67c62bf6fcc9be43fa74e76bd5a288275"
     },
     {
       "id": "file:./docs/repository-file-map.json",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 86865,
-      "sha256": "19c169fdd64c29c4db7e5de47cfe5aabaf91d77f8c98259fd48bedb2cb185c52"
+      "bytes": 90408,
+      "sha256": "dfe2de452138b14daed2341251a3dd5c21284e2a8d0f33e8d67000552473edce"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 62853,
-      "sha256": "d8d096fb1f959a50369b7b338df51da194dadc6022b31a47a7739cfe98230e08"
+      "bytes": 63468,
+      "sha256": "d241e1a513f37c48a00c179706b0bd060f4e2f9ba3b7c6a1335aa85cfef13a18"
     },
     {
       "id": "file:./js/network/README.md",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 16583,
-      "sha256": "822dce25b48185fa36696e37f0edf74194824093ee4949d8b287fa4574c00e35"
+      "bytes": 17923,
+      "sha256": "e4ea9dcfc035c1baf58645ea0fadf6e88d8d1981b1ba55900619dd36ed9c1293"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -9037,6 +9037,12 @@
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "module-import",
       "specifier": "./runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./js/main.js",
+      "to": "file:./js/search.js",
+      "relation": "module-import",
+      "specifier": "./search.js"
     },
     {
       "from": "file:./js/main.js",
