@@ -5400,7 +5400,7 @@ These checks validate the specific code and workflow checkpoints listed above. T
 - Post-manifest strict Data validation on generated-map commit `a84462968a1f16e1ac2e757baf04d66e6fb4c219`: **success** — run **48095864515**.
 - Post-manifest GitHub Pages deploy: **success** — run **48095864562**.
 - Pages build/deployment on `a844629`: **success** — run **48095828389**.
-- Browser E2E on `12ee157`: run **48095753659** was still in progress at the last status check (runner installing Playwright dependencies). It is not counted as a pass in this checkpoint.
+- Browser E2E on `12ee157`: **success** — run **48095753659**. The smoke report confirmed the grounded RAG source (`moc-native-grounded`), retrieval → reasoning → validation stages, a successful follow-up memory turn, five rendered cards and no unresolved repository-path references.
 
 ## Current acceptance gate — 2026-12-08
 
@@ -5413,3 +5413,12 @@ These checks validate the specific code and workflow checkpoints listed above. T
 The latest Git tree remains 402 entries / 375 blobs / 27 trees, `truncated=false`. The review checkpoint contains historical duplicated checklist entries; it must not be interpreted as a count of distinct unresolved defects. Remaining categories still include complete semantic review of JavaScript/JSON/Python/workflows/UI/offline paths, a full production call-graph audit, and independent content/provenance verification.
 
 Do not describe the project as fully repaired or accepted until each phase's complete exit criteria have been met and recorded.
+
+
+### E2E final status update
+
+- Browser E2E run **48095753659** completed successfully on code commit `12ee157e27f6f5b3736f610aa333826196094daa`.
+- The latest manifest-generated tree `57e26f56ab01e40df6f13dd6ac8ae51be6ad52b6` contains only the regenerated `docs/repository-file-map.json` relative to the preceding checkpoint commit.
+- Data validation after map generation: **success** — run **48096503161**.
+- GitHub Pages deploy after map generation: **success** — run **48096503191**.
+- GitHub Pages build for the generated-map commit was still in progress at the instant of this checkpoint update; the earlier Pages build on source commit `deb205b` passed as run **48096410158**.
