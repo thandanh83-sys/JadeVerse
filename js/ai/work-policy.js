@@ -35,6 +35,11 @@ const BLOCKED_RECOMMENDATION_STATUSES = new Set([
   AUTHORSHIP_STATUS.REJECTED
 ]);
 
+// Bibliographic verification is independent of authorship verification.
+// Missing status is retained for older catalogue records, but an explicit
+// non-verified status must not be presented as an established work.
+const ALLOWED_BIBLIOGRAPHIC_STATUSES = new Set(['verified']);
+
 /**
  * Normalize a status token without coercing arbitrary objects.
  * Missing status is treated as a legacy record for backwards compatibility.
@@ -75,9 +80,14 @@ export function getRecommendationWorks(works) {
     if (!isValidWork(work)) return false;
 
     const status = normalizeStatus(work.authorshipStatus);
-    if (!status) return true;
-    if (BLOCKED_RECOMMENDATION_STATUSES.has(status)) return false;
-    return ALLOWED_RECOMMENDATION_STATUSES.has(status);
+    if (status && !ALLOWED_RECOMMENDATION_STATUSES.has(status)) return false;
+
+    const bibliographicStatus = normalizeStatus(work.verificationStatus);
+    if (bibliographicStatus && !ALLOWED_BIBLIOGRAPHIC_STATUSES.has(bibliographicStatus)) return false;
+
+    // Backward compatibility: only legacy records with no explicit status at
+    // either layer may pass without a current verification token.
+    return true;
   });
 }
 

@@ -46,6 +46,23 @@ test('recommendation policy normalizes blocked and allowed authorship statuses',
   );
 });
 
+
+test('bibliographic verification is independent from authorship and gates established-work recommendations', () => {
+  const works = [
+    { id: 'authorship-verified-bibliography-pending', authorshipStatus: 'verified', verificationStatus: 'needs-source' },
+    { id: 'authorship-disputed-bibliography-pending', authorshipStatus: 'disputed', verificationStatus: 'source-listed-unreviewed' },
+    { id: 'unknown-bibliography-status', authorshipStatus: 'verified', verificationStatus: 'pending-review' },
+    { id: 'verified-bibliography', authorshipStatus: 'verified', verificationStatus: 'verified' },
+    { id: 'legacy-no-bibliographic-status', authorshipStatus: 'verified' },
+    { id: 'legacy-no-status', id: 'legacy-no-status' }
+  ];
+
+  assert.deepEqual(
+    getRecommendationWorks(works).map(work => work.id),
+    ['verified-bibliography', 'legacy-no-bibliographic-status', 'legacy-no-status']
+  );
+});
+
 test('disputed attribution remains discoverable and explicitly qualified', () => {
   assert.equal(
     formatWorkAttribution({
