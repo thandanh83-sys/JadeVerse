@@ -4522,3 +4522,19 @@ Mốc triển khai: `main` tại `57c57b575d875e5662ac0b66d18c073cebcc2567`.
 - Workflow native runtime phát hiện một kiểm thử kiến trúc còn yêu cầu biểu thức cũ `sharedRagEngine.ask`, trong khi RAG đã được chuyển qua `MocAI.invokeCapability('system:moc-rag', 'ask', ...)`.
 - Cập nhật kiểm thử `tests/rag-optional-moc.test.mjs` để xác nhận cổng gọi mới và đồng thời cấm gọi RAG trực tiếp từ Master.
 - Workflow Validate Data ban đầu chạy đồng thời với Auto Update Manifests nên đọc bản đồ cũ; lần chạy theo HEAD mới `568475a084e4d4947ade573c40be0302a095e2cb` đã thành công.
+
+
+## 2026-12-08 — Chuyển các năng lực chuyên môn qua cổng gọi duy nhất (batch 3)
+
+Mốc bắt đầu: `main` tại `0d557e1460b668095b3973840c84c23395b4c639`.
+
+### Thay đổi
+- Chuyển các lời gọi bất đồng bộ còn lại trong pipeline phân tích, factoid, so sánh, tri thức, thi pháp và định tuyến theo intent sang `MocAI.invokeCapability()`.
+- Giữ hàm thực thi ledger ở tầng nội bộ dưới tên `executeMocTaskOnce()`; không còn đường gọi capability bất đồng bộ trực tiếp từ Master.
+- Giữ helper đồng bộ nội bộ cho các năng lực con đồng bộ được Analysis sử dụng, nhưng vẫn chia sẻ cùng Request Context và ledger.
+- Sửa chuỗi xử lý liên kết cảm xúc để chờ kết quả DataHub trước khi lọc danh sách.
+- Bổ sung kiểm thử tĩnh bảo đảm không còn lời gọi `runMocTaskOnce()` trực tiếp trong Master.
+
+### Kiểm định
+- Batch 2: workflow native runtime đã thành công; kiểm thử kiến trúc RAG được cập nhật để phản ánh cổng gọi mới.
+- Chờ workflow của batch 3 xác nhận toàn bộ hồi quy.
