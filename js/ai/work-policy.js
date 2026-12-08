@@ -59,34 +59,42 @@ function isValidWork(work) {
 }
 
 /**
- * Determine whether a bibliographic record may enter recommendation flows.
+ * Determine whether a bibliographic record may enter discovery/recommendation
+ * result sets that present it as an established work.
  *
  * Legacy records may omit status fields for backwards compatibility. Any
  * explicitly supplied blank, malformed or unknown status fails closed.
+ *
+ * @param {unknown} work
+ * @returns {work is Record<string, unknown>}
+ */
+export function isRecommendationWork(work) {
+  if (!isValidWork(work)) return false;
+
+  if (Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')) {
+    const status = normalizeStatus(work.authorshipStatus);
+    if (!status || !ALLOWED_RECOMMENDATION_STATUSES.has(status)) return false;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(work, 'verificationStatus')) {
+    const bibliographicStatus = normalizeStatus(work.verificationStatus);
+    if (!bibliographicStatus || !ALLOWED_BIBLIOGRAPHIC_STATUSES.has(bibliographicStatus)) return false;
+  }
+
+  // Older catalogue records may omit these fields entirely. An explicitly
+  // blank, malformed or unknown status is not equivalent to missing metadata.
+  return true;
+}
+
+/**
+ * Keep one source of truth for recommendation eligibility across all DataHub
+ * discovery paths. The returned array preserves original record objects.
  *
  * @param {unknown} works
  * @returns {Array<Record<string, unknown>>}
  */
 export function getRecommendationWorks(works) {
-  if (!Array.isArray(works)) return [];
-
-  return works.filter(work => {
-    if (!isValidWork(work)) return false;
-
-    if (Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')) {
-      const status = normalizeStatus(work.authorshipStatus);
-      if (!status || !ALLOWED_RECOMMENDATION_STATUSES.has(status)) return false;
-    }
-
-    if (Object.prototype.hasOwnProperty.call(work, 'verificationStatus')) {
-      const bibliographicStatus = normalizeStatus(work.verificationStatus);
-      if (!bibliographicStatus || !ALLOWED_BIBLIOGRAPHIC_STATUSES.has(bibliographicStatus)) return false;
-    }
-
-    // Older catalogue records may omit these fields entirely. An explicitly
-    // blank, malformed or unknown status is not equivalent to missing metadata.
-    return true;
-  });
+  return Array.isArray(works) ? works.filter(isRecommendationWork) : [];
 }
 
 /**

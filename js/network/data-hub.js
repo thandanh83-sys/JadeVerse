@@ -18,6 +18,7 @@
 
 import { APP_DATA, STATE } from '../config.js';
 import { normalizeRouteText } from '../utils.js';
+import { isRecommendationWork } from '../ai/work-policy.js';
 import { VDSearchEngine } from '../search.js';
 
 // =====================================================================
@@ -264,7 +265,7 @@ const GraphEngine = {
             const authorName = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
             if (authorName) {
                 const worksByAuthor = works.filter(work =>
-                    !['unverified', 'disputed'].includes(work.authorshipStatus)
+                    isAuthorLinkEligibleWork(work)
                     && typeof work.author === 'string'
                     && normalizeRouteText(work.author) === normalizeRouteText(authorName)
                     && typeof work.id === 'string' && work.id.trim()
@@ -305,7 +306,7 @@ const GraphEngine = {
 
             if (graph.genres.length > 0) {
                 graph.relatedWorks = works.filter(work => {
-                    if (work.id === id || work.authorshipStatus === 'unverified') return false;
+                    if (work.id === id || !isRecommendationWork(work)) return false;
                     const genres = Array.isArray(work.the_loai)
                         ? work.the_loai.filter(value => typeof value === 'string')
                         : (typeof work.the_loai === 'string' && work.the_loai.trim() ? [work.the_loai] : []);
@@ -336,6 +337,14 @@ const Validator = {
         return ['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai'].includes(group);
     }
 };
+
+function isAuthorLinkEligibleWork(work) {
+    if (!isRecommendationWork(work)) return false;
+    const authorshipStatus = typeof work.authorshipStatus === 'string'
+        ? work.authorshipStatus.trim().toLowerCase()
+        : '';
+    return !['unverified', 'disputed'].includes(authorshipStatus);
+}
 
 // =====================================================================
 // II. FACADE CÔNG KHAI (PUBLIC API)
@@ -388,7 +397,8 @@ export const DataHub = {
                 : '';
         } else if (target.group === 'tinh-hoa') {
             const workMeta = SourceManager.getMetadata(target.id);
-            if (['unverified', 'disputed'].includes(workMeta?.data?.authorshipStatus)) return [];
+            if (!isRecommendationWork(workMeta?.data)
+                || ['unverified', 'disputed'].includes(String(workMeta?.data?.authorshipStatus || '').trim().toLowerCase())) return [];
             authorName = typeof workMeta?.data?.author === 'string' ? workMeta.data.author.trim() : '';
         } else {
             return [];
@@ -399,7 +409,7 @@ export const DataHub = {
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         return works.filter(work =>
             work && typeof work === 'object' && !Array.isArray(work)
-            && !['unverified', 'disputed'].includes(work.authorshipStatus)
+            && isAuthorLinkEligibleWork(work)
             && typeof work.author === 'string'
             && normalizeRouteText(work.author) === normalizedAuthor
         );
@@ -411,7 +421,7 @@ export const DataHub = {
         if (!normalizedMood) return [];
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         return works.filter(work => {
-            if (!work || typeof work !== 'object' || Array.isArray(work) || work.authorshipStatus === 'unverified') return false;
+            if (!isRecommendationWork(work)) return false;
             const moods = Array.isArray(work.cam_xuc) ? work.cam_xuc : [];
             return moods.some(moodValue =>
                 typeof moodValue === 'string' && normalizeRouteText(moodValue).includes(normalizedMood)
@@ -425,7 +435,7 @@ export const DataHub = {
         if (!normalizedTag) return [];
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         return works.filter(work => {
-            if (!work || typeof work !== 'object' || Array.isArray(work) || work.authorshipStatus === 'unverified') return false;
+            if (!isRecommendationWork(work)) return false;
             const tags = Array.isArray(work.tags) ? work.tags : [];
             return tags.some(tagValue =>
                 typeof tagValue === 'string' && normalizeRouteText(tagValue).includes(normalizedTag)
@@ -465,7 +475,7 @@ export const DataHub = {
         if (!normalizedGenre) return [];
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         return works.filter(work => {
-            if (!work || typeof work !== 'object' || Array.isArray(work) || work.authorshipStatus === 'unverified') return false;
+            if (!isRecommendationWork(work)) return false;
             const genres = Array.isArray(work.the_loai)
                 ? work.the_loai
                 : (typeof work.the_loai === 'string' && work.the_loai.trim() ? [work.the_loai] : []);

@@ -5422,3 +5422,23 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Data validation after map generation: **success** — run **48096503161**.
 - GitHub Pages deploy after map generation: **success** — run **48096503191**.
 - GitHub Pages build for the generated-map commit was still in progress at the instant of this checkpoint update; the earlier Pages build on source commit `deb205b` passed as run **48096410158**.
+
+
+## Đợt 1 — Batch: đồng nhất chính sách tác quyền và nguồn trong DataHub
+
+### Phát hiện
+- Chính sách `isRecommendationWork` trước đây chỉ được thực thi ở luồng gợi ý ngẫu nhiên của giao diện.
+- Các API DataHub dùng cho gợi ý theo cảm xúc, thẻ, thể loại và một số quan hệ tác giả/tác phẩm vẫn kiểm tra riêng lẻ, nên bản ghi có `verificationStatus: needs-source` hoặc `source-listed-unreviewed` nhưng tác quyền ghi `verified` có thể lọt vào một số kết quả gợi ý.
+- Đây là lỗi nhất quán có thể tái hiện bằng fixture; không cần sửa dữ liệu production hoặc tạo ID dữ liệu mới.
+
+### Sửa chữa
+- Tách `isRecommendationWork(work)` thành hàm chính sách dùng chung trong `js/ai/work-policy.js`; `getRecommendationWorks()` sử dụng cùng hàm.
+- DataHub áp dụng chính sách cho gợi ý theo cảm xúc, thẻ, thể loại và quan hệ tác giả–tác phẩm.
+- Quan hệ tác giả–tác phẩm tiếp tục loại trừ quy thuộc `disputed` và `unverified`; tác phẩm `disputed` vẫn có thể xuất hiện ở các kết quả khám phá không khẳng định quan hệ tác giả, theo đúng nguyên tắc gắn nhãn.
+- Quan hệ và gợi ý giữ tương thích với hồ sơ cũ thực sự không có `verificationStatus`; các trạng thái explicit nhưng chưa xác minh hoặc không hợp lệ bị loại khỏi kết quả trình bày như tác phẩm đã xác lập.
+- Không thay đổi schema, ID, dữ liệu production hay API công khai.
+
+### Kiểm thử
+- Bổ sung fixture riêng cho: `verified`, `disputed`, `needs-source`, `source-listed-unreviewed` và hồ sơ legacy không có trạng thái thư mục.
+- Test kiểm tra các luồng mood/tag/genre, liên kết tác giả và tác phẩm liên quan.
+- Chờ Runtime, Data Validation, Browser E2E, manifest generation và Pages sau commit; chỉ kết luận batch đạt sau khi có run kết thúc.
