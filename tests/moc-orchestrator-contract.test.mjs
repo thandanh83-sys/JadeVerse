@@ -16,6 +16,32 @@ test('Mộc là orchestrator duy nhất; MasterAI và AIDispatcher chỉ là ali
     }
 });
 
+test('Mộc sở hữu các module giao diện, hạ tầng và tiện ích trong bootstrap', () => {
+    const main = read('../js/main.js');
+    for (const [moduleId, path] of [
+        ['ai-facade', 'js/ai.js'],
+        ['core-state', 'js/config.js'],
+        ['shared-utils', 'js/utils.js'],
+        ['ui-search', 'js/ask-dao.js'],
+        ['diagnostics', 'js/audit.js'],
+        ['offline', 'js/offline.js'],
+        ['ui-renderer', 'js/render.js'],
+        ['ui-router', 'js/router.js'],
+        ['search', 'js/search.js']
+    ]) {
+        assert.match(
+            main,
+            new RegExp("MocAI\\\\.registerSystemModule\\\\('" + moduleId + "'[\\\\s\\\\S]*?path: '" + path + "'"),
+            'Mộc chưa đăng ký module ' + path
+        );
+    }
+
+    const audit = read('../js/audit.js');
+    assert.match(audit, /import \\{ MocAI \\} from '\\.\\/ai\\/moc-master\\.js'/);
+    assert.match(audit, /const validation = MocAI\\.validate\\(\\)/);
+    assert.doesNotMatch(audit, /MocCapabilityRegistry/);
+});
+
 test('Mộc giữ đầy đủ API công khai đang được giao diện sử dụng', () => {
     for (const method of [
         'parseIntent',
