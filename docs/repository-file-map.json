@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 371,
     "directoryCount": 27,
-    "referenceEdgeCount": 720,
+    "referenceEdgeCount": 721,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 381894,
-      "sha256": "b64fdc81b52bc9d0b2a77a138ecbe7bc11192f0d112667bc097e5fa57d2624e5"
+      "bytes": 383360,
+      "sha256": "f0adce54d6426574d09cb7ed860408d1d314c0e737a36fe6677ef8e2f57b661a"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -3840,8 +3840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 10556,
-      "sha256": "cf2f493786aa42b2d42c14b1d029e52061eebc689e544e59536725592578724b"
+      "bytes": 11186,
+      "sha256": "ad153f9b151bf2f0b4a0b3d840ea9c589f273ba0ee9fbca9b72f38a7b706fbfd"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 97260,
-      "sha256": "b60e784eedbb22b4cf5cb4c4a6d5c783ad310df26b695f8ab0add743a08f6b70"
+      "bytes": 100842,
+      "sha256": "d79bda5adeba1b212df732e47af92db25c66eae00fb32adfa4b9d17d25cd2542"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 63694,
-      "sha256": "9b87d1ea1ab52641f1f135a71227c095ee5205a0b27b892d4cba62cdb0a291b2"
+      "bytes": 63731,
+      "sha256": "7fae7aa1a92a65f8f96df57ecbbc03c005d12a65e670cfb8a3f5d13290bbffab"
     },
     {
       "id": "file:./js/network/README.md",
@@ -4695,8 +4695,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 23080,
-      "sha256": "b951b6219d9ec8fd040158b5be35828c043e3a799845752e2914c1274e3eba83"
+      "bytes": 23256,
+      "sha256": "9c3784bfc19175c1326eca3e5286c9d88dab7977b16f471909e1ded56edcd9aa"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -4779,8 +4779,8 @@
         "runtime": "active"
       },
       "format": "md",
-      "bytes": 4739,
-      "sha256": "2b8a849eb1fd7121224f6ace38a5ab4851abf5ed32d33ca2e3600a3fdeba780e"
+      "bytes": 5369,
+      "sha256": "7e85e9c5b2449db90e0462c371cbb43bb33653a69e70964e8ddda13d2dc7582e"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 22231,
-      "sha256": "a9df41d2b01cde42211c8cb5c8e93fe2509c5deb3e3ef32d81cdb166698dc8a4"
+      "bytes": 23643,
+      "sha256": "323dd55e347c7abf7a0f57749970ee4d030e5ab9eb7d34f24305a21a3a7e071b"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -9673,6 +9673,12 @@
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-orchestrator-contract.test.mjs",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "../js/network/data-hub.js"
     },
     {
       "from": "file:./tests/moc-style-prompt.test.mjs",
