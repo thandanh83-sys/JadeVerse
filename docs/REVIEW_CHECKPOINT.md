@@ -4989,3 +4989,27 @@ Files changed:
 
 Validation:
 - Pending runtime CI. Data-map validation is separately sensitive to generated-manifest freshness and must be rerun after the manifest updater settles.
+
+
+## Mộc unification batch: offline lifecycle as an owned system capability
+
+Code checkpoint: `b8df4185820c358430f6dd67ba6e578186310058`.
+
+Finding:
+- The offline module was registered for lifecycle visibility but had no method allowlist.
+- Settings and offline controls in `js/main.js` invoked download, cancellation, clear and storage-estimate functions directly, bypassing Mộc's system capability gateway.
+
+Repair:
+- Added an explicit allowlist to the registered `system:offline` module.
+- Routed offline download, cancel, clear and storage-size UI actions through `MocAI.invokeCapability()` / `invokeCapabilitySync()`.
+- Preserved the offline module's internal IndexedDB, Cache API and Service Worker responsibilities; these are execution details, not separate orchestrators.
+- Added a regression contract test and updated operational architecture documentation.
+
+Files changed:
+- `js/main.js`
+- `tests/moc-orchestrator-contract.test.mjs`
+- `docs/operational-architecture.md`
+- `docs/REVIEW_CHECKPOINT.md`
+
+Validation:
+- Pending runtime, browser and data validation on the resulting commit.

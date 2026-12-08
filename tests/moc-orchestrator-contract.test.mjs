@@ -20,6 +20,16 @@ test('Mộc là orchestrator duy nhất; MasterAI và AIDispatcher chỉ là ali
     }
 });
 
+test('Mộc owns offline lifecycle operations and the UI invokes them through its system capability', () => {
+    const main = read('../js/main.js');
+    assert.match(main, /registerSystemModule\('offline',[\s\S]*?methods: \['downloadAllOffline', 'clearOfflineData', 'cancelDownload', 'checkStorageSize'\]/);
+    assert.match(main, /MocAI\.invokeCapability\('system:offline', 'downloadAllOffline'/);
+    assert.match(main, /MocAI\.invokeCapability\('system:offline', 'clearOfflineData'/);
+    assert.match(main, /MocAI\.invokeCapability\('system:offline', 'checkStorageSize'/);
+    assert.match(main, /MocAI\.invokeCapabilitySync\('system:offline', 'cancelDownload'/);
+    assert.doesNotMatch(main, /\b(?:downloadAllOffline|clearOfflineData|cancelDownload|checkStorageSize)\s*\(/);
+});
+
 test('Mộc sở hữu các module giao diện, hạ tầng và tiện ích trong bootstrap', () => {
     const main = read('../js/main.js');
     for (const [moduleId, path] of [
