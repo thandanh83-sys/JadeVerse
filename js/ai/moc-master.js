@@ -65,6 +65,12 @@ import { validateCapabilitySkillRegistry } from './skills-engine.js';
 import { APP_DATA } from '../config.js';
 import { ContemplativeEngine } from './contemplative-engine.js';
 import {
+    downloadAllOffline,
+    clearOfflineData,
+    cancelDownload,
+    checkStorageSize
+} from '../offline.js';
+import {
     calculateFortune as calculateFortuneValue,
     synthesizeDynamicFortune
 } from './capabilities/fortune.js';
@@ -1159,6 +1165,13 @@ const mocInputService = Object.freeze({
     }
 });
 
+const offlineService = Object.freeze({
+    downloadAllOffline,
+    cancelDownload,
+    clearOfflineData,
+    checkStorageSize
+});
+
 function resolveBuiltinSystemCapability(moduleId) {
     const definitions = {
         'moc-input': {
@@ -1185,6 +1198,14 @@ function resolveBuiltinSystemCapability(moduleId) {
             instance: sharedRagEngine || (sharedRagEngine = new RagEngine()),
             methods: ['ask', 'retrieve']
         },
+        'moc-native-core': {
+            instance: null,
+            methods: ['answer']
+        },
+        contemplative: {
+            instance: ContemplativeEngine,
+            methods: ['generate']
+        },
         'ui-router': {
             instance: {
                 switchView: (...args) => workspaceAdapters.switchView?.(...args),
@@ -1192,15 +1213,42 @@ function resolveBuiltinSystemCapability(moduleId) {
                 setCancelSearch: (...args) => workspaceAdapters.setCancelNavigationSearch?.(...args)
             },
             methods: ['switchView', 'gotoEncyclopediaById', 'setCancelSearch']
+        },
+        'ui-renderer': {
+            instance: null,
+            methods: ['initMainFilters', 'renderHeritage', 'renderEncyclopedia', 'searchEncyclopedia', 'filterMainCategory', 'filterSubGenre', 'filterEncyclopediaGroup', 'changePage']
+        },
+        'ui-search': {
+            instance: null,
+            methods: ['handleSmartSearch', 'resetSearchState', 'cancelSmartSearch']
+        },
+        'application-index': {
+            instance: null,
+            methods: ['buildGlobalIndex']
+        },
+        network: {
+            instance: null,
+            methods: ['bootstrap', 'debug']
+        },
+        offline: {
+            instance: offlineService,
+            methods: ['downloadAllOffline', 'cancelDownload', 'clearOfflineData', 'checkStorageSize']
+        },
+        diagnostics: {
+            instance: null,
+            methods: ['runFullDiagnosis', 'auditStaticFiles', 'auditNetwork', 'auditWorks', 'auditAuthors', 'auditDictionaryDB', 'auditAIPipeline']
+        },
+        'system-footprint': {
+            instance: null,
+            methods: ['loadSystemFootprint', 'getFileFootprint', 'getSystemFootprintSummary']
+        },
+        'background-support': {
+            instance: null,
+            methods: ['startBackgroundSupport', 'getBackgroundSupportStatus', 'stopBackgroundSupport']
         }
     };
     return definitions[moduleId] || null;
 }
-/**
- * Adapter dịch vụ theo từng request. Các năng lực chuyên môn không cần
- * import trực tiếp DataHub/Search/Memory; mọi thao tác đi qua cổng Mộc
- * và dùng chung ledger của request hiện tại.
- */
 function createMocServiceContext(requestContext) {
     const invoke = (serviceId, method, args = [], target) =>
         MocAI.invokeCapability('system:' + serviceId, method, args, {
@@ -1216,7 +1264,11 @@ function createMocServiceContext(requestContext) {
         resolveIdFromQuery: (...args) => invokeSync('data-hub', 'resolveIdFromQuery', args),
         getMetadata: (...args) => invokeSync('data-hub', 'getMetadata', args),
         getDetail: (...args) => invoke('data-hub', 'getDetail', args),
-        getEntity: (...args) => invoke('data-hub', 'getEntity', args),
+        getEntity: (id, fields = [], options = {}) => invoke('data-hub', 'getEntity', [
+            id,
+            fields,
+            options && typeof options === 'object' && !Array.isArray(options) ? options : {}
+        ], typeof id === 'string' ? id : 'global'),
         getStructuredGraph: (...args) => invokeSync('data-hub', 'getStructuredGraph', args),
         getGraph: (...args) => invokeSync('data-hub', 'getGraph', args),
         getWorksByAuthor: (...args) => invokeSync('data-hub', 'getWorksByAuthor', args),
@@ -1228,8 +1280,8 @@ function createMocServiceContext(requestContext) {
         getAllWorks: (...args) => invokeSync('data-hub', 'getAllWorks', args),
         search: (query, options = {}) => invokeSync('data-hub', 'search', [
             query,
-            { ...(options && typeof options === 'object' ? options : {}), requestContext }
-        ], query),
+            options && typeof options === 'object' && !Array.isArray(options) ? options : {}
+        ], typeof query === 'string' ? query : 'global'),
         clearCache: (...args) => invokeSync('data-hub', 'clearCache', args)
     });
     const search = Object.freeze({
@@ -1248,24 +1300,23 @@ function createMocServiceContext(requestContext) {
     return Object.freeze({ requestContext, dataHub, search, memory });
 }
 
-function attachMocServiceContext(args, requestContext) {
+function attachMocServiceContext(args, requestContext, signal = null) {
     const nextArgs = [...args];
+    const effectiveSignal = signal || requestContext?.signal || null;
     const attach = value => value && typeof value === 'object' && !Array.isArray(value)
         ? {
             ...value,
             requestContext: value.requestContext || requestContext,
-            mocServices: value.mocServices || createMocServiceContext(requestContext)
+            mocServices: value.mocServices || createMocServiceContext(requestContext),
+            ...(effectiveSignal && !value.signal ? { signal: effectiveSignal } : {})
         }
         : value;
     if (nextArgs.length > 1) nextArgs[1] = attach(nextArgs[1]);
+    if (nextArgs.length > 2) nextArgs[2] = attach(nextArgs[2]);
     if (nextArgs.length > 3) nextArgs[3] = attach(nextArgs[3]);
     return nextArgs;
 }
 
-/**
- * Chuẩn hóa việc phân giải capability cho cả cổng async và sync.
- * Chỉ khác nhau ở executor; allowlist, context, target và adapters luôn giống nhau.
- */
 function prepareMocCapabilityInvocation(capabilityId, methodName, args = [], options = {}) {
     const domainInfo = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
     let implementation = domainInfo ? MocCapabilityMap[capabilityId] : null;
@@ -1291,15 +1342,24 @@ function prepareMocCapabilityInvocation(capabilityId, methodName, args = [], opt
             + String(capabilityId) + '.' + String(methodName));
     }
 
-    const initialArgs = Array.isArray(args) ? args : [args];
+    const initialArgs = Array.isArray(args) ? [...args] : [args];
+    if (capabilityId === 'system:data-hub' && methodName === 'search' && initialArgs.length === 1) {
+        initialArgs.push({});
+    }
+    if (capabilityId === 'system:data-hub' && methodName === 'getEntity' && initialArgs.length === 2) {
+        initialArgs.push({});
+    }
+    const effectiveSignal = options.signal || options.requestContext?.signal || options.context?.signal || null;
     const requestContext = options.requestContext
-        || createMocRequestContext(options.input || '', { signal: options.signal });
-    if (options.signal && !requestContext.signal) requestContext.signal = options.signal;
-    const safeArgs = attachMocServiceContext(initialArgs, requestContext);
+        || createMocRequestContext(options.input || '', { signal: effectiveSignal });
+    if (effectiveSignal && !requestContext.signal) {
+        requestContext.signal = effectiveSignal;
+    }
+    const safeArgs = attachMocServiceContext(initialArgs, requestContext, effectiveSignal);
     const dispatchContext = {
         ...(options.context && typeof options.context === 'object' ? options.context : {}),
         requestContext,
-        signal: options.signal || requestContext.signal || null
+        ...(effectiveSignal ? { signal: effectiveSignal } : {})
     };
     const firstArg = safeArgs[0];
     const inferredTarget = typeof firstArg === 'string'

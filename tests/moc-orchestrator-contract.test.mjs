@@ -352,7 +352,7 @@ test('Các capability dữ liệu dùng adapter Mộc theo Request Context thay 
     }
     const core = read('../js/ai/core.js');
     assert.match(core, /resolveAndFetch\(idOrTitle, options = \{\}\)/);
-    assert.match(core, /const dataHub = options\?\.dataHub \|\| DataHub/);
+    assert.match(core, /const dataHub = options\?\.dataHub \|\| options\?\.mocServices\?\.dataHub \|\| DataHub/);
 });
 
 test('Mộc kiểm chứng hợp đồng đầu ra và không tự nhận đã xác minh sự thật khi thiếu bằng chứng', () => {
