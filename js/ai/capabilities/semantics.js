@@ -156,8 +156,17 @@ export function buildWorkAttributionNote(work) {
     if (work.recordType === 'collection') {
         return `"${title}" là bản ghi nhóm chủ đề / tuyển tập trong kho dữ liệu.`;
     }
+    const author = typeof work.author === 'string' && work.author.trim() ? work.author.trim() : 'chưa rõ tác giả';
+    if (work.authorshipStatus === 'unverified') {
+        return `Bản ghi "${title}" hiện gắn với tên "${author}", nhưng quy thuộc tác giả chưa được xác minh.`;
+    }
+    if (work.authorshipStatus === 'disputed') {
+        const note = typeof work.attributionNote === 'string' ? work.attributionNote.trim() : '';
+        const traditional = typeof work.traditionalAttribution === 'string' ? work.traditionalAttribution.trim() : '';
+        const context = note || traditional || `Tên thường được quy thuộc: "${author}".`;
+        return `Tác phẩm "${title}" có quy thuộc tác giả còn tranh luận. ${context}`;
+    }
     if (work.authorshipStatus === 'verified') {
-        const author = typeof work.author === 'string' && work.author.trim() ? work.author.trim() : 'chưa rõ tác giả';
         return `Tác phẩm "${title}" do ${author} sáng tác theo hồ sơ đã xác minh.`;
     }
     const qualification = formatWorkAttribution(work);

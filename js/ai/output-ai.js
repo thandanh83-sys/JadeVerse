@@ -532,6 +532,12 @@ export const OutputAI = {
      */
     _resolveMetaSubText(m) {
         if (m.recordType === 'collection') return 'Bản ghi nhóm chủ đề / tuyển tập';
+        if (m.authorshipStatus === 'disputed') {
+            const detail = typeof m.attributionNote === 'string' && m.attributionNote.trim()
+                ? m.attributionNote.trim()
+                : (typeof m.traditionalAttribution === 'string' ? m.traditionalAttribution.trim() : '');
+            return `Tác quyền còn tranh luận. ${formatWorkAttribution(m)}${detail ? ` ${detail}` : ''}`;
+        }
         if (this._resolveMetaGroup(m) === 'tinh-hoa' && !isVerifiedSingleAuthorAttribution(m)) {
             const note = typeof m.attributionNote === 'string' && m.attributionNote.trim()
                 ? m.attributionNote.trim()

@@ -5558,3 +5558,13 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Các sửa chữa và test mới đã được ghi; cần Runtime, Data Validation, Auto Update Manifests (bao gồm sinh lại system-map), Browser E2E và Pages trên commit mới.
 - Nếu build map hoặc test chỉ ra lỗi, phải sửa nguyên nhân trước khi đánh dấu batch đạt.
 - Việc rà soát toàn bộ 375 tệp và nghiệm thu ba đợt vẫn chưa hoàn tất.
+
+### Sửa hồi quy theo kết quả Runtime đầu của batch quy thuộc
+
+- Runtime run `48115081502` trên commit `a564164dd5aea0fdb0b6de374c075288c4d36372`: **717/727** đạt; log xác định 10 lỗi liên quan đến hợp đồng lời dẫn/nhãn cũ và test fixture chưa khai báo rõ tác quyền.
+- Không nới lỏng nguyên tắc mới về suy luận tác giả. Các hồ sơ legacy thiếu trạng thái vẫn không được xem là bằng chứng đã xác minh; bài kiểm thử dương tính về quan hệ cùng tác giả được cập nhật để khai báo `authorshipStatus: verified` tường minh.
+- Khôi phục nhãn công khai tương thích `Chưa thẩm định:` cho trạng thái unverified; bổ sung giải thích dài ở câu trả lời Literature. Khôi phục câu diễn đạt tranh luận học thuật trong `buildWorkAttributionNote` và Native Mộc Core.
+- Giữ formatter cho đồng tác giả hỗ trợ cả trường `authors` và mảng `author` legacy; giữ fallback `Khuyết danh` cho đầu vào formatter không hợp lệ.
+- Sửa kiểm thử Native Mộc mới để kiểm tra trực tiếp `ReasoningEngine` với bằng chứng đúng schema, tránh phụ thuộc parser/lexical matching của fixture tên chung.
+- Run Validate Data ban đầu `48115082086` thất bại vì `system-map.json` chưa được sinh lại đồng bộ sau khi sửa `build_data_map.py`; Auto Update Manifests `48115081408` thành công và đã sinh map mới. Kết quả Validate Data sau map và Browser E2E cần được xác nhận riêng.
+- Commit sửa hồi quy hiện tại cần Runtime, Data Validation, Browser E2E và Pages chạy lại trước khi batch quy thuộc được đánh dấu đạt.

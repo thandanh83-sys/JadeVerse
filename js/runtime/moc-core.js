@@ -224,6 +224,7 @@ function describe(record) {
     if (record.type === 'tinh-hoa') {
         parts.push(formatWorkAttribution(record) + '.');
         if (record.authorshipStatus === 'disputed') {
+            parts.push('Tác quyền của bản ghi còn tranh luận.');
             if (record.traditionalAttribution) parts.push('Thông tin quy thuộc truyền thống: ' + record.traditionalAttribution);
             if (record.attributionNote) parts.push(record.attributionNote);
         }

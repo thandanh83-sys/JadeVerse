@@ -146,7 +146,7 @@ export function isSingleAuthorAttributionEligible(work) {
  * a positive authorship claim.
  */
 export function formatWorkAttribution(work) {
-  if (!work || typeof work !== 'object' || Array.isArray(work)) return 'Chưa rõ quy thuộc tác giả';
+  if (!work || typeof work !== 'object' || Array.isArray(work)) return 'Khuyết danh';
 
   const statusPresent = hasExplicitAuthorshipStatus(work);
   const status = normalizeStatus(work.authorshipStatus);
@@ -160,11 +160,11 @@ export function formatWorkAttribution(work) {
       return `Theo truyền thống quy thuộc: ${traditional} (tác quyền còn tranh luận học thuật)`;
     }
     case AUTHORSHIP_STATUS.UNVERIFIED:
-      return `Chưa thẩm định quy thuộc: ${author}`;
+      return `Chưa thẩm định: ${author}`;
     case AUTHORSHIP_STATUS.ANONYMOUS:
       return 'Khuyết danh (Vô danh)';
     case AUTHORSHIP_STATUS.CO_AUTHORED: {
-      const coAuthors = formatAuthorList(work.authors);
+      const coAuthors = formatAuthorList(work.authors) || formatAuthorList(work.author);
       return coAuthors ? `Đồng tác giả: ${coAuthors}` : 'Đồng tác giả (danh sách chưa được ghi rõ)';
     }
     default:

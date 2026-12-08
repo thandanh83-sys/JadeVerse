@@ -25,8 +25,8 @@ test('Evidence selection excludes records with no lexical or contextual support'
 
 test('Mộc exposes only explicit relation fields in comparison results', () => {
     const result=new NativeMocCore().answer('So sánh Truyện A và Truyện B',[
-        sample('work-a','Truyện A',{author:'Tác giả X',era:'Thế kỷ XIX',the_loai:['Truyện thơ']}),
-        sample('work-b','Truyện B',{author:'Tác giả X',era:'Thế kỷ XIX',the_loai:['Truyện thơ']})
+        sample('work-a','Truyện A',{author:'Tác giả X',authorshipStatus:'verified',era:'Thế kỷ XIX',the_loai:['Truyện thơ']}),
+        sample('work-b','Truyện B',{author:'Tác giả X',authorshipStatus:'verified',era:'Thế kỷ XIX',the_loai:['Truyện thơ']})
     ]);
     assert.equal(result.source,'moc-native-grounded');
     assert.match(result.answer,/Cùng tên tác giả được ghi/);
