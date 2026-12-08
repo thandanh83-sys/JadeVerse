@@ -59,6 +59,24 @@ test('manifest workflow builds the system map after finalizing data-version path
     );
 });
 
+
+test('repository file-map validation waits until manifest generation has completed on push', () => {
+    const workflow = readRepoFile('../.github/workflows/validate-data.yml');
+    const stepStart = workflow.indexOf('name: Verify repository-wide file and path map is current');
+    assert.ok(stepStart >= 0, 'data validation must retain the strict repository map check');
+    const step = workflow.slice(stepStart, workflow.indexOf('run: python tools/build_repository_map.py --check --strict', stepStart) + 90);
+    assert.match(step, /github\.event_name == 'workflow_run'/,
+        'the generated file map must be checked after Auto Update Manifests completes');
+    assert.match(step, /github\.event_name == 'workflow_dispatch'/,
+        'manual validation must still check the current repository map');
+    assert.match(step, /github\.event_name == 'pull_request'/,
+        'pull request validation must still check the current repository map');
+    assert.match(step, /hashFiles\('docs\/repository-file-map\.json'\)/,
+        'the strict map check must remain conditional on the map being present');
+    assert.match(workflow, /workflows:\s*\[\"Auto Update Manifests\"\]/,
+        'the post-generation validation event must remain connected to manifest generation');
+});
+
 test('GitHub Pages deploys again after the automatic manifest workflow updates main', () => {
     const deployWorkflow = readRepoFile('../.github/workflows/deploy.yml');
 

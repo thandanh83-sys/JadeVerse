@@ -5339,3 +5339,21 @@ Repository state was re-read from GitHub before resuming the audit.
 3. Audit every JSON data file and its index/detail/manifest relationships, source provenance and verification status; do not rewrite content merely to satisfy a structural validator.
 4. For every confirmed defect, add a focused regression test, make a small direct-to-main commit, and verify the applicable workflow before proceeding.
 5. Do not open Đợt 2's acceptance gate until Đợt 1 passes; do not begin Đợt 3 until Đợt 2 passes. Do not claim full acceptance from deployment success alone.
+
+
+## Corrective batch — repository-map validation race
+
+Live finding on 2026-12-08:
+
+- The checkpoint documentation commit `75d411e49176a76eff4339fd618e0c7234954ab3` triggered `Validate Data` run **48091253933**, which failed only at `python tools/build_repository_map.py --check --strict`: `docs/repository-file-map.json is missing or stale`.
+- The concurrent `Auto Update Manifests` workflow regenerated the repository file map and committed it as `d9464e6b2fb19085035169ed3659417b4ccb8a09`; the generated-map diff was limited to `docs/repository-file-map.json`.
+- The subsequent `Validate Data` run **48091345975** on that generated-map commit passed all steps, including strict repository map validation. This confirms a workflow-order race rather than a data-integrity failure.
+- The latest branch baseline before the corrective workflow change was `d9464e6b2fb19085035169ed3659417b4ccb8a09`.
+
+Repair in this batch:
+
+- Keep the strict repository-map check for `workflow_run` (after successful Auto Update Manifests), manual dispatch, and pull requests.
+- Skip only that generated-file check on the initial `push` event, while all structural, metadata, content, data-integrity and system-map checks continue to run. The post-manifest `workflow_run` performs the strict map check against the refreshed `main`.
+- Add a regression test to ensure the post-generation check cannot be accidentally moved back into the racing push path.
+
+Acceptance note: the source audit remains incremental. This fix removes a confirmed CI race; it does not by itself close Đợt 1, Đợt 2 or Đợt 3.

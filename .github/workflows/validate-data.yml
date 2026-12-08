@@ -47,5 +47,11 @@ jobs:
         run: python tools/build_data_map.py --check
 
       - name: Verify repository-wide file and path map is current
-        if: hashFiles('docs/repository-file-map.json') != ''
+        # A push also starts Auto Update Manifests. Check the generated map only
+        # after that workflow has completed, avoiding a race against its commit.
+        if: |
+          (github.event_name == 'workflow_run' ||
+           github.event_name == 'workflow_dispatch' ||
+           github.event_name == 'pull_request') &&
+          hashFiles('docs/repository-file-map.json') != ''
         run: python tools/build_repository_map.py --check --strict
