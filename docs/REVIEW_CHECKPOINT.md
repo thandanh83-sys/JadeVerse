@@ -5461,3 +5461,11 @@ Do not describe the project as fully repaired or accepted until each phase's com
 
 ### Kiểm thử
 - Batch đang chờ các workflow Runtime, Data Validation, Browser E2E, Manifest và Pages trên commit tương ứng. Không đánh dấu đạt trước khi các lượt này kết thúc.
+
+
+### Lượt Runtime đầu của Batch capability — lỗi test được giữ lại và sửa
+
+- Runtime run **48101894510** trên commit `2c89f626de206e9b7ec8da010e3eef37f06ed9f1`: **722/723** test đạt, 1 thất bại ở assertion mới của Comparison.
+- Nội dung thực tế của `findCommonThread` có tên tác giả trong thẻ `<b>…</b>`, đúng quy ước Output hiện hữu; test mới lại so khớp chuỗi chưa có markup. Ba test mới còn lại (Literature, Character, Knowledge) đều đạt trong lượt này.
+- Sửa assertion để kiểm tra đúng hợp đồng hiển thị hiện hành; không thay đổi logic Comparison hoặc markup production.
+- Data Validation **48101894518**, Auto Update Manifests **48101894460**, Pages deploy **48101894315**, Data post-manifest **48101981017**, Pages deploy post-manifest **48101981134** đều thành công. Browser E2E **48101894529** vẫn chạy ở lần đối chiếu này.

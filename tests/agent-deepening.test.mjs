@@ -590,6 +590,6 @@ test('Comparison common-thread summaries exclude records without verified biblio
         { id: 'comparison-b', title: 'Tác phẩm B', author: 'Nguyễn Du', authorshipStatus: 'verified', verificationStatus: 'verified', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ'] },
         { id: 'comparison-pending', title: 'Tác phẩm thiếu nguồn', author: 'Tác giả không được suy ra', authorshipStatus: 'verified', verificationStatus: 'needs-source', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ'] }
     ]);
-    assert.match(summary, /Tất cả tác phẩm đều của cùng tác giả Nguyễn Du/);
+    assert.match(summary, /Tất cả tác phẩm đều của cùng tác giả <b>Nguyễn Du<\/b>/);
     assert.doesNotMatch(summary, /Tác giả không được suy ra/);
 });
