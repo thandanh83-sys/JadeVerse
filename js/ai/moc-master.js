@@ -1331,6 +1331,7 @@ export const MocAI = {
             layer: record.layer,
             dependencies: [...record.dependencies],
             phases: [...record.phases],
+            methods: [...record.methods],
             status: record.status,
             lastError: record.lastError
         }));
@@ -1784,8 +1785,10 @@ export const MocAI = {
             path: record.path,
             layer: record.layer,
             status: record.status,
-            dependencies: [...record.dependencies]
+            dependencies: [...record.dependencies],
+            methods: [...record.methods]
         }));
+        const systemServices = modules.filter(module => module.methods.length > 0);
         return {
             ok: capabilityValidation.invalid.length === 0,
             orchestrator: 'moc',
@@ -1793,6 +1796,14 @@ export const MocAI = {
             capabilityOwner: 'moc',
             capabilityCount: capabilityValidation.totalCapabilities,
             invalidCapabilities: [...capabilityValidation.invalid],
+            invocationGateway: {
+                name: 'MocAI.invokeCapability',
+                requestScoped: true,
+                sharesInFlightPromises: true,
+                specialistCapabilityCount: capabilityValidation.totalCapabilities,
+                systemServiceCount: systemServices.length,
+                systemMethodCount: systemServices.reduce((total, module) => total + module.methods.length, 0)
+            },
             systemModuleCount: modules.length,
             systemModules: modules
         };

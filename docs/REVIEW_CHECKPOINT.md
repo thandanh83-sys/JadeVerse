@@ -4564,3 +4564,19 @@ Sau khi chuyển toàn bộ lời gọi pipeline qua cổng Mộc, kiểm thử 
 - Đăng ký `get-work-info → getWorkInfo` trong năng lực `literature`.
 - Đăng ký `extract-symbols → extractSymbols` trong năng lực `poetics`.
 - Bổ sung regression tests để xác nhận method được khai báo và registry hợp lệ.
+
+
+## 2026-12-08 — Quan sát và kiểm kê quyền gọi (batch 6)
+
+Mốc bắt đầu: `main` tại `683a1695991158f2edbfd3d461505629d92abf1e`.
+
+### Thay đổi
+- Bổ sung allowlist method vào `getSystemStatus()`.
+- Bổ sung thống kê invocation gateway trong `getArchitectureStatus()`: số năng lực chuyên môn, số dịch vụ hệ thống và tổng method được phép gọi.
+- Bổ sung kiểm thử hợp đồng cho bản đồ kiến trúc.
+- Tài liệu hóa cách kiểm kê quyền gọi; registry vòng đời vẫn không được trao quyền lập kế hoạch.
+
+### Kiểm định các batch trước
+- Batch 5: workflow Validate Văn Hiến native runtime đã thành công.
+- Browser E2E đã thành công trên commit `7ecec36fb423227dbfe9396af26e0b9fcea39330`.
+- Validate Data và triển khai Pages đã thành công trên commit tự động cập nhật bản đồ `683a1695991158f2edbfd3d461505629d92abf1e`.
