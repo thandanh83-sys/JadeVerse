@@ -231,7 +231,7 @@ const GraphEngine = {
 
         if (meta.group === 'tinh-hoa') {
             const authorName = typeof item.author === 'string' ? item.author.trim() : '';
-            if (authorName && !['unverified', 'disputed'].includes(item.authorshipStatus)) {
+            if (authorName && isAuthorLinkEligibleWork(item)) {
                 const authorRecord = authors.find(record => {
                     const title = typeof record.title === 'string' ? record.title : '';
                     const cleanTitle = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
