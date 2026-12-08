@@ -4771,3 +4771,18 @@ Validation pending: the new regression test must pass the runtime workflow befor
 - Corrected the assertion to inspect `main.js` in commit `b0d5e37d6caa335cd65a5ef8b8a579bed254cc38`. A rerun is required before marking the batch validated.
 - Data validation on the initial test commit failed only because the repository file map had not yet been refreshed for the latest tracked-file edits. The data structure, metadata, content, integrity and data-system-map steps passed.
 - The repository map is refreshed after this correction; final CI status remains pending.
+
+
+### Batch 2 final validation
+
+- Runtime workflow on corrected regression commit `b0d5e37d6caa335cd65a5ef8b8a579bed254cc38`: **success** (run 48040250415). The corrected input-context regression and full JavaScript suite passed.
+- GitHub Pages deployment on that commit: **success** (run 48040250413).
+- Strict repository-map/data validation after map refresh commit `096ca137b6966f5fa1efc7d10dab07d558c23e24`: **success** (run 48040362420), including repository-wide map freshness and strict unresolved-reference check.
+
+## Mộc UI service integration — batch 3 (2026-12-08)
+
+- `js/render.js` now calls Mộc for accordion detail loading/cache clearing, metadata and relationship graph reads, encyclopedia search-index readiness/building and search execution.
+- Removed direct DataHub and VDSearchEngine imports from the renderer; existing UI exports and synchronous helper contracts are preserved through Mộc's facade methods.
+- Added a regression contract requiring the renderer to use Mộc service boundaries and forbidding direct DataHub/VDSearchEngine service calls in that file.
+- Commits: `ea369d4fe575560ea0127deea64203adaa24a428` (renderer integration), `53c08a79fbf3b724b4e8998ea20bada4bef1f733` (regression test).
+- Batch 3 runtime, map and deployment validation are pending; do not mark it complete until those checks pass.
