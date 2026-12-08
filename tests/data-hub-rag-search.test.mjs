@@ -200,11 +200,16 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
         authorshipStatus: 'disputed',
         traditionalAttribution: 'Tác giả truyền thống'
     });
+    const anonymous = makeWork('work-policy-anonymous', { authorshipStatus: 'anonymous' });
+    const coAuthored = makeWork('work-policy-co-authored', {
+        authorshipStatus: 'co-authored',
+        authors: ['Tác giả kiểm thử', 'Đồng tác giả B']
+    });
     const pendingSource = makeWork('work-policy-needs-source', { verificationStatus: 'needs-source' });
     const unreviewedSource = makeWork('work-policy-source-unreviewed', { verificationStatus: 'source-listed-unreviewed' });
     const legacy = makeWork('work-policy-legacy', { verificationStatus: undefined });
     delete legacy.data.verificationStatus;
-    const records = [author, verified, disputed, pendingSource, unreviewedSource, legacy];
+    const records = [author, verified, disputed, anonymous, coAuthored, pendingSource, unreviewedSource, legacy];
 
     try {
         STATE.GLOBAL_RECORDS = records;
@@ -237,6 +242,10 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
             DataHub.getGraph(author.id).works.map(work => work.id),
             [verified.id, legacy.id]
         );
+        // Anonymous and co-authored works remain discoverable, but neither is
+        // represented as a verified single-author relationship.
+        assert.equal(DataHub.getGraph(anonymous.id).author, null);
+        assert.equal(DataHub.getGraph(coAuthored.id).author, null);
 
         // Related works keep disputed records discoverable, but do not present
         // explicitly unverified bibliographic records as established works.
