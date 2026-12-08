@@ -40,6 +40,8 @@ test('a stale accordion request cannot clear or overwrite a newer request', asyn
 
     try {
         const staleRequest = ensureAccordionContent(details);
+        // Mộc's async invocation gateway schedules service execution in a microtask.
+        await new Promise(resolve => setImmediate(resolve));
         assert.equal(requests.length, 1);
         assert.equal(content.dataset.loading, 'true');
 
@@ -48,6 +50,7 @@ test('a stale accordion request cannot clear or overwrite a newer request', asyn
         assert.equal(content.dataset.loading, undefined);
 
         const currentRequest = ensureAccordionContent(details);
+        await new Promise(resolve => setImmediate(resolve));
         assert.equal(requests.length, 2);
         assert.equal(content.dataset.loading, 'true');
 
