@@ -5132,3 +5132,31 @@ Scope qualification:
 - Chưa đánh giá precision/recall, ranking quality hoặc chất lượng câu trả lời Hỏi Đạo.
 - Batch này không chứng minh toàn bộ 371 tệp đã được đọc và kiểm toán ngữ nghĩa.
 - Đợt 1 vẫn đang tiếp tục; chưa đánh dấu hoàn thành hoặc nghiệm thu.
+
+
+## 2026-12-08 — Đợt 1 / Batch 1C: kiểm kê nguồn tham khảo OpenMind và HybirdMoE
+
+### Trạng thái repository nguồn
+- `thandanh83-sys/OpenMind` truy cập được; nhánh `main`, HEAD `35c85d2f2cdd1280a471e1e8b97f92568ee66521`; cây recursive không bị truncate, có 10.817 file blobs.
+- `thandanh83-sys/thunghiem`: GitHub API trả 404; chưa thể kiểm kê hoặc đối chiếu nội dung.
+- `thandanh83-sys/HybirdMoE`: GitHub API trả 404. Tuy nhiên OpenMind có bản lưu trữ tại `integrations/HybirdMoE/` gồm 9.671 file blobs; không được đồng nhất bản lưu trữ này với repository nguồn đang truy cập trực tiếp.
+
+### Phân loại OpenMind
+- Tài liệu Single Intelligence Architecture xác định một lõi Mộc, capability là công cụ xác định, không phải AI/Agent độc lập. Đây là nguyên tắc kiến trúc tham khảo phù hợp với đích Văn Hiến.
+- OpenMind canonical runtime yêu cầu Node/Python và checkpoint OM-0 cục bộ; README và tài liệu kiến trúc xác nhận checkpoint hiện chưa được huấn luyện/đánh giá đầy đủ. Không tích hợp runtime hoặc trọng số này vào website GitHub Pages.
+- `library/agent_systems/local_assistant_loop/` là vòng hội thoại phụ thuộc model runtime và host adapters; component manifest ghi `enabled: false`, yêu cầu host wiring. Không nhập nó thành bộ điều phối thứ hai.
+- `library/memory_systems/unified_memory/` là fact ledger thử nghiệm, append-only, có scope/provenance và retract/supersede; dùng Node crypto, VersionedStateStore và KnowledgeGraph. Không thêm thành Memory thứ hai. Chỉ xem xét các nguyên tắc provenance và cập nhật không phá hủy khi cải tiến Memory hiện hữu.
+- `library/agent_systems/local_knowledge_agent/component.json` khai báo nguồn `thandanh83-sys/van_hien`, commit `20773fd140206d99466d43082165cb46a99cd0f6`, cùng các đường dẫn nguồn trong Văn Hiến. Vì vậy không sao chép module này như một năng lực độc lập. Các ý tưởng kiểm tra hash nguồn và căn chỉnh trích đoạn chính xác được giữ ở danh sách cần đối chiếu với Verification hiện hữu; chưa tích hợp.
+- `ScopeRouter` và `SafetyInvariantChecker` là policy code tại host boundary. Chúng không tự cấp quyền danh tính hay thay thế allowlist production của Mộc; chưa có lý do để nhập nguyên module vào website tĩnh.
+
+### Phân loại HybirdMoE được lưu trong OpenMind
+- `integrations/HybirdMoE/OPENMIND_IMPORT_RECEIPT.md` ghi nguồn là `thandanh83-sys/HybirdMoE`, branch `main`, source commit `7c91fee030046775777c2fee35921b37e3aa68ef`; có 9.656 tracked source paths, 5 Git LFS objects và một submodule upstream được materialize.
+- `SOURCE_README.md` mô tả hai checkpoint bên thứ ba (Qwen và DeepSeek), runtime GGUF/Python và SearXNG. Những thành phần này không phù hợp với quyết định production hiện tại: Native JavaScript Core, GitHub Pages, không bắt buộc GGUF/Wllama/Hugging Face hoặc model API.
+- `OPENMIND_RESOURCE_DISPOSITION.md` yêu cầu giữ provenance/license, xem archive là research/reference, không tự động đưa vào runtime. Một số thư mục vendored có provenance riêng; ví dụ LangGraph được ghi là third-party source với license upstream.
+- Quyết định batch: không chép nguyên archive, không nhập checkpoint, không kích hoạt framework/agent bên thứ ba. Chỉ xem xét ý tưởng có nguồn gốc rõ ràng, tương thích và có kiểm thử.
+
+### Kết luận nguồn
+- Chưa có bằng chứng để tuyên bố đã hợp nhất OpenMind hoặc HybirdMoE.
+- Chưa thể đối chiếu thunghiem do 404.
+- Không có module hoặc trọng số nào được tích hợp trong batch này; đây là kiểm kê và quyết định disposition để tránh trùng lặp, vi phạm provenance hoặc sai kiến trúc.
+- Đợt 1 tiếp tục; chưa đánh dấu hoàn thành.
