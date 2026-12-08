@@ -4786,3 +4786,12 @@ Validation pending: the new regression test must pass the runtime workflow befor
 - Added a regression contract requiring the renderer to use Mộc service boundaries and forbidding direct DataHub/VDSearchEngine service calls in that file.
 - Commits: `ea369d4fe575560ea0127deea64203adaa24a428` (renderer integration), `53c08a79fbf3b724b4e8998ea20bada4bef1f733` (regression test).
 - Batch 3 runtime, map and deployment validation are pending; do not mark it complete until those checks pass.
+
+
+### Batch 3 CI follow-up
+
+- Initial runtime workflow on renderer/test commit `53c08a79fbf3b724b4e8998ea20bada4bef1f733`: **failure in the pre-existing accordion request-race test** because it asserted that a service call happened synchronously in the same stack. Mộc's unified async gateway intentionally schedules the service call in a microtask.
+- Updated `tests/accordion-request-race.test.mjs` to await the gateway microtask before asserting request creation. The fix is commit `9c6467bc237d7d00215229986c97272d52719e84`.
+- Runtime workflow on the fix commit: **all steps succeeded**, including all JavaScript regression tests, native source compilation, model path-safety tests, CLI checks and capability-catalog validation (run 48040997934; final job completion was still being reported at the time of this note).
+- Strict repository-wide map/data validation on map-refresh commit `2710935d914bdf00caea1fba85eddafb7611a82d`: **success** (run 48040852549).
+- The map commit's Pages deployment was cancelled by a subsequent push; deployment status for the latest code commit is pending.
