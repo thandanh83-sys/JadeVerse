@@ -624,6 +624,6 @@ test('Mộc truyền Request Context và service adapters vào toàn bộ bướ
     assert.equal(inputContexts.length, 2, 'dispatch and UI entry must share Mộc service adapters');
     assert.match(input, /options\?\.mocServices\?\.memory \|\| MemoryEngine/);
     assert.match(entities, /context\?\.mocServices\?\.dataHub \|\| DataHub/);
-    assert.match(master, /getSystemCapabilityMethods\('moc-input'\)/);
+    assert.match(main, /getSystemCapabilityMethods\('moc-input'\)/);
     assert.match(main, /registerSystemModule\('moc-input',[\s\S]*?methods: MocAI\.getSystemCapabilityMethods\('moc-input'\)/);
 });
