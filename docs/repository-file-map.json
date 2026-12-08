@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 387667,
-      "sha256": "50cf0ee9420f5e630a6a34b2ebc3e70f98e9028cdd4c9b5dce7334211e8a8caf"
+      "bytes": 388838,
+      "sha256": "cf6e510d984ada2899edc746909927046fe529c80932b9fcd965adda749762b5"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -3840,8 +3840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11659,
-      "sha256": "33f8dc32e8b5850cfd28e3cc1f87e9237fd04cc8ff142fe55a65e6e5f29843bb"
+      "bytes": 12058,
+      "sha256": "04eb43bc09e8e3da740c694a6c47597f0d702f0c3f83729d058f229e1cd98283"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
@@ -4373,8 +4373,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 62540,
-      "sha256": "0aa620c27cab660a85b68d408f99cb67b7bb3cb41af6e154394ba16c82cdc11e"
+      "bytes": 62805,
+      "sha256": "97c329367cc775cccbf822401fc4634089cf314379be1e2f51b69c62cdac09f0"
     },
     {
       "id": "file:./js/ai/language-adaptation.js",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 101761,
-      "sha256": "ff81cf8f2d59914aa450ab563db7b0c35d9bb1d8f7089895c89e44cec79d7bd1"
+      "bytes": 102957,
+      "sha256": "10514ed5c62461f4815c97080acd06efe7d0b41a77d2a85b54c4b554b9c22445"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4499,8 +4499,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3363,
-      "sha256": "b8f973286bbcab2437168f7d7503ca6ac1b0e2b976849716241f3008adad5eb1"
+      "bytes": 3525,
+      "sha256": "533bcb85780a12cb9681f6652d459a3b4003cbf46f665d1b7a49c3e3747d5a94"
     },
     {
       "id": "file:./js/ai/nlp/intent-definitions.js",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 63505,
-      "sha256": "d9d585530909eb174cf2214749d969bdb0b02e66fa71f3a50d45941d88102781"
+      "bytes": 63510,
+      "sha256": "3f0b3bf17ae47770e5a1196bbbe42d16e724c9a3dae12ae681e053af3d54c619"
     },
     {
       "id": "file:./js/network/README.md",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 25296,
-      "sha256": "fe7647943de209f942c3e4415d78910a6cd74189a52efbd0996b1abc8265e451"
+      "bytes": 26668,
+      "sha256": "df0b26450752872617426f4e75e416f2113b7ccb973012cfef0ce846fd826604"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
