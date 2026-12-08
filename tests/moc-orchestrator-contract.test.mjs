@@ -78,6 +78,43 @@ test('Mộc analyzePoem preserves the production string-input result contract', 
     assert.ok(Array.isArray(result.contemplativeQuestions));
 });
 
+test('Mộc kiểm chứng hợp đồng đầu ra và không tự nhận đã xác minh sự thật khi thiếu bằng chứng', () => {
+    const grounded = MocAI.verifyResult({
+        answer: 'Kết quả có bản ghi đối chiếu.',
+        source: 'moc-rag',
+        meta: [{ id: 'fixture-work', title: 'Tác phẩm kiểm thử' }]
+    });
+    assert.equal(grounded.ok, true);
+    assert.equal(grounded.status, 'evidence-linked');
+    assert.deepEqual(grounded.evidenceIds, ['fixture-work']);
+
+    const nonEvidentiary = MocAI.verifyResult({
+        answer: 'Chưa đủ dữ liệu để xác minh.',
+        source: 'moc-rag-empty',
+        meta: []
+    });
+    assert.equal(nonEvidentiary.ok, true);
+    assert.equal(nonEvidentiary.status, 'no-evidence-required-or-available');
+
+    const malformed = MocAI.verifyResult({
+        answer: '',
+        source: 'moc-rag',
+        meta: 'not-an-array'
+    });
+    assert.equal(malformed.ok, false);
+    assert.ok(malformed.issues.includes('answer-missing-or-empty'));
+    assert.ok(malformed.issues.includes('metadata-not-array'));
+});
+
+test('Mộc công bố một chủ thể điều phối và một chủ sở hữu năng lực', () => {
+    const status = MocAI.getArchitectureStatus();
+    assert.equal(status.orchestrator, 'moc');
+    assert.equal(status.orchestratorCount, 1);
+    assert.equal(status.capabilityOwner, 'moc');
+    assert.equal(status.capabilityCount, 11);
+    assert.deepEqual(status.invalidCapabilities, []);
+});
+
 test('Mộc điều phối qua capability registry và xác thực đủ 11 năng lực', () => {
     const validation = MocAI.validate();
     assert.equal(validation.ok, true, JSON.stringify(validation.errors));
