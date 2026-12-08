@@ -138,7 +138,6 @@ test('Native Mộc does not infer same-author relation from bibliographically un
             authorshipStatus: 'verified',
             authorshipStatusPresent: true,
             verificationStatus: 'needs-source',
-            verificationStatusPresent: true,
             era: 'Thế kỷ XIX',
             genres: []
         },
@@ -148,7 +147,6 @@ test('Native Mộc does not infer same-author relation from bibliographically un
             authorshipStatus: 'verified',
             authorshipStatusPresent: true,
             verificationStatus: 'source-listed-unreviewed',
-            verificationStatusPresent: true,
             era: 'Thế kỷ XIX',
             genres: []
         }
@@ -159,8 +157,7 @@ test('Native Mộc does not infer same-author relation from bibliographically un
             author: 'Tác giả hồ sơ cũ',
             authorshipStatus: 'verified',
             authorshipStatusPresent: true,
-            verificationStatus: '',
-            verificationStatusPresent: false,
+
             era: 'Thế kỷ XIX',
             genres: []
         },
@@ -169,8 +166,7 @@ test('Native Mộc does not infer same-author relation from bibliographically un
             author: 'Tác giả hồ sơ cũ',
             authorshipStatus: 'verified',
             authorshipStatusPresent: true,
-            verificationStatus: '',
-            verificationStatusPresent: false,
+
             era: 'Thế kỷ XIX',
             genres: []
         }
