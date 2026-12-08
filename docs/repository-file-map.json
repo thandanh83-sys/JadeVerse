@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 468948,
-      "sha256": "7d727e558e7900aa3df1698a7dd4902952c2fcad8a791b7b544c2ebe6adc7853"
+      "bytes": 469446,
+      "sha256": "1e816043f32f78f94c7283b7bbf1a2a2b77aa697beccb56fffef361823d128e1"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -5465,8 +5465,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6403,
-      "sha256": "a1ce5e0e3a871593192d46d3abda83835127a63fdbc7c31faa931ac796a2faaa"
+      "bytes": 6427,
+      "sha256": "6ab46fbd3e5a3ee03bf5b15f3be55452ac524f7e69bdc4af73016cca82052521"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
