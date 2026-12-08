@@ -322,6 +322,7 @@ LiteratureCapability.capabilityInfo = {
         'summarize-work': 'summarize',
         'find-author-of': 'findAuthor',
         'recommend': 'recommend',
+        'get-work-info': 'getWorkInfo',
         'define-genre': 'defineGenre',
         'search': 'search'
     },

@@ -4551,3 +4551,16 @@ Mốc bắt đầu: `main` tại `2ea102179d80b1d5c34a05fd95770501b2c2eb75`.
 
 ### Phạm vi
 Các phương thức tiện ích đồng bộ thuần túy không tham gia luồng yêu cầu chính vẫn có thể được giữ làm helper nội bộ; không tạo một bộ điều phối mới.
+
+
+## 2026-12-08 — Hoàn thiện allowlist method của các năng lực (batch 5)
+
+Mốc bắt đầu: `main` tại `2703b97a486aa6f75b334e3374f5322e957dde21`.
+
+### Phát hiện từ kiểm thử
+Sau khi chuyển toàn bộ lời gọi pipeline qua cổng Mộc, kiểm thử phát hiện hai method đã được pipeline sử dụng nhưng chưa được khai báo trong metadata registry: `literature.getWorkInfo` và `poetics.extractSymbols`. Cổng mới đã chặn đúng các method chưa đăng ký, khiến tuyến phân tích chuyển sang fallback tìm kiếm.
+
+### Sửa chữa
+- Đăng ký `get-work-info → getWorkInfo` trong năng lực `literature`.
+- Đăng ký `extract-symbols → extractSymbols` trong năng lực `poetics`.
+- Bổ sung regression tests để xác nhận method được khai báo và registry hợp lệ.

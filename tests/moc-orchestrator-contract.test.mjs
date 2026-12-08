@@ -118,6 +118,12 @@ test('Cổng gọi capability từ chối method không được registry công 
     );
 });
 
+test('Registry công bố đủ method phục vụ pipeline phân tích và truy xuất tác phẩm', () => {
+    assert.equal(MocCapabilityRegistry.getMethodName('literature', 'get-work-info'), 'getWorkInfo');
+    assert.equal(MocCapabilityRegistry.getMethodName('poetics', 'extract-symbols'), 'extractSymbols');
+    assert.deepEqual(MocCapabilityRegistry.validate().invalid, []);
+});
+
 test('Các helper chuyên môn được công bố trong registry trước khi Mộc gọi', () => {
     assert.equal(MocCapabilityRegistry.getMethodName('khuc-tan-thuong', 'quick-praise'), 'getQuickComment');
     assert.equal(MocCapabilityRegistry.getMethodName('comparison', 'find-common-thread'), 'findCommonThread');
