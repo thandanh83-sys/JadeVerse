@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 375,
     "directoryCount": 27,
-    "referenceEdgeCount": 769,
+    "referenceEdgeCount": 771,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 470668,
-      "sha256": "b05cd430a091f6db897731287c0ed4a96a4acb1622093672e516ee6537fabdb6"
+      "bytes": 473161,
+      "sha256": "ff78b5e9823c4efe5a924abbf1111194476a0113119545689f51cdac2f0c5399"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4107,8 +4107,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14715,
-      "sha256": "a1c3f1bb027d41997ad47fbbd9d833f11da7873cf25880bd63a4886e9affd668"
+      "bytes": 14884,
+      "sha256": "d0b528b313aa117c312d190e853b5dd5b24bf7201747c606077e852407d711ce"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4401,8 +4401,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 32807,
-      "sha256": "307fd0bf6bc584d75099ff2ab70f26728b61a240c337ca4a0c22ea29165dae36"
+      "bytes": 36312,
+      "sha256": "faebc72f339ac258589d653aedd5a59b3fdf085997640741eb443f1311d329d5"
     },
     {
       "id": "file:./js/ai/math-utils.js",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 109627,
-      "sha256": "f2a91a0b1a047952517536397565c94f0819f5beee24598b6747d52fbfdc0931"
+      "bytes": 110892,
+      "sha256": "60b88ef606cbd840ca99669afe7c21f9aa87a7a607b0de9260872b606abda231"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 66105,
-      "sha256": "1340ad7d939db47531ae7cc216cd6add77ff99cdf1e00f5fbbf7ae959c264ded"
+      "bytes": 61547,
+      "sha256": "5b61549bac62d7f009e421739909292f717bda5ee57e61a0837b5515523ac476"
     },
     {
       "id": "file:./js/network/README.md",
@@ -5073,8 +5073,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4700,
-      "sha256": "c6eb696a70e6f33f32facc35f48e6c62b3cdfc7c2e130d967f7717bd048f3190"
+      "bytes": 5436,
+      "sha256": "110b19b222c48a1554c34e21e4b84533053b46dbab9b9706d3142cb095f8a6d8"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
@@ -5185,8 +5185,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 37229,
-      "sha256": "38b9eb8bbd5c43ec4d19d88f8ae09d5538476c6991d26bfccf79e50d19777ecb"
+      "bytes": 40245,
+      "sha256": "b3d36a5636e8c06442717828d96c909865ff3088ef5a1561ee92b5f31d7bd921"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -9843,6 +9843,18 @@
       "to": "file:./js/ai/capabilities/khuc-tan-thuong.js",
       "relation": "module-import",
       "specifier": "../js/ai/capabilities/khuc-tan-thuong.js"
+    },
+    {
+      "from": "file:./tests/moc-orchestrator-contract.test.mjs",
+      "to": "file:./js/ai/capabilities/poetics.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/capabilities/poetics.js"
+    },
+    {
+      "from": "file:./tests/moc-orchestrator-contract.test.mjs",
+      "to": "file:./js/ai/contemplative-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/contemplative-engine.js"
     },
     {
       "from": "file:./tests/moc-orchestrator-contract.test.mjs",
