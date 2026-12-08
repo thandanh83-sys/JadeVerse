@@ -118,6 +118,15 @@ test('Cổng gọi capability từ chối method không được registry công 
     );
 });
 
+test('Mọi lời gọi năng lực bất đồng bộ trong Master đều đi qua cổng Mộc', () => {
+    const source = read('../js/ai/moc-master.js');
+    assert.match(source, /async invokeCapability\(/);
+    assert.match(source, /executeMocTaskOnce\(/);
+    assert.doesNotMatch(source, /runMocTaskOnce\(/);
+    assert.match(source, /MocAI\.invokeCapability\('analysis', 'analyze'/);
+    assert.match(source, /MocAI\.invokeCapability\('system:data-hub', 'getMetadata'/);
+});
+
 test('Mộc dùng cùng cổng và cùng Request Context để gọi dịch vụ hệ thống', async () => {
     const service = {
         calls: 0,
