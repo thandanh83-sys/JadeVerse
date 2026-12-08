@@ -466,8 +466,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 1415,
-      "sha256": "a3474ad6257612176dbcca1f81c4bca2131e02df33651746c2762e737095604a"
+      "bytes": 1745,
+      "sha256": "dd0a1309b82c16b28b3c3b41c568c961f391e28b66a269c1aa5107056f706ce3"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 440158,
-      "sha256": "433835f063ad90a5314f88e7f8f8d87c5edaef6fe274271378fc844c6493817e"
+      "bytes": 441748,
+      "sha256": "a0a21ce0869a210b5f65cdb88f2ac63b1990a50a81762b33d9c2a69c5c914494"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -5255,8 +5255,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11316,
-      "sha256": "db9b2c57f4ba5ea5ec28cce4ab1071e8eba765eb615c2e44e29e9825664b0b7f"
+      "bytes": 12594,
+      "sha256": "e56f4836cf931d7f9f700337e63483d87b2c664d12696e0e4b07a5b1a3913d8d"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
