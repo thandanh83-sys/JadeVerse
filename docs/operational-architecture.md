@@ -93,7 +93,7 @@ Files: `js/ai/moc-master.js` (single production orchestrator)
 5. Handles factoid and multi-perspective literary paths.
 6. Invokes Native RAG inside the same Mộc dispatch path when the request requires evidence retrieval.
 7. Uses the catalogue-search fallback when the preceding paths do not return a result.
-8. Provides UI-facing `MocAI.analyzePoem()`, `analyzeWork()`, `calculateFortune()` and `synthesizeFortune()` entry points so the main page does not call specialist Agents directly.
+8. Provides UI-facing `MocAI.analyzePoem()`, `analyzeWork()`, `calculateFortune()` and `synthesizeFortune()` entry points so the main page does not call specialist capabilities directly.
 
 The clarification and out-of-domain guards are enforced before capability/RAG handling. Other classifications still pass through the existing parser and Mộc handling; this document does not claim that every route label in `RouteSelector` has a separate production handler.
 
@@ -164,3 +164,8 @@ The historical experiment added higher-level tests covering natural Vietnamese c
 Mộc invokes both specialist capabilities and system services through `MocAI.invokeCapability()`. Specialist methods are allowlisted by `MocCapabilityRegistry`; system-service methods are allowlisted by each system-module descriptor. Both paths share the same per-request ledger and in-flight Promise deduplication. The lifecycle registry remains responsible only for initialization, dependencies and health checks; it is not a second planner or dispatcher.
 
 The production request path now routes DataHub, Search, Memory, RAG and Output service calls through this gateway. Existing public methods and compatibility aliases remain available.
+
+
+## Terminology and compatibility
+
+Input understanding now publishes `capabilityTarget` as the canonical route target. The older `agentTarget` field and `selectAgentTarget()` method remain compatibility aliases for existing callers; they do not represent autonomous Agents.
