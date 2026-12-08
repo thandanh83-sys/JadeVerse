@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 375,
     "directoryCount": 27,
-    "referenceEdgeCount": 759,
+    "referenceEdgeCount": 765,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 450403,
-      "sha256": "211dd90e5c7db7fcf3f3417e5ae9e451449b2d4fb0e4388039e5d9e110d083de"
+      "bytes": 452586,
+      "sha256": "75631c8a8ae3f8ec39b25d42cdfa4390e85e88c721f2da227a0f3d4bbfca10e8"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4121,8 +4121,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13258,
-      "sha256": "2084e4138b3c7292d650b250c18821e32f31f0275d3f7c1109c3d9437662d1d8"
+      "bytes": 13262,
+      "sha256": "21fe92b473d984fb816a9bc5b8e0968795595f8e81d70020eecc09b7e02e1703"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -4135,8 +4135,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 20247,
-      "sha256": "bc1976821443cbcae8598faf8cb66c8d4c21a9914ae8428694a98d4fea6b6061"
+      "bytes": 20261,
+      "sha256": "f1b8f85cd2554918dfb5b8cb51c96d4d8f91115a1c19bdea9abcf5b840af6ecd"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4177,8 +4177,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14667,
-      "sha256": "e6f21a0cbf445fd698b135cc0e2dc50d14ab531c7d6380de8aa86d894e40c1c9"
+      "bytes": 16295,
+      "sha256": "a3f81df01b05e1f114d59c87516d6c914c7aa93b182ee33f2ebaa974dc0570cc"
     },
     {
       "id": "file:./js/ai/capabilities/index.js",
@@ -4219,8 +4219,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 23454,
-      "sha256": "0312a7862f935d42526a2b502ec5518c8ddcc8467b8e15096e49cc02bffa2b78"
+      "bytes": 24076,
+      "sha256": "b57ccd81ac7ce2128aff5e82ce9777e239247481e18f0c1e2c067d850839b591"
     },
     {
       "id": "file:./js/ai/capabilities/literature.js",
@@ -4233,8 +4233,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16376,
-      "sha256": "0e11ecf3f08fa039081eed924f71905228ae81600eb0f2363d5d92ada036e5fb"
+      "bytes": 16372,
+      "sha256": "aacdb9ee493bdd7b2889300470aa631938631bd48c82c6c83855f6a6640458cc"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4751,8 +4751,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 54435,
-      "sha256": "1ad6b89cadf816441ae9f582d5c6c4779ed96d1887b68b3f800f9144f6913ca9"
+      "bytes": 56105,
+      "sha256": "053bdf3eb76accbe6950d0d5b3f6f983c3e80f0a8bc8ee33ff99a6fb7463284f"
     },
     {
       "id": "file:./js/router.js",
@@ -4905,8 +4905,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 23675,
-      "sha256": "eec3aa39617fdd75084fe9f26962cd68300b7e35c132a5a63f35d121aefc87a3"
+      "bytes": 31137,
+      "sha256": "259dba0c81193165054c6350f6453c0b3a97cc68f6500011591553942c689d7e"
     },
     {
       "id": "file:./tests/audit-diagnostics.test.mjs",
@@ -4989,8 +4989,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 2088,
-      "sha256": "5d542fed241dc00c32bd643b686e0995334f0c5898c7d98d47386818ea860625"
+      "bytes": 4660,
+      "sha256": "dcc77993d4a9c30565626bc0cd159095d14d988e61ec1c219ede65894a40a5e2"
     },
     {
       "id": "file:./tests/html-sanitizer.test.mjs",
@@ -5367,8 +5367,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4511,
-      "sha256": "f96a19103bfc3207324948108ec93ecdee4efeaeb673ecf7402a2f074de6d71e"
+      "bytes": 4745,
+      "sha256": "3316ae5aa039b4991fd92cdebde8b34c82fa2cdeadd3fb8dc0dd4a782bd0b00e"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
@@ -8352,6 +8352,12 @@
     },
     {
       "from": "file:./js/ai/capabilities/character.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../work-policy.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/character.js",
       "to": "file:./js/config.js",
       "relation": "module-import",
       "specifier": "../../config.js"
@@ -8379,6 +8385,12 @@
       "to": "file:./js/ai/core.js",
       "relation": "module-import",
       "specifier": "../core.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/comparison.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../work-policy.js"
     },
     {
       "from": "file:./js/ai/capabilities/comparison.js",
@@ -8445,6 +8457,12 @@
       "to": "file:./js/ai/core.js",
       "relation": "module-import",
       "specifier": "../core.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/history.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../work-policy.js"
     },
     {
       "from": "file:./js/ai/capabilities/history.js",
@@ -8550,6 +8568,12 @@
     },
     {
       "from": "file:./js/ai/capabilities/knowledge.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../work-policy.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/knowledge.js",
       "to": "file:./js/config.js",
       "relation": "module-import",
       "specifier": "../../config.js"
@@ -8577,6 +8601,12 @@
       "to": "file:./js/ai/core.js",
       "relation": "module-import",
       "specifier": "../core.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/literature.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../work-policy.js"
     },
     {
       "from": "file:./js/ai/capabilities/literature.js",
@@ -9207,6 +9237,12 @@
       "to": "file:./js/ai/html-sanitizer.js",
       "relation": "module-import",
       "specifier": "./ai/html-sanitizer.js"
+    },
+    {
+      "from": "file:./js/render.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "./ai/work-policy.js"
     },
     {
       "from": "file:./js/render.js",
