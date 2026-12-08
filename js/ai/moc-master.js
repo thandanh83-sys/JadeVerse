@@ -1147,6 +1147,56 @@ function attachMocServiceContext(args, requestContext) {
     return nextArgs;
 }
 
+/**
+ * Chuẩn hóa việc phân giải capability cho cả cổng async và sync.
+ * Chỉ khác nhau ở executor; allowlist, context, target và adapters luôn giống nhau.
+ */
+function prepareMocCapabilityInvocation(capabilityId, methodName, args = [], options = {}) {
+    const domainInfo = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
+    let implementation = domainInfo ? MocCapabilityMap[capabilityId] : null;
+    let registeredMethods = domainInfo ? Object.values(domainInfo.methods || {}) : [];
+
+    if (!domainInfo && typeof capabilityId === 'string' && capabilityId.startsWith('system:')) {
+        const moduleId = capabilityId.slice('system:'.length);
+        const moduleRecord = systemModules.get(moduleId);
+        const builtin = resolveBuiltinSystemCapability(moduleId);
+        // Registered modules own their exact allowlist, including an empty one.
+        if (moduleRecord) {
+            implementation = moduleRecord.instance;
+            registeredMethods = moduleRecord.methods;
+        } else {
+            implementation = builtin?.instance || null;
+            registeredMethods = builtin?.methods || [];
+        }
+    }
+
+    if (!implementation || !registeredMethods.includes(methodName)
+        || typeof implementation[methodName] !== 'function') {
+        throw new TypeError('Năng lực hoặc method chưa được Mộc đăng ký: '
+            + String(capabilityId) + '.' + String(methodName));
+    }
+
+    const initialArgs = Array.isArray(args) ? args : [args];
+    const requestContext = options.requestContext
+        || createMocRequestContext(options.input || '');
+    const safeArgs = attachMocServiceContext(initialArgs, requestContext);
+    const dispatchContext = {
+        ...(options.context && typeof options.context === 'object' ? options.context : {}),
+        requestContext
+    };
+    const firstArg = safeArgs[0];
+    const inferredTarget = typeof firstArg === 'string'
+        ? firstArg
+        : (firstArg?.id || firstArg?.title || firstArg?.name || 'global');
+
+    return {
+        implementation,
+        safeArgs,
+        dispatchContext,
+        target: options.target ?? inferredTarget
+    };
+}
+
 const workspaceAdapters = {
     switchView: null,
     navigateToRecord: null,
@@ -1193,54 +1243,16 @@ export const MocAI = {
      * công bố; không cho phép module bên ngoài tự gọi implementation tùy ý.
      */
     async invokeCapability(capabilityId, methodName, args = [], options = {}) {
-        const domainInfo = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
-        let implementation = domainInfo ? MocCapabilityMap[capabilityId] : null;
-        let registeredMethods = domainInfo ? Object.values(domainInfo.methods || {}) : [];
-
-        // The same invocation gateway governs both specialist capabilities and
-        // Mộc-owned system services. The system registry remains lifecycle-only;
-        // it cannot make routing decisions or invoke another coordinator.
-        if (!domainInfo && typeof capabilityId === 'string' && capabilityId.startsWith('system:')) {
-            const moduleId = capabilityId.slice('system:'.length);
-            const moduleRecord = systemModules.get(moduleId);
-            const builtin = resolveBuiltinSystemCapability(moduleId);
-            // A registered module is authoritative, including an explicit empty
-            // allowlist. Built-ins are fallback adapters only before registration.
-            if (moduleRecord) {
-                implementation = moduleRecord.instance;
-                registeredMethods = moduleRecord.methods;
-            } else {
-                implementation = builtin?.instance || null;
-                registeredMethods = builtin?.methods || [];
-            }
-        }
-
-        if (!implementation || !registeredMethods.includes(methodName)
-            || typeof implementation[methodName] !== 'function') {
-            throw new TypeError('Năng lực hoặc method chưa được Mộc đăng ký: '
-                + String(capabilityId) + '.' + String(methodName));
-        }
-
-        const initialArgs = Array.isArray(args) ? args : [args];
-        const requestContext = options.requestContext
-            || createMocRequestContext(options.input || '');
-        const safeArgs = attachMocServiceContext(initialArgs, requestContext);
-        const dispatchContext = {
-            ...(options.context && typeof options.context === 'object' ? options.context : {}),
-            requestContext
-        };
-        const firstArg = safeArgs[0];
-        const inferredTarget = typeof firstArg === 'string'
-            ? firstArg
-            : (firstArg?.id || firstArg?.title || firstArg?.name || 'global');
-        const target = options.target ?? inferredTarget;
-
+        const invocation = prepareMocCapabilityInvocation(capabilityId, methodName, args, options);
         return executeMocTaskOnce(
-            dispatchContext,
+            invocation.dispatchContext,
             capabilityId,
             methodName,
-            target,
-            () => implementation[methodName].apply(implementation, safeArgs)
+            invocation.target,
+            () => invocation.implementation[methodName].apply(
+                invocation.implementation,
+                invocation.safeArgs
+            )
         );
     },
     /**
@@ -1248,52 +1260,23 @@ export const MocAI = {
      * Dùng cùng allowlist và Request Context với invokeCapability().
      */
     invokeCapabilitySync(capabilityId, methodName, args = [], options = {}) {
-        const domainInfo = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
-        let implementation = domainInfo ? MocCapabilityMap[capabilityId] : null;
-        let registeredMethods = domainInfo ? Object.values(domainInfo.methods || {}) : [];
-
-        if (!domainInfo && typeof capabilityId === 'string' && capabilityId.startsWith('system:')) {
-            const moduleId = capabilityId.slice('system:'.length);
-            const moduleRecord = systemModules.get(moduleId);
-            const builtin = resolveBuiltinSystemCapability(moduleId);
-            // A registered module is authoritative, including an explicit empty
-            // allowlist. Built-ins are fallback adapters only before registration.
-            if (moduleRecord) {
-                implementation = moduleRecord.instance;
-                registeredMethods = moduleRecord.methods;
-            } else {
-                implementation = builtin?.instance || null;
-                registeredMethods = builtin?.methods || [];
+        const invocation = prepareMocCapabilityInvocation(capabilityId, methodName, args, options);
+        return runMocSyncTaskOnce(
+            invocation.dispatchContext,
+            capabilityId,
+            methodName,
+            invocation.target,
+            () => {
+                const result = invocation.implementation[methodName].apply(
+                    invocation.implementation,
+                    invocation.safeArgs
+                );
+                if (result && typeof result.then === 'function') {
+                    throw new TypeError('invokeCapabilitySync chỉ nhận method đồng bộ.');
+                }
+                return result;
             }
-        }
-
-        if (!implementation || !registeredMethods.includes(methodName)
-            || typeof implementation[methodName] !== 'function') {
-            throw new TypeError('Năng lực hoặc method chưa được Mộc đăng ký: '
-                + String(capabilityId) + '.' + String(methodName));
-        }
-
-        const initialArgs = Array.isArray(args) ? args : [args];
-        const requestContext = options.requestContext
-            || createMocRequestContext(options.input || '');
-        const safeArgs = attachMocServiceContext(initialArgs, requestContext);
-        const dispatchContext = {
-            ...(options.context && typeof options.context === 'object' ? options.context : {}),
-            requestContext
-        };
-        const firstArg = safeArgs[0];
-        const inferredTarget = typeof firstArg === 'string'
-            ? firstArg
-            : (firstArg?.id || firstArg?.title || firstArg?.name || 'global');
-        const target = options.target ?? inferredTarget;
-
-        return runMocSyncTaskOnce(dispatchContext, capabilityId, methodName, target, () => {
-            const result = implementation[methodName].apply(implementation, safeArgs);
-            if (result && typeof result.then === 'function') {
-                throw new TypeError('invokeCapabilitySync chỉ nhận method đồng bộ.');
-            }
-            return result;
-        });
+        );
     },
 
     // Mọi suy luận, quyết định và kiểm chứng đầu ra đi qua cổng dispatch này.
@@ -2063,11 +2046,11 @@ export const MocAI = {
 
         const requestContext = this.createRequestContext(text);
         const mocServices = createMocServiceContext(requestContext);
-    const inputOptions = {
-        requestContext,
-        mocServices,
-        memoryData: mocServices.memory.getData()
-    };
+        const inputOptions = {
+            requestContext,
+            mocServices,
+            memoryData: mocServices.memory.getData()
+        };
         const parsed = this.invokeCapabilitySync('system:moc-input', 'parse', [text, inputOptions], {
             requestContext, target: text
         });
