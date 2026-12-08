@@ -123,6 +123,21 @@ test('Các tham chiếu thực thể trong Mộc tiếp tục dùng DataHub qua 
     assert.match(master, /EntityExtractor\.resolveEntity\(context\.targetEntity, \{ mocServices: createMocServiceContext\(requestContext\) \}\)/);
 });
 
+test('Diagnostics and conversation rendering route DataHub/Memory/Output through Mộc', () => {
+    const audit = read('../js/audit.js');
+    const output = read('../js/ai/output-ai.js');
+    const dialogue = read('../js/ai/dialogue-engine.js');
+    const master = read('../js/ai/moc-master.js');
+
+    assert.doesNotMatch(audit, /DataHub\./);
+    assert.match(audit, /MocAI\.getRecordMetadata\(/);
+    assert.match(audit, /system:moc-output/);
+    assert.match(output, /DialogueEngine\.processConversation\(query, result, options\)/);
+    assert.match(dialogue, /options\?\.mocServices\?\.memory/);
+    assert.match(master, /\[container, result, text, \{ requestContext \}\]/);
+    assert.match(master, /if \(nextArgs\.length > 3\) nextArgs\[3\] = attach\(nextArgs\[3\]\)/);
+});
+
 test('Mộc sở hữu cổng Input và chuyển Memory/DataHub qua Request Context', () => {
     const main = read('../js/main.js');
     const master = read('../js/ai/moc-master.js');

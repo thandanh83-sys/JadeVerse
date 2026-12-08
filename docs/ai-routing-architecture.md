@@ -112,3 +112,8 @@ Knowledge, History, Comparison, Character and Literature now prefer the request-
 ### Hợp nhất nhận thức đầu vào
 
 `moc-input` được đăng ký như dịch vụ hệ thống có allowlist `parse` / `analyze`. API facade, dispatch và UI query đều gọi dịch vụ qua cổng Mộc. InputUnderstanding và EntityExtractor nhận adapter Memory/DataHub trong Request Context; fallback cũ chỉ được dùng khi module chạy độc lập ngoài luồng Mộc.
+
+
+### Diagnostics và hội thoại
+
+Các phép kiểm tra dữ liệu trong `audit.js` dùng facade DataHub của Mộc; việc render kết quả chẩn đoán gọi `system:moc-output`. OutputAI chuyển adapter Memory theo Request Context tới DialogueEngine để truy xuất ngữ cảnh hội thoại mà không tạo một tuyến điều phối thứ hai.

@@ -17,7 +17,7 @@
  */
 
 import { APP_DATA, STATE } from './config.js';
-import { DataHub, VDBus } from './network/index.js';
+import { VDBus } from './network/index.js';
 import { DictionaryDB } from './network/dictionary-db.js';
 import { MocAI } from './ai/moc-master.js';
 
@@ -177,10 +177,10 @@ export async function auditNetwork() {
     const errors = [];
 
     try {
-        const testMeta = DataHub.getMetadata('truyen-kieu');
+        const testMeta = MocAI.getRecordMetadata('truyen-kieu');
         if (!testMeta) errors.push({ node: 'DataHub', error: 'Không lấy được Metadata của "truyen-kieu".' });
 
-        const testGraph = DataHub.getGraph('truyen-kieu');
+        const testGraph = MocAI.getRecordGraph('truyen-kieu');
         if (!testGraph || !testGraph.author) errors.push({ node: 'DataHub', error: 'Không xây dựng được Graph cho "truyen-kieu".' });
     } catch (err) {
         errors.push({ node: 'DataHub', error: err.message });
@@ -391,7 +391,10 @@ export async function auditAIPipeline() {
             let isOutputOk = false;
             let renderError = null;
             try {
-                OutputAI.render(dummyContainer, result, tc.input);
+                const requestContext = MocAI.createRequestContext('audit-render:' + tc.input);
+                await MocAI.invokeCapability('system:moc-output', 'render', [
+                    dummyContainer, result, tc.input, { requestContext }
+                ], { requestContext, target: 'audit-render:' + tc.input });
                 isOutputOk = dummyContainer.innerHTML.includes(tc.expectedKeyword);
             } catch (error) {
                 renderError = error?.message || String(error);
