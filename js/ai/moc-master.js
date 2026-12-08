@@ -483,9 +483,9 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
 // =====================================================================
 
 function detectRegisteredCapabilityTask(parsedInput) {
-    // Special detectors refine short factoid requests only; deep analysis,
-    // search and RAG retain their existing Mộc planning route.
-    if (!parsedInput?.isFactoid) return null;
+    // Special detectors refine lookup-style requests only; deep analysis,
+    // recommendation and RAG retain their existing Mộc planning route.
+    if (!parsedInput?.isFactoid && !['factoid', 'search'].includes(parsedInput?.intent)) return null;
     const text = typeof parsedInput?.normalized === 'string' && parsedInput.normalized.trim()
         ? parsedInput.normalized
         : (typeof parsedInput?.raw === 'string' ? parsedInput.raw : '');
@@ -812,7 +812,11 @@ async function internalHandle(rawQuery, options = {}) {
     // -----------------------------------------------------------------
     // Native RAG is a route owned by Mộc, not a second orchestration layer.
     const hasResolvedFollowUp = Boolean(contextualEntity?.id || parsed.resolvedEntity?.id);
+    const sourceVerificationSignal = /(?:nguon nao xac nhan|nguon nao chung minh|bang chung truc tiep|kiem tra lai cau tra loi|ban co chac khong)/.test(
+        normalizeRouteText(safeQuery)
+    );
     if (understanding.intent === 'SOURCE_VERIFICATION'
+        || sourceVerificationSignal
         || hasResolvedFollowUp
         || RagEngine.isQuestion(safeQuery, parsed)) {
         try {
