@@ -69,7 +69,7 @@ MocAI.registerSystemModule('data-hub', DataHub, {
     layer: 'knowledge',
     dependencies: ['core-state'],
     phases: ['data-ready'],
-    methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'search', 'clearCache'],
+    methods: MocAI.getSystemCapabilityMethods('data-hub'),
     healthCheck: (_context, dataHub) => typeof dataHub?.getMetadata === 'function' && typeof dataHub?.getDetail === 'function'
 });
 MocAI.registerSystemModule('capabilities', {
@@ -87,7 +87,7 @@ MocAI.registerSystemModule('moc-memory', MemoryEngine, {
     layer: 'conversation-memory',
     dependencies: ['core-state'],
     phases: ['data-ready'],
-    methods: ['resolveContext', 'saveTurn', 'getData', 'clear', 'learnLesson', 'logKnowledgeGap'],
+    methods: MocAI.getSystemCapabilityMethods('moc-memory'),
     healthCheck: (_context, memory) => typeof memory?.resolveContext === 'function'
         && typeof memory?.saveTurn === 'function'
 });
@@ -111,7 +111,7 @@ MocAI.registerSystemModule('moc-rag', MocAI.getRagEngine(), {
     layer: 'grounded-retrieval',
     dependencies: ['data-hub', 'moc-native-core'],
     phases: ['data-ready'],
-    methods: ['ask', 'retrieve'],
+    methods: MocAI.getSystemCapabilityMethods('moc-rag'),
     healthCheck: (_context, engine) => typeof engine?.ask === 'function'
         && typeof RagEngine.isQuestion === 'function'
 });
@@ -120,7 +120,7 @@ MocAI.registerSystemModule('moc-output', OutputAI, {
     layer: 'response-rendering',
     dependencies: ['core-state'],
     phases: ['data-ready'],
-    methods: ['render', 'renderLoading'],
+    methods: MocAI.getSystemCapabilityMethods('moc-output'),
     healthCheck: (_context, output) => typeof output?.render === 'function'
         && typeof output?.renderLoading === 'function'
 });
@@ -147,7 +147,7 @@ MocAI.registerSystemModule('search', VDSearchEngine, {
     layer: 'retrieval',
     dependencies: ['application-index', 'network'],
     phases: ['data-ready'],
-    methods: ['search', 'buildIndexAsync', 'getIndexStatus'],
+    methods: MocAI.getSystemCapabilityMethods('search'),
     initialize: () => MocAI.ensureSearchReady(),
     healthCheck: (_context, search) => search.getIndexStatus() === true
 });
@@ -166,7 +166,7 @@ MocAI.registerSystemModule('ui-router', {
     layer: 'navigation',
     dependencies: ['application-index'],
     phases: ['data-ready'],
-    methods: ['switchView', 'gotoEncyclopediaById', 'setCancelSearch']
+    methods: MocAI.getSystemCapabilityMethods('ui-router')
 });
 MocAI.registerSystemModule('ui-search', {
     handleSmartSearch, resetSearchState, cancelSmartSearch
