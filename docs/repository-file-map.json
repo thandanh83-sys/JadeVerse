@@ -4541,8 +4541,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 33048,
-      "sha256": "a4eac3c289bf3072a7e514d04a6c30eb9c5b6e98ab30d8e6bcef6a0da1db9e5c"
+      "bytes": 33114,
+      "sha256": "04ae5ff42b072354b36f07123a8fe0e0e4678bd77b42f13429895cab740737a8"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
