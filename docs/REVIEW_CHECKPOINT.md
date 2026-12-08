@@ -5258,4 +5258,19 @@ Scope qualification:
 - Giữ nguyên danh sách fallback còn lại và các kiểm tra nguồn/tác quyền.
 
 ### Kiểm thử
-- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 11.
+- Runtime: 715 tests, 713 đạt, 2 lỗi. Bộ 200+ Tìm kiếm/Hỏi Đạo còn 4 kịch bản con chưa đạt; UI/PWA contract phát hiện thiếu hai module AI legacy trong fallback cache. Các test cache-version và NativeMocCore input guard đã đạt.
+- Batch 12 xử lý hai nguyên nhân còn lại: khôi phục guard nhận diện thực thể/ngoại lệ tác giả–tác phẩm đã có trong nhánh thử nghiệm và bổ sung đủ module AI vào fallback cache.
+
+
+## 2026-12-08 — Đợt 2 / Batch 12: khôi phục guard thực thể và đồng bộ fallback cache
+
+### Thay đổi được chọn từ `th-nghi-m`
+- `js/ai/input-understanding.js`: đồng bộ đầy đủ EntityExtractorStage và AmbiguityDetector với bản thử nghiệm: xác minh tên thực thể một từ khi câu gốc có dấu, giữ ngoại lệ cặp tác giả–tác phẩm của cùng một thực thể, chuẩn hóa thể loại trước khi so khớp; vẫn giữ bước loại tên thực thể trước dò đại từ và phân loại ngoài phạm vi đã tích hợp.
+- `sw.js`: thêm `moc-hybrid.js` và `moc-style.js` vào fallback list vì cả hai vẫn được khai báo trong static-assets manifest; giữ các module hiện hành và không đưa lại mục trùng.
+
+### Bảo toàn
+- Không thay đổi dữ liệu hoặc tạo alias tác giả/tác phẩm mới.
+- Không thay đổi cache version `v1.5.8`; query version trong `main.js` và các test đã được đồng bộ ở Batch 10/11.
+
+### Kiểm thử
+- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 12.
