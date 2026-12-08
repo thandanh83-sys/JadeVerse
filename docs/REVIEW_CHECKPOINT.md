@@ -4465,7 +4465,7 @@ For implementation commit `acc36d079a760d6aed7f663aba1757e26daa30c5`:
   - https://github.com/thandanh83-sys/van_hien/actions/runs/47988229482
 - Auto-update manifests and repository map: **success**; generated follow-up commit `8021980a4b235ab17f875f78fe9f93ffbd3e2b95`.
   - https://github.com/thandanh83-sys/van_hien/actions/runs/47988229452
-- Data validation on the implementation SHA passed the data-structure, metadata, content and integrity checks with 0 errors and 0 warnings, but its final strict repository-map check ran before the parallel manifest workflow regenerated the map. The generated map is current in follow-up commit `8021980a4b235ab17f875f78fe9f93ffbd3e2b95`; the strict data workflow was not rerun against that follow-up SHA.
+- Data validation on the implementation SHA passed the data-structure, metadata, content and integrity checks with 0 errors and 0 warnings, but its final strict repository-map check ran before the parallel manifest workflow regenerated the map. After regeneration, Data validation on follow-up commit `8021980a4b235ab17f875f78fe9f93ffbd3e2b95` completed successfully (run `47988272554`). The checkpoint-document update was subsequently included in the auto-generated repository map by workflow run `47988410030` (manifest follow-up commit `98cfee64f4f2372c1eade07142429002651d1001`).
 
 ### Explicit implementation boundary
 
