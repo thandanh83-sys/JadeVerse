@@ -1135,14 +1135,15 @@ function createMocServiceContext(requestContext) {
 
 function attachMocServiceContext(args, requestContext) {
     const nextArgs = [...args];
-    if (nextArgs.length > 1 && nextArgs[1] && typeof nextArgs[1] === 'object'
-        && !Array.isArray(nextArgs[1])) {
-        nextArgs[1] = {
-            ...nextArgs[1],
-            requestContext: nextArgs[1].requestContext || requestContext,
-            mocServices: nextArgs[1].mocServices || createMocServiceContext(requestContext)
-        };
-    }
+    const attach = value => value && typeof value === 'object' && !Array.isArray(value)
+        ? {
+            ...value,
+            requestContext: value.requestContext || requestContext,
+            mocServices: value.mocServices || createMocServiceContext(requestContext)
+        }
+        : value;
+    if (nextArgs.length > 1) nextArgs[1] = attach(nextArgs[1]);
+    if (nextArgs.length > 3) nextArgs[3] = attach(nextArgs[3]);
     return nextArgs;
 }
 
@@ -2118,7 +2119,7 @@ export const MocAI = {
         }
 
         if (container) {
-            try { await this.invokeCapability('system:moc-output', 'render', [container, result, text], { requestContext, target: 'render:' + text }); }
+            try { await this.invokeCapability('system:moc-output', 'render', [container, result, text, { requestContext }], { requestContext, target: 'render:' + text }); }
             catch (error) {
                 errorLog('Lỗi render kết quả:', error);
                 const fallback = document.createElement('div');

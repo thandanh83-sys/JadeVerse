@@ -4795,3 +4795,18 @@ Validation pending: the new regression test must pass the runtime workflow befor
 - Runtime workflow on the fix commit: **all steps succeeded**, including all JavaScript regression tests, native source compilation, model path-safety tests, CLI checks and capability-catalog validation (run 48040997934; final job completion was still being reported at the time of this note).
 - Strict repository-wide map/data validation on map-refresh commit `2710935d914bdf00caea1fba85eddafb7611a82d`: **success** (run 48040852549).
 - The map commit's Pages deployment was cancelled by a subsequent push; deployment status for the latest code commit is pending.
+
+
+## 2026-12-08 — Hợp nhất diagnostics và bộ dựng hội thoại (batch 7)
+
+Mốc tích hợp trên `main` tại `716224e025d0aa0552fe94c51c23b6e2e68478a8`.
+
+### Thay đổi
+- Chuyển kiểm tra metadata/graph trong `audit.js` sang facade DataHub của Mộc.
+- Chuyển render kết quả audit qua `system:moc-output`, giữ nguyên OutputAI implementation và các API tương thích.
+- OutputAI truyền Request Context vào DialogueEngine; DialogueEngine nhận Memory qua adapter Mộc thay vì tự mở truy cập MemoryEngine trong tuyến render.
+- Cổng Mộc truyền adapter cho đối số options thứ tư của OutputAI, không làm thay đổi ba đối số render hiện hữu.
+
+### Kiểm thử
+- Bổ sung regression contract cho đường diagnostics và hội thoại.
+- Chờ Runtime/Browser E2E trên commit mới để xác nhận batch.

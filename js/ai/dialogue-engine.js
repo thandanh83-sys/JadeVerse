@@ -106,14 +106,15 @@ export const DialogueEngine = {
      * @param {Object} result - Kết quả từ năng lực Mộc
      * @returns {Object} { intro, followUp, outro }
      */
-    processConversation(query, result) {
+    processConversation(query, result, options = {}) {
         const safeQuery = typeof query === 'string' ? query : String(query ?? '');
         const safeResult = result && typeof result === 'object' && !Array.isArray(result)
             ? result
             : { source: 'error', answer: '' };
 
         // 1. Kiểm tra ngữ cảnh từ ký ức
-        const context = MemoryEngine.resolveContext(safeQuery, { excludeLatest: true });
+        const memory = options?.mocServices?.memory || MemoryEngine;
+        const context = memory.resolveContext(safeQuery, { excludeLatest: true });
         const hasContext = !!context;
 
         // MasterAI owns persistence. Rendering must not save the same turn again.
@@ -123,7 +124,7 @@ export const DialogueEngine = {
         const answer = typeof safeResult.answer === 'string' ? safeResult.answer : '';
         if (safeResult.source === 'error'
             || (safeResult.source === 'search-engine' && answer.includes('Không tìm thấy'))) {
-            MemoryEngine.logKnowledgeGap(safeQuery);
+            memory.logKnowledgeGap(safeQuery);
         }
 
         // 3. Tạo các phần của câu trả lời

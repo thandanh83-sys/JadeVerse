@@ -297,7 +297,7 @@ export const OutputAI = {
         }
     },
 
-    render(container, result, query) {
+    render(container, result, query, options = {}) {
         if (!container) return;
 
         // -----------------------------------------------------------------
