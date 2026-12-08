@@ -5083,3 +5083,26 @@ Scope qualification:
 - These batches unify and verify the inspected production paths; they do not establish that every one of the repository's 371 tracked files has been semantically reviewed.
 - Full call-graph/import-graph closure, remaining legacy compatibility paths, model-runtime integration and end-to-end acceptance of all modules remain open work.
 - Đợt 1, Đợt 2 and Đợt 3 are not marked accepted by this snapshot. Project-wide acceptance remains pending the full staged review and verification process.
+
+
+## 2026-12-08 — Đợt 1 / Batch 1A: baseline repository và đồng bộ tài liệu kiến trúc
+
+### Mốc kiểm tra
+- Nhánh: `main`.
+- HEAD trước batch: `f81ab38dc99dd5ec17709295ccbaf464f7c8198b`.
+- Cây Git recursive không bị truncate; kiểm kê được 371 tệp đang được theo dõi.
+- Phân bố theo phần mở rộng: 90 tệp JavaScript/MJS, 219 JSON, 18 Python, 10 YAML workflow, 11 Markdown; các nhóm còn lại gồm HTML, CSS, ảnh, font, PWA và cấu hình.
+- Hai bản đồ đã tồn tại: `docs/repository-file-map.json` và `data/manifests/system-map.json`.
+
+### Phát hiện và sửa
+- `docs/operational-architecture.md` ghi Native Mộc Core xuất “five cooperating engines” nhưng ngay dưới đó liệt kê sáu engine: InputUnderstanding, LanguageEngine, EvidenceEngine, ReasoningEngine, SynthesisEngine và VerificationEngine.
+- Đã sửa số lượng thành “six cooperating engines”, không thay đổi mã nguồn hoặc API.
+- Commit sửa tài liệu: `747f48eba425657630b687d7ff467e4c6dd576ba`.
+
+### Trạng thái kiểm thử và giới hạn
+- Đây là sửa lỗi nhất quán tài liệu; chưa chạy runtime/browser test riêng cho batch tài liệu.
+- GitHub Actions trước batch ghi nhận Validate Data và GitHub Pages Deploy thành công trên HEAD `f81ab38dc99dd5ec17709295ccbaf464f7c8198b`.
+- Một lần Validate Data trên commit cha `1c92d6829b7cf5abadc46629aaeca6d5f86196c3` thất bại; commit tiếp theo `f81ab38dc99dd5ec17709295ccbaf464f7c8198b` đã có Validate Data thành công. Cần giữ lại lịch sử lỗi này, không xóa dấu vết.
+- Chưa có bằng chứng trong batch này về việc đọc và kiểm toán ngữ nghĩa toàn bộ 371 tệp.
+- Các phần còn mở: import/call graph đầy đủ; xác minh bypass production; kiểm thử Search/Hỏi Đạo trên hơn 200 tình huống; security và resilience; Browser E2E đầy đủ; kiểm định độc lập.
+- Không đánh dấu Đợt 1 hoàn tất và không đánh dấu nghiệm thu.
