@@ -4969,3 +4969,23 @@ Files changed:
 
 Validation:
 - Pending runtime regression workflow on the resulting commit.
+
+
+## Mộc unification batch: align output adapter regression contract
+
+Code checkpoint: `75f7e5b5c6139d586c2855191a316056c2f91715`.
+
+Finding:
+- Runtime regression test 120 still asserted the old OutputAI argument shape containing only `requestContext` after Batch 1 correctly added `mocServices`.
+- The failure was a stale source-contract assertion; browser E2E passed on the related code checkpoint.
+
+Repair:
+- Updated the assertion to require both the request context and request-scoped Mộc service adapter.
+- No production behavior was changed in this test-only correction.
+
+Files changed:
+- `tests/moc-orchestrator-contract.test.mjs`
+- `docs/REVIEW_CHECKPOINT.md`
+
+Validation:
+- Pending runtime CI. Data-map validation is separately sensitive to generated-manifest freshness and must be rerun after the manifest updater settles.
