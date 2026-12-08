@@ -522,8 +522,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 13033,
-      "sha256": "1696d26b6d031c951e3cc340d12b65c76e7f87f621019d9a1188094054975a7d"
+      "bytes": 13054,
+      "sha256": "1546a1b973508e042cecaa2f39acbd2b4bd087f9e8d3671d1d8eae3ba3f0c0a4"
     },
     {
       "id": "file:./VERSION",
@@ -662,8 +662,8 @@
         "runtime": "presentation"
       },
       "format": "md",
-      "bytes": 447,
-      "sha256": "df2fb4a6fe7451e43ac3ca6d872184c7ad8dce22275f3d2a1f85645c40a82e42"
+      "bytes": 477,
+      "sha256": "4461a98a6c1c0609cd75c5727290115f574e8eabcace0120ed727fe682fd764a"
     },
     {
       "id": "file:./assets/nen.jpg",
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 378799,
-      "sha256": "85fce3aeff2cd9a5d409bee92160d2f8085470be780e2268c43814106098b2e8"
+      "bytes": 379612,
+      "sha256": "98f5657c57f9c08f6a659dda497c973322ef954b8da92e8b798ace1ae7d10b88"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 13917,
-      "sha256": "4471e7162eb1c88e921d3a4fd106fda7429dd6f0072e4e8d982a41e4a8bdc26c"
+      "bytes": 13947,
+      "sha256": "ebeabfba5af4f8815dbbcc701d7a63df9b2e2a997abefd3df91dc712d0b4370f"
     },
     {
       "id": "file:./docs/repository-file-map.json",
@@ -4149,8 +4149,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14572,
-      "sha256": "08079812e3877d5bea59eee351756afbb8d91a11196c7202300dcbfe74772123"
+      "bytes": 14600,
+      "sha256": "d52cd0d5290616c07c68c9840edd7b53cdc24e3fa28f02a03bac1be0d3b2a594"
     },
     {
       "id": "file:./js/ai/capabilities/goi-mo.js",
@@ -4163,8 +4163,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 27529,
-      "sha256": "a41ce306b0993d4d6ffd279238d64daf97b847b69674f2da6a2d9456e7f43f41"
+      "bytes": 27540,
+      "sha256": "a9ce5683136e80f546231631605dd5654e6f013f4b460732acbc91b7836233cf"
     },
     {
       "id": "file:./js/ai/capabilities/history.js",
@@ -4205,8 +4205,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 28247,
-      "sha256": "4c36258797acf06eaecef9dffffc19308e21b79d71aae5fbab18fc9043542579"
+      "bytes": 28264,
+      "sha256": "54788f592a6d6035ea190af9197be69ae66b1d9b5213522d549151dc88980cf7"
     },
     {
       "id": "file:./js/ai/capabilities/knowledge.js",
@@ -4247,8 +4247,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11691,
-      "sha256": "547693579a62bf5efb317f564fc544534912af6cb360434b5aa56600272abe77"
+      "bytes": 11704,
+      "sha256": "cd7f87c1562a998d8f71e1146a89d049840ab5d30c372f7a31641617cd194ebd"
     },
     {
       "id": "file:./js/ai/capabilities/semantics.js",
@@ -4317,8 +4317,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6656,
-      "sha256": "0b755a002ee8a0727322b5e646f14b5c3bf4c8d1fa3daaf58e1024c4a9d0b0c7"
+      "bytes": 6680,
+      "sha256": "f448190d80a74f0797be589907488d65beba961b18912f6f32ffcf8f4a5bd76d"
     },
     {
       "id": "file:./js/ai/html-sanitizer.js",
@@ -4373,8 +4373,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 62427,
-      "sha256": "9dc8a373ebf548c4f77ebb5f3d5c638851bbf3e163c5f2ead5cfef4271efe07c"
+      "bytes": 62540,
+      "sha256": "0aa620c27cab660a85b68d408f99cb67b7bb3cb41af6e154394ba16c82cdc11e"
     },
     {
       "id": "file:./js/ai/language-adaptation.js",
@@ -4541,8 +4541,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 33016,
-      "sha256": "df49e10b45f3f935cdd385a02cc334221b170ef718e5a8b0b22a09047f7a84bc"
+      "bytes": 33034,
+      "sha256": "f7be7981efcd37e2e41e1d6c44e82579378e704a861ef171836e7f8f42700516"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -4583,8 +4583,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19130,
-      "sha256": "388501ca9627a7a769c4c9a3f4cf6eec68da90bf52008d382c7ffbb87b1138cd"
+      "bytes": 19155,
+      "sha256": "82436ba6c4b6e46435d7b178f9c30437356cdb6d8823deb8b0a6216032f08aab"
     },
     {
       "id": "file:./js/ai/work-policy.js",
@@ -4863,8 +4863,8 @@
         "runtime": "configuration"
       },
       "format": "txt",
-      "bytes": 14056,
-      "sha256": "7b5b657423acc01008c280d1e9809c54fe07416742dda94adb44f259a108aedb"
+      "bytes": 14071,
+      "sha256": "1ba9cb9eef7e79024a7e8e532a1296f7b850d9b03617bb9bbb039709c8b8d2f1"
     },
     {
       "id": "file:./sw.js",
@@ -4877,8 +4877,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 25292,
-      "sha256": "23c126502b21098238f218ec97d1165fb03af1e626baeb6f88c59103f8a56f1b"
+      "bytes": 25297,
+      "sha256": "57501900746c9bafa810ceab7092bafee7c32ef0c08cecbdb10d9e4cf2166538"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
