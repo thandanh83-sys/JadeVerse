@@ -560,3 +560,24 @@ test('Mộc điều phối module theo dependency và kiểm tra sức khỏe th
     assert.equal(result.ready, 2);
 });
 
+
+
+test('System module đăng ký là nguồn allowlist có thẩm quyền, kể cả khi danh sách rỗng', async () => {
+    const methods = MocAI.getSystemCapabilityMethods('data-hub');
+    assert.ok(methods.includes('getMetadata'));
+    assert.ok(methods.includes('getDetail'));
+
+    const registration = MocAI.registerSystemModule('search', {
+        search() { return []; }
+    }, { methods: [] });
+    assert.equal(registration.ok, true);
+
+    await assert.rejects(
+        MocAI.invokeCapability('system:search', 'search', ['không được gọi']),
+        /chưa được Mộc đăng ký/
+    );
+
+    const main = read('../js/main.js');
+    assert.match(main, /methods: MocAI\.getSystemCapabilityMethods\('data-hub'\)/);
+    assert.match(main, /methods: MocAI\.getSystemCapabilityMethods\('search'\)/);
+});
