@@ -406,7 +406,8 @@ ComparisonCapability.capabilityInfo = {
     name: 'So Sánh AI',
     description: 'Chuyên trách so sánh 2 tác giả, 2 tác phẩm.',
     capabilities: {
-        'compare-entities': 'compare'
+        'compare-entities': 'compare',
+        'find-common-thread': 'findCommonThread'
     },
     canRead: ['work', 'author'],
     canDelegate: ['literature', 'knowledge'],

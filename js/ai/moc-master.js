@@ -967,7 +967,9 @@ async function internalHandle(rawQuery, options = {}) {
         //  → giữ method getQuickComment theo contract hiện hành).
         let highlight = '';
         try {
-            highlight = MocCapabilityMap['khuc-tan-thuong'].getQuickComment(results[0]);
+            highlight = await MocAI.invokeCapability('khuc-tan-thuong', 'getQuickComment', [results[0]], {
+                requestContext, context: dispatchContext, target: results[0].id || results[0].title
+            });
         } catch (err) {
             highlight = 'Đây là một áng văn đáng để dừng lại.';
         }
@@ -977,7 +979,10 @@ async function internalHandle(rawQuery, options = {}) {
         // Nhiều kết quả → Mộc gọi năng lực so sánh tìm điểm chung
         let commonThread = '';
         try {
-            commonThread = MocCapabilityMap['comparison'].findCommonThread(results);
+            commonThread = await MocAI.invokeCapability('comparison', 'findCommonThread', [results], {
+                requestContext, context: dispatchContext,
+                target: results.map(item => item?.id || item?.title || '').join('|')
+            });
         } catch (err) {
             commonThread = 'Dù khác biệt về phong cách, tất cả đều là những viên ngọc quý của văn học.';
         }
