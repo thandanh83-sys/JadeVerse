@@ -5640,3 +5640,10 @@ Do not describe the project as fully repaired or accepted until each phase's com
 ### Kiểm thử
 - Chờ Runtime, Data Validation, Browser E2E, Auto Update Manifests và GitHub Pages trên commit của batch.
 - Batch chỉ được đánh dấu đạt sau khi các workflow liên quan kết thúc thành công; nghiệm thu toàn bộ Đợt 1–3 vẫn chưa được kết luận.
+
+### Runtime follow-up — sửa lỗi cú pháp do template literal trong báo cáo thi pháp
+
+- Runtime run **48186476552** trên commit `e52d3041bac535e1521ec535735a196da8c67d98` thất bại ở bước kiểm tra cú pháp JavaScript.
+- Log chỉ rõ các dấu `\`` và `\${...}` còn escape thừa trong template literal mới của `LiteraryEngine.analyzePoemReport()`; đây là lỗi cú pháp của batch mới, không phải lỗi dữ liệu hay workflow.
+- Sửa template literal về cú pháp JavaScript bình thường; đồng thời chuẩn hóa dấu chấm phẩy ở hai bộ kiểm tra thanh điệu.
+- Lượt Runtime thất bại được giữ trong lịch sử. Chỉ kết luận batch đạt sau khi Runtime, Browser E2E, Data Validation, sinh manifest và Pages trên commit sửa lỗi hoàn tất thành công.
