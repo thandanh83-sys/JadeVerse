@@ -29,12 +29,6 @@ const ALLOWED_RECOMMENDATION_STATUSES = new Set([
   AUTHORSHIP_STATUS.CO_AUTHORED
 ]);
 
-const BLOCKED_RECOMMENDATION_STATUSES = new Set([
-  AUTHORSHIP_STATUS.UNVERIFIED,
-  AUTHORSHIP_STATUS.DRAFT,
-  AUTHORSHIP_STATUS.REJECTED
-]);
-
 // Bibliographic verification is independent of authorship verification.
 // Missing status is retained for older catalogue records, but an explicit
 // non-verified status must not be presented as an established work.

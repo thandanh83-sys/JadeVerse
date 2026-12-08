@@ -54,7 +54,7 @@ test('bibliographic verification is independent from authorship and gates establ
     { id: 'unknown-bibliography-status', authorshipStatus: 'verified', verificationStatus: 'pending-review' },
     { id: 'verified-bibliography', authorshipStatus: 'verified', verificationStatus: 'verified' },
     { id: 'legacy-no-bibliographic-status', authorshipStatus: 'verified' },
-    { id: 'legacy-no-status', id: 'legacy-no-status' }
+    { id: 'legacy-no-status' }
   ];
 
   assert.deepEqual(
