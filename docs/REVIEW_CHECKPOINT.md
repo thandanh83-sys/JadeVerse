@@ -5516,3 +5516,16 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Sửa test fixture để giữ hai bản ghi trong mood/tag/genre và related-work discovery, đồng thời vẫn xác nhận chúng không sinh cạnh đơn tác giả.
 - Không thay đổi logic production vì log xác nhận sai lệch nằm ở expected test data, không phải hành vi của DataHub.
 - Cần chạy lại toàn bộ Runtime và E2E trên commit sửa assertion trước khi đánh dấu batch đạt.
+
+### Kết quả cuối của batch quan hệ tác giả — đã vượt kiểm thử mục tiêu
+
+- Assertion được sửa trên commit kiểm thử `7414798a6ff8bbb3e74ca8f72b0e249723febb11`; không thay đổi logic production so với commit `ac9c89a3d88360d0408f64c1ce9f9af7d8915b1b`.
+- Runtime run **48112409776**: **724/724** JavaScript tests passed; 0 fail, 0 cancelled, 0 skipped.
+- Data Validation trên commit sửa assertion: run **48112409603** — success.
+- Browser E2E: run **48112092648** trên code production tương ứng — success. Báo cáo runtime ghi nhận 11 năng lực hợp lệ, 21/21 system module ready, 94 tác phẩm, 82 tác giả, 218 indexed records, 375 file footprint, 765 reference edges, 0 unresolved static references và 2 optional workflow references; RAG đi qua retrieval → reasoning → validation, memory follow-up trả lời thành công và UI hiển thị 5 thẻ.
+- Auto Update Manifests: run **48112409765** — success.
+- Data Validation sau manifest trên generated-map commit `8061db40aecc59bbd056f20f77c2cd56d2008258`: run **48112494606** — success.
+- GitHub Pages deploy trên generated-map commit: run **48112494737** — success.
+- Pages build/deployment trên generated-map commit: run **48112465964** — success.
+- Runtime failure ban đầu run **48112092553** (723/724) được giữ lại như lịch sử kiểm thử; lỗi assertion đã được sửa và lượt Runtime kế tiếp trên commit 7414798 đạt 724/724.
+- Batch quan hệ tác giả và prototype-sensitive field projection: **đạt kiểm thử mục tiêu**. Đây không phải nghiệm thu toàn bộ Đợt 1 hoặc toàn dự án.
