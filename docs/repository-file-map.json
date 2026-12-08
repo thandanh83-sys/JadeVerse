@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 375,
     "directoryCount": 27,
-    "referenceEdgeCount": 758,
+    "referenceEdgeCount": 759,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 448353,
-      "sha256": "aa6e7354eef53bbc4a9029bbd6e4dd8b7a6cf79b7b0ce31c53b0a3e3727587d9"
+      "bytes": 450403,
+      "sha256": "211dd90e5c7db7fcf3f3417e5ae9e451449b2d4fb0e4388039e5d9e110d083de"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4597,8 +4597,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 4422,
-      "sha256": "36814a785cec29c15d17b783f042684ea429a51043bab204982fde9826bb22a6"
+      "bytes": 4732,
+      "sha256": "4778a2b4ebb6b9811cc8cf8d418b6b8a9012cda6a74e7e2daf37943196a7267f"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -4695,8 +4695,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 23916,
-      "sha256": "e38da09ba01e2aaff57dd8da50f06bfcec7c021abadc283719cce2556f9f7d19"
+      "bytes": 24059,
+      "sha256": "930e0795e4eae291ecbfb52af8b827ced92cf678a23f4d30add002d122a177f6"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -4947,8 +4947,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7639,
-      "sha256": "742e93dddb7ec13547fdd654d266e05474d464af3bca4708104dac5e98c6fd4c"
+      "bytes": 11050,
+      "sha256": "11ced3103574c62c46c411ab3c19e13cde145510ed9785f89814fd8d6b9ce793"
     },
     {
       "id": "file:./tests/fate-work-title-ui.test.mjs",
@@ -9135,6 +9135,12 @@
       "to": "file:./js/offline.js",
       "relation": "markdown-code-path",
       "specifier": "js/offline.js"
+    },
+    {
+      "from": "file:./js/network/data-hub.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../ai/work-policy.js"
     },
     {
       "from": "file:./js/network/data-hub.js",
