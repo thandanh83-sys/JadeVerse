@@ -5198,10 +5198,27 @@ Scope qualification:
 - Không nhập `server.js`, `package.json`, `bun.lock` hoặc thay đổi hạ tầng triển khai từ kho thử nghiệm.
 
 ### Kiểm thử
-- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên cùng commit.
+- Runtime PASS: run `48062729134`, 710/710 kiểm thử JavaScript đạt trên commit `99aebdd`.
+- Browser E2E PASS: run `48062728989`; GitHub Pages Deploy PASS: run `48062728998`.
+- Auto Update Manifests PASS: run `48062729034`; `build_repository_map.py --strict --check` và `tools/validate_data.py` đều hoàn tất, `Errors: 0 | Warnings: 0`. Dedicated Validate Data run `48062729145` bắt đầu trước khi bản đồ được tái tạo nên báo stale map; bản đồ đã được workflow tự động cập nhật sau đó.
 
 
 ### Batch 8 — Kết quả kiểm thử ban đầu và xử lý lỗi
 - Runtime lần đầu: 707/710 đạt; 3 lỗi tập trung ở adapter Search cho lời gọi DataHub không truyền options, danh mục allowlist module Offline chưa có trong builtin registry, và một assertion kiểm thử cũ chưa cập nhật theo adapter Mộc.
 - Browser E2E và GitHub Pages Deploy đạt. Validate Data ban đầu gặp bản đồ file cũ trong lúc workflow tự động tái tạo; Auto Update Manifests đã tạo lại bản đồ.
 - Đang hợp nhất cách xử lý tương ứng từ `th-nghi-m`: tự thêm options cho DataHub Search/getEntity, hoàn thiện builtin system capability allowlists (bao gồm Offline), và đồng bộ assertion với DataHub adapter được Mộc cấp.
+
+
+## 2026-12-08 — Đợt 2 / Batch 9: chuyển điều phối hệ thống và tìm kiếm giao diện về Mộc
+
+### Thay đổi được chọn từ `th-nghi-m`
+- `js/main.js`: đăng ký đầy đủ system modules với allowlist, dependency, phase và health check: Contemplative, Native Core, Application Index, Network, Search, UI Renderer, UI Router, UI Search, Offline, Diagnostics, System Footprint và Background Support.
+- Chuyển `window.triggerSmartSearch` từ gọi trực tiếp `handleSmartSearch` sang `MocAI.invokeCapability('system:ui-search', ...)`; UI Search không còn tự đi đường riêng khỏi Mộc.
+- `index.html`: đồng bộ bốn nhãn khởi tạo thành `Triết Thuyết`, `Kỳ Tài`, `Tinh Hoa`, `Thể Loại`, khớp với trạng thái do `main.js` cập nhật.
+
+### Bảo toàn
+- Giữ nguyên hàm, ID, API giao diện và logic điều hướng hiện có; chỉ bổ sung đăng ký/allowlist và đổi điểm gọi qua cổng Mộc.
+- Không thay đổi dữ liệu, phân trang hoặc nội dung tác phẩm.
+
+### Kiểm thử
+- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 9.

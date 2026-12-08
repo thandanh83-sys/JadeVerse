@@ -30,6 +30,11 @@ import { OutputAI } from './ai/output-ai.js';
 import { RagEngine } from './runtime/rag-engine.js';
 import { getNativeMocCore } from './runtime/moc-core.js';
 import { VDSearchEngine } from './search.js';
+import { runFullDiagnosis, auditStaticFiles, auditNetwork, auditWorks, auditAuthors, auditDictionaryDB, auditAIPipeline } from './audit.js';
+import { ContemplativeEngine } from './ai/contemplative-engine.js';
+import { bootstrapNetwork, NetworkLayer } from './network/index.js';
+import { DataHub } from './network/data-hub.js';
+import { handleSmartSearch, resetSearchState, cancelSmartSearch } from './ask-dao.js';
 
 const NativeMocCore = getNativeMocCore();
 MocAI.connectWorkspace({
@@ -103,7 +108,16 @@ MocAI.registerSystemModule('moc-native-core', NativeMocCore, {
     layer: 'native-reasoning',
     dependencies: ['core-state'],
     phases: ['data-ready'],
+    methods: MocAI.getSystemCapabilityMethods('moc-native-core'),
     healthCheck: (_context, core) => typeof core?.answer === 'function'
+});
+MocAI.registerSystemModule('contemplative', ContemplativeEngine, {
+    path: 'js/ai/contemplative-engine.js',
+    layer: 'reflection-engine',
+    dependencies: ['core-state'],
+    phases: ['data-ready'],
+    methods: MocAI.getSystemCapabilityMethods('contemplative'),
+    healthCheck: (_context, engine) => typeof engine?.generate === 'function'
 });
 MocAI.registerSystemModule('moc-rag', MocAI.getRagEngine(), {
     path: 'js/runtime/rag-engine.js',
@@ -128,6 +142,7 @@ MocAI.registerSystemModule('application-index', { buildGlobalIndex }, {
     layer: 'application-state',
     dependencies: ['data-hub'],
     phases: ['data-ready'],
+    methods: MocAI.getSystemCapabilityMethods('application-index'),
     initialize: () => buildGlobalIndex(),
     healthCheck: () => Array.isArray(STATE.GLOBAL_RECORDS)
         && STATE.GLOBAL_INDEX instanceof Map
@@ -138,6 +153,7 @@ MocAI.registerSystemModule('network', NetworkLayer, {
     layer: 'infrastructure',
     dependencies: ['application-index'],
     phases: ['data-ready'],
+    methods: MocAI.getSystemCapabilityMethods('network'),
     initialize: () => bootstrapNetwork(),
     healthCheck: () => Boolean(NetworkLayer.debug()?.bus)
 });
@@ -151,12 +167,17 @@ MocAI.registerSystemModule('search', VDSearchEngine, {
     healthCheck: (_context, search) => search.getIndexStatus() === true
 });
 MocAI.registerSystemModule('ui-renderer', {
-    initMainFilters, renderHeritage, renderEncyclopedia, searchEncyclopedia
+    initMainFilters, renderHeritage, renderEncyclopedia, searchEncyclopedia,
+    filterMainCategory, filterSubGenre, filterEncyclopediaGroup, changePage
 }, {
     path: 'js/render.js',
     layer: 'presentation',
     dependencies: ['application-index'],
-    phases: ['data-ready']
+    phases: ['data-ready'],
+    methods: MocAI.getSystemCapabilityMethods('ui-renderer'),
+    healthCheck: (_context, renderer) => typeof renderer?.renderHeritage === 'function'
+        && typeof renderer?.renderEncyclopedia === 'function'
+        && typeof renderer?.searchEncyclopedia === 'function'
 });
 MocAI.registerSystemModule('ui-router', {
     switchView, gotoEncyclopediaById, setCancelSearch
@@ -165,7 +186,9 @@ MocAI.registerSystemModule('ui-router', {
     layer: 'navigation',
     dependencies: ['application-index'],
     phases: ['data-ready'],
-    methods: MocAI.getSystemCapabilityMethods('ui-router')
+    methods: MocAI.getSystemCapabilityMethods('ui-router'),
+    healthCheck: (_context, router) => typeof router?.switchView === 'function'
+        && typeof router?.gotoEncyclopediaById === 'function'
 });
 MocAI.registerSystemModule('ui-search', {
     handleSmartSearch, resetSearchState, cancelSmartSearch
@@ -173,7 +196,11 @@ MocAI.registerSystemModule('ui-search', {
     path: 'js/ask-dao.js',
     layer: 'interaction',
     dependencies: ['search', 'ui-router'],
-    phases: ['data-ready']
+    phases: ['data-ready'],
+    methods: MocAI.getSystemCapabilityMethods('ui-search'),
+    healthCheck: (_context, uiSearch) => typeof uiSearch?.handleSmartSearch === 'function'
+        && typeof uiSearch?.resetSearchState === 'function'
+        && typeof uiSearch?.cancelSmartSearch === 'function'
 });
 MocAI.registerSystemModule('offline', {
     downloadAllOffline, clearOfflineData, cancelDownload, checkStorageSize
@@ -182,20 +209,29 @@ MocAI.registerSystemModule('offline', {
     layer: 'platform',
     dependencies: ['data-hub'],
     phases: ['data-ready'],
-    methods: ['downloadAllOffline', 'clearOfflineData', 'cancelDownload', 'checkStorageSize']
+    methods: MocAI.getSystemCapabilityMethods('offline'),
+    healthCheck: (_context, offline) => typeof offline?.downloadAllOffline === 'function'
+        && typeof offline?.clearOfflineData === 'function'
+        && typeof offline?.cancelDownload === 'function'
+        && typeof offline?.checkStorageSize === 'function'
 });
-MocAI.registerSystemModule('diagnostics', { runFullDiagnosis }, {
+MocAI.registerSystemModule('diagnostics', {
+    runFullDiagnosis, auditStaticFiles, auditNetwork, auditWorks, auditAuthors, auditDictionaryDB, auditAIPipeline
+}, {
     path: 'js/audit.js',
     layer: 'observability',
     dependencies: ['data-hub', 'capabilities'],
     phases: ['data-ready'],
-    methods: ['runFullDiagnosis']
+    methods: MocAI.getSystemCapabilityMethods('diagnostics'),
+    healthCheck: (_context, diagnostics) => typeof diagnostics?.runFullDiagnosis === 'function'
+        && typeof diagnostics?.auditAIPipeline === 'function'
 });
 MocAI.registerSystemModule('system-footprint', MocAI, {
     path: 'docs/repository-file-map.json',
     layer: 'governance',
     dependencies: ['capabilities'],
     phases: ['data-ready'],
+    methods: MocAI.getSystemCapabilityMethods('system-footprint'),
     initialize: () => MocAI.loadSystemFootprint(),
     healthCheck: async () => (await MocAI.loadSystemFootprint()).ok
 });
@@ -204,13 +240,10 @@ MocAI.registerSystemModule('background-support', MocAI, {
     layer: 'platform-lifecycle',
     dependencies: ['core-state'],
     phases: ['data-ready'],
+    methods: MocAI.getSystemCapabilityMethods('background-support'),
     initialize: () => MocAI.startBackgroundSupport(),
     healthCheck: () => MocAI.getBackgroundSupportStatus().started
 });
-import { runFullDiagnosis } from './audit.js';
-import { bootstrapNetwork, NetworkLayer } from './network/index.js';
-import { DataHub } from './network/data-hub.js';
-import { handleSmartSearch, resetSearchState, cancelSmartSearch } from './ask-dao.js';
 
 // =====================================================================
 // 2. HELPER: SVG SPARKLE ICON
@@ -844,7 +877,7 @@ window.triggerSmartSearch = (inputId, containerId, filterBarId, paginationId) =>
         inputId, containerId, filterBarId, paginationId,
         fallbackRenderFn: () => { STATE.currentPage = 1; renderHeritage(); }
     };
-    handleSmartSearch(config);
+    return MocAI.invokeCapability('system:ui-search', 'handleSmartSearch', [config], { target: inputId });
 };
 
 // =====================================================================
