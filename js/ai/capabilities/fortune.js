@@ -43,6 +43,7 @@
 
 import { APP_DATA } from '../../config.js';
 import { escapeHTML } from '../../utils.js';
+import { formatWorkAttribution, isVerifiedSingleAuthorAttribution } from '../work-policy.js';
 import { FORTUNE_LEVELS, FORTUNE_MAP } from '../core.js';
 import { KhucTanThuongCapability } from './khuc-tan-thuong.js';
 import { GoiMoCapability }         from './goi-mo.js';
@@ -174,9 +175,9 @@ export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', ana
     // BƯỚC 5: Xây dựng cầu nối (bridge text)
     // -----------------------------------------------------------------
     const workLabel = work.recordType === 'collection' ? 'nhóm chủ đề / tuyển tập' : 'bản ghi tác phẩm';
-    const attributionCaveat = work.authorshipStatus === 'unverified'
-        ? ' Lưu ý: nhan đề và quy thuộc tác giả của bản ghi này chưa được xác minh.'
-        : '';
+    const attributionCaveat = isVerifiedSingleAuthorAttribution(work)
+        ? ''
+        : ` Lưu ý về quy thuộc: ${formatWorkAttribution(work)}.`;
     const bridgeText = `Trong kho tàng văn học, Bạn gặp ${workLabel} "${work.title || 'này'}".`
                      + attributionCaveat
                      + ` Đây là một cơ duyên. Dưới đây là đôi lời chiêm nghiệm dành riêng cho Bạn hôm nay:`;

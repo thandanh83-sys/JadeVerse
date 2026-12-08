@@ -107,3 +107,31 @@ test('Native Mộc labels disputed authorship and never infers a shared author f
     assert.doesNotMatch(result.answer, /Cùng tên tác giả được ghi trong hồ sơ: Lý Thường Kiệt/);
     assert.match(result.evidenceText, /Truyền thống gắn bài thơ với Lý Thường Kiệt/);
 });
+
+test('Native Mộc never infers a shared author from anonymous, co-authored or legacy records', () => {
+    const core = new NativeMocCore();
+    const result = core.answer('So sánh Tác phẩm A và Tác phẩm B', [
+        {
+            id: 'work-anonymous-a',
+            title: 'Tác phẩm A',
+            type: 'tinh-hoa',
+            data: { author: 'Tác giả chung', authorshipStatus: 'anonymous', desc: 'Bản ghi vô danh.' }
+        },
+        {
+            id: 'work-coauthored-b',
+            title: 'Tác phẩm B',
+            type: 'tinh-hoa',
+            data: { author: 'Tác giả chung', authors: ['Tác giả chung', 'Đồng tác giả'], authorshipStatus: 'co-authored', desc: 'Bản ghi đồng tác giả.' }
+        }
+    ]);
+    assert.equal(result.source, 'moc-native-grounded');
+    assert.doesNotMatch(result.answer, /Cùng tên tác giả được ghi trong hồ sơ: Tác giả chung/);
+
+    const legacyResult = core.answer('So sánh Tác phẩm C và Tác phẩm D', [
+        { id: 'work-legacy-c', title: 'Tác phẩm C', type: 'tinh-hoa', data: { author: 'Tác giả cũ', desc: 'Hồ sơ cũ C.' } },
+        { id: 'work-legacy-d', title: 'Tác phẩm D', type: 'tinh-hoa', data: { author: 'Tác giả cũ', desc: 'Hồ sơ cũ D.' } }
+    ]);
+    assert.equal(legacyResult.source, 'moc-native-grounded');
+    assert.doesNotMatch(legacyResult.answer, /Cùng tên tác giả được ghi trong hồ sơ: Tác giả cũ/);
+    assert.match(legacyResult.answer, /trạng thái xác minh quy thuộc chưa được ghi rõ/i);
+});

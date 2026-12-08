@@ -7,7 +7,7 @@
  */
 
 import { DataHub } from '../../network/data-hub.js';
-import { isRecommendationWork } from '../work-policy.js';
+import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
@@ -231,11 +231,7 @@ export const ComparisonCapability = {
             if (synthesis) answer += `\n• **Tổng hợp đối chiếu:** ${synthesis}\n`;
             detail = 'Thông tin và liên kết quan hệ được đối chiếu từ hai hồ sơ tác giả cùng các tác phẩm đã xác minh trong danh mục.';
         } else if (isWorkPair) {
-            const authorLabel = work => work.authorshipStatus === 'unverified'
-                ? `${displayValue(work.author)} (quy thuộc chưa xác minh)`
-                : (work.authorshipStatus === 'disputed'
-                    ? `${displayValue(work.author)} (tác quyền còn tranh luận)`
-                    : displayValue(work.author));
+            const authorLabel = work => formatWorkAttribution(work);
 
             answer += `• **Tác giả:** ${authorLabel(r1)} | ${authorLabel(r2)}\n`;
             answer += `• **Cảm xúc:** ${displayValue(r1.cam_xuc)} | ${displayValue(r2.cam_xuc)}\n`;
@@ -269,11 +265,15 @@ export const ComparisonCapability = {
                     ? `Bản ghi hiện gắn "${escapeHTML(authorName)}" với tác phẩm "${escapeHTML(workName)}" theo truyền thống quy thuộc, nhưng tác quyền còn tranh luận; không thể xem đây là kết luận chắc chắn.`
                     : `Tác quyền của "${escapeHTML(workName)}" còn tranh luận và dữ liệu hiện có không xác nhận mối liên hệ trực tiếp với "${escapeHTML(authorName)}".`;
                 detail = attributionNote || 'Tác quyền của bản ghi còn có ý kiến khác nhau; cần giữ nguyên trạng thái tranh luận.';
+            } else if (!isVerifiedSingleAuthorAttribution(workRecord)) {
+                const attributionLabel = formatWorkAttribution(workRecord);
+                relationText = `Chưa thể xác nhận "${escapeHTML(authorName)}" là tác giả của "${escapeHTML(workName)}". ${escapeHTML(attributionLabel)}.`;
+                detail = attributionNote || attributionLabel;
             } else {
                 relationText = isMatch
                     ? `Có, "${escapeHTML(authorName)}" được ghi nhận là tác giả của tác phẩm "${escapeHTML(workName)}".`
                     : `Chưa tìm thấy liên kết tác giả trực tiếp giữa "${escapeHTML(authorName)}" và "${escapeHTML(workName)}" trong dữ liệu hiện có.`;
-                detail = 'Kết luận dựa trên trường tác giả của bản ghi tác phẩm; không suy diễn từ tên gần giống.';
+                detail = 'Kết luận dựa trên trường tác giả đã xác minh của bản ghi tác phẩm; không suy diễn từ tên gần giống.';
             }
 
             answer += `• **Mối quan hệ:** ${relationText}\n`;
@@ -327,10 +327,8 @@ export const ComparisonCapability = {
         const t1 = escapeHTML(safeRecordTitle(r1, 'Tác phẩm 1'));
         const t2 = escapeHTML(safeRecordTitle(r2, 'Tác phẩm 2'));
 
-        const verifiedAuthors = r1.authorshipStatus !== 'unverified'
-            && r1.authorshipStatus !== 'disputed'
-            && r2.authorshipStatus !== 'unverified'
-            && r2.authorshipStatus !== 'disputed';
+        const verifiedAuthors = isVerifiedSingleAuthorAttribution(r1)
+            && isVerifiedSingleAuthorAttribution(r2);
         if (verifiedAuthors && r1.author && r2.author && normalizeRouteText(r1.author) === normalizeRouteText(r2.author)) {
             points.push(`Hai tác phẩm đều thuộc sáng tác của ${escapeHTML(r1.author)}, thuận lợi để soi chiếu bước chuyển đề tài trong cùng một ngòi bút.`);
         }
@@ -372,7 +370,7 @@ export const ComparisonCapability = {
         const eraCount = new Map();
 
         validResults.forEach(work => {
-            if (work.authorshipStatus !== 'unverified' && work.authorshipStatus !== 'disputed') {
+            if (isVerifiedSingleAuthorAttribution(work)) {
                 addFrequency(authorCount, work.author);
             }
             addFrequency(eraCount, work.era);

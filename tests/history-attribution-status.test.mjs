@@ -65,3 +65,39 @@ test('HistoryCapability keeps bibliographic review states out of established-wor
         DataHub.getMetadata = originalMetadata;
     }
 });
+
+test('HistoryCapability only derives author lists from explicitly verified single-author records', async () => {
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const originalResolve = DataHub.resolveIdFromQuery;
+    const originalMetadata = DataHub.getMetadata;
+    APP_DATA.WORKS_DATA = [
+        { id: 'work-verified', title: 'Tác phẩm xác minh', author: 'Tác giả A', era: 'Thế kỷ 19', authorshipStatus: 'verified' },
+        { id: 'work-anonymous', title: 'Tác phẩm vô danh', author: 'Tác giả B', era: 'Thế kỷ 19', authorshipStatus: 'anonymous' },
+        { id: 'work-coauthored', title: 'Tác phẩm đồng tác giả', author: 'Tác giả C', authors: ['Tác giả C', 'Tác giả D'], era: 'Thế kỷ 19', authorshipStatus: 'co-authored' },
+        { id: 'work-legacy', title: 'Tác phẩm hồ sơ cũ', author: 'Tác giả E', era: 'Thế kỷ 19' },
+        { id: 'work-disputed-2', title: 'Tác phẩm tranh luận', author: 'Tác giả F', era: 'Thế kỷ 19', authorshipStatus: 'disputed' }
+    ];
+    APP_DATA.AUTHOR_DATA = [];
+    DataHub.resolveIdFromQuery = name => ({
+        id: ({ 'Tác giả A': 'author-a', 'Tác giả B': 'author-b', 'Tác giả C': 'author-c', 'Tác giả E': 'author-e', 'Tác giả F': 'author-f' })[name] || 'author-other',
+        group: 'ky-tai'
+    });
+    DataHub.getMetadata = id => ({ data: { id, title: id } });
+    try {
+        const worksResult = await HistoryCapability.findWorksByEra('thế kỷ 19');
+        assert.deepEqual(new Set(worksResult.meta.map(item => item.id)), new Set([
+            'work-verified', 'work-anonymous', 'work-coauthored', 'work-legacy'
+        ]));
+        assert.match(worksResult.answer, /Tác giả A/);
+        assert.doesNotMatch(worksResult.answer, /Tác giả B|Tác giả C|Tác giả E/);
+
+        const authorsResult = await HistoryCapability.findAuthorsByEra('thế kỷ 19');
+        assert.deepEqual(authorsResult.meta.map(author => author.id), ['author-a']);
+    } finally {
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.resolveIdFromQuery = originalResolve;
+        DataHub.getMetadata = originalMetadata;
+    }
+});

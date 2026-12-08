@@ -201,12 +201,23 @@ def build_map() -> dict:
             continue
         source = record_id("work", row["id"])
         author = row.get("author")
-        if row.get("authorshipStatus") == "unverified":
+        authorship_status = row.get("authorshipStatus")
+        if not (isinstance(authorship_status, str) and authorship_status.strip().lower() == "verified"):
+            if isinstance(author, str) and author.strip():
+                unresolved.append({
+                    "type": "non-verified-author-attribution",
+                    "record": source,
+                    "value": author,
+                    "status": authorship_status if isinstance(authorship_status, str) and authorship_status.strip() else "missing-or-invalid",
+                    "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
+                })
+            continue
+        if not isinstance(author, str) or not author.strip():
             continue
         target = author_names.get(norm(author))
         if target:
-            add_edge(source, target, "authored-by", "author")
-        elif author:
+            add_edge(source, target, "authored-by", "verified-authorship")
+        else:
             attribution = norm(author)
             if attribution in {norm("Dân gian"), norm("Dân gian Ê-đê"), norm("Khuyết danh"), norm("Nhiều tác giả")}:
                 unresolved.append({

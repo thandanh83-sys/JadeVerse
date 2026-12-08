@@ -113,32 +113,65 @@ function formatAuthorList(value) {
     .join(', ');
 }
 
+function hasExplicitAuthorshipStatus(work) {
+  if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
+  if (typeof work.authorshipStatusPresent === 'boolean') return work.authorshipStatusPresent;
+  return Object.prototype.hasOwnProperty.call(work, 'authorshipStatus');
+}
+
 /**
- * Format attribution while preserving uncertainty and anonymity.
- *
- * @param {unknown} work
- * @returns {string}
+ * True only when the data explicitly confirms a single-author attribution.
+ * Missing status is deliberately not considered a positive verification.
+ */
+export function isVerifiedSingleAuthorAttribution(work) {
+  return Boolean(
+    work && typeof work === 'object' && !Array.isArray(work)
+    && hasExplicitAuthorshipStatus(work)
+    && normalizeStatus(work.authorshipStatus) === AUTHORSHIP_STATUS.VERIFIED
+  );
+}
+
+/**
+ * Eligibility for legacy author links. A genuinely absent status remains
+ * linkable for backwards compatibility, but explicit non-verified values fail.
+ */
+export function isSingleAuthorAttributionEligible(work) {
+  if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
+  if (!hasExplicitAuthorshipStatus(work)) return true;
+  return normalizeStatus(work.authorshipStatus) === AUTHORSHIP_STATUS.VERIFIED;
+}
+
+/**
+ * Format attribution without turning missing or non-confirmed status into
+ * a positive authorship claim.
  */
 export function formatWorkAttribution(work) {
-  if (!work || typeof work !== 'object' || Array.isArray(work)) return 'Khuyết danh';
+  if (!work || typeof work !== 'object' || Array.isArray(work)) return 'Chưa rõ quy thuộc tác giả';
 
+  const statusPresent = hasExplicitAuthorshipStatus(work);
   const status = normalizeStatus(work.authorshipStatus);
-  const author = formatAuthorList(work.author) || 'Khuyết danh';
+  const author = formatAuthorList(work.author) || 'chưa rõ tác giả';
 
   switch (status) {
+    case AUTHORSHIP_STATUS.VERIFIED:
+      return `Tác giả được ghi nhận theo hồ sơ đã xác minh: ${author}`;
     case AUTHORSHIP_STATUS.DISPUTED: {
       const traditional = formatAuthorList(work.traditionalAttribution) || author;
       return `Theo truyền thống quy thuộc: ${traditional} (tác quyền còn tranh luận học thuật)`;
     }
     case AUTHORSHIP_STATUS.UNVERIFIED:
-      return `Chưa thẩm định: ${author}`;
+      return `Chưa thẩm định quy thuộc: ${author}`;
     case AUTHORSHIP_STATUS.ANONYMOUS:
       return 'Khuyết danh (Vô danh)';
     case AUTHORSHIP_STATUS.CO_AUTHORED: {
-      const coAuthors = formatAuthorList(work.authors) || author;
-      return coAuthors === 'Khuyết danh' ? 'Đồng tác giả' : `Đồng tác giả: ${coAuthors}`;
+      const coAuthors = formatAuthorList(work.authors);
+      return coAuthors ? `Đồng tác giả: ${coAuthors}` : 'Đồng tác giả (danh sách chưa được ghi rõ)';
     }
     default:
-      return author;
+      if (!statusPresent) {
+        return `Tên ghi trong hồ sơ: ${author}; trạng thái xác minh quy thuộc chưa được ghi rõ.`;
+      }
+      if (!status) return 'Quy thuộc tác giả chưa thể xác nhận vì trạng thái trong hồ sơ không hợp lệ.';
+      return `Quy thuộc tác giả chưa thể xác nhận: ${author} (trạng thái chưa được công nhận).`;
   }
 }

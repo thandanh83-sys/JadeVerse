@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import {
   AUTHORSHIP_STATUS,
   getRecommendationWorks,
-  formatWorkAttribution
+  formatWorkAttribution,
+  isSingleAuthorAttributionEligible,
+  isVerifiedSingleAuthorAttribution
 } from '../js/ai/work-policy.js';
 
 test('recommendation policy rejects malformed records and accepts string or finite numeric IDs', () => {
@@ -104,4 +106,30 @@ test('invalid work values and non-string author fields do not throw', () => {
   assert.equal(formatWorkAttribution([]), 'Khuyết danh');
   assert.equal(formatWorkAttribution({ author: { toString: null } }), 'Khuyết danh');
   assert.deepEqual(getRecommendationWorks({ id: 'not-an-array' }), []);
+});
+
+test('single-author attribution requires explicit verification for claims but preserves legacy graph compatibility', () => {
+  const verified = { id: 'verified', authorshipStatus: 'verified', author: 'Tác giả A' };
+  const legacy = { id: 'legacy', author: 'Tác giả B' };
+  const anonymous = { id: 'anonymous', authorshipStatus: 'anonymous', author: 'Tác giả C' };
+  const coAuthored = { id: 'co-authored', authorshipStatus: 'co-authored', authors: ['Tác giả D', 'Tác giả E'] };
+  const disputed = { id: 'disputed', authorshipStatus: 'disputed', author: 'Tác giả F' };
+  const malformed = { id: 'malformed', authorshipStatus: null, author: 'Tác giả G' };
+
+  assert.equal(isVerifiedSingleAuthorAttribution(verified), true);
+  assert.equal(isVerifiedSingleAuthorAttribution(legacy), false);
+  assert.equal(isVerifiedSingleAuthorAttribution(anonymous), false);
+  assert.equal(isVerifiedSingleAuthorAttribution(coAuthored), false);
+  assert.equal(isVerifiedSingleAuthorAttribution(disputed), false);
+
+  assert.equal(isSingleAuthorAttributionEligible(verified), true);
+  assert.equal(isSingleAuthorAttributionEligible(legacy), true);
+  assert.equal(isSingleAuthorAttributionEligible(anonymous), false);
+  assert.equal(isSingleAuthorAttributionEligible(coAuthored), false);
+  assert.equal(isSingleAuthorAttributionEligible(disputed), false);
+  assert.equal(isSingleAuthorAttributionEligible(malformed), false);
+
+  assert.match(formatWorkAttribution(legacy), /chưa được ghi rõ/);
+  assert.match(formatWorkAttribution(coAuthored), /Đồng tác giả/);
+  assert.match(formatWorkAttribution({ id: 'unknown', author: 'Tác giả X', authorshipStatus: 'pending-review' }), /chưa thể xác nhận/i);
 });

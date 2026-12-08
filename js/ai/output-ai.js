@@ -59,6 +59,7 @@ import { Identity } from './identity.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { InsightValidator } from './validators/insight-validator.js';
 import { filterStyledOutput } from './moc-style.js';
+import { formatWorkAttribution, isVerifiedSingleAuthorAttribution } from './work-policy.js';
 
 const INSIGHT_REJECTION_MESSAGE = 'Mộc chưa thể hiển thị nội dung vừa tạo vì cách diễn đạt chưa đáp ứng nguyên tắc tôn trọng và không phán xét.';
 
@@ -530,18 +531,14 @@ export const OutputAI = {
      * @private
      */
     _resolveMetaSubText(m) {
-        if (m.authorshipStatus === 'unverified') {
-            return `Quy thuộc tác giả chưa xác minh: ${m.author || 'chưa rõ tác giả'}`;
-        }
-        if (m.authorshipStatus === 'disputed') {
-            const author = m.author ? `Tên ghi trong hồ sơ: ${m.author}.` : 'Tên tác giả chưa rõ.';
+        if (m.recordType === 'collection') return 'Bản ghi nhóm chủ đề / tuyển tập';
+        if (this._resolveMetaGroup(m) === 'tinh-hoa' && !isVerifiedSingleAuthorAttribution(m)) {
             const note = typeof m.attributionNote === 'string' && m.attributionNote.trim()
                 ? m.attributionNote.trim()
                 : (typeof m.traditionalAttribution === 'string' ? m.traditionalAttribution.trim() : '');
             const context = note ? ` ${note.slice(0, 220)}${note.length > 220 ? '…' : ''}` : '';
-            return `Tác quyền còn tranh luận. ${author}${context}`;
+            return `${formatWorkAttribution(m)}.${context}`;
         }
-        if (m.recordType === 'collection') return 'Bản ghi nhóm chủ đề / tuyển tập';
         if (m.verificationStatus === 'needs-source') return 'Thông tin đang chờ nguồn kiểm chứng';
         if (m.verificationStatus === 'source-listed-unreviewed') return 'Nguồn đã liệt kê, chưa rà soát';
         if (m.author) return `Tác giả: ${m.author}`;
