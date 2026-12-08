@@ -4348,3 +4348,33 @@ Starting branch head observed: `367806580990dd301e89d0b26d44e41ad6254696`.
 - Workflow run chưa được trả về tại thời điểm ghi checkpoint; chưa tuyên bố test/CI thành công.
 - Repository map và các manifest sinh tự động cần được tái tạo/đối chiếu sau các commit này. Không coi batch hoàn tất cho đến khi Native Runtime, Validate Data, Browser E2E và Deploy (nếu được kích hoạt) có kết quả tương ứng.
 - Tham khảo kiến trúc: `https://github.com/thandanh83-sys/thunghiem`. Chưa sao chép module từ nguồn thử nghiệm khi chưa xác minh từng khác biệt và lợi ích production.
+
+
+## Batch: Tích hợp Mộc vào 10 tệp JavaScript theo danh sách ảnh
+
+Code đã đối chiếu trên nhánh `main`:
+- `js/ai.js`
+- `js/ask-dao.js`
+- `js/audit.js`
+- `js/config.js`
+- `js/main.js`
+- `js/offline.js`
+- `js/render.js`
+- `js/router.js`
+- `js/search.js`
+- `js/utils.js`
+
+Kết quả:
+- Cả 10 tệp đã có trong repository và được `js/main.js` đăng ký vào `MocAI.registerSystemModule()`; `js/main.js` tự đảm nhiệm bootstrap/application-index. Không cần thêm một dispatcher hoặc agent song song.
+- `js/ask-dao.js` chuyển truy vấn và hủy truy vấn qua `MocAI`; `js/audit.js` dùng `MocAI.validate()`; Search được Mộc khởi tạo qua `ensureSearchReady()`; Router được nối qua workspace adapter; Offline, Renderer và Utils được đăng ký theo vai trò riêng.
+- Đối chiếu `thunghiem`: tham khảo mô hình Mộc điều phối và bản đồ hệ thống, nhưng không sao chép nguyên trạng vì repo thử nghiệm dùng cấu trúc thư mục khác.
+- Phát hiện `MocAI.validate()` gọi `MocCapabilityRegistry.validate()` hai lần. Đã sửa để chỉ gọi một lần, giữ kết quả dùng chung và bắt lỗi ngay tại cổng kiểm định.
+- Bổ sung regression test xác nhận đủ 10 đường dẫn đăng ký và xác nhận capability registry chỉ được gọi một lần, kể cả khi registry ném lỗi.
+
+Commits:
+- `1e1848dba843b57d42c3e3442a03d038621775ac` — sửa kiểm định trùng.
+- `77fb1f5928b07f194ce2ccbbbd483dbd78088985` — bổ sung regression test.
+
+Kiểm thử:
+- Chưa có kết quả GitHub Actions hoặc commit status được trả về cho commit test ở thời điểm ghi checkpoint. Không đánh dấu batch đã vượt CI; cần xác minh bằng workflow thực tế.
+- Phạm vi batch này chỉ xác nhận tích hợp/đăng ký 10 tệp và sửa lỗi kiểm định trùng; chưa phải nghiệm thu toàn bộ Mộc hoặc toàn bộ repository.
