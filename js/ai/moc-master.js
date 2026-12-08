@@ -482,14 +482,27 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
 // PHẦN 6: DISPATCH CÁC CAPABILITY ĐƯỢC REGISTRY CÔNG BỐ
 // =====================================================================
 
-const MASTER_CAPABILITY_INTENTS = new Set([
-    'find-works-by-era',
-    'find-authors-by-era',
-    'get-historical-context',
-    'translate-work',
-    'get-character-info',
-    'fortune'
-]);
+function detectRegisteredCapabilityTask(parsedInput) {
+    const text = typeof parsedInput?.normalized === 'string' && parsedInput.normalized.trim()
+        ? parsedInput.normalized
+        : (typeof parsedInput?.raw === 'string' ? parsedInput.raw : '');
+    if (!text) return null;
+
+    for (const capabilityId of MocCapabilityRegistry.getAllCapabilityIds()) {
+        const info = MocCapabilityRegistry.getCapabilityInfo(capabilityId);
+        if (typeof info?.specialDetector !== 'function') continue;
+        try {
+            const task = info.specialDetector(text);
+            if (typeof task === 'string'
+                && MocCapabilityRegistry.getMethodName(capabilityId, task)) {
+                return { capabilityId, task };
+            }
+        } catch (error) {
+            debugLog('Special detector ignored:', capabilityId, error);
+        }
+    }
+    return null;
+}
 
 /**
  * Gọi capability theo metadata của MocCapabilityRegistry thay vì hard-code tên method.
@@ -498,7 +511,7 @@ const MASTER_CAPABILITY_INTENTS = new Set([
  */
 async function dispatchRegisteredCapabilityIntent(parsedInput, dispatchContext = {}) {
     const task = parsedInput?.intent;
-    if (!MASTER_CAPABILITY_INTENTS.has(task)) return null;
+    if (typeof task !== 'string' || !task.trim()) return null;
 
     const capabilityKey = MocCapabilityRegistry.findCapabilityForTask(task);
     const methodName = capabilityKey ? MocCapabilityRegistry.getMethodName(capabilityKey, task) : null;
@@ -740,7 +753,11 @@ async function internalHandle(rawQuery, options = {}) {
     // -----------------------------------------------------------------
     // BƯỚC 2: Dispatch capability chuyên trách qua MocCapabilityRegistry
     // -----------------------------------------------------------------
-    const registeredCapabilityResult = await dispatchRegisteredCapabilityIntent(parsed, dispatchContext);
+    const detectedCapability = detectRegisteredCapabilityTask(parsed);
+    const registeredInput = detectedCapability
+        ? { ...parsed, intent: detectedCapability.task }
+        : parsed;
+    const registeredCapabilityResult = await dispatchRegisteredCapabilityIntent(registeredInput, dispatchContext);
     if (registeredCapabilityResult) {
         saveTurn(registeredCapabilityResult);
         return registeredCapabilityResult;

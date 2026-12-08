@@ -202,7 +202,7 @@ test('Mộc giữ hợp đồng phân biệt tìm kiếm danh mục và câu tr�
 
 test('Legacy Hybrid module chỉ forward sang Mộc, không giữ cache hay template router', () => {
     const source = read('../js/ai/moc-hybrid.js');
-    assert.match(source, /return MocAI\.dispatch\(question, options\)/);
+    assert.match(source, /await MocAI\.dispatch\(sanitizedQuestion, enrichedOptions\)/);
     assert.doesNotMatch(source, /answerCache|TEMPLATES|tryAgentResponse|callMoc/);
 });
 

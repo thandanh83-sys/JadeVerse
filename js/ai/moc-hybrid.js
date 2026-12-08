@@ -120,8 +120,11 @@ export async function askHybrid(question, options = {}) {
             throw new Error('MocAI.dispatch returned an invalid result.');
         }
 
-        // Preserve Mộc's result contract; do not rewrite valid responses.
-        return result;
+        // Preserve the answer/source/meta contract and identify the sole orchestrator.
+        return {
+            ...result,
+            orchestration: result.orchestration || 'moc-unified'
+        };
     } catch (error) {
         try {
             if (typeof console !== 'undefined' && typeof console.error === 'function') {
