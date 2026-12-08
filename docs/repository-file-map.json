@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 462930,
-      "sha256": "c9fb5ee4cd2708db9bdf405e90c284bd830959991b521a8ffd0e511eacda1772"
+      "bytes": 464698,
+      "sha256": "37acf6765cd87de90ef70d2d4f6594a620aae74702e7a8c05e7b5c4acf79d10d"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4233,8 +4233,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15937,
-      "sha256": "00e427006731e2132c86f1e94179011ab741bb245956c390b9c3046efb65e41d"
+      "bytes": 16094,
+      "sha256": "cfe62e47a44c10c7f1129c07a3f9e6ccd210ba110551aae9d4ca08d4f9f1c416"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4261,8 +4261,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9692,
-      "sha256": "d803aa15ea8b1cc7eb10308736d18abd29ab42594eeb86c766da82b7e3faaec4"
+      "bytes": 10345,
+      "sha256": "b1ce8b68e1f31703091adc45ec8ff3a012303200f67e9423edba66eee025cdaf"
     },
     {
       "id": "file:./js/ai/capabilities/translation.js",
@@ -4541,8 +4541,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 32908,
-      "sha256": "54904d4ba9cd774b1d12723d0289d2e9d536ef432e02ce631690536ab953213c"
+      "bytes": 33319,
+      "sha256": "1de5ee8030cf22fc401aeac1c0c08be9193292d5c446a4f1688bfb5c843ef493"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -4597,8 +4597,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6477,
-      "sha256": "9d8f5a19a2178fb01048410a90459c3666df15e7b71fe20493f5eae2643e43b0"
+      "bytes": 6479,
+      "sha256": "ccea801d693785859a2188319d3f2ed14c3d77a5a7f20b153d297d83d6ba3206"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -4793,8 +4793,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 26686,
-      "sha256": "ee2d94b6702bb0b9710170c2618030c489390b06ecaad8694389adbdeb39b030"
+      "bytes": 26761,
+      "sha256": "57c02383c9a5685246c2f52f5ecf81cb28c2c47cdd7c22cca02fd9894b76ceaf"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -5115,8 +5115,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4039,
-      "sha256": "a86f0952681c905df4aa636ef5319086333e841537f559d4cadd9c5bcbd6f0e1"
+      "bytes": 4095,
+      "sha256": "fea33017db80134cc9ac28e8d3f7d9fa15297f7b1a140f4ae48616d4e778907b"
     },
     {
       "id": "file:./tests/moc-core.test.mjs",
@@ -5129,8 +5129,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7417,
-      "sha256": "36ca78520c519d349f35041b1d34c802bc77fcfc8c0d07d2670e3051a0d92e7c"
+      "bytes": 7239,
+      "sha256": "c5017b988728347cc0c880095d468e3dff9678d46b1547595d5087dfc1c94b47"
     },
     {
       "id": "file:./tests/moc-hybrid-adapter.test.mjs",
