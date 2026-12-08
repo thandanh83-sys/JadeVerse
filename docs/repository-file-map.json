@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 373228,
-      "sha256": "d8f62074d6c2c4262acc5d887ee75cbaba3049d11e14150630494008204d8779"
+      "bytes": 373872,
+      "sha256": "fa18ed62d6a25cc224b0f4a180d2c08105487e47b5067cd34bb6712b262e8e75"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -5339,8 +5339,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4404,
-      "sha256": "e23122c74efa342262742faeff63ae088c624205a535d582b9a35240ec3a9242"
+      "bytes": 4482,
+      "sha256": "e4f2e3d02a7c1e76d796cca66cd27250f4f61cf9e42174209be0de09af75ce12"
     },
     {
       "id": "file:./tests/record-metadata-ui.test.mjs",
