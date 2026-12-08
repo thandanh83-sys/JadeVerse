@@ -4620,3 +4620,7 @@ Mốc bắt đầu: `main` tại `b939b6012cb58dfd14a09141ec704c84037b2f39`.
 - Thêm built-in adapter dự phòng cho kiểm thử/nhúng độc lập; khi production đăng ký module, gateway ưu tiên đúng instance Router đã đăng ký.
 - Cập nhật kiểm thử và tài liệu runtime.
 - Giữ các API facade cũ; hai hàm điều hướng trả Promise như Router async hiện hành.
+
+
+### Điều chỉnh kiểm thử bất đồng bộ cho Router
+- Router production vốn dùng các hàm async; sau khi chuyển facade Mộc sang cổng invocation async, cập nhật kiểm thử để chờ Promise của `navigateToRecord()`.
