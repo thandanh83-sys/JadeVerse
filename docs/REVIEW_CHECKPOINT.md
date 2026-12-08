@@ -5221,5 +5221,20 @@ Scope qualification:
 - Không thay đổi dữ liệu, phân trang hoặc nội dung tác phẩm.
 
 ### Kiểm thử
-- Runtime lần đầu: 708/710 đạt; 2 lỗi là assertion cũ đòi allowlist tĩnh `['runFullDiagnosis']` và danh sách Offline viết cứng, trong khi bootstrap mới lấy allowlist chuẩn từ `MocAI.getSystemCapabilityMethods(...)`. Đã cập nhật assertion để kiểm tra đúng hợp đồng allowlist tập trung.
+- Runtime lần đầu: 708/710 đạt; 2 lỗi là assertion cũ đòi allowlist tĩnh `['runFullDiagnosis']` và danh sách Offline viết cứng, trong khi bootstrap mới lấy allowlist chuẩn từ `MocAI.getSystemCapabilityMethods(...)`. Đã cập nhật assertion tại commit `667f2ce`; chờ lượt kiểm thử sau sửa đổi.
 - Browser E2E và Deploy đang/đã chạy theo commit Batch 9; chờ kết quả cuối cùng sau khi đồng bộ kiểm thử.
+
+
+## 2026-12-08 — Đợt 2 / Batch 10: tăng độ chính xác tham chiếu và mở rộng kiểm định tìm kiếm/an toàn
+
+### Thay đổi được chọn từ `th-nghi-m`
+- `js/ai/input-understanding.js`: loại tên thực thể đã nhận diện khỏi chuỗi trước khi dò đại từ, tránh coi một phần tên riêng là đại từ; bổ sung nhận diện truy vấn ngoài phạm vi lập trình và tài chính, đồng thời chuẩn hóa văn bản trước phân loại.
+- `js/main.js`: đồng bộ query version đăng ký Service Worker với `CACHE_VERSION` hiện hành `v1.5.8`.
+- Thêm bộ kiểm thử 200+ kịch bản Tìm kiếm + Hỏi Đạo và bộ kiểm thử bảo mật/khả năng phục hồi/UI-PWA từ kho thử nghiệm. Giữ nguyên ma trận tìm kiếm 436 trường hợp hiện có; hai bộ kiểm thử đo các lớp hành vi khác nhau.
+
+### Bảo toàn
+- Giữ nguyên logic phân giải tác giả/tác phẩm, phân loại ý định hiện có và các ngoại lệ ngữ cảnh; chỉ bổ sung bước lọc tên thực thể trước dò đại từ.
+- Giữ `sw.js` hiện tại của `van_hien` vì danh sách fallback của nó đầy đủ hơn bản thử nghiệm; chỉ sửa query version để đồng bộ cache.
+
+### Kiểm thử
+- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 10.
