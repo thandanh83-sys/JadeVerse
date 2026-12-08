@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 375051,
-      "sha256": "1c3bce3ac3ac18e661a197d00232e3dac88a9a344ec648a1037ab9af20fed39b"
+      "bytes": 375824,
+      "sha256": "58ffcfcc541e2a62f514fa21ac7d33fa4a053a05f459e10abffe5711fa38c51a"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4135,8 +4135,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19783,
-      "sha256": "04c2e68e55747a5e8a5687d405fb9a60c76e45c1257635e7c757941bcd6fbc2c"
+      "bytes": 19833,
+      "sha256": "0d7647b8e22b1b835bfdcb952596b5137ad03065a0a66ef341cbd27f2e35567e"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 91183,
-      "sha256": "bf17318b94501d647b05c03622034d1b146584bd714c2a65c913c81414f9e1ae"
+      "bytes": 91494,
+      "sha256": "3a794233e1ea9c80dd50fe72aa256939300658cce42fd9b34a943f3f16b71eb9"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18405,
-      "sha256": "704ea6c87c110f977cba2bf7ea085ea3fd24e7acdcf98916428bfe50c7dfc275"
+      "bytes": 18799,
+      "sha256": "6babf658266f696c8d9cc886ff334ff8c8653b600ae9aebb2d1acd93986d367e"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
