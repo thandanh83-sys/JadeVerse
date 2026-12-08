@@ -5575,3 +5575,16 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Nguyên nhân: hồ sơ có thuộc tính `author` nhưng giá trị là object không hợp lệ được formatter coi như hồ sơ legacy thiếu tác giả, trả ra câu trạng thái thay vì fallback `Khuyết danh`.
 - Sửa hẹp `formatWorkAttribution()`: khi trường `author` tồn tại nhưng không có giá trị tên hợp lệ và trạng thái tác quyền bị bỏ trống, dùng fallback `Khuyết danh`; không tự gán tên hoặc trạng thái xác minh.
 - Cần chạy lại Runtime và Browser E2E trên commit này trước khi kết luận batch đạt.
+
+## Đợt 1 — Batch: chặn quan hệ đơn tác giả ở lookup và UI hồ sơ
+
+### Phát hiện từ call-site audit
+- `DataHub.getWorksByAuthor()` khi đầu vào là ID tác phẩm vẫn chỉ chặn `unverified` và `disputed`; vì vậy bản ghi `anonymous` hoặc `co-authored` có trường `author` trùng tên có thể kích hoạt tìm tác phẩm theo một tác giả duy nhất.
+- `renderEncyclopedia` lấy danh sách tác phẩm được nêu trong hồ sơ tác giả và cũng chỉ loại hai trạng thái trên; các bản ghi `anonymous`/`co-authored` có thể xuất hiện như tác phẩm của tác giả đang xem.
+
+### Sửa chữa
+- DataHub dùng `isSingleAuthorAttributionEligible()` tại cả hai điểm tạo quan hệ tác giả–tác phẩm; `anonymous`/`co-authored` vẫn có thể được tìm thấy trong khám phá chung, nhưng không được dùng làm đầu vào cho lookup một tác giả.
+- UI hồ sơ tác giả chỉ đưa vào danh sách liên kết các bản ghi `verified` hoặc hồ sơ legacy thiếu trạng thái; `anonymous` và `co-authored` hiển thị ở nhóm hồ sơ-only với lý do riêng, không tạo cạnh quy thuộc đơn tác giả.
+- Thêm hồi quy DataHub để truy vấn bằng ID tác phẩm anonymous/co-authored không trả ra danh sách works theo một tên tác giả.
+- Không thay đổi dữ liệu, API, ID hoặc schema.
+- Chạy Runtime, Data Validation, Browser E2E, manifest và Pages trên commit mới trước khi kết luận batch đạt.

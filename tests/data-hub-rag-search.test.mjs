@@ -246,6 +246,8 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
         // represented as a verified single-author relationship.
         assert.equal(DataHub.getGraph(anonymous.id).author, null);
         assert.equal(DataHub.getGraph(coAuthored.id).author, null);
+        assert.deepEqual(DataHub.getWorksByAuthor(anonymous.id), []);
+        assert.deepEqual(DataHub.getWorksByAuthor(coAuthored.id), []);
 
         // Related works keep disputed records discoverable, but do not present
         // explicitly unverified bibliographic records as established works.
