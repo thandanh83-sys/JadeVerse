@@ -251,19 +251,20 @@ export function extractEntity(input, patternsToRemove = []) {
  * @param {string} idOrTitle - ID, title, hoặc name.
  * @returns {Promise<Object|null>} { group, record, detail }
  */
-export async function resolveAndFetch(idOrTitle) {
+export async function resolveAndFetch(idOrTitle, options = {}) {
+    const dataHub = options?.dataHub || DataHub;
     if (!idOrTitle) return null;
 
     try {
         let resolvedId = String(idOrTitle).trim();
-        let meta = DataHub.getMetadata(resolvedId);
+        let meta = dataHub.getMetadata(resolvedId);
 
         // Nếu không phải ID, tự động resolve title -> ID
         if (!meta) {
-            const target = DataHub.resolveIdFromQuery(resolvedId);
+            const target = dataHub.resolveIdFromQuery(resolvedId);
             if (target && target.id) {
                 resolvedId = target.id;
-                meta = DataHub.getMetadata(resolvedId);
+                meta = dataHub.getMetadata(resolvedId);
             }
         }
 
@@ -272,7 +273,7 @@ export async function resolveAndFetch(idOrTitle) {
             return null;
         }
 
-        const detail = await DataHub.getDetail(resolvedId);
+        const detail = await dataHub.getDetail(resolvedId);
 
         return {
             group: meta.group,

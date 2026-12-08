@@ -9,6 +9,8 @@
 import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
 import { normalizeRouteText } from '../../utils.js';
+
+const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 import {
     adaptCapabilityQuery,
     cleanPlainText,
@@ -43,12 +45,12 @@ export const CharacterCapability = {
         const cleanName = this._cleanCharacterName(adapted.adaptedText || input);
         const normalizedQuery = normalizeRouteText(cleanName);
 
-        let findings = normalizedQuery ? this._scanWorksForCharacter(normalizedQuery) : [];
+        let findings = normalizedQuery ? this._scanWorksForCharacter(normalizedQuery, context) : [];
         let displayCharacter = cleanName;
 
         // Nếu câu hỏi dài ("sao nhân vật Chí Phèo khổ dữ vậy?"), thử dò theo cụm con trong câu
         if (findings.length === 0) {
-            const candidate = this._findCharacterMentionInText(adapted.normText || normalizeRouteText(input));
+            const candidate = this._findCharacterMentionInText(adapted.normText || normalizeRouteText(input), context);
             if (candidate) {
                 findings = candidate.findings;
                 displayCharacter = candidate.displayName;
@@ -58,7 +60,7 @@ export const CharacterCapability = {
         // Fallback theo thực thể hội thoại nếu câu hỏi hỏi tiếp về nhân vật ("sao nhân vật này khổ quá?")
         if (findings.length === 0 && context?.activeEntity?.name) {
             const activeNorm = normalizeRouteText(context.activeEntity.name);
-            const activeFindings = this._scanWorksForCharacter(activeNorm);
+            const activeFindings = this._scanWorksForCharacter(activeNorm, context);
             if (activeFindings.length > 0) {
                 findings = activeFindings;
                 displayCharacter = context.activeEntity.name;
@@ -86,13 +88,13 @@ export const CharacterCapability = {
     /**
      * Thử dò cụm tên nhân vật (1–4 từ) nằm trong câu hỏi dài.
      */
-    _findCharacterMentionInText(normText) {
+    _findCharacterMentionInText(normText, context = {}) {
         if (!normText) return null;
         const words = normText.split(/\s+/).filter(Boolean);
         for (let len = Math.min(4, words.length); len >= 2; len--) {
             for (let i = 0; i <= words.length - len; i++) {
                 const phrase = words.slice(i, i + len).join(' ');
-                const findings = this._scanWorksForCharacter(phrase);
+                const findings = this._scanWorksForCharacter(phrase, context);
                 if (findings.length > 0) {
                     return {
                         displayName: phrase.replace(/\b\p{L}/gu, c => c.toUpperCase()),
@@ -107,7 +109,7 @@ export const CharacterCapability = {
     /**
      * Quét toàn bộ kho Tác phẩm để tìm nhân vật.
      */
-    _scanWorksForCharacter(normalizedQuery) {
+    _scanWorksForCharacter(normalizedQuery, context = {}) {
         const findings = [];
         if (typeof normalizedQuery !== 'string' || !normalizedQuery.trim()) return findings;
 
@@ -115,7 +117,7 @@ export const CharacterCapability = {
             const normalizedText = normalizeRouteText(value);
             return Boolean(normalizedText && ` ${normalizedText} `.includes(` ${normalizedQuery} `));
         };
-        const hubWorks = typeof DataHub?.getAllWorks === 'function' ? DataHub.getAllWorks() : [];
+        const hubWorks = typeof getDataHub(context)?.getAllWorks === 'function' ? getDataHub(context).getAllWorks() : [];
         const works = (Array.isArray(hubWorks) && hubWorks.length > 0)
             ? hubWorks
             : (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []);
@@ -213,7 +215,7 @@ CharacterCapability.capabilityInfo = {
         'get-character-info': ['nhan vat', 'character', 'nhan vat nao']
     },
 
-    specialDetector: (text) => {
+    specialDetector: (text, context = {}) => {
         if (!text || typeof text !== 'string') return null;
         if (!/\b(la ai|la gi)\b/.test(text)) return null;
 
@@ -227,7 +229,7 @@ CharacterCapability.capabilityInfo = {
         if (!entityName) return null;
 
         const normalizedQuery = normalizeRouteText(entityName);
-        const findings = CharacterCapability._scanWorksForCharacter(normalizedQuery);
+        const findings = CharacterCapability._scanWorksForCharacter(normalizedQuery, context);
         if (findings.length > 0) {
             return 'get-character-info';
         }

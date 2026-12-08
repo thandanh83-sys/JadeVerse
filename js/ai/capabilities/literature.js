@@ -9,6 +9,9 @@
 import { APP_DATA } from '../../config.js';
 import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
+
+const getDataHub = context => context?.mocServices?.dataHub || DataHub;
+const getSearchEngine = context => context?.mocServices?.search || VDSearchEngine;
 import { resolveAndFetch } from '../core.js';
 import { normalizeRouteText } from '../../utils.js';
 import {
@@ -58,14 +61,14 @@ export const LiteratureCapability = {
     async getWorkInfo(input, context = {}) {
         if (typeof input !== 'string' || !input.trim()) return { ok: false };
 
-        let resolved = await resolveAndFetch(input);
+        let resolved = await resolveAndFetch(input, { dataHub: getDataHub(context) });
         if (resolved && resolved.group === 'tinh-hoa') {
             return { ok: true, record: resolved.record, detail: resolved.detail };
         }
 
-        const target = DataHub.resolveIdFromQuery(input);
+        const target = getDataHub(context).resolveIdFromQuery(input);
         if (target && target.group === 'tinh-hoa') {
-            resolved = await resolveAndFetch(target.id);
+            resolved = await resolveAndFetch(target.id, { dataHub: getDataHub(context) });
             if (resolved) {
                 return { ok: true, record: resolved.record, detail: resolved.detail };
             }
@@ -73,27 +76,27 @@ export const LiteratureCapability = {
 
         // Trích xuất tên tác phẩm nằm trong câu hỏi tiếng Việt tự nhiên / thiếu dấu / teencode
         const adapted = adaptCapabilityQuery(input, context);
-        const matches = extractMatchedTargets(adapted.adaptedText || input, q => DataHub.resolveIdFromQuery(q));
+        const matches = extractMatchedTargets(adapted.adaptedText || input, q => getDataHub(context).resolveIdFromQuery(q));
         const workMatch = matches.find(m => m.group === 'tinh-hoa');
         if (workMatch) {
-            resolved = await resolveAndFetch(workMatch.id);
+            resolved = await resolveAndFetch(workMatch.id, { dataHub: getDataHub(context) });
             if (resolved && resolved.group === 'tinh-hoa') {
                 return { ok: true, record: resolved.record, detail: resolved.detail };
             }
         }
 
-        const top = VDSearchEngine.search(adapted.normText || input.trim()).find(r =>
+        const top = getSearchEngine(context).search(adapted.normText || input.trim()).find(r =>
             r.group === 'tinh-hoa' && Number.isFinite(r.score) && r.score >= 800
         );
         if (top) {
-            resolved = await resolveAndFetch(top.id);
+            resolved = await resolveAndFetch(top.id, { dataHub: getDataHub(context) });
             if (resolved) {
                 return { ok: true, record: resolved.record, detail: resolved.detail };
             }
         }
 
         if (context?.activeEntity?.id) {
-            const activeResolved = await resolveAndFetch(context.activeEntity.id);
+            const activeResolved = await resolveAndFetch(context.activeEntity.id, { dataHub: getDataHub(context) });
             if (activeResolved && activeResolved.group === 'tinh-hoa') {
                 return { ok: true, record: activeResolved.record, detail: activeResolved.detail };
             }
@@ -172,14 +175,14 @@ export const LiteratureCapability = {
     /**
      * Tìm kiếm tự do
      */
-    async search(query) {
+    async search(query, context = {}) {
         if (typeof query !== 'string' || !query.trim()) {
             return { answer: 'Vui lòng nhập nội dung cần tìm.', source: 'search-engine', meta: [] };
         }
 
         const adapted = adaptCapabilityQuery(query);
         const searchTerms = adapted.normText || query.trim();
-        const results = VDSearchEngine.search(searchTerms);
+        const results = getSearchEngine(context).search(searchTerms);
         if (results.length > 0) {
             const topResults = results.slice(0, 5).map(r => {
                 const idx = APP_DATA.WORKS_DATA.find(w => w.id === r.id) || APP_DATA.AUTHOR_DATA.find(a => a.id === r.id);
@@ -278,7 +281,7 @@ export const LiteratureCapability = {
             return { answer: 'Vui lòng nhập tên thể loại gồm chữ hoặc số.', source: 'local-data', meta: [] };
         }
 
-        const resolved = await resolveAndFetch(input.trim());
+        const resolved = await resolveAndFetch(input.trim(), { dataHub: getDataHub(context) });
         if (resolved && resolved.group === 'the-loai') {
             const caveat = verificationCaveat(resolved.record);
             return {
@@ -298,7 +301,7 @@ export const LiteratureCapability = {
 
         if (genre) {
             const caveat = verificationCaveat(genre);
-            const sampleWorks = DataHub.getWorksByGenre(genre.name).slice(0, 3);
+            const sampleWorks = getDataHub(context).getWorksByGenre(genre.name).slice(0, 3);
             const exampleSentence = sampleWorks.length > 0
                 ? ` Một số tác phẩm tiêu biểu thuộc thể loại này trong kho: ${formatVietnameseList(sampleWorks.map(w => `"${w.title}"`))}.`
                 : '';
