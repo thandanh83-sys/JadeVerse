@@ -53,8 +53,8 @@ export const DialogueEngine = {
     generateFollowUp(result) {
         if (!result || typeof result !== 'object' || Array.isArray(result)) return '';
 
-        // Nếu là câu trả lời lỗi, không hỏi
-        if (result.source === 'error') return '';
+        // Không tạo câu hỏi tiếp nối sau lỗi, kết quả rỗng, hủy hoặc fallback kiểm chứng.
+        if (['error', 'moc-rag-empty', 'moc-rag-error', 'moc-rag-cancelled', 'moc-verification-fallback'].includes(result.source)) return '';
 
         let contextType = 'default';
         
@@ -123,7 +123,10 @@ export const DialogueEngine = {
         // 2. Nếu AI không trả lời được, ghi nhận khoảng trống tri thức
         const answer = typeof safeResult.answer === 'string' ? safeResult.answer : '';
         if (safeResult.source === 'error'
-            || (safeResult.source === 'search-engine' && answer.includes('Không tìm thấy'))) {
+            || safeResult.source === 'moc-rag-error'
+            || safeResult.source === 'moc-rag-empty'
+            || (safeResult.source === 'search-engine' && answer.includes('Không tìm thấy'))
+            || (safeResult.source === 'agent-guided-search' && answer.includes('Chưa tìm thấy'))) {
             memory.logKnowledgeGap(safeQuery);
         }
 

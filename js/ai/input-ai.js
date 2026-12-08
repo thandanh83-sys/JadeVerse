@@ -52,11 +52,11 @@ function hasSignal(text, signalGroup) {
 // PHẦN 2: INTENT CLASSIFIER (BỘ PHÂN LOẠI Ý ĐỊNH)
 // =====================================================================
 
-function detectSpecialQuestion(text) {
+function detectSpecialQuestion(text, options = {}) {
     for (const [capabilityKey, capability] of MocCapabilityRegistry.getAllCapabilityIds().map(key => [key, MocCapabilityRegistry.getCapabilityInfo(key)])) {
         if (typeof capability.specialDetector === 'function') {
             try {
-                const detected = capability.specialDetector(text);
+                const detected = capability.specialDetector(text, options);
                 if (detected) return detected;
             } catch (error) {
                 console.warn('[INPUT-AI] Special detector lỗi ở capability ' + capabilityKey + ':', error);
@@ -66,9 +66,9 @@ function detectSpecialQuestion(text) {
     return null;
 }
 
-function classifyIntent(text, entities) {
+function classifyIntent(text, entities, options = {}) {
     // 1. Ưu tiên tuyệt đối: Special detector của năng lực đã đăng ký
-    const special = detectSpecialQuestion(text);
+    const special = detectSpecialQuestion(text, options);
     if (special) {
         return { intent: special, confidence: 0.9, source: 'special-detector' };
     }
@@ -153,7 +153,7 @@ export const InputAI = {
         }
 
         // 4. Phân loại Intent
-        const classification = classifyIntent(clean, entities);
+        const classification = classifyIntent(clean, entities, serviceOptions);
 
         // 5. Xây dựng Query (Nếu có entity, query là tên thực thể, ngược lại giữ nguyên)
         let query = original;

@@ -127,7 +127,7 @@ export const SmartInputParser = {
     if (detectedIntent === 'search') {
       try {
         const detector = MocCapabilityRegistry.getCapabilityInfo('character')?.specialDetector;
-        const specialIntent = typeof detector === 'function' ? detector(normText) : null;
+        const specialIntent = typeof detector === 'function' ? detector(normText, options) : null;
         if (specialIntent === 'get-character-info') detectedIntent = specialIntent;
       } catch (error) {
         console.warn('[INPUT] Character specialDetector lỗi:', error);
