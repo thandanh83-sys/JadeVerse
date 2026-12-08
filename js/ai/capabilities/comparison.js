@@ -224,7 +224,7 @@ export const ComparisonCapability = {
             answer += `• **Quốc tịch:** ${displayValue(r1.nationality)} | ${displayValue(r2.nationality)}\n`;
             answer += `• **Phong cách:** ${displayValue(r1.style)} | ${displayValue(r2.style)}\n`;
 
-            const synthesis = this._synthesizeAuthorComparison(r1, r2, aName1, aName2);
+            const synthesis = this._synthesizeAuthorComparison(r1, r2, aName1, aName2, context);
             if (synthesis) answer += `\n• **Tổng hợp đối chiếu:** ${synthesis}\n`;
             detail = 'Thông tin và liên kết quan hệ được đối chiếu từ hai hồ sơ tác giả cùng các tác phẩm đã xác minh trong danh mục.';
         } else if (isWorkPair) {
@@ -284,7 +284,7 @@ export const ComparisonCapability = {
         };
     },
 
-    _synthesizeAuthorComparison(r1, r2, name1, name2) {
+    _synthesizeAuthorComparison(r1, r2, name1, name2, context = {}) {
         const points = [];
         const era1 = typeof r1.era === 'string' ? r1.era.trim() : '';
         const era2 = typeof r2.era === 'string' ? r2.era.trim() : '';
