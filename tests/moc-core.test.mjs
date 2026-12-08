@@ -128,3 +128,54 @@ test('Native Mộc never infers a shared author from anonymous, co-authored or l
     assert.equal(evaluate(legacy), false);
     assert.equal(evaluate(verified), true);
 });
+
+test('Native Mộc does not infer same-author relation from bibliographically unverified evidence', () => {
+    const understanding = { normalized: 'so sanh', intent: 'comparison', facet: 'comparative' };
+    const pendingBibliography = [
+        {
+            id: 'work-pending-a',
+            author: 'Tác giả đã xác minh',
+            authorshipStatus: 'verified',
+            authorshipStatusPresent: true,
+            verificationStatus: 'needs-source',
+            verificationStatusPresent: true,
+            era: 'Thế kỷ XIX',
+            genres: []
+        },
+        {
+            id: 'work-pending-b',
+            author: 'Tác giả đã xác minh',
+            authorshipStatus: 'verified',
+            authorshipStatusPresent: true,
+            verificationStatus: 'source-listed-unreviewed',
+            verificationStatusPresent: true,
+            era: 'Thế kỷ XIX',
+            genres: []
+        }
+    ];
+    const legacyBibliography = [
+        {
+            id: 'work-legacy-a',
+            author: 'Tác giả hồ sơ cũ',
+            authorshipStatus: 'verified',
+            authorshipStatusPresent: true,
+            verificationStatus: '',
+            verificationStatusPresent: false,
+            era: 'Thế kỷ XIX',
+            genres: []
+        },
+        {
+            id: 'work-legacy-b',
+            author: 'Tác giả hồ sơ cũ',
+            authorshipStatus: 'verified',
+            authorshipStatusPresent: true,
+            verificationStatus: '',
+            verificationStatusPresent: false,
+            era: 'Thế kỷ XIX',
+            genres: []
+        }
+    ];
+
+    assert.equal(ReasoningEngine.evaluate(understanding, pendingBibliography).relations.sameAuthor, false);
+    assert.equal(ReasoningEngine.evaluate(understanding, legacyBibliography).relations.sameAuthor, true);
+});
