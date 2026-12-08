@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 375824,
-      "sha256": "58ffcfcc541e2a62f514fa21ac7d33fa4a053a05f459e10abffe5711fa38c51a"
+      "bytes": 376671,
+      "sha256": "e33d788af9a4032d66ab255db888220403e33ed655cfdb388bb9c0c34dbc3660"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4233,8 +4233,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15657,
-      "sha256": "d9b68062a4fe3a25212dd5a24ab46dba11e23df058425f9fabb65be58a197c8d"
+      "bytes": 15697,
+      "sha256": "77e0051a522e96ab82b6aa455bbfbd3f4a8347d0633d40300cefe0cf6fb4497d"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4247,8 +4247,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11646,
-      "sha256": "0772e1fe1c6476652b177c13198cc3dc653a6cfc25f6d70b38eb17f3a03aa054"
+      "bytes": 11691,
+      "sha256": "547693579a62bf5efb317f564fc544534912af6cb360434b5aa56600272abe77"
     },
     {
       "id": "file:./js/ai/capabilities/semantics.js",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18799,
-      "sha256": "6babf658266f696c8d9cc886ff334ff8c8653b600ae9aebb2d1acd93986d367e"
+      "bytes": 19186,
+      "sha256": "2d416e90fe66231943dbd7ec3fc39e6efb18918e4d9ded2fd5bf1300425637f6"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
