@@ -1031,9 +1031,7 @@ function resolveBuiltinSystemCapability(moduleId) {
     const definitions = {
         'data-hub': {
             instance: DataHub,
-            methods: ['getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph',
-                'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality',
-                'getAuthorsByStyle', 'getWorksByGenre', 'search', 'clearCache']
+            methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'search', 'clearCache']
         },
         search: {
             instance: VDSearchEngine,
@@ -1062,6 +1060,68 @@ function resolveBuiltinSystemCapability(moduleId) {
     };
     return definitions[moduleId] || null;
 }
+/**
+ * Adapter dịch vụ theo từng request. Các năng lực chuyên môn không cần
+ * import trực tiếp DataHub/Search/Memory; mọi thao tác đi qua cổng Mộc
+ * và dùng chung ledger của request hiện tại.
+ */
+function createMocServiceContext(requestContext) {
+    const invoke = (serviceId, method, args = [], target) =>
+        MocAI.invokeCapability('system:' + serviceId, method, args, {
+            requestContext,
+            target: target ?? (typeof args[0] === 'string' ? args[0] : 'global')
+        });
+    const invokeSync = (serviceId, method, args = [], target) =>
+        MocAI.invokeCapabilitySync('system:' + serviceId, method, args, {
+            requestContext,
+            target: target ?? (typeof args[0] === 'string' ? args[0] : 'global')
+        });
+    const dataHub = Object.freeze({
+        resolveIdFromQuery: (...args) => invokeSync('data-hub', 'resolveIdFromQuery', args),
+        getMetadata: (...args) => invokeSync('data-hub', 'getMetadata', args),
+        getDetail: (...args) => invoke('data-hub', 'getDetail', args),
+        getEntity: (...args) => invoke('data-hub', 'getEntity', args),
+        getStructuredGraph: (...args) => invokeSync('data-hub', 'getStructuredGraph', args),
+        getGraph: (...args) => invokeSync('data-hub', 'getGraph', args),
+        getWorksByAuthor: (...args) => invokeSync('data-hub', 'getWorksByAuthor', args),
+        getWorksByMood: (...args) => invokeSync('data-hub', 'getWorksByMood', args),
+        getWorksByTag: (...args) => invokeSync('data-hub', 'getWorksByTag', args),
+        getAuthorsByNationality: (...args) => invokeSync('data-hub', 'getAuthorsByNationality', args),
+        getAuthorsByStyle: (...args) => invokeSync('data-hub', 'getAuthorsByStyle', args),
+        getWorksByGenre: (...args) => invokeSync('data-hub', 'getWorksByGenre', args),
+        getAllWorks: (...args) => invokeSync('data-hub', 'getAllWorks', args),
+        search: (...args) => invokeSync('data-hub', 'search', args),
+        clearCache: (...args) => invokeSync('data-hub', 'clearCache', args)
+    });
+    const search = Object.freeze({
+        search: (...args) => invokeSync('search', 'search', args),
+        buildIndexAsync: (...args) => invoke('search', 'buildIndexAsync', args),
+        getIndexStatus: (...args) => invokeSync('search', 'getIndexStatus', args)
+    });
+    const memory = Object.freeze({
+        resolveContext: (...args) => invokeSync('moc-memory', 'resolveContext', args),
+        saveTurn: (...args) => invokeSync('moc-memory', 'saveTurn', args),
+        getData: (...args) => invokeSync('moc-memory', 'getData', args),
+        clear: (...args) => invokeSync('moc-memory', 'clear', args),
+        learnLesson: (...args) => invokeSync('moc-memory', 'learnLesson', args),
+        logKnowledgeGap: (...args) => invokeSync('moc-memory', 'logKnowledgeGap', args)
+    });
+    return Object.freeze({ requestContext, dataHub, search, memory });
+}
+
+function attachMocServiceContext(args, requestContext) {
+    const nextArgs = [...args];
+    if (nextArgs.length > 1 && nextArgs[1] && typeof nextArgs[1] === 'object'
+        && !Array.isArray(nextArgs[1])) {
+        nextArgs[1] = {
+            ...nextArgs[1],
+            requestContext: nextArgs[1].requestContext || requestContext,
+            mocServices: nextArgs[1].mocServices || createMocServiceContext(requestContext)
+        };
+    }
+    return nextArgs;
+}
+
 const workspaceAdapters = {
     switchView: null,
     navigateToRecord: null,
@@ -1131,9 +1191,10 @@ export const MocAI = {
                 + String(capabilityId) + '.' + String(methodName));
         }
 
-        const safeArgs = Array.isArray(args) ? args : [args];
+        const initialArgs = Array.isArray(args) ? args : [args];
         const requestContext = options.requestContext
             || createMocRequestContext(options.input || '');
+        const safeArgs = attachMocServiceContext(initialArgs, requestContext);
         const dispatchContext = {
             ...(options.context && typeof options.context === 'object' ? options.context : {}),
             requestContext
@@ -1177,9 +1238,10 @@ export const MocAI = {
                 + String(capabilityId) + '.' + String(methodName));
         }
 
-        const safeArgs = Array.isArray(args) ? args : [args];
+        const initialArgs = Array.isArray(args) ? args : [args];
         const requestContext = options.requestContext
             || createMocRequestContext(options.input || '');
+        const safeArgs = attachMocServiceContext(initialArgs, requestContext);
         const dispatchContext = {
             ...(options.context && typeof options.context === 'object' ? options.context : {}),
             requestContext

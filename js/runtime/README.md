@@ -53,3 +53,8 @@ RagEngine.ask(question, callbacks) giữ giao diện bất đồng bộ cho Mộ
 ## Passive background lifecycle
 
 `MocAI.startBackgroundSupport()` is the single Mộc-owned browser lifecycle monitor. It observes online/offline, visibility, pagehide and pageshow events, exposes a read-only status snapshot, and supports explicit listener cleanup. It performs no continuous inference and does not claim to remain active after the browser suspends or closes the page. This keeps background support compatible with static GitHub Pages and browser lifecycle constraints.
+
+
+### Request-scoped service adapters
+
+Mỗi lần Mộc gọi một capability có context, gateway gắn `context.mocServices` với adapter theo Request Context hiện tại. Adapter cung cấp DataHub, Search và Memory; mọi thao tác được chuyển tiếp bằng `invokeCapability()` hoặc `invokeCapabilitySync()` dưới namespace hệ thống. Vì vậy, các capability có thể chuyển khỏi import trực tiếp mà vẫn giữ nguyên chữ ký công khai. Các adapter dùng chung ledger nên một lần đọc trùng service/method/target trong cùng request được chia sẻ Promise hoặc kết quả.
