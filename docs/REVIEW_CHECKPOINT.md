@@ -4742,3 +4742,24 @@ Mốc bắt đầu: `main` tại `2825dc23c624def8632f9f7e46ede469e4331624`.
 
 ### Phạm vi còn lại
 Các module phụ trợ ngoài pipeline Q&A (ví dụ diagnostics, một số helper legacy và UI data loaders) vẫn cần phân loại theo call graph; không thể coi import tương thích là lỗi nếu không có bằng chứng consumer đã chuyển.
+
+
+## Mộc input cognition integration — batch 2 (2026-12-08)
+
+Finding:
+- The `moc-input` system service was already registered and exposed through Mộc, and EntityExtractor/InputUnderstanding already supported injected `mocServices` adapters. However, the two production entry paths created `inputOptions` with only `requestContext`, so input understanding could fall back to direct MemoryEngine/DataHub access.
+
+Repair:
+- Both direct dispatch and UI `processQuery` now create one request-scoped Mộc service context and pass it, together with the shared memory snapshot, into `moc-input.parse/analyze`.
+- This lets `InputUnderstanding` resolve memory through Mộc and lets `EntityExtractor` resolve entities through the request's DataHub adapter, while preserving standalone compatibility fallbacks for external callers/tests that do not inject a Mộc context.
+- Added a regression contract test for both entry paths and the adapter boundaries.
+
+Files changed:
+- `js/ai/moc-master.js`
+- `tests/moc-orchestrator-contract.test.mjs`
+
+Commit:
+- `39c8f3b737f07ebe2f990258b361935dc4c7f958` — input service propagation.
+- `fdf11904dc41b91212b4f1a585bf44e72a075c8e` — regression test.
+
+Validation pending: the new regression test must pass the runtime workflow before this batch is marked validated.
