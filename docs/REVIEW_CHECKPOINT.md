@@ -5387,7 +5387,29 @@ Source code and CI evidence after the two corrective batches:
 
 These checks validate the specific code and workflow checkpoints listed above. They do not constitute a complete semantic review of all tracked files or acceptance of all three project phases.
 
-### Additional hardening in progress
+### Additional recommendation-policy hardening — implemented
 
-- Tighten recommendation eligibility so only a truly absent status field receives legacy compatibility treatment; explicit blank, non-string, null or unknown status values fail closed.
-- Extend regression tests for malformed explicit authorship and bibliographic verification states.
+- `js/ai/work-policy.js` now distinguishes an absent legacy status field from an explicitly supplied malformed value.
+- Explicit blank, null, non-string or unknown authorship/bibliographic status values fail closed. Only missing fields receive legacy compatibility handling.
+- `tests/work-policy.test.mjs` covers pending sources, unreviewed sources, unknown values, blank values, null values, verified records and legacy records.
+- Final code checkpoint for this change: `12ee157e27f6f5b3736f610aa333826196094daa`.
+- Runtime: **717/717 JavaScript tests passed**, 0 failures, 0 cancelled, 0 skipped — run **48095753918**.
+- Data validation: **success** — run **48095753703**.
+- Manifest generation: **success** — run **48095754041**.
+- Direct GitHub Pages deploy: **success** — run **48095753857**.
+- Post-manifest strict Data validation on generated-map commit `a84462968a1f16e1ac2e757baf04d66e6fb4c219`: **success** — run **48095864515**.
+- Post-manifest GitHub Pages deploy: **success** — run **48095864562**.
+- Pages build/deployment on `a844629`: **success** — run **48095828389**.
+- Browser E2E on `12ee157`: run **48095753659** was still in progress at the last status check (runner installing Playwright dependencies). It is not counted as a pass in this checkpoint.
+
+## Current acceptance gate — 2026-12-08
+
+| Phase | Current result | Acceptance decision |
+|---|---|---|
+| 1. Complete source, architecture and data audit | Targeted defects repaired; full review of all 375 tracked files not completed | **Not accepted** |
+| 2. Integration and testing | 717 JavaScript tests, data validation, manifest checks and the prior source-checkpoint Browser E2E passed; latest Browser E2E still pending | **Not accepted as a whole** |
+| 3. Final validation and acceptance | Latest Pages deployment/build passed; semantic, security, offline and repository-wide acceptance still incomplete | **Not accepted** |
+
+The latest Git tree remains 402 entries / 375 blobs / 27 trees, `truncated=false`. The review checkpoint contains historical duplicated checklist entries; it must not be interpreted as a count of distinct unresolved defects. Remaining categories still include complete semantic review of JavaScript/JSON/Python/workflows/UI/offline paths, a full production call-graph audit, and independent content/provenance verification.
+
+Do not describe the project as fully repaired or accepted until each phase's complete exit criteria have been met and recorded.
