@@ -4538,3 +4538,16 @@ Mốc bắt đầu: `main` tại `0d557e1460b668095b3973840c84c23395b4c639`.
 ### Kiểm định
 - Batch 2: workflow native runtime đã thành công; kiểm thử kiến trúc RAG được cập nhật để phản ánh cổng gọi mới.
 - Chờ workflow của batch 3 xác nhận toàn bộ hồi quy.
+
+
+## 2026-12-08 — Chuẩn hóa các helper chuyên môn còn lại (batch 4)
+
+Mốc bắt đầu: `main` tại `2ea102179d80b1d5c34a05fd95770501b2c2eb75`.
+
+### Thay đổi
+- Chuyển lời gọi `getQuickComment` và `findCommonThread` từ gọi trực tiếp implementation sang `MocAI.invokeCapability()`.
+- Công bố `findCommonThread` trong metadata của năng lực `comparison`, để Mộc chỉ gọi được method đã đăng ký.
+- Bổ sung kiểm thử xác nhận các helper được registry công bố và registry vẫn hợp lệ.
+
+### Phạm vi
+Các phương thức tiện ích đồng bộ thuần túy không tham gia luồng yêu cầu chính vẫn có thể được giữ làm helper nội bộ; không tạo một bộ điều phối mới.

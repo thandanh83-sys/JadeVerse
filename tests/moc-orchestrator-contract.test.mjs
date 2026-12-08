@@ -118,6 +118,12 @@ test('Cổng gọi capability từ chối method không được registry công 
     );
 });
 
+test('Các helper chuyên môn được công bố trong registry trước khi Mộc gọi', () => {
+    assert.equal(MocCapabilityRegistry.getMethodName('khuc-tan-thuong', 'quick-praise'), 'getQuickComment');
+    assert.equal(MocCapabilityRegistry.getMethodName('comparison', 'find-common-thread'), 'findCommonThread');
+    assert.deepEqual(MocCapabilityRegistry.validate().invalid, []);
+});
+
 test('Mọi lời gọi năng lực bất đồng bộ trong Master đều đi qua cổng Mộc', () => {
     const source = read('../js/ai/moc-master.js');
     assert.match(source, /async invokeCapability\(/);
