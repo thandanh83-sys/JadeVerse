@@ -29,16 +29,16 @@ test('Mộc sở hữu các module giao diện, hạ tầng và tiện ích tron
         ['ui-router', 'js/router.js'],
         ['search', 'js/search.js']
     ]) {
-        assert.match(
-            main,
-            new RegExp("MocAI\\\\.registerSystemModule\\\\('" + moduleId + "'[\\\\s\\\\S]*?path: '" + path + "'"),
+        assert.ok(
+            main.includes("MocAI.registerSystemModule('" + moduleId + "'")
+                && main.includes("path: '" + path + "'"),
             'Mộc chưa đăng ký module ' + path
         );
     }
 
     const audit = read('../js/audit.js');
-    assert.match(audit, /import \\{ MocAI \\} from '\\.\\/ai\\/moc-master\\.js'/);
-    assert.match(audit, /const validation = MocAI\\.validate\\(\\)/);
+    assert.ok(audit.includes("import { MocAI } from './ai/moc-master.js';"));
+    assert.ok(audit.includes('const validation = MocAI.validate()'));
     assert.doesNotMatch(audit, /MocCapabilityRegistry/);
 });
 
