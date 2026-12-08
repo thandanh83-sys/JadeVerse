@@ -39,9 +39,8 @@
 
 import { APP_DATA, STATE, ICONS, ITEMS_PER_PAGE, ENCY_ITEMS_PER_PAGE } from './config.js';
 import { escapeHTML, normalizeRouteId, normalizeRouteText, highlightText, formatContent, removeAccents } from './utils.js';
-import { VDSearchEngine } from './search.js';
-import { DataHub } from './network/data-hub.js';
 import { sanitizeHTML } from './ai/html-sanitizer.js';
+import { MocAI } from './ai.js';
 
 const encodeInlineArg = value => encodeURIComponent(String(value ?? '')).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 
@@ -401,7 +400,7 @@ export const ContentManager = (() => {
         }
 
         try {
-            const detail = await DataHub.getDetail(item.id, { signal });
+            const detail = await MocAI.getRecordDetail(item.id, { signal });
             if (signal?.aborted) {
                 const error = new Error('The content request was aborted.');
                 error.name = 'AbortError';
@@ -422,14 +421,14 @@ export const ContentManager = (() => {
             throw err;
         }
     }
-    return { load, clearCache: () => DataHub.clearCache() };
+    return { load, clearCache: () => MocAI.clearDataCache() };
 })();
 
 const accordionAbortControllers = new Map();
 
 export function findEncyclopediaItem(id, group) {
     if (typeof id !== 'string' || !id.trim()) return null;
-    const meta = DataHub.getMetadata(id);
+    const meta = MocAI.getRecordMetadata(id);
     if (!meta || (group && meta.group !== group)) return null;
     return meta.data && typeof meta.data === 'object' && !Array.isArray(meta.data)
         ? meta.data
@@ -720,8 +719,8 @@ export async function searchEncyclopedia() {
     if (filterBar) filterBar.style.display = 'none';
 
     try {
-        if (!VDSearchEngine.getIndexStatus()) {
-            await VDSearchEngine.buildIndexAsync();
+        if (!MocAI.isSearchReady()) {
+            await MocAI.prepareSearchIndex();
         }
     } catch (error) {
         if (requestSequence !== encyclopediaSearchSequence) return;
@@ -741,7 +740,10 @@ export async function searchEncyclopedia() {
     const currentInput = document.getElementById('encyclopedia-search');
     if (!currentInput || currentInput.value.trim() !== kw) return;
 
-    const results = VDSearchEngine.search(kw);
+    const requestContext = MocAI.createRequestContext(kw);
+    const results = await MocAI.invokeCapability('system:search', 'search', [kw], {
+        requestContext, target: kw
+    });
     if (!results.length) {
         const emptyContainer = document.getElementById('encyclopedia-container');
         if (!emptyContainer) return;
@@ -862,10 +864,10 @@ export function highlightSymbolsInContent(container) {
 export function findRelatedWorks(current, limit = 5) {
     if (!current || typeof current !== 'object' || Array.isArray(current)
         || typeof current.id !== 'string' || !current.id.trim()) return [];
-    const graph = DataHub.getGraph(current.id);
+    const graph = MocAI.getRecordGraph(current.id);
     if (!graph || typeof graph !== 'object' || Array.isArray(graph)) return [];
 
-    const group = DataHub.getMetadata(current.id)?.group || current._group;
+    const group = MocAI.getRecordMetadata(current.id)?.group || current._group;
     // Với hồ sơ tác giả, graph.works là danh sách tác phẩm của chính tác giả.
     // Với hồ sơ tác phẩm, graph.relatedWorks là các tác phẩm có quan hệ.
     const related = group === 'ky-tai'
@@ -883,7 +885,7 @@ export function findRelatedWorks(current, limit = 5) {
 export function findRelatedAuthors(current, limit = 4) {
     if (!current || typeof current !== 'object' || Array.isArray(current)
         || typeof current.id !== 'string' || !current.id.trim()) return [];
-    const graph = DataHub.getGraph(current.id);
+    const graph = MocAI.getRecordGraph(current.id);
     if (!graph || typeof graph !== 'object' || Array.isArray(graph)) return [];
 
     const author = graph.author;
@@ -929,7 +931,7 @@ export function appendRelatedSection(container, item, group, detail = null) {
             let catalogued = null;
 
             if (typeof entry.id === 'string') {
-                const byId = DataHub.getMetadata(entry.id);
+                const byId = MocAI.getRecordMetadata(entry.id);
                 if (byId?.group === 'tinh-hoa') catalogued = byId.data;
             }
             if (!catalogued) {
