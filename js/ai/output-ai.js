@@ -339,7 +339,7 @@ export const OutputAI = {
         // -----------------------------------------------------------------
         let dialogue = { intro: '', followUp: '', outro: '' };
         try {
-            dialogue = DialogueEngine.processConversation(query || '', result, options);
+            dialogue = DialogueEngine.processConversation(query, result, options);
         } catch (err) {
             console.warn('[OUTPUT-AI] DialogueEngine lỗi, dùng fallback:', err);
             dialogue = {
