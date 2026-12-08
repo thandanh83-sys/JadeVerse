@@ -423,7 +423,7 @@ test('Mộc is the single gateway to the router through injected workspace adapt
 
     MocAI.connectWorkspace({});
     assert.equal(await MocAI.switchView('home'), false);
-    assert.deepEqual(MocAI.navigateToRecord('work-moc-fixture'), {
+    assert.deepEqual(await MocAI.navigateToRecord('work-moc-fixture'), {
         ok: false,
         reason: 'workspace-router-not-connected'
     });
