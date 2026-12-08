@@ -4378,3 +4378,25 @@ Commits:
 Kiểm thử:
 - Chưa có kết quả GitHub Actions hoặc commit status được trả về cho commit test ở thời điểm ghi checkpoint. Không đánh dấu batch đã vượt CI; cần xác minh bằng workflow thực tế.
 - Phạm vi batch này chỉ xác nhận tích hợp/đăng ký 10 tệp và sửa lỗi kiểm định trùng; chưa phải nghiệm thu toàn bộ Mộc hoặc toàn bộ repository.
+
+
+## Hợp nhất năng lực Hybrid vào Mộc — 2026-12-08
+
+### Đối chiếu nguồn thử nghiệm
+- Đã đọc lịch sử thunghiem tại commit 248788b4f471ce958f2475df7b985da4c9329487, nơi logic Hybrid 3 tầng cũ được thay bằng adapter tương thích gọi Mộc.
+- Các nhánh chức năng cũ gồm tra cứu tác giả, liệt kê tác phẩm, tra thể loại, lọc tác giả theo quốc tịch, gợi ý theo tâm trạng và RAG.
+- Trên van_hien/main, các nhánh tương ứng đã có nơi tiếp nhận trong SmartInputParser, handleFactoid, MocCapabilityMap.knowledge, MocCapabilityMap.literature, DataHub và Native RAG. Không chép lại router/template/cache cũ vì sẽ tạo xử lý trùng.
+- js/ai/moc-hybrid.js tiếp tục là adapter tương thích ngược; không được coi là một bộ não/dispatcher độc lập.
+
+### Thay đổi trong batch
+- Thêm tests/moc-hybrid-parity.test.mjs để kiểm tra các luồng Hybrid cũ được Mộc tiếp nhận: tra cứu tác giả, liệt kê tác phẩm, thể loại, quốc tịch, gợi ý theo tâm trạng và RAG.
+- Thêm kiểm tra tĩnh bảo đảm adapter Hybrid không sở hữu answer cache, template router, Agent router hoặc RagEngine riêng.
+- Không thay đổi public API, schema dữ liệu hoặc production routing trong batch này; đây là bước bảo vệ parity trước khi dọn adapter lịch sử.
+
+### Commit
+- 949153e23dc9575eb6c79501f14576cdc91fa6e9 — thêm kiểm thử parity Hybrid → Mộc.
+
+### Trạng thái kiểm định
+- Commit đã được ghi trên main.
+- GitHub chưa trả về workflow runs hoặc commit status cho SHA này; kết quả CI chưa được xác minh.
+- Chưa tuyên bố hoàn tất hợp nhất/nghiệm thu toàn hệ thống. Nếu parity test phát hiện nhánh chức năng chưa được Mộc xử lý, phải tích hợp logic thiếu vào capability canonical tương ứng, không khôi phục Hybrid router độc lập.
