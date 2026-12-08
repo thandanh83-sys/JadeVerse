@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — LỜI GỢI MỞ AGENT
+ * VĂN ĐẠO — LỜI GỢI MỞ CAPABILITY
  * Vị trí: js/ai/capabilities/goi-mo.js
  * Version: 4.1.0 (Contemplative Open-Depth — No Scoring)
  * ==========================================================
@@ -65,7 +65,7 @@ function normalizeEvidenceQuote(value) {
 }
 
 // ==========================================================
-// PHẦN 1: AGENT CHÍNH
+// PHẦN 1: NĂNG LỰC CHÍNH
 // ==========================================================
 
 export const GoiMoCapability = {

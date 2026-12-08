@@ -119,7 +119,7 @@ export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', ana
     const validKey = fortune.key;
 
     // -----------------------------------------------------------------
-    // BƯỚC 2: Lấy lời bình từ 2 năng lực mới (thay vì 2 agents cũ)
+    // BƯỚC 2: Lấy lời bình từ hai năng lực hiện tại, thay cho các implementation tiền thân
     // -----------------------------------------------------------------
     // - KhucTanThuongCapability.getQuickComment: khen ngắn, có căn cứ
     // - GoiMoCapability.getQuickComment: gợi mở ngắn, không phán xét

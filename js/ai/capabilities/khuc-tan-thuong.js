@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — KHÚC TÁN THƯỞNG AGENT
+ * VĂN ĐẠO — KHÚC TÁN THƯỞNG CAPABILITY
  * Vị trí: js/ai/capabilities/khuc-tan-thuong.js
  * Version: 4.1.0 (Contemplative Praise — No Scoring)
  * ==========================================================
@@ -68,7 +68,7 @@ function normalizeEvidenceQuote(value) {
 }
 
 // ==========================================================
-// PHẦN 1: AGENT CHÍNH
+// PHẦN 1: NĂNG LỰC CHÍNH
 // ==========================================================
 
 export const KhucTanThuongCapability = {
@@ -622,7 +622,7 @@ KhucTanThuongCapability.capabilityInfo = {
     }
 
     // ---- Không có specialDetector ----
-    // (Vì đây là agent đơn giản, intent rõ ràng qua từ khóa)
+    // (Vì đây là năng lực đơn giản, intent rõ ràng qua từ khóa)
 };
 
 // ==========================================================

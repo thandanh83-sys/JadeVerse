@@ -4597,3 +4597,14 @@ Mốc bắt đầu: `main` tại `f05c77c4dc843bfbc7df9d4952dafc3dee1c14af`.
 ### Làm sạch tên gọi và giữ alias tương thích
 - Chuẩn hóa tài liệu/chú thích cũ từ Agent sang capability ở các vị trí đã chuyển đổi.
 - InputUnderstanding phát hành `capabilityTarget` làm trường chuẩn; giữ `agentTarget` và `selectAgentTarget()` như alias tương thích để không phá consumer hiện hữu.
+
+
+## 2026-12-08 — Loại bỏ dấu vết thuật ngữ Agent trong runtime (batch 8)
+
+Mốc bắt đầu: `main` tại `8eebde6a13fa0a65cab843a6af3ae8996ece0263`.
+
+### Thay đổi
+- Chuẩn hóa tên gọi trong comment và tài liệu: các module chuyên môn được gọi là capability/năng lực do Mộc sở hữu.
+- Cập nhật README, hướng dẫn runtime, tài liệu vận hành, Network, Service Worker và các chú thích liên quan.
+- Giữ nguyên các tên/field legacy có consumer: `agentTarget`, `selectAgentTarget()`, `agent-guided-search`, `MasterAI`, `AIDispatcher`; chúng là alias/ID tương thích, không phải bộ điều phối độc lập.
+- Xác nhận cây thư mục hiện tại không có tệp trong `js/ai/agents/`; không xóa module đang được sử dụng.
