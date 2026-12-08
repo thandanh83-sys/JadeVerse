@@ -35,6 +35,40 @@ test('DataHub RAG search retrieves author records by structured nationality, era
 });
 
 
+test('DataHub delegates production ranking to the request-scoped Mộc Search adapter', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const record = {
+        id: 'moc-search-adapter-fixture',
+        group: 'tinh-hoa',
+        data: { title: 'Tìm kiếm qua Mộc', desc: 'Bản ghi kiểm tra adapter.' }
+    };
+    const calls = [];
+    const mocServices = {
+        search: {
+            search(query) {
+                calls.push(query);
+                return [{ id: record.id, group: record.group, score: 777 }];
+            }
+        }
+    };
+    try {
+        STATE.GLOBAL_RECORDS = [record];
+        STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+        DataHub.clearCache();
+        const results = DataHub.search('truy vấn adapter', { mocServices });
+        assert.deepEqual(calls, ['truy vấn adapter']);
+        assert.equal(results.length, 1);
+        assert.equal(results[0].id, record.id);
+        assert.equal(results[0].score, 777);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        DataHub.clearCache();
+    }
+});
+
+
 test('DataHub author relations exclude disputed and unverified attributions', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
     const originalIndex = STATE.GLOBAL_INDEX;
