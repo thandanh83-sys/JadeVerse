@@ -5568,3 +5568,10 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Sửa kiểm thử Native Mộc mới để kiểm tra trực tiếp `ReasoningEngine` với bằng chứng đúng schema, tránh phụ thuộc parser/lexical matching của fixture tên chung.
 - Run Validate Data ban đầu `48115082086` thất bại vì `system-map.json` chưa được sinh lại đồng bộ sau khi sửa `build_data_map.py`; Auto Update Manifests `48115081408` thành công và đã sinh map mới. Kết quả Validate Data sau map và Browser E2E cần được xác nhận riêng.
 - Commit sửa hồi quy hiện tại cần Runtime, Data Validation, Browser E2E và Pages chạy lại trước khi batch quy thuộc được đánh dấu đạt.
+
+### Runtime follow-up — xử lý giá trị author sai kiểu trong formatter
+
+- Runtime run **48115856567** trên commit `6dc25aef08a392eaf37e19aa4f871a7d458e627d`: **726/727** đạt; test còn lại `invalid work values and non-string author fields do not throw`.
+- Nguyên nhân: hồ sơ có thuộc tính `author` nhưng giá trị là object không hợp lệ được formatter coi như hồ sơ legacy thiếu tác giả, trả ra câu trạng thái thay vì fallback `Khuyết danh`.
+- Sửa hẹp `formatWorkAttribution()`: khi trường `author` tồn tại nhưng không có giá trị tên hợp lệ và trạng thái tác quyền bị bỏ trống, dùng fallback `Khuyết danh`; không tự gán tên hoặc trạng thái xác minh.
+- Cần chạy lại Runtime và Browser E2E trên commit này trước khi kết luận batch đạt.

@@ -169,6 +169,9 @@ export function formatWorkAttribution(work) {
     }
     default:
       if (!statusPresent) {
+        if (Object.prototype.hasOwnProperty.call(work, 'author') && !formatAuthorList(work.author)) {
+          return 'Khuyết danh';
+        }
         return `Tên ghi trong hồ sơ: ${author}; trạng thái xác minh quy thuộc chưa được ghi rõ.`;
       }
       if (!status) return 'Quy thuộc tác giả chưa thể xác nhận vì trạng thái trong hồ sơ không hợp lệ.';
