@@ -224,10 +224,30 @@ let requestSequence = 0;
  * One RequestContext spans input through output. The capability ledger shares
  * in-flight promises and completed results so identical work is not repeated.
  */
-function createMocRequestContext(rawInput) {
+function isAbortError(error, signal = null) {
+    return Boolean(signal?.aborted || error?.name === 'AbortError');
+}
+
+function createMocAbortError(message = 'The request was aborted.') {
+    const error = new Error(message);
+    error.name = 'AbortError';
+    return error;
+}
+
+const NON_PERSISTABLE_SOURCES = new Set([
+    'error',
+    'moc-rag-empty',
+    'moc-rag-cancelled',
+    'moc-rag-error',
+    'moc-verification-fallback',
+    'empty'
+]);
+
+function createMocRequestContext(rawInput, options = {}) {
     return {
         id: 'moc-request-' + (++requestSequence),
         input: { raw: rawInput },
+        signal: options?.signal || null,
         stage: 'received',
         parsedInput: null,
         understanding: null,
@@ -246,28 +266,43 @@ function capabilityLedgerKey(capabilityId, methodName, target) {
 
 function executeMocTaskOnce(dispatchContext, capabilityId, methodName, target, execute) {
     const request = dispatchContext?.requestContext;
+    const signal = dispatchContext?.signal || request?.signal || null;
+    if (signal?.aborted) {
+        return Promise.reject(createMocAbortError());
+    }
     if (!request || !(request.capabilityLedger instanceof Map)) return Promise.resolve().then(execute);
     const targetKey = typeof target === 'string' && target.trim() ? target.trim() : 'global';
     const key = capabilityLedgerKey(capabilityId, methodName, targetKey);
     const previous = request.capabilityLedger.get(key);
-    if (previous) return previous.promise;
+    if (previous) {
+        if (previous.promise) return previous.promise;
+        if (previous.hasError) return Promise.reject(previous.error);
+        if (previous.hasValue) return Promise.resolve(previous.value);
+    }
 
     const entry = { capabilityId, methodName, target: targetKey, status: 'running', calls: 1, startedAt: Date.now(), finishedAt: null };
     const traceEntry = { stage: 'capability', ...entry };
-    const record = { entry, promise: null, value: undefined };
-    const promise = Promise.resolve().then(execute).then(result => {
+    const record = { entry, promise: null, value: undefined, hasValue: false, error: null, hasError: false };
+    const promise = Promise.resolve().then(() => {
+        if (signal?.aborted) throw createMocAbortError();
+        return execute();
+    }).then(result => {
         entry.status = 'completed';
         entry.finishedAt = Date.now();
         record.value = result;
+        record.hasValue = true;
         Object.assign(traceEntry, entry);
         return result;
     }, error => {
-        entry.status = 'failed';
+        entry.status = isAbortError(error, signal) ? 'cancelled' : 'failed';
         entry.finishedAt = Date.now();
         entry.error = String(error?.message || 'capability-execution-failed');
+        record.error = error;
+        record.hasError = true;
         Object.assign(traceEntry, entry);
         throw error;
     });
+    promise.catch(() => {});
     record.promise = promise;
     request.capabilityLedger.set(key, record);
     request.trace.push(traceEntry);
@@ -281,18 +316,25 @@ function executeMocTaskOnce(dispatchContext, capabilityId, methodName, target, e
  */
 function runMocSyncTaskOnce(dispatchContext, capabilityId, methodName, target, execute) {
     const request = dispatchContext?.requestContext;
+    const signal = dispatchContext?.signal || request?.signal || null;
+    if (signal?.aborted) {
+        throw createMocAbortError();
+    }
     if (!request || !(request.capabilityLedger instanceof Map)) return execute();
     const targetKey = typeof target === 'string' && target.trim() ? target.trim() : 'global';
     const key = capabilityLedgerKey(capabilityId, methodName, targetKey);
     const previous = request.capabilityLedger.get(key);
-    if (previous && Object.prototype.hasOwnProperty.call(previous, 'value')) return previous.value;
-    if (previous && previous.entry?.status === 'running') {
-        throw new Error('Capability is already running in this request: ' + key);
+    if (previous) {
+        if (previous.hasValue) return previous.value;
+        if (previous.hasError) throw previous.error;
+        if (previous.entry?.status === 'running') {
+            throw new Error('Capability is already running in this request: ' + key);
+        }
     }
 
     const entry = { capabilityId, methodName, target: targetKey, status: 'running', calls: 1, startedAt: Date.now(), finishedAt: null };
     const traceEntry = { stage: 'capability', ...entry };
-    const record = { entry, promise: null, value: undefined };
+    const record = { entry, promise: null, value: undefined, hasValue: false, error: null, hasError: false };
     request.capabilityLedger.set(key, record);
     request.trace.push(traceEntry);
     try {
@@ -300,17 +342,24 @@ function runMocSyncTaskOnce(dispatchContext, capabilityId, methodName, target, e
         entry.status = 'completed';
         entry.finishedAt = Date.now();
         record.value = value;
+        record.hasValue = true;
         record.promise = Promise.resolve(value);
         Object.assign(traceEntry, entry);
         return value;
     } catch (error) {
-        entry.status = 'failed';
+        entry.status = isAbortError(error, signal) ? 'cancelled' : 'failed';
         entry.finishedAt = Date.now();
         entry.error = String(error?.message || 'capability-execution-failed');
+        record.error = error;
+        record.hasError = true;
+        const rejected = Promise.reject(error);
+        rejected.catch(() => {});
+        record.promise = rejected;
         Object.assign(traceEntry, entry);
         throw error;
     }
 }
+
 async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     debugLog(`[PIPELINE] Khởi chạy Pipeline đa chiều cho: "${parsedInput.raw}".`);
 
@@ -674,7 +723,8 @@ async function internalHandle(rawQuery, options = {}) {
     // -----------------------------------------------------------------
     // BƯỚC 1: Phân tích input
     // -----------------------------------------------------------------
-    const requestContext = options?.requestContext || createMocRequestContext(safeQuery);
+    const requestContext = options?.requestContext || createMocRequestContext(safeQuery, { signal: options?.signal });
+    if (options?.signal && !requestContext.signal) requestContext.signal = options.signal;
     const reusedParsed = options?.parsedInput
         && typeof options.parsedInput === 'object'
         && options.parsedInput.raw === safeQuery
@@ -800,7 +850,8 @@ async function internalHandle(rawQuery, options = {}) {
         focus: parsed.focus || 'general',
         activeEntity: parsed.resolvedEntity || understanding.reference?.primaryEntity || null,
         originalQuery: safeQuery,
-        requestContext
+        requestContext,
+        signal: options?.signal || requestContext.signal || null
     };
     requestContext.stage = 'planning';
     requestContext.executionPlan = [{
@@ -1242,11 +1293,13 @@ function prepareMocCapabilityInvocation(capabilityId, methodName, args = [], opt
 
     const initialArgs = Array.isArray(args) ? args : [args];
     const requestContext = options.requestContext
-        || createMocRequestContext(options.input || '');
+        || createMocRequestContext(options.input || '', { signal: options.signal });
+    if (options.signal && !requestContext.signal) requestContext.signal = options.signal;
     const safeArgs = attachMocServiceContext(initialArgs, requestContext);
     const dispatchContext = {
         ...(options.context && typeof options.context === 'object' ? options.context : {}),
-        requestContext
+        requestContext,
+        signal: options.signal || requestContext.signal || null
     };
     const firstArg = safeArgs[0];
     const inferredTarget = typeof firstArg === 'string'
@@ -1298,8 +1351,8 @@ export const MocAI = {
      * Các lời gọi cùng capability/method/target sẽ chia sẻ Promise đang chạy
      * và kết quả đã hoàn tất trong chính request này.
      */
-    createRequestContext(rawInput = '') {
-        return createMocRequestContext(String(rawInput ?? ''));
+    createRequestContext(rawInput = '', options = {}) {
+        return createMocRequestContext(String(rawInput ?? ''), options);
     },
 
     /**
@@ -1940,7 +1993,8 @@ export const MocAI = {
      */
     async dispatch(rawQuery, options = {}) {
         const query = String(rawQuery ?? '');
-        const requestContext = options?.requestContext || createMocRequestContext(query);
+        const requestContext = options?.requestContext || createMocRequestContext(query, { signal: options?.signal });
+        if (options?.signal && !requestContext.signal) requestContext.signal = options.signal;
         const maxAttempts = 2;
         let result = null;
         let verification = null;
@@ -2004,7 +2058,7 @@ export const MocAI = {
 
             if (verification.ok) {
                 requestContext.stage = 'verified';
-                if (query.trim() && result.source !== 'error' && result.source !== 'moc-rag-cancelled') {
+                if (query.trim() && !NON_PERSISTABLE_SOURCES.has(result.source)) {
                     const persisted = await this.invokeCapability('system:moc-memory', 'saveTurn', [query, result], {
                         requestContext, target: query
                     });
@@ -2112,7 +2166,7 @@ export const MocAI = {
             requestControllers.set(container, controller);
         }
 
-        const requestContext = this.createRequestContext(text);
+        const requestContext = this.createRequestContext(text, { signal: controller?.signal || null });
         const mocServices = createMocServiceContext(requestContext);
         const inputOptions = {
             requestContext,

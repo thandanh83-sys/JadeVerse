@@ -5176,5 +5176,26 @@ Scope qualification:
 - Chưa tích hợp AbortSignal toàn tuyến, tái cấu trúc CharacterCapability, thay đổi bootstrap/router, package/server hay các test suite mới; các phần đó cần được đối chiếu và kiểm thử riêng.
 
 ### Kiểm thử
-- CI được kích hoạt bởi commit của batch này; chưa có kết quả Runtime, Data Validation hoặc GitHub Pages Deploy tại thời điểm ghi nhận.
+- Runtime PASS: run `48061191988`, 698/698 kiểm thử JavaScript đạt trên commit `17fa1c5`.
+- Browser E2E PASS: run `48061192051`; kiểm tra runtime và giao diện đạt.
+- GitHub Pages Deploy PASS: runs `48061192069` (commit `17fa1c5`) và `48061255556` (commit cập nhật bản đồ `ee1dbce`).
+- Validate Data run `48061192072` ban đầu thất bại do bản đồ file cũ trong lúc hai workflow chạy đồng thời. Auto Update Manifests run `48061192001` đã tạo lại `docs/repository-file-map.json`, kiểm tra `build_repository_map.py --strict --check` và `tools/validate_data.py` thành công; Validate Data chạy lại qua `workflow_run`, run `48061255727`, PASS trên commit `ee1dbce`.
 - Chỉ đánh dấu batch hoàn tất sau khi đối chiếu kết quả CI trên cùng commit.
+
+
+## 2026-12-08 — Đợt 2 / Batch 8: truyền tín hiệu hủy xuyên suốt Mộc → RAG → DataHub
+
+### Thay đổi được chọn từ `th-nghi-m`
+- `js/ai/moc-master.js`: gắn `AbortSignal` vào Request Context và capability invocation; ledger ghi trạng thái `cancelled`, giữ kết quả/lỗi theo request, và không lưu các nguồn lỗi/rỗng/hủy/fallback vào Memory.
+- `js/runtime/rag-engine.js`: chuyển `signal` vào truy vấn Search và truy xuất chi tiết; giữ trạng thái hủy riêng, không biến hủy thành lỗi chung.
+- `js/network/data-hub.js` và `js/ai/core.js`: chuyển tín hiệu hủy đến `getEntity`, `getDetail` và `resolveAndFetch`; không nuốt `AbortError`.
+- Các capability Literature, Knowledge, History và Comparison truyền tín hiệu từ Request Context xuống tầng truy xuất.
+- Thêm `tests/moc-ledger-and-cancellation.test.mjs` để kiểm tra ledger đồng bộ/bất đồng bộ, hủy truy vấn, Search adapter và chính sách Memory.
+
+### Bảo toàn
+- Không thay đổi chữ ký API công khai; các tham số `options` là tùy chọn và tương thích ngược.
+- Giữ nguyên Search adapter theo Request Context và các kiểm tra tác quyền/dữ liệu hiện hành.
+- Không nhập `server.js`, `package.json`, `bun.lock` hoặc thay đổi hạ tầng triển khai từ kho thử nghiệm.
+
+### Kiểm thử
+- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên cùng commit.

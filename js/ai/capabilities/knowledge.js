@@ -11,6 +11,7 @@ import { DataHub } from '../../network/data-hub.js';
 import { normalizeRouteText } from '../../utils.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
+const getSignal = context => context?.signal || context?.requestContext?.signal;
 import {
     adaptCapabilityQuery,
     buildWorkAttributionNote,
@@ -230,7 +231,8 @@ export const KnowledgeCapability = {
             return { answer: `Không tìm thấy thông tin tác giả "${input}".`, source: 'knowledge', meta: [] };
         }
 
-        const detail = await getDataHub(context).getDetail(authorId);
+        const signal = getSignal(context);
+        const detail = await getDataHub(context).getDetail(authorId, signal ? { signal } : {});
         const authorName = safeAuthorName(meta.data, input);
 
         const detailSummary = cleanPlainText(detail?.content, 260);
@@ -300,10 +302,12 @@ export const KnowledgeCapability = {
 
         const authorName = safeAuthorName(meta.data, input);
         const linkedWorks = getDataHub(context).getWorksByAuthor(authorId);
+        const signal = getSignal(context);
         let detail = {};
         try {
-            detail = await getDataHub(context).getDetail(authorId);
+            detail = await getDataHub(context).getDetail(authorId, signal ? { signal } : {});
         } catch (error) {
+            if (signal?.aborted || error?.name === 'AbortError') throw error;
             console.warn('[KNOWLEDGE] Không tải được hồ sơ tác giả:', error);
         }
 

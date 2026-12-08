@@ -9,6 +9,7 @@
 import { DataHub } from '../../network/data-hub.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
+const getSignal = context => context?.signal || context?.requestContext?.signal;
 import { resolveAndFetch } from '../core.js';
 import { escapeHTML, normalizeRouteText } from '../../utils.js';
 import {
@@ -117,9 +118,10 @@ export const ComparisonCapability = {
             };
         }
 
+        const fetchOptions = { dataHub: getDataHub(context), signal: getSignal(context) };
         const [data1, data2] = await Promise.all([
-            resolveAndFetch(pair.target1.id, { dataHub: getDataHub(context) }),
-            resolveAndFetch(pair.target2.id, { dataHub: getDataHub(context) })
+            resolveAndFetch(pair.target1.id, fetchOptions),
+            resolveAndFetch(pair.target2.id, fetchOptions)
         ]);
 
         if (!data1 || !data2) {
