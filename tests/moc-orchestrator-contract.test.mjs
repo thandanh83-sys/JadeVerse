@@ -388,6 +388,13 @@ test('diagnostic InputAI continues when one registered capability detector throw
 });
 
 
+test('Router adapters are invoked only through Mộc capability gateway', () => {
+    const source = read('../js/ai/moc-master.js');
+    assert.match(source, /invokeCapability\('system:ui-router', 'switchView'/);
+    assert.match(source, /invokeCapability\('system:ui-router', 'gotoEncyclopediaById'/);
+    assert.match(source, /invokeCapabilitySync\('system:ui-router', 'setCancelSearch'/);
+});
+
 test('Mộc is the single gateway to the router through injected workspace adapters', async () => {
     const calls = [];
     const connected = MocAI.connectWorkspace({
@@ -415,7 +422,7 @@ test('Mộc is the single gateway to the router through injected workspace adapt
     ]);
 
     MocAI.connectWorkspace({});
-    assert.equal(MocAI.switchView('home'), false);
+    assert.equal(await MocAI.switchView('home'), false);
     assert.deepEqual(MocAI.navigateToRecord('work-moc-fixture'), {
         ok: false,
         reason: 'workspace-router-not-connected'
