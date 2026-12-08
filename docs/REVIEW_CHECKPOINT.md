@@ -5313,3 +5313,29 @@ Scope qualification:
 - Không sửa dữ liệu tác phẩm/tác giả, không thêm ID hoặc alias dữ liệu, không đổi schema dữ liệu.
 - Không đổi API công khai, ID giao diện, cấu trúc tương thích; không đổi tên/xóa/di chuyển file.
 - Tất cả thay đổi được commit trực tiếp trên `main`; không tạo Pull Request.
+
+
+## Live baseline refreshed — 2026-12-08
+
+Repository state was re-read from GitHub before resuming the audit.
+
+- Live branch: `main`
+- Source baseline HEAD: `893907eb98d28cdec5d3459ee03b77676a99b707`
+- Recursive Git tree: **402 entries, 375 blobs, 27 trees, `truncated=false`**.
+- This is a newer inventory than the historical 391-entry inventory recorded above. The older count remains valid for its stated historical checkpoint; it is not the live tree count.
+- The latest HEAD commit is an automated Mộc capability/repository-manifest update. Its observed diff updates `data/manifests/system-map.json`; it is not a full source-code audit or a repair batch.
+- Latest Data validation on HEAD `893907e`: **success** — run 48066086526.
+- Latest GitHub Pages deploy on HEAD `893907e`: **success** — run 48066086688.
+- GitHub Pages build/deployment on HEAD `893907e`: **success** — run 48066067362.
+- Runtime validation and Browser E2E both passed on source-code commit `95fb458435856cfda59430b05a28ab3f65a1c727` — runtime run 48066013822; Browser E2E run 48066014036. HEAD `893907e` is a subsequent generated-manifest-only commit; runtime was not re-triggered by that docs/data-manifest-only change.
+- An earlier Data validation run on `95fb458` failed (run 48066013928); the subsequent validation on HEAD `893907e` passed. Preserve the failed run in the audit history rather than hiding it.
+- `package.json` is not present at repository root. The runtime workflow installs/uses Node directly; do not assume npm scripts exist.
+- Current source layout uses `js/ai/moc-master.js` and `js/runtime/moc-core.js`; older references to `runtime/assistant.mjs`, root `main.js`, or `js/ai/master.js` must be treated as historical paths unless a current tree entry confirms them.
+
+### Next mandatory work — do not skip
+
+1. Resume Đợt 1 from the unchecked repository-wide audit categories; the 402-entry tree inventory is not semantic review.
+2. Review remaining JavaScript and runtime modules, then Python tools, all workflows, service worker/offline behavior, HTML/CSS/assets and user-facing content.
+3. Audit every JSON data file and its index/detail/manifest relationships, source provenance and verification status; do not rewrite content merely to satisfy a structural validator.
+4. For every confirmed defect, add a focused regression test, make a small direct-to-main commit, and verify the applicable workflow before proceeding.
+5. Do not open Đợt 2's acceptance gate until Đợt 1 passes; do not begin Đợt 3 until Đợt 2 passes. Do not claim full acceptance from deployment success alone.
