@@ -181,7 +181,8 @@ MocAI.registerSystemModule('offline', {
     path: 'js/offline.js',
     layer: 'platform',
     dependencies: ['data-hub'],
-    phases: ['data-ready']
+    phases: ['data-ready'],
+    methods: ['downloadAllOffline', 'clearOfflineData', 'cancelDownload', 'checkStorageSize']
 });
 MocAI.registerSystemModule('diagnostics', { runFullDiagnosis }, {
     path: 'js/audit.js',
@@ -1220,7 +1221,7 @@ const initializeApplication = async () => {
     if (settingsDialog && btnOpenSettings && btnCloseSettings) {
         btnOpenSettings.addEventListener('click', () => {
             settingsDialog.showModal();
-            checkStorageSize();
+            MocAI.invokeCapability('system:offline', 'checkStorageSize', [], { target: 'storage-size' });
             setTimeout(() => refreshNetworkStatus(true), 200);
         });
         btnCloseSettings.addEventListener('click', () => {
@@ -1260,12 +1261,12 @@ const initializeApplication = async () => {
             }
 
             try {
-                const result = await downloadAllOffline((percent, completed, total, failed) => {
+                const result = await MocAI.invokeCapability('system:offline', 'downloadAllOffline', [(percent, completed, total, failed) => {
                     if (progressBar) progressBar.style.width = `${percent}%`;
                     if (progressPercent) progressPercent.textContent = `${percent}%`;
                     if (progressText) progressText.textContent = `Đã xử lý ${completed}/${total} file (lỗi: ${failed})`;
                     if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(percent));
-                });
+                }], { target: 'offline-download' });
 
                 if (result.success) {
                     if (result.status === 'up-to-date') {
@@ -1297,7 +1298,7 @@ const initializeApplication = async () => {
 
     if (btnOfflineCancel) {
         btnOfflineCancel.addEventListener('click', () => {
-            cancelDownload();
+            MocAI.invokeCapabilitySync('system:offline', 'cancelDownload', [], { target: 'offline-download' });
             btnOfflineCancel.disabled = true;
             btnOfflineCancel.textContent = 'Đang dừng...';
         });
@@ -1307,7 +1308,7 @@ const initializeApplication = async () => {
         btnOfflineClear.addEventListener('click', async () => {
             const isConfirmed = await showConfirm("Bạn có chắc chắn muốn xóa toàn bộ dữ liệu Offline?", "Xóa dữ liệu");
             if (isConfirmed) {
-                const cleared = await clearOfflineData();
+                const cleared = await MocAI.invokeCapability('system:offline', 'clearOfflineData', [], { target: 'offline-clear' });
                 if (!cleared) {
                     await showAlert("Không thể xóa đầy đủ dữ liệu Offline. Một phần dữ liệu có thể vẫn còn.", "Lỗi");
                     return;
