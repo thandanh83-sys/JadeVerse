@@ -21,7 +21,7 @@ import { LANGUAGE_SIGNALS } from './nlp/language-signals.js';
 import { INTENT_DEFINITIONS } from './nlp/intent-definitions.js';
 import { EntityExtractor } from './nlp/entity-extractor.js';
 import { MocCapabilityRegistry } from './capabilities/index.js';
-import { MemoryEngine } from './memory-engine.js';
+import { MocAI } from './moc-master.js';
 
 // =====================================================================
 // PHẦN 1: HÀM HỖ TRỢ (HELPERS)
@@ -127,19 +127,25 @@ export const InputAI = {
         const original = String(input || '').trim();
         if (!original) return result({ mode: 'empty', type: 'empty', originalInput: original });
 
+        // Legacy diagnostic parsing remains available, but its data and memory
+        // reads are now supplied by Mộc through one request-scoped service adapter.
+        const requestContext = MocAI.createRequestContext(original);
+        const mocServices = MocAI.getRequestServices(requestContext);
+        const serviceOptions = { requestContext, mocServices, memoryData: mocServices.memory.getData() };
+
         // 1. Tiền xử lý (Xóa dấu, sửa teencode, lọc stopwords)
         const clean = preprocessText(original);
         if (!clean) return result({ mode: 'empty', type: 'empty', originalInput: original });
 
         // 2. [KÝ ỨC] Kiểm tra ngữ cảnh từ câu hỏi trước đó
-        const context = MemoryEngine.resolveContext(clean);
+        const context = mocServices.memory.resolveContext(clean);
         
         // 3. Trích xuất Thực thể (Entities)
-        let entities = EntityExtractor.extract(clean);
+        let entities = EntityExtractor.extract(clean, serviceOptions);
 
         // [KÝ ỨC] Nếu phát hiện đại từ ("nó", "ông ấy"), thay thế bằng thực thể cũ
         if (context && context.targetEntity) {
-            const meta = EntityExtractor.resolveEntity(context.targetEntity);
+            const meta = EntityExtractor.resolveEntity(context.targetEntity, serviceOptions);
             if (meta && !entities.some(e => e.id === meta.id)) {
                 entities.push(meta);
                 console.log(`[MEMORY] Đã giải quyết đại từ -> ${context.targetEntity}`);

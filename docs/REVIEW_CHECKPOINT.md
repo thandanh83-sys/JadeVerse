@@ -4826,3 +4826,17 @@ Mốc tích hợp trên `main` tại `716224e025d0aa0552fe94c51c23b6e2e68478a8`.
 - Commits: `559f091032aac30e7a577aaf6139a57f2e840874` (OutputAI forwarding), `5d07c9ae252044a4df5b4e5a396563606e743bd0` (regression test).
 - `auditNetwork` already uses Mộc's metadata and graph facade methods; no duplicate audit path was introduced.
 - Batch 4 validation pending.
+
+
+## 2026-12-08 — Hợp nhất parser chẩn đoán tương thích và hoàn tất đường Memory nội bộ (batch 8)
+
+Mốc tích hợp trên `main` tại `b6bfb78e540780ce98c4aff1f110bf5912d59a48`.
+
+### Thay đổi
+- InputAI được giữ lại như parser chẩn đoán tương thích, nhưng mọi truy cập Memory/DataHub của nó nhận adapter từ Mộc theo Request Context.
+- Bổ sung `MocAI.getRequestServices()` làm facade lấy adapter theo request, không cấp quyền lập kế hoạch hay điều phối cho InputAI.
+- Chuyển nhánh lưu Memory tương thích còn lại trong internal handler sang adapter Memory của Mộc; tuyến dispatch production vẫn chỉ ghi một lần sau kiểm chứng.
+- Không xóa InputAI vì audit và các bài kiểm thử tương thích vẫn sử dụng API này.
+
+### Kiểm thử
+- Bổ sung kiểm thử bảo vệ InputAI không import hoặc gọi trực tiếp MemoryEngine và tiếp tục giữ hợp đồng kết quả.
