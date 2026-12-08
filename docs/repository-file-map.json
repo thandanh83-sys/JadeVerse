@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 380324,
-      "sha256": "d483c78f9c4010200de220946c418ee8b5252b604a1ec1415d7d45381bc371ed"
+      "bytes": 380572,
+      "sha256": "7a829a2f5e5de2fa0d5ae30c31392e980b99cbab354a06e1d5a00ca5b37cb5eb"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 21674,
-      "sha256": "c11487665ccdb65a9bde76553c4985f3e65667594263c6e17cf1aaf5b8e7cfde"
+      "bytes": 21680,
+      "sha256": "917f675a577edbc8a366d8197f31cc69eeab21dffd2555b92985710506f4d216"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
