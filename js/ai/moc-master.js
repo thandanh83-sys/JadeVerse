@@ -680,7 +680,12 @@ async function internalHandle(rawQuery, options = {}) {
         && options.parsedInput.raw === safeQuery
         ? options.parsedInput
         : null;
-    const inputOptions = { requestContext };
+    const mocServices = createMocServiceContext(requestContext);
+    const inputOptions = {
+        requestContext,
+        mocServices,
+        memoryData: mocServices.memory.getData()
+    };
     const parsed = reusedParsed || MocAI.invokeCapabilitySync('system:moc-input', 'parse', [safeQuery, inputOptions], {
         requestContext, target: safeQuery
     });
@@ -2051,7 +2056,12 @@ export const MocAI = {
         }
 
         const requestContext = this.createRequestContext(text);
-        const inputOptions = { requestContext };
+        const mocServices = createMocServiceContext(requestContext);
+    const inputOptions = {
+        requestContext,
+        mocServices,
+        memoryData: mocServices.memory.getData()
+    };
         const parsed = this.invokeCapabilitySync('system:moc-input', 'parse', [text, inputOptions], {
             requestContext, target: text
         });
