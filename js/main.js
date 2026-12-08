@@ -122,6 +122,14 @@ MocAI.registerSystemModule('system-footprint', MocAI, {
     initialize: () => MocAI.loadSystemFootprint(),
     healthCheck: async () => (await MocAI.loadSystemFootprint()).ok
 });
+MocAI.registerSystemModule('background-support', MocAI, {
+    path: 'js/ai/moc-master.js',
+    layer: 'platform-lifecycle',
+    dependencies: ['core-state'],
+    phases: ['data-ready'],
+    initialize: () => MocAI.startBackgroundSupport(),
+    healthCheck: () => MocAI.getBackgroundSupportStatus().started
+});
 import { runFullDiagnosis } from './audit.js';
 import { bootstrapNetwork, NetworkLayer } from './network/index.js';
 import { DataHub } from './network/data-hub.js';
@@ -898,6 +906,10 @@ function initServiceWorkerUpdates() {
 // 12. KHỞI CHẠY (BOOTSTRAP) VÀ GẮN SỰ KIỆN
 // =====================================================================
 const initializeApplication = async () => {
+    // Mộc theo dõi trạng thái online/offline và vòng đời trang trong nền.
+    // Đây là giám sát thụ động; không chạy LLM khi người dùng ẩn/đóng trang.
+    MocAI.startBackgroundSupport();
+
     const mobileMenuButton = document.getElementById('mobile-menu-btn');
     mobileMenuButton?.addEventListener('click', toggleMobileMenu);
 
