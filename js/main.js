@@ -91,13 +91,14 @@ MocAI.registerSystemModule('moc-memory', MemoryEngine, {
     healthCheck: (_context, memory) => typeof memory?.resolveContext === 'function'
         && typeof memory?.saveTurn === 'function'
 });
-MocAI.registerSystemModule('moc-input', { SmartInputParser, InputUnderstanding }, {
+MocAI.registerSystemModule('moc-input', MocAI.getInputService(), {
     path: 'js/ai/smart-input-parser.js',
     layer: 'cognition-input',
     dependencies: ['core-state'],
     phases: ['data-ready'],
-    healthCheck: (_context, input) => typeof input?.SmartInputParser?.parse === 'function'
-        && typeof input?.InputUnderstanding?.analyze === 'function'
+    methods: MocAI.getSystemCapabilityMethods('moc-input'),
+    healthCheck: (_context, input) => typeof input?.parse === 'function'
+        && typeof input?.analyze === 'function'
 });
 MocAI.registerSystemModule('moc-native-core', NativeMocCore, {
     path: 'js/runtime/moc-core.js',
