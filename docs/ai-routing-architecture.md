@@ -92,3 +92,8 @@ Mộc có hợp đồng `attachLocalModelRuntime()` / `invokeLocalModel()` để
 Mọi năng lực chuyên môn và dịch vụ hệ thống được Mộc gọi qua `MocAI.invokeCapability()`. Năng lực chuyên môn được kiểm soát bằng `MocCapabilityRegistry`; dịch vụ hệ thống được kiểm soát bằng danh sách method cho phép trong đăng ký vòng đời. Hai loại đều dùng chung `RequestContext` và `capabilityLedger`, chia sẻ Promise đang chạy theo khóa năng lực–method–đối tượng trong một lượt yêu cầu.
 
 Các dịch vụ hệ thống hiện được đưa qua cổng chung trong tuyến production gồm DataHub, Search, Memory, RAG và Output. Registry vòng đời chỉ khởi tạo, kiểm tra sức khỏe và quản lý dependency; nó không được quyền lập kế hoạch hoặc điều phối yêu cầu. API công khai cũ tiếp tục được giữ để tương thích.
+
+
+## Kiểm kê cổng gọi và dịch vụ
+
+`MocAI.getArchitectureStatus()` công bố số năng lực chuyên môn, số dịch vụ hệ thống có method được allowlist và tổng số method được phép gọi. `MocAI.getSystemStatus()` hiển thị allowlist theo từng module để có thể kiểm tra quyền gọi và dấu vết vận hành mà không trao quyền điều phối cho module con.

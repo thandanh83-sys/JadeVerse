@@ -209,6 +209,18 @@ test('Mộc công bố một chủ thể điều phối và một chủ sở h�
     assert.deepEqual(status.invalidCapabilities, []);
 });
 
+test('Bản đồ kiến trúc công bố một cổng gọi chung cho capability và system service', () => {
+    const status = MocAI.getArchitectureStatus();
+    assert.equal(status.invocationGateway.name, 'MocAI.invokeCapability');
+    assert.equal(status.invocationGateway.requestScoped, true);
+    assert.equal(status.invocationGateway.sharesInFlightPromises, true);
+    assert.ok(status.invocationGateway.systemServiceCount >= 1);
+    assert.ok(status.invocationGateway.systemMethodCount >= 1);
+    assert.ok(status.systemModules.some(module =>
+        module.id === 'moc-fixture-service' && module.methods.includes('read')
+    ));
+});
+
 test('Mộc điều phối qua capability registry và xác thực đủ 11 năng lực', () => {
     const validation = MocAI.validate();
     assert.equal(validation.ok, true, JSON.stringify(validation.errors));
