@@ -164,6 +164,17 @@ function normalizeResult(raw, sourceKey) {
  * Đây là kiểm tra cấu trúc và liên kết bằng chứng, không giả nhận là
  * một bộ kiểm chứng sự thật độc lập với dữ liệu nguồn.
  */
+function normalizeMocQueryText(value) {
+    return String(value ?? '')
+        .toLocaleLowerCase('vi')
+        .normalize('NFD')
+        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9\\s]/g, ' ')
+        .replace(/\\s+/g, ' ')
+        .trim();
+}
+
 function verifyMocResult(result) {
     const issues = [];
     if (!result || typeof result !== 'object' || Array.isArray(result)) {
@@ -491,7 +502,7 @@ function detectRegisteredCapabilityTask(parsedInput) {
         : (typeof parsedInput?.raw === 'string' ? parsedInput.raw : '');
     if (!text) return null;
 
-    const normalized = normalizeRouteText(text);
+    const normalized = normalizeMocQueryText(text);
     if (normalized.endsWith(' la ai')) {
         const characterInfo = MocCapabilityRegistry.getCapabilityInfo('character');
         const characterTask = typeof characterInfo?.specialDetector === 'function'
@@ -843,7 +854,7 @@ async function internalHandle(rawQuery, options = {}) {
     // Native RAG is a route owned by Mộc, not a second orchestration layer.
     const hasResolvedFollowUp = Boolean(contextualEntity?.id || parsed.resolvedEntity?.id);
     const sourceVerificationSignal = /(?:nguon nao xac nhan|nguon nao chung minh|bang chung truc tiep|kiem tra lai cau tra loi|ban co chac khong)/.test(
-        normalizeRouteText(safeQuery)
+        normalizeMocQueryText(safeQuery)
     );
     if (understanding.intent === 'SOURCE_VERIFICATION'
         || sourceVerificationSignal
