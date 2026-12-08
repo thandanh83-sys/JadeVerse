@@ -4850,3 +4850,19 @@ Mốc tích hợp trên `main` tại `b6bfb78e540780ce98c4aff1f110bf5912d59a48`.
 - Corrected the regression assertion to match the established OutputAI API.
 - Commits: `211bee5757f9b575a0d467db1fc858ed35262379`, `b1c782d0ea4e7e25b193808ce1ebbb9ac45e4747`, `a312acea3fd5b329e9cdbd96d10c0c31fbc3bb58`.
 - Runtime workflow for the corrected commit is pending; do not mark batch 4 validated yet.
+
+
+### Batch 4 final validation
+
+- Runtime workflow on corrected dialogue contract commit `a312acea3fd5b329e9cdbd96d10c0c31fbc3bb58`: **success** (run 48042331275).
+- Strict data and repository-wide file/path map validation on map-refresh commit `8d382fa5b39260022c44cc4a7985c6309665bfad`: **success** (run 48042469401).
+- The Pages deployment associated with the preceding test commit was cancelled by later pushes; a deployment containing all Batch 4 fixes is still required.
+
+## Mộc invocation gateway consolidation — batch 5 (2026-12-08)
+
+- Extracted capability lookup, authoritative allowlist enforcement, Request Context construction, service-adapter attachment and target inference into `prepareMocCapabilityInvocation`.
+- Both `invokeCapability` and `invokeCapabilitySync` now use this same preparation function; only the async/sync execution and Promise guard remain separate.
+- This removes duplicated authorization/context logic without removing either public API or changing their respective execution semantics.
+- Added a regression contract preventing the two gateway methods from reintroducing separate resolution logic.
+- Commits: `c5f7167872e7dc2afef881652235798a7b3b2ed4` (shared preparation), `331c35addc562321b605e998f5621ffad48babb0` (regression test).
+- Runtime and strict map validation are pending.
