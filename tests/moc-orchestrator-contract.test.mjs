@@ -627,3 +627,15 @@ test('Mộc truyền Request Context và service adapters vào toàn bộ bướ
     assert.match(main, /getSystemCapabilityMethods\('moc-input'\)/);
     assert.match(main, /registerSystemModule\('moc-input',[\s\S]*?methods: MocAI\.getSystemCapabilityMethods\('moc-input'\)/);
 });
+
+
+test('Giao diện Bách Khoa gọi Search và DataHub qua cổng Mộc, không gọi service trực tiếp', () => {
+    const render = read('../js/render.js');
+    assert.match(render, /MocAI\.getRecordDetail\(/);
+    assert.match(render, /MocAI\.getRecordMetadata\(/);
+    assert.match(render, /MocAI\.getRecordGraph\(/);
+    assert.match(render, /MocAI\.invokeCapability\('system:search', 'search'/);
+    assert.match(render, /MocAI\.prepareSearchIndex\(/);
+    assert.doesNotMatch(render, /\bDataHub\s*\./);
+    assert.doesNotMatch(render, /\bVDSearchEngine\s*\./);
+});
