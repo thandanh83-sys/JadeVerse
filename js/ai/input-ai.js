@@ -11,7 +11,7 @@
  *
  * TRIẾT LÝ:
  * - Không chỉ nhận diện từ khóa, mà hiểu ý định (Intent).
- * - Tích hợp MemoryEngine để giải quyết đại từ (nó, ông ấy, tác phẩm này).
+ * - Dùng bộ nhớ hội thoại do Mộc cung cấp để giải quyết đại từ và tham chiếu.
  * - Sử dụng special detector của từng capability để xử lý logic phức tạp.
  * ==========================================================
  */

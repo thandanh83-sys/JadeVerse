@@ -4359,8 +4359,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8344,
-      "sha256": "69e9282a807c587ea2e3fbef1f890ff9bf034b1fa1191b6de04ad31618b9e351"
+      "bytes": 8352,
+      "sha256": "c917285941c43cc8c696f42d3409cca2b03ac3044bf051400c4297323bc5acd0"
     },
     {
       "id": "file:./js/ai/input-understanding.js",
@@ -4541,8 +4541,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 33057,
-      "sha256": "f674ed4eae15e48a6109b8321cf519a5d108a7849c261bbc5fc8da3d2a90a41d"
+      "bytes": 33051,
+      "sha256": "6c828d0163620cde50e0951c9a51776690cf90d65487553e18f8663d541e03dc"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 31186,
-      "sha256": "62dab3c961f579c1c08c0bce252ea2fa49345f1aed581c50821de6ae853b0896"
+      "bytes": 31178,
+      "sha256": "e0beaa6c904ccca5a1ec4a3aad9d48c3f7c1b13a31bde005f7544829cfbc6320"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
