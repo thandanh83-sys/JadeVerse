@@ -1179,10 +1179,15 @@ export const MocAI = {
             const moduleId = capabilityId.slice('system:'.length);
             const moduleRecord = systemModules.get(moduleId);
             const builtin = resolveBuiltinSystemCapability(moduleId);
-            implementation = moduleRecord?.instance || builtin?.instance || null;
-            registeredMethods = moduleRecord?.methods?.length
-                ? moduleRecord.methods
-                : (builtin?.methods || []);
+            // A registered module is authoritative, including an explicit empty
+            // allowlist. Built-ins are fallback adapters only before registration.
+            if (moduleRecord) {
+                implementation = moduleRecord.instance;
+                registeredMethods = moduleRecord.methods;
+            } else {
+                implementation = builtin?.instance || null;
+                registeredMethods = builtin?.methods || [];
+            }
         }
 
         if (!implementation || !registeredMethods.includes(methodName)
@@ -1226,10 +1231,15 @@ export const MocAI = {
             const moduleId = capabilityId.slice('system:'.length);
             const moduleRecord = systemModules.get(moduleId);
             const builtin = resolveBuiltinSystemCapability(moduleId);
-            implementation = moduleRecord?.instance || builtin?.instance || null;
-            registeredMethods = moduleRecord?.methods?.length
-                ? moduleRecord.methods
-                : (builtin?.methods || []);
+            // A registered module is authoritative, including an explicit empty
+            // allowlist. Built-ins are fallback adapters only before registration.
+            if (moduleRecord) {
+                implementation = moduleRecord.instance;
+                registeredMethods = moduleRecord.methods;
+            } else {
+                implementation = builtin?.instance || null;
+                registeredMethods = builtin?.methods || [];
+            }
         }
 
         if (!implementation || !registeredMethods.includes(methodName)
@@ -1328,6 +1338,15 @@ export const MocAI = {
         backgroundSupportState.lastEvent = 'stop';
         backgroundSupportState.updatedAt = Date.now();
         return { ok: true, ...snapshotBackgroundSupport() };
+    },
+
+    /**
+     * Danh sách method chuẩn cho các adapter hệ thống tích hợp sẵn.
+     * Entry point dùng cùng nguồn này khi đăng ký module, tránh lệch allowlist.
+     */
+    getSystemCapabilityMethods(moduleId) {
+        const definition = resolveBuiltinSystemCapability(moduleId);
+        return definition ? [...definition.methods] : [];
     },
 
     registerSystemModule(id, instance, descriptor = {}) {

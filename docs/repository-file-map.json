@@ -4135,8 +4135,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 20092,
-      "sha256": "f97dd87c4996c435f1cbf5a8a929e1a3945ff3603ac5b1874744aea3cd5a53a9"
+      "bytes": 20115,
+      "sha256": "50a4df5811f4ea2b1d5fad6fa731ea0dc37b2bded3b81277e91eb20a8acc3c04"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 100915,
-      "sha256": "d0528f41efab71403fca3781515788ddf4b9ca92e1fa64d3881395accefc9ba8"
+      "bytes": 101761,
+      "sha256": "ff81cf8f2d59914aa450ab563db7b0c35d9bb1d8f7089895c89e44cec79d7bd1"
     },
     {
       "id": "file:./js/ai/moc-style.js",
