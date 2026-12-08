@@ -1,6 +1,6 @@
 # Văn Hiến — Repository Review Checkpoint
 
-Updated: 2026-12-07
+Updated: 2026-12-08
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
 
@@ -11,7 +11,7 @@ Repository: https://github.com/thandanh83-sys/van_hien
 - **Điều kiện thứ tự:** Đợt 1 vẫn chưa được nghiệm thu. Vì vậy, dù đã tiến hành các công việc Đợt 2 theo chỉ đạo mới nhất, cổng chuyển đợt theo quy trình cố định chưa được xác nhận thông qua nghiệm thu Đợt 1; không được đánh dấu Đợt 2 hoặc Đợt 3 là đã nghiệm thu.
 - **Đợt 3:** Chưa bắt đầu; không chuyển sang nghiệm thu trước khi Đợt 2 đáp ứng tiêu chí kết thúc.
 - Mọi trạng thái “Đợt 2 chưa bắt đầu” trong các batch lịch sử bên dưới phản ánh thời điểm ghi nhận cũ, không phải trạng thái hiện tại.
-Source-code checkpoint before this document update: `8952890cfd0dcca73e76a34b459ad9fda7862c16`
+Source-code checkpoint before this document update: `8021980a4b235ab17f875f78fe9f93ffbd3e2b95`
 
 ## Scope and method
 
@@ -4419,3 +4419,58 @@ Kiểm thử:
 - Đã xác nhận nội dung hai tệp được ghi nhận trên `main`.
 - Chưa có workflow run trả về cho commit test; chưa xác nhận test thực thi thành công.
 - Chưa mở rộng các nhánh hiển thị, DataHub hoặc capability khác sang status mới; cần kiểm tra toàn bộ nơi tiêu thụ `authorshipStatus` trước khi coi policy là chuẩn thống nhất toàn hệ thống.
+
+
+## Completed batch: Mộc Unified Orchestrator and owned system capabilities
+
+Code checkpoint:
+- Implementation commit: `acc36d079a760d6aed7f663aba1757e26daa30c5`.
+- Generated repository-map follow-up: `8021980a4b235ab17f875f78fe9f93ffbd3e2b95`.
+- Branch: `main`; all changes were committed directly. No PRs or new source files were created.
+
+### Architecture changes
+
+1. `js/ai/moc-master.js`
+   - Made `MocAI.dispatch()` the explicit end-to-end gateway for planning, execution, output-contract verification and memory persistence.
+   - Added a bounded two-attempt execution loop. A retry occurs only for malformed output contracts; a missing evidence result is not relabelled as verified.
+   - Deferred memory writes from the internal handler so a completed turn is persisted once, after the output contract passes.
+   - Added `verifyResult()` and `getArchitectureStatus()` as observable Mộc APIs.
+   - Added explicit planning trace entries and evidence-ID accounting.
+   - Preserved cancellation as control flow rather than converting an empty cancelled result into an error answer.
+   - Routed source-verification requests to Mộc-owned RAG before generic search fallback.
+   - Let the Capability Registry expose specialist task detection while keeping generic search, recommendation and deep-analysis routes under Mộc's plan.
+
+2. `js/ai/moc-hybrid.js`
+   - Kept the legacy adapter as a compatibility boundary that forwards to `MocAI.dispatch()`.
+   - Added the `moc-unified` orchestration marker; no second router or answer cache was introduced.
+
+3. `js/main.js`
+   - Registered the actual capability registry and implementation map with Mộc.
+   - Registered Memory, Input Understanding, Native Mộc Core, RAG and Output as Mộc-owned system modules with explicit dependencies and health checks.
+   - Made the AI facade depend on those registered modules, so the lifecycle coordinator checks the required services before marking the facade ready.
+
+4. Regression coverage
+   - Extended `tests/moc-orchestrator-contract.test.mjs`.
+   - Updated `tests/master-agent-dispatch.test.mjs` for the async cache-compatibility contract.
+   - Retained the existing production APIs and data schemas.
+
+### Validation evidence
+
+For implementation commit `acc36d079a760d6aed7f663aba1757e26daa30c5`:
+- Native runtime workflow: **success** — 232 tests passed, 0 failed.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47988229446
+- Browser E2E — Mộc and public UI: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47988229433
+- GitHub Pages deployment: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47988229482
+- Auto-update manifests and repository map: **success**; generated follow-up commit `8021980a4b235ab17f875f78fe9f93ffbd3e2b95`.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/47988229452
+- Data validation on the implementation SHA passed the data-structure, metadata, content and integrity checks with 0 errors and 0 warnings, but its final strict repository-map check ran before the parallel manifest workflow regenerated the map. The generated map is current in follow-up commit `8021980a4b235ab17f875f78fe9f93ffbd3e2b95`; the strict data workflow was not rerun against that follow-up SHA.
+
+### Explicit implementation boundary
+
+- The code now enforces one Mộc orchestration path and registers the existing native reasoning, retrieval, memory, input and output services as Mộc-owned modules.
+- This does **not** mean a local LLM has been installed or connected. The existing local-model port remains unavailable until a real local model runtime is supplied and attached.
+- `verifyResult()` checks the output contract and evidence identifiers. It does not claim to independently prove every factual statement; grounded RAG continues to use the Native Mộc Core's evidence and verification path.
+
+This batch completes the requested Mộc orchestration integration, but it does not close the repository-wide audit or certify every file in the repository.
