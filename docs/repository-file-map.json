@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 368,
     "directoryCount": 27,
-    "referenceEdgeCount": 702,
+    "referenceEdgeCount": 701,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4625,8 +4625,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 23975,
-      "sha256": "46690a750019e44485f2926a3b3a76dd3e733ffd426d9210e6c2aabe01d2432e"
+      "bytes": 23114,
+      "sha256": "f08bf867a5394522ec7f7ca24ebb8584edf23e664f57d3da6b276901a610eb99"
     },
     {
       "id": "file:./js/config.js",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 59894,
-      "sha256": "deadd98cb026dc854d0405fd541f55f6910f24e6b6d6b5fdf84be6236ab175db"
+      "bytes": 60549,
+      "sha256": "8529c70bffbf3e3ceadad1e2777cb371eae55b0241e32a39099903e0d30a7073"
     },
     {
       "id": "file:./js/network/README.md",
@@ -5143,8 +5143,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11167,
-      "sha256": "57b8c0e2f7a041dacd3077372c367ddc19513a6234b6c0fafb4a21c0fdae320f"
+      "bytes": 12186,
+      "sha256": "9230c3e87ab2aab7b50b72ae759b3568af2cf0e86effb4ef2311bac3954b68ed"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -8851,12 +8851,6 @@
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "./ai/moc-master.js"
-    },
-    {
-      "from": "file:./js/audit.js",
-      "to": "file:./js/ai/capabilities/index.js",
-      "relation": "module-import",
-      "specifier": "./ai/capabilities/index.js"
     },
     {
       "from": "file:./js/audit.js",
