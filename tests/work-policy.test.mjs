@@ -136,19 +136,7 @@ test('single-author attribution requires explicit verification for claims but pr
 });
 
 test('normalized records preserve absent bibliographic status separately from explicit empty or pending status', () => {
-  assert.equal(isRecommendationWork({
-    id: 'normalized-legacy',
-    verificationStatus: '',
-    verificationStatusPresent: false
-  }), true);
-  assert.equal(isRecommendationWork({
-    id: 'normalized-pending',
-    verificationStatus: 'needs-source',
-    verificationStatusPresent: true
-  }), false);
-  assert.equal(isRecommendationWork({
-    id: 'normalized-empty',
-    verificationStatus: '',
-    verificationStatusPresent: true
-  }), false);
+  assert.equal(isRecommendationWork({ id: 'normalized-legacy' }), true);
+  assert.equal(isRecommendationWork({ id: 'normalized-pending', verificationStatus: 'needs-source' }), false);
+  assert.equal(isRecommendationWork({ id: 'normalized-empty', verificationStatus: '' }), false);
 });

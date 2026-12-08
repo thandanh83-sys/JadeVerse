@@ -5612,3 +5612,11 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Test duy nhất lỗi do `isRecommendationWork` được dùng trong fixture mới nhưng chưa được import trong `tests/work-policy.test.mjs`; không có assertion hoặc lỗi production liên quan.
 - Thêm import bị thiếu; không đổi logic production.
 - Chạy lại Runtime và Browser E2E sau sửa test.
+
+### Thiết kế lại cờ hiện diện trạng thái thư mục — tránh marker nội bộ có thể bị giả lập
+
+- Trong batch RAG, Runtime run **48117404203** đạt 728/729; lỗi duy nhất là thiếu import `isRecommendationWork` trong test mới. Import đã được bổ sung trong commit `8a72a4977546182612bf604347f222dc5dfb99c2`.
+- Rà lại hợp đồng chuẩn hóa cho thấy marker `verificationStatusPresent` không cần thiết: `normalizeRecord()` có thể chỉ đưa thuộc tính `verificationStatus` vào output khi trường đó thực sự tồn tại ở data hoặc record nguồn.
+- Chuyển sang mô hình omission-preserving: hồ sơ legacy thật sự không có trạng thái sẽ không có thuộc tính này sau chuẩn hóa; explicit blank/null/needs-source vẫn được giữ thành thuộc tính và fail-closed qua `isRecommendationWork()`.
+- Loại marker presence tùy chỉnh khỏi policy, giảm nguy cơ một record tự đặt marker giả để bỏ qua kiểm tra trạng thái.
+- Test được cập nhật để kiểm tra trực tiếp object có/không có thuộc tính. Runtime, Data Validation và E2E phải chạy lại trên commit tiếp theo.

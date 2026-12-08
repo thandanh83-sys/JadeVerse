@@ -38,6 +38,11 @@ function normalizeRecord(record) {
     const rawTitle = field(record, ['title'], 240) || field(data, ['title', 'name'], 240);
     const title = rawTitle.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
     if (!id || !title) return null;
+    const hasVerificationStatus = Object.prototype.hasOwnProperty.call(data, 'verificationStatus')
+        || Object.prototype.hasOwnProperty.call(record, 'verificationStatus');
+    const verificationStatus = Object.prototype.hasOwnProperty.call(data, 'verificationStatus')
+        ? data.verificationStatus
+        : record.verificationStatus;
     return {
         id,
         title,
@@ -57,12 +62,7 @@ function normalizeRecord(record) {
             || Object.prototype.hasOwnProperty.call(record, 'authorshipStatus'),
         traditionalAttribution: field(data, ['traditionalAttribution'], 500) || field(record, ['traditionalAttribution'], 500),
         attributionNote: field(data, ['attributionNote'], 700) || field(record, ['attributionNote'], 700),
-        verificationStatus: clean(
-            Object.prototype.hasOwnProperty.call(data, 'verificationStatus') ? data.verificationStatus : record.verificationStatus,
-            80
-        ),
-        verificationStatusPresent: Object.prototype.hasOwnProperty.call(data, 'verificationStatus')
-            || Object.prototype.hasOwnProperty.call(record, 'verificationStatus'),
+        ...(hasVerificationStatus ? { verificationStatus: clean(verificationStatus, 80) } : {}),
         verificationNote: field(data, ['verificationNote'], 300),
         data
     };

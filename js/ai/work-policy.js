@@ -46,11 +46,7 @@ function normalizeStatus(status) {
   return typeof status === 'string' ? status.trim().toLowerCase() : '';
 }
 
-function hasExplicitBibliographicStatus(work) {
-  if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
-  if (typeof work.verificationStatusPresent === 'boolean') return work.verificationStatusPresent;
-  return Object.prototype.hasOwnProperty.call(work, 'verificationStatus');
-}
+
 
 /**
  * @param {unknown} work
@@ -82,7 +78,7 @@ export function isRecommendationWork(work) {
     if (!status || !ALLOWED_RECOMMENDATION_STATUSES.has(status)) return false;
   }
 
-  if (hasExplicitBibliographicStatus(work)) {
+  if (Object.prototype.hasOwnProperty.call(work, 'verificationStatus')) {
     const bibliographicStatus = normalizeStatus(work.verificationStatus);
     if (!bibliographicStatus || !ALLOWED_BIBLIOGRAPHIC_STATUSES.has(bibliographicStatus)) return false;
   }
