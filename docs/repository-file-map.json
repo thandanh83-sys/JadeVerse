@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 407717,
-      "sha256": "5eb1d7b8cb35026d4f6719e73bd29cad3d885f3ed8bc9dabd5651f2c9a9090f9"
+      "bytes": 408815,
+      "sha256": "895941a46da9f5071fb076701c7348636d2e400cc6905da83f378b909ae743e5"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 14528,
-      "sha256": "9c482afbec5fb768fa958b44130241c0c98c2275aabdf1ad3daed2cca2caa6c9"
+      "bytes": 14824,
+      "sha256": "365fa711979e3916c613507c4ede99704c1154c83365a71656f7ad1b47df894d"
     },
     {
       "id": "file:./docs/repository-file-map.json",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 63381,
-      "sha256": "4180928aac7b6e14814322ff82f7744c76306f08d7819785fdbb24ed04f77ceb"
+      "bytes": 63785,
+      "sha256": "be0e46ae58061fbb247a7d5e40319025bb27e99c6f85637b4f3aa7431390bfd0"
     },
     {
       "id": "file:./js/network/README.md",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 32936,
-      "sha256": "601eca5f33050ebd35770ba2d8f560fc81c1c94a55218657be01764e39c537f8"
+      "bytes": 33723,
+      "sha256": "19dd36a4c36b019adcbea3ef840340987f92d68b5b5bf2d824f933456724b941"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
