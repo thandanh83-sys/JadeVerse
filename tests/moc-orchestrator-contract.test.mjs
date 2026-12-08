@@ -139,6 +139,16 @@ test('Diagnostics and conversation rendering route DataHub/Memory/Output through
     assert.match(master, /if \(nextArgs\.length > 3\) nextArgs\[3\] = attach\(nextArgs\[3\]\)/);
 });
 
+test('Legacy InputAI diagnostics use Mộc request-scoped Memory and DataHub adapters', () => {
+    const source = read('../js/ai/input-ai.js');
+    assert.doesNotMatch(source, /MemoryEngine/);
+    assert.match(source, /MocAI\.getRequestServices\(requestContext\)/);
+    assert.match(source, /mocServices\.memory\.resolveContext\(/);
+    assert.match(source, /EntityExtractor\.extract\(clean, serviceOptions\)/);
+    assert.match(source, /EntityExtractor\.resolveEntity\(context\.targetEntity, serviceOptions\)/);
+    assert.equal(typeof InputAI.parseIntent('Ai viết Truyện Kiều?').type, 'string');
+});
+
 test('Mộc sở hữu cổng Input và chuyển Memory/DataHub qua Request Context', () => {
     const main = read('../js/main.js');
     const master = read('../js/ai/moc-master.js');

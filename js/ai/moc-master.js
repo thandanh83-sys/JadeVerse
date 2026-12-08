@@ -660,7 +660,7 @@ async function internalHandle(rawQuery, options = {}) {
             source: requestContext.output.source,
             evidenceCount: evidenceIds.length
         });
-        return options.deferMemoryWrite === true ? true : MemoryEngine.saveTurn(safeQuery, result);
+        return options.deferMemoryWrite === true ? true : createMocServiceContext(requestContext).memory.saveTurn(safeQuery, result);
     };
     if (!safeQuery) {
         return {
@@ -1765,6 +1765,11 @@ export const MocAI = {
     getRagEngine() {
         if (!sharedRagEngine) sharedRagEngine = new RagEngine();
         return sharedRagEngine;
+    },
+
+    getRequestServices(requestContext = null) {
+        const context = requestContext || this.createRequestContext('moc-service-request');
+        return createMocServiceContext(context);
     },
 
     getInputService() {

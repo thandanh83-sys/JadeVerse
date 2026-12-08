@@ -117,3 +117,8 @@ Knowledge, History, Comparison, Character and Literature now prefer the request-
 ### Diagnostics và hội thoại
 
 Các phép kiểm tra dữ liệu trong `audit.js` dùng facade DataHub của Mộc; việc render kết quả chẩn đoán gọi `system:moc-output`. OutputAI chuyển adapter Memory theo Request Context tới DialogueEngine để truy xuất ngữ cảnh hội thoại mà không tạo một tuyến điều phối thứ hai.
+
+
+### Parser chẩn đoán tương thích
+
+`InputAI` không tham gia định tuyến production; nó được giữ cho audit và consumer cũ. Khi được gọi, parser này lấy Memory/DataHub adapter từ `MocAI.getRequestServices()` theo Request Context, không sở hữu registry hoặc quyền điều phối riêng.
