@@ -5469,3 +5469,25 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Nội dung thực tế của `findCommonThread` có tên tác giả trong thẻ `<b>…</b>`, đúng quy ước Output hiện hữu; test mới lại so khớp chuỗi chưa có markup. Ba test mới còn lại (Literature, Character, Knowledge) đều đạt trong lượt này.
 - Sửa assertion để kiểm tra đúng hợp đồng hiển thị hiện hành; không thay đổi logic Comparison hoặc markup production.
 - Data Validation **48101894518**, Auto Update Manifests **48101894460**, Pages deploy **48101894315**, Data post-manifest **48101981017**, Pages deploy post-manifest **48101981134** đều thành công. Browser E2E **48101894529** vẫn chạy ở lần đối chiếu này.
+
+## Đợt 1 — Batch: harden DataHub field projection against prototype-sensitive keys
+
+### Phạm vi đã đọc
+- `js/network/data-hub.js`: SourceManager, DataHub metadata/detail/entity access, graph relations and search hydration.
+- `tests/data-hub-rag-search.test.mjs`: DataHub retrieval, request-scoped Search adapter, authorship/provenance policy and regression fixtures.
+- `js/ai/moc-master.js`, `js/runtime/moc-core.js`, `js/runtime/rag-engine.js`, `js/ai/capabilities/index.js`, `js/ai/output-ai.js`: targeted orchestration, retrieval, capability and output-contract review.
+- Current parent tree: 375 tracked blobs, 27 trees, recursive tree not truncated.
+
+### Phát hiện
+- `DataHub.getEntity(id, fields)` projected caller-selected field names into a normal object using direct assignment.
+- A metadata record containing an own JSON `__proto__` key could change the prototype of the returned result object when that field was requested. `constructor` and `prototype` are also blocked as prototype-sensitive projection names.
+- This was a local result-object prototype mutation, not evidence of global `Object.prototype` pollution. The fix is deliberately narrow and does not alter stored source records or public method signatures.
+
+### Sửa chữa
+- `js/network/data-hub.js`: ignore `__proto__`, `prototype` and `constructor` when projecting requested entity fields.
+- `tests/data-hub-rag-search.test.mjs`: add a JSON-parsed malicious metadata fixture and assert the returned object's prototype remains `Object.prototype`, blocked fields are not copied, and `Object.prototype` remains unchanged.
+- No production data, IDs, schemas, APIs or file paths changed.
+
+### Kiểm thử
+- Regression test added; workflow execution is required before this batch can be marked passed.
+- Full source-file audit and three-phase acceptance remain incomplete.

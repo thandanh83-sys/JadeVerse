@@ -187,9 +187,12 @@ const SourceManager = {
 
         const result = {};
         const missingFields = [];
+        // Never project prototype-sensitive keys into an ordinary result object.
+        // Metadata is data, not an instruction to alter the result object's prototype.
+        const blockedFieldNames = new Set(['__proto__', 'prototype', 'constructor']);
 
         fields.forEach(field => {
-            if (typeof field !== 'string' || !field) return;
+            if (typeof field !== 'string' || !field || blockedFieldNames.has(field)) return;
             if (meta.data[field] !== undefined) {
                 result[field] = meta.data[field];
             } else {
