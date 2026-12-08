@@ -1044,6 +1044,14 @@ function resolveBuiltinSystemCapability(moduleId) {
         'moc-rag': {
             instance: sharedRagEngine || (sharedRagEngine = new RagEngine()),
             methods: ['ask', 'retrieve']
+        },
+        'ui-router': {
+            instance: {
+                switchView: (...args) => workspaceAdapters.switchView?.(...args),
+                gotoEncyclopediaById: (...args) => workspaceAdapters.navigateToRecord?.(...args),
+                setCancelSearch: (...args) => workspaceAdapters.setCancelNavigationSearch?.(...args)
+            },
+            methods: ['switchView', 'gotoEncyclopediaById', 'setCancelSearch']
         }
     };
     return definitions[moduleId] || null;
@@ -1464,22 +1472,28 @@ export const MocAI = {
         };
     },
 
-    switchView(viewId) {
+    async switchView(viewId) {
         if (!workspaceAdapters.switchView) return false;
-        return workspaceAdapters.switchView(viewId);
+        return this.invokeCapability('system:ui-router', 'switchView', [viewId], {
+            target: String(viewId || 'unknown-view')
+        });
     },
 
-    navigateToRecord(target) {
+    async navigateToRecord(target) {
         if (!workspaceAdapters.navigateToRecord) {
             return { ok: false, reason: 'workspace-router-not-connected' };
         }
-        return workspaceAdapters.navigateToRecord(target);
+        return this.invokeCapability('system:ui-router', 'gotoEncyclopediaById', [target], {
+            target: target?.id || target?.title || target?.name || String(target || 'unknown-record')
+        });
     },
 
     setNavigationSearchCanceller(callback) {
         if (!workspaceAdapters.setCancelNavigationSearch) return false;
         if (typeof callback !== 'function') return false;
-        workspaceAdapters.setCancelNavigationSearch(callback);
+        this.invokeCapabilitySync('system:ui-router', 'setCancelSearch', [callback], {
+            target: 'navigation-search-canceller'
+        });
         return true;
     },
 

@@ -41,7 +41,7 @@ RagEngine.ask(question, callbacks) giữ giao diện bất đồng bộ cho Mộ
 ## Mộc là cổng của website
 
 - `main.js` kết nối Router bằng adapter `MocAI.connectWorkspace()`; Mộc không import Router ngược nên không tạo vòng phụ thuộc.
-- Điều hướng view và điều hướng bản ghi được gọi qua `MocAI.switchView()` và `MocAI.navigateToRecord()`.
+- Điều hướng view, điều hướng bản ghi và hủy tìm kiếm điều hướng đều đi qua `MocAI.invokeCapability()` / `invokeCapabilitySync()` dưới namespace `system:ui-router`; API `MocAI.switchView()` và `MocAI.navigateToRecord()` vẫn giữ vai trò facade.
 - Tải nội dung chi tiết, chuẩn bị chỉ mục tìm kiếm và truy vấn catalog có cổng Mộc tương ứng.
 - VDSearchEngine là bộ xếp hạng duy nhất. DataHub chỉ hydrate kết quả từ index, không chạy thuật toán search thứ hai.
 

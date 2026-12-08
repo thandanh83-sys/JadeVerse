@@ -4608,3 +4608,15 @@ Mốc bắt đầu: `main` tại `8eebde6a13fa0a65cab843a6af3ae8996ece0263`.
 - Cập nhật README, hướng dẫn runtime, tài liệu vận hành, Network, Service Worker và các chú thích liên quan.
 - Giữ nguyên các tên/field legacy có consumer: `agentTarget`, `selectAgentTarget()`, `agent-guided-search`, `MasterAI`, `AIDispatcher`; chúng là alias/ID tương thích, không phải bộ điều phối độc lập.
 - Xác nhận cây thư mục hiện tại không có tệp trong `js/ai/agents/`; không xóa module đang được sử dụng.
+
+
+## 2026-12-08 — Đưa Router vào cùng cổng thực thi của Mộc (batch 9)
+
+Mốc bắt đầu: `main` tại `b939b6012cb58dfd14a09141ec704c84037b2f39`.
+
+### Thay đổi
+- Chuyển `MocAI.switchView()` và `MocAI.navigateToRecord()` sang `MocAI.invokeCapability('system:ui-router', ...)`.
+- Chuyển đăng ký bộ hủy tìm kiếm điều hướng sang `invokeCapabilitySync()`.
+- Thêm built-in adapter dự phòng cho kiểm thử/nhúng độc lập; khi production đăng ký module, gateway ưu tiên đúng instance Router đã đăng ký.
+- Cập nhật kiểm thử và tài liệu runtime.
+- Giữ các API facade cũ; hai hàm điều hướng trả Promise như Router async hiện hành.
