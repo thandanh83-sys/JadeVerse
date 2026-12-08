@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 372,
+    "fileCount": 373,
     "directoryCount": 27,
-    "referenceEdgeCount": 723,
+    "referenceEdgeCount": 734,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 8,
       "styles": 5,
-      "tests": 39
+      "tests": 40
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 6,
       "system-maintenance": 9,
-      "verification": 39,
+      "verification": 40,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 372
+    "filesWithMocFootprint": 373
   },
   "directories": [
     {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 423546,
-      "sha256": "f0076b27098ead55d0f5527bd440c29a494df0c97142885f0c5ed08d1f07916b"
+      "bytes": 425612,
+      "sha256": "e56700f52123a8726d9803c5a6ddec9f59fdd275b765f94ee40bf01d0c277907"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4135,8 +4135,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 20115,
-      "sha256": "50a4df5811f4ea2b1d5fad6fa731ea0dc37b2bded3b81277e91eb20a8acc3c04"
+      "bytes": 20247,
+      "sha256": "bc1976821443cbcae8598faf8cb66c8d4c21a9914ae8428694a98d4fea6b6061"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4177,8 +4177,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14558,
-      "sha256": "a277f954822a2cfcd380ac5291da2e627bbcb815c2f736f8c82f438471be4006"
+      "bytes": 14667,
+      "sha256": "e6f21a0cbf445fd698b135cc0e2dc50d14ab531c7d6380de8aa86d894e40c1c9"
     },
     {
       "id": "file:./js/ai/capabilities/index.js",
@@ -4219,8 +4219,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 23157,
-      "sha256": "18197b99cd5468a0dfe57c3f18a528508e5fa508e311d128337d25c8004f2262"
+      "bytes": 23454,
+      "sha256": "0312a7862f935d42526a2b502ec5518c8ddcc8467b8e15096e49cc02bffa2b78"
     },
     {
       "id": "file:./js/ai/capabilities/literature.js",
@@ -4233,8 +4233,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16127,
-      "sha256": "68a062d0d76c24ab89500134a87cc74fec012b26b86afb5f5f852209837086e1"
+      "bytes": 16376,
+      "sha256": "0e11ecf3f08fa039081eed924f71905228ae81600eb0f2363d5d92ada036e5fb"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4303,8 +4303,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16398,
-      "sha256": "b11068f03691a980f07c51ede4ad6acd82e3cacaf6f9a2293c5e7f7b0099669e"
+      "bytes": 16719,
+      "sha256": "9595e5b478f0650252ffbf53ea11be5b994804a28bd19646b4458de59019f272"
     },
     {
       "id": "file:./js/ai/dialogue-engine.js",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 105192,
-      "sha256": "2a629eff26f891c327746b0156f11bb9fe60efe93d81492dafcfecd04cf4ba52"
+      "bytes": 107347,
+      "sha256": "52b87549076f211b123f3be28145f677ae92e627f7feadca2daff9da0e49c8f8"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4695,8 +4695,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 23584,
-      "sha256": "5bc0091c03332a2d8db936c53f2dcb35580e73ab38c0ff2b7fef10d1727fb69d"
+      "bytes": 23916,
+      "sha256": "e38da09ba01e2aaff57dd8da50f06bfcec7c021abadc283719cce2556f9f7d19"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -4807,8 +4807,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6998,
-      "sha256": "943cb6593d5dc9822b3ce49548225f02c01a3a20aa2e303dde2da3be3669bff9"
+      "bytes": 7168,
+      "sha256": "e7e7a5ecebe8edc0602d6a169af2b5ebbd97a4af87faf77b8cf47f2ac558b1b6"
     },
     {
       "id": "file:./js/search.js",
@@ -5159,6 +5159,20 @@
       "format": "mjs",
       "bytes": 5688,
       "sha256": "f63630edd696dd6a17cb278947f1dc1242baa8110da962ebbf5abae9312d4f0e"
+    },
+    {
+      "id": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "path": "./tests/moc-ledger-and-cancellation.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 17188,
+      "sha256": "bb6e6912f79920a9ebff9601f1fd82fba09ab4ff4180a73aeebe96388140f74d"
     },
     {
       "id": "file:./tests/moc-orchestrator-contract.test.mjs",
@@ -9633,6 +9647,72 @@
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
       "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/ai/capabilities/analysis.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/capabilities/analysis.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/ai/core.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/core.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/ai/dialogue-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/dialogue-engine.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/ai/memory-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/ai/output-ai.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/output-ai.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/search.js",
+      "relation": "module-import",
+      "specifier": "../js/search.js"
     },
     {
       "from": "file:./tests/moc-orchestrator-contract.test.mjs",
