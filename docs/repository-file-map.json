@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 404651,
-      "sha256": "72ec53c102a5d12ab291768c6a48275c3a52293425c9aafd8d1225a8167816c7"
+      "bytes": 406002,
+      "sha256": "65838e585ce7b670816259840ad78d9fe16e0fd64cb90a66831cfe9b670330ba"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 14210,
-      "sha256": "7775a0244c85fa1153658846bd305678350a5e94c74b4d2698817c3a20da1cb9"
+      "bytes": 14528,
+      "sha256": "9c482afbec5fb768fa958b44130241c0c98c2275aabdf1ad3daed2cca2caa6c9"
     },
     {
       "id": "file:./docs/repository-file-map.json",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 102213,
-      "sha256": "a154023e5b5f21e16e245c2317755d24e1e183ba2d3e1cb3e8a9f537483f7caf"
+      "bytes": 102349,
+      "sha256": "d3737d28dac1b1f06cab27ceed4910203be630339e923931e28f8ababe39e6d6"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4695,8 +4695,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 23256,
-      "sha256": "9c3784bfc19175c1326eca3e5286c9d88dab7977b16f471909e1ded56edcd9aa"
+      "bytes": 23584,
+      "sha256": "5bc0091c03332a2d8db936c53f2dcb35580e73ab38c0ff2b7fef10d1727fb69d"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -4807,8 +4807,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6978,
-      "sha256": "a7fa2bd136621fb041a9ed1c0e31d30534c0c752b6e90be520130e1e486de40d"
+      "bytes": 6998,
+      "sha256": "943cb6593d5dc9822b3ce49548225f02c01a3a20aa2e303dde2da3be3669bff9"
     },
     {
       "id": "file:./js/search.js",
@@ -4947,8 +4947,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6463,
-      "sha256": "1a4577dc2b6279fc50b58252e8e381d77636da2e1cb8529a1fd46028c859ed69"
+      "bytes": 7639,
+      "sha256": "742e93dddb7ec13547fdd654d266e05474d464af3bca4708104dac5e98c6fd4c"
     },
     {
       "id": "file:./tests/fate-work-title-ui.test.mjs",
@@ -5325,8 +5325,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 10364,
-      "sha256": "6454ee1d6d1d9f65a5182d23e140fa9820512d700165ae4ae0c781f951068a3f"
+      "bytes": 10530,
+      "sha256": "7d49c59a29243cd517375df33392f57533c8b070c8a49dd57c7c5a9dd6018b0b"
     },
     {
       "id": "file:./tests/rag-optional-moc.test.mjs",
