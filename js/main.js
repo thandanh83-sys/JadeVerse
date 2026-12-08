@@ -731,9 +731,12 @@ async function randomPoem() {
 
     const enhancedWork = { ...randomWork, content: fullContent };
 
-    const analysis = await MocAI.analyzeWork(enhancedWork);
+    const fortuneRequestContext = MocAI.createRequestContext(enhancedWork.id || enhancedWork.title || 'fortune');
+    const analysis = await MocAI.analyzeWork(enhancedWork, { requestContext: fortuneRequestContext });
     const fortuneKey = MocAI.calculateFortune();
-    const aiResult = MocAI.synthesizeFortune(enhancedWork, fortuneKey, analysis);
+    const aiResult = MocAI.synthesizeFortune(enhancedWork, fortuneKey, analysis, {
+        requestContext: fortuneRequestContext
+    });
     const fortuneInfo = aiResult.fortuneInfo || {};
     const safeFortuneColor = /^#[0-9a-f]{3,8}$/i.test(String(fortuneInfo.color || ''))
         ? fortuneInfo.color
