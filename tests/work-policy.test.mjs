@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   AUTHORSHIP_STATUS,
+  isRecommendationWork,
   getRecommendationWorks,
   formatWorkAttribution,
   isSingleAuthorAttributionEligible,

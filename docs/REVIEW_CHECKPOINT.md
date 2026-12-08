@@ -5605,3 +5605,10 @@ Do not describe the project as fully repaired or accepted until each phase's com
 ### Kiểm thử
 - Cần Runtime, Data Validation, manifest, Browser E2E và Pages trên commit mới.
 - RAG vẫn có thể hiển thị bản ghi cần nguồn như nội dung cần đối chiếu, nhưng không được dùng bản ghi đó để đưa ra kết luận cùng tác giả đã xác lập.
+
+### Runtime follow-up — bổ sung import cho regression fixture
+
+- Runtime run **48117404203** trên commit `9dd893aac03741f40004a95d6457e224defb90e2`: **728/729** đạt.
+- Test duy nhất lỗi do `isRecommendationWork` được dùng trong fixture mới nhưng chưa được import trong `tests/work-policy.test.mjs`; không có assertion hoặc lỗi production liên quan.
+- Thêm import bị thiếu; không đổi logic production.
+- Chạy lại Runtime và Browser E2E sau sửa test.
