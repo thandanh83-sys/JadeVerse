@@ -38,7 +38,7 @@ test('Mộc sở hữu các module giao diện, hạ tầng và tiện ích tron
     }
 
     const audit = read('../js/audit.js');
-    assert.ok(audit.includes("import { MocAI } from './ai/" + "moc-master.js';"));
+    assert.ok(audit.includes("import { MocAI } from '" + "./ai/moc-master.js';"));
     assert.ok(audit.includes('const validation = MocAI.validate()'));
     assert.doesNotMatch(audit, /MocCapabilityRegistry/);
 });
