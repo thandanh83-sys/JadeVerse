@@ -4516,3 +4516,9 @@ Mốc triển khai: `main` tại `57c57b575d875e5662ac0b66d18c073cebcc2567`.
 ### Kiểm định
 - Commit trước đó đã vượt qua workflow Validate Văn Hiến native runtime, Browser E2E và Deploy.
 - Batch này cần chờ GitHub Actions chạy lại trước khi xác nhận tương thích toàn diện.
+
+
+### Sửa kiểm thử tương thích sau batch 2
+- Workflow native runtime phát hiện một kiểm thử kiến trúc còn yêu cầu biểu thức cũ `sharedRagEngine.ask`, trong khi RAG đã được chuyển qua `MocAI.invokeCapability('system:moc-rag', 'ask', ...)`.
+- Cập nhật kiểm thử `tests/rag-optional-moc.test.mjs` để xác nhận cổng gọi mới và đồng thời cấm gọi RAG trực tiếp từ Master.
+- Workflow Validate Data ban đầu chạy đồng thời với Auto Update Manifests nên đọc bản đồ cũ; lần chạy theo HEAD mới `568475a084e4d4947ade573c40be0302a095e2cb` đã thành công.

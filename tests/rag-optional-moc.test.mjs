@@ -79,7 +79,8 @@ test('RAG trả lời bằng Native Mộc mà không khởi tạo mô hình hay 
 
 test('Mộc sở hữu một tuyến RAG tập trung; UI không chạy Hybrid/RAG lần hai', () => {
     const master = readRepoFile('../js/ai/moc-master.js');
-    assert.match(master, /sharedRagEngine\.ask/);
+    assert.match(master, /invokeCapability\('system:moc-rag', 'ask'/);
+    assert.doesNotMatch(master, /sharedRagEngine\.ask/);
     assert.match(master, /moc-rag-error/);
     const rag = readRepoFile('../js/runtime/rag-engine.js');
     assert.match(rag, /moc-rag-empty/);
