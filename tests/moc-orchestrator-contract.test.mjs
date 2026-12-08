@@ -135,7 +135,7 @@ test('Diagnostics and conversation rendering route DataHub/Memory/Output through
     assert.match(audit, /system:moc-output/);
     assert.match(output, /DialogueEngine\.processConversation\(query, result, options\)/);
     assert.match(dialogue, /options\?\.mocServices\?\.memory/);
-    assert.match(master, /\[container, result, text, \{ requestContext \}\]/);
+    assert.match(master, /\[container, result, text, \{ requestContext, mocServices: createMocServiceContext\(requestContext\) \}\]/);
     assert.match(master, /if \(nextArgs\.length > 3\) nextArgs\[3\] = attach\(nextArgs\[3\]\)/);
 });
 
