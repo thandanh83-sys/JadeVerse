@@ -4592,3 +4592,8 @@ Mốc bắt đầu: `main` tại `f05c77c4dc843bfbc7df9d4952dafc3dee1c14af`.
 - Cho luồng gieo quẻ trên trang chủ dùng chung một Request Context giữa `analyzeWork()` và `synthesizeFortune()`.
 - Bổ sung `capabilityTarget` làm trường chuẩn trong InputUnderstanding, giữ `agentTarget` làm alias tương thích.
 - Bổ sung kiểm thử Fortune và cổng đồng bộ.
+
+
+### Làm sạch tên gọi và giữ alias tương thích
+- Chuẩn hóa tài liệu/chú thích cũ từ Agent sang capability ở các vị trí đã chuyển đổi.
+- InputUnderstanding phát hành `capabilityTarget` làm trường chuẩn; giữ `agentTarget` và `selectAgentTarget()` như alias tương thích để không phá consumer hiện hữu.

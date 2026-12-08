@@ -11,7 +11,7 @@ import { APP_DATA, STATE } from '../config.js';
 
 import { DataHub } from './data-hub.js';
 import { VDBus } from './bus.js';
-// Import từ agents/index.js (thay vì agent-registry.js cũ)
+// Import registry năng lực chuyên môn do Mộc sở hữu.
 import { MocCapabilityRegistry } from '../ai/capabilities/index.js'; 
 
 export { DataHub, VDBus, MocCapabilityRegistry };

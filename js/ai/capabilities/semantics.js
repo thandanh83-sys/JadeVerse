@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * VĂN ĐẠO AI - CAPABILITY SEMANTICS & CONTEXT HELPERS
- * Vị trí: js/ai/agents/semantics.js
+ * Vị trí: js/ai/capabilities/semantics.js
  * Version: 1.0.0
  * ==========================================================
  * Cung cấp hạ tầng dùng chung cho 11 năng lực:
@@ -64,7 +64,7 @@ export function detectAnalysisFocus(text, context = {}) {
 }
 
 /**
- * Chuẩn hóa ngữ nghĩa & ngữ cảnh đầu vào cho các Agent.
+ * Chuẩn hóa ngữ nghĩa & ngữ cảnh đầu vào cho các năng lực chuyên môn.
  * Giữ tương thích hoàn toàn với các caller chỉ truyền chuỗi `input`.
  *
  * @param {string} input

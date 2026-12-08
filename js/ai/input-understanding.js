@@ -959,7 +959,7 @@ function hasAnyWordOrPhraseMissingObject(normText, entities) {
 }
 
 // =====================================================================
-// ROUTE & AGENT TARGET SELECTOR
+// ROUTE & CAPABILITY TARGET SELECTOR
 // =====================================================================
 export const RouteSelector = {
     select(classification, reference, ambiguity, entities = { all: [] }) {
@@ -1179,7 +1179,8 @@ export const InputAudit = {
             intent: classification.intent,
             subType: classification.subType,
             route: routeInfo.route,
-            agentTarget: routeInfo.agentTarget,
+            capabilityTarget: routeInfo.capabilityTarget || routeInfo.agentTarget,
+            agentTarget: routeInfo.capabilityTarget || routeInfo.agentTarget,
             confidence: confidence.score,
             confidenceLevel: confidence.level,
             entities: semanticAxis.entities,
@@ -1225,7 +1226,7 @@ export const InputUnderstanding = {
                 correction: { detected: false, type: null, isInlineSelfCorrection: false },
                 adaptation,
                 confidence: { score: 0, level: 'low', adjustments: [] },
-                semanticAxis: { intent: 'EMPTY', route: 'Dialogue', agentTarget: 'dialogue', entities: [] },
+                semanticAxis: { intent: 'EMPTY', route: 'Dialogue', capabilityTarget: 'dialogue', agentTarget: 'dialogue', entities: [] },
                 expressionAxis: { rawInput: adaptation.raw, surfaceTraits: [] },
                 audit: { rawInput: adaptation.raw, intent: 'EMPTY', route: 'Dialogue', confidence: 0, reasons: ['empty-input'] }
             };
