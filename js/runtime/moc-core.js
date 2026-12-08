@@ -2,7 +2,7 @@ import { normalizeRouteText, stripHtml } from '../utils.js';
 import { LiteraryEngine } from '../ai/literary-engine.js';
 import { CapabilityEngine, SkillEngine } from '../ai/skills-engine.js';
 import { InputUnderstanding } from '../ai/input-understanding.js';
-import { formatWorkAttribution, isVerifiedSingleAuthorAttribution } from '../ai/work-policy.js';
+import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from '../ai/work-policy.js';
 
 export const MOC_CORE_VERSION = '2.0.0';
 const MAX_RECORDS = 5;
@@ -57,7 +57,12 @@ function normalizeRecord(record) {
             || Object.prototype.hasOwnProperty.call(record, 'authorshipStatus'),
         traditionalAttribution: field(data, ['traditionalAttribution'], 500) || field(record, ['traditionalAttribution'], 500),
         attributionNote: field(data, ['attributionNote'], 700) || field(record, ['attributionNote'], 700),
-        verificationStatus: clean(data.verificationStatus || record.verificationStatus, 80),
+        verificationStatus: clean(
+            Object.prototype.hasOwnProperty.call(data, 'verificationStatus') ? data.verificationStatus : record.verificationStatus,
+            80
+        ),
+        verificationStatusPresent: Object.prototype.hasOwnProperty.call(data, 'verificationStatus')
+            || Object.prototype.hasOwnProperty.call(record, 'verificationStatus'),
         verificationNote: field(data, ['verificationNote'], 300),
         data
     };
@@ -179,7 +184,9 @@ export const ReasoningEngine = {
             return { supported: false, reason: 'no-local-evidence', evidence: [] };
         }
         const confirmedAuthorRecords = evidence.filter(record =>
-            record.author && isVerifiedSingleAuthorAttribution(record)
+            record.author
+            && isRecommendationWork(record)
+            && isVerifiedSingleAuthorAttribution(record)
         );
         const authors = unique(confirmedAuthorRecords.map(record => record.author));
         const allAuthorsConfirmed = confirmedAuthorRecords.length === evidence.length;

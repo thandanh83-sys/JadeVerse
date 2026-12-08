@@ -5588,3 +5588,20 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Thêm hồi quy DataHub để truy vấn bằng ID tác phẩm anonymous/co-authored không trả ra danh sách works theo một tên tác giả.
 - Không thay đổi dữ liệu, API, ID hoặc schema.
 - Chạy Runtime, Data Validation, Browser E2E, manifest và Pages trên commit mới trước khi kết luận batch đạt.
+
+## Đợt 1 — Batch: bảo toàn trạng thái thư mục qua Native RAG và kiểm chứng quan hệ
+
+### Phát hiện
+- `normalizeRecord()` trong Native Mộc Core luôn tạo trường `verificationStatus`, nhưng trước đây không lưu dấu hiệu trường đó có tồn tại trong bản ghi gốc hay không.
+- Nếu áp dụng chính sách thư mục trên record đã chuẩn hóa, hồ sơ legacy sẽ bị nhầm thành một trường rỗng explicit và fail-closed không đúng chính sách tương thích.
+- `ReasoningEngine` chỉ kiểm tra `authorshipStatus: verified` khi tính quan hệ cùng tác giả, chưa kiểm tra độc lập `verificationStatus`; bản ghi `needs-source` hoặc `source-listed-unreviewed` có thể tham gia vào khẳng định quan hệ đã xác lập.
+
+### Sửa chữa
+- `work-policy.js`: thêm `hasExplicitBibliographicStatus()`; `isRecommendationWork()` nhận diện cờ `verificationStatusPresent` từ các record đã chuẩn hóa, đồng thời giữ hành vi cho raw records.
+- `moc-core.js`: `normalizeRecord()` giữ đúng giá trị và sự hiện diện của `verificationStatus` từ data/record, không dùng toán tử `||` làm mất giá trị explicit rỗng/null; `ReasoningEngine` chỉ dùng hồ sơ đủ điều kiện thư mục để xác lập cùng tác giả.
+- Bổ sung test cho normalized legacy record, explicit empty status, needs-source và quan hệ so sánh.
+- Không sửa dữ liệu gốc, ID, schema công khai hoặc API.
+
+### Kiểm thử
+- Cần Runtime, Data Validation, manifest, Browser E2E và Pages trên commit mới.
+- RAG vẫn có thể hiển thị bản ghi cần nguồn như nội dung cần đối chiếu, nhưng không được dùng bản ghi đó để đưa ra kết luận cùng tác giả đã xác lập.

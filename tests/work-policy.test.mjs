@@ -133,3 +133,21 @@ test('single-author attribution requires explicit verification for claims but pr
   assert.match(formatWorkAttribution(coAuthored), /Đồng tác giả/);
   assert.match(formatWorkAttribution({ id: 'unknown', author: 'Tác giả X', authorshipStatus: 'pending-review' }), /chưa thể xác nhận/i);
 });
+
+test('normalized records preserve absent bibliographic status separately from explicit empty or pending status', () => {
+  assert.equal(isRecommendationWork({
+    id: 'normalized-legacy',
+    verificationStatus: '',
+    verificationStatusPresent: false
+  }), true);
+  assert.equal(isRecommendationWork({
+    id: 'normalized-pending',
+    verificationStatus: 'needs-source',
+    verificationStatusPresent: true
+  }), false);
+  assert.equal(isRecommendationWork({
+    id: 'normalized-empty',
+    verificationStatus: '',
+    verificationStatusPresent: true
+  }), false);
+});
