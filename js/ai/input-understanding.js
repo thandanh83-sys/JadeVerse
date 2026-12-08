@@ -172,17 +172,26 @@ export const EntityExtractorStage = {
         const seenIds = new Set();
 
         // 1. DataHub EntityExtractor
+        const hasOriginalDiacritics = typeof original === 'string' && /[^\x00-\x7F]/u.test(original);
+        const originalLower = typeof original === 'string' ? original.toLocaleLowerCase('vi') : '';
         try {
             const dhEntities = EntityExtractor.extract(normText, options);
             for (const ent of dhEntities) {
                 if (!ent || !ent.id || seenIds.has(ent.id)) continue;
+                const entNorm = normalizeRouteText(ent.name);
+                if (hasOriginalDiacritics && entNorm && !entNorm.includes(' ')) {
+                    const rawEntLower = String(ent.name || '').trim().toLocaleLowerCase('vi');
+                    if (rawEntLower && !new RegExp(`(?:^|[\\s\\p{P}])${rawEntLower.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}(?=$|[\\s\\p{P}])`, 'u').test(originalLower)) {
+                        continue;
+                    }
+                }
                 seenIds.add(ent.id);
                 if (ent.group === 'ky-tai' || isAuthorId(ent.id)) {
                     authors.push({ ...ent, type: 'author', source: 'datahub' });
                 } else if (ent.group === 'nhan-vat' || isCharacterId(ent.id)) {
                     characters.push({ ...ent, type: 'character', source: 'datahub' });
                 } else if (ent.group === 'the-loai') {
-                    genres.push({ name: ent.name, norm: normalizeRouteText(ent.name), id: ent.id });
+                    genres.push({ name: ent.name, norm: entNorm, id: ent.id });
                 } else {
                     works.push({ ...ent, type: 'work', source: 'datahub' });
                 }
@@ -581,10 +590,13 @@ export const AmbiguityDetector = {
             'hai nhan vat', 'hai tac pham', 'va'
         ]);
         const hasChoicePronoun = hasAnyPhrase(normText, ['hay']) && hasAnyPhrase(normText, ['tac pham do', 'bai do', 'nguoi do', 'tac pham nay']);
+        const isAuthorAndOwnWorkPair = distinctEntityNames.size === 2
+            && entities.works.length === 1
+            && entities.authors.length === 1;
         if (!correction.isInlineSelfCorrection) {
             if (hasChoicePronoun && entities.competingEntities.length >= 2) {
                 reasons.push('competing-entities-with-unresolved-pronoun');
-            } else if (distinctEntityNames.size >= 2 && !hasComparisonCue && !hasAnyPhrase(normText, ['cua', 'trong', 'gioi thieu', 'tim'])) {
+            } else if (distinctEntityNames.size >= 2 && !isAuthorAndOwnWorkPair && !hasComparisonCue && !hasAnyPhrase(normText, ['cua', 'trong', 'gioi thieu', 'tim'])) {
                 reasons.push('keyword-soup-multiple-entities');
             }
         }
