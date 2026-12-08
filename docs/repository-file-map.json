@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 373,
+    "fileCount": 375,
     "directoryCount": 27,
-    "referenceEdgeCount": 736,
+    "referenceEdgeCount": 758,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 8,
       "styles": 5,
-      "tests": 40
+      "tests": 42
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 6,
       "system-maintenance": 9,
-      "verification": 40,
+      "verification": 42,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 373
+    "filesWithMocFootprint": 375
   },
   "directories": [
     {
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 428413,
-      "sha256": "8e7ba1ef95d96912becee3675f2de26f44a00fe73ff29086fc521b47f55c863d"
+      "bytes": 429831,
+      "sha256": "5640e85b436b87c2741ad4b38e784403d7a025b162584ccccbeafa6e7b44263a"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4373,8 +4373,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 62805,
-      "sha256": "97c329367cc775cccbf822401fc4634089cf314379be1e2f51b69c62cdac09f0"
+      "bytes": 63767,
+      "sha256": "c6a985394d2e28f86005e9e12612148c003c02f96695644de3191332fa8da5c2"
     },
     {
       "id": "file:./js/ai/language-adaptation.js",
@@ -4654,7 +4654,7 @@
       },
       "format": "js",
       "bytes": 66105,
-      "sha256": "a51c152ba9e31dafa32d62fdd90dff61bbd8f8b3cb4736e7075eda1bf05d2048"
+      "sha256": "1340ad7d939db47531ae7cc216cd6add77ff99cdf1e00f5fbbf7ae959c264ded"
     },
     {
       "id": "file:./js/network/README.md",
@@ -5385,6 +5385,20 @@
       "sha256": "6dc1d2f217cf40e332dc16e76984a38863dc7227dbf1a702e7d383bd358adf11"
     },
     {
+      "id": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "path": "./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 36758,
+      "sha256": "d6714701a0cc212251e5e77002fc4f4473b9b8f760d195c716e0ce17cdb3c5aa"
+    },
+    {
       "id": "file:./tests/search-regression-matrix.test.mjs",
       "path": "./tests/search-regression-matrix.test.mjs",
       "category": "tests",
@@ -5397,6 +5411,20 @@
       "format": "mjs",
       "bytes": 3171,
       "sha256": "40fddf25368d3fb7fb5b64d3e9c9fe25079944a20167f2d834eab1aa1a482dc1"
+    },
+    {
+      "id": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "path": "./tests/security-resilience-ui-contract.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 8598,
+      "sha256": "629540dd9ffaa0bca8688b75350f90f04a56b0d27d4d5993ad47a45ee3d64eda"
     },
     {
       "id": "file:./tests/service-worker-cache.test.mjs",
@@ -9955,6 +9983,72 @@
       "specifier": "../js/runtime/rag-engine.js"
     },
     {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/ai/input-understanding.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/input-understanding.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/ai/memory-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/work-policy.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/config.js",
+      "relation": "module-import",
+      "specifier": "../js/config.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/runtime/moc-core.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/moc-core.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/search.js",
+      "relation": "module-import",
+      "specifier": "../js/search.js"
+    },
+    {
+      "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../js/utils.js"
+    },
+    {
       "from": "file:./tests/search-regression-matrix.test.mjs",
       "to": "file:./js/config.js",
       "relation": "module-import",
@@ -9968,6 +10062,72 @@
     },
     {
       "from": "file:./tests/search-regression-matrix.test.mjs",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../js/utils.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/ai/html-sanitizer.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/html-sanitizer.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/ai/input-understanding.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/input-understanding.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/ai/validators/insight-validator.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/validators/insight-validator.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/config.js",
+      "relation": "module-import",
+      "specifier": "../js/config.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/offline.js",
+      "relation": "module-import",
+      "specifier": "../js/offline.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/runtime/moc-core.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/moc-core.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
+      "to": "file:./js/search.js",
+      "relation": "module-import",
+      "specifier": "../js/search.js"
+    },
+    {
+      "from": "file:./tests/security-resilience-ui-contract.test.mjs",
       "to": "file:./js/utils.js",
       "relation": "module-import",
       "specifier": "../js/utils.js"
