@@ -147,7 +147,7 @@ export const PoeticsCapability = {
 
     /**
      * Rút trích các biểu tượng / điển tích thật sự xuất hiện trong văn bản tác phẩm.
-     * Phục vụ AgentContextProvider và MasterAI pipeline.
+     * Phục vụ InputUnderstanding và pipeline do Mộc điều phối.
      *
      * @param {string} text
      * @param {number} limit

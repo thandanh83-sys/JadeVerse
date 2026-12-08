@@ -47,7 +47,7 @@ export const DialogueEngine = {
     /**
      * Tạo câu hỏi gợi mở (Socratic Method) ở cuối câu trả lời.
      * 
-     * @param {Object} result - Kết quả từ Agent (chứa source, meta, answer)
+     * @param {Object} result - Kết quả từ năng lực Mộc (chứa source, meta, answer)
      * @returns {string} HTML câu hỏi
      */
     generateFollowUp(result) {
@@ -103,7 +103,7 @@ export const DialogueEngine = {
      * Xử lý hội thoại hoàn chỉnh (Được gọi từ OutputAI).
      * 
      * @param {string} query - Câu hỏi của người dùng
-     * @param {Object} result - Kết quả từ Agent
+     * @param {Object} result - Kết quả từ năng lực Mộc
      * @returns {Object} { intro, followUp, outro }
      */
     processConversation(query, result) {

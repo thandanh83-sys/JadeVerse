@@ -81,7 +81,7 @@ van_hien/
 │   └── *.json               # Danh mục, chỉ mục và dữ liệu dùng chung
 ├── docs/                    # Kiến trúc, kiểm toán, checkpoint và repository file map
 ├── js/
-│   ├── ai/                  # Mộc, NLP, capabilities, memory, validation; agents/ chỉ giữ facade tương thích
+│   ├── ai/                  # Mộc, NLP, capabilities, memory và validation; không có Agent registry hoặc runtime Agent độc lập
 │   ├── network/             # DataHub, bus, DictionaryDB và facade
 │   ├── runtime/             # Native Mộc Core và RAG cho website
 │   └── *.js                 # Entry points, UI, router, search, offline

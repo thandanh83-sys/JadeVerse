@@ -62,7 +62,7 @@ The semantic axis groups the following seven components:
 - `ConfidenceCalibrator`
 - `InputAudit` (with `RouteSelector`)
 
-The public `InputUnderstanding.analyze()` result contains the original/adapted text, detected entities, context references, intent, route, agent target, ambiguity reasons, confidence score and an audit record. The 15-component description counts the eight expression components and seven semantic groups; some groups contain additional helper objects, so this is not the count of separately exported JavaScript symbols.
+The public `InputUnderstanding.analyze()` result contains the original/adapted text, detected entities, context references, intent, route, capability target, ambiguity reasons, confidence score and an audit record. The 15-component description counts the eight expression components and seven semantic groups; some groups contain additional helper objects, so this is not the count of separately exported JavaScript symbols.
 
 The confidence score is a deterministic heuristic score, not a statistically calibrated probability.
 
@@ -78,7 +78,7 @@ File: `js/ai/smart-input-parser.js`
 - `isDeepQuery`, `isFactoid`
 - `understanding` (the detailed analysis record)
 
-The legacy parser remains responsible for the compatibility intent fields. The new route and agent-target fields are available for auditing and guarded handling; they do not replace every existing Mộc intent route or legacy dispatch contract. `MasterAI` remains a compatibility alias only.
+The legacy parser remains responsible for the compatibility intent fields. The new route and capability-target fields are available for auditing and guarded handling; they do not replace every existing Mộc intent route or legacy dispatch contract. `MasterAI` remains a compatibility alias only.
 
 ### Layer 3 — Mộc production orchestration
 
@@ -89,7 +89,7 @@ Files: `js/ai/moc-master.js` (single production orchestrator)
 1. Parses and adapts the input through `SmartInputParser` and `InputUnderstanding`.
 2. Resolves supported conversational references through `MemoryEngine` and `EntityExtractor`.
 3. Stops for clarification or out-of-domain input when the guards require it.
-4. Dispatches registered Mộc capabilities and specialist Agents.
+4. Invokes registered Mộc-owned capabilities through the unified invocation gateway.
 5. Handles factoid and multi-perspective literary paths.
 6. Invokes Native RAG inside the same Mộc dispatch path when the request requires evidence retrieval.
 7. Uses the catalogue-search fallback when the preceding paths do not return a result.

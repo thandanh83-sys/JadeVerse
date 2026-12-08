@@ -83,7 +83,7 @@ const SOURCE_LABELS = Object.freeze({
     'moc-rag-empty':        'Mộc · Kho dữ liệu Văn Hiến',
     'moc-rag-error':        'Mộc · Trạng thái xử lý',
 
-    // ---- AI Agents ----
+    // ---- Mộc-owned capabilities ----
     'analysis':        'Mộc',
     'master-pipeline': 'Mộc',
     'character':       'Mộc',
@@ -304,7 +304,7 @@ export const OutputAI = {
         // GUARD 1: result null/undefined
         // -----------------------------------------------------------------
         if (!result || typeof result !== 'object') {
-            this.renderError(container, 'Agent không trả về kết quả.');
+            this.renderError(container, 'Mộc chưa tạo được kết quả.');
             return;
         }
 

@@ -217,7 +217,7 @@ const FALLBACK_ASSETS = [
     './js/ai/nlp/intent-definitions.js',
     './js/ai/nlp/language-signals.js',
 
-    // ---- Agents (11 agents) ----
+    // ---- Mộc capabilities (11) ----
     './js/ai/capabilities/index.js',
     './js/ai/capabilities/semantics.js',
     './js/ai/capabilities/analysis.js',

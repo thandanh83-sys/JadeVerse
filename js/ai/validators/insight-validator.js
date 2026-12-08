@@ -481,7 +481,7 @@ export const InsightValidator = {
  *    const check = InsightValidator.validate(insight, originalText);
  *    if (!check.valid) {
  *        console.warn('[INSIGHT] Không hợp lệ:', check.failures);
- *        // Có thể: yêu cầu agent sinh lại, hoặc fallback
+ *        // Có thể: yêu cầu Mộc chạy lại năng lực phù hợp, hoặc fallback
  *    }
  *
  * 3. Sử dụng trong test:
