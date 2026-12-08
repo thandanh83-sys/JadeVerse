@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 431803,
-      "sha256": "7a3fc80a48386c404425fa1f072ca674a9201c17e633bb10441641143f483e6e"
+      "bytes": 433350,
+      "sha256": "dfa0b358e8a06aa00238304051d23971e9fdf1bf7a875e9a1cece88ccc054ce9"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4373,8 +4373,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 63767,
-      "sha256": "c6a985394d2e28f86005e9e12612148c003c02f96695644de3191332fa8da5c2"
+      "bytes": 64622,
+      "sha256": "220f8c1827e57c83e4f2ac23a83cd3fca0d16cae2ba35c735be426a8bde4ed71"
     },
     {
       "id": "file:./js/ai/language-adaptation.js",
@@ -4877,8 +4877,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 25261,
-      "sha256": "cc8d74d0ba9ed47bae655f94bba8b649816033b163bdd707941869f574492cfb"
+      "bytes": 25317,
+      "sha256": "22e0a1aa90019461c1823d604b93b96d2b879ecc77d137e75e0686fe235a9ed1"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
