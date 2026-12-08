@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 380572,
-      "sha256": "7a829a2f5e5de2fa0d5ae30c31392e980b99cbab354a06e1d5a00ca5b37cb5eb"
+      "bytes": 381894,
+      "sha256": "b64fdc81b52bc9d0b2a77a138ecbe7bc11192f0d112667bc097e5fa57d2624e5"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 95703,
-      "sha256": "d720a3d683c7cee5add34621e8d1ab687e1ef0db146217dcfe52d4155cd18e6c"
+      "bytes": 97260,
+      "sha256": "b60e784eedbb22b4cf5cb4c4a6d5c783ad310df26b695f8ab0add743a08f6b70"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 63680,
-      "sha256": "6e488ad9860f6ec310fd9b531e595a2eacaed2ab40c27734a9f2305455a7645e"
+      "bytes": 63694,
+      "sha256": "9b87d1ea1ab52641f1f135a71227c095ee5205a0b27b892d4cba62cdb0a291b2"
     },
     {
       "id": "file:./js/network/README.md",
@@ -4807,8 +4807,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6332,
-      "sha256": "a64fc3059786362a5456ff86d5f192ab1ca689db13be7d6c06b77e3baa6ddc31"
+      "bytes": 6978,
+      "sha256": "a7fa2bd136621fb041a9ed1c0e31d30534c0c752b6e90be520130e1e486de40d"
     },
     {
       "id": "file:./js/search.js",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 21680,
-      "sha256": "917f675a577edbc8a366d8197f31cc69eeab21dffd2555b92985710506f4d216"
+      "bytes": 22231,
+      "sha256": "a9df41d2b01cde42211c8cb5c8e93fe2509c5deb3e3ef32d81cdb166698dc8a4"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -5325,8 +5325,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8825,
-      "sha256": "aa797766e7ef3467291943bc06dcb0d806d4590bffa8f55d57b68f0d548d5b76"
+      "bytes": 10364,
+      "sha256": "6454ee1d6d1d9f65a5182d23e140fa9820512d700165ae4ae0c781f951068a3f"
     },
     {
       "id": "file:./tests/rag-optional-moc.test.mjs",
