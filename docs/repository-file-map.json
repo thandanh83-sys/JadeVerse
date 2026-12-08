@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 375,
     "directoryCount": 27,
-    "referenceEdgeCount": 765,
+    "referenceEdgeCount": 769,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -929,7 +929,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "cec6d4731f8130b9366b7e28529445a3f2452fb0c6f8b3a3bc1a1a047d1d913c"
+      "sha256": "a106296ca6bd9747a00b99fad9e8757f17d116c08498a9c2a4362151777ed7c6"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1026,8 +1026,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 391371,
-      "sha256": "000468c4b01e5048d8fb5ec0fd2880005834ac48e2a63ae726dc063cabe18ab2"
+      "bytes": 401635,
+      "sha256": "6c61f17938e477dc545b5c0d23c8d56965c78c0c32b91055c3f8d6bdc8797fea"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3826,8 +3826,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 459639,
-      "sha256": "116739170841609654c8194bb6f5f670d28c7ac018e8714347d302f828bcfab6"
+      "bytes": 462930,
+      "sha256": "c9fb5ee4cd2708db9bdf405e90c284bd830959991b521a8ffd0e511eacda1772"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4135,8 +4135,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 20261,
-      "sha256": "f1b8f85cd2554918dfb5b8cb51c96d4d8f91115a1c19bdea9abcf5b840af6ecd"
+      "bytes": 20294,
+      "sha256": "f923c8f7281a40e9bb35ece857fa97ffdad1ef934eb9491885717abf688d6697"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -4149,8 +4149,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14600,
-      "sha256": "d52cd0d5290616c07c68c9840edd7b53cdc24e3fa28f02a03bac1be0d3b2a594"
+      "bytes": 14659,
+      "sha256": "1e95311a1bf236b1628e2490dab3644ddfd561bc18203d537bca8a84a5d5df9d"
     },
     {
       "id": "file:./js/ai/capabilities/goi-mo.js",
@@ -4177,8 +4177,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16295,
-      "sha256": "a3f81df01b05e1f114d59c87516d6c914c7aa93b182ee33f2ebaa974dc0570cc"
+      "bytes": 16238,
+      "sha256": "7d4697b8a885f961a637a565dabcaa71f6c4bba0c254086149394da3d4cb6415"
     },
     {
       "id": "file:./js/ai/capabilities/index.js",
@@ -4219,8 +4219,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 24076,
-      "sha256": "b57ccd81ac7ce2128aff5e82ce9777e239247481e18f0c1e2c067d850839b591"
+      "bytes": 24102,
+      "sha256": "42a13ae3c512e4df74ce97bbfca1e39e56d943e27afc871e92be60f0f93095f4"
     },
     {
       "id": "file:./js/ai/capabilities/literature.js",
@@ -4233,8 +4233,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16372,
-      "sha256": "aacdb9ee493bdd7b2889300470aa631938631bd48c82c6c83855f6a6640458cc"
+      "bytes": 15937,
+      "sha256": "00e427006731e2132c86f1e94179011ab741bb245956c390b9c3046efb65e41d"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4261,8 +4261,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10069,
-      "sha256": "de29b60d64918432c7884990d08734bcc4531b34516dfe398ab5bc7d4c28121f"
+      "bytes": 9692,
+      "sha256": "d803aa15ea8b1cc7eb10308736d18abd29ab42594eeb86c766da82b7e3faaec4"
     },
     {
       "id": "file:./js/ai/capabilities/translation.js",
@@ -4541,8 +4541,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 33051,
-      "sha256": "6c828d0163620cde50e0951c9a51776690cf90d65487553e18f8663d541e03dc"
+      "bytes": 32908,
+      "sha256": "54904d4ba9cd774b1d12723d0289d2e9d536ef432e02ce631690536ab953213c"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -4597,8 +4597,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 4732,
-      "sha256": "4778a2b4ebb6b9811cc8cf8d418b6b8a9012cda6a74e7e2daf37943196a7267f"
+      "bytes": 6477,
+      "sha256": "9d8f5a19a2178fb01048410a90459c3666df15e7b71fe20493f5eae2643e43b0"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -4695,8 +4695,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 24649,
-      "sha256": "9fa1b75c44e53b4c16eace47a1d766cc88e15cb3cb9c9bc7b706156684819b71"
+      "bytes": 24208,
+      "sha256": "fa66d23ba6b6b506e8b8c2e415f037dd165c7fa64abe61619b52c95a0ab7d534"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -4751,8 +4751,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 56105,
-      "sha256": "053bdf3eb76accbe6950d0d5b3f6f983c3e80f0a8bc8ee33ff99a6fb7463284f"
+      "bytes": 56249,
+      "sha256": "49909de41534f905a01db5ba38f9f8c16989da953debb05ad694c58dacfc55ad"
     },
     {
       "id": "file:./js/router.js",
@@ -4793,8 +4793,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 26684,
-      "sha256": "97f0768e50af65c597d7723eb487d5afa5e327de01998c0bc573bb6e7d716d46"
+      "bytes": 26686,
+      "sha256": "ee2d94b6702bb0b9710170c2618030c489390b06ecaad8694389adbdeb39b030"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -4989,8 +4989,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4660,
-      "sha256": "dcc77993d4a9c30565626bc0cd159095d14d988e61ec1c219ede65894a40a5e2"
+      "bytes": 6918,
+      "sha256": "51f178379791bd82c5a7eb1eebb776bbe01f1e073b94b1d1acb69a6db101f838"
     },
     {
       "id": "file:./tests/html-sanitizer.test.mjs",
@@ -5129,8 +5129,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5847,
-      "sha256": "7a1d39dbc3a8bb2cf2a2df6c2fc2981b82b6d8eecdeea1899df9f6e6e66b9000"
+      "bytes": 7417,
+      "sha256": "36ca78520c519d349f35041b1d34c802bc77fcfc8c0d07d2670e3051a0d92e7c"
     },
     {
       "id": "file:./tests/moc-hybrid-adapter.test.mjs",
@@ -5465,8 +5465,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4033,
-      "sha256": "5a0ff30bac54c4a402b2ea3cd1597f441901c0a76ecc3ff2f70c5748aa881816"
+      "bytes": 5830,
+      "sha256": "9b988a8a884bf0b82fafaddc862bd4957239828f2fd7bfc76a6bf6b2e3c7e43e"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
@@ -5493,8 +5493,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 18351,
-      "sha256": "20adf504f9c2221fccb96d8458723a6803ef946194834c5761a5e197049fde63"
+      "bytes": 19066,
+      "sha256": "65232a31edc5ba2c8656b168e2c15deb29be6bc12cb8e3796ffec8d4ce41d926"
     },
     {
       "id": "file:./tools/build_repository_map.py",
@@ -8424,6 +8424,12 @@
     },
     {
       "from": "file:./js/ai/capabilities/fortune.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../work-policy.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/fortune.js",
       "to": "file:./js/config.js",
       "relation": "module-import",
       "specifier": "../../config.js"
@@ -8661,6 +8667,12 @@
       "to": "file:./js/ai/language-adaptation.js",
       "relation": "module-import",
       "specifier": "../language-adaptation.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/semantics.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../work-policy.js"
     },
     {
       "from": "file:./js/ai/capabilities/semantics.js",
@@ -8949,6 +8961,12 @@
       "to": "file:./js/ai/validators/insight-validator.js",
       "relation": "module-import",
       "specifier": "./validators/insight-validator.js"
+    },
+    {
+      "from": "file:./js/ai/output-ai.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "./work-policy.js"
     },
     {
       "from": "file:./js/ai/output-ai.js",
@@ -9291,6 +9309,12 @@
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../ai/skills-engine.js"
+    },
+    {
+      "from": "file:./js/runtime/moc-core.js",
+      "to": "file:./js/ai/work-policy.js",
+      "relation": "module-import",
+      "specifier": "../ai/work-policy.js"
     },
     {
       "from": "file:./js/runtime/moc-core.js",
