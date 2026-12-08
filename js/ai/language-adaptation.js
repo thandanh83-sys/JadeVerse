@@ -356,7 +356,11 @@ export const VietnameseNormalizer = {
         for (let i = 0; i < normWords.length; i++) {
             const w = normWords[i];
             const rw = rawLowerWords[i];
-            if (i > 0 && rw === rawLowerWords[i - 1]) {
+            const isCompoundOverlap = w === 'tat'
+                && i >= 2
+                && normWords[i - 2] === 'tom'
+                && normWords[i - 1] === 'tat';
+            if (i > 0 && rw === rawLowerWords[i - 1] && !isCompoundOverlap) {
                 repeatedWordCount++;
                 repeatedWords.push(w);
                 continue;

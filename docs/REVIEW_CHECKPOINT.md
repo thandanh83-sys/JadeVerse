@@ -5273,4 +5273,19 @@ Scope qualification:
 - Không thay đổi cache version `v1.5.8`; query version trong `main.js` và các test đã được đồng bộ ở Batch 10/11.
 
 ### Kiểm thử
-- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 12.
+- Runtime: 715 tests, 714 đạt, 1 test-level failure gồm đúng 2 kịch bản con; cả hai là truy vấn tóm tắt `Tắt đèn` có dấu/không dấu. Browser E2E PASS (`48064981788`); GitHub Pages Deploy PASS (`48064981766`).
+- Auto Update Manifests PASS (`48064982159`): tái tạo `docs/repository-file-map.json`, `build_repository_map.py --strict --check` đạt và `tools/validate_data.py` báo `Errors: 0 | Warnings: 0`. Dedicated Validate Data job (`48064981947`) chạy trước khi map mới được tạo nên báo stale map; kiểm định dữ liệu sau khi tái tạo đã đạt trong Auto Update workflow.
+
+
+## 2026-12-08 — Đợt 2 / Batch 13: bảo toàn cụm từ lặp có nghĩa
+
+### Thay đổi được chọn từ `th-nghi-m`
+- `js/ai/language-adaptation.js`: không gộp từ `tắt` thứ hai trong cụm `tóm tắt Tắt đèn`; đây là ranh giới giữa động từ yêu cầu và tên tác phẩm, không phải lỗi lặp từ.
+
+### Bảo toàn
+- Giữ nguyên các quy tắc loại lặp từ khác; chỉ bảo vệ đúng mẫu chồng lấn `tóm tắt Tắt ...`.
+- `docs/operational-architecture.md` đã được đối chiếu và hiện mô tả đúng Search adapter theo Request Context, Diagnostics/Offline, Memory adapter trong OutputAI và kiểm định system modules; không cần ghi đè tài liệu.
+- Không thay đổi Search ranking, dữ liệu tác phẩm hoặc quy tắc tác quyền.
+
+### Kiểm thử
+- Đang chờ Runtime, Browser E2E, Validate Data và GitHub Pages Deploy trên commit Batch 13.
