@@ -330,10 +330,14 @@ export class NativeMocCore {
     answer(question, records, context = {}) {
         // Mộc tự kiểm tra lại đầu vào ở ranh giới lõi: giữ câu gốc, thích ứng
         // biến thể ngôn ngữ, khôi phục ngữ cảnh và ghi nhận độ tin cậy.
-        const inputUnderstanding = context.inputUnderstanding?.rawInput === question
+        const safeQuestion = typeof question === 'string'
+            ? question
+            : (question == null || typeof question === 'object' ? '' : String(question));
+        const inputUnderstanding = (context?.inputUnderstanding
+            && (context.inputUnderstanding.rawInput === safeQuestion || context.inputUnderstanding.raw === safeQuestion))
             ? context.inputUnderstanding
-            : InputUnderstanding.analyze(question, {
-                memoryData: context.memoryData
+            : InputUnderstanding.analyze(safeQuestion, {
+                memoryData: context?.memoryData
             });
 
         const validInputRecords = Array.isArray(records)
