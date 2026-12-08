@@ -4443,8 +4443,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 4974,
-      "sha256": "081e4a3c61c2559d19073bfea80954fdd59d2a8f53b0e6e1017711e1d9b200e5"
+      "bytes": 5078,
+      "sha256": "cd0a21a8b42d9b2556b55642b97f91c22ae967e2e62efb27f6966e81f44e9156"
     },
     {
       "id": "file:./js/ai/moc-master.js",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 81244,
-      "sha256": "7f26b3ebb45bfa935c6b62a22b51b249143f3e2a35d81ce6be6ab0eaac312a17"
+      "bytes": 82143,
+      "sha256": "0710cf9a324ba03d65d7adc035871b2efda716efde2450e19d9401a4ac388c53"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -5045,8 +5045,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18375,
-      "sha256": "86ac48127eb30fd937afbebc04f17845793a6c439f4e95ac19e917640f993f26"
+      "bytes": 18381,
+      "sha256": "ce62f6103483b06097906fbd5a04d5cccc5ff3bfbb4a63f7450edea6a94cb574"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
@@ -5171,8 +5171,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 14764,
-      "sha256": "3bd254b1daec8deaf8e76f71ca76681a089476d6bcb8582682a7590263bcee52"
+      "bytes": 14780,
+      "sha256": "3fcfbbbde2ede6d140454c4e3706981539d8d1b86132e656af6a98d1831f055c"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
