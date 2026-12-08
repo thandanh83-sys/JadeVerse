@@ -48,3 +48,8 @@ RagEngine.ask(question, callbacks) giữ giao diện bất đồng bộ cho Mộ
 ## Model adapter riêng cho Ngọc Thanh
 
 `MocAI.attachLocalModelRuntime()` là cổng gắn một runtime local có `kind: "local"`, `product: "ngoc-thanh"`, `modelId` và `infer()`. Mộc duy nhất có quyền gọi adapter. Mặc định không có adapter, vì vậy hệ thống không giả định model đã được cài đặt. OM-0 vẫn là prototype độc lập, không phải runtime website.
+
+
+## Passive background lifecycle
+
+`MocAI.startBackgroundSupport()` is the single Mộc-owned browser lifecycle monitor. It observes online/offline, visibility, pagehide and pageshow events, exposes a read-only status snapshot, and supports explicit listener cleanup. It performs no continuous inference and does not claim to remain active after the browser suspends or closes the page. This keeps background support compatible with static GitHub Pages and browser lifecycle constraints.

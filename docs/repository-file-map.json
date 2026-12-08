@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 367,
+    "fileCount": 368,
     "directoryCount": 27,
-    "referenceEdgeCount": 701,
+    "referenceEdgeCount": 702,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 8,
       "styles": 5,
-      "tests": 34
+      "tests": 35
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 6,
       "system-maintenance": 9,
-      "verification": 34,
+      "verification": 35,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 367
+    "filesWithMocFootprint": 368
   },
   "directories": [
     {
@@ -929,7 +929,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "f578beb1a2d8c764a149553a2fa216507a7d5135ee023f49da74238373b4e7c0"
+      "sha256": "cec6d4731f8130b9366b7e28529445a3f2452fb0c6f8b3a3bc1a1a047d1d913c"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1027,7 +1027,7 @@
       },
       "format": "json",
       "bytes": 391371,
-      "sha256": "df38ad5b78ece6254c34d633a50ff6f09a1f8037fc53d211a27af83c51951765"
+      "sha256": "000468c4b01e5048d8fb5ec0fd2880005834ac48e2a63ae726dc063cabe18ab2"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3840,8 +3840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 8257,
-      "sha256": "68238b9143d69f3edb6b29164371baaa38732b01bbc8e06da77a1899c5b9addb"
+      "bytes": 9214,
+      "sha256": "775f8d683f4c1d16891f95e468240961c9ba460ed87291b0f37a41a905d2356d"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
@@ -4457,8 +4457,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 70488,
-      "sha256": "87f4ecb0fa188679bfcaf3d984b905106aa592bc3d4fc10dd28b5d7e3ad83b80"
+      "bytes": 74318,
+      "sha256": "3d42707c680da088784df9b57a2961c1230143b974562750d8371201a9f28399"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4653,8 +4653,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 59360,
-      "sha256": "d2749c1493d505664eed85a4b27d87dd15426cd50723f3d22cfed0681dfac3e8"
+      "bytes": 59894,
+      "sha256": "deadd98cb026dc854d0405fd541f55f6910f24e6b6d6b5fdf84be6236ab175db"
     },
     {
       "id": "file:./js/network/README.md",
@@ -4779,8 +4779,8 @@
         "runtime": "active"
       },
       "format": "md",
-      "bytes": 4095,
-      "sha256": "f4e4bf806006a4ddb0949d4166aa1814dc5620b7be5031fe94bafc5ba0dcbf2d"
+      "bytes": 4583,
+      "sha256": "edeea8a5deec3d7f393870da066969d5660c85c76fdc8579161493185da1aab2"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -5075,6 +5075,20 @@
       "format": "mjs",
       "bytes": 4700,
       "sha256": "c6eb696a70e6f33f32facc35f48e6c62b3cdfc7c2e130d967f7717bd048f3190"
+    },
+    {
+      "id": "file:./tests/moc-background-support.test.mjs",
+      "path": "./tests/moc-background-support.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 3159,
+      "sha256": "a713c7157d0f40777a42a41288e81c873a1ada2d3da319f48ed5108c97c947c6"
     },
     {
       "id": "file:./tests/moc-capability-registry.test.mjs",
@@ -9464,6 +9478,12 @@
     },
     {
       "from": "file:./tests/memory-dialogue-literary.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-background-support.test.mjs",
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "../js/ai/moc-master.js"
