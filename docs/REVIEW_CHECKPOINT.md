@@ -5815,3 +5815,67 @@ Source-code checkpoint before this checkpoint-document update:
 - Python tools are bundled as source only. The 1,099 tools have not all been ported to native JavaScript or approved host adapters and are not executable in the browser.
 - Agent definitions remain supervised workflow templates; they do not become independent autonomous agents.
 - This batch does not claim that all 411 skills or 1,099 Python tools have passed per-item verification or are fully production-activated.
+
+
+
+## Completed batch: curate Claude-Skills for Mộc — 2026-12-09
+
+Code checkpoint before this checkpoint-document update:
+- `4626b49a3f32eff1c1d5ab40c57c549ef842c4da`
+- Changes committed directly to `main`; no PR created.
+
+### Selection result
+
+- Upstream source remains pinned at `8af464db1719d78007b18bb60079f805ab857739`.
+- Active Mộc skill index reduced from **411 to 91** packages; **320** unrelated packages removed from the active index and deploy bundle.
+- Active domains reduced from 21 to 11.
+- Selected domain-agent templates reduced from 16 to 5: `cs-tech-lead`, `cs-design-lead`, `cs-product-manager`, `cs-ux-researcher`, `cs-data-analyst`. Each retained template's declared skill dependencies are present in the selected catalog.
+- Python source inventory reduced from 1,099 to 273 files by retaining only Python files belonging to selected skill packages. They remain source code and are not executable in the browser runtime.
+- Six built-in subagent source definitions remain inventoried as supervised templates.
+- The complete upstream submodule was not deleted or modified. Excluded packages remain available in the pinned source for provenance and later reassessment; they are not part of Mộc's active catalog or deployment bundle.
+
+### Selection criteria
+
+Retained capabilities aligned with Mộc's current scope and Văn Hiến maintenance:
+- Literary/editorial support, research and literature review, evidence analysis and synthesis.
+- Learning, knowledge operations, documentation and Markdown/HTML publishing.
+- Planning, issue triage, QA scenarios, product/UI/UX design and supervised workflow coordination.
+- Engineering quality, security review, prompt governance, RAG/context design, testing and maintenance of Văn Hiến.
+
+Excluded unrelated commercial-growth, sales, finance, HR, legal-specialist, executive-advisory and vertical-industry packages. This is a scope curation, not a claim that all retained skills are production-ready.
+
+### Files changed
+
+- `data/ai/claude-skills-index.json`: active skill array, counts, domain counts, selected agent dependencies, Python source list and curation metadata.
+- `data/ai/capability-catalog.json`: synchronized active/source inventory counts and selection policy.
+- `tests/moc-claude-skills-import.test.mjs`: assertions updated for 91 active skills, 320 excluded skills, 5 retained domain agents and 273 selected Python files.
+- `docs/CLAUDE_SKILLS_INTEGRATION.md`: records selection scope and limitations.
+- `docs/REVIEW_CHECKPOINT.md`: this checkpoint.
+
+### Validation state
+
+- Not yet verified: the new runtime CI, bundle build and deployment after the curation commit.
+- Must verify that the generated bundle contains only indexed skill packages and selected Python files, then inspect CI results.
+- The complete Claude-Skills source remains pinned; only the active Mộc selection was reduced.
+
+
+### Follow-up validation after curation — 2026-12-09
+
+Latest code/data checkpoint before this note:
+- `244d7ba815adfe92415632437cbfac9eb20a1ebf` (includes generated manifest/map refresh after the curation commit).
+
+Verified:
+- Curated Claude-Skills import contract test passed: 91 selected, 320 excluded, 5 retained domain agents, 273 selected Python source files.
+- Claude-Skills bundle-builder unit test passed.
+- JavaScript syntax checks passed.
+- Relative-import checks passed.
+- Data validation passed on `244d7ba815adfe92415632437cbfac9eb20a1ebf`: https://github.com/thandanh83-sys/van_hien/actions/runs/48204383743
+- Auto-generated manifests and data-system/repository maps completed successfully: https://github.com/thandanh83-sys/van_hien/actions/runs/48204341343
+- GitHub Pages build and deployment completed successfully: https://github.com/thandanh83-sys/van_hien/actions/runs/48204374992
+
+Runtime regression status:
+- The runtime workflow passed JavaScript syntax, relative imports and Claude-Skills bundle-builder checks.
+- The complete JavaScript suite reported 738 passed / 2 failed out of 740 tests. The two failures are in the existing poem-reflection/orchestrator contracts (`tests/master-agent-dispatch.test.mjs` and `tests/moc-orchestrator-contract.test.mjs`), outside this curation change. The new Claude-Skills import assertions passed.
+- Do not mark the full runtime suite green until those two failures are resolved separately.
+
+The deployment build confirms the filtered static bundle can be produced. It does not activate the 91 skills for production inference: no local language model is connected, and Python source files remain non-executable until individually reviewed and adapted.

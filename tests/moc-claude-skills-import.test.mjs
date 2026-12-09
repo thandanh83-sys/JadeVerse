@@ -15,7 +15,8 @@ test('Claude-Skills: pin đầy đủ nguồn upstream và chỉ kích hoạt da
     assert.equal(index.counts.domains, 11);
     assert.equal(index.agents.length, 5);
     assert.equal(index.builtInSubagents.length, 6);
-    assert.equal(index.sourceInventory.pythonToolsDeclared, 1099);\n    assert.equal(index.pythonTools.paths.length, 273);
+    assert.equal(index.sourceInventory.pythonToolsDeclared, 1099);
+    assert.equal(index.pythonTools.paths.length, 273);
     assert.equal(index.counts.sourceTreeEntries, 9663);
     assert.equal(index.counts.sourceFileBlobs, 7589);
     assert.equal(index.source.snapshotCommit, '8af464db1719d78007b18bb60079f805ab857739');
@@ -62,7 +63,11 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(MocCapabilityRegistry.validate().totalCapabilities, 11);
     const imported = catalog.importedRegistries.claudeSkillsLibrary;
     assert.equal(imported.owner, 'MocAI');
-    assert.equal(imported.skillCount, 91);\n    assert.equal(imported.sourceSkillCount, 411);\n    assert.equal(imported.excludedSkillCount, 320);\n    assert.equal(imported.pythonToolCount, 273);\n    assert.equal(imported.domainAgentCount, 5);
+    assert.equal(imported.skillCount, 91);
+    assert.equal(imported.sourceSkillCount, 411);
+    assert.equal(imported.excludedSkillCount, 320);
+    assert.equal(imported.pythonToolCount, 273);
+    assert.equal(imported.domainAgentCount, 5);
     assert.equal(imported.sourceSubmodulePinned, true);
     assert.equal(imported.status, 'PINNED_SOURCE_SUBMODULE_RUNTIME_ADAPTATION_PENDING');
 });

@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 383,
     "directoryCount": 27,
-    "referenceEdgeCount": 776,
+    "referenceEdgeCount": 778,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -802,8 +802,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 121035,
-      "sha256": "de4270a64b2cc393a9bb5cd0aef44be79f9907ed2f9970a6f145c1a8f8c064b4"
+      "bytes": 121348,
+      "sha256": "f3bcf3e3e5e462ee33011fb1bf1e48a4534c444c6de4b18aeb78300a910783f5"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -816,8 +816,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2328259,
-      "sha256": "8d70d672282e9183e5267fb63c97630621a9535e36853e95317e6ab071cc56ec"
+      "bytes": 571025,
+      "sha256": "720fa7b7c8150116546f9fe18691a076ad0537b90dfc3c71b61267239e8a882d"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -957,7 +957,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "6e8ae038bfff8d88e1a6df48338583ff0f1f99e963e56d3c5541383eea3a9fc7"
+      "sha256": "1d629af1ec826b56672696f917e5bdc2d88415be1fb2f0e8347a4f7b89beec9f"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1054,8 +1054,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 402501,
-      "sha256": "338b972333e164d86c9247a03af1037981728e69231907a7036a9cf840b93e87"
+      "bytes": 402548,
+      "sha256": "0690336abed2815f183a965be500c21e1c6c8e428d12d1ea81beaa9658a616e5"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3854,8 +3854,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 2783,
-      "sha256": "90b567d6483bba10264b65091ab7d862dfb0174e4761030439df85b57bfc5c93"
+      "bytes": 7286,
+      "sha256": "53a40da1eebf5341db5ef42d587f417e6c4f33d6b6d4f530d46bd71c07358520"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 480538,
-      "sha256": "a87391bd2a5446cc47e309cbfd85aa1c4f15c5e2182c7b0d4632bf82261782c6"
+      "bytes": 489803,
+      "sha256": "e18a2302670d3bb6be8fbacda268eda0e3c1f81ae9e3bed94ea84afdfeede90d"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -5185,8 +5185,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3587,
-      "sha256": "3a2d62de13ca27a46e0cd8332a087426d6945a65fd39546d5c30b617fcb8fffb"
+      "bytes": 4064,
+      "sha256": "a0594498ee75dc8febe28ef15a1acca8ef6f7fe9a737f9d847886294e27c6620"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -7855,6 +7855,18 @@
       "to": "file:./data/tu-dien/symbols.json",
       "relation": "json-path-literal",
       "specifier": "./data/tu-dien/symbols.json"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./js/ai/claude-skills-runtime.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/claude-skills-runtime.js"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tools/build_claude_skills_bundle.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/build_claude_skills_bundle.py"
     },
     {
       "from": "file:./docs/ai-routing-architecture.md",
