@@ -33,8 +33,15 @@ test('Source migration worklist retains provenance without enabling external ski
         assert.ok(skill.localSourcePath.startsWith('third_party/claude-skills/'));
         assert.ok(skill.localSkillDocumentPath.endsWith('/SKILL.md'));
         assert.equal(skill.moc.owner, 'MocAI');
-        assert.equal(skill.moc.activationStatus, 'catalog-only');
-        assert.equal(skill.moc.nativeImplementation, false);
+        if (skill.name === 'copy-editing' && skill.domain === 'marketing') {
+            assert.equal(skill.moc.activationStatus, 'native-implemented');
+            assert.equal(skill.moc.nativeImplementation, true);
+            assert.equal(skill.moc.nativeSkillId, 'editorial-review');
+            assert.equal(skill.moc.nativeImplementationPath, 'js/ai/skills-engine.js');
+        } else {
+            assert.equal(skill.moc.activationStatus, 'catalog-only');
+            assert.equal(skill.moc.nativeImplementation, false);
+        }
     }
     for (const agent of index.agents) {
         assert.equal(agent.moc.owner, 'MocAI');
