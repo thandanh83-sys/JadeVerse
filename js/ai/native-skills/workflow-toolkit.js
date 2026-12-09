@@ -1640,8 +1640,9 @@ export function generateDesignTokenSystem({brandColor,stylePreset="modern",stack
 }
 
 
-export function gradeResearchInsights({insights=[],criteria={keep:75,refine:50}}={}) {
+export function gradeResearchInsights({insights=[],criteria={}}={}) {
     if(!Array.isArray(insights)||insights.length>1000)throw new TypeError("insights must be a bounded array");
+    const thresholds={keep:75,refine:50,...criteria};
     const findings=[];
     const rows=insights.map(item=>{
         if(!record(item)||!text(item.id)||!text(item.statement))throw new TypeError("each insight requires id and statement");
@@ -1653,9 +1654,9 @@ export function gradeResearchInsights({insights=[],criteria={keep:75,refine:50}}
         const sampleAdequacy=item.evidenceCount>=5?10:item.evidenceCount>=2?6:0;
         const bias=item.biasReviewed===true?10:0;
         const score=missing.length?null:evidence+coverage+disconfirming+specificity+sampleAdequacy+bias;
-        const grade=score===null?"cannot-grade":score>=criteria.keep?"keep":score>=criteria.refine?"refine":"demote";
+        const grade=score===null?"cannot-grade":score>=thresholds.keep?"keep":score>=thresholds.refine?"refine":"demote";
         if(missing.length)findings.push({id:item.id,code:"INSIGHT_EVIDENCE_COUNTS_MISSING",fields:missing});
-        if(item.confidence==="high"&&item.sourceCount<5)findings.push({id:item.id,code:"HIGH_CONFIDENCE_LOW_SOURCE_COUNT"});
+        if(item.confidence==="high"&&(!Number.isFinite(item.sourceCount)||item.sourceCount<5))findings.push({id:item.id,code:"HIGH_CONFIDENCE_LOW_SOURCE_COUNT"});
         return {id:item.id,statement:item.statement,score,grade,missingInputs:missing,
             evidence:{sourceCount:item.sourceCount??null,segmentCount:item.segmentCount??null,evidenceCount:item.evidenceCount??null,
                 disconfirmingChecked:item.disconfirmingChecked===true,biasReviewed:item.biasReviewed===true},
@@ -1667,7 +1668,7 @@ export function gradeResearchInsights({insights=[],criteria={keep:75,refine:50}}
 
 export function runResearchSynthesis({snippets=[],insights=[],minSnippets=3,minParticipants=2,criteria={}}={}) {
     const base=synthesizeInterviewEvidence({snippets,minSnippets,minParticipants});
-    const grades=gradeResearchInsights({insights,criteria});
+    const grades=gradeResearchInsights({insights,criteria:{keep:75,refine:50,...criteria}});
     return {...base,insightGrades:grades,limitation:"Theme aggregation uses caller tags; insight grades are heuristic and depend on declared evidence counts and bias checks."};
 }
 
@@ -2047,7 +2048,7 @@ export function mapAndImproveProcess({steps=[],opportunities=[],targetCycleTime=
             handoffTo:s.handoffTo||null,dependsOn:Array.isArray(s.dependsOn)?s.dependsOn:[]};});
     const graph=mapDependencies({tasks:normalized.map(s=>({id:s.id,dependsOn:s.dependsOn}))});
     const total=normalized.reduce((sum,s)=>sum+s.duration+Number(s.wait||0)+Number(s.queue||0),0);
-    const findings=[...graph.missing.map(x=>({code:"MISSING_STEP_DEPENDENCY",...x})),...(graph.code==="DEPENDENCY_CYCLE"?[{code:"PROCESS_CYCLE",steps:graph.cyclic}]:[])];
+    const findings=[...(graph.missing||[]).map(x=>({code:"MISSING_STEP_DEPENDENCY",...x})),...(graph.code==="DEPENDENCY_CYCLE"?[{code:"PROCESS_CYCLE",steps:graph.cyclic}]:[])];
     const handoffs=normalized.filter(s=>s.handoffTo).map(s=>({stepId:s.id,to:s.handoffTo}));
     for(const h of handoffs)if(!normalized.some(s=>s.owner===h.to))findings.push({stepId:h.stepId,code:"HANDOFF_OWNER_NOT_IN_PROCESS",owner:h.to});
     const ranked=opportunities.map(o=>{if(!record(o)||!text(o.id)||!Number.isFinite(o.impact)||!Number.isFinite(o.effort)||o.effort<=0)throw new TypeError("opportunities need id, impact and positive effort");return {...o,score:Number((o.impact/o.effort).toFixed(3))};}).sort((a,b)=>b.score-a.score);
