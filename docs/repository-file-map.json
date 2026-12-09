@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 387,
+    "fileCount": 388,
     "directoryCount": 28,
-    "referenceEdgeCount": 797,
+    "referenceEdgeCount": 800,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 48
+      "tests": 49
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 48,
+      "verification": 49,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 387
+    "filesWithMocFootprint": 388
   },
   "directories": [
     {
@@ -5353,6 +5353,20 @@
       "sha256": "693147578fb10e979697b26014f40413b95be77ccedd701c892462c1105396c5"
     },
     {
+      "id": "file:./tests/native-discovery-planning.test.mjs",
+      "path": "./tests/native-discovery-planning.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 3622,
+      "sha256": "f37288bc88f167184fb145274845769efdbc4e69847ddf1a1d37bd1515f40a7d"
+    },
+    {
       "id": "file:./tests/native-progress-reporting.test.mjs",
       "path": "./tests/native-progress-reporting.test.mjs",
       "category": "tests",
@@ -10201,6 +10215,24 @@
       "to": "file:./js/ai/native-skills/workflow-toolkit.js",
       "relation": "module-import",
       "specifier": "../js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./tests/native-discovery-planning.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-discovery-planning.test.mjs",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./tests/native-discovery-planning.test.mjs",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/skills-engine.js"
     },
     {
       "from": "file:./tests/native-progress-reporting.test.mjs",
