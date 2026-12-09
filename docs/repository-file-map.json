@@ -28,13 +28,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 384,
+    "fileCount": 385,
     "directoryCount": 28,
-    "referenceEdgeCount": 789,
+    "referenceEdgeCount": 790,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 56,
+      "application-code": 57,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
@@ -51,7 +51,7 @@
       "architectural-memory": 8,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 24,
+      "cognitive-engine": 25,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
@@ -68,7 +68,7 @@
       "verification": 46,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 384
+    "filesWithMocFootprint": 385
   },
   "directories": [
     {
@@ -4541,6 +4541,20 @@
       "sha256": "1e42c6b024196ad1d6c4b7ae2311008a864620f40f0e99ec28e8bee5cef1d44c"
     },
     {
+      "id": "file:./js/ai/native-skills/progress-reporting.js",
+      "path": "./js/ai/native-skills/progress-reporting.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 8655,
+      "sha256": "f469546ca6e7d7ce862e6d5d133c5a11d520405d08c18db30779e82c1e5cabbc"
+    },
+    {
       "id": "file:./js/ai/native-skills/workflow-toolkit.js",
       "path": "./js/ai/native-skills/workflow-toolkit.js",
       "category": "application-code",
@@ -4635,8 +4649,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 44432,
-      "sha256": "c19405508fa74bf0e1419b8801d8a5081feb0d9f6db68e16309af46bd46b3a4e"
+      "bytes": 44958,
+      "sha256": "7359a922867b5a0ab2d15dcd6d8d6f4e1eafa5602633eee0ad726a0502d17310"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -9145,6 +9159,12 @@
       "to": "file:./js/ai/native-skills/a11y-audit.js",
       "relation": "module-import",
       "specifier": "./native-skills/a11y-audit.js"
+    },
+    {
+      "from": "file:./js/ai/skills-engine.js",
+      "to": "file:./js/ai/native-skills/progress-reporting.js",
+      "relation": "module-import",
+      "specifier": "./native-skills/progress-reporting.js"
     },
     {
       "from": "file:./js/ai/skills-engine.js",
