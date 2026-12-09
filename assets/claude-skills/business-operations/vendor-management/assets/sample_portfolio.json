@@ -1,0 +1,96 @@
+{
+  "as_of": "2026-07-21",
+  "vendors": [
+    {
+      "name": "Northwind Data Cloud",
+      "category": "data-platform",
+      "annual_spend": 150000,
+      "renewal_date": "2027-03-31",
+      "notice_days": 90,
+      "auto_renew": true,
+      "data_classification": "pii",
+      "business_criticality": "critical",
+      "has_alternative": true,
+      "subprocessors": false,
+      "owner": "Owner 1"
+    },
+    {
+      "name": "Atlas CRM",
+      "category": "gtm",
+      "annual_spend": 120000,
+      "renewal_date": "2027-04-30",
+      "notice_days": 60,
+      "auto_renew": true,
+      "data_classification": "pii",
+      "business_criticality": "high",
+      "has_alternative": true,
+      "subprocessors": false,
+      "owner": "Owner 2"
+    },
+    {
+      "name": "Sentry Cloud Hosting",
+      "category": "infrastructure",
+      "annual_spend": 110000,
+      "renewal_date": "2027-05-31",
+      "notice_days": 90,
+      "auto_renew": true,
+      "data_classification": "confidential",
+      "business_criticality": "critical",
+      "has_alternative": true,
+      "subprocessors": false,
+      "owner": "Owner 3"
+    },
+    {
+      "name": "Ledgerline Accounting",
+      "category": "finance",
+      "annual_spend": 100000,
+      "renewal_date": "2027-06-30",
+      "notice_days": 60,
+      "auto_renew": true,
+      "data_classification": "financial",
+      "business_criticality": "high",
+      "has_alternative": true,
+      "subprocessors": false,
+      "owner": "Owner 4"
+    },
+    {
+      "name": "Beacon Payroll",
+      "category": "hr",
+      "annual_spend": 90000,
+      "renewal_date": "2027-02-28",
+      "notice_days": 60,
+      "auto_renew": true,
+      "data_classification": "pii",
+      "business_criticality": "high",
+      "has_alternative": true,
+      "subprocessors": false,
+      "owner": "Owner 5"
+    },
+    {
+      "name": "Harbor Security Scanning",
+      "category": "security",
+      "annual_spend": 80000,
+      "renewal_date": "2027-03-15",
+      "notice_days": 45,
+      "auto_renew": true,
+      "data_classification": "confidential",
+      "business_criticality": "medium",
+      "has_alternative": true,
+      "subprocessors": false,
+      "owner": "Owner 6"
+    },
+    {
+      "name": "Quill Docs",
+      "category": "productivity",
+      "annual_spend": 70000,
+      "renewal_date": "2027-04-15",
+      "notice_days": 30,
+      "auto_renew": true,
+      "data_classification": "internal",
+      "business_criticality": "low",
+      "has_alternative": true,
+      "subprocessors": false,
+      "owner": "Owner 7"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "quarter": "2026-Q4",
+  "_comment": "capacity = effective_hours per discipline from capacity_model.py on sample_team.json",
+  "capacity": {
+    "engineering": 1395,
+    "design": 741,
+    "qa": 781
+  },
+  "commitments": [
+    {
+      "name": "SSO + SCIM for enterprise tier",
+      "discipline": "engineering",
+      "estimate_hours": 320,
+      "confidence": "medium",
+      "priority": 1,
+      "committed": true
+    },
+    {
+      "name": "Billing migration to usage-based",
+      "discipline": "engineering",
+      "estimate_hours": 200,
+      "confidence": "medium",
+      "priority": 2,
+      "committed": true
+    },
+    {
+      "name": "Search relevance rework",
+      "discipline": "engineering",
+      "estimate_hours": 180,
+      "confidence": "high",
+      "priority": 3,
+      "committed": false
+    },
+    {
+      "name": "Admin console redesign",
+      "discipline": "engineering",
+      "estimate_hours": 120,
+      "confidence": "medium",
+      "priority": 4,
+      "committed": true
+    },
+    {
+      "name": "Design system v2 tokens",
+      "discipline": "design",
+      "estimate_hours": 90,
+      "confidence": "high",
+      "priority": 1,
+      "committed": false
+    },
+    {
+      "name": "Admin console visual design",
+      "discipline": "design",
+      "estimate_hours": 150,
+      "confidence": "medium",
+      "priority": 2,
+      "committed": true
+    },
+    {
+      "name": "Billing regression suite",
+      "discipline": "qa",
+      "estimate_hours": 140,
+      "confidence": "medium",
+      "priority": 1,
+      "committed": true
+    },
+    {
+      "name": "Mobile device lab coverage",
+      "discipline": "qa",
+      "estimate_hours": 110,
+      "confidence": "medium",
+      "priority": 2,
+      "committed": false
+    }
+  ]
+}

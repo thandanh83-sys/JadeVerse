@@ -1,0 +1,182 @@
+{
+  "business": "Night Owl, a late-night dessert delivery kitchen (deliberately flawed example)",
+  "unit": "order",
+  "price": 14.0,
+  "volume_factor": 1.0,
+  "unit_cost": 12.0,
+  "fixed_monthly": 14400.0,
+  "startup_total": 24000.0,
+  "capacity_per_day": 120.0,
+  "plan_per_day": 160.0,
+  "estimate_share": 0.9999,
+  "contribution_per_unit": 2.0,
+  "contribution_margin": 0.1429,
+  "break_even_per_day": 240.0,
+  "margin_at_plan": -0.1429,
+  "monthly_profit_at_plan": -7200.0,
+  "year1_operating_profit": -86400.0,
+  "year1_after_startup": -110400.0,
+  "cash_needed": 110400.0,
+  "payback_month": null,
+  "months": [
+    {
+      "month": 1,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -31200.0
+    },
+    {
+      "month": 2,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -38400.0
+    },
+    {
+      "month": 3,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -45600.0
+    },
+    {
+      "month": 4,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -52800.0
+    },
+    {
+      "month": 5,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -60000.0
+    },
+    {
+      "month": 6,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -67200.0
+    },
+    {
+      "month": 7,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -74400.0
+    },
+    {
+      "month": 8,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -81600.0
+    },
+    {
+      "month": 9,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -88800.0
+    },
+    {
+      "month": 10,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -96000.0
+    },
+    {
+      "month": 11,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -103200.0
+    },
+    {
+      "month": 12,
+      "units": 3600,
+      "revenue": 50400.0,
+      "operating_profit": -7200.0,
+      "cumulative_cash": -110400.0
+    }
+  ],
+  "what_ifs": [
+    {
+      "case": "price -10%",
+      "margin_at_plan": -0.2698,
+      "year1_operating_profit": -146880.0,
+      "cash_needed": 170880.0,
+      "payback_month": null
+    },
+    {
+      "case": "volume -20%",
+      "margin_at_plan": -0.1429,
+      "year1_operating_profit": -86400.0,
+      "cash_needed": 110400.0,
+      "payback_month": null
+    },
+    {
+      "case": "unit costs +15%",
+      "margin_at_plan": -0.2714,
+      "year1_operating_profit": -164160.0,
+      "cash_needed": 188160.0,
+      "payback_month": null
+    },
+    {
+      "case": "fixed costs +10%",
+      "margin_at_plan": -0.1714,
+      "year1_operating_profit": -103680.0,
+      "cash_needed": 127680.0,
+      "payback_month": null
+    }
+  ],
+  "most_sensitive_driver": "unit costs +15%",
+  "findings": [
+    {
+      "severity": "fail",
+      "message": "year one runs at an operating loss of 86,400",
+      "fix": "price of 15.00 per order breaks even at plan volume (160/day); otherwise cut fixed costs below 9,600/month"
+    },
+    {
+      "severity": "fail",
+      "message": "break-even needs 240/day but capacity is 120/day",
+      "fix": "raise price to 16.00 (break-even at capacity) or cut fixed costs below 7,200/month"
+    },
+    {
+      "severity": "fail",
+      "message": "plan of 160/day exceeds capacity of 120/day",
+      "fix": "set plan_per_day to 120 or less, or add capacity"
+    },
+    {
+      "severity": "fail",
+      "message": "the ramp peaks at 160/day against capacity 120/day",
+      "fix": "cap every ramp month at 120/day"
+    },
+    {
+      "severity": "warn",
+      "message": "startup spend is not earned back inside year one",
+      "fix": "fund the cash trough of 110,400 and plan for payback after month 12, or cut startup spend"
+    },
+    {
+      "severity": "warn",
+      "message": "month 1 volume is 94% of plan; ramps this fast need evidence",
+      "fix": "set month 1 to about 80/day (50% of plan) unless a pre-sale or pilot measured more, and cite it"
+    },
+    {
+      "severity": "warn",
+      "message": "100% of cost lines by value are estimates (heuristic limit 50%)",
+      "fix": "get quotes for the largest estimates: 'Kitchen equipment' (18,000.00), 'Night staff' (9,600.00), 'Launch ads' (6,000.00)"
+    }
+  ],
+  "fail_count": 4,
+  "verdict": "FIX 4 issues",
+  "next_actions": [
+    "price of 15.00 per order breaks even at plan volume (160/day); otherwise cut fixed costs below 9,600/month",
+    "raise price to 16.00 (break-even at capacity) or cut fixed costs below 7,200/month",
+    "set plan_per_day to 120 or less, or add capacity"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "decision": "Customer data platform replacement",
+  "must_haves": [
+    "SOC 2 Type II",
+    "EU data residency",
+    "SSO via SAML"
+  ],
+  "criteria": [
+    {
+      "name": "Functional fit",
+      "weight": 30
+    },
+    {
+      "name": "Security + compliance",
+      "weight": 20
+    },
+    {
+      "name": "Integration effort",
+      "weight": 15
+    },
+    {
+      "name": "Support quality",
+      "weight": 10
+    },
+    {
+      "name": "Roadmap + viability",
+      "weight": 15
+    },
+    {
+      "name": "Exit cost",
+      "weight": 10
+    }
+  ],
+  "vendors": [
+    {
+      "name": "Northwind Data Cloud",
+      "annual_cost": 180000,
+      "meets_must_haves": {
+        "SOC 2 Type II": true,
+        "EU data residency": true,
+        "SSO via SAML": true
+      },
+      "scores": {
+        "Functional fit": 9,
+        "Security + compliance": 9,
+        "Integration effort": 8,
+        "Support quality": 8,
+        "Roadmap + viability": 9,
+        "Exit cost": 8
+      }
+    },
+    {
+      "name": "Meridian Platform",
+      "annual_cost": 170000,
+      "meets_must_haves": {
+        "SOC 2 Type II": true,
+        "EU data residency": true,
+        "SSO via SAML": true
+      },
+      "scores": {
+        "Functional fit": 6,
+        "Security + compliance": 7,
+        "Integration effort": 6,
+        "Support quality": 7,
+        "Roadmap + viability": 6,
+        "Exit cost": 6
+      }
+    },
+    {
+      "name": "Atlas Enterprise Suite",
+      "annual_cost": 175000,
+      "meets_must_haves": {
+        "SOC 2 Type II": true,
+        "EU data residency": true,
+        "SSO via SAML": true
+      },
+      "scores": {
+        "Functional fit": 5,
+        "Security + compliance": 6,
+        "Integration effort": 6,
+        "Support quality": 5,
+        "Roadmap + viability": 6,
+        "Exit cost": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+================================================================================
+INCIDENT TIMELINE RECONSTRUCTION
+================================================================================
+
+OVERVIEW:
+  Time Range: 2024-03-15T14:30:00+00:00 to 2024-03-15T15:40:00+00:00
+  Total Duration: 70 minutes
+  Total Events: 21
+  Phases Detected: 3
+  Read: 21 of 21 events (0 skipped)
+
+PHASES:
+  DETECTION:
+    Start: 2024-03-15T14:30:00+00:00
+    Duration: 0.0 minutes
+    Events: 1
+    Description: Initial detection of the incident through monitoring or observation
+
+  TRIAGE:
+    Start: 2024-03-15T14:32:00+00:00
+    Duration: 43.0 minutes
+    Events: 15
+    Description: Assessment and initial investigation of the incident
+
+  RESOLUTION:
+    Start: 2024-03-15T15:18:00+00:00
+    Duration: 22.0 minutes
+    Events: 5
+    Description: Confirmation that the incident has been resolved
+
+KEY METRICS:
+  Time to Mitigation: not detected (no matching events)
+  Time to Resolution: 48.0 minutes
+  Events per Hour: 18.0
+  Unique Sources: 7
+
+INCIDENT NARRATIVE:
+Incident Timeline Summary:
+The incident began at 2024-03-15 14:30:00 UTC and concluded at 2024-03-15 15:40:00 UTC, lasting approximately 70 minutes.
+
+The incident progressed through 3 distinct phases: detection, triage, resolution.
+
+Key milestones:
+- Detection: 14:30 (single event)
+- Triage: 14:32 (43 min)
+- Resolution: 15:18 (22 min)
+
+GAP ANALYSIS:
+  Gaps over threshold: 0 (0 critical, 0 warning)
+  [WARN] Expected phase 'mitigation' not detected in timeline. Fix: add the event(s) that show it (deployment-type events or wording like 'fixing'), or record that the phase did not occur
+
+================================================================================
+FIX 1 issue

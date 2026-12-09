@@ -1,0 +1,72 @@
+{
+  "vendor": "Northwind Data Cloud",
+  "period": "2026-Q2",
+  "annual_contract_value": 240000,
+  "periods_per_year": 4,
+  "credit_cap_pct": 20,
+  "slas": [
+    {
+      "metric": "Platform uptime",
+      "unit": "%",
+      "direction": "higher_is_better",
+      "target": 99.9,
+      "actual": 99.96,
+      "credit_tiers": [
+        {
+          "threshold": 99.9,
+          "credit_pct": 5
+        },
+        {
+          "threshold": 99.5,
+          "credit_pct": 10
+        }
+      ],
+      "history": [
+        {
+          "period": "2025-Q4",
+          "actual": 99.94
+        },
+        {
+          "period": "2026-Q1",
+          "actual": 99.95
+        }
+      ]
+    },
+    {
+      "metric": "P1 response time",
+      "unit": "min",
+      "direction": "lower_is_better",
+      "target": 30,
+      "actual": 21,
+      "credit_tiers": [
+        {
+          "threshold": 30,
+          "credit_pct": 3
+        }
+      ],
+      "history": [
+        {
+          "period": "2025-Q4",
+          "actual": 24
+        },
+        {
+          "period": "2026-Q1",
+          "actual": 22
+        }
+      ]
+    },
+    {
+      "metric": "P1 resolution time",
+      "unit": "h",
+      "direction": "lower_is_better",
+      "target": 8,
+      "actual": 6.8,
+      "credit_tiers": [
+        {
+          "threshold": 8,
+          "credit_pct": 5
+        }
+      ]
+    }
+  ]
+}

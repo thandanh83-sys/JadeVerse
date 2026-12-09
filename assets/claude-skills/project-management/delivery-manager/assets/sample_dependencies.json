@@ -1,0 +1,37 @@
+{
+  "project": "Platform Migration",
+  "dependencies": [
+    {
+      "from": "Auth Service",
+      "to": "User Database",
+      "type": "depends_on",
+      "risk": "High",
+      "owner": "Alice",
+      "description": "Auth needs the user DB schema migrated first"
+    },
+    {
+      "from": "API Gateway",
+      "to": "Auth Service",
+      "type": "depends_on",
+      "risk": "Medium",
+      "owner": "Bob",
+      "description": "Gateway needs auth endpoints"
+    },
+    {
+      "from": "Web App",
+      "to": "API Gateway",
+      "type": "depends_on",
+      "risk": "Low",
+      "owner": "Carol",
+      "description": "Frontend uses gateway routes"
+    },
+    {
+      "from": "Analytics",
+      "to": "User Database",
+      "type": "depends_on",
+      "risk": "Medium",
+      "owner": "Dave",
+      "description": "Analytics reads the user DB"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "process_name": "Expense claim reimbursement",
+  "hourly_cost": 60,
+  "opportunities": [
+    {"name": "Remove duplicate receipt upload", "type": "eliminate", "touch_minutes_saved_per_unit": 6, "lead_minutes_saved_per_unit": 6, "units_per_month": 300, "effort_days": 3, "risk": "low", "confidence": "high", "reversible": true, "dependencies": []},
+    {"name": "Auto-approve claims under policy limit", "type": "standardise", "touch_minutes_saved_per_unit": 8, "lead_minutes_saved_per_unit": 60, "units_per_month": 300, "effort_days": 5, "risk": "low", "confidence": "high", "reversible": true, "dependencies": ["Remove duplicate receipt upload"]}
+  ]
+}

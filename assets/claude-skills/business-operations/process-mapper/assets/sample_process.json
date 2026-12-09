@@ -1,0 +1,10 @@
+{
+  "process_name": "Expense claim reimbursement (single team)",
+  "demand_per_month": 300,
+  "steps": [
+    {"id": "e1", "name": "Employee submits claim in expense tool", "owner": "Finance Ops", "value_type": "value_added", "process_time_min": 12, "wait_time_min": 0, "rework_rate": 0.02, "system": "Expenses", "automated": false},
+    {"id": "e2", "name": "Auto-check against policy rules", "owner": "Finance Ops", "value_type": "business_value_added", "process_time_min": 1, "wait_time_min": 5, "rework_rate": 0.03, "system": "Expenses", "automated": true},
+    {"id": "e3", "name": "Finance Ops reviews flagged lines", "owner": "Finance Ops", "value_type": "business_value_added", "process_time_min": 10, "wait_time_min": 20, "rework_rate": 0.04, "rework_to": "e1", "system": "Expenses", "automated": false},
+    {"id": "e4", "name": "Payment batch released", "owner": "Finance Ops", "value_type": "value_added", "process_time_min": 5, "wait_time_min": 15, "rework_rate": 0.01, "system": "Expenses", "automated": true}
+  ]
+}

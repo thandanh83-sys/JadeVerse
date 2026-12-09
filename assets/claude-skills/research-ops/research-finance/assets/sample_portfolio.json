@@ -1,0 +1,40 @@
+{
+  "portfolio": "FY27 sound research programme",
+  "currency": "EUR",
+  "available_budget": 250000,
+  "studies": [
+    {
+      "id": "S1",
+      "name": "Pricing sensitivity study ahead of the tier restructure",
+      "cost": 70000,
+      "decision_value": 1500000,
+      "probability_changes_decision": 0.35,
+      "decision_reversibility": "costly",
+      "months_to_answer": 3,
+      "decision_deadline_months": 6,
+      "decision_already_made": false
+    },
+    {
+      "id": "S2",
+      "name": "Enterprise churn driver study",
+      "cost": 60000,
+      "decision_value": 1000000,
+      "probability_changes_decision": 0.4,
+      "decision_reversibility": "costly",
+      "months_to_answer": 4,
+      "decision_deadline_months": 8,
+      "decision_already_made": false
+    },
+    {
+      "id": "S3",
+      "name": "Market entry feasibility, Nordics",
+      "cost": 65000,
+      "decision_value": 3000000,
+      "probability_changes_decision": 0.25,
+      "decision_reversibility": "one_way_door",
+      "months_to_answer": 5,
+      "decision_deadline_months": 9,
+      "decision_already_made": false
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+DATABASE SCHEMA ANALYSIS REPORT
+==================================================
+
+SCHEMA OVERVIEW
+---------------
+Total Tables: 11
+Total Columns: 136
+Tables with Primary Keys: 11
+Total Foreign Keys: 14
+Total Indexes: 10
+
+KEY RECOMMENDATIONS
+------------------
+1. Address 1 high-severity issues immediately
+2. Review 13 VARCHAR(255) columns for right-sizing
+3. Review 5 normalization issues for schema optimization
+
+NORMALIZATION ISSUES (5 total)
+-------------------------
+High: 1, Medium: 4, Low: 0, Warning: 0
+
+• products: Column 'tags' appears to store delimited values
+  Suggestion: Create separate table for individual values with foreign key relationship
+
+• products: Columns ['category_id', 'category_name'] may have transitive dependency through 'category_id'
+  Suggestion: Consider creating separate 'category' table with these columns
+
+• orders: Columns ['user_id', 'user_email', 'user_name'] may have transitive dependency through 'user_id'
+  Suggestion: Consider creating separate 'user' table with these columns
+
+• order_items: Columns ['product_id', 'product_name', 'product_sku'] may have transitive dependency through 'product_id'
+  Suggestion: Consider creating separate 'product' table with these columns
+
+• audit_log: Columns ['user_id', 'user_agent'] may have transitive dependency through 'user_id'
+  Suggestion: Consider creating separate 'user' table with these columns
+
+DATA TYPE ISSUES (14 total)
+--------------------
+• users.email: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(email)) FROM users;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• users.password_hash: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(password_hash)) FROM users;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• products.name: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(name)) FROM products;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• products.supplier_contact: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(supplier_contact)) FROM products;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• addresses.street_address: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(street_address)) FROM addresses;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• addresses.street_address_2: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(street_address_2)) FROM addresses;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• orders.user_email: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(user_email)) FROM orders;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• orders.shipping_street: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(shipping_street)) FROM orders;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• order_items.product_name: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(product_name)) FROM order_items;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• shopping_cart.session_id: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(session_id)) FROM shopping_cart;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• shopping_cart.session_id: Numeric ID stored as string
+  Current: VARCHAR(255) → Suggested: INTEGER, BIGINT, or UUID
+  Rationale: Numeric types are more efficient for ID columns and enable better indexing
+
+• coupons.description: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(description)) FROM coupons;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• user_preferences.email_notifications: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(email_notifications)) FROM user_preferences;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+• user_preferences.user_email: VARCHAR(255) antipattern
+  Current: VARCHAR(255) → Suggested: VARCHAR(n) sized to the real maximum; measure with: SELECT max(length(user_email)) FROM user_preferences;
+  Rationale: VARCHAR(255) is a common unmeasured default (heuristic); size it to the data, or use TEXT in PostgreSQL where length limits add nothing
+
+CONSTRAINT ISSUES (6 total)
+--------------------
+High: 0, Medium: 0, Low: 6
+
+• users: Column 'status' allows NULL but typically should not
+  Suggestion: Consider adding NOT NULL constraint to 'status'
+
+• users: Email column lacks format validation
+  Suggestion: Add CHECK constraint for email format validation
+
+• products: Column 'price' should validate positive values
+  Suggestion: Add CHECK constraint: price > 0
+
+• order_items: Column 'quantity' should validate positive values
+  Suggestion: Add CHECK constraint: quantity > 0
+
+• shopping_cart: Column 'quantity' should validate positive values
+  Suggestion: Add CHECK constraint: quantity > 0
+
+• product_reviews: Column 'title' allows NULL but typically should not
+  Suggestion: Consider adding NOT NULL constraint to 'title'
+
+MISSING INDEXES (9 total)
+-----------------
+• categories.parent_id (foreign_key)
+  SQL: CREATE INDEX idx_categories_parent_id ON categories (parent_id);
+
+• addresses.user_id (foreign_key)
+  SQL: CREATE INDEX idx_addresses_user_id ON addresses (user_id);
+
+• orders.shipping_address_id (foreign_key)
+  SQL: CREATE INDEX idx_orders_shipping_address_id ON orders (shipping_address_id);
+
+• orders.billing_address_id (foreign_key)
+  SQL: CREATE INDEX idx_orders_billing_address_id ON orders (billing_address_id);
+
+• shopping_cart.user_id (foreign_key)
+  SQL: CREATE INDEX idx_shopping_cart_user_id ON shopping_cart (user_id);
+
+• shopping_cart.product_id (foreign_key)
+  SQL: CREATE INDEX idx_shopping_cart_product_id ON shopping_cart (product_id);
+
+• product_reviews.product_id (foreign_key)
+  SQL: CREATE INDEX idx_product_reviews_product_id ON product_reviews (product_id);
+
+• product_reviews.user_id (foreign_key)
+  SQL: CREATE INDEX idx_product_reviews_user_id ON product_reviews (user_id);
+
+• audit_log.user_id (foreign_key)
+  SQL: CREATE INDEX idx_audit_log_user_id ON audit_log (user_id);
+
+
+FIX 36 issues

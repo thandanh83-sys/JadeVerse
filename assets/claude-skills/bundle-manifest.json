@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "8af464db1719d78007b18bb60079f805ab857739",
+  "skillPackages": 411,
+  "agentDefinitions": 16,
+  "builtInSubagents": 6,
+  "pythonToolsIndexed": 1099,
+  "copiedFiles": 7547,
+  "skippedSymlinks": 0,
+  "destination": "assets/claude-skills",
+  "pythonToolsExecuted": false
+}\n

@@ -1,0 +1,7 @@
+{"entries":[
+{"title":"Team Workspaces","description":"Create shared workspaces where your team can collaborate on projects in real time","type":"feature","ticket_id":"PROJ-201"},
+{"title":"Faster Dashboards","description":"Dashboards now open up to three times faster for accounts with many projects","type":"improvement","ticket_id":"PROJ-187"},
+{"title":"Export Date Range Fix","description":"Report exports no longer fail when the selected date range includes days with no data","type":"bugfix","ticket_id":"PROJ-205"},
+{"title":"Old Users Address Retired","description":"The /v1/users address stops working on 30 June 2026. Switch your integrations to /v2/users before then.","type":"breaking","ticket_id":"PROJ-180"},
+{"title":"Legacy CSV Import","description":"The single-record CSV import wizard will be removed in v4.0. Use the bulk import tool instead.","type":"deprecation","ticket_id":"PROJ-199"}
+]}

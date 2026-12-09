@@ -1,0 +1,37 @@
+DATABASE MIGRATION PLAN
+==================================================
+Migration ID: 752ec461
+Created: 2026-12-03T02:19:07.863784
+Zero Downtime: False
+
+MIGRATION SUMMARY
+-----------------
+Total Steps: 3
+Columns Added: 1
+Columns Dropped: 1
+Indexes Added: 1
+
+RISK ASSESSMENT
+---------------
+High Risk Steps: 1
+Medium Risk Steps: 0
+Low Risk Steps: 2
+
+MIGRATION STEPS
+---------------
+1. Add column phone to users (LOW risk)
+   Type: ADD_COLUMN
+   Forward SQL: ALTER TABLE users ADD COLUMN phone VARCHAR(20);
+   Rollback SQL: ALTER TABLE users DROP COLUMN phone;
+
+2. Create index idx_users_phone on (phone) (LOW risk)
+   Type: ADD_INDEX
+   Forward SQL: CREATE INDEX idx_users_phone ON users (phone);
+   Rollback SQL: DROP INDEX idx_users_phone;
+
+3. Drop column brand from products (HIGH risk)
+   Type: DROP_COLUMN
+   Forward SQL: ALTER TABLE products DROP COLUMN brand;
+   Rollback SQL: ALTER TABLE products ADD COLUMN brand VARCHAR(100);
+
+PLAN READY: 3 steps, 1 high-risk. Rehearse forward and rollback on a copy before production.

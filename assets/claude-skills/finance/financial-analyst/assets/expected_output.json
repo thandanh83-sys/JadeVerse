@@ -1,0 +1,103 @@
+{
+  "read": {
+    "computed": 20,
+    "total": 20,
+    "missing_inputs": []
+  },
+  "ratios": {
+    "profitability": {
+      "roe": {
+        "value": 0.25,
+        "formula": "Net Income / Total Equity"
+      },
+      "roa": {
+        "value": 0.1375,
+        "formula": "Net Income / Total Assets"
+      },
+      "gross_margin": {
+        "value": 0.4,
+        "formula": "(Revenue - COGS) / Revenue"
+      },
+      "operating_margin": {
+        "value": 0.16,
+        "formula": "Operating Income / Revenue"
+      },
+      "net_margin": {
+        "value": 0.11,
+        "formula": "Net Income / Revenue"
+      }
+    },
+    "liquidity": {
+      "current_ratio": {
+        "value": 1.875,
+        "formula": "Current Assets / Current Liabilities"
+      },
+      "quick_ratio": {
+        "value": 1.4375,
+        "formula": "(Current Assets - Inventory) / Current Liabilities"
+      },
+      "cash_ratio": {
+        "value": 0.625,
+        "formula": "Cash / Current Liabilities"
+      }
+    },
+    "leverage": {
+      "debt_to_equity": {
+        "value": 0.5454545454545454,
+        "formula": "Total Debt / Total Equity (needs positive equity)"
+      },
+      "interest_coverage": {
+        "value": 6.666666666666667,
+        "formula": "Operating Income / Interest Expense"
+      },
+      "dscr": {
+        "value": 2.5,
+        "formula": "Operating Cash Flow / Total Debt Service"
+      }
+    },
+    "efficiency": {
+      "asset_turnover": {
+        "value": 1.25,
+        "formula": "Annualised Revenue / Total Assets"
+      },
+      "inventory_turnover": {
+        "value": 8.571428571428571,
+        "formula": "Annualised COGS / Inventory"
+      },
+      "receivables_turnover": {
+        "value": 8.333333333333334,
+        "formula": "Annualised Revenue / Receivables"
+      },
+      "dso": {
+        "value": 43.8,
+        "formula": "Receivables / Revenue x period days"
+      }
+    },
+    "valuation": {
+      "pe_ratio": {
+        "value": 81.81818181818181,
+        "formula": "Price / EPS (needs positive EPS)"
+      },
+      "pb_ratio": {
+        "value": 20.454545454545453,
+        "formula": "Price / Book value per share"
+      },
+      "ps_ratio": {
+        "value": 9.0,
+        "formula": "Market Cap / Revenue"
+      },
+      "ev_ebitda": {
+        "value": 45.7,
+        "formula": "(Market Cap + Debt - Cash) / EBITDA"
+      },
+      "peg_ratio": {
+        "value": 6.8181818181818175,
+        "formula": "P/E / earnings growth (%)"
+      }
+    }
+  },
+  "assumption": "Turnover ratios are annualised from income_statement.period_days (default 365).",
+  "verdict": "PASS",
+  "findings": [],
+  "next_actions": []
+}

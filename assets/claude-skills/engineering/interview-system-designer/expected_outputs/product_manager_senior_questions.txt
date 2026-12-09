@@ -1,0 +1,149 @@
+Interview Question Bank: Product Manager (Senior Level)
+======================================================================
+Generated: 2026-12-03T02:23:50.233405
+Total Questions: 14
+Question Types: technical, behavioral, situational
+Target Competencies: product_strategy, user_research, data_analysis, stakeholder_management, business_strategy, team_leadership, p&l_responsibility
+
+INTERVIEW QUESTIONS
+--------------------------------------------------
+
+1. Estimate the market for the service you own in a new region. Walk me through your assumptions and which one you would test first.
+   Competency: P&L Responsibility
+   Type: Technical
+   Focus Areas: market_sizing, assumption_testing
+
+2. Two senior engineers on your team disagree on an architecture choice and work has stalled for a week. What do you do?
+   Competency: Team Leadership
+   Type: Situational
+   Focus Areas: decision_making, conflict_resolution
+
+3. How would you prioritize features for a mobile app with limited engineering resources?
+   Competency: Product Strategy
+   Type: Case_Study
+   Time Limit: 45 minutes
+
+4. Analyze conversion funnel data to identify the biggest drop-off point and propose solutions.
+   Competency: Data Analysis
+   Type: Analytical
+   Time Limit: 45 minutes
+
+5. Design a go-to-market strategy for a new B2B SaaS product entering a competitive market.
+   Competency: Product Strategy
+   Type: Strategic
+   Time Limit: 60 minutes
+
+6. Usage of the service you own has plateaued for two quarters. What would you investigate, and how would you decide what to build next?
+   Competency: Product Strategy
+   Type: Situational
+   Focus Areas: diagnosis, prioritisation
+
+7. A stakeholder keeps adding requirements to the service you own after sign-off. How do you handle it over the next two quarters?
+   Competency: Stakeholder Management
+   Type: Situational
+   Focus Areas: expectation_setting, scope_control
+
+8. Leadership asks whether the service you own is worth more investment next two quarters. What numbers would you bring and how would you frame the decision?
+   Competency: P&L Responsibility
+   Type: Situational
+   Focus Areas: unit_economics, business_case
+
+9. Design an A/B testing framework to measure the impact of a new recommendation algorithm.
+   Competency: Data Analysis
+   Type: Analytical
+   Time Limit: 60 minutes
+
+10. Tell me about a strategy you set for the service you own that turned out wrong. How did you notice, and what did you change?
+   Competency: Business Strategy
+   Type: Behavioral
+   Focus Areas: feedback_loops, course_correction
+
+11. Tell me about a time the service you own was off track. What did you notice first, what did you change, and what happened?
+   Competency: Team Leadership
+   Type: Behavioral
+   Focus Areas: ownership, course_correction
+
+12. You have two weeks to find out why trial users of the service you own do not convert. What research do you run?
+   Competency: User Research
+   Type: Situational
+   Focus Areas: research_planning, method_choice
+
+13. What should the service you own look like at the end of two quarters? Name the two bets you would make and the one thing you would stop doing.
+   Competency: Business Strategy
+   Type: Situational
+   Focus Areas: vision, focus, trade_offs
+
+14. Given a dataset of user activities, calculate the daily active users for the past month.
+   Competency: Data Analysis
+   Type: Analytical
+   Time Limit: 30 minutes
+
+
+SCORING RUBRICS
+--------------------------------------------------
+Sample Scoring Criteria (behavioral questions):
+
+Situation Clarity:
+  4: Clear, specific situation with relevant context and stakes
+  3: Good situation description with adequate context
+  2: Situation described but lacks some specifics
+  1: Vague or unclear situation description
+
+Action Quality:
+  4: Specific, thoughtful actions showing strong competency
+  3: Good actions demonstrating competency
+  2: Adequate actions but could be stronger
+  1: Weak or inappropriate actions
+
+Result Impact:
+  4: Significant positive impact with measurable results
+  3: Good positive impact with clear outcomes
+  2: Some positive impact demonstrated
+  1: Little or no positive impact shown
+
+Self Awareness:
+  4: Excellent self-reflection, learns from experience, acknowledges growth areas
+  3: Good self-awareness and learning orientation
+  2: Some self-reflection demonstrated
+  1: Limited self-awareness or reflection
+
+
+FOLLOW-UP PROBE EXAMPLES
+--------------------------------------------------
+Sample follow-up questions:
+  • Can you provide more specific details about your approach?
+  • What would you do differently if you had to do this again?
+  • What challenges did you face and how did you overcome them?
+
+
+USAGE GUIDELINES
+--------------------------------------------------
+Interview Flow:
+  • Warm Up: Start with 1-2 easier questions to build rapport
+  • Core Assessment: Focus majority of time on core competency questions
+  • Closing: End with questions about candidate's questions/interests
+
+Time Management:
+  • Technical Questions: Allow extra time for coding/design questions
+  • Behavioral Questions: Keep to time limits but allow for follow-ups
+  • Total Recommendation: 45-75 minutes per interview round
+
+Common Mistakes to Avoid:
+  • Don't ask all questions mechanically
+  • Don't skip follow-up questions
+  • Don't forget to assess cultural fit alongside competencies
+
+
+CALIBRATION EXAMPLES
+--------------------------------------------------
+Question: Estimate the market for the service you own in a new region. Walk me through your assumptions and which one you would test first.
+
+Sample Answer Quality Levels:
+  Poor Answer (Score 1-2):
+    Issues: Vague response, Limited evidence of competency, Poor structure
+  Good Answer (Score 3):
+    Strengths: Clear structure, Demonstrates competency, Adequate detail
+  Great Answer (Score 4):
+    Strengths: Exceptional detail, Strong evidence, Strategic thinking, Goes beyond requirements
+
+OK: 14 questions across 7 competencies

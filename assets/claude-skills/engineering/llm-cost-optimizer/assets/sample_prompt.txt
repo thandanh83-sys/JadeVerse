@@ -1,0 +1,3 @@
+Classify the support ticket as billing, bug or other.
+Answer only from the ticket text; reply "unclear" if the category is not stated.
+Return JSON: {"label": "...", "evidence": "<quote from the ticket>"}

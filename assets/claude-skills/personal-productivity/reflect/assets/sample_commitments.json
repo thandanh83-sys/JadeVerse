@@ -1,0 +1,39 @@
+{
+ "commitments": [
+  {
+   "id": "C1",
+   "text": "Ship the RFC for review",
+   "made_on": "2026-07-13",
+   "due": "2026-07-17",
+   "status": "kept"
+  },
+  {
+   "id": "C2",
+   "text": "Hold two deep-work blocks",
+   "made_on": "2026-07-13",
+   "due": "2026-07-17",
+   "status": "kept"
+  },
+  {
+   "id": "C3",
+   "text": "Send the vendor questionnaire back",
+   "made_on": "2026-07-13",
+   "due": "2026-07-16",
+   "status": "kept"
+  },
+  {
+   "id": "C4",
+   "text": "Draft the Q3 headcount plan",
+   "made_on": "2026-07-13",
+   "due": "2026-07-24",
+   "status": "open"
+  },
+  {
+   "id": "C5",
+   "text": "Book the offsite venue",
+   "made_on": "2026-07-13",
+   "due": "2026-07-31",
+   "status": "open"
+  }
+ ]
+}

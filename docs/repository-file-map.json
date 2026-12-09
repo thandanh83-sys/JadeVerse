@@ -28,23 +28,23 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 380,
+    "fileCount": 383,
     "directoryCount": 27,
-    "referenceEdgeCount": 774,
+    "referenceEdgeCount": 776,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
       "application-code": 55,
       "assets": 12,
       "automation": 10,
-      "build-and-validation-tools": 9,
+      "build-and-validation-tools": 10,
       "data": 218,
       "documentation": 7,
       "experimental-runtime": 11,
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 43
+      "tests": 45
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -64,11 +64,11 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "system-configuration": 7,
-      "system-maintenance": 9,
-      "verification": 43,
+      "system-maintenance": 10,
+      "verification": 45,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 380
+    "filesWithMocFootprint": 383
   },
   "directories": [
     {
@@ -438,8 +438,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 4926,
-      "sha256": "5c3d96c44f09fe1b325d437eddf2ce67ba6e33403d4fcf74b1c0c0b741026d63"
+      "bytes": 5184,
+      "sha256": "59e8252944adc514543db82164e8a2e30cd61d148f9410fad506972411d26295"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -480,8 +480,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5065,
-      "sha256": "795226c28acc47a5533a759dcc9774ef7ff7dfc963d01590c7a942b62e5a1511"
+      "bytes": 5205,
+      "sha256": "cc2ee07eb3890550ba6e363b2b7546b3f9e2f589be14cc6fa9412c8da21f75db"
     },
     {
       "id": "file:./.gitignore",
@@ -4331,8 +4331,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11509,
-      "sha256": "ceba00ee31f5d3cecbafc024b8e1798a1d6f492f8ad53a9de9e0a888622648a9"
+      "bytes": 12179,
+      "sha256": "e9bd0ecbd8d62b9294a9b3e2b027ff4e5669a4100e1d35a621c646567af5d226"
     },
     {
       "id": "file:./js/ai/contemplative-engine.js",
@@ -4993,6 +4993,20 @@
       "sha256": "cc824823d8068a772622e44382c7eb0b89bd44bbb38dd31695db446da25210b6"
     },
     {
+      "id": "file:./tests/claude-skills-runtime.test.mjs",
+      "path": "./tests/claude-skills-runtime.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 4681,
+      "sha256": "65f1e2cb34f6389bd6c8f6b783c4623b5ad974b2161dfbed3080b8f039c62878"
+    },
+    {
       "id": "file:./tests/data-hub-rag-search.test.mjs",
       "path": "./tests/data-hub-rag-search.test.mjs",
       "category": "tests",
@@ -5525,6 +5539,20 @@
       "sha256": "275dc968aed1251454c78da0da9d032fc1c6f8bc1c978175c527b650a96407ae"
     },
     {
+      "id": "file:./tests/test_claude_skills_bundle.py",
+      "path": "./tests/test_claude_skills_bundle.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3492,
+      "sha256": "fe36bdbb966fc78e9b717f9dd10bd0aa22627a0a5c7f49c087926b94a2b71aaf"
+    },
+    {
       "id": "file:./tests/work-policy.test.mjs",
       "path": "./tests/work-policy.test.mjs",
       "category": "tests",
@@ -5551,6 +5579,20 @@
       "format": "py",
       "bytes": 2389,
       "sha256": "ff63dba170c7a1bc164f02b496df30aa16b3b64509bc7772f9d4faf6196d8624"
+    },
+    {
+      "id": "file:./tools/build_claude_skills_bundle.py",
+      "path": "./tools/build_claude_skills_bundle.py",
+      "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 5508,
+      "sha256": "7fcbb822f1d0c052601c56c247d0b1038b818e42831fd7f5ec4822d87c8ad0ea"
     },
     {
       "id": "file:./tools/build_data_map.py",
@@ -5941,6 +5983,12 @@
       "to": "file:./data/manifests/static-assets.json",
       "relation": "workflow-path-literal",
       "specifier": "data/manifests/static-assets.json"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "file:./tools/build_claude_skills_bundle.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/build_claude_skills_bundle.py"
     },
     {
       "from": "file:./.github/workflows/normalize-data.yml",
@@ -9589,6 +9637,12 @@
       "to": "file:./sw.js",
       "relation": "web-root-path",
       "specifier": "./sw.js"
+    },
+    {
+      "from": "file:./tests/claude-skills-runtime.test.mjs",
+      "to": "file:./js/ai/claude-skills-runtime.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/claude-skills-runtime.js"
     },
     {
       "from": "file:./tests/data-hub-rag-search.test.mjs",

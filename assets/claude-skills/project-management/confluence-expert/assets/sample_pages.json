@@ -1,0 +1,45 @@
+{
+  "space": "Platform Docs",
+  "as_of": "2026-06-01",
+  "pages": [
+    {
+      "title": "Database failover runbook",
+      "owner": "Alice",
+      "last_updated": "2026-05-02",
+      "labels": [
+        "runbook",
+        "database"
+      ],
+      "has_parent": true,
+      "views_30d": 40,
+      "word_count": 820,
+      "has_links": true
+    },
+    {
+      "title": "Cache flush runbook",
+      "owner": "Bob",
+      "last_updated": "2026-04-11",
+      "labels": [
+        "runbook",
+        "cache"
+      ],
+      "has_parent": true,
+      "views_30d": 12,
+      "word_count": 410,
+      "has_links": true
+    },
+    {
+      "title": "Atlas design decisions",
+      "owner": "Carol",
+      "last_updated": "2026-03-20",
+      "labels": [
+        "design",
+        "atlas"
+      ],
+      "has_parent": true,
+      "views_30d": 25,
+      "word_count": 1500,
+      "has_links": true
+    }
+  ]
+}

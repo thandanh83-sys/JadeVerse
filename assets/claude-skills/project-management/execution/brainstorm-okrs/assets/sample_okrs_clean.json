@@ -1,0 +1,52 @@
+{
+  "okr_sets": [
+    {
+      "objective": "Become the most trusted onboarding experience in our category",
+      "key_results": [
+        {
+          "description": "Reduce time-to-first-value for new users",
+          "metric": "minutes to first completed task",
+          "target_value": 5,
+          "current_value": 18
+        },
+        {
+          "description": "Increase onboarding completion rate",
+          "metric": "percent of users completing onboarding",
+          "target_value": 85,
+          "current_value": 52
+        },
+        {
+          "description": "Keep support tickets per 100 new users at or below the current level",
+          "metric": "support tickets per 100 new users in first 14 days",
+          "target_value": 9,
+          "current_value": 11,
+          "counter_metric": true
+        }
+      ]
+    },
+    {
+      "objective": "Make our platform the fastest way for teams to collaborate on documents",
+      "key_results": [
+        {
+          "description": "Reduce average document collaboration cycle time",
+          "metric": "hours from draft to final version",
+          "target_value": 4,
+          "current_value": 24
+        },
+        {
+          "description": "Increase concurrent editing adoption",
+          "metric": "percent of documents with 2+ simultaneous editors",
+          "target_value": 40,
+          "current_value": 12
+        },
+        {
+          "description": "Hold document save-failure rate down while concurrent editing grows",
+          "metric": "percent of saves that fail",
+          "target_value": 0.2,
+          "current_value": 0.5,
+          "counter_metric": true
+        }
+      ]
+    }
+  ]
+}
