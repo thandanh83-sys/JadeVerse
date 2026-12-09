@@ -2543,8 +2543,9 @@
           "owner": "MocAI",
           "capability": "evidence-calibration",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "native-js",
-          "note": "Dossier outline, source triangulation, fact/inference audit and cited research-note structure checks; no autonomous research."
+          "status": "merged-into-existing-native-skill",
+          "note": "Dossier mode in the unified evidence-research-workbench; legacy research-dossier ID remains an alias.",
+          "mergedInto": "evidence-research-workbench"
         },
         {
           "id": "literature-review",
@@ -2552,8 +2553,9 @@
           "owner": "MocAI",
           "capability": "evidence-calibration",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "native-js",
-          "note": "PICO/PEO/SPIDER Boolean query planning, source quality triage and thematic evidence synthesis; no live search or meta-analysis."
+          "status": "merged-into-existing-native-skill",
+          "note": "Literature-review mode in the unified evidence-research-workbench; legacy literature-review ID remains an alias.",
+          "mergedInto": "evidence-research-workbench"
         }
       ],
       "pendingNativePortCount": 0,
@@ -2568,7 +2570,7 @@
       "partialMergedSkillCount": 0,
       "partialMergedSkills": [],
       "nextStep": "Run final full regression, data validation, deployment and targeted feature-parity checks; do not imply external model or live data services are active.",
-      "mergedSkillCount": 2
+      "mergedSkillCount": 4
     },
     "operationalReporting": {
       "schemaVersion": 1,
