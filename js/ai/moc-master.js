@@ -59,7 +59,7 @@ import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/semantics.js';
-import { validateCapabilitySkillRegistry, runNativeSkill, getNativeSkillInfo, SkillEngine } from './skills-engine.js';
+import { validateCapabilitySkillRegistry, runNativeSkill, getNativeSkillInfo, runCapability as runCoreCapability, SkillEngine } from './skills-engine.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
 import { APP_DATA } from '../config.js';
@@ -1952,6 +1952,17 @@ export const MocAI = {
 
     runNativeSkill(skillId, input = {}) {
         return runNativeSkill(skillId, input);
+    },
+
+    listCoreCapabilities() {
+        return SkillEngine.listCapabilities();
+    },
+
+    runCoreCapability(capabilityId, input = {}) {
+        if (!SkillEngine.listCapabilities().includes(capabilityId)) {
+            return { ok: false, status: "unavailable", code: "MOC_CORE_CAPABILITY_NOT_FOUND" };
+        }
+        return runCoreCapability(capabilityId, input);
     },
 
     parseIntent(input, options = {}) {
