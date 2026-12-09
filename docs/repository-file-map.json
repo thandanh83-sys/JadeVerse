@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 382,
+    "fileCount": 383,
     "directoryCount": 27,
-    "referenceEdgeCount": 775,
+    "referenceEdgeCount": 776,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 44
+      "tests": 45
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 10,
-      "verification": 44,
+      "verification": 45,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 382
+    "filesWithMocFootprint": 383
   },
   "directories": [
     {
@@ -4993,6 +4993,20 @@
       "sha256": "cc824823d8068a772622e44382c7eb0b89bd44bbb38dd31695db446da25210b6"
     },
     {
+      "id": "file:./tests/claude-skills-runtime.test.mjs",
+      "path": "./tests/claude-skills-runtime.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 4681,
+      "sha256": "65f1e2cb34f6389bd6c8f6b783c4623b5ad974b2161dfbed3080b8f039c62878"
+    },
+    {
       "id": "file:./tests/data-hub-rag-search.test.mjs",
       "path": "./tests/data-hub-rag-search.test.mjs",
       "category": "tests",
@@ -9623,6 +9637,12 @@
       "to": "file:./sw.js",
       "relation": "web-root-path",
       "specifier": "./sw.js"
+    },
+    {
+      "from": "file:./tests/claude-skills-runtime.test.mjs",
+      "to": "file:./js/ai/claude-skills-runtime.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/claude-skills-runtime.js"
     },
     {
       "from": "file:./tests/data-hub-rag-search.test.mjs",
