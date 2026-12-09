@@ -1980,3 +1980,77 @@ export function analyzeSurvey({responses=[],questions=[],segments=[],openText=[]
     return {ok:true,totalResponses:total,completed,completionRate:total?Number((completed/total*100).toFixed(2)):null,questions:summaries,segments:crossTabs,openTextThemes:themesTop,questionnaireFindings:findings,
         limitation:"Descriptive survey summaries only. Open-text themes are token frequencies, not semantic qualitative coding; sampling bias and representativeness are not assessed."};
 }
+
+
+export function createLearningWorkspace({topic,goal,sessions=6,daysPerWeek=3,priorKnowledge=[],reviewIntervals=[1,3,7,14,30]}={}) {
+    if(!text(topic)||!text(goal)||!Number.isInteger(sessions)||sessions<1||sessions>60||!Number.isInteger(daysPerWeek)||daysPerWeek<1||daysPerWeek>7||!Array.isArray(priorKnowledge)||!Array.isArray(reviewIntervals))throw new TypeError("invalid learning workspace inputs");
+    const units=Array.from({length:sessions},(_,i)=>({id:"lesson-"+(i+1),title:i===0?"Khảo sát nền tảng và mục tiêu":i===sessions-1?"Tổng hợp và đánh giá":"Bài học "+(i+1),
+        objective:i===0?"Xác định kiến thức nền và câu hỏi cần giải quyết":i===sessions-1?"Tự giải thích và vận dụng kiến thức":"Học một phần kiến thức, thực hành truy hồi và vận dụng",
+        status:"planned",activities:["Học khái niệm","Tự diễn giải không nhìn tài liệu","Làm bài tập hoặc ví dụ","Ghi lại điều chưa hiểu"]}));
+    return {ok:true,topic:text(topic),goal:text(goal),schedule:{sessions,daysPerWeek,weeks:Math.ceil(sessions/daysPerWeek)},priorKnowledge,
+        curriculum:units,spacedReview:reviewIntervals.filter(x=>Number.isInteger(x)&&x>0&&x<=365).map(day=>({afterDays:day,method:"active-recall",status:"planned"})),
+        progress:{completed:0,total:sessions,percent:0},limitation:"Kế hoạch học tập từ đầu vào; không tự theo dõi thời gian hoặc chứng minh người học đã nắm vững kiến thức."};
+}
+
+export function auditOfficeDocument({kind,metadata={},paragraphs=[],sheets=[],slides=[],comments=[],trackedChanges=[],relationships=[]}={}) {
+    const allowed=["docx","pdf","pptx","xlsx"];if(!allowed.includes(kind)||!record(metadata))throw new TypeError("kind must be docx/pdf/pptx/xlsx and metadata an object");
+    const findings=[];
+    if(kind==="docx"){
+        let last=0;for(const [i,p] of paragraphs.entries()){const level=Number(p.headingLevel)||0;if(level&&level>last+1)findings.push({index:i,code:"HEADING_LEVEL_SKIPPED",previous:last,current:level});if(level)last=level;}
+        if(comments.length)findings.push({code:"COMMENTS_PRESENT",count:comments.length});
+        if(trackedChanges.length)findings.push({code:"TRACKED_CHANGES_PRESENT",count:trackedChanges.length});
+        if(metadata.author||metadata.lastModifiedBy)findings.push({code:"AUTHOR_METADATA_PRESENT"});
+    }
+    if(kind==="pdf"){
+        for(const key of ["author","title","subject","keywords"])if(text(metadata[key]))findings.push({code:"PDF_METADATA_PRESENT",field:key});
+        for(const key of ["javascript","launchActions","embeddedFiles","encryption"])if(metadata[key])findings.push({code:key.toUpperCase()+"_PRESENT"});
+        if(metadata.clientNames?.length)findings.push({code:"CLIENT_NAMES_IN_METADATA",values:metadata.clientNames});
+    }
+    if(kind==="pptx"){
+        const count=slides.length||Number(metadata.slideCount)||0;if(count>100)findings.push({code:"HIGH_SLIDE_COUNT",count});
+        slides.forEach((s,i)=>{if(Number.isFinite(s.words)&&s.words>80)findings.push({slide:i+1,code:"SLIDE_TEXT_DENSITY_HIGH",words:s.words});if(s.hidden)findings.push({slide:i+1,code:"HIDDEN_SLIDE"});if(s.notes)findings.push({slide:i+1,code:"SPEAKER_NOTES_PRESENT"});if(s.animations)findings.push({slide:i+1,code:"ANIMATIONS_PRESENT"});});
+    }
+    if(kind==="xlsx"){
+        sheets.forEach((s,i)=>{if(s.hidden)findings.push({sheet:s.name||i+1,code:"HIDDEN_SHEET"});if(s.externalReferences?.length)findings.push({sheet:s.name||i+1,code:"EXTERNAL_REFERENCES",count:s.externalReferences.length});if(s.refErrors?.length)findings.push({sheet:s.name||i+1,code:"FORMULA_REF_ERRORS",cells:s.refErrors});if(s.invalidCells?.length)findings.push({sheet:s.name||i+1,code:"DATA_VALIDATION_ERRORS",cells:s.invalidCells});});
+        if(metadata.namedRangeErrors?.length)findings.push({code:"BROKEN_NAMED_RANGES",items:metadata.namedRangeErrors});
+    }
+    if(relationships.some(x=>x.external))findings.push({code:"EXTERNAL_RELATIONSHIPS_PRESENT",count:relationships.filter(x=>x.external).length});
+    return {ok:true,kind,findings,exitCode:findings.length?1:0,
+        limitation:"Phân tích metadata/structure đã được trích xuất và truyền vào. Không đọc byte DOCX/PDF/PPTX/XLSX, không giải mã ZIP/XML, không kiểm tra encryption/JavaScript thực tế và không sửa tệp."};
+}
+
+const normalizeKnowledge = value => String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("vi").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+export function auditKnowledgeBase({pages=[],queries=[],now=null}={}) {
+    if(!Array.isArray(pages)||pages.length>20000||!Array.isArray(queries)||queries.length>1000)throw new TypeError("bounded pages and queries required");
+    const ids=new Set(),titleMap=new Map(),findings=[];
+    for(const p of pages){if(!record(p)||!text(p.id)||ids.has(p.id))throw new TypeError("pages need unique ids");ids.add(p.id);
+        const key=normalizeKnowledge(p.title);if(key){if(!titleMap.has(key))titleMap.set(key,[]);titleMap.get(key).push(p.id);}
+        if(!text(p.owner))findings.push({pageId:p.id,code:"OWNER_MISSING"});
+        if(!p.updatedAt||Number.isNaN(Date.parse(p.updatedAt)))findings.push({pageId:p.id,code:"UPDATED_DATE_MISSING"});
+        else if(now&&Date.parse(now)-Date.parse(p.updatedAt)>180*86400000)findings.push({pageId:p.id,code:"STALE_PAGE"});
+    }
+    for(const p of pages)for(const link of Array.isArray(p.links)?p.links:[])if(!ids.has(link))findings.push({pageId:p.id,code:"BROKEN_INTERNAL_LINK",target:link});
+    for(const dup of titleMap.values())if(dup.length>1)findings.push({code:"DUPLICATE_TITLE",pageIds:dup});
+    const referenced=new Set(pages.flatMap(p=>Array.isArray(p.links)?p.links:[]));
+    for(const p of pages)if(!referenced.has(p.id)&&!p.isRoot)findings.push({pageId:p.id,code:"ORPHAN_PAGE"});
+    const searchCoverage=queries.map(q=>({query:q,matched:pages.filter(p=>normalizeKnowledge((p.title||"")+" "+(p.summary||"")+" "+(p.tags||[])).includes(normalizeKnowledge(q))).map(p=>p.id)}));
+    return {ok:true,pageCount:pages.length,findings,searchCoverage,
+        summary:{stale:findings.filter(x=>x.code==="STALE_PAGE").length,ownerMissing:findings.filter(x=>x.code==="OWNER_MISSING").length,orphans:findings.filter(x=>x.code==="ORPHAN_PAGE").length,duplicates:findings.filter(x=>x.code==="DUPLICATE_TITLE").length},
+        limitation:"Uses supplied page inventory and links only; does not connect to a wiki, inspect ACLs or run semantic search."};
+}
+
+export function mapAndImproveProcess({steps=[],opportunities=[],targetCycleTime=null}={}) {
+    if(!Array.isArray(steps)||steps.length>2000||!Array.isArray(opportunities)||opportunities.length>2000)throw new TypeError("bounded steps and opportunities required");
+    const ids=new Set(),normalized=steps.map(s=>{if(!record(s)||!text(s.id)||ids.has(s.id))throw new TypeError("steps need unique ids");ids.add(s.id);
+        if(!Number.isFinite(s.duration)||s.duration<0)throw new TypeError("step duration must be nonnegative");
+        return {id:s.id,name:text(s.name)||s.id,owner:text(s.owner)||"unassigned",duration:s.duration,wait:s.wait||0,queue:s.queue||0,
+            handoffTo:s.handoffTo||null,dependsOn:Array.isArray(s.dependsOn)?s.dependsOn:[]};});
+    const graph=mapDependencies({tasks:normalized.map(s=>({id:s.id,dependsOn:s.dependsOn}))});
+    const total=normalized.reduce((sum,s)=>sum+s.duration+Number(s.wait||0)+Number(s.queue||0),0);
+    const findings=[...graph.missing.map(x=>({code:"MISSING_STEP_DEPENDENCY",...x})),...(graph.code==="DEPENDENCY_CYCLE"?[{code:"PROCESS_CYCLE",steps:graph.cyclic}]:[])];
+    const handoffs=normalized.filter(s=>s.handoffTo).map(s=>({stepId:s.id,to:s.handoffTo}));
+    for(const h of handoffs)if(!normalized.some(s=>s.owner===h.to))findings.push({stepId:h.stepId,code:"HANDOFF_OWNER_NOT_IN_PROCESS",owner:h.to});
+    const ranked=opportunities.map(o=>{if(!record(o)||!text(o.id)||!Number.isFinite(o.impact)||!Number.isFinite(o.effort)||o.effort<=0)throw new TypeError("opportunities need id, impact and positive effort");return {...o,score:Number((o.impact/o.effort).toFixed(3))};}).sort((a,b)=>b.score-a.score);
+    return {ok:true,steps:normalized,graph,metrics:{stepCount:steps.length,cycleTime:total,targetCycleTime,variance:Number.isFinite(targetCycleTime)?total-targetCycleTime:null,handoffCount:handoffs.length,bottlenecks:normalized.filter(s=>s.duration+Number(s.wait||0)+Number(s.queue||0)>=total*.2).map(s=>s.id)},
+        handoffs,improvementBacklog:ranked,findings,limitation:"Cycle time, handoffs and opportunity scores are computed from supplied estimates. Does not observe a live process or validate SIPOC/swimlane interviews."};
+}
