@@ -40,7 +40,7 @@ The first Mộc-owned execution bridge is now present:
 - `js/ai/claude-skills-runtime.js` loads the imported index, discovers skills by full domain-path ID, and loads their Markdown guidance from the same-origin static bundle.
 - `MocAI` exposes `listImportedSkills()`, `runImportedSkill()`, `listImportedAgents()`, `runImportedAgentWorkflow()`, and `getImportedSkillStatus()`.
 - Agent definitions run only as supervised workflow prompts under Mộc. No independent agent runtime is created.
-- `tools/build_claude_skills_bundle.py` exports the indexed skill packages, agent definitions, subagents, commands, standards, workflow templates and Python source into `assets/claude-skills/` during deployment. The raw submodule checkout is removed from the published workspace after bundling.
+- `tools/build_claude_skills_bundle.py` exports the indexed skill packages, agent definitions, subagents, commands, standards, workflow templates and Python source into the generated same-origin static asset bundle during deployment. The raw submodule checkout is removed from the published workspace after bundling.
 - The runtime bridge accepts only same-origin bundled Markdown paths. It does not execute Python, shell commands, scripts, or external side effects. Skills declaring Python tools report that separate host adapters are not connected.
 - Generative skill/agent execution requires an attached local Ngọc Thanh model. The production catalog currently reports no connected model; calls return `LOCAL_MODEL_NOT_CONNECTED` rather than synthesizing a success result.
 - This is a prompt/workflow execution bridge, not proof that all 1,099 Python tools have been ported or that all 411 skills have native deterministic implementations. Per-tool adapters and domain-specific verification remain future work.
@@ -55,7 +55,7 @@ Validation:
 
 ## Curated selection for Mộc — 2026-12-09
 
-The active Mộc index and deployment bundle now retain **91 of 411** upstream skill packages. The other **320** are excluded from Mộc's active index and published bundle; the complete pinned upstream submodule remains intact for attribution, reproducibility and possible later reassessment.
+The active Mộc index and generated deployment bundle now retain **91 of 411** upstream skill packages. The other **320** are excluded from Mộc's active index and published bundle; the complete pinned upstream submodule remains intact for attribution, reproducibility and possible later reassessment.
 
 Retained domains and counts:
 - Engineering and Mộc/Văn Hiến platform quality: 43
