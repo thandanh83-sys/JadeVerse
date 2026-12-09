@@ -341,3 +341,91 @@ export function summarizeMeeting({title,date,meetingType,attendees=[],discussion
         findings,markdown:rows.join("\n"),reviewRequired:true,
         limitation:"Chỉ cấu trúc ghi chú và dữ kiện đã nhập; không trích xuất transcript, không xác nhận người tham dự hoặc cam kết thực tế. Bản tóm tắt cần người dự họp rà soát trước khi phát hành."};
 }
+
+
+export function designProductExperiments({hypotheses=[],maxSuggestions=3}={}) {
+    if(!Array.isArray(hypotheses)||hypotheses.length>200)throw new TypeError("hypotheses must be an array of at most 200");
+    if(!Number.isInteger(maxSuggestions)||maxSuggestions<1||maxSuggestions>3)throw new TypeError("maxSuggestions must be 1..3");
+    const catalog={
+        new:[
+            {method:"landing-page",signals:["signup","register","join","waitlist"],effort:"low",duration:"3-7 days",sitg:"time"},
+            {method:"pre-order",signals:["pay","purchase","buy","price","willingness to pay"],effort:"medium",duration:"3-7 days",sitg:"money"},
+            {method:"concierge-mvp",signals:["service","workflow","manual","deliver"],effort:"medium",duration:"3-7 days",sitg:"time"}
+        ],
+        existing:[
+            {method:"fake-door",signals:["click","interest","discover","upgrade"],effort:"low",duration:"3-7 days",sitg:"time"},
+            {method:"feature-stub",signals:["use","try","adopt","feature"],effort:"medium",duration:"3-7 days",sitg:"time"},
+            {method:"a-b-test",signals:["convert","conversion","retention","increase","decrease"],effort:"high",duration:"1-2 weeks",sitg:"behavior"},
+            {method:"wizard-of-oz",signals:["automation","recommend","personalize","assistant"],effort:"medium",duration:"3-7 days",sitg:"time"},
+            {method:"in-app-survey",signals:["opinion","satisfaction","feedback"],effort:"low",duration:"1-3 days",sitg:"weak-self-report"}
+        ]
+    };
+    const rows=hypotheses.map((h,index)=>{
+        if(!record(h)||!text(h.hypothesisText))throw new TypeError("each hypothesis requires hypothesisText");
+        const findings=[],raw=text(h.hypothesisText),percent=raw.match(/\b(\d{1,3})\s*%/),time=raw.match(/\b(within|in|during)\s+\d+\s*(hours?|days?|weeks?|months?)\b/i);
+        if(!percent||Number(percent[1])>100||Number(percent[1])<1)findings.push({code:"PASS_BAR_MISSING",fix:"Rewrite as At least X% of Y will do Z within T and set X before launch."});
+        if(!time)findings.push({code:"TIMEBOX_MISSING",fix:"Add a measurable timebox to the hypothesis."});
+        if(!text(h.targetSegment))findings.push({code:"TARGET_SEGMENT_MISSING"});
+        if(!["new","existing"].includes(h.productType))findings.push({code:"PRODUCT_TYPE_INVALID"});
+        if(!text(h.action))findings.push({code:"ACTION_MISSING"});
+        const methods=catalog[h.productType]||[];
+        const haystack=(raw+" "+text(h.action)).toLocaleLowerCase("en");
+        const matched=methods.filter(m=>m.signals.some(signal=>haystack.includes(signal))).slice(0,maxSuggestions);
+        const suggestions=(matched.length?matched:methods.slice(0,maxSuggestions)).map(m=>({...m,passBar:percent?Number(percent[1]):null,
+            warning:m.sitg==="weak-self-report"?"Weak skin-in-the-game signal; prefer observed behavior when feasible.":null}));
+        if(!text(h.counterMetric))findings.push({code:"COUNTER_METRIC_MISSING"});
+        if(!Number.isInteger(h.minimumSample)||h.minimumSample<1)findings.push({code:"MINIMUM_SAMPLE_MISSING"});
+        if(!text(h.timebox))findings.push({code:"EXPERIMENT_TIMEBOX_MISSING"});
+        return {id:text(h.id)||"hypothesis-"+(index+1),hypothesisText:raw,targetSegment:text(h.targetSegment)||null,
+            productType:h.productType||null,passBar:percent?Number(percent[1]):null,timebox:time?.[0]||null,
+            counterMetric:text(h.counterMetric)||null,minimumSample:Number.isInteger(h.minimumSample)?h.minimumSample:null,
+            suggestions,findings,testable:findings.length===0};
+    });
+    return {ok:true,hypotheses:rows,validCount:rows.filter(x=>x.testable).length,
+        limitation:"Method matching is lexical heuristic, effort and duration are indicative labels, not benchmarks. Does not calculate statistical power or run experiments."};
+}
+
+export function auditPlanDecisionLog({title,questions=[],stage="round",maxRoundSize=5}={}) {
+    if(!Array.isArray(questions)||questions.length>1000)throw new TypeError("questions must be an array of at most 1000");
+    if(!["round","final"].includes(stage))throw new TypeError("stage must be round or final");
+    if(!Number.isInteger(maxRoundSize)||maxRoundSize<1||maxRoundSize>5)throw new TypeError("maxRoundSize must be 1..5");
+    const ids=new Set(),findings=[];
+    for(const q of questions){if(!record(q)||!text(q.id)||ids.has(q.id)||!text(q.question))throw new TypeError("each question requires a unique id and question");ids.add(q.id);}
+    const byId=new Map(questions.map(q=>[q.id,q]));
+    const visit=new Set(),active=new Set();
+    const cycle=id=>{if(active.has(id))return true;if(visit.has(id))return false;visit.add(id);active.add(id);
+        const q=byId.get(id);for(const dep of Array.isArray(q?.dependsOn)?q.dependsOn:[]){if(byId.has(dep)&&cycle(dep))return true;}active.delete(id);return false;};
+    for(const id of ids)if(cycle(id)){findings.push({code:"DEPENDENCY_CYCLE"});break;}
+    for(const q of questions){
+        const missing=(Array.isArray(q.dependsOn)?q.dependsOn:[]).filter(id=>!byId.has(id));
+        if(missing.length)findings.push({id:q.id,code:"DEPENDENCY_MISSING",missing});
+        if(q.kind==="fact"&&q.status==="resolved"&&!text(q.source))findings.push({id:q.id,code:"FACT_WITHOUT_SOURCE"});
+        if(q.status==="assumed"&&q.confirmed!==true)findings.push({id:q.id,code:"UNCONFIRMED_ASSUMPTION"});
+        if(q.status==="deferred"&&(!text(q.owner)||!text(q.reason)))findings.push({id:q.id,code:"DEFERRAL_INCOMPLETE"});
+        if(q.status==="resolved"&&q.kind==="decision"&&!text(q.answer))findings.push({id:q.id,code:"DECISION_ANSWER_MISSING"});
+        if(q.status==="open"&&!text(q.recommendation))findings.push({id:q.id,code:"RECOMMENDATION_MISSING"});
+    }
+    const frontier=questions.filter(q=>q.status==="open"&&(Array.isArray(q.dependsOn)?q.dependsOn:[]).every(id=>byId.get(id)?.status==="resolved"||byId.get(id)?.status==="deferred"||(byId.get(id)?.status==="assumed"&&byId.get(id)?.confirmed===true)))
+        .sort((a,b)=>(Number(b.unblocksCount)||0)-(Number(a.unblocksCount)||0)).slice(0,maxRoundSize)
+        .map(q=>({id:q.id,question:q.question,recommendation:q.recommendation,reason:text(q.reason)||null}));
+    const unresolved=questions.filter(q=>!["resolved","deferred"].includes(q.status)&&!(q.status==="assumed"&&q.confirmed===true));
+    if(stage==="final"&&unresolved.length)findings.push({code:"OPEN_QUESTIONS_REMAIN",ids:unresolved.map(q=>q.id)});
+    return {ok:true,title:text(title)||null,stage,questionCount:questions.length,frontier,blocked:questions.filter(q=>q.status==="open"&&!frontier.some(x=>x.id===q.id)).map(q=>q.id),
+        unresolved:unresolved.map(q=>q.id),findings,closed:stage==="final"&&unresolved.length===0&&findings.length===0,
+        limitation:"Kiểm tra tính nhất quán cấu trúc của decision log; không đánh giá tính đúng của câu trả lời hoặc quyền quyết định của người trả lời."};
+}
+
+export function auditWorkflowSpecification({trigger,steps=[],checkpoints=[],outputDestination,doneCriteria,openQuestions=[]}={}) {
+    const findings=[];
+    if(!text(trigger))findings.push({code:"TRIGGER_MISSING"});
+    if(!Array.isArray(steps)||steps.length===0||steps.length>500)throw new TypeError("steps must be a non-empty bounded array");
+    steps.forEach((s,i)=>{if(!record(s)||!text(s.action)||!text(s.actor))findings.push({code:"STEP_ACTOR_OR_ACTION_MISSING",index:i});});
+    if(!Array.isArray(checkpoints))throw new TypeError("checkpoints must be an array");
+    checkpoints.forEach((c,i)=>{if(!record(c)||!text(c.decision)||!text(c.brief))findings.push({code:"CHECKPOINT_INCOMPLETE",index:i});});
+    if(!text(outputDestination))findings.push({code:"OUTPUT_DESTINATION_MISSING"});
+    if(!text(doneCriteria))findings.push({code:"DONE_CRITERIA_MISSING"});
+    if(!Array.isArray(openQuestions))throw new TypeError("openQuestions must be an array");
+    if(openQuestions.length)findings.push({code:"OPEN_QUESTIONS_REMAIN",count:openQuestions.length});
+    return {ok:true,implementable:findings.length===0,stepCount:steps.length,checkpointCount:checkpoints.length,findings,
+        limitation:"Chỉ kiểm tra trường và điều kiện đã khai báo; không chứng minh workflow vận hành được trong môi trường thật."};
+}
