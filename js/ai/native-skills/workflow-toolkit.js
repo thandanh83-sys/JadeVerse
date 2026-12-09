@@ -814,3 +814,117 @@ export function auditRunbook({markdown,type="deployment",asOf=null,warningDays=6
     return {ok:true,type,stepCount:stepLines.length,findings,valid:!findings.some(x=>x.severity==="critical"||x.code==="REQUIRED_SECTION_MISSING"||x.code==="LAST_VERIFIED_MISSING"),
         limitation:"Chỉ kiểm tra cấu trúc, marker an toàn và tuổi ngày xác minh; không chạy command, dry-run hoặc xác minh rollback trong môi trường thật."};
 }
+
+
+export function validateSecurityAuditLedger({units=[],findings=[],runStatus="incomplete"}={}) {
+    if(!Array.isArray(units)||units.length>5000||!Array.isArray(findings)||findings.length>5000)throw new TypeError("units and findings must be bounded arrays");
+    if(!["incomplete","complete"].includes(runStatus))throw new TypeError("invalid runStatus");
+    const unitIds=new Set(),unitFindings=[];
+    for(const [i,u] of units.entries()){
+        if(!record(u)||!text(u.id)||unitIds.has(u.id)||!["planned","in_progress","covered","out_of_scope"].includes(u.status))
+            throw new TypeError("invalid or duplicate coverage unit at "+i);
+        unitIds.add(u.id);
+        if(u.status==="out_of_scope"&&!text(u.reason))unitFindings.push({unitId:u.id,code:"OUT_OF_SCOPE_REASON_MISSING"});
+    }
+    const findingIds=new Set(),findingFindings=[];
+    for(const [i,item] of findings.entries()){
+        if(!record(item)||!text(item.id)||findingIds.has(item.id)||!["confirmed","needs_validation","rejected"].includes(item.status))
+            throw new TypeError("invalid or duplicate security finding at "+i);
+        findingIds.add(item.id);
+        if(item.status==="confirmed"&&(!text(item.evidenceRef)||!text(item.verifiedBy)||item.verifiedBy===item.foundBy))
+            findingFindings.push({findingId:item.id,code:"CONFIRMED_FINDING_LACKS_INDEPENDENT_EVIDENCE"});
+        if(item.status==="needs_validation"&&!text(item.blocker))
+            findingFindings.push({findingId:item.id,code:"VALIDATION_BLOCKER_MISSING"});
+        if(item.status==="rejected"&&!text(item.rejectionEvidence))
+            findingFindings.push({findingId:item.id,code:"REJECTION_EVIDENCE_MISSING"});
+    }
+    const unresolvedUnits=units.filter(x=>["planned","in_progress"].includes(x.status));
+    const findingsAll=[...unitFindings,...findingFindings];
+    if(runStatus==="complete"&&unresolvedUnits.length)findingsAll.push({code:"AUDIT_COVERAGE_INCOMPLETE",units:unresolvedUnits.map(x=>x.id)});
+    const eligible=units.filter(x=>x.status!=="out_of_scope").length,covered=units.filter(x=>x.status==="covered").length;
+    const coverage=eligible?covered/eligible:0;
+    return {ok:true,runStatus:runStatus==="complete"&&findingsAll.length===0?"complete":"incomplete",
+        coverage:{total:units.length,covered,outOfScope:units.filter(x=>x.status==="out_of_scope").length,ratio:Number(coverage.toFixed(4))},
+        findingCounts:Object.fromEntries(["confirmed","needs_validation","rejected"].map(s=>[s,findings.filter(x=>x.status===s).length])),
+        findings:findingsAll,valid:findingsAll.length===0,
+        limitation:"Kiểm tra tính nhất quán của ledger và provenance đã khai báo; không thực hiện security audit, kiểm chứng exploit hay chạy code trong sandbox."};
+}
+
+export function reviewArchitecture({modules=[],layerOrder=[],decision=null}={}) {
+    if(!Array.isArray(modules)||modules.length>2000||!Array.isArray(layerOrder)||layerOrder.length>100)throw new TypeError("modules and layerOrder must be bounded arrays");
+    const ids=new Set(),normalized=[];
+    for(const [i,m] of modules.entries()){
+        if(!record(m)||!text(m.id)||ids.has(m.id))throw new TypeError("modules require unique ids");
+        ids.add(m.id);
+        const imports=Array.isArray(m.imports)?[...new Set(m.imports.filter(x=>typeof x==="string"))]:[];
+        normalized.push({...m,imports});
+    }
+    const byId=new Map(normalized.map(x=>[x.id,x]));
+    const findings=[],reverse=new Map(normalized.map(x=>[x.id,[]]));
+    for(const m of normalized)for(const dep of m.imports){
+        if(!byId.has(dep)){findings.push({module:m.id,code:"IMPORT_TARGET_NOT_IN_INVENTORY",dependency:dep});continue;}
+        reverse.get(dep).push(m.id);
+    }
+    const graph=mapDependencies({tasks:normalized.map(m=>({id:m.id,dependsOn:m.imports.filter(id=>byId.has(id))}))});
+    if(graph.code==="DEPENDENCY_CYCLE")findings.push({code:"MODULE_IMPORT_CYCLE",modules:graph.cyclic});
+    for(const m of normalized){
+        const rank=layerOrder.indexOf(m.layer);
+        for(const dep of m.imports){const target=byId.get(dep);if(!target)continue;const depRank=layerOrder.indexOf(target.layer);
+            if(rank>=0&&depRank>=0&&depRank>rank)findings.push({module:m.id,dependency:dep,code:"LAYER_DEPENDENCY_VIOLATION",from:m.layer,to:target.layer});}
+    }
+    const metrics=normalized.map(m=>({id:m.id,layer:m.layer||null,importCount:m.imports.length,fanIn:reverse.get(m.id).length,
+        lines:Number.isFinite(m.lines)?m.lines:null,responsibilities:Array.isArray(m.responsibilities)?m.responsibilities.length:null,
+        changeCount:Number.isFinite(m.changeCount)?m.changeCount:null}));
+    findings.push(...metrics.filter(x=>x.importCount>=8).map(x=>({id:x.id,code:"HIGH_FAN_OUT",count:x.importCount})));
+    const diagram=["flowchart TD",...normalized.flatMap(m=>m.imports.filter(id=>byId.has(id)).map(dep=>"  "+JSON.stringify(m.id)+" --> "+JSON.stringify(dep)))].join("\n");
+    const adr=record(decision)?{title:text(decision.title)||"Architecture decision",status:text(decision.status)||"proposed",
+        context:text(decision.context)||"[context not supplied]",decision:text(decision.decision)||"[decision not supplied]",
+        consequences:text(decision.consequences)||"[consequences not supplied]",alternatives:Array.isArray(decision.alternatives)?decision.alternatives:[]} : null;
+    return {ok:true,moduleCount:normalized.length,metrics,findings,diagram,adr,
+        limitation:"Architecture checks use caller-supplied module/import/layer metadata. Coupling heuristics are not architecture proof; no repository filesystem or dynamic import graph is scanned."};
+}
+
+export function prioritizeTechnicalDebt({items=[],framework="cost-of-delay",teamMultiplier=1,sprintCount=1,capacityPerSprint=null,snapshots=[]}={}) {
+    if(!Array.isArray(items)||items.length>5000||!Array.isArray(snapshots)||snapshots.length>100)throw new TypeError("items and snapshots must be bounded arrays");
+    if(!["cost-of-delay","wsjf","rice"].includes(framework))throw new TypeError("unsupported prioritization framework");
+    if(!Number.isFinite(teamMultiplier)||teamMultiplier<=0||!Number.isFinite(sprintCount)||sprintCount<1)throw new TypeError("invalid teamMultiplier or sprintCount");
+    const rows=items.map(item=>{
+        if(!record(item)||!text(item.id)||!text(item.description)||!Number.isFinite(item.effort)||item.effort<=0)throw new TypeError("debt item requires id, description and positive effort");
+        const impact=Number(item.impact),frequency=Number(item.frequency);
+        const missing=["impact","frequency"].filter(k=>!Number.isFinite(Number(item[k]))||Number(item[k])<=0);
+        const costOfDelay=missing.length?null:impact*frequency*teamMultiplier*sprintCount;
+        let score=costOfDelay===null?null:costOfDelay/item.effort;
+        if(framework==="rice"){
+            const absent=["reach","confidence"].filter(k=>!Number.isFinite(item[k])||item[k]<=0);
+            score=absent.length?null:(item.reach*impact*item.confidence)/item.effort;
+        }
+        return {id:item.id,description:item.description,category:item.category||"unspecified",severity:item.severity||"unspecified",
+            effort:item.effort,costOfDelay,score:score===null?null:Number(score.toFixed(3)),missingInputs:missing,
+            evidence:text(item.evidence)||null,owner:text(item.owner)||null};
+    }).sort((a,b)=>(b.score??-1)-(a.score??-1));
+    const capacityPlan=Number.isFinite(capacityPerSprint)&&capacityPerSprint>0?(()=>{let left=capacityPerSprint,sprint=1;return rows.filter(x=>x.score!==null).map(x=>{if(x.effort>left){sprint++;left=capacityPerSprint;}left-=x.effort;return {id:x.id,sprint};});})():[];
+    const trend=snapshots.length>=2?{first:snapshots[0].count,last:snapshots.at(-1).count,delta:Number(snapshots.at(-1).count)-Number(snapshots[0].count)}:null;
+    return {ok:true,framework,items:rows,capacityPlan,trend,
+        limitation:"Scoring depends on subjective inputs from the caller. It does not scan source files or prove that an item is technical debt."};
+}
+
+export function evaluateTechnologyOptions({candidates=[],criteria=[],weights={},margin=5}={}) {
+    if(!Array.isArray(candidates)||candidates.length<2||candidates.length>50||!Array.isArray(criteria)||criteria.length===0||criteria.length>30)throw new TypeError("at least two candidates and bounded criteria are required");
+    if(!record(weights)||!Number.isFinite(margin)||margin<0||margin>50)throw new TypeError("invalid weights or margin");
+    const totalWeight=criteria.reduce((sum,key)=>sum+(Number.isFinite(weights[key])&&weights[key]>0?weights[key]:0),0);
+    if(totalWeight<=0)throw new TypeError("positive criterion weights are required");
+    const scored=candidates.map(candidate=>{
+        if(!record(candidate)||!text(candidate.name)||!record(candidate.scores)||!record(candidate.evidence))throw new TypeError("candidate requires name, scores and evidence");
+        const missing=criteria.filter(key=>!Number.isFinite(candidate.scores[key])||candidate.scores[key]<0||candidate.scores[key]>100||!text(candidate.evidence[key]));
+        const score=missing.length?null:criteria.reduce((sum,key)=>sum+candidate.scores[key]*weights[key],0)/totalWeight;
+        const costs=["initialCost","annualOperationalCost","annualScalingCost","annualProductivityCost"];
+        const tco=costs.every(key=>Number.isFinite(candidate[key])&&candidate[key]>=0)
+            ?candidate.initialCost+5*(candidate.annualOperationalCost+candidate.annualScalingCost+candidate.annualProductivityCost):null;
+        return {name:candidate.name,score:score===null?null:Number(score.toFixed(2)),missingEvidence:missing,tco5Year:tco,
+            evidence:Object.fromEntries(criteria.filter(key=>text(candidate.evidence[key])).map(key=>[key,text(candidate.evidence[key])]))};
+    }).sort((a,b)=>(b.score??-1)-(a.score??-1));
+    const eligible=scored.filter(x=>x.score!==null),lead=eligible[0]||null,runner=eligible[1]||null;
+    const verdict=!lead?"UNSUPPORTED":!runner||lead.score-runner.score>=margin?"CLEAR":"TOO_CLOSE";
+    return {ok:true,candidates:scored,verdict,recommended:verdict==="CLEAR"?lead.name:null,scoreMargin:lead&&runner?Number((lead.score-runner.score).toFixed(2)):null,
+        limitation:"Không truy cập dữ liệu live; mọi điểm và chi phí đến từ người gọi. Không đưa ra kết luận nếu thiếu score hoặc evidence ở bất kỳ criterion nào."};
+}
