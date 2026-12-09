@@ -812,8 +812,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 121249,
-      "sha256": "79e1bd0f3fa2f4066345abad6af0094647fefff849621e7dce0c0ba8270279a1"
+      "bytes": 121523,
+      "sha256": "906f93b45bc5f8bd389d79101be8940942d70e96a00c12426936e4f1ae72ec75"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -826,8 +826,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 571656,
-      "sha256": "87988a414228917179d9615e0f10baf2ab7b1f2b345bb07f1bebe56dfb9dcb63"
+      "bytes": 571795,
+      "sha256": "c07b14b746f45c683063f705f37a68d6131aa98407af98bf825cbd91128c9c01"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "5413fc767c6d63c046961765974d92addadedb873b1424ca1c49aea5c19dcc64"
+      "sha256": "eb3a391f98ddb948f195a30e2757a4e2be74d92da2ad4b48e8f262388a49c307"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "9e62336130341f74e4597675593c5ec2a7d669dd23e5622b080aa26256500423"
+      "sha256": "cf8ececbe8b553ee63e7ea918642c57d51f6010767142d09139491bede21764a"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -4537,8 +4537,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12591,
-      "sha256": "4e5db798745d889767a0d78c779c8584142900021cad85478baed7986f9d686a"
+      "bytes": 13032,
+      "sha256": "28f0f4b4051e9b854e9f198f5ded55b5f29f0441ce50afae429c67253146ac05"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
@@ -5307,8 +5307,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 2890,
-      "sha256": "6c2be0030ab51a0a507788ecdc5832d0e19f84d6d5ca9341170dcfad0a2b46f5"
+      "bytes": 2963,
+      "sha256": "98884b83c95b6345ea37777d203063372cb0285e1aa48194af4b405b49ab1792"
     },
     {
       "id": "file:./tests/navigation-ui.test.mjs",
