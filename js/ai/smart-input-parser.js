@@ -229,6 +229,8 @@ export const SmartInputParser = {
 
     return {
       raw: cleanText,                     // Chuỗi gốc (VD: "Phân tích Tây Tiến")
+      inputEnvelope: understanding.inputEnvelope,
+      preservedText: understanding.preservedText || cleanText,
       normalized: normText,               // Chuỗi đã bỏ dấu (VD: "phan tich tay tien")
       coreKeyword: coreKeyword,           // Từ khóa chính để tra cứu (VD: "tay tien")
       facetQuery: facetQuery,             // Giá trị metadata sau khi bỏ cụm từ hỏi

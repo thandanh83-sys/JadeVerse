@@ -9,7 +9,8 @@ import {
     SpeechErrorHandler,
     MixedLanguageParser,
     DialectRecognition,
-    LanguageAdaptation
+    LanguageAdaptation,
+    InputIntegrityGuard
 } from '../js/ai/language-adaptation.js';
 import {
     InputUnderstanding,
@@ -510,4 +511,27 @@ test('LanguageAdaptation preserves mathematical operators and single-letter vari
     assert.equal(result.rawMeta.hasEquationContext, true);
     assert.equal(result.adaptedText, raw);
     assert.ok(result.surfaceTraits.includes('technical-expression-preserved'));
+});
+
+
+test('Input Integrity Guard giữ nguyên tiếng Việt có dấu và phát hiện dữ liệu bị thay đổi', () => {
+    const input = 'Trăng trong Truyện Kiều?';
+    const adapted = LanguageAdaptation.adapt(input);
+    assert.equal(adapted.inputEnvelope.raw, input);
+    assert.equal(adapted.preservedText, input);
+    assert.equal(adapted.inputEnvelope.preservedText, input);
+    assert.equal(adapted.inputEnvelope.analysisText, adapted.adaptedText);
+    assert.equal(Object.isFrozen(adapted.inputEnvelope), true);
+    assert.equal(InputIntegrityGuard.validate(adapted.inputEnvelope, input).valid, true);
+    assert.equal(InputIntegrityGuard.validate(adapted.inputEnvelope, 'Trang trong Truyện Kiều?').code, 'INPUT_MUTATION_DETECTED');
+});
+
+test('Input Understanding và SmartInputParser mang theo input gốc bất biến', () => {
+    const input = 'Trăng trong Truyện Kiều?';
+    const understood = InputUnderstanding.analyze(input);
+    const parsed = SmartInputParser.parse(input);
+    assert.equal(understood.inputEnvelope.raw, input);
+    assert.equal(understood.preservedText, input);
+    assert.equal(parsed.inputEnvelope.raw, input);
+    assert.equal(parsed.preservedText, input);
 });

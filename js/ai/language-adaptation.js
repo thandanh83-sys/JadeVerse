@@ -292,12 +292,37 @@ export const RawInputKeeper = {
 // =====================================================================
 // 2. VIETNAMESE NORMALIZER
 // =====================================================================
+export const InputIntegrityGuard = Object.freeze({
+    create(rawInput, preservedText = '', analysisText = '') {
+        const raw = String(rawInput ?? '');
+        return Object.freeze({
+            raw,
+            preservedText: String(preservedText ?? ''),
+            analysisText: String(analysisText ?? ''),
+            rawLength: raw.length
+        });
+    },
+    validate(envelope, candidateRaw) {
+        const validEnvelope = Boolean(envelope && typeof envelope.raw === 'string');
+        const matches = validEnvelope && (
+            candidateRaw === undefined || String(candidateRaw) === envelope.raw
+        );
+        return {
+            valid: matches,
+            code: matches ? null : 'INPUT_MUTATION_DETECTED',
+            recoverable: validEnvelope,
+            originalLength: validEnvelope ? envelope.rawLength : 0
+        };
+    }
+});
+
 export const VietnameseNormalizer = {
     normalize(rawMeta) {
         const text = rawMeta.trimmed;
         if (!text) {
             return {
                 cleanedText: '',
+                preservedText: '',
                 normalized: '',
                 tokens: [],
                 hadElongation: false,
@@ -392,6 +417,7 @@ export const VietnameseNormalizer = {
 
         return {
             cleanedText: cleaned,
+            preservedText: cleaned.replaceAll(' ,', ',').replaceAll(' ;', ';').replaceAll(' :', ':').replaceAll(' .', '.').replaceAll(' !', '!').replaceAll(' ?', '?').trim(),
             normalized,
             collapsedRepeatsText: finalTokens.join(' '),
             tokens: finalTokens,
@@ -751,6 +777,8 @@ export const LanguageAdaptation = {
                 rawMeta,
                 normalized,
                 adaptedText: '',
+                preservedText: '',
+                inputEnvelope: InputIntegrityGuard.create(rawMeta.raw, '', ''),
                 abbreviations: { detected: [], ambiguous: [] },
                 slangAndTeencode: { hasTeencode: false, hasSlang: false, teencodeHits: [], slangHits: [], ambiguous: [], isSarcastic: false, sarcasmReason: null },
                 typos: { hasTypos: false, corrections: [], homophones: [] },
@@ -767,6 +795,8 @@ export const LanguageAdaptation = {
                 rawMeta,
                 normalized,
                 adaptedText: rawMeta.trimmed,
+                preservedText: rawMeta.trimmed,
+                inputEnvelope: InputIntegrityGuard.create(rawMeta.raw, rawMeta.trimmed, rawMeta.trimmed),
                 abbreviations: { detected: [], ambiguous: [] },
                 slangAndTeencode: {
                     hasTeencode: false, hasSlang: false, teencodeHits: [],
@@ -813,6 +843,8 @@ export const LanguageAdaptation = {
             rawMeta,
             normalized,
             adaptedText: dialect.text,
+            preservedText: normalized.preservedText,
+            inputEnvelope: InputIntegrityGuard.create(rawMeta.raw, normalized.preservedText, dialect.text),
             abbreviations: { detected: abbrev.detected, ambiguous: abbrev.ambiguous },
             slangAndTeencode: {
                 hasTeencode: slang.hasTeencode,
