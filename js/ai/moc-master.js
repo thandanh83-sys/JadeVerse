@@ -1377,7 +1377,11 @@ function prepareMocCapabilityInvocation(capabilityId, methodName, args = [], opt
     if (effectiveSignal && !requestContext.signal) {
         requestContext.signal = effectiveSignal;
     }
-    const safeArgs = attachMocServiceContext(initialArgs, requestContext, effectiveSignal);
+    // ContemplativeEngine.generate(text, prompts) receives domain data in
+    // argument 2, not an options object. Do not inject service handles into it.
+    const safeArgs = capabilityId === 'system:contemplative' && methodName === 'generate'
+        ? initialArgs
+        : attachMocServiceContext(initialArgs, requestContext, effectiveSignal);
     const dispatchContext = {
         ...(options.context && typeof options.context === 'object' ? options.context : {}),
         requestContext,
@@ -2029,18 +2033,24 @@ export const MocAI = {
         const prompts = options.prompts && typeof options.prompts === 'object' && !Array.isArray(options.prompts)
             ? options.prompts
             : {};
+        const childCapabilityResults = new Map();
         const analysisOptions = {
             focus,
             question: typeof options.question === 'string' && options.question.trim() ? options.question : text,
             includePoemReport: true,
-            runCapabilityOnce: (capabilityId, methodName, target, execute) =>
-                runMocSyncTaskOnce(
+            runCapabilityOnce: (capabilityId, methodName, target, execute) => {
+                const result = runMocSyncTaskOnce(
                     { requestContext, signal: requestContext.signal },
                     capabilityId,
                     methodName,
                     target,
                     execute
-                )
+                );
+                // Retain the actual child result so the orchestrator can preserve
+                // commentary even if a composite capability omits a convenience field.
+                childCapabilityResults.set(capabilityId, result);
+                return result;
+            }
         };
 
         const [analysis, symbols, contemplativeQuestions] = await Promise.all([
@@ -2071,17 +2081,25 @@ export const MocAI = {
         ]);
 
         const raw = analysis?._raw && typeof analysis._raw === 'object' ? analysis._raw : {};
+        const praise = childCapabilityResults.get('khuc-tan-thuong');
+        const goiMo = childCapabilityResults.get('goi-mo');
+        const praiseCommentary = typeof raw.praiseCommentary === 'string' && raw.praiseCommentary.trim()
+            ? raw.praiseCommentary
+            : (typeof praise?.commentary === 'string' && praise.commentary.trim()
+                ? praise.commentary
+                : 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.');
+        const goiMoCommentary = typeof raw.goiMoCommentary === 'string' && raw.goiMoCommentary.trim()
+            ? raw.goiMoCommentary
+            : (typeof goiMo?.commentary === 'string' && goiMo.commentary.trim()
+                ? goiMo.commentary
+                : 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.');
         const safeSymbols = Array.isArray(symbols) ? symbols : [];
         const report = raw.poemReport && typeof raw.poemReport === 'object'
             ? { ...raw.poemReport, symbols: safeSymbols }
             : null;
         return {
-            praiseCommentary: typeof raw.praiseCommentary === 'string' && raw.praiseCommentary.trim()
-                ? raw.praiseCommentary
-                : 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.',
-            goiMoCommentary: typeof raw.goiMoCommentary === 'string' && raw.goiMoCommentary.trim()
-                ? raw.goiMoCommentary
-                : 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.',
+            praiseCommentary,
+            goiMoCommentary,
             contemplativeQuestions: Array.isArray(contemplativeQuestions) ? contemplativeQuestions : [],
             report
         };
