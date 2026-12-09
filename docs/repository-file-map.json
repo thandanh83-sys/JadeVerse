@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 392,
     "directoryCount": 28,
-    "referenceEdgeCount": 815,
+    "referenceEdgeCount": 817,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 20166,
-      "sha256": "c36a23beee1392c862726391ee3b6be336db2ed6728ff687ffd1c8a0328c7550"
+      "bytes": 23709,
+      "sha256": "4e40f1d4510ce1e77f83986e8bf9e3500f14dd9b32fa4285f4e2179d756fccc9"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 519710,
-      "sha256": "01be70ddea0fdd0282fa89177683cebe3c31120ccf25bd3876add72568d52f59"
+      "bytes": 522603,
+      "sha256": "492aa8c3466f18ce94584eb565d4e08096a51fca64a68263ba0ede20f4aecc53"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -8015,6 +8015,18 @@
       "to": "file:./tests/native-agent-engineering.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/native-agent-engineering.test.mjs"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/native-architecture-qa-governance.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/native-architecture-qa-governance.test.mjs"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/native-developer-experience-data-governance.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/native-developer-experience-data-governance.test.mjs"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
