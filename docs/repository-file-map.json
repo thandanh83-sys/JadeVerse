@@ -4611,8 +4611,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 26582,
-      "sha256": "d4a43f04d4a1e2a433b20933553fc075a96f0fb85d05980ca2dfa65fefeb5c89"
+      "bytes": 34298,
+      "sha256": "ebbfd5ee022ce9f0c42d94246361ca736d9dcbc1a353839af59b0d0a51fc4982"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -5535,8 +5535,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4898,
-      "sha256": "275dc968aed1251454c78da0da9d032fc1c6f8bc1c978175c527b650a96407ae"
+      "bytes": 6446,
+      "sha256": "ae0083254f3c427df286c7142bb344861c4e3d1fed5c4576c42ec788c2695915"
     },
     {
       "id": "file:./tests/test_claude_skills_bundle.py",
