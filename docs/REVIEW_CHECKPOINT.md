@@ -6126,3 +6126,35 @@ CI for this new batch was triggered by commit `41efc50c67652c324fe7a550d07fe4c48
 - Manifest update passed: https://github.com/thandanh83-sys/van_hien/actions/runs/48215321478
 - Deploy run was cancelled by workflow concurrency; this batch does not claim a new successful Pages deployment.
 
+## Operational progress reporting capability — 2026-12-09
+
+### Implemented
+
+Added Mộc-native progress tracker:
+- `js/ai/native-skills/progress-reporting.js`
+- Registered `progress-reporting` in `js/ai/skills-engine.js` under existing `coordination` capability.
+- Exposed through existing `MocAI.runNativeSkill("progress-reporting", ...)` API.
+- Added `tests/native-progress-reporting.test.mjs`.
+- Added catalog entry `importedRegistries.operationalReporting`.
+- Documented in `docs/CLAUDE_SKILLS_INTEGRATION.md`.
+
+Supported operations: start task, update step, add/resolve blocker, attach verification evidence, finish task with completion gates, retrieve one task, generate aggregate report with optional event history, clear task.
+
+### Integrity rules
+
+- Progress percentage derives only from completed declared steps.
+- A task cannot become `completed` while steps remain, blockers remain unresolved, or no verification has passed.
+- Each state change is appended to an event ledger with timestamp.
+- Report separates status, current/remaining steps, blockers and verification evidence.
+
+### Important limitations
+
+- Tracker is currently in-memory for the current page session; reload loses data unless a host integration exports and persists it.
+- Only tasks explicitly registered through the tracker are visible. Existing Mộc orchestrator, imported Skills and GitHub Actions are not yet automatically instrumented.
+- This batch provides a real native tracker API, not a claim of automatic whole-system monitoring or background reporting.
+
+### Validation
+
+- Test file: `tests/native-progress-reporting.test.mjs`.
+- CI run must be checked after the latest commit before reporting the suite as passed.
+
