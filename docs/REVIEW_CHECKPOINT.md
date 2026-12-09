@@ -6199,3 +6199,20 @@ Supported operations: start task, update step, add/resolve blocker, attach verif
 - Status color is user-supplied; missing evidence is reported, not invented.
 - Meeting summaries remain drafts requiring participant review.
 - CI for this batch must be checked before calling it stable; do not infer a passing workflow from the presence of tests.
+
+### CI verification follow-up — Batch 3
+
+Code implementation commit: `42bb33cef158c3543beeda5a0d511c9275623cf8`.
+
+- Native runtime workflow: **764 tests, 761 passed, 3 failed**. The 3 failures are the existing poem reflection/orchestrator contract cases:
+  - `tests/master-agent-dispatch.test.mjs`: Mộc poem reflection entry point returned generic fallback instead of the expected orchestrated response.
+  - `tests/moc-orchestrator-contract.test.mjs`: existing 11-capability count assertion (expected 13, actual 14).
+  - `tests/moc-orchestrator-contract.test.mjs`: standalone poem-analysis routing / ContemplativeEngine contract.
+- The five new tests in `tests/native-project-operations.test.mjs` passed in this run; no new batch-specific test failure was reported.
+- Data validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48216997950
+- Browser E2E: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48216997971
+- GitHub Pages deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48216997951
+- Manifest update: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48216998014
+- Runtime workflow: **failure** — https://github.com/thandanh83-sys/van_hien/actions/runs/48216998101
+
+Batch 3 conversion tests are green, but the full runtime suite is not green. The three unrelated existing orchestration/poem contract failures remain open and are not silently classified as passed.
