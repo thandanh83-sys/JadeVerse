@@ -387,3 +387,15 @@ Counts sau hợp nhất: **73/91 native hoàn chỉnh / 0 partial / 18 pending**
 Các nhóm hợp nhất: dependency mapping; AI security audit; design-system audit; Playwright report audit; prompt governance; test quality; skill package audit; interview evidence synthesis; roadmap communication; design-token system; user-research design; evidence research workbench.
 
 Phạm vi xác nhận: hợp nhất mapping và implementation ownership trong mã nguồn; không tuyên bố các giới hạn heuristic của từng handler đã được loại bỏ. CI/regression cần chạy sau commit để xác nhận runtime.
+
+
+### CI verification follow-up — Batch 12
+
+Trên commit `f04b957617af1a934fc6c581bc4a6ace443e8980`:
+- Browser E2E: **success** (run 353).
+- Data validation: **success** (run 3118).
+- JavaScript regression: **849 passed / 2 failed / 851 total**. Hai lỗi còn lại thuộc các hợp đồng poem reflection và standalone poem analysis đã tồn tại trước batch hợp nhất Skills; không nằm trong 12 nhóm Skill được hợp nhất.
+- Kiểm tra cú pháp và relative imports hoàn tất trước bước regression.
+- Deployment bị hủy do concurrency; chưa xác nhận deploy mới từ batch này.
+
+Các kiểm tra migration riêng đã xác nhận 91 source records ánh xạ tới 79 canonical IDs; catalog và index có cùng tập ID, 12 merge groups, 0 partial và 0 pending.
