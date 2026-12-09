@@ -1790,7 +1790,7 @@
         "domains": 11,
         "excludedSkills": 320
       },
-      "nativeImplementationCount": 42,
+      "nativeImplementationCount": 50,
       "nativeImplementations": [
         {
           "id": "editorial-review",
@@ -2131,9 +2131,81 @@
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
           "status": "native-js",
           "note": "Weighted evaluation from supplied scores/evidence; no live research."
+        },
+        {
+          "id": "code-tour",
+          "sourceSkill": "engineering/code-tour",
+          "owner": "MocAI",
+          "capability": "presentation",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Validates tour notes and caller-supplied anchors; no filesystem symbol resolution."
+        },
+        {
+          "id": "codebase-onboarding",
+          "sourceSkill": "engineering/codebase-onboarding",
+          "owner": "MocAI",
+          "capability": "presentation",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Generates a draft from supplied repo facts; unknown items remain TODO."
+        },
+        {
+          "id": "data-quality-audit",
+          "sourceSkill": "engineering/data-quality-auditor",
+          "owner": "MocAI",
+          "capability": "evidence-calibration",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Runs supplied in-memory checks and compares schema snapshots; no live warehouse."
+        },
+        {
+          "id": "module-depth-analysis",
+          "sourceSkill": "engineering/deep-module-design",
+          "owner": "MocAI",
+          "capability": "planning-coordination",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Heuristic scoring from declared module metrics; no AST analyzer."
+        },
+        {
+          "id": "design-system-audit",
+          "sourceSkill": "engineering/design-auditor",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Static hex token/contrast and img alt checks only."
+        },
+        {
+          "id": "documentation-drift-audit",
+          "sourceSkill": "engineering/doc-drift-detector",
+          "owner": "MocAI",
+          "capability": "information-management",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Uses caller-supplied paths/symbols/review dates; no git history scan."
+        },
+        {
+          "id": "domain-glossary-audit",
+          "sourceSkill": "engineering/domain-modeling",
+          "owner": "MocAI",
+          "capability": "language",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Lexical alias and ADR field validation only; no domain semantic inference."
+        },
+        {
+          "id": "git-command-safety",
+          "sourceSkill": "engineering/git-guardrails",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Preflight pattern check; does not install hooks or execute/block host shell commands."
         }
       ],
-      "pendingNativePortCount": 47,
+      "pendingNativePortCount": 39,
       "portedAgentCount": 0,
       "pythonToolsActivated": 0,
       "runtimeLoaderEnabled": false,
