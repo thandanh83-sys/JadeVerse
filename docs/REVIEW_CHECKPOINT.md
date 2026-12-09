@@ -6307,3 +6307,37 @@ For code/test checkpoint `9836a7e3893996a5f9125c118257322e9bd8a0da`:
 - Deployment run was cancelled by concurrency while newer commits were pushed; this batch does not claim a deployment result.
 
 These tools are bounded deterministic/heuristic implementations. No independent agent runtime, LLM judge, shell execution, external security scanner or tracker integration was enabled.
+
+## Claude-Skills native conversion — Batch 6: platform operations and governance (2026-12-09)
+
+### Source guidance reviewed
+- `engineering/ci-cd-pipeline-builder/SKILL.md`
+- `engineering/dependency-auditor/SKILL.md`
+- `engineering/performance-profiler/SKILL.md`
+- `engineering/playwright-pro/SKILL.md`
+- `engineering/prompt-governance/SKILL.md`
+- `engineering/spec-driven-workflow/SKILL.md`
+- `engineering/context-engine/SKILL.md`
+- `engineering/runbook-generator/SKILL.md`
+
+### Native implementations
+- `auditCICDPipeline()` → `pipeline-audit`
+- `auditDependencyInventory()` → `dependency-inventory-audit`
+- `analyzePerformanceEvidence()` → `performance-analysis`
+- `analyzePlaywrightReports()` → `playwright-report-audit`
+- `auditPromptGovernance()` → `prompt-governance-audit`
+- `auditSpecification()` → `spec-requirements-audit`
+- `planContextBudget()` → `context-budget-plan`
+- `auditRunbook()` → `runbook-audit`
+
+Implementation: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skills-engine.js`; tests: `tests/native-operations-analysis.test.mjs`; migration contract updated.
+
+### Conversion counts
+- Native completed source Skills: **33/91**.
+- Partial merges: **2/91**.
+- Pending source Skills: **56/91**.
+- Unique imported-native registry entries are lower than the source count where source Skills intentionally merge into an existing Mộc handler.
+- CI for this batch is running; do not mark stable until the native runtime/data workflows complete and regression failures are inspected.
+
+### Safety / evidence boundaries
+All eight functions process caller-supplied static text or records. No CI workflow, package manager, profiler, browser, shell, live CVE feed, external prompt catalogue or operational command is executed. Each analyzer reports its heuristic or offline boundary.
