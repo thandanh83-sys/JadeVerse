@@ -132,3 +132,33 @@ test("Claude copy-editing is now implemented and owned as a native Mộc skill",
     assert.ok(result.findingCount > 0);
     assert.equal(SkillEngine.runNativeSkill("not-imported", {}).code, "MOC_SKILL_NOT_FOUND");
 });
+
+
+test("evidence calibration integrates source triangulation without inventing source independence", () => {
+    const result = calibrateEvidence({claims:[{
+        id:"claim-1",text:"Một nhận định quan trọng",significance:"high",evidence:[
+            {sourceId:"s1",assessment:"supports",independence:"independent",independenceGroup:"publisher-a",
+                quality:{methodology:"peer-reviewed",peerReview:true}},
+            {sourceId:"s2",assessment:"supports",independence:"independent",independenceGroup:"publisher-a"},
+            {sourceId:"s3",assessment:"supports",independence:"unknown"}
+        ]
+    }]});
+    const claim=result.claims[0];
+    assert.equal(claim.independentSupportingSourceCount,1);
+    assert.equal(claim.corroborationStatus,"single-independent-source");
+    assert.ok(claim.warnings.includes("high-significance-claim-needs-two-independent-supporting-sources"));
+    assert.ok(claim.warnings.includes("source-independence-not-established"));
+    assert.equal(claim.verified,false);
+});
+
+test("evidence calibration excludes explicitly retracted sources from supporting evidence", () => {
+    const result=calibrateEvidence({claims:[{
+        id:"claim-2",text:"Claim",evidence:[
+            {sourceId:"retracted",assessment:"supports",retracted:true},
+            {sourceId:"live",assessment:"supports",independence:"independent"}
+        ]
+    }]});
+    assert.equal(result.claims[0].retractedSourceCount,1);
+    assert.equal(result.claims[0].supportingSourceCount,1);
+    assert.equal(result.claims[0].evidence[0].assessment,"excluded-retracted-source");
+});
