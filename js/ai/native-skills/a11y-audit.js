@@ -2,7 +2,7 @@ const isRecord = value => value !== null && typeof value === "object" && !Array.
 
 function parseAttributes(source) {
     const attributes = Object.create(null);
-    const pattern = /([^\\s=/>]+)(?:\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\`]+)))?/gu;
+    const pattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\`]+)))?/gu;
     let match;
     while ((match = pattern.exec(source))) {
         const name = match[1].toLowerCase();
@@ -13,17 +13,17 @@ function parseAttributes(source) {
 
 function tokenizeHtml(html) {
     const tokens = [];
-    const pattern = /<!--[\\s\\S]*?-->|<![^>]*>|<\\/??([a-zA-Z][\\w:-]*)\\b([^>]*)>/gu;
+    const pattern = /<!--[\s\S]*?-->|<![^>]*>|<\/??([a-zA-Z][\w:-]*)\b([^>]*)>/gu;
     let match;
     while ((match = pattern.exec(html))) {
         const raw = match[0];
         if (raw.startsWith("<!--") || raw.startsWith("<!")) continue;
-        const closing = /^<\\//u.test(raw);
+        const closing = /^<\//u.test(raw);
         const name = match[1].toLowerCase();
         if (closing) tokens.push({ type: "close", name });
         else {
-            const attrText = match[2].replace(/\\/?>$/u, "");
-            tokens.push({ type: "open", name, attrs: parseAttributes(attrText), selfClosing: /\\/\\s*>$/u.test(raw) });
+            const attrText = match[2].replace(/\/?>$/u, "");
+            tokens.push({ type: "open", name, attrs: parseAttributes(attrText), selfClosing: /\/\s*>$/u.test(raw) });
         }
     }
     return tokens;
@@ -40,9 +40,9 @@ export function auditAccessibility({ html, level = "AA" } = {}) {
 
     const tokens = tokenizeHtml(html);
     const findings = [];
-    const anchorNames = [...html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/giu)].map(match => {
+    const anchorNames = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/giu)].map(match => {
         const attrs = parseAttributes(match[1]);
-        const text = match[2].replace(/<[^>]*>/gu, " ").replace(/&nbsp;|&#160;/giu, " ").replace(/&amp;/giu, "&").replace(/\\s+/gu, " ").trim();
+        const text = match[2].replace(/<[^>]*>/gu, " ").replace(/&nbsp;|&#160;/giu, " ").replace(/&amp;/giu, "&").replace(/\s+/gu, " ").trim();
         return (attrs["aria-label"] || text || attrs.title || "").trim().toLowerCase();
     });
     let anchorIndex = 0;
@@ -86,7 +86,7 @@ export function auditAccessibility({ html, level = "AA" } = {}) {
             const textContent = anchorNames[anchorIndex++] || (attrs["aria-label"] || attrs.title || "").trim().toLowerCase();
             if (GENERIC_LINK_TEXT.has(textContent)) add("generic-link-name", "warning", "2.4.4", `Liên kết có tên chung chung "${textContent}".`, "Dùng tên mô tả đích đến hoặc mục đích liên kết.", name);
         }
-        if (attrs.tabindex != null && /^\\+?\\d+$/u.test(attrs.tabindex.trim()) && Number(attrs.tabindex) > 0) {
+        if (attrs.tabindex != null && /^\+?\d+$/u.test(attrs.tabindex.trim()) && Number(attrs.tabindex) > 0) {
             add("positive-tabindex", "warning", "2.4.3", "tabindex dương có thể làm sai thứ tự điều hướng bàn phím.", "Ưu tiên thứ tự DOM tự nhiên và tabindex=0 hoặc -1.", name);
         }
         if (attrs.role && LANDMARK_ROLES.has(attrs.role.toLowerCase())) landmarks.push({ tag: name, role: attrs.role.toLowerCase() });
@@ -144,7 +144,7 @@ function parseColor(value) {
     const input = String(value || "").trim().toLowerCase();
     const short = /^#([0-9a-f]{3})$/u.exec(input);
     const long = /^#([0-9a-f]{6})$/u.exec(input);
-    const rgb = /^rgba?\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})(?:\\s*,\\s*(?:0|1|0?\\.\\d+))?\\s*\\)$/u.exec(input);
+    const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/u.exec(input);
     let values = null;
     if (short) values = short[1].split("").map(char => parseInt(char + char, 16));
     else if (long) values = [0, 2, 4].map(index => parseInt(long[1].slice(index, index + 2), 16));
@@ -179,13 +179,13 @@ export function auditCssContrast({ css, level = "AA" } = {}) {
     if (css.length > 1_000_000) throw new RangeError("css exceeds the 1 MB limit");
     if (!["AA", "AAA"].includes(level)) throw new TypeError("level must be AA or AAA");
     const findings = [];
-    const rules = css.match(/[^{}]+\\{[^{}]*\\}/gu) || [];
+    const rules = css.match(/[^{}]+\{[^{}]*\}/gu) || [];
     for (const rule of rules) {
         const selector = rule.slice(0, rule.indexOf("{")).trim();
         const body = rule.slice(rule.indexOf("{") + 1, rule.lastIndexOf("}"));
-        const foreground = /(?:^|;)\\s*color\\s*:\\s*([^;!]+)(?:;|$)/iu.exec(body)?.[1]?.trim();
-        const background = /(?:^|;)\\s*background-color\\s*:\\s*([^;!]+)(?:;|$)/iu.exec(body)?.[1]?.trim()
-            || /(?:^|;)\\s*background\\s*:\\s*(#[0-9a-f]{3,8}|rgba?\\([^)]*\\)|[a-z]+)(?:\\s|;|$)/iu.exec(body)?.[1]?.trim();
+        const foreground = /(?:^|;)\s*color\s*:\s*([^;!]+)(?:;|$)/iu.exec(body)?.[1]?.trim();
+        const background = /(?:^|;)\s*background-color\s*:\s*([^;!]+)(?:;|$)/iu.exec(body)?.[1]?.trim()
+            || /(?:^|;)\s*background\s*:\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\)|[a-z]+)(?:\s|;|$)/iu.exec(body)?.[1]?.trim();
         if (!foreground || !background) continue;
         try {
             const result = checkColorContrast({ foreground, background, level });
