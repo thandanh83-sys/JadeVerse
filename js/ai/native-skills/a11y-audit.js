@@ -185,7 +185,7 @@ export function auditCssContrast({ css, level = "AA" } = {}) {
         const body = rule.slice(rule.indexOf("{") + 1, rule.lastIndexOf("}"));
         const foreground = /(?:^|;)\s*color\s*:\s*([^;!]+)(?:;|$)/iu.exec(body)?.[1]?.trim();
         const background = /(?:^|;)\s*background-color\s*:\s*([^;!]+)(?:;|$)/iu.exec(body)?.[1]?.trim()
-            || /(?:^|;)\s*background\s*:\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\)|[a-z]+)(?:\s|;|$)/iu.exec(body)?.[1]?.trim();
+            || /(?:^|;)\s*background\s*:\s*([^;!]+)(?:;|$)/iu.exec(body)?.[1]?.trim();
         if (!foreground || !background) continue;
         try {
             const result = checkColorContrast({ foreground, background, level });
