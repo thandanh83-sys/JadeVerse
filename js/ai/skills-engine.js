@@ -344,9 +344,11 @@ export function calibrateEvidence({claims=[]}={}) {
             }
             const isRetracted = item.retracted === true;
             if (isRetracted) retracted++;
-            else if (item.assessment==="supports") supports++;
-            if (item.assessment==="contradicts") contradicts++;
-            if (item.assessment==="not-assessed") unassessed++;
+            else {
+                if (item.assessment==="supports") supports++;
+                if (item.assessment==="contradicts") contradicts++;
+                if (item.assessment==="not-assessed") unassessed++;
+            }
             if (!isRetracted && item.assessment==="supports") {
                 if (independence==="independent") independentGroups.add(item.independenceGroup?.trim() || item.sourceId);
                 else independenceUnknown++;
