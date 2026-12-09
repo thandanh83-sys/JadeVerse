@@ -29,6 +29,7 @@ test('Claude-Skills: source pin and curated migration worklist are separate from
 });
 
 test('Source migration worklist retains provenance without enabling external skill loading', () => {
+    const nativeIds = new Set(["editorial-review","a11y-audit","agent-transcript-evaluation","bug-diagnosis-validation","changelog-generation","assumption-mapping","dependency-mapping","skill-intent-routing"]);
     for (const skill of index.skills) {
         assert.ok(skill.localSourcePath.startsWith('third_party/claude-skills/'));
         assert.ok(skill.localSkillDocumentPath.endsWith('/SKILL.md'));
@@ -38,11 +39,10 @@ test('Source migration worklist retains provenance without enabling external ski
             assert.equal(skill.moc.portStatus, 'partial-merge');
             assert.equal(skill.moc.mergedIntoCapability, 'evidence-calibration');
             assert.equal(skill.moc.nativeImplementation, false);
-        } else if (skill.name === 'copy-editing' && skill.domain === 'marketing') {
+        } else if (nativeIds.has(skill.moc.nativeSkillId)) {
             assert.equal(skill.moc.activationStatus, 'native-implemented');
             assert.equal(skill.moc.nativeImplementation, true);
-            assert.equal(skill.moc.nativeSkillId, 'editorial-review');
-            assert.equal(skill.moc.nativeImplementationPath, 'js/ai/skills-engine.js');
+            assert.ok(skill.moc.nativeImplementationPath.startsWith('js/ai/'));
         } else {
             assert.equal(skill.moc.activationStatus, 'catalog-only');
             assert.equal(skill.moc.nativeImplementation, false);
@@ -73,8 +73,8 @@ test('Nguồn là thư viện Skills/tooling, không phải model checkpoint', (
     assert.equal(index.integrationStatus.productionCapabilitiesActivated, false);
     assert.equal(index.integrationStatus.runtimeLoaderEnabled, false);
     assert.equal(index.integrationStatus.staticBundleEnabled, false);
-    assert.equal(index.integrationStatus.nativeSkillImplementationCount, 1);
-    assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 88);
+    assert.equal(index.integrationStatus.nativeSkillImplementationCount, 8);
+    assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 81);
 });
 
 test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu được giữ nguyên', () => {
@@ -83,15 +83,15 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(migration.status, 'NATIVE_MOC_SKILL_PORT_IN_PROGRESS');
     assert.equal(migration.selection.skills, 91);
     assert.equal(migration.selection.excludedSkills, 320);
-    assert.equal(migration.nativeImplementationCount, 1);
+    assert.equal(migration.nativeImplementationCount, 8);
     assert.equal(migration.partialMergedSkillCount, 2);
-    assert.equal(migration.pendingNativePortCount, 88);
+    assert.equal(migration.pendingNativePortCount, 81);
     assert.equal(migration.runtimeLoaderEnabled, false);
     assert.equal(migration.staticBundleEnabled, false);
     const nativeSkills = SkillEngine.listNativeSkills();
-    assert.equal(nativeSkills.length, 1);
-    assert.equal(nativeSkills[0].id, 'editorial-review');
-    assert.equal(nativeSkills[0].owner, 'MocAI');
+    assert.equal(nativeSkills.length, 8);
+    assert.ok(nativeSkills.some(skill => skill.id === 'editorial-review'));
+    assert.ok(nativeSkills.every(skill => skill.owner === 'MocAI'));
     assert.equal(MocAI.getNativeSkillInfo('editorial-review').capability, 'language');
     assert.equal(MocAI.runNativeSkill('editorial-review', {genre:'general', text:'Một câu cần rà soát.'}).skill, 'native-editorial-review');
     assert.equal(MocAI.runNativeSkill('missing-skill', {}).code, 'MOC_SKILL_NOT_FOUND');
