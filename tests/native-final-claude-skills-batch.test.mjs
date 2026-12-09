@@ -132,7 +132,7 @@ test("all final batch Skill IDs are registered and callable by Mộc",()=>{
 
 import {
     generateDossierOutline, validateDossierClaims, auditFactInference, buildLiteratureSearchStrategy,
-    assessLiteratureSources, synthesizeLiteratureThemes, auditResearchNote
+    assessLiteratureSources, synthesizeLiteratureThemes, auditResearchNote, runEvidenceResearch
 } from "../js/ai/native-skills/workflow-toolkit.js";
 
 test("dossier outline is purpose-specific and source triangulation checks independence and reliability",()=>{
@@ -196,4 +196,24 @@ test("research note audit catches uncited claims and unresolved citation markers
     const r=auditResearchNote({markdown:"# Answer\\n\\nA claim without a citation.\\n\\n## Sources\\n[1] Official specification."});
     assert.ok(r.findings.some(x=>x.code==="CLAIM_WITHOUT_CITATION"));
     assert.ok(r.findings.some(x=>x.code==="SOURCE_NEVER_CITED"));
+});
+
+
+test("dossier and literature review share one native workbench with compatible legacy IDs",()=>{
+    const registry=SkillEngine.listNativeSkills();
+    assert.equal(registry.filter(x=>x.id==="evidence-research-workbench").length,1);
+    assert.equal(registry.some(x=>x.id==="research-dossier"||x.id==="literature-review"),false);
+    assert.equal(SkillEngine.getNativeSkillInfo("research-dossier").aliasOf,"evidence-research-workbench");
+    assert.equal(SkillEngine.getNativeSkillInfo("literature-review").aliasOf,"evidence-research-workbench");
+    assert.equal(SkillEngine.runNativeSkill("research-dossier",{subject:"Example"}).outline.subject,"Example");
+    assert.equal(SkillEngine.runNativeSkill("literature-review",{researchQuestion:"Does exercise improve sleep?",terms:{population:["adults"],outcome:["sleep"]}}).search.researchQuestion,"Does exercise improve sleep?");
+    const combined=runEvidenceResearch({
+        mode:"combined",
+        dossier:{subject:"Example"},
+        literatureReview:{researchQuestion:"Does exercise improve sleep?",terms:{population:["adults"],outcome:["sleep"]}}
+    });
+    assert.equal(combined.mode,"combined");
+    assert.equal(combined.dossier.outline.subject,"Example");
+    assert.equal(combined.literatureReview.search.researchQuestion,"Does exercise improve sleep?");
+    assert.throws(()=>runEvidenceResearch({mode:"unknown"}),/mode must be/u);
 });
