@@ -669,6 +669,7 @@ export const SkillEngine = Object.freeze({
     listNativeSkills:()=>Object.values(NATIVE_SKILL_DEFINITIONS).map(({handler,...item})=>({...item})),
     getNativeSkillInfo,
     runNativeSkill,
+    runCapability,
     getCapabilitySkillProfile,
     validateCapabilitySkillRegistry
 });
