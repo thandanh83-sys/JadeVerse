@@ -4,7 +4,8 @@ import {
     mapAssumptions, mapDependencies, generateChangelog,
     validateBugDiagnosis, routeSkillIntent, evaluateAgentTranscript,
     rankProductIdeas, synthesizeInterviewEvidence, structurePostMortem, generateReleaseNotes, auditTestScenarios,
-    generateProjectStatusUpdate, auditIssueTriage, summarizeMeeting
+    generateProjectStatusUpdate, auditIssueTriage, summarizeMeeting,
+    designProductExperiments, auditPlanDecisionLog, auditWorkflowSpecification
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -742,6 +743,24 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         status: "native-js", handler: summarizeMeeting,
         description: "Cấu trúc ghi chú họp thành quyết định, action item có owner/ngày hạn và câu hỏi còn mở; không bịa dữ kiện."
     }),
+    "experiment-design": Object.freeze({
+        id: "experiment-design", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills project-management/discovery/brainstorm-experiments",
+        status: "native-js", handler: designProductExperiments,
+        description: "Kiểm tra giả thuyết XYZ, pass bar, timebox, segment, counter-metric, cỡ mẫu tối thiểu và gợi ý phương pháp thử."
+    }),
+    "plan-decision-audit": Object.freeze({
+        id: "plan-decision-audit", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills project-management/discovery/plan-grilling",
+        status: "native-js", handler: auditPlanDecisionLog,
+        description: "Kiểm tra decision log, prerequisite, frontier theo vòng, recommendation, nguồn dữ kiện và giả định cần xác nhận."
+    }),
+    "workflow-spec-audit": Object.freeze({
+        id: "workflow-spec-audit", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills project-management/discovery/plan-grilling",
+        status: "native-js", handler: auditWorkflowSpecification,
+        description: "Kiểm tra workflow spec có trigger, actor, bước, checkpoint, output, done criteria và câu hỏi mở."
+    }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
         sourceAdaptation: "Moc native operational capability",
@@ -764,7 +783,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
