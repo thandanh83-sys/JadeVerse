@@ -23,6 +23,9 @@ test("tool protocol schema supports MCP and OpenAI and rejects invalid propertie
     assert.equal(mcp.schema.inputSchema.properties.query.type,"string");
     assert.equal(mcp.schema.inputSchema.additionalProperties,false);
     assert.equal(buildToolProtocolSchema({...args,protocol:"openai",strict:true}).schema.function.strict,true);
+    const a2a=buildToolProtocolSchema({...args,protocol:"a2a",agentUrl:"https://moc.example/agent",version:"1.2.0"});
+    assert.equal(a2a.schema.url,"https://moc.example/agent");
+    assert.throws(()=>buildToolProtocolSchema({...args,protocol:"a2a"}));
     assert.throws(()=>buildToolProtocolSchema({...args,parameters:[{name:"bad-name",type:"mystery",description:"x"}]}));
 });
 
