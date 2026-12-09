@@ -1770,3 +1770,100 @@ export function scoreProductManagement({features=[],capacity=null,interviews=[],
     return {ok:true,features:scored,capacityPlan,interviewAudit,prd:prdResult,findings,
         limitation:"RICE scores and capacity planning depend on caller estimates; no CRM, analytics or stakeholder review is connected. Interview rewrites are neutral discovery prompts, not automatic truth extraction."};
 }
+
+
+export function auditProductStrategy({objectives=[],keyResults=[],market={},pestel={}}={}) {
+    if(!Array.isArray(objectives)||objectives.length>500||!Array.isArray(keyResults)||keyResults.length>3000||!record(market)||!record(pestel))throw new TypeError("invalid strategy inputs");
+    const findings=[],objectiveIds=new Set();
+    for(const objective of objectives){if(!record(objective)||!text(objective.id)||!text(objective.statement)||objectiveIds.has(objective.id))throw new TypeError("objectives require unique id and statement");objectiveIds.add(objective.id);}
+    const krIds=new Set();
+    const rows=keyResults.map(kr=>{
+        if(!record(kr)||!text(kr.id)||krIds.has(kr.id)||!text(kr.statement))throw new TypeError("key results require unique id and statement");
+        krIds.add(kr.id);
+        const missing=[];if(!objectiveIds.has(kr.objectiveId))missing.push("objectiveId");
+        if(!Number.isFinite(kr.baseline)||!Number.isFinite(kr.target))missing.push("baseline/target");
+        if(!text(kr.metric)||!text(kr.owner)||!text(kr.dueDate))missing.push("metric/owner/dueDate");
+        if(/\b(launch|build|hold|complete|start|implement)\b/iu.test(kr.statement))findings.push({id:kr.id,code:"ACTIVITY_KEY_RESULT_NOT_OUTCOME"});
+        if(missing.length)findings.push({id:kr.id,code:"KEY_RESULT_INCOMPLETE",missing});
+        return {...kr,linkedObjective:objectiveIds.has(kr.objectiveId),measurable:missing.length===0};
+    });
+    const linkedObjectives=new Set(rows.map(x=>x.objectiveId));
+    for(const objective of objectives)if(!linkedObjectives.has(objective.id))findings.push({id:objective.id,code:"OBJECTIVE_WITHOUT_KEY_RESULT"});
+    const marketResult={tam:market.tam??null,sam:market.sam??null,som:market.som??null,currency:text(market.currency)||null,
+        evidence:market.evidence??null,assumptions:Array.isArray(market.assumptions)?market.assumptions:[]};
+    const values=[market.tam,market.sam,market.som];
+    if(values.some(x=>!Number.isFinite(x)||x<0)||!(market.tam>=market.sam&&market.sam>=market.som)||!text(market.evidence))
+        findings.push({code:"MARKET_SIZE_UNSUPPORTED",reason:"Supply source-backed TAM/SAM/SOM with TAM ≥ SAM ≥ SOM; no market number is inferred."});
+    const factors=["political","economic","social","technological","environmental","legal"];
+    const pestelResult=Object.fromEntries(factors.map(key=>[key,(Array.isArray(pestel[key])?pestel[key]:[]).map(item=>record(item)?{factor:text(item.factor)||key,impact:text(item.impact)||null,likelihood:text(item.likelihood)||null,evidence:text(item.evidence)||null}:{factor:key,impact:text(item),likelihood:null,evidence:null})]));
+    const unsupported=factors.filter(key=>!pestelResult[key].length||pestelResult[key].some(x=>!x.evidence));
+    if(unsupported.length)findings.push({code:"PESTEL_EVIDENCE_GAPS",factors:unsupported});
+    return {ok:true,objectives,keyResults:rows,market:marketResult,pestel:pestelResult,findings,
+        limitation:"Strategy audit checks structure and evidence declarations only. TAM/SAM/SOM and PESTEL are not researched or validated against live sources."};
+}
+
+export function decomposeSpecToRepo({capabilities=[],team={},releaseWindowDays=30,branchPattern="^(feat|fix|docs|refactor|test)/[a-z0-9-]+$",prPlan=[],existingBranches=[]}={}) {
+    if(!Array.isArray(capabilities)||capabilities.length>1000||!Array.isArray(prPlan)||prPlan.length>500||!Array.isArray(existingBranches)||existingBranches.length>5000)throw new TypeError("invalid spec-to-repo inputs");
+    if(!Number.isFinite(releaseWindowDays)||releaseWindowDays<1)throw new TypeError("releaseWindowDays must be positive");
+    let branchRe;try{branchRe=new RegExp(branchPattern,"u");}catch{throw new TypeError("invalid branchPattern");}
+    const findings=[],tickets=[];
+    for(const cap of capabilities){
+        if(!record(cap)||!text(cap.id)||!text(cap.name))throw new TypeError("capabilities require id and name");
+        const days=Number(cap.estimatedDays);
+        if(!Number.isFinite(days)||days<=0){findings.push({id:cap.id,code:"ESTIMATE_MISSING"});continue;}
+        if(days>5)findings.push({id:cap.id,code:"TICKET_TOO_LARGE",days,limit:5});
+        const branches=Array.isArray(cap.branches)?cap.branches:[];
+        for(const branch of branches)if(!branchRe.test(branch))findings.push({id:cap.id,code:"BRANCH_NAME_INVALID",branch});
+        tickets.push({id:cap.id,title:cap.name,type:cap.type||"story",estimatedDays:days,team:text(cap.team)||null,
+            acceptanceCriteria:Array.isArray(cap.acceptanceCriteria)?cap.acceptanceCriteria:[],dependencies:Array.isArray(cap.dependencies)?cap.dependencies:[],
+            tests:Array.isArray(cap.tests)?cap.tests:[],docs:Array.isArray(cap.docs)?cap.docs:[],telemetry:Array.isArray(cap.telemetry)?cap.telemetry:[]});
+        if(!Array.isArray(cap.acceptanceCriteria)||!cap.acceptanceCriteria.length)findings.push({id:cap.id,code:"ACCEPTANCE_CRITERIA_MISSING"});
+        if(!Array.isArray(cap.tests)||!cap.tests.length)findings.push({id:cap.id,code:"TESTS_MISSING"});
+    }
+    const graph=mapDependencies({tasks:tickets.map(t=>({id:t.id,dependsOn:t.dependencies}))});
+    if(graph.code)findings.push({code:graph.code,details:graph.cyclic||[]});
+    const branches=existingBranches.map(branch=>({branch,valid:branchRe.test(branch)}));
+    const oversizedPRs=prPlan.filter(pr=>!record(pr)||!Number.isFinite(pr.estimatedLines)||pr.estimatedLines>400);
+    for(const pr of oversizedPRs)findings.push({code:"PR_SCOPE_TOO_LARGE",prId:pr?.id||null,estimatedLines:pr?.estimatedLines??null});
+    return {ok:true,ticketCount:tickets.length,tickets,buildWaves:graph.layers||[],branchAudit:branches,prPlan,oversizedPRs,releaseWindowDays,team,
+        findings,ready:findings.length===0,
+        limitation:"Decomposer uses structured capabilities and caller estimates; it does not parse PRD prose, create tracker tickets, checkout branches or inspect actual PR diffs."};
+}
+
+export function auditUXCopy({sources=[],glossary=[],budgets={},expansionFactor=1.5,casing="sentence"}={}) {
+    if(!Array.isArray(sources)||sources.length>5000||!Array.isArray(glossary)||glossary.length>1000||!record(budgets)||!Number.isFinite(expansionFactor)||expansionFactor<1||expansionFactor>4)throw new TypeError("invalid UX copy audit inputs");
+    if(!["sentence","title"].includes(casing))throw new TypeError("casing must be sentence or title");
+    const findings=[],banned=new Map();
+    for(const term of glossary){if(!record(term)||!text(term.term))throw new TypeError("glossary terms require term");
+        for(const alias of Array.isArray(term.avoid)?term.avoid:[])if(typeof alias==="string")banned.set(alias.toLocaleLowerCase("en"),term.term);}
+    const rows=[];
+    for(const source of sources){if(!record(source)||!text(source.file)||typeof source.content!=="string")throw new TypeError("sources require file and content");
+        const lines=source.content.split("\n");
+        lines.forEach((line,index)=>{
+            const stringMatches=[...line.matchAll(/["'\x60]([^"'\x60]{2,240})["'\x60]/gu)];
+            for(const match of stringMatches){
+                const value=match[1].trim();if(!value||/^[\w./:-]+$/u.test(value))continue;
+                const local=[],lower=value.toLocaleLowerCase("en");
+                if(/^(submit|click here|learn more|go|ok|yes|confirm)$/iu.test(value))local.push("VAGUE_LABEL");
+                if(/\b(?:you entered|you must|you failed|invalid user)\b/iu.test(value))local.push("BLAMES_USER");
+                if(/\b(?:something went wrong|an error occurred|unknown error)\b/iu.test(value))local.push("ERROR_WITHOUT_NEXT_STEP");
+                if(/\b(?:no .+ yet|nothing here)\b/iu.test(value))local.push("EMPTY_STATE_ACTION_MISSING");
+                for(const [alias,canonical] of banned)if(lower.includes(alias))local.push("BANNED_TERM:"+canonical);
+                const isTitle=value.split(/\s+/u).every(word=>word===word.toLocaleLowerCase("en")||word===word.toLocaleUpperCase("en")||word[0]===word[0].toLocaleUpperCase("en"));
+                if(casing==="title"&&!isTitle)local.push("CASE_INCONSISTENT");
+                const budget=Number(budgets.button??budgets.label??budgets.default??0);
+                if(budget>0&&Math.ceil(value.length*expansionFactor)>budget)local.push("TRANSLATION_OVERFLOW_RISK");
+                if(local.length){
+                    const rewrite=local.includes("BLAMES_USER")?"We couldn't validate this information. Check the format and try again.":
+                        local.includes("ERROR_WITHOUT_NEXT_STEP")?"We couldn't complete this action. Try again or contact support.":
+                        local.includes("VAGUE_LABEL")?(/\bdelete|remove|discard\b/iu.test(value)?"Delete item":"Continue"):value;
+                    const row={file:source.file,line:index+1,before:value,findings:local,rewrite};
+                    rows.push(row);findings.push(row);
+                }
+            }
+        });
+    }
+    return {ok:true,stringCount:rows.length,findings:rows.slice(0,1000),nextActions:findings.slice(0,3).map(x=>x.rewrite),
+        verdict:findings.length?"review":"pass",
+        limitation:"Static quoted-string audit over caller-provided text. It does not parse every JSX/template AST, locate dynamic localization keys, or infer full UI semantics. Rewrites are suggestions, not safe automatic replacements."};
+}
