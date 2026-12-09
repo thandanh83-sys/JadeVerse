@@ -25,6 +25,17 @@ Quy tắc chuyển đổi:
 
 ## Đã chuyển thành code Mộc
 
+### Accessibility Audit — từ `engineering/a11y-audit`
+
+- Mã thực thi: `js/ai/native-skills/a11y-audit.js`; đăng ký trong `js/ai/skills-engine.js`.
+- Skill ID nội bộ: `a11y-audit`; chủ quản: `MocAI`; năng lực nền: `practical-execution`.
+- API: `auditAccessibility()`, `auditCssContrast()`, `checkColorContrast()`, `runAccessibilityAudit()`.
+- API công khai: `MocAI.runNativeSkill("a11y-audit", input)`; metadata qua `MocAI.getNativeSkillInfo()`.
+- Kiểm tra tĩnh: lang tài liệu, alt ảnh, cấp heading, nhãn form, tên liên kết chung chung, tabindex dương, một số landmark và cặp màu CSS.
+- Bộ tính tương phản hỗ trợ màu hex và rgb(), so với ngưỡng WCAG AA/AAA cho chữ thường/chữ lớn.
+- Đây là bản port JavaScript có giới hạn: không xử lý DOM runtime, cascade/inheritance/CSS variables/gradient/ảnh nền, không thay thế kiểm thử bàn phím/trình đọc màn hình và không tuyên bố WCAG conformance.
+- Nguồn tham khảo: `engineering/a11y-audit` trong Claude-Skills; logic được triển khai lại theo hợp đồng Mộc, không thực thi Python CLI.
+
 ### Evidence calibration — hợp nhất một phần từ `research/dossier` và `research/litreview`
 
 - Code hiện hữu được mở rộng: `calibrateEvidence()` trong `js/ai/skills-engine.js`.
@@ -44,9 +55,9 @@ Bản port hiện có các lượt rà soát xác định được bằng quy t�
 ## Trạng thái thực tế
 
 - Đã chọn: 91 Skills.
-- Đã chuyển thành native Mộc Skill độc lập: **1**.
+- Đã chuyển thành native Mộc Skill độc lập: **2** (`editorial-review`, `a11y-audit`).
 - Đã hợp nhất một phần vào năng lực hiện có: **2** (`dossier`, `litreview` → `evidence-calibration`).
-- Còn chờ đọc, hợp nhất hoặc port: **88**.
+- Còn chờ đọc, hợp nhất hoặc port: **87**.
 - Claude-Skills runtime: **đã loại bỏ**.
 - Static bundle builder và test của bundler: **đã loại bỏ**.
 - Deploy không checkout submodule, không build hoặc publish gói Claude-Skills.
