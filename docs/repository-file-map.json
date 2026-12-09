@@ -812,8 +812,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 121523,
-      "sha256": "906f93b45bc5f8bd389d79101be8940942d70e96a00c12426936e4f1ae72ec75"
+      "bytes": 123318,
+      "sha256": "3465341157a8ae266eb1a891edbd269bb5e73ce353072f30cbfd2fec8c1e503e"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -826,8 +826,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 571795,
-      "sha256": "c07b14b746f45c683063f705f37a68d6131aa98407af98bf825cbd91128c9c01"
+      "bytes": 572677,
+      "sha256": "293e531d411dd45463dd62951942b14f8225204d9b3d56de34507ec2fca8ad29"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "eb3a391f98ddb948f195a30e2757a4e2be74d92da2ad4b48e8f262388a49c307"
+      "sha256": "bb9b1c8e1af60448b25955d07d63738f0bda5a00d2fea8ae3481abc17798348a"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "cf8ececbe8b553ee63e7ea918642c57d51f6010767142d09139491bede21764a"
+      "sha256": "1ed201b9fd4da5007849a4f9f914913b0a55445f1d200caf4858ab4743ee037e"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
