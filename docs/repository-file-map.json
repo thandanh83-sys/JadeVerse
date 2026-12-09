@@ -5433,8 +5433,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8190,
-      "sha256": "a75c40ad1fe5b29a4f6647f7cf9d2b1f67ac63caeb8d40bc3dce6f96fe9231ea"
+      "bytes": 8185,
+      "sha256": "60ed5b806c69e3c32dcecba9231182ee1b698c13c33ecbcb9e0f38720f005b05"
     },
     {
       "id": "file:./tests/native-progress-reporting.test.mjs",
