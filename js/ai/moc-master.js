@@ -60,6 +60,7 @@ import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/semantics.js';
 import { validateCapabilitySkillRegistry } from './skills-engine.js';
+import { createClaudeSkillsRuntime } from './claude-skills-runtime.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
 import { APP_DATA } from '../config.js';
@@ -1380,6 +1381,7 @@ const workspaceAdapters = {
     setCancelNavigationSearch: null
 };
 let localModelRuntime = null;
+let claudeSkillsRuntime = null;
 const backgroundSupportState = {
     started: false,
     online: null,
@@ -1918,6 +1920,43 @@ export const MocAI = {
                 reason: String(error?.message || 'local-model-inference-failed')
             };
         }
+    },
+
+
+    /**
+     * Cổng dùng thư viện Claude-Skills dưới quyền điều phối duy nhất của Mộc.
+     * Nội dung skill/agent được tải từ snapshot cùng origin; chỉ mô hình local
+     * đã kết nối mới được dùng để xử lý hướng dẫn. Python tools không tự chạy.
+     */
+    getClaudeSkillsRuntime() {
+        if (!claudeSkillsRuntime) {
+            claudeSkillsRuntime = createClaudeSkillsRuntime({
+                baseUrl: new URL('../../', import.meta.url),
+                getModelStatus: () => this.getModelRuntimeStatus(),
+                invokeLocalModel: (task, input, options) => this.invokeLocalModel(task, input, options)
+            });
+        }
+        return claudeSkillsRuntime;
+    },
+
+    listImportedSkills(options = {}) {
+        return this.getClaudeSkillsRuntime().listSkills(options);
+    },
+
+    runImportedSkill(skillId, input, options = {}) {
+        return this.getClaudeSkillsRuntime().runSkill(skillId, input, options);
+    },
+
+    listImportedAgents(options = {}) {
+        return this.getClaudeSkillsRuntime().listAgents(options);
+    },
+
+    runImportedAgentWorkflow(agentId, input, options = {}) {
+        return this.getClaudeSkillsRuntime().runAgent(agentId, input, options);
+    },
+
+    getImportedSkillStatus() {
+        return this.getClaudeSkillsRuntime().getInventoryStatus();
     },
 
     /**
