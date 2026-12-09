@@ -70,8 +70,8 @@
       "path": "./data/ai/claude-skills-index.json",
       "category": "ai-catalog",
       "format": "json",
-      "bytes": 576176,
-      "sha256": "c670d11ea86dadb9e144b4995f22c03352c2d77ca652415e1d216f9a7c9ca7b7",
+      "bytes": 577436,
+      "sha256": "a6ca2fe17232b535472d90ead17c8ea5169ca9a2e81aba4d05690ff4dc2f4ff8",
       "rootType": "dict",
       "topLevelKeys": [
         "agents",
