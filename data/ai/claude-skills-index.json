@@ -6292,11 +6292,13 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "research",
-        "activationStatus": "catalog-only",
+        "activationStatus": "partially-merged",
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "third_party/claude-skills/research/dossier/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/dossier/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/dossier/SKILL.md",
+        "portStatus": "partial-merge",
+        "mergedIntoCapability": "evidence-calibration"
       },
       "id": "research/dossier",
       "upstreamPath": "research/dossier",
@@ -6374,11 +6376,13 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "research",
-        "activationStatus": "catalog-only",
+        "activationStatus": "partially-merged",
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "third_party/claude-skills/research/litreview/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/litreview/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/litreview/SKILL.md",
+        "portStatus": "partial-merge",
+        "mergedIntoCapability": "evidence-calibration"
       },
       "id": "research/litreview",
       "upstreamPath": "research/litreview",
@@ -7744,7 +7748,7 @@
     "pythonToolsCopied": false,
     "nativeRuntimeAdaptersImplemented": false,
     "productionCapabilitiesActivated": false,
-    "nextStep": "Continue converting selected skill logic into Mộc-owned JavaScript methods and existing capability modules. Never load upstream SKILL.md prompts as runtime capability.",
+    "nextStep": "Continue porting selected skills into Mộc-owned JavaScript modules, merge overlapping logic into existing capabilities, and add regression tests. Never load upstream SKILL.md prompts as runtime capability.",
     "sourceSubmodulePinned": true,
     "sourceSnapshotCopied": false,
     "sourceSnapshotVerified": true,
@@ -7755,9 +7759,10 @@
     "selectedSkillMetadataIndexed": true,
     "nativeSkillImplementationCount": 1,
     "selectedSkillNativePortCount": 1,
-    "selectedSkillPendingPortCount": 90,
+    "selectedSkillPendingPortCount": 88,
     "runtimeLoaderEnabled": false,
-    "staticBundleEnabled": false
+    "staticBundleEnabled": false,
+    "partialMergeCount": 2
   },
   "duplicateDisplayNames": [
     {
