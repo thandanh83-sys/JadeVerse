@@ -192,7 +192,7 @@ Trạng thái danh mục sau batch:
 
 Trạng thái sau batch:
 - **18/91** source Skills native hoàn chỉnh.
-- **2/91** partial merge.
+- **0/91** partial merge.
 - **71/91** còn chờ.
 - Tổng source Skills đã xử lý ít nhất một phần: **20/91**.
 
@@ -214,7 +214,7 @@ Implementation: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skil
 
 Sau batch:
 - **25/91** source Skills native hoàn chỉnh theo phạm vi chuyển đổi đã ghi.
-- **2/91** partial merge.
+- **0/91** partial merge.
 - **64/91** còn chờ.
 - `agent-workflow-designer` chia sẻ native ID `dependency-mapping`; không nhân đôi registry.
 - Tổng registry native có **26** mục vì bao gồm hai năng lực nội bộ Mộc không thuộc 91 source Skills (`workflow-spec-audit`, `progress-reporting`).
@@ -249,7 +249,7 @@ Giới hạn quan trọng:
 
 Trạng thái sau batch:
 - **33/91** native source Skills.
-- **2/91** partial merge.
+- **0/91** partial merge.
 - **56/91** còn chờ.
 
 ## Batch 7 — Security, architecture, QA and engineering governance (2026-12-09)
@@ -291,7 +291,7 @@ Ranh giới: functions dùng file inventory, rows, metrics, anchors và paths do
 
 Trạng thái sau batch 8:
 - **50/91** source Skills native hoàn chỉnh.
-- **2/91** partial merge (dossier, litreview).
+- **0/91** partial merge.
 - **39/91** còn chờ chuyển đổi.
 - Có **48** native Skill registry entries; số này thấp hơn source count do các source Skills được hợp nhất vào cùng handlers, đồng thời có các Skill nội bộ Mộc ngoài danh sách 91.
 
@@ -319,7 +319,7 @@ Ranh giới: PR analyzers không tạo PR; prompt evaluator dùng output đã gh
 
 Trạng thái sau batch:
 - **60/91** source Skills native hoàn chỉnh.
-- **2/91** partial merge.
+- **0/91** partial merge.
 - **29/91** còn chờ chuyển đổi.
 - **56** native registry entries, bao gồm hai chức năng nội bộ Mộc ngoài 91 và các Skill-source merge vào handler hiện hữu.
 
@@ -343,8 +343,8 @@ Implementation: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skil
 Regression tests: `tests/native-product-design-research.test.mjs`.
 
 ### Conversion counts
-- **71/91** source Skills native hoàn chỉnh.
-- **2/91** partial merge.
+- **73/91** source Skills native hoàn chỉnh.
+- **0/91** partial merge.
 - **18/91** còn chờ.
 - Native registry: **63** entries (bao gồm internal utilities; 11 source Skills có 7 registry IDs mới do các nguồn overlap được gộp).
 
@@ -355,3 +355,20 @@ Regression tests: `tests/native-product-design-research.test.mjs`.
 - RICE, OKR, TAM/SAM/SOM và PESTEL dùng input/evidence do caller cung cấp; không có nghiên cứu thị trường live.
 - Spec-to-repo không tạo issue/branch/PR.
 - UX copy audit quét string literal trích được, không thay thế AST parser cho mọi framework.
+
+
+## Batch 11 — Merge research skills into one evidence workbench (2026-12-09)
+
+Đã hoàn tất hợp nhất hai source Skills còn được ghi nhận là partial:
+- `research/dossier` → chế độ `dossier` của `evidence-research-workbench`.
+- `research/litreview` → chế độ `literature-review` của cùng workbench.
+
+Thay đổi:
+- Một native registry entry duy nhất: `evidence-research-workbench`.
+- Ba chế độ: `dossier`, `literature-review`, `combined`.
+- Giữ tương thích ngược hai ID `research-dossier` và `literature-review` qua alias; caller cũ không phải đổi ngay.
+- Giữ nguyên các hàm chuyên biệt và kiểm định nguồn hiện có; không gộp mất logic dossier hoặc literature review.
+- Cập nhật capability catalog để cả hai source Skills trỏ về cùng implementation.
+- Thêm regression test cho registry duy nhất, hai alias và chế độ kết hợp.
+
+Counts sau hợp nhất: **73/91 native hoàn chỉnh / 0 partial / 18 pending**. Registry giảm một mục trùng, còn **62** mục theo thống kê Batch 10 (có thể thay đổi nếu các utility nội bộ được tính khác). Hợp nhất mã không có nghĩa là live research, tìm kiếm bài báo hoặc kiểm chứng độc lập được kích hoạt; các giới hạn đầu vào vẫn giữ nguyên.

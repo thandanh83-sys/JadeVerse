@@ -46,8 +46,8 @@
       "path": "./data/ai/capability-catalog.json",
       "category": "ai-catalog",
       "format": "json",
-      "bytes": 154646,
-      "sha256": "cd573d83916cc32b5732c279ebd59a8f1d342305575b7cc48387e8c54d816ec9",
+      "bytes": 154765,
+      "sha256": "8ebc7d1080af7639a75abe41a6ef4947ee2c98c9830d5b5e1a899823dd8b5652",
       "rootType": "dict",
       "topLevelKeys": [
         "architecture",

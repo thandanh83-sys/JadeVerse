@@ -20,7 +20,7 @@ import {
     createLearningWorkspace, auditOfficeDocument, auditKnowledgeBase, mapAndImproveProcess,
     renderMarkdownDocument, reviewMarkdownPublication, buildMarkdownSlides, packageHandoffContext, reviewSessionRetro,
     generateDossierOutline, validateDossierClaims, auditFactInference, buildLiteratureSearchStrategy,
-    assessLiteratureSources, synthesizeLiteratureThemes, auditResearchNote, runDossierResearch, runLiteratureReview
+    assessLiteratureSources, synthesizeLiteratureThemes, auditResearchNote, runEvidenceResearch
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -1102,13 +1102,11 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         id:"session-retro",owner:"MocAI",capability:"evidence-calibration",sourceAdaptation:"Claude-Skills workflow/session-retro",
         status:"native-js",handler:reviewSessionRetro,description:"Tổng hợp structured session events, lỗi, thời lượng và action items có owner/fix placement."
     }),
-    "research-dossier": Object.freeze({
-        id:"research-dossier",owner:"MocAI",capability:"evidence-calibration",sourceAdaptation:"Claude-Skills research/dossier",
-        status:"native-js",handler:runDossierResearch,description:"Tạo outline dossier và kiểm định triangulation nguồn, fact/inference/speculation, research note; hợp nhất trong evidence-calibration."
-    }),
-    "literature-review": Object.freeze({
-        id:"literature-review",owner:"MocAI",capability:"evidence-calibration",sourceAdaptation:"Claude-Skills research/litreview",
-        status:"native-js",handler:runLiteratureReview,description:"Lập Boolean search theo PICO/PEO/SPIDER, triage chất lượng nguồn và tổng hợp evidence themes; không chạy tìm kiếm live."
+    "evidence-research-workbench": Object.freeze({
+        id:"evidence-research-workbench",owner:"MocAI",capability:"evidence-calibration",
+        sourceAdaptation:"Claude-Skills research/dossier + research/litreview",
+        status:"native-js",handler:runEvidenceResearch,
+        description:"Một workbench nghiên cứu thống nhất gồm dossier, literature review và chế độ kết hợp; giữ riêng các quy tắc kiểm định nguồn, fact/inference, PICO/PEO/SPIDER và tổng hợp chủ đề."
     }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
@@ -1118,17 +1116,26 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
     })
 });
 
+const NATIVE_SKILL_ALIASES = Object.freeze({
+    "research-dossier": Object.freeze({target:"evidence-research-workbench",mode:"dossier"}),
+    "literature-review": Object.freeze({target:"evidence-research-workbench",mode:"literature-review"})
+});
+
 export function getNativeSkillInfo(skillId) {
-    const item = NATIVE_SKILL_DEFINITIONS[String(skillId ?? "").trim()];
+    const key=String(skillId ?? "").trim();
+    const alias=NATIVE_SKILL_ALIASES[key];
+    const item=NATIVE_SKILL_DEFINITIONS[alias?.target || key];
     if (!item) return null;
     const { handler, ...publicInfo } = item;
-    return { ...publicInfo };
+    return alias ? {...publicInfo,id:key,aliasOf:alias.target,defaultMode:alias.mode} : {...publicInfo};
 }
 
 export function runNativeSkill(skillId, input = {}) {
-    const item = NATIVE_SKILL_DEFINITIONS[String(skillId ?? "").trim()];
+    const key=String(skillId ?? "").trim();
+    const alias=NATIVE_SKILL_ALIASES[key];
+    const item=NATIVE_SKILL_DEFINITIONS[alias?.target || key];
     if (!item) return { ok: false, status: "unavailable", code: "MOC_SKILL_NOT_FOUND" };
-    return item.handler(input);
+    return item.handler(alias ? {...input,mode:input?.mode || alias.mode} : input);
 }
 
 export const CapabilityEngine = Object.freeze({

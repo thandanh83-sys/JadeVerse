@@ -6488,3 +6488,25 @@ Counts after batch: **71 native / 2 partial / 18 pending**. Registry definitions
 - Spec-to-repo generates a plan only; no tracker, git or PR side effects.
 - UX copy scanning is heuristic quoted-string extraction, not a framework AST parser.
 - CI for this batch must be inspected before calling stable.
+
+
+## Claude-Skills native conversion — Batch 11: unified evidence research (2026-12-09)
+
+Completed directly on `main`; no PR created.
+
+### Changes
+- `js/ai/native-skills/workflow-toolkit.js`: added `runEvidenceResearch()` with `dossier`, `literature-review`, and `combined` modes.
+- `js/ai/skills-engine.js`: replaced the two duplicate registry entries with one `evidence-research-workbench`; retained `research-dossier` and `literature-review` as compatibility aliases.
+- `tests/native-final-claude-skills-batch.test.mjs`: added coverage for one canonical registry entry, both aliases, combined execution and invalid-mode rejection.
+- `data/ai/capability-catalog.json`: mapped both source Skills to the unified implementation.
+- `docs/CLAUDE_SKILLS_INTEGRATION.md`: updated conversion counts and documented the merge.
+
+### Conversion accounting
+- Source Skills fully implemented or merged: **73/91**.
+- Partial merges: **0/91**.
+- Pending source Skills: **18/91**.
+- The two legacy IDs remain callable and route to the unified workbench; they are not counted as separate registry entries.
+
+### Validation
+- Regression test added; workflow/CI result is pending at this checkpoint update.
+- Do not claim the batch is CI-verified until the runtime workflow completes successfully.
