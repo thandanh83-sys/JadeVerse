@@ -399,3 +399,17 @@ Trên commit `f04b957617af1a934fc6c581bc4a6ace443e8980`:
 - Deployment bị hủy do concurrency; chưa xác nhận deploy mới từ batch này.
 
 Các kiểm tra migration riêng đã xác nhận 91 source records ánh xạ tới 79 canonical IDs; catalog và index có cùng tập ID, 12 merge groups, 0 partial và 0 pending.
+
+
+## Batch 13 — Activate source-path compatibility for all duplicate Skills (2026-12-09)
+
+Đã bổ sung lớp alias tương thích ngay trong Skill Engine để mọi source path thuộc 12 nhóm trùng đều gọi được canonical native handler, thay vì chỉ được ghi nhận trong catalog.
+
+- 12 nhóm / 24 source paths được ánh xạ về 12 canonical native IDs.
+- `research/dossier` và `research/litreview` tiếp tục giữ mode riêng (`dossier`, `literature-review`) trên `evidence-research-workbench`.
+- Hai alias cũ `research-dossier` và `literature-review` vẫn được giữ để không phá caller hiện hữu.
+- Các alias chỉ định tuyến vào handler JavaScript đã đăng ký; không tải Skill bên ngoài, không bật Python CLI, không tạo agent/orchestrator thứ hai.
+- Mã: `js/ai/skills-engine.js`.
+- Regression: `tests/moc-claude-skills-import.test.mjs` kiểm tra đủ 12 nhóm và 24 source paths.
+
+**Phân biệt trạng thái:** 79 canonical handlers đã được đăng ký trong Skill Engine; 24 source-path aliases là đường gọi tương thích, không phải 24 implementation mới. `runtimeLoaderEnabled=false` và `staticBundleEnabled=false` vẫn là chủ đích bảo mật: Mộc chạy mã native đã kiểm duyệt, không nạp runtime Skill từ thư viện ngoài. Việc xác nhận toàn bộ regression vẫn phụ thuộc kết quả CI của commit triển khai.
