@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 385,
+    "fileCount": 386,
     "directoryCount": 28,
-    "referenceEdgeCount": 790,
+    "referenceEdgeCount": 791,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 46
+      "tests": 47
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 46,
+      "verification": 47,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 385
+    "filesWithMocFootprint": 386
   },
   "directories": [
     {
@@ -5353,6 +5353,20 @@
       "sha256": "693147578fb10e979697b26014f40413b95be77ccedd701c892462c1105396c5"
     },
     {
+      "id": "file:./tests/native-progress-reporting.test.mjs",
+      "path": "./tests/native-progress-reporting.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 2952,
+      "sha256": "b8541aa6606f2a519c8ba928ca8abce830e55bba8e441de4c5e9a3d941958fc8"
+    },
+    {
       "id": "file:./tests/native-workflow-toolkit.test.mjs",
       "path": "./tests/native-workflow-toolkit.test.mjs",
       "category": "tests",
@@ -10155,6 +10169,12 @@
       "to": "file:./js/ai/native-skills/workflow-toolkit.js",
       "relation": "module-import",
       "specifier": "../js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./tests/native-progress-reporting.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
     },
     {
       "from": "file:./tests/native-workflow-toolkit.test.mjs",
