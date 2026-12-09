@@ -1,3 +1,5 @@
+import { runAccessibilityAudit } from "./native-skills/a11y-audit.js";
+
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const normalize = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLocaleLowerCase("vi").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
 
@@ -639,6 +641,15 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         status: "native-js",
         handler: reviewEditorialText,
         description: "Rà soát độ rõ, tính nhất quán, độ cụ thể, dấu hiệu cần dẫn chứng và ma sát khi đọc."
+    }),
+    "a11y-audit": Object.freeze({
+        id: "a11y-audit",
+        owner: "MocAI",
+        capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/a11y-audit; native JavaScript adaptation",
+        status: "native-js",
+        handler: runAccessibilityAudit,
+        description: "Quét HTML tĩnh, cấu trúc tiêu đề, alt ảnh, nhãn biểu mẫu, landmark, tabindex và tương phản màu CSS."
     })
 });
 
@@ -656,7 +667,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
