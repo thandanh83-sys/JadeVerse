@@ -14,6 +14,7 @@ const normalize = value => String(value ?? "")
 const MAX_INPUT_LENGTH = 200000;
 const MAX_SKILL_DOCUMENT_LENGTH = 300000;
 const SOURCE_PREFIX = "third_party/claude-skills/";
+const PUBLIC_PREFIX = "assets/claude-skills/";
 
 function safeSourcePath(path, suffix = ".md") {
     return typeof path === "string"
@@ -55,7 +56,8 @@ export function createClaudeSkillsRuntime({
         if (!safeSourcePath(path)) {
             return { ok: false, status: "rejected", code: "UNSAFE_SOURCE_PATH" };
         }
-        const url = new URL(path, root);
+        const publicPath = PUBLIC_PREFIX + path.slice(SOURCE_PREFIX.length);
+        const url = new URL(publicPath, root);
         if (url.origin !== root.origin || !url.href.startsWith(root.href)) {
             return { ok: false, status: "rejected", code: "SOURCE_OUTSIDE_PROJECT" };
         }
@@ -103,6 +105,8 @@ export function createClaudeSkillsRuntime({
             description: skill.description,
             tags: Array.isArray(skill.tags) ? [...skill.tags] : [],
             sourceStatus: skill.moc?.activationStatus || "catalog-only",
+            declaredToolCount: Number.isInteger(skill.tools_count) ? skill.tools_count : 0,
+            toolsNeedSeparateHostAdapters: Number(skill.tools_count || 0) > 0,
             requiresLocalModel: true
         }));
     }
@@ -123,7 +127,7 @@ export function createClaudeSkillsRuntime({
         catch { return false; }
     }
 
-    async function executeGuidance({ kind, id, domain, description, sourcePath, input, options = {} }) {
+    async function executeGuidance({ kind, id, domain, description, sourcePath, input, options = {}, declaredToolCount = 0 }) {
         const inputText = toInputText(input);
         if (inputText.length > MAX_INPUT_LENGTH) {
             return { ok: false, status: "rejected", code: "INPUT_TOO_LARGE" };
@@ -155,7 +159,8 @@ export function createClaudeSkillsRuntime({
             systemPolicy: policy,
             proceduralGuidance: source.content,
             userInput: inputText,
-            executionBoundary: "model-only; no scripts, shell, external APIs, filesystem writes, or autonomous side effects"
+            declaredToolCount,
+            executionBoundary: "model-only; no scripts, shell, external APIs, filesystem writes, or autonomous side effects; declared tools are not available unless a reviewed host adapter is explicitly provided"
         }, { signal: options.signal });
 
         if (!result || result.status !== "ok") {
@@ -171,6 +176,7 @@ export function createClaudeSkillsRuntime({
             output: result.result,
             sourceReviewedForNativeToolExecution: false,
             toolsExecuted: false,
+            toolAdapterStatus: declaredToolCount > 0 ? "not-connected" : "not-required-by-manifest",
             externalSideEffectsPerformed: false
         };
     }
@@ -184,6 +190,7 @@ export function createClaudeSkillsRuntime({
             id: skill.id,
             domain: skill.domain,
             description: skill.description,
+            declaredToolCount: Number.isInteger(skill.tools_count) ? skill.tools_count : 0,
             sourcePath: skill.localSkillDocumentPath,
             input,
             options
@@ -219,6 +226,7 @@ export function createClaudeSkillsRuntime({
             id: agent.name,
             domain: agent.domain,
             description: agent.description,
+            declaredToolCount: 0,
             sourcePath: agent.localSourcePath,
             input,
             options
