@@ -76,7 +76,7 @@ const EDITORIAL_VAGUE_WORDS = Object.freeze([
     "quan trọng", "to lớn", "rõ rệt", "sâu sắc"
 ]);
 const EDITORIAL_EVIDENCE_CUES = /(?:theo|dẫn theo|trích dẫn|nguồn:|\[[0-9]+\]|https?:\/\/|\b(?:19|20)\d{2}\b)/iu;
-const EDITORIAL_ABSOLUTES = /\b(?:luôn luôn|chắc chắn|tất cả|không bao giờ|duy nhất|hoàn toàn|mọi người đều)\b/iu;
+const EDITORIAL_ABSOLUTES = /(?<![\p{L}\p{N}])(?:luôn luôn|chắc chắn|tất cả|không bao giờ|duy nhất|hoàn toàn|mọi người đều)(?![\p{L}\p{N}])/iu;
 
 function editorialSentences(text) {
     return (text.match(/[^.!?。！？\n]+[.!?。！？]?/gu) || [])
@@ -153,7 +153,7 @@ export function reviewEditorialText({
 
     // Sweep 3 — specificity. Vague terms are prompts for review, not errors by themselves.
     for (const word of EDITORIAL_VAGUE_WORDS) {
-        const pattern = new RegExp(`\\b${word}\\b`, "giu");
+        const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${word}(?![\\p{L}\\p{N}])`, "giu");
         for (const match of plain.matchAll(pattern)) {
             const start = Math.max(0, match.index - 55);
             const end = Math.min(plain.length, match.index + word.length + 85);
