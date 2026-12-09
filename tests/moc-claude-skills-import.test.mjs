@@ -95,4 +95,13 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(MocAI.getNativeSkillInfo('editorial-review').capability, 'language');
     assert.equal(MocAI.runNativeSkill('editorial-review', {genre:'general', text:'Một câu cần rà soát.'}).skill, 'native-editorial-review');
     assert.equal(MocAI.runNativeSkill('missing-skill', {}).code, 'MOC_SKILL_NOT_FOUND');
+    assert.ok(MocAI.listCoreCapabilities().includes('evidence-calibration'));
+    const evidence = MocAI.runCoreCapability('evidence-calibration', {claims:[{
+        id:'moc-claim',text:'Claim',significance:'high',evidence:[
+            {sourceId:'source-a',assessment:'supports',independence:'independent'},
+            {sourceId:'source-b',assessment:'supports',independence:'independent'}
+        ]
+    }]});
+    assert.equal(evidence.claims[0].corroborationStatus, 'independently-corroborated');
+    assert.equal(MocAI.runCoreCapability('unknown-capability', {}).code, 'MOC_CORE_CAPABILITY_NOT_FOUND');
 });
