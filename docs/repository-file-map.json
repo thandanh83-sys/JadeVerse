@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 390,
     "directoryCount": 28,
-    "referenceEdgeCount": 808,
+    "referenceEdgeCount": 809,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 18036,
-      "sha256": "f9abb51876481f8f4a35b406e6f160af04b803e09ce040acef05ece38a5cbff0"
+      "bytes": 20166,
+      "sha256": "c36a23beee1392c862726391ee3b6be336db2ed6728ff687ffd1c8a0328c7550"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -7993,6 +7993,12 @@
       "to": "file:./tests/native-discovery-planning.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/native-discovery-planning.test.mjs"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/native-operations-analysis.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/native-operations-analysis.test.mjs"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
