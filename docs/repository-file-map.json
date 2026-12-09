@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 395,
+    "fileCount": 396,
     "directoryCount": 28,
-    "referenceEdgeCount": 849,
+    "referenceEdgeCount": 852,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 56
+      "tests": 57
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 56,
+      "verification": 57,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 395
+    "filesWithMocFootprint": 396
   },
   "directories": [
     {
@@ -5101,6 +5101,20 @@
       "sha256": "35bf13d71b5f1262b2a5809d6b38d05fcd829f4caf2e4aca4f76c289d339cade"
     },
     {
+      "id": "file:./tests/input-stability-10000.test.mjs",
+      "path": "./tests/input-stability-10000.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 4915,
+      "sha256": "62d962e91f199fb34dd1efb1c0db8a570f5c169995006af3789440663a5139c0"
+    },
+    {
       "id": "file:./tests/input-understanding-semantic-matrix.test.mjs",
       "path": "./tests/input-understanding-semantic-matrix.test.mjs",
       "category": "tests",
@@ -10073,6 +10087,24 @@
       "to": "file:./js/ai/html-sanitizer.js",
       "relation": "module-import",
       "specifier": "../js/ai/html-sanitizer.js"
+    },
+    {
+      "from": "file:./tests/input-stability-10000.test.mjs",
+      "to": "file:./js/ai/input-understanding.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/input-understanding.js"
+    },
+    {
+      "from": "file:./tests/input-stability-10000.test.mjs",
+      "to": "file:./js/ai/language-adaptation.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/language-adaptation.js"
+    },
+    {
+      "from": "file:./tests/input-stability-10000.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
     },
     {
       "from": "file:./tests/input-understanding-semantic-matrix.test.mjs",
