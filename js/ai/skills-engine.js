@@ -1,4 +1,8 @@
 import { runAccessibilityAudit } from "./native-skills/a11y-audit.js";
+import {
+    mapAssumptions, mapDependencies, generateChangelog,
+    validateBugDiagnosis, routeSkillIntent, evaluateAgentTranscript
+} from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const normalize = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLocaleLowerCase("vi").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
@@ -650,6 +654,42 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         status: "native-js",
         handler: runAccessibilityAudit,
         description: "Quét HTML tĩnh, cấu trúc tiêu đề, alt ảnh, nhãn biểu mẫu, landmark, tabindex và tương phản màu CSS."
+    }),
+    "assumption-mapping": Object.freeze({
+        id: "assumption-mapping", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills project-management/discovery/identify-assumptions",
+        status: "native-js", handler: mapAssumptions,
+        description: "Xếp hạng giả định theo tác động và độ tin cậy; đánh dấu giả định thiếu bằng chứng."
+    }),
+    "dependency-mapping": Object.freeze({
+        id: "dependency-mapping", owner: "MocAI", capability: "coordination",
+        sourceAdaptation: "Claude-Skills project-management/execution/dependency-map",
+        status: "native-js", handler: mapDependencies,
+        description: "Kiểm tra phụ thuộc, phát hiện dependency thiếu/vòng lặp và phân lớp thứ tự thực hiện."
+    }),
+    "changelog-generation": Object.freeze({
+        id: "changelog-generation", owner: "MocAI", capability: "presentation",
+        sourceAdaptation: "Claude-Skills engineering/changelog-generator",
+        status: "native-js", handler: generateChangelog,
+        description: "Phân tích Conventional Commits, gợi ý SemVer và tạo changelog Markdown."
+    }),
+    "bug-diagnosis-validation": Object.freeze({
+        id: "bug-diagnosis-validation", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/bug-diagnosis",
+        status: "native-js", handler: validateBugDiagnosis,
+        description: "Kiểm tra hồ sơ tái hiện lỗi, giả thuyết có thể bác bỏ, thí nghiệm và regression test."
+    }),
+    "skill-intent-routing": Object.freeze({
+        id: "skill-intent-routing", owner: "MocAI", capability: "domain-expertise",
+        sourceAdaptation: "Claude-Skills workflow/skill-router",
+        status: "native-js", handler: routeSkillIntent,
+        description: "Xếp hạng Skills phù hợp theo từ khóa, tag, lĩnh vực và mô tả; chỉ gợi ý, không tự kích hoạt."
+    }),
+    "agent-transcript-evaluation": Object.freeze({
+        id: "agent-transcript-evaluation", owner: "MocAI", capability: "evidence-calibration",
+        sourceAdaptation: "Claude-Skills engineering/agent-harness",
+        status: "native-js", handler: evaluateAgentTranscript,
+        description: "Đánh giá transcript đã ghi theo assertion, hồi quy và ngân sách độ trễ/chi phí."
     })
 });
 
@@ -667,7 +707,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
