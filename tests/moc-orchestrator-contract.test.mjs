@@ -873,3 +873,26 @@ test('AnalysisCapability rejects arrays instead of treating them as work records
     assert.equal(result._raw.strength, 'Yếu');
     assert.match(result.answer, /Chưa có đủ nội dung để phân tích/);
 });
+
+test('Contemplative prompts remain domain data and are not polluted with request services', async () => {
+    const prompts = { imagery: ['ánh trăng'] };
+    const requestContext = MocAI.createRequestContext('Bài thơ có ánh trăng');
+    const original = ContemplativeEngine.generate;
+    let received;
+    try {
+        ContemplativeEngine.generate = (text, value) => {
+            received = value;
+            return ['Câu hỏi gắn với hình ảnh ánh trăng'];
+        };
+        const result = await MocAI.invokeCapability(
+            'system:contemplative',
+            'generate',
+            ['Bài thơ có ánh trăng', prompts],
+            { requestContext, target: 'Bài thơ có ánh trăng' }
+        );
+        assert.deepEqual(received, prompts);
+        assert.deepEqual(result, ['Câu hỏi gắn với hình ảnh ánh trăng']);
+    } finally {
+        ContemplativeEngine.generate = original;
+    }
+});
