@@ -70,6 +70,143 @@ export function validateCapabilitySkillRegistry(capabilityIds = Object.keys(CAPA
     };
 }
 
+
+const EDITORIAL_FILLERS = Object.freeze([
+    "thực sự", "vô cùng", "cực kỳ", "rất là", "nói chung", "nhìn chung",
+    "có thể nói rằng", "như chúng ta đã biết", "điều đáng chú ý là"
+]);
+const EDITORIAL_VAGUE_WORDS = Object.freeze([
+    "nhiều", "một số", "đáng kể", "tốt", "hay", "đẹp", "hiện đại",
+    "quan trọng", "to lớn", "rõ rệt", "sâu sắc"
+]);
+const EDITORIAL_EVIDENCE_CUES = /(?:theo|dẫn theo|trích dẫn|nguồn:|\[[0-9]+\]|https?:\/\/|\b(?:19|20)\d{2}\b)/iu;
+const EDITORIAL_ABSOLUTES = /\b(?:luôn luôn|chắc chắn|tất cả|không bao giờ|duy nhất|hoàn toàn|mọi người đều)\b/iu;
+
+function editorialSentences(text) {
+    return (text.match(/[^.!?。！？\n]+[.!?。！？]?/gu) || [])
+        .map(value => value.trim()).filter(Boolean);
+}
+function editorialWords(text) {
+    return text.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu) || [];
+}
+function editorialQuote(text, limit = 220) {
+    const clean = String(text).replace(/\s+/g, " ").trim();
+    return clean.length > limit ? clean.slice(0, limit - 1).trimEnd() + "…" : clean;
+}
+
+/**
+ * Mộc-native editorial review, adapted from the Seven Sweeps approach.
+ * Deterministic findings only: semantic voice, factual truth and literary merit
+ * are never claimed to be machine-verified.
+ */
+export function reviewEditorialText({
+    text, genre = "general", maxSentenceWords = 30, maxParagraphSentences = 5
+} = {}) {
+    if (typeof text !== "string" || !text.trim()) throw new TypeError("text is required");
+    if (text.length > 200000) throw new RangeError("text exceeds the 200000 character limit");
+    if (!["general", "literary", "academic", "interface"].includes(genre)) {
+        throw new TypeError("genre must be general, literary, academic or interface");
+    }
+    if (!Number.isInteger(maxSentenceWords) || maxSentenceWords < 8 || maxSentenceWords > 100) {
+        throw new RangeError("maxSentenceWords must be an integer from 8 to 100");
+    }
+    if (!Number.isInteger(maxParagraphSentences) || maxParagraphSentences < 2 || maxParagraphSentences > 20) {
+        throw new RangeError("maxParagraphSentences must be an integer from 2 to 20");
+    }
+
+    const findings = [];
+    const add = (sweep, severity, quote, rule, suggestion, confidence = "heuristic") => {
+        findings.push({ sweep, severity, quote: editorialQuote(quote), rule, suggestion, confidence });
+    };
+    const plain = text.replace(/^\s{0,3}#{1,6}\s+/gm, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+    const sentences = editorialSentences(plain);
+    const paragraphs = plain.split(/\n\s*\n/u).map(p => p.trim()).filter(Boolean);
+    const wordCount = editorialWords(plain).length;
+
+    // Sweep 1 — clarity and reading flow.
+    for (const sentence of sentences) {
+        const count = editorialWords(sentence).length;
+        if (count > maxSentenceWords) {
+            add("clarity", "medium", sentence,
+                `Câu có ${count} từ, vượt ngưỡng biên tập ${maxSentenceWords} từ.`,
+                "Tách câu tại ranh giới hai ý; giữ nguyên quan hệ nguyên nhân, đối lập và điều kiện.");
+        }
+    }
+    paragraphs.forEach((paragraph, index) => {
+        const count = editorialSentences(paragraph).length;
+        if (count > maxParagraphSentences) {
+            add("clarity", "low", paragraph,
+                `Đoạn ${index + 1} có ${count} câu, vượt ngưỡng ${maxParagraphSentences} câu.`,
+                "Chia đoạn theo chuyển ý; không tách rời câu dẫn chứng khỏi luận điểm.");
+        }
+    });
+
+    // Sweep 2 — consistency signals, not an automatic judgement of authorial voice.
+    const registerSignals = [
+        ["thân mật", /\b(?:mình|bạn|tụi mình|chúng ta)\b/giu],
+        ["trang trọng", /\b(?:quý vị|kính thưa|trân trọng kính mời)\b/giu],
+        ["ngôi thứ nhất số ít", /\b(?:tôi|ta)\b/giu],
+        ["ngôi thứ nhất số nhiều", /\b(?:chúng tôi|chúng ta)\b/giu]
+    ];
+    const activeRegisters = registerSignals.filter(([, pattern]) => pattern.test(plain)).map(([label]) => label);
+    if (activeRegisters.length >= 3 && genre !== "literary") {
+        add("voice", "low", plain.slice(0, 500),
+            "Văn bản có nhiều tín hiệu xưng hô/đăng ký giọng khác nhau.",
+            "Rà soát chủ thể phát ngôn và cách xưng hô theo từng đoạn; không đồng nhất hóa nếu sự thay đổi là có chủ ý.");
+    }
+
+    // Sweep 3 — specificity. Vague terms are prompts for review, not errors by themselves.
+    for (const word of EDITORIAL_VAGUE_WORDS) {
+        const pattern = new RegExp(`\\b${word}\\b`, "giu");
+        for (const match of plain.matchAll(pattern)) {
+            const start = Math.max(0, match.index - 55);
+            const end = Math.min(plain.length, match.index + word.length + 85);
+            add("specificity", "low", plain.slice(start, end),
+                `Từ khái quát “${word}” chưa tự cho biết phạm vi hoặc tiêu chí.`,
+                "Nếu cần độ chính xác, bổ sung đối tượng, tiêu chí, ví dụ hoặc dữ kiện; giữ nguyên nếu đây là dụng ý tu từ.");
+        }
+    }
+
+    // Sweep 4 — proof. This detects claims needing a source, never verifies truth.
+    for (const sentence of sentences) {
+        if (EDITORIAL_ABSOLUTES.test(sentence) && !EDITORIAL_EVIDENCE_CUES.test(sentence)) {
+            add("proof", "high", sentence,
+                "Mệnh đề tuyệt đối chưa có dấu hiệu dẫn nguồn hoặc giới hạn phạm vi ngay trong câu.",
+                "Đối chiếu nguồn; thêm phạm vi/điều kiện hoặc chuyển thành nhận định có mức độ nếu bằng chứng không đủ.");
+        }
+        EDITORIAL_ABSOLUTES.lastIndex = 0;
+    }
+
+    // Sweep 5 — friction and reader orientation for practical prose only.
+    if (["general", "interface"].includes(genre)) {
+        for (const sentence of sentences) {
+            if (/\b(?:nhấp vào|bấm vào|chọn|đăng ký|gửi|mở)\b/iu.test(sentence)
+                && !/\b(?:để|sau đó|tiếp theo|nhằm|tại|trong mục|ở phần)\b/iu.test(sentence)) {
+                add("reader-friction", "low", sentence,
+                    "Chỉ dẫn hành động có thể chưa nêu rõ kết quả hoặc bước kế tiếp.",
+                    "Nói rõ nơi thao tác và kết quả người đọc sẽ thấy; bỏ qua nếu ngữ cảnh đã hiển nhiên.");
+            }
+        }
+    }
+
+    // Literary/academic texts do not receive conversion or emotional-pressure edits.
+    const omittedSweeps = genre === "literary"
+        ? ["conversion", "emotional-pressure"]
+        : genre === "academic" ? ["conversion", "emotional-pressure"] : [];
+    return {
+        ok: true, capability: "language", skill: "native-editorial-review",
+        genre, wordCount, sentenceCount: sentences.length, paragraphCount: paragraphs.length,
+        findings, findingCount: findings.length, omittedSweeps,
+        passes: ["clarity", "voice", "specificity", "proof", "reader-friction"],
+        verifiedFacts: false,
+        limitations: [
+            "Đây là bộ rà soát quy tắc và dấu hiệu ngôn ngữ, không phải bộ phán định ngữ nghĩa.",
+            "Không xác định tác giả, không chứng minh văn bản do AI viết và không tự xác minh sự thật.",
+            "Không tự viết lại văn bản; mọi đề xuất cần được đối chiếu với ý định và nguồn của tác giả."
+        ]
+    };
+}
+
 function scriptHint(text) {
     const checks = [
         ["Hangul",/\p{Script=Hangul}/u],["Kana",/[\p{Script=Hiragana}\p{Script=Katakana}]/u],
@@ -439,7 +576,7 @@ export function runCapability(capability,input={}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
