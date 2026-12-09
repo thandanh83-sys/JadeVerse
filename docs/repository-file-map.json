@@ -826,8 +826,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 581511,
-      "sha256": "7b57ffc92b3119e7b59ecc2b8372bd837f0856504ce5fba9101deaa5ffec9575"
+      "bytes": 584097,
+      "sha256": "540b5114ec8e3561513aa5cc93e098a217e1934e3d000eb0ff89f1d6b40d403d"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "db88c6eebc03da64e8f8c255decbcebb2aa418d79d047edc7dfdd2659832bd71"
+      "sha256": "d6117faa3ad6af9e51c3ae7b9d49f2c5536b32f43482601ae541c208abbe3873"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "87224d4b93cbe4ad35f30767ffebc506d984d95f2782e63ab9fd904ced7ef9e4"
+      "sha256": "344bd6cf892d066ff865b22d0e7e77f0ee81b30904cf9af5dfab21feaedc5092"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
