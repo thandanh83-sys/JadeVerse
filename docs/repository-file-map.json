@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 395,
     "directoryCount": 28,
-    "referenceEdgeCount": 830,
+    "referenceEdgeCount": 848,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -546,8 +546,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 13054,
-      "sha256": "1546a1b973508e042cecaa2f39acbd2b4bd087f9e8d3671d1d8eae3ba3f0c0a4"
+      "bytes": 16763,
+      "sha256": "848e4bcb74dd05d0d5798ba8981597ce29d3a7df2bdf7c2438ed4f1c2c5f2814"
     },
     {
       "id": "file:./VERSION",
@@ -6368,9 +6368,21 @@
     },
     {
       "from": "file:./README.md",
+      "to": "dir:./data/manifests",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/"
+    },
+    {
+      "from": "file:./README.md",
       "to": "dir:./experiments/om0",
       "relation": "markdown-code-path",
       "specifier": "experiments/om0/"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "dir:./js/ai/native-skills",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/native-skills/"
     },
     {
       "from": "file:./README.md",
@@ -6380,9 +6392,105 @@
     },
     {
       "from": "file:./README.md",
+      "to": "file:./data/ai/claude-skills-index.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/ai/claude-skills-index.json"
+    },
+    {
+      "from": "file:./README.md",
       "to": "file:./data/manifests/data-version.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/ask-dao.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ask-dao.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/main.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/main.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/network/bus.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/bus.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/data-hub.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/network/dictionary-db.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/dictionary-db.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/network/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/index.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/offline.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/offline.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/render.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/render.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/router.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/router.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/runtime/moc-core.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/moc-core.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/search.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/search.js"
     },
     {
       "from": "file:./README.md",
