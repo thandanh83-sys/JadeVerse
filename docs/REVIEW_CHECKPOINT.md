@@ -5961,3 +5961,10 @@ Latest verified code commit before this note:
 - Browser E2E status was still running when this checkpoint was written; do not mark it passed until its workflow result is available.
 
 Continue by reading the selected upstream implementation and tests, then port each useful algorithm into the existing Mộc module that owns the same responsibility. Do not reintroduce prompt loading, source bundles, or parallel Claude runtime APIs.
+
+
+### Browser E2E follow-up — 2026-12-09
+
+- Browser E2E completed successfully: https://github.com/thandanh83-sys/van_hien/actions/runs/48207301097
+- GitHub Pages deployment completed successfully for the native skill conversion: https://github.com/thandanh83-sys/van_hien/actions/runs/48207392628
+- The runtime JavaScript suite still has the two separately recorded poem-reflection/orchestrator failures; browser E2E success does not clear those unit/regression failures.
