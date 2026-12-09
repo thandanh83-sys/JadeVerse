@@ -6397,3 +6397,56 @@ Tests: `tests/native-developer-experience-data-governance.test.mjs`. Migration c
 The first batch CI caught two test/implementation mismatches: code-tour rationale note was one word below its stated 20-word gate, and feature-branch `--force-with-lease` was incorrectly caught as force-push. Both were corrected in follow-up commits. Full CI must be read from the most recent Actions run before this batch is declared stable.
 
 Boundaries: these functions process caller-supplied data; no filesystem scan, data warehouse, live CSS cascade, Git hook installation, shell execution, or source-code AST scan is enabled.
+
+## Claude-Skills native conversion — Batch 9: PR, prompt, QA, RAG, release and product planning (2026-12-09)
+
+Source Skills reviewed:
+- `engineering/interface-refinement`
+- `engineering/pr-description-writer`
+- `engineering/pr-review-expert`
+- `engineering/prompt-engineer-toolkit`
+- `engineering/qa-browser-automation`
+- `engineering/rag-architect`
+- `engineering/release-manager`
+- `project-management/execution/roadmap-communication`
+- `project-management/execution/story-mapping`
+- `product-team/agile-product-owner`
+
+Native implementation:
+- `auditInterfaceRefinement()` → `interface-refinement-audit`
+- `preparePRDescription()` → `pr-description`
+- `analyzePRBlastRadius()` → `pr-review-analysis`
+- `auditPromptGovernance()` extended for prompt-version constraint diffs and recorded output evaluation
+- `analyzePlaywrightReports()` extended for visual diff metadata, prioritized QA findings and saved-HTML static checks
+- `designRagPipeline()` → `rag-pipeline-design`
+- `planReleaseManagement()` → `release-management`
+- `communicateRoadmap()` → `roadmap-communication`
+- `buildStoryMap()` → `story-map`
+- `manageAgileBacklog()` → `agile-product-owner`
+
+Tests: `tests/native-pr-rag-release-product.test.mjs`. Migration index/catalog/contract updated.
+Counts: **60 native / 2 partial / 29 pending**. Native registry definitions: **56**.
+
+Scope limitations:
+- Prompt evaluations use supplied recorded outputs, never live model inference.
+- Browser/visual QA uses supplied report and pixel-diff metrics; no browser or image comparator is launched.
+- RAG is a planning blueprint, not an operational embedding/retrieval pipeline.
+- PR review is heuristic and dependency-graph input-driven.
+- Release/readiness functions do not deploy or tag releases.
+- Product/roadmap results are plans from caller-provided assumptions, not stakeholder-confirmed decisions.
+
+CI for this batch must be read before marking stable.
+
+### CI verification follow-up — Batch 9
+
+For implementation/test checkpoint `9f85a257cedb2c90c28590952ea76d79f4f95ab4`:
+- Runtime suite: **820 tests, 818 passed, 2 failed**. Only the two established poem/orchestration contracts remain failing:
+  - `tests/master-agent-dispatch.test.mjs`: poem reflection entry point falls back to generic response.
+  - `tests/moc-orchestrator-contract.test.mjs`: standalone poem analysis / Analysis + Poetics composite route.
+- No Batch 9 test failure is reported; PR/RAG/release/product, prompt-eval and Playwright evidence tests passed in this run.
+- Data validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48236618794
+- Manifest update: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48236618784
+- Deployment run cancelled by concurrency — https://github.com/thandanh83-sys/van_hien/actions/runs/48236618866
+- Runtime: **failure only on the two existing poem/orchestrator contracts** — https://github.com/thandanh83-sys/van_hien/actions/runs/48236618778
+
+The data-map regeneration completed successfully after earlier stale-map runs. The two poem/orchestrator failures remain open and are not attributed to the newly ported Skills.

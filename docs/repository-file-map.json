@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 393,
     "directoryCount": 28,
-    "referenceEdgeCount": 820,
+    "referenceEdgeCount": 821,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -812,8 +812,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 139277,
-      "sha256": "9595a7ee7845bf17e06c24f84f70c410a281dc26667f2ab2f52c714ccedd2dd0"
+      "bytes": 143417,
+      "sha256": "6429b8fc7f7f8d3842e0515a1b4066ce52560fbe806de5680319d942865f17cf"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "a0bac5e963fe21c2c5e8f716212adea1afe580c132c10db378b8e388afb71e03"
+      "sha256": "877abc295155be337a037f5cc34eb0dbb6970385a2deb4ad6e623902b0374a8a"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "e78f2dadeed75262087d4647909a9e172cf639af950566c1d7b03e71f81e76a6"
+      "sha256": "1f925d734586ee29292625220790625c8cfe1bab94c84bd625fa18c80d90b9e1"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 23709,
-      "sha256": "4e40f1d4510ce1e77f83986e8bf9e3500f14dd9b32fa4285f4e2179d756fccc9"
+      "bytes": 26167,
+      "sha256": "462104732e37be93365dd2a619842672d2b682817450eb454472d2083f0a9b37"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 522603,
-      "sha256": "492aa8c3466f18ce94584eb565d4e08096a51fca64a68263ba0ede20f4aecc53"
+      "bytes": 525769,
+      "sha256": "7519a891c55f7b58db7e01fba0d5c6976506222197ee9d7916279ab321b6b45a"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4565,8 +4565,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 144231,
-      "sha256": "4f78bf00c977ee1f26d96bdda868982ca05abfa8fc39c3233ef43acdd3e1a3ee"
+      "bytes": 153260,
+      "sha256": "ea9c05a5e5b0a408ed607f85f3438fc49db38942195cc444492d23c9b1981ea1"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7410,
-      "sha256": "5b24c0bc1e32c6a51263d5245e5a501e903cbbc2733dcfa9ba9bfd68e7e68a80"
+      "bytes": 7578,
+      "sha256": "9e8f577b934e2fe043642bd3830fdd6b9f296e64916b3118ba4f1dcc3581aea1"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -5433,8 +5433,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8190,
-      "sha256": "a75c40ad1fe5b29a4f6647f7cf9d2b1f67ac63caeb8d40bc3dce6f96fe9231ea"
+      "bytes": 8185,
+      "sha256": "60ed5b806c69e3c32dcecba9231182ee1b698c13c33ecbcb9e0f38720f005b05"
     },
     {
       "id": "file:./tests/native-progress-reporting.test.mjs",
@@ -8053,6 +8053,12 @@
       "to": "file:./tests/native-operations-analysis.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/native-operations-analysis.test.mjs"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/native-pr-rag-release-product.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/native-pr-rag-release-product.test.mjs"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
