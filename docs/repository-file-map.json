@@ -802,8 +802,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 120752,
-      "sha256": "03af7b0658c07db98557a4aa787823c712459ba0d5fe444cec3b0030e09ebf6d"
+      "bytes": 121249,
+      "sha256": "79e1bd0f3fa2f4066345abad6af0094647fefff849621e7dce0c0ba8270279a1"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -816,8 +816,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 571392,
-      "sha256": "4afcb753d389b96c74574122cdb3e95d73971f146e8bea0d1250012a201431b2"
+      "bytes": 571656,
+      "sha256": "87988a414228917179d9615e0f10baf2ab7b1f2b345bb07f1bebe56dfb9dcb63"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -957,7 +957,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "a9d25989b89d5a20ced9d76cb1a51a443cfe62db5ac5c529b193d61fc930b49a"
+      "sha256": "5413fc767c6d63c046961765974d92addadedb873b1424ca1c49aea5c19dcc64"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1055,7 +1055,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "b683419f20a605339209069fb96ee0459766f887f88ba66b966713767052e4ce"
+      "sha256": "9e62336130341f74e4597675593c5ec2a7d669dd23e5622b080aa26256500423"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3854,8 +3854,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 4684,
-      "sha256": "c2da797d874b2f7dba1ec9b85da3a3b091ca0ab9846d9bb5d9d7311b2a239088"
+      "bytes": 5527,
+      "sha256": "effb7acdd789d91412c08fc236c27793427310f90c7709332a74af5deec4f8c8"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -5157,8 +5157,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5387,
-      "sha256": "ad2a199c13159ffcbb9a9e214167c52cbe667f1a3afa157690e1c60b37179389"
+      "bytes": 5813,
+      "sha256": "0790d12a0ec744c532bae1692502a5c00dbe31c3e31eaa0f261df09005435f32"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
