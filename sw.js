@@ -206,6 +206,7 @@ const FALLBACK_ASSETS = [
     './js/ai/identity.js',
     './js/ai/dialogue-engine.js',
     './js/ai/skills-engine.js',
+    './js/ai/claude-skills-runtime.js',
 
     // ---- Contemplative Engine ----
     './js/ai/contemplative-engine.js',
