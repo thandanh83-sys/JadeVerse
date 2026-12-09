@@ -1262,3 +1262,151 @@ export function auditGitCommandSafety({commands=[],branch="main",protectedBranch
         verdict:findings.some(x=>x.severity==="critical")?"block":findings.some(x=>x.severity==="high")?"review":"allow",
         limitation:"Preflight regex/token heuristic, not a shell parser. Does not install hooks, alter Git settings or replace server-side branch protection."};
 }
+
+
+export function auditInterfaceRefinement({target,mode="operate",allowedChanges=[],mustPreserve=[],verification=[],markup="",styles="",context={}}={}) {
+    if(!text(target)||!["persuade","operate","read","showcase"].includes(mode))throw new TypeError("target and supported surface mode are required");
+    for(const [name,value] of [["allowedChanges",allowedChanges],["mustPreserve",mustPreserve],["verification",verification]])if(!Array.isArray(value)||value.length>100)throw new TypeError(name+" must be a bounded array");
+    const findings=[],source=String(markup||"")+"\n"+String(styles||"");
+    const patterns=[
+        {code:"GENERIC_CTA",re:/\b(get started|learn more|click here|submit)\b/giu,severity:"low",fix:"Replace generic labels with the actual action or outcome."},
+        {code:"GRADIENT_TEXT",re:/background-clip\s*:\s*text|text-fill-color\s*:\s*transparent/giu,severity:"low",fix:"Use the established text color unless gradient text carries a documented purpose."},
+        {code:"FOCUS_RING_REMOVED",re:/:focus(?:-visible)?\s*\{[^}]*outline\s*:\s*(?:none|0)/giu,severity:"high",fix:"Restore a visible keyboard focus indicator."},
+        {code:"VAGUE_ERROR_COPY",re:/(?:error|failed)[^<\n]{0,80}(?:something went wrong|try again later)/giu,severity:"medium",fix:"Explain the failed action and a useful recovery step."},
+        {code:"EMOJI_ICON",re:/[\p{Extended_Pictographic}]/gu,severity:"low",fix:"Use a consistent icon system and accessible name where appropriate."},
+        {code:"RADIAL_HAZE",re:/radial-gradient\(/giu,severity:"low",fix:"Check whether decorative haze competes with the content hierarchy."},
+        {code:"LOW_CONTRAST_TEXT",re:/color\s*:\s*#(?:aaa|bbb|ccc|ddd|eee|999)\b/giu,severity:"medium",fix:"Measure foreground/background contrast; do not infer compliance from a token name."}
+    ];
+    for(const rule of patterns)for(const match of source.matchAll(rule.re))findings.push({code:rule.code,severity:rule.severity,offset:match.index,excerpt:match[0].slice(0,120),fix:rule.fix});
+    if(!allowedChanges.length)findings.push({code:"CHANGE_SCOPE_MISSING",severity:"high"});
+    if(!mustPreserve.length)findings.push({code:"PRESERVATION_SCOPE_MISSING",severity:"high"});
+    if(!verification.length)findings.push({code:"VERIFICATION_PLAN_MISSING",severity:"high"});
+    const contrastFindings=Array.isArray(context.contrastPairs)?context.contrastPairs.map(pair=>({pair,ratio:colorContrastRatio(pair.foreground,pair.background)})).filter(x=>x.ratio===null||x.ratio<(x.pair.largeText?3:4.5)).map(x=>({code:"CONTRAST_NEEDS_REVIEW",ratio:x.ratio,pair:x.pair})): [];
+    findings.push(...contrastFindings);
+    return {ok:true,target:text(target),mode,plan:{change:allowedChanges.map(text).filter(Boolean),preserve:mustPreserve.map(text).filter(Boolean),verify:verification.map(text).filter(Boolean)},
+        findingCount:findings.length,findings,readyForFocusedChange:!findings.some(x=>x.severity==="high"),
+        limitation:"Static pattern checks and a scoped change plan only. No code or UI edits are performed, and screenshots, keyboard navigation or responsive behavior are not tested."};
+}
+
+export function preparePRDescription({title,why,changedFiles=[],diff="",evidence=[],verification=[],rollback="",audience="internal"}={}) {
+    if(!text(title)||!Array.isArray(changedFiles)||changedFiles.length>2000||!Array.isArray(evidence)||!Array.isArray(verification))throw new TypeError("title, changedFiles and evidence/verification arrays are required");
+    if(!["internal","external-api","security-sensitive"].includes(audience))throw new TypeError("unsupported PR audience");
+    const paths=changedFiles.filter(x=>typeof x==="string"&&x.trim()),lower=paths.join("\n").toLowerCase(),patch=String(diff||"");
+    const risks=[];
+    const classify=[
+        [/migration|schema|database|\.sql\b/u,"database-or-schema"],
+        [/api|openapi|contract|types?\./u,"public-contract"],
+        [/delete|remove|drop|purge/u,"data-or-file-deletion"],
+        [/auth|permission|secret|credential/u,"security-sensitive"],
+        [/workflow|deploy|infra|terraform|docker/u,"infrastructure-or-deployment"],
+        [/package|lock|dependency/u,"dependency-change"]
+    ];
+    for(const [re,label] of classify)if(re.test(lower)||re.test(patch))risks.push(label);
+    if(/\bDROP\s+(?:TABLE|COLUMN|DATABASE)\b|\bDELETE\s+FROM\b/iu.test(patch))risks.push("destructive-data-operation");
+    if(/^\s*-\s*(?:export\s+)?(?:interface|type|function|class)\s+/mu.test(patch))risks.push("public-symbol-removal");
+    const oneWay=risks.some(x=>["database-or-schema","public-contract","data-or-file-deletion","destructive-data-operation","public-symbol-removal"].includes(x));
+    const findings=[];
+    if(!text(why))findings.push({code:"WHY_MISSING"});
+    if(!evidence.length)findings.push({code:"EVIDENCE_MISSING"});
+    if(!verification.length)findings.push({code:"VERIFICATION_MISSING"});
+    if(oneWay&&!text(rollback))findings.push({code:"ONE_WAY_CHANGE_WITHOUT_ROLLBACK"});
+    const body=[
+        "## Summary",text(title),
+        "## Why",text(why)||"[Explain the user/problem value.]",
+        "## Evidence",...(evidence.length?evidence.map(x=>"- "+text(x)):["- Not provided; do not claim validation."]),
+        "## How to verify",...(verification.length?verification.map(x=>"- "+text(x)):["- Verification steps not supplied."]),
+        "## Merge risk",oneWay?"ONE-WAY / HIGHER RISK — "+risks.join(", "):risks.length?"CONDITIONAL — "+risks.join(", "):"TWO-WAY / LOW RISK based on supplied file list and diff.",
+        "## Rollback",text(rollback)||(oneWay?"[Required: describe tested rollback and data recovery.]":"Revert the change if no persistent side effects occurred.")
+    ].join("\n");
+    return {ok:true,title:text(title),audience,changedFiles:paths,risks:[...new Set(risks)],mergeRisk:oneWay?"one-way":risks.length?"conditional":"two-way",
+        findings,readyForReview:findings.length===0,body,
+        limitation:"Risk class is inferred from supplied paths/diff text; no live PR, migration state, deployed environment or rollback command is inspected."};
+}
+
+export function analyzePRBlastRadius({changedFiles=[],diff="",dependencyGraph=[],testsAdded=[],testsRemoved=[],publicApiChanges=[]}={}) {
+    for(const [name,v,max] of [["changedFiles",changedFiles,2000],["dependencyGraph",dependencyGraph,10000],["testsAdded",testsAdded,5000],["testsRemoved",testsRemoved,5000],["publicApiChanges",publicApiChanges,1000]])
+        if(!Array.isArray(v)||v.length>max)throw new TypeError(name+" must be a bounded array");
+    const changed=new Set(changedFiles.filter(x=>typeof x==="string")),reverse=new Map();
+    for(const item of dependencyGraph){if(!record(item)||!text(item.file)||!Array.isArray(item.imports))continue;
+        for(const dep of item.imports){if(!reverse.has(dep))reverse.set(dep,[]);if(!reverse.get(dep).includes(item.file))reverse.get(dep).push(item.file);}}
+    const affected=new Set(),queue=[...changed];
+    while(queue.length){const file=queue.shift();for(const caller of reverse.get(file)||[])if(!affected.has(caller)&&!changed.has(caller)){affected.add(caller);queue.push(caller);}}
+    const patch=String(diff||""),findings=[];
+    const checks=[
+        {code:"SECRET_IN_DIFF",severity:"critical",re:/(?:api[_-]?key|secret|password|token)\s*[:=]\s*["'][^"']{8,}["']/iu},
+        {code:"XSS_SINK",severity:"high",re:/innerHTML\s*=|dangerouslySetInnerHTML/iu},
+        {code:"SQL_INTERPOLATION",severity:"high",re:/\b(?:SELECT|INSERT|UPDATE|DELETE)\b[^\n]*(?:\$\{|["']\s*\+)/iu},
+        {code:"PATH_TRAVERSAL_RISK",severity:"high",re:/\.\.\/|path\.join\([^)]*user/iu}
+    ];
+    for(const item of checks)if(item.re.test(patch))findings.push({code:item.code,severity:item.severity});
+    for(const change of publicApiChanges)if(record(change)&&["removed","renamed","required-field-removed","response-shape-changed"].includes(change.type))
+        findings.push({code:"PUBLIC_CONTRACT_BREAK",severity:"high",change});
+    const testDelta=testsAdded.length-testsRemoved.length;
+    if(changed.size&&testsAdded.length===0)findings.push({code:"NO_TEST_ADDITIONS_DECLARED",severity:"medium"});
+    if(testsRemoved.length>testsAdded.length)findings.push({code:"TESTS_REMOVED_EXCEED_ADDITIONS",severity:"high"});
+    const maxSeverity=findings.some(x=>x.severity==="critical")?"critical":findings.some(x=>x.severity==="high")?"high":findings.length?"medium":"low";
+    return {ok:true,changedFiles:[...changed],directChangeCount:changed.size,transitiveDependents:[...affected],blastRadius:affected.size,
+        testsAdded:testsAdded.length,testsRemoved:testsRemoved.length,testDelta,findings,maxSeverity,
+        limitation:"Dependency graph is caller supplied and may omit dynamic imports/aliases. Security patterns and contract labels are heuristic; no PR checkout, AST scan or tests are run."};
+}
+
+export function designRagPipeline({requirements={},corpus={},queries=[],groundTruth=[],costRates={},constraints={}}={}) {
+    if(!record(requirements)||!record(corpus)||!Array.isArray(queries)||queries.length>5000||!Array.isArray(groundTruth)||groundTruth.length>5000||!record(costRates)||!record(constraints))throw new TypeError("invalid RAG design inputs");
+    const findings=[],volume=Number(corpus.documents)||0,avgTokens=Number(corpus.averageTokens)||0,accuracyPriority=Number(requirements.accuracyPriority);
+    if(!Number.isFinite(accuracyPriority)||accuracyPriority<1||accuracyPriority>5)findings.push({code:"ACCURACY_PRIORITY_INVALID"});
+    if(volume<=0)findings.push({code:"CORPUS_VOLUME_MISSING"});
+    const targetLatency=Number(constraints.targetLatencyMs)||null;
+    const semanticNeed=accuracyPriority>=4||requirements.semanticSearch===true;
+    const strategy=semanticNeed?"hybrid (lexical + vector)":"lexical baseline with measured fallback";
+    const chunking=Array.isArray(corpus.documentTypes)&&corpus.documentTypes.includes("structured")?"structure-aware sections":"paragraph/heading-aware chunks";
+    const chunkSize=Number(requirements.chunkSize)||600,overlap=Number(requirements.overlap)||80;
+    if(chunkSize<100||chunkSize>2000)findings.push({code:"CHUNK_SIZE_OUT_OF_RANGE"});
+    if(overlap<0||overlap>=chunkSize)findings.push({code:"CHUNK_OVERLAP_INVALID"});
+    const expectedChunks=volume&&avgTokens?Math.ceil(volume*avgTokens/Math.max(1,chunkSize-overlap)):null;
+    const evalCases=queries.map(q=>{if(!record(q)||!text(q.id)||!text(q.query))throw new TypeError("queries require id and query");return {id:q.id,query:q.query,expected:groundTruth.find(g=>g?.queryId===q.id)?.expected||[]};});
+    const evaluationRequired=evalCases.length>=5&&evalCases.every(x=>x.expected.length>0);
+    if(!evaluationRequired)findings.push({code:"RETRIEVAL_GROUND_TRUTH_INSUFFICIENT",queryCount:evalCases.length});
+    const monthlyTokens=Number(corpus.monthlyQueryTokens)||0,perMillion=Number(costRates.perMillionEmbeddingTokens);
+    const monthlyEmbeddingCost=Number.isFinite(perMillion)&&perMillion>=0?monthlyTokens/1e6*perMillion:null;
+    return {ok:true,architecture:{ingest:"validate → normalize → chunk with source metadata → deduplicate → index",retrieval:strategy,
+        reranking:semanticNeed?"rerank top candidates after measured retrieval evaluation":"defer until baseline shows a ranking gap",
+        generation:"ground answer in retrieved chunks, return source IDs and abstain when evidence is insufficient",
+        chunking:{strategy:chunking,sizeTokens:chunkSize,overlapTokens:overlap,expectedChunks},
+        safeguards:["Preserve document ID, version, section and provenance on each chunk.","Measure recall before increasing generation complexity.","Use source-grounded answers and abstain on empty/weak retrieval.","Do not expose ACL-restricted chunks across users."]},
+        evaluation:{cases:evalCases,required:evaluationRequired,metrics:["Recall@K","Precision@K","MRR","NDCG","grounded-answer rate"]},
+        capacity:{monthlyEmbeddingCost,monthlyQueryTokens:monthlyTokens,targetLatencyMs:targetLatency},
+        findings,readyForPrototype:findings.length===0,
+        limitation:"Blueprint and estimate from supplied inputs. No tokenizer, embedding model, vector store, live retrieval, benchmark or hosted service is invoked."};
+}
+
+export function planReleaseManagement({currentVersion,commits=[],releaseType="standard",plan={}}={}) {
+    if(!Array.isArray(commits)||commits.length>10000||!["standard","hotfix","alpha","beta","rc"].includes(releaseType))throw new TypeError("invalid release input");
+    const base=semverParts(currentVersion);
+    if(!base)throw new TypeError("currentVersion must be SemVer x.y.z");
+    const parsed=commits.map((raw,index)=>{
+        const source=typeof raw==="string"?raw:record(raw)?String(raw.message||""):"";
+        const m=source.match(/^([a-z]+)(?:\([^)]+\))?(!)?:\s*(.+)/iu);
+        const breaking=!!m?.[2]||/BREAKING CHANGE:/iu.test(source);
+        return {index,source,type:m?.[1]?.toLowerCase()||"other",subject:m?.[3]||source,breaking};
+    });
+    const bump=parsed.some(x=>x.breaking)?"major":parsed.some(x=>x.type==="feat")?"minor":"patch";
+    let [major,minor,patch]=base;
+    if(releaseType==="standard"){if(bump==="major"){major++;minor=0;patch=0;}else if(bump==="minor"){minor++;patch=0;}else patch++;}
+    const numericVersion=[major,minor,patch].join(".");
+    const nextVersion=releaseType==="standard"?numericVersion:numericVersion+"-"+releaseType+".1";
+    const checks=[
+        ["tests",plan.testsPassed===true,"Release tests must be recorded as passed."],
+        ["security",plan.securityReviewed===true,"Security checks must be reviewed."],
+        ["rollback",text(plan.rollback),"A concrete rollback procedure is required."],
+        ["communications",text(plan.communicationOwner),"A communication owner is required."],
+        ["monitoring",text(plan.monitoringPlan),"A monitoring plan is required."],
+        ["artifacts",plan.artifactsVerified===true,"Release artifacts must be verified."]
+    ];
+    const findings=checks.filter(([,passed])=>!passed).map(([key,,fix])=>({code:"RELEASE_GATE_MISSING",gate:key,fix}));
+    const ready=findings.length===0;
+    const groups={breaking:parsed.filter(x=>x.breaking),features:parsed.filter(x=>!x.breaking&&x.type==="feat"),fixes:parsed.filter(x=>x.type==="fix"),other:parsed.filter(x=>x.type==="other")};
+    const markdown=["# Release "+nextVersion,...Object.entries(groups).flatMap(([name,items])=>["## "+name,...items.map(x=>"- "+x.subject)])].join("\n");
+    return {ok:true,currentVersion,nextVersion,bump,releaseType,parsed,groups,ready,findings,
+        rollback:text(plan.rollback)||null,communicationOwner:text(plan.communicationOwner)||null,markdown,
+        limitation:"Changelog/version decision uses supplied commit messages only. Readiness checks depend on declared gates; does not create tags, deploy or verify artifacts."};
+}
