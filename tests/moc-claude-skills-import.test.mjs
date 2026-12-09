@@ -74,7 +74,7 @@ test('Nguồn là thư viện Skills/tooling, không phải model checkpoint', (
     assert.equal(index.integrationStatus.runtimeLoaderEnabled, false);
     assert.equal(index.integrationStatus.staticBundleEnabled, false);
     assert.equal(index.integrationStatus.nativeSkillImplementationCount, 1);
-    assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 90);
+    assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 88);
 });
 
 test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu được giữ nguyên', () => {
