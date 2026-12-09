@@ -28,7 +28,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 398,
+    "fileCount": 399,
     "directoryCount": 28,
     "referenceEdgeCount": 867,
     "unresolvedStaticReferenceCount": 0,
@@ -39,7 +39,7 @@
       "automation": 10,
       "build-and-validation-tools": 9,
       "data": 218,
-      "documentation": 7,
+      "documentation": 8,
       "experimental-runtime": 11,
       "generated-repository-map": 1,
       "root-or-configuration": 9,
@@ -48,7 +48,7 @@
     },
     "filesByMocRole": {
       "application-organ": 5,
-      "architectural-memory": 8,
+      "architectural-memory": 9,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 25,
@@ -68,7 +68,7 @@
       "verification": 59,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 398
+    "filesWithMocFootprint": 399
   },
   "directories": [
     {
@@ -3866,6 +3866,20 @@
       "format": "md",
       "bytes": 35743,
       "sha256": "b29ccc62608ca7e8f2d60091379d15f2da7837836e0e4ae191f2c2b2b0017207"
+    },
+    {
+      "id": "file:./docs/MOC-100-REAL-QA-RESULTS.md",
+      "path": "./docs/MOC-100-REAL-QA-RESULTS.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 98918,
+      "sha256": "5a9aa942a8dfe7379128fd544d2b3aab83e3a8b421f29067e03181e64a040cdc"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
