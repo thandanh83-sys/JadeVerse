@@ -153,3 +153,80 @@ export function evaluateAgentTranscript({ baseline = [], candidate = [], maxLate
         budgetFailures:rows.filter(x=>x.latencyWithinBudget===false||x.costWithinBudget===false).length,
         limitation:"Chấm transcript và assertion đã ghi; không gọi model hoặc xác minh nội dung hội thoại."};
 }
+
+export function rankProductIdeas({ ideas = [] } = {}) {
+    if(!Array.isArray(ideas)||ideas.length>500)throw new TypeError("ideas must be an array of at most 500 items");
+    const result=ideas.map((idea,index)=>{
+        if(!record(idea)||!text(idea.title))throw new TypeError("each idea requires a title");
+        const dims=["impact","alignment","feasibility","speed","differentiation"];
+        const missing=dims.filter(k=>!Number.isFinite(idea[k])||idea[k]<1||idea[k]>5);
+        const score=missing.length?null:Number((dims.reduce((sum,k)=>sum+idea[k],0)/dims.length).toFixed(2));
+        return {id:idea.id||"idea-"+(index+1),title:text(idea.title),perspective:idea.perspective||"unspecified",score,missingDimensions:missing,
+            opportunity:text(idea.opportunity)||null,riskiestAssumption:text(idea.riskiestAssumption)||null};
+    }).sort((a,b)=>(b.score??-1)-(a.score??-1));
+    return {ok:true,ideas:result,topFive:result.filter(x=>x.score!==null).slice(0,5),
+        limitation:"Điểm là trung bình trọng số bằng nhau theo thang 1–5; không đại diện cho dữ liệu thị trường."};
+}
+
+export function synthesizeInterviewEvidence({ snippets = [], minSnippets = 3, minParticipants = 2 } = {}) {
+    if(!Array.isArray(snippets)||snippets.length>5000)throw new TypeError("snippets must be an array of at most 5000");
+    const themes=new Map(), missing=[];
+    snippets.forEach((s,index)=>{
+        if(!record(s)||!text(s.theme)||!text(s.participantId)||!text(s.quote)){missing.push(index);return;}
+        const key=text(s.theme).toLocaleLowerCase("vi");
+        if(!themes.has(key))themes.set(key,{theme:text(s.theme),snippets:[],participants:new Set()});
+        const item=themes.get(key);item.snippets.push({participantId:s.participantId,quote:s.quote,sourceId:s.sourceId||null});item.participants.add(s.participantId);
+    });
+    const results=[...themes.values()].map(t=>({theme:t.theme,snippetCount:t.snippets.length,participantCount:t.participants.size,
+        evidence:t.snippets,confidence:t.snippets.length>=minSnippets&&t.participants.size>=minParticipants?"supported-theme":"weak-evidence",
+        evidenceGap:t.snippets.length<minSnippets||t.participants.size<minParticipants})).sort((a,b)=>b.snippetCount-a.snippetCount);
+    return {ok:true,themes:results,followUpThemes:results.filter(x=>x.evidenceGap).map(x=>x.theme),
+        rejectedSnippetIndexes:missing,limitation:"Chỉ nhóm theo nhãn theme do người cung cấp; không tự suy luận chủ đề hoặc đại diện hóa người tham gia."};
+}
+
+export function structurePostMortem({ incident, timeline = [], contributingFactors = [], actions = [] } = {}) {
+    if(!text(incident))throw new TypeError("incident is required");
+    const sorted=[...timeline].map((item,index)=>{
+        if(!record(item)||!text(item.at)||!text(item.event))throw new TypeError("timeline items need at and event");
+        const time=Date.parse(item.at);return {...item,_time:Number.isFinite(time)?time:null,_index:index};
+    }).sort((a,b)=>(a._time??Infinity)-(b._time??Infinity)||a._index-b._index).map(({_time,_index,...item})=>item);
+    const actionChecks=actions.map((a,index)=>({index,valid:record(a)&&text(a.owner)&&text(a.action)&&text(a.acceptanceCriteria)&&text(a.dueDate),
+        missing:!record(a)?["action"]:["owner","action","acceptanceCriteria","dueDate"].filter(k=>!text(a[k]))}));
+    return {ok:true,incident:text(incident),timeline:sorted,contributingFactors:contributingFactors.filter(text),
+        actions:actionChecks,actionItemsComplete:actionChecks.every(x=>x.valid),
+        principle:"blameless-system-learning",limitation:"Sắp xếp và kiểm tra cấu trúc dữ liệu; không xác minh timeline hoặc nguyên nhân sự cố."};
+}
+
+export function generateReleaseNotes({ changes = [], audience = "consumer" } = {}) {
+    const allowed=new Set(["consumer","enterprise","developer","internal"]);
+    if(!allowed.has(audience))throw new TypeError("unsupported audience");
+    if(!Array.isArray(changes)||changes.length>1000)throw new TypeError("changes must be an array of at most 1000 items");
+    const groups={breaking:[],deprecated:[],features:[],improvements:[],fixes:[]};
+    for(const item of changes){
+        if(!record(item)||!text(item.title))throw new TypeError("each change requires title");
+        const type=item.breaking?"breaking":item.deprecated?"deprecated":
+            ["feature","improvement","fix"].includes(item.type)?({feature:"features",improvement:"improvements",fix:"fixes"}[item.type]):"improvements";
+        groups[type].push({title:text(item.title),userBenefit:text(item.userBenefit)||null,requiredAction:text(item.requiredAction)||null});
+    }
+    const findings=[];
+    for(const item of groups.breaking)if(!item.requiredAction)findings.push({title:item.title,issue:"breaking-change-missing-required-action"});
+    return {ok:true,audience,groups,findings,limitation:"Không tự suy diễn lợi ích người dùng; mục thiếu userBenefit được giữ nguyên trạng thái thiếu."};
+}
+
+export function auditTestScenarios({ scenarios = [], requiredCategories = ["happy","edge","error","empty","accessibility","security"] } = {}) {
+    if(!Array.isArray(scenarios)||scenarios.length>5000)throw new TypeError("scenarios must be an array of at most 5000");
+    const counts=Object.fromEntries(requiredCategories.map(x=>[x,0]));
+    const findings=[];
+    scenarios.forEach((s,index)=>{
+        if(!record(s)||!text(s.id)||!requiredCategories.includes(s.category)){
+            findings.push({index,code:"INVALID_SCENARIO",severity:"error"});return;
+        }
+        counts[s.category]++;
+    });
+    const gaps=requiredCategories.filter(category=>counts[category]===0);
+    for(const category of gaps)findings.push({category,code:"COVERAGE_GAP",severity:"warning"});
+    if(!scenarios.some(s=>s?.priority==="P0"))findings.push({code:"P0_MISSING",severity:"warning"});
+    return {ok:true,scenarioCount:scenarios.length,counts,gaps,findings,coverageComplete:gaps.length===0&&findings.every(x=>x.severity!=="error"),
+        limitation:"Coverage audit checks declared categories only; it cannot prove scenario quality or completeness against an unseen specification."};
+}
+
