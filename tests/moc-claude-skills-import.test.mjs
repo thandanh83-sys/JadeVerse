@@ -29,7 +29,7 @@ test('Claude-Skills: source pin and curated migration worklist are separate from
 });
 
 test('Source migration worklist retains provenance without enabling external skill loading', () => {
-    const nativeIds = new Set(["editorial-review","a11y-audit","agent-transcript-evaluation","bug-diagnosis-validation","changelog-generation","assumption-mapping","dependency-mapping","skill-intent-routing","product-idea-ranking","interview-evidence-synthesis","blameless-postmortem","release-notes","test-scenario-audit","project-status-update","issue-triage-audit","meeting-summary","experiment-design","plan-decision-audit","agent-system-design","tool-protocol-schema","agent-evaluation","ai-security-audit","code-review-precheck","focused-fix-scope","pipeline-audit","dependency-inventory-audit","performance-analysis","playwright-report-audit","prompt-governance-audit","spec-requirements-audit","context-budget-plan","runbook-audit","security-audit-ledger","architecture-review","test-quality-audit","technical-debt-plan","tech-stack-evaluation","skill-package-audit","code-tour","codebase-onboarding","data-quality-audit","module-depth-analysis","design-system-audit","documentation-drift-audit","domain-glossary-audit","git-command-safety"]);
+    const nativeIds = new Set(["editorial-review","a11y-audit","agent-transcript-evaluation","bug-diagnosis-validation","changelog-generation","assumption-mapping","dependency-mapping","skill-intent-routing","product-idea-ranking","interview-evidence-synthesis","blameless-postmortem","release-notes","test-scenario-audit","project-status-update","issue-triage-audit","meeting-summary","experiment-design","plan-decision-audit","agent-system-design","tool-protocol-schema","agent-evaluation","ai-security-audit","code-review-precheck","focused-fix-scope","pipeline-audit","dependency-inventory-audit","performance-analysis","playwright-report-audit","prompt-governance-audit","spec-requirements-audit","context-budget-plan","runbook-audit","security-audit-ledger","architecture-review","test-quality-audit","technical-debt-plan","tech-stack-evaluation","skill-package-audit","code-tour","codebase-onboarding","data-quality-audit","module-depth-analysis","design-system-audit","documentation-drift-audit","domain-glossary-audit","git-command-safety","interface-refinement-audit","pr-description","pr-review-analysis","rag-pipeline-design","release-management","roadmap-communication","story-map","agile-product-owner"]);
     for (const skill of index.skills) {
         assert.ok(skill.localSourcePath.startsWith('third_party/claude-skills/'));
         assert.ok(skill.localSkillDocumentPath.endsWith('/SKILL.md'));
@@ -73,8 +73,8 @@ test('Nguồn là thư viện Skills/tooling, không phải model checkpoint', (
     assert.equal(index.integrationStatus.productionCapabilitiesActivated, false);
     assert.equal(index.integrationStatus.runtimeLoaderEnabled, false);
     assert.equal(index.integrationStatus.staticBundleEnabled, false);
-    assert.equal(index.integrationStatus.nativeSkillImplementationCount, 50);
-    assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 39);
+    assert.equal(index.integrationStatus.nativeSkillImplementationCount, 60);
+    assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 29);
 });
 
 test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu được giữ nguyên', () => {
@@ -83,13 +83,13 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(migration.status, 'NATIVE_MOC_SKILL_PORT_IN_PROGRESS');
     assert.equal(migration.selection.skills, 91);
     assert.equal(migration.selection.excludedSkills, 320);
-    assert.equal(migration.nativeImplementationCount, 50);
+    assert.equal(migration.nativeImplementationCount, 60);
     assert.equal(migration.partialMergedSkillCount, 2);
-    assert.equal(migration.pendingNativePortCount, 39);
+    assert.equal(migration.pendingNativePortCount, 29);
     assert.equal(migration.runtimeLoaderEnabled, false);
     assert.equal(migration.staticBundleEnabled, false);
     const nativeSkills = SkillEngine.listNativeSkills();
-    assert.equal(nativeSkills.length, 48);
+    assert.equal(nativeSkills.length, 56);
     assert.ok(nativeSkills.some(skill => skill.id === 'editorial-review'));
     assert.ok(nativeSkills.every(skill => skill.owner === 'MocAI'));
     assert.equal(MocAI.getNativeSkillInfo('editorial-review').capability, 'language');
