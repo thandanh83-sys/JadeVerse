@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 395,
     "directoryCount": 28,
-    "referenceEdgeCount": 848,
+    "referenceEdgeCount": 849,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4509,8 +4509,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 111726,
-      "sha256": "3f42caf85e65828ab248ce324b371986a9f066f500dff88fac58a8d5cafe5270"
+      "bytes": 112559,
+      "sha256": "ed14b668e1097a42da7e75935fa81e8e09dd000151a6887f2167d8a97dae3eea"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -5293,8 +5293,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 40245,
-      "sha256": "b3d36a5636e8c06442717828d96c909865ff3088ef5a1561ee92b5f31d7bd921"
+      "bytes": 40900,
+      "sha256": "53dbf49b8a48e4f7c8b70462efd5723124eaf7d125218771097af1050328c235"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -9347,6 +9347,12 @@
       "to": "file:./js/ai/input-understanding.js",
       "relation": "module-import",
       "specifier": "./input-understanding.js"
+    },
+    {
+      "from": "file:./js/ai/moc-master.js",
+      "to": "file:./js/ai/language-adaptation.js",
+      "relation": "module-import",
+      "specifier": "./language-adaptation.js"
     },
     {
       "from": "file:./js/ai/moc-master.js",
