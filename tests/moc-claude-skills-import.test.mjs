@@ -73,14 +73,14 @@ test('Nguồn là thư viện Skills/tooling, không phải model checkpoint', (
     assert.equal(index.integrationStatus.productionCapabilitiesActivated, false);
     assert.equal(index.integrationStatus.runtimeLoaderEnabled, false);
     assert.equal(index.integrationStatus.staticBundleEnabled, false);
-    assert.equal(index.integrationStatus.nativeSkillImplementationCount, 71);
-    assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 18);
+    assert.equal(index.integrationStatus.nativeSkillImplementationCount, 89);
+    assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 0);
 });
 
 test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu được giữ nguyên', () => {
     assert.equal(MocCapabilityRegistry.validate().totalCapabilities, 11);
     const migration = catalog.importedRegistries.claudeSkillsMigration;
-    assert.equal(migration.status, 'NATIVE_MOC_SKILL_PORT_IN_PROGRESS');
+    assert.equal(migration.status, 'NATIVE_MOC_SKILL_PORT_IMPLEMENTED_PENDING_FULL_VERIFICATION');
     assert.equal(migration.selection.skills, 91);
     assert.equal(migration.selection.excludedSkills, 320);
     assert.equal(migration.nativeImplementationCount, 89);
@@ -89,7 +89,7 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(migration.runtimeLoaderEnabled, false);
     assert.equal(migration.staticBundleEnabled, false);
     const nativeSkills = SkillEngine.listNativeSkills();
-    assert.equal(nativeSkills.length, 63);
+    assert.equal(nativeSkills.length, 80);
     assert.ok(nativeSkills.some(skill => skill.id === 'editorial-review'));
     assert.ok(nativeSkills.every(skill => skill.owner === 'MocAI'));
     assert.equal(MocAI.getNativeSkillInfo('editorial-review').capability, 'language');
