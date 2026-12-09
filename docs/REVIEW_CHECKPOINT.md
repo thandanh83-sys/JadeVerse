@@ -6244,3 +6244,20 @@ Batch 3 conversion tests are green, but the full runtime suite is not green. The
 - No experiment is executed and no analytics or external tracker is connected.
 - Decision and workflow checks validate structure, not truth or decision quality.
 - CI for this batch must be checked before marking it stable.
+
+### CI verification follow-up — Batch 4
+
+Final test-aligned code checkpoint: `e21f7e7f29541821b1c01cb90b5e75c1b01a4082`.
+
+- Native runtime workflow: **775 tests, 773 passed, 2 failed**.
+- The only remaining failures are the existing poem reflection/orchestration contracts:
+  - `tests/master-agent-dispatch.test.mjs`: expected the poem reflection entry point to be owned by Mộc, but received the generic fallback.
+  - `tests/moc-orchestrator-contract.test.mjs`: standalone poem analysis through composite Analysis and Poetics / ContemplativeEngine contract.
+- The migration counter test was synchronized to the new 18-source-Skill state and passes.
+- All new project operations and discovery planning tests pass in the 775-test run.
+- Data validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48217855117
+- Manifest update: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48217855149
+- GitHub Pages deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48217855055
+- Runtime workflow: **failure only on the two pre-existing poem/orchestration tests** — https://github.com/thandanh83-sys/van_hien/actions/runs/48217855020
+
+Batch 4 native conversion tests pass. Full runtime CI remains not green because the two unrelated poem/orchestration failures are still open.
