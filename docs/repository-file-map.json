@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 375,
+    "fileCount": 377,
     "directoryCount": 27,
-    "referenceEdgeCount": 771,
+    "referenceEdgeCount": 773,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -38,13 +38,13 @@
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
-      "data": 217,
+      "data": 218,
       "documentation": 6,
       "experimental-runtime": 11,
       "generated-repository-map": 1,
       "root-or-configuration": 8,
       "styles": 5,
-      "tests": 42
+      "tests": 43
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -55,7 +55,7 @@
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
-      "knowledge-substrate": 217,
+      "knowledge-substrate": 218,
       "lifecycle-governance": 10,
       "model-research": 11,
       "native-runtime-engine": 3,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 6,
       "system-maintenance": 9,
-      "verification": 42,
+      "verification": 43,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 375
+    "filesWithMocFootprint": 377
   },
   "directories": [
     {
@@ -788,8 +788,22 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 118281,
-      "sha256": "91678bc7194118caf35c4dca8b6bd1c69cef5b0ae879644084b1784d621e3e80"
+      "bytes": 120546,
+      "sha256": "8403513ef598ed61e5e256294c6dc8014423e0140da6af48c54d9a5eeb598649"
+    },
+    {
+      "id": "file:./data/ai/claude-skills-index.json",
+      "path": "./data/ai/claude-skills-index.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 1612679,
+      "sha256": "3877af6c5042fc514d428eaee501cdd7f4bf3c0df63002817fd0d4ea0655e456"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -929,7 +943,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "a106296ca6bd9747a00b99fad9e8757f17d116c08498a9c2a4362151777ed7c6"
+      "sha256": "083fd172e32967ebd7dd0bd760bf543f10be58897e495a42a6424aaa39c88581"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1026,8 +1040,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 401635,
-      "sha256": "6c61f17938e477dc545b5c0d23c8d56965c78c0c32b91055c3f8d6bdc8797fea"
+      "bytes": 402501,
+      "sha256": "b874f02dc6329bca6cda75de689c283c70797728bd417d1f477eae5f11c7918b"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3826,8 +3840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 474004,
-      "sha256": "ec9ed36909bcce0fe9dbf1f6e655cd16f682a09300177951fcc7c32bf8e4559b"
+      "bytes": 477022,
+      "sha256": "460cefbaed7fd25a79dcd974555e956af60b48a1f738e99cfca55fcfb93933ac"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -5103,6 +5117,20 @@
       "format": "mjs",
       "bytes": 3184,
       "sha256": "57654868230f33d175fb8b115ed22e1fb517bf69d71588c699f220f80e6585f3"
+    },
+    {
+      "id": "file:./tests/moc-claude-skills-import.test.mjs",
+      "path": "./tests/moc-claude-skills-import.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 3813,
+      "sha256": "5eb464d1d35554c46d8dcb7ea8a7be7bd15e43e25d90e369b75fd5362dc5d92e"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -6441,6 +6469,12 @@
       "to": "file:./data/ai/capability-catalog.json",
       "relation": "json-path-literal",
       "specifier": "./data/ai/capability-catalog.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/ai/claude-skills-index.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/ai/claude-skills-index.json"
     },
     {
       "from": "file:./data/manifests/system-map.json",
@@ -9690,6 +9724,12 @@
     },
     {
       "from": "file:./tests/moc-capability-registry.test.mjs",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./tests/moc-claude-skills-import.test.mjs",
       "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
       "specifier": "../js/ai/capabilities/index.js"

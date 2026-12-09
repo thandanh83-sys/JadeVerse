@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "mapVersion": "1.0.0",
-  "generatedOn": "2026-12-08",
+  "generatedOn": "2026-12-09",
   "description": "Complete inventory and relationship graph for every file under data/. The generated map excludes itself to avoid a self-referential hash.",
   "scope": {
     "root": "./data/",
@@ -10,13 +10,13 @@
     "recordNodes": "All top-level JSON records with canonical IDs, including archived records and category keys."
   },
   "summary": {
-    "fileCount": 216,
+    "fileCount": 217,
     "recordCount": 235,
     "edgeCount": 818,
     "directoryCount": 2,
     "unresolvedReferenceCount": 94,
     "filesByCategory": {
-      "ai-catalog": 1,
+      "ai-catalog": 2,
       "author-catalog": 1,
       "author-detail": 82,
       "auxiliary": 1,
@@ -46,8 +46,8 @@
       "path": "./data/ai/capability-catalog.json",
       "category": "ai-catalog",
       "format": "json",
-      "bytes": 118281,
-      "sha256": "91678bc7194118caf35c4dca8b6bd1c69cef5b0ae879644084b1784d621e3e80",
+      "bytes": 120546,
+      "sha256": "8403513ef598ed61e5e256294c6dc8014423e0140da6af48c54d9a5eeb598649",
       "rootType": "dict",
       "topLevelKeys": [
         "architecture",
@@ -61,6 +61,39 @@
         "schemaVersion",
         "supportingEngines",
         "teacherPrompts"
+      ],
+      "recordCount": 0,
+      "recordIds": []
+    },
+    {
+      "id": "file:./data/ai/claude-skills-index.json",
+      "path": "./data/ai/claude-skills-index.json",
+      "category": "ai-catalog",
+      "format": "json",
+      "bytes": 1612679,
+      "sha256": "3877af6c5042fc514d428eaee501cdd7f4bf3c0df63002817fd0d4ea0655e456",
+      "rootType": "dict",
+      "topLevelKeys": [
+        "agents",
+        "builtInSubagents",
+        "capabilityFamilies",
+        "ciWorkflows",
+        "counts",
+        "description",
+        "domainCounts",
+        "duplicateDisplayNames",
+        "integrationStatus",
+        "modelAssets",
+        "ownershipPolicy",
+        "pythonTools",
+        "registryId",
+        "retiredPersonaAliases",
+        "schemaVersion",
+        "skills",
+        "slashCommands",
+        "source",
+        "standards",
+        "title"
       ],
       "recordCount": 0,
       "recordIds": []
