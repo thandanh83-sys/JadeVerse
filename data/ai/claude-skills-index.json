@@ -8030,14 +8030,15 @@
     "agentDefinitionsAvailableViaSubmodule": true,
     "status": "NATIVE_MOC_SKILL_PORT_IMPLEMENTED_PENDING_FULL_VERIFICATION",
     "selectedSkillMetadataIndexed": true,
-    "nativeSkillImplementationCount": 80,
+    "nativeSkillImplementationCount": 79,
     "selectedSkillNativePortCount": 91,
     "selectedSkillPendingPortCount": 0,
     "runtimeLoaderEnabled": false,
     "staticBundleEnabled": false,
     "partialMergeCount": 0,
     "selectedSkillPartiallyMergedCount": 0,
-    "mergedSkillCount": 12
+    "mergedSkillCount": 12,
+    "mergedSourceSkillCount": 12
   },
   "duplicateDisplayNames": [
     {
