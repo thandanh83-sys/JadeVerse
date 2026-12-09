@@ -5321,8 +5321,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7125,
-      "sha256": "cf76607975866bd9922a531dfc778022dc865efff9b2d0fdda0bfe19539d18ee"
+      "bytes": 7113,
+      "sha256": "81b8e1e2a2906bcb4369d0869e5df31abcda0061318c580a09074e5161f35fbc"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
