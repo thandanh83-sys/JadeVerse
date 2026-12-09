@@ -5419,8 +5419,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7813,
-      "sha256": "9d243d00ddf79a4957cdc2e355567ced0ad75007c1a0c7b7b993708a458e8272"
+      "bytes": 11982,
+      "sha256": "07eb205a201c5de1b9ab1d21d76e0befdff26b8b376b3b8ce4d91470b4feb9e0"
     },
     {
       "id": "file:./tests/native-operations-analysis.test.mjs",
