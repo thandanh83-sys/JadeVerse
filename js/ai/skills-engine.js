@@ -1118,7 +1118,33 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
 
 const NATIVE_SKILL_ALIASES = Object.freeze({
     "research-dossier": Object.freeze({target:"evidence-research-workbench",mode:"dossier"}),
-    "literature-review": Object.freeze({target:"evidence-research-workbench",mode:"literature-review"})
+    "literature-review": Object.freeze({target:"evidence-research-workbench",mode:"literature-review"}),
+
+    // Stable source-path aliases: all 12 duplicate groups resolve to one canonical native handler.
+    "engineering/agent-workflow-designer": Object.freeze({target:"dependency-mapping"}),
+    "project-management/execution/dependency-map": Object.freeze({target:"dependency-mapping"}),
+    "engineering/ai-security": Object.freeze({target:"ai-security-audit"}),
+    "engineering/skill-security-auditor": Object.freeze({target:"ai-security-audit"}),
+    "engineering/design-auditor": Object.freeze({target:"design-system-audit"}),
+    "markdown-html/design-system": Object.freeze({target:"design-system-audit"}),
+    "engineering/playwright-pro": Object.freeze({target:"playwright-report-audit"}),
+    "engineering/qa-browser-automation": Object.freeze({target:"playwright-report-audit"}),
+    "engineering/prompt-engineer-toolkit": Object.freeze({target:"prompt-governance-audit"}),
+    "engineering/prompt-governance": Object.freeze({target:"prompt-governance-audit"}),
+    "engineering/senior-qa": Object.freeze({target:"test-quality-audit"}),
+    "engineering/tdd-guide": Object.freeze({target:"test-quality-audit"}),
+    "engineering/skill-tester": Object.freeze({target:"skill-package-audit"}),
+    "engineering/write-a-skill": Object.freeze({target:"skill-package-audit"}),
+    "project-management/discovery/interview-synthesis": Object.freeze({target:"interview-evidence-synthesis"}),
+    "product-team/research-summarizer": Object.freeze({target:"interview-evidence-synthesis"}),
+    "project-management/execution/roadmap-communication": Object.freeze({target:"roadmap-communication"}),
+    "product-team/roadmap-communicator": Object.freeze({target:"roadmap-communication"}),
+    "product-team/design-system-lead": Object.freeze({target:"design-token-system"}),
+    "product-team/ui-design-system": Object.freeze({target:"design-token-system"}),
+    "product-team/product-designer": Object.freeze({target:"user-research-design"}),
+    "product-team/ux-researcher-designer": Object.freeze({target:"user-research-design"}),
+    "research/dossier": Object.freeze({target:"evidence-research-workbench",mode:"dossier"}),
+    "research/litreview": Object.freeze({target:"evidence-research-workbench",mode:"literature-review"})
 });
 
 export function getNativeSkillInfo(skillId) {
