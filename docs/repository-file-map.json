@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 386,
+    "fileCount": 387,
     "directoryCount": 28,
-    "referenceEdgeCount": 793,
+    "referenceEdgeCount": 796,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 47
+      "tests": 48
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 47,
+      "verification": 48,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 386
+    "filesWithMocFootprint": 387
   },
   "directories": [
     {
@@ -5367,6 +5367,20 @@
       "sha256": "b8541aa6606f2a519c8ba928ca8abce830e55bba8e441de4c5e9a3d941958fc8"
     },
     {
+      "id": "file:./tests/native-project-operations.test.mjs",
+      "path": "./tests/native-project-operations.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 3598,
+      "sha256": "993fa239f8045dd19a27afd8a84b6f7383e34865917cc9fe78db6d31adf14464"
+    },
+    {
       "id": "file:./tests/native-workflow-toolkit.test.mjs",
       "path": "./tests/native-workflow-toolkit.test.mjs",
       "category": "tests",
@@ -10187,6 +10201,24 @@
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-project-operations.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-project-operations.test.mjs",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./tests/native-project-operations.test.mjs",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/skills-engine.js"
     },
     {
       "from": "file:./tests/native-workflow-toolkit.test.mjs",
