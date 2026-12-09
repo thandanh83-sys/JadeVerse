@@ -1638,3 +1638,135 @@ export function generateDesignTokenSystem({brandColor,stylePreset="modern",stack
         exports:{json:tokens,css:stack==="css"||stack==="tailwind"?css:null,scss:stack==="scss"?css.replaceAll("--color-","$color-"):null},
         limitation:"Subset of token generation. Not a full WCAG theme checker, dark-mode shade generator, Tailwind/Style Dictionary compiler or component implementation. Caller must review all component-added pairs."};
 }
+
+
+export function gradeResearchInsights({insights=[],criteria={keep:75,refine:50}}={}) {
+    if(!Array.isArray(insights)||insights.length>1000)throw new TypeError("insights must be a bounded array");
+    const findings=[];
+    const rows=insights.map(item=>{
+        if(!record(item)||!text(item.id)||!text(item.statement))throw new TypeError("each insight requires id and statement");
+        const missing=["sourceCount","segmentCount","evidenceCount","disconfirmingCount"].filter(k=>!Number.isFinite(item[k])||item[k]<0);
+        const evidence=item.sourceCount>=5?25:item.sourceCount>=3?20:item.sourceCount>=2?12:0;
+        const coverage=item.segmentCount>=2?20:item.segmentCount===1?10:0;
+        const disconfirming=item.disconfirmingChecked===true?20:0;
+        const specificity=text(item.actionableImplication)?15:0;
+        const sampleAdequacy=item.evidenceCount>=5?10:item.evidenceCount>=2?6:0;
+        const bias=item.biasReviewed===true?10:0;
+        const score=missing.length?null:evidence+coverage+disconfirming+specificity+sampleAdequacy+bias;
+        const grade=score===null?"cannot-grade":score>=criteria.keep?"keep":score>=criteria.refine?"refine":"demote";
+        if(missing.length)findings.push({id:item.id,code:"INSIGHT_EVIDENCE_COUNTS_MISSING",fields:missing});
+        if(item.confidence==="high"&&item.sourceCount<5)findings.push({id:item.id,code:"HIGH_CONFIDENCE_LOW_SOURCE_COUNT"});
+        return {id:item.id,statement:item.statement,score,grade,missingInputs:missing,
+            evidence:{sourceCount:item.sourceCount??null,segmentCount:item.segmentCount??null,evidenceCount:item.evidenceCount??null,
+                disconfirmingChecked:item.disconfirmingChecked===true,biasReviewed:item.biasReviewed===true},
+            recommendation:grade==="keep"?"Retain with cited evidence.":grade==="refine"?"Narrow the claim or add evidence.":grade==="demote"?"Move to an open question.":"Do not score until counts are supplied."};
+    });
+    return {ok:true,insights:rows,counts:Object.fromEntries(["keep","refine","demote","cannot-grade"].map(k=>[k,rows.filter(x=>x.grade===k).length])),
+        findings,limitation:"Scoring weights are a transparent internal heuristic, not a validated research-quality benchmark. Never infer demographics or generalize beyond the supplied sample."};
+}
+
+export function runResearchSynthesis({snippets=[],insights=[],minSnippets=3,minParticipants=2,criteria={}}={}) {
+    const base=synthesizeInterviewEvidence({snippets,minSnippets,minParticipants});
+    const grades=gradeResearchInsights({insights,criteria});
+    return {...base,insightGrades:grades,limitation:"Theme aggregation uses caller tags; insight grades are heuristic and depend on declared evidence counts and bias checks."};
+}
+
+export function generateUserResearchArtifacts({participants=[],segmentBy="segment",journey=null,usability={}}={}) {
+    if(!Array.isArray(participants)||participants.length>5000)throw new TypeError("participants must be a bounded array");
+    const findings=[],groups=new Map();
+    for(const p of participants){
+        if(!record(p)||!text(p.id))throw new TypeError("each participant row requires id");
+        const segment=text(p[segmentBy])||"unspecified";
+        if(!groups.has(segment))groups.set(segment,[]);
+        groups.get(segment).push(p);
+    }
+    const personas=[...groups].map(([segment,rows])=>{
+        const aggregate=field=>{
+            const counts=new Map();
+            for(const row of rows){const values=Array.isArray(row[field])?row[field]:text(row[field])?[row[field]]:[];
+                for(const value of values){const key=text(value);if(key)counts.set(key,(counts.get(key)||0)+1);}}
+            return [...counts].sort((a,b)=>b[1]-a[1]).map(([value,count])=>({value,count,
+                participantIds:rows.filter(r=>(Array.isArray(r[field])?r[field]:[r[field]]).map(text).includes(value)).map(r=>r.id)}));
+        };
+        const goals=aggregate("goals"),painPoints=aggregate("painPoints"),devices=aggregate("primaryDevice");
+        if(rows.length===1)findings.push({segment,code:"PERSONA_SINGLE_SOURCE_IS_HYPOTHESIS"});
+        return {segment,sampleSize:rows.length,goals,painPoints,devices,
+            attributesNotProvided:["demographic profile","motivations beyond supplied goals","behaviors beyond supplied observations"],
+            evidenceStatus:rows.length>=3?"multi-row-sample":"directional-only"};
+    });
+    let journeyMap=null;
+    if(journey!==null){
+        if(!record(journey)||!Array.isArray(journey.stages)||journey.stages.length>100)throw new TypeError("journey requires bounded stages");
+        const stages=journey.stages.map((s,index)=>{
+            if(!record(s)||!text(s.name)||!Number.isFinite(s.emotion)||s.emotion<1||s.emotion>5)throw new TypeError("journey stage requires name and emotion 1..5");
+            const evidence=Array.isArray(s.evidence)?s.evidence:[],opportunities=Array.isArray(s.opportunities)?s.opportunities:[];
+            if(!evidence.length)findings.push({stage:s.name,code:"JOURNEY_STAGE_NO_EVIDENCE"});
+            if(s.emotion<=2&&!opportunities.length)findings.push({stage:s.name,code:"UNADDRESSED_LOW_POINT"});
+            return {order:index+1,name:s.name,actions:Array.isArray(s.actions)?s.actions:[],touchpoints:Array.isArray(s.touchpoints)?s.touchpoints:[],
+                emotion:s.emotion,painPoints:Array.isArray(s.painPoints)?s.painPoints:[],opportunities,evidence};
+        });
+        journeyMap={persona:text(journey.persona)||null,goal:text(journey.goal)||null,stages,
+            averageEmotion:stages.length?Number((stages.reduce((sum,x)=>sum+x.emotion,0)/stages.length).toFixed(2)):null,
+            lowestStage:stages.slice().sort((a,b)=>a.emotion-b.emotion)[0]?.name||null};
+    }
+    let usabilityResult=null;
+    if(usability&&((Array.isArray(usability.susResponses)&&usability.susResponses.length)||(Array.isArray(usability.tasks)&&usability.tasks.length))){
+        const sus=Array.isArray(usability.susResponses)?usability.susResponses:[];
+        const scores=sus.map(row=>{
+            if(!record(row)||!text(row.participantId)||!Array.isArray(row.answers)||row.answers.length!==10||row.answers.some(x=>!Number.isInteger(x)||x<1||x>5))
+                throw new TypeError("SUS row requires participantId and 10 answers from 1 to 5");
+            if(new Set(sus.map(x=>x?.participantId)).size!==sus.length)throw new TypeError("duplicate SUS participantId");
+            const raw=row.answers.reduce((sum,value,index)=>sum+(index%2===0?value-1:5-value),0);
+            return {participantId:row.participantId,score:raw*2.5};
+        });
+        const mean=scores.length?scores.reduce((sum,x)=>sum+x.score,0)/scores.length:null;
+        const tasks=(usability.tasks||[]).map(task=>{
+            if(!record(task)||!text(task.taskId)||!Array.isArray(task.results))throw new TypeError("task metric requires taskId and results");
+            const valid=task.results.filter(x=>record(x)&&typeof x.completed==="boolean");
+            const timed=valid.filter(x=>Number.isFinite(x.timeSeconds));
+            return {taskId:task.taskId,participants:valid.length,completionRate:valid.length?valid.filter(x=>x.completed).length/valid.length:null,
+                meanTimeSeconds:timed.length?timed.reduce((sum,x)=>sum+x.timeSeconds,0)/timed.length:null,
+                errors:valid.reduce((sum,x)=>sum+(Number(x.errors)||0),0)};
+        });
+        const susPass=mean===null||mean>=Number(usability.susThreshold??68),taskFailures=tasks.filter(x=>x.completionRate!==null&&x.completionRate<Number(usability.taskCompletionThreshold??.75));
+        usabilityResult={susScores:scores,susMean:mean===null?null:Number(mean.toFixed(2)),susThreshold:Number(usability.susThreshold??68),susPass,
+            tasks,taskFailures,shipSignal:susPass&&taskFailures.length===0,
+            caveat:scores.length<5?"Small samples are directional; do not treat a narrow score difference as conclusive.":null};
+    }
+    return {ok:true,participantCount:participants.length,personas,journeyMap,usability:usabilityResult,findings,
+        limitation:"Persona attributes cite row IDs and omit unsupported demographic claims. Journey emotion is supplied by caller, not inferred. SUS and task metrics are calculated from raw supplied responses and do not establish population-level usability."};
+}
+
+export function scoreProductManagement({features=[],capacity=null,interviews=[],prd={}}={}) {
+    if(!Array.isArray(features)||features.length>5000||!Array.isArray(interviews)||interviews.length>5000)throw new TypeError("features and interviews must be bounded arrays");
+    const findings=[],seen=new Set();
+    const scored=features.map(feature=>{
+        if(!record(feature)||!text(feature.id)||!text(feature.name))throw new TypeError("feature requires id and name");
+        const duplicate=text(feature.name).toLocaleLowerCase("en");
+        if(seen.has(duplicate))findings.push({id:feature.id,code:"DUPLICATE_FEATURE_NAME"});seen.add(duplicate);
+        const missing=["reach","impact","confidence","effort"].filter(k=>!Number.isFinite(feature[k])||feature[k]<0);
+        if(!Number.isFinite(feature.effort)||feature.effort<=0)findings.push({id:feature.id,code:"RICE_EFFORT_INVALID"});
+        if(feature.confidence===100&&!text(feature.evidence))findings.push({id:feature.id,code:"100_PERCENT_CONFIDENCE_WITHOUT_EVIDENCE"});
+        if(feature.impact>3&&!text(feature.impactEvidence))findings.push({id:feature.id,code:"IMPACT_INFLATION_REVIEW"});
+        const confidence=feature.confidence>1?feature.confidence/100:feature.confidence;
+        const score=missing.length||feature.effort<=0?null:(feature.reach*feature.impact*confidence)/feature.effort;
+        return {id:feature.id,name:feature.name,score:score===null?null:Number(score.toFixed(3)),missingInputs:missing,
+            effort:feature.effort||null,dependencies:Array.isArray(feature.dependencies)?feature.dependencies:[],strategicGoal:text(feature.strategicGoal)||null};
+    }).sort((a,b)=>(b.score??-1)-(a.score??-1));
+    const capacityPlan=[];
+    if(Number.isFinite(capacity)&&capacity>0){let remaining=capacity,quarter=1;
+        for(const feature of scored){if(feature.score===null)continue;if(feature.effort>capacity){capacityPlan.push({id:feature.id,quarter:null,status:"too-large-for-quarter"});continue;}
+            if(feature.effort>remaining){quarter++;remaining=capacity;}capacityPlan.push({id:feature.id,quarter,plannedEffort:feature.effort});remaining-=feature.effort;}
+    }
+    const interviewAudit=interviews.map((item,index)=>{
+        if(!record(item)||!text(item.question))throw new TypeError("interview question entries need question");
+        const leading=/\b(don't you agree|wouldn't you|isn't it|obviously|surely|would you use|would you buy|do you like)\b/iu.test(item.question);
+        return {index,question:item.question,leading,neutralRewrite:leading?"Can you describe the last time you encountered this problem?":null,
+            hypothetical:/\bwould you\b/iu.test(item.question)};
+    });
+    const prdSections=["problem","users","jobsToBeDone","goals","nonGoals","requirements","successMetrics","risks","dependencies","rollout","openQuestions"];
+    const prdResult={...Object.fromEntries(prdSections.map(key=>[key,prd[key]??null])),
+        missingSections:prdSections.filter(key=>prd[key]===undefined||prd[key]===null||Array.isArray(prd[key])&&!prd[key].length||typeof prd[key]==="string"&&!prd[key].trim())};
+    return {ok:true,features:scored,capacityPlan,interviewAudit,prd:prdResult,findings,
+        limitation:"RICE scores and capacity planning depend on caller estimates; no CRM, analytics or stakeholder review is connected. Interview rewrites are neutral discovery prompts, not automatic truth extraction."};
+}
