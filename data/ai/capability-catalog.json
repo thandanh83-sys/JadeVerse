@@ -1793,7 +1793,8 @@
       "modelPolicy": "This is not a trained model release and does not add model weights or inference.",
       "license": "MIT + Commons Clause; preserve attribution and required notice; do not sell or repackage as a paid product.",
       "skillIdentity": "Canonical skill identity is the full domain path; display names are not globally unique.",
-      "duplicateDisplayNameCount": 3
+      "duplicateDisplayNameCount": 3,
+      "pathEncoding": "All upstream file references are absolute GitHub URLs; they are provenance pointers, not local repository dependencies."
     }
   },
   "guidance": [
@@ -1855,7 +1856,6 @@
     "claudeSkillsLibrary": {
       "repository": "https://github.com/borghei/Claude-Skills",
       "treeSha": "8af464db1719d78007b18bb60079f805ab857739",
-      "manifest": "cli/skills.json",
       "importedAt": "2026-12-09",
       "importedArtifacts": [
         "411 skill descriptors",
@@ -1871,7 +1871,8 @@
         "No Python tools copied or executed.",
         "No model weights or trained AI model imported.",
         "All imported entries remain inactive until reviewed and adapted."
-      ]
+      ],
+      "manifestUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/cli/skills.json"
     }
   },
   "deferredOrExcluded": [

@@ -18,20 +18,21 @@ test('Claude-Skills: nhập đủ metadata skill, domain, agent và tool paths',
     assert.equal(index.counts.pythonToolsDeclared, 1099);
     assert.equal(index.pythonTools.paths.length, 1099);
     assert.equal(new Set(index.skills.map(skill => skill.id)).size, 411);
-    assert.equal(new Set(index.skills.map(skill => skill.path)).size, 411);
+    assert.equal(new Set(index.skills.map(skill => skill.upstreamPath)).size, 411);
     assert.equal(index.duplicateDisplayNames.length, 3);
     assert.equal(new Set(index.pythonTools.paths).size, 1099);
 });
 
 test('Mọi skill và agent đều thuộc quyền quản lý của Mộc, không tạo Agent runtime độc lập', () => {
-    const skillPaths = new Set(index.skills.map(skill => skill.path));
+    const skillPaths = new Set(index.skills.map(skill => skill.upstreamPath));
     for (const skill of index.skills) {
-        assert.equal(skill.id, skill.path);
+        assert.equal(skill.id, skill.upstreamPath);
         assert.equal(skill.moc.owner, 'MocAI');
         assert.ok(skill.moc.capabilityFamily);
         assert.equal(skill.moc.activationStatus, 'catalog-only');
         assert.equal(skill.moc.nativeImplementation, false);
         assert.equal(skill.moc.runtimeExecution, 'disabled-until-reviewed-and-adapted');
+        assert.ok(skill.upstreamFiles.every(url => url.startsWith('https://github.com/borghei/Claude-Skills/blob/main/')));
     }
     for (const agent of index.agents) {
         assert.equal(agent.moc.owner, 'MocAI');
