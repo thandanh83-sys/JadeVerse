@@ -151,7 +151,7 @@ function buildStructureAndFocusSection(work, ctx, poeticForm, focus) {
  * @param {Object} options - Ngữ cảnh câu hỏi/trọng tâm phân tích tùy chọn
  * @returns {Object} { themes, commentaryText, evidence, strength }
  */
-export function analyzeWork(work = {}, options = {}) {
+export async function analyzeWork(work = {}, options = {}) {
     if (!work || typeof work !== 'object' || Array.isArray(work)) {
         return {
             themes: [],
@@ -212,7 +212,7 @@ export function analyzeWork(work = {}, options = {}) {
         : (_id, _method, _target, execute) => execute();
 
     try {
-        praise = runComponent('khuc-tan-thuong', 'analyze', componentTarget,
+        praise = await runComponent('khuc-tan-thuong', 'analyze', componentTarget,
             () => KhucTanThuongCapability.analyze(sentimentText, work.title || '', { focus }));
     } catch (err) {
         console.warn('[ANALYSIS] KhucTanThuongCapability lỗi:', err);
@@ -220,7 +220,7 @@ export function analyzeWork(work = {}, options = {}) {
     }
 
     try {
-        goiMo = runComponent('goi-mo', 'analyze', componentTarget,
+        goiMo = await runComponent('goi-mo', 'analyze', componentTarget,
             () => GoiMoCapability.analyze(sentimentText, work.title || '', { focus }));
     } catch (err) {
         console.warn('[ANALYSIS] GoiMoCapability lỗi:', err);
@@ -296,7 +296,7 @@ export const AnalysisCapability = {
             };
         }
 
-        const result = analyzeWork(work, options);
+        const result = await analyzeWork(work, options);
 
         return {
             answer: result.commentaryText,
