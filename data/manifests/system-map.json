@@ -46,8 +46,8 @@
       "path": "./data/ai/capability-catalog.json",
       "category": "ai-catalog",
       "format": "json",
-      "bytes": 126245,
-      "sha256": "a69f41a7fab298c04551fb03381c75483c3549950c0fb96c57d3297bad838e18",
+      "bytes": 127166,
+      "sha256": "f23193bde613d7979ad804fbfbe143ba053b1585e4b6d709d1da17aa03d5c43f",
       "rootType": "dict",
       "topLevelKeys": [
         "architecture",
@@ -70,8 +70,8 @@
       "path": "./data/ai/claude-skills-index.json",
       "category": "ai-catalog",
       "format": "json",
-      "bytes": 573384,
-      "sha256": "b57e23cea1f46fda2e6342e0564b5944e07a34f40eeb2f9019cf9a3ed1a7c94f",
+      "bytes": 573859,
+      "sha256": "418d4cd13d4a8a7fd02cdee063ef46a4882807c05bafb59ce34729ecdb6af16c",
       "rootType": "dict",
       "topLevelKeys": [
         "agents",
