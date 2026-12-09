@@ -5689,3 +5689,31 @@ Validation:
 - The imported index now stores source package/file references as absolute upstream GitHub URLs and uses `upstreamPath` for source identity.
 - This preserves the full upstream file inventory while preventing external source files from being treated as missing local assets.
 - Regression tests were updated to validate upstream URL provenance and domain-scoped skill IDs.
+
+
+### CI and deployment results — Claude-Skills metadata batch
+
+Final generated-manifest checkpoint:
+- Main commit after automated manifest refresh: `fb26ccaa9167efab4b7057ac866662d2f504d625`.
+- Source integration commit: `e11741e681dda1d59e3b1ac9a0548d70f3894005`.
+- Auto Update Manifests: **success**; generated static/revision manifests and data-system map, then committed the generated changes.
+- Validate Data: **success** on `fb26ccaa9167efab4b7057ac866662d2f504d625`.
+- Browser E2E — Mộc and public UI: **success** on the source integration commit.
+- Deploy to GitHub Pages: **success**.
+- Pages build and deployment: **success**.
+
+Native runtime validation on the source integration commit:
+- JavaScript syntax check: success.
+- Relative module import check: success.
+- Regression suite: 733 passed / 2 failed (735 total).
+- The four new Claude-Skills import tests all passed.
+- Two failures remain in existing poem-analysis behavior tests:
+  - `tests/master-agent-dispatch.test.mjs` — expected the Khúc Tán Thưởng result, received the existing contemplation fallback.
+  - `tests/moc-orchestrator-contract.test.mjs` — expected one contemplation question, received an empty list.
+- These two poem-analysis failures were not changed as part of the external skill-library import and remain open; do not claim full runtime validation is green.
+
+Integration boundary:
+- The source registry is present and validated, but all 411 skills remain catalog-only.
+- The source skill bodies, references, assets and Python implementations are not yet copied or activated.
+- The external repository is a procedural skills/tooling library, not a fine-tuned language model. The imported source does not provide a production model checkpoint.
+- Keep the MIT + Commons Clause attribution and restriction in force.
