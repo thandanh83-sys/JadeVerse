@@ -2265,7 +2265,7 @@ export function auditResearchNote({markdown="",maxUncited=.1}={}) {
     const lines=markdown.split("\n"),sourceLines=lines.map((line,i)=>({line,i})).filter(x=>/^\s*\[\d+\]\s+/u.test(x));
     const claimLines=lines.map((line,i)=>({line,i})).filter(x=>x.line.trim()&&!/^#{1,6}\s/u.test(x.line)&&!/^(\[\d+\]|\s*[-*])\s*/u.test(x.line)&&!/^sources\b/iu.test(x.line.trim()));
     const sourceIds=new Set(sourceLines.map(x=>Number(x.line.match(/^\s*\[(\d+)\]/u)?.[1])).filter(Number.isFinite));
-    const uncited=claimLines.filter(x=>!/\[\d+\]/u.test(x.line)),used=new Set([...markdown.matchAll(/\[(\d+)\]/gu)].map(x=>Number(x[1])));
+    const uncited=claimLines.filter(x=>!/\[\d+\]/u.test(x.line)),used=new Set(claimLines.flatMap(x=>[...x.line.matchAll(/\[(\d+)\]/gu)].map(m=>Number(m[1]))));
     const findings=[];for(const x of uncited)findings.push({line:x.i+1,code:"CLAIM_WITHOUT_CITATION"});
     for(const id of used)if(!sourceIds.has(id))findings.push({code:"CITATION_TARGET_MISSING",id});
     for(const id of sourceIds)if(!used.has(id))findings.push({code:"SOURCE_NEVER_CITED",id});
