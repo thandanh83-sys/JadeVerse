@@ -66,7 +66,7 @@ test("release manager bumps SemVer and blocks missing release gates",()=>{
 test("roadmap communication creates consistent audiences and respects customer date policy",()=>{
     const result=communicateRoadmap({customerDatePolicy:"no-firm-dates",items:[
         {id:"S1",title:"Search improvements",band:"now",owner:"Mộc",outcome:"Find relevant works",risk:"Data quality",confidence:.9,date:"2026-12-20",customerBenefit:"Find texts more easily"},
-        {id:"S2",title:"New filters",band:"next",owner:"Team",outcome:"Narrow results",risk:"Scope",confidence:.6}
+        {id:"S2",title:"New filters",band:"next",owner:"Team",outcome:"Narrow results",risk:"",confidence:.6}
     ]});
     assert.equal(result.internal.length,2);
     assert.equal(result.executive[0].confidence,"high");
