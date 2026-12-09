@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 396,
+    "fileCount": 397,
     "directoryCount": 28,
-    "referenceEdgeCount": 853,
+    "referenceEdgeCount": 856,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 57
+      "tests": 58
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 57,
+      "verification": 58,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 396
+    "filesWithMocFootprint": 397
   },
   "directories": [
     {
@@ -5311,6 +5311,20 @@
       "sha256": "4adf0b053f8f824da9bdb94adb9ba16b6d972dfd15c9ea4dc04e432cedaca5fd"
     },
     {
+      "id": "file:./tests/moc-question-matrix-100000.test.mjs",
+      "path": "./tests/moc-question-matrix-100000.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 6269,
+      "sha256": "841a79dcef148cc87404aa819b8253ae47613c6ad927b687c8da777aa49d58c8"
+    },
+    {
       "id": "file:./tests/moc-style-prompt.test.mjs",
       "path": "./tests/moc-style-prompt.test.mjs",
       "category": "tests",
@@ -10465,6 +10479,24 @@
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
       "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/moc-question-matrix-100000.test.mjs",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./tests/moc-question-matrix-100000.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-question-matrix-100000.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
     },
     {
       "from": "file:./tests/moc-style-prompt.test.mjs",
