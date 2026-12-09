@@ -1410,3 +1410,71 @@ export function planReleaseManagement({currentVersion,commits=[],releaseType="st
         rollback:text(plan.rollback)||null,communicationOwner:text(plan.communicationOwner)||null,markdown,
         limitation:"Changelog/version decision uses supplied commit messages only. Readiness checks depend on declared gates; does not create tags, deploy or verify artifacts."};
 }
+
+
+export function communicateRoadmap({items=[],asOf=null,customerDatePolicy="no-firm-dates"}={}) {
+    if(!Array.isArray(items)||items.length>1000||!["no-firm-dates","quarter-only","approved-dates"].includes(customerDatePolicy))throw new TypeError("invalid roadmap inputs");
+    const allowed=new Set(["now","next","later"]),ids=new Set(),findings=[];
+    const internal=items.map(item=>{
+        if(!record(item)||!text(item.id)||ids.has(item.id)||!text(item.title)||!allowed.has(item.band))throw new TypeError("roadmap items require unique id/title and now-next-later band");
+        ids.add(item.id);
+        const missing=[];if(!text(item.owner))missing.push("owner");if(!text(item.outcome))missing.push("outcome");if(!text(item.risk))missing.push("risk");
+        if(missing.length)findings.push({id:item.id,code:"INTERNAL_ROADMAP_FIELDS_MISSING",fields:missing});
+        return {...item,confidence:Number.isFinite(item.confidence)?Math.max(0,Math.min(1,item.confidence)):null};
+    });
+    const executive=internal.map(x=>({id:x.id,outcome:text(x.outcome)||x.title,band:x.band,confidence:x.confidence===null?"unrated":x.confidence>=.8?"high":x.confidence>=.5?"medium":"low",risk:text(x.risk)||"not supplied"}));
+    const customer=internal.map(x=>({id:x.id,theme:text(x.theme)||x.title,benefit:text(x.customerBenefit)||text(x.outcome)||"Benefit not yet stated",
+        status:x.band==="now"?"in development":x.band==="next"?"exploring":"considering",
+        date:customerDatePolicy==="approved-dates"&&x.dateApproved===true?x.date||null:customerDatePolicy==="quarter-only"?text(x.quarter)||null:null}));
+    const internalView=internal.map(x=>({id:x.id,title:x.title,band:x.band,owner:text(x.owner)||"[owner?]",dependencies:Array.isArray(x.dependencies)?x.dependencies:[],risk:text(x.risk)||"[risk?]",date:text(x.date)||null}));
+    const mismatched=internal.filter(x=>!executive.some(e=>e.id===x.id)||!customer.some(c=>c.id===x.id));
+    if(mismatched.length)findings.push({code:"ROADMAP_VARIANTS_NOT_TRIANGULATED",ids:mismatched.map(x=>x.id)});
+    return {ok:true,asOf:asOf||null,internal:internalView,executive,customer,findings,
+        limitation:"Audience variants are deterministic rewrites of supplied roadmap facts. Customer dates follow the selected policy; feature benefits are not validated by customers."};
+}
+
+export function buildStoryMap({activities=[],persona="",journeyGoal=""}={}) {
+    if(!Array.isArray(activities)||activities.length===0||activities.length>100)throw new TypeError("activities must be a non-empty bounded array");
+    const findings=[],seen=new Set(),rows=activities.map((activity,index)=>{
+        if(!record(activity)||!text(activity.id)||seen.has(activity.id)||!text(activity.name)||!Array.isArray(activity.steps)||activity.steps.length===0)throw new TypeError("each activity requires unique id, name and ordered steps");
+        seen.add(activity.id);
+        const steps=activity.steps.map((step,stepIndex)=>{
+            if(!record(step)||!text(step.id)||!text(step.name)||!Array.isArray(step.tasks))throw new TypeError("each step requires id/name/tasks");
+            const tasks=step.tasks.map(task=>{if(!record(task)||!text(task.id)||!text(task.story))throw new TypeError("each story task requires id and story");
+                const implementation=/\b(set up|configure|write endpoint|create table|implement service|build api)\b/iu.test(task.story);
+                if(implementation)findings.push({taskId:task.id,code:"IMPLEMENTATION_TASK_ON_USER_MAP"});
+                return {...task,priority:Number(task.priority)||999,release:text(task.release)||"later"};}).sort((a,b)=>a.priority-b.priority);
+            if(!tasks.some(t=>t.release==="R1"))findings.push({activity:activity.id,step:step.id,code:"WALKING_SKELETON_GAP"});
+            return {id:step.id,name:step.name,order:stepIndex+1,tasks};
+        });
+        return {id:activity.id,name:activity.name,order:index+1,steps};
+    });
+    const allTasks=rows.flatMap(a=>a.steps.flatMap(s=>s.tasks));
+    const releaseLabels=[...new Set(allTasks.map(t=>t.release))].sort();
+    return {ok:true,persona:text(persona)||null,journeyGoal:text(journeyGoal)||null,activities:rows,
+        releaseOneTasks:allTasks.filter(x=>x.release==="R1"),releaseLabels,findings,
+        walkingSkeletonComplete:!findings.some(x=>x.code==="WALKING_SKELETON_GAP"),
+        limitation:"Story map validation uses declared activities/tasks and R1 labels. Does not facilitate workshop or confirm shared stakeholder agreement."};
+}
+
+export function manageAgileBacklog({epic,persona,stories=[],velocityPoints=0,availability=1,sprintLengthWeeks=2}={}) {
+    if(!text(epic)||!text(persona)||!Array.isArray(stories)||stories.length>2000)throw new TypeError("epic, persona and bounded stories are required");
+    if(!Number.isFinite(velocityPoints)||velocityPoints<0||!Number.isFinite(availability)||availability<0||availability>1||!Number.isFinite(sprintLengthWeeks)||sprintLengthWeeks<1)throw new TypeError("invalid sprint capacity");
+    const findings=[];
+    const rows=stories.map(story=>{
+        if(!record(story)||!text(story.id)||!text(story.action)||!text(story.benefit))throw new TypeError("story requires id, action and benefit");
+        const points=Number(story.points)||0,criteria=Array.isArray(story.acceptanceCriteria)?story.acceptanceCriteria:[];
+        const independent=story.independent===true,negotiable=story.negotiable===true,valuable=!!text(story.benefit),estimable=!!text(story.estimateRationale),small=points>0&&points<=8,testable=criteria.length>0&&criteria.every(x=>typeof x==="string"&&/\b(given|when|then)\b/iu.test(x));
+        const invest={independent,negotiable,valuable,estimable,small,testable},failed=Object.entries(invest).filter(([,v])=>!v).map(([k])=>k);
+        if(failed.length)findings.push({id:story.id,code:"INVEST_CRITERIA_FAILED",failed});
+        if(points>8)findings.push({id:story.id,code:"STORY_TOO_LARGE",points,action:"Split by user-visible outcome."});
+        return {id:story.id,story:"As a "+(text(story.persona)||text(persona))+", I want to "+text(story.action)+", so that "+text(story.benefit)+".",
+            points,priority:Number(story.priority)||999,invest,acceptanceCriteria:criteria,dependencies:Array.isArray(story.dependencies)?story.dependencies:[]};
+    }).sort((a,b)=>a.priority-b.priority);
+    const capacity=velocityPoints*availability,committed=[],stretch=[];let used=0;
+    for(const story of rows){if(story.points>0&&used+story.points<=capacity){committed.push(story);used+=story.points;}else stretch.push(story);}
+    const split=rows.filter(x=>x.points>8).map(x=>({id:x.id,points:x.points,requiredAction:"Split into vertical user-value slices before sprint commitment."}));
+    return {ok:true,epic:text(epic),persona:text(persona),sprint:{lengthWeeks:sprintLengthWeeks,velocityPoints,availability,capacity,committedPoints:used,remainingCapacity:Number((capacity-used).toFixed(2))},
+        committed,stretch,split,findings,
+        limitation:"Story quality and estimates depend on caller inputs. Fibonacci points and INVEST are advisory; this does not inspect the real team's historical velocity or availability calendar."};
+}
