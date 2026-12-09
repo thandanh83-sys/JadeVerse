@@ -230,3 +230,114 @@ export function auditTestScenarios({ scenarios = [], requiredCategories = ["happ
         limitation:"Coverage audit checks declared categories only; it cannot prove scenario quality or completeness against an unseen specification."};
 }
 
+
+
+export function generateProjectStatusUpdate({project,period,author,status,rationale,highlights=[],blockers=[],risks=[],asks=[],next=[]}={}) {
+    const allowed=new Set(["green","yellow","red"]);
+    if(!allowed.has(status))throw new TypeError("status must be explicitly green, yellow, or red");
+    const sections={highlights,blockers,risks,asks,next};
+    for(const [name,items] of Object.entries(sections)){
+        if(!Array.isArray(items)||items.length>200)throw new TypeError(name+" must be an array of at most 200 items");
+        if(items.some(x=>!record(x)||!text(x.text||x.title||x.description)))throw new TypeError("invalid "+name+" item");
+    }
+    const findings=[];
+    if(!text(project))findings.push({code:"PROJECT_MISSING",section:"header"});
+    if(!text(period))findings.push({code:"PERIOD_MISSING",section:"header"});
+    if(!text(author))findings.push({code:"AUTHOR_MISSING",section:"header"});
+    if(!text(rationale))findings.push({code:"STATUS_RATIONALE_MISSING",section:"header"});
+    if(status==="green"&&blockers.length)findings.push({code:"WATERMELON_STATUS",detail:"Green status conflicts with unresolved blockers."});
+    if(status==="red"&&!asks.length)findings.push({code:"RED_WITHOUT_ASK",detail:"Red status should state the decision or help needed."});
+    if(!next.length)findings.push({code:"NEXT_EMPTY",section:"next"});
+    highlights.forEach((h,i)=>{
+        const t=text(h.text||h.title||h.description);
+        if(/^(started|held|discussed|worked on|began)\b/i.test(t))findings.push({code:"ACTIVITY_NOT_OUTCOME",index:i,text:t});
+        if(!Number.isFinite(h.metricValue)&&!text(h.metric))findings.push({code:"HIGHLIGHT_WITHOUT_MEASURE",index:i});
+    });
+    blockers.forEach((b,i)=>{if(!text(b.blockedBy||b.need))findings.push({code:"BLOCKER_MISSING_DEPENDENCY",index:i});});
+    risks.forEach((r,i)=>{if(!text(r.owner)||!text(r.mitigation)||!text(r.dueDate))findings.push({code:"RISK_INCOMPLETE",index:i});});
+    asks.forEach((a,i)=>{if(!text(a.fromWhom)||!text(a.byWhen)||!text(a.consequence))findings.push({code:"ASK_INCOMPLETE",index:i});});
+    const cleanItems=items=>items.map(x=>({...x,text:text(x.text||x.title||x.description)}));
+    const payload={project:text(project)||null,period:text(period)||null,author:text(author)||null,status,rationale:text(rationale)||null,
+        highlights:cleanItems(highlights),blockers:cleanItems(blockers),risks:cleanItems(risks),asks:cleanItems(asks),next:cleanItems(next)};
+    const markdown=["# "+(payload.project||"Project status")+" — "+(payload.period||"Period not provided"),
+        "**Status:** "+status.toUpperCase()+" — "+(payload.rationale||"Rationale not provided"),
+        "**Author:** "+(payload.author||"Not provided"),
+        ...[["Highlights",payload.highlights],["Blockers",payload.blockers],["Risks",payload.risks],["Asks",payload.asks],["What's Next",payload.next]].flatMap(([heading,items])=>["## "+heading,...(items.length?items.map(x=>"- "+x.text):["- None recorded"])])].join("\n");
+    return {ok:true,status:status.toUpperCase(),update:payload,markdown,findings,readyToShare:findings.length===0,
+        limitation:"Không tự tính trạng thái R/Y/G, không lấy dữ liệu Jira/Linear và không xác minh số liệu; trạng thái cùng dữ kiện phải do người dùng cung cấp."};
+}
+
+export function auditIssueTriage({issues=[],asOf=null,staleAfterDays=21}={}) {
+    if(!Array.isArray(issues)||issues.length>5000)throw new TypeError("issues must be an array of at most 5000");
+    const states=new Set(["new","needs-info","reproduced","accepted","duplicate","out-of-scope","ready-for-agent","ready-for-human","resolved","stale-closed"]);
+    const transitions={new:["needs-info","reproduced","duplicate","out-of-scope"],"needs-info":["new","reproduced","stale-closed","duplicate","out-of-scope"],
+        reproduced:["accepted","duplicate","out-of-scope"],accepted:["ready-for-agent","ready-for-human","resolved"],
+        "ready-for-agent":["ready-for-human","resolved"],"ready-for-human":["resolved"],duplicate:[], "out-of-scope":[],
+        resolved:[],"stale-closed":[]};
+    const reference=asOf?Date.parse(asOf+"T00:00:00Z"):null;
+    if(asOf&&!Number.isFinite(reference))throw new TypeError("asOf must be YYYY-MM-DD");
+    if(!Number.isFinite(staleAfterDays)||staleAfterDays<1||staleAfterDays>365)throw new TypeError("staleAfterDays must be 1..365");
+    const findings=[],rows=issues.map((issue,index)=>{
+        if(!record(issue)||!text(issue.id)||!states.has(issue.state))throw new TypeError("each issue requires id and a supported state");
+        const local=[];
+        const history=Array.isArray(issue.transitions)?issue.transitions:[];
+        let previous=null;
+        for(const tr of history){
+            if(!record(tr)||!states.has(tr.to)||!text(tr.at)){local.push({code:"INVALID_TRANSITION_RECORD"});continue;}
+            if(previous&&!transitions[previous]?.includes(tr.to))local.push({code:"ILLEGAL_STATE_TRANSITION",from:previous,to:tr.to});
+            previous=tr.to;
+        }
+        if(issue.type==="bug"&&["accepted","ready-for-agent","ready-for-human","resolved"].includes(issue.state)
+            &&!history.some(x=>x?.to==="reproduced")&&!issue.reproduced)local.push({code:"BUG_NOT_REPRODUCED"});
+        if(issue.state==="ready-for-agent"||issue.state==="ready-for-human"){
+            const brief=issue.brief;
+            if(!record(brief)||!text(brief.behavior)||!text(brief.acceptanceCriteria)||!text(brief.verificationCommand))
+                local.push({code:"HANDOFF_BRIEF_INCOMPLETE"});
+            if(issue.state==="ready-for-agent"&&!text(brief?.outOfScope))local.push({code:"HANDOFF_OUT_OF_SCOPE_MISSING"});
+        }
+        if(issue.state==="duplicate"&&!text(issue.duplicateOf))local.push({code:"DUPLICATE_TARGET_MISSING"});
+        if(issue.state==="out-of-scope"&&!text(issue.rejectionReason))local.push({code:"OUT_OF_SCOPE_REASON_MISSING"});
+        if(issue.state==="needs-info"&&reference!==null){
+            const last=history.length?Date.parse(history.at(-1).at+"T00:00:00Z"):NaN;
+            if(Number.isFinite(last)&&(reference-last)/86400000>staleAfterDays)local.push({code:"STALE_NEEDS_INFO"});
+        }
+        findings.push(...local.map(f=>({issueId:issue.id,...f})));
+        return {id:issue.id,state:issue.state,findings:local};
+    });
+    return {ok:true,issueCount:rows.length,queue:Object.fromEntries([...states].map(s=>[s,rows.filter(x=>x.state===s).length])),
+        findings,rows,valid:!findings.some(x=>["ILLEGAL_STATE_TRANSITION","BUG_NOT_REPRODUCED","HANDOFF_BRIEF_INCOMPLETE","HANDOFF_OUT_OF_SCOPE_MISSING","INVALID_TRANSITION_RECORD"].includes(x.code)),
+        limitation:"Chỉ kiểm tra export được cung cấp; không truy cập tracker, không tự thay đổi trạng thái và không xác minh việc tái hiện lỗi."};
+}
+
+export function summarizeMeeting({title,date,meetingType,attendees=[],discussion=[],decisions=[],actions=[],openQuestions=[]}={}) {
+    if(!text(title))throw new TypeError("meeting title is required");
+    for(const [name,items,max] of [["attendees",attendees,500],["discussion",discussion,1000],["decisions",decisions,500],["actions",actions,1000],["openQuestions",openQuestions,500]]){
+        if(!Array.isArray(items)||items.length>max)throw new TypeError(name+" must be a bounded array");
+    }
+    const findings=[];
+    const decisionRows=decisions.map((d,i)=>{
+        if(!record(d)||!text(d.decision))throw new TypeError("each decision requires decision text");
+        const missing=["decider","rationale"].filter(k=>!text(d[k]));
+        if(missing.length)findings.push({code:"DECISION_DETAILS_MISSING",index:i,missing});
+        return {number:i+1,decision:text(d.decision),decider:text(d.decider)||"[owner?]",rationale:text(d.rationale)||"[rationale?]",impact:d.impact||"unspecified",rollback:text(d.rollback)||null};
+    });
+    const actionRows=actions.map((a,i)=>{
+        if(!record(a)||!text(a.action))throw new TypeError("each action requires action text");
+        const due= text(a.dueDate),validDate=!!due&&Number.isFinite(Date.parse(due));
+        const missing=[...(!text(a.owner)?["owner"]:[]),...(!validDate?["dueDate"]:[])];
+        if(missing.length)findings.push({code:"ACTION_ITEM_INCOMPLETE",index:i,missing});
+        return {action:text(a.action),owner:text(a.owner)||"[owner?]",dueDate:validDate?due:"[date?]",deliverable:text(a.deliverable)||null,status:text(a.status)||"open"};
+    });
+    const questions=openQuestions.map((q,i)=>{const item=typeof q==="string"?{question:q}:q;if(!record(item)||!text(item.question))throw new TypeError("open questions must contain question text");
+        if(!text(item.owner))findings.push({code:"OPEN_QUESTION_OWNER_MISSING",index:i});
+        return {question:text(item.question),owner:text(item.owner)||"[owner?]"};});
+    const rows=["# "+text(title),date?"**Date:** "+date:null,meetingType?"**Type:** "+meetingType:null,
+        attendees.length?"**Attendees:** "+attendees.map(text).filter(Boolean).join(", "):null,
+        "## Discussion",...(discussion.length?discussion.map(x=>"- "+text(x)).filter(x=>x!=="-"):["- Not provided"]),
+        "## Decisions",...(decisionRows.length?decisionRows.map(x=>x.number+". "+x.decision+" — "+x.decider+"; rationale: "+x.rationale):["- No decisions recorded"]),
+        "## Action items",...(actionRows.length?actionRows.map(x=>"- "+x.action+" — owner: "+x.owner+"; due: "+x.dueDate):["- None recorded"]),
+        "## Open questions",...(questions.length?questions.map(x=>"- "+x.question+" — owner: "+x.owner):["- None recorded"])].filter(x=>x!==null);
+    return {ok:true,title:text(title),date:text(date)||null,meetingType:text(meetingType)||null,decisions:decisionRows,actions:actionRows,openQuestions:questions,
+        findings,markdown:rows.join("\n"),reviewRequired:true,
+        limitation:"Chỉ cấu trúc ghi chú và dữ kiện đã nhập; không trích xuất transcript, không xác nhận người tham dự hoặc cam kết thực tế. Bản tóm tắt cần người dự họp rà soát trước khi phát hành."};
+}
