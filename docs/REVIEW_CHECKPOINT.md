@@ -6521,3 +6521,24 @@ Completed directly on `main`; no PR created.
 - `claude-skills-index.json` ghi rõ 79 implementation, 91 source ports, 12 merge groups, 0 partial và 0 pending.
 - Cập nhật `tests/moc-claude-skills-import.test.mjs` để khóa invariant số lượng và alias.
 - Chưa xác nhận CI cho commit này tại thời điểm ghi checkpoint; cần đọc kết quả test workflow trước khi gọi batch ổn định.
+
+
+### Batch 11 validation follow-up
+
+Code and registry fixes:
+- `4b94582bc1eb7e28139a01d4615dffe75ea461d6`: corrected the research-note source-line parser to inspect each line's text.
+- `1015b1e177ae65fb3191b0b74a5ee445dbe124e4`: updated the registry-size contract after consolidating two definitions into one.
+- `f04b957617af1a934fc6c581bc4a6ace443e8980`: latest source-code checkpoint for the research workbench and tests.
+
+Validation for `f04b957617af1a934fc6c581bc4a6ace443e8980`:
+- JavaScript syntax: **success**.
+- Relative imports: **success**.
+- Data validation: **success** — workflow run `48333910774`.
+- Runtime regression suite: **not green**. The new unified research-workbench test and research-note tests pass; the remaining reported failures are two existing poem-reflection/orchestrator tests:
+  - `tests/master-agent-dispatch.test.mjs:362`
+  - `tests/moc-orchestrator-contract.test.mjs:128`
+  These are outside this research-skill merge and were not modified in this batch.
+- Browser E2E: pending at time of checkpoint — workflow run `48333910709`.
+- GitHub Pages deployment for this run was cancelled by later pushes; do not claim deployment verification.
+
+The merge itself is implemented and compatibility aliases are retained. Do not mark the entire repository/runtime suite green until the unrelated poem tests are repaired and all required workflows pass.
