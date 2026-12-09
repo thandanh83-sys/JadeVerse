@@ -928,3 +928,64 @@ export function evaluateTechnologyOptions({candidates=[],criteria=[],weights={},
     return {ok:true,candidates:scored,verdict,recommended:verdict==="CLEAR"?lead.name:null,scoreMargin:lead&&runner?Number((lead.score-runner.score).toFixed(2)):null,
         limitation:"Không truy cập dữ liệu live; mọi điểm và chi phí đến từ người gọi. Không đưa ra kết luận nếu thiếu score hoặc evidence ở bất kỳ criterion nào."};
 }
+
+
+export function auditSkillPackage({skillMarkdown,relatedSkills=[]}={}) {
+    if(!text(skillMarkdown)||!Array.isArray(relatedSkills)||relatedSkills.length>500)throw new TypeError("skillMarkdown and bounded relatedSkills are required");
+    const source=String(skillMarkdown),lines=source.split("\n"),findings=[];
+    if(lines[0]?.trim()!=="---")findings.push({code:"FRONTMATTER_MISSING",severity:"error"});
+    const close=lines.indexOf("---",1),front=close>0?lines.slice(1,close).join("\n"):"";
+    for(const key of ["name","description","license"])if(!new RegExp("^"+key+"\\s*:", "m").test(front))findings.push({code:"FRONTMATTER_FIELD_MISSING",field:key,severity:"error"});
+    const name=front.match(/^name:\s*([a-z0-9-]+)\s*$/m)?.[1]||null;
+    const descLine=front.match(/^description:\s*(.*)$/m)?.[1]||"";
+    const descBlock=front.match(/^description:\s*(?:[>|]-?\s*)?([\s\S]*?)(?=\n[a-z][a-z0-9_-]*:|$)/m)?.[1]||descLine;
+    const description=descBlock.replace(/^[>|]-?\s*/u,"").replace(/\n\s+/gu," ").trim()||descLine.trim();
+    if(description.length>240)findings.push({code:"DESCRIPTION_TOO_LONG",length:description.length,limit:240,severity:"error"});
+    if(!/use when/iu.test(description))findings.push({code:"ACTIVATION_TRIGGER_MISSING",severity:"error"});
+    if(lines.length>500)findings.push({code:"SKILL_DOCUMENT_TOO_LONG",lineCount:lines.length,severity:"warning"});
+    if(!/^##\s+When to Use/im.test(source))findings.push({code:"WHEN_TO_USE_SECTION_MISSING",severity:"warning"});
+    if(!/^##\s+Scope|^##\s+Limitations/im.test(source))findings.push({code:"SCOPE_BOUNDARY_MISSING",severity:"warning"});
+    const tokens=value=>new Set(String(value||"").toLocaleLowerCase("en").split(/[^a-z0-9]+/u).filter(x=>x.length>2));
+    const current=tokens(description),collisions=[];
+    for(const item of relatedSkills){if(!record(item)||!text(item.name)||!text(item.description))continue;
+        const other=tokens(item.description),intersection=[...current].filter(x=>other.has(x)).length,union=new Set([...current,...other]).size;
+        const overlap=union?intersection/union:0;if(overlap>=.5)collisions.push({name:item.name,overlap:Number(overlap.toFixed(3))});}
+    if(collisions.length)findings.push({code:"DESCRIPTION_COLLISION",collisions});
+    return {ok:true,name,description,descriptionLength:description.length,lineCount:lines.length,findings,
+        valid:!findings.some(x=>x.severity==="error"),
+        limitation:"Linter follows a subset of frontmatter/description rules. It does not execute package scripts, verify every reference path or prove activation behavior."};
+}
+
+export function auditTestQuality({testSource="",lcov="",threshold=80,phase=null,status=null,implementationSource="",beforeMetric=null,afterMetric=null}={}) {
+    if(!text(testSource)&&!text(lcov)&&!phase)throw new TypeError("testSource, lcov or phase is required");
+    if(!Number.isFinite(threshold)||threshold<0||threshold>100)throw new TypeError("threshold must be 0..100");
+    const findings=[],lines=String(testSource||"").split("\n"),starts=[];
+    lines.forEach((line,i)=>{if(/\b(?:it|test)\s*\(/u.test(line))starts.push(i);});
+    starts.forEach((start,index)=>{
+        const end=starts[index+1]??lines.length,body=lines.slice(start,end),name=body[0].match(/\b(?:it|test)\s*\(\s*["'\x60]([^"'\x60]+)/u)?.[1]||"";
+        if(!body.some(line=>/\b(?:expect|assert|should)\s*\(/u.test(line)))findings.push({line:start+1,code:"TEST_WITHOUT_ASSERTION",severity:"high"});
+        if(/\bwaitForTimeout\s*\(|\bsleep\s*\(/u.test(body.join("\n")))findings.push({line:start+1,code:"FIXED_SLEEP_IN_TEST",severity:"medium"});
+        if(/^(test|it)\s*\d*$/iu.test(name.trim()))findings.push({line:start+1,code:"VAGUE_TEST_NAME",severity:"low"});
+        if((body.join("\n").match(/\bexpect\s*\(/gu)||[]).length>5)findings.push({line:start+1,code:"ASSERTION_ROULETTE",severity:"low"});
+    });
+    const coverage=[];
+    if(lcov){let current=null,lf=0,lh=0;
+        for(const line of String(lcov).split("\n")){
+            if(line.startsWith("SF:")){if(current)coverage.push({file:current,found:lf,hit:lh,percent:lf?Number((lh/lf*100).toFixed(2)):0});current=line.slice(3);lf=0;lh=0;}
+            else if(line.startsWith("LF:"))lf=Number(line.slice(3))||0;else if(line.startsWith("LH:"))lh=Number(line.slice(3))||0;
+        }
+        if(current)coverage.push({file:current,found:lf,hit:lh,percent:lf?Number((lh/lf*100).toFixed(2)):0});
+        for(const file of coverage)if(file.percent<threshold)findings.push({file:file.file,code:"COVERAGE_BELOW_THRESHOLD",percent:file.percent,threshold,severity:"medium"});
+    }
+    let phaseResult=null;
+    if(phase){
+        if(!["red","green","refactor"].includes(phase))throw new TypeError("phase must be red, green or refactor");
+        const hasAssertion=/\b(?:expect|assert|should)\s*\(/u.test(testSource);
+        phaseResult=phase==="red"?{complete:hasAssertion&&status==="failed",reason:"RED requires an assertion-bearing test that failed for the expected reason."}
+            :phase==="green"?{complete:hasAssertion&&status==="passed"&&text(implementationSource).length>0,reason:"GREEN requires passing assertions and an implementation."}
+            :{complete:status==="passed"&&Number.isFinite(beforeMetric)&&Number.isFinite(afterMetric)&&afterMetric<=beforeMetric,reason:"REFACTOR requires passing tests and no measured regression."};
+        if(!phaseResult.complete)findings.push({code:"TDD_PHASE_INCOMPLETE",phase});
+    }
+    return {ok:true,testCount:starts.length,coverage,phase:phaseResult,findings,
+        limitation:"Heuristic test parsing and LCOV line coverage only; does not run tests, parse arbitrary framework ASTs or prove semantic branch coverage."};
+}
