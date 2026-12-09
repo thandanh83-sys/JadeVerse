@@ -2,7 +2,7 @@ const isRecord = value => value !== null && typeof value === "object" && !Array.
 
 function parseAttributes(source) {
     const attributes = Object.create(null);
-    const pattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\`]+)))?/gu;
+    const pattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/gu;
     let match;
     while ((match = pattern.exec(source))) {
         const name = match[1].toLowerCase();
@@ -13,7 +13,7 @@ function parseAttributes(source) {
 
 function tokenizeHtml(html) {
     const tokens = [];
-    const pattern = /<!--[\s\S]*?-->|<![^>]*>|<\/??([a-zA-Z][\w:-]*)\b([^>]*)>/gu;
+    const pattern = /<!--[\s\S]*?-->|<![^>]*>|<\/?([a-zA-Z][\w:-]*)\b([^>]*)>/gu;
     let match;
     while ((match = pattern.exec(html))) {
         const raw = match[0];
