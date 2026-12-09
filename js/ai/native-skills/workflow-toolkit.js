@@ -2287,3 +2287,27 @@ export function runLiteratureReview({researchQuestion,frame="pico",terms={},data
         synthesis:sources.length?synthesizeLiteratureThemes({sources,themes}):null,capability:"evidence-calibration",
         limitation:"Search planning, source triage and thematic evidence table only; no live database search, article retrieval, screening automation or meta-analysis."};
 }
+
+
+/**
+ * Unified research/evidence workbench.
+ * Dossier and literature-review remain distinct modes inside one registered
+ * Mộc Skill so their validation rules stay specialized without duplicate registry entries.
+ */
+export function runEvidenceResearch({mode="dossier",dossier={},literatureReview={},...input}={}) {
+    if(mode==="dossier") return runDossierResearch({...input,...(record(dossier)?dossier:{})});
+    if(mode==="literature-review") return runLiteratureReview({...input,...(record(literatureReview)?literatureReview:{})});
+    if(mode==="combined") {
+        const dossierInput=record(dossier)?dossier:input;
+        const literatureInput=record(literatureReview)?literatureReview:input;
+        return {
+            ok:true,
+            capability:"evidence-calibration",
+            mode:"combined",
+            dossier:runDossierResearch(dossierInput),
+            literatureReview:runLiteratureReview(literatureInput),
+            limitation:"Combines supplied-input dossier and literature-review workflows; it does not conduct live research, fetch papers or independently verify source claims."
+        };
+    }
+    throw new TypeError("mode must be dossier, literature-review or combined");
+}
