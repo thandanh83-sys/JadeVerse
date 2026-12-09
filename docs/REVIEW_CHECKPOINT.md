@@ -6614,3 +6614,44 @@ Migration invariants đã được đối chiếu trên main: 91 source Skills, 
 - README path/index refresh: `bbf8c3b4dc30ffda903b906fe67f6bada4bb627c`.
 - This documentation update does not change application code, data IDs, filenames, or runtime behavior.
 - Next step: continue the remaining repository audit by reading unreviewed files and validating dynamic runtime paths. Do not mark the whole repository audit complete based on the static path scan alone.
+
+
+## Completed batch: Mộc literary question matrix and input/output alignment
+
+Code/test checkpoint:
+- Test commit: `e177af949d66fcd983ebc8c1541539e766ffca75`.
+- Test file: `tests/moc-question-matrix-100000.test.mjs`.
+- Latest main after automated manifest update: `ce1ffb04e9d7bedd67f0714a246c338818e70a31`.
+
+### Added verification
+
+- 100,000 distinct Vietnamese literary question strings generated from 100 semantic templates × 1,000 IDs.
+- All 100,000 pass the raw-input integrity guard.
+- 10,000 stratified cases pass full SmartInputParser / InputUnderstanding checks, including exact preservation of the original text.
+- 1,000 full `MocAI.dispatch` cases pass across greeting, reading-help, out-of-domain rejection, creative-boundary handling and emotional-share handling.
+- 1,000 Native Mộc grounded-output cases compare the answer against a matching literary record and a distractor record. Assertions check the requested work title, evidence ID, metadata ID and absence of the unrelated title.
+- The existing 11 specialist capability registry is validated.
+
+### Test finding and correction
+
+- First output-alignment run found that a distractor title sharing generic tokens with the question could also be retrieved. This was a test-fixture collision, not proof of an answer-generation defect.
+- The fixture was changed to use a semantically unrelated distractor title and source text. The complete 1,000-case output-alignment test then passed.
+- This verifies alignment against controlled fixtures. It does not establish factual correctness for all 100,000 questions or independently validate the entire literary corpus.
+
+### Validation for test commit `e177af949d66fcd983ebc8c1541539e766ffca75`
+
+- Runtime validation: **success**, 864/864 JavaScript tests passed; syntax/import checks, native model compile, native path-safety tests and CLI checks passed.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/48367207943
+- Data validation: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/48367207951
+- Deploy to GitHub Pages: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/48367207896
+- Auto-update manifests: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/48367208196
+
+### Scope note
+
+- The 100,000-question matrix itself is literary-domain-only.
+- The dispatch suite retains a small out-of-domain negative-control group, including mathematics, to verify that Mộc refuses unrelated subject requests instead of pretending to teach them. This is boundary testing, not a math capability.
+- A separate audit is still required before claiming that every imported native skill is literary-only. The canonical specialist registry has 11 literary capabilities, while the shared Skill Engine also contains general workflow utilities and unrelated imported handlers. Do not describe the entire Skill Engine as literary-only until its public exposure and execution gates are reviewed.
+
