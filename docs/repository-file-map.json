@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 395,
     "directoryCount": 28,
-    "referenceEdgeCount": 828,
+    "referenceEdgeCount": 829,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 32464,
-      "sha256": "77a70dc81948ed59ad53b02260e3e87c1dfcef79b9014e359bca8b3ed969f5c7"
+      "bytes": 33920,
+      "sha256": "fe8dce774daa8468520226275ac342140571ceb81755518e27883fb41858b618"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 532128,
-      "sha256": "7d1438c6da11e538af2dbdafdd7d9d155f7dcc094f1e4dc36bae2cc1e7f1d17b"
+      "bytes": 533089,
+      "sha256": "e3d411ae0c0d4077977cb68510b59ffbde2161618829d3cd2960a9793f3fea65"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -8051,6 +8051,12 @@
       "to": "file:./js/ai/skills-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/moc-claude-skills-import.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/moc-claude-skills-import.test.mjs"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
