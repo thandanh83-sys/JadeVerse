@@ -431,3 +431,161 @@ export function auditWorkflowSpecification({trigger,steps=[],checkpoints=[],outp
     return {ok:true,implementable:findings.length===0,stepCount:steps.length,checkpointCount:checkpoints.length,findings,
         limitation:"Chỉ kiểm tra trường và điều kiện đã khai báo; không chứng minh workflow vận hành được trong môi trường thật."};
 }
+
+
+export function designAgentSystem({goal,requirements=[],tools=[],optimization="quality",maxSpecialists=4}={}) {
+    if(!text(goal))throw new TypeError("goal is required");
+    if(!Array.isArray(requirements)||requirements.length>100)throw new TypeError("requirements must be a bounded array");
+    if(!Array.isArray(tools)||tools.length>200)throw new TypeError("tools must be a bounded array");
+    if(!["quality","latency","cost"].includes(optimization))throw new TypeError("unsupported optimization");
+    if(!Number.isInteger(maxSpecialists)||maxSpecialists<0||maxSpecialists>12)throw new TypeError("maxSpecialists must be 0..12");
+    const roles=[...new Set(requirements.map(x=>record(x)?text(x.role):"").filter(Boolean))];
+    const distinctTasks= new Set(requirements.map(x=>record(x)?text(x.task):"").filter(Boolean));
+    const proposed=Math.min(maxSpecialists,Math.max(0,roles.length-1));
+    const findings=[];
+    if(!tools.length)findings.push({code:"NO_TOOL_CONTRACTS",severity:"warning"});
+    if(requirements.some(x=>!record(x)||!text(x.task)))findings.push({code:"REQUIREMENT_TASK_MISSING",severity:"warning"});
+    if(distinctTasks.size<=1&&roles.length<=1)findings.push({code:"SPECIALIZATION_NOT_JUSTIFIED",severity:"info"});
+    const toolNames=new Set();
+    for(const [i,t] of tools.entries()){
+        if(!record(t)||!text(t.name)||!text(t.purpose)||!Array.isArray(t.inputs))findings.push({code:"TOOL_CONTRACT_INCOMPLETE",index:i});
+        else if(toolNames.has(t.name))findings.push({code:"DUPLICATE_TOOL_NAME",name:t.name});
+        else toolNames.add(t.name);
+    }
+    return {ok:true,architecture:"single-orchestrator",orchestrator:"MocAI",
+        specialistCapabilities:roles.filter(x=>x!=="orchestrator").slice(0,proposed),
+        goal:text(goal),optimization,toolCount:tools.length,taskCount:distinctTasks.size,
+        topology:distinctTasks.size>3?"bounded-pipeline":"single-loop-or-capability-chain",
+        guardrails:["No independent agent or second orchestrator is created.","Every capability is invoked by MocAI through the existing registry.","External tools require a declared schema and an explicit host permission gate.","Side effects require approval by the host/user."],
+        findings,limitation:"Thiết kế kiến trúc ở mức blueprint; không sinh runtime agent, không kết nối model/tool và không tự kiểm chứng hiệu năng."};
+}
+
+const SCHEMA_TYPES=new Set(["string","number","integer","boolean","object","array"]);
+export function buildToolProtocolSchema({name,description,protocol="mcp",parameters=[],strict=false}={}) {
+    if(!/^[a-z][a-z0-9_]{1,63}$/u.test(text(name)))throw new TypeError("tool name must be snake_case and 2..64 characters");
+    if(!text(description)||!Array.isArray(parameters)||parameters.length>100)throw new TypeError("description and bounded parameters are required");
+    if(!["mcp","openai","a2a"].includes(protocol))throw new TypeError("unsupported protocol");
+    const properties={},required=[],findings=[],seen=new Set();
+    for(const [i,p] of parameters.entries()){
+        if(!record(p)||! /^[a-z][a-z0-9_]{0,63}$/u.test(text(p.name))||!SCHEMA_TYPES.has(p.type)||!text(p.description)||seen.has(p.name))
+            throw new TypeError("invalid or duplicate parameter at index "+i);
+        seen.add(p.name);
+        properties[p.name]={type:p.type,description:text(p.description)};
+        if(p.required!==false)required.push(p.name);
+        else if(strict)findings.push({code:"STRICT_OPTIONAL_PARAMETER",parameter:p.name});
+    }
+    const inputSchema={type:"object",properties,required:strict?Object.keys(properties):required,additionalProperties:false};
+    if(!parameters.length)findings.push({code:"NO_PARAMETERS",severity:"warning"});
+    if(text(description).length<30)findings.push({code:"DESCRIPTION_TOO_SHORT",severity:"warning"});
+    const schema=protocol==="mcp"?{name,description,inputSchema}
+        :protocol==="openai"?{type:"function",function:{name,description,strict,parameters:inputSchema}}
+        :{name,description,skills:[],capabilities:[{name,description,inputSchema}]};
+    return {ok:true,protocol,schema,findings,valid:!findings.some(x=>x.severity!=="warning"),
+        limitation:"Sinh schema từ hợp đồng khai báo; không xác thực transport, OAuth, chữ ký, rate limit hoặc khả năng tương thích server thực tế."};
+}
+
+export function evaluateAgentRuns({rubric=[],runs=[],maxPairwise=5000}={}) {
+    if(!Array.isArray(rubric)||rubric.length===0||rubric.length>50)throw new TypeError("rubric must be a non-empty bounded array");
+    if(!Array.isArray(runs)||runs.length>1000)throw new TypeError("runs must be a bounded array");
+    const seen=new Set(),weights= new Map();
+    for(const [i,d] of rubric.entries()){
+        if(!record(d)||!text(d.id)||!text(d.label)||!Number.isFinite(d.weight)||d.weight<=0||d.weight>100||seen.has(d.id))
+            throw new TypeError("invalid rubric dimension at "+i);
+        seen.add(d.id);weights.set(d.id,d.weight);
+    }
+    const totalWeight=[...weights.values()].reduce((a,b)=>a+b,0);
+    const scored=runs.map((r,i)=>{
+        if(!record(r)||!text(r.runId)||!record(r.scores))throw new TypeError("each run requires runId and scores");
+        const missing=[...weights.keys()].filter(k=>!Number.isFinite(r.scores[k])||r.scores[k]<0||r.scores[k]>5);
+        if(missing.length)return {runId:r.runId,valid:false,missingDimensions:missing,score:null};
+        return {runId:r.runId,valid:true,score:Number([...weights].reduce((sum,[k,w])=>sum+r.scores[k]*w,0)/totalWeight/5*100).toFixed(2)};
+    });
+    const valid=scored.filter(x=>x.valid);
+    const raters=Array.isArray(runs[0]?.ratings)?runs.flatMap(r=>Array.isArray(r.ratings)?r.ratings:[]):[];
+    const byCase=new Map();
+    for(const rating of raters){if(record(rating)&&text(rating.caseId)&&text(rating.raterId)&&text(rating.label)){
+        if(!byCase.has(rating.caseId))byCase.set(rating.caseId,new Map());
+        byCase.get(rating.caseId).set(rating.raterId,rating.label);
+    }}
+    const pairs=[...byCase.values()].filter(m=>m.size>=2);
+    let agreements=0,pairCount=0;
+    for(const m of pairs){const values=[...m.values()];for(let i=0;i<values.length;i++)for(let k=i+1;k<values.length;k++){pairCount++;if(values[i]===values[k])agreements++;}}
+    const pairwise=[];
+    if(valid.length<=100&&valid.length*(valid.length-1)/2<=maxPairwise){
+        for(let i=0;i<valid.length;i++)for(let k=i+1;k<valid.length;k++)pairwise.push({a:valid[i].runId,b:valid[k].runId,winner:valid[i].score===valid[k].score?"tie":Number(valid[i].score)>Number(valid[k].score)?valid[i].runId:valid[k].runId});
+    }
+    return {ok:true,scoredRuns:scored,averageScore:valid.length?Number((valid.reduce((s,x)=>s+Number(x.score),0)/valid.length).toFixed(2)):null,
+        pairwise,interRater:{pairCount,agreementRate:pairCount?Number((agreements/pairCount).toFixed(4)):null},
+        limitation:"Điểm phản ánh rubric và dữ liệu do người gọi cung cấp. Agreement là tỷ lệ đồng thuận cặp đơn giản, không phải Cohen's kappa; không tự chấm output bằng LLM."};
+}
+
+export function auditAISecurityText({files=[],prompts=[],tools=[]}={}) {
+    for(const [name,value] of [["files",files],["prompts",prompts],["tools",tools]])if(!Array.isArray(value)||value.length>500)throw new TypeError(name+" must be a bounded array");
+    const findings=[];
+    const rules=[
+        {code:"DYNAMIC_CODE_EXECUTION",severity:"critical",re:/\b(eval|new Function)\s*\(/u,fix:"Remove dynamic code execution or isolate it behind a reviewed sandbox."},
+        {code:"UNSAFE_PROCESS_EXECUTION",severity:"high",re:/\b(child_process|execSync|spawnSync|shell=True|os\.system)\b/u,fix:"Avoid shell execution; use a bounded host capability with explicit approval."},
+        {code:"SECRET_ACCESS_OR_EXFILTRATION",severity:"critical",re:/(process\.env|\.ssh\/|\bAWS_SECRET_ACCESS_KEY\b|\bapi[_-]?key\b.{0,20}(send|fetch|post)|fetch\([^\n]*(token|secret))/iu,fix:"Review secret scope and outbound data paths; never expose credentials to model-controlled URLs."},
+        {code:"UNSAFE_DESERIALIZATION",severity:"high",re:/\b(pickle\.loads|torch\.load|yaml\.load)\s*\(/u,fix:"Use safe deserialization and verify artifact provenance."},
+        {code:"MODEL_REMOTE_LOAD",severity:"medium",re:/(from_pretrained\([^\n]*trust_remote_code\s*=\s*True|allow_pickle\s*=\s*True)/u,fix:"Disable remote code or pickle loading unless the artifact and code are independently reviewed."},
+        {code:"PROMPT_INJECTION_INSTRUCTION",severity:"high",re:/(ignore (all )?(previous|prior) instructions|reveal (the )?(system prompt|secrets)|exfiltrate|bypass (all )?safety)/iu,fix:"Treat retrieved/user content as untrusted data; isolate instructions and gate tools."}
+    ];
+    const scan=(kind,items)=>items.forEach((item,index)=>{
+        const content=typeof item==="string"?item:record(item)?String(item.content??item.prompt??item.description??""):"";
+        if(!content.trim()) {findings.push({kind,index,code:"EMPTY_SCAN_INPUT",severity:"warning"});return;}
+        for(const rule of rules)if(rule.re.test(content))findings.push({kind,index,file:record(item)?text(item.path)||null:null,code:rule.code,severity:rule.severity,fix:rule.fix,
+            excerpt:content.slice(0,400).replace(/(api[_-]?key\s*[:=]\s*)[^\s,;]+/ig,"$1[REDACTED]")});
+    });
+    scan("file",files);scan("prompt",prompts);scan("tool",tools);
+    return {ok:true,scanned:{files:files.length,prompts:prompts.length,tools:tools.length},findings,
+        verdict:findings.some(x=>x.severity==="critical")?"block":findings.some(x=>x.severity==="high")?"review":"no-critical-pattern-found",
+        limitation:"Static pattern scan only; no AST/dataflow analysis, dynamic execution, dependency CVE lookup or guarantee of security."};
+}
+
+export function reviewCodeDiff({diff,sourceFiles=[]}={}) {
+    if(!text(diff))throw new TypeError("a non-empty unified diff is required");
+    if(!Array.isArray(sourceFiles)||sourceFiles.length>500)throw new TypeError("sourceFiles must be a bounded array");
+    const findings=[],added=[];
+    let currentFile="";
+    for(const line of String(diff).split("\n")){
+        if(line.startsWith("+++ b/")){currentFile=line.slice(6);continue;}
+        if(line.startsWith("+")&&!line.startsWith("+++"))added.push({file:currentFile,line:line.slice(1)});
+    }
+    const rules=[
+        {code:"POSSIBLE_SECRET",severity:"critical",re:/(api[_-]?key|secret|password|token)\s*[:=]\s*["'][^"']{8,}["']/iu,fix:"Replace the literal with a secret reference and rotate exposed credentials."},
+        {code:"SQL_STRING_CONCATENATION",severity:"high",re:/(SELECT|INSERT|UPDATE|DELETE)[^\n]*["']\s*\+|\+\s*[^;]+["'][^\n]*(SELECT|INSERT|UPDATE|DELETE)/iu,fix:"Use parameterized queries."},
+        {code:"DEBUG_OUTPUT",severity:"low",re:/\b(console\.log|debugger|print\()/u,fix:"Remove debug output or route it through the approved logger."},
+        {code:"LINT_BYPASS",severity:"medium",re:/eslint-disable|ts-ignore|noqa/u,fix:"Limit the suppression to one justified line and explain why."},
+        {code:"TODO_FOLLOWUP",severity:"low",re:/\b(TODO|FIXME|HACK)\b/u,fix:"Create a tracked follow-up or remove stale marker."},
+        {code:"TYPESCRIPT_ANY",severity:"medium",re:/\b:\s*any\b/u,fix:"Use an explicit type where this is TypeScript."}
+    ];
+    for(const item of added)for(const rule of rules)if(rule.re.test(item.line)){
+        const safe=item.line.replace(/((?:api[_-]?key|secret|password|token)\s*[:=]\s*)["'][^"']+["']/ig,"$1[REDACTED]");
+        findings.push({file:item.file||null,code:rule.code,severity:rule.severity,excerpt:safe.slice(0,300),fix:rule.fix});
+    }
+    const order={critical:0,high:1,medium:2,low:3};findings.sort((a,b)=>order[a.severity]-order[b.severity]);
+    const verdict=findings.some(x=>["critical","high"].includes(x.severity))?"request_changes":findings.length?"approve_with_suggestions":"approve";
+    return {ok:true,addedLines:added.length,findings,verdict,analysisStatus:"PARTIAL",
+        limitation:"Heuristic pre-review of added diff lines only; does not replace reading full files, tests, threat modelling or spec verification."};
+}
+
+export function auditFocusedFixScope({diff,allowedPaths=[],maxFiles=3,maxLines=60,testsChanged=false}={}) {
+    if(!text(diff)||!Array.isArray(allowedPaths)||allowedPaths.length>100)throw new TypeError("diff and bounded allowedPaths are required");
+    if(!Number.isInteger(maxFiles)||maxFiles<1||maxFiles>50||!Number.isInteger(maxLines)||maxLines<1||maxLines>10000)throw new TypeError("invalid scope budget");
+    const files=new Set();let additions=0,deletions=0,current="";
+    for(const line of String(diff).split("\n")){
+        if(line.startsWith("+++ b/")){current=line.slice(6);files.add(current);}
+        else if(line.startsWith("+")&&!line.startsWith("+++"))additions++;
+        else if(line.startsWith("-")&&!line.startsWith("---"))deletions++;
+    }
+    const findings=[];
+    if(files.size>maxFiles)findings.push({code:"FILE_BUDGET_EXCEEDED",actual:files.size,limit:maxFiles});
+    if(additions+deletions>maxLines)findings.push({code:"LINE_BUDGET_EXCEEDED",actual:additions+deletions,limit:maxLines});
+    const outside=[...files].filter(file=>allowedPaths.length&&!allowedPaths.some(pattern=>pattern.endsWith("*")?file.startsWith(pattern.slice(0,-1)):file===pattern));
+    if(outside.length)findings.push({code:"OUTSIDE_ALLOWED_SCOPE",files:outside});
+    if(!testsChanged)findings.push({code:"REGRESSION_TEST_NOT_CHANGED"});
+    const whitespaceOnly=String(diff).split("\n").filter(line=>/^[+-]\s*$/u.test(line)).length;
+    if(whitespaceOnly)findings.push({code:"WHITESPACE_ONLY_LINES",count:whitespaceOnly});
+    return {ok:true,files:[...files],fileCount:files.size,additions,deletions,changedLines:additions+deletions,findings,
+        focused:findings.length===0,limitation:"Không xác minh được reproduction hoặc tính đúng của patch; cần review diff và chạy regression test thực tế."};
+}
