@@ -59,7 +59,7 @@ import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/semantics.js';
-import { validateCapabilitySkillRegistry } from './skills-engine.js';
+import { validateCapabilitySkillRegistry, runNativeSkill, getNativeSkillInfo } from './skills-engine.js';
 import { createClaudeSkillsRuntime } from './claude-skills-runtime.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
@@ -1977,6 +1977,19 @@ export const MocAI = {
 
     getInputService() {
         return mocInputService;
+    },
+
+    // Skills đã được chuyển thành mã JavaScript nội tại, thuộc quyền sở hữu của Mộc.
+    listNativeSkills() {
+        return SkillEngine.listNativeSkills();
+    },
+
+    getNativeSkillInfo(skillId) {
+        return getNativeSkillInfo(skillId);
+    },
+
+    runNativeSkill(skillId, input = {}) {
+        return runNativeSkill(skillId, input);
     },
 
     parseIntent(input, options = {}) {
