@@ -3834,11 +3834,12 @@
         "capabilityFamily": "content-communication",
         "activationStatus": "native-implemented",
         "nativeImplementation": true,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/marketing/copy-editing/SKILL.md",
         "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/marketing/copy-editing/SKILL.md",
         "nativeImplementationPath": "js/ai/skills-engine.js",
-        "nativeSkillId": "editorial-review"
+        "nativeSkillId": "editorial-review",
+        "portStatus": "complete"
       },
       "id": "marketing/copy-editing",
       "upstreamPath": "marketing/copy-editing",
