@@ -1921,6 +1921,37 @@
           "nativeImplementation": "js/ai/skills-engine.js"
         }
       ]
+    },
+    "operationalReporting": {
+      "schemaVersion": 1,
+      "id": "moc-operational-reporting-v1",
+      "owner": "MocAI",
+      "status": "NATIVE_JS_SESSION_TRACKER",
+      "implementation": "js/ai/native-skills/progress-reporting.js",
+      "registry": "js/ai/skills-engine.js",
+      "tests": "tests/native-progress-reporting.test.mjs",
+      "entrypoint": "MocAI.runNativeSkill('progress-reporting', {action, ...input})",
+      "actions": [
+        "start",
+        "updateStep",
+        "addBlocker",
+        "resolveBlocker",
+        "verify",
+        "finish",
+        "get",
+        "report",
+        "clear"
+      ],
+      "reportingRules": [
+        "Progress is calculated from completed declared steps, not estimates.",
+        "A task cannot be marked completed until every declared step is completed, all blockers are resolved, and at least one verification passes.",
+        "Reports distinguish queued, in_progress, blocked, completed, failed and cancelled.",
+        "Each event includes a timestamp and report may include event history."
+      ],
+      "limitations": [
+        "The tracker is in-memory for the current page session; reload loses data unless exported and persisted by a host integration.",
+        "Only work explicitly registered with this tracker is visible; existing orchestrator and imported skills are not yet automatically instrumented."
+      ]
     }
   },
   "guidance": [

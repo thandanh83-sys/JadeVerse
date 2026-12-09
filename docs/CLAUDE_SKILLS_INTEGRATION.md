@@ -83,6 +83,43 @@ Các Skill sau đã được đọc hướng dẫn nguồn, chuyển thành hàm
 
 Mã dùng chung: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skills-engine.js`; API thống nhất: `MocAI.runNativeSkill(skillId, input)`. Đây là các hàm xử lý có cấu trúc; phần sinh ý tưởng ngôn ngữ tự nhiên vẫn cần mô hình ngôn ngữ được kết nối.
 
+
+## Nhóm vận hành và báo cáo tiến độ — Mộc Native
+
+Đã bổ sung một năng lực vận hành riêng, không phải chỉ là Skill mô tả:
+
+- Skill ID: `progress-reporting`
+- Mã: `js/ai/native-skills/progress-reporting.js`
+- Đăng ký: `js/ai/skills-engine.js`
+- Kiểm thử: `tests/native-progress-reporting.test.mjs`
+- API: `MocAI.runNativeSkill("progress-reporting", { action, ...input })`
+
+### Các hành động
+
+| Action | Mục đích |
+|---|---|
+| `start` | Ghi nhận nhiệm vụ, mục tiêu và danh sách bước |
+| `updateStep` | Cập nhật bước đang làm/đã xong/bị chặn/thất bại |
+| `addBlocker` | Ghi trở ngại, mức độ và người phụ trách |
+| `resolveBlocker` | Ghi cách xử lý và đóng trở ngại |
+| `verify` | Ghi kiểm chứng, kết quả, nguồn bằng chứng |
+| `finish` | Chốt hoàn thành/thất bại/hủy |
+| `get` | Xem chi tiết một nhiệm vụ |
+| `report` | Tổng hợp trạng thái nhiều nhiệm vụ, tiến độ, bước còn lại và blocker |
+| `clear` | Xóa bản ghi nhiệm vụ |
+
+### Quy tắc báo cáo
+
+1. Phần trăm tiến độ = số bước đã hoàn thành / tổng số bước được khai báo. Không tự ước lượng.
+2. Không cho chốt `completed` nếu còn bước chưa xong, blocker chưa xử lý hoặc chưa có ít nhất một kiểm chứng đạt.
+3. Báo cáo phân biệt `queued`, `in_progress`, `blocked`, `completed`, `failed`, `cancelled`.
+4. Mỗi thay đổi được ghi thành sự kiện có thời điểm; báo cáo có thể kèm lịch sử.
+5. Phân biệt kết quả đã xác minh với nội dung chỉ do người thực hiện tự khai báo.
+
+### Giới hạn cần nói rõ
+
+Tracker hiện lưu trong bộ nhớ phiên trang. Tải lại trang sẽ mất dữ liệu nếu host chưa xuất và lưu lại. Nó chỉ theo dõi tác vụ đã được đăng ký qua API này; chưa tự động gắn vào mọi luồng điều phối hiện hữu, mọi skill hoặc CI. Vì vậy, đây là nền tảng báo cáo native đã có mã và test, chưa phải hệ thống tự quan sát toàn bộ hoạt động của Mộc.
+
 ## Trạng thái thực tế
 
 - Đã chọn: **91 Skills**.
