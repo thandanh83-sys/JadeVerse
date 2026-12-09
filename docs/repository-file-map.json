@@ -28,13 +28,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 381,
+    "fileCount": 382,
     "directoryCount": 28,
     "referenceEdgeCount": 781,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 55,
+      "application-code": 56,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
@@ -51,7 +51,7 @@
       "architectural-memory": 8,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 23,
+      "cognitive-engine": 24,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
@@ -68,7 +68,7 @@
       "verification": 44,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 381
+    "filesWithMocFootprint": 382
   },
   "directories": [
     {
@@ -4539,6 +4539,20 @@
       "format": "js",
       "bytes": 12980,
       "sha256": "ef822d297a6eb7f1730d7d1bac821f5bd306d2b96191548ca400e4565e4f7d5b"
+    },
+    {
+      "id": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "path": "./js/ai/native-skills/workflow-toolkit.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 11628,
+      "sha256": "488ceee40382b0a4aa4baad8b80cf63ae3c1df92da7339aaabf9d554e0122fcc"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
