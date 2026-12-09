@@ -15,7 +15,10 @@ import {
     auditInterfaceRefinement, preparePRDescription, analyzePRBlastRadius, designRagPipeline,
     planReleaseManagement, communicateRoadmap, buildStoryMap, manageAgileBacklog,
     generateDesignDirectionSpec, generateDesignTokenSystem, gradeResearchInsights, runResearchSynthesis,
-    generateUserResearchArtifacts, scoreProductManagement, auditProductStrategy, decomposeSpecToRepo, auditUXCopy
+    generateUserResearchArtifacts, scoreProductManagement, auditProductStrategy, decomposeSpecToRepo, auditUXCopy,
+    analyzeBusinessMetrics, profileDataExport, auditDataStory, analyzeStatisticalQuestion, analyzeSurvey,
+    createLearningWorkspace, auditOfficeDocument, auditKnowledgeBase, mapAndImproveProcess,
+    renderMarkdownDocument, reviewMarkdownPublication, buildMarkdownSlides, packageHandoffContext, reviewSessionRetro
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -1028,6 +1031,74 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         sourceAdaptation: "Claude-Skills product-team/ux-writing",
         status: "native-js", handler: auditUXCopy,
         description: "Rà soát microcopy về blame, error recovery, empty state, vague labels, glossary, casing và translation overflow."
+    }),
+    "business-intelligence": Object.freeze({
+        id:"business-intelligence",owner:"MocAI",capability:"evidence-calibration",sourceAdaptation:"Claude-Skills data-analytics/business-intelligence",
+        status:"native-js",handler:analyzeBusinessMetrics,description:"Theo dõi KPI theo kỳ, đối chiếu target, xu hướng và trạng thái dữ liệu thiếu từ metric snapshot được cung cấp."
+    }),
+    "data-analyst": Object.freeze({
+        id:"data-analyst",owner:"MocAI",capability:"calculation",sourceAdaptation:"Claude-Skills data-analytics/data-analyst",
+        status:"native-js",handler:profileDataExport,description:"Profile CSV/JSON, missingness, unique values, numeric summary và cảnh báo SQL lexical."
+    }),
+    "data-storytelling": Object.freeze({
+        id:"data-storytelling",owner:"MocAI",capability:"presentation",sourceAdaptation:"Claude-Skills data-analytics/data-storytelling",
+        status:"native-js",handler:auditDataStory,description:"Đối chiếu số liệu trong bản thảo với results, kiểm tra tham chiếu hình, nguồn chart và caveat."
+    }),
+    "statistical-analyst": Object.freeze({
+        id:"statistical-analyst",owner:"MocAI",capability:"calculation",sourceAdaptation:"Claude-Skills data-analytics/statistical-analyst",
+        status:"native-js",handler:analyzeStatisticalQuestion,description:"Tóm tắt thống kê mô tả, Wilson interval, assumptions và hiệu chỉnh Bonferroni từ kết quả kiểm định đầu vào."
+    }),
+    "survey-analyzer": Object.freeze({
+        id:"survey-analyzer",owner:"MocAI",capability:"evidence-calibration",sourceAdaptation:"Claude-Skills data-analytics/survey-analyzer",
+        status:"native-js",handler:analyzeSurvey,description:"Tóm tắt tỷ lệ hoàn thành, phân phối câu trả lời, bảng chéo và tần suất từ khóa phản hồi mở."
+    }),
+    "learning-workspace": Object.freeze({
+        id:"learning-workspace",owner:"MocAI",capability:"planning-coordination",sourceAdaptation:"Claude-Skills personal-productivity/learning-workspace",
+        status:"native-js",handler:createLearningWorkspace,description:"Tạo chương trình học nhiều buổi, mục tiêu bài học và lịch ôn tập truy hồi cách quãng."
+    }),
+    "docx-toolkit": Object.freeze({
+        id:"docx-toolkit",owner:"MocAI",capability:"practical-execution",sourceAdaptation:"Claude-Skills documents/docx-toolkit",
+        status:"native-js",handler:input=>auditOfficeDocument({...input,kind:"docx"}),description:"Rà soát metadata DOCX đã trích xuất, cấp heading, comments và tracked changes."
+    }),
+    "pdf-toolkit": Object.freeze({
+        id:"pdf-toolkit",owner:"MocAI",capability:"practical-execution",sourceAdaptation:"Claude-Skills documents/pdf-toolkit",
+        status:"native-js",handler:input=>auditOfficeDocument({...input,kind:"pdf"}),description:"Rà soát metadata, JavaScript, launch actions, encryption và embedded files từ PDF inspection report."
+    }),
+    "pptx-toolkit": Object.freeze({
+        id:"pptx-toolkit",owner:"MocAI",capability:"practical-execution",sourceAdaptation:"Claude-Skills documents/pptx-toolkit",
+        status:"native-js",handler:input=>auditOfficeDocument({...input,kind:"pptx"}),description:"Rà soát mật độ chữ, hidden slides, speaker notes và animation từ slide inventory."
+    }),
+    "xlsx-toolkit": Object.freeze({
+        id:"xlsx-toolkit",owner:"MocAI",capability:"practical-execution",sourceAdaptation:"Claude-Skills documents/xlsx-toolkit",
+        status:"native-js",handler:input=>auditOfficeDocument({...input,kind:"xlsx"}),description:"Rà soát hidden sheets, external references, formula errors và data validation từ workbook inventory."
+    }),
+    "knowledge-ops": Object.freeze({
+        id:"knowledge-ops",owner:"MocAI",capability:"information-management",sourceAdaptation:"Claude-Skills business-operations/knowledge-ops",
+        status:"native-js",handler:auditKnowledgeBase,description:"Kiểm tra kho tri thức theo inventory: stale pages, owner gaps, broken links, orphan và duplicate title."
+    }),
+    "process-mapper": Object.freeze({
+        id:"process-mapper",owner:"MocAI",capability:"planning-coordination",sourceAdaptation:"Claude-Skills business-operations/process-mapper",
+        status:"native-js",handler:mapAndImproveProcess,description:"Lập bản đồ quy trình theo dependency, cycle time, handoff, bottleneck và xếp hạng cơ hội cải tiến."
+    }),
+    "md-document": Object.freeze({
+        id:"md-document",owner:"MocAI",capability:"presentation",sourceAdaptation:"Claude-Skills markdown-html/md-document",
+        status:"native-js",handler:renderMarkdownDocument,description:"Tạo HTML tự chứa cơ bản từ Markdown, mục lục, anchor, kiểm tra footnote và print profile."
+    }),
+    "md-review": Object.freeze({
+        id:"md-review",owner:"MocAI",capability:"practical-execution",sourceAdaptation:"Claude-Skills markdown-html/md-review",
+        status:"native-js",handler:reviewMarkdownPublication,description:"Kiểm tra cấu trúc heading, local links, frontmatter, readability heuristics và publication gate."
+    }),
+    "md-slides": Object.freeze({
+        id:"md-slides",owner:"MocAI",capability:"presentation",sourceAdaptation:"Claude-Skills markdown-html/md-slides",
+        status:"native-js",handler:buildMarkdownSlides,description:"Chia Markdown thành slide outline, kiểm tra mật độ nội dung và ước tính runsheet theo thời lượng."
+    }),
+    "handoff": Object.freeze({
+        id:"handoff",owner:"MocAI",capability:"coordination",sourceAdaptation:"Claude-Skills workflow/handoff",
+        status:"native-js",handler:packageHandoffContext,description:"Đóng gói trạng thái, quyết định, rủi ro, nguồn và next steps thành context handoff có kiểm tra placeholder."
+    }),
+    "session-retro": Object.freeze({
+        id:"session-retro",owner:"MocAI",capability:"evidence-calibration",sourceAdaptation:"Claude-Skills workflow/session-retro",
+        status:"native-js",handler:reviewSessionRetro,description:"Tổng hợp structured session events, lỗi, thời lượng và action items có owner/fix placement."
     }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
