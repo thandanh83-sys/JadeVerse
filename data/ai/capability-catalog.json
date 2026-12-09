@@ -1775,7 +1775,7 @@
       }
     },
     "claudeSkillsLibrary": {
-      "status": "IMPORTED_INDEX_ONLY_NOT_RUNTIME_ACTIVATED",
+      "status": "PINNED_SOURCE_SUBMODULE_RUNTIME_ADAPTATION_PENDING",
       "source": "https://github.com/borghei/Claude-Skills",
       "sourceTreeSha": "8af464db1719d78007b18bb60079f805ab857739",
       "index": "data/ai/claude-skills-index.json",
@@ -1794,7 +1794,17 @@
       "license": "MIT + Commons Clause; preserve attribution and required notice; do not sell or repackage as a paid product.",
       "skillIdentity": "Canonical skill identity is the full domain path; display names are not globally unique.",
       "duplicateDisplayNameCount": 3,
-      "pathEncoding": "All upstream file references are absolute GitHub URLs; they are provenance pointers, not local repository dependencies."
+      "pathEncoding": "Local paths under third_party/claude-skills/ resolve after git submodule initialization; upstream URLs retained for provenance.",
+      "snapshotPath": "third_party/claude-skills/",
+      "sourceCommit": "8af464db1719d78007b18bb60079f805ab857739",
+      "sourceTreeEntries": 9663,
+      "sourceFileBlobs": 7589,
+      "sourceBytes": 78331392,
+      "sourceSubmodulePinned": true,
+      "skillBodiesAvailableViaSubmodule": true,
+      "pythonToolsAvailableViaSubmodule": true,
+      "agentDefinitionsAvailableViaSubmodule": true,
+      "runtimeActivation": "pending-per-skill-audit-and-native-adapter"
     }
   },
   "guidance": [
