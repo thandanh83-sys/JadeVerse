@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 395,
     "directoryCount": 28,
-    "referenceEdgeCount": 829,
+    "referenceEdgeCount": 830,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 33920,
-      "sha256": "fe8dce774daa8468520226275ac342140571ceb81755518e27883fb41858b618"
+      "bytes": 35743,
+      "sha256": "b29ccc62608ca7e8f2d60091379d15f2da7837836e0e4ae191f2c2b2b0017207"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 533089,
-      "sha256": "e3d411ae0c0d4077977cb68510b59ffbde2161618829d3cd2960a9793f3fea65"
+      "bytes": 534323,
+      "sha256": "8376fa83729b94f892d12485cb8924a99c127d252effad7f50b133e512b143f2"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -8027,6 +8027,12 @@
       "to": "file:./data/tu-dien/symbols.json",
       "relation": "json-path-literal",
       "specifier": "./data/tu-dien/symbols.json"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./js/ai.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
