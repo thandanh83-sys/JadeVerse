@@ -13,7 +13,9 @@ import {
     auditSkillPackage, auditTestQuality, auditCodeTour, buildOnboardingGuide, auditDataQuality,
     analyzeModuleDepth, auditDesignTokens, auditDocumentationDrift, lintDomainGlossary, auditGitCommandSafety,
     auditInterfaceRefinement, preparePRDescription, analyzePRBlastRadius, designRagPipeline,
-    planReleaseManagement, communicateRoadmap, buildStoryMap, manageAgileBacklog
+    planReleaseManagement, communicateRoadmap, buildStoryMap, manageAgileBacklog,
+    generateDesignDirectionSpec, generateDesignTokenSystem, gradeResearchInsights, runResearchSynthesis,
+    generateUserResearchArtifacts, scoreProductManagement, auditProductStrategy, decomposeSpecToRepo, auditUXCopy
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -711,8 +713,8 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
     }),
     "interview-evidence-synthesis": Object.freeze({
         id: "interview-evidence-synthesis", owner: "MocAI", capability: "synthesis",
-        sourceAdaptation: "Claude-Skills project-management/discovery/interview-synthesis",
-        status: "native-js", handler: synthesizeInterviewEvidence,
+        sourceAdaptation: "Claude-Skills project-management/discovery/interview-synthesis + product-team/research-summarizer",
+        status: "native-js", handler: runResearchSynthesis,
         description: "Nhóm trích dẫn phỏng vấn theo chủ đề, đếm người tham gia và đánh dấu thiếu bằng chứng."
     }),
     "blameless-postmortem": Object.freeze({
@@ -985,6 +987,48 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         status: "native-js", handler: manageAgileBacklog,
         description: "Tạo user story, kiểm tra INVEST/Given-When-Then, tách story quá lớn và xếp sprint theo capacity."
     }),
+    "design-direction-spec": Object.freeze({
+        id: "design-direction-spec", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills product-team/design-direction",
+        status: "native-js", handler: generateDesignDirectionSpec,
+        description: "Sinh hướng thiết kế, palette, typography, spacing, motion và chart suggestions từ brief có kiểm soát contrast."
+    }),
+    "design-token-system": Object.freeze({
+        id: "design-token-system", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills product-team/design-system-lead + product-team/ui-design-system",
+        status: "native-js", handler: generateDesignTokenSystem,
+        description: "Tạo bộ token primitive/semantic/component, stylesheet nền và contrast gate từ brand color."
+    }),
+    "user-research-design": Object.freeze({
+        id: "user-research-design", owner: "MocAI", capability: "synthesis",
+        sourceAdaptation: "Claude-Skills product-team/product-designer + product-team/ux-researcher-designer",
+        status: "native-js", handler: generateUserResearchArtifacts,
+        description: "Tổng hợp persona từ rows, journey map có evidence và usability metrics/SUS từ raw responses."
+    }),
+    "product-management-toolkit": Object.freeze({
+        id: "product-management-toolkit", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills product-team/product-manager-toolkit",
+        status: "native-js", handler: scoreProductManagement,
+        description: "RICE, capacity roadmap, kiểm tra interview questions và PRD completeness."
+    }),
+    "product-strategy-audit": Object.freeze({
+        id: "product-strategy-audit", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills product-team/product-strategist",
+        status: "native-js", handler: auditProductStrategy,
+        description: "Kiểm tra OKR/KR alignment, outcome metrics, PESTEL evidence và source-backed TAM/SAM/SOM."
+    }),
+    "spec-to-repo-plan": Object.freeze({
+        id: "spec-to-repo-plan", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills product-team/spec-to-repo",
+        status: "native-js", handler: decomposeSpecToRepo,
+        description: "Chuyển capability list thành ticket, dependency waves, branch audit, PR scope và release window."
+    }),
+    "ux-copy-audit": Object.freeze({
+        id: "ux-copy-audit", owner: "MocAI", capability: "language",
+        sourceAdaptation: "Claude-Skills product-team/ux-writing",
+        status: "native-js", handler: auditUXCopy,
+        description: "Rà soát microcopy về blame, error recovery, empty state, vague labels, glossary, casing và translation overflow."
+    }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
         sourceAdaptation: "Moc native operational capability",
@@ -1007,7 +1051,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,designAgentSystem,buildToolProtocolSchema,evaluateAgentRuns,auditAISecurityText,reviewCodeDiff,auditFocusedFixScope,auditCICDPipeline,auditDependencyInventory,analyzePerformanceEvidence,analyzePlaywrightReports,auditPromptGovernance,auditSpecification,planContextBudget,auditRunbook,validateSecurityAuditLedger,reviewArchitecture,prioritizeTechnicalDebt,evaluateTechnologyOptions,auditSkillPackage,auditTestQuality,auditCodeTour,buildOnboardingGuide,auditDataQuality,analyzeModuleDepth,auditDesignTokens,auditDocumentationDrift,lintDomainGlossary,auditGitCommandSafety,auditInterfaceRefinement,preparePRDescription,analyzePRBlastRadius,designRagPipeline,planReleaseManagement,communicateRoadmap,buildStoryMap,manageAgileBacklog,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,designAgentSystem,buildToolProtocolSchema,evaluateAgentRuns,auditAISecurityText,reviewCodeDiff,auditFocusedFixScope,auditCICDPipeline,auditDependencyInventory,analyzePerformanceEvidence,analyzePlaywrightReports,auditPromptGovernance,auditSpecification,planContextBudget,auditRunbook,validateSecurityAuditLedger,reviewArchitecture,prioritizeTechnicalDebt,evaluateTechnologyOptions,auditSkillPackage,auditTestQuality,auditCodeTour,buildOnboardingGuide,auditDataQuality,analyzeModuleDepth,auditDesignTokens,auditDocumentationDrift,lintDomainGlossary,auditGitCommandSafety,auditInterfaceRefinement,preparePRDescription,analyzePRBlastRadius,designRagPipeline,planReleaseManagement,communicateRoadmap,buildStoryMap,manageAgileBacklog,generateDesignDirectionSpec,generateDesignTokenSystem,gradeResearchInsights,runResearchSynthesis,generateUserResearchArtifacts,scoreProductManagement,auditProductStrategy,decomposeSpecToRepo,auditUXCopy,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
