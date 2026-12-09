@@ -83,9 +83,9 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(migration.status, 'NATIVE_MOC_SKILL_PORT_IN_PROGRESS');
     assert.equal(migration.selection.skills, 91);
     assert.equal(migration.selection.excludedSkills, 320);
-    assert.equal(migration.nativeImplementationCount, 71);
+    assert.equal(migration.nativeImplementationCount, 89);
     assert.equal(migration.partialMergedSkillCount, 2);
-    assert.equal(migration.pendingNativePortCount, 18);
+    assert.equal(migration.pendingNativePortCount, 0);
     assert.equal(migration.runtimeLoaderEnabled, false);
     assert.equal(migration.staticBundleEnabled, false);
     const nativeSkills = SkillEngine.listNativeSkills();
