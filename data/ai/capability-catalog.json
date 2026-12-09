@@ -1790,7 +1790,7 @@
         "domains": 11,
         "excludedSkills": 320
       },
-      "nativeImplementationCount": 91,
+      "nativeImplementationCount": 80,
       "nativeImplementations": [
         {
           "id": "editorial-review",
@@ -1842,11 +1842,11 @@
         },
         {
           "id": "dependency-mapping",
-          "sourceSkill": "project-management/execution/dependency-map",
+          "sourceSkill": "project-management/execution/dependency-map + engineering/agent-workflow-designer",
           "owner": "MocAI",
           "capability": "coordination",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "native-js"
+          "status": "merged-native-js"
         },
         {
           "id": "skill-intent-routing",
@@ -1955,14 +1955,6 @@
           "note": "MCP and OpenAI schema generation; transport/auth remain out of scope."
         },
         {
-          "id": "dependency-mapping",
-          "sourceSkill": "engineering/agent-workflow-designer",
-          "owner": "MocAI",
-          "capability": "coordination",
-          "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "merged-into-existing-native-skill"
-        },
-        {
           "id": "agent-evaluation",
           "sourceSkill": "engineering/agentic-evaluation-framework",
           "owner": "MocAI",
@@ -1973,11 +1965,11 @@
         },
         {
           "id": "ai-security-audit",
-          "sourceSkill": "engineering/ai-security",
+          "sourceSkill": "engineering/ai-security + engineering/skill-security-auditor",
           "owner": "MocAI",
           "capability": "practical-execution",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "native-js",
+          "status": "merged-native-js",
           "note": "Bounded static pattern scan; not comprehensive security analysis."
         },
         {
@@ -2027,21 +2019,21 @@
         },
         {
           "id": "playwright-report-audit",
-          "sourceSkill": "engineering/playwright-pro",
+          "sourceSkill": "engineering/playwright-pro + engineering/qa-browser-automation",
           "owner": "MocAI",
           "capability": "practical-execution",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "native-js",
-          "note": "Parses supplied Playwright reports and lexical flow map; does not launch browsers."
+          "status": "merged-native-js",
+          "note": "Parses supplied Playwright reports and lexical flow map; does not launch browsers. | Adds visual diff metadata and saved HTML static findings; no live browser or screenshot engine."
         },
         {
           "id": "prompt-governance-audit",
-          "sourceSkill": "engineering/prompt-governance",
+          "sourceSkill": "engineering/prompt-governance + engineering/prompt-engineer-toolkit",
           "owner": "MocAI",
           "capability": "evidence-calibration",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "native-js",
-          "note": "Pattern scan only; no signed/versioned persistent prompt catalog."
+          "status": "merged-native-js",
+          "note": "Pattern scan only; no signed/versioned persistent prompt catalog. | Adds constraint diff and recorded-output eval scoring; no live model invocation."
         },
         {
           "id": "spec-requirements-audit",
@@ -2096,14 +2088,6 @@
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
           "status": "native-js",
           "note": "Heuristic test scan, LCOV summary and declared TDD phase gate."
-        },
-        {
-          "id": "ai-security-audit",
-          "sourceSkill": "engineering/skill-security-auditor",
-          "owner": "MocAI",
-          "capability": "practical-execution",
-          "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "extended-existing-native-skill"
         },
         {
           "id": "skill-package-audit",
@@ -2170,12 +2154,12 @@
         },
         {
           "id": "design-system-audit",
-          "sourceSkill": "engineering/design-auditor",
+          "sourceSkill": "engineering/design-auditor + markdown-html/design-system",
           "owner": "MocAI",
           "capability": "practical-execution",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "native-js",
-          "note": "Static hex token/contrast and img alt checks only."
+          "status": "merged-native-js",
+          "note": "Static hex token/contrast and img alt checks only. | Merged into existing design-system-audit and design-token-system; no duplicate Skill ID."
         },
         {
           "id": "documentation-drift-audit",
@@ -2232,24 +2216,6 @@
           "note": "Heuristic diff scans and caller-supplied dependency graph; not a full AST or PR review."
         },
         {
-          "id": "prompt-governance-audit",
-          "sourceSkill": "engineering/prompt-engineer-toolkit",
-          "owner": "MocAI",
-          "capability": "evidence-calibration",
-          "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "extended-existing-native-skill",
-          "note": "Adds constraint diff and recorded-output eval scoring; no live model invocation."
-        },
-        {
-          "id": "playwright-report-audit",
-          "sourceSkill": "engineering/qa-browser-automation",
-          "owner": "MocAI",
-          "capability": "practical-execution",
-          "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "extended-existing-native-skill",
-          "note": "Adds visual diff metadata and saved HTML static findings; no live browser or screenshot engine."
-        },
-        {
           "id": "rag-pipeline-design",
           "sourceSkill": "engineering/rag-architect",
           "owner": "MocAI",
@@ -2269,12 +2235,12 @@
         },
         {
           "id": "roadmap-communication",
-          "sourceSkill": "project-management/execution/roadmap-communication",
+          "sourceSkill": "project-management/execution/roadmap-communication + product-team/roadmap-communicator",
           "owner": "MocAI",
           "capability": "communication",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "native-js",
-          "note": "Audience-specific roadmap variants from supplied source-of-truth items."
+          "status": "merged-native-js",
+          "note": "Audience-specific roadmap variants from supplied source-of-truth items. | Uses existing roadmap-communication handler; no duplicate ID."
         },
         {
           "id": "story-map",
@@ -2347,15 +2313,6 @@
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
           "status": "merged-into-existing-native-skill",
           "note": "Insight quality grading merged into interview-evidence-synthesis."
-        },
-        {
-          "id": "roadmap-communication",
-          "sourceSkill": "product-team/roadmap-communicator",
-          "owner": "MocAI",
-          "capability": "communication",
-          "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "merged-into-existing-native-skill",
-          "note": "Uses existing roadmap-communication handler; no duplicate ID."
         },
         {
           "id": "spec-to-repo-plan",
@@ -2484,15 +2441,6 @@
           "note": "Dependency graph, cycle time, handoffs and opportunity ranking from supplied steps."
         },
         {
-          "id": "design-system-audit",
-          "sourceSkill": "markdown-html/design-system",
-          "owner": "MocAI",
-          "capability": "practical-execution",
-          "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "merged-into-existing-native-skill",
-          "note": "Merged into existing design-system-audit and design-token-system; no duplicate Skill ID."
-        },
-        {
           "id": "md-document",
           "sourceSkill": "markdown-html/md-document",
           "owner": "MocAI",
@@ -2538,23 +2486,13 @@
           "note": "Structured session event and action-item review; does not parse raw JSONL."
         },
         {
-          "id": "research-dossier",
-          "sourceSkill": "research/dossier",
+          "id": "evidence-research-workbench",
+          "sourceSkill": "research/dossier + research/litreview",
           "owner": "MocAI",
           "capability": "evidence-calibration",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "merged-into-existing-native-skill",
-          "note": "Dossier mode in the unified evidence-research-workbench; legacy research-dossier ID remains an alias.",
-          "mergedInto": "evidence-research-workbench"
-        },
-        {
-          "id": "literature-review",
-          "sourceSkill": "research/litreview",
-          "owner": "MocAI",
-          "capability": "evidence-calibration",
-          "implementation": "js/ai/native-skills/workflow-toolkit.js",
-          "status": "merged-into-existing-native-skill",
-          "note": "Literature-review mode in the unified evidence-research-workbench; legacy literature-review ID remains an alias.",
+          "status": "merged-native-js",
+          "note": "Dossier mode in the unified evidence-research-workbench; legacy research-dossier ID remains an alias. | Literature-review mode in the unified evidence-research-workbench; legacy literature-review ID remains an alias.",
           "mergedInto": "evidence-research-workbench"
         }
       ],
@@ -2569,8 +2507,96 @@
       "snapshotMethod": "pinned source reference only; not a product runtime dependency",
       "partialMergedSkillCount": 0,
       "partialMergedSkills": [],
-      "nextStep": "Run final full regression, data validation, deployment and targeted feature-parity checks; do not imply external model or live data services are active.",
-      "mergedSkillCount": 4
+      "nextStep": "Run full regression and feature-parity verification; all selected source Skills now resolve to canonical native handlers, including compatibility aliases.",
+      "mergedSkillCount": 12,
+      "sourceSkillCount": 91,
+      "mergedSourceSkillCount": 11,
+      "mergeGroups": [
+        {
+          "nativeSkillId": "dependency-mapping",
+          "sourceSkills": [
+            "engineering/agent-workflow-designer",
+            "project-management/execution/dependency-map"
+          ]
+        },
+        {
+          "nativeSkillId": "ai-security-audit",
+          "sourceSkills": [
+            "engineering/ai-security",
+            "engineering/skill-security-auditor"
+          ]
+        },
+        {
+          "nativeSkillId": "design-system-audit",
+          "sourceSkills": [
+            "engineering/design-auditor",
+            "markdown-html/design-system"
+          ]
+        },
+        {
+          "nativeSkillId": "playwright-report-audit",
+          "sourceSkills": [
+            "engineering/playwright-pro",
+            "engineering/qa-browser-automation"
+          ]
+        },
+        {
+          "nativeSkillId": "prompt-governance-audit",
+          "sourceSkills": [
+            "engineering/prompt-engineer-toolkit",
+            "engineering/prompt-governance"
+          ]
+        },
+        {
+          "nativeSkillId": "test-quality-audit",
+          "sourceSkills": [
+            "engineering/senior-qa",
+            "engineering/tdd-guide"
+          ]
+        },
+        {
+          "nativeSkillId": "skill-package-audit",
+          "sourceSkills": [
+            "engineering/skill-tester",
+            "engineering/write-a-skill"
+          ]
+        },
+        {
+          "nativeSkillId": "interview-evidence-synthesis",
+          "sourceSkills": [
+            "project-management/discovery/interview-synthesis",
+            "product-team/research-summarizer"
+          ]
+        },
+        {
+          "nativeSkillId": "roadmap-communication",
+          "sourceSkills": [
+            "project-management/execution/roadmap-communication",
+            "product-team/roadmap-communicator"
+          ]
+        },
+        {
+          "nativeSkillId": "design-token-system",
+          "sourceSkills": [
+            "product-team/design-system-lead",
+            "product-team/ui-design-system"
+          ]
+        },
+        {
+          "nativeSkillId": "user-research-design",
+          "sourceSkills": [
+            "product-team/product-designer",
+            "product-team/ux-researcher-designer"
+          ]
+        },
+        {
+          "nativeSkillId": "evidence-research-workbench",
+          "sourceSkills": [
+            "research/dossier",
+            "research/litreview"
+          ]
+        }
+      ]
     },
     "operationalReporting": {
       "schemaVersion": 1,
