@@ -269,6 +269,17 @@ test('Mộc sở hữu cổng Input và chuyển Memory/DataHub qua Request Cont
     assert.ok(requestContext.capabilityLedger.has('system:moc-memory:getData:global'));
 });
 
+test('Request Context giữ input gốc bất biến xuyên suốt các lần gọi capability', () => {
+    const original = 'Trăng trong Truyện Kiều?';
+    const requestContext = MocAI.createRequestContext(original);
+    assert.equal(requestContext.input.raw, original);
+    assert.equal(requestContext.input.preservedText, original);
+    assert.equal(Object.isFrozen(requestContext.input), true);
+    assert.equal(Object.getOwnPropertyDescriptor(requestContext, 'input').writable, false);
+    assert.equal(Reflect.set(requestContext.input, 'raw', 'Trang trong Truyện Kiều?'), false);
+    assert.equal(requestContext.input.raw, original);
+});
+
 test('Mộc cung cấp một cổng gọi capability đã đăng ký và chia sẻ Promise trong cùng request', async () => {
     const capability = (await import('../js/ai/capabilities/analysis.js')).AnalysisCapability;
     const original = capability.analyze;
