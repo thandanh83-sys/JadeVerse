@@ -322,3 +322,36 @@ Trạng thái sau batch:
 - **2/91** partial merge.
 - **29/91** còn chờ chuyển đổi.
 - **56** native registry entries, bao gồm hai chức năng nội bộ Mộc ngoài 91 và các Skill-source merge vào handler hiện hữu.
+
+## Batch 10 — Product design, UX research and product strategy (2026-12-09)
+
+Đã chuyển 11 Skill nguồn thành JavaScript native; những phần trùng lặp được nhập vào handler hiện có.
+
+| Skill nguồn | API native Mộc | Phạm vi |
+|---|---|---|
+| `product-team/design-direction` | `design-direction-spec` | Đề xuất direction, palette, typography, motion và chart theo brief; tính contrast từ màu hex |
+| `product-team/design-system-lead` + `product-team/ui-design-system` | `design-token-system` | Sinh primitive/semantic/component tokens và CSS foundation; không phải full design compiler |
+| `product-team/product-designer` + `product-team/ux-researcher-designer` | `user-research-design` | Persona từ dữ liệu tham gia, journey có evidence, SUS và usability task metrics |
+| `product-team/product-manager-toolkit` | `product-management-toolkit` | RICE, capacity planning, interview-question lint và PRD completeness |
+| `product-team/product-strategist` | `product-strategy-audit` | OKR/KR linkage, PESTEL evidence, kiểm tra TAM/SAM/SOM |
+| `product-team/research-summarizer` | Hợp nhất vào `interview-evidence-synthesis` | Grade insight keep/refine/demote từ source counts, segment coverage, disconfirming evidence và bias review |
+| `product-team/roadmap-communicator` | Hợp nhất vào `roadmap-communication` | Dùng chung audience variants, không tạo registry trùng |
+| `product-team/spec-to-repo` | `spec-to-repo-plan` | Phân rã capability thành tickets, dependency waves, branch audit và PR scope |
+| `product-team/ux-writing` | `ux-copy-audit` | Rà soát blame, CTA mơ hồ, error recovery, empty state, glossary, casing và translation budget |
+
+Implementation: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skills-engine.js`.
+Regression tests: `tests/native-product-design-research.test.mjs`.
+
+### Conversion counts
+- **71/91** source Skills native hoàn chỉnh.
+- **2/91** partial merge.
+- **18/91** còn chờ.
+- Native registry: **63** entries (bao gồm internal utilities; 11 source Skills có 7 registry IDs mới do các nguồn overlap được gộp).
+
+### Giới hạn
+- Design output là bản đề xuất tạo bằng quy tắc màu và style presets; cần designer review và test giao diện thực tế.
+- Personas chỉ tổng hợp dữ liệu được cung cấp và dẫn lại participant IDs; không tự suy diễn demographic.
+- Journey emotion và usability observations do caller nhập; SUS được tính từ 10 câu trả lời thô.
+- RICE, OKR, TAM/SAM/SOM và PESTEL dùng input/evidence do caller cung cấp; không có nghiên cứu thị trường live.
+- Spec-to-repo không tạo issue/branch/PR.
+- UX copy audit quét string literal trích được, không thay thế AST parser cho mọi framework.

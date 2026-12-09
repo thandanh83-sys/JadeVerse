@@ -6450,3 +6450,41 @@ For implementation/test checkpoint `9f85a257cedb2c90c28590952ea76d79f4f95ab4`:
 - Runtime: **failure only on the two existing poem/orchestrator contracts** — https://github.com/thandanh83-sys/van_hien/actions/runs/48236618778
 
 The data-map regeneration completed successfully after earlier stale-map runs. The two poem/orchestrator failures remain open and are not attributed to the newly ported Skills.
+
+## Claude-Skills native conversion — Batch 10: product design, UX research and strategy (2026-12-09)
+
+Source Skills reviewed:
+- `product-team/design-direction`
+- `product-team/design-system-lead`
+- `product-team/product-designer`
+- `product-team/product-manager-toolkit`
+- `product-team/product-strategist`
+- `product-team/research-summarizer`
+- `product-team/roadmap-communicator`
+- `product-team/spec-to-repo`
+- `product-team/ui-design-system`
+- `product-team/ux-researcher-designer`
+- `product-team/ux-writing`
+
+Native implementations:
+- `generateDesignDirectionSpec()` → `design-direction-spec`
+- `generateDesignTokenSystem()` → `design-token-system` (design-system-lead + ui-design-system merged)
+- `generateUserResearchArtifacts()` → `user-research-design` (product-designer + ux-researcher-designer merged)
+- `scoreProductManagement()` → `product-management-toolkit`
+- `auditProductStrategy()` → `product-strategy-audit`
+- `gradeResearchInsights()` + `runResearchSynthesis()` integrated into existing `interview-evidence-synthesis`
+- `roadmap-communicator` merged into existing `roadmap-communication`
+- `decomposeSpecToRepo()` → `spec-to-repo-plan`
+- `auditUXCopy()` → `ux-copy-audit`
+
+Tests: `tests/native-product-design-research.test.mjs`. Index/catalog/migration contract updated.
+Counts after batch: **71 native / 2 partial / 18 pending**. Registry definitions: **63** including internal utilities.
+
+### Boundaries
+- Design palette/token output is a deterministic first draft with limited contrast checks.
+- Personas/journeys are bounded to supplied observations; no demographic inference.
+- SUS/task metrics are calculated from supplied responses only.
+- Strategy/market/PESTEL checks require caller-provided evidence; no live market data.
+- Spec-to-repo generates a plan only; no tracker, git or PR side effects.
+- UX copy scanning is heuristic quoted-string extraction, not a framework AST parser.
+- CI for this batch must be inspected before calling stable.
