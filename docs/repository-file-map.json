@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6789,
-      "sha256": "d3ee6b5b3fcd7c1cb64a827fb7e83a71868cbc8dd77b118a6f9252911d9b0eb7"
+      "bytes": 6916,
+      "sha256": "11633021f7dc3a5c1927361c5229eb6685d5827f2f2bb6687419f9b92a7c4fe6"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
