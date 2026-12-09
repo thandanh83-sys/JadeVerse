@@ -71,10 +71,6 @@ export function validateCapabilitySkillRegistry(capabilityIds = Object.keys(CAPA
 }
 
 
-const EDITORIAL_FILLERS = Object.freeze([
-    "thực sự", "vô cùng", "cực kỳ", "rất là", "nói chung", "nhìn chung",
-    "có thể nói rằng", "như chúng ta đã biết", "điều đáng chú ý là"
-]);
 const EDITORIAL_VAGUE_WORDS = Object.freeze([
     "nhiều", "một số", "đáng kể", "tốt", "hay", "đẹp", "hiện đại",
     "quan trọng", "to lớn", "rõ rệt", "sâu sắc"
@@ -575,8 +571,34 @@ export function runCapability(capability,input={}) {
     return handler(input);
 }
 
+
+const NATIVE_SKILL_DEFINITIONS = Object.freeze({
+    "editorial-review": Object.freeze({
+        id: "editorial-review",
+        owner: "MocAI",
+        capability: "language",
+        sourceAdaptation: "Claude-Skills copy-editing / Seven Sweeps",
+        status: "native-js",
+        handler: reviewEditorialText,
+        description: "Rà soát độ rõ, tính nhất quán, độ cụ thể, dấu hiệu cần dẫn chứng và ma sát khi đọc."
+    })
+});
+
+export function getNativeSkillInfo(skillId) {
+    const item = NATIVE_SKILL_DEFINITIONS[String(skillId ?? "").trim()];
+    if (!item) return null;
+    const { handler, ...publicInfo } = item;
+    return { ...publicInfo };
+}
+
+export function runNativeSkill(skillId, input = {}) {
+    const item = NATIVE_SKILL_DEFINITIONS[String(skillId ?? "").trim()];
+    if (!item) return { ok: false, status: "unavailable", code: "MOC_SKILL_NOT_FOUND" };
+    return item.handler(input);
+}
+
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
@@ -586,6 +608,9 @@ export const SkillEngine = Object.freeze({
     listCapabilities:()=>[...CAPABILITY_IDS],
     listSharedSkills:()=>SHARED_SKILLS.map(item=>({...item,objectives:[...item.objectives]})),
     listCapabilityIds:()=>Object.keys(CAPABILITY_SKILL_PROFILES).sort(),
+    listNativeSkills:()=>Object.values(NATIVE_SKILL_DEFINITIONS).map(({handler,...item})=>({...item})),
+    getNativeSkillInfo,
+    runNativeSkill,
     getCapabilitySkillProfile,
     validateCapabilitySkillRegistry
 });
