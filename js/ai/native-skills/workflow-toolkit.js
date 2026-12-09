@@ -757,7 +757,7 @@ export function auditSpecification({markdown,baseline=[],traceLinks=[],minimumCo
     if(!Array.isArray(baseline)||!Array.isArray(traceLinks)||!Number.isFinite(minimumCoverage)||minimumCoverage<0||minimumCoverage>1)throw new TypeError("invalid baseline, traceLinks or coverage threshold");
     const lines=String(markdown).split("\n"),requirements=[],findings=[];
     const normative=/\b(must|shall|should|may|required|phải|cần)\b/iu;
-    const vague=/\b(fast|quick|easy|simple|user-friendly|robust|efficient|seamless|nhanh|dễ dàng|đơn giản|thân thiện|hiệu quả)\b/iu;
+    const vague=/\b(fast|quick|easy|simple|user-friendly|robust|efficient|seamless|nhanh|dễ dàng|đơn giản|thân thiện|hiệu quả)\b/giu;
     lines.forEach((line,index)=>{const cleaned=line.replace(/^\s*[-*#>]+\s*/u,"").trim();if(!normative.test(cleaned))return;
         const old=baseline.find(x=>record(x)&&text(x.text).toLocaleLowerCase("vi")===cleaned.toLocaleLowerCase("vi"));
         const id=old?.id||"REQ-"+String(requirements.length+1).padStart(3,"0");
