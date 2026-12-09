@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 389,
     "directoryCount": 28,
-    "referenceEdgeCount": 804,
+    "referenceEdgeCount": 805,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 15811,
-      "sha256": "14f0780b185b4d89a41e31fd9e8b9681f8b581033c5f399b89591343f78cff04"
+      "bytes": 18036,
+      "sha256": "f9abb51876481f8f4a35b406e6f160af04b803e09ce040acef05ece38a5cbff0"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 515023,
-      "sha256": "e6e82e3a2755da7d3b7a9dc26bfeee59aff4aa58dae51d41e2fcde2a26184a90"
+      "bytes": 517885,
+      "sha256": "cb6e4efcbbbc86cc06d9b2bffbb02799fa2dabe18717ddc2702ddd3d88bc9ebd"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -7967,6 +7967,12 @@
       "to": "file:./js/ai/skills-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/native-agent-engineering.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/native-agent-engineering.test.mjs"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
