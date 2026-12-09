@@ -2080,9 +2080,27 @@ export const MocAI = {
             })
         ]);
 
+        // Read both child results back through the same gateway. If the composite
+        // Analysis capability already ran them, the request ledger returns its
+        // cached values; otherwise this safely completes the missing child calls.
+        const childTarget = [title, focus].join('|');
+        const [praise, goiMo] = await Promise.all([
+            this.invokeCapability('khuc-tan-thuong', 'analyze', [text, title, { focus }], {
+                requestContext,
+                target: childTarget
+            }).catch(error => {
+                console.warn('[MOC] Khúc Tán Thưởng chưa hoàn tất:', error);
+                return childCapabilityResults.get('khuc-tan-thuong') || null;
+            }),
+            this.invokeCapability('goi-mo', 'analyze', [text, title, { focus }], {
+                requestContext,
+                target: childTarget
+            }).catch(error => {
+                console.warn('[MOC] Lời Gợi Mở chưa hoàn tất:', error);
+                return childCapabilityResults.get('goi-mo') || null;
+            })
+        ]);
         const raw = analysis?._raw && typeof analysis._raw === 'object' ? analysis._raw : {};
-        const praise = childCapabilityResults.get('khuc-tan-thuong');
-        const goiMo = childCapabilityResults.get('goi-mo');
         const praiseCommentary = typeof raw.praiseCommentary === 'string' && raw.praiseCommentary.trim()
             ? raw.praiseCommentary
             : (typeof praise?.commentary === 'string' && praise.commentary.trim()
