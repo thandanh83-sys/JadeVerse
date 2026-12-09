@@ -4565,8 +4565,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 90846,
-      "sha256": "dae436559f894e4a15a800356be78c92a3a24487189f3e973d772e1b41f0c4b9"
+      "bytes": 90847,
+      "sha256": "8c71aea18306148d8749c0df6b285839ada9671ebefe647a813b9ccca599522a"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
