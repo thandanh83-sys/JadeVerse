@@ -803,7 +803,7 @@
       },
       "format": "json",
       "bytes": 121035,
-      "sha256": "7ebb58bc7d41e0cbb75443d94400d7c5af371062a5aeaeee2106d5d97b0da04c"
+      "sha256": "de4270a64b2cc393a9bb5cd0aef44be79f9907ed2f9970a6f145c1a8f8c064b4"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -817,7 +817,7 @@
       },
       "format": "json",
       "bytes": 2328259,
-      "sha256": "de72b19227e819cfc0edd5bfdcd2428f68d51ac621f478537e43a85eb4b9bb6e"
+      "sha256": "8d70d672282e9183e5267fb63c97630621a9535e36853e95317e6ab071cc56ec"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -957,7 +957,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "7e536d425d2a79f7158d21c8e0d7c97fb2c848a8696f0f9dadf814664535a5fc"
+      "sha256": "a8256c10cb6ecd984fd835cf57037b2bf1adcc052b7870269014bc35e466d3ee"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1055,7 +1055,7 @@
       },
       "format": "json",
       "bytes": 402501,
-      "sha256": "eecb136ec366c0a324574c38ead9aeb06731561ff63f0e9bc9bf42c364af9a3c"
+      "sha256": "338b972333e164d86c9247a03af1037981728e69231907a7036a9cf840b93e87"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 480187,
-      "sha256": "4026bedd664ee64c0df35212317cb553f4f1cae0e2748f0be33311ea50e0880b"
+      "bytes": 480538,
+      "sha256": "a87391bd2a5446cc47e309cbfd85aa1c4f15c5e2182c7b0d4632bf82261782c6"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
