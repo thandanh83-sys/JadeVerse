@@ -6117,3 +6117,12 @@ Tests added for ranking, interview evidence thresholds, postmortem action owners
 
 CI for this new batch was triggered by commit `41efc50c67652c324fe7a550d07fe4c48c03458f`; final result must be checked before calling the batch stable. Previous runtime run for the earlier batch had 751/753 passing, with two unrelated poem-reflection/orchestrator tests failing.
 
+### CI verification follow-up — discovery/delivery batch
+
+- Runtime workflow: https://github.com/thandanh83-sys/van_hien/actions/runs/48215321663
+- JavaScript syntax and relative-import checks passed.
+- The complete suite still fails on exactly the same two poem-reflection/orchestrator tests recorded above; no new failures were reported in the 5 discovery/delivery tests or the native workflow toolkit tests.
+- Data validation passed: https://github.com/thandanh83-sys/van_hien/actions/runs/48215321577
+- Manifest update passed: https://github.com/thandanh83-sys/van_hien/actions/runs/48215321478
+- Deploy run was cancelled by workflow concurrency; this batch does not claim a new successful Pages deployment.
+
