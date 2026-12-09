@@ -35,8 +35,8 @@
     "duplicateDisplayNames": 3,
     "sourceFileBlobs": 7589,
     "sourceBytes": 78331392,
-    "nativeImplemented": 18,
-    "pendingNativePort": 71
+    "nativeImplemented": 25,
+    "pendingNativePort": 64
   },
   "domainCounts": {
     "engineering": 43,
@@ -173,11 +173,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "engineering-quality",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/engineering/agent-designer/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/agent-designer/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/agent-designer/SKILL.md",
+        "nativeSkillId": "agent-system-design",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "engineering/agent-designer",
       "upstreamPath": "engineering/agent-designer",
@@ -338,11 +341,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "engineering-quality",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/engineering/agent-protocol/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/agent-protocol/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/agent-protocol/SKILL.md",
+        "nativeSkillId": "tool-protocol-schema",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "engineering/agent-protocol",
       "upstreamPath": "engineering/agent-protocol",
@@ -416,11 +422,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "engineering-quality",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/engineering/agent-workflow-designer/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/agent-workflow-designer/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/agent-workflow-designer/SKILL.md",
+        "nativeSkillId": "dependency-mapping",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "engineering/agent-workflow-designer",
       "upstreamPath": "engineering/agent-workflow-designer",
@@ -493,11 +502,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "engineering-quality",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/engineering/agentic-evaluation-framework/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/agentic-evaluation-framework/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/agentic-evaluation-framework/SKILL.md",
+        "nativeSkillId": "agent-evaluation",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "engineering/agentic-evaluation-framework",
       "upstreamPath": "engineering/agentic-evaluation-framework",
@@ -558,11 +570,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "engineering-quality",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/engineering/ai-security/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/ai-security/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/ai-security/SKILL.md",
+        "nativeSkillId": "ai-security-audit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "engineering/ai-security",
       "upstreamPath": "engineering/ai-security",
@@ -824,11 +839,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "engineering-quality",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/engineering/code-reviewer/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/code-reviewer/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/code-reviewer/SKILL.md",
+        "nativeSkillId": "code-review-precheck",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "engineering/code-reviewer",
       "upstreamPath": "engineering/code-reviewer",
@@ -1678,11 +1696,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "engineering-quality",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/engineering/focused-fix/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/focused-fix/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/engineering/focused-fix/SKILL.md",
+        "nativeSkillId": "focused-fix-scope",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "engineering/focused-fix",
       "upstreamPath": "engineering/focused-fix",
@@ -7810,9 +7831,9 @@
     "agentDefinitionsAvailableViaSubmodule": true,
     "status": "NATIVE_MOC_SKILL_PORT_IN_PROGRESS",
     "selectedSkillMetadataIndexed": true,
-    "nativeSkillImplementationCount": 18,
-    "selectedSkillNativePortCount": 18,
-    "selectedSkillPendingPortCount": 71,
+    "nativeSkillImplementationCount": 25,
+    "selectedSkillNativePortCount": 25,
+    "selectedSkillPendingPortCount": 64,
     "runtimeLoaderEnabled": false,
     "staticBundleEnabled": false,
     "partialMergeCount": 2,

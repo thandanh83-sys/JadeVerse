@@ -1790,7 +1790,7 @@
         "domains": 11,
         "excludedSkills": 320
       },
-      "nativeImplementationCount": 18,
+      "nativeImplementationCount": 25,
       "nativeImplementations": [
         {
           "id": "editorial-review",
@@ -1935,9 +1935,71 @@
           "capability": "planning-coordination",
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
           "status": "native-js"
+        },
+        {
+          "id": "agent-system-design",
+          "sourceSkill": "engineering/agent-designer",
+          "owner": "MocAI",
+          "capability": "coordination",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Single-orchestrator adaptation; no independent agents."
+        },
+        {
+          "id": "tool-protocol-schema",
+          "sourceSkill": "engineering/agent-protocol",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "MCP and OpenAI schema generation; transport/auth remain out of scope."
+        },
+        {
+          "id": "dependency-mapping",
+          "sourceSkill": "engineering/agent-workflow-designer",
+          "owner": "MocAI",
+          "capability": "coordination",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "merged-into-existing-native-skill"
+        },
+        {
+          "id": "agent-evaluation",
+          "sourceSkill": "engineering/agentic-evaluation-framework",
+          "owner": "MocAI",
+          "capability": "evidence-calibration",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Weighted rubric and simple pair agreement; no LLM judge."
+        },
+        {
+          "id": "ai-security-audit",
+          "sourceSkill": "engineering/ai-security",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Bounded static pattern scan; not comprehensive security analysis."
+        },
+        {
+          "id": "code-review-precheck",
+          "sourceSkill": "engineering/code-reviewer",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Heuristic diff precheck; manual code/spec review still required."
+        },
+        {
+          "id": "focused-fix-scope",
+          "sourceSkill": "engineering/focused-fix",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Diff scope and regression-test gate; does not reproduce or patch bugs."
         }
       ],
-      "pendingNativePortCount": 71,
+      "pendingNativePortCount": 64,
       "portedAgentCount": 0,
       "pythonToolsActivated": 0,
       "runtimeLoaderEnabled": false,
