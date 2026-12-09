@@ -195,3 +195,28 @@ Trạng thái sau batch:
 - **2/91** partial merge.
 - **71/91** còn chờ.
 - Tổng source Skills đã xử lý ít nhất một phần: **20/91**.
+
+## Batch 5 — AI engineering and code-quality tools (2026-12-09)
+
+Đã chuyển 7 Skill nguồn; 6 đăng ký API native mới và một Skill hợp nhất vào chức năng dependency mapper hiện hữu.
+
+| Skill nguồn | Đích native Mộc | Chức năng / ranh giới |
+|---|---|---|
+| `engineering/agent-designer` | `agent-system-design` | Blueprint hệ thống theo một Mộc orchestrator; các vai trò chuyên môn là capability, không sinh agent độc lập |
+| `engineering/agent-protocol` | `tool-protocol-schema` | Sinh MCP tool schema, OpenAI function schema và A2A Agent Card có URL/version hợp lệ |
+| `engineering/agent-workflow-designer` | Hợp nhất vào `dependency-mapping` | DAG, pattern, retry/timeout/idempotency gates; không dựng swarm hoặc worker runtime |
+| `engineering/agentic-evaluation-framework` | `agent-evaluation` | Weighted rubric, pairwise ranking từ điểm người chấm, tỷ lệ đồng thuận đơn giản |
+| `engineering/ai-security` | `ai-security-audit` | Static pattern scan trên nội dung file/prompt/tool; không thay thế AST, dataflow hay pentest |
+| `engineering/code-reviewer` | `code-review-precheck` | Heuristic review các dòng thêm trong unified diff; không thay thế review logic/spec |
+| `engineering/focused-fix` | `focused-fix-scope` | Kiểm tra phạm vi file/dòng, allowlist và regression-test gate; không tự sửa code |
+
+Implementation: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skills-engine.js`; tests: `tests/native-agent-engineering.test.mjs`.
+
+Sau batch:
+- **25/91** source Skills native hoàn chỉnh theo phạm vi chuyển đổi đã ghi.
+- **2/91** partial merge.
+- **64/91** còn chờ.
+- `agent-workflow-designer` chia sẻ native ID `dependency-mapping`; không nhân đôi registry.
+- Tổng registry native có **26** mục vì bao gồm hai năng lực nội bộ Mộc không thuộc 91 source Skills (`workflow-spec-audit`, `progress-reporting`).
+
+Giới hạn: các bộ quét và evaluator là deterministic/heuristic. Chúng không khởi chạy agent, không gọi LLM judge, không chạy lệnh shell và không kết nối dịch vụ tracker hay security scanner bên ngoài.
