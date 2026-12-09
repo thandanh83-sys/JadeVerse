@@ -6436,3 +6436,17 @@ Scope limitations:
 - Product/roadmap results are plans from caller-provided assumptions, not stakeholder-confirmed decisions.
 
 CI for this batch must be read before marking stable.
+
+### CI verification follow-up — Batch 9
+
+For implementation/test checkpoint `9f85a257cedb2c90c28590952ea76d79f4f95ab4`:
+- Runtime suite: **820 tests, 818 passed, 2 failed**. Only the two established poem/orchestration contracts remain failing:
+  - `tests/master-agent-dispatch.test.mjs`: poem reflection entry point falls back to generic response.
+  - `tests/moc-orchestrator-contract.test.mjs`: standalone poem analysis / Analysis + Poetics composite route.
+- No Batch 9 test failure is reported; PR/RAG/release/product, prompt-eval and Playwright evidence tests passed in this run.
+- Data validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48236618794
+- Manifest update: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48236618784
+- Deployment run cancelled by concurrency — https://github.com/thandanh83-sys/van_hien/actions/runs/48236618866
+- Runtime: **failure only on the two existing poem/orchestrator contracts** — https://github.com/thandanh83-sys/van_hien/actions/runs/48236618778
+
+The data-map regeneration completed successfully after earlier stale-map runs. The two poem/orchestrator failures remain open and are not attributed to the newly ported Skills.
