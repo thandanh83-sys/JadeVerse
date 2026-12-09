@@ -5968,3 +5968,63 @@ Continue by reading the selected upstream implementation and tests, then port ea
 - Browser E2E completed successfully: https://github.com/thandanh83-sys/van_hien/actions/runs/48207301097
 - GitHub Pages deployment completed successfully for the native skill conversion: https://github.com/thandanh83-sys/van_hien/actions/runs/48207392628
 - The runtime JavaScript suite still has the two separately recorded poem-reflection/orchestrator failures; browser E2E success does not clear those unit/regression failures.
+
+## Native Mộc skill conversion — accessibility audit batch — 2026-12-09
+
+Code checkpoint:
+- Latest source commit: `08a66bc51fa71175f92411b3c75571c8e3fec55c`.
+- Manifest refresh after source/index changes: `0f0278918afcbed7d104d21559eff1ca2344de74`.
+- All changes were committed directly to `main`; no PR was created.
+
+### Skill converted
+
+- Source skill: `engineering/a11y-audit` from the pinned Claude-Skills source.
+- Native Mộc Skill ID: `a11y-audit`.
+- Owner: `MocAI`.
+- Registry: `js/ai/skills-engine.js`.
+- Implementation: `js/ai/native-skills/a11y-audit.js`.
+- Public invocation: `MocAI.runNativeSkill("a11y-audit", input)`.
+- Metadata lookup: `MocAI.getNativeSkillInfo("a11y-audit")`.
+
+Implemented native JavaScript checks:
+- HTML document language, missing image alt, heading-level jumps, form-control labels, generic link names, duplicate IDs, positive tabindex and selected landmark rules.
+- WCAG AA/AAA contrast calculation for hex and rgb colors.
+- CSS same-rule color/background contrast scan, with unresolved colors explicitly reported.
+- Input-size and option validation; no file-system, shell, network or external side effects.
+
+Boundaries:
+- Static source analysis only; it does not inspect runtime-generated DOM or computed browser styles.
+- It does not resolve CSS inheritance, cascade, variables, gradients or image backgrounds.
+- It does not perform screen-reader, keyboard, user testing or full WCAG conformance assessment.
+- This is a native JavaScript implementation of the reviewed skill's documented scope, not execution of the upstream Python scripts.
+
+### Files changed
+
+- `js/ai/native-skills/a11y-audit.js` — new native implementation.
+- `js/ai/skills-engine.js` — register and expose the new skill.
+- `tests/native-a11y-audit.test.mjs` — tests for core violations, compliant examples, contrast, CSS parsing, Mộc registry and invalid input.
+- `data/ai/claude-skills-index.json` — mark `engineering/a11y-audit` as native-implemented.
+- `data/ai/capability-catalog.json` — synchronize migration inventory.
+- `docs/CLAUDE_SKILLS_INTEGRATION.md` — document behavior and limitations.
+
+### Migration accounting after this batch
+
+- Selected skills: 91.
+- Fully native Mộc Skills: **2** (`editorial-review`, `a11y-audit`).
+- Partially merged source skills: **2** (`research/dossier`, `research/litreview`).
+- Selected skills pending review/merge/port: **87**.
+- Python tools activated: 0.
+- Claude-Skills agents ported as independent agents: 0; Mộc remains the only orchestrator.
+- Production model activation: not established by this batch.
+
+### Validation status
+
+- Regression test file added, but no successful GitHub Actions runtime run was returned for the test commit during this session.
+- A local Node test run could not be performed because the execution environment could not resolve GitHub for cloning the repository.
+- Therefore syntax, runtime behavior and regression tests remain **pending CI verification**; do not mark this batch as fully validated until the workflow passes.
+- The auto-generated repository/capability manifest refresh completed in the repository history; that does not substitute for the runtime regression suite.
+
+### Next step
+
+Continue with the next selected skill only after reviewing its source and dependencies. Port one coherent capability at a time, merge overlaps into existing Mộc handlers, add regression tests, verify the runtime workflow, then update this checkpoint.
+
