@@ -4537,8 +4537,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12980,
-      "sha256": "ef822d297a6eb7f1730d7d1bac821f5bd306d2b96191548ca400e4565e4f7d5b"
+      "bytes": 12947,
+      "sha256": "1e42c6b024196ad1d6c4b7ae2311008a864620f40f0e99ec28e8bee5cef1d44c"
     },
     {
       "id": "file:./js/ai/native-skills/workflow-toolkit.js",
@@ -4551,8 +4551,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11628,
-      "sha256": "488ceee40382b0a4aa4baad8b80cf63ae3c1df92da7339aaabf9d554e0122fcc"
+      "bytes": 11679,
+      "sha256": "bd7ae1995eb095bfac4c173d8cc6134ff0fb1ddede00f13a5c31a4216350cc3f"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
