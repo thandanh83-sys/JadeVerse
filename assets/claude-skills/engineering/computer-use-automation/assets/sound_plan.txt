@@ -1,3 +1,0 @@
-screenshot login page
-click Filter
-verify filter chip visible

@@ -1,1 +1,0 @@
-{"test_name": "Broken", "variants": {"control": {"visitors": 100, "conversions": 150}, "treatment": {"visitors": 100, "conversions": 5}}}

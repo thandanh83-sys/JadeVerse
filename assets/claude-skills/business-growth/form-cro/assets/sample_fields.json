@@ -1,3 +1,0 @@
-{"fields": [{"label": "Email", "type": "email", "required": true},
-            {"label": "First name", "type": "first_name", "required": true},
-            {"label": "Newsletter opt-in", "type": "checkbox", "required": false}]}

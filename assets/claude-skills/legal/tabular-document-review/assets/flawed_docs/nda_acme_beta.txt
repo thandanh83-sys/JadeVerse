@@ -1,3 +1,0 @@
-MUTUAL NDA
-Parties: Acme Corp and Beta LLC.
-Governing law: Delaware.

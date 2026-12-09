@@ -30,3 +30,23 @@ Source pinning is not production activation. Each skill/tool/workflow must be au
 
 ## License
 The upstream `LICENSE` is available at `third_party/claude-skills/LICENSE` after submodule initialization. It combines MIT with Commons Clause License Condition v1.0. Preserve copyright and license notices; the Commons Clause restricts selling or repackaging the software or a service whose value derives substantially from it.
+
+
+## Runtime bridge implemented — 2026-12-09
+
+The first Mộc-owned execution bridge is now present:
+
+- `js/ai/claude-skills-runtime.js` loads the imported index, discovers skills by full domain-path ID, and loads their Markdown guidance from the same-origin static bundle.
+- `MocAI` exposes `listImportedSkills()`, `runImportedSkill()`, `listImportedAgents()`, `runImportedAgentWorkflow()`, and `getImportedSkillStatus()`.
+- Agent definitions run only as supervised workflow prompts under Mộc. No independent agent runtime is created.
+- `tools/build_claude_skills_bundle.py` exports the indexed skill packages, agent definitions, subagents, commands, standards, workflow templates and Python source into `assets/claude-skills/` during deployment. The raw submodule checkout is removed from the published workspace after bundling.
+- The runtime bridge accepts only same-origin bundled Markdown paths. It does not execute Python, shell commands, scripts, or external side effects. Skills declaring Python tools report that separate host adapters are not connected.
+- Generative skill/agent execution requires an attached local Ngọc Thanh model. The production catalog currently reports no connected model; calls return `LOCAL_MODEL_NOT_CONNECTED` rather than synthesizing a success result.
+- This is a prompt/workflow execution bridge, not proof that all 1,099 Python tools have been ported or that all 411 skills have native deterministic implementations. Per-tool adapters and domain-specific verification remain future work.
+
+Validation:
+- JavaScript syntax and relative-import checks passed for the runtime bridge.
+- Claude-Skills bundle-builder unit tests passed.
+- Claude-Skills runtime tests passed for discovery, local-model gating, local-only dispatch, supervised-agent handling and unsafe-path rejection.
+- The full JavaScript regression suite still has two unrelated failures in existing poem-reflection/orchestrator tests; the newly added Claude-Skills tests passed. The runtime CI run is therefore not green.
+- The deploy workflow's bundle-build, preflight and Pages publish steps completed successfully; its overall run was later cancelled by the deploy concurrency group after a newer push.

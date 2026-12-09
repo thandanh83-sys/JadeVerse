@@ -5741,3 +5741,77 @@ Integration boundary:
 - Verified upstream root tree: `42012982b503d8b87127624e9289ed87dddc7331`.
 - Verified full recursive tree: 9,663 entries, not truncated.
 - Verified parent repository gitlink at `third_party/claude-skills` points to the upstream commit SHA.
+
+
+## Claude-Skills integration batch — 2026-12-09
+
+Source-code checkpoint before this checkpoint-document update:
+- `f0c36f6daacfeeacf07928dd896e3db0919580c6`
+
+### Scope completed in this batch
+
+- Added `js/ai/claude-skills-runtime.js`:
+  - Loads the pinned skill index from the local site.
+  - Discovers skills by canonical full-path ID and filters by domain/query.
+  - Loads skill and agent Markdown only from the same-origin exported bundle.
+  - Routes skill and supervised-agent prompts through Mộc's existing local Ngọc Thanh model adapter.
+  - Rejects unsafe source paths and oversized inputs.
+  - Returns an explicit unavailable status when no local model is connected.
+  - Does not execute scripts, Python, shell, external APIs or autonomous side effects.
+- Integrated the runtime into `js/ai/moc-master.js` with:
+  - `MocAI.listImportedSkills()`
+  - `MocAI.runImportedSkill()`
+  - `MocAI.listImportedAgents()`
+  - `MocAI.runImportedAgentWorkflow()`
+  - `MocAI.getImportedSkillStatus()`
+- Added `tools/build_claude_skills_bundle.py` to package indexed skill folders and associated source assets, agent definitions, subagents, command files, standards, workflow templates and Python tool source under `assets/claude-skills/`.
+- Updated `.github/workflows/deploy.yml` to initialize the pinned submodule, build the same-origin bundle, and remove the raw submodule checkout before publishing.
+- Added JavaScript runtime tests and Python bundle-builder tests.
+- Added the runtime file to the Service Worker fallback asset list.
+- Updated `docs/CLAUDE_SKILLS_INTEGRATION.md` with the runtime boundary and current limitations.
+
+### Files changed
+
+- `js/ai/claude-skills-runtime.js` (new)
+- `js/ai/moc-master.js`
+- `tools/build_claude_skills_bundle.py` (new)
+- `tests/claude-skills-runtime.test.mjs` (new)
+- `tests/test_claude_skills_bundle.py` (new)
+- `.github/workflows/deploy.yml`
+- `.github/workflows/validate-runtime.yml`
+- `sw.js`
+- `docs/CLAUDE_SKILLS_INTEGRATION.md`
+
+### Commits
+
+- `113ea94e60c6024475391d0f147999389710a58f` — add Mộc-owned skill runtime bridge.
+- `b36fe73a6ad3f1725c7e95a751cf5814753836b9` — expose skill and supervised-agent methods on Mộc.
+- `7158526cbaf294848f329599e39cc3cc88f9b058` — resolve skill guidance from local static bundle.
+- `124714ff07e5231218944ad56aec0018e732f33d` — add static bundle builder.
+- `8dfe56b1dc6838d74db703814222fe309f0dce76` — add bundle builder tests.
+- `e943f393ae3ee37ebc01bd5a8260f221538fff16` — harden bundle export and avoid duplicate copies.
+- `bf83e944dcb24f6971df736276ccdde807f68dd3` — build and publish local skill bundle.
+- `cc2e94dfefceaf4561ddcbbbccd34c4c461bab24` — add bundle-builder CI test.
+- `176a3a9cad34f4656344103d792a1d374c3fdc20` — add skill-runtime regression tests.
+- `cd17ee29ac49b6189046a46ee1a7c4b0a271e3da` — run bundle-builder test before JS regression suite.
+- `d38ec3964a1149c01c32e8636bf626116e85792b` — add runtime bridge to Service Worker fallback.
+- `f0c36f6daacfeeacf07928dd896e3db0919580c6` — document runtime bridge and boundaries.
+
+### Validation results
+
+- JavaScript syntax checks: **passed**.
+- Relative import checks: **passed**.
+- Claude-Skills runtime tests: **passed** (discovery, model-not-connected gate, local-model dispatch, supervised agent workflow, unsafe path rejection).
+- Claude-Skills bundle-builder tests: **passed**.
+- Bundle build in deployment job: **passed**.
+- Deployment preflight and Pages publish step: **passed**; the overall workflow was cancelled by the concurrency group after a subsequent push, so final deployment state must be confirmed from the latest run.
+- Full JavaScript regression suite: **not green**. Two existing poem-reflection/orchestrator tests still fail; the Claude-Skills tests pass. The unrelated failures were not modified in this batch.
+- Browser E2E run was still in progress when this checkpoint was written.
+
+### Current capability boundary
+
+- The 411 skill packages are now bundled as local procedural source and discoverable by Mộc.
+- Skill/agent prompt execution is wired to the local-model adapter, but production currently has no connected Ngọc Thanh model. Calls therefore return `LOCAL_MODEL_NOT_CONNECTED`; no generated skill output is claimed.
+- Python tools are bundled as source only. The 1,099 tools have not all been ported to native JavaScript or approved host adapters and are not executable in the browser.
+- Agent definitions remain supervised workflow templates; they do not become independent autonomous agents.
+- This batch does not claim that all 411 skills or 1,099 Python tools have passed per-item verification or are fully production-activated.

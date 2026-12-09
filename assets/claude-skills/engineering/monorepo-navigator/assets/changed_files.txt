@@ -1,2 +1,0 @@
-packages/utils/src/index.ts
-apps/web/src/page.tsx

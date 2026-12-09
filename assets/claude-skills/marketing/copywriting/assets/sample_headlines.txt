@@ -1,3 +1,0 @@
-Match every Stripe payout to your ledger in 5 minutes
-Close the books in two days without spreadsheets
-Stop chasing missing refunds at month-end
