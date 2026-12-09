@@ -693,7 +693,7 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         description: "Đánh giá transcript đã ghi theo assertion, hồi quy và ngân sách độ trễ/chi phí."
     }),
     "product-idea-ranking": Object.freeze({
-        id: "product-idea-ranking", owner: "MocAI", capability: "gợi-mở",
+        id: "product-idea-ranking", owner: "MocAI", capability: "domain-expertise",
         sourceAdaptation: "Claude-Skills project-management/discovery/brainstorm-ideas",
         status: "native-js", handler: rankProductIdeas,
         description: "Xếp hạng ý tưởng theo tác động, phù hợp mục tiêu, khả thi, tốc độ và khác biệt."
