@@ -1790,7 +1790,7 @@
         "domains": 11,
         "excludedSkills": 320
       },
-      "nativeImplementationCount": 25,
+      "nativeImplementationCount": 33,
       "nativeImplementations": [
         {
           "id": "editorial-review",
@@ -1997,9 +1997,81 @@
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
           "status": "native-js",
           "note": "Diff scope and regression-test gate; does not reproduce or patch bugs."
+        },
+        {
+          "id": "pipeline-audit",
+          "sourceSkill": "engineering/ci-cd-pipeline-builder",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Static line-oriented workflow lint; does not execute CI."
+        },
+        {
+          "id": "dependency-inventory-audit",
+          "sourceSkill": "engineering/dependency-auditor",
+          "owner": "MocAI",
+          "capability": "evidence-calibration",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "License and SemVer inventory only; live CVE data is not checked."
+        },
+        {
+          "id": "performance-analysis",
+          "sourceSkill": "engineering/performance-profiler",
+          "owner": "MocAI",
+          "capability": "evidence-calibration",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Analyzes supplied metrics; does not run profilers or load tests."
+        },
+        {
+          "id": "playwright-report-audit",
+          "sourceSkill": "engineering/playwright-pro",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Parses supplied Playwright reports and lexical flow map; does not launch browsers."
+        },
+        {
+          "id": "prompt-governance-audit",
+          "sourceSkill": "engineering/prompt-governance",
+          "owner": "MocAI",
+          "capability": "evidence-calibration",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Pattern scan only; no signed/versioned persistent prompt catalog."
+        },
+        {
+          "id": "spec-requirements-audit",
+          "sourceSkill": "engineering/spec-driven-workflow",
+          "owner": "MocAI",
+          "capability": "planning-coordination",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Line-based requirement extraction and caller-supplied trace links."
+        },
+        {
+          "id": "context-budget-plan",
+          "sourceSkill": "engineering/context-engine",
+          "owner": "MocAI",
+          "capability": "information-management",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Approximate chars/4 token budget; no tokenizer or persistent memory index."
+        },
+        {
+          "id": "runbook-audit",
+          "sourceSkill": "engineering/runbook-generator",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Structure/safety-marker audit; does not execute operational commands."
         }
       ],
-      "pendingNativePortCount": 64,
+      "pendingNativePortCount": 56,
       "portedAgentCount": 0,
       "pythonToolsActivated": 0,
       "runtimeLoaderEnabled": false,

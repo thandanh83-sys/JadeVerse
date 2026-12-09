@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 389,
+    "fileCount": 390,
     "directoryCount": 28,
-    "referenceEdgeCount": 805,
+    "referenceEdgeCount": 808,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 50
+      "tests": 51
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 50,
+      "verification": 51,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 389
+    "filesWithMocFootprint": 390
   },
   "directories": [
     {
@@ -812,8 +812,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 130377,
-      "sha256": "915517c0565da963d14049279f12bef23cc1fdb0d40c1373a7f4fde9b21bb390"
+      "bytes": 133484,
+      "sha256": "2387527fb2ec34b3fed68104f5df5191631e00dc6893c37dd424fed530873d1b"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -826,8 +826,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 575047,
-      "sha256": "2266d3b23d7c2648a18d7805d8ff2209fcfd231dc2f864e1e7b01bc590259423"
+      "bytes": 576176,
+      "sha256": "c670d11ea86dadb9e144b4995f22c03352c2d77ca652415e1d216f9a7c9ca7b7"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "7cdb4417a5ef0306e04c1750ce2d83a783d4842f2eedabec0363aebf40ad15ad"
+      "sha256": "3a06b15d6796258c18cd9b2e033cdc228432e42f6039b04f26023991145c7eed"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "6d1356049be7302c9e2c22371e5cd442948084b60e9f00a8a9ba0ea0f5360b01"
+      "sha256": "824a51e355f3823aafa2615d4ce8ed7b06f3b22c5bba9de63a57bfd5646d1473"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6916,
-      "sha256": "7ed7637b4bbb1382d3b706da5e37013bde0854da873849cf676f220255842bba"
+      "bytes": 7101,
+      "sha256": "c51e0cd0d92ffced8e61ca7aa23a152fa8206813af63d56b260de1545c68a6aa"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -5379,6 +5379,20 @@
       "format": "mjs",
       "bytes": 3622,
       "sha256": "f37288bc88f167184fb145274845769efdbc4e69847ddf1a1d37bd1515f40a7d"
+    },
+    {
+      "id": "file:./tests/native-operations-analysis.test.mjs",
+      "path": "./tests/native-operations-analysis.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 6337,
+      "sha256": "8b4eea0597765f5e0c657c842c4add10537dfda9d319fefaf8312abcba6efa6c"
     },
     {
       "id": "file:./tests/native-progress-reporting.test.mjs",
@@ -10274,6 +10288,24 @@
     },
     {
       "from": "file:./tests/native-discovery-planning.test.mjs",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./tests/native-operations-analysis.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-operations-analysis.test.mjs",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./tests/native-operations-analysis.test.mjs",
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/skills-engine.js"
