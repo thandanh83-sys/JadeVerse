@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
     CAPABILITY_SKILL_PROFILES, CapabilityEngine, SkillEngine, answerFromEvidence,
     buildExecutionPlan, calculateExpression, calibrateEvidence, comprehendText,
-    synthesizeEvidence, validateLiteraryInsight
+    synthesizeEvidence, validateLiteraryInsight, reviewEditorialText
 } from "../js/ai/skills-engine.js";
 
 test("OpenMind skills map exactly to the eleven Mộc capabilities", () => {
@@ -91,4 +91,27 @@ test("evidence QA uses whole tokens and ignores generic Vietnamese stopwords", (
         answerFromEvidence({question:"ai",evidence:[{id:"a",text:"Hai câu thơ được ghi trong văn bản."}]}).status,
         "unknown"
     );
+});
+
+
+test("Mộc-native editorial skill performs deterministic clarity, specificity and proof sweeps", () => {
+    const result = reviewEditorialText({
+        genre: "academic",
+        text: "Mọi người đều biết phương pháp này luôn luôn tốt. Đây là một cách tiếp cận rất sâu sắc và quan trọng. " +
+            "Câu này có nhiều từ được viết liên tục để kiểm tra khả năng phát hiện câu dài và cách chia ý trong một đoạn văn bản học thuật, " +
+            "đồng thời kiểm tra việc giữ nguyên luận điểm, dẫn chứng và mối quan hệ giữa các phần của lập luận."
+    });
+    assert.equal(result.capability, "language");
+    assert.ok(result.findings.some(item => item.sweep === "clarity"));
+    assert.ok(result.findings.some(item => item.sweep === "specificity"));
+    assert.ok(result.findings.some(item => item.sweep === "proof"));
+    assert.equal(result.verifiedFacts, false);
+    assert.ok(result.omittedSweeps.includes("conversion"));
+});
+
+test("Mộc-native editorial skill rejects invalid inputs and does not treat literary style as conversion copy", () => {
+    assert.throws(() => reviewEditorialText({text:""}), /text is required/);
+    const result = reviewEditorialText({genre:"literary",text:"Ta đi qua mùa hạ. Mình nghe tiếng lá."});
+    assert.ok(result.omittedSweeps.includes("emotional-pressure"));
+    assert.equal(result.findings.some(item => item.sweep === "reader-friction"), false);
 });
