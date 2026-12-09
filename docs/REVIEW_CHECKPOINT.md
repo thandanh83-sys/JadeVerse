@@ -6542,3 +6542,15 @@ Validation for `f04b957617af1a934fc6c581bc4a6ace443e8980`:
 - GitHub Pages deployment for this run was cancelled by later pushes; do not claim deployment verification.
 
 The merge itself is implemented and compatibility aliases are retained. Do not mark the entire repository/runtime suite green until the unrelated poem tests are repaired and all required workflows pass.
+
+
+### CI verification — Claude-Skills Batch 12
+
+Kết quả CI trên commit `f04b957617af1a934fc6c581bc4a6ace443e8980`:
+- Browser E2E: **success**, run 353.
+- Data validation: **success**, run 3118.
+- Runtime regression: **849/851 passed**; còn 2 lỗi ở poem reflection và standalone poem analysis, là các lỗi orchestration đã tồn tại và không phát sinh từ batch hợp nhất Skills.
+- JavaScript syntax và relative-import checks: hoàn tất.
+- Deployment: bị hủy bởi concurrency; không tuyên bố deployment đã thành công.
+
+Migration invariants đã được đối chiếu trên main: 91 source Skills, 79 canonical native IDs, 12 merge groups, 12 source mappings được hợp nhất, 0 partial, 0 pending; tập native IDs trong index khớp hoàn toàn catalog.
