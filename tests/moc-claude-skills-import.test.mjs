@@ -29,7 +29,7 @@ test('Claude-Skills: source pin and curated migration worklist are separate from
 });
 
 test('Source migration worklist retains provenance without enabling external skill loading', () => {
-    const nativeIds = new Set(["editorial-review","a11y-audit","agent-transcript-evaluation","bug-diagnosis-validation","changelog-generation","assumption-mapping","dependency-mapping","skill-intent-routing","product-idea-ranking","interview-evidence-synthesis","blameless-postmortem","release-notes","test-scenario-audit","project-status-update","issue-triage-audit","meeting-summary","experiment-design","plan-decision-audit","agent-system-design","tool-protocol-schema","agent-evaluation","ai-security-audit","code-review-precheck","focused-fix-scope","pipeline-audit","dependency-inventory-audit","performance-analysis","playwright-report-audit","prompt-governance-audit","spec-requirements-audit","context-budget-plan","runbook-audit","security-audit-ledger","architecture-review","test-quality-audit","technical-debt-plan","tech-stack-evaluation","skill-package-audit","code-tour","codebase-onboarding","data-quality-audit","module-depth-analysis","design-system-audit","documentation-drift-audit","domain-glossary-audit","git-command-safety","interface-refinement-audit","pr-description","pr-review-analysis","rag-pipeline-design","release-management","roadmap-communication","story-map","agile-product-owner","design-direction-spec","design-token-system","user-research-design","product-management-toolkit","product-strategy-audit","spec-to-repo-plan","ux-copy-audit","business-intelligence","data-analyst","data-storytelling","statistical-analyst","survey-analyzer","learning-workspace","docx-toolkit","pdf-toolkit","pptx-toolkit","xlsx-toolkit","knowledge-ops","process-mapper","md-document","md-review","md-slides","handoff","session-retro","research-dossier","literature-review"]);
+    const nativeIds = new Set(catalog.importedRegistries.claudeSkillsMigration.nativeImplementations.map(item => item.id));
     for (const skill of index.skills) {
         assert.ok(skill.localSourcePath.startsWith('third_party/claude-skills/'));
         assert.ok(skill.localSkillDocumentPath.endsWith('/SKILL.md'));
@@ -68,7 +68,10 @@ test('Nguồn là thư viện Skills/tooling, không phải model checkpoint', (
     assert.equal(index.integrationStatus.productionCapabilitiesActivated, false);
     assert.equal(index.integrationStatus.runtimeLoaderEnabled, false);
     assert.equal(index.integrationStatus.staticBundleEnabled, false);
-    assert.equal(index.integrationStatus.nativeSkillImplementationCount, 91);
+    assert.equal(index.integrationStatus.nativeSkillImplementationCount, 79);
+    assert.equal(new Set(index.skills.map(skill => skill.moc.nativeSkillId)).size, 79);
+    assert.equal(index.integrationStatus.mergedSkillCount, 12);
+    assert.equal(index.skills.filter(skill => skill.moc.nativeSkillId === 'evidence-research-workbench').length, 2);
     assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 0);
 });
 
@@ -78,7 +81,13 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(migration.status, 'NATIVE_MOC_SKILL_PORT_IMPLEMENTED_PENDING_FULL_VERIFICATION');
     assert.equal(migration.selection.skills, 91);
     assert.equal(migration.selection.excludedSkills, 320);
-    assert.equal(migration.nativeImplementationCount, 91);
+    assert.equal(migration.nativeImplementationCount, 79);
+    assert.equal(migration.sourceSkillCount, 91);
+    assert.equal(migration.mergedSourceSkillCount, 12);
+    assert.equal(migration.mergedSkillCount, 12);
+    assert.equal(migration.nativeImplementations.length, 79);
+    assert.equal(new Set(migration.nativeImplementations.map(item => item.id)).size, 79);
+    assert.equal(migration.mergeGroups.length, 12);
     assert.equal(migration.partialMergedSkillCount, 0);
     assert.equal(migration.pendingNativePortCount, 0);
     assert.equal(migration.runtimeLoaderEnabled, false);
