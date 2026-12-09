@@ -4565,8 +4565,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 52153,
-      "sha256": "df70266701bdac4883ba16a0223ef8249642be0fb96774c864e929c898cce958"
+      "bytes": 52587,
+      "sha256": "c967fe151368acefb28f3209ed96ad5654fc5726cd950f66e2498477f297b640"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
@@ -5349,8 +5349,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5234,
-      "sha256": "e7efb592482baddcb98aa00b704262fd6401b31e4de7728f9885b4634295a8a3"
+      "bytes": 5488,
+      "sha256": "b844c53e4defec748dfc6cae19b4ac9361c003895504c7e78078312b82303a86"
     },
     {
       "id": "file:./tests/native-discovery-delivery.test.mjs",
