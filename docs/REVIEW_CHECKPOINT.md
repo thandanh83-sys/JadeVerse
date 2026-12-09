@@ -6158,3 +6158,16 @@ Supported operations: start task, update step, add/resolve blocker, attach verif
 - Test file: `tests/native-progress-reporting.test.mjs`.
 - CI run must be checked after the latest commit before reporting the suite as passed.
 
+### CI result — progress reporting tracker
+
+- Native runtime run for tracker commit: https://github.com/thandanh83-sys/van_hien/actions/runs/48216290976
+- Result: **764 tests, 761 passed, 3 failed**.
+- The 3 failures are pre-existing poem reflection/orchestration contract assertions:
+  - `tests/master-agent-dispatch.test.mjs`: Mộc poem reflection entry point.
+  - `tests/moc-orchestrator-contract.test.mjs`: Mộc poem-analysis routing.
+  - `tests/moc-orchestrator-contract.test.mjs`: 11-capability/orchestrator contract.
+- New `tests/native-progress-reporting.test.mjs` is included in this run and has no reported failure.
+- Data validation passed: https://github.com/thandanh83-sys/van_hien/actions/runs/48216290977
+- Deployment for the tracker commit was cancelled by concurrency: https://github.com/thandanh83-sys/van_hien/actions/runs/48216290870
+- Do not claim the full runtime suite or deployment passed.
+
