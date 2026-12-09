@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 383,
     "directoryCount": 28,
-    "referenceEdgeCount": 785,
+    "referenceEdgeCount": 787,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 6853,
-      "sha256": "6457b9aa65065760064713d0680c961e7d9651bf2ad57f0b56ec9dc08cfef02e"
+      "bytes": 8714,
+      "sha256": "06cadf35bbf7022888031a307adb6f66ead3c59f5a14b344687fa3b85430017d"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -7868,9 +7868,21 @@
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
       "to": "file:./js/ai/skills-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/native-workflow-toolkit.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/native-workflow-toolkit.test.mjs"
     },
     {
       "from": "file:./docs/ai-routing-architecture.md",

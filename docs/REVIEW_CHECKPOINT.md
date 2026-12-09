@@ -6028,3 +6028,50 @@ Boundaries:
 
 Continue with the next selected skill only after reviewing its source and dependencies. Port one coherent capability at a time, merge overlaps into existing Mộc handlers, add regression tests, verify the runtime workflow, then update this checkpoint.
 
+## Native workflow toolkit conversion — 2026-12-09
+
+### Scope completed in this batch
+
+Read the upstream Skill instructions for the six source packages below and implemented reviewed deterministic JavaScript functions. This is a partial port of each Skill's described workflow, not a claim that every upstream feature or Python script was reproduced.
+
+- `engineering/agent-harness` → `agent-transcript-evaluation`
+- `engineering/bug-diagnosis` → `bug-diagnosis-validation`
+- `engineering/changelog-generator` → `changelog-generation`
+- `project-management/discovery/identify-assumptions` → `assumption-mapping`
+- `project-management/execution/dependency-map` → `dependency-mapping`
+- `workflow/skill-router` → `skill-intent-routing`
+
+### Files changed
+
+- `js/ai/native-skills/workflow-toolkit.js` — six deterministic native handlers.
+- `js/ai/skills-engine.js` — imports and registers six handlers in the single Mộc native registry.
+- `tests/native-workflow-toolkit.test.mjs` — unit and registry tests for valid, invalid, boundary, cycle and regression cases.
+- `data/ai/claude-skills-index.json` — records six source Skills as native-implemented.
+- `data/ai/capability-catalog.json` — updates native implementation inventory.
+- `docs/CLAUDE_SKILLS_INTEGRATION.md` — documents APIs, scope and limitations.
+
+### Runtime APIs
+
+All six are exposed through the existing `MocAI.runNativeSkill(skillId, input)` API. No second orchestrator, external skill loader, Python execution, shell execution or network action was added.
+
+### Migration accounting
+
+- Selected source Skills: 91.
+- Native Mộc implementations: **8** (`editorial-review`, `a11y-audit`, plus the six listed above).
+- Partially merged source Skills: **2** (`research/dossier`, `research/litreview` → existing `evidence-calibration`).
+- Selected Skills still pending review/merge/port: **81**.
+- Do not count partial merges as completed full ports.
+- Python tools activated: 0.
+- Independent upstream Agents ported: 0.
+- Local production model connection: not verified by this batch.
+
+### Validation status
+
+- Added test coverage in `tests/native-workflow-toolkit.test.mjs`.
+- GitHub Actions result for this batch has not yet been inspected; do not mark CI green until the run is fetched and the job/test result is confirmed.
+- The two previously documented poem-reflection/orchestrator regression failures remain separate and must not be silently reclassified.
+
+### Next
+
+Continue in small reviewed batches. Read upstream source and relevant tests for each selected Skill; merge overlapping functions into the existing 11 specialist capabilities or 12 shared capabilities where appropriate; only create a separate native Skill for distinct reusable functions. Update both migration inventories and this checkpoint after each batch. Verify CI before calling a batch stable.
+
