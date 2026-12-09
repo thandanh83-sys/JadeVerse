@@ -251,3 +251,46 @@ Trạng thái sau batch:
 - **33/91** native source Skills.
 - **2/91** partial merge.
 - **56/91** còn chờ.
+
+## Batch 7 — Security, architecture, QA and engineering governance (2026-12-09)
+
+Đã chuyển thêm 9 source Skills, trong đó các chức năng trùng được hợp nhất vào handler đã có:
+
+| Skill nguồn | API native Mộc | Phạm vi |
+|---|---|---|
+| `engineering/security-audit` | `security-audit-ledger` | Kiểm định coverage ledger và trạng thái provenance của findings; không tự pentest |
+| `engineering/senior-architect` | `architecture-review` | Cycle, fan-out, layer violation, Mermaid graph và ADR từ inventory |
+| `engineering/senior-qa` + `engineering/tdd-guide` | `test-quality-audit` | Assertion, fixed sleeps, LCOV và cổng RED/GREEN/REFACTOR |
+| `engineering/skill-security-auditor` | Mở rộng `ai-security-audit` | Thêm pattern hidden injection, obfuscation, inline install, unpinned dependency |
+| `engineering/skill-tester` + `engineering/write-a-skill` | `skill-package-audit` | Frontmatter, activation description, tài liệu dài và collision |
+| `engineering/tech-debt-tracker` | `technical-debt-plan` | Xếp hạng inventory theo cost-of-delay/WSJF/RICE, capacity plan |
+| `engineering/tech-stack-evaluator` | `tech-stack-evaluation` | So sánh có trọng số, yêu cầu evidence và TCO 5 năm |
+
+Mã thực thi: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skills-engine.js`; test: `tests/native-architecture-qa-governance.test.mjs`.
+
+Các phần này là deterministic/heuristic dựa trên dữ liệu đưa vào. Không có agent độc lập, LLM judge, CVE lookup live, AST parser toàn diện hoặc scan repo tự động.
+
+## Batch 8 — Developer experience, data quality and documentation governance (2026-12-09)
+
+Đã chuyển thêm 8 source Skills:
+
+| Skill nguồn | Skill ID Mộc | Chức năng |
+|---|---|---|
+| `engineering/code-tour` | `code-tour` | Kiểm tra thứ tự tour, why-notes và anchor |
+| `engineering/codebase-onboarding` | `codebase-onboarding` | Tạo onboarding draft, đánh dấu TODO cho thông tin thiếu |
+| `engineering/data-quality-auditor` | `data-quality-audit` | Rule checks, freshness, schema drift |
+| `engineering/deep-module-design` | `module-depth-analysis` | Heuristic module depth, pass-through/leaky, interface review |
+| `engineering/design-auditor` | `design-system-audit` | Color tokens, unmanaged colors, contrast AA và image alt tĩnh |
+| `engineering/doc-drift-detector` | `documentation-drift-audit` | Broken links, stale symbol candidates, ngày review |
+| `engineering/domain-modeling` | `domain-glossary-audit` | Canonical term, banned alias, owner và ADR fields |
+| `engineering/git-guardrails` | `git-command-safety` | Preflight kiểm tra lệnh Git nguy hiểm và protected branch |
+
+Mã dùng chung: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skills-engine.js`; test: `tests/native-developer-experience-data-governance.test.mjs`.
+
+Ranh giới: functions dùng file inventory, rows, metrics, anchors và paths do caller cung cấp; không đọc filesystem, không cài Git hooks, không chạy lệnh Git, không kết nối warehouse, không AST parse hoặc render đầy đủ CSS cascade.
+
+Trạng thái sau batch 8:
+- **50/91** source Skills native hoàn chỉnh.
+- **2/91** partial merge (dossier, litreview).
+- **39/91** còn chờ chuyển đổi.
+- Có **48** native Skill registry entries; số này thấp hơn source count do các source Skills được hợp nhất vào cùng handlers, đồng thời có các Skill nội bộ Mộc ngoài danh sách 91.
