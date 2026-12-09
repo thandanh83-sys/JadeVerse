@@ -812,8 +812,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 154646,
-      "sha256": "cd573d83916cc32b5732c279ebd59a8f1d342305575b7cc48387e8c54d816ec9"
+      "bytes": 154765,
+      "sha256": "8ebc7d1080af7639a75abe41a6ef4947ee2c98c9830d5b5e1a899823dd8b5652"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "54c5b149deda15664cd92ddeabeb03af860c3fbdce1c518bc5d880f65b192013"
+      "sha256": "3c8b76daa2d57efd0d7b5760c3ca19cf705d2a847024c18da0ba074b61053dde"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "faa2258bd26a4494561a7123078352097513d823d6996c97f80439dfc54ae1dc"
+      "sha256": "189d25a2b7d9bdd95a62d5ae93778b9c877665df1101002e6ff6f4c78b33d996"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 29004,
-      "sha256": "e2c6332de8a8f32475eab027255f11d76ec2d6664d92e65428a262d011043b7f"
+      "bytes": 30344,
+      "sha256": "23b2bbdfc896a29fa12bfd8c23ee4353ac9d0560dc6b743a106bd97401c884d0"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -4565,8 +4565,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 222904,
-      "sha256": "86173f62bcb6ba4c10aeb825bbb32867a4d2fc7742bc980f91b12db1b71dfc03"
+      "bytes": 224121,
+      "sha256": "b001f2d839327d05ca376a1a8a34a7e4439a1be74ff7bae11a389cdb08142348"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
@@ -4649,8 +4649,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 75015,
-      "sha256": "48893c5d39a6cc5c51e5dd8544e61b47207953e329aaa06e2119ffda572c556d"
+      "bytes": 75269,
+      "sha256": "6dc531a3a2f39c8523e788e1b7ad6d75a1d332fc751cfaff6ba5592c818fca27"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -5419,8 +5419,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11982,
-      "sha256": "07eb205a201c5de1b9ab1d21d76e0befdff26b8b376b3b8ce4d91470b4feb9e0"
+      "bytes": 13406,
+      "sha256": "3b4d797fecb5e26d84e7b431a84a897063b2bad9fd64d829218e662011a6b23e"
     },
     {
       "id": "file:./tests/native-operations-analysis.test.mjs",
