@@ -28,7 +28,7 @@ Quy tắc chuyển đổi:
 ### Evidence calibration — hợp nhất một phần từ `research/dossier` và `research/litreview`
 
 - Code hiện hữu được mở rộng: `calibrateEvidence()` trong `js/ai/skills-engine.js`.
-- Bổ sung: phân biệt nguồn độc lập với chưa rõ tính độc lập; nhóm nguồn cùng gốc; nhận diện nguồn bị rút lại; ghi nhận thiếu metadata chất lượng; cảnh báo khi tuyên bố quan trọng chưa có hai nguồn độc lập.
+- Bổ sung vào `calibrateEvidence()`: phân biệt nguồn độc lập/phụ thuộc/chưa rõ; nhóm nguồn cùng gốc; loại nguồn bị rút lại khỏi số đếm hỗ trợ; ghi nhận metadata chất lượng còn thiếu; cảnh báo khi tuyên bố quan trọng chưa có hai nguồn độc lập. Mộc gọi phần này qua `MocAI.runCoreCapability('evidence-calibration', input)`.
 - Kết quả không chấm điểm nguồn và không tuyên bố sự thật đã được xác minh. Hai Skill này mới được hợp nhất một phần; toàn bộ quy trình tổng quan tài liệu/dossier chưa được port.
 
 ### Editorial Review — từ `marketing/copy-editing`
