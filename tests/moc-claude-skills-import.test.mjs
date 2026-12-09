@@ -33,7 +33,12 @@ test('Source migration worklist retains provenance without enabling external ski
         assert.ok(skill.localSourcePath.startsWith('third_party/claude-skills/'));
         assert.ok(skill.localSkillDocumentPath.endsWith('/SKILL.md'));
         assert.equal(skill.moc.owner, 'MocAI');
-        if (skill.name === 'copy-editing' && skill.domain === 'marketing') {
+        if (['research/dossier', 'research/litreview'].includes(skill.id)) {
+            assert.equal(skill.moc.activationStatus, 'partially-merged');
+            assert.equal(skill.moc.portStatus, 'partial-merge');
+            assert.equal(skill.moc.mergedIntoCapability, 'evidence-calibration');
+            assert.equal(skill.moc.nativeImplementation, false);
+        } else if (skill.name === 'copy-editing' && skill.domain === 'marketing') {
             assert.equal(skill.moc.activationStatus, 'native-implemented');
             assert.equal(skill.moc.nativeImplementation, true);
             assert.equal(skill.moc.nativeSkillId, 'editorial-review');
@@ -79,7 +84,8 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(migration.selection.skills, 91);
     assert.equal(migration.selection.excludedSkills, 320);
     assert.equal(migration.nativeImplementationCount, 1);
-    assert.equal(migration.pendingNativePortCount, 90);
+    assert.equal(migration.partialMergedSkillCount, 2);
+    assert.equal(migration.pendingNativePortCount, 88);
     assert.equal(migration.runtimeLoaderEnabled, false);
     assert.equal(migration.staticBundleEnabled, false);
     const nativeSkills = SkillEngine.listNativeSkills();
