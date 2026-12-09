@@ -63,7 +63,11 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(MocCapabilityRegistry.validate().totalCapabilities, 11);
     const imported = catalog.importedRegistries.claudeSkillsLibrary;
     assert.equal(imported.owner, 'MocAI');
-    assert.equal(imported.skillCount, 91);\n    assert.equal(imported.sourceSkillCount, 411);\n    assert.equal(imported.excludedSkillCount, 320);\n    assert.equal(imported.pythonToolCount, 273);\n    assert.equal(imported.domainAgentCount, 5);
+    assert.equal(imported.skillCount, 91);
+    assert.equal(imported.sourceSkillCount, 411);
+    assert.equal(imported.excludedSkillCount, 320);
+    assert.equal(imported.pythonToolCount, 273);
+    assert.equal(imported.domainAgentCount, 5);
     assert.equal(imported.sourceSubmodulePinned, true);
     assert.equal(imported.status, 'PINNED_SOURCE_SUBMODULE_RUNTIME_ADAPTATION_PENDING');
 });
