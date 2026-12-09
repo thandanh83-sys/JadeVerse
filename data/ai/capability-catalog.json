@@ -1775,7 +1775,7 @@
       }
     },
     "claudeSkillsMigration": {
-      "status": "NATIVE_MOC_SKILL_PORT_IN_PROGRESS",
+      "status": "NATIVE_MOC_SKILL_PORT_IMPLEMENTED_PENDING_FULL_VERIFICATION",
       "source": "https://github.com/borghei/Claude-Skills",
       "sourceTreeSha": "42012982b503d8b87127624e9289ed87dddc7331",
       "sourceCommit": "8af464db1719d78007b18bb60079f805ab857739",
@@ -1790,7 +1790,7 @@
         "domains": 11,
         "excludedSkills": 320
       },
-      "nativeImplementationCount": 71,
+      "nativeImplementationCount": 89,
       "nativeImplementations": [
         {
           "id": "editorial-review",
@@ -2374,9 +2374,171 @@
           "implementation": "js/ai/native-skills/workflow-toolkit.js",
           "status": "native-js",
           "note": "Static quoted-string microcopy checks; no complete UI framework AST."
+        },
+        {
+          "id": "business-intelligence",
+          "sourceSkill": "data-analytics/business-intelligence",
+          "owner": "MocAI",
+          "capability": "evidence-calibration",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "KPI scorecard from caller-provided metrics; no warehouse connector."
+        },
+        {
+          "id": "data-analyst",
+          "sourceSkill": "data-analytics/data-analyst",
+          "owner": "MocAI",
+          "capability": "calculation",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "CSV profile and lexical SQL checks; not a database optimizer."
+        },
+        {
+          "id": "data-storytelling",
+          "sourceSkill": "data-analytics/data-storytelling",
+          "owner": "MocAI",
+          "capability": "presentation",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Numeric traceability and chart metadata audit; not causal validation."
+        },
+        {
+          "id": "statistical-analyst",
+          "sourceSkill": "data-analytics/statistical-analyst",
+          "owner": "MocAI",
+          "capability": "calculation",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Descriptive statistics, Wilson interval and supplied p-value adjustment; no test execution."
+        },
+        {
+          "id": "survey-analyzer",
+          "sourceSkill": "data-analytics/survey-analyzer",
+          "owner": "MocAI",
+          "capability": "evidence-calibration",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Descriptive distributions and lexical open-text frequencies."
+        },
+        {
+          "id": "learning-workspace",
+          "sourceSkill": "personal-productivity/learning-workspace",
+          "owner": "MocAI",
+          "capability": "planning-coordination",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Study curriculum and spaced review plan; no persistent learner progress."
+        },
+        {
+          "id": "docx-toolkit",
+          "sourceSkill": "documents/docx-toolkit",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Audits extracted metadata/paragraph structure; no DOCX binary parser."
+        },
+        {
+          "id": "pdf-toolkit",
+          "sourceSkill": "documents/pdf-toolkit",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Audits extracted PDF metadata/security report; does not inspect raw PDF bytes."
+        },
+        {
+          "id": "pptx-toolkit",
+          "sourceSkill": "documents/pptx-toolkit",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Audits supplied slide inventory; no PPTX parser or renderer."
+        },
+        {
+          "id": "xlsx-toolkit",
+          "sourceSkill": "documents/xlsx-toolkit",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Audits supplied workbook inventory; no XLSX parser."
+        },
+        {
+          "id": "knowledge-ops",
+          "sourceSkill": "business-operations/knowledge-ops",
+          "owner": "MocAI",
+          "capability": "information-management",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Staleness, ownership, link, orphan and duplicate checks on supplied page inventory."
+        },
+        {
+          "id": "process-mapper",
+          "sourceSkill": "business-operations/process-mapper",
+          "owner": "MocAI",
+          "capability": "planning-coordination",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Dependency graph, cycle time, handoffs and opportunity ranking from supplied steps."
+        },
+        {
+          "id": "design-system-audit",
+          "sourceSkill": "markdown-html/design-system",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "merged-into-existing-native-skill",
+          "note": "Merged into existing design-system-audit and design-token-system; no duplicate Skill ID."
+        },
+        {
+          "id": "md-document",
+          "sourceSkill": "markdown-html/md-document",
+          "owner": "MocAI",
+          "capability": "presentation",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Escaped basic HTML output with heading TOC and print profile; not full CommonMark or PDF export."
+        },
+        {
+          "id": "md-review",
+          "sourceSkill": "markdown-html/md-review",
+          "owner": "MocAI",
+          "capability": "practical-execution",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Static heading/local-link/frontmatter checks against caller file map."
+        },
+        {
+          "id": "md-slides",
+          "sourceSkill": "markdown-html/md-slides",
+          "owner": "MocAI",
+          "capability": "presentation",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Markdown slide outline and word-count timing; no deck rendering."
+        },
+        {
+          "id": "handoff",
+          "sourceSkill": "workflow/handoff",
+          "owner": "MocAI",
+          "capability": "coordination",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Context packaging only; does not spawn background agents."
+        },
+        {
+          "id": "session-retro",
+          "sourceSkill": "workflow/session-retro",
+          "owner": "MocAI",
+          "capability": "evidence-calibration",
+          "implementation": "js/ai/native-skills/workflow-toolkit.js",
+          "status": "native-js",
+          "note": "Structured session event and action-item review; does not parse raw JSONL."
         }
       ],
-      "pendingNativePortCount": 18,
+      "pendingNativePortCount": 0,
       "portedAgentCount": 0,
       "pythonToolsActivated": 0,
       "runtimeLoaderEnabled": false,
@@ -2399,7 +2561,8 @@
           "status": "partial-merge",
           "nativeImplementation": "js/ai/skills-engine.js"
         }
-      ]
+      ],
+      "nextStep": "Run focused native Skill tests, full runtime CI and data validation; reconcile the two previously partial research merges."
     },
     "operationalReporting": {
       "schemaVersion": 1,
