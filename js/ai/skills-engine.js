@@ -1,4 +1,5 @@
 import { runAccessibilityAudit } from "./native-skills/a11y-audit.js";
+import { runProgressReporting } from "./native-skills/progress-reporting.js";
 import {
     mapAssumptions, mapDependencies, generateChangelog,
     validateBugDiagnosis, routeSkillIntent, evaluateAgentTranscript,
@@ -721,6 +722,12 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         sourceAdaptation: "Claude-Skills project-management/execution/test-scenarios",
         status: "native-js", handler: auditTestScenarios,
         description: "Kiểm tra độ phủ happy, edge, error, empty, accessibility, security và P0."
+    }),
+    "progress-reporting": Object.freeze({
+        id: "progress-reporting", owner: "MocAI", capability: "coordination",
+        sourceAdaptation: "Moc native operational capability",
+        status: "native-js", handler: runProgressReporting,
+        description: "Theo dõi vòng đời tác vụ, bước thực hiện, tiến độ, blocker, bằng chứng kiểm thử và tạo báo cáo trạng thái cho Mộc."
     })
 });
 
@@ -738,7 +745,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
