@@ -35,7 +35,7 @@
     "duplicateDisplayNames": 3,
     "sourceFileBlobs": 7589,
     "sourceBytes": 78331392,
-    "nativeImplemented": 89,
+    "nativeImplemented": 91,
     "pendingNativePort": 0
   },
   "domainCounts": {
@@ -6531,13 +6531,16 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "research",
-        "activationStatus": "partially-merged",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/research/dossier/SKILL.md",
         "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/dossier/SKILL.md",
-        "portStatus": "partial-merge",
-        "mergedIntoCapability": "evidence-calibration"
+        "portStatus": "complete",
+        "mergedIntoCapability": "evidence-calibration",
+        "nativeSkillId": "research-dossier",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "mergeNote": "Implemented as a native subskill within the existing Mộc evidence-calibration capability; no parallel capability or orchestrator."
       },
       "id": "research/dossier",
       "upstreamPath": "research/dossier",
@@ -6615,13 +6618,16 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "research",
-        "activationStatus": "partially-merged",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/research/litreview/SKILL.md",
         "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/litreview/SKILL.md",
-        "portStatus": "partial-merge",
-        "mergedIntoCapability": "evidence-calibration"
+        "portStatus": "complete",
+        "mergedIntoCapability": "evidence-calibration",
+        "nativeSkillId": "literature-review",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "mergeNote": "Implemented as a native subskill within the existing Mộc evidence-calibration capability; no parallel capability or orchestrator."
       },
       "id": "research/litreview",
       "upstreamPath": "research/litreview",
@@ -8015,7 +8021,7 @@
     "pythonToolsCopied": false,
     "nativeRuntimeAdaptersImplemented": false,
     "productionCapabilitiesActivated": false,
-    "nextStep": "All 91 selected Skill packages have native JS implementations or documented merges; complete regression/CI verification and review remaining 2 partial merges.",
+    "nextStep": "All 91 selected Skill packages now have native JavaScript handlers or explicit merges into existing Mộc capabilities; complete final regression and feature-parity verification.",
     "sourceSubmodulePinned": true,
     "sourceSnapshotCopied": false,
     "sourceSnapshotVerified": true,
@@ -8024,13 +8030,14 @@
     "agentDefinitionsAvailableViaSubmodule": true,
     "status": "NATIVE_MOC_SKILL_PORT_IMPLEMENTED_PENDING_FULL_VERIFICATION",
     "selectedSkillMetadataIndexed": true,
-    "nativeSkillImplementationCount": 89,
-    "selectedSkillNativePortCount": 89,
+    "nativeSkillImplementationCount": 91,
+    "selectedSkillNativePortCount": 91,
     "selectedSkillPendingPortCount": 0,
     "runtimeLoaderEnabled": false,
     "staticBundleEnabled": false,
-    "partialMergeCount": 2,
-    "selectedSkillPartiallyMergedCount": 2
+    "partialMergeCount": 0,
+    "selectedSkillPartiallyMergedCount": 0,
+    "mergedSkillCount": 2
   },
   "duplicateDisplayNames": [
     {
