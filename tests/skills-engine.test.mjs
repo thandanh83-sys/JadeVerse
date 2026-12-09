@@ -115,3 +115,20 @@ test("Mộc-native editorial skill rejects invalid inputs and does not treat lit
     assert.ok(result.omittedSweeps.includes("emotional-pressure"));
     assert.equal(result.findings.some(item => item.sweep === "reader-friction"), false);
 });
+
+
+test("Claude copy-editing is now implemented and owned as a native Mộc skill", () => {
+    const registered = SkillEngine.listNativeSkills();
+    const editorial = registered.find(item => item.id === "editorial-review");
+    assert.ok(editorial);
+    assert.equal(editorial.owner, "MocAI");
+    assert.equal(editorial.status, "native-js");
+    assert.equal(SkillEngine.getNativeSkillInfo("editorial-review").capability, "language");
+    const result = SkillEngine.runNativeSkill("editorial-review", {
+        genre: "general",
+        text: "Mọi người đều biết điều này luôn luôn đúng. Đây là một cách làm rất tốt."
+    });
+    assert.equal(result.skill, "native-editorial-review");
+    assert.ok(result.findingCount > 0);
+    assert.equal(SkillEngine.runNativeSkill("not-imported", {}).code, "MOC_SKILL_NOT_FOUND");
+});
