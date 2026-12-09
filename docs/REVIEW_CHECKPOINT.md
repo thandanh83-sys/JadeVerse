@@ -5735,3 +5735,9 @@ Integration boundary:
 - This source is a skills/tooling/prompt library, not a trained LLM checkpoint.
 - Preserve upstream MIT + Commons Clause notices; no commercial resale/repackaging that violates the Commons Clause.
 
+
+### Source tree identity verification
+- Verified upstream commit: `8af464db1719d78007b18bb60079f805ab857739`.
+- Verified upstream root tree: `42012982b503d8b87127624e9289ed87dddc7331`.
+- Verified full recursive tree: 9,663 entries, not truncated.
+- Verified parent repository gitlink at `third_party/claude-skills` points to the upstream commit SHA.

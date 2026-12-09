@@ -1777,7 +1777,7 @@
     "claudeSkillsLibrary": {
       "status": "PINNED_SOURCE_SUBMODULE_RUNTIME_ADAPTATION_PENDING",
       "source": "https://github.com/borghei/Claude-Skills",
-      "sourceTreeSha": "8af464db1719d78007b18bb60079f805ab857739",
+      "sourceTreeSha": "42012982b503d8b87127624e9289ed87dddc7331",
       "index": "data/ai/claude-skills-index.json",
       "skillCount": 411,
       "domainCount": 21,
