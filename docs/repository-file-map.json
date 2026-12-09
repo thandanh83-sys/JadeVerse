@@ -4331,8 +4331,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 11509,
-      "sha256": "ceba00ee31f5d3cecbafc024b8e1798a1d6f492f8ad53a9de9e0a888622648a9"
+      "bytes": 12179,
+      "sha256": "e9bd0ecbd8d62b9294a9b3e2b027ff4e5669a4100e1d35a621c646567af5d226"
     },
     {
       "id": "file:./js/ai/contemplative-engine.js",
