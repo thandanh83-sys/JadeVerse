@@ -4933,8 +4933,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 25317,
-      "sha256": "22e0a1aa90019461c1823d604b93b96d2b879ecc77d137e75e0686fe235a9ed1"
+      "bytes": 25357,
+      "sha256": "dd21e1f961b833cd61d7b7e89b69cc5cfc8ee3b01fa8b61d59b9b54bd64fcded"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
