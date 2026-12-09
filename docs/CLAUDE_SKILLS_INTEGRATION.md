@@ -150,3 +150,26 @@ Bảng này là bản đồ chuyển đổi, không phải tuyên bố các nhó
 ## Giấy phép và ghi nhận
 
 Nguồn kết hợp MIT và Commons Clause. Giữ thông báo bản quyền/giấy phép cho mọi đoạn mã được sao chép hoặc phái sinh đáng kể; rà soát điều kiện Commons Clause trước khi phân phối. Ưu tiên chuyển thuật toán và viết lại bằng JavaScript theo hợp đồng Mộc thay vì sao chép nguyên trạng các CLI/tool không phù hợp trình duyệt.
+
+## Batch 3 — Project operations (2026-12-09)
+
+Đã đọc hướng dẫn nguồn của ba Skill và chuyển các quy tắc kiểm tra có thể thực thi sang JavaScript nội tại:
+
+| Skill nguồn | Skill ID Mộc | Mã thực thi | Phạm vi |
+|---|---|---|---|
+| `project-management/execution/status-update-generator` | `project-status-update` | `generateProjectStatusUpdate()` | Báo cáo Highlights / Blockers / Risks / Asks / What's Next; yêu cầu trạng thái R/Y/G được cung cấp tường minh; phát hiện watermelon status và trường dữ kiện thiếu |
+| `project-management/execution/issue-triage` | `issue-triage-audit` | `auditIssueTriage()` | Kiểm tra state machine, transition, bug chưa tái hiện, brief bàn giao, duplicate và needs-info quá hạn |
+| `project-management/execution/summarize-meeting` | `meeting-summary` | `summarizeMeeting()` | Chuẩn hóa ghi chú thành quyết định, action item, owner/ngày hạn và câu hỏi mở |
+
+- Cả ba hàm được đặt trong `js/ai/native-skills/workflow-toolkit.js` và đăng ký trong `js/ai/skills-engine.js`.
+- API gọi thống nhất: `MocAI.runNativeSkill(skillId, input)`.
+- Kiểm thử mới: `tests/native-project-operations.test.mjs`.
+- Các hàm không gọi Jira/Linear/GitHub, không cập nhật issue bên ngoài, không gửi báo cáo hoặc email. Meeting summary là bản nháp có cờ cần người dự họp rà soát.
+- R/Y/G không được tự suy ra; dữ liệu thiếu được báo thành finding thay vì bịa.
+- Các Python CLI của nguồn không được kích hoạt trong browser runtime.
+
+Trạng thái danh mục sau batch:
+- **16/91** source Skills có triển khai native hoàn chỉnh.
+- **2/91** source Skills đang hợp nhất một phần vào evidence calibration.
+- **73/91** source Skills còn chờ chuyển đổi.
+- Tổng source Skills đã được xử lý ít nhất một phần: **18/91**; không tính 2 mục partial là hoàn thành.
