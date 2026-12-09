@@ -10,7 +10,7 @@ import { MocAI } from "../js/ai/moc-master.js";
 test("code tour checks rationale quality and current symbol anchors",()=>{
     const result=auditCodeTour({minWhyRatio:1,anchors:[{id:"MocAI.dispatch",status:"current"}],stops:[
         {id:"s1",title:"Request path",anchor:"MocAI.dispatch",
-            note:"This boundary exists because it keeps routing decisions in one orchestrator and prevents capabilities from owning user-facing control flow.",
+            note:"This boundary exists because it keeps routing decisions in one orchestrator and prevents capabilities from owning user-facing control flow during normal requests.",
             question:"Where is the request routed?",gotcha:"Do not add a second orchestrator."}
     ]});
     assert.equal(result.valid,true);
