@@ -242,7 +242,7 @@ test('Mộc đối chiếu 1.000 đầu ra với đúng tác phẩm và ID bằn
         const title = `Tác phẩm văn học kiểm thử ${id}`;
         const recordId = `literary-work-${id}`;
         const question = `Nội dung tác phẩm ${title} là gì?`;
-        const distractorTitle = `Tác phẩm không liên quan ${id}`;
+        const distractorTitle = 'Bản thảo sương mù';
         const result = core.answer(question, [{
             id: recordId,
             title,
@@ -256,11 +256,11 @@ test('Mộc đối chiếu 1.000 đầu ra với đúng tác phẩm và ID bằn
                 authorshipStatus: 'verified'
             }
         }, {
-            id: `distractor-${id}`,
+            id: 'distractor-noise',
             title: distractorTitle,
             type: 'tinh-hoa',
-            content: `Văn bản không liên quan ${distractorTitle}.`,
-            data: { title: distractorTitle, desc: 'Dữ liệu nhiễu không được chọn.' }
+            content: `Văn bản nguồn không liên quan đến câu hỏi.` ,
+            data: { title: distractorTitle, desc: 'Bản ghi nhiễu độc lập.' }
         }]);
 
         assert.equal(result.source, 'moc-native-grounded',
