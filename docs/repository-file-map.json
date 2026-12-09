@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 396,
     "directoryCount": 28,
-    "referenceEdgeCount": 852,
+    "referenceEdgeCount": 853,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4663,8 +4663,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12918,
-      "sha256": "872ac7d28385aa4379055fd18975a39d10d6ec472020d175340c0e6e6c3711ae"
+      "bytes": 13202,
+      "sha256": "40acce335a9b8c86167fa6adb548b305b04147ee4c89617313381b210e8a8c74"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -9529,6 +9529,12 @@
       "to": "file:./js/ai/input-understanding.js",
       "relation": "module-import",
       "specifier": "./input-understanding.js"
+    },
+    {
+      "from": "file:./js/ai/smart-input-parser.js",
+      "to": "file:./js/ai/language-adaptation.js",
+      "relation": "module-import",
+      "specifier": "./language-adaptation.js"
     },
     {
       "from": "file:./js/ai/smart-input-parser.js",
