@@ -5,6 +5,7 @@ import { MocAI } from '../js/ai/moc-master.js';
 import { MocCapabilityRegistry } from '../js/ai/capabilities/index.js';
 import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 import { InputIntegrityGuard } from '../js/ai/language-adaptation.js';
+import { NativeMocCore } from '../js/runtime/moc-core.js';
 
 const QUESTION_COUNT = 100_000;
 const DISPATCH_COUNT = 1_000;
@@ -228,4 +229,56 @@ test('Mộc hoàn tất 1.000 lượt dispatch thực tế ở nhiều nhóm ý 
     assert.equal(Object.values(counts).reduce((sum, count) => sum + count, 0), DISPATCH_COUNT);
     console.log('[MOC-100K] full dispatch cases:', DISPATCH_COUNT);
     console.log('[MOC-100K] dispatch distribution:', counts);
+});
+
+
+test('Mộc đối chiếu 1.000 đầu ra với đúng tác phẩm và ID bằng chứng từ đầu vào', {
+    timeout: 300_000
+}, () => {
+    const core = new NativeMocCore();
+    let verified = 0;
+
+    for (let id = 1; id <= 1_000; id += 1) {
+        const title = `Tác phẩm văn học kiểm thử ${id}`;
+        const recordId = `literary-work-${id}`;
+        const question = `Nội dung tác phẩm ${title} là gì?`;
+        const distractorTitle = `Tác phẩm không liên quan ${id}`;
+        const result = core.answer(question, [{
+            id: recordId,
+            title,
+            type: 'tinh-hoa',
+            content: `Văn bản nguồn của ${title}.`,
+            data: {
+                title,
+                author: `Tác giả kiểm thử ${id}`,
+                desc: `Nội dung có căn cứ của ${title}.`,
+                the_loai: ['Văn học'],
+                authorshipStatus: 'verified'
+            }
+        }, {
+            id: `distractor-${id}`,
+            title: distractorTitle,
+            type: 'tinh-hoa',
+            content: `Văn bản không liên quan ${distractorTitle}.`,
+            data: { title: distractorTitle, desc: 'Dữ liệu nhiễu không được chọn.' }
+        }]);
+
+        assert.equal(result.source, 'moc-native-grounded',
+            `Sai trạng thái xử lý ở lượt ${id}: ${result.source}`);
+        assert.ok(result.answer.includes(title),
+            `Đầu ra không nhắc đúng tác phẩm đầu vào ở lượt ${id}`);
+        assert.ok(result.answer.includes(`[${recordId}]`),
+            `Đầu ra thiếu ID bằng chứng đúng ở lượt ${id}`);
+        assert.ok(!result.answer.includes(distractorTitle),
+            `Đầu ra bị lẫn tác phẩm nhiễu ở lượt ${id}`);
+        assert.deepEqual(result.evidenceIds, [recordId],
+            `ID bằng chứng không khớp đầu vào ở lượt ${id}`);
+        assert.equal(result.meta.length, 1);
+        assert.equal(result.meta[0].id, recordId);
+        assert.equal(result.meta[0].title, title);
+        verified += 1;
+    }
+
+    assert.equal(verified, 1_000);
+    console.log('[MOC-OUTPUT-MATCH] grounded output cases:', verified);
 });
