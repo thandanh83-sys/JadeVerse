@@ -5681,3 +5681,11 @@ Validation:
 - Imported skill IDs now use the full domain path, not the display name.
 - Each domain agent's preloaded skills are resolved to exact source paths to avoid ambiguous name-based references.
 - Regression test now checks path-based identity and exact agent-to-skill links.
+
+
+### Repository-map path-reference correction
+
+- CI found that upstream-relative `files` / `path` fields were being mistaken for local Văn Hiến dependencies by the repository-wide path scanner.
+- The imported index now stores source package/file references as absolute upstream GitHub URLs and uses `upstreamPath` for source identity.
+- This preserves the full upstream file inventory while preventing external source files from being treated as missing local assets.
+- Regression tests were updated to validate upstream URL provenance and domain-scoped skill IDs.
