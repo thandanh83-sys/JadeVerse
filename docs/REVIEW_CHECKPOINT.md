@@ -6564,3 +6564,14 @@ Migration invariants đã được đối chiếu trên main: 91 source Skills, 
 - This adds compatibility routing, not 24 new handlers. The 79 canonical native handlers remain the implementation count.
 - External skill loading and static source bundles remain disabled intentionally; the production runtime uses reviewed native JavaScript handlers only.
 - GitHub Pages deployment and data validation for the code/test commit succeeded. Native runtime CI is still being checked; do not mark the full regression suite green until its final result is confirmed.
+
+
+## Claude-Skills — Batch 14: full selected native-JS status reconciliation (2026-12-09)
+
+- Verified the selected 91 source records map to 79 canonical native IDs, with all 79 IDs present in SkillEngine and all implementation paths resolving to JavaScript files.
+- Corrected the one stale metadata record: `marketing/copy-editing` → `editorial-review` now reports `portStatus=complete` and `runtimeExecution=native-js`; the native `reviewEditorialText()` implementation already existed.
+- Added an invariant regression covering all 91 source records, 79 IDs, JS implementation files, SkillEngine registration and an editorial-review smoke test.
+- The earlier 73/91 + 18 pending note is historical; current index state is 91 implemented, 0 pending, 0 partial.
+- 320 of the upstream 411 Skills remain excluded by the existing curated selection; this batch does not silently expand scope to those 320.
+- Feature parity is not claimed for every upstream script/asset: each native handler's documented input, heuristic and no-browser/no-filesystem limitations remain in force. External Skill loading and Python execution remain disabled.
+- Await CI for the new all-source invariant test before marking this batch regression-verified.
