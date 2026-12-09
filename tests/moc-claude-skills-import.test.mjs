@@ -17,13 +17,16 @@ test('Claude-Skills: nhập đủ metadata skill, domain, agent và tool paths',
     assert.equal(index.builtInSubagents.length, 6);
     assert.equal(index.counts.pythonToolsDeclared, 1099);
     assert.equal(index.pythonTools.paths.length, 1099);
-    assert.equal(new Set(index.skills.map(skill => skill.name)).size, 411);
+    assert.equal(new Set(index.skills.map(skill => skill.id)).size, 411);
+    assert.equal(new Set(index.skills.map(skill => skill.path)).size, 411);
+    assert.equal(index.duplicateDisplayNames.length, 3);
     assert.equal(new Set(index.pythonTools.paths).size, 1099);
 });
 
 test('Mọi skill và agent đều thuộc quyền quản lý của Mộc, không tạo Agent runtime độc lập', () => {
-    const skillNames = new Set(index.skills.map(skill => skill.name));
+    const skillPaths = new Set(index.skills.map(skill => skill.path));
     for (const skill of index.skills) {
+        assert.equal(skill.id, skill.path);
         assert.equal(skill.moc.owner, 'MocAI');
         assert.ok(skill.moc.capabilityFamily);
         assert.equal(skill.moc.activationStatus, 'catalog-only');
@@ -33,7 +36,9 @@ test('Mọi skill và agent đều thuộc quyền quản lý của Mộc, khôn
     for (const agent of index.agents) {
         assert.equal(agent.moc.owner, 'MocAI');
         assert.equal(agent.moc.independentAgentRuntime, false);
-        for (const name of agent.skills) assert.ok(skillNames.has(name), 'Agent tham chiếu skill không tồn tại: ' + name);
+        for (const path of agent.moc.resolvedSkillPaths) {
+            assert.ok(skillPaths.has(path), 'Agent tham chiếu skill path không tồn tại: ' + path);
+        }
     }
     for (const agent of index.builtInSubagents) {
         assert.equal(agent.mocOwner, 'MocAI');
@@ -60,5 +65,6 @@ test('Capability registry production của Mộc không bị thay thế hoặc n
     assert.equal(imported.skillCount, 411);
     assert.equal(imported.domainAgentCount, 16);
     assert.equal(imported.pythonToolCount, 1099);
+    assert.equal(imported.duplicateDisplayNameCount, 3);
     assert.equal(imported.status, 'IMPORTED_INDEX_ONLY_NOT_RUNTIME_ACTIVATED');
 });

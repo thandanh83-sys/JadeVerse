@@ -25,7 +25,9 @@
     "slashCommands": 27,
     "ciWorkflows": 6,
     "standards": 10,
-    "sourceTreeEntries": 9663
+    "sourceTreeEntries": 9663,
+    "uniqueSkillIds": 411,
+    "duplicateDisplayNames": 3
   },
   "domainCounts": {
     "engineering": 100,
@@ -130,7 +132,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/a11y-audit/SKILL.md"
-      }
+      },
+      "id": "engineering/a11y-audit"
     },
     {
       "name": "agent-designer",
@@ -188,7 +191,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/agent-designer/SKILL.md"
-      }
+      },
+      "id": "engineering/agent-designer"
     },
     {
       "name": "agent-harness",
@@ -238,7 +242,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/agent-harness/SKILL.md"
-      }
+      },
+      "id": "engineering/agent-harness"
     },
     {
       "name": "agent-protocol",
@@ -290,7 +295,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/agent-protocol/SKILL.md"
-      }
+      },
+      "id": "engineering/agent-protocol"
     },
     {
       "name": "agent-workflow-designer",
@@ -343,7 +349,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/agent-workflow-designer/SKILL.md"
-      }
+      },
+      "id": "engineering/agent-workflow-designer"
     },
     {
       "name": "agenthub",
@@ -403,7 +410,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/agenthub/SKILL.md"
-      }
+      },
+      "id": "engineering/agenthub"
     },
     {
       "name": "agentic-evaluation-framework",
@@ -449,7 +457,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/agentic-evaluation-framework/SKILL.md"
-      }
+      },
+      "id": "engineering/agentic-evaluation-framework"
     },
     {
       "name": "ai-security",
@@ -490,7 +499,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/ai-security/SKILL.md"
-      }
+      },
+      "id": "engineering/ai-security"
     },
     {
       "name": "api-design-reviewer",
@@ -538,7 +548,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/api-design-reviewer/SKILL.md"
-      }
+      },
+      "id": "engineering/api-design-reviewer"
     },
     {
       "name": "api-test-suite-builder",
@@ -586,7 +597,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/api-test-suite-builder/SKILL.md"
-      }
+      },
+      "id": "engineering/api-test-suite-builder"
     },
     {
       "name": "aws-solution-architect",
@@ -638,7 +650,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/aws-solution-architect/SKILL.md"
-      }
+      },
+      "id": "engineering/aws-solution-architect"
     },
     {
       "name": "azure-cloud-architect",
@@ -692,7 +705,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/azure-cloud-architect/SKILL.md"
-      }
+      },
+      "id": "engineering/azure-cloud-architect"
     },
     {
       "name": "batch-api-orchestrator",
@@ -735,7 +749,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/batch-api-orchestrator/SKILL.md"
-      }
+      },
+      "id": "engineering/batch-api-orchestrator"
     },
     {
       "name": "browser-automation",
@@ -780,7 +795,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/browser-automation/SKILL.md"
-      }
+      },
+      "id": "engineering/browser-automation"
     },
     {
       "name": "bug-diagnosis",
@@ -830,7 +846,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/bug-diagnosis/SKILL.md"
-      }
+      },
+      "id": "engineering/bug-diagnosis"
     },
     {
       "name": "changelog-generator",
@@ -878,7 +895,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/changelog-generator/SKILL.md"
-      }
+      },
+      "id": "engineering/changelog-generator"
     },
     {
       "name": "chaos-engineering",
@@ -930,7 +948,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/chaos-engineering/SKILL.md"
-      }
+      },
+      "id": "engineering/chaos-engineering"
     },
     {
       "name": "ci-cd-pipeline-builder",
@@ -976,7 +995,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/ci-cd-pipeline-builder/SKILL.md"
-      }
+      },
+      "id": "engineering/ci-cd-pipeline-builder"
     },
     {
       "name": "claude-code-mastery",
@@ -1030,7 +1050,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/claude-code-mastery/SKILL.md"
-      }
+      },
+      "id": "engineering/claude-code-mastery"
     },
     {
       "name": "cloud-security",
@@ -1080,7 +1101,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/cloud-security/SKILL.md"
-      }
+      },
+      "id": "engineering/cloud-security"
     },
     {
       "name": "code-reviewer",
@@ -1139,7 +1161,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/code-reviewer/SKILL.md"
-      }
+      },
+      "id": "engineering/code-reviewer"
     },
     {
       "name": "code-tour",
@@ -1184,7 +1207,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/code-tour/SKILL.md"
-      }
+      },
+      "id": "engineering/code-tour"
     },
     {
       "name": "codebase-onboarding",
@@ -1244,7 +1268,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/codebase-onboarding/SKILL.md"
-      }
+      },
+      "id": "engineering/codebase-onboarding"
     },
     {
       "name": "codex-cli-specialist",
@@ -1298,7 +1323,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/codex-cli-specialist/SKILL.md"
-      }
+      },
+      "id": "engineering/codex-cli-specialist"
     },
     {
       "name": "computer-use-automation",
@@ -1342,7 +1368,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/computer-use-automation/SKILL.md"
-      }
+      },
+      "id": "engineering/computer-use-automation"
     },
     {
       "name": "context-engine",
@@ -1394,7 +1421,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/context-engine/SKILL.md"
-      }
+      },
+      "id": "engineering/context-engine"
     },
     {
       "name": "data-quality-auditor",
@@ -1450,7 +1478,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/data-quality-auditor/SKILL.md"
-      }
+      },
+      "id": "engineering/data-quality-auditor"
     },
     {
       "name": "database-designer",
@@ -1509,7 +1538,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/database-designer/SKILL.md"
-      }
+      },
+      "id": "engineering/database-designer"
     },
     {
       "name": "database-schema-designer",
@@ -1555,7 +1585,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/database-schema-designer/SKILL.md"
-      }
+      },
+      "id": "engineering/database-schema-designer"
     },
     {
       "name": "deep-module-design",
@@ -1605,7 +1636,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/deep-module-design/SKILL.md"
-      }
+      },
+      "id": "engineering/deep-module-design"
     },
     {
       "name": "dependency-auditor",
@@ -1663,7 +1695,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/dependency-auditor/SKILL.md"
-      }
+      },
+      "id": "engineering/dependency-auditor"
     },
     {
       "name": "design-auditor",
@@ -1732,7 +1765,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/design-auditor/SKILL.md"
-      }
+      },
+      "id": "engineering/design-auditor"
     },
     {
       "name": "devops-workflow-engineer",
@@ -1779,7 +1813,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/devops-workflow-engineer/SKILL.md"
-      }
+      },
+      "id": "engineering/devops-workflow-engineer"
     },
     {
       "name": "doc-drift-detector",
@@ -1839,7 +1874,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/doc-drift-detector/SKILL.md"
-      }
+      },
+      "id": "engineering/doc-drift-detector"
     },
     {
       "name": "docker-development",
@@ -1884,7 +1920,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/docker-development/SKILL.md"
-      }
+      },
+      "id": "engineering/docker-development"
     },
     {
       "name": "domain-modeling",
@@ -1939,7 +1976,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/domain-modeling/SKILL.md"
-      }
+      },
+      "id": "engineering/domain-modeling"
     },
     {
       "name": "env-secrets-manager",
@@ -1991,7 +2029,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/env-secrets-manager/SKILL.md"
-      }
+      },
+      "id": "engineering/env-secrets-manager"
     },
     {
       "name": "extended-thinking-architect",
@@ -2037,7 +2076,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/extended-thinking-architect/SKILL.md"
-      }
+      },
+      "id": "engineering/extended-thinking-architect"
     },
     {
       "name": "feature-flags-architect",
@@ -2087,7 +2127,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/feature-flags-architect/SKILL.md"
-      }
+      },
+      "id": "engineering/feature-flags-architect"
     },
     {
       "name": "focused-fix",
@@ -2136,7 +2177,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/focused-fix/SKILL.md"
-      }
+      },
+      "id": "engineering/focused-fix"
     },
     {
       "name": "gcp-cloud-architect",
@@ -2190,7 +2232,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/gcp-cloud-architect/SKILL.md"
-      }
+      },
+      "id": "engineering/gcp-cloud-architect"
     },
     {
       "name": "git-guardrails",
@@ -2238,7 +2281,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/git-guardrails/SKILL.md"
-      }
+      },
+      "id": "engineering/git-guardrails"
     },
     {
       "name": "git-worktree-manager",
@@ -2282,7 +2326,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/git-worktree-manager/SKILL.md"
-      }
+      },
+      "id": "engineering/git-worktree-manager"
     },
     {
       "name": "google-workspace-cli",
@@ -2328,7 +2373,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/google-workspace-cli/SKILL.md"
-      }
+      },
+      "id": "engineering/google-workspace-cli"
     },
     {
       "name": "helm-chart-builder",
@@ -2384,7 +2430,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/helm-chart-builder/SKILL.md"
-      }
+      },
+      "id": "engineering/helm-chart-builder"
     },
     {
       "name": "human-step-wizard",
@@ -2430,7 +2477,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/human-step-wizard/SKILL.md"
-      }
+      },
+      "id": "engineering/human-step-wizard"
     },
     {
       "name": "incident-commander",
@@ -2503,7 +2551,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/incident-commander/SKILL.md"
-      }
+      },
+      "id": "engineering/incident-commander"
     },
     {
       "name": "interface-refinement",
@@ -2596,7 +2645,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/interface-refinement/SKILL.md"
-      }
+      },
+      "id": "engineering/interface-refinement"
     },
     {
       "name": "interview-system-designer",
@@ -2653,7 +2703,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/interview-system-designer/SKILL.md"
-      }
+      },
+      "id": "engineering/interview-system-designer"
     },
     {
       "name": "kubernetes-operator",
@@ -2705,7 +2756,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/kubernetes-operator/SKILL.md"
-      }
+      },
+      "id": "engineering/kubernetes-operator"
     },
     {
       "name": "llm-cost-optimizer",
@@ -2752,7 +2804,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/llm-cost-optimizer/SKILL.md"
-      }
+      },
+      "id": "engineering/llm-cost-optimizer"
     },
     {
       "name": "marketing-site-builder",
@@ -2814,7 +2867,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/marketing-site-builder/SKILL.md"
-      }
+      },
+      "id": "engineering/marketing-site-builder"
     },
     {
       "name": "mcp-server-builder",
@@ -2864,7 +2918,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/mcp-server-builder/SKILL.md"
-      }
+      },
+      "id": "engineering/mcp-server-builder"
     },
     {
       "name": "migration-architect",
@@ -2926,7 +2981,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/migration-architect/SKILL.md"
-      }
+      },
+      "id": "engineering/migration-architect"
     },
     {
       "name": "monorepo-navigator",
@@ -2995,7 +3051,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/monorepo-navigator/SKILL.md"
-      }
+      },
+      "id": "engineering/monorepo-navigator"
     },
     {
       "name": "ms365-tenant-manager",
@@ -3050,7 +3107,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/ms365-tenant-manager/SKILL.md"
-      }
+      },
+      "id": "engineering/ms365-tenant-manager"
     },
     {
       "name": "observability-designer",
@@ -3105,7 +3163,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/observability-designer/SKILL.md"
-      }
+      },
+      "id": "engineering/observability-designer"
     },
     {
       "name": "performance-profiler",
@@ -3157,7 +3216,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/performance-profiler/SKILL.md"
-      }
+      },
+      "id": "engineering/performance-profiler"
     },
     {
       "name": "playwright-pro",
@@ -3232,7 +3292,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/playwright-pro/SKILL.md"
-      }
+      },
+      "id": "engineering/playwright-pro"
     },
     {
       "name": "pr-description-writer",
@@ -3283,7 +3344,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/pr-description-writer/SKILL.md"
-      }
+      },
+      "id": "engineering/pr-description-writer"
     },
     {
       "name": "pr-review-expert",
@@ -3339,7 +3401,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/pr-review-expert/SKILL.md"
-      }
+      },
+      "id": "engineering/pr-review-expert"
     },
     {
       "name": "prompt-engineer-toolkit",
@@ -3389,7 +3452,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/prompt-engineer-toolkit/SKILL.md"
-      }
+      },
+      "id": "engineering/prompt-engineer-toolkit"
     },
     {
       "name": "prompt-governance",
@@ -3435,7 +3499,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/prompt-governance/SKILL.md"
-      }
+      },
+      "id": "engineering/prompt-governance"
     },
     {
       "name": "qa-browser-automation",
@@ -3492,7 +3557,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/qa-browser-automation/SKILL.md"
-      }
+      },
+      "id": "engineering/qa-browser-automation"
     },
     {
       "name": "rag-architect",
@@ -3543,7 +3609,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/rag-architect/SKILL.md"
-      }
+      },
+      "id": "engineering/rag-architect"
     },
     {
       "name": "red-team",
@@ -3582,7 +3649,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/red-team/SKILL.md"
-      }
+      },
+      "id": "engineering/red-team"
     },
     {
       "name": "release-manager",
@@ -3632,7 +3700,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/release-manager/SKILL.md"
-      }
+      },
+      "id": "engineering/release-manager"
     },
     {
       "name": "release-orchestrator",
@@ -3681,7 +3750,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/release-orchestrator/SKILL.md"
-      }
+      },
+      "id": "engineering/release-orchestrator"
     },
     {
       "name": "runbook-generator",
@@ -3729,7 +3799,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/runbook-generator/SKILL.md"
-      }
+      },
+      "id": "engineering/runbook-generator"
     },
     {
       "name": "saas-scaffolder",
@@ -3777,7 +3848,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/saas-scaffolder/SKILL.md"
-      }
+      },
+      "id": "engineering/saas-scaffolder"
     },
     {
       "name": "secrets-vault-manager",
@@ -3825,7 +3897,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/secrets-vault-manager/SKILL.md"
-      }
+      },
+      "id": "engineering/secrets-vault-manager"
     },
     {
       "name": "security-audit",
@@ -3904,7 +3977,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/security-audit/SKILL.md"
-      }
+      },
+      "id": "engineering/security-audit"
     },
     {
       "name": "self-improving-agent",
@@ -3974,7 +4048,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/self-improving-agent/SKILL.md"
-      }
+      },
+      "id": "engineering/self-improving-agent"
     },
     {
       "name": "senior-architect",
@@ -4033,7 +4108,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-architect/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-architect"
     },
     {
       "name": "senior-backend",
@@ -4085,7 +4161,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-backend/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-backend"
     },
     {
       "name": "senior-cloud-architect",
@@ -4124,7 +4201,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-cloud-architect/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-cloud-architect"
     },
     {
       "name": "senior-computer-vision",
@@ -4186,7 +4264,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-computer-vision/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-computer-vision"
     },
     {
       "name": "senior-data-engineer",
@@ -4247,7 +4326,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-data-engineer/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-data-engineer"
     },
     {
       "name": "senior-data-scientist",
@@ -4302,7 +4382,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-data-scientist/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-data-scientist"
     },
     {
       "name": "senior-devops",
@@ -4362,7 +4443,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-devops/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-devops"
     },
     {
       "name": "senior-frontend",
@@ -4477,7 +4559,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-frontend/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-frontend"
     },
     {
       "name": "senior-fullstack",
@@ -4528,7 +4611,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-fullstack/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-fullstack"
     },
     {
       "name": "senior-ml-engineer",
@@ -4579,7 +4663,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-ml-engineer/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-ml-engineer"
     },
     {
       "name": "senior-mobile",
@@ -4635,7 +4720,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-mobile/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-mobile"
     },
     {
       "name": "senior-prompt-engineer",
@@ -4689,7 +4775,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-prompt-engineer/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-prompt-engineer"
     },
     {
       "name": "senior-qa",
@@ -4741,7 +4828,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-qa/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-qa"
     },
     {
       "name": "senior-secops",
@@ -4791,7 +4879,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-secops/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-secops"
     },
     {
       "name": "senior-security",
@@ -4839,7 +4928,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/senior-security/SKILL.md"
-      }
+      },
+      "id": "engineering/senior-security"
     },
     {
       "name": "skill-security-auditor",
@@ -4897,7 +4987,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/skill-security-auditor/SKILL.md"
-      }
+      },
+      "id": "engineering/skill-security-auditor"
     },
     {
       "name": "skill-tester",
@@ -4953,7 +5044,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/skill-tester/SKILL.md"
-      }
+      },
+      "id": "engineering/skill-tester"
     },
     {
       "name": "snowflake-development",
@@ -4995,7 +5087,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/snowflake-development/SKILL.md"
-      }
+      },
+      "id": "engineering/snowflake-development"
     },
     {
       "name": "spec-driven-workflow",
@@ -5047,7 +5140,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/spec-driven-workflow/SKILL.md"
-      }
+      },
+      "id": "engineering/spec-driven-workflow"
     },
     {
       "name": "sql-database-assistant",
@@ -5098,7 +5192,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/sql-database-assistant/SKILL.md"
-      }
+      },
+      "id": "engineering/sql-database-assistant"
     },
     {
       "name": "stripe-integration-expert",
@@ -5144,7 +5239,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/stripe-integration-expert/SKILL.md"
-      }
+      },
+      "id": "engineering/stripe-integration-expert"
     },
     {
       "name": "tdd-guide",
@@ -5208,7 +5304,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/tdd-guide/SKILL.md"
-      }
+      },
+      "id": "engineering/tdd-guide"
     },
     {
       "name": "tech-debt-tracker",
@@ -5273,7 +5370,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/tech-debt-tracker/SKILL.md"
-      }
+      },
+      "id": "engineering/tech-debt-tracker"
     },
     {
       "name": "tech-stack-evaluator",
@@ -5339,7 +5437,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/tech-stack-evaluator/SKILL.md"
-      }
+      },
+      "id": "engineering/tech-stack-evaluator"
     },
     {
       "name": "terraform-patterns",
@@ -5387,7 +5486,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/terraform-patterns/SKILL.md"
-      }
+      },
+      "id": "engineering/terraform-patterns"
     },
     {
       "name": "threat-detection",
@@ -5428,7 +5528,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/threat-detection/SKILL.md"
-      }
+      },
+      "id": "engineering/threat-detection"
     },
     {
       "name": "write-a-skill",
@@ -5482,7 +5583,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "engineering/write-a-skill/SKILL.md"
-      }
+      },
+      "id": "engineering/write-a-skill"
     },
     {
       "name": "ab-test-setup",
@@ -5531,7 +5633,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/ab-test-setup/SKILL.md"
-      }
+      },
+      "id": "marketing/ab-test-setup"
     },
     {
       "name": "ad-creative",
@@ -5579,7 +5682,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/ad-creative/SKILL.md"
-      }
+      },
+      "id": "marketing/ad-creative"
     },
     {
       "name": "aeo",
@@ -5633,7 +5737,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/aeo/SKILL.md"
-      }
+      },
+      "id": "marketing/aeo"
     },
     {
       "name": "ai-content-disclosure",
@@ -5686,7 +5791,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/ai-content-disclosure/SKILL.md"
-      }
+      },
+      "id": "marketing/ai-content-disclosure"
     },
     {
       "name": "ai-seo",
@@ -5732,7 +5838,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/ai-seo/SKILL.md"
-      }
+      },
+      "id": "marketing/ai-seo"
     },
     {
       "name": "analytics-tracking",
@@ -5780,7 +5887,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/analytics-tracking/SKILL.md"
-      }
+      },
+      "id": "marketing/analytics-tracking"
     },
     {
       "name": "app-store-optimization",
@@ -5858,7 +5966,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/app-store-optimization/SKILL.md"
-      }
+      },
+      "id": "marketing/app-store-optimization"
     },
     {
       "name": "brand-guidelines",
@@ -5907,7 +6016,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/brand-guidelines/SKILL.md"
-      }
+      },
+      "id": "marketing/brand-guidelines"
     },
     {
       "name": "brand-strategist",
@@ -5955,7 +6065,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/brand-strategist/SKILL.md"
-      }
+      },
+      "id": "marketing/brand-strategist"
     },
     {
       "name": "campaign-analytics",
@@ -6012,7 +6123,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/campaign-analytics/SKILL.md"
-      }
+      },
+      "id": "marketing/campaign-analytics"
     },
     {
       "name": "case-study-writer",
@@ -6067,7 +6179,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/case-study-writer/SKILL.md"
-      }
+      },
+      "id": "marketing/case-study-writer"
     },
     {
       "name": "cold-email",
@@ -6117,7 +6230,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/cold-email/SKILL.md"
-      }
+      },
+      "id": "marketing/cold-email"
     },
     {
       "name": "community-marketing",
@@ -6172,7 +6286,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/community-marketing/SKILL.md"
-      }
+      },
+      "id": "marketing/community-marketing"
     },
     {
       "name": "content-creator",
@@ -6223,7 +6338,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/content-creator/SKILL.md"
-      }
+      },
+      "id": "marketing/content-creator"
     },
     {
       "name": "content-humanizer",
@@ -6266,7 +6382,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/content-humanizer/SKILL.md"
-      }
+      },
+      "id": "marketing/content-humanizer"
     },
     {
       "name": "content-production",
@@ -6311,7 +6428,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/content-production/SKILL.md"
-      }
+      },
+      "id": "marketing/content-production"
     },
     {
       "name": "content-strategy",
@@ -6356,7 +6474,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/content-strategy/SKILL.md"
-      }
+      },
+      "id": "marketing/content-strategy"
     },
     {
       "name": "conversational-ads",
@@ -6407,7 +6526,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/conversational-ads/SKILL.md"
-      }
+      },
+      "id": "marketing/conversational-ads"
     },
     {
       "name": "copy-editing",
@@ -6450,7 +6570,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/copy-editing/SKILL.md"
-      }
+      },
+      "id": "marketing/copy-editing"
     },
     {
       "name": "copywriting",
@@ -6512,7 +6633,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/copywriting/SKILL.md"
-      }
+      },
+      "id": "marketing/copywriting"
     },
     {
       "name": "email-sequence",
@@ -6560,7 +6682,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/email-sequence/SKILL.md"
-      }
+      },
+      "id": "marketing/email-sequence"
     },
     {
       "name": "email-template-builder",
@@ -6606,7 +6729,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/email-template-builder/SKILL.md"
-      }
+      },
+      "id": "marketing/email-template-builder"
     },
     {
       "name": "growth-marketer",
@@ -6655,7 +6779,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/growth-marketer/SKILL.md"
-      }
+      },
+      "id": "marketing/growth-marketer"
     },
     {
       "name": "landing-page-generator",
@@ -6698,7 +6823,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/landing-page-generator/SKILL.md"
-      }
+      },
+      "id": "marketing/landing-page-generator"
     },
     {
       "name": "launch-strategy",
@@ -6745,7 +6871,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/launch-strategy/SKILL.md"
-      }
+      },
+      "id": "marketing/launch-strategy"
     },
     {
       "name": "local-seo",
@@ -6801,7 +6928,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/local-seo/SKILL.md"
-      }
+      },
+      "id": "marketing/local-seo"
     },
     {
       "name": "marketing-analyst",
@@ -6849,7 +6977,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/marketing-analyst/SKILL.md"
-      }
+      },
+      "id": "marketing/marketing-analyst"
     },
     {
       "name": "marketing-context",
@@ -6898,7 +7027,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/marketing-context/SKILL.md"
-      }
+      },
+      "id": "marketing/marketing-context"
     },
     {
       "name": "marketing-demand-acquisition",
@@ -6945,7 +7075,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/marketing-demand-acquisition/SKILL.md"
-      }
+      },
+      "id": "marketing/marketing-demand-acquisition"
     },
     {
       "name": "marketing-ideas",
@@ -6995,7 +7126,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/marketing-ideas/SKILL.md"
-      }
+      },
+      "id": "marketing/marketing-ideas"
     },
     {
       "name": "marketing-ops",
@@ -7043,7 +7175,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/marketing-ops/SKILL.md"
-      }
+      },
+      "id": "marketing/marketing-ops"
     },
     {
       "name": "marketing-psychology",
@@ -7092,7 +7225,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/marketing-psychology/SKILL.md"
-      }
+      },
+      "id": "marketing/marketing-psychology"
     },
     {
       "name": "marketing-strategy-pmm",
@@ -7144,7 +7278,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/marketing-strategy-pmm/SKILL.md"
-      }
+      },
+      "id": "marketing/marketing-strategy-pmm"
     },
     {
       "name": "marketplace-listing",
@@ -7196,7 +7331,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/marketplace-listing/SKILL.md"
-      }
+      },
+      "id": "marketing/marketplace-listing"
     },
     {
       "name": "newsletter",
@@ -7247,7 +7383,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/newsletter/SKILL.md"
-      }
+      },
+      "id": "marketing/newsletter"
     },
     {
       "name": "paid-ads",
@@ -7305,7 +7442,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/paid-ads/SKILL.md"
-      }
+      },
+      "id": "marketing/paid-ads"
     },
     {
       "name": "programmatic-seo",
@@ -7358,7 +7496,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/programmatic-seo/SKILL.md"
-      }
+      },
+      "id": "marketing/programmatic-seo"
     },
     {
       "name": "schema-markup",
@@ -7408,7 +7547,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/schema-markup/SKILL.md"
-      }
+      },
+      "id": "marketing/schema-markup"
     },
     {
       "name": "seo-audit",
@@ -7466,7 +7606,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/seo-audit/SKILL.md"
-      }
+      },
+      "id": "marketing/seo-audit"
     },
     {
       "name": "seo-specialist",
@@ -7514,7 +7655,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/seo-specialist/SKILL.md"
-      }
+      },
+      "id": "marketing/seo-specialist"
     },
     {
       "name": "site-architecture",
@@ -7561,7 +7703,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/site-architecture/SKILL.md"
-      }
+      },
+      "id": "marketing/site-architecture"
     },
     {
       "name": "social-content",
@@ -7609,7 +7752,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/social-content/SKILL.md"
-      }
+      },
+      "id": "marketing/social-content"
     },
     {
       "name": "social-media-analyzer",
@@ -7653,7 +7797,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/social-media-analyzer/SKILL.md"
-      }
+      },
+      "id": "marketing/social-media-analyzer"
     },
     {
       "name": "social-media-manager",
@@ -7702,7 +7847,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/social-media-manager/SKILL.md"
-      }
+      },
+      "id": "marketing/social-media-manager"
     },
     {
       "name": "video-content-strategist",
@@ -7752,7 +7898,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/video-content-strategist/SKILL.md"
-      }
+      },
+      "id": "marketing/video-content-strategist"
     },
     {
       "name": "x-twitter-growth",
@@ -7803,7 +7950,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "marketing/x-twitter-growth/SKILL.md"
-      }
+      },
+      "id": "marketing/x-twitter-growth"
     },
     {
       "name": "board-deck-builder",
@@ -7851,7 +7999,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/board-deck-builder/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/board-deck-builder"
     },
     {
       "name": "board-meeting",
@@ -7899,7 +8048,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/board-meeting/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/board-meeting"
     },
     {
       "name": "ceo-advisor",
@@ -7946,7 +8096,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/ceo-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/ceo-advisor"
     },
     {
       "name": "cfo-advisor",
@@ -7995,7 +8146,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/cfo-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/cfo-advisor"
     },
     {
       "name": "change-management",
@@ -8044,7 +8196,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/change-management/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/change-management"
     },
     {
       "name": "chief-ai-officer-advisor",
@@ -8096,7 +8249,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/chief-ai-officer-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/chief-ai-officer-advisor"
     },
     {
       "name": "chief-customer-officer-advisor",
@@ -8150,7 +8304,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/chief-customer-officer-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/chief-customer-officer-advisor"
     },
     {
       "name": "chief-data-officer-advisor",
@@ -8203,7 +8358,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/chief-data-officer-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/chief-data-officer-advisor"
     },
     {
       "name": "chief-of-staff",
@@ -8251,7 +8407,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/chief-of-staff/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/chief-of-staff"
     },
     {
       "name": "chro-advisor",
@@ -8301,7 +8458,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/chro-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/chro-advisor"
     },
     {
       "name": "ciso-advisor",
@@ -8350,7 +8508,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/ciso-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/ciso-advisor"
     },
     {
       "name": "cmo-advisor",
@@ -8402,7 +8561,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/cmo-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/cmo-advisor"
     },
     {
       "name": "company-os",
@@ -8450,7 +8610,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/company-os/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/company-os"
     },
     {
       "name": "competitive-intel",
@@ -8497,7 +8658,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/competitive-intel/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/competitive-intel"
     },
     {
       "name": "coo-advisor",
@@ -8546,7 +8708,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/coo-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/coo-advisor"
     },
     {
       "name": "cpo-advisor",
@@ -8595,7 +8758,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/cpo-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/cpo-advisor"
     },
     {
       "name": "cro-advisor",
@@ -8644,7 +8808,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/cro-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/cro-advisor"
     },
     {
       "name": "cs-onboard",
@@ -8678,7 +8843,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/cs-onboard/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/cs-onboard"
     },
     {
       "name": "cto-advisor",
@@ -8725,7 +8891,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/cto-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/cto-advisor"
     },
     {
       "name": "culture-architect",
@@ -8774,7 +8941,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/culture-architect/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/culture-architect"
     },
     {
       "name": "decision-logger",
@@ -8821,7 +8989,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/decision-logger/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/decision-logger"
     },
     {
       "name": "executive-mentor",
@@ -8866,7 +9035,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/executive-mentor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/executive-mentor"
     },
     {
       "name": "founder-coach",
@@ -8914,7 +9084,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/founder-coach/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/founder-coach"
     },
     {
       "name": "general-counsel-advisor",
@@ -8968,7 +9139,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/general-counsel-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/general-counsel-advisor"
     },
     {
       "name": "internal-narrative",
@@ -9017,7 +9189,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/internal-narrative/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/internal-narrative"
     },
     {
       "name": "intl-expansion",
@@ -9064,7 +9237,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/intl-expansion/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/intl-expansion"
     },
     {
       "name": "ma-playbook",
@@ -9112,7 +9286,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/ma-playbook/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/ma-playbook"
     },
     {
       "name": "org-health-diagnostic",
@@ -9160,7 +9335,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/org-health-diagnostic/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/org-health-diagnostic"
     },
     {
       "name": "scenario-war-room",
@@ -9200,7 +9376,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/scenario-war-room/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/scenario-war-room"
     },
     {
       "name": "strategic-alignment",
@@ -9243,7 +9420,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/strategic-alignment/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/strategic-alignment"
     },
     {
       "name": "vpe-advisor",
@@ -9298,7 +9476,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "c-level-advisor/vpe-advisor/SKILL.md"
-      }
+      },
+      "id": "c-level-advisor/vpe-advisor"
     },
     {
       "name": "ai-act-readiness",
@@ -9347,7 +9526,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/audit-prep/ai-act-readiness/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/audit-prep/ai-act-readiness"
     },
     {
       "name": "aims-audit",
@@ -9396,7 +9576,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/audit-prep/aims-audit/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/audit-prep/aims-audit"
     },
     {
       "name": "compliance-readiness",
@@ -9446,7 +9627,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/audit-prep/compliance-readiness/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/audit-prep/compliance-readiness"
     },
     {
       "name": "fda-qsr-audit-prep",
@@ -9495,7 +9677,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/audit-prep/fda-qsr-audit-prep/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/audit-prep/fda-qsr-audit-prep"
     },
     {
       "name": "gdpr-audit-prep",
@@ -9543,7 +9726,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/audit-prep/gdpr-audit-prep/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/audit-prep/gdpr-audit-prep"
     },
     {
       "name": "soc2-audit-prep",
@@ -9591,7 +9775,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/audit-prep/soc2-audit-prep/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/audit-prep/soc2-audit-prep"
     },
     {
       "name": "capa-officer",
@@ -9634,7 +9819,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/capa-officer/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/capa-officer"
     },
     {
       "name": "ccpa-cpra-privacy-expert",
@@ -9680,7 +9866,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/ccpa-cpra-privacy-expert/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/ccpa-cpra-privacy-expert"
     },
     {
       "name": "dora-compliance-expert",
@@ -9729,7 +9916,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/dora-compliance-expert/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/dora-compliance-expert"
     },
     {
       "name": "eu-ai-act-specialist",
@@ -9780,7 +9968,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/eu-ai-act-specialist/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/eu-ai-act-specialist"
     },
     {
       "name": "fda-consultant-specialist",
@@ -9897,7 +10086,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/fda-consultant-specialist/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/fda-consultant-specialist"
     },
     {
       "name": "gdpr-dsgvo-expert",
@@ -9951,7 +10141,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/gdpr-dsgvo-expert/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/gdpr-dsgvo-expert"
     },
     {
       "name": "information-security-manager-iso27001",
@@ -10001,7 +10192,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/information-security-manager-iso27001/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/information-security-manager-iso27001"
     },
     {
       "name": "infrastructure-compliance-auditor",
@@ -10056,7 +10248,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/infrastructure-compliance-auditor/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/infrastructure-compliance-auditor"
     },
     {
       "name": "isms-audit-expert",
@@ -10099,7 +10292,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/isms-audit-expert/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/isms-audit-expert"
     },
     {
       "name": "iso42001-ai-management",
@@ -10146,7 +10340,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/iso42001-ai-management/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/iso42001-ai-management"
     },
     {
       "name": "mdr-745-specialist",
@@ -10189,7 +10384,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/mdr-745-specialist/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/mdr-745-specialist"
     },
     {
       "name": "nis2-directive-specialist",
@@ -10235,7 +10431,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/nis2-directive-specialist/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/nis2-directive-specialist"
     },
     {
       "name": "nist-csf-specialist",
@@ -10283,7 +10480,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/nist-csf-specialist/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/nist-csf-specialist"
     },
     {
       "name": "pci-dss-specialist",
@@ -10332,7 +10530,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/pci-dss-specialist/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/pci-dss-specialist"
     },
     {
       "name": "qms-audit-expert",
@@ -10374,7 +10573,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/qms-audit-expert/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/qms-audit-expert"
     },
     {
       "name": "quality-documentation-manager",
@@ -10415,7 +10615,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/quality-documentation-manager/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/quality-documentation-manager"
     },
     {
       "name": "quality-manager-qmr",
@@ -10457,7 +10658,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/quality-manager-qmr/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/quality-manager-qmr"
     },
     {
       "name": "quality-manager-qms-iso13485",
@@ -10503,7 +10705,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/quality-manager-qms-iso13485/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/quality-manager-qms-iso13485"
     },
     {
       "name": "regulatory-affairs-head",
@@ -10547,7 +10750,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/regulatory-affairs-head/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/regulatory-affairs-head"
     },
     {
       "name": "risk-management-specialist",
@@ -10593,7 +10797,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/risk-management-specialist/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/risk-management-specialist"
     },
     {
       "name": "soc2-compliance-expert",
@@ -10644,7 +10849,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "ra-qm-team/soc2-compliance-expert/SKILL.md"
-      }
+      },
+      "id": "ra-qm-team/soc2-compliance-expert"
     },
     {
       "name": "channel-economics",
@@ -10699,7 +10905,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/channel-economics/SKILL.md"
-      }
+      },
+      "id": "business-growth/channel-economics"
     },
     {
       "name": "churn-prevention",
@@ -10745,7 +10952,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/churn-prevention/SKILL.md"
-      }
+      },
+      "id": "business-growth/churn-prevention"
     },
     {
       "name": "commercial-policy",
@@ -10797,7 +11005,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/commercial-policy/SKILL.md"
-      }
+      },
+      "id": "business-growth/commercial-policy"
     },
     {
       "name": "competitive-teardown",
@@ -10845,7 +11054,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/competitive-teardown/SKILL.md"
-      }
+      },
+      "id": "business-growth/competitive-teardown"
     },
     {
       "name": "competitor-alternatives",
@@ -10896,7 +11106,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/competitor-alternatives/SKILL.md"
-      }
+      },
+      "id": "business-growth/competitor-alternatives"
     },
     {
       "name": "contract-and-proposal-writer",
@@ -10946,7 +11157,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/contract-and-proposal-writer/SKILL.md"
-      }
+      },
+      "id": "business-growth/contract-and-proposal-writer"
     },
     {
       "name": "customer-success-manager",
@@ -10999,7 +11211,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/customer-success-manager/SKILL.md"
-      }
+      },
+      "id": "business-growth/customer-success-manager"
     },
     {
       "name": "deal-desk",
@@ -11051,7 +11264,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/deal-desk/SKILL.md"
-      }
+      },
+      "id": "business-growth/deal-desk"
     },
     {
       "name": "form-cro",
@@ -11096,7 +11310,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/form-cro/SKILL.md"
-      }
+      },
+      "id": "business-growth/form-cro"
     },
     {
       "name": "free-tool-strategy",
@@ -11138,7 +11353,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/free-tool-strategy/SKILL.md"
-      }
+      },
+      "id": "business-growth/free-tool-strategy"
     },
     {
       "name": "offer-design",
@@ -11181,7 +11397,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/offer-design/SKILL.md"
-      }
+      },
+      "id": "business-growth/offer-design"
     },
     {
       "name": "onboarding-cro",
@@ -11231,7 +11448,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/onboarding-cro/SKILL.md"
-      }
+      },
+      "id": "business-growth/onboarding-cro"
     },
     {
       "name": "page-cro",
@@ -11276,7 +11494,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/page-cro/SKILL.md"
-      }
+      },
+      "id": "business-growth/page-cro"
     },
     {
       "name": "partnerships-architect",
@@ -11329,7 +11548,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/partnerships-architect/SKILL.md"
-      }
+      },
+      "id": "business-growth/partnerships-architect"
     },
     {
       "name": "paywall-upgrade-cro",
@@ -11378,7 +11598,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/paywall-upgrade-cro/SKILL.md"
-      }
+      },
+      "id": "business-growth/paywall-upgrade-cro"
     },
     {
       "name": "popup-cro",
@@ -11427,7 +11648,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/popup-cro/SKILL.md"
-      }
+      },
+      "id": "business-growth/popup-cro"
     },
     {
       "name": "pricing-strategy",
@@ -11481,7 +11703,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/pricing-strategy/SKILL.md"
-      }
+      },
+      "id": "business-growth/pricing-strategy"
     },
     {
       "name": "referral-program",
@@ -11535,7 +11758,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/referral-program/SKILL.md"
-      }
+      },
+      "id": "business-growth/referral-program"
     },
     {
       "name": "revenue-operations",
@@ -11589,7 +11813,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/revenue-operations/SKILL.md"
-      }
+      },
+      "id": "business-growth/revenue-operations"
     },
     {
       "name": "sales-engineer",
@@ -11645,7 +11870,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/sales-engineer/SKILL.md"
-      }
+      },
+      "id": "business-growth/sales-engineer"
     },
     {
       "name": "signup-flow-cro",
@@ -11694,7 +11920,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-growth/signup-flow-cro/SKILL.md"
-      }
+      },
+      "id": "business-growth/signup-flow-cro"
     },
     {
       "name": "contract-review",
@@ -11740,7 +11967,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/contract-review/SKILL.md"
-      }
+      },
+      "id": "legal/contract-review"
     },
     {
       "name": "data-breach-response",
@@ -11786,7 +12014,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/data-breach-response/SKILL.md"
-      }
+      },
+      "id": "legal/data-breach-response"
     },
     {
       "name": "dpia-assessment",
@@ -11832,7 +12061,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/dpia-assessment/SKILL.md"
-      }
+      },
+      "id": "legal/dpia-assessment"
     },
     {
       "name": "legal-canned-responses",
@@ -11875,7 +12105,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/legal-canned-responses/SKILL.md"
-      }
+      },
+      "id": "legal/legal-canned-responses"
     },
     {
       "name": "legal-meeting-briefing",
@@ -11921,7 +12152,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/legal-meeting-briefing/SKILL.md"
-      }
+      },
+      "id": "legal/legal-meeting-briefing"
     },
     {
       "name": "legal-red-team",
@@ -11965,7 +12197,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/legal-red-team/SKILL.md"
-      }
+      },
+      "id": "legal/legal-red-team"
     },
     {
       "name": "legal-risk-assessment",
@@ -12008,7 +12241,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/legal-risk-assessment/SKILL.md"
-      }
+      },
+      "id": "legal/legal-risk-assessment"
     },
     {
       "name": "mediation-analysis",
@@ -12054,7 +12288,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/mediation-analysis/SKILL.md"
-      }
+      },
+      "id": "legal/mediation-analysis"
     },
     {
       "name": "nda-review",
@@ -12096,7 +12331,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/nda-review/SKILL.md"
-      }
+      },
+      "id": "legal/nda-review"
     },
     {
       "name": "nda-triage",
@@ -12139,7 +12375,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/nda-triage/SKILL.md"
-      }
+      },
+      "id": "legal/nda-triage"
     },
     {
       "name": "privacy-compliance",
@@ -12186,7 +12423,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/privacy-compliance/SKILL.md"
-      }
+      },
+      "id": "legal/privacy-compliance"
     },
     {
       "name": "privacy-notice-generator",
@@ -12230,7 +12468,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/privacy-notice-generator/SKILL.md"
-      }
+      },
+      "id": "legal/privacy-notice-generator"
     },
     {
       "name": "statute-analysis",
@@ -12277,7 +12516,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/statute-analysis/SKILL.md"
-      }
+      },
+      "id": "legal/statute-analysis"
     },
     {
       "name": "tabular-document-review",
@@ -12326,7 +12566,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/tabular-document-review/SKILL.md"
-      }
+      },
+      "id": "legal/tabular-document-review"
     },
     {
       "name": "tech-contract-negotiation",
@@ -12373,7 +12614,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/tech-contract-negotiation/SKILL.md"
-      }
+      },
+      "id": "legal/tech-contract-negotiation"
     },
     {
       "name": "vendor-due-diligence",
@@ -12420,7 +12662,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/vendor-due-diligence/SKILL.md"
-      }
+      },
+      "id": "legal/vendor-due-diligence"
     },
     {
       "name": "whistleblower-compliance",
@@ -12463,7 +12706,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "legal/whistleblower-compliance/SKILL.md"
-      }
+      },
+      "id": "legal/whistleblower-compliance"
     },
     {
       "name": "agile-coach",
@@ -12517,7 +12761,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/agile-coach/SKILL.md"
-      }
+      },
+      "id": "project-management/agile-coach"
     },
     {
       "name": "atlassian-admin",
@@ -12571,7 +12816,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/atlassian-admin/SKILL.md"
-      }
+      },
+      "id": "project-management/atlassian-admin"
     },
     {
       "name": "atlassian-templates",
@@ -12623,7 +12869,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/atlassian-templates/SKILL.md"
-      }
+      },
+      "id": "project-management/atlassian-templates"
     },
     {
       "name": "pm-1on1s",
@@ -12665,7 +12912,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/career/pm-1on1s/SKILL.md"
-      }
+      },
+      "id": "project-management/career/pm-1on1s"
     },
     {
       "name": "pm-career-ladder",
@@ -12707,7 +12955,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/career/pm-career-ladder/SKILL.md"
-      }
+      },
+      "id": "project-management/career/pm-career-ladder"
     },
     {
       "name": "pm-interview-prep",
@@ -12750,7 +12999,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/career/pm-interview-prep/SKILL.md"
-      }
+      },
+      "id": "project-management/career/pm-interview-prep"
     },
     {
       "name": "pm-onboarding",
@@ -12793,7 +13043,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/career/pm-onboarding/SKILL.md"
-      }
+      },
+      "id": "project-management/career/pm-onboarding"
     },
     {
       "name": "confluence-expert",
@@ -12845,7 +13096,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/confluence-expert/SKILL.md"
-      }
+      },
+      "id": "project-management/confluence-expert"
     },
     {
       "name": "delivery-manager",
@@ -12900,7 +13152,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/delivery-manager/SKILL.md"
-      }
+      },
+      "id": "project-management/delivery-manager"
     },
     {
       "name": "ai-prototyping",
@@ -12949,7 +13202,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/ai-prototyping/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/ai-prototyping"
     },
     {
       "name": "brainstorm-experiments",
@@ -12993,7 +13247,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/brainstorm-experiments/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/brainstorm-experiments"
     },
     {
       "name": "brainstorm-ideas",
@@ -13045,7 +13300,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/brainstorm-ideas/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/brainstorm-ideas"
     },
     {
       "name": "customer-interview-script",
@@ -13085,7 +13341,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/customer-interview-script/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/customer-interview-script"
     },
     {
       "name": "identify-assumptions",
@@ -13130,7 +13387,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/identify-assumptions/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/identify-assumptions"
     },
     {
       "name": "interview-synthesis",
@@ -13176,7 +13434,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/interview-synthesis/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/interview-synthesis"
     },
     {
       "name": "jtbd-workshop",
@@ -13221,7 +13480,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/jtbd-workshop/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/jtbd-workshop"
     },
     {
       "name": "metrics-dashboard",
@@ -13264,7 +13524,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/metrics-dashboard/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/metrics-dashboard"
     },
     {
       "name": "opportunity-solution-tree",
@@ -13306,7 +13567,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/opportunity-solution-tree/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/opportunity-solution-tree"
     },
     {
       "name": "plan-grilling",
@@ -13356,7 +13618,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/plan-grilling/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/plan-grilling"
     },
     {
       "name": "pre-mortem",
@@ -13400,7 +13663,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/pre-mortem/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/pre-mortem"
     },
     {
       "name": "value-proposition-canvas",
@@ -13442,7 +13706,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/discovery/value-proposition-canvas/SKILL.md"
-      }
+      },
+      "id": "project-management/discovery/value-proposition-canvas"
     },
     {
       "name": "activation-funnel",
@@ -13489,7 +13754,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/activation-funnel/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/activation-funnel"
     },
     {
       "name": "agents-in-the-team",
@@ -13540,7 +13806,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/agents-in-the-team/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/agents-in-the-team"
     },
     {
       "name": "ai-feature-prd",
@@ -13584,7 +13851,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/ai-feature-prd/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/ai-feature-prd"
     },
     {
       "name": "backlog-refinement",
@@ -13630,7 +13898,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/backlog-refinement/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/backlog-refinement"
     },
     {
       "name": "beta-program",
@@ -13672,7 +13941,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/beta-program/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/beta-program"
     },
     {
       "name": "brainstorm-okrs",
@@ -13716,7 +13986,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/brainstorm-okrs/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/brainstorm-okrs"
     },
     {
       "name": "create-prd",
@@ -13757,7 +14028,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/create-prd/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/create-prd"
     },
     {
       "name": "customer-feedback-triage",
@@ -13807,7 +14079,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/customer-feedback-triage/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/customer-feedback-triage"
     },
     {
       "name": "cycle-time-analyzer",
@@ -13853,7 +14126,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/cycle-time-analyzer/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/cycle-time-analyzer"
     },
     {
       "name": "daci-framework",
@@ -13890,7 +14164,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/daci-framework/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/daci-framework"
     },
     {
       "name": "decision-questionnaire",
@@ -13938,7 +14213,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/decision-questionnaire/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/decision-questionnaire"
     },
     {
       "name": "dependency-map",
@@ -13983,7 +14259,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/dependency-map/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/dependency-map"
     },
     {
       "name": "eol-communication",
@@ -14020,7 +14297,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/eol-communication/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/eol-communication"
     },
     {
       "name": "feature-flag-strategy",
@@ -14063,7 +14341,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/feature-flag-strategy/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/feature-flag-strategy"
     },
     {
       "name": "issue-triage",
@@ -14114,7 +14393,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/issue-triage/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/issue-triage"
     },
     {
       "name": "job-stories",
@@ -14165,7 +14445,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/job-stories/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/job-stories"
     },
     {
       "name": "launch-playbook",
@@ -14209,7 +14490,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/launch-playbook/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/launch-playbook"
     },
     {
       "name": "north-star-metric",
@@ -14253,7 +14535,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/north-star-metric/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/north-star-metric"
     },
     {
       "name": "outcome-roadmap",
@@ -14298,7 +14581,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/outcome-roadmap/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/outcome-roadmap"
     },
     {
       "name": "post-mortem",
@@ -14344,7 +14628,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/post-mortem/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/post-mortem"
     },
     {
       "name": "prfaq",
@@ -14383,7 +14668,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/prfaq/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/prfaq"
     },
     {
       "name": "pricing-prd",
@@ -14428,7 +14714,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/pricing-prd/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/pricing-prd"
     },
     {
       "name": "prioritization-frameworks",
@@ -14486,7 +14773,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/prioritization-frameworks/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/prioritization-frameworks"
     },
     {
       "name": "product-vision",
@@ -14528,7 +14816,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/product-vision/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/product-vision"
     },
     {
       "name": "quarterly-planning",
@@ -14570,7 +14859,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/quarterly-planning/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/quarterly-planning"
     },
     {
       "name": "release-notes",
@@ -14614,7 +14904,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/release-notes/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/release-notes"
     },
     {
       "name": "roadmap-communication",
@@ -14655,7 +14946,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/roadmap-communication/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/roadmap-communication"
     },
     {
       "name": "sprint-plan",
@@ -14698,7 +14990,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/sprint-plan/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/sprint-plan"
     },
     {
       "name": "stakeholder-map",
@@ -14740,7 +15033,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/stakeholder-map/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/stakeholder-map"
     },
     {
       "name": "status-update-generator",
@@ -14786,7 +15080,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/status-update-generator/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/status-update-generator"
     },
     {
       "name": "story-mapping",
@@ -14823,7 +15118,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/story-mapping/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/story-mapping"
     },
     {
       "name": "story-splitting",
@@ -14862,7 +15158,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/story-splitting/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/story-splitting"
     },
     {
       "name": "summarize-meeting",
@@ -14908,7 +15205,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/summarize-meeting/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/summarize-meeting"
     },
     {
       "name": "test-scenarios",
@@ -14951,7 +15249,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/test-scenarios/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/test-scenarios"
     },
     {
       "name": "wayfinder",
@@ -14997,7 +15296,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/wayfinder/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/wayfinder"
     },
     {
       "name": "wwas",
@@ -15043,7 +15343,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/execution/wwas/SKILL.md"
-      }
+      },
+      "id": "project-management/execution/wwas"
     },
     {
       "name": "gtm-strategy",
@@ -15087,7 +15388,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/gtm/gtm-strategy/SKILL.md"
-      }
+      },
+      "id": "project-management/gtm/gtm-strategy"
     },
     {
       "name": "ideal-customer-profile",
@@ -15132,7 +15434,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/gtm/ideal-customer-profile/SKILL.md"
-      }
+      },
+      "id": "project-management/gtm/ideal-customer-profile"
     },
     {
       "name": "jira-expert",
@@ -15188,7 +15491,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/jira-expert/SKILL.md"
-      }
+      },
+      "id": "project-management/jira-expert"
     },
     {
       "name": "linear-expert",
@@ -15232,7 +15536,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/linear-expert/SKILL.md"
-      }
+      },
+      "id": "project-management/linear-expert"
     },
     {
       "name": "meeting-analyzer",
@@ -15283,7 +15588,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/meeting-analyzer/SKILL.md"
-      }
+      },
+      "id": "project-management/meeting-analyzer"
     },
     {
       "name": "notion-pm",
@@ -15327,7 +15633,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/notion-pm/SKILL.md"
-      }
+      },
+      "id": "project-management/notion-pm"
     },
     {
       "name": "productboard-expert",
@@ -15373,7 +15680,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/productboard-expert/SKILL.md"
-      }
+      },
+      "id": "project-management/productboard-expert"
     },
     {
       "name": "program-manager",
@@ -15424,7 +15732,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/program-manager/SKILL.md"
-      }
+      },
+      "id": "project-management/program-manager"
     },
     {
       "name": "scrum-master",
@@ -15487,7 +15796,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/scrum-master/SKILL.md"
-      }
+      },
+      "id": "project-management/scrum-master"
     },
     {
       "name": "senior-pm",
@@ -15545,7 +15855,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/senior-pm/SKILL.md"
-      }
+      },
+      "id": "project-management/senior-pm"
     },
     {
       "name": "sprint-retrospective",
@@ -15598,7 +15909,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/sprint-retrospective/SKILL.md"
-      }
+      },
+      "id": "project-management/sprint-retrospective"
     },
     {
       "name": "ansoff-matrix",
@@ -15640,7 +15952,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/strategy-frameworks/ansoff-matrix/SKILL.md"
-      }
+      },
+      "id": "project-management/strategy-frameworks/ansoff-matrix"
     },
     {
       "name": "business-model-canvas",
@@ -15682,7 +15995,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/strategy-frameworks/business-model-canvas/SKILL.md"
-      }
+      },
+      "id": "project-management/strategy-frameworks/business-model-canvas"
     },
     {
       "name": "lean-canvas",
@@ -15724,7 +16038,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/strategy-frameworks/lean-canvas/SKILL.md"
-      }
+      },
+      "id": "project-management/strategy-frameworks/lean-canvas"
     },
     {
       "name": "porters-five-forces",
@@ -15766,7 +16081,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/strategy-frameworks/porters-five-forces/SKILL.md"
-      }
+      },
+      "id": "project-management/strategy-frameworks/porters-five-forces"
     },
     {
       "name": "swot-analysis",
@@ -15809,7 +16125,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/strategy-frameworks/swot-analysis/SKILL.md"
-      }
+      },
+      "id": "project-management/strategy-frameworks/swot-analysis"
     },
     {
       "name": "team-communications",
@@ -15865,7 +16182,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "project-management/team-communications/SKILL.md"
-      }
+      },
+      "id": "project-management/team-communications"
     },
     {
       "name": "ab-test-setup",
@@ -15910,7 +16228,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/ab-test-setup/SKILL.md"
-      }
+      },
+      "id": "product-team/ab-test-setup"
     },
     {
       "name": "agile-product-owner",
@@ -15952,7 +16271,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/agile-product-owner/SKILL.md"
-      }
+      },
+      "id": "product-team/agile-product-owner"
     },
     {
       "name": "apple-hig-expert",
@@ -16003,7 +16323,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/apple-hig-expert/SKILL.md"
-      }
+      },
+      "id": "product-team/apple-hig-expert"
     },
     {
       "name": "design-direction",
@@ -16075,7 +16396,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/design-direction/SKILL.md"
-      }
+      },
+      "id": "product-team/design-direction"
     },
     {
       "name": "design-system-lead",
@@ -16117,7 +16439,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/design-system-lead/SKILL.md"
-      }
+      },
+      "id": "product-team/design-system-lead"
     },
     {
       "name": "product-analytics",
@@ -16172,7 +16495,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/product-analytics/SKILL.md"
-      }
+      },
+      "id": "product-team/product-analytics"
     },
     {
       "name": "product-designer",
@@ -16238,7 +16562,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/product-designer/SKILL.md"
-      }
+      },
+      "id": "product-team/product-designer"
     },
     {
       "name": "product-manager-toolkit",
@@ -16286,7 +16611,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/product-manager-toolkit/SKILL.md"
-      }
+      },
+      "id": "product-team/product-manager-toolkit"
     },
     {
       "name": "product-strategist",
@@ -16328,7 +16654,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/product-strategist/SKILL.md"
-      }
+      },
+      "id": "product-team/product-strategist"
     },
     {
       "name": "research-summarizer",
@@ -16380,7 +16707,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/research-summarizer/SKILL.md"
-      }
+      },
+      "id": "product-team/research-summarizer"
     },
     {
       "name": "roadmap-communicator",
@@ -16434,7 +16762,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/roadmap-communicator/SKILL.md"
-      }
+      },
+      "id": "product-team/roadmap-communicator"
     },
     {
       "name": "spec-to-repo",
@@ -16492,7 +16821,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/spec-to-repo/SKILL.md"
-      }
+      },
+      "id": "product-team/spec-to-repo"
     },
     {
       "name": "ui-design-system",
@@ -16540,7 +16870,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/ui-design-system/SKILL.md"
-      }
+      },
+      "id": "product-team/ui-design-system"
     },
     {
       "name": "ux-researcher-designer",
@@ -16583,7 +16914,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/ux-researcher-designer/SKILL.md"
-      }
+      },
+      "id": "product-team/ux-researcher-designer"
     },
     {
       "name": "ux-writing",
@@ -16650,7 +16982,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "product-team/ux-writing/SKILL.md"
-      }
+      },
+      "id": "product-team/ux-writing"
     },
     {
       "name": "analytics-engineer",
@@ -16706,7 +17039,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "data-analytics/analytics-engineer/SKILL.md"
-      }
+      },
+      "id": "data-analytics/analytics-engineer"
     },
     {
       "name": "business-intelligence",
@@ -16759,7 +17093,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "data-analytics/business-intelligence/SKILL.md"
-      }
+      },
+      "id": "data-analytics/business-intelligence"
     },
     {
       "name": "data-analyst",
@@ -16805,7 +17140,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "data-analytics/data-analyst/SKILL.md"
-      }
+      },
+      "id": "data-analytics/data-analyst"
     },
     {
       "name": "data-scientist",
@@ -16862,7 +17198,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "data-analytics/data-scientist/SKILL.md"
-      }
+      },
+      "id": "data-analytics/data-scientist"
     },
     {
       "name": "data-storytelling",
@@ -16920,7 +17257,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "data-analytics/data-storytelling/SKILL.md"
-      }
+      },
+      "id": "data-analytics/data-storytelling"
     },
     {
       "name": "ml-ops-engineer",
@@ -16969,7 +17307,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "data-analytics/ml-ops-engineer/SKILL.md"
-      }
+      },
+      "id": "data-analytics/ml-ops-engineer"
     },
     {
       "name": "statistical-analyst",
@@ -17021,7 +17360,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "data-analytics/statistical-analyst/SKILL.md"
-      }
+      },
+      "id": "data-analytics/statistical-analyst"
     },
     {
       "name": "survey-analyzer",
@@ -17077,7 +17417,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "data-analytics/survey-analyzer/SKILL.md"
-      }
+      },
+      "id": "data-analytics/survey-analyzer"
     },
     {
       "name": "account-executive",
@@ -17127,7 +17468,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "sales-success/account-executive/SKILL.md"
-      }
+      },
+      "id": "sales-success/account-executive"
     },
     {
       "name": "customer-success-manager",
@@ -17175,7 +17517,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "sales-success/customer-success-manager/SKILL.md"
-      }
+      },
+      "id": "sales-success/customer-success-manager"
     },
     {
       "name": "sales-engineer",
@@ -17225,7 +17568,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "sales-success/sales-engineer/SKILL.md"
-      }
+      },
+      "id": "sales-success/sales-engineer"
     },
     {
       "name": "sales-operations",
@@ -17275,7 +17619,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "sales-success/sales-operations/SKILL.md"
-      }
+      },
+      "id": "sales-success/sales-operations"
     },
     {
       "name": "solutions-architect",
@@ -17324,7 +17669,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "sales-success/solutions-architect/SKILL.md"
-      }
+      },
+      "id": "sales-success/solutions-architect"
     },
     {
       "name": "hr-business-partner",
@@ -17372,7 +17718,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "hr-operations/hr-business-partner/SKILL.md"
-      }
+      },
+      "id": "hr-operations/hr-business-partner"
     },
     {
       "name": "operations-manager",
@@ -17423,7 +17770,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "hr-operations/operations-manager/SKILL.md"
-      }
+      },
+      "id": "hr-operations/operations-manager"
     },
     {
       "name": "people-analytics",
@@ -17473,7 +17821,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "hr-operations/people-analytics/SKILL.md"
-      }
+      },
+      "id": "hr-operations/people-analytics"
     },
     {
       "name": "talent-acquisition",
@@ -17518,7 +17867,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "hr-operations/talent-acquisition/SKILL.md"
-      }
+      },
+      "id": "hr-operations/talent-acquisition"
     },
     {
       "name": "business-investment-advisor",
@@ -17568,7 +17918,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "finance/business-investment-advisor/SKILL.md"
-      }
+      },
+      "id": "finance/business-investment-advisor"
     },
     {
       "name": "financial-analyst",
@@ -17630,7 +17981,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "finance/financial-analyst/SKILL.md"
-      }
+      },
+      "id": "finance/financial-analyst"
     },
     {
       "name": "launch-economics",
@@ -17680,7 +18032,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "finance/launch-economics/SKILL.md"
-      }
+      },
+      "id": "finance/launch-economics"
     },
     {
       "name": "saas-metrics-coach",
@@ -17733,7 +18086,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "finance/saas-metrics-coach/SKILL.md"
-      }
+      },
+      "id": "finance/saas-metrics-coach"
     },
     {
       "name": "calendar-prep",
@@ -17773,7 +18127,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/calendar-prep/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/calendar-prep"
     },
     {
       "name": "capture",
@@ -17819,7 +18174,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/capture/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/capture"
     },
     {
       "name": "deep-work",
@@ -17867,7 +18223,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/deep-work/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/deep-work"
     },
     {
       "name": "domain-name-brainstormer",
@@ -17907,7 +18264,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/domain-name-brainstormer/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/domain-name-brainstormer"
     },
     {
       "name": "email-triage",
@@ -17949,7 +18307,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/email-triage/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/email-triage"
     },
     {
       "name": "investor-update-generator",
@@ -17990,7 +18349,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/investor-update-generator/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/investor-update-generator"
     },
     {
       "name": "invoice-organizer",
@@ -18033,7 +18393,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/invoice-organizer/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/invoice-organizer"
     },
     {
       "name": "lead-researcher",
@@ -18078,7 +18439,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/lead-researcher/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/lead-researcher"
     },
     {
       "name": "learning-workspace",
@@ -18128,7 +18490,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/learning-workspace/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/learning-workspace"
     },
     {
       "name": "meeting-insights",
@@ -18170,7 +18533,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/meeting-insights/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/meeting-insights"
     },
     {
       "name": "pitch-deck-reviewer",
@@ -18213,7 +18577,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/pitch-deck-reviewer/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/pitch-deck-reviewer"
     },
     {
       "name": "reflect",
@@ -18263,7 +18628,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/reflect/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/reflect"
     },
     {
       "name": "resume-tailor",
@@ -18307,7 +18673,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/resume-tailor/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/resume-tailor"
     },
     {
       "name": "weekly-review",
@@ -18348,7 +18715,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "personal-productivity/weekly-review/SKILL.md"
-      }
+      },
+      "id": "personal-productivity/weekly-review"
     },
     {
       "name": "docx-toolkit",
@@ -18392,7 +18760,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "documents/docx-toolkit/SKILL.md"
-      }
+      },
+      "id": "documents/docx-toolkit"
     },
     {
       "name": "pdf-toolkit",
@@ -18434,7 +18803,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "documents/pdf-toolkit/SKILL.md"
-      }
+      },
+      "id": "documents/pdf-toolkit"
     },
     {
       "name": "pptx-toolkit",
@@ -18476,7 +18846,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "documents/pptx-toolkit/SKILL.md"
-      }
+      },
+      "id": "documents/pptx-toolkit"
     },
     {
       "name": "xlsx-toolkit",
@@ -18518,7 +18889,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "documents/xlsx-toolkit/SKILL.md"
-      }
+      },
+      "id": "documents/xlsx-toolkit"
     },
     {
       "name": "climate-tech-advisor",
@@ -18562,7 +18934,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "vertical-advisors/climate-tech-advisor/SKILL.md"
-      }
+      },
+      "id": "vertical-advisors/climate-tech-advisor"
     },
     {
       "name": "ecommerce-advisor",
@@ -18606,7 +18979,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "vertical-advisors/ecommerce-advisor/SKILL.md"
-      }
+      },
+      "id": "vertical-advisors/ecommerce-advisor"
     },
     {
       "name": "edtech-advisor",
@@ -18649,7 +19023,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "vertical-advisors/edtech-advisor/SKILL.md"
-      }
+      },
+      "id": "vertical-advisors/edtech-advisor"
     },
     {
       "name": "fintech-advisor",
@@ -18694,7 +19069,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "vertical-advisors/fintech-advisor/SKILL.md"
-      }
+      },
+      "id": "vertical-advisors/fintech-advisor"
     },
     {
       "name": "healthtech-advisor",
@@ -18739,7 +19115,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "vertical-advisors/healthtech-advisor/SKILL.md"
-      }
+      },
+      "id": "vertical-advisors/healthtech-advisor"
     },
     {
       "name": "marketplace-advisor",
@@ -18782,7 +19159,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "vertical-advisors/marketplace-advisor/SKILL.md"
-      }
+      },
+      "id": "vertical-advisors/marketplace-advisor"
     },
     {
       "name": "proptech-advisor",
@@ -18826,7 +19204,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "vertical-advisors/proptech-advisor/SKILL.md"
-      }
+      },
+      "id": "vertical-advisors/proptech-advisor"
     },
     {
       "name": "dossier",
@@ -18881,7 +19260,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "research/dossier/SKILL.md"
-      }
+      },
+      "id": "research/dossier"
     },
     {
       "name": "grants",
@@ -18935,7 +19315,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "research/grants/SKILL.md"
-      }
+      },
+      "id": "research/grants"
     },
     {
       "name": "litreview",
@@ -18988,7 +19369,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "research/litreview/SKILL.md"
-      }
+      },
+      "id": "research/litreview"
     },
     {
       "name": "patent",
@@ -19041,7 +19423,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "research/patent/SKILL.md"
-      }
+      },
+      "id": "research/patent"
     },
     {
       "name": "clinical-research",
@@ -19095,7 +19478,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "research-ops/clinical-research/SKILL.md"
-      }
+      },
+      "id": "research-ops/clinical-research"
     },
     {
       "name": "market-research",
@@ -19148,7 +19532,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "research-ops/market-research/SKILL.md"
-      }
+      },
+      "id": "research-ops/market-research"
     },
     {
       "name": "product-research",
@@ -19200,7 +19585,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "research-ops/product-research/SKILL.md"
-      }
+      },
+      "id": "research-ops/product-research"
     },
     {
       "name": "research-finance",
@@ -19252,7 +19638,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "research-ops/research-finance/SKILL.md"
-      }
+      },
+      "id": "research-ops/research-finance"
     },
     {
       "name": "synthetic-buyer-panel",
@@ -19301,7 +19688,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "research-ops/synthetic-buyer-panel/SKILL.md"
-      }
+      },
+      "id": "research-ops/synthetic-buyer-panel"
     },
     {
       "name": "capacity-planner",
@@ -19353,7 +19741,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-operations/capacity-planner/SKILL.md"
-      }
+      },
+      "id": "business-operations/capacity-planner"
     },
     {
       "name": "internal-comms",
@@ -19405,7 +19794,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-operations/internal-comms/SKILL.md"
-      }
+      },
+      "id": "business-operations/internal-comms"
     },
     {
       "name": "knowledge-ops",
@@ -19452,7 +19842,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-operations/knowledge-ops/SKILL.md"
-      }
+      },
+      "id": "business-operations/knowledge-ops"
     },
     {
       "name": "process-mapper",
@@ -19501,7 +19892,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-operations/process-mapper/SKILL.md"
-      }
+      },
+      "id": "business-operations/process-mapper"
     },
     {
       "name": "procurement-optimizer",
@@ -19549,7 +19941,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-operations/procurement-optimizer/SKILL.md"
-      }
+      },
+      "id": "business-operations/procurement-optimizer"
     },
     {
       "name": "vendor-management",
@@ -19601,7 +19994,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "business-operations/vendor-management/SKILL.md"
-      }
+      },
+      "id": "business-operations/vendor-management"
     },
     {
       "name": "design-system",
@@ -19650,7 +20044,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "markdown-html/design-system/SKILL.md"
-      }
+      },
+      "id": "markdown-html/design-system"
     },
     {
       "name": "md-document",
@@ -19701,7 +20096,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "markdown-html/md-document/SKILL.md"
-      }
+      },
+      "id": "markdown-html/md-document"
     },
     {
       "name": "md-review",
@@ -19750,7 +20146,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "markdown-html/md-review/SKILL.md"
-      }
+      },
+      "id": "markdown-html/md-review"
     },
     {
       "name": "md-slides",
@@ -19799,7 +20196,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "markdown-html/md-slides/SKILL.md"
-      }
+      },
+      "id": "markdown-html/md-slides"
     },
     {
       "name": "linkedin-comment-writer",
@@ -19846,7 +20244,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-comment-writer/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-comment-writer"
     },
     {
       "name": "linkedin-content-planner",
@@ -19894,7 +20293,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-content-planner/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-content-planner"
     },
     {
       "name": "linkedin-content-repurposer",
@@ -19947,7 +20347,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-content-repurposer/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-content-repurposer"
     },
     {
       "name": "linkedin-employee-advocacy",
@@ -19994,7 +20395,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-employee-advocacy/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-employee-advocacy"
     },
     {
       "name": "linkedin-engagement-analytics",
@@ -20043,7 +20445,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-engagement-analytics/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-engagement-analytics"
     },
     {
       "name": "linkedin-hook-analyzer",
@@ -20090,7 +20493,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-hook-analyzer/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-hook-analyzer"
     },
     {
       "name": "linkedin-humanizer",
@@ -20145,7 +20549,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-humanizer/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-humanizer"
     },
     {
       "name": "linkedin-post-writer",
@@ -20196,7 +20601,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-post-writer/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-post-writer"
     },
     {
       "name": "linkedin-profile-optimizer",
@@ -20242,7 +20648,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-profile-optimizer/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-profile-optimizer"
     },
     {
       "name": "linkedin-reply-manager",
@@ -20291,7 +20698,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-reply-manager/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-reply-manager"
     },
     {
       "name": "linkedin-story-interviewer",
@@ -20338,7 +20746,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-story-interviewer/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-story-interviewer"
     },
     {
       "name": "linkedin-thread-tracker",
@@ -20386,7 +20795,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "tools/linkedin/linkedin-thread-tracker/SKILL.md"
-      }
+      },
+      "id": "tools/linkedin/linkedin-thread-tracker"
     },
     {
       "name": "handoff",
@@ -20429,7 +20839,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "workflow/handoff/SKILL.md"
-      }
+      },
+      "id": "workflow/handoff"
     },
     {
       "name": "session-retro",
@@ -20478,7 +20889,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "workflow/session-retro/SKILL.md"
-      }
+      },
+      "id": "workflow/session-retro"
     },
     {
       "name": "skill-router",
@@ -20520,7 +20932,8 @@
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "workflow/skill-router/SKILL.md"
-      }
+      },
+      "id": "workflow/skill-router"
     }
   ],
   "agents": [
@@ -20563,7 +20976,13 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "engineering/mcp-server-builder",
+          "engineering/prompt-engineer-toolkit",
+          "engineering/senior-ml-engineer",
+          "engineering/senior-prompt-engineer"
+        ]
       }
     },
     {
@@ -20605,7 +21024,13 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "engineering/ci-cd-pipeline-builder",
+          "engineering/incident-commander",
+          "engineering/migration-architect",
+          "engineering/terraform-patterns"
+        ]
       }
     },
     {
@@ -20647,7 +21072,13 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "engineering/cloud-security",
+          "engineering/security-audit",
+          "engineering/senior-secops",
+          "engineering/senior-security"
+        ]
       }
     },
     {
@@ -20689,7 +21120,13 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "engineering/code-reviewer",
+          "engineering/senior-architect",
+          "engineering/senior-qa",
+          "engineering/tech-debt-tracker"
+        ]
       }
     },
     {
@@ -20743,7 +21180,15 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "marketing/case-study-writer",
+          "marketing/content-creator",
+          "marketing/copywriting",
+          "marketing/newsletter",
+          "marketing/seo-audit",
+          "marketing/social-media-manager"
+        ]
       }
     },
     {
@@ -20808,7 +21253,17 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "marketing/cold-email",
+          "marketing/community-marketing",
+          "marketing/email-sequence",
+          "marketing/landing-page-generator",
+          "marketing/local-seo",
+          "marketing/marketing-demand-acquisition",
+          "marketing/marketplace-listing",
+          "marketing/paid-ads"
+        ]
       }
     },
     {
@@ -20850,7 +21305,13 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "marketing/campaign-analytics",
+          "marketing/launch-strategy",
+          "marketing/marketing-context",
+          "marketing/marketing-strategy-pmm"
+        ]
       }
     },
     {
@@ -20892,7 +21353,13 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "c-level-advisor/board-deck-builder",
+          "c-level-advisor/ceo-advisor",
+          "c-level-advisor/cfo-advisor",
+          "c-level-advisor/ma-playbook"
+        ]
       }
     },
     {
@@ -20928,7 +21395,12 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "c-level-advisor/chief-ai-officer-advisor",
+          "c-level-advisor/cto-advisor",
+          "c-level-advisor/vpe-advisor"
+        ]
       }
     },
     {
@@ -20970,7 +21442,13 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "ra-qm-team/audit-prep/compliance-readiness",
+          "ra-qm-team/eu-ai-act-specialist",
+          "ra-qm-team/gdpr-dsgvo-expert",
+          "ra-qm-team/soc2-compliance-expert"
+        ]
       }
     },
     {
@@ -21012,7 +21490,13 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "business-growth/churn-prevention",
+          "business-growth/deal-desk",
+          "business-growth/pricing-strategy",
+          "business-growth/revenue-operations"
+        ]
       }
     },
     {
@@ -21054,7 +21538,13 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "product-team/design-direction",
+          "product-team/product-designer",
+          "product-team/ui-design-system",
+          "product-team/ux-writing"
+        ]
       }
     },
     {
@@ -21101,7 +21591,14 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "product-team/agile-product-owner",
+          "product-team/product-analytics",
+          "product-team/product-manager-toolkit",
+          "product-team/product-strategist",
+          "product-team/roadmap-communicator"
+        ]
       }
     },
     {
@@ -21137,7 +21634,12 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "product-team/product-designer",
+          "product-team/research-summarizer",
+          "product-team/ux-researcher-designer"
+        ]
       }
     },
     {
@@ -21185,7 +21687,14 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "data-analytics/business-intelligence",
+          "data-analytics/data-analyst",
+          "data-analytics/data-storytelling",
+          "data-analytics/statistical-analyst",
+          "data-analytics/survey-analyzer"
+        ]
       }
     },
     {
@@ -21215,7 +21724,11 @@
         "representation": "supervised-workflow-template",
         "independentAgentRuntime": false,
         "activationStatus": "workflow-template-only",
-        "preloadedSkillsAreReferencesNotAutonomousAgents": true
+        "preloadedSkillsAreReferencesNotAutonomousAgents": true,
+        "resolvedSkillPaths": [
+          "data-analytics/data-scientist",
+          "data-analytics/statistical-analyst"
+        ]
       }
     }
   ],
@@ -22472,5 +22985,28 @@
     "nativeRuntimeAdaptersImplemented": false,
     "productionCapabilitiesActivated": false,
     "nextStep": "Review source SKILL.md, references, scripts and assets in domain batches; port only compatible workflows into Mộc's canonical capability registry."
-  }
+  },
+  "duplicateDisplayNames": [
+    {
+      "name": "ab-test-setup",
+      "skillPaths": [
+        "marketing/ab-test-setup",
+        "product-team/ab-test-setup"
+      ]
+    },
+    {
+      "name": "customer-success-manager",
+      "skillPaths": [
+        "business-growth/customer-success-manager",
+        "sales-success/customer-success-manager"
+      ]
+    },
+    {
+      "name": "sales-engineer",
+      "skillPaths": [
+        "business-growth/sales-engineer",
+        "sales-success/sales-engineer"
+      ]
+    }
+  ]
 }

@@ -5673,3 +5673,11 @@ Explicitly not completed in this batch:
 
 Validation:
 - Added automated regression tests; CI result is pending for the commit created by this batch.
+
+
+### Registry identity correction
+
+- Source manifest has three repeated display names across different domains: `ab-test-setup`, `customer-success-manager`, and `sales-engineer`.
+- Imported skill IDs now use the full domain path, not the display name.
+- Each domain agent's preloaded skills are resolved to exact source paths to avoid ambiguous name-based references.
+- Regression test now checks path-based identity and exact agent-to-skill links.

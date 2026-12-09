@@ -1791,7 +1791,9 @@
       "skillPolicy": "Index all skills for discovery; activate only after source review, native adaptation and regression tests.",
       "toolPolicy": "Python CLI tools are not browser capabilities; audit and explicitly authorize any host-side execution.",
       "modelPolicy": "This is not a trained model release and does not add model weights or inference.",
-      "license": "MIT + Commons Clause; preserve attribution and required notice; do not sell or repackage as a paid product."
+      "license": "MIT + Commons Clause; preserve attribution and required notice; do not sell or repackage as a paid product.",
+      "skillIdentity": "Canonical skill identity is the full domain path; display names are not globally unique.",
+      "duplicateDisplayNameCount": 3
     }
   },
   "guidance": [
