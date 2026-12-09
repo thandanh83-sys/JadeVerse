@@ -4597,8 +4597,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 35261,
-      "sha256": "8f31e29a259fd9475619250d10a397f1ca554730ae6cd7e123ba7c2c3cbdc899"
+      "bytes": 38688,
+      "sha256": "c998364113ef216b5d3ce1e84b027eb74c2f7fbc36039023483a5278223e85d2"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -5507,8 +5507,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7300,
-      "sha256": "7de3875917bbae64423bf3ce976684fabafbd03cd853f49a63f08b78cd965637"
+      "bytes": 8906,
+      "sha256": "213b5aec414d2755925e5b1c2a125c08e78fd6165ce6b0cbabc8dddd7c995232"
     },
     {
       "id": "file:./tests/work-policy.test.mjs",
