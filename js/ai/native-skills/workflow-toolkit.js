@@ -1142,3 +1142,123 @@ export function analyzeModuleDepth({modules=[],designs=[],minDepthRatio=5}={}) {
     return {ok:true,modules:rows,rankedCandidates:ranked.filter(x=>x.labels.length).slice(0,10),interfaceReviews,
         limitation:"Module-depth and opportunity figures are heuristics based on declared counts, not AST or runtime measurements. Interface reviews do not verify caller compatibility."};
 }
+
+
+function normalizeHexColor(value) {
+    if(typeof value!=="string")return null;
+    const m=value.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/iu);if(!m)return null;
+    let h=m[1];if(h.length===3)h=[...h].map(ch=>ch+ch).join("");
+    return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+}
+function colorContrastRatio(foreground,background) {
+    const a=normalizeHexColor(foreground),b=normalizeHexColor(background);if(!a||!b)return null;
+    const lum=x=>.2126*x[0]+.7152*x[1]+.0722*x[2],la=lum(a),lb=lum(b);
+    return (Math.max(la,lb)+.05)/(Math.min(la,lb)+.05);
+}
+export function auditDesignTokens({tokens={},usages=[],pairs=[],html=[]}={}) {
+    if(!record(tokens)||!Array.isArray(usages)||usages.length>10000||!Array.isArray(pairs)||pairs.length>1000||!Array.isArray(html)||html.length>1000)throw new TypeError("invalid design audit inputs");
+    const findings=[],tokenNames=new Set(Object.keys(tokens));
+    for(const [name,value] of Object.entries(tokens))if(typeof value!=="string"||!normalizeHexColor(value))findings.push({code:"TOKEN_COLOR_INVALID",token:name,value});
+    for(const usage of usages){
+        if(!record(usage)||!text(usage.file)||!text(usage.value))continue;
+        if(!Object.values(tokens).includes(usage.value))findings.push({file:usage.file,code:"UNMANAGED_COLOR_VALUE",value:usage.value});
+    }
+    const contrast=pairs.map(pair=>{
+        if(!record(pair)||!text(pair.foreground)||!text(pair.background))throw new TypeError("contrast pairs require foreground and background");
+        const ratio=colorContrastRatio(pair.foreground,pair.background),large=pair.largeText===true,threshold=large?3:4.5;
+        const passed=ratio!==null&&ratio>=threshold;
+        if(!passed)findings.push({code:"CONTRAST_BELOW_AA",foreground:pair.foreground,background:pair.background,ratio,required:threshold});
+        return {foreground:pair.foreground,background:pair.background,ratio:ratio===null?null:Number(ratio.toFixed(2)),required:threshold,passed};
+    });
+    for(const [i,source] of html.entries()){
+        if(typeof source!=="string")continue;
+        for(const match of source.matchAll(/#[0-9a-f]{3,8}\b/giu))if(!Object.values(tokens).includes(match[0]))findings.push({sourceIndex:i,code:"INLINE_COLOR_NOT_IN_TOKENS",value:match[0]});
+        if(/<img\b(?![^>]*\balt\s*=)[^>]*>/iu.test(source))findings.push({sourceIndex:i,code:"IMAGE_ALT_MISSING"});
+    }
+    const severe=findings.some(x=>x.code==="CONTRAST_BELOW_AA"||x.code==="IMAGE_ALT_MISSING");
+    return {ok:true,tokenCount:tokenNames.size,contrast,findings,grade:severe?"C":findings.length?"B":"A",
+        limitation:"Static token and hex contrast audit only. Does not compute CSS cascade, gradients, opacity, image contrast or full UI design quality."};
+}
+
+export function auditDocumentationDrift({documents=[],availablePaths=[],currentSymbols=[],asOf=null,warningDays=90,criticalDays=180}={}) {
+    if(!Array.isArray(documents)||documents.length>5000||!Array.isArray(availablePaths)||!Array.isArray(currentSymbols))throw new TypeError("documents, paths and symbols must be arrays");
+    const paths=new Set(availablePaths),symbols=new Set(currentSymbols),findings=[],reports=[];
+    const today=asOf||new Date().toISOString().slice(0,10),now=Date.parse(today+"T00:00:00Z");
+    if(!Number.isFinite(now))throw new TypeError("asOf must be YYYY-MM-DD");
+    for(const doc of documents){
+        if(!record(doc)||!text(doc.path)||typeof doc.content!=="string")throw new TypeError("each document requires path and content");
+        const links=[...doc.content.matchAll(/\[[^\]]*\]\(([^)]+)\)/gu)].map(x=>x[1]).filter(x=>!/^https?:\/\//iu.test(x)&&!x.startsWith("#"));
+        const broken=links.filter(x=>!paths.has(x));
+        for(const link of broken)findings.push({path:doc.path,code:"BROKEN_LOCAL_LINK",target:link});
+        const refs=[...doc.content.matchAll(/\x60([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)\x60/gu)].map(x=>x[1]);
+        const staleRefs=refs.filter(x=>/^[A-Za-z_$][\w$]*$/u.test(x)&&!symbols.has(x)&&x.length>3).slice(0,30);
+        for(const ref of staleRefs)findings.push({path:doc.path,code:"POSSIBLY_STALE_SYMBOL_REFERENCE",symbol:ref});
+        let ageDays=null;
+        if(doc.lastReviewed){ageDays=(now-Date.parse(doc.lastReviewed+"T00:00:00Z"))/86400000;
+            if(!Number.isFinite(ageDays)||ageDays<0)findings.push({path:doc.path,code:"REVIEW_DATE_INVALID"});
+            else if(ageDays>criticalDays)findings.push({path:doc.path,code:"DOCUMENT_CRITICALLY_STALE",ageDays});
+            else if(ageDays>warningDays)findings.push({path:doc.path,code:"DOCUMENT_STALE_WARNING",ageDays});}
+        else findings.push({path:doc.path,code:"REVIEW_DATE_MISSING"});
+        reports.push({path:doc.path,localLinkCount:links.length,brokenLinkCount:broken.length,staleSymbolCandidates:staleRefs,ageDays});
+    }
+    return {ok:true,documentCount:reports.length,findings,reports,
+        limitation:"Dò link và code symbol theo danh sách do caller cung cấp; không truy cập git history, parser ngôn ngữ hoặc xác minh ngữ nghĩa tài liệu."};
+}
+
+export function lintDomainGlossary({terms=[],documents=[],decisions=[]}={}) {
+    if(!Array.isArray(terms)||terms.length>5000||!Array.isArray(documents)||documents.length>5000||!Array.isArray(decisions)||decisions.length>1000)throw new TypeError("glossary inputs must be bounded arrays");
+    const findings=[],canonical=new Map(),normalized=[];
+    for(const [i,term] of terms.entries()){
+        if(!record(term)||!text(term.term)||!text(term.definition))throw new TypeError("each glossary term requires term and definition");
+        const key=text(term.term).toLocaleLowerCase("vi");
+        if(canonical.has(key))findings.push({index:i,code:"DUPLICATE_CANONICAL_TERM",term:term.term});
+        else canonical.set(key,term);
+        if(!text(term.owner))findings.push({index:i,code:"TERM_OWNER_MISSING",term:term.term});
+        const aliases=Array.isArray(term.avoid)?term.avoid.filter(x=>typeof x==="string"): [];
+        normalized.push({...term,aliases});
+    }
+    for(const term of normalized)for(const alias of term.aliases){
+        if(canonical.has(alias.toLocaleLowerCase("vi")))findings.push({term:term.term,alias,code:"ALIAS_COLLIDES_WITH_CANONICAL"});
+        const escaped=alias.split("").map(ch=>"-\\^$*+?.()|[]{}".includes(ch)?"\\"+ch:ch).join("");
+        const regex=new RegExp("(^|[^\\p{L}\\p{N}_])"+escaped+"(?=$|[^\\p{L}\\p{N}_])","giu");
+        for(const doc of documents){if(typeof doc?.content!=="string")continue;
+            const matches=[...doc.content.matchAll(regex)];if(matches.length)findings.push({path:doc.path||null,term:term.term,alias,code:"BANNED_ALIAS_USED",count:matches.length});}
+    }
+    const adrIds=new Set();
+    for(const d of decisions){if(!record(d)||!text(d.id)||!/^ADR-\d{3,}$/u.test(d.id))findings.push({code:"ADR_ID_INVALID",id:d?.id||null});
+        else if(adrIds.has(d.id))findings.push({code:"ADR_ID_DUPLICATE",id:d.id});else adrIds.add(d.id);
+        if(record(d)&&(!text(d.status)||!text(d.context)||!text(d.decision)||!text(d.consequences)))findings.push({code:"ADR_FIELDS_MISSING",id:d.id||null});}
+    return {ok:true,termCount:normalized.length,decisionCount:decisions.length,findings,
+        limitation:"Lint thuật ngữ và cấu trúc dựa trên glossary, tài liệu và ADR caller cung cấp; không suy ra domain semantics tự động."};
+}
+
+export function auditGitCommandSafety({commands=[],branch="main",protectedBranches=["main","master","develop","trunk","production","prod"],allowForceWithLeaseOnFeature=true}={}) {
+    if(!Array.isArray(commands)||commands.length>1000||!Array.isArray(protectedBranches)||protectedBranches.length>100)throw new TypeError("commands and protectedBranches must be bounded arrays");
+    const findings=[];
+    const rules=[
+        {id:"GIT_RESET_HARD",severity:"critical",re:/\bgit\b(?:(?!&&|\|\||;).){0,100}\breset\b(?:(?!&&|\|\||;).){0,60}--hard\b/iu,reason:"Discards uncommitted work.",safe:"Inspect git status/diff and use a targeted restore only after backup."},
+        {id:"GIT_CLEAN_FORCE",severity:"critical",re:/\bgit\b(?:(?!&&|\|\||;).){0,100}\bclean\b(?:(?!&&|\|\||;).{0,30})-[a-z]*f/iu,reason:"Deletes untracked files, potentially irrecoverably.",safe:"Preview with git clean -n and remove named paths only."},
+        {id:"GIT_BRANCH_DELETE_FORCE",severity:"high",re:/\bgit\b(?:(?!&&|\|\||;).){0,100}\bbranch\s+-[a-z]*D\b/iu,reason:"Force-deletes a branch.",safe:"Check merge/reflog state and use a normal delete only when safe."},
+        {id:"GIT_PUSH_FORCE",severity:"critical",re:/\bgit\b(?:(?!&&|\|\||;).){0,100}\bpush\b(?:(?!&&|\|\||;).){0,60}(?:--force\b|(?:^|\s)-f(?:\s|$)|\+refs?\//iu,reason:"Rewrites shared history.",safe:"Use a normal fast-forward push; request review before a history rewrite."},
+        {id:"GIT_PUSH_DELETE",severity:"high",re:/\bgit\b(?:(?!&&|\|\||;).){0,100}\bpush\b(?:(?!&&|\|\||;).){0,60}(?:--delete\b|:\S+)/iu,reason:"Deletes a remote ref.",safe:"Confirm branch ownership and impact before deleting a remote ref."},
+        {id:"GIT_REBASE_PROTECTED",severity:"high",re:/\bgit\b(?:(?!&&|\|\||;).){0,100}\brebase\b/iu,reason:"May rewrite a protected branch.",safe:"Rebase only a private feature branch; verify the current branch first."},
+        {id:"GIT_DISCARD_WORKTREE",severity:"critical",re:/\bgit\b(?:(?!&&|\|\||;).){0,100}(?:checkout\s+(?:-f|--force|\.)|restore\s+\.|switch\s+--discard-changes)\b/iu,reason:"Discards local working-tree changes.",safe:"Save a patch/stash and restore only the intended path."},
+        {id:"GIT_STASH_CLEAR",severity:"high",re:/\bgit\b(?:(?!&&|\|\||;).){0,100}\bstash\s+clear\b/iu,reason:"Removes all stash entries.",safe:"List stashes and drop only a verified entry."},
+        {id:"GIT_NO_VERIFY",severity:"medium",re:/\bgit\b(?:(?!&&|\|\||;).){0,100}--no-verify\b/iu,reason:"Skips configured local hooks.",safe:"Fix the hook failure instead of bypassing it."}
+    ];
+    for(const [index,raw] of commands.entries()){
+        const command=typeof raw==="string"?raw:record(raw)?text(raw.command):"";
+        if(!command)throw new TypeError("each command must be a non-empty string");
+        const isProtected=protectedBranches.some(x=>x===branch||x.endsWith("/*")&&branch.startsWith(x.slice(0,-1)));
+        for(const rule of rules)if(rule.re.test(command)){
+            if(rule.id==="GIT_PUSH_FORCE"&&allowForceWithLeaseOnFeature&&!isProtected&&/--force-with-lease/iu.test(command)&&!/--force\b/iu.test(command))continue;
+            if(rule.id==="GIT_REBASE_PROTECTED"&&!isProtected)continue;
+            findings.push({index,command:command.slice(0,300),rule:rule.id,severity:rule.severity,reason:rule.reason,safeAlternative:rule.safe,branch,isProtected});
+        }
+        if(/\bgit\s+push\b/iu.test(command)&&isProtected&&!/--force|--delete/iu.test(command))
+            findings.push({index,command:command.slice(0,300),rule:"GIT_PROTECTED_BRANCH_PUSH",severity:"high",reason:"Direct push to a protected branch requires explicit approval.",safeAlternative:"Use the project-approved reviewed workflow.",branch,isProtected});
+    }
+    return {ok:true,branch,protectedBranches,findings,blockedCount:findings.filter(x=>["critical","high"].includes(x.severity)).length,
+        verdict:findings.some(x=>x.severity==="critical")?"block":findings.some(x=>x.severity==="high")?"review":"allow",
+        limitation:"Preflight regex/token heuristic, not a shell parser. Does not install hooks, alter Git settings or replace server-side branch protection."};
+}
