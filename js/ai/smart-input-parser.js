@@ -19,6 +19,7 @@
 import { normalizeRouteText } from '../utils.js';
 import { MocCapabilityRegistry, MocCapabilityIntentPatterns } from './capabilities/index.js';
 import { InputUnderstanding } from './input-understanding.js';
+import { InputIntegrityGuard } from './language-adaptation.js';
 import { detectAnalysisFocus } from './capabilities/semantics.js';
 
 // =====================================================================
@@ -86,7 +87,9 @@ export const SmartInputParser = {
    * @returns {Object} Kết quả phân tích: { raw, normalized, coreKeyword, intent, mood, isDeepQuery, isFactoid }
    */
   parse(rawInput, options = {}) {
-    const cleanText = String(rawInput ?? '').trim().slice(0, 5000);
+    const sourceText = String(rawInput ?? '');
+    const boundedSource = sourceText.slice(0, 5000);
+    const cleanText = boundedSource.trim();
     if (!cleanText) {
       return { 
         raw: '', normalized: '', coreKeyword: '', 
@@ -96,7 +99,12 @@ export const SmartInputParser = {
     }
 
     // 1. Hiểu và thích ứng đầu vào trước khi phân loại intent.
-    const understanding = InputUnderstanding.analyze(cleanText, options);
+    const understanding = InputUnderstanding.analyze(boundedSource, options);
+    const inputEnvelope = InputIntegrityGuard.create(
+      sourceText,
+      understanding.preservedText || boundedSource,
+      understanding.adaptedText || ''
+    );
     const normText = understanding.contextReconstruction?.wasReconstructed
       ? understanding.contextReconstruction.reconstructedQuery
       : (understanding.correction?.isInlineSelfCorrection
@@ -229,7 +237,7 @@ export const SmartInputParser = {
 
     return {
       raw: cleanText,                     // Chuỗi gốc (VD: "Phân tích Tây Tiến")
-      inputEnvelope: understanding.inputEnvelope,
+      inputEnvelope,
       preservedText: understanding.preservedText || cleanText,
       normalized: normText,               // Chuỗi đã bỏ dấu (VD: "phan tich tay tien")
       coreKeyword: coreKeyword,           // Từ khóa chính để tra cứu (VD: "tay tien")
