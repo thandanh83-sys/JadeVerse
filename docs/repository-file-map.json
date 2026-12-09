@@ -5479,8 +5479,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8598,
-      "sha256": "629540dd9ffaa0bca8688b75350f90f04a56b0d27d4d5993ad47a45ee3d64eda"
+      "bytes": 8934,
+      "sha256": "afb2366af4e9ea0fb74e5259cdfb064c12aad881bc6f048fb1b1994a2acc9375"
     },
     {
       "id": "file:./tests/service-worker-cache.test.mjs",
