@@ -5,7 +5,8 @@ import {
     validateBugDiagnosis, routeSkillIntent, evaluateAgentTranscript,
     rankProductIdeas, synthesizeInterviewEvidence, structurePostMortem, generateReleaseNotes, auditTestScenarios,
     generateProjectStatusUpdate, auditIssueTriage, summarizeMeeting,
-    designProductExperiments, auditPlanDecisionLog, auditWorkflowSpecification
+    designProductExperiments, auditPlanDecisionLog, auditWorkflowSpecification,
+    designAgentSystem, buildToolProtocolSchema, evaluateAgentRuns, auditAISecurityText, reviewCodeDiff, auditFocusedFixScope
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -761,6 +762,42 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         status: "native-js", handler: auditWorkflowSpecification,
         description: "Kiểm tra workflow spec có trigger, actor, bước, checkpoint, output, done criteria và câu hỏi mở."
     }),
+    "agent-system-design": Object.freeze({
+        id: "agent-system-design", owner: "MocAI", capability: "coordination",
+        sourceAdaptation: "Claude-Skills engineering/agent-designer",
+        status: "native-js", handler: designAgentSystem,
+        description: "Thiết kế blueprint kiến trúc một Mộc orchestrator, vai trò capability, tool contracts và guardrails; không tạo agent độc lập."
+    }),
+    "tool-protocol-schema": Object.freeze({
+        id: "tool-protocol-schema", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/agent-protocol",
+        status: "native-js", handler: buildToolProtocolSchema,
+        description: "Sinh schema công cụ cho MCP, OpenAI function calling hoặc A2A từ hợp đồng tham số có kiểu và mô tả."
+    }),
+    "agent-evaluation": Object.freeze({
+        id: "agent-evaluation", owner: "MocAI", capability: "evidence-calibration",
+        sourceAdaptation: "Claude-Skills engineering/agentic-evaluation-framework",
+        status: "native-js", handler: evaluateAgentRuns,
+        description: "Chấm run theo rubric có trọng số, so sánh cặp và tính tỷ lệ đồng thuận người chấm từ dữ liệu đã ghi."
+    }),
+    "ai-security-audit": Object.freeze({
+        id: "ai-security-audit", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/ai-security",
+        status: "native-js", handler: auditAISecurityText,
+        description: "Quét mẫu rủi ro tĩnh trong code, prompt và tool descriptions; chỉ là pre-scan heuristic."
+    }),
+    "code-review-precheck": Object.freeze({
+        id: "code-review-precheck", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/code-reviewer",
+        status: "native-js", handler: reviewCodeDiff,
+        description: "Rà soát sơ bộ dòng thêm trong diff để tìm secret, SQL nối chuỗi, debug, lint bypass, TODO và TypeScript any."
+    }),
+    "focused-fix-scope": Object.freeze({
+        id: "focused-fix-scope", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/focused-fix",
+        status: "native-js", handler: auditFocusedFixScope,
+        description: "Kiểm tra phạm vi diff, ngân sách file/dòng, allowlist và regression-test gate cho bản sửa lỗi tối thiểu."
+    }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
         sourceAdaptation: "Moc native operational capability",
@@ -783,7 +820,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,designAgentSystem,buildToolProtocolSchema,evaluateAgentRuns,auditAISecurityText,reviewCodeDiff,auditFocusedFixScope,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
