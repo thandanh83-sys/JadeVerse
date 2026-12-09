@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 8714,
-      "sha256": "06cadf35bbf7022888031a307adb6f66ead3c59f5a14b344687fa3b85430017d"
+      "bytes": 9931,
+      "sha256": "3edc54f1d2169461adb1a92d27d8ec50be4fa651110989aa6fd8fdb71e77d792"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 503613,
-      "sha256": "278c8b6aeba6c531f19785f68eae810f69b668dd8278f521aa0901b9280ddf13"
+      "bytes": 505268,
+      "sha256": "f35148d28a7b344a0f9f9506be8b7d523651b7b3822067b972a7824ead8edf97"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
