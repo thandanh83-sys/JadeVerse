@@ -75,6 +75,31 @@ test('Nguồn là thư viện Skills/tooling, không phải model checkpoint', (
     assert.equal(index.integrationStatus.selectedSkillPendingPortCount, 0);
 });
 
+test('All duplicate source Skills resolve to their canonical native Mộc handler', () => {
+    const migration = catalog.importedRegistries.claudeSkillsMigration;
+    assert.equal(migration.mergeGroups.length, 12);
+
+    let sourceAliasCount = 0;
+    for (const group of migration.mergeGroups) {
+        const canonical = group.nativeSkillId;
+        assert.ok(MocAI.getNativeSkillInfo(canonical), `Missing canonical handler: ${canonical}`);
+        for (const sourcePath of group.sourceSkills) {
+            const alias = MocAI.getNativeSkillInfo(sourcePath);
+            assert.ok(alias, `Missing source alias: ${sourcePath}`);
+            assert.equal(alias.aliasOf, canonical, `${sourcePath} must resolve to ${canonical}`);
+            const result = MocAI.runNativeSkill(sourcePath, {});
+            assert.notEqual(result?.code, 'MOC_SKILL_NOT_FOUND', `${sourcePath} must invoke its canonical handler`);
+            sourceAliasCount += 1;
+        }
+    }
+
+    assert.equal(sourceAliasCount, 24);
+    assert.equal(MocAI.getNativeSkillInfo('research/dossier').defaultMode, 'dossier');
+    assert.equal(MocAI.getNativeSkillInfo('research/litreview').defaultMode, 'literature-review');
+    assert.equal(MocAI.getNativeSkillInfo('research-dossier').aliasOf, 'evidence-research-workbench');
+    assert.equal(MocAI.getNativeSkillInfo('literature-review').aliasOf, 'evidence-research-workbench');
+});
+
 test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu được giữ nguyên', () => {
     assert.equal(MocCapabilityRegistry.validate().totalCapabilities, 11);
     const migration = catalog.importedRegistries.claudeSkillsMigration;
