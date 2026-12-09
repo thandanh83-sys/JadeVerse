@@ -6216,3 +6216,31 @@ Code implementation commit: `42bb33cef158c3543beeda5a0d511c9275623cf8`.
 - Runtime workflow: **failure** — https://github.com/thandanh83-sys/van_hien/actions/runs/48216998101
 
 Batch 3 conversion tests are green, but the full runtime suite is not green. The three unrelated existing orchestration/poem contract failures remain open and are not silently classified as passed.
+
+## Claude-Skills native conversion — Batch 4: discovery and planning (2026-12-09)
+
+### Source guidance reviewed
+- `project-management/discovery/brainstorm-experiments/SKILL.md`
+- `project-management/discovery/plan-grilling/SKILL.md`
+
+### Native JavaScript implementation
+- `designProductExperiments()` → `experiment-design`: validates explicit XYZ percentage, target segment, action, product type, timebox, counter-metric and minimum sample; suggests bounded methods using lexical signals.
+- `auditPlanDecisionLog()` → `plan-decision-audit`: validates decision dependencies, cycles, source-backed facts, confirmed assumptions, deferrals, recommendation and current question frontier.
+- `auditWorkflowSpecification()` → `workflow-spec-audit`: validates trigger, one actor per step, checkpoints, output destination, done criteria and open questions.
+- Implementation: `js/ai/native-skills/workflow-toolkit.js`.
+- Registry: `js/ai/skills-engine.js`.
+- Tests: `tests/native-discovery-planning.test.mjs`.
+- Catalogs updated: `data/ai/claude-skills-index.json`, `data/ai/capability-catalog.json`.
+
+### Conversion counts
+- Native completed source Skills: **18/91**.
+- Partial merges: **2/91** (`research/dossier`, `research/litreview`).
+- Pending source Skills: **71/91**.
+- Some implementation/merge: **20/91**.
+- `plan-grilling` has two native check functions but is counted as one source Skill.
+
+### Scope
+- Experiment method selection is a lexical heuristic, not a market benchmark or statistical power calculation.
+- No experiment is executed and no analytics or external tracker is connected.
+- Decision and workflow checks validate structure, not truth or decision quality.
+- CI for this batch must be checked before marking it stable.

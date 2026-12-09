@@ -173,3 +173,25 @@ Trạng thái danh mục sau batch:
 - **2/91** source Skills đang hợp nhất một phần vào evidence calibration.
 - **73/91** source Skills còn chờ chuyển đổi.
 - Tổng source Skills đã được xử lý ít nhất một phần: **18/91**; không tính 2 mục partial là hoàn thành.
+
+## Batch 4 — Discovery and planning (2026-12-09)
+
+Đã đọc hướng dẫn nguồn và chuyển các quy tắc kiểm tra sang JavaScript:
+
+| Skill nguồn | Skill ID Mộc | Chức năng |
+|---|---|---|
+| `project-management/discovery/brainstorm-experiments` | `experiment-design` | Kiểm tra giả thuyết XYZ, ngưỡng pass, phân khúc, hành động, timebox, counter-metric, cỡ mẫu tối thiểu; gợi ý phương pháp thử |
+| `project-management/discovery/plan-grilling` | `plan-decision-audit` | Kiểm tra dependency graph, câu hỏi ở frontier hiện tại, nguồn cho dữ kiện, recommendation, giả định được xác nhận và quyết định còn mở |
+| Cùng nguồn `plan-grilling` | `workflow-spec-audit` | Kiểm tra workflow spec có trigger, actor, checkpoint, output destination, done criteria và không còn câu hỏi mở |
+
+- Mã: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skills-engine.js`.
+- Test: `tests/native-discovery-planning.test.mjs`.
+- `plan-grilling` là một source Skill với hai cổng kiểm tra nội tại, vì vậy chỉ tính một source Skill hoàn thành.
+- Method matching của experiment là heuristic từ khóa; không tính statistical power, không chạy thử nghiệm và không kết nối analytics.
+- Decision/workflow auditors kiểm tra cấu trúc dữ liệu, không chứng minh chất lượng quyết định hoặc khả năng vận hành thực tế.
+
+Trạng thái sau batch:
+- **18/91** source Skills native hoàn chỉnh.
+- **2/91** partial merge.
+- **71/91** còn chờ.
+- Tổng source Skills đã xử lý ít nhất một phần: **20/91**.

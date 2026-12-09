@@ -35,8 +35,8 @@
     "duplicateDisplayNames": 3,
     "sourceFileBlobs": 7589,
     "sourceBytes": 78331392,
-    "nativeImplemented": 16,
-    "pendingNativePort": 73
+    "nativeImplemented": 18,
+    "pendingNativePort": 71
   },
   "domainCounts": {
     "engineering": 43,
@@ -3775,11 +3775,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "planning-coordination",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/project-management/discovery/brainstorm-experiments/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/discovery/brainstorm-experiments/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/discovery/brainstorm-experiments/SKILL.md",
+        "nativeSkillId": "experiment-design",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "project-management/discovery/brainstorm-experiments",
       "upstreamPath": "project-management/discovery/brainstorm-experiments",
@@ -4055,11 +4058,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "planning-coordination",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/project-management/discovery/plan-grilling/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/discovery/plan-grilling/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/discovery/plan-grilling/SKILL.md",
+        "nativeSkillId": "plan-decision-audit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "project-management/discovery/plan-grilling",
       "upstreamPath": "project-management/discovery/plan-grilling",
