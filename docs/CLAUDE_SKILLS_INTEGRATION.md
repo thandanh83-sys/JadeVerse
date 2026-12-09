@@ -52,17 +52,36 @@ Quy tắc chuyển đổi:
 
 Bản port hiện có các lượt rà soát xác định được bằng quy tắc: độ rõ câu/đoạn, tín hiệu nhất quán xưng hô, từ ngữ khái quát, mệnh đề tuyệt đối cần kiểm chứng và ma sát trong chỉ dẫn giao diện. Với văn bản văn học/học thuật, bỏ qua tối ưu chuyển đổi và gây áp lực cảm xúc. Đây là bộ rà soát heuristic, không tự chứng minh sự thật, không phát hiện tác giả AI và không tự viết lại văn bản.
 
+## Native workflow toolkit — 6 Skills mới
+
+Các Skill sau đã được đọc hướng dẫn nguồn, chuyển thành hàm JavaScript xác định và đăng ký vào Skill Engine:
+
+| Nguồn | API native của Mộc | Phạm vi |
+|---|---|---|
+| `engineering/agent-harness` | `agent-transcript-evaluation` | Chấm transcript đã ghi, assertion, hồi quy, giới hạn độ trễ/chi phí; không gọi mô hình |
+| `engineering/bug-diagnosis` | `bug-diagnosis-validation` | Kiểm tra triệu chứng, tái hiện, giả thuyết có thể bác bỏ, thí nghiệm và regression test |
+| `engineering/changelog-generator` | `changelog-generation` | Conventional Commits, phát hiện breaking marker, gợi ý SemVer, changelog Markdown |
+| `project-management/discovery/identify-assumptions` | `assumption-mapping` | Điểm rủi ro tác động × (1 − confidence), phân loại Test Now/Proceed/Investigate/Defer |
+| `project-management/execution/dependency-map` | `dependency-mapping` | Topological layers, phát hiện dependency thiếu và chu trình |
+| `workflow/skill-router` | `skill-intent-routing` | Xếp hạng từ khóa theo tên/tag/domain/mô tả; chỉ gợi ý, không tự kích hoạt |
+
+- Mã triển khai: `js/ai/native-skills/workflow-toolkit.js`.
+- Registry: `js/ai/skills-engine.js`.
+- API thống nhất: `MocAI.runNativeSkill(skillId, input)`.
+- Test: `tests/native-workflow-toolkit.test.mjs`.
+- Các hàm là bộ xử lý xác định, có giới hạn dữ liệu đầu vào và nêu rõ giới hạn; không tự gọi shell, Python, mạng hoặc tác vụ có tác động ngoài.
+
 ## Trạng thái thực tế
 
-- Đã chọn: 91 Skills.
-- Đã chuyển thành native Mộc Skill độc lập: **2** (`editorial-review`, `a11y-audit`).
-- Đã hợp nhất một phần vào năng lực hiện có: **2** (`dossier`, `litreview` → `evidence-calibration`).
-- Còn chờ đọc, hợp nhất hoặc port: **87**.
-- Claude-Skills runtime: **đã loại bỏ**.
-- Static bundle builder và test của bundler: **đã loại bỏ**.
-- Deploy không checkout submodule, không build hoặc publish gói Claude-Skills.
-- Không có Python tool nào được kích hoạt.
-- Không có agent Claude-Skills nào được chuyển thành agent tự trị.
+- Đã chọn: **91 Skills**.
+- Đã chuyển thành native Mộc Skill độc lập: **8** (2 chuyển đổi trước đó + 6 trong workflow toolkit).
+- Đã hợp nhất một phần vào năng lực hiện có: **2** (`research/dossier`, `research/litreview` → `evidence-calibration`).
+- Còn chờ đọc, hợp nhất hoặc port: **81**.
+- Tổng số source Skill đã có phần triển khai/merge: **10/91**; hai mục hợp nhất một phần chưa được tính là hoàn chỉnh.
+- Claude-Skills runtime và static bundle: **không dùng trong sản phẩm**.
+- Python CLI tools đã kích hoạt: **0**; không chạy mã Python tùy ý trong trình duyệt.
+- Claude-Skills Agents độc lập đã port: **0**; Mộc vẫn là orchestrator duy nhất.
+- Kết nối mô hình AI cục bộ: **chưa được xác nhận trong batch này**.
 
 ## Kế hoạch port theo cụm năng lực
 
