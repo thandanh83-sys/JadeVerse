@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 386,
     "directoryCount": 28,
-    "referenceEdgeCount": 791,
+    "referenceEdgeCount": 793,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 9931,
-      "sha256": "3edc54f1d2169461adb1a92d27d8ec50be4fa651110989aa6fd8fdb71e77d792"
+      "bytes": 12138,
+      "sha256": "4181ddc50e11612afe63be2a0d4d139d0be8a6671467404786b034e70aad7582"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -7910,6 +7910,12 @@
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./js/ai/native-skills/progress-reporting.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/native-skills/progress-reporting.js"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
       "to": "file:./js/ai/native-skills/workflow-toolkit.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/native-skills/workflow-toolkit.js"
@@ -7919,6 +7925,12 @@
       "to": "file:./js/ai/skills-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/native-progress-reporting.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/native-progress-reporting.test.mjs"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
