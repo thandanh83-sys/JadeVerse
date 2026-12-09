@@ -35,8 +35,8 @@
     "duplicateDisplayNames": 3,
     "sourceFileBlobs": 7589,
     "sourceBytes": 78331392,
-    "nativeImplemented": 60,
-    "pendingNativePort": 29
+    "nativeImplemented": 71,
+    "pendingNativePort": 18
   },
   "domainCounts": {
     "engineering": 43,
@@ -4899,11 +4899,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/design-direction/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/design-direction/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/design-direction/SKILL.md",
+        "nativeSkillId": "design-direction-spec",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/design-direction",
       "upstreamPath": "product-team/design-direction",
@@ -5010,11 +5013,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/design-system-lead/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/design-system-lead/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/design-system-lead/SKILL.md",
+        "nativeSkillId": "design-token-system",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/design-system-lead",
       "upstreamPath": "product-team/design-system-lead",
@@ -5070,11 +5076,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/product-designer/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/product-designer/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/product-designer/SKILL.md",
+        "nativeSkillId": "user-research-design",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/product-designer",
       "upstreamPath": "product-team/product-designer",
@@ -5169,11 +5178,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/product-manager-toolkit/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/product-manager-toolkit/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/product-manager-toolkit/SKILL.md",
+        "nativeSkillId": "product-management-toolkit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/product-manager-toolkit",
       "upstreamPath": "product-team/product-manager-toolkit",
@@ -5237,11 +5249,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/product-strategist/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/product-strategist/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/product-strategist/SKILL.md",
+        "nativeSkillId": "product-strategy-audit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/product-strategist",
       "upstreamPath": "product-team/product-strategist",
@@ -5297,11 +5312,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/research-summarizer/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/research-summarizer/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/research-summarizer/SKILL.md",
+        "nativeSkillId": "interview-evidence-synthesis",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/research-summarizer",
       "upstreamPath": "product-team/research-summarizer",
@@ -5374,11 +5392,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/roadmap-communicator/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/roadmap-communicator/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/roadmap-communicator/SKILL.md",
+        "nativeSkillId": "roadmap-communication",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/roadmap-communicator",
       "upstreamPath": "product-team/roadmap-communicator",
@@ -5452,11 +5473,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/spec-to-repo/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/spec-to-repo/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/spec-to-repo/SKILL.md",
+        "nativeSkillId": "spec-to-repo-plan",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/spec-to-repo",
       "upstreamPath": "product-team/spec-to-repo",
@@ -5541,11 +5565,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/ui-design-system/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/ui-design-system/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/ui-design-system/SKILL.md",
+        "nativeSkillId": "design-token-system",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/ui-design-system",
       "upstreamPath": "product-team/ui-design-system",
@@ -5605,11 +5632,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/ux-researcher-designer/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/ux-researcher-designer/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/ux-researcher-designer/SKILL.md",
+        "nativeSkillId": "user-research-design",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/ux-researcher-designer",
       "upstreamPath": "product-team/ux-researcher-designer",
@@ -5668,11 +5698,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "product-design",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/product-team/ux-writing/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/ux-writing/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/product-team/ux-writing/SKILL.md",
+        "nativeSkillId": "ux-copy-audit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "product-team/ux-writing",
       "upstreamPath": "product-team/ux-writing",
@@ -7936,9 +7969,9 @@
     "agentDefinitionsAvailableViaSubmodule": true,
     "status": "NATIVE_MOC_SKILL_PORT_IN_PROGRESS",
     "selectedSkillMetadataIndexed": true,
-    "nativeSkillImplementationCount": 60,
-    "selectedSkillNativePortCount": 60,
-    "selectedSkillPendingPortCount": 29,
+    "nativeSkillImplementationCount": 71,
+    "selectedSkillNativePortCount": 71,
+    "selectedSkillPendingPortCount": 18,
     "runtimeLoaderEnabled": false,
     "staticBundleEnabled": false,
     "partialMergeCount": 2,
