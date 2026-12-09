@@ -59,7 +59,7 @@ import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/semantics.js';
-import { validateCapabilitySkillRegistry, runNativeSkill, getNativeSkillInfo } from './skills-engine.js';
+import { validateCapabilitySkillRegistry, runNativeSkill, getNativeSkillInfo, SkillEngine } from './skills-engine.js';
 import { createClaudeSkillsRuntime } from './claude-skills-runtime.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
