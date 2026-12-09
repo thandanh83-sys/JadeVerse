@@ -10,7 +10,8 @@ import {
     auditCICDPipeline, auditDependencyInventory, analyzePerformanceEvidence, analyzePlaywrightReports,
     auditPromptGovernance, auditSpecification, planContextBudget, auditRunbook,
     validateSecurityAuditLedger, reviewArchitecture, prioritizeTechnicalDebt, evaluateTechnologyOptions,
-    auditSkillPackage, auditTestQuality
+    auditSkillPackage, auditTestQuality, auditCodeTour, buildOnboardingGuide, auditDataQuality,
+    analyzeModuleDepth, auditDesignTokens, auditDocumentationDrift, lintDomainGlossary, auditGitCommandSafety
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -886,6 +887,54 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         status: "native-js", handler: auditSkillPackage,
         description: "Kiểm tra frontmatter, activation description, giới hạn tài liệu, section bắt buộc và collision mô tả Skill."
     }),
+    "code-tour": Object.freeze({
+        id: "code-tour", owner: "MocAI", capability: "presentation",
+        sourceAdaptation: "Claude-Skills engineering/code-tour",
+        status: "native-js", handler: auditCodeTour,
+        description: "Kiểm tra tour đọc code theo thứ tự, ghi chú lý do, câu hỏi, gotcha và trạng thái anchor được cung cấp."
+    }),
+    "codebase-onboarding": Object.freeze({
+        id: "codebase-onboarding", owner: "MocAI", capability: "presentation",
+        sourceAdaptation: "Claude-Skills engineering/codebase-onboarding",
+        status: "native-js", handler: buildOnboardingGuide,
+        description: "Tạo bản nháp onboarding theo stack, entry point, key files, setup commands, environment và TODO còn thiếu."
+    }),
+    "data-quality-audit": Object.freeze({
+        id: "data-quality-audit", owner: "MocAI", capability: "evidence-calibration",
+        sourceAdaptation: "Claude-Skills engineering/data-quality-auditor",
+        status: "native-js", handler: auditDataQuality,
+        description: "Chạy rule checks trên rows, kiểm tra freshness và schema drift từ snapshot do caller cung cấp."
+    }),
+    "module-depth-analysis": Object.freeze({
+        id: "module-depth-analysis", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills engineering/deep-module-design",
+        status: "native-js", handler: analyzeModuleDepth,
+        description: "Xếp hạng module shallow, pass-through, leaky và rà soát proposal interface từ metrics được cung cấp."
+    }),
+    "design-system-audit": Object.freeze({
+        id: "design-system-audit", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/design-auditor",
+        status: "native-js", handler: auditDesignTokens,
+        description: "Kiểm tra token màu, giá trị màu không quản lý, contrast AA và alt ảnh trong HTML tĩnh."
+    }),
+    "documentation-drift-audit": Object.freeze({
+        id: "documentation-drift-audit", owner: "MocAI", capability: "information-management",
+        sourceAdaptation: "Claude-Skills engineering/doc-drift-detector",
+        status: "native-js", handler: auditDocumentationDrift,
+        description: "Dò link nội bộ gãy, symbol có thể lỗi thời và ngày review tài liệu dựa trên inventory caller cung cấp."
+    }),
+    "domain-glossary-audit": Object.freeze({
+        id: "domain-glossary-audit", owner: "MocAI", capability: "language",
+        sourceAdaptation: "Claude-Skills engineering/domain-modeling",
+        status: "native-js", handler: lintDomainGlossary,
+        description: "Lint thuật ngữ canonical, owner, alias bị cấm và trường bắt buộc của ADR."
+    }),
+    "git-command-safety": Object.freeze({
+        id: "git-command-safety", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/git-guardrails",
+        status: "native-js", handler: auditGitCommandSafety,
+        description: "Đánh giá lệnh Git có nguy cơ phá hủy dữ liệu hoặc sửa lịch sử branch được bảo vệ; không cài hook hay thực thi lệnh."
+    }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
         sourceAdaptation: "Moc native operational capability",
@@ -908,7 +957,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,designAgentSystem,buildToolProtocolSchema,evaluateAgentRuns,auditAISecurityText,reviewCodeDiff,auditFocusedFixScope,auditCICDPipeline,auditDependencyInventory,analyzePerformanceEvidence,analyzePlaywrightReports,auditPromptGovernance,auditSpecification,planContextBudget,auditRunbook,validateSecurityAuditLedger,reviewArchitecture,prioritizeTechnicalDebt,evaluateTechnologyOptions,auditSkillPackage,auditTestQuality,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,designAgentSystem,buildToolProtocolSchema,evaluateAgentRuns,auditAISecurityText,reviewCodeDiff,auditFocusedFixScope,auditCICDPipeline,auditDependencyInventory,analyzePerformanceEvidence,analyzePlaywrightReports,auditPromptGovernance,auditSpecification,planContextBudget,auditRunbook,validateSecurityAuditLedger,reviewArchitecture,prioritizeTechnicalDebt,evaluateTechnologyOptions,auditSkillPackage,auditTestQuality,auditCodeTour,buildOnboardingGuide,auditDataQuality,analyzeModuleDepth,auditDesignTokens,auditDocumentationDrift,lintDomainGlossary,auditGitCommandSafety,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
