@@ -993,3 +993,152 @@ export function auditTestQuality({testSource="",lcov="",threshold=80,phase=null,
     return {ok:true,testCount:starts.length,coverage,phase:phaseResult,findings,
         limitation:"Heuristic test parsing and LCOV line coverage only; does not run tests, parse arbitrary framework ASTs or prove semantic branch coverage."};
 }
+
+
+export function auditCodeTour({stops=[],anchors=[],minWhyRatio=.8}={}) {
+    if(!Array.isArray(stops)||stops.length>100||!Array.isArray(anchors)||anchors.length>5000)throw new TypeError("stops and anchors must be bounded arrays");
+    if(!Number.isFinite(minWhyRatio)||minWhyRatio<0||minWhyRatio>1)throw new TypeError("minWhyRatio must be 0..1");
+    const anchorMap=new Map(anchors.filter(a=>record(a)&&text(a.id)).map(a=>[a.id,a]));
+    const findings=[],seen=new Set(),rows=stops.map((stop,index)=>{
+        if(!record(stop)||!text(stop.id)||seen.has(stop.id))throw new TypeError("each tour stop requires a unique id");
+        seen.add(stop.id);
+        const missing=["title","anchor","note","question","gotcha"].filter(k=>!text(stop[k]));
+        if(missing.length)findings.push({stopId:stop.id,code:"STOP_FIELDS_MISSING",fields:missing});
+        const note=text(stop.note),words=note?note.split(/\s+/u).length:0;
+        const why=/\b(because|therefore|so that|rather than|instead of|trade-?off|để|vì|do đó|thay vì|nhằm)\b/iu.test(note);
+        if(words<20)findings.push({stopId:stop.id,code:"WHY_NOTE_TOO_SHORT",words,minimum:20});
+        if(!why)findings.push({stopId:stop.id,code:"WHY_NOTE_LACKS_CAUSAL_REASON"});
+        const anchor=anchorMap.get(stop.anchor);
+        if(anchorMap.size&&!anchor)findings.push({stopId:stop.id,code:"ANCHOR_NOT_FOUND",anchor:stop.anchor});
+        if(anchor?.status&&anchor.status!=="current")findings.push({stopId:stop.id,code:"ANCHOR_DRIFT",anchor:stop.anchor,status:anchor.status});
+        return {order:index+1,id:stop.id,title:text(stop.title),anchor:text(stop.anchor),note,question:text(stop.question),gotcha:text(stop.gotcha),wordCount:words,why};
+    });
+    const whyRatio=rows.length?rows.filter(x=>x.why&&x.wordCount>=20).length/rows.length:0;
+    if(whyRatio<minWhyRatio)findings.push({code:"WHY_RATIO_BELOW_THRESHOLD",whyRatio:Number(whyRatio.toFixed(3)),minimum:minWhyRatio});
+    return {ok:true,stopCount:rows.length,whyRatio:Number(whyRatio.toFixed(3)),stops:rows,findings,
+        valid:rows.length>0&&!findings.length,
+        markdown:["# Code Tour",...rows.flatMap(s=>["## "+s.order+". "+s.title,"Anchor: "+s.anchor,s.note,"Question: "+s.question,"Gotcha: "+s.gotcha])].join("\n"),
+        limitation:"Kiểm tra cấu trúc tour và anchors được truyền vào. Không quét filesystem hay resolve symbol tự động; freshness phụ thuộc dữ liệu anchors của caller."};
+}
+
+export function buildOnboardingGuide({projectName,readme="",stack={},commands={},environment=[],entryPoints=[],layers=[],keyFiles=[],setupChecks=[],audience="engineer"}={}) {
+    if(!text(projectName))throw new TypeError("projectName is required");
+    if(!["junior","senior","contractor","engineer"].includes(audience))throw new TypeError("unsupported audience");
+    for(const [name,value] of [["environment",environment],["entryPoints",entryPoints],["layers",layers],["keyFiles",keyFiles],["setupChecks",setupChecks]])
+        if(!Array.isArray(value)||value.length>1000)throw new TypeError(name+" must be a bounded array");
+    const findings=[],todo=[];
+    const field=(value,label)=>{if(!text(value)){todo.push(label);return "[TODO: confirm "+label+"]";}return text(value);};
+    const stackText=Object.entries(stack).map(([k,v])=>"- "+k+": "+(text(v)||"[not detected]")).join("\n")||"- [Stack not supplied]";
+    const commandsText=Object.entries(commands).map(([k,v])=>"- "+k+": "+(text(v)||"TODO")).join("\n")||"- Install/run/test commands not supplied.";
+    const envRows=environment.map(x=>record(x)?{name:text(x.name),required:x.required!==false,description:text(x.description)||"[description not supplied]"}:{name:text(x),required:true,description:"[description not supplied]"});
+    for(const env of envRows)if(!env.name)findings.push({code:"ENVIRONMENT_KEY_MISSING"});
+    const keyRows=keyFiles.map(x=>{if(!record(x)||!text(x.path))throw new TypeError("keyFiles need path and rationale");
+        if(!text(x.why))findings.push({code:"KEY_FILE_WHY_MISSING",path:x.path});
+        return {path:x.path,role:text(x.role)||"unspecified",why:text(x.why)||"[why not supplied]",risk:text(x.modificationRisk)||"not supplied"};});
+    const checks=setupChecks.map(x=>{if(!record(x)||!text(x.name)||!["pass","warn","fail","unknown"].includes(x.status))throw new TypeError("invalid setup check");return {...x};});
+    const failed=checks.filter(x=>x.status==="fail");
+    const markdown=[
+        "# Onboarding — "+text(projectName),"Audience: "+audience,
+        "## Project overview",text(readme)||field("","README summary"),
+        "## Technology stack",stackText,
+        "## Architecture and layers",layers.length?layers.map(x=>"- "+(record(x)?text(x.name)+" — "+text(x.role):text(x))).join("\n"):"- [TODO: map actual architectural boundaries]",
+        "## Entry points",entryPoints.length?entryPoints.map(x=>"- "+(record(x)?text(x.path)+" — "+text(x.purpose):text(x))).join("\n"):"- [TODO: verify application entry points]",
+        "## Key files",keyRows.map(x=>"- "+x.path+" ("+x.role+") — "+x.why+"; change risk: "+x.risk).join("\n")||"- [TODO: identify key files]",
+        "## Setup and verification",commandsText,
+        "## Environment variables",envRows.map(x=>"- "+x.name+" ("+(x.required?"required":"optional")+") — "+x.description).join("\n")||"- [TODO: inspect environment usage]",
+        "## Setup checks",checks.map(x=>"- ["+(x.status==="pass"?"x":" ")+"] "+x.name+": "+(text(x.detail)||x.status)).join("\n")||"- [TODO: run setup validation]",
+        "## Known gaps",todo.length?todo.map(x=>"- "+x):"- No generated TODO markers from missing core metadata.",
+        "## Setup blockers",failed.map(x=>"- "+x.name+": "+(text(x.fix)||"needs owner follow-up")).join("\n")||"- None declared."
+    ].join("\n\n");
+    return {ok:true,projectName:text(projectName),audience,stack,commands,environment:envRows,keyFiles:keyRows,setupChecks:checks,
+        todoCount:todo.length,blockerCount:failed.length,findings,markdown,
+        limitation:"Chỉ tổng hợp dữ kiện cấu trúc do caller cung cấp. Không tự đọc repo, chạy setup command hay xác minh stack/owner thực tế."};
+}
+
+export function auditDataQuality({rows=[],checks=[],baselineSchema=null,currentSchema=null,freshness={}}={}) {
+    if(!Array.isArray(rows)||rows.length>100000||!Array.isArray(checks)||checks.length>1000)throw new TypeError("rows and checks must be bounded arrays");
+    const findings=[],results=[];
+    const valueAt=(row,path)=>String(path||"").split(".").reduce((v,k)=>v&&typeof v==="object"?v[k]:undefined,row);
+    for(const [index,check] of checks.entries()){
+        if(!record(check)||!text(check.type))throw new TypeError("each DQ check needs a type");
+        const type=check.type,field=text(check.field),values=field?rows.map(row=>valueAt(row,field)):[],nonnull=values.filter(v=>v!==null&&v!==undefined&&v!=="");
+        let failed=false,detail={};
+        if(type==="not_null"){
+            const rate=rows.length?1-nonnull.length/rows.length:0;failed=rate>Number(check.threshold??0);
+            detail={nullCount:rows.length-nonnull.length,nullRate:Number(rate.toFixed(4)),threshold:Number(check.threshold??0)};
+        } else if(type==="unique"){
+            const counts=new Map();nonnull.forEach(v=>counts.set(String(v),(counts.get(String(v))||0)+1));
+            const duplicates=[...counts].filter(([,n])=>n>1).map(([v])=>v);
+            failed=duplicates.length>0;detail={duplicateCount:duplicates.length,duplicateSamples:duplicates.slice(0,20)};
+        } else if(type==="accepted_values"){
+            if(!Array.isArray(check.values)||!check.values.length)throw new TypeError("accepted_values requires values");
+            const allowed=new Set(check.values.map(String)),invalid=nonnull.filter(v=>!allowed.has(String(v)));
+            failed=invalid.length>0;detail={invalidCount:invalid.length,samples:invalid.slice(0,10)};
+        } else if(type==="matches_regex"){
+            let regex;try{regex=new RegExp(check.regex);}catch{throw new TypeError("invalid regex in DQ check");}
+            const invalid=nonnull.filter(v=>!regex.test(String(v)));failed=invalid.length>0;detail={invalidCount:invalid.length,samples:invalid.slice(0,10)};
+        } else if(type==="between"){
+            const invalid=nonnull.filter(v=>!Number.isFinite(Number(v))||(Number.isFinite(check.min)&&Number(v)<check.min)||(Number.isFinite(check.max)&&Number(v)>check.max));
+            failed=invalid.length>0;detail={invalidCount:invalid.length,min:check.min??null,max:check.max??null};
+        } else if(type==="row_count_between"){
+            failed=rows.length<(check.min??0)||rows.length>(check.max??Infinity);detail={rowCount:rows.length,min:check.min??0,max:check.max??null};
+        } else if(type==="length_between"){
+            const invalid=nonnull.filter(v=>String(v).length<(check.min_len??0)||String(v).length>(check.max_len??Infinity));
+            failed=invalid.length>0;detail={invalidCount:invalid.length};
+        } else if(type==="reference_exists"){
+            if(!Array.isArray(check.reference_values))throw new TypeError("reference_exists requires reference_values");
+            const allowed=new Set(check.reference_values.map(String)),invalid=nonnull.filter(v=>!allowed.has(String(v)));
+            failed=invalid.length>0;detail={invalidCount:invalid.length,samples:invalid.slice(0,10)};
+        } else if(type==="freshness"){
+            const times=nonnull.map(v=>Date.parse(v)).filter(Number.isFinite),newest=times.length?Math.max(...times):null;
+            const now=Number.isFinite(check.now)?check.now:Date.now(),age=newest===null?Infinity:(now-newest)/60000;
+            failed=age>Number(check.max_age_min);detail={ageMinutes:Number.isFinite(age)?Number(age.toFixed(2)):null,maxAgeMinutes:check.max_age_min};
+        } else throw new TypeError("unsupported DQ check type: "+type);
+        const result={index,type,field:field||null,passed:!failed,...detail};results.push(result);
+        if(failed)findings.push({index,code:"DATA_QUALITY_CHECK_FAILED",...result,severity:check.severity||"medium"});
+    }
+    let schemaDrift=[];
+    if(baselineSchema!==null||currentSchema!==null){
+        if(!Array.isArray(baselineSchema)||!Array.isArray(currentSchema))throw new TypeError("schema drift requires baselineSchema and currentSchema arrays");
+        const base=new Map(baselineSchema.filter(x=>record(x)&&text(x.name)).map(x=>[x.name,x]));
+        const cur=new Map(currentSchema.filter(x=>record(x)&&text(x.name)).map(x=>[x.name,x]));
+        for(const [name,old] of base){const now=cur.get(name);if(!now)schemaDrift.push({column:name,change:"removed",severity:"high"});
+            else for(const key of ["type","nullable","ordinal"])if(old[key]!==undefined&&now[key]!==old[key])schemaDrift.push({column:name,change:"modified",field:key,from:old[key],to:now[key],severity:key==="type"?"high":"medium"});}
+        for(const [name,now] of cur)if(!base.has(name))schemaDrift.push({column:name,change:"added",to:now,severity:"low"});
+    }
+    if(freshness&&text(freshness.field)){
+        const values=rows.map(row=>valueAt(row,freshness.field)).map(Date.parse).filter(Number.isFinite),newest=values.length?Math.max(...values):null;
+        const now=Number.isFinite(freshness.now)?freshness.now:Date.now(),age=newest===null?null:(now-newest)/60000;
+        if(age===null||age>Number(freshness.maxAgeMinutes))findings.push({code:"FRESHNESS_SLA_BREACH",field:freshness.field,ageMinutes:age,maxAgeMinutes:freshness.maxAgeMinutes});
+    }
+    return {ok:true,rowCount:rows.length,checkCount:checks.length,passedChecks:results.filter(x=>x.passed).length,results,findings,schemaDrift,
+        dimensions:["completeness","accuracy","consistency","freshness","validity","uniqueness"],
+        limitation:"Rule-based checks run only on supplied in-memory rows and schema snapshots. Accuracy against reality requires a verified source of truth; no warehouse or live pipeline is queried."};
+}
+
+export function analyzeModuleDepth({modules=[],designs=[],minDepthRatio=5}={}) {
+    if(!Array.isArray(modules)||modules.length>3000||!Array.isArray(designs)||designs.length>100)throw new TypeError("modules and designs must be bounded arrays");
+    const rows=modules.map(m=>{
+        if(!record(m)||!text(m.id))throw new TypeError("each module requires id");
+        const exports=Array.isArray(m.exports)?m.exports.length:Number(m.exports)||0;
+        const implementationLines=Number(m.implementationLines)||0,forwardedCalls=Number(m.forwardedCalls)||0;
+        const ratio=exports?Number((implementationLines/exports).toFixed(2)):implementationLines;
+        const forwardingShare=implementationLines?forwardedCalls/implementationLines:0;
+        return {id:m.id,exports,implementationLines,callers:Number(m.callers)||0,forwardingShare:Number(forwardingShare.toFixed(3)),
+            depthRatio:ratio,changeFrequency:Number(m.changeFrequency)||0,leakyImports:Array.isArray(m.privateImports)?m.privateImports.length:0,
+            labels:[...(ratio<minDepthRatio?["shallow"]:[]),...(forwardingShare>.5?["pass-through"]:[]),...((m.privateImports||[]).length?["leaky"]:[])]};
+    });
+    const ranked=rows.map(x=>({...x,opportunityScore:Number(((x.changeFrequency+1)*(x.labels.length+1)*Math.max(1,x.callers+1)/(x.exports+1)).toFixed(2))}))
+        .sort((a,b)=>b.opportunityScore-a.opportunityScore);
+    const interfaceReviews=designs.map((d,index)=>{
+        if(!record(d)||!text(d.name)||!Array.isArray(d.operations)||!Array.isArray(d.dependencies))throw new TypeError("interface design requires name, operations and dependencies");
+        const findings=[];
+        if(d.operations.length>8)findings.push("large-public-surface");
+        if(d.dependencies.length>6)findings.push("high-dependency-count");
+        if(d.operations.some(op=>!record(op)||!text(op.name)||!text(op.behavior)))findings.push("operation-contract-incomplete");
+        return {index,name:d.name,operationCount:d.operations.length,dependencyCount:d.dependencies.length,
+            hidesComplexity:d.operations.some(op=>record(op)&&text(op.behavior)),findings,tradeoffs:text(d.tradeoffs)||null};
+    });
+    return {ok:true,modules:rows,rankedCandidates:ranked.filter(x=>x.labels.length).slice(0,10),interfaceReviews,
+        limitation:"Module-depth and opportunity figures are heuristics based on declared counts, not AST or runtime measurements. Interface reviews do not verify caller compatibility."};
+}
