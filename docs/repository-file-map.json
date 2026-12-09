@@ -4565,8 +4565,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 165036,
-      "sha256": "c5c839fc7965520fd09caf6d74b4198f9930caaf308c5b465a3445218a65c7cc"
+      "bytes": 174418,
+      "sha256": "50ce5278aae7c0995e4d40db60cf81820f19b8b2794b6de12dc164bebc7971d6"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
@@ -4649,8 +4649,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 64127,
-      "sha256": "18e4941bf751d87c295cfa55ee6c819a8a59250de47f164a1c332228df806662"
+      "bytes": 67425,
+      "sha256": "5c238989c9faddd14f9deb5c3dc2eba495875b120a616487a23cb8fbedaa074d"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
