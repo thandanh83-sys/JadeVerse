@@ -4425,8 +4425,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 64622,
-      "sha256": "220f8c1827e57c83e4f2ac23a83cd3fca0d16cae2ba35c735be426a8bde4ed71"
+      "bytes": 64820,
+      "sha256": "acf72250ea93c5c1bb689c62a771196d409cb5cde86c96a9836eedc8f5497f9b"
     },
     {
       "id": "file:./js/ai/language-adaptation.js",
@@ -4439,8 +4439,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 37583,
-      "sha256": "7feebc3e820d557bfb5d393e9236eef6f623eb8603cc08f17c4cd9c72a764236"
+      "bytes": 39085,
+      "sha256": "00f89a7819294f0d07096f1424534d14d108705914716148fff8e74f4633c75f"
     },
     {
       "id": "file:./js/ai/literary-engine.js",
@@ -4663,8 +4663,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12805,
-      "sha256": "d70333a44eb150050f39997827f466d1f6ceb0123a8473f0a32c6ed1eb36ece1"
+      "bytes": 12918,
+      "sha256": "872ac7d28385aa4379055fd18975a39d10d6ec472020d175340c0e6e6c3711ae"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -5125,8 +5125,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 24941,
-      "sha256": "7de67bb72160c5b4048ba25bdb9ac902d9f1fa0eec4b0c6a3caffd1a0241c9b7"
+      "bytes": 26185,
+      "sha256": "da74b92753e906c41a147cba427e8bc8130f4c8eebd12689f47150ebf256b7e9"
     },
     {
       "id": "file:./tests/master-agent-dispatch.test.mjs",
