@@ -1,3 +1,0 @@
-src/lib/auth.py
-src/api/users.py
-src/lib/session.py

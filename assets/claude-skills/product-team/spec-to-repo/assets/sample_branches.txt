@@ -1,5 +1,0 @@
-# current branches
-* feat/saved-searches
-fix/PAY-12-card-timeout
-chore/bump-deps
-main

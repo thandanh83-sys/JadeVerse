@@ -1,5 +1,0 @@
-{
-  "name": "legacy-billing",
-  "stack": {"hosting": "bare-metal"},
-  "endpoints": ["/healthz"]
-}

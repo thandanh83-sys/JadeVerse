@@ -1,3 +1,0 @@
-app/search/handlers.py
-tests/search/test_handlers.py
-docs/search.md
