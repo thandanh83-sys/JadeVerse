@@ -6341,3 +6341,59 @@ Implementation: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skil
 
 ### Safety / evidence boundaries
 All eight functions process caller-supplied static text or records. No CI workflow, package manager, profiler, browser, shell, live CVE feed, external prompt catalogue or operational command is executed. Each analyzer reports its heuristic or offline boundary.
+
+## Claude-Skills native conversion — Batch 7: security, architecture, QA and engineering governance (2026-12-09)
+
+Source Skills reviewed:
+- `engineering/security-audit`
+- `engineering/senior-architect`
+- `engineering/senior-qa`
+- `engineering/skill-security-auditor`
+- `engineering/skill-tester`
+- `engineering/tdd-guide`
+- `engineering/tech-debt-tracker`
+- `engineering/tech-stack-evaluator`
+- `engineering/write-a-skill`
+
+Native code:
+- `validateSecurityAuditLedger()` → `security-audit-ledger`
+- `reviewArchitecture()` → `architecture-review`
+- `auditTestQuality()` → `test-quality-audit` (merged senior-qa + TDD guide)
+- `auditAISecurityText()` extended for skill-security-auditor
+- `auditSkillPackage()` → `skill-package-audit` (merged skill-tester + write-a-skill)
+- `prioritizeTechnicalDebt()` → `technical-debt-plan`
+- `evaluateTechnologyOptions()` → `tech-stack-evaluation`
+
+Changed files: `js/ai/native-skills/workflow-toolkit.js`, `js/ai/skills-engine.js`, `tests/native-architecture-qa-governance.test.mjs`, migration index/catalog/contract.
+
+Conversion counts after Batch 7: **42 native / 2 partial / 47 pending**. Registry entries: 40.
+
+Boundaries: deterministic audits only; no independent security agents, target execution, live CVE lookup, LLM judge, AST-based repository analysis or live vendor research.
+
+## Claude-Skills native conversion — Batch 8: developer experience and data governance (2026-12-09)
+
+Source Skills reviewed:
+- `engineering/code-tour`
+- `engineering/codebase-onboarding`
+- `engineering/data-quality-auditor`
+- `engineering/deep-module-design`
+- `engineering/design-auditor`
+- `engineering/doc-drift-detector`
+- `engineering/domain-modeling`
+- `engineering/git-guardrails`
+
+Native code:
+- `auditCodeTour()` → `code-tour`
+- `buildOnboardingGuide()` → `codebase-onboarding`
+- `auditDataQuality()` → `data-quality-audit`
+- `analyzeModuleDepth()` → `module-depth-analysis`
+- `auditDesignTokens()` → `design-system-audit`
+- `auditDocumentationDrift()` → `documentation-drift-audit`
+- `lintDomainGlossary()` → `domain-glossary-audit`
+- `auditGitCommandSafety()` → `git-command-safety`
+
+Tests: `tests/native-developer-experience-data-governance.test.mjs`. Migration contract updated. Source index/catalog counts: **50 native, 2 partial, 39 pending**. Unique registered native Skill entries: 48.
+
+The first batch CI caught two test/implementation mismatches: code-tour rationale note was one word below its stated 20-word gate, and feature-branch `--force-with-lease` was incorrectly caught as force-push. Both were corrected in follow-up commits. Full CI must be read from the most recent Actions run before this batch is declared stable.
+
+Boundaries: these functions process caller-supplied data; no filesystem scan, data warehouse, live CSS cascade, Git hook installation, shell execution, or source-code AST scan is enabled.
