@@ -413,3 +413,17 @@ Các kiểm tra migration riêng đã xác nhận 91 source records ánh xạ t�
 - Regression: `tests/moc-claude-skills-import.test.mjs` kiểm tra đủ 12 nhóm và 24 source paths.
 
 **Phân biệt trạng thái:** 79 canonical handlers đã được đăng ký trong Skill Engine; 24 source-path aliases là đường gọi tương thích, không phải 24 implementation mới. `runtimeLoaderEnabled=false` và `staticBundleEnabled=false` vẫn là chủ đích bảo mật: Mộc chạy mã native đã kiểm duyệt, không nạp runtime Skill từ thư viện ngoài. Việc xác nhận toàn bộ regression vẫn phụ thuộc kết quả CI của commit triển khai.
+
+
+## Batch 14 — Reconcile and verify all selected Skills as native JavaScript (2026-12-09)
+
+Đối chiếu lại trạng thái thực tế trên `main` thay vì dùng số liệu lịch sử của Batch 10/11:
+
+- Danh sách đã chọn gồm **91/91 source Skills**; tất cả đều có `nativeSkillId`, implementation path trong `js/ai/` và ánh xạ tới handler đã đăng ký.
+- 91 source Skills quy về **79 canonical native handlers**; 12 nhóm trùng được hợp nhất, không tạo handler lặp.
+- Đã sửa metadata còn thiếu của `marketing/copy-editing`: `editorial-review` đã có implementation `reviewEditorialText()` trong `js/ai/skills-engine.js`, nay được đánh dấu `portStatus: complete` và `runtimeExecution: native-js`.
+- Thêm regression invariant để kiểm tra đủ 91 source records, 79 native IDs, implementation files tồn tại, mọi ID có trong SkillEngine và Mộc truy xuất được handler; thêm smoke test cho `editorial-review`.
+- Số liệu **73/91 và 18 pending** ở Batch 10/11 là trạng thái lịch sử, không còn là trạng thái hiện tại. Index hiện ghi 91 native implemented, 0 pending và 0 partial.
+- Trong inventory upstream 411 Skills, **320 Skills vẫn nằm ngoài selection đã duyệt**; batch này không tự ý mở rộng phạm vi sang 320 Skills đó.
+
+Phạm vi kiểm chứng: xác nhận chuyển mã/đăng ký JavaScript và khả năng truy xuất handler. Không đồng nghĩa mọi Skill đạt feature parity tuyệt đối với toàn bộ Python scripts/upstream assets; giới hạn heuristic, đầu vào caller-supplied và chức năng không có filesystem/browser/model runtime vẫn được ghi nhận theo từng handler. Không bật external Skill loader hay Python execution trong runtime.
