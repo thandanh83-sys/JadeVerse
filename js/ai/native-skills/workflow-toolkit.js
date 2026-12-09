@@ -609,24 +609,22 @@ export function auditCICDPipeline({content,platform="github-actions"}={}) {
     if(!text(content))throw new TypeError("pipeline content is required");
     if(!["github-actions","gitlab-ci"].includes(platform))throw new TypeError("unsupported platform");
     const lines=String(content).split("\n"),findings=[];
-    let inJob=null,hasTimeout=false,hasConcurrency=/^concurrency:/m.test(content),hasPermissions=/^permissions:/m.test(content),hasCache=/actions\/cache|cache:|cache-dependency-path/u.test(content);
-    const add=(code,severity,line,fix)=>findings.push({code,severity,line:line+1,excerpt:lines[line].trim().slice(0,240),fix});
+    let currentJob=null,jobStart=0,hasTimeout=false;
+    const hasConcurrency=/^concurrency:/m.test(content),hasPermissions=/^permissions:/m.test(content),hasCache=/actions\/cache|cache:|cache-dependency-path/u.test(content);
+    const add=(code,severity,line,fix)=>findings.push({code,severity,line:line+1,excerpt:(lines[line]||"").trim().slice(0,240),fix});
+    const closeJob=()=>{if(currentJob&&!hasTimeout)add("JOB_TIMEOUT_MISSING","medium",jobStart,"Add a bounded timeout-minutes value to each job.");};
     lines.forEach((line,i)=>{
         const t=line.trim();
-        const job=t.match(/^([A-Za-z0-9_-]+):\s*$/);
-        if(job&&line.startsWith("  ")&&!line.startsWith("    ")){inJob=job[1];hasTimeout=false;}
-        if(/timeout-minutes:\s*\d+/u.test(t))hasTimeout=true;
-        if(/uses:\s*[^\s]+@(main|master|v?\d+(?:\.\d+){0,2})\s*$/iu.test(t)){
-            if(/@(main|master)$/iu.test(t))add("MUTABLE_ACTION_REF","high",i,"Pin the action to a reviewed full commit SHA.");
-        }
+        const job=line.match(/^  ([A-Za-z0-9_-]+):\s*$/u);
+        if(job){closeJob();currentJob=job[1];jobStart=i;hasTimeout=false;}
+        if(currentJob&&/^timeout-minutes:\s*\d+/u.test(t))hasTimeout=true;
+        if(/uses:\s*[^\s]+@(main|master)\s*$/iu.test(t))add("MUTABLE_ACTION_REF","high",i,"Pin the action to a reviewed full commit SHA.");
         if(/(api[_-]?key|secret|password|token)\s*:\s*["'][^"']{8,}["']/iu.test(t))add("POSSIBLE_HARDCODED_SECRET","critical",i,"Move credentials into the platform secret store and rotate exposed values.");
-        if(/^permissions:\s*write-all/u.test(t))add("BROAD_WRITE_PERMISSIONS","high",i,"Declare least-privilege permissions per workflow/job.");
+        if(/^permissions:\s*write-all/u.test(t))add("BROAD_WRITE_PERMISSIONS","high",i,"Declare least-privilege workflow permissions per workflow/job.");
         if(/continue-on-error:\s*true/u.test(t))add("GATE_CAN_BE_IGNORED","high",i,"Do not suppress failure on required validation/deploy gates.");
         if(/deploy.*production|production.*deploy/i.test(t)&&!/^environment:/u.test(t))add("PRODUCTION_GATE_REVIEW","medium",i,"Confirm the production job uses a protected environment or branch condition.");
-        if(inJob&&i>0&&/^[A-Za-z0-9_-]+:\s*$/u.test(line)&&line.startsWith("  ")&&!line.startsWith("    ")&&!hasTimeout){
-            add("JOB_TIMEOUT_MISSING","medium",i-1,"Add a bounded timeout-minutes value to each job.");
-        }
     });
+    closeJob();
     if(!hasConcurrency)findings.push({code:"CONCURRENCY_MISSING",severity:"low",fix:"Consider workflow concurrency/cancellation for duplicate runs."});
     if(!hasPermissions)findings.push({code:"PERMISSIONS_MISSING",severity:"medium",fix:"Declare default least-privilege workflow permissions."});
     if(!hasCache)findings.push({code:"CACHE_NOT_DETECTED",severity:"low",fix:"Check whether the package manager benefits from dependency caching."});
