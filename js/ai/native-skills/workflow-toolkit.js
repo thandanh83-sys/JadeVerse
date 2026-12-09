@@ -1525,3 +1525,116 @@ export function manageAgileBacklog({epic,persona,stories=[],velocityPoints=0,ava
         committed,stretch,split,findings,
         limitation:"Story quality and estimates depend on caller inputs. Fibonacci points and INVEST are advisory; this does not inspect the real team's historical velocity or availability calendar."};
 }
+
+
+function rgbFromHex(hex) {
+    const raw=String(hex||"").replace(/^#/u,"");
+    if(!/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/iu.test(raw))return null;
+    const full=raw.length===3?[...raw].map(x=>x+x).join(""):raw;
+    return [0,2,4].map(i=>parseInt(full.slice(i,i+2),16));
+}
+function hexFromRgb(rgb) {
+    return "#"+rgb.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("").toUpperCase();
+}
+function mixHex(a,b,ratio) {
+    const x=rgbFromHex(a),y=rgbFromHex(b);if(!x||!y)return null;
+    return hexFromRgb(x.map((v,i)=>v*(1-ratio)+y[i]*ratio));
+}
+function makeColorScale(base) {
+    const rgb=rgbFromHex(base);if(!rgb)return null;
+    const whiteRatio={50:.94,100:.86,200:.72,300:.55,400:.30};
+    const blackRatio={600:.15,700:.30,800:.45,900:.62};
+    return Object.fromEntries([
+        ...Object.entries(whiteRatio).map(([step,ratio])=>[step,mixHex(base,"#FFFFFF",ratio)]),
+        ["500",hexFromRgb(rgb)],
+        ...Object.entries(blackRatio).map(([step,ratio])=>[step,mixHex(base,"#000000",ratio)])
+    ]);
+}
+function chooseReadableShade(scale,background="#FFFFFF",threshold=4.5) {
+    for(const step of ["900","800","700","600","500","400","300","200","100","50"]){
+        const color=scale?.[step],ratio=color?colorContrastRatio(color,background):null;
+        if(ratio!==null&&ratio>=threshold)return {step,color,ratio:Number(ratio.toFixed(2))};
+    }
+    return null;
+}
+export function generateDesignDirectionSpec({brief={},brandColor=null,stylePreset="modern",target="AA"}={}) {
+    if(!record(brief)||!["modern","classic","playful"].includes(stylePreset)||!["AA","AAA"].includes(target))throw new TypeError("invalid design brief or preset");
+    const product=text(brief.product)||text(brief.productName)||"Unspecified product";
+    const audience=text(brief.audience)||text(brief.users)||null;
+    const platform=text(brief.platform)||"web";
+    const modes=Array.isArray(brief.modes)?brief.modes:["light"];
+    if(!modes.length||modes.some(x=>!["light","dark"].includes(x)))throw new TypeError("modes must contain light and/or dark");
+    const base=brandColor||brief.brandColor||brief.brand_color||"#2563EB";
+    if(!rgbFromHex(base))throw new TypeError("brandColor must be a valid hex color");
+    const threshold=target==="AAA"?7:4.5,scale=makeColorScale(base);
+    const lightText=chooseReadableShade(scale,"#FFFFFF",threshold);
+    const darkText=chooseReadableShade(scale,"#111827",threshold);
+    const palette={brand:base,primaryScale:scale,light:{background:"#FFFFFF",surface:"#F8FAFC",text:"#111827",muted:"#475569",
+        primaryText:lightText?.color||"#111827",primaryTextContrast:lightText?.ratio||null},
+        dark:{background:"#0F172A",surface:"#1E293B",text:"#F8FAFC",muted:"#CBD5E1",
+            primaryText:darkText?.color||"#FFFFFF",primaryTextContrast:darkText?.ratio||null}};
+    const direction=stylePreset==="classic"?"Editorial, restrained, typographic":stylePreset==="playful"?"Expressive, rounded, high-energy":"Calm, clear, restrained";
+    const rules=[
+        "Use one primary action per screen and preserve a visible secondary path.",
+        "Keep focus indicators visible and keyboard-operable.",
+        "Honor prefers-reduced-motion; essential information must not depend on motion.",
+        "Do not use the brand color for normal text unless measured contrast passes.",
+        "Keep touch targets at least 44 by 44 CSS pixels where practical."
+    ];
+    if(!audience)rules.push("Audience is unspecified; treat this direction as a draft, not a validated fit.");
+    const findings=[];
+    if(!lightText)findings.push({code:"BRAND_HAS_NO_READABLE_LIGHT_SHADE",severity:"high",target});
+    if(!darkText)findings.push({code:"BRAND_HAS_NO_READABLE_DARK_SHADE",severity:"high",target});
+    if(!Array.isArray(brief.dataQuestions)||!brief.dataQuestions.length)findings.push({code:"CHART_REQUIREMENTS_NOT_PROVIDED",severity:"info"});
+    const chartSuggestions=(brief.dataQuestions||[]).map(question=>{
+        const q=String(question).toLowerCase();
+        const chart=/over time|trend|monthly|year|timeline|theo thời gian|xu hướng/u.test(q)?"line":
+            /compare|versus|rank|top|so sánh|xếp hạng/u.test(q)?"bar":
+            /share|proportion|percentage|composition|tỷ trọng|cơ cấu/u.test(q)?"stacked-bar-or-pie":
+            /relationship|correlation|tương quan/u.test(q)?"scatter":"table";
+        return {question:String(question),suggestedChart:chart};
+    });
+    return {ok:true,product,audience,platform,modes,stylePreset,direction,palette,contrast:{target,whiteOnPrimary:lightText,primaryOnDark:darkText},
+        typography:{display:stylePreset==="classic"?"serif":"system-ui sans-serif",body:"system-ui sans-serif",mono:"ui-monospace",scale:[12,14,16,20,24,32,40]},
+        spacing:{unit:4,scale:[4,8,12,16,24,32,48,64]},radius:stylePreset==="classic"?[2,4,8]:stylePreset==="playful"?[8,14,24]:[4,8,12],
+        motion:{default:"calm",reducedMotion:"near-zero-duration",interactionDurations:{hover:120,drawer:180,dialog:180}},
+        touchTargetMin:44,charts:chartSuggestions,uxRules:rules,findings,
+        limitation:"Direction and palette are generated from a small deterministic palette scale, not a full product-type or reference database. Typography, motion and page patterns are defaults requiring design review; only computed hex contrast claims are numeric."};
+}
+
+export function generateDesignTokenSystem({brandColor,stylePreset="modern",stack="css",target="AA",includeDark=false,components=["button","input","card"]}={}) {
+    if(!rgbFromHex(brandColor))throw new TypeError("brandColor must be a valid hex color");
+    if(!["modern","classic","playful"].includes(stylePreset)||!["css","scss","json","tailwind"].includes(stack)||!["AA","AAA"].includes(target))throw new TypeError("invalid style, stack or contrast target");
+    if(!Array.isArray(components)||components.length>100)throw new TypeError("components must be a bounded array");
+    const scale=makeColorScale(brandColor),threshold=target==="AAA"?7:4.5;
+    const primaryFill=chooseReadableShade(scale,"#FFFFFF",threshold);
+    const semantic={
+        color:{primary:brandColor,primaryHover:scale["700"],background:"#FFFFFF",surface:"#F8FAFC",text:"#111827",muted:"#475569",
+            border:"#CBD5E1",success:"#166534",warning:"#92400E",danger:"#991B1B",focus:"#1D4ED8"},
+        spacing:{componentPadding:"16px",sectionGap:"32px",pageGutter:"24px"},
+        typography:{body:"system-ui, sans-serif",display:stylePreset==="classic"?"Georgia, serif":"system-ui, sans-serif",mono:"ui-monospace, monospace"},
+        radius:{sm:"4px",md:stylePreset==="classic"?"6px":"8px",lg:stylePreset==="playful"?"24px":"12px"},
+        motion:{fast:"120ms",normal:"180ms",reduced:"0ms"}
+    };
+    const primitive={color:{primary:scale,neutral:{50:"#F8FAFC",100:"#F1F5F9",300:"#CBD5E1",500:"#64748B",700:"#334155",900:"#0F172A"}},
+        spacing:Object.fromEntries([1,2,3,4,6,8,12,16].map(n=>[n,n*4+"px"]))};
+    const component={};
+    for(const name of components)component[name]={height:{sm:"32px",md:"40px",lg:"48px"},radius:"{radius.md}",
+        focusRing:"{color.focus}",states:["default","hover","active","focus-visible","disabled","loading"]};
+    const tokens={primitive,semantic,component,metadata:{brandColor,stylePreset,target,stack,modes:includeDark?["light","dark"]:["light"]}};
+    const pairs=[
+        {foreground:"#FFFFFF",background:primaryFill?.color||brandColor},
+        {foreground:semantic.color.text,background:semantic.color.background},
+        {foreground:semantic.color.muted,background:semantic.color.background}
+    ];
+    const contrast=pairs.map(pair=>({...pair,ratio:colorContrastRatio(pair.foreground,pair.background)}));
+    const failed=contrast.filter(x=>x.ratio===null||x.ratio<threshold);
+    const tokenCss=Object.entries(semantic.color).map(([key,value])=>"  --color-"+key.replace(/[A-Z]/gu,m=>"-"+m.toLowerCase())+": "+value+";").join("\n");
+    const css=":root {\n"+tokenCss+"\n  --space-unit: 4px;\n  --radius-md: "+semantic.radius.md+";\n  --focus-ring-width: 2px;\n}\n:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }";
+    const findings=[];
+    if(!primaryFill)findings.push({code:"NO_PRIMARY_SHADE_PASSES_BUTTON_CONTRAST",severity:"high",target});
+    if(failed.length)findings.push({code:"CONTRAST_CHECK_FAILED",pairs:failed});
+    return {ok:true,tokens,contrast,findings,valid:findings.length===0,
+        exports:{json:tokens,css:stack==="css"||stack==="tailwind"?css:null,scss:stack==="scss"?css.replaceAll("--color-","$color-"):null},
+        limitation:"Subset of token generation. Not a full WCAG theme checker, dark-mode shade generator, Tailwind/Style Dictionary compiler or component implementation. Caller must review all component-added pairs."};
+}
