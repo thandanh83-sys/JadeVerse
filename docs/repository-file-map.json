@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 389,
+    "fileCount": 390,
     "directoryCount": 28,
-    "referenceEdgeCount": 805,
+    "referenceEdgeCount": 808,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 50
+      "tests": 51
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 50,
+      "verification": 51,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 389
+    "filesWithMocFootprint": 390
   },
   "directories": [
     {
@@ -826,8 +826,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 575047,
-      "sha256": "2266d3b23d7c2648a18d7805d8ff2209fcfd231dc2f864e1e7b01bc590259423"
+      "bytes": 576176,
+      "sha256": "c670d11ea86dadb9e144b4995f22c03352c2d77ca652415e1d216f9a7c9ca7b7"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "7cdb4417a5ef0306e04c1750ce2d83a783d4842f2eedabec0363aebf40ad15ad"
+      "sha256": "dc5e19492124c9489ae304077647b7d8af1f7ceaeb43b014af53e022b95731a2"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "6d1356049be7302c9e2c22371e5cd442948084b60e9f00a8a9ba0ea0f5360b01"
+      "sha256": "530eaf6cb9bde5afc1353f6bef30287c2a156637b089172fc0c88efdba84d45c"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -5379,6 +5379,20 @@
       "format": "mjs",
       "bytes": 3622,
       "sha256": "f37288bc88f167184fb145274845769efdbc4e69847ddf1a1d37bd1515f40a7d"
+    },
+    {
+      "id": "file:./tests/native-operations-analysis.test.mjs",
+      "path": "./tests/native-operations-analysis.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 6337,
+      "sha256": "8b4eea0597765f5e0c657c842c4add10537dfda9d319fefaf8312abcba6efa6c"
     },
     {
       "id": "file:./tests/native-progress-reporting.test.mjs",
@@ -10274,6 +10288,24 @@
     },
     {
       "from": "file:./tests/native-discovery-planning.test.mjs",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./tests/native-operations-analysis.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-operations-analysis.test.mjs",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./tests/native-operations-analysis.test.mjs",
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/skills-engine.js"
