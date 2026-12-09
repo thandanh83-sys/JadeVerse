@@ -294,3 +294,31 @@ Trạng thái sau batch 8:
 - **2/91** partial merge (dossier, litreview).
 - **39/91** còn chờ chuyển đổi.
 - Có **48** native Skill registry entries; số này thấp hơn source count do các source Skills được hợp nhất vào cùng handlers, đồng thời có các Skill nội bộ Mộc ngoài danh sách 91.
+
+## Batch 9 — PR, prompt, QA, RAG, release and product planning (2026-12-09)
+
+Đã chuyển thêm 10 source Skills; các chức năng gần nhau được hợp nhất vào handler hiện hữu:
+
+| Skill nguồn | API native Mộc | Phạm vi |
+|---|---|---|
+| `engineering/interface-refinement` | `interface-refinement-audit` | Static UI patterns, scope boundaries, preserve list và verification plan |
+| `engineering/pr-description-writer` | `pr-description` | Tạo PR body, suy loại merge-risk từ diff/path và yêu cầu rollback khi một chiều |
+| `engineering/pr-review-expert` | `pr-review-analysis` | Blast radius từ graph đầu vào, diff pattern và contract/test deltas |
+| `engineering/prompt-engineer-toolkit` | Mở rộng `prompt-governance-audit` | So prompt versions, phát hiện constraint/format bị rơi, chấm recorded output suite |
+| `engineering/qa-browser-automation` | Mở rộng `playwright-report-audit` | Nhận visual-diff metrics, findings và saved HTML để audit tĩnh |
+| `engineering/rag-architect` | `rag-pipeline-design` | Blueprint chunking/retrieval/grounding, eval cases và capacity estimate |
+| `engineering/release-manager` | `release-management` | Conventional Commits, SemVer, release gates, rollback và communication owner |
+| `project-management/execution/roadmap-communication` | `roadmap-communication` | Internal/executive/customer variants và policy ngày hứa |
+| `project-management/execution/story-mapping` | `story-map` | Journey backbone, story body, walking-skeleton checks |
+| `product-team/agile-product-owner` | `agile-product-owner` | User story, INVEST, Given-When-Then, story sizing và sprint capacity |
+
+Implementation và registry: `js/ai/native-skills/workflow-toolkit.js`, `js/ai/skills-engine.js`.
+Regression suite: `tests/native-pr-rag-release-product.test.mjs`.
+
+Ranh giới: PR analyzers không tạo PR; prompt evaluator dùng output đã ghi, không gọi model; browser QA không khởi chạy browser/screenshot engine; RAG là blueprint, không tạo embeddings/vector index; release planner không tag/deploy; roadmap/product planning dùng dữ kiện do caller cung cấp.
+
+Trạng thái sau batch:
+- **60/91** source Skills native hoàn chỉnh.
+- **2/91** partial merge.
+- **29/91** còn chờ chuyển đổi.
+- **56** native registry entries, bao gồm hai chức năng nội bộ Mộc ngoài 91 và các Skill-source merge vào handler hiện hữu.
