@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 381,
     "directoryCount": 28,
-    "referenceEdgeCount": 780,
+    "referenceEdgeCount": 781,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5657,
-      "sha256": "997c18ad7f4edc0e3c2ab9ab5355e9910a476460cea4d3204004d423be86f7c5"
+      "bytes": 6853,
+      "sha256": "6457b9aa65065760064713d0680c961e7d9651bf2ad57f0b56ec9dc08cfef02e"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -4537,8 +4537,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13032,
-      "sha256": "28f0f4b4051e9b854e9f198f5ded55b5f29f0441ce50afae429c67253146ac05"
+      "bytes": 12983,
+      "sha256": "cb1cca0f451237a7206198481b9d2b958ae2696d77b0301aa860e62b50f883ec"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
@@ -7831,6 +7831,12 @@
       "to": "file:./data/tu-dien/symbols.json",
       "relation": "json-path-literal",
       "specifier": "./data/tu-dien/symbols.json"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./js/ai/native-skills/a11y-audit.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/native-skills/a11y-audit.js"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
