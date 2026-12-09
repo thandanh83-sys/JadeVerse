@@ -5717,3 +5717,21 @@ Integration boundary:
 - The source skill bodies, references, assets and Python implementations are not yet copied or activated.
 - The external repository is a procedural skills/tooling library, not a fine-tuned language model. The imported source does not provide a production model checkpoint.
 - Keep the MIT + Commons Clause attribution and restriction in force.
+
+
+## Claude-Skills full source pin into Mộc
+
+- Upstream: https://github.com/borghei/Claude-Skills
+- Pinned upstream commit: `8af464db1719d78007b18bb60079f805ab857739`
+- Source tree SHA: `8af464db1719d78007b18bb60079f805ab857739`
+- Git submodule: `third_party/claude-skills/`
+- Inventory pinned: 9663 tree entries / 7589 file and symlink blobs / 74.70 MiB.
+- 411 skill descriptors, 21 domains, 16 domain agents, 6 built-in subagents, 1,099 Python tool paths.
+- Added `.gitmodules` and a gitlink pinning the complete upstream repository. This is a complete source dependency, not a duplicate copy of 75 MB of files in the parent Git object database.
+- Index paths now resolve under `third_party/claude-skills/` after submodule initialization; upstream provenance remains.
+- CI/development must initialize the submodule before any test/build step that reads skill bodies or scripts.
+- Mộc remains the only production orchestrator. Agent definitions remain supervised workflows; Python scripts are not browser runtime capabilities.
+- Runtime activation remains pending per-skill security review, native adapter implementation and regression testing.
+- This source is a skills/tooling/prompt library, not a trained LLM checkpoint.
+- Preserve upstream MIT + Commons Clause notices; no commercial resale/repackaging that violates the Commons Clause.
+
