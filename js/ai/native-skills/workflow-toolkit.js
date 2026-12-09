@@ -1867,3 +1867,116 @@ export function auditUXCopy({sources=[],glossary=[],budgets={},expansionFactor=1
         verdict:findings.length?"review":"pass",
         limitation:"Static quoted-string audit over caller-provided text. It does not parse every JSX/template AST, locate dynamic localization keys, or infer full UI semantics. Rewrites are suggestions, not safe automatic replacements."};
 }
+
+
+const nativeMedian = values => {
+    const a=[...values].sort((x,y)=>x-y),n=a.length;
+    return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;
+};
+const nativeMean = values => values.length?values.reduce((s,x)=>s+x,0)/values.length:null;
+const nativeCsvRows = source => {
+    const rows=[];let row=[],cell="",quoted=false;const s=String(source??"");
+    for(let i=0;i<s.length;i++){const ch=s[i];
+        if(ch==='"'){if(quoted&&s[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}
+        else if(ch===","&&!quoted){row.push(cell);cell="";}
+        else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&s[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x!==""))rows.push(row);row=[];cell="";}
+        else cell+=ch;
+    }
+    if(cell!==""||row.length){row.push(cell);rows.push(row);}
+    if(!rows.length)return {headers:[],records:[]};
+    const headers=rows.shift().map(x=>x.trim());
+    return {headers,records:rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])))};
+};
+
+export function analyzeBusinessMetrics({metrics=[],periods=[],targets={}}={}) {
+    if(!Array.isArray(metrics)||metrics.length>1000||!Array.isArray(periods)||periods.length>500)throw new TypeError("bounded metrics and periods are required");
+    const ids=new Set(),rows=metrics.map(m=>{
+        if(!record(m)||!text(m.id)||ids.has(m.id)||!text(m.name))throw new TypeError("metrics require unique id and name");ids.add(m.id);
+        const values=periods.map(p=>m.values?.[p]).filter(Number.isFinite),target=targets[m.id],latest=values.at(-1)??null,previous=values.at(-2)??null;
+        const trend=latest===null||previous===null?null:latest-previous,variance=latest===null||!Number.isFinite(target)?null:latest-target;
+        return {id:m.id,name:m.name,unit:m.unit||null,direction:m.direction==="lower-is-better"?"lower-is-better":"higher-is-better",
+            observations:values.length,latest,previous,trend,periodOverPeriod:previous&&previous!==0&&latest!==null?Number(((latest-previous)/Math.abs(previous)*100).toFixed(2)):null,
+            target:Number.isFinite(target)?target:null,variance,attainment:latest!==null&&Number.isFinite(target)&&target!==0?Number((latest/target*100).toFixed(2)):null,
+            status:latest===null||!Number.isFinite(target)?"insufficient-data":(m.direction==="lower-is-better"?latest<=target:latest>=target)?"on-target":"off-target"};
+    });
+    const missing=rows.filter(x=>x.status==="insufficient-data").map(x=>x.id);
+    return {ok:true,metrics:rows,summary:{count:rows.length,onTarget:rows.filter(x=>x.status==="on-target").length,offTarget:rows.filter(x=>x.status==="off-target").length,insufficient:missing},
+        limitation:"Metric values, periods, units and targets are supplied by caller. This does not connect to a data warehouse or validate source lineage."};
+}
+
+export function profileDataExport({csv="",records=null,sql=""}={}) {
+    const parsed=Array.isArray(records)?{headers:records.length?Object.keys(records[0]):[],records}:nativeCsvRows(csv);
+    if(parsed.records.length>100000)throw new TypeError("maximum 100000 records");
+    const fields=parsed.headers.map(name=>{
+        const values=parsed.records.map(r=>r[name]),present=values.filter(v=>v!==null&&v!==undefined&&String(v).trim()!=="");
+        const numeric=present.map(v=>Number(v)).filter(Number.isFinite),unique=new Set(present.map(String));
+        const dates=present.filter(v=>!Number.isNaN(Date.parse(String(v))));
+        const type=!present.length?"empty":numeric.length===present.length?"numeric":dates.length===present.length?"date":"text";
+        const frequencies=new Map();for(const v of present){const k=String(v);frequencies.set(k,(frequencies.get(k)||0)+1);}
+        return {name,type,rows:values.length,missing:values.length-present.length,missingRate:values.length?Number(((values.length-present.length)/values.length*100).toFixed(2)):0,
+            unique:unique.size,duplicateRate:present.length?Number(((present.length-unique.size)/present.length*100).toFixed(2)):0,
+            min:type==="numeric"&&numeric.length?Math.min(...numeric):null,max:type==="numeric"&&numeric.length?Math.max(...numeric):null,
+            mean:type==="numeric"?nativeMean(numeric):null,topValues:[...frequencies].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([value,count])=>({value,count}))};
+    });
+    const findings=fields.flatMap(f=>[
+        ...(f.missingRate>0?[{column:f.name,code:"MISSING_VALUES",rate:f.missingRate}]:[]),
+        ...(f.duplicateRate>20?[{column:f.name,code:"HIGH_DUPLICATE_RATE",rate:f.duplicateRate}]:[]),
+        ...(f.type==="empty"?[{column:f.name,code:"EMPTY_COLUMN"}]:[])
+    ]);
+    const sqlChecks=[];
+    if(text(sql))for(const [re,code] of [[/SELECT\s+\*/iu,"SELECT_STAR"],[/NOT\s+IN\s*\([^)]*NULL/iu,"NOT_IN_NULL"],[/LIKE\s+'%[^']+%'/iu,"LEADING_WILDCARD"],[/\b(?:UPDATE|DELETE)\b(?![\s\S]*\bWHERE\b)/iu,"MUTATION_WITHOUT_WHERE"]])if(re.test(sql))sqlChecks.push({code});
+    return {ok:true,rowCount:parsed.records.length,columnCount:fields.length,fields,findings,sqlChecks,
+        limitation:"CSV parser supports quoted delimiters and escaped quotes, not every dialect/encoding. SQL checks are lexical heuristics, not database EXPLAIN or semantic validation."};
+}
+
+export function auditDataStory({draft="",results={},chartSpecs=[]}={}) {
+    if(!text(draft)||!record(results)||!Array.isArray(chartSpecs)||chartSpecs.length>300)throw new TypeError("draft, results object and chartSpecs are required");
+    const findings=[],figures=[];
+    for(const [key,value] of Object.entries(results)){const n=Number(value);if(!Number.isFinite(n))continue;
+        const re=new RegExp("(?<![\\w])"+String(n).replace(/[.*+?^$()|[\]\\]/gu,"\\$&")+"(?![\\w])");
+        if(!re.test(draft))findings.push({code:"RESULT_NOT_TRACEABLE_IN_DRAFT",result:key,value:n});}
+    const figureRefs=[...String(draft).matchAll(/(?:Figure|Fig\\.|Hình)\\s+(\\d+)/giu)].map(m=>Number(m[1]));
+    const specIds=new Set(chartSpecs.map(x=>Number(x.id)).filter(Number.isFinite));
+    for(const id of figureRefs)if(!specIds.has(id))findings.push({code:"FIGURE_REFERENCE_WITHOUT_SPEC",figure:id});
+    for(const spec of chartSpecs){if(!record(spec)||!Number.isFinite(Number(spec.id)))continue;
+        if(!text(spec.title))findings.push({code:"CHART_TITLE_MISSING",figure:spec.id});
+        if(!text(spec.source))findings.push({code:"CHART_SOURCE_MISSING",figure:spec.id});
+        if(["pie","donut"].includes(spec.type)&&Number(spec.categories)>8)findings.push({code:"TOO_MANY_PIE_CATEGORIES",figure:spec.id});
+        if(spec.axisStartsAtZero===false&&["bar","column"].includes(spec.type))findings.push({code:"BAR_AXIS_NOT_ZERO",figure:spec.id});
+        figures.push({id:Number(spec.id),title:spec.title||null,source:spec.source||null});}
+    if(!/(?:limitation|caveat|uncertainty|giới hạn|hạn chế|lưu ý)/iu.test(draft))findings.push({code:"CAVEAT_SECTION_MISSING"});
+    return {ok:true,figures,findings,verdict:findings.some(x=>x.code.includes("NOT_TRACEABLE"))?"needs-correction":findings.length?"review":"pass",
+        limitation:"Traceability uses exact numeric token matching against caller-provided results; it cannot prove causal validity or source correctness."};
+}
+
+export function analyzeStatisticalQuestion({groups=[],successes=null,trials=null,alpha=.05,power=.8,effectSize=null,tests=[]}={}) {
+    if(!Array.isArray(groups)||groups.length>100||!Array.isArray(tests)||tests.length>100)throw new TypeError("bounded groups and tests required");
+    if(!(alpha>0&&alpha<1)||!(power>0&&power<1))throw new TypeError("alpha and power must be between 0 and 1");
+    const numeric=groups.map(g=>{if(!record(g)||!text(g.name)||!Array.isArray(g.values)||g.values.some(x=>!Number.isFinite(x)))throw new TypeError("groups require numeric values");
+        return {name:g.name,n:g.values.length,mean:nativeMean(g.values),median:nativeMedian(g.values),min:g.values.length?Math.min(...g.values):null,max:g.values.length?Math.max(...g.values):null};});
+    let proportion=null;if(Number.isFinite(successes)&&Number.isFinite(trials)&&trials>0&&successes>=0&&successes<=trials){
+        const p=successes/trials,z=1.959963984540054,den=1+z*z/trials,center=(p+z*z/(2*trials))/den,half=z*Math.sqrt(p*(1-p)/trials+z*z/(4*trials*trials))/den;
+        proportion={successes,trials,estimate:p,confidenceLevel:0.95,wilson:[Math.max(0,center-half),Math.min(1,center+half)]};}
+    const recommendations=tests.map(t=>{const kind=t.kind||"unknown",valid={welch_t_test:"two independent numeric groups; approximate normality or adequate sample sizes",paired_t_test:"paired numeric observations with approximately normal differences",chi_square:"categorical counts with adequate expected cell frequencies",mann_whitney:"two independent ordinal/continuous groups; distribution-shape caveat",one_proportion:"binary outcome against a reference proportion"};
+        return {id:t.id||null,kind,assumptions:valid[kind]||"test type not recognized; require expert review",pValue:Number.isFinite(t.pValue)?t.pValue:null,
+            adjustedPValue:Number.isFinite(t.pValue)&&tests.length>1?Math.min(1,t.pValue*tests.length):Number.isFinite(t.pValue)?t.pValue:null,
+            significant:Number.isFinite(t.pValue)?t.pValue<alpha:null};});
+    return {ok:true,alpha,power,effectSize:Number.isFinite(effectSize)?effectSize:null,groups:numeric,proportion,tests:recommendations,
+        multipleTesting:"Bonferroni adjustment shown as p × number of supplied tests; conservative and not a substitute for a pre-specified analysis plan.",
+        limitation:"Descriptive summaries and Wilson interval are computed from supplied data. No automatic test selection, power calculation, causal inference or validation of statistical assumptions is performed."};
+}
+
+export function analyzeSurvey({responses=[],questions=[],segments=[],openText=[]}={}) {
+    if(!Array.isArray(responses)||responses.length>100000||!Array.isArray(questions)||questions.length>500||!Array.isArray(segments)||segments.length>50||!Array.isArray(openText)||openText.length>10000)throw new TypeError("survey inputs exceed bounds");
+    const total=responses.length,completed=responses.filter(r=>record(r)&&r.completed===true).length;
+    const summaries=questions.map(q=>{if(!record(q)||!text(q.id))throw new TypeError("questions require ids");
+        const vals=responses.map(r=>r?.answers?.[q.id]).filter(v=>v!==undefined&&v!==null&&v!=="");
+        const counts=new Map();vals.forEach(v=>{const k=String(v);counts.set(k,(counts.get(k)||0)+1);});
+        return {id:q.id,text:q.text||null,responseCount:vals.length,missing:total-vals.length,distribution:[...counts].sort((a,b)=>b[1]-a[1]).map(([value,count])=>({value,count,percent:vals.length?Number((count/vals.length*100).toFixed(2)):0}))};});
+    const crossTabs=segments.map(segment=>{const rows=new Map();for(const r of responses){const key=String(r?.[segment]);if(!rows.has(key))rows.set(key,0);rows.set(key,rows.get(key)+1);}return {segment,counts:[...rows].map(([value,count])=>({value,count}))};});
+    const themes=new Map();for(const line of openText){const tokens=String(line).toLocaleLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[];for(const token of new Set(tokens))themes.set(token,(themes.get(token)||0)+1);}
+    const themesTop=[...themes].sort((a,b)=>b[1]-a[1]).slice(0,30).map(([term,count])=>({term,count}));
+    const findings=questions.filter(q=>q.leading||q.doubleBarrelled||q.ambiguous).map(q=>({questionId:q.id,code:q.doubleBarrelled?"DOUBLE_BARRELLED":q.leading?"LEADING_QUESTION":"AMBIGUOUS_QUESTION"}));
+    return {ok:true,totalResponses:total,completed,completionRate:total?Number((completed/total*100).toFixed(2)):null,questions:summaries,segments:crossTabs,openTextThemes:themesTop,questionnaireFindings:findings,
+        limitation:"Descriptive survey summaries only. Open-text themes are token frequencies, not semantic qualitative coding; sampling bias and representativeness are not assessed."};
+}
