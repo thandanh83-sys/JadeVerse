@@ -18,7 +18,9 @@ import {
     generateUserResearchArtifacts, scoreProductManagement, auditProductStrategy, decomposeSpecToRepo, auditUXCopy,
     analyzeBusinessMetrics, profileDataExport, auditDataStory, analyzeStatisticalQuestion, analyzeSurvey,
     createLearningWorkspace, auditOfficeDocument, auditKnowledgeBase, mapAndImproveProcess,
-    renderMarkdownDocument, reviewMarkdownPublication, buildMarkdownSlides, packageHandoffContext, reviewSessionRetro
+    renderMarkdownDocument, reviewMarkdownPublication, buildMarkdownSlides, packageHandoffContext, reviewSessionRetro,
+    generateDossierOutline, validateDossierClaims, auditFactInference, buildLiteratureSearchStrategy,
+    assessLiteratureSources, synthesizeLiteratureThemes, auditResearchNote, runDossierResearch, runLiteratureReview
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -1099,6 +1101,14 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
     "session-retro": Object.freeze({
         id:"session-retro",owner:"MocAI",capability:"evidence-calibration",sourceAdaptation:"Claude-Skills workflow/session-retro",
         status:"native-js",handler:reviewSessionRetro,description:"Tổng hợp structured session events, lỗi, thời lượng và action items có owner/fix placement."
+    }),
+    "research-dossier": Object.freeze({
+        id:"research-dossier",owner:"MocAI",capability:"evidence-calibration",sourceAdaptation:"Claude-Skills research/dossier",
+        status:"native-js",handler:runDossierResearch,description:"Tạo outline dossier và kiểm định triangulation nguồn, fact/inference/speculation, research note; hợp nhất trong evidence-calibration."
+    }),
+    "literature-review": Object.freeze({
+        id:"literature-review",owner:"MocAI",capability:"evidence-calibration",sourceAdaptation:"Claude-Skills research/litreview",
+        status:"native-js",handler:runLiteratureReview,description:"Lập Boolean search theo PICO/PEO/SPIDER, triage chất lượng nguồn và tổng hợp evidence themes; không chạy tìm kiếm live."
     }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
