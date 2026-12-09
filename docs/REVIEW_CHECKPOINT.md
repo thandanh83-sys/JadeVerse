@@ -5879,3 +5879,43 @@ Runtime regression status:
 - Do not mark the full runtime suite green until those two failures are resolved separately.
 
 The deployment build confirms the filtered static bundle can be produced. It does not activate the 91 skills for production inference: no local language model is connected, and Python source files remain non-executable until individually reviewed and adapted.
+
+
+## Corrective batch: Claude-Skills chuyển thành native Mộc Skill — 2026-12-09
+
+### Kiến trúc đã sửa
+
+- Loại bỏ `js/ai/claude-skills-runtime.js` và các API `listImportedSkills/runImportedSkill/listImportedAgents/runImportedAgentWorkflow` khỏi Mộc.
+- Xóa static bundle builder, test của builder, runtime prompt-loader tests.
+- Deploy không checkout submodule, không tạo `assets/claude-skills`, không đóng gói Markdown/Python source.
+- Gỡ runtime bridge khỏi Service Worker và static asset manifest.
+- Mộc giữ một Skill Engine nội tại; mọi Skill chuyển đổi phải trở thành mã JavaScript thuộc Mộc và được gọi qua API của Mộc.
+
+### Native implementation đầu tiên
+
+- Nguồn: `marketing/copy-editing` (Seven Sweeps, đã đọc SKILL.md và các script liên quan).
+- Code thực thi: `js/ai/skills-engine.js`.
+- Skill ID nội tại: `editorial-review`.
+- Chủ quản: `MocAI`; năng lực nền: `language`.
+- API: `reviewEditorialText`, `runNativeSkill`, `getNativeSkillInfo`.
+- API công khai của Mộc: `MocAI.listNativeSkills()`, `MocAI.getNativeSkillInfo()`, `MocAI.runNativeSkill()`.
+- Có test về clarity, specificity, proof, giới hạn thể loại văn học/học thuật, input lỗi và registry ownership.
+
+### Tình trạng migration
+
+- 91 Skills đã chọn để đánh giá.
+- 1 Skill đã chuyển thành native JavaScript.
+- 90 Skill còn chờ đọc, đối chiếu trùng lặp, hợp nhất hoặc port.
+- Chưa chuyển Agent definitions thành Agent riêng; Mộc vẫn là orchestrator duy nhất.
+- 273 Python source files không được xem là 273 công cụ đã hoạt động; chưa có Python tool nào được kích hoạt.
+- `third_party/claude-skills/` chỉ còn là nguồn tham chiếu ghim trong quá trình phát triển, không phải dependency runtime hay gói deploy.
+
+### Kiểm thử
+
+- Hai test mới cho editorial review và native registry đã được thêm.
+- Chờ kết quả CI tại commit hiện tại trước khi xác nhận batch hoàn tất.
+- Hai lỗi poem-reflection/orchestrator từng ghi nhận ở các batch trước vẫn cần được theo dõi riêng; không gán chúng cho thay đổi này nếu chưa có đối chiếu baseline.
+
+### Nguyên tắc tiếp tục
+
+Mỗi batch phải port logic thực thi thật từ nguồn vào module Mộc hiện có, hợp nhất phần trùng lặp, bổ sung test và cập nhật checkpoint. Không tái tạo runtime đọc prompt, bundle tài liệu hay catalog giả làm năng lực.
