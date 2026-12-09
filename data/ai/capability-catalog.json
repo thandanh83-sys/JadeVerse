@@ -1779,16 +1779,16 @@
       "source": "https://github.com/borghei/Claude-Skills",
       "sourceTreeSha": "42012982b503d8b87127624e9289ed87dddc7331",
       "index": "data/ai/claude-skills-index.json",
-      "skillCount": 411,
-      "domainCount": 21,
-      "pythonToolCount": 1099,
-      "domainAgentCount": 16,
+      "skillCount": 91,
+      "domainCount": 11,
+      "pythonToolCount": 273,
+      "domainAgentCount": 5,
       "builtInSubagentCount": 6,
       "slashCommandCount": 27,
       "ciWorkflowCount": 6,
       "owner": "MocAI",
       "agentPolicy": "Convert agent definitions into supervised Mộc workflow templates; do not register independent agents.",
-      "skillPolicy": "Index all skills for discovery; activate only after source review, native adaptation and regression tests.",
+      "skillPolicy": "Curated 91 of 411 source skills for Mộc's literary, research, evidence, language, learning, knowledge-management, documentation and Văn Hiến/Mộc engineering-support scope. Excluded skills remain only in the pinned source snapshot; production activation still requires audit, native adaptation and regression tests.",
       "toolPolicy": "Python CLI tools are not browser capabilities; audit and explicitly authorize any host-side execution.",
       "modelPolicy": "This is not a trained model release and does not add model weights or inference.",
       "license": "MIT + Commons Clause; preserve attribution and required notice; do not sell or repackage as a paid product.",
@@ -1804,7 +1804,10 @@
       "skillBodiesAvailableViaSubmodule": true,
       "pythonToolsAvailableViaSubmodule": true,
       "agentDefinitionsAvailableViaSubmodule": true,
-      "runtimeActivation": "pending-per-skill-audit-and-native-adapter"
+      "runtimeActivation": "pending-per-skill-audit-and-native-adapter",
+      "sourceSkillCount": 411,
+      "excludedSkillCount": 320,
+      "sourcePythonToolCount": 1099
     }
   },
   "guidance": [
