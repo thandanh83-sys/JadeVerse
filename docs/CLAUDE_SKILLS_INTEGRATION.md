@@ -220,3 +220,34 @@ Sau batch:
 - Tổng registry native có **26** mục vì bao gồm hai năng lực nội bộ Mộc không thuộc 91 source Skills (`workflow-spec-audit`, `progress-reporting`).
 
 Giới hạn: các bộ quét và evaluator là deterministic/heuristic. Chúng không khởi chạy agent, không gọi LLM judge, không chạy lệnh shell và không kết nối dịch vụ tracker hay security scanner bên ngoài.
+
+## Batch 6 — Platform operations, analysis and governance (2026-12-09)
+
+Đã chuyển thêm 8 Skill nguồn thành JavaScript native:
+
+| Skill nguồn | Skill ID Mộc | Chức năng |
+|---|---|---|
+| `engineering/ci-cd-pipeline-builder` | `pipeline-audit` | Quét text pipeline cho mutable action ref, secret, quyền quá rộng, timeout và production gate |
+| `engineering/dependency-auditor` | `dependency-inventory-audit` | Kiểm tra inventory, license family và khoảng cách SemVer |
+| `engineering/performance-profiler` | `performance-analysis` | So sánh benchmark, p95/p99 endpoint, N+1 signal và resource trend |
+| `engineering/playwright-pro` | `playwright-report-audit` | Tổng hợp Playwright JSON report, flaky/failed tests và độ phủ flow |
+| `engineering/prompt-governance` | `prompt-governance-audit` | Pattern audit prompt theo injection, safety, bias, quality |
+| `engineering/spec-driven-workflow` | `spec-requirements-audit` | Trích yêu cầu normative, baseline ID và trace coverage |
+| `engineering/context-engine` | `context-budget-plan` | Ước lượng token và lập kế hoạch giữ/loại nội dung theo priority |
+| `engineering/runbook-generator` | `runbook-audit` | Kiểm tra cấu trúc, VERIFY, rollback, escalation, credential marker và ngày xác minh |
+
+Implementation: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skills-engine.js`; test: `tests/native-operations-analysis.test.mjs`.
+
+Giới hạn quan trọng:
+- Pipeline linter là line-oriented, không thực thi CI.
+- Dependency audit không tra cứu CVE live; vulnerability status luôn được ghi là chưa kiểm tra.
+- Performance analyzer dùng benchmark/log/snapshot có sẵn; không chạy profiler hay load test.
+- Playwright analyzer không mở browser; mapping flow dùng lexical match.
+- Prompt auditor chỉ dò pattern; không đảm bảo prompt an toàn.
+- Spec parser và context sizing là heuristic.
+- Runbook auditor không chạy lệnh hay dry-run production.
+
+Trạng thái sau batch:
+- **33/91** native source Skills.
+- **2/91** partial merge.
+- **56/91** còn chờ.
