@@ -6554,3 +6554,13 @@ Kết quả CI trên commit `f04b957617af1a934fc6c581bc4a6ace443e8980`:
 - Deployment: bị hủy bởi concurrency; không tuyên bố deployment đã thành công.
 
 Migration invariants đã được đối chiếu trên main: 91 source Skills, 79 canonical native IDs, 12 merge groups, 12 source mappings được hợp nhất, 0 partial, 0 pending; tập native IDs trong index khớp hoàn toàn catalog.
+
+
+## Claude-Skills — Batch 13: duplicate source-path aliases (2026-12-09)
+
+- Added 24 source-path aliases for the 12 duplicate groups in `js/ai/skills-engine.js`; each path resolves to its canonical native handler.
+- Kept the two research workflows distinct through `dossier` and `literature-review` modes on `evidence-research-workbench`; retained legacy short aliases.
+- Added regression coverage that checks every merge group and all 24 source paths against the canonical IDs.
+- This adds compatibility routing, not 24 new handlers. The 79 canonical native handlers remain the implementation count.
+- External skill loading and static source bundles remain disabled intentionally; the production runtime uses reviewed native JavaScript handlers only.
+- GitHub Pages deployment and data validation for the code/test commit succeeded. Native runtime CI is still being checked; do not mark the full regression suite green until its final result is confirmed.
