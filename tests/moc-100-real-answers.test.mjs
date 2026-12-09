@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { APP_DATA, STATE } from '../js/config.js';
+import { VDSearchEngine } from '../js/search.js';
+import { DataHub } from '../js/network/data-hub.js';
+import { MocAI } from '../js/ai/moc-master.js';
+import { MemoryEngine } from '../js/ai/memory-engine.js';
+import { SmartInputParser } from '../js/ai/smart-input-parser.js';
+import { getNativeMocCore } from '../js/runtime/moc-core.js';
+import { RagEngine } from '../js/runtime/rag-engine.js';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const readJson = p => JSON.parse(readFileSync(resolve(ROOT,p),'utf8'));
+function memoryStorage(){ const m=new Map(); return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(String(k),String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear()}; }
+function repoFetch(url){
+ const raw=String(url||'').replace(/^\.\//,'').split(/[?#]/,1)[0];
+ const target=normalize(resolve(ROOT,raw));
+ if(!target.startsWith(ROOT+'/')||!existsSync(target)) return {ok:false,status:404,async json(){throw new Error('404 '+raw)},async text(){return ''}};
+ const body=readFileSync(target,'utf8');
+ return {ok:true,status:200,async json(){return JSON.parse(body)},async text(){return body}};
+}
+function snapshot(){
+ return {works:APP_DATA.WORKS_DATA,authors:APP_DATA.AUTHOR_DATA,theory:APP_DATA.THEORY_DATA,genres:APP_DATA.THE_LOAI_DATA,cats:APP_DATA.CATEGORY_NAMES,quotes:APP_DATA.QUOTES_DATA,prompts:APP_DATA.CONTEMPLATIVE_PROMPTS,fortune:APP_DATA.FORTUNE_CONFIG,advice:APP_DATA.FORTUNE_ADVICE,records:[...STATE.GLOBAL_RECORDS],idx:[...STATE.GLOBAL_INDEX],keys:[...STATE.GLOBAL_INDEX_BY_KEY],hasLS:Object.hasOwn(globalThis,'localStorage'),ls:globalThis.localStorage,fetch:globalThis.fetch};
+}
+function restore(s){
+ APP_DATA.WORKS_DATA=s.works; APP_DATA.AUTHOR_DATA=s.authors; APP_DATA.THEORY_DATA=s.theory; APP_DATA.THE_LOAI_DATA=s.genres; APP_DATA.CATEGORY_NAMES=s.cats; APP_DATA.QUOTES_DATA=s.quotes; APP_DATA.CONTEMPLATIVE_PROMPTS=s.prompts; APP_DATA.FORTUNE_CONFIG=s.fortune; APP_DATA.FORTUNE_ADVICE=s.advice;
+ STATE.GLOBAL_RECORDS.length=0; STATE.GLOBAL_RECORDS.push(...s.records); STATE.GLOBAL_INDEX.clear(); for(const x of s.idx) STATE.GLOBAL_INDEX.set(...x); STATE.GLOBAL_INDEX_BY_KEY.clear(); for(const x of s.keys) STATE.GLOBAL_INDEX_BY_KEY.set(...x);
+ if(s.hasLS) globalThis.localStorage=s.ls; else delete globalThis.localStorage; globalThis.fetch=s.fetch;
+}
+async function boot(){
+ const works=readJson('data/data-tac-pham.json'), authors=readJson('data/data-tac-gia.json'), theory=readJson('data/data-ly-thuyet.json'), genres=readJson('data/data-tu-dien-the-loai.json'), cats=readJson('data/data-the-loai.json'), quotes=readJson('data/data-danh-ngon.json'), prompts=readJson('data/contemplative-prompts.json'), fortune=readJson('data/data-van-khi.json');
+ Object.assign(APP_DATA,{WORKS_DATA:works,AUTHOR_DATA:authors,THEORY_DATA:theory,THE_LOAI_DATA:genres,CATEGORY_NAMES:cats,QUOTES_DATA:quotes,CONTEMPLATIVE_PROMPTS:prompts,FORTUNE_CONFIG:fortune.config||{},FORTUNE_ADVICE:fortune.advice||{}});
+ STATE.GLOBAL_INDEX.clear(); STATE.GLOBAL_INDEX_BY_KEY.clear(); STATE.GLOBAL_RECORDS.length=0;
+ const add=(items,group)=>{for(const item of items){if(!item?.id||(!item.title&&!item.name))continue;const key=group+':'+item.id;if(STATE.GLOBAL_INDEX_BY_KEY.has(key))continue;const r={key,id:item.id,group,type:group,data:item};STATE.GLOBAL_INDEX_BY_KEY.set(key,r);STATE.GLOBAL_RECORDS.push(r);if(!STATE.GLOBAL_INDEX.has(item.id))STATE.GLOBAL_INDEX.set(item.id,r);}};
+ add(theory,'triet-thuyet');add(authors,'ky-tai');add(works,'tinh-hoa');add(genres,'the-loai');
+ globalThis.localStorage=memoryStorage(); globalThis.fetch=async u=>repoFetch(u);
+ MocAI.registerSystemModule('data-hub',DataHub,{path:'js/network/data-hub.js',layer:'data',phases:['boot','data-ready'],methods:MocAI.getSystemCapabilityMethods('data-hub')});
+ MocAI.registerSystemModule('search',VDSearchEngine,{path:'js/search.js',layer:'search',dependencies:['data-hub'],phases:['data-ready'],methods:MocAI.getSystemCapabilityMethods('search')});
+ MocAI.registerSystemModule('moc-memory',MemoryEngine,{path:'js/ai/memory-engine.js',layer:'memory',phases:['boot'],methods:MocAI.getSystemCapabilityMethods('moc-memory')});
+ MocAI.registerSystemModule('moc-input',{parse:(...a)=>SmartInputParser.parse(...a),analyze:(...a)=>import('../js/ai/input-understanding.js').then(m=>m.InputUnderstanding.analyze(...a))},{path:'js/ai/smart-input-parser.js',layer:'input',dependencies:['moc-memory','data-hub'],phases:['data-ready'],methods:MocAI.getSystemCapabilityMethods('moc-input')});
+ MocAI.registerSystemModule('moc-native-core',getNativeMocCore(),{path:'js/runtime/moc-core.js',layer:'runtime',phases:['boot'],methods:MocAI.getSystemCapabilityMethods('moc-native-core')});
+ MocAI.registerSystemModule('moc-rag',new RagEngine(),{path:'js/runtime/rag-engine.js',layer:'retrieval',dependencies:['data-hub','moc-native-core'],phases:['data-ready'],methods:MocAI.getSystemCapabilityMethods('moc-rag')});
+ await MocAI.coordinateSystem('boot'); await MocAI.coordinateSystem('data-ready'); await MocAI.prepareSearchIndex();
+ return {works,authors};
+}
+const titles=['Truyện Kiều','Chí Phèo','Vợ Nhặt','Bình Ngô Đại Cáo','Số Đỏ','Tắt Đèn','Chiếc Thuyền Ngoài Xa','Sóng','Tây Tiến','Viếng Lăng Bác','Đất Nước','Gió Lạnh Đầu Mùa','Nhật Ký Trong Tù','Lão Hạc','Chinh Phụ Ngâm','Qua Đèo Ngang','Bánh Trôi Nước','Người Lái Đò Sông Đà','Chiếc Lược Ngà','Bến Quê','Ai Đã Đặt Tên Cho Dòng Sông','Tiểu Đội Xe Không Kính','Nam Quốc Sơn Hà','Tấm Cám','Đăm Săn'];
+const prompts=[
+ t=>`Ai là tác giả của tác phẩm ${t}?`,
+ t=>`Hãy tóm tắt nội dung chính của ${t}.`,
+ t=>`Phân tích giá trị nội dung và nghệ thuật của ${t}.`,
+ t=>`${t} thuộc thể loại văn học nào?`
+];
+const questions=titles.flatMap(t=>prompts.map(make=>make(t)));
+test('100 câu hỏi văn học — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
+ const snap=snapshot();
+ try{
+  await boot();
+  const results=[];
+  for(let i=0;i<questions.length;i++){
+   MemoryEngine.clear();
+   const question=questions[i];
+   let result;
+   try{result=await MocAI.dispatch(question);}catch(e){result={answer:'',source:'dispatch-error',detail:String(e),meta:[]};}
+   results.push({number:i+1,question,answer:String(result?.answer||''),source:String(result?.source||''),detail:String(result?.detail||''),evidence:(Array.isArray(result?.meta)?result.meta:[]).map(x=>({id:x?.id||'',title:x?.title||x?.name||''}))});
+  }
+  assert.equal(questions.length,100);
+  assert.equal(new Set(questions).size,100);
+  console.log('[MOC-100-REAL-ANSWERS]'+JSON.stringify(results));
+  const nonempty=results.filter(x=>x.answer.trim()).length;
+  console.log('[MOC-100-SUMMARY]'+JSON.stringify({total:100,nonempty,empty:100-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
+ }finally{restore(snap);}
+});
