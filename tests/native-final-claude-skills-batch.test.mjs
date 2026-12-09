@@ -166,7 +166,7 @@ test("literature search builds PICO database queries and flags weak search cover
     const r=buildLiteratureSearchStrategy({researchQuestion:"Does exercise improve sleep?",frame:"pico",
         terms:{population:["adults","adult"],intervention:["exercise","physical activity"],comparator:["usual care"],outcome:["sleep quality","sleep"]},
         databases:["PubMed","Scopus"],filters:{year_min:2020,year_max:2025,languages:["English"]}});
-    assert.match(r.queries.PubMed,/Title\\/Abstract/u);
+    assert.match(r.queries.PubMed,/Title\/Abstract/u);
     assert.match(r.queries.Scopus,/TITLE-ABS-KEY/u);
     assert.ok(r.prismaLog.recordsIdentified===null);
 });
