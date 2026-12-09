@@ -1801,7 +1801,7 @@
           "status": "native-js"
         }
       ],
-      "pendingNativePortCount": 90,
+      "pendingNativePortCount": 88,
       "portedAgentCount": 0,
       "pythonToolsActivated": 0,
       "runtimeLoaderEnabled": false,
@@ -1809,7 +1809,22 @@
       "policy": "Read upstream source only during development. Port reviewed algorithms and rules into Mộc-owned JavaScript modules, merge overlapping logic into existing capabilities, add tests, and remove duplicated wrappers. Do not ship an external skill loader, prompt bundle or parallel orchestrator.",
       "license": "MIT + Commons Clause; preserve attribution and required notice; do not sell or repackage as a paid product.",
       "snapshotPath": "third_party/claude-skills/",
-      "snapshotMethod": "pinned source reference only; not a product runtime dependency"
+      "snapshotMethod": "pinned source reference only; not a product runtime dependency",
+      "partialMergedSkillCount": 2,
+      "partialMergedSkills": [
+        {
+          "sourceSkill": "research/dossier",
+          "capability": "evidence-calibration",
+          "status": "partial-merge",
+          "nativeImplementation": "js/ai/skills-engine.js"
+        },
+        {
+          "sourceSkill": "research/litreview",
+          "capability": "evidence-calibration",
+          "status": "partial-merge",
+          "nativeImplementation": "js/ai/skills-engine.js"
+        }
+      ]
     }
   },
   "guidance": [
