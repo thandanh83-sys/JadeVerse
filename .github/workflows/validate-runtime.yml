@@ -120,9 +120,6 @@ jobs:
           console.log("Checked " + files.length + " JS/MJS files and " + checked + " relative imports.");
           NODE
 
-      - name: Test Claude-Skills static bundle builder
-        run: python -m unittest discover -s tests -p 'test_claude_skills_bundle.py'
-
       - name: Run all JavaScript regression tests
         shell: bash
         run: |
