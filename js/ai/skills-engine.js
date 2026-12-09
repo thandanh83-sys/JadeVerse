@@ -11,7 +11,9 @@ import {
     auditPromptGovernance, auditSpecification, planContextBudget, auditRunbook,
     validateSecurityAuditLedger, reviewArchitecture, prioritizeTechnicalDebt, evaluateTechnologyOptions,
     auditSkillPackage, auditTestQuality, auditCodeTour, buildOnboardingGuide, auditDataQuality,
-    analyzeModuleDepth, auditDesignTokens, auditDocumentationDrift, lintDomainGlossary, auditGitCommandSafety
+    analyzeModuleDepth, auditDesignTokens, auditDocumentationDrift, lintDomainGlossary, auditGitCommandSafety,
+    auditInterfaceRefinement, preparePRDescription, analyzePRBlastRadius, designRagPipeline,
+    planReleaseManagement, communicateRoadmap, buildStoryMap, manageAgileBacklog
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -935,6 +937,54 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         status: "native-js", handler: auditGitCommandSafety,
         description: "Đánh giá lệnh Git có nguy cơ phá hủy dữ liệu hoặc sửa lịch sử branch được bảo vệ; không cài hook hay thực thi lệnh."
     }),
+    "interface-refinement-audit": Object.freeze({
+        id: "interface-refinement-audit", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/interface-refinement",
+        status: "native-js", handler: auditInterfaceRefinement,
+        description: "Kiểm tra pattern UI tĩnh, change scope, preservation boundaries và evidence plan trước một lượt refinement."
+    }),
+    "pr-description": Object.freeze({
+        id: "pr-description", owner: "MocAI", capability: "presentation",
+        sourceAdaptation: "Claude-Skills engineering/pr-description-writer",
+        status: "native-js", handler: preparePRDescription,
+        description: "Soạn PR body có summary, why, evidence, verify, merge risk và rollback dựa trên file list/diff."
+    }),
+    "pr-review-analysis": Object.freeze({
+        id: "pr-review-analysis", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/pr-review-expert",
+        status: "native-js", handler: analyzePRBlastRadius,
+        description: "Ước lượng blast radius từ dependency graph, quét một số pattern diff và kiểm tra thay đổi contract/test."
+    }),
+    "rag-pipeline-design": Object.freeze({
+        id: "rag-pipeline-design", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills engineering/rag-architect",
+        status: "native-js", handler: designRagPipeline,
+        description: "Thiết kế blueprint RAG, chunking, retrieval, safeguards, ground-truth eval và estimate có đầu vào."
+    }),
+    "release-management": Object.freeze({
+        id: "release-management", owner: "MocAI", capability: "coordination",
+        sourceAdaptation: "Claude-Skills engineering/release-manager",
+        status: "native-js", handler: planReleaseManagement,
+        description: "Tính SemVer từ Conventional Commits và kiểm tra release gates, rollback, communications, monitoring."
+    }),
+    "roadmap-communication": Object.freeze({
+        id: "roadmap-communication", owner: "MocAI", capability: "communication",
+        sourceAdaptation: "Claude-Skills project-management/execution/roadmap-communication",
+        status: "native-js", handler: communicateRoadmap,
+        description: "Tạo roadmap variants internal/executive/customer và giữ ID, status, date policy nhất quán."
+    }),
+    "story-map": Object.freeze({
+        id: "story-map", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills project-management/execution/story-mapping",
+        status: "native-js", handler: buildStoryMap,
+        description: "Lập journey backbone, task body và kiểm tra walking-skeleton cho release đầu."
+    }),
+    "agile-product-owner": Object.freeze({
+        id: "agile-product-owner", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills product-team/agile-product-owner",
+        status: "native-js", handler: manageAgileBacklog,
+        description: "Tạo user story, kiểm tra INVEST/Given-When-Then, tách story quá lớn và xếp sprint theo capacity."
+    }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
         sourceAdaptation: "Moc native operational capability",
@@ -957,7 +1007,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,designAgentSystem,buildToolProtocolSchema,evaluateAgentRuns,auditAISecurityText,reviewCodeDiff,auditFocusedFixScope,auditCICDPipeline,auditDependencyInventory,analyzePerformanceEvidence,analyzePlaywrightReports,auditPromptGovernance,auditSpecification,planContextBudget,auditRunbook,validateSecurityAuditLedger,reviewArchitecture,prioritizeTechnicalDebt,evaluateTechnologyOptions,auditSkillPackage,auditTestQuality,auditCodeTour,buildOnboardingGuide,auditDataQuality,analyzeModuleDepth,auditDesignTokens,auditDocumentationDrift,lintDomainGlossary,auditGitCommandSafety,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,designAgentSystem,buildToolProtocolSchema,evaluateAgentRuns,auditAISecurityText,reviewCodeDiff,auditFocusedFixScope,auditCICDPipeline,auditDependencyInventory,analyzePerformanceEvidence,analyzePlaywrightReports,auditPromptGovernance,auditSpecification,planContextBudget,auditRunbook,validateSecurityAuditLedger,reviewArchitecture,prioritizeTechnicalDebt,evaluateTechnologyOptions,auditSkillPackage,auditTestQuality,auditCodeTour,buildOnboardingGuide,auditDataQuality,analyzeModuleDepth,auditDesignTokens,auditDocumentationDrift,lintDomainGlossary,auditGitCommandSafety,auditInterfaceRefinement,preparePRDescription,analyzePRBlastRadius,designRagPipeline,planReleaseManagement,communicateRoadmap,buildStoryMap,manageAgileBacklog,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
