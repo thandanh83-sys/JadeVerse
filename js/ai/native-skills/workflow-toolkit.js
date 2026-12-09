@@ -253,6 +253,8 @@ export function generateProjectStatusUpdate({project,period,author,status,ration
         if(/^(started|held|discussed|worked on|began)\b/i.test(t))findings.push({code:"ACTIVITY_NOT_OUTCOME",index:i,text:t});
         if(!Number.isFinite(h.metricValue)&&!text(h.metric))findings.push({code:"HIGHLIGHT_WITHOUT_MEASURE",index:i});
     });
+    const measuredHighlights=highlights.filter(h=>Number.isFinite(h.metricValue)||text(h.metric)).length;
+    if(measuredHighlights<3)findings.push({code:"TOO_FEW_MEASURED_HIGHLIGHTS",measured:measuredHighlights,required:3});
     blockers.forEach((b,i)=>{if(!text(b.blockedBy||b.need))findings.push({code:"BLOCKER_MISSING_DEPENDENCY",index:i});});
     risks.forEach((r,i)=>{if(!text(r.owner)||!text(r.mitigation)||!text(r.dueDate))findings.push({code:"RISK_INCOMPLETE",index:i});});
     asks.forEach((a,i)=>{if(!text(a.fromWhom)||!text(a.byWhen)||!text(a.consequence))findings.push({code:"ASK_INCOMPLETE",index:i});});
