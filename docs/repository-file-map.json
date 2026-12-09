@@ -812,8 +812,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 139277,
-      "sha256": "9595a7ee7845bf17e06c24f84f70c410a281dc26667f2ab2f52c714ccedd2dd0"
+      "bytes": 143417,
+      "sha256": "6429b8fc7f7f8d3842e0515a1b4066ce52560fbe806de5680319d942865f17cf"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "a0bac5e963fe21c2c5e8f716212adea1afe580c132c10db378b8e388afb71e03"
+      "sha256": "877abc295155be337a037f5cc34eb0dbb6970385a2deb4ad6e623902b0374a8a"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "e78f2dadeed75262087d4647909a9e172cf639af950566c1d7b03e71f81e76a6"
+      "sha256": "1f925d734586ee29292625220790625c8cfe1bab94c84bd625fa18c80d90b9e1"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7410,
-      "sha256": "5b24c0bc1e32c6a51263d5245e5a501e903cbbc2733dcfa9ba9bfd68e7e68a80"
+      "bytes": 7578,
+      "sha256": "9e8f577b934e2fe043642bd3830fdd6b9f296e64916b3118ba4f1dcc3581aea1"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
