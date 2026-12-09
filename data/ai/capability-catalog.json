@@ -1773,6 +1773,25 @@
         "accepted_model": "openmind-om0",
         "rule": "Only the OpenMind-authored local checkpoint is accepted. No hosted inference endpoint, API key, external model checkpoint, model gateway or fallback is permitted."
       }
+    },
+    "claudeSkillsLibrary": {
+      "status": "IMPORTED_INDEX_ONLY_NOT_RUNTIME_ACTIVATED",
+      "source": "https://github.com/borghei/Claude-Skills",
+      "sourceTreeSha": "8af464db1719d78007b18bb60079f805ab857739",
+      "index": "data/ai/claude-skills-index.json",
+      "skillCount": 411,
+      "domainCount": 21,
+      "pythonToolCount": 1099,
+      "domainAgentCount": 16,
+      "builtInSubagentCount": 6,
+      "slashCommandCount": 27,
+      "ciWorkflowCount": 6,
+      "owner": "MocAI",
+      "agentPolicy": "Convert agent definitions into supervised Mộc workflow templates; do not register independent agents.",
+      "skillPolicy": "Index all skills for discovery; activate only after source review, native adaptation and regression tests.",
+      "toolPolicy": "Python CLI tools are not browser capabilities; audit and explicitly authorize any host-side execution.",
+      "modelPolicy": "This is not a trained model release and does not add model weights or inference.",
+      "license": "MIT + Commons Clause; preserve attribution and required notice; do not sell or repackage as a paid product."
     }
   },
   "guidance": [
@@ -1830,7 +1849,28 @@
     "sourceRepository": "https://github.com/thandanh83-sys/OpenMind",
     "sourceBranch": "main",
     "sourceCommit": "35c85d2f2cdd1280a471e1e8b97f92568ee66521",
-    "policy": "Imported registries, prompts, task bots and expert templates are reference-only until separately reviewed and explicitly implemented. Mộc is the sole production orchestrator; the current website uses deterministic native JavaScript capabilities and does not run an LLM or independent generative agents."
+    "policy": "Imported registries, prompts, task bots and expert templates are reference-only until separately reviewed and explicitly implemented. Mộc is the sole production orchestrator; the current website uses deterministic native JavaScript capabilities and does not run an LLM or independent generative agents.",
+    "claudeSkillsLibrary": {
+      "repository": "https://github.com/borghei/Claude-Skills",
+      "treeSha": "8af464db1719d78007b18bb60079f805ab857739",
+      "manifest": "cli/skills.json",
+      "importedAt": "2026-12-09",
+      "importedArtifacts": [
+        "411 skill descriptors",
+        "16 domain-agent descriptors",
+        "6 built-in subagent descriptors",
+        "1,099 Python tool paths",
+        "27 slash-command paths",
+        "6 CI workflow paths",
+        "10 standards paths"
+      ],
+      "limitations": [
+        "No source SKILL.md bodies copied in this batch.",
+        "No Python tools copied or executed.",
+        "No model weights or trained AI model imported.",
+        "All imported entries remain inactive until reviewed and adapted."
+      ]
+    }
   },
   "deferredOrExcluded": [
     {
