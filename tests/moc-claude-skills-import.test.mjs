@@ -58,6 +58,40 @@ test('Source migration worklist retains provenance without enabling external ski
     assert.ok(index.standards.every(p => p.startsWith('third_party/claude-skills/')));
 });
 
+test('All 91 selected source Skills are implemented and registered as native JavaScript', () => {
+    const migration = catalog.importedRegistries.claudeSkillsMigration;
+    const nativeIds = new Set(migration.nativeImplementations.map(item => item.id));
+    const registeredIds = new Set(SkillEngine.listNativeSkills().map(item => item.id));
+
+    assert.equal(index.skills.length, 91);
+    assert.equal(index.counts.nativeImplemented, 91);
+    assert.equal(index.counts.pendingNativePort, 0);
+    assert.equal(nativeIds.size, 79);
+    assert.equal(migration.nativeImplementationCount, 79);
+    assert.equal(migration.pendingNativePortCount, 0);
+    assert.equal(migration.partialMergedSkillCount, 0);
+
+    for (const source of index.skills) {
+        assert.equal(source.moc.portStatus, 'complete', `${source.id} is not marked complete`);
+        assert.equal(source.moc.runtimeExecution, 'native-js', `${source.id} is not marked native-js`);
+        assert.equal(source.moc.nativeImplementation, true, `${source.id} lacks native implementation`);
+        assert.ok(nativeIds.has(source.moc.nativeSkillId), `${source.id} has no canonical native implementation`);
+        assert.ok(registeredIds.has(source.moc.nativeSkillId), `${source.moc.nativeSkillId} is not registered in SkillEngine`);
+        assert.ok(MocAI.getNativeSkillInfo(source.moc.nativeSkillId), `${source.moc.nativeSkillId} is not callable by Mộc`);
+        assert.ok(source.moc.nativeImplementationPath.startsWith('js/ai/'));
+        assert.ok(readFileSync(new URL(`../${source.moc.nativeImplementationPath}`, import.meta.url), 'utf8').length > 0);
+    }
+
+    const editorial = MocAI.runNativeSkill('editorial-review', {
+        genre: 'general',
+        text: 'Tất cả người dùng đều hài lòng. Đây là kết quả rất tốt và quan trọng.'
+    });
+    assert.equal(editorial.ok, true);
+    assert.equal(editorial.skill, 'native-editorial-review');
+    assert.ok(editorial.passes.includes('clarity'));
+    assert.ok(editorial.passes.includes('proof'));
+});
+
 test('Nguồn là thư viện Skills/tooling, không phải model checkpoint', () => {
     assert.equal(index.modelAssets.trainedModelIncluded, false);
     assert.equal(index.modelAssets.productionCheckpointIncluded, false);
