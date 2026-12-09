@@ -35,8 +35,8 @@
     "duplicateDisplayNames": 3,
     "sourceFileBlobs": 7589,
     "sourceBytes": 78331392,
-    "nativeImplemented": 71,
-    "pendingNativePort": 18
+    "nativeImplemented": 89,
+    "pendingNativePort": 0
   },
   "domainCounts": {
     "engineering": 43,
@@ -5804,11 +5804,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "data-analysis",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/data-analytics/business-intelligence/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/business-intelligence/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/business-intelligence/SKILL.md",
+        "nativeSkillId": "business-intelligence",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "data-analytics/business-intelligence",
       "upstreamPath": "data-analytics/business-intelligence",
@@ -5883,11 +5886,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "data-analysis",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/data-analytics/data-analyst/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/data-analyst/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/data-analyst/SKILL.md",
+        "nativeSkillId": "data-analyst",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "data-analytics/data-analyst",
       "upstreamPath": "data-analytics/data-analyst",
@@ -5948,11 +5954,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "data-analysis",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/data-analytics/data-storytelling/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/data-storytelling/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/data-storytelling/SKILL.md",
+        "nativeSkillId": "data-storytelling",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "data-analytics/data-storytelling",
       "upstreamPath": "data-analytics/data-storytelling",
@@ -6037,11 +6046,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "data-analysis",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/data-analytics/statistical-analyst/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/statistical-analyst/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/statistical-analyst/SKILL.md",
+        "nativeSkillId": "statistical-analyst",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "data-analytics/statistical-analyst",
       "upstreamPath": "data-analytics/statistical-analyst",
@@ -6117,11 +6129,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "data-analysis",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/data-analytics/survey-analyzer/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/survey-analyzer/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/data-analytics/survey-analyzer/SKILL.md",
+        "nativeSkillId": "survey-analyzer",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "data-analytics/survey-analyzer",
       "upstreamPath": "data-analytics/survey-analyzer",
@@ -6197,11 +6212,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "workflow-productivity",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/personal-productivity/learning-workspace/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/personal-productivity/learning-workspace/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/personal-productivity/learning-workspace/SKILL.md",
+        "nativeSkillId": "learning-workspace",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "personal-productivity/learning-workspace",
       "upstreamPath": "personal-productivity/learning-workspace",
@@ -6268,11 +6286,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "documentation",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/documents/docx-toolkit/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/documents/docx-toolkit/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/documents/docx-toolkit/SKILL.md",
+        "nativeSkillId": "docx-toolkit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "documents/docx-toolkit",
       "upstreamPath": "documents/docx-toolkit",
@@ -6329,11 +6350,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "documentation",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/documents/pdf-toolkit/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/documents/pdf-toolkit/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/documents/pdf-toolkit/SKILL.md",
+        "nativeSkillId": "pdf-toolkit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "documents/pdf-toolkit",
       "upstreamPath": "documents/pdf-toolkit",
@@ -6386,11 +6410,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "documentation",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/documents/pptx-toolkit/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/documents/pptx-toolkit/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/documents/pptx-toolkit/SKILL.md",
+        "nativeSkillId": "pptx-toolkit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "documents/pptx-toolkit",
       "upstreamPath": "documents/pptx-toolkit",
@@ -6443,11 +6470,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "documentation",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/documents/xlsx-toolkit/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/documents/xlsx-toolkit/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/documents/xlsx-toolkit/SKILL.md",
+        "nativeSkillId": "xlsx-toolkit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "documents/xlsx-toolkit",
       "upstreamPath": "documents/xlsx-toolkit",
@@ -6664,11 +6694,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "business-operations",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/business-operations/knowledge-ops/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/business-operations/knowledge-ops/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/business-operations/knowledge-ops/SKILL.md",
+        "nativeSkillId": "knowledge-ops",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "business-operations/knowledge-ops",
       "upstreamPath": "business-operations/knowledge-ops",
@@ -6731,11 +6764,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "business-operations",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/business-operations/process-mapper/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/business-operations/process-mapper/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/business-operations/process-mapper/SKILL.md",
+        "nativeSkillId": "process-mapper",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "business-operations/process-mapper",
       "upstreamPath": "business-operations/process-mapper",
@@ -6803,11 +6839,15 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "publishing",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/markdown-html/design-system/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/markdown-html/design-system/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/markdown-html/design-system/SKILL.md",
+        "nativeSkillId": "design-system-audit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete",
+        "mergeNote": "Merged into existing design-system-audit and design-token-system; no duplicate Skill ID or handler."
       },
       "id": "markdown-html/design-system",
       "upstreamPath": "markdown-html/design-system",
@@ -6873,11 +6913,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "publishing",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/markdown-html/md-document/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/markdown-html/md-document/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/markdown-html/md-document/SKILL.md",
+        "nativeSkillId": "md-document",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "markdown-html/md-document",
       "upstreamPath": "markdown-html/md-document",
@@ -6948,11 +6991,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "publishing",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/markdown-html/md-review/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/markdown-html/md-review/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/markdown-html/md-review/SKILL.md",
+        "nativeSkillId": "md-review",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "markdown-html/md-review",
       "upstreamPath": "markdown-html/md-review",
@@ -7016,11 +7062,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "publishing",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/markdown-html/md-slides/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/markdown-html/md-slides/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/markdown-html/md-slides/SKILL.md",
+        "nativeSkillId": "md-slides",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "markdown-html/md-slides",
       "upstreamPath": "markdown-html/md-slides",
@@ -7086,11 +7135,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "workflow-orchestration",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/workflow/handoff/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/workflow/handoff/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/workflow/handoff/SKILL.md",
+        "nativeSkillId": "handoff",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "workflow/handoff",
       "upstreamPath": "workflow/handoff",
@@ -7144,11 +7196,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "workflow-orchestration",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/workflow/session-retro/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/workflow/session-retro/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/workflow/session-retro/SKILL.md",
+        "nativeSkillId": "session-retro",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "workflow/session-retro",
       "upstreamPath": "workflow/session-retro",
@@ -7960,18 +8015,18 @@
     "pythonToolsCopied": false,
     "nativeRuntimeAdaptersImplemented": false,
     "productionCapabilitiesActivated": false,
-    "nextStep": "Continue reading, porting and testing remaining selected Skills in native JavaScript batches; merge overlaps into existing Mộc capabilities.",
+    "nextStep": "All 91 selected Skill packages have native JS implementations or documented merges; complete regression/CI verification and review remaining 2 partial merges.",
     "sourceSubmodulePinned": true,
     "sourceSnapshotCopied": false,
     "sourceSnapshotVerified": true,
     "skillBodiesAvailableViaSubmodule": true,
     "pythonToolsAvailableViaSubmodule": true,
     "agentDefinitionsAvailableViaSubmodule": true,
-    "status": "NATIVE_MOC_SKILL_PORT_IN_PROGRESS",
+    "status": "NATIVE_MOC_SKILL_PORT_IMPLEMENTED_PENDING_FULL_VERIFICATION",
     "selectedSkillMetadataIndexed": true,
-    "nativeSkillImplementationCount": 71,
-    "selectedSkillNativePortCount": 71,
-    "selectedSkillPendingPortCount": 18,
+    "nativeSkillImplementationCount": 89,
+    "selectedSkillNativePortCount": 89,
+    "selectedSkillPendingPortCount": 0,
     "runtimeLoaderEnabled": false,
     "staticBundleEnabled": false,
     "partialMergeCount": 2,
