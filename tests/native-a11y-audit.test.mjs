@@ -5,12 +5,13 @@ import { SkillEngine } from "../js/ai/skills-engine.js";
 import { MocAI } from "../js/ai/moc-master.js";
 
 test("native a11y audit detects core static WCAG issues without claiming conformance", () => {
-    const result = auditAccessibility({ html: '<html><body><h1>Title</h1><h3>Skipped</h3><img src="x.png"><input id="email"><main></main></body></html>' });
+    const result = auditAccessibility({ html: '<html><body><h1>Title</h1><h3>Skipped</h3><img src="x.png"><input id="email"><a href="/">click here</a><main></main></body></html>' });
     const rules = new Set(result.findings.map(item => item.rule));
     assert.ok(rules.has("document-language-missing"));
     assert.ok(rules.has("heading-level-skipped"));
     assert.ok(rules.has("image-alt-missing"));
     assert.ok(rules.has("form-control-unlabeled"));
+    assert.ok(rules.has("generic-link-name"));
     assert.equal(result.conformanceClaim, false);
 });
 
