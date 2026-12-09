@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 382,
     "directoryCount": 27,
-    "referenceEdgeCount": 774,
+    "referenceEdgeCount": 775,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -438,8 +438,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 4926,
-      "sha256": "5c3d96c44f09fe1b325d437eddf2ce67ba6e33403d4fcf74b1c0c0b741026d63"
+      "bytes": 5184,
+      "sha256": "59e8252944adc514543db82164e8a2e30cd61d148f9410fad506972411d26295"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -480,8 +480,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5065,
-      "sha256": "795226c28acc47a5533a759dcc9774ef7ff7dfc963d01590c7a942b62e5a1511"
+      "bytes": 5205,
+      "sha256": "cc2ee07eb3890550ba6e363b2b7546b3f9e2f589be14cc6fa9412c8da21f75db"
     },
     {
       "id": "file:./.gitignore",
@@ -5577,8 +5577,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5423,
-      "sha256": "317476fbcd58f9596b179678cf5d623875083b46eda10df725c745dd11725a3c"
+      "bytes": 5508,
+      "sha256": "7fcbb822f1d0c052601c56c247d0b1038b818e42831fd7f5ec4822d87c8ad0ea"
     },
     {
       "id": "file:./tools/build_data_map.py",
@@ -5969,6 +5969,12 @@
       "to": "file:./data/manifests/static-assets.json",
       "relation": "workflow-path-literal",
       "specifier": "data/manifests/static-assets.json"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "file:./tools/build_claude_skills_bundle.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/build_claude_skills_bundle.py"
     },
     {
       "from": "file:./.github/workflows/normalize-data.yml",
