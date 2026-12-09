@@ -2038,16 +2038,15 @@ export const MocAI = {
             focus,
             question: typeof options.question === 'string' && options.question.trim() ? options.question : text,
             includePoemReport: true,
-            runCapabilityOnce: (capabilityId, methodName, target, execute) => {
-                const result = runMocSyncTaskOnce(
+            runCapabilityOnce: async (capabilityId, methodName, target, execute) => {
+                const result = await runMocSyncTaskOnce(
                     { requestContext, signal: requestContext.signal },
                     capabilityId,
                     methodName,
                     target,
                     execute
                 );
-                // Retain the actual child result so the orchestrator can preserve
-                // commentary even if a composite capability omits a convenience field.
+                // Retain the resolved child result, not its pending Promise.
                 childCapabilityResults.set(capabilityId, result);
                 return result;
             }
