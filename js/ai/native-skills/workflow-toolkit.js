@@ -30,8 +30,10 @@ export function mapAssumptions({ assumptions = [], categories = ["value","usabil
         limitation:"Điểm rủi ro là heuristic theo thang đầu vào, không phải xác suất thống kê." };
 }
 
-export function mapDependencies({ tasks = [], maxTasks = 500 } = {}) {
+export function mapDependencies({ tasks = [], maxTasks = 500, workflowPattern = "auto" } = {}) {
     if (!Array.isArray(tasks) || tasks.length > maxTasks) throw new TypeError("tasks must be an array within maxTasks");
+    const patterns=new Set(["auto","sequential","fan-out-fan-in","hierarchical","event-driven","consensus"]);
+    if(!patterns.has(workflowPattern))throw new TypeError("unsupported workflowPattern");
     const byId = new Map();
     for (const task of tasks) {
         if (!record(task) || !text(task.id) || byId.has(task.id)) throw new TypeError("each task needs a unique id");
@@ -63,9 +65,20 @@ export function mapDependencies({ tasks = [], maxTasks = 500 } = {}) {
         ready = upcoming.sort();
     }
     const cyclic = [...byId.keys()].filter(id=>indegree.get(id)>0);
+    const inferredPattern=workflowPattern==="auto"
+        ?(layers.length<=1?"parallel-independent":layers.some(layer=>layer.length>1)?"fan-out-fan-in":"sequential")
+        :workflowPattern;
+    const reliability=tasks.map(task=>({id:task.id,retryLimit:Number.isInteger(task.retryLimit)?Math.max(0,Math.min(10,task.retryLimit)):0,
+        timeoutMs:Number.isFinite(task.timeoutMs)&&task.timeoutMs>0?task.timeoutMs:null,
+        idempotent:task.idempotent===true,fallback:text(task.fallback)||null}));
+    const reliabilityFindings=reliability.filter(item=>item.retryLimit>0&&!item.idempotent).map(item=>({task:item.id,code:"RETRY_NOT_SAFE_WITHOUT_IDEMPOTENCY"}));
+    for(const item of reliability)if(item.retryLimit>0&&!item.timeoutMs)reliabilityFindings.push({task:item.id,code:"RETRY_WITHOUT_TIMEOUT"});
     return { ok:cyclic.length===0, code:cyclic.length?"DEPENDENCY_CYCLE":null, order, layers, cyclic,
         taskCount:tasks.length, criticalPathApproximation:layers.length,
-        limitation:"Độ dài lớp topo là xấp xỉ số bước; không tính duration, resource contention hoặc lịch thực tế." };
+        workflowDesign:{orchestrator:"MocAI",pattern:inferredPattern,steps:reliability,
+            retryPolicy:"bounded-per-step",findings:reliabilityFindings,
+            guardrails:["Mộc remains the only orchestrator.","Dependencies must form an acyclic graph.","Retries require an idempotent step and timeout.","A failed step must be reported, not silently treated as completed."]},
+        limitation:"Độ dài lớp topo là xấp xỉ số bước; không tính duration, resource contention hoặc lịch thực tế. Workflow design chỉ là blueprint, không khởi chạy worker/agent." };
 }
 
 const CONVENTIONAL = /^(?<type>[a-z][a-z0-9-]*)(?:\((?<scope>[^)]+)\))?(?<breaking>!)?: (?<description>.+)$/u;
