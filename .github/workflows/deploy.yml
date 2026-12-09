@@ -50,15 +50,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-          submodules: recursive
 
-      - name: '2. Build local Claude-Skills bundle'
-        run: python3 tools/build_claude_skills_bundle.py
-
-      - name: '3. Exclude raw upstream checkout from published site'
-        run: rm -rf third_party/claude-skills
-
-      - name: '4. Verify environment'
+      - name: '2. Verify environment'
         run: |
           echo "=== Thông tin môi trường ==="
           echo "Workspace: ${{ github.workspace }}"
@@ -68,7 +61,7 @@ jobs:
           echo "=== Cấu trúc thư mục gốc (tóm tắt) ==="
           ls -la | head -n 25
 
-      - name: '5. Preflight check'
+      - name: '3. Preflight check'
         id: preflight
         run: |
           echo "=== Preflight check ==="
@@ -99,12 +92,12 @@ jobs:
             exit 1
           fi
 
-      - name: '6. Create .nojekyll file'
+      - name: '4. Create .nojekyll file'
         run: |
           touch .nojekyll
           echo "✅ Đã tạo file .nojekyll (rỗng)."
 
-      - name: '7. Deploy to gh-pages branch'
+      - name: '5. Deploy to gh-pages branch'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -112,7 +105,7 @@ jobs:
           publish_branch: ${{ env.PUBLISH_BRANCH }}
           commit_message: "deploy: ${{ github.event.head_commit.message || 'manual deploy' }}"
 
-      - name: '8. Summary'
+      - name: '6. Summary'
         if: always()
         run: |
           REPO="${{ github.repository }}"
