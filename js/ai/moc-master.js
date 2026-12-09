@@ -47,6 +47,7 @@
 // PHẦN 1: IMPORTS
 // =====================================================================
 import { SmartInputParser } from './smart-input-parser.js';
+import { InputIntegrityGuard } from './language-adaptation.js';
 import { InputUnderstanding } from './input-understanding.js';
 import { MocCapabilityMap, MocCapabilityRegistry } from './capabilities/index.js';
 import { EntityExtractor } from './nlp/entity-extractor.js';
@@ -250,9 +251,8 @@ const NON_PERSISTABLE_SOURCES = new Set([
 ]);
 
 function createMocRequestContext(rawInput, options = {}) {
-    return {
+    const request = {
         id: 'moc-request-' + (++requestSequence),
-        input: { raw: rawInput },
         signal: options?.signal || null,
         stage: 'received',
         parsedInput: null,
@@ -263,6 +263,22 @@ function createMocRequestContext(rawInput, options = {}) {
         trace: [{ stage: 'input', status: 'received' }],
         output: null
     };
+    Object.defineProperty(request, 'input', {
+        value: InputIntegrityGuard.create(rawInput, rawInput, rawInput),
+        enumerable: true,
+        writable: false,
+        configurable: false
+    });
+    return request;
+}
+
+function assertRequestInputIntegrity(request) {
+    if (!request?.input) return true;
+    const integrity = InputIntegrityGuard.validate(request.input, request.input.raw);
+    if (!integrity.valid) {
+        throw new Error('MOC_INPUT_INTEGRITY_VIOLATION');
+    }
+    return true;
 }
 
 function capabilityLedgerKey(capabilityId, methodName, target) {
@@ -291,7 +307,10 @@ function executeMocTaskOnce(dispatchContext, capabilityId, methodName, target, e
     const record = { entry, promise: null, value: undefined, hasValue: false, error: null, hasError: false };
     const promise = Promise.resolve().then(() => {
         if (signal?.aborted) throw createMocAbortError();
-        return execute();
+        assertRequestInputIntegrity(request);
+        const result = execute();
+        assertRequestInputIntegrity(request);
+        return result;
     }).then(result => {
         entry.status = 'completed';
         entry.finishedAt = Date.now();
@@ -344,7 +363,9 @@ function runMocSyncTaskOnce(dispatchContext, capabilityId, methodName, target, e
     request.capabilityLedger.set(key, record);
     request.trace.push(traceEntry);
     try {
+        assertRequestInputIntegrity(request);
         const value = execute();
+        assertRequestInputIntegrity(request);
         entry.status = 'completed';
         entry.finishedAt = Date.now();
         record.value = value;
@@ -856,6 +877,7 @@ async function internalHandle(rawQuery, options = {}) {
         focus: parsed.focus || 'general',
         activeEntity: parsed.resolvedEntity || understanding.reference?.primaryEntity || null,
         originalQuery: safeQuery,
+        inputEnvelope: parsed.inputEnvelope || requestContext.input,
         requestContext,
         signal: options?.signal || requestContext.signal || null
     };
