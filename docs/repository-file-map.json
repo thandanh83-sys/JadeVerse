@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 383,
     "directoryCount": 27,
-    "referenceEdgeCount": 778,
+    "referenceEdgeCount": 776,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -438,8 +438,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5184,
-      "sha256": "59e8252944adc514543db82164e8a2e30cd61d148f9410fad506972411d26295"
+      "bytes": 4926,
+      "sha256": "5c3d96c44f09fe1b325d437eddf2ce67ba6e33403d4fcf74b1c0c0b741026d63"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -480,8 +480,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5205,
-      "sha256": "3278cb89c0e67255beee9ba29065f63d2f913f6e6c29d089d2ae574b8860e323"
+      "bytes": 5065,
+      "sha256": "795226c28acc47a5533a759dcc9774ef7ff7dfc963d01590c7a942b62e5a1511"
     },
     {
       "id": "file:./.gitignore",
@@ -4513,8 +4513,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 112796,
-      "sha256": "5b2532778b98449b65f6fd8850ae4a7d404eb44ad28172afb9efd14b113f0229"
+      "bytes": 111317,
+      "sha256": "6447c684bd0101b3f097019ce4ed026d921636dacd3d810860f9d165d46f0b30"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4933,8 +4933,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 25357,
-      "sha256": "dd21e1f961b833cd61d7b7e89b69cc5cfc8ee3b01fa8b61d59b9b54bd64fcded"
+      "bytes": 25317,
+      "sha256": "22e0a1aa90019461c1823d604b93b96d2b879ecc77d137e75e0686fe235a9ed1"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -5983,12 +5983,6 @@
       "to": "file:./data/manifests/static-assets.json",
       "relation": "workflow-path-literal",
       "specifier": "data/manifests/static-assets.json"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
-      "to": "file:./tools/build_claude_skills_bundle.py",
-      "relation": "workflow-path-literal",
-      "specifier": "tools/build_claude_skills_bundle.py"
     },
     {
       "from": "file:./.github/workflows/normalize-data.yml",
@@ -8959,12 +8953,6 @@
       "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
       "specifier": "./capabilities/semantics.js"
-    },
-    {
-      "from": "file:./js/ai/moc-master.js",
-      "to": "file:./js/ai/claude-skills-runtime.js",
-      "relation": "module-import",
-      "specifier": "./claude-skills-runtime.js"
     },
     {
       "from": "file:./js/ai/moc-master.js",
