@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 393,
+    "fileCount": 394,
     "directoryCount": 28,
-    "referenceEdgeCount": 821,
+    "referenceEdgeCount": 824,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 54
+      "tests": 55
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 54,
+      "verification": 55,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 393
+    "filesWithMocFootprint": 394
   },
   "directories": [
     {
@@ -5437,6 +5437,20 @@
       "sha256": "60ed5b806c69e3c32dcecba9231182ee1b698c13c33ecbcb9e0f38720f005b05"
     },
     {
+      "id": "file:./tests/native-product-design-research.test.mjs",
+      "path": "./tests/native-product-design-research.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 9200,
+      "sha256": "43050d002f54a790a341fa81e7326feb4f58ca8c4233ee70a6afc41b4e773082"
+    },
+    {
       "id": "file:./tests/native-progress-reporting.test.mjs",
       "path": "./tests/native-progress-reporting.test.mjs",
       "category": "tests",
@@ -10426,6 +10440,24 @@
     },
     {
       "from": "file:./tests/native-pr-rag-release-product.test.mjs",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./tests/native-product-design-research.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-product-design-research.test.mjs",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./tests/native-product-design-research.test.mjs",
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/skills-engine.js"
