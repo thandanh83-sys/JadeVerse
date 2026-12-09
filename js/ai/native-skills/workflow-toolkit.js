@@ -41,7 +41,10 @@ export function mapDependencies({ tasks = [], maxTasks = 500 } = {}) {
     }
     const missing = [], indegree = new Map(), next = new Map();
     for (const [id, task] of byId) {
-        indegree.set(id, task.dependsOn.length); next.set(id, []);
+        indegree.set(id, task.dependsOn.length);
+        next.set(id, []);
+    }
+    for (const [id, task] of byId) {
         for (const dep of task.dependsOn) {
             if (!byId.has(dep)) missing.push({ task:id, dependency:dep });
             else next.get(dep).push(id);
