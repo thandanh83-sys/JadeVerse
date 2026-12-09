@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 388,
+    "fileCount": 389,
     "directoryCount": 28,
-    "referenceEdgeCount": 801,
+    "referenceEdgeCount": 804,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 49
+      "tests": 50
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 49,
+      "verification": 50,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 388
+    "filesWithMocFootprint": 389
   },
   "directories": [
     {
@@ -5339,6 +5339,20 @@
       "sha256": "98884b83c95b6345ea37777d203063372cb0285e1aa48194af4b405b49ab1792"
     },
     {
+      "id": "file:./tests/native-agent-engineering.test.mjs",
+      "path": "./tests/native-agent-engineering.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 5234,
+      "sha256": "e7efb592482baddcb98aa00b704262fd6401b31e4de7728f9885b4634295a8a3"
+    },
+    {
       "id": "file:./tests/native-discovery-delivery.test.mjs",
       "path": "./tests/native-discovery-delivery.test.mjs",
       "category": "tests",
@@ -10206,6 +10220,24 @@
     },
     {
       "from": "file:./tests/native-a11y-audit.test.mjs",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./tests/native-agent-engineering.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-agent-engineering.test.mjs",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./tests/native-agent-engineering.test.mjs",
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/skills-engine.js"
