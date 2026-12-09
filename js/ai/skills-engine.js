@@ -1,7 +1,8 @@
 import { runAccessibilityAudit } from "./native-skills/a11y-audit.js";
 import {
     mapAssumptions, mapDependencies, generateChangelog,
-    validateBugDiagnosis, routeSkillIntent, evaluateAgentTranscript
+    validateBugDiagnosis, routeSkillIntent, evaluateAgentTranscript,
+    rankProductIdeas, synthesizeInterviewEvidence, structurePostMortem, generateReleaseNotes, auditTestScenarios
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -690,6 +691,36 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         sourceAdaptation: "Claude-Skills engineering/agent-harness",
         status: "native-js", handler: evaluateAgentTranscript,
         description: "Đánh giá transcript đã ghi theo assertion, hồi quy và ngân sách độ trễ/chi phí."
+    }),
+    "product-idea-ranking": Object.freeze({
+        id: "product-idea-ranking", owner: "MocAI", capability: "gợi-mở",
+        sourceAdaptation: "Claude-Skills project-management/discovery/brainstorm-ideas",
+        status: "native-js", handler: rankProductIdeas,
+        description: "Xếp hạng ý tưởng theo tác động, phù hợp mục tiêu, khả thi, tốc độ và khác biệt."
+    }),
+    "interview-evidence-synthesis": Object.freeze({
+        id: "interview-evidence-synthesis", owner: "MocAI", capability: "synthesis",
+        sourceAdaptation: "Claude-Skills project-management/discovery/interview-synthesis",
+        status: "native-js", handler: synthesizeInterviewEvidence,
+        description: "Nhóm trích dẫn phỏng vấn theo chủ đề, đếm người tham gia và đánh dấu thiếu bằng chứng."
+    }),
+    "blameless-postmortem": Object.freeze({
+        id: "blameless-postmortem", owner: "MocAI", capability: "coordination",
+        sourceAdaptation: "Claude-Skills project-management/execution/post-mortem",
+        status: "native-js", handler: structurePostMortem,
+        description: "Chuẩn hóa timeline sự cố, yếu tố góp phần và kiểm tra action item có owner/tiêu chí/ngày hạn."
+    }),
+    "release-notes": Object.freeze({
+        id: "release-notes", owner: "MocAI", capability: "presentation",
+        sourceAdaptation: "Claude-Skills project-management/execution/release-notes",
+        status: "native-js", handler: generateReleaseNotes,
+        description: "Phân loại thay đổi thành breaking, deprecated, feature, improvement và fix."
+    }),
+    "test-scenario-audit": Object.freeze({
+        id: "test-scenario-audit", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills project-management/execution/test-scenarios",
+        status: "native-js", handler: auditTestScenarios,
+        description: "Kiểm tra độ phủ happy, edge, error, empty, accessibility, security và P0."
     })
 });
 
@@ -707,7 +738,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
