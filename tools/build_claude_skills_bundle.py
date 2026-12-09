@@ -30,6 +30,9 @@ def _safe_source(root: Path, relative: str) -> Path:
 
 
 def _copy_file(root: Path, destination_root: Path, relative: str) -> int:
+    lexical_source = root / relative
+    if lexical_source.is_symlink():
+        return 0
     source = _safe_source(root, relative)
     if not source.is_file() or source.is_symlink():
         return 0
@@ -71,14 +74,12 @@ def _indexed_paths(index: dict) -> tuple[list[str], list[str]]:
         package = skill.get("localSourcePath")
         if package:
             packages.append(package)
-        document = skill.get("localSkillDocumentPath")
-        if document:
-            files.append(document)
     for group in ("agents", "builtInSubagents"):
         for agent in index.get(group, []):
             path = agent.get("localSourcePath")
             if path:
                 files.append(path)
+    files.extend(path for path in index.get("pythonTools", {}).get("paths", []) if isinstance(path, str))
     for group in ("slashCommands", "standards", "ciWorkflows"):
         files.extend(path for path in index.get(group, []) if isinstance(path, str))
     return sorted(set(packages)), sorted(set(files))
