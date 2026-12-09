@@ -39,6 +39,7 @@
     "./js/ai/capabilities/poetics.js",
     "./js/ai/capabilities/semantics.js",
     "./js/ai/capabilities/translation.js",
+    "./js/ai/claude-skills-runtime.js",
     "./js/ai/contemplative-engine.js",
     "./js/ai/core.js",
     "./js/ai/dialogue-engine.js",

@@ -28,13 +28,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 379,
+    "fileCount": 380,
     "directoryCount": 27,
-    "referenceEdgeCount": 773,
+    "referenceEdgeCount": 774,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 54,
+      "application-code": 55,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
@@ -51,7 +51,7 @@
       "architectural-memory": 8,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 22,
+      "cognitive-engine": 23,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
@@ -68,7 +68,7 @@
       "verification": 43,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 379
+    "filesWithMocFootprint": 380
   },
   "directories": [
     {
@@ -957,7 +957,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "a8256c10cb6ecd984fd835cf57037b2bf1adcc052b7870269014bc35e466d3ee"
+      "sha256": "6e8ae038bfff8d88e1a6df48338583ff0f1f99e963e56d3c5541383eea3a9fc7"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1040,8 +1040,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3651,
-      "sha256": "2198b0e2042776c766f9ee7928705acd14d2e3e8d61d029d2965aa84df7fdb33"
+      "bytes": 3691,
+      "sha256": "af4dd1c0a38eca2016258f2db0350ef1fae6765f1faf2b6c5b8f6e2f3eaf5566"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -4321,6 +4321,20 @@
       "sha256": "dd393033c0425d3e391f366cba433da8d4b9e5c4eaa7f39a16e691a0f50584c8"
     },
     {
+      "id": "file:./js/ai/claude-skills-runtime.js",
+      "path": "./js/ai/claude-skills-runtime.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 11509,
+      "sha256": "ceba00ee31f5d3cecbafc024b8e1798a1d6f492f8ad53a9de9e0a888622648a9"
+    },
+    {
       "id": "file:./js/ai/contemplative-engine.js",
       "path": "./js/ai/contemplative-engine.js",
       "category": "application-code",
@@ -4499,8 +4513,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 110892,
-      "sha256": "60b88ef606cbd840ca99669afe7c21f9aa87a7a607b0de9260872b606abda231"
+      "bytes": 112372,
+      "sha256": "e8282b413b31c9c518a215a5a46898389415ee25cf76fab7ac3c0772d9e78599"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -8885,6 +8899,12 @@
       "to": "file:./js/ai/capabilities/semantics.js",
       "relation": "module-import",
       "specifier": "./capabilities/semantics.js"
+    },
+    {
+      "from": "file:./js/ai/moc-master.js",
+      "to": "file:./js/ai/claude-skills-runtime.js",
+      "relation": "module-import",
+      "specifier": "./claude-skills-runtime.js"
     },
     {
       "from": "file:./js/ai/moc-master.js",
