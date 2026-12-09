@@ -372,3 +372,18 @@ Thay đổi:
 - Thêm regression test cho registry duy nhất, hai alias và chế độ kết hợp.
 
 Counts sau hợp nhất: **73/91 native hoàn chỉnh / 0 partial / 18 pending**. Registry giảm một mục trùng, còn **62** mục theo thống kê Batch 10 (có thể thay đổi nếu các utility nội bộ được tính khác). Hợp nhất mã không có nghĩa là live research, tìm kiếm bài báo hoặc kiểm chứng độc lập được kích hoạt; các giới hạn đầu vào vẫn giữ nguyên.
+
+
+## Batch 12 — Canonicalize every duplicate Skill mapping (2026-12-09)
+
+Đã chuẩn hóa toàn bộ mapping trùng trong 91 source Skills:
+- 79 canonical native handlers cho 91 source Skills.
+- 12 nhóm hợp nhất; 12 source mappings dư được gộp vào handler chuẩn.
+- Giữ nguyên 91 source records, source paths, provenance và mô tả nguồn trong index.
+- Hai source Skills `research/dossier` và `research/litreview` cùng trỏ về `evidence-research-workbench`; API cũ `research-dossier` và `literature-review` vẫn là alias tương thích với mode riêng.
+- Registry/catalog chỉ liệt kê một implementation cho mỗi native Skill ID; không tạo handler trùng.
+- Cập nhật integration test để kiểm tra 79 ID chuẩn, 12 merge groups và 91 source records.
+
+Các nhóm hợp nhất: dependency mapping; AI security audit; design-system audit; Playwright report audit; prompt governance; test quality; skill package audit; interview evidence synthesis; roadmap communication; design-token system; user-research design; evidence research workbench.
+
+Phạm vi xác nhận: hợp nhất mapping và implementation ownership trong mã nguồn; không tuyên bố các giới hạn heuristic của từng handler đã được loại bỏ. CI/regression cần chạy sau commit để xác nhận runtime.

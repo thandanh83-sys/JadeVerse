@@ -812,8 +812,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 154765,
-      "sha256": "8ebc7d1080af7639a75abe41a6ef4947ee2c98c9830d5b5e1a899823dd8b5652"
+      "bytes": 155201,
+      "sha256": "8219e50e342161a5e4576fdb23003b2c99942793c67c9d0bb46f4b6e1d11bdaf"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -826,8 +826,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 584645,
-      "sha256": "a45b97ea7faec863a7d7c8d43585b9688d6f58d0cd2cc35d1d1e676c3569da02"
+      "bytes": 584598,
+      "sha256": "86b3a40ed8f74167ee2c31cb695a42c3a4b89d162d9c13f459d40bcc419a4fd9"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "3c8b76daa2d57efd0d7b5760c3ca19cf705d2a847024c18da0ba074b61053dde"
+      "sha256": "feafa5a87ee69367ffdde222ea2b0609338fd8c7ab854300cefee8fcfd10a9b4"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "189d25a2b7d9bdd95a62d5ae93778b9c877665df1101002e6ff6f4c78b33d996"
+      "sha256": "2672c94d2eb841ed599f104e8c21baac169b91624ecbe15e24f2bb0deeaef797"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 30344,
-      "sha256": "23b2bbdfc896a29fa12bfd8c23ee4353ac9d0560dc6b743a106bd97401c884d0"
+      "bytes": 31691,
+      "sha256": "f986d9fb772e4b3be186f76757b5c3d84605e869f0632b6bb512781c46b55c95"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 529041,
-      "sha256": "081e419f7ad5da7e419d6384ccad018d420059742bde8a47670dc9c1b54a0f52"
+      "bytes": 529941,
+      "sha256": "ef876d32af0643bc6505cb9e0f2eac85cfac8d43102947892b3c64b1adee5c3b"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7706,
-      "sha256": "c0577d49fbabe304471cf9b81d47b9bbc36f731d16dbf11d9e2c8a7324c9b678"
+      "bytes": 6765,
+      "sha256": "1638ce1fdc79a77aaf5bad16e103ba923ca4f72c2c73c15bf78343104a8ec17b"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -5419,8 +5419,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13405,
-      "sha256": "8c209c7bd27e4f60f5891775a071a126ecd4145dc9fabedfa2c5a6265ff4ef44"
+      "bytes": 13400,
+      "sha256": "a148982910a851a98a7802f0082a88336ce9bac1c7595e9c8a152d6f993ffa4d"
     },
     {
       "id": "file:./tests/native-operations-analysis.test.mjs",

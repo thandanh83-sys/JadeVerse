@@ -6510,3 +6510,14 @@ Completed directly on `main`; no PR created.
 ### Validation
 - Regression test added; workflow/CI result is pending at this checkpoint update.
 - Do not claim the batch is CI-verified until the runtime workflow completes successfully.
+
+
+## Claude-Skills — Batch 12: canonical duplicate-skill consolidation (2026-12-09)
+
+- Chuẩn hóa 91 source Skills về **79 canonical native handler IDs**.
+- Hợp nhất **12 nhóm** trùng mapping, gồm cả hai research source Skills vào `evidence-research-workbench`.
+- Giữ lại toàn bộ 91 source records, source paths và provenance; hai ID research cũ vẫn được hỗ trợ qua alias và mode tương ứng.
+- `capability-catalog.json` chỉ còn một native implementation row cho mỗi canonical ID.
+- `claude-skills-index.json` ghi rõ 79 implementation, 91 source ports, 12 merge groups, 0 partial và 0 pending.
+- Cập nhật `tests/moc-claude-skills-import.test.mjs` để khóa invariant số lượng và alias.
+- Chưa xác nhận CI cho commit này tại thời điểm ghi checkpoint; cần đọc kết quả test workflow trước khi gọi batch ổn định.
