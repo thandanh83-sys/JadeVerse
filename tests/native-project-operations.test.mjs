@@ -7,7 +7,7 @@ import { MocAI } from "../js/ai/moc-master.js";
 test("project status update requires explicit RYG and reports missing evidence instead of inventing it",()=>{
     assert.throws(()=>generateProjectStatusUpdate({project:"Văn Hiến"}));
     const result=generateProjectStatusUpdate({project:"Văn Hiến",period:"Batch 3",author:"Mộc",status:"yellow",rationale:"One blocker remains",
-        highlights:[{text:"Released tested feature",metricValue:1}],blockers:[{text:"CI is blocked",blockedBy:"workflow"}],
+        highlights:[{text:"Released tested feature",metricValue:1},{text:"Reduced queue",metricValue:2},{text:"Improved test coverage",metricValue:3}],blockers:[{text:"CI is blocked",blockedBy:"workflow"}],
         risks:[{text:"Regression risk",owner:"Mộc",mitigation:"Add test",dueDate:"2026-12-10"}],
         asks:[{text:"Approve test window",fromWhom:"Maintainer",byWhen:"2026-12-10",consequence:"Delay"}],next:[{text:"Run regression"}]});
     assert.equal(result.status,"YELLOW");
@@ -15,6 +15,7 @@ test("project status update requires explicit RYG and reports missing evidence i
     assert.match(result.markdown,/What's Next/u);
     assert.equal(generateProjectStatusUpdate({status:"green",blockers:[{text:"blocked"}]}).findings[0].code,"PROJECT_MISSING");
     assert.ok(generateProjectStatusUpdate({project:"x",status:"green",blockers:[{text:"blocked"}]}).findings.some(x=>x.code==="WATERMELON_STATUS"));
+    assert.ok(result.findings.every(x=>x.code!=="TOO_FEW_MEASURED_HIGHLIGHTS"));
 });
 
 test("issue triage rejects illegal transitions and unreproduced bugs before acceptance",()=>{
