@@ -2054,3 +2054,75 @@ export function mapAndImproveProcess({steps=[],opportunities=[],targetCycleTime=
     return {ok:true,steps:normalized,graph,metrics:{stepCount:steps.length,cycleTime:total,targetCycleTime,variance:Number.isFinite(targetCycleTime)?total-targetCycleTime:null,handoffCount:handoffs.length,bottlenecks:normalized.filter(s=>s.duration+Number(s.wait||0)+Number(s.queue||0)>=total*.2).map(s=>s.id)},
         handoffs,improvementBacklog:ranked,findings,limitation:"Cycle time, handoffs and opportunity scores are computed from supplied estimates. Does not observe a live process or validate SIPOC/swimlane interviews."};
 }
+
+
+export function renderMarkdownDocument({markdown="",title=null,themeCss="",printProfile={}}={}) {
+    if(!text(markdown)||markdown.length>1000000||!record(printProfile))throw new TypeError("markdown and bounded printProfile are required");
+    const lines=markdown.split("\n"),headings=[],refs=new Map(),findings=[];
+    lines.forEach((line,i)=>{const h=line.match(/^(#{1,6})\s+(.+)$/);if(h){const slug=h[2].toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/gu,"");headings.push({level:h[1].length,text:h[2],slug,line:i+1});}
+        for(const x of line.matchAll(/\[\^([^\]]+)\]/gu))refs.set(x[1],(refs.get(x[1])||0)+1);});
+    const definitions=new Set([...markdown.matchAll(/^\[\^([^\]]+)\]:/gmu)].map(x=>x[1]));
+    for(const [id] of refs)if(!definitions.has(id))findings.push({code:"FOOTNOTE_DEFINITION_MISSING",id});
+    const ids=new Set(headings.map(x=>x.slug));for(const m of markdown.matchAll(/\]\(#([^)]+)\)/gu))if(!ids.has(m[1]))findings.push({code:"CROSS_REFERENCE_TARGET_MISSING",target:m[1]});
+    const toc=headings.map(h=>({level:h.level,text:h.text,anchor:h.slug}));
+    const htmlSafe=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const body=lines.map(line=>{const h=line.match(/^(#{1,6})\s+(.+)$/);if(h)return "<h"+h[1].length+">"+htmlSafe(h[2])+"</h"+h[1].length+">";if(!line.trim())return "";return "<p>"+htmlSafe(line)+"</p>";}).join("\n");
+    const html="<!doctype html><html lang=\"vi\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+htmlSafe(title||headings[0]?.text||"Document")+"</title><style>"+themeCss+"\n@media print{@page{size:"+htmlSafe(printProfile.pageSize||"A4")+";margin:"+htmlSafe(printProfile.margin||"20mm")+"}}</style></head><body>"+(toc.length?"<nav aria-label=\"Table of contents\"><ol>"+toc.map(x=>"<li>"+htmlSafe(x.text)+"</li>").join("")+"</ol></nav>":"")+body+"</body></html>";
+    return {ok:true,title:title||headings[0]?.text||null,headings,toc,html,findings,printProfile:{pageSize:printProfile.pageSize||"A4",margin:printProfile.margin||"20mm"},
+        limitation:"Markdown-to-HTML renderer covers headings and paragraphs only; it does not implement full CommonMark, code fences, tables, raw HTML, footnote rendering or PDF export. All input is HTML-escaped."};
+}
+
+export function reviewMarkdownPublication({markdown="",files={},config={}}={}) {
+    if(!text(markdown)||markdown.length>1000000||!record(files)||!record(config))throw new TypeError("markdown and bounded file map required");
+    const lines=markdown.split("\n"),findings=[],headings=[],links=[];
+    lines.forEach((line,i)=>{const h=line.match(/^(#{1,6})\s+(.+)$/);if(h)headings.push({level:h[1].length,text:h[2],line:i+1});
+        for(const m of line.matchAll(/\[([^\]]+)\]\(([^)]+)\)/gu))links.push({label:m[1],target:m[2],line:i+1});
+        if(/^\s*#{1,6}\s*$/u.test(line))findings.push({line:i+1,code:"EMPTY_HEADING",severity:"error"});
+        if(line.length>160)findings.push({line:i+1,code:"LONG_LINE",severity:"low"});});
+    for(let i=1;i<headings.length;i++)if(headings[i].level>headings[i-1].level+1)findings.push({line:headings[i].line,code:"HEADING_LEVEL_SKIP",severity:"medium"});
+    for(const link of links){if(/^https?:\/\//iu.test(link.target))continue;const target=link.target.split("#")[0];if(target&&!Object.hasOwn(files,target))findings.push({line:link.line,code:"LOCAL_LINK_NOT_RESOLVED",target,severity:"high"});}
+    if(!/^---\s*$/mu.test(markdown))findings.push({code:"FRONTMATTER_MISSING",severity:"low"});
+    const words=markdown.trim().split(/\s+/u).filter(Boolean).length;
+    const score=Math.max(0,100-findings.reduce((sum,x)=>sum+({error:20,high:15,medium:7,low:2}[x.severity]||0),0));
+    return {ok:true,headings,links,wordCount:words,readability:{averageWordsPerLine:Number((words/Math.max(1,lines.length)).toFixed(2))},findings,score,exitCode:findings.some(x=>x.severity==="error"||x.severity==="high")?1:0,
+        limitation:"Static Markdown checks against a caller-supplied file map. Does not access disk, verify remote URLs, parse all Markdown extensions or compute a validated readability grade."};
+}
+
+export function buildMarkdownSlides({markdown="",slotMinutes=10,wordsPerMinute=130}={}) {
+    if(!text(markdown)||markdown.length>500000||!Number.isFinite(slotMinutes)||slotMinutes<=0||!Number.isFinite(wordsPerMinute)||wordsPerMinute<=0)throw new TypeError("valid markdown, slotMinutes and wordsPerMinute required");
+    const slides=[],blocks=markdown.split(/(?=^#{1,2}\s)/m).filter(x=>x.trim());
+    for(const block of blocks){const lines=block.trim().split("\n"),heading=lines[0].replace(/^#{1,2}\s*/u,"").trim(),body=lines.slice(1).join("\n").trim(),words=(heading+" "+body).split(/\s+/u).filter(Boolean).length,bullets=(body.match(/^\s*[-*+]\s/gmu)||[]).length;
+        slides.push({title:heading||"Slide "+(slides.length+1),body,wordCount:words,bulletCount:bullets,findings:[...(words>80?["TEXT_DENSITY_HIGH"]:[]),...(bullets>6?["TOO_MANY_BULLETS"]:[])]});}
+    const totalWords=slides.reduce((s,x)=>s+x.wordCount,0),minutes=totalWords/wordsPerMinute;
+    return {ok:true,slides,totalSlides:slides.length,totalWords,estimatedMinutes:Number(minutes.toFixed(1)),slotMinutes,withinSlot:minutes<=slotMinutes,
+        runsheet:slides.map((s,i)=>({slide:i+1,title:s.title,seconds:Math.round(s.wordCount/wordsPerMinute*60)})),
+        limitation:"Splits on Markdown H1/H2 and estimates timing from word count; does not render PPTX/HTML, parse speaker notes or measure visual density."};
+}
+
+export function packageHandoffContext({title,objective,status,completed=[],inProgress=[],nextSteps=[],decisions=[],risks=[],sources=[],prompt=null}={}) {
+    if(!text(title)||!text(objective)||!text(status))throw new TypeError("title, objective and status are required");
+    for(const arr of [completed,inProgress,nextSteps,decisions,risks,sources])if(!Array.isArray(arr)||arr.length>500)throw new TypeError("handoff sections must be bounded arrays");
+    const findings=[];
+    for(const [section,items] of Object.entries({completed,inProgress,nextSteps,decisions,risks,sources}))items.forEach((item,i)=>{const v=typeof item==="string"?item:JSON.stringify(item);if(/\b(?:TODO|TBD|INSERT HERE|<secret>|api[_-]?key\s*[:=])/iu.test(v))findings.push({section,index:i,code:"PLACEHOLDER_OR_SECRET_PATTERN"});});
+    const document={title,objective,status,completed,inProgress,nextSteps,decisions,risks,sources,createdFrom:"caller-supplied task state"};
+    const backgroundPrompt=prompt||("Continue the task \""+title+"\". Objective: "+objective+". Read the handoff context first. Verify repository state and evidence before editing. Do not claim work that is not verified.");
+    return {ok:true,document,backgroundPrompt,ready:findings.length===0&&nextSteps.length>0&&sources.length>0,findings,
+        limitation:"No agent is spawned and no background task is scheduled; this packages only the supplied context."};
+}
+
+export function reviewSessionRetro({events=[],actionItems=[],sessionSummary=""}={}) {
+    if(!Array.isArray(events)||events.length>20000||!Array.isArray(actionItems)||actionItems.length>1000)throw new TypeError("bounded events and actionItems required");
+    const counts=new Map(),failures=[],durations=[];
+    for(const [i,e] of events.entries()){if(!record(e))continue;const type=text(e.type)||"unknown";counts.set(type,(counts.get(type)||0)+1);
+        if(["error","failure","timeout","tool_error"].includes(type))failures.push({index:i,type,summary:text(e.summary)||text(e.message)||null,tool:text(e.tool)||null});
+        if(Number.isFinite(e.durationMs)&&e.durationMs>=0)durations.push(e.durationMs);}
+    const validated=actionItems.map((item,i)=>{if(!record(item)||!text(item.description))return {index:i,valid:false,code:"ACTION_DESCRIPTION_MISSING"};
+        const owner=text(item.owner),placement=text(item.placement),priority=text(item.priority);
+        return {id:item.id||"action-"+(i+1),description:item.description,owner:owner||null,placement:placement||null,priority:priority||"unranked",
+            valid:Boolean(owner&&placement),findings:[...(!owner?["OWNER_MISSING"]:[]),...(!placement?["FIX_PLACEMENT_MISSING"]:[])]};});
+    const ranked=validated.filter(x=>x.valid).sort((a,b)=>({high:0,medium:1,low:2}[a.priority]??3)-({high:0,medium:1,low:2}[b.priority]??3));
+    return {ok:true,summary:text(sessionSummary)||null,eventCount:events.length,eventTypes:Object.fromEntries(counts),failures,averageDurationMs:durations.length?Math.round(nativeMean(durations)):null,
+        actionItems:ranked,invalidActionItems:validated.filter(x=>!x.valid),
+        recommendedImprovements:[...new Set(failures.map(x=>x.tool).filter(Boolean))].map(tool=>({area:tool,action:"Review tool instructions, error handling and recovery path."})),
+        limitation:"Analyzes only supplied structured events; does not parse JSONL logs, infer causal reasons from transcript text or edit agent instructions."};
+}
