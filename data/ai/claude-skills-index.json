@@ -6538,9 +6538,9 @@
         "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/dossier/SKILL.md",
         "portStatus": "complete",
         "mergedIntoCapability": "evidence-calibration",
-        "nativeSkillId": "research-dossier",
+        "nativeSkillId": "evidence-research-workbench",
         "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
-        "mergeNote": "Implemented as a native subskill within the existing Mộc evidence-calibration capability; no parallel capability or orchestrator."
+        "mergeNote": "Alias tương thích của evidence-research-workbench; giữ chế độ riêng theo source skill."
       },
       "id": "research/dossier",
       "upstreamPath": "research/dossier",
@@ -6625,9 +6625,9 @@
         "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/litreview/SKILL.md",
         "portStatus": "complete",
         "mergedIntoCapability": "evidence-calibration",
-        "nativeSkillId": "literature-review",
+        "nativeSkillId": "evidence-research-workbench",
         "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
-        "mergeNote": "Implemented as a native subskill within the existing Mộc evidence-calibration capability; no parallel capability or orchestrator."
+        "mergeNote": "Alias tương thích của evidence-research-workbench; giữ chế độ riêng theo source skill."
       },
       "id": "research/litreview",
       "upstreamPath": "research/litreview",
@@ -8021,7 +8021,7 @@
     "pythonToolsCopied": false,
     "nativeRuntimeAdaptersImplemented": false,
     "productionCapabilitiesActivated": false,
-    "nextStep": "All 91 selected Skill packages now have native JavaScript handlers or explicit merges into existing Mộc capabilities; complete final regression and feature-parity verification.",
+    "nextStep": "Run full regression and feature-parity verification for the 79 canonical native handlers; all 91 selected source Skills retain provenance and resolve to a canonical handler.",
     "sourceSubmodulePinned": true,
     "sourceSnapshotCopied": false,
     "sourceSnapshotVerified": true,
@@ -8030,14 +8030,14 @@
     "agentDefinitionsAvailableViaSubmodule": true,
     "status": "NATIVE_MOC_SKILL_PORT_IMPLEMENTED_PENDING_FULL_VERIFICATION",
     "selectedSkillMetadataIndexed": true,
-    "nativeSkillImplementationCount": 91,
+    "nativeSkillImplementationCount": 80,
     "selectedSkillNativePortCount": 91,
     "selectedSkillPendingPortCount": 0,
     "runtimeLoaderEnabled": false,
     "staticBundleEnabled": false,
     "partialMergeCount": 0,
     "selectedSkillPartiallyMergedCount": 0,
-    "mergedSkillCount": 2
+    "mergedSkillCount": 12
   },
   "duplicateDisplayNames": [
     {
