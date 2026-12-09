@@ -5919,3 +5919,45 @@ The deployment build confirms the filtered static bundle can be produced. It doe
 ### Nguyên tắc tiếp tục
 
 Mỗi batch phải port logic thực thi thật từ nguồn vào module Mộc hiện có, hợp nhất phần trùng lặp, bổ sung test và cập nhật checkpoint. Không tái tạo runtime đọc prompt, bundle tài liệu hay catalog giả làm năng lực.
+
+
+## Native Mộc skill conversion — follow-up checkpoint 2026-12-09
+
+Latest verified code commit before this note:
+- `142bb11c85cb90790aeb9b4d9df003c69a99463e`
+- Auto-generated manifest/repository-map refresh: `2ad492ab10a886211c18d54c6a23ddf7bf5550fd`
+
+### Native ownership and API
+
+- `claude-skills-runtime.js` removed; Mộc no longer loads upstream SKILL.md files or dispatches their prompts to a model.
+- Bundle builder and its tests removed; deployment no longer packages a Claude-Skills static bundle or checks out the source submodule.
+- Mộc Skill Engine now owns a native JavaScript skill registry in `js/ai/skills-engine.js`.
+- `MocAI` exposes `listNativeSkills()`, `getNativeSkillInfo()`, `runNativeSkill()`, `listCoreCapabilities()`, and `runCoreCapability()`.
+- The original 11 specialist capabilities remain registered; the 12 shared/core capability handlers are callable through the Mộc-owned Skill Engine.
+
+### Converted/merged source logic
+
+1. `marketing/copy-editing` → native `editorial-review` in `js/ai/skills-engine.js`, owned by `MocAI` under the existing `language` foundation. Implements deterministic editorial sweeps and explicitly labels heuristic limitations.
+2. `research/dossier` and `research/litreview` → partially merged into the existing `evidence-calibration` handler, not duplicated as new capabilities. Adds source-independence grouping, dependent/unknown origin distinction, retracted-source exclusion, quality-metadata gaps and high-significance triangulation warnings.
+3. Evidence calibration remains non-verifying: source quality/independence is not asserted unless the caller supplies the relevant metadata. It never marks a claim verified.
+
+### Migration accounting
+
+- 411 upstream packages; 320 excluded from Mộc's selected scope.
+- 91 selected for review/conversion.
+- 1 fully native Mộc Skill implementation.
+- 2 source Skills partially merged into an existing capability.
+- 88 selected Skills still awaiting review/merge/port.
+- No Claude-Skills Agent is activated as an independent Agent; Mộc remains the only orchestrator.
+- No Python CLI tool is active in the browser runtime.
+- Pinned `third_party/claude-skills/` remains a development-time source reference only; it is not a runtime or deployment dependency.
+
+### Validation
+
+- New native editorial and evidence-triangulation tests pass.
+- Mộc source-migration/native-registry contract test passes.
+- Runtime CI on commit `142bb11c85cb90790aeb9b4d9df003c69a99463e`: 738/740 JavaScript tests passed. Two failures remain in existing poem-reflection/orchestrator tests (`tests/master-agent-dispatch.test.mjs`, `tests/moc-orchestrator-contract.test.mjs`); they are outside the skill-conversion files.
+- Data validation and GitHub Pages deploy succeeded on refreshed commit `2ad492ab10a886211c18d54c6a23ddf7bf5550fd`.
+- Browser E2E status was still running when this checkpoint was written; do not mark it passed until its workflow result is available.
+
+Continue by reading the selected upstream implementation and tests, then port each useful algorithm into the existing Mộc module that owns the same responsibility. Do not reintroduce prompt loading, source bundles, or parallel Claude runtime APIs.
