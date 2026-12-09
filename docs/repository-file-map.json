@@ -4565,8 +4565,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 204219,
-      "sha256": "b34d3d80b2a2306b329d74fa2282c2bfedc4c63cc0ec86e09629040881c31c2d"
+      "bytes": 204336,
+      "sha256": "c2b7bcefb9ca6ef9702c98a1d770ead5fbf1ae7559e892901e0c0b93ac4a5cc7"
     },
     {
       "id": "file:./js/ai/nlp-tools.js",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8012,
-      "sha256": "54842ef6b6a65560bb4972387da99926696437d4d2fa4e60c56e31cda3cec721"
+      "bytes": 8037,
+      "sha256": "423f62260c302a0f69946690469efa2971884b223e95e293a19790b5e9d60e4f"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
