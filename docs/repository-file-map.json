@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 393,
     "directoryCount": 28,
-    "referenceEdgeCount": 820,
+    "referenceEdgeCount": 821,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 23709,
-      "sha256": "4e40f1d4510ce1e77f83986e8bf9e3500f14dd9b32fa4285f4e2179d756fccc9"
+      "bytes": 26167,
+      "sha256": "462104732e37be93365dd2a619842672d2b682817450eb454472d2083f0a9b37"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 522603,
-      "sha256": "492aa8c3466f18ce94584eb565d4e08096a51fca64a68263ba0ede20f4aecc53"
+      "bytes": 524536,
+      "sha256": "4818b54eb9b7f739a637de469f6f57668adccc9da25886e617994819a51e8abd"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -8053,6 +8053,12 @@
       "to": "file:./tests/native-operations-analysis.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/native-operations-analysis.test.mjs"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/native-pr-rag-release-product.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/native-pr-rag-release-product.test.mjs"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
