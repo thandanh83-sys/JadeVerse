@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 488085,
-      "sha256": "7828a0a87fa9ed40a02f3b1b58fa0b2d98427370c7717b0da7d73c55c9ca43cd"
+      "bytes": 489803,
+      "sha256": "e18a2302670d3bb6be8fbacda268eda0e3c1f81ae9e3bed94ea84afdfeede90d"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
