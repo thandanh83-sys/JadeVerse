@@ -113,7 +113,7 @@ test('Mộc hoàn tất 1.000 lượt dispatch thực tế ở nhiều nhóm ý 
         },
         {
             name: 'emotional-share',
-            build: id => `Tôi thấy buồn và bâng khuâng khi đọc bài thơ này, mã ${id}.`,
+            build: id => `Điều đó khiến tôi buồn và bâng khuâng, mã ${id}.`,
             expectedSource: 'dialogue-empathy'
         }
     ];
