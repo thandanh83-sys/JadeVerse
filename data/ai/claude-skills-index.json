@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "registryId": "claude-skills-library-import-v1",
   "title": "Claude Skills — External Skill and Workflow Catalog",
-  "description": "Imported discovery metadata for Mộc. Source skill content and tools remain upstream until individually reviewed and adapted.",
+  "description": "Curated source migration worklist for native Mộc capabilities. This index is not loaded by the product runtime; selected skills must be converted into Mộc-owned JavaScript code.",
   "source": {
     "repository": "https://github.com/borghei/Claude-Skills",
     "branch": "main",
@@ -3701,11 +3701,13 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "content-communication",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "third_party/claude-skills/marketing/copy-editing/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/marketing/copy-editing/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/marketing/copy-editing/SKILL.md",
+        "nativeImplementationPath": "js/ai/skills-engine.js",
+        "nativeSkillId": "editorial-review"
       },
       "id": "marketing/copy-editing",
       "upstreamPath": "marketing/copy-editing",
@@ -6290,11 +6292,13 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "research",
-        "activationStatus": "catalog-only",
+        "activationStatus": "partially-merged",
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "third_party/claude-skills/research/dossier/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/dossier/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/dossier/SKILL.md",
+        "portStatus": "partial-merge",
+        "mergedIntoCapability": "evidence-calibration"
       },
       "id": "research/dossier",
       "upstreamPath": "research/dossier",
@@ -6372,11 +6376,13 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "research",
-        "activationStatus": "catalog-only",
+        "activationStatus": "partially-merged",
         "nativeImplementation": false,
         "runtimeExecution": "disabled-until-reviewed-and-adapted",
         "sourcePath": "third_party/claude-skills/research/litreview/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/litreview/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/research/litreview/SKILL.md",
+        "portStatus": "partial-merge",
+        "mergedIntoCapability": "evidence-calibration"
       },
       "id": "research/litreview",
       "upstreamPath": "research/litreview",
@@ -7735,22 +7741,28 @@
     "note": "The source tree contains a few sample or malformed model fixtures used by skills; these are not a trained production model or an inference runtime."
   },
   "integrationStatus": {
-    "registryImported": true,
+    "registryImported": false,
     "allSkillMetadataIndexed": false,
     "allAgentMetadataIndexed": true,
     "skillBodiesCopied": false,
     "pythonToolsCopied": false,
     "nativeRuntimeAdaptersImplemented": false,
     "productionCapabilitiesActivated": false,
-    "nextStep": "Audit selected skills, connect approved local execution, and add regression tests; excluded packages remain only in the pinned upstream source.",
+    "nextStep": "Continue porting selected skills into Mộc-owned JavaScript modules, merge overlapping logic into existing capabilities, and add regression tests. Never load upstream SKILL.md prompts as runtime capability.",
     "sourceSubmodulePinned": true,
     "sourceSnapshotCopied": false,
     "sourceSnapshotVerified": true,
     "skillBodiesAvailableViaSubmodule": true,
     "pythonToolsAvailableViaSubmodule": true,
     "agentDefinitionsAvailableViaSubmodule": true,
-    "status": "PINNED_SOURCE_SUBMODULE_RUNTIME_ADAPTATION_PENDING",
-    "selectedSkillMetadataIndexed": true
+    "status": "NATIVE_MOC_SKILL_PORT_IN_PROGRESS",
+    "selectedSkillMetadataIndexed": true,
+    "nativeSkillImplementationCount": 1,
+    "selectedSkillNativePortCount": 1,
+    "selectedSkillPendingPortCount": 88,
+    "runtimeLoaderEnabled": false,
+    "staticBundleEnabled": false,
+    "partialMergeCount": 2
   },
   "duplicateDisplayNames": [
     {

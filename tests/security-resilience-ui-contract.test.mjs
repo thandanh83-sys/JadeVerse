@@ -176,6 +176,10 @@ test('UI & PWA Contracts: Light Jade theme, equal hero buttons, pagination=5, no
     const fallbackSection = swJs.match(/const FALLBACK_ASSETS = \[([\s\S]*?)\];/)?.[1] || '';
     const fallbackEntries = [...fallbackSection.matchAll(/'([^']+)'/g)].map(m => m[1]);
     assert.equal(new Set(fallbackEntries).size, fallbackEntries.length, 'sw.js FALLBACK_ASSETS must not contain duplicate entries');
+    assert.equal(fallbackEntries.includes('./js/ai/claude-skills-runtime.js'), false,
+        'Mộc must not ship a parallel Claude-Skills runtime loader');
+    assert.equal((staticAssets.js_ai || []).includes('./js/ai/claude-skills-runtime.js'), false,
+        'native Mộc skills must not depend on a Claude-Skills runtime asset');
 
     for (const key of ['root', 'css', 'js_core', 'js_ai', 'js_network']) {
         for (const assetPath of (staticAssets[key] || [])) {

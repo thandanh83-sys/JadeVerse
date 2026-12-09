@@ -1,79 +1,73 @@
-# Claude-Skills integration into Mộc
+# Chuyển Claude-Skills thành năng lực nội tại của Mộc
 
-## Pinned source
-- Upstream: https://github.com/borghei/Claude-Skills
-- Branch: `main`
-- Pinned commit: `8af464db1719d78007b18bb60079f805ab857739`
-- Source Git tree: `8af464db1719d78007b18bb60079f805ab857739`
-- Submodule path: `third_party/claude-skills/`
-- Source inventory: 9663 tree entries, 7589 file/symlink blobs, 74.70 MiB.
-- Upstream inventory: 411 skills / 21 domains / 16 domain-agent definitions.
-- Mộc active selection: 91 skills / 11 domains / 5 compatible domain-agent templates.
-- Selected tool inventory: 273 Python source files (from 1,099 upstream); 6 built-in subagents; 27 slash-command files; 6 CI workflow templates; 10 standards documents.
+## Mục tiêu kiến trúc
 
-## Import method
-The complete upstream repository is pinned as a Git submodule at `third_party/claude-skills/`. This preserves the complete source tree without copying 75 MB of duplicate files into the Văn Hiến Git object database. The exact commit is pinned in the parent repository's gitlink; `.gitmodules` identifies the upstream URL. Initialize it with `git submodule update --init --recursive`. CI jobs that need the source must checkout with submodules enabled.
+Claude-Skills là **nguồn mã để nghiên cứu và chuyển đổi**, không phải runtime của sản phẩm. Mộc không tải `SKILL.md`, không gọi một Claude-Skills runtime, không chuyển prompt bên ngoài cho mô hình để giả lập năng lực.
 
-## Mộc ownership and execution
-- Mộc remains the sole production orchestrator.
-- Imported skill definitions are knowledge/procedure packages owned and selected by Mộc.
-- Agent definitions are supervised workflow templates, not independent runtime agents.
-- Subagents are source definitions retained for adaptation; they do not execute autonomously.
-- Python scripts are source code, not browser-executable tools. They require dependency, input/output, filesystem, subprocess and security review before a host adapter may invoke them.
-- Slash commands and CI workflows are retained as source templates. They are not automatically enabled by being vendored.
-- Existing native capability registry is preserved; no duplicate production capabilities are created.
+Quy tắc chuyển đổi:
 
-## AI/model distinction
-This repository is a skills, prompts, agent definitions, scripts and workflow library. It does not itself supply a trained language-model checkpoint or inference engine. Imported prompt/agent content can guide Mộc, but cannot be described as model training or fine-tuning.
+1. Đọc mã nguồn, thuật toán, quy tắc, schema, ví dụ và test của từng Skill được chọn.
+2. Chuyển logic có thể thực thi thành JavaScript thuộc Văn Hiến.
+3. Skill trùng với năng lực hiện có phải được hợp nhất vào module hiện hữu; không tạo module hoặc registry trùng lặp.
+4. Chỉ tạo năng lực mới khi chức năng thực sự khác biệt và có hợp đồng đầu vào/đầu ra rõ ràng.
+5. Mộc vẫn là chủ sở hữu, cổng gọi và bộ điều phối duy nhất.
+6. Mỗi phần chuyển đổi phải có test đúng, sai, biên, dữ liệu lỗi và regression.
+7. Không tuyên bố một Skill đã hoạt động chỉ vì metadata hoặc tài liệu đã được nhập.
 
-## Verification boundary
-Source pinning is not production activation. Each skill/tool/workflow must be audited, mapped to a Mộc capability, given a native adapter where needed, and tested with positive, negative, malformed-input and regression cases. High-stakes outputs require domain-specific verification and source attribution.
+## Nguồn và phạm vi chọn lọc
 
-## License
-The upstream `LICENSE` is available at `third_party/claude-skills/LICENSE` after submodule initialization. It combines MIT with Commons Clause License Condition v1.0. Preserve copyright and license notices; the Commons Clause restricts selling or repackaging the software or a service whose value derives substantially from it.
+- Nguồn: https://github.com/borghei/Claude-Skills
+- Commit nguồn được ghim: `8af464db1719d78007b18bb60079f805ab857739`
+- Phạm vi đã chọn để đánh giá/chuyển đổi: **91/411 Skills** thuộc 11 miền.
+- 320 Skill còn lại bị loại khỏi phạm vi Mộc.
+- `third_party/claude-skills/` chỉ là bản nguồn ghim để đối chiếu trong quá trình phát triển; không được tải vào runtime hoặc đóng gói lên GitHub Pages.
+- Không đưa Python CLI, slash commands, CI workflows hoặc agent prompt vào runtime trình duyệt. Chỉ port logic cần thiết, đã rà soát bảo mật, sang code native.
 
+## Đã chuyển thành code Mộc
 
-## Runtime bridge implemented — 2026-12-09
+### Evidence calibration — hợp nhất một phần từ `research/dossier` và `research/litreview`
 
-The first Mộc-owned execution bridge is now present:
+- Code hiện hữu được mở rộng: `calibrateEvidence()` trong `js/ai/skills-engine.js`.
+- Bổ sung vào `calibrateEvidence()`: phân biệt nguồn độc lập/phụ thuộc/chưa rõ; nhóm nguồn cùng gốc; loại nguồn bị rút lại khỏi số đếm hỗ trợ; ghi nhận metadata chất lượng còn thiếu; cảnh báo khi tuyên bố quan trọng chưa có hai nguồn độc lập. Mộc gọi phần này qua `MocAI.runCoreCapability('evidence-calibration', input)`.
+- Kết quả không chấm điểm nguồn và không tuyên bố sự thật đã được xác minh. Hai Skill này mới được hợp nhất một phần; toàn bộ quy trình tổng quan tài liệu/dossier chưa được port.
 
-- `js/ai/claude-skills-runtime.js` loads the imported index, discovers skills by full domain-path ID, and loads their Markdown guidance from the same-origin static bundle.
-- `MocAI` exposes `listImportedSkills()`, `runImportedSkill()`, `listImportedAgents()`, `runImportedAgentWorkflow()`, and `getImportedSkillStatus()`.
-- Agent definitions run only as supervised workflow prompts under Mộc. No independent agent runtime is created.
-- `tools/build_claude_skills_bundle.py` exports the indexed skill packages, agent definitions, subagents, commands, standards, workflow templates and Python source into the generated same-origin static asset bundle during deployment. The raw submodule checkout is removed from the published workspace after bundling.
-- The runtime bridge accepts only same-origin bundled Markdown paths. It does not execute Python, shell commands, scripts, or external side effects. Skills declaring Python tools report that separate host adapters are not connected.
-- Generative skill/agent execution requires an attached local Ngọc Thanh model. The production catalog currently reports no connected model; calls return `LOCAL_MODEL_NOT_CONNECTED` rather than synthesizing a success result.
-- This is a prompt/workflow execution bridge, not proof that all 1,099 Python tools have been ported or that all 411 skills have native deterministic implementations. Per-tool adapters and domain-specific verification remain future work.
+### Editorial Review — từ `marketing/copy-editing`
 
-Validation:
-- JavaScript syntax and relative-import checks passed for the runtime bridge.
-- Claude-Skills bundle-builder unit tests passed.
-- Claude-Skills runtime tests passed for discovery, local-model gating, local-only dispatch, supervised-agent handling and unsafe-path rejection.
-- The full JavaScript regression suite still has two unrelated failures in existing poem-reflection/orchestrator tests; the newly added Claude-Skills tests passed. The runtime CI run is therefore not green.
-- The deploy workflow's bundle-build, preflight and Pages publish steps completed successfully; its overall run was later cancelled by the deploy concurrency group after a newer push.
+- Mã thực thi: `js/ai/skills-engine.js`
+- Skill ID nội bộ của Mộc: `editorial-review`
+- Năng lực chủ quản: `language`
+- API: `reviewEditorialText()`, `runNativeSkill()`, `getNativeSkillInfo()`
+- API qua Mộc: `MocAI.listNativeSkills()`, `MocAI.getNativeSkillInfo()`, `MocAI.runNativeSkill()`
 
+Bản port hiện có các lượt rà soát xác định được bằng quy tắc: độ rõ câu/đoạn, tín hiệu nhất quán xưng hô, từ ngữ khái quát, mệnh đề tuyệt đối cần kiểm chứng và ma sát trong chỉ dẫn giao diện. Với văn bản văn học/học thuật, bỏ qua tối ưu chuyển đổi và gây áp lực cảm xúc. Đây là bộ rà soát heuristic, không tự chứng minh sự thật, không phát hiện tác giả AI và không tự viết lại văn bản.
 
-## Curated selection for Mộc — 2026-12-09
+## Trạng thái thực tế
 
-The active Mộc index and generated deployment bundle now retain **91 of 411** upstream skill packages. The other **320** are excluded from Mộc's active index and published bundle; the complete pinned upstream submodule remains intact for attribution, reproducibility and possible later reassessment.
+- Đã chọn: 91 Skills.
+- Đã chuyển thành native Mộc Skill độc lập: **1**.
+- Đã hợp nhất một phần vào năng lực hiện có: **2** (`dossier`, `litreview` → `evidence-calibration`).
+- Còn chờ đọc, hợp nhất hoặc port: **88**.
+- Claude-Skills runtime: **đã loại bỏ**.
+- Static bundle builder và test của bundler: **đã loại bỏ**.
+- Deploy không checkout submodule, không build hoặc publish gói Claude-Skills.
+- Không có Python tool nào được kích hoạt.
+- Không có agent Claude-Skills nào được chuyển thành agent tự trị.
 
-Retained domains and counts:
-- Engineering and Mộc/Văn Hiến platform quality: 43
-- Project planning, discovery and QA: 14
-- Product/UI/UX design and research: 12
-- Data analysis and evidence presentation: 5
-- Documentation formats: 4
-- Markdown/HTML publishing: 4
-- Workflow and handoff: 3
-- Research and literature review: 2
-- Knowledge operations/process mapping: 2
-- Editorial copy-editing: 1
-- Learning workspace: 1
+## Kế hoạch port theo cụm năng lực
 
-The selection prioritizes the existing Mộc scope: literary knowledge, poetics, history, literary analysis, character analysis, comparison, translation, evidence-based research, language processing, learning, knowledge management, documentation, and engineering support for Văn Hiến. It excludes unrelated sales, finance, HR, legal-specialist, executive-advisory, marketing-growth and vertical-industry packages.
+| Nguồn Claude-Skills | Nơi hợp nhất trong Mộc |
+|---|---|
+| Copy editing, UX writing, editorial review | Skill Engine / language / literature |
+| Dossier, literature review, research summarizer | knowledge / history / evidence synthesis |
+| Data analyst, statistical analyst, survey analyzer | calculation / evidence calibration / data analysis |
+| Learning workspace, study workflows | question answering / reading comprehension / learning |
+| Knowledge ops, process mapping | knowledge / information management / coordination |
+| Markdown review, document toolkits | presentation / document validation |
+| Code review, bug diagnosis, QA, prompt engineering | Mộc platform engineering and test capabilities |
+| Agent workflow and skill routing | MocAI orchestration; không tạo orchestrator thứ hai |
 
-The five retained domain-agent templates are `cs-tech-lead`, `cs-design-lead`, `cs-product-manager`, `cs-ux-researcher`, and `cs-data-analyst`; each has all of its declared skill dependencies present in the selected index. Eleven other domain-agent templates are excluded from the active Mộc catalog because their dependencies are outside this selection. The six generic built-in subagent source definitions remain inventoried as supervised templates.
+Bảng này là bản đồ chuyển đổi, không phải tuyên bố các nhóm đã hoàn thành.
 
-The Python source list is reduced from 1,099 to 273 files by taking only Python files belonging to retained skill packages. These remain source files, not browser-executable tools. No Python tool has been activated by this curation.
+## Giấy phép và ghi nhận
 
-Selection is a scope filter, not proof of production readiness. All 91 retained skills still require per-skill review, approved native/host adaptation where needed, and regression tests before being described as fully executable Mộc capabilities.
+Nguồn kết hợp MIT và Commons Clause. Giữ thông báo bản quyền/giấy phép cho mọi đoạn mã được sao chép hoặc phái sinh đáng kể; rà soát điều kiện Commons Clause trước khi phân phối. Ưu tiên chuyển thuật toán và viết lại bằng JavaScript theo hợp đồng Mộc thay vì sao chép nguyên trạng các CLI/tool không phù hợp trình duyệt.

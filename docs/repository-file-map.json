@@ -28,30 +28,30 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 383,
+    "fileCount": 379,
     "directoryCount": 27,
     "referenceEdgeCount": 776,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 55,
+      "application-code": 54,
       "assets": 12,
       "automation": 10,
-      "build-and-validation-tools": 10,
+      "build-and-validation-tools": 9,
       "data": 218,
       "documentation": 7,
       "experimental-runtime": 11,
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 45
+      "tests": 43
     },
     "filesByMocRole": {
       "application-organ": 5,
       "architectural-memory": 8,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 23,
+      "cognitive-engine": 22,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
@@ -64,11 +64,11 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "system-configuration": 7,
-      "system-maintenance": 10,
-      "verification": 45,
+      "system-maintenance": 9,
+      "verification": 43,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 383
+    "filesWithMocFootprint": 379
   },
   "directories": [
     {
@@ -802,8 +802,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 121348,
-      "sha256": "f3bcf3e3e5e462ee33011fb1bf1e48a4534c444c6de4b18aeb78300a910783f5"
+      "bytes": 121249,
+      "sha256": "79e1bd0f3fa2f4066345abad6af0094647fefff849621e7dce0c0ba8270279a1"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -816,8 +816,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 571025,
-      "sha256": "720fa7b7c8150116546f9fe18691a076ad0537b90dfc3c71b61267239e8a882d"
+      "bytes": 571656,
+      "sha256": "87988a414228917179d9615e0f10baf2ab7b1f2b345bb07f1bebe56dfb9dcb63"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -957,7 +957,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "1d629af1ec826b56672696f917e5bdc2d88415be1fb2f0e8347a4f7b89beec9f"
+      "sha256": "5413fc767c6d63c046961765974d92addadedb873b1424ca1c49aea5c19dcc64"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1040,8 +1040,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3691,
-      "sha256": "af4dd1c0a38eca2016258f2db0350ef1fae6765f1faf2b6c5b8f6e2f3eaf5566"
+      "bytes": 3651,
+      "sha256": "2198b0e2042776c766f9ee7928705acd14d2e3e8d61d029d2965aa84df7fdb33"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -1055,7 +1055,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "0690336abed2815f183a965be500c21e1c6c8e428d12d1ea81beaa9658a616e5"
+      "sha256": "9e62336130341f74e4597675593c5ec2a7d669dd23e5622b080aa26256500423"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3854,8 +3854,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 7286,
-      "sha256": "53a40da1eebf5341db5ef42d587f417e6c4f33d6b6d4f530d46bd71c07358520"
+      "bytes": 5527,
+      "sha256": "effb7acdd789d91412c08fc236c27793427310f90c7709332a74af5deec4f8c8"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3868,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 489803,
-      "sha256": "e18a2302670d3bb6be8fbacda268eda0e3c1f81ae9e3bed94ea84afdfeede90d"
+      "bytes": 492397,
+      "sha256": "b6b057618ac70195b6b6ee85fbd9efba82a5a9f3a81c46c8df21a332c4a026b5"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -4321,20 +4321,6 @@
       "sha256": "dd393033c0425d3e391f366cba433da8d4b9e5c4eaa7f39a16e691a0f50584c8"
     },
     {
-      "id": "file:./js/ai/claude-skills-runtime.js",
-      "path": "./js/ai/claude-skills-runtime.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "cognitive-engine",
-        "relation": "supporting-engine-or-validation",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 12179,
-      "sha256": "e9bd0ecbd8d62b9294a9b3e2b027ff4e5669a4100e1d35a621c646567af5d226"
-    },
-    {
       "id": "file:./js/ai/contemplative-engine.js",
       "path": "./js/ai/contemplative-engine.js",
       "category": "application-code",
@@ -4513,8 +4499,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 111317,
-      "sha256": "6447c684bd0101b3f097019ce4ed026d921636dacd3d810860f9d165d46f0b30"
+      "bytes": 111726,
+      "sha256": "3f42caf85e65828ab248ce324b371986a9f066f500dff88fac58a8d5cafe5270"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4611,8 +4597,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 35261,
-      "sha256": "8f31e29a259fd9475619250d10a397f1ca554730ae6cd7e123ba7c2c3cbdc899"
+      "bytes": 38943,
+      "sha256": "287784a53dd870d4d255c36f2875a9c841715f042e89b15744b740ed35cd0dec"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -4993,20 +4979,6 @@
       "sha256": "cc824823d8068a772622e44382c7eb0b89bd44bbb38dd31695db446da25210b6"
     },
     {
-      "id": "file:./tests/claude-skills-runtime.test.mjs",
-      "path": "./tests/claude-skills-runtime.test.mjs",
-      "category": "tests",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "verification",
-        "relation": "regression-and-system-contracts",
-        "runtime": "development"
-      },
-      "format": "mjs",
-      "bytes": 4681,
-      "sha256": "65f1e2cb34f6389bd6c8f6b783c4623b5ad974b2161dfbed3080b8f039c62878"
-    },
-    {
       "id": "file:./tests/data-hub-rag-search.test.mjs",
       "path": "./tests/data-hub-rag-search.test.mjs",
       "category": "tests",
@@ -5185,8 +5157,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4064,
-      "sha256": "a0594498ee75dc8febe28ef15a1acca8ef6f7fe9a737f9d847886294e27c6620"
+      "bytes": 6420,
+      "sha256": "8ba197a56967f73901f1146ff9421bf14c907d98ed2ba31bae09275ea531fb1c"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -5507,8 +5479,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8598,
-      "sha256": "629540dd9ffaa0bca8688b75350f90f04a56b0d27d4d5993ad47a45ee3d64eda"
+      "bytes": 8934,
+      "sha256": "afb2366af4e9ea0fb74e5259cdfb064c12aad881bc6f048fb1b1994a2acc9375"
     },
     {
       "id": "file:./tests/service-worker-cache.test.mjs",
@@ -5535,22 +5507,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7300,
-      "sha256": "7de3875917bbae64423bf3ce976684fabafbd03cd853f49a63f08b78cd965637"
-    },
-    {
-      "id": "file:./tests/test_claude_skills_bundle.py",
-      "path": "./tests/test_claude_skills_bundle.py",
-      "category": "tests",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "verification",
-        "relation": "regression-and-system-contracts",
-        "runtime": "development"
-      },
-      "format": "py",
-      "bytes": 3492,
-      "sha256": "fe36bdbb966fc78e9b717f9dd10bd0aa22627a0a5c7f49c087926b94a2b71aaf"
+      "bytes": 8906,
+      "sha256": "213b5aec414d2755925e5b1c2a125c08e78fd6165ce6b0cbabc8dddd7c995232"
     },
     {
       "id": "file:./tests/work-policy.test.mjs",
@@ -5579,20 +5537,6 @@
       "format": "py",
       "bytes": 2389,
       "sha256": "ff63dba170c7a1bc164f02b496df30aa16b3b64509bc7772f9d4faf6196d8624"
-    },
-    {
-      "id": "file:./tools/build_claude_skills_bundle.py",
-      "path": "./tools/build_claude_skills_bundle.py",
-      "category": "build-and-validation-tools",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-maintenance",
-        "relation": "build-audit-and-integrity-tools",
-        "runtime": "development"
-      },
-      "format": "py",
-      "bytes": 5508,
-      "sha256": "7fcbb822f1d0c052601c56c247d0b1038b818e42831fd7f5ec4822d87c8ad0ea"
     },
     {
       "id": "file:./tools/build_data_map.py",
@@ -7852,15 +7796,9 @@
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
-      "to": "file:./js/ai/claude-skills-runtime.js",
+      "to": "file:./js/ai/skills-engine.js",
       "relation": "markdown-code-path",
-      "specifier": "js/ai/claude-skills-runtime.js"
-    },
-    {
-      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
-      "to": "file:./tools/build_claude_skills_bundle.py",
-      "relation": "markdown-code-path",
-      "specifier": "tools/build_claude_skills_bundle.py"
+      "specifier": "js/ai/skills-engine.js"
     },
     {
       "from": "file:./docs/ai-routing-architecture.md",
@@ -9639,12 +9577,6 @@
       "specifier": "./sw.js"
     },
     {
-      "from": "file:./tests/claude-skills-runtime.test.mjs",
-      "to": "file:./js/ai/claude-skills-runtime.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/claude-skills-runtime.js"
-    },
-    {
       "from": "file:./tests/data-hub-rag-search.test.mjs",
       "to": "file:./js/config.js",
       "relation": "module-import",
@@ -9835,6 +9767,18 @@
       "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
       "specifier": "../js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./tests/moc-claude-skills-import.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-claude-skills-import.test.mjs",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/skills-engine.js"
     },
     {
       "from": "file:./tests/moc-core-v2.test.mjs",

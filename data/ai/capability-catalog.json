@@ -1774,40 +1774,57 @@
         "rule": "Only the OpenMind-authored local checkpoint is accepted. No hosted inference endpoint, API key, external model checkpoint, model gateway or fallback is permitted."
       }
     },
-    "claudeSkillsLibrary": {
-      "status": "PINNED_SOURCE_SUBMODULE_RUNTIME_ADAPTATION_PENDING",
+    "claudeSkillsMigration": {
+      "status": "NATIVE_MOC_SKILL_PORT_IN_PROGRESS",
       "source": "https://github.com/borghei/Claude-Skills",
       "sourceTreeSha": "42012982b503d8b87127624e9289ed87dddc7331",
-      "index": "data/ai/claude-skills-index.json",
-      "skillCount": 91,
-      "domainCount": 11,
-      "pythonToolCount": 273,
-      "domainAgentCount": 5,
-      "builtInSubagentCount": 6,
-      "slashCommandCount": 27,
-      "ciWorkflowCount": 6,
-      "owner": "MocAI",
-      "agentPolicy": "Convert agent definitions into supervised Mộc workflow templates; do not register independent agents.",
-      "skillPolicy": "Curated 91 of 411 source skills for Mộc's literary, research, evidence, language, learning, knowledge-management, documentation and Văn Hiến/Mộc engineering-support scope. Excluded skills remain only in the pinned source snapshot; production activation still requires audit, native adaptation and regression tests.",
-      "toolPolicy": "Python CLI tools are not browser capabilities; audit and explicitly authorize any host-side execution.",
-      "modelPolicy": "This is not a trained model release and does not add model weights or inference.",
-      "license": "MIT + Commons Clause; preserve attribution and required notice; do not sell or repackage as a paid product.",
-      "skillIdentity": "Canonical skill identity is the full domain path; display names are not globally unique.",
-      "duplicateDisplayNameCount": 3,
-      "pathEncoding": "Local paths under third_party/claude-skills/ resolve after git submodule initialization; upstream URLs retained for provenance.",
-      "snapshotPath": "third_party/claude-skills/",
       "sourceCommit": "8af464db1719d78007b18bb60079f805ab857739",
-      "sourceTreeEntries": 9663,
-      "sourceFileBlobs": 7589,
-      "sourceBytes": 78331392,
       "sourceSubmodulePinned": true,
-      "skillBodiesAvailableViaSubmodule": true,
-      "pythonToolsAvailableViaSubmodule": true,
-      "agentDefinitionsAvailableViaSubmodule": true,
-      "runtimeActivation": "pending-per-skill-audit-and-native-adapter",
-      "sourceSkillCount": 411,
-      "excludedSkillCount": 320,
-      "sourcePythonToolCount": 1099
+      "sourceInventory": {
+        "skills": 411,
+        "domains": 21,
+        "pythonTools": 1099
+      },
+      "selection": {
+        "skills": 91,
+        "domains": 11,
+        "excludedSkills": 320
+      },
+      "nativeImplementationCount": 1,
+      "nativeImplementations": [
+        {
+          "id": "editorial-review",
+          "sourceSkill": "marketing/copy-editing",
+          "owner": "MocAI",
+          "capability": "language",
+          "implementation": "js/ai/skills-engine.js",
+          "status": "native-js"
+        }
+      ],
+      "pendingNativePortCount": 88,
+      "portedAgentCount": 0,
+      "pythonToolsActivated": 0,
+      "runtimeLoaderEnabled": false,
+      "staticBundleEnabled": false,
+      "policy": "Read upstream source only during development. Port reviewed algorithms and rules into Mộc-owned JavaScript modules, merge overlapping logic into existing capabilities, add tests, and remove duplicated wrappers. Do not ship an external skill loader, prompt bundle or parallel orchestrator.",
+      "license": "MIT + Commons Clause; preserve attribution and required notice; do not sell or repackage as a paid product.",
+      "snapshotPath": "third_party/claude-skills/",
+      "snapshotMethod": "pinned source reference only; not a product runtime dependency",
+      "partialMergedSkillCount": 2,
+      "partialMergedSkills": [
+        {
+          "sourceSkill": "research/dossier",
+          "capability": "evidence-calibration",
+          "status": "partial-merge",
+          "nativeImplementation": "js/ai/skills-engine.js"
+        },
+        {
+          "sourceSkill": "research/litreview",
+          "capability": "evidence-calibration",
+          "status": "partial-merge",
+          "nativeImplementation": "js/ai/skills-engine.js"
+        }
+      ]
     }
   },
   "guidance": [

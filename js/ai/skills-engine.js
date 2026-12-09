@@ -319,9 +319,14 @@ export function calibrateEvidence({claims=[]}={}) {
             throw new TypeError("each claim requires id, text and an evidence array");
         }
         if (ids.has(claim.id)) throw new Error("duplicate claim id: "+claim.id);
+        if (claim.significance != null && !["low","medium","high"].includes(claim.significance)) {
+            throw new TypeError("claim significance must be low, medium or high");
+        }
         ids.add(claim.id);
         const sourceIds = new Set();
-        let supports=0,contradicts=0,unassessed=0;
+        let supports=0,contradicts=0,unassessed=0,retracted=0,independenceUnknown=0,dependentSupporting=0;
+        const independentGroups = new Set();
+        const qualityGaps = new Set();
         const evidence=claim.evidence.map(item=>{
             if (!isRecord(item)||typeof item.sourceId!=="string"||!item.sourceId.trim()||
                 !["supports","contradicts","not-assessed"].includes(item.assessment)) {
@@ -329,23 +334,76 @@ export function calibrateEvidence({claims=[]}={}) {
             }
             if (sourceIds.has(item.sourceId)) throw new Error("duplicate evidence source for claim "+claim.id);
             sourceIds.add(item.sourceId);
-            if (item.assessment==="supports") supports++;
-            else if (item.assessment==="contradicts") contradicts++;
-            else unassessed++;
-            return {sourceId:item.sourceId,assessment:item.assessment,reviewRef:item.reviewRef ?? null};
+            const independence = item.independence ?? "unknown";
+            if (!["independent","dependent","unknown"].includes(independence)) {
+                throw new TypeError("evidence independence must be independent, dependent or unknown");
+            }
+            if (item.independenceGroup != null && (typeof item.independenceGroup!=="string" || !item.independenceGroup.trim())) {
+                throw new TypeError("independenceGroup must be a non-empty string");
+            }
+            const isRetracted = item.retracted === true;
+            if (isRetracted) retracted++;
+            else {
+                if (item.assessment==="supports") supports++;
+                if (item.assessment==="contradicts") contradicts++;
+                if (item.assessment==="not-assessed") unassessed++;
+            }
+            if (!isRetracted && item.assessment==="supports") {
+                if (independence==="independent") independentGroups.add(item.independenceGroup?.trim() || item.sourceId);
+                else if (independence==="dependent") dependentSupporting++;
+                else independenceUnknown++;
+            }
+            const quality = isRecord(item.quality) ? item.quality : {};
+            for (const dimension of ["methodology","sample","peerReview","reproducibility","recency","citationImpact"]) {
+                if (!(dimension in quality) || quality[dimension] == null || quality[dimension] === "") {
+                    qualityGaps.add(dimension);
+                }
+            }
+            return {
+                sourceId:item.sourceId,
+                assessment:isRetracted ? "excluded-retracted-source" : item.assessment,
+                reviewRef:item.reviewRef ?? null,
+                independence,
+                independenceGroup:item.independenceGroup ?? null,
+                derivedFrom:item.derivedFrom ?? null,
+                retracted:isRetracted,
+                qualityRecorded:Object.keys(quality).filter(key=>quality[key] != null && quality[key] !== "")
+            };
         });
         const status=supports&&contradicts?"conflicted":supports?"supported_by_assessed_evidence":
             contradicts?"contradicted_by_assessed_evidence":evidence.length?"unassessed":"no_evidence";
-        return {id:claim.id,text:claim.text,status,evidenceCount:evidence.length,
+        const independentSupportingSourceCount=independentGroups.size;
+        const corroborationStatus=contradicts&&supports?"conflicted":
+            independentSupportingSourceCount>=2?"independently-corroborated":
+            independentSupportingSourceCount===1?"single-independent-source":
+            supports?"independence-not-established":contradicts?"contradiction-only":"no-assessed-support";
+        const warnings=[];
+        if (claim.significance==="high" && independentSupportingSourceCount<2) {
+            warnings.push("high-significance-claim-needs-two-independent-supporting-sources");
+        }
+        if (independenceUnknown>0) warnings.push("source-independence-not-established");
+        if (dependentSupporting>0) warnings.push("dependent-source-cluster-detected");
+        if (retracted>0) warnings.push("retracted-sources-excluded-from-support");
+        if (qualityGaps.size) warnings.push("source-quality-metadata-incomplete");
+        return {
+            id:claim.id,text:claim.text,significance:claim.significance ?? "unspecified",
+            status,evidenceCount:evidence.length,
             supportingSourceCount:supports,contradictingSourceCount:contradicts,
-            unassessedEvidenceCount:unassessed,evidence,verified:false};
+            unassessedEvidenceCount:unassessed,retractedSourceCount:retracted,
+            independentSupportingSourceCount,
+            independenceUnknownSupportingSourceCount:independenceUnknown,
+            dependentSupportingSourceCount:dependentSupporting,
+            corroborationStatus,sourceQualityGaps:[...qualityGaps],warnings,
+            evidence,verified:false
+        };
     });
     return {
         ok:true,capability:"evidence-calibration",claims:results,
         conflictedClaimCount:results.filter(item=>item.status==="conflicted").length,
         unassessedClaimCount:results.filter(item=>["unassessed","no_evidence"].includes(item.status)).length,
-        method:"explicit-review-label-aggregation",
-        limitation:"Nhãn đánh giá là đầu vào; capability không tự xác minh chân lý hoặc quan hệ kéo theo."
+        independentlyCorroboratedClaimCount:results.filter(item=>item.corroborationStatus==="independently-corroborated").length,
+        method:"explicit-evidence-assessment-with-source-triangulation",
+        limitation:"Mộc chỉ tổng hợp nhãn và metadata do nguồn/caller cung cấp; không tự xác minh độ tin cậy, tính độc lập hoặc chân lý của nguồn."
     };
 }
 
@@ -611,6 +669,7 @@ export const SkillEngine = Object.freeze({
     listNativeSkills:()=>Object.values(NATIVE_SKILL_DEFINITIONS).map(({handler,...item})=>({...item})),
     getNativeSkillInfo,
     runNativeSkill,
+    runCapability,
     getCapabilitySkillProfile,
     validateCapabilitySkillRegistry
 });
