@@ -2262,7 +2262,7 @@ export function synthesizeLiteratureThemes({sources=[],themes=[]}={}) {
 
 export function auditResearchNote({markdown="",maxUncited=.1}={}) {
     if(!text(markdown)||!Number.isFinite(maxUncited)||maxUncited<0||maxUncited>1)throw new TypeError("markdown and maxUncited 0..1 required");
-    const lines=markdown.split("\n"),sourceLines=lines.map((line,i)=>({line,i})).filter(x=>/^\s*\[\d+\]\s+/u.test(x));
+    const lines=markdown.split("\n"),sourceLines=lines.map((line,i)=>({line,i})).filter(x=>/^\s*\[\d+\]\s+/u.test(x.line));
     const claimLines=lines.map((line,i)=>({line,i})).filter(x=>x.line.trim()&&!/^#{1,6}\s/u.test(x.line)&&!/^(\[\d+\]|\s*[-*])\s*/u.test(x.line)&&!/^sources\b/iu.test(x.line.trim()));
     const sourceIds=new Set(sourceLines.map(x=>Number(x.line.match(/^\s*\[(\d+)\]/u)?.[1])).filter(Number.isFinite));
     const uncited=claimLines.filter(x=>!/\[\d+\]/u.test(x.line)),used=new Set(claimLines.flatMap(x=>[...x.line.matchAll(/\[(\d+)\]/gu)].map(m=>Number(m[1]))));
