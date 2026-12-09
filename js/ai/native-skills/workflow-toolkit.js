@@ -474,10 +474,11 @@ export function designAgentSystem({goal,requirements=[],tools=[],optimization="q
 }
 
 const SCHEMA_TYPES=new Set(["string","number","integer","boolean","object","array"]);
-export function buildToolProtocolSchema({name,description,protocol="mcp",parameters=[],strict=false}={}) {
+export function buildToolProtocolSchema({name,description,protocol="mcp",parameters=[],strict=false,agentUrl=null,version="1.0.0"}={}) {
     if(!/^[a-z][a-z0-9_]{1,63}$/u.test(text(name)))throw new TypeError("tool name must be snake_case and 2..64 characters");
     if(!text(description)||!Array.isArray(parameters)||parameters.length>100)throw new TypeError("description and bounded parameters are required");
     if(!["mcp","openai","a2a"].includes(protocol))throw new TypeError("unsupported protocol");
+    if(protocol==="a2a"&&(!/^https:\/\//u.test(text(agentUrl))||!/^\d+\.\d+\.\d+$/u.test(version)))throw new TypeError("A2A requires an HTTPS agentUrl and SemVer version");
     const properties={},required=[],findings=[],seen=new Set();
     for(const [i,p] of parameters.entries()){
         if(!record(p)||! /^[a-z][a-z0-9_]{0,63}$/u.test(text(p.name))||!SCHEMA_TYPES.has(p.type)||!text(p.description)||seen.has(p.name))
@@ -492,7 +493,7 @@ export function buildToolProtocolSchema({name,description,protocol="mcp",paramet
     if(text(description).length<30)findings.push({code:"DESCRIPTION_TOO_SHORT",severity:"warning"});
     const schema=protocol==="mcp"?{name,description,inputSchema}
         :protocol==="openai"?{type:"function",function:{name,description,strict,parameters:inputSchema}}
-        :{name,description,skills:[],capabilities:[{name,description,inputSchema}]};
+        :{name,description,url:agentUrl,version,capabilities:{streaming:false,pushNotifications:false,stateTransitionHistory:false},skills:[{id:name,name,description,tags:[],examples:[]}],defaultInputModes:["application/json"],defaultOutputModes:["application/json"]};
     return {ok:true,protocol,schema,findings,valid:!findings.some(x=>x.severity!=="warning"),
         limitation:"Sinh schema từ hợp đồng khai báo; không xác thực transport, OAuth, chữ ký, rate limit hoặc khả năng tương thích server thực tế."};
 }
@@ -594,7 +595,7 @@ export function auditFocusedFixScope({diff,allowedPaths=[],maxFiles=3,maxLines=6
     const findings=[];
     if(files.size>maxFiles)findings.push({code:"FILE_BUDGET_EXCEEDED",actual:files.size,limit:maxFiles});
     if(additions+deletions>maxLines)findings.push({code:"LINE_BUDGET_EXCEEDED",actual:additions+deletions,limit:maxLines});
-    const outside=[...files].filter(file=>allowedPaths.length&&!allowedPaths.some(pattern=>pattern.endsWith("*")?file.startsWith(pattern.slice(0,-1)):file===pattern));
+    const outside=[...files].filter(file=>allowedPaths.length&&!allowedPaths.some(pattern=>pattern.endsWith("*")?file.startsWith(pattern.slice(0,-1)):pattern.endsWith("/")?file.startsWith(pattern):file===pattern));
     if(outside.length)findings.push({code:"OUTSIDE_ALLOWED_SCOPE",files:outside});
     if(!testsChanged)findings.push({code:"REGRESSION_TEST_NOT_CHANGED"});
     const whitespaceOnly=String(diff).split("\n").filter(line=>/^[+-]\s*$/u.test(line)).length;

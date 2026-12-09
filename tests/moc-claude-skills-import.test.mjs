@@ -89,7 +89,7 @@ test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu
     assert.equal(migration.runtimeLoaderEnabled, false);
     assert.equal(migration.staticBundleEnabled, false);
     const nativeSkills = SkillEngine.listNativeSkills();
-    assert.equal(nativeSkills.length, 27);
+    assert.equal(nativeSkills.length, 26);
     assert.ok(nativeSkills.some(skill => skill.id === 'editorial-review'));
     assert.ok(nativeSkills.every(skill => skill.owner === 'MocAI'));
     assert.equal(MocAI.getNativeSkillInfo('editorial-review').capability, 'language');
