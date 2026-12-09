@@ -47,7 +47,7 @@
       "category": "ai-catalog",
       "format": "json",
       "bytes": 121035,
-      "sha256": "7ebb58bc7d41e0cbb75443d94400d7c5af371062a5aeaeee2106d5d97b0da04c",
+      "sha256": "de4270a64b2cc393a9bb5cd0aef44be79f9907ed2f9970a6f145c1a8f8c064b4",
       "rootType": "dict",
       "topLevelKeys": [
         "architecture",
@@ -71,7 +71,7 @@
       "category": "ai-catalog",
       "format": "json",
       "bytes": 2328259,
-      "sha256": "de72b19227e819cfc0edd5bfdcd2428f68d51ac621f478537e43a85eb4b9bb6e",
+      "sha256": "8d70d672282e9183e5267fb63c97630621a9535e36853e95317e6ab071cc56ec",
       "rootType": "dict",
       "topLevelKeys": [
         "agents",
