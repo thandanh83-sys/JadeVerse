@@ -6075,3 +6075,16 @@ All six are exposed through the existing `MocAI.runNativeSkill(skillId, input)` 
 
 Continue in small reviewed batches. Read upstream source and relevant tests for each selected Skill; merge overlapping functions into the existing 11 specialist capabilities or 12 shared capabilities where appropriate; only create a separate native Skill for distinct reusable functions. Update both migration inventories and this checkpoint after each batch. Verify CI before calling a batch stable.
 
+### CI verification follow-up — workflow toolkit batch
+
+- Runtime workflow run: https://github.com/thandanh83-sys/van_hien/actions/runs/48215016861
+- JavaScript suite: **753 tests, 751 passed, 2 failed**.
+- Both failures are the same existing poem-reflection/orchestrator expectations:
+  - `tests/master-agent-dispatch.test.mjs`: "Mộc owns poem reflection and analysis entry points used by the UI".
+  - `tests/moc-orchestrator-contract.test.mjs`: "Mộc routes standalone poem analysis through its composite Analysis and Poetics capabilities".
+- New `native-workflow-toolkit.test.mjs` tests pass; the previously failing migration-contract assertions and CSS/dependency tests were corrected, and the latest run reports no failures in those new/updated tests.
+- JS syntax check and relative import check passed.
+- Data validation passed: https://github.com/thandanh83-sys/van_hien/actions/runs/48215017110
+- Browser E2E and deployment were still in progress/cancelled respectively at checkpoint time; do not mark them successful without a completed run.
+- Overall runtime CI remains red because of the two poem routing tests; do not label the full repository regression suite green.
+
