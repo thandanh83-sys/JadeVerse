@@ -826,8 +826,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 574137,
-      "sha256": "71cc28c3189c5ac7f0c0c79fdfbdf9146d1734881c62ec60e84c68e14f534d28"
+      "bytes": 574073,
+      "sha256": "c105313f2bbfd9d77a5dff6e3404d679b4966a1be465e411984d81224f9da85b"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "482801fd61c8365807abb6311ec1af18f34b9435c771c14eb422e20866865f1c"
+      "sha256": "95fa977fd4834a8e2bb5447561c25f13e4df49789fce758ff029c4c66472b1bd"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "842028d9c8869d408df808865a9d088056ff26554d850d1fe72e73de11ddba6c"
+      "sha256": "4b7930bfd08fe9b776582f91d7aeb2aa7012cde682535aa83195518d05d67c62"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6684,
-      "sha256": "b70b9d3a9879c73b45a20c170b0e329ccc9a9425167817361f2029be55ebf5a3"
+      "bytes": 6789,
+      "sha256": "d3ee6b5b3fcd7c1cb64a827fb7e83a71868cbc8dd77b118a6f9252911d9b0eb7"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
