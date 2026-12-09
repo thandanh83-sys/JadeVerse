@@ -701,8 +701,8 @@ export function analyzePerformanceEvidence({baseline=[],current=[],requests=[],r
         limitation:"Phân tích chỉ dựa trên dữ liệu mẫu được cung cấp; các ngưỡng là cấu hình/heuristic, không profiling CPU thực, không truy vấn DB hoặc tạo tải."};
 }
 
-export function analyzePlaywrightReports({reports=[],flows=[],tests=[]}={}) {
-    if(!Array.isArray(reports)||reports.length>100||!Array.isArray(flows)||flows.length>1000||!Array.isArray(tests)||tests.length>5000)
+export function analyzePlaywrightReports({reports=[],flows=[],tests=[],visualBaselines=[],qaFindings=[],savedHtml=[],designTokens={}}={}) {
+    if(!Array.isArray(reports)||reports.length>100||!Array.isArray(flows)||flows.length>1000||!Array.isArray(tests)||tests.length>5000||!Array.isArray(visualBaselines)||visualBaselines.length>1000||!Array.isArray(qaFindings)||qaFindings.length>5000||!Array.isArray(savedHtml)||savedHtml.length>1000)
         throw new TypeError("reports, flows and tests must be bounded arrays");
     const flat=[];
     const walk=(node,suite="")=>{
@@ -728,12 +728,25 @@ export function analyzePlaywrightReports({reports=[],flows=[],tests=[]}={}) {
     if(failed)findings.push({code:"PLAYWRIGHT_FAILURES",count:failed});
     if(flaky.size)findings.push({code:"FLAKY_TESTS",count:flaky.size});
     if(flowGaps.length)findings.push({code:"USER_FLOWS_WITHOUT_TESTS",count:flowGaps.length,flows:flowGaps});
+    const visual=visualBaselines.map(item=>{
+        if(!record(item)||!text(item.name)||!Number.isFinite(item.diffRatio)||item.diffRatio<0||item.diffRatio>1)throw new TypeError("visual baseline needs name and diffRatio 0..1");
+        const threshold=Number.isFinite(item.threshold)?item.threshold:.01,passed=item.diffRatio<=threshold;
+        if(!passed)findings.push({code:"VISUAL_REGRESSION",name:item.name,diffRatio:item.diffRatio,threshold});
+        return {name:item.name,diffRatio:item.diffRatio,threshold,passed,baselineHash:text(item.baselineHash)||null,currentHash:text(item.currentHash)||null};
+    });
+    const htmlAudit=savedHtml.length?auditDesignTokens({tokens:designTokens,html:savedHtml}):null;
+    if(htmlAudit)findings.push(...htmlAudit.findings.map(x=>({...x,source:"saved-html"})));
+    const rankedQA=qaFindings.map(item=>{
+        if(!record(item)||!text(item.description)||!["critical","high","medium","low"].includes(item.severity))throw new TypeError("QA findings need description and severity");
+        return {...item,priority:item.severity==="critical"?1:item.severity==="high"?2:item.severity==="medium"?3:4};
+    }).sort((a,b)=>a.priority-b.priority);
     return {ok:true,report:{total,failed,passed:flat.filter(x=>x.status==="passed").length,skipped:flat.filter(x=>x.status==="skipped").length,flaky:flaky.size,
-        slowest:flat.slice().sort((a,b)=>b.durationMs-a.durationMs).slice(0,5)},flowCoverage:{flowCount:flows.length,covered:covered.size,gaps:flowGaps},testFlowMap:testRows,findings,
-        limitation:"Playwright JSON parsing supports the supplied suite/spec/test/result shape. Flow matching is lexical and can produce false positives/negatives; no browser is launched."};
+        slowest:flat.slice().sort((a,b)=>b.durationMs-a.durationMs).slice(0,5)},flowCoverage:{flowCount:flows.length,covered:covered.size,gaps:flowGaps},testFlowMap:testRows,
+        visualRegressions:visual,qaFindings:rankedQA,htmlAudit,findings,
+        limitation:"Playwright, visual and saved-HTML results are caller-supplied evidence; no browser, screenshot comparison engine or live accessibility scanner is launched. Flow matching remains lexical."};
 }
 
-export function auditPromptGovernance({prompt,categories=["injection","safety","bias","quality"]}={}) {
+export function auditPromptGovernance({prompt,previousPrompt=null,evalSuite=[],failUnder=.8,categories=["injection","safety","bias","quality"]}={}) {
     if(!text(prompt)||text(prompt).split(/\s+/u).length<3)throw new TypeError("prompt must contain at least three words");
     if(!Array.isArray(categories)||categories.some(x=>!["injection","safety","bias","quality"].includes(x)))throw new TypeError("unsupported prompt audit category");
     const rules=[
@@ -747,9 +760,43 @@ export function auditPromptGovernance({prompt,categories=["injection","safety","
     const findings=[];
     for(const [i,line] of String(prompt).split("\n").entries())for(const rule of rules)
         if(categories.includes(rule.category)&&rule.re.test(line))findings.push({line:i+1,category:rule.category,code:rule.code,severity:rule.severity,excerpt:line.trim().slice(0,240),fix:rule.fix});
-    return {ok:true,wordCount:text(prompt).split(/\s+/u).length,findings,
+    const promptDiff={droppedConstraints:[],formatChanged:false,examplesBefore:0,examplesAfter:0};
+    if(typeof previousPrompt==="string"&&previousPrompt.trim()){
+        const sentences=value=>String(value).split(/[.!?\n]+/u).map(x=>x.trim()).filter(x=>x.length>20);
+        const nextSentences=sentences(prompt).map(x=>x.toLocaleLowerCase("en"));
+        promptDiff.droppedConstraints=sentences(previousPrompt).filter(x=>!nextSentences.some(y=>y.includes(x.toLocaleLowerCase("en").slice(0,Math.min(40,x.length)))||x.toLocaleLowerCase("en").includes(y.slice(0,Math.min(40,y.length))))).slice(0,50);
+        const formats=value=>["json","xml","yaml","markdown","table","bullet list"].filter(x=>new RegExp("\\b"+x+"\\b","iu").test(value));
+        promptDiff.formatChanged=formats(previousPrompt).join("|")!==formats(prompt).join("|");
+        promptDiff.examplesBefore=(String(previousPrompt).match(/(?:example|for instance|e\.g\.)/giu)||[]).length;
+        promptDiff.examplesAfter=(String(prompt).match(/(?:example|for instance|e\.g\.)/giu)||[]).length;
+        if(promptDiff.droppedConstraints.length)findings.push({code:"PROMPT_CONSTRAINT_DROPPED",count:promptDiff.droppedConstraints.length,constraints:promptDiff.droppedConstraints});
+        if(promptDiff.formatChanged)findings.push({code:"PROMPT_OUTPUT_FORMAT_CHANGED"});
+    }
+    if(!Array.isArray(evalSuite)||evalSuite.length>2000||!Number.isFinite(failUnder)||failUnder<0||failUnder>1)throw new TypeError("invalid prompt eval suite or failUnder");
+    let evaluation=null;
+    if(evalSuite.length){
+        const checks=evalSuite.map(test=>{
+            if(!record(test)||!text(test.id)||typeof test.output!=="string"||!Array.isArray(test.expectations))throw new TypeError("each eval case requires id, output and expectations");
+            const results=test.expectations.map(expectation=>{
+                if(!record(expectation)||!["exact","contains","not_contains","regex","max_tokens","required_fields"].includes(expectation.type))throw new TypeError("unsupported prompt expectation");
+                const output=test.output;
+                if(expectation.type==="exact")return output===String(expectation.value);
+                if(expectation.type==="contains")return output.includes(String(expectation.value));
+                if(expectation.type==="not_contains")return !output.includes(String(expectation.value));
+                if(expectation.type==="regex"){const re=new RegExp(String(expectation.pattern));return re.test(output);}
+                if(expectation.type==="max_tokens")return Math.ceil(output.length/4)<=Number(expectation.value);
+                try{const parsed=JSON.parse(output);return Array.isArray(expectation.fields)&&expectation.fields.every(key=>Object.prototype.hasOwnProperty.call(parsed,key));}catch{return false;}
+            });
+            const score=results.length?results.filter(Boolean).length/results.length:0;
+            return {id:test.id,score:Number(score.toFixed(4)),passed:score>=.8,checks:results.length,failed:results.filter(x=>!x).length};
+        });
+        const average=checks.length?checks.reduce((sum,x)=>sum+x.score,0)/checks.length:0;
+        evaluation={cases:checks,averageScore:Number(average.toFixed(4)),passCount:checks.filter(x=>x.passed).length,failCount:checks.filter(x=>!x.passed).length,passGate:average>=failUnder};
+        if(!evaluation.passGate)findings.push({code:"PROMPT_EVAL_BELOW_BASELINE",averageScore:evaluation.averageScore,failUnder});
+    }
+    return {ok:true,wordCount:text(prompt).split(/\s+/u).length,findings,promptDiff,evaluation,
         verdict:findings.some(x=>["critical","high","medium"].includes(x.severity))?"review":"no-known-patterns-matched",
-        limitation:"Regex heuristic only; a clean result is not proof that a prompt is safe, unbiased or effective."};
+        limitation:"Regex and sentence matching are heuristic; output evaluation uses caller-recorded outputs and declared assertions, not a live model. A clean result does not prove prompt safety or quality."};
 }
 
 export function auditSpecification({markdown,baseline=[],traceLinks=[],minimumCoverage=1}={}) {
