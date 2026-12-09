@@ -28,13 +28,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 379,
-    "directoryCount": 27,
-    "referenceEdgeCount": 776,
+    "fileCount": 381,
+    "directoryCount": 28,
+    "referenceEdgeCount": 780,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 54,
+      "application-code": 55,
       "assets": 12,
       "automation": 10,
       "build-and-validation-tools": 9,
@@ -44,14 +44,14 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 43
+      "tests": 44
     },
     "filesByMocRole": {
       "application-organ": 5,
       "architectural-memory": 8,
       "capability-registry": 1,
       "central-intelligence": 1,
-      "cognitive-engine": 22,
+      "cognitive-engine": 23,
       "experience-surface": 19,
       "knowledge-access": 1,
       "knowledge-network": 4,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 43,
+      "verification": 44,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 379
+    "filesWithMocFootprint": 381
   },
   "directories": [
     {
@@ -264,6 +264,16 @@
     {
       "id": "dir:./js/ai/capabilities",
       "path": "./js/ai/capabilities/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      }
+    },
+    {
+      "id": "dir:./js/ai/native-skills",
+      "path": "./js/ai/native-skills/",
       "mocFootprint": {
         "owner": "moc",
         "role": "cognitive-engine",
@@ -4517,6 +4527,20 @@
       "sha256": "50da7429dfc5c1e82d10b1f6b04e5a509fe1789165dcdf6e7a58ee88d755a6df"
     },
     {
+      "id": "file:./js/ai/native-skills/a11y-audit.js",
+      "path": "./js/ai/native-skills/a11y-audit.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "cognitive-engine",
+        "relation": "supporting-engine-or-validation",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 12591,
+      "sha256": "4e5db798745d889767a0d78c779c8584142900021cad85478baed7986f9d686a"
+    },
+    {
       "id": "file:./js/ai/nlp-tools.js",
       "path": "./js/ai/nlp-tools.js",
       "category": "application-code",
@@ -4597,8 +4621,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 38943,
-      "sha256": "287784a53dd870d4d255c36f2875a9c841715f042e89b15744b740ed35cd0dec"
+      "bytes": 39482,
+      "sha256": "6b565ddb959e9210ba5b4e08e62929c20c4cff6d7e63712a52f01ed884e6f715"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -5271,6 +5295,20 @@
       "format": "mjs",
       "bytes": 2827,
       "sha256": "ba33867388fff46d3d155dae294eb870dbbf9c7b5d97a477eb5a215fd3fdd9ca"
+    },
+    {
+      "id": "file:./tests/native-a11y-audit.test.mjs",
+      "path": "./tests/native-a11y-audit.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 2890,
+      "sha256": "6c2be0030ab51a0a507788ecdc5832d0e19f84d6d5ca9341170dcfad0a2b46f5"
     },
     {
       "id": "file:./tests/navigation-ui.test.mjs",
@@ -9043,6 +9081,12 @@
       "specifier": "../utils.js"
     },
     {
+      "from": "file:./js/ai/skills-engine.js",
+      "to": "file:./js/ai/native-skills/a11y-audit.js",
+      "relation": "module-import",
+      "specifier": "./native-skills/a11y-audit.js"
+    },
+    {
       "from": "file:./js/ai/smart-input-parser.js",
       "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
@@ -9995,6 +10039,24 @@
       "to": "file:./js/utils.js",
       "relation": "module-import",
       "specifier": "../js/utils.js"
+    },
+    {
+      "from": "file:./tests/native-a11y-audit.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-a11y-audit.test.mjs",
+      "to": "file:./js/ai/native-skills/a11y-audit.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/native-skills/a11y-audit.js"
+    },
+    {
+      "from": "file:./tests/native-a11y-audit.test.mjs",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/skills-engine.js"
     },
     {
       "from": "file:./tests/navigation-ui.test.mjs",

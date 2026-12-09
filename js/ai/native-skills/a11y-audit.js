@@ -40,6 +40,12 @@ export function auditAccessibility({ html, level = "AA" } = {}) {
 
     const tokens = tokenizeHtml(html);
     const findings = [];
+    const anchorNames = [...html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/giu)].map(match => {
+        const attrs = parseAttributes(match[1]);
+        const text = match[2].replace(/<[^>]*>/gu, " ").replace(/&nbsp;|&#160;/giu, " ").replace(/&amp;/giu, "&").replace(/\\s+/gu, " ").trim();
+        return (attrs["aria-label"] || text || attrs.title || "").trim().toLowerCase();
+    });
+    let anchorIndex = 0;
     const ids = new Set();
     const labelsFor = new Set();
     const wrappedLabelDepth = [];
@@ -77,7 +83,7 @@ export function auditAccessibility({ html, level = "AA" } = {}) {
             controls.push({ id: id || null, name, type: attrs.type || null, ariaLabel: Boolean(attrs["aria-label"]?.trim()), ariaLabelledby: Boolean(attrs["aria-labelledby"]?.trim()), wrapped: wrappedLabelDepth.length > 0 });
         }
         if (name === "a") {
-            const textContent = (attrs["aria-label"] || attrs.title || "").trim().toLowerCase();
+            const textContent = anchorNames[anchorIndex++] || (attrs["aria-label"] || attrs.title || "").trim().toLowerCase();
             if (GENERIC_LINK_TEXT.has(textContent)) add("generic-link-name", "warning", "2.4.4", `Liên kết có tên chung chung "${textContent}".`, "Dùng tên mô tả đích đến hoặc mục đích liên kết.", name);
         }
         if (attrs.tabindex != null && /^\\+?\\d+$/u.test(attrs.tabindex.trim()) && Number(attrs.tabindex) > 0) {
