@@ -4649,8 +4649,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 75269,
-      "sha256": "6dc531a3a2f39c8523e788e1b7ad6d75a1d332fc751cfaff6ba5592c818fca27"
+      "bytes": 77501,
+      "sha256": "fadf59e01a377980a81e9b7216f59840f9099522366c8f1e9b00278498c41be0"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6765,
-      "sha256": "ba0c7eeaa8a25e1ba404a0ab358214e1b3754c1e314e5a163001fbf7eafabf1f"
+      "bytes": 8165,
+      "sha256": "bc14933c72f0f015a5feda648226a9d6d76fc2ef5b33ba4b0bec6de09f8ca8a1"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
