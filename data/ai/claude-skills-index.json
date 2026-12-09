@@ -34,7 +34,9 @@
     "uniqueSkillIds": 91,
     "duplicateDisplayNames": 3,
     "sourceFileBlobs": 7589,
-    "sourceBytes": 78331392
+    "sourceBytes": 78331392,
+    "nativeImplemented": 16,
+    "pendingNativePort": 73
   },
   "domainCounts": {
     "engineering": 43,
@@ -4193,11 +4195,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "planning-coordination",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/project-management/execution/issue-triage/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/execution/issue-triage/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/execution/issue-triage/SKILL.md",
+        "nativeSkillId": "issue-triage-audit",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "project-management/execution/issue-triage",
       "upstreamPath": "project-management/execution/issue-triage",
@@ -4455,11 +4460,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "planning-coordination",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/project-management/execution/status-update-generator/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/execution/status-update-generator/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/execution/status-update-generator/SKILL.md",
+        "nativeSkillId": "project-status-update",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "project-management/execution/status-update-generator",
       "upstreamPath": "project-management/execution/status-update-generator",
@@ -4567,11 +4575,14 @@
       "moc": {
         "owner": "MocAI",
         "capabilityFamily": "planning-coordination",
-        "activationStatus": "catalog-only",
-        "nativeImplementation": false,
-        "runtimeExecution": "disabled-until-reviewed-and-adapted",
+        "activationStatus": "native-implemented",
+        "nativeImplementation": true,
+        "runtimeExecution": "native-js",
         "sourcePath": "third_party/claude-skills/project-management/execution/summarize-meeting/SKILL.md",
-        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/execution/summarize-meeting/SKILL.md"
+        "skillDocumentUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/project-management/execution/summarize-meeting/SKILL.md",
+        "nativeSkillId": "meeting-summary",
+        "nativeImplementationPath": "js/ai/native-skills/workflow-toolkit.js",
+        "portStatus": "complete"
       },
       "id": "project-management/execution/summarize-meeting",
       "upstreamPath": "project-management/execution/summarize-meeting",
