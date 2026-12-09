@@ -16,7 +16,7 @@
     "manifestUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/cli/skills.json",
     "snapshotPath": "third_party/claude-skills/",
     "snapshotCommit": "8af464db1719d78007b18bb60079f805ab857739",
-    "snapshotTreeSha": "8af464db1719d78007b18bb60079f805ab857739",
+    "snapshotTreeSha": "42012982b503d8b87127624e9289ed87dddc7331",
     "snapshotMethod": "pinned-git-submodule",
     "snapshotCommitUrl": "https://github.com/borghei/Claude-Skills/commit/8af464db1719d78007b18bb60079f805ab857739"
   },
