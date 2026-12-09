@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 390,
+    "fileCount": 391,
     "directoryCount": 28,
-    "referenceEdgeCount": 809,
+    "referenceEdgeCount": 812,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 51
+      "tests": 52
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 51,
+      "verification": 52,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 390
+    "filesWithMocFootprint": 391
   },
   "directories": [
     {
@@ -826,8 +826,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 576176,
-      "sha256": "c670d11ea86dadb9e144b4995f22c03352c2d77ca652415e1d216f9a7c9ca7b7"
+      "bytes": 577436,
+      "sha256": "a6ca2fe17232b535472d90ead17c8ea5169ca9a2e81aba4d05690ff4dc2f4ff8"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "3a06b15d6796258c18cd9b2e033cdc228432e42f6039b04f26023991145c7eed"
+      "sha256": "43b32525b563232e1851388102ef19ccbbbe21bc42b64da6238f7aa4bf4c6f84"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "824a51e355f3823aafa2615d4ce8ed7b06f3b22c5bba9de63a57bfd5646d1473"
+      "sha256": "b3de1beecf53df136f9a0839589b08b09af954894798847c655cc2ed2d96dd4b"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -5351,6 +5351,20 @@
       "format": "mjs",
       "bytes": 5488,
       "sha256": "b844c53e4defec748dfc6cae19b4ac9361c003895504c7e78078312b82303a86"
+    },
+    {
+      "id": "file:./tests/native-architecture-qa-governance.test.mjs",
+      "path": "./tests/native-architecture-qa-governance.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 5762,
+      "sha256": "264d1b1da7c0336587c95c5e562ddd6a7cb2c5c7dde995ea4d9cd5ab6f53c948"
     },
     {
       "id": "file:./tests/native-discovery-delivery.test.mjs",
@@ -10264,6 +10278,24 @@
     },
     {
       "from": "file:./tests/native-agent-engineering.test.mjs",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./tests/native-architecture-qa-governance.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-architecture-qa-governance.test.mjs",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/native-skills/workflow-toolkit.js"
+    },
+    {
+      "from": "file:./tests/native-architecture-qa-governance.test.mjs",
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/skills-engine.js"
