@@ -15,7 +15,8 @@ test('Claude-Skills: pin đầy đủ nguồn upstream và chỉ kích hoạt da
     assert.equal(index.counts.domains, 11);
     assert.equal(index.agents.length, 5);
     assert.equal(index.builtInSubagents.length, 6);
-    assert.equal(index.sourceInventory.pythonToolsDeclared, 1099);\n    assert.equal(index.pythonTools.paths.length, 273);
+    assert.equal(index.sourceInventory.pythonToolsDeclared, 1099);
+    assert.equal(index.pythonTools.paths.length, 273);
     assert.equal(index.counts.sourceTreeEntries, 9663);
     assert.equal(index.counts.sourceFileBlobs, 7589);
     assert.equal(index.source.snapshotCommit, '8af464db1719d78007b18bb60079f805ab857739');
