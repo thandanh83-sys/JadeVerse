@@ -6261,3 +6261,49 @@ Final test-aligned code checkpoint: `e21f7e7f29541821b1c01cb90b5e75c1b01a4082`.
 - Runtime workflow: **failure only on the two pre-existing poem/orchestration tests** — https://github.com/thandanh83-sys/van_hien/actions/runs/48217855020
 
 Batch 4 native conversion tests pass. Full runtime CI remains not green because the two unrelated poem/orchestration failures are still open.
+
+## Claude-Skills native conversion — Batch 5: AI engineering and code quality (2026-12-09)
+
+### Source guidance reviewed
+- `engineering/agent-designer/SKILL.md`
+- `engineering/agent-protocol/SKILL.md`
+- `engineering/agent-workflow-designer/SKILL.md`
+- `engineering/agentic-evaluation-framework/SKILL.md`
+- `engineering/ai-security/SKILL.md`
+- `engineering/code-reviewer/SKILL.md`
+- `engineering/focused-fix/SKILL.md`
+
+### Native JavaScript implementation
+- `designAgentSystem()` → `agent-system-design` — single-orchestrator architecture blueprint.
+- `buildToolProtocolSchema()` → `tool-protocol-schema` — MCP, OpenAI function schema and validated A2A Agent Card.
+- `mapDependencies()` extended and reused for `agent-workflow-designer` → `dependency-mapping` — DAG layers, topology label, bounded retries, timeout and idempotency checks.
+- `evaluateAgentRuns()` → `agent-evaluation` — weighted rubric and recorded pairwise / inter-rater comparisons.
+- `auditAISecurityText()` → `ai-security-audit` — bounded static patterns for selected prompt/code/tool risks.
+- `reviewCodeDiff()` → `code-review-precheck` — heuristic added-line diff scan.
+- `auditFocusedFixScope()` → `focused-fix-scope` — file/line budget, allowlist and test-change gate.
+
+Changed files:
+- `js/ai/native-skills/workflow-toolkit.js`
+- `js/ai/skills-engine.js`
+- `tests/native-agent-engineering.test.mjs`
+- `tests/moc-claude-skills-import.test.mjs`
+- `data/ai/claude-skills-index.json`
+- `data/ai/capability-catalog.json`
+- `docs/CLAUDE_SKILLS_INTEGRATION.md`
+
+### Conversion counts
+- Native completed source Skills: **25/91**.
+- Partial merges: **2/91**.
+- Pending source Skills: **64/91**.
+- Unique native registry definitions: **26**, including two Mộc-internal capabilities outside the imported 91.
+- `agent-workflow-designer` is merged into the existing `dependency-mapping` registry entry.
+
+### CI result
+For code/test checkpoint `9836a7e3893996a5f9125c118257322e9bd8a0da`:
+- Runtime CI: **783 tests, 781 passed, 2 failed**. The two failures remain the pre-existing poem reflection/orchestrator contracts (UI poem reflection fallback and standalone poem analysis through Analysis + Poetics).
+- New agent engineering test batch is green; JavaScript syntax and relative-import checks passed.
+- Data validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/48233955849
+- Runtime: **failure only on the two known poem/orchestrator contract tests** — https://github.com/thandanh83-sys/van_hien/actions/runs/48233955825
+- Deployment run was cancelled by concurrency while newer commits were pushed; this batch does not claim a deployment result.
+
+These tools are bounded deterministic/heuristic implementations. No independent agent runtime, LLM judge, shell execution, external security scanner or tracker integration was enabled.
