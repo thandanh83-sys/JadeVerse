@@ -128,3 +128,72 @@ test("all final batch Skill IDs are registered and callable by Mộc",()=>{
     assert.equal(MocAI.runNativeSkill("business-intelligence",{metrics:[]}).ok,true);
     assert.equal(SkillEngine.getNativeSkillInfo("design-system-audit").status,"native-js");
 });
+
+
+import {
+    generateDossierOutline, validateDossierClaims, auditFactInference, buildLiteratureSearchStrategy,
+    assessLiteratureSources, synthesizeLiteratureThemes, auditResearchNote
+} from "../js/ai/native-skills/workflow-toolkit.js";
+
+test("dossier outline is purpose-specific and source triangulation checks independence and reliability",()=>{
+    const outline=generateDossierOutline({subjectType:"company",purpose:"due-diligence",subject:"Example Co"});
+    assert.ok(outline.sections.some(x=>x.title==="Financial and operational risks"));
+    const audit=validateDossierClaims({dossierSubject:"Example Co",claims:[
+        {id:"C1",statement:"Revenue increased",significance:"high",sources:[
+            {name:"Filing",reliability_code:"A",independent_from:[]},
+            {name:"Press",reliability_code:"B",independent_from:[]}
+        ]}
+    ]});
+    assert.equal(audit.claimSummaries[0].independentSourceCount,2);
+    assert.equal(audit.findings.length,0);
+    const dependent=validateDossierClaims({claims:[{id:"C2",statement:"Claim",significance:"high",sources:[
+        {name:"A",reliability_code:"E",independent_from:["B"]},{name:"B",reliability_code:"F",independent_from:["A"]}
+    ]}]});
+    assert.ok(dependent.findings.some(x=>x.rule==="insufficient independent sources"));
+});
+
+test("fact-inference audit flags unsupported facts and unlabeled inferences",()=>{
+    const r=auditFactInference({statements:[
+        {id:"F1",text:"The project launched in 2024.",claimed_category:"fact",sources:[]},
+        {id:"I1",text:"This suggests the project may grow.",claimed_category:"inference",sources_count:2},
+        {id:"S1",text:"Perhaps this could continue.",claimed_category:"speculation",explicitly_labeled:true}
+    ]});
+    assert.ok(r.findings.some(x=>x.code==="FACT_WITHOUT_SOURCES"));
+    assert.ok(r.findings.some(x=>x.code==="INFERENCE_NOT_LABELLED"));
+});
+
+test("literature search builds PICO database queries and flags weak search coverage",()=>{
+    const r=buildLiteratureSearchStrategy({researchQuestion:"Does exercise improve sleep?",frame:"pico",
+        terms:{population:["adults","adult"],intervention:["exercise","physical activity"],comparator:["usual care"],outcome:["sleep quality","sleep"]},
+        databases:["PubMed","Scopus"],filters:{year_min:2020,year_max:2025,languages:["English"]}});
+    assert.match(r.queries.PubMed,/Title\\/Abstract/u);
+    assert.match(r.queries.Scopus,/TITLE-ABS-KEY/u);
+    assert.ok(r.prismaLog.recordsIdentified===null);
+});
+
+test("literature source triage keeps unknown metadata distinct from failed criteria",()=>{
+    const r=assessLiteratureSources({asOfYear:2026,sources:[
+        {id:"S1",title:"Study",relevance_to_question:"high",method_described:true,sample_size_adequate:true,peer_reviewed:true,data_or_code_available:true,year:2024,citation_count:10},
+        {id:"S2",title:"Unknown",relevance_to_question:"high"}
+    ]});
+    assert.equal(r.rows[0].decision,"include");
+    assert.ok(r.rows[1].notRecorded.length>0);
+    assert.equal(r.rows[1].decision,"cannot decide");
+});
+
+test("literature synthesis distinguishes strong, contested and gap themes",()=>{
+    const r=synthesizeLiteratureThemes({themes:["benefit","risk","gap"],sources:[
+        {id:"A",quality:"high",theme_findings:[{theme:"benefit",stance:"supports"},{theme:"risk",stance:"supports"}]},
+        {id:"B",quality:"high",theme_findings:[{theme:"benefit",stance:"supports"},{theme:"risk",stance:"disconfirms"}]},
+        {id:"C",quality:"high",theme_findings:[{theme:"benefit",stance:"supports"}]}
+    ]});
+    assert.equal(r.themes.find(x=>x.theme==="benefit").classification,"strong");
+    assert.equal(r.themes.find(x=>x.theme==="risk").classification,"contested");
+    assert.equal(r.themes.find(x=>x.theme==="gap").classification,"gap");
+});
+
+test("research note audit catches uncited claims and unresolved citation markers",()=>{
+    const r=auditResearchNote({markdown:"# Answer\\n\\nA claim without a citation.\\n\\n## Sources\\n[1] Official specification."});
+    assert.ok(r.findings.some(x=>x.code==="CLAIM_WITHOUT_CITATION"));
+    assert.ok(r.findings.some(x=>x.code==="SOURCE_NEVER_CITED"));
+});
