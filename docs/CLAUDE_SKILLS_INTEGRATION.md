@@ -7,8 +7,9 @@
 - Source Git tree: `8af464db1719d78007b18bb60079f805ab857739`
 - Submodule path: `third_party/claude-skills/`
 - Source inventory: 9663 tree entries, 7589 file/symlink blobs, 74.70 MiB.
-- Manifest: 411 skills / 21 domains / 16 domain-agent definitions.
-- Tool inventory: 1,099 Python tools; 6 built-in subagents; 27 slash-command files; 6 CI workflow templates; 10 standards documents.
+- Upstream inventory: 411 skills / 21 domains / 16 domain-agent definitions.
+- Mộc active selection: 91 skills / 11 domains / 5 compatible domain-agent templates.
+- Selected tool inventory: 273 Python source files (from 1,099 upstream); 6 built-in subagents; 27 slash-command files; 6 CI workflow templates; 10 standards documents.
 
 ## Import method
 The complete upstream repository is pinned as a Git submodule at `third_party/claude-skills/`. This preserves the complete source tree without copying 75 MB of duplicate files into the Văn Hiến Git object database. The exact commit is pinned in the parent repository's gitlink; `.gitmodules` identifies the upstream URL. Initialize it with `git submodule update --init --recursive`. CI jobs that need the source must checkout with submodules enabled.
@@ -50,3 +51,29 @@ Validation:
 - Claude-Skills runtime tests passed for discovery, local-model gating, local-only dispatch, supervised-agent handling and unsafe-path rejection.
 - The full JavaScript regression suite still has two unrelated failures in existing poem-reflection/orchestrator tests; the newly added Claude-Skills tests passed. The runtime CI run is therefore not green.
 - The deploy workflow's bundle-build, preflight and Pages publish steps completed successfully; its overall run was later cancelled by the deploy concurrency group after a newer push.
+
+
+## Curated selection for Mộc — 2026-12-09
+
+The active Mộc index and deployment bundle now retain **91 of 411** upstream skill packages. The other **320** are excluded from Mộc's active index and published bundle; the complete pinned upstream submodule remains intact for attribution, reproducibility and possible later reassessment.
+
+Retained domains and counts:
+- Engineering and Mộc/Văn Hiến platform quality: 43
+- Project planning, discovery and QA: 14
+- Product/UI/UX design and research: 12
+- Data analysis and evidence presentation: 5
+- Documentation formats: 4
+- Markdown/HTML publishing: 4
+- Workflow and handoff: 3
+- Research and literature review: 2
+- Knowledge operations/process mapping: 2
+- Editorial copy-editing: 1
+- Learning workspace: 1
+
+The selection prioritizes the existing Mộc scope: literary knowledge, poetics, history, literary analysis, character analysis, comparison, translation, evidence-based research, language processing, learning, knowledge management, documentation, and engineering support for Văn Hiến. It excludes unrelated sales, finance, HR, legal-specialist, executive-advisory, marketing-growth and vertical-industry packages.
+
+The five retained domain-agent templates are `cs-tech-lead`, `cs-design-lead`, `cs-product-manager`, `cs-ux-researcher`, and `cs-data-analyst`; each has all of its declared skill dependencies present in the selected index. Eleven other domain-agent templates are excluded from the active Mộc catalog because their dependencies are outside this selection. The six generic built-in subagent source definitions remain inventoried as supervised templates.
+
+The Python source list is reduced from 1,099 to 273 files by taking only Python files belonging to retained skill packages. These remain source files, not browser-executable tools. No Python tool has been activated by this curation.
+
+Selection is a scope filter, not proof of production readiness. All 91 retained skills still require per-skill review, approved native/host adaptation where needed, and regression tests before being described as fully executable Mộc capabilities.
