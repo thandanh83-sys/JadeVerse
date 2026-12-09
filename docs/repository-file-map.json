@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 383,
+    "fileCount": 384,
     "directoryCount": 28,
-    "referenceEdgeCount": 787,
+    "referenceEdgeCount": 789,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 45
+      "tests": 46
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 45,
+      "verification": 46,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 383
+    "filesWithMocFootprint": 384
   },
   "directories": [
     {
@@ -4635,8 +4635,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 44426,
-      "sha256": "360b266bea7391093ab38ee63dfffb5a3da52b7880abd70907eec4292177eaa1"
+      "bytes": 44432,
+      "sha256": "c19405508fa74bf0e1419b8801d8a5081feb0d9f6db68e16309af46bd46b3a4e"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -5323,6 +5323,20 @@
       "format": "mjs",
       "bytes": 2963,
       "sha256": "98884b83c95b6345ea37777d203063372cb0285e1aa48194af4b405b49ab1792"
+    },
+    {
+      "id": "file:./tests/native-discovery-delivery.test.mjs",
+      "path": "./tests/native-discovery-delivery.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 2246,
+      "sha256": "693147578fb10e979697b26014f40413b95be77ccedd701c892462c1105396c5"
     },
     {
       "id": "file:./tests/native-workflow-toolkit.test.mjs",
@@ -10109,6 +10123,18 @@
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./tests/native-discovery-delivery.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/native-discovery-delivery.test.mjs",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/native-skills/workflow-toolkit.js"
     },
     {
       "from": "file:./tests/native-workflow-toolkit.test.mjs",
