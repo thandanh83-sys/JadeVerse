@@ -1,6 +1,6 @@
 # Văn Hiến — Repository Review Checkpoint
 
-Updated: 2026-12-08
+Updated: 2026-12-09
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
 
@@ -5647,3 +5647,29 @@ Do not describe the project as fully repaired or accepted until each phase's com
 - Log chỉ rõ các dấu `\`` và `\${...}` còn escape thừa trong template literal mới của `LiteraryEngine.analyzePoemReport()`; đây là lỗi cú pháp của batch mới, không phải lỗi dữ liệu hay workflow.
 - Sửa template literal về cú pháp JavaScript bình thường; đồng thời chuẩn hóa dấu chấm phẩy ở hai bộ kiểm tra thanh điệu.
 - Lượt Runtime thất bại được giữ trong lịch sử. Chỉ kết luận batch đạt sau khi Runtime, Browser E2E, Data Validation, sinh manifest và Pages trên commit sửa lỗi hoàn tất thành công.
+
+
+## Imported source batch: borghei/Claude-Skills — metadata and capability discovery
+
+Source snapshot:
+- Repository: https://github.com/borghei/Claude-Skills
+- Source tree SHA: `8af464db1719d78007b18bb60079f805ab857739`
+- Manifest: `cli/skills.json`, generated `2026-12-03T19:10:56+00:00`
+- Source inventory: 411 skill packages / 21 domains / 16 domain agents / 6 built-in subagents / 1,099 declared Python tools / 27 slash-command files / 6 CI workflow files / 10 standards files.
+- Manifest enumerates 6,367 files across skill packages.
+
+Changes in this batch:
+- Added `data/ai/claude-skills-index.json` with all 411 skill descriptors, complete package file-path inventories, domain mappings, 16 domain-agent descriptors, 6 built-in subagent descriptors, Python tool paths, commands, workflows and standards.
+- Added `importedRegistries.claudeSkillsLibrary` and source provenance to `data/ai/capability-catalog.json`.
+- Added `tests/moc-claude-skills-import.test.mjs` for inventory counts, unique IDs, agent-to-skill references, Mộc ownership, runtime boundaries and license notice.
+- Every imported skill is currently `catalog-only`; every imported agent is a supervised workflow template owned by Mộc, not an independent runtime agent.
+- Python tools are indexed but not copied or executed in the browser. No trained model checkpoint or inference runtime was imported.
+
+Explicitly not completed in this batch:
+- The 411 `SKILL.md` bodies, references, assets and Python implementations have not been copied into Văn Hiến.
+- No new production capability has been activated. The existing 11-capability registry remains unchanged.
+- Each skill/workflow still requires source review, adaptation to native Mộc contracts, security review and regression tests before activation.
+- This is a metadata-ingestion checkpoint, not completion or acceptance of the full source integration.
+
+Validation:
+- Added automated regression tests; CI result is pending for the commit created by this batch.
