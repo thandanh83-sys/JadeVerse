@@ -68,7 +68,7 @@ test('100 câu hỏi văn học — ghi nguyên văn câu trả lời thực t�
   }
   assert.equal(questions.length,100);
   assert.equal(new Set(questions).size,100);
-  console.log('[MOC-100-REAL-ANSWERS]'+JSON.stringify(results));
+  for(let start=0;start<results.length;start+=10){const batch=String(start/10+1).padStart(2,'0');console.log('[MOC-100-ANSWERS-'+batch+']'+JSON.stringify(results.slice(start,start+10)));}
   const nonempty=results.filter(x=>x.answer.trim()).length;
   console.log('[MOC-100-SUMMARY]'+JSON.stringify({total:100,nonempty,empty:100-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
  }finally{restore(snap);}
