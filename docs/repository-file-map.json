@@ -5535,8 +5535,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6446,
-      "sha256": "ae0083254f3c427df286c7142bb344861c4e3d1fed5c4576c42ec788c2695915"
+      "bytes": 7300,
+      "sha256": "7de3875917bbae64423bf3ce976684fabafbd03cd853f49a63f08b78cd965637"
     },
     {
       "id": "file:./tests/test_claude_skills_bundle.py",
