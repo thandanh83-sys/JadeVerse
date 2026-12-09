@@ -6575,3 +6575,42 @@ Migration invariants đã được đối chiếu trên main: 91 source Skills, 
 - 320 of the upstream 411 Skills remain excluded by the existing curated selection; this batch does not silently expand scope to those 320.
 - Feature parity is not claimed for every upstream script/asset: each native handler's documented input, heuristic and no-browser/no-filesystem limitations remain in force. External Skill loading and Python execution remain disabled.
 - Await CI for the new all-source invariant test before marking this batch regression-verified.
+
+## Repository-wide path reconciliation — 2026-12-09
+
+### Snapshot and scope
+- Audited branch: `main`.
+- Baseline code/manifest snapshot: `995b693bb1c8e6b266d27978fea081f887ff48d1`.
+- Repository tree: 395 tracked files across 28 directories; Git tree response was not truncated.
+- `docs/repository-file-map.json`: 395 file records, 830 static reference edges, 0 unresolved static references, 2 optional references.
+- Compared the repository tree against the map: 0 tracked files missing from the map; 0 stale map entries.
+- All 395 tracked files have `mocFootprint` metadata. This records architectural ownership/role; it does not mean every file imports or executes Mộc.
+
+### Canonical path groups
+- Web entry/PWA: `index.html`, `manifest.json`, `sw.js`, `VERSION`.
+- UI/bootstrap: `js/main.js`, `js/render.js`, `js/router.js`, `js/ask-dao.js`.
+- Mộc orchestration: `js/ai/moc-master.js`; capability registry: `js/ai/capabilities/index.js`.
+- Native runtime/RAG: `js/runtime/moc-core.js`, `js/runtime/rag-engine.js`.
+- Network/data access: `js/network/data-hub.js`, `js/network/bus.js`, `js/network/dictionary-db.js`, `js/network/index.js`.
+- Search/offline: `js/search.js`, `js/offline.js`, `sw.js`.
+- AI catalog and native Skills: `data/ai/`, `js/ai/skills-engine.js`, `js/ai/native-skills/`.
+- Data/manifests: `data/`, `data/manifests/`; content records and data graph remain distinct from repository inventory.
+- OM-0 research prototype: `experiments/om0/`; not the GitHub Pages backend.
+- Tests/tools/docs: `tests/`, `tools/`, `docs/`.
+
+### Findings and changes
+- No broken or stale static repository paths were found in the committed repository map. Therefore no source path was renamed or rewritten merely to create changes.
+- Updated `README.md` with the current canonical path index, repository counts, static-reference audit results, version distinction and path-change procedure.
+- Full path inventory remains generated at `docs/repository-file-map.json`; instructions remain at `docs/repository-map-guide.md`.
+- The separate data relationship graph remains `data/manifests/system-map.json`; do not merge it with the repository file map.
+- Application version is read from `VERSION` (1.3.2). Data manifest versions are independent.
+
+### CI evidence on baseline snapshot
+- Validate Data: success — https://github.com/thandanh83-sys/van_hien/actions/runs/48348801836
+- Deploy to GitHub Pages: success — https://github.com/thandanh83-sys/van_hien/actions/runs/48348801877
+- Pages build and deployment: success — https://github.com/thandanh83-sys/van_hien/actions/runs/48348690892
+
+### Documentation commit
+- README path/index refresh: `bbf8c3b4dc30ffda903b906fe67f6bada4bb627c`.
+- This documentation update does not change application code, data IDs, filenames, or runtime behavior.
+- Next step: continue the remaining repository audit by reading unreviewed files and validating dynamic runtime paths. Do not mark the whole repository audit complete based on the static path scan alone.
