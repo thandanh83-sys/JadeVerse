@@ -153,3 +153,37 @@ Các kiểm thử tích hợp hiện hành được quản lý trong thư mục 
 
 
 Mộc là lớp trí tuệ xuyên suốt Ngọc Thanh: mọi file trong repository được đánh dấu vai trò và quan hệ với Mộc tại [repository-file-map.json](docs/repository-file-map.json). Dấu chân này là metadata kiến trúc, không có nghĩa mọi file tĩnh phải import Mộc. Search có một nguồn xếp hạng; DataHub cung cấp bằng chứng; Router là adapter được Mộc điều phối; `main.js` chỉ bootstrap và kết nối hệ thống.
+
+## VI. REPOSITORY SNAPSHOT VÀ ĐƯỜNG DẪN CHUẨN (2026-12-09)
+
+Snapshot đã đối chiếu trực tiếp với nhánh `main` tại commit `995b693bb1c8e6b266d27978fea081f887ff48d1`.
+
+| Hạng mục | Đường dẫn chuẩn | Vai trò |
+|---|---|---|
+| Website entry | `index.html` | Điểm vào GitHub Pages |
+| Bootstrap/UI | `js/main.js`, `js/render.js`, `js/router.js`, `js/ask-dao.js` | Khởi tạo, hiển thị, điều hướng và Hỏi Đạo |
+| Mộc coordinator | `js/ai/moc-master.js` | Bộ điều phối production duy nhất |
+| Capability registry | `js/ai/capabilities/index.js` | Đăng ký năng lực canonical |
+| Native Mộc Core | `js/runtime/moc-core.js` | Phân tích, suy luận theo quy tắc, tổng hợp và kiểm chứng trên dữ liệu đã truy xuất |
+| RAG | `js/runtime/rag-engine.js` | Truy xuất bằng chứng qua DataHub |
+| DataHub/network | `js/network/data-hub.js`, `js/network/bus.js`, `js/network/dictionary-db.js`, `js/network/index.js` | Dữ liệu, giao tiếp tab và từ điển cục bộ |
+| Search/offline | `js/search.js`, `js/offline.js`, `sw.js` | Tìm kiếm, tải offline và cache |
+| AI catalog/Skills | `data/ai/capability-catalog.json`, `data/ai/claude-skills-index.json`, `js/ai/skills-engine.js`, `js/ai/native-skills/` | Metadata năng lực và các native Skill handlers |
+| Data manifests | `data/manifests/` | Routing, revisions, static assets và data graph |
+| Content data | `data/` | Chỉ mục, hồ sơ tác giả/tác phẩm, từ điển và lý thuyết |
+| OM-0 prototype | `experiments/om0/` | Nghiên cứu Node.js/Python tách biệt; không phải backend website |
+| Tests | `tests/` | Regression, runtime, browser, data contract và OM-0 |
+| Build/validation tools | `tools/` | Tạo map, manifests, chuẩn hóa và kiểm định |
+| Repository map | `docs/repository-file-map.json` | Inventory và đồ thị tham chiếu toàn repo |
+| Data graph | `data/manifests/system-map.json` | Quan hệ bản ghi dữ liệu, không thay thế repository map |
+
+**Kết quả kiểm tra đường dẫn tại snapshot này:**
+- 395 file được Git theo dõi, 28 thư mục.
+- Repository map chứa đủ 395 file; không thiếu file và không có mục file đã bị xóa.
+- 830 cạnh tham chiếu tĩnh; 0 tham chiếu nội bộ chưa phân giải; 2 tham chiếu tùy chọn được ghi nhận riêng.
+- Toàn bộ 395 file có metadata `mocFootprint`; đây là dấu chân kiến trúc, không phải yêu cầu mọi file phải import hoặc thực thi Mộc.
+- Validate Data và GitHub Pages deployment đều thành công trên commit snapshot nêu trên.
+
+**Quy tắc cập nhật đường dẫn:** không tự đổi tên file dữ liệu hoặc ID. Khi thêm, xóa hay di chuyển file, cập nhật tất cả import, HTML/CSS assets, JSON path literals, workflow/CLI, README và tài liệu liên quan; sau đó chạy `python tools/build_repository_map.py --check --strict`, kiểm tra data map và chạy các workflow CI. Repository map phải được sinh lại từ cây Git, không chỉnh tay. Các đường dẫn động ghép lúc chạy vẫn cần regression test riêng vì static scanner không thể chứng minh chúng.
+
+Các đường dẫn chi tiết, SHA-256, kích thước, phân loại và tham chiếu được tra cứu trong [repository file map](docs/repository-file-map.json); hướng dẫn kiểm tra nằm tại [repository map guide](docs/repository-map-guide.md). Phiên bản ứng dụng là `VERSION` (`1.3.2`); phiên bản manifest dữ liệu có chu kỳ riêng và không được tự động đồng nhất với phiên bản ứng dụng.
