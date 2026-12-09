@@ -2127,3 +2127,163 @@ export function reviewSessionRetro({events=[],actionItems=[],sessionSummary=""}=
         recommendedImprovements:[...new Set(failures.map(x=>x.tool).filter(Boolean))].map(tool=>({area:tool,action:"Review tool instructions, error handling and recovery path."})),
         limitation:"Analyzes only supplied structured events; does not parse JSONL logs, infer causal reasons from transcript text or edit agent instructions."};
 }
+
+
+export function generateDossierOutline({subjectType="company",purpose="briefing",subject="",audience="executive",decisionQuestion=""}={}) {
+    const templates={
+        company:["Executive summary","Company profile and ownership","Products, customers and positioning","Financial and operating signals","Leadership and governance","Competitive landscape","Risks and open questions","Implications and recommendations","Sources"],
+        person:["Executive summary","Identity and verified public roles","Career timeline","Public statements and authored work","Relevant relationships and affiliations","Strengths and open questions","Sources"],
+        market:["Executive summary","Market definition and boundaries","Demand and customer segments","Supply and competitive structure","Regulatory and operating context","Risks and scenarios","Entry implications","Sources"],
+        domain:["Executive summary","Definition and scope","Historical development","Current state and key actors","Evidence and competing views","Risks and open questions","Implications","Sources"]
+    };
+    const purposes={"deal-prep":["Decision context","Commercial and strategic fit","Diligence questions"],"due-diligence":["Ownership and governance","Financial and operational risks","Legal/regulatory questions","Evidence gaps"],briefing:["What changed","Why it matters","Key positions","Questions to ask"],"market-entry":["Market attractiveness","Entry barriers","Go-to-market options","Risks and scenarios"]};
+    if(!Object.hasOwn(templates,subjectType)||!Object.hasOwn(purposes,purpose))throw new TypeError("unsupported subjectType or purpose");
+    const sections=[...templates[subjectType]],insert=sections.indexOf("Risks and open questions");
+    sections.splice(insert<0?sections.length:insert,0,...purposes[purpose]);
+    return {ok:true,subject:text(subject)||"[subject not supplied]",subjectType,purpose,audience,decisionQuestion:text(decisionQuestion)||null,
+        sections:[...new Set(sections)].map((title,i)=>({order:i+1,title,owner:null,researchTargets:[],status:"unassigned"})),
+        rules:["Label each statement fact, inference or speculation.","Every material fact needs a traceable source.","High-significance claims require independent corroboration.","Keep unresolved questions visible; do not fill gaps with assumptions."],
+        limitation:"Outline only; it does not conduct research, assess private information or infer facts about a person."};
+}
+
+const reliabilityRank={A:6,B:5,C:4,D:3,E:2,F:1};
+export function validateDossierClaims({claims=[],dossierSubject=""}={}) {
+    if(!Array.isArray(claims)||!claims.length||claims.length>5000)throw new TypeError("claims must be a non-empty bounded array");
+    const findings=[],summaries=[];
+    for(const [index,claim] of claims.entries()){
+        if(!record(claim)||!text(claim.statement))throw new TypeError("each claim requires a statement");
+        const id=text(claim.id)||"#"+(index+1),significance=claim.significance||"medium",sources=Array.isArray(claim.sources)?claim.sources.filter(record):[];
+        const parent=sources.map((_,i)=>i),find=x=>{while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x];}return x;};
+        sources.forEach((source,i)=>{for(const other of Array.isArray(source.independent_from)?source.independent_from:[]){const j=sources.findIndex((s,k)=>k!==i&&s.name===other);if(j>=0)parent[find(i)]=find(j);}});
+        const independent=new Set(parent.map((_,i)=>find(i))).size,codes=sources.map(s=>String(s.reliability_code||"").toUpperCase()).filter(x=>Object.hasOwn(reliabilityRank,x));
+        const best=codes.sort((a,b)=>reliabilityRank[b]-reliabilityRank[a])[0]||null;
+        const add=(severity,rule,fix)=>findings.push({severity,claimId:id,quote:claim.statement.slice(0,90),rule,fix});
+        if(!["high","medium","low"].includes(significance))add("fail","invalid significance","set high, medium or low");
+        if(!sources.length)add("fail","no sources listed","add traceable sources or remove the claim");
+        else {
+            for(const source of sources)if(!Object.hasOwn(reliabilityRank,String(source.reliability_code||"").toUpperCase()))add("warn","source reliability not rated","rate the source A-F or mark it unassessable");
+            if(independent<2&&["high","medium"].includes(significance))add(significance==="high"?"fail":"warn","insufficient independent sources","add a source not derived from the same origin");
+            if(significance==="high"&&best&&reliabilityRank[best]<=2)add("fail","high-significance claim relies only on weak sources","add an A/B primary or established source");
+        }
+        summaries.push({id,statement:claim.statement,significance,sourceCount:sources.length,independentSourceCount:independent,bestReliability:best});
+    }
+    return {ok:true,dossierSubject,claimsRead:claims.length,claimSummaries:summaries,findings,verdict:findings.length?"review":"pass",
+        limitation:"Independence is derived only from caller-supplied independent_from links; reliability grades are human inputs, not verified source truth."};
+}
+
+export function auditFactInference({statements=[]}={}) {
+    if(!Array.isArray(statements)||!statements.length||statements.length>5000)throw new TypeError("statements must be a non-empty bounded array");
+    const inferenceWords=["suggests","indicates","likely","probably","may","could","appears","implies","cho thấy","có thể","dường như","nhiều khả năng"];
+    const speculationWords=["might","perhaps","possibly","speculatively","có lẽ","giả định"];
+    const overconfident=["proves","certainly","undoubtedly","always","never","chắc chắn","hiển nhiên","luôn luôn"];
+    const findings=[],counts={fact:0,inference:0,speculation:0};
+    for(const [i,s] of statements.entries()){
+        if(!record(s)||!text(s.text))throw new TypeError("each statement requires text");
+        const category=String(s.claimed_category||"").toLowerCase(),lower=s.text.toLowerCase(),sources=Array.isArray(s.sources)?s.sources.length:Number.isInteger(s.sources_count)?s.sources_count:null;
+        const hit=words=>words.filter(w=>new RegExp("\\b"+w+"\\b","iu").test(lower)),inf=hit(inferenceWords),spec=hit(speculationWords),over=hit(overconfident),id=s.id||"#"+(i+1);
+        const add=(severity,code,fix)=>findings.push({id,severity,code,fix});
+        if(!Object.hasOwn(counts,category)){add("fail","CLAIM_CATEGORY_INVALID","set category to fact, inference or speculation");continue;}
+        counts[category]++;const labelled=s.explicitly_labeled===true||/^(inference|speculation)\s*:/iu.test(s.text);
+        if(category==="fact"&&(sources===null||sources===0))add("fail","FACT_WITHOUT_SOURCES","add sources or reclassify as inference");
+        if(category==="fact"&&inf.length)add("warn","FACT_USES_INFERENCE_LANGUAGE","rephrase as a sourced fact or label as inference");
+        if(["inference","speculation"].includes(category)&&!labelled)add("warn","INFERENCE_NOT_LABELLED","prefix the statement with its category");
+        if(category==="speculation"&&!spec.length&&!inf.length)add("warn","SPECULATION_NOT_HEDGED","use cautious wording and identify uncertainty");
+        if(["inference","speculation"].includes(category)&&over.length)add("warn","OVERCONFIDENT_INFERENCE","replace certainty language and cite the premises");
+        if(category!=="speculation"&&spec.length)add("warn","SPECULATION_WORDING_CATEGORY_MISMATCH","reclassify as speculation or remove unsupported hedge");
+    }
+    return {ok:true,statementCount:statements.length,categoryCounts:counts,findings,verdict:findings.length?"review":"pass",
+        limitation:"Phrase-based classification aid only; it does not determine whether a statement is factually true."};
+}
+
+export function buildLiteratureSearchStrategy({researchQuestion,frame="pico",terms={},databases=["PubMed","Scopus"],filters={}}={}) {
+    const frames={pico:["population","intervention","comparator","outcome"],peo:["population","exposure","outcome"],spider:["sample","phenomenon","design","evaluation","research_type"]};
+    const syntax={"PubMed":g=>g+"[Title/Abstract]","Web of Science":g=>"TS="+g,"Scopus":g=>"TITLE-ABS-KEY"+g,"Embase":g=>g+":ab,ti,kw","Google Scholar":g=>g,"IEEE Xplore":g=>g,"ACM Digital Library":g=>"Abstract:"+g,"JSTOR":g=>"ab:"+g,"PsycInfo":g=>g+".ti,ab,id","arXiv":g=>"abs:"+g,"SSRN":g=>g};
+    if(!Object.hasOwn(frames,frame)||!record(terms)||!Array.isArray(databases)||!record(filters))throw new TypeError("invalid search strategy inputs");
+    const findings=[],groups={};
+    for(const [concept,list] of Object.entries(terms)){
+        if(!Array.isArray(list))throw new TypeError("each concept must contain a term array");
+        const clean=[...new Set(list.map(x=>text(x)).filter(Boolean))];
+        if(!clean.length)findings.push({code:"EMPTY_CONCEPT",concept});
+        if(clean.length===1)findings.push({code:"SINGLE_SYNONYM",concept});
+        if(!frames[frame].includes(concept))findings.push({code:"CONCEPT_NOT_IN_FRAME",concept});
+        groups[concept]="("+clean.map(x=>/\s/u.test(x)?'"'+x.replace(/"/g,'\\"')+'"':x).join(" OR ")+")";
+    }
+    if(Object.keys(groups).length<2)findings.push({code:"TOO_FEW_CONCEPTS"});
+    if(!text(researchQuestion))findings.push({code:"RESEARCH_QUESTION_MISSING"});
+    if(databases.length<2)findings.push({code:"DATABASE_COVERAGE_LOW"});
+    const queries={};for(const db of databases){if(!syntax[db]){findings.push({code:"UNKNOWN_DATABASE",database:db});continue;}queries[db]=Object.entries(groups).map(([key,group])=>syntax[db](group)).join(" AND ");}
+    const yearMin=filters.year_min,yearMax=filters.year_max;if(yearMin&&yearMax&&yearMin>yearMax)findings.push({code:"YEAR_RANGE_INVERTED"});
+    return {ok:true,researchQuestion:text(researchQuestion)||null,frame,concepts:groups,queries,filters:{yearMin:yearMin??null,yearMax:yearMax??null,languages:filters.languages||[],studyTypes:filters.study_types||[]},
+        prismaLog:{recordsIdentified:null,duplicatesRemoved:null,recordsScreened:null,fullTextAssessed:null,studiesIncluded:null},findings,
+        limitation:"Builds database-specific Boolean query drafts; it does not run searches, fetch papers or claim PRISMA completeness."};
+}
+
+export function assessLiteratureSources({sources=[],asOfYear=new Date().getUTCFullYear(),maxAge=10}={}) {
+    if(!Array.isArray(sources)||!sources.length||sources.length>10000||!Number.isInteger(asOfYear)||!Number.isInteger(maxAge)||maxAge<0)throw new TypeError("invalid bounded source list or date range");
+    const findings=[],rows=sources.map(s=>{
+        if(!record(s)||!text(s.id))throw new TypeError("each source requires id");
+        const checks={methodology:typeof s.method_described==="boolean"?s.method_described:null,sample:typeof s.sample_size_adequate==="boolean"?s.sample_size_adequate:null,
+            peerReview:typeof s.peer_reviewed==="boolean"?s.peer_reviewed:s.preprint===true?false:null,
+            reproducibility:typeof s.data_or_code_available==="boolean"?s.data_or_code_available:null,
+            recency:Number.isInteger(s.year)?asOfYear-s.year<=maxAge:null,
+            citationRate:Number.isInteger(s.citation_count)&&Number.isInteger(s.year)?s.citation_count/Math.max(1,asOfYear-s.year)>=3:null};
+        const notRecorded=Object.keys(checks).filter(k=>checks[k]===null),notMet=Object.keys(checks).filter(k=>checks[k]===false),met=Object.keys(checks).filter(k=>checks[k]===true);
+        const relevance=s.relevance_to_question||null;
+        const decision=s.retracted===true||relevance==="low"?"exclude":relevance===null||notRecorded.length>=4||met.length+notMet.length===0?"cannot decide":met.length/(met.length+notMet.length)>=.67&&relevance==="high"?"include":met.length/(met.length+notMet.length)>=.5?"candidate":"marginal";
+        if(decision!=="include"||notRecorded.length)findings.push({id:s.id,code:"SOURCE_REVIEW_REQUIRED",decision,notRecorded,notMet});
+        return {id:s.id,title:s.title||"",decision,relevance,checks,met,notMet,notRecorded,studyType:s.study_type||null};
+    });
+    const duplicateIds=rows.filter((r,i)=>rows.findIndex(x=>x.id===r.id)!==i).map(x=>x.id);
+    if(duplicateIds.length)findings.push({code:"DUPLICATE_SOURCE_IDS",ids:[...new Set(duplicateIds)]});
+    return {ok:true,sourceCount:rows.length,asOfYear,rows,counts:Object.fromEntries(["include","candidate","marginal","exclude","cannot decide"].map(k=>[k,rows.filter(x=>x.decision===k).length])),findings,
+        limitation:"Quality dimensions are supplied metadata and internal triage heuristics; no source is fetched, peer-review status verified or citation count looked up."};
+}
+
+export function synthesizeLiteratureThemes({sources=[],themes=[]}={}) {
+    if(!Array.isArray(sources)||!sources.length||sources.length>10000||!Array.isArray(themes)||themes.length>1000)throw new TypeError("sources and themes must be bounded arrays");
+    const names=[...new Set(themes.map(text).filter(Boolean))];
+    for(const s of sources)if(!record(s)||!text(s.id)||!Array.isArray(s.theme_findings||[]))throw new TypeError("each source requires id and theme_findings");
+    if(!names.length)for(const s of sources)for(const f of s.theme_findings||[])if(text(f.theme)&&!names.includes(f.theme))names.push(f.theme);
+    if(!names.length)throw new TypeError("at least one theme is required");
+    const findings=[],rows=names.map(theme=>{
+        const detail=[];for(const source of sources){const quality=String(source.quality||"").toLowerCase();if(!["high","medium","low"].includes(quality)){findings.push({source:source.id,code:"SOURCE_QUALITY_MISSING"});continue;}
+            for(const item of source.theme_findings||[]){if(item.theme!==theme)continue;if(!["supports","disconfirms","partial"].includes(item.stance)){findings.push({source:source.id,code:"THEME_STANCE_INVALID",theme});continue;}detail.push({source:source.id,quality,stance:item.stance,note:item.note||""});}}
+        const sup=detail.filter(x=>x.stance==="supports"),dis=detail.filter(x=>x.stance==="disconfirms"),partial=detail.filter(x=>x.stance==="partial").length;
+        const classification=!sup.length&&!dis.length&&!partial?"gap":sup.length>=3&&sup.filter(x=>x.quality==="high").length>=2&&dis.length<=1?"strong":sup.length>=2&&sup.some(x=>x.quality==="high")&&dis.length<=1?"moderate":sup.length&&dis.length?"contested":dis.length?"disconfirmed":"anecdotal";
+        return {theme,classification,supports:Object.fromEntries(["high","medium","low"].map(q=>[q,sup.filter(x=>x.quality===q).length])),
+            disconfirms:Object.fromEntries(["high","medium","low"].map(q=>[q,dis.filter(x=>x.quality===q).length])),partial,sourcesAddressing:new Set(detail.map(x=>x.source)).size,
+            notAddressed:sources.length-new Set(detail.map(x=>x.source)).size,detail};
+    });
+    for(const row of rows)if(!["strong","moderate"].includes(row.classification))findings.push({theme:row.theme,code:"THEME_NEEDS_REVIEW",classification:row.classification});
+    return {ok:true,sourceCount:sources.length,themes:rows,gaps:rows.filter(x=>x.classification==="gap").map(x=>x.theme),
+        contested:rows.filter(x=>x.classification==="contested").map(x=>x.theme),wellSupported:rows.filter(x=>x.classification==="strong").map(x=>x.theme),findings,
+        limitation:"Thematic classifications count source stances and quality labels supplied by caller; they are not meta-analysis or independent verification."};
+}
+
+export function auditResearchNote({markdown="",maxUncited=.1}={}) {
+    if(!text(markdown)||!Number.isFinite(maxUncited)||maxUncited<0||maxUncited>1)throw new TypeError("markdown and maxUncited 0..1 required");
+    const lines=markdown.split("\n"),sourceLines=lines.map((line,i)=>({line,i})).filter(x=>/^\s*\[\d+\]\s+/u.test(x));
+    const claimLines=lines.map((line,i)=>({line,i})).filter(x=>x.line.trim()&&!/^#{1,6}\s/u.test(x.line)&&!/^(\[\d+\]|\s*[-*])\s*/u.test(x.line)&&!/^sources\b/iu.test(x.line.trim()));
+    const sourceIds=new Set(sourceLines.map(x=>Number(x.line.match(/^\s*\[(\d+)\]/u)?.[1])).filter(Number.isFinite));
+    const uncited=claimLines.filter(x=>!/\[\d+\]/u.test(x.line)),used=new Set([...markdown.matchAll(/\[(\d+)\]/gu)].map(x=>Number(x[1])));
+    const findings=[];for(const x of uncited)findings.push({line:x.i+1,code:"CLAIM_WITHOUT_CITATION"});
+    for(const id of used)if(!sourceIds.has(id))findings.push({code:"CITATION_TARGET_MISSING",id});
+    for(const id of sourceIds)if(!used.has(id))findings.push({code:"SOURCE_NEVER_CITED",id});
+    const ratio=claimLines.length?uncited.length/claimLines.length:1;if(ratio>maxUncited)findings.push({code:"UNCITED_RATIO_EXCEEDED",ratio,maxUncited});
+    if(!/(?:answer|findings|inference|open questions|sources)/iu.test(markdown))findings.push({code:"RESEARCH_NOTE_STRUCTURE_MISSING"});
+    return {ok:true,claimCount:claimLines.length,uncitedCount:uncited.length,uncitedRatio:Number(ratio.toFixed(3)),sourceCount:sourceIds.size,findings,verdict:findings.length?"review":"pass",
+        limitation:"Line-oriented citation audit; it does not resolve URLs, validate source primacy, verify claims or parse complex Markdown blocks."};
+}
+
+export function runDossierResearch({subjectType="company",purpose="briefing",subject="",audience="executive",decisionQuestion="",claims=[],statements=[],researchNote=""}={}) {
+    const outline=generateDossierOutline({subjectType,purpose,subject,audience,decisionQuestion});
+    return {ok:true,outline,claimAudit:claims.length?validateDossierClaims({claims,dossierSubject:subject}):null,
+        factInferenceAudit:statements.length?auditFactInference({statements}):null,researchNoteAudit:text(researchNote)?auditResearchNote({markdown:researchNote}):null,
+        capability:"evidence-calibration",limitation:"Dossier outline and evidence audits only; no autonomous research, private-data collection or background-agent execution."};
+}
+export function runLiteratureReview({researchQuestion,frame="pico",terms={},databases=["PubMed","Scopus"],filters={},sources=[],asOfYear=new Date().getUTCFullYear(),themes=[]}={}) {
+    const search=buildLiteratureSearchStrategy({researchQuestion,frame,terms,databases,filters});
+    return {ok:true,search,sourceAssessment:sources.length?assessLiteratureSources({sources,asOfYear}):null,
+        synthesis:sources.length?synthesizeLiteratureThemes({sources,themes}):null,capability:"evidence-calibration",
+        limitation:"Search planning, source triage and thematic evidence table only; no live database search, article retrieval, screening automation or meta-analysis."};
+}
