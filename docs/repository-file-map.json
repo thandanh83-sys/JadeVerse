@@ -4649,8 +4649,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 50569,
-      "sha256": "6cd117adeacfb90fa628540b876a8f9b8da6397a7478e25220548b7288e46ab4"
+      "bytes": 54234,
+      "sha256": "4a44ce254927cc18381dc5be9d1a8ea94d02686fc8712a26ef7cfa8edc190035"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
