@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 397,
     "directoryCount": 28,
-    "referenceEdgeCount": 856,
+    "referenceEdgeCount": 857,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -5321,8 +5321,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6269,
-      "sha256": "841a79dcef148cc87404aa819b8253ae47613c6ad927b687c8da777aa49d58c8"
+      "bytes": 7125,
+      "sha256": "cf76607975866bd9922a531dfc778022dc865efff9b2d0fdda0bfe19539d18ee"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -10485,6 +10485,12 @@
       "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
       "specifier": "../js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./tests/moc-question-matrix-100000.test.mjs",
+      "to": "file:./js/ai/language-adaptation.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/language-adaptation.js"
     },
     {
       "from": "file:./tests/moc-question-matrix-100000.test.mjs",
