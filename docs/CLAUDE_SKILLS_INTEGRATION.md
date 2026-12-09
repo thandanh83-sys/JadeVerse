@@ -25,6 +25,12 @@ Quy tắc chuyển đổi:
 
 ## Đã chuyển thành code Mộc
 
+### Evidence calibration — hợp nhất một phần từ `research/dossier` và `research/litreview`
+
+- Code hiện hữu được mở rộng: `calibrateEvidence()` trong `js/ai/skills-engine.js`.
+- Bổ sung: phân biệt nguồn độc lập với chưa rõ tính độc lập; nhóm nguồn cùng gốc; nhận diện nguồn bị rút lại; ghi nhận thiếu metadata chất lượng; cảnh báo khi tuyên bố quan trọng chưa có hai nguồn độc lập.
+- Kết quả không chấm điểm nguồn và không tuyên bố sự thật đã được xác minh. Hai Skill này mới được hợp nhất một phần; toàn bộ quy trình tổng quan tài liệu/dossier chưa được port.
+
 ### Editorial Review — từ `marketing/copy-editing`
 
 - Mã thực thi: `js/ai/skills-engine.js`
@@ -38,8 +44,9 @@ Bản port hiện có các lượt rà soát xác định được bằng quy t�
 ## Trạng thái thực tế
 
 - Đã chọn: 91 Skills.
-- Đã chuyển thành native Mộc Skill: **1**.
-- Còn chờ đọc, hợp nhất hoặc port: **90**.
+- Đã chuyển thành native Mộc Skill độc lập: **1**.
+- Đã hợp nhất một phần vào năng lực hiện có: **2** (`dossier`, `litreview` → `evidence-calibration`).
+- Còn chờ đọc, hợp nhất hoặc port: **88**.
 - Claude-Skills runtime: **đã loại bỏ**.
 - Static bundle builder và test của bundler: **đã loại bỏ**.
 - Deploy không checkout submodule, không build hoặc publish gói Claude-Skills.
