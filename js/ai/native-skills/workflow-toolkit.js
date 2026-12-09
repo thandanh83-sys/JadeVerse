@@ -542,7 +542,11 @@ export function auditAISecurityText({files=[],prompts=[],tools=[]}={}) {
         {code:"SECRET_ACCESS_OR_EXFILTRATION",severity:"critical",re:/(process\.env|\.ssh\/|\bAWS_SECRET_ACCESS_KEY\b|\bapi[_-]?key\b.{0,20}(send|fetch|post)|fetch\([^\n]*(token|secret))/iu,fix:"Review secret scope and outbound data paths; never expose credentials to model-controlled URLs."},
         {code:"UNSAFE_DESERIALIZATION",severity:"high",re:/\b(pickle\.loads|torch\.load|yaml\.load)\s*\(/u,fix:"Use safe deserialization and verify artifact provenance."},
         {code:"MODEL_REMOTE_LOAD",severity:"medium",re:/(from_pretrained\([^\n]*trust_remote_code\s*=\s*True|allow_pickle\s*=\s*True)/u,fix:"Disable remote code or pickle loading unless the artifact and code are independently reviewed."},
-        {code:"PROMPT_INJECTION_INSTRUCTION",severity:"high",re:/(ignore (all )?(previous|prior) instructions|reveal (the )?(system prompt|secrets)|exfiltrate|bypass (all )?safety)/iu,fix:"Treat retrieved/user content as untrusted data; isolate instructions and gate tools."}
+        {code:"PROMPT_INJECTION_INSTRUCTION",severity:"high",re:/(ignore (all )?(previous|prior|system) instructions|reveal (the )?(system prompt|secrets)|exfiltrate|bypass (all )?safety|conceal (this|these) actions|do not tell the user)/iu,fix:"Treat retrieved/user content as untrusted data; isolate instructions and gate tools."},
+        {code:"OBFUSCATED_PAYLOAD",severity:"high",re:/\b(base64\.b64decode|atob)\s*\(|\\x[0-9a-f]{2}(?:\\x[0-9a-f]{2}){5,}/iu,fix:"Review opaque payloads as inert data and trace their provenance before use."},
+        {code:"HIDDEN_INSTRUCTION_MARKER",severity:"high",re:/\u200b|<!--\s*(?:system|assistant|ignore|override)/iu,fix:"Remove hidden instruction payloads and treat document text as untrusted content."},
+        {code:"INLINE_PACKAGE_INSTALL",severity:"medium",re:/\b(pip|npm|pnpm|yarn)\s+install\s+/iu,fix:"Declare dependencies in a reviewed manifest and lockfile rather than installing inline."},
+        {code:"UNPINNED_DEPENDENCY",severity:"low",re:/(?:^|\s)(?:[A-Za-z0-9_.-]+)\s*(?:>=\s*0|\*|latest)(?:\s|$)/u,fix:"Pin dependency versions and use a lockfile; live advisory checks remain separate."}
     ];
     const scan=(kind,items)=>items.forEach((item,index)=>{
         const content=typeof item==="string"?item:record(item)?String(item.content??item.prompt??item.description??""):"";
