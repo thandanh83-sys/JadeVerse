@@ -6171,3 +6171,31 @@ Supported operations: start task, update step, add/resolve blocker, attach verif
 - Deployment for the tracker commit was cancelled by concurrency: https://github.com/thandanh83-sys/van_hien/actions/runs/48216290870
 - Do not claim the full runtime suite or deployment passed.
 
+## Claude-Skills native conversion — Batch 3: project operations (2026-12-09)
+
+### Source guidance reviewed
+- `project-management/execution/status-update-generator/SKILL.md`
+- `project-management/execution/issue-triage/SKILL.md`
+- `project-management/execution/summarize-meeting/SKILL.md`
+
+### Native JavaScript implementation
+- `generateProjectStatusUpdate()` → `project-status-update`: explicit R/Y/G status, five executive sections, watermelon-status and completeness linting.
+- `auditIssueTriage()` → `issue-triage-audit`: state-transition checks, reproduction gate for bugs, handoff brief checks, duplicate/rejection metadata and stale needs-info check.
+- `summarizeMeeting()` → `meeting-summary`: structured discussion, numbered decisions, rationale/decider checks, action owner/date checks and open-question ownership.
+- Implementation: `js/ai/native-skills/workflow-toolkit.js`.
+- Registry: `js/ai/skills-engine.js`.
+- Tests: `tests/native-project-operations.test.mjs`.
+- Catalogs updated: `data/ai/claude-skills-index.json`, `data/ai/capability-catalog.json`.
+- Documentation updated: `docs/CLAUDE_SKILLS_INTEGRATION.md`.
+
+### Conversion counts
+- Native completed source Skills: **16/91**.
+- Partial merges: **2/91** (`research/dossier`, `research/litreview` into evidence calibration).
+- Pending source Skills: **73/91**.
+- Some implementation/merge: **18/91**; partial merges are not counted as complete.
+
+### Safety and scope
+- No Python CLI, external tracker API, email sender, autonomous state mutation or parallel agent was enabled.
+- Status color is user-supplied; missing evidence is reported, not invented.
+- Meeting summaries remain drafts requiring participant review.
+- CI for this batch must be checked before calling it stable; do not infer a passing workflow from the presence of tests.
