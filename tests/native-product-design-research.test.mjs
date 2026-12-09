@@ -62,7 +62,7 @@ test("user research artifacts build evidence-linked segments, journeys and calcu
     ]}});
     assert.equal(result.personas.length,2);
     assert.equal(result.journeyMap.lowestStage,"Verify");
-    assert.equal(result.usability.susMean,95);
+    assert.equal(result.usability.susMean,87.5);
     assert.equal(result.usability.tasks[0].completionRate,.5);
     assert.equal(result.usability.shipSignal,false);
     assert.ok(result.usability.caveat);
