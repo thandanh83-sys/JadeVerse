@@ -28,7 +28,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 377,
+    "fileCount": 379,
     "directoryCount": 27,
     "referenceEdgeCount": 773,
     "unresolvedStaticReferenceCount": 0,
@@ -39,16 +39,16 @@
       "automation": 10,
       "build-and-validation-tools": 9,
       "data": 218,
-      "documentation": 6,
+      "documentation": 7,
       "experimental-runtime": 11,
       "generated-repository-map": 1,
-      "root-or-configuration": 8,
+      "root-or-configuration": 9,
       "styles": 5,
       "tests": 43
     },
     "filesByMocRole": {
       "application-organ": 5,
-      "architectural-memory": 7,
+      "architectural-memory": 8,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 22,
@@ -63,12 +63,12 @@
       "owned-capability": 12,
       "public-interface": 2,
       "retrieval-index": 1,
-      "system-configuration": 6,
+      "system-configuration": 7,
       "system-maintenance": 9,
       "verification": 43,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 377
+    "filesWithMocFootprint": 379
   },
   "directories": [
     {
@@ -498,6 +498,20 @@
       "sha256": "60826a4a90ee4f5e86234061de5b3b7176e12992a0e34a5adbd3b4332c5572e4"
     },
     {
+      "id": "file:./.gitmodules",
+      "path": "./.gitmodules",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "binary",
+      "bytes": 141,
+      "sha256": "e98d397fa0e2fa98744d3ad5ad4f91951546654788dbf80eb9de6c9b99b1e00e"
+    },
+    {
       "id": "file:./.nojekyll",
       "path": "./.nojekyll",
       "category": "root-or-configuration",
@@ -788,8 +802,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 120546,
-      "sha256": "8403513ef598ed61e5e256294c6dc8014423e0140da6af48c54d9a5eeb598649"
+      "bytes": 121035,
+      "sha256": "7ebb58bc7d41e0cbb75443d94400d7c5af371062a5aeaeee2106d5d97b0da04c"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -802,8 +816,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1612679,
-      "sha256": "3877af6c5042fc514d428eaee501cdd7f4bf3c0df63002817fd0d4ea0655e456"
+      "bytes": 2328259,
+      "sha256": "de72b19227e819cfc0edd5bfdcd2428f68d51ac621f478537e43a85eb4b9bb6e"
     },
     {
       "id": "file:./data/contemplative-prompts.json",
@@ -943,7 +957,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "083fd172e32967ebd7dd0bd760bf543f10be58897e495a42a6424aaa39c88581"
+      "sha256": "7e536d425d2a79f7158d21c8e0d7c97fb2c848a8696f0f9dadf814664535a5fc"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1041,7 +1055,7 @@
       },
       "format": "json",
       "bytes": 402501,
-      "sha256": "b874f02dc6329bca6cda75de689c283c70797728bd417d1f477eae5f11c7918b"
+      "sha256": "eecb136ec366c0a324574c38ead9aeb06731561ff63f0e9bc9bf42c364af9a3c"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -3830,6 +3844,20 @@
       "sha256": "179c999a23042952330a178ffd16bc9917570614db1d8f3ffb82998936292b69"
     },
     {
+      "id": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "path": "./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 2783,
+      "sha256": "90b567d6483bba10264b65091ab7d862dfb0174e4761030439df85b57bfc5c93"
+    },
+    {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
       "path": "./docs/REVIEW_CHECKPOINT.md",
       "category": "documentation",
@@ -3840,8 +3868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 478839,
-      "sha256": "686fc8ccbc48ce7a5b6eae2efa02455a5c34a497bfc466fc3cb50809880f7a18"
+      "bytes": 480187,
+      "sha256": "4026bedd664ee64c0df35212317cb553f4f1cae0e2748f0be33311ea50e0880b"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -5129,8 +5157,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3813,
-      "sha256": "5eb464d1d35554c46d8dcb7ea8a7be7bd15e43e25d90e369b75fd5362dc5d92e"
+      "bytes": 3587,
+      "sha256": "3a2d62de13ca27a46e0cd8332a087426d6945a65fd39546d5c30b617fcb8fffb"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
