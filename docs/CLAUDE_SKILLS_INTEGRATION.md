@@ -71,13 +71,25 @@ Các Skill sau đã được đọc hướng dẫn nguồn, chuyển thành hàm
 - Test: `tests/native-workflow-toolkit.test.mjs`.
 - Các hàm là bộ xử lý xác định, có giới hạn dữ liệu đầu vào và nêu rõ giới hạn; không tự gọi shell, Python, mạng hoặc tác vụ có tác động ngoài.
 
+### Discovery and delivery toolkit — 5 Skills mới
+
+| Nguồn | API native | Chức năng đã port |
+|---|---|---|
+| `project-management/discovery/brainstorm-ideas` | `product-idea-ranking` | Xếp hạng ý tưởng theo 5 tiêu chí có dữ liệu đầu vào |
+| `project-management/discovery/interview-synthesis` | `interview-evidence-synthesis` | Nhóm trích dẫn theo theme, số snippet/người tham gia và khoảng trống bằng chứng |
+| `project-management/execution/post-mortem` | `blameless-postmortem` | Sắp timeline và kiểm tra action item có owner, tiêu chí nghiệm thu, hạn |
+| `project-management/execution/release-notes` | `release-notes` | Phân loại thay đổi, nêu thiếu sót với breaking change |
+| `project-management/execution/test-scenarios` | `test-scenario-audit` | Kiểm tra độ phủ nhóm happy/edge/error/empty/accessibility/security và P0 |
+
+Mã dùng chung: `js/ai/native-skills/workflow-toolkit.js`; registry: `js/ai/skills-engine.js`; API thống nhất: `MocAI.runNativeSkill(skillId, input)`. Đây là các hàm xử lý có cấu trúc; phần sinh ý tưởng ngôn ngữ tự nhiên vẫn cần mô hình ngôn ngữ được kết nối.
+
 ## Trạng thái thực tế
 
 - Đã chọn: **91 Skills**.
-- Đã chuyển thành native Mộc Skill độc lập: **8** (2 chuyển đổi trước đó + 6 trong workflow toolkit).
+- Đã chuyển thành native Mộc Skill độc lập: **13** (2 chuyển đổi trước đó + 6 trong workflow toolkit).
 - Đã hợp nhất một phần vào năng lực hiện có: **2** (`research/dossier`, `research/litreview` → `evidence-calibration`).
-- Còn chờ đọc, hợp nhất hoặc port: **81**.
-- Tổng số source Skill đã có phần triển khai/merge: **10/91**; hai mục hợp nhất một phần chưa được tính là hoàn chỉnh.
+- Còn chờ đọc, hợp nhất hoặc port: **76**.
+- Tổng số source Skill đã có phần triển khai/merge: **15/91**; hai mục hợp nhất một phần chưa được tính là hoàn chỉnh.
 - Claude-Skills runtime và static bundle: **không dùng trong sản phẩm**.
 - Python CLI tools đã kích hoạt: **0**; không chạy mã Python tùy ý trong trình duyệt.
 - Claude-Skills Agents độc lập đã port: **0**; Mộc vẫn là orchestrator duy nhất.
