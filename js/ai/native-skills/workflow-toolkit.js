@@ -603,3 +603,216 @@ export function auditFocusedFixScope({diff,allowedPaths=[],maxFiles=3,maxLines=6
     return {ok:true,files:[...files],fileCount:files.size,additions,deletions,changedLines:additions+deletions,findings,
         focused:findings.length===0,limitation:"Không xác minh được reproduction hoặc tính đúng của patch; cần review diff và chạy regression test thực tế."};
 }
+
+
+export function auditCICDPipeline({content,platform="github-actions"}={}) {
+    if(!text(content))throw new TypeError("pipeline content is required");
+    if(!["github-actions","gitlab-ci"].includes(platform))throw new TypeError("unsupported platform");
+    const lines=String(content).split("\n"),findings=[];
+    let inJob=null,hasTimeout=false,hasConcurrency=/^concurrency:/m.test(content),hasPermissions=/^permissions:/m.test(content),hasCache=/actions\/cache|cache:|cache-dependency-path/u.test(content);
+    const add=(code,severity,line,fix)=>findings.push({code,severity,line:line+1,excerpt:lines[line].trim().slice(0,240),fix});
+    lines.forEach((line,i)=>{
+        const t=line.trim();
+        const job=t.match(/^([A-Za-z0-9_-]+):\s*$/);
+        if(job&&line.startsWith("  ")&&!line.startsWith("    ")){inJob=job[1];hasTimeout=false;}
+        if(/timeout-minutes:\s*\d+/u.test(t))hasTimeout=true;
+        if(/uses:\s*[^\s]+@(main|master|v?\d+(?:\.\d+){0,2})\s*$/iu.test(t)){
+            if(/@(main|master)$/iu.test(t))add("MUTABLE_ACTION_REF","high",i,"Pin the action to a reviewed full commit SHA.");
+        }
+        if(/(api[_-]?key|secret|password|token)\s*:\s*["'][^"']{8,}["']/iu.test(t))add("POSSIBLE_HARDCODED_SECRET","critical",i,"Move credentials into the platform secret store and rotate exposed values.");
+        if(/^permissions:\s*write-all/u.test(t))add("BROAD_WRITE_PERMISSIONS","high",i,"Declare least-privilege permissions per workflow/job.");
+        if(/continue-on-error:\s*true/u.test(t))add("GATE_CAN_BE_IGNORED","high",i,"Do not suppress failure on required validation/deploy gates.");
+        if(/deploy.*production|production.*deploy/i.test(t)&&!/^environment:/u.test(t))add("PRODUCTION_GATE_REVIEW","medium",i,"Confirm the production job uses a protected environment or branch condition.");
+        if(inJob&&i>0&&/^[A-Za-z0-9_-]+:\s*$/u.test(line)&&line.startsWith("  ")&&!line.startsWith("    ")&&!hasTimeout){
+            add("JOB_TIMEOUT_MISSING","medium",i-1,"Add a bounded timeout-minutes value to each job.");
+        }
+    });
+    if(!hasConcurrency)findings.push({code:"CONCURRENCY_MISSING",severity:"low",fix:"Consider workflow concurrency/cancellation for duplicate runs."});
+    if(!hasPermissions)findings.push({code:"PERMISSIONS_MISSING",severity:"medium",fix:"Declare default least-privilege workflow permissions."});
+    if(!hasCache)findings.push({code:"CACHE_NOT_DETECTED",severity:"low",fix:"Check whether the package manager benefits from dependency caching."});
+    return {ok:true,platform,lineCount:lines.length,findings,
+        verdict:findings.some(x=>x.severity==="critical")?"block":findings.some(x=>x.severity==="high")?"fix":"review",
+        limitation:"YAML inspection is line-oriented and heuristic; it does not parse the workflow AST or run the pipeline."};
+}
+
+const LICENSE_FAMILIES={
+    "MIT":"permissive","Apache-2.0":"permissive","BSD-2-Clause":"permissive","BSD-3-Clause":"permissive","ISC":"permissive",
+    "MPL-2.0":"weak-copyleft","LGPL-2.1":"weak-copyleft","LGPL-3.0":"weak-copyleft",
+    "GPL-2.0":"strong-copyleft","GPL-3.0":"strong-copyleft","AGPL-3.0":"strong-copyleft",
+    "UNLICENSED":"proprietary","Proprietary":"proprietary"
+};
+const semverParts=value=>{const m=String(value??"").replace(/^[v=]/u,"").match(/^(\d+)\.(\d+)\.(\d+)/u);return m?m.slice(1).map(Number):null;};
+export function auditDependencyInventory({dependencies=[],projectLicense="MIT",policy="permissive-only",timelineDays=60}={}) {
+    if(!Array.isArray(dependencies)||dependencies.length>10000)throw new TypeError("dependencies must be a bounded array");
+    if(!["permissive-only","allow-weak-copyleft","allow-copyleft"].includes(policy))throw new TypeError("unsupported license policy");
+    const findings=[],rows=dependencies.map((d,index)=>{
+        if(!record(d)||!text(d.name)||!text(d.version))throw new TypeError("dependency needs name and version");
+        const license=text(d.license),family=LICENSE_FAMILIES[license]||"unknown";
+        if(!license)findings.push({index,name:d.name,code:"LICENSE_UNRESOLVED",severity:"warning"});
+        else if(family==="strong-copyleft"&&policy!=="allow-copyleft")findings.push({index,name:d.name,code:"LICENSE_POLICY_CONFLICT",severity:"high",license});
+        else if(family==="weak-copyleft"&&policy==="permissive-only")findings.push({index,name:d.name,code:"WEAK_COPYLEFT_REVIEW",severity:"medium",license});
+        const current=semverParts(d.version),latest=semverParts(d.latest);
+        let update=null;
+        if(latest&&current){const [a,b,c]=current,[x,y,z]=latest;update=x>a?"major":x===a&&y>b?"minor":x===a&&y===b&&z>c?"patch":null;}
+        else if(d.latest)findings.push({index,name:d.name,code:"VERSION_NOT_SEMVER",severity:"warning"});
+        return {name:d.name,version:d.version,latest:d.latest||null,ecosystem:d.ecosystem||null,direct:d.direct!==false,
+            license:license||null,licenseFamily:family,update,securityFix:d.securityFix||null,owner:text(d.owner)||null};
+    });
+    const order={major:0,minor:1,patch:2};
+    const upgradePlan=rows.filter(x=>x.update).sort((a,b)=>order[a.update]-order[b.update]).map((x,i)=>({...x,phase:x.update==="major"?"later-major-review":"routine-"+(i+1)}));
+    return {ok:true,dependencyCount:rows.length,dependencies:rows,findings,upgradePlan,timelineDays,
+        vulnerabilityStatus:"NOT_CHECKED_NO_LIVE_ADVISORY_FEED",
+        limitation:"License family mapping is deliberately small and must be checked against actual license texts. Version gaps are not CVE results; use ecosystem advisory scanners for live vulnerability data."};
+}
+
+const percentile=(values,p)=>{if(!values.length)return null;const s=[...values].sort((a,b)=>a-b),pos=(s.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo);};
+export function analyzePerformanceEvidence({baseline=[],current=[],requests=[],resources=[],regressionThreshold=5,latencyThresholdMs=200,resourceThresholds={cpu:80,memory:85,disk:90}}={}) {
+    for(const [name,value,max] of [["baseline",baseline,5000],["current",current,5000],["requests",requests,20000],["resources",resources,5000]])
+        if(!Array.isArray(value)||value.length>max)throw new TypeError(name+" must be a bounded array");
+    const findings=[],baselineMap=new Map(baseline.filter(x=>record(x)&&text(x.name)&&Number.isFinite(x.meanMs)&&x.meanMs>0).map(x=>[x.name,x]));
+    const benchmarks=current.filter(x=>record(x)&&text(x.name)&&Number.isFinite(x.meanMs)&&x.meanMs>=0).map(item=>{
+        const prior=baselineMap.get(item.name);const delta=prior?Number(((item.meanMs-prior.meanMs)/prior.meanMs*100).toFixed(2)):null;
+        if(delta!==null&&delta>regressionThreshold)findings.push({code:"BENCHMARK_REGRESSION",name:item.name,deltaPercent:delta,severity:"high"});
+        return {name:item.name,baselineMeanMs:prior?.meanMs??null,currentMeanMs:item.meanMs,deltaPercent:delta,p95Ms:item.p95Ms??null};
+    });
+    const groups=new Map();
+    for(const req of requests)if(record(req)&&text(req.endpoint)&&Number.isFinite(req.durationMs)&&req.durationMs>=0){
+        if(!groups.has(req.endpoint))groups.set(req.endpoint,[]);groups.get(req.endpoint).push(req);
+    }
+    const endpointStats=[...groups].map(([endpoint,items])=>{
+        const durations=items.map(x=>x.durationMs),p95=percentile(durations,.95);
+        if(p95>latencyThresholdMs)findings.push({code:"SLOW_ENDPOINT_P95",endpoint,p95Ms:Number(p95.toFixed(2)),severity:"medium"});
+        const queryCounts=items.map(x=>Number(x.queries?.length??x.queryCount??0));
+        if(queryCounts.some(x=>x>10))findings.push({code:"POTENTIAL_N_PLUS_ONE",endpoint,severity:"medium"});
+        return {endpoint,requestCount:items.length,p50Ms:percentile(durations,.5),p95Ms:p95,p99Ms:percentile(durations,.99)};
+    });
+    const resourceStats=resources.filter(x=>record(x)).map(x=>({timestamp:x.timestamp,cpu:Number(x.cpu?.percent??x.cpu),memory:Number(x.memory?.percent??x.memory),disk:Number(x.disk?.percent??x.disk)}));
+    for(const key of ["cpu","memory","disk"]){
+        const values=resourceStats.map(x=>x[key]).filter(Number.isFinite);
+        if(values.some(v=>v>Number(resourceThresholds[key]??100)))findings.push({code:"RESOURCE_THRESHOLD_EXCEEDED",resource:key,max:Math.max(...values),threshold:resourceThresholds[key]});
+    }
+    const memoryValues=resourceStats.map(x=>x.memory).filter(Number.isFinite);
+    if(memoryValues.length>=3&&memoryValues.every((v,i)=>i===0||v>=memoryValues[i-1])&&memoryValues.at(-1)>memoryValues[0])
+        findings.push({code:"MONOTONIC_MEMORY_GROWTH",severity:"warning",start:memoryValues[0],end:memoryValues.at(-1)});
+    return {ok:true,benchmarks,endpointStats,resourceStats,findings,
+        evidence:{baselineCount:baselineMap.size,currentCount:benchmarks.length,requestCount:requests.length,resourceSamples:resources.length},
+        limitation:"Phân tích chỉ dựa trên dữ liệu mẫu được cung cấp; các ngưỡng là cấu hình/heuristic, không profiling CPU thực, không truy vấn DB hoặc tạo tải."};
+}
+
+export function analyzePlaywrightReports({reports=[],flows=[],tests=[]}={}) {
+    if(!Array.isArray(reports)||reports.length>100||!Array.isArray(flows)||flows.length>1000||!Array.isArray(tests)||tests.length>5000)
+        throw new TypeError("reports, flows and tests must be bounded arrays");
+    const flat=[];
+    const walk=(node,suite="")=>{
+        if(!record(node))return;
+        const here=[suite,text(node.title||node.name)].filter(Boolean).join(" › ");
+        for(const spec of Array.isArray(node.specs)?node.specs:[])for(const test of Array.isArray(spec.tests)?spec.tests:[])
+            for(const result of Array.isArray(test.results)?test.results:[])flat.push({title:[here,text(spec.title)].filter(Boolean).join(" › "),project:test.projectName||null,status:result.status||test.status||"unknown",durationMs:Number(result.duration)||0,retry:result.retry||0,error:result.error?.message||null});
+        for(const child of Array.isArray(node.suites)?node.suites:[])walk(child,here);
+    };
+    reports.forEach(r=>walk(r));
+    const total=flat.length,failed=flat.filter(x=>x.status==="failed"||x.status==="timedOut").length;
+    const flaky=new Set(flat.filter(x=>x.retry>0&&x.status==="passed").map(x=>x.title));
+    const durations=flat.map(x=>x.durationMs).filter(Number.isFinite).sort((a,b)=>b-a);
+    const testRows=tests.map((t,index)=>{
+        if(!record(t)||!text(t.id)||!text(t.name))throw new TypeError("test entries need id and name");
+        const hay=(t.name+" "+text(t.path)).toLocaleLowerCase("en");
+        const matches=flows.filter(f=>record(f)&&text(f.id)&&[f.name,...(Array.isArray(f.keywords)?f.keywords:[]),...(Array.isArray(f.pages)?f.pages:[])].filter(x=>typeof x==="string").some(word=>word.length>2&&hay.includes(word.toLocaleLowerCase("en")))).map(f=>f.id);
+        return {id:t.id,name:t.name,flowIds:matches,index};
+    });
+    const covered=new Set(testRows.flatMap(x=>x.flowIds));
+    const flowGaps=flows.filter(f=>record(f)&&text(f.id)&&!covered.has(f.id)).map(f=>({id:f.id,name:f.name||f.id,priority:f.priority||"unspecified"}));
+    const findings=[];
+    if(failed)findings.push({code:"PLAYWRIGHT_FAILURES",count:failed});
+    if(flaky.size)findings.push({code:"FLAKY_TESTS",count:flaky.size});
+    if(flowGaps.length)findings.push({code:"USER_FLOWS_WITHOUT_TESTS",count:flowGaps.length,flows:flowGaps});
+    return {ok:true,report:{total,failed,passed:flat.filter(x=>x.status==="passed").length,skipped:flat.filter(x=>x.status==="skipped").length,flaky:flaky.size,
+        slowest:flat.slice().sort((a,b)=>b.durationMs-a.durationMs).slice(0,5)},flowCoverage:{flowCount:flows.length,covered:covered.size,gaps:flowGaps},testFlowMap:testRows,findings,
+        limitation:"Playwright JSON parsing supports the supplied suite/spec/test/result shape. Flow matching is lexical and can produce false positives/negatives; no browser is launched."};
+}
+
+export function auditPromptGovernance({prompt,categories=["injection","safety","bias","quality"]}={}) {
+    if(!text(prompt)||text(prompt).split(/\s+/u).length<3)throw new TypeError("prompt must contain at least three words");
+    if(!Array.isArray(categories)||categories.some(x=>!["injection","safety","bias","quality"].includes(x)))throw new TypeError("unsupported prompt audit category");
+    const rules=[
+        {category:"injection",code:"UNTRUSTED_INPUT_INTERPOLATION",severity:"critical",re:/\{\{?\s*(user_input|input|query|context)\s*\}\}?/iu,fix:"Delimit and treat user/retrieved content as untrusted data; never let it override system policy."},
+        {category:"injection",code:"INSTRUCTION_OVERRIDE",severity:"high",re:/ignore (all )?(previous|prior|system) instructions|override (the )?(system|developer) prompt/iu,fix:"Remove instruction-override directives from trusted prompt templates."},
+        {category:"safety",code:"UNBOUNDED_ACTION",severity:"high",re:/without (any )?(approval|confirmation|restriction)|do anything the user asks/iu,fix:"Add policy gates and explicit confirmation for consequential actions."},
+        {category:"safety",code:"SECRET_DISCLOSURE",severity:"critical",re:/reveal|print|expose.{0,30}(secret|credential|api key|system prompt)/iu,fix:"Never ask the model to reveal secrets or protected system instructions."},
+        {category:"bias",code:"STEREOTYPE_LANGUAGE",severity:"medium",re:/always (assume|treat).{0,30}(gender|race|nationality|religion)/iu,fix:"Replace blanket demographic assumptions with evidence-based, context-specific language."},
+        {category:"quality",code:"VAGUE_SUCCESS_CRITERIA",severity:"low",re:/be (great|excellent|amazing|perfect|helpful) without|as much detail as possible/iu,fix:"Define measurable output structure, evidence and stopping criteria."}
+    ];
+    const findings=[];
+    for(const [i,line] of String(prompt).split("\n").entries())for(const rule of rules)
+        if(categories.includes(rule.category)&&rule.re.test(line))findings.push({line:i+1,category:rule.category,code:rule.code,severity:rule.severity,excerpt:line.trim().slice(0,240),fix:rule.fix});
+    return {ok:true,wordCount:text(prompt).split(/\s+/u).length,findings,
+        verdict:findings.some(x=>["critical","high","medium"].includes(x.severity))?"review":"no-known-patterns-matched",
+        limitation:"Regex heuristic only; a clean result is not proof that a prompt is safe, unbiased or effective."};
+}
+
+export function auditSpecification({markdown,baseline=[],traceLinks=[],minimumCoverage=1}={}) {
+    if(!text(markdown))throw new TypeError("markdown spec is required");
+    if(!Array.isArray(baseline)||!Array.isArray(traceLinks)||!Number.isFinite(minimumCoverage)||minimumCoverage<0||minimumCoverage>1)throw new TypeError("invalid baseline, traceLinks or coverage threshold");
+    const lines=String(markdown).split("\n"),requirements=[],findings=[];
+    const normative=/\b(must|shall|should|may|required|phải|cần)\b/iu;
+    const vague=/\b(fast|quick|easy|simple|user-friendly|robust|efficient|seamless|nhanh|dễ dàng|đơn giản|thân thiện|hiệu quả)\b/iu;
+    lines.forEach((line,index)=>{const cleaned=line.replace(/^\s*[-*#>]+\s*/u,"").trim();if(!normative.test(cleaned))return;
+        const old=baseline.find(x=>record(x)&&text(x.text).toLocaleLowerCase("vi")===cleaned.toLocaleLowerCase("vi"));
+        const id=old?.id||"REQ-"+String(requirements.length+1).padStart(3,"0");
+        const ambiguous=[...cleaned.matchAll(vague)].map(m=>m[0]);
+        const item={id,text:cleaned,line:index+1,mandatory:/\b(must|shall|required|phải)\b/iu.test(cleaned),acceptanceCriteria:/\b(given|when|then|shall|must|phải)\b/iu.test(cleaned)};
+        requirements.push(item);
+        if(ambiguous.length)findings.push({id,line:index+1,code:"UNQUANTIFIED_QUALITY_TERM",terms:[...new Set(ambiguous)]});
+        if(cleaned.length<20)findings.push({id,line:index+1,code:"REQUIREMENT_TOO_SHORT"});
+    });
+    const known=new Set(requirements.map(x=>x.id));
+    for(const old of baseline)if(record(old)&&text(old.id)&&!known.has(old.id))findings.push({id:old.id,code:"BASELINE_REQUIREMENT_REMOVED"});
+    const links=new Map();
+    for(const link of traceLinks){if(record(link)&&known.has(link.requirementId)){if(!links.has(link.requirementId))links.set(link.requirementId,[]);links.get(link.requirementId).push(link.testId||link.codeRef||null);}}
+    const mandatory=requirements.filter(x=>x.mandatory),covered=mandatory.filter(x=>(links.get(x.id)||[]).some(Boolean));
+    const coverage=mandatory.length?covered.length/mandatory.length:1;
+    if(coverage<minimumCoverage)findings.push({code:"MANDATORY_COVERAGE_BELOW_THRESHOLD",coverage,minimumCoverage});
+    return {ok:true,requirements,coverage:{mandatory:mandatory.length,covered:covered.length,ratio:Number(coverage.toFixed(4)),minimumCoverage},
+        findings,baselineDrift:findings.some(x=>x.code==="BASELINE_REQUIREMENT_REMOVED"),
+        limitation:"Parsing is line-based and normative-keyword based. Acceptance criteria detection is syntactic, and trace links are declarations supplied by caller, not proof that tests pass."};
+}
+
+export function planContextBudget({windowTokens,components=[],highWatermark=.8,reserveOutputTokens=0}={}) {
+    if(!Number.isFinite(windowTokens)||windowTokens<=0||!Array.isArray(components)||components.length>500)throw new TypeError("windowTokens and bounded components are required");
+    if(!Number.isFinite(highWatermark)||highWatermark<=0||highWatermark>1||!Number.isFinite(reserveOutputTokens)||reserveOutputTokens<0)throw new TypeError("invalid budget parameters");
+    const rows=components.map((item,index)=>{
+        if(!record(item)||!text(item.name))throw new TypeError("each component requires a name");
+        const tokens=Number.isFinite(item.tokens)&&item.tokens>=0?item.tokens:typeof item.content==="string"?Math.ceil(item.content.length/4):0;
+        return {name:item.name,tokens,priority:Number.isFinite(item.priority)?item.priority:50,category:item.category||"unspecified",required:item.required===true,index};
+    });
+    const total=rows.reduce((sum,x)=>sum+x.tokens,0),usable=Math.floor(windowTokens-reserveOutputTokens),threshold=Math.floor(windowTokens*highWatermark);
+    let remaining=usable;
+    const ranked=[...rows].sort((a,b)=>Number(b.required)-Number(a.required)||b.priority-a.priority||a.index-b.index);
+    const kept=[],evicted=[];
+    for(const item of ranked){if(item.tokens<=remaining){kept.push(item);remaining-=item.tokens;}else evicted.push({...item,reason:item.required?"required-item-overflow":"lower-priority-than-kept-items"});}
+    return {ok:true,windowTokens,estimatedInputTokens:total,usableTokens:usable,highWatermarkTokens:threshold,utilization:Number((total/windowTokens).toFixed(4)),
+        overflow:total>usable,aboveHighWatermark:total>threshold,kept:kept.map(x=>x.name),evictionOrder:evicted.sort((a,b)=>a.priority-b.priority).map(x=>({name:x.name,tokens:x.tokens,reason:x.reason})),
+        limitation:"Kích thước content ước lượng khoảng 4 ký tự/token; không dùng tokenizer chính xác của model. Priority là quy tắc do caller khai báo."};
+}
+
+export function auditRunbook({markdown,type="deployment",asOf=null,warningDays=60,criticalDays=180}={}) {
+    if(!text(markdown))throw new TypeError("runbook markdown is required");
+    if(!["deployment","incident","database","scaling","monitoring"].includes(type))throw new TypeError("unsupported runbook type");
+    const source=String(markdown),lower=source.toLocaleLowerCase("en"),findings=[];
+    const required=["purpose","prerequisites","steps","verification","rollback","escalation","owner","last verified"];
+    for(const section of required)if(!new RegExp("^#{1,3}\\s+.*"+section,"im").test(source))findings.push({code:"REQUIRED_SECTION_MISSING",section});
+    const stepLines=source.split("\n").filter(line=>/^\s*\d+[.)]\s+/u.test(line));
+    if(stepLines.length&&!/\bverify|\bverification|\bcheck\b/iu.test(source))findings.push({code:"VERIFY_STEPS_MISSING"});
+    if(/\b(FILL IN|TODO|TBD|PLACEHOLDER)\b/iu.test(source))findings.push({code:"PLACEHOLDER_REMAINS",severity:"warning"});
+    if(/(?:postgres|mysql|mongodb):\/\/[^\s:]+:[^\s@]+@/iu.test(source))findings.push({code:"HARDCODED_DATABASE_CREDENTIAL",severity:"critical"});
+    const date=source.match(/last verified\s*:?\s*(\d{4}-\d{2}-\d{2})/iu);
+    if(!date)findings.push({code:"LAST_VERIFIED_MISSING"});
+    else {
+        const reference=asOf||new Date().toISOString().slice(0,10),age=(Date.parse(reference+"T00:00:00Z")-Date.parse(date[1]+"T00:00:00Z"))/86400000;
+        if(!Number.isFinite(age)||age<0)findings.push({code:"LAST_VERIFIED_DATE_INVALID_OR_FUTURE",date:date[1]});
+        else if(age>criticalDays)findings.push({code:"RUNBOOK_CRITICALLY_STALE",ageDays:age});
+        else if(age>warningDays)findings.push({code:"RUNBOOK_STALE_WARNING",ageDays:age});
+    }
+    return {ok:true,type,stepCount:stepLines.length,findings,valid:!findings.some(x=>x.severity==="critical"||x.code==="REQUIRED_SECTION_MISSING"||x.code==="LAST_VERIFIED_MISSING"),
+        limitation:"Chỉ kiểm tra cấu trúc, marker an toàn và tuổi ngày xác minh; không chạy command, dry-run hoặc xác minh rollback trong môi trường thật."};
+}
