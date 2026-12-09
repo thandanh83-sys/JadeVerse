@@ -6088,3 +6088,32 @@ Continue in small reviewed batches. Read upstream source and relevant tests for 
 - Browser E2E and deployment were still in progress/cancelled respectively at checkpoint time; do not mark them successful without a completed run.
 - Overall runtime CI remains red because of the two poem routing tests; do not label the full repository regression suite green.
 
+## Discovery and delivery toolkit conversion — 2026-12-09
+
+Read the upstream Skill instructions for five additional selected packages and implemented native JavaScript functions in the existing workflow toolkit.
+
+- `project-management/discovery/brainstorm-ideas` → `product-idea-ranking`
+- `project-management/discovery/interview-synthesis` → `interview-evidence-synthesis`
+- `project-management/execution/post-mortem` → `blameless-postmortem`
+- `project-management/execution/release-notes` → `release-notes`
+- `project-management/execution/test-scenarios` → `test-scenario-audit`
+
+Changed files:
+- `js/ai/native-skills/workflow-toolkit.js`
+- `js/ai/skills-engine.js`
+- `tests/native-discovery-delivery.test.mjs`
+- `tests/moc-claude-skills-import.test.mjs`
+- `data/ai/claude-skills-index.json`
+- `data/ai/capability-catalog.json`
+- `docs/CLAUDE_SKILLS_INTEGRATION.md`
+
+Migration count after this batch:
+- Native Mộc implementations: **13**.
+- Partial merges: **2** (dossier and literature review into evidence calibration).
+- Pending selected source Skills: **76**.
+- Total source packages with some implementation or merge: **15/91**; partial merges are not counted as completed ports.
+
+Tests added for ranking, interview evidence thresholds, postmortem action ownership, release-note breaking-change fields, QA category coverage, and Mộc API registration.
+
+CI for this new batch was triggered by commit `41efc50c67652c324fe7a550d07fe4c48c03458f`; final result must be checked before calling the batch stable. Previous runtime run for the earlier batch had 751/753 passing, with two unrelated poem-reflection/orchestrator tests failing.
+
