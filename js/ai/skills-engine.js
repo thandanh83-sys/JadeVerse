@@ -3,7 +3,8 @@ import { runProgressReporting } from "./native-skills/progress-reporting.js";
 import {
     mapAssumptions, mapDependencies, generateChangelog,
     validateBugDiagnosis, routeSkillIntent, evaluateAgentTranscript,
-    rankProductIdeas, synthesizeInterviewEvidence, structurePostMortem, generateReleaseNotes, auditTestScenarios
+    rankProductIdeas, synthesizeInterviewEvidence, structurePostMortem, generateReleaseNotes, auditTestScenarios,
+    generateProjectStatusUpdate, auditIssueTriage, summarizeMeeting
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -723,6 +724,24 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         status: "native-js", handler: auditTestScenarios,
         description: "Kiểm tra độ phủ happy, edge, error, empty, accessibility, security và P0."
     }),
+    "project-status-update": Object.freeze({
+        id: "project-status-update", owner: "MocAI", capability: "communication",
+        sourceAdaptation: "Claude-Skills project-management/execution/status-update-generator",
+        status: "native-js", handler: generateProjectStatusUpdate,
+        description: "Tạo báo cáo dự án theo Highlights, Blockers, Risks, Asks, Next; kiểm tra kỷ luật trạng thái R/Y/G và dữ kiện thiếu."
+    }),
+    "issue-triage-audit": Object.freeze({
+        id: "issue-triage-audit", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills project-management/execution/issue-triage",
+        status: "native-js", handler: auditIssueTriage,
+        description: "Kiểm tra state machine issue, transition bất hợp lệ, lỗi chưa tái hiện và brief bàn giao thiếu."
+    }),
+    "meeting-summary": Object.freeze({
+        id: "meeting-summary", owner: "MocAI", capability: "synthesis",
+        sourceAdaptation: "Claude-Skills project-management/execution/summarize-meeting",
+        status: "native-js", handler: summarizeMeeting,
+        description: "Cấu trúc ghi chú họp thành quyết định, action item có owner/ngày hạn và câu hỏi còn mở; không bịa dữ kiện."
+    }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
         sourceAdaptation: "Moc native operational capability",
@@ -745,7 +764,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
