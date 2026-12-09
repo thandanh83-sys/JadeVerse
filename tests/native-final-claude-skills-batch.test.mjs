@@ -193,7 +193,7 @@ test("literature synthesis distinguishes strong, contested and gap themes",()=>{
 });
 
 test("research note audit catches uncited claims and unresolved citation markers",()=>{
-    const r=auditResearchNote({markdown:"# Answer\\n\\nA claim without a citation.\\n\\n## Sources\\n[1] Official specification."});
+    const r=auditResearchNote({markdown:"# Answer\n\nA claim without a citation.\n\n## Sources\n[1] Official specification."});
     assert.ok(r.findings.some(x=>x.code==="CLAIM_WITHOUT_CITATION"));
     assert.ok(r.findings.some(x=>x.code==="SOURCE_NEVER_CITED"));
 });
