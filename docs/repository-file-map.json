@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 397,
+    "fileCount": 398,
     "directoryCount": 28,
-    "referenceEdgeCount": 858,
+    "referenceEdgeCount": 867,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 58
+      "tests": 59
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 58,
+      "verification": 59,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 397
+    "filesWithMocFootprint": 398
   },
   "directories": [
     {
@@ -5185,6 +5185,20 @@
       "sha256": "110b19b222c48a1554c34e21e4b84533053b46dbab9b9706d3142cb095f8a6d8"
     },
     {
+      "id": "file:./tests/moc-100-real-answers.test.mjs",
+      "path": "./tests/moc-100-real-answers.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 7200,
+      "sha256": "468f475d29328093361902f5f8e082d94dd5adbe5befe8a2ef1ab03c16e219ee"
+    },
+    {
       "id": "file:./tests/moc-background-support.test.mjs",
       "path": "./tests/moc-background-support.test.mjs",
       "category": "tests",
@@ -10257,6 +10271,60 @@
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/ai/input-understanding.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/input-understanding.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/ai/memory-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/config.js",
+      "relation": "module-import",
+      "specifier": "../js/config.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/runtime/moc-core.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/moc-core.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/search.js",
+      "relation": "module-import",
+      "specifier": "../js/search.js"
     },
     {
       "from": "file:./tests/moc-background-support.test.mjs",
