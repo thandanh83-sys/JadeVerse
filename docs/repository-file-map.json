@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 387,
     "directoryCount": 28,
-    "referenceEdgeCount": 796,
+    "referenceEdgeCount": 797,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -3864,8 +3864,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 12138,
-      "sha256": "4181ddc50e11612afe63be2a0d4d139d0be8a6671467404786b034e70aad7582"
+      "bytes": 14143,
+      "sha256": "4c689f7df2fb1e0a213cbca98b336e18c31c9377eb77f4c7051f960307915b73"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 508613,
-      "sha256": "5cc0c0481395b04fcd96f04b0f5f263bba12d2cb0c581ee8a20b5f6e1f605679"
+      "bytes": 510432,
+      "sha256": "b134c1de57ad8e9e81546b366965a303d7fa1bb382b23a2d85e2d0bb3c048880"
     },
     {
       "id": "file:./docs/ai-routing-architecture.md",
@@ -7945,6 +7945,12 @@
       "to": "file:./tests/native-progress-reporting.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/native-progress-reporting.test.mjs"
+    },
+    {
+      "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
+      "to": "file:./tests/native-project-operations.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/native-project-operations.test.mjs"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
