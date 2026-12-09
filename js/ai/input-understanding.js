@@ -1242,6 +1242,8 @@ export const InputUnderstanding = {
                 raw: adaptation.raw,
                 normalized: '',
                 adaptedText: '',
+                preservedText: '',
+                inputEnvelope: adaptation.inputEnvelope,
                 intent: 'EMPTY',
                 legacyIntent: 'search',
                 route: 'Dialogue',
@@ -1314,6 +1316,8 @@ export const InputUnderstanding = {
             raw: adaptation.raw,
             normalized: adaptation.adaptedText,
             adaptedText: adaptation.adaptedText,
+            preservedText: adaptation.preservedText,
+            inputEnvelope: adaptation.inputEnvelope,
             normalization: {
                 original: adaptation.raw,
                 normalized: adaptation.adaptedText,
