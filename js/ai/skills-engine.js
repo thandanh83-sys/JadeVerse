@@ -6,7 +6,9 @@ import {
     rankProductIdeas, synthesizeInterviewEvidence, structurePostMortem, generateReleaseNotes, auditTestScenarios,
     generateProjectStatusUpdate, auditIssueTriage, summarizeMeeting,
     designProductExperiments, auditPlanDecisionLog, auditWorkflowSpecification,
-    designAgentSystem, buildToolProtocolSchema, evaluateAgentRuns, auditAISecurityText, reviewCodeDiff, auditFocusedFixScope
+    designAgentSystem, buildToolProtocolSchema, evaluateAgentRuns, auditAISecurityText, reviewCodeDiff, auditFocusedFixScope,
+    auditCICDPipeline, auditDependencyInventory, analyzePerformanceEvidence, analyzePlaywrightReports,
+    auditPromptGovernance, auditSpecification, planContextBudget, auditRunbook
 } from "./native-skills/workflow-toolkit.js";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -798,6 +800,54 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
         status: "native-js", handler: auditFocusedFixScope,
         description: "Kiểm tra phạm vi diff, ngân sách file/dòng, allowlist và regression-test gate cho bản sửa lỗi tối thiểu."
     }),
+    "pipeline-audit": Object.freeze({
+        id: "pipeline-audit", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/ci-cd-pipeline-builder",
+        status: "native-js", handler: auditCICDPipeline,
+        description: "Quét CI pipeline dạng text để phát hiện ref action mutable, secret, permission rộng, job thiếu timeout và deploy gate."
+    }),
+    "dependency-inventory-audit": Object.freeze({
+        id: "dependency-inventory-audit", owner: "MocAI", capability: "evidence-calibration",
+        sourceAdaptation: "Claude-Skills engineering/dependency-auditor",
+        status: "native-js", handler: auditDependencyInventory,
+        description: "Kiểm tra inventory dependency, chính sách license và phân kỳ SemVer; không thay thế CVE scanner live."
+    }),
+    "performance-analysis": Object.freeze({
+        id: "performance-analysis", owner: "MocAI", capability: "evidence-calibration",
+        sourceAdaptation: "Claude-Skills engineering/performance-profiler",
+        status: "native-js", handler: analyzePerformanceEvidence,
+        description: "So sánh benchmark, percentile endpoint, tín hiệu N+1 và xu hướng tài nguyên từ log/snapshot được cung cấp."
+    }),
+    "playwright-report-audit": Object.freeze({
+        id: "playwright-report-audit", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/playwright-pro",
+        status: "native-js", handler: analyzePlaywrightReports,
+        description: "Tóm tắt Playwright JSON reports, flaky/failed/slow tests và độ phủ lexical giữa test với user flows."
+    }),
+    "prompt-governance-audit": Object.freeze({
+        id: "prompt-governance-audit", owner: "MocAI", capability: "evidence-calibration",
+        sourceAdaptation: "Claude-Skills engineering/prompt-governance",
+        status: "native-js", handler: auditPromptGovernance,
+        description: "Kiểm tra prompt theo nhóm injection, safety, bias và quality bằng pattern tĩnh."
+    }),
+    "spec-requirements-audit": Object.freeze({
+        id: "spec-requirements-audit", owner: "MocAI", capability: "planning-coordination",
+        sourceAdaptation: "Claude-Skills engineering/spec-driven-workflow",
+        status: "native-js", handler: auditSpecification,
+        description: "Trích yêu cầu normative, gắn ID ổn định theo baseline, phát hiện từ mơ hồ và kiểm tra trace coverage khai báo."
+    }),
+    "context-budget-plan": Object.freeze({
+        id: "context-budget-plan", owner: "MocAI", capability: "information-management",
+        sourceAdaptation: "Claude-Skills engineering/context-engine",
+        status: "native-js", handler: planContextBudget,
+        description: "Ước lượng token, phân bổ ngân sách ngữ cảnh và xếp thứ tự loại nội dung ưu tiên thấp."
+    }),
+    "runbook-audit": Object.freeze({
+        id: "runbook-audit", owner: "MocAI", capability: "practical-execution",
+        sourceAdaptation: "Claude-Skills engineering/runbook-generator",
+        status: "native-js", handler: auditRunbook,
+        description: "Kiểm tra cấu trúc runbook, bước xác minh, rollback, escalation, placeholder, credential và ngày xác minh."
+    }),
     "progress-reporting": Object.freeze({
         id: "progress-reporting", owner: "MocAI", capability: "coordination",
         sourceAdaptation: "Moc native operational capability",
@@ -820,7 +870,7 @@ export function runNativeSkill(skillId, input = {}) {
 }
 
 export const CapabilityEngine = Object.freeze({
-    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,designAgentSystem,buildToolProtocolSchema,evaluateAgentRuns,auditAISecurityText,reviewCodeDiff,auditFocusedFixScope,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
+    analyzeLanguageTask,reviewEditorialText,runAccessibilityAudit,mapAssumptions,mapDependencies,generateChangelog,rankProductIdeas,synthesizeInterviewEvidence,structurePostMortem,generateReleaseNotes,auditTestScenarios,generateProjectStatusUpdate,auditIssueTriage,summarizeMeeting,designProductExperiments,auditPlanDecisionLog,auditWorkflowSpecification,designAgentSystem,buildToolProtocolSchema,evaluateAgentRuns,auditAISecurityText,reviewCodeDiff,auditFocusedFixScope,auditCICDPipeline,auditDependencyInventory,analyzePerformanceEvidence,analyzePlaywrightReports,auditPromptGovernance,auditSpecification,planContextBudget,auditRunbook,runProgressReporting,validateBugDiagnosis,routeSkillIntent,evaluateAgentTranscript,runNativeSkill,getNativeSkillInfo,comprehendText,answerFromEvidence,synthesizeEvidence,
     calibrateEvidence,buildExecutionPlan,calculateExpression,validateLiteraryInsight,
     prepareInformationRecord,analyzeCommunicationSignals,preparePresentation,
     resolveDomainExpertise,preparePracticalExecution,runCapability
