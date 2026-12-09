@@ -324,9 +324,8 @@ export function calibrateEvidence({claims=[]}={}) {
         }
         ids.add(claim.id);
         const sourceIds = new Set();
-        let supports=0,contradicts=0,unassessed=0,retracted=0;
+        let supports=0,contradicts=0,unassessed=0,retracted=0,independenceUnknown=0,dependentSupporting=0;
         const independentGroups = new Set();
-        let independenceUnknown=0;
         const qualityGaps = new Set();
         const evidence=claim.evidence.map(item=>{
             if (!isRecord(item)||typeof item.sourceId!=="string"||!item.sourceId.trim()||
@@ -351,6 +350,7 @@ export function calibrateEvidence({claims=[]}={}) {
             }
             if (!isRetracted && item.assessment==="supports") {
                 if (independence==="independent") independentGroups.add(item.independenceGroup?.trim() || item.sourceId);
+                else if (independence==="dependent") dependentSupporting++;
                 else independenceUnknown++;
             }
             const quality = isRecord(item.quality) ? item.quality : {};
@@ -382,6 +382,7 @@ export function calibrateEvidence({claims=[]}={}) {
             warnings.push("high-significance-claim-needs-two-independent-supporting-sources");
         }
         if (independenceUnknown>0) warnings.push("source-independence-not-established");
+        if (dependentSupporting>0) warnings.push("dependent-source-cluster-detected");
         if (retracted>0) warnings.push("retracted-sources-excluded-from-support");
         if (qualityGaps.size) warnings.push("source-quality-metadata-incomplete");
         return {
@@ -391,6 +392,7 @@ export function calibrateEvidence({claims=[]}={}) {
             unassessedEvidenceCount:unassessed,retractedSourceCount:retracted,
             independentSupportingSourceCount,
             independenceUnknownSupportingSourceCount:independenceUnknown,
+            dependentSupportingSourceCount:dependentSupporting,
             corroborationStatus,sourceQualityGaps:[...qualityGaps],warnings,
             evidence,verified:false
         };
