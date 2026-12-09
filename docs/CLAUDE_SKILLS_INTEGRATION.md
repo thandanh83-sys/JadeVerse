@@ -371,7 +371,7 @@ Thay đổi:
 - Cập nhật capability catalog để cả hai source Skills trỏ về cùng implementation.
 - Thêm regression test cho registry duy nhất, hai alias và chế độ kết hợp.
 
-Counts sau hợp nhất: **73/91 native hoàn chỉnh / 0 partial / 18 pending**. Registry giảm một mục trùng, còn **62** mục theo thống kê Batch 10 (có thể thay đổi nếu các utility nội bộ được tính khác). Hợp nhất mã không có nghĩa là live research, tìm kiếm bài báo hoặc kiểm chứng độc lập được kích hoạt; các giới hạn đầu vào vẫn giữ nguyên.
+Counts sau hợp nhất: **73/91 native hoàn chỉnh / 0 partial / 18 pending**. Registry native sau hợp nhất có **81** định nghĩa; hai ID cũ là alias nên không tạo mục registry trùng. Hợp nhất mã không có nghĩa là live research, tìm kiếm bài báo hoặc kiểm chứng độc lập được kích hoạt; các giới hạn đầu vào vẫn giữ nguyên.
 
 
 ## Batch 12 — Canonicalize every duplicate Skill mapping (2026-12-09)
