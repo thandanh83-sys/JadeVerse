@@ -97,9 +97,9 @@ export function normalizeAnswerText(value) {
         '\n  $1'
     );
 
-    // Separate a source note even when the model omitted its preceding blank line.
+    // Separate source notes even when they are italicized or omit a colon.
     normalized = normalized.replace(
-        /([.!?])\s+(?=(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\s*:)/gi,
+        /([.!?])\s+(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
         '$1\n\n---\n\n'
     );
 
@@ -111,7 +111,7 @@ export function normalizeAnswerText(value) {
 
     // Notes and source qualifications are visually separated from the main answer.
     normalized = normalized.replace(
-        /\n\s*(?=(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\s*:)/gi,
+        /\n\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
         '\n\n---\n\n'
     );
     return normalized;
