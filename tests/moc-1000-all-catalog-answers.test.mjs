@@ -49,7 +49,7 @@ async function boot(){
 }
 
 function authorName(record) {
- return String(record?.title || record?.name || '').replace(/^Chân Dung Tác Giả:\\s*/i,'').trim();
+ return String(record?.title || record?.name || '').replace(/^Chân Dung Tác Giả:\s*/i,'').trim();
 }
 function interleave(authors, works) {
  const out=[];
