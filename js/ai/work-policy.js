@@ -171,12 +171,17 @@ export function formatWorkAttribution(work) {
     }
     default:
       if (!statusPresent) {
+        const authorId = typeof work.authorId === 'string' && work.authorId.trim()
+          ? work.authorId.trim()
+          : (typeof work.data?.authorId === 'string' ? work.data.authorId.trim() : '');
+        if (authorId) {
+          return `Liên kết authorId trong danh mục: ${author} (chưa có trạng thái xác minh tác quyền tường minh)`;
+        }
         if (Object.prototype.hasOwnProperty.call(work, 'author') && !formatAuthorList(work.author)) {
           return 'Khuyết danh';
         }
-        // Legacy catalog records often predate the explicit authorship-status
-        // field. Answer the user's direct authorship question with the stored
-        // author name; do not turn missing metadata into a verbose disclaimer.
+        // Older profile records without an authorId remain labelled from
+        // their stored author field; this is not a verification claim.
         return author;
       }
       if (!status) return 'Quy thuộc tác giả chưa thể xác nhận vì trạng thái trong hồ sơ không hợp lệ.';
