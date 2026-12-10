@@ -404,6 +404,14 @@
       "mythology": 0,
       "needsManualClassification": 4
     },
-    "note": "Các file này là chỉ mục phân loại bổ sung; endpoint và 94 file chi tiết hiện tại được giữ nguyên để tương thích runtime."
+    "note": "Các chỉ mục phân loại là dữ liệu bổ sung; endpoint và các đường dẫn hồ sơ hiện có được giữ nguyên để tương thích runtime. Hồ sơ chờ xác minh không được tự động coi là tác phẩm đã xác nhận.",
+    "unverifiedWorks": "../phan-loai-tac-pham/ho-so-cho-xac-minh.json",
+    "unverifiedCounts": {
+      "total": 20,
+      "duplicateRecords": 1,
+      "dictionaryEntries": 1,
+      "folkloreTitleVariantNeedsReview": 1,
+      "unverifiedRecords": 17
+    }
   }
 }
