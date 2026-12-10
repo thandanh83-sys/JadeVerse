@@ -56,3 +56,8 @@ test('formats legacy HTML bold and line breaks without exposing entity strings',
     assert.match(html, /<p><strong>Giá trị:<\/strong> Nội dung\.<\/p>/);
     assert.doesNotMatch(html, /&amp;lt;|&lt;br/i);
 });
+
+test('preserves ordered HTML list numbering during legacy markup conversion', () => {
+    const html = formatAnswerHtml('&lt;ol&gt;&lt;li&gt;Ý thứ nhất&lt;/li&gt;&lt;li&gt;Ý thứ hai&lt;/li&gt;&lt;/ol&gt;');
+    assert.match(html, /<ol>[\s\S]*<li>Ý thứ nhất<\/li><li>Ý thứ hai<\/li><\/ol>/);
+});
