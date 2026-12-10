@@ -426,7 +426,7 @@ def build_map() -> dict:
     moc_counts = Counter(item["mocFootprint"]["role"] for item in files)
     return {
         "schemaVersion": 2,
-        "mapVersion": "1.2.0",
+        "mapVersion": "0.0.0",
         "description": "Repository-wide inventory, static dependency graph and per-file Mộc ownership/role/relation/runtime footprint. Every tracked file belongs to the Ngọc Thanh system without implying that every file executes AI. The map omits its own hash and size to avoid recursion.",
         "mocSystem": {
             "owner": "moc",
