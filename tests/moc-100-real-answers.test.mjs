@@ -63,15 +63,6 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
   for(let i=0;i<questions.length;i++){
    MemoryEngine.clear();
    const question=questions[i];
-   if (i >= 80 && i < 84) {
-    const parsed = SmartInputParser.parse(question);
-    console.log('[MOC-INPUT-DEBUG-'+(i+1)+']'+JSON.stringify({
-     question, intent: parsed.intent, normalized: parsed.normalized, coreKeyword: parsed.coreKeyword,
-     adaptedText: parsed.understanding?.adaptedText,
-     reconstructedQuery: parsed.understanding?.contextReconstruction?.reconstructedQuery,
-     reference: parsed.understanding?.reference?.primaryEntity
-    }));
-   }
    let result;
    try{result=await MocAI.dispatch(question);}catch(e){result={answer:'',source:'dispatch-error',detail:String(e),meta:[]};}
    results.push({number:i+1,question,answer:String(result?.answer||''),source:String(result?.source||''),detail:String(result?.detail||''),evidence:(Array.isArray(result?.meta)?result.meta:[]).map(x=>({id:x?.id||'',title:x?.title||x?.name||''}))});
@@ -115,6 +106,24 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
      `Genre answer must reproduce the source genre "${genre}" for ${sourceWork.title}`);
    }
   }
+  const riverSummary = results[81];
+  assert.match(riverSummary.answer, /sông Hương/i, 'The river essay summary must describe its own subject.');
+  assert.doesNotMatch(riverSummary.answer, /Hoàng Phủ Ngọc Tường; trạng thái xác minh/i,
+   'A summary request must not be answered with author metadata.');
+  const riverAnalysis = results[82];
+  assert.equal(riverAnalysis.source, 'master-pipeline', 'The explicit analysis request must use the analysis pipeline.');
+  assert.match(riverAnalysis.answer, /Giá trị nội dung/i);
+  assert.match(riverAnalysis.answer, /Đặc điểm nghệ thuật/i);
+  assert.doesNotMatch(riverAnalysis.answer, /câu thơ trung tâm|nhịp thơ|vần điệu/i,
+   'Prose analysis must not reuse poem-only analysis language.');
+  const convoyAnalysis = results[86];
+  assert.equal(convoyAnalysis.source, 'master-pipeline',
+   'The shortened title of Bài Thơ Về Tiểu Đội Xe Không Kính must resolve to its work record.');
+  assert.doesNotMatch(convoyAnalysis.answer, /42 áng văn|agent-guided-search|Chưa tìm thấy dữ liệu/i);
+  const convoyGenre = results[87];
+  assert.ok(convoyGenre.evidence.some(e => e.id === 'tieu-doi-xe-khong-kinh'));
+  assert.match(convoyGenre.answer, /Thơ tự do/i);
+
   const chiPheoAuthor = results[4];
   assert.match(chiPheoAuthor.answer,/Nam Cao/i,'The author query for Chí Phèo must resolve the work title.');
   assert.doesNotMatch(chiPheoAuthor.answer,/ai la chi pheo/i,'The parser must not keep the interrogative prefix as part of the title.');
