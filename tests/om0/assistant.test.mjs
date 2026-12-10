@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createJsonMemoryStore, createLocalAssistantLoop, startOm0Worker } from '../../moc/native/om0/assistant.mjs';
+import { createJsonMemoryStore, createLocalAssistantLoop, createMocOM0Adapter, startOm0Worker } from '../../moc/native/om0/assistant.mjs';
+import { MocAI } from '../../js/ai/moc-master.js';
 
 async function withTempDirectory(run) {
     const directory = await mkdtemp(join(tmpdir(), 'van-hien-assistant-'));
@@ -289,4 +290,30 @@ test('native worker validates shutdown timeout bounds', async () => {
         startOm0Worker({ spawnProcess: () => ({}), shutdownTimeoutMs: 0 }),
         /shutdownTimeoutMs must be an integer/
     );
+});
+
+test('OM-0 native worker is routed through the Mộc local model gateway', async () => {
+    const adapter = createMocOM0Adapter({
+        async generate(messages, options) {
+            assert.equal(messages[0].role, 'user');
+            assert.equal(options.maxNewTokens, 48);
+            assert.equal(options.temperature, 0.25);
+            return { ok: true, model: 'openmind-om0', text: 'Mộc đã nhận câu hỏi.' };
+        }
+    });
+    try {
+        assert.deepEqual(MocAI.attachLocalModelRuntime(adapter), {
+            ok: true, connected: true, modelId: 'openmind-om0'
+        });
+        const result = await MocAI.invokeLocalModel('moc-response', {
+            messages: [{ role: 'user', content: 'Xin chào Mộc.' }],
+            maxNewTokens: 48,
+            temperature: 0.25
+        });
+        assert.equal(result.status, 'ok');
+        assert.equal(result.modelId, 'openmind-om0');
+        assert.equal(result.result.text, 'Mộc đã nhận câu hỏi.');
+    } finally {
+        MocAI.attachLocalModelRuntime(null);
+    }
 });

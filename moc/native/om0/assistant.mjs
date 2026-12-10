@@ -7,6 +7,7 @@
  * The bounded local assistant loop is adapted from the project's former
  * OpenMind local_assistant_loop reference and is now owned by Văn Hiến.
  */
+import {MocAI} from "../../../js/ai/moc-master.js";
 import {spawn} from "node:child_process";
 import {createInterface} from "node:readline";
 import {createHash, randomUUID} from "node:crypto";
@@ -495,19 +496,67 @@ export async function startOm0Worker({
   });
 }
 
+export function createMocOM0Adapter(worker) {
+  if (!worker || typeof worker.generate !== "function") {
+    throw new TypeError("worker must expose generate()");
+  }
+  return Object.freeze({
+    kind: "local",
+    product: "ngoc-thanh",
+    modelId: "openmind-om0",
+    async infer({task, input, signal} = {}) {
+      if (task !== "moc-response") {
+        throw Object.assign(new Error("Unsupported Mộc OM-0 task"), {code: "MOC_OM0_TASK_UNSUPPORTED"});
+      }
+      if (!input || typeof input !== "object" || !Array.isArray(input.messages) || input.messages.length === 0) {
+        throw new TypeError("Mộc OM-0 input must contain a non-empty messages array");
+      }
+      return worker.generate(input.messages, {
+        maxNewTokens: input.maxNewTokens,
+        temperature: input.temperature,
+        signal
+      });
+    }
+  });
+}
+
 export async function createVanHienAssistant(options = {}) {
   const worker = await startOm0Worker(options);
   try {
     const memory = createJsonMemoryStore({filePath: options.memoryPath});
+    const adapter = createMocOM0Adapter(worker);
+    const attached = MocAI.attachLocalModelRuntime(adapter);
+    if (!attached.ok) throw new Error(attached.reason || "Mộc rejected the OM-0 local model adapter");
     const loop = createLocalAssistantLoop({
       memory,
       maxNewTokens: options.maxNewTokens ?? 128,
       temperature: options.temperature ?? 0.8,
-      generate: ({messages, maxNewTokens, temperature, signal}) =>
-        worker.generate(messages, {maxNewTokens, temperature, signal})
+      generate: async ({messages, maxNewTokens, temperature, signal}) => {
+        const routed = await MocAI.invokeLocalModel(
+          "moc-response",
+          {messages, maxNewTokens, temperature},
+          {signal}
+        );
+        if (routed.status !== "ok") {
+          throw Object.assign(new Error(routed.reason || "Mộc local model invocation failed"), {
+            code: "MOC_OM0_INFERENCE_FAILED"
+          });
+        }
+        return routed.result;
+      }
     });
-    return Object.freeze({assistant: loop, worker, memory});
+    let closed = false;
+    const close = async () => {
+      if (closed) return;
+      closed = true;
+      if (MocAI.getModelRuntimeStatus().modelId === "openmind-om0") {
+        MocAI.attachLocalModelRuntime(null);
+      }
+      await worker.close();
+    };
+    return Object.freeze({assistant: loop, worker, memory, close});
   } catch (error) {
+    if (MocAI.getModelRuntimeStatus().modelId === "openmind-om0") MocAI.attachLocalModelRuntime(null);
     await worker.close().catch(() => {});
     throw error;
   }
@@ -559,14 +608,14 @@ async function runCli(argv) {
     }
   } finally {
     input.close();
-    await runtime.worker.close();
+    await runtime.close();
   }
   return 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   runCli(process.argv.slice(2)).then(code => { process.exitCode = code; }).catch(error => {
-    process.stderr.write("Văn Hiến runtime: " + error.message + "\n");
+    process.stderr.write("Mộc native runtime: " + error.message + "\n");
     process.exitCode = 1;
   });
 }

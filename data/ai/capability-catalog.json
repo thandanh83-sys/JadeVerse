@@ -63,7 +63,12 @@
       "websiteRuntime": false,
       "checkpoint": "artifacts/openmind-om0.pt",
       "checkpointStatus": "not-committed-not-verified",
-      "note": "Mộc owns the native local runtime. GitHub Pages cannot launch a local Node.js/Python process; the browser PWA continues to use Native JavaScript Core and RAG."
+      "note": "Mộc owns the native local runtime. GitHub Pages cannot launch a local Node.js/Python process; the browser PWA continues to use Native JavaScript Core and RAG.",
+      "mocGateway": [
+        "MocAI.attachLocalModelRuntime",
+        "MocAI.invokeLocalModel"
+      ],
+      "integration": "native-cli-routed-through-moc-local-model-gateway"
     }
   },
   "currentVanHienCapabilities": [
