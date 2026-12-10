@@ -138,6 +138,15 @@ jobs:
           printf ' - %s\n' "${TEST_FILES[@]}"
           node --experimental-default-type=module --test "${TEST_FILES[@]}"
 
+      - name: Upload Mộc 1000-answer report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moc-1000-real-answers
+          path: MOC-1000-REAL-ANSWERS.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Compile native model sources
         run: python -m compileall -q experiments/om0/model
 
