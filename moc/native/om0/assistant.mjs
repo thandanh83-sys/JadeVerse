@@ -517,7 +517,7 @@ async function runCli(argv) {
   const args = new Map();
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--help" || argv[i] === "-h") {
-      process.stdout.write("Văn Hiến native assistant\n\nnode moc/native/om0/assistant.mjs --checkpoint artifacts/openmind-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode moc/native/om0/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
+      process.stdout.write("Mộc native assistant\n\nnode moc/native/om0/assistant.mjs --checkpoint artifacts/openmind-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode moc/native/om0/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
       return 0;
     }
     if (argv[i] === "--clear-memory") {

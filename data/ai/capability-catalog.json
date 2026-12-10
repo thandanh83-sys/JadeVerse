@@ -35,9 +35,7 @@
       },
       "inferencePolicy": "local-only; no hosted inference endpoint",
       "status": "adapter-contract-ready-model-not-connected",
-      "activeModelId": null,
-      "prototype": "moc/native/om0/",
-      "prototypeStatus": "native-runtime-integrated-checkpoint-required"
+      "activeModelId": null
     },
     "workspace": {
       "owner": "Mộc",

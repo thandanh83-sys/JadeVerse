@@ -73,6 +73,8 @@ def category(path: str) -> str:
     first = p.parts[0] if p.parts else ""
     if path == "docs/repository-file-map.json":
         return "generated-repository-map"
+    if path == "moc/native/om0" or path.startswith("moc/native/om0/"):
+        return "native-model-runtime"
     return {
         ".github": "automation",
         "assets": "assets",
@@ -117,7 +119,7 @@ def moc_footprint(path: str) -> dict[str, str]:
         return {"owner": "moc", "role": "application-organ", "relation": "web-interface-or-service-coordinated-by-moc", "runtime": "active"}
     if rel.startswith("data/"):
         return {"owner": "moc", "role": "knowledge-substrate", "relation": "retrieved-and-governed-as-evidence", "runtime": "data"}
-    if rel.startswith("moc/native/om0/"):
+    if rel == "moc/native/om0" or rel.startswith("moc/native/om0/"):
         return {"owner": "moc", "role": "native-model-runtime", "relation": "moc-owned-local-om0-inference-and-training", "runtime": "native-host"}
     if rel.startswith("assets/") or rel.startswith("css/") or rel == "index.html" or rel == "manifest.json":
         return {"owner": "moc", "role": "experience-surface", "relation": "presentation-and-brand-surface", "runtime": "presentation"}
@@ -431,7 +433,7 @@ def build_map() -> dict:
             "singleOrchestrator": "./js/ai/moc-master.js",
             "capabilityRegistry": "./js/ai/capabilities/index.js",
             "fileFootprintPolicy": "Every tracked file has a Mộc role and relation. Static assets, data, documentation and automation are part of the system but do not execute AI.",
-            "localModelPort": "Mộc may call a local Ngọc Thanh model adapter; no active model is asserted by this map.",
+            "localModelPort": "Mộc owns the native OM-0 runtime; no active model is asserted until a valid trained checkpoint is installed.",
         },
         "scope": {
             "root": "./",

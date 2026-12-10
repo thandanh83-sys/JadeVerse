@@ -96,5 +96,5 @@ Quy ước trung tâm:
 - `js/search.js`: thuật toán xếp hạng tìm kiếm duy nhất.
 - `js/network/data-hub.js`: cung cấp metadata, nội dung và quan hệ; không tạo thuật toán xếp hạng thứ hai.
 - `js/router.js`: adapter thực thi điều hướng được tiêm vào Mộc từ bootstrap, không import ngược Mộc.
-- `moc/native/om0/`: nghiên cứu mô hình tách biệt; không được coi là model runtime production.
+- `moc/native/om0/`: native model runtime thuộc Mộc, chạy trên host cục bộ; không phải runtime trình duyệt/GitHub Pages.
 
