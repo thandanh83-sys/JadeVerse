@@ -72,7 +72,7 @@ def category_for(path: Path) -> str:
     if rel.startswith("tac-gia/"):
         return "author-detail"
     if rel.startswith("tac-pham/"):
-        return "work-detail"
+        return "genre-detail-module" if path.suffix.lower() == ".js" else "work-detail"
     if rel.startswith("tac-pham-chua-xac-minh/"):
         return "unverified-archive"
     if rel.startswith("tu-dien/"):
