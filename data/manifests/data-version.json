@@ -218,6 +218,9 @@
     "./data/tac-pham-chua-xac-minh/truyen-mua.json": "04f131f6fb3d0a2bc026158ff913c2225a474596",
     "./data/tu-dien/dien-tich.json": "70bc4a91ea99068e2465a951cfd9f6bbcc31c425",
     "./data/tu-dien/han-viet.json": "68df7ccc7b134ea10d19f3f7298085ef40c5eefb",
-    "./data/tu-dien/symbols.json": "b7be15faf75cad744a71acc905a38be4eb19491c"
+    "./data/tu-dien/symbols.json": "b7be15faf75cad744a71acc905a38be4eb19491c",
+    "./data/phan-loai-tac-pham/tac-pham-co-tac-gia.json": "947d897693e66bf9e8876236b3056504c56e5279",
+    "./data/phan-loai-tac-pham/van-hoc-dan-gian.json": "8e19c529cbe4023a047ba8e3fc0e72b1455c9555",
+    "./data/phan-loai-tac-pham/than-thoai.json": "9202a6c9c21c9538c2c798a52afac9e98a27e1f2"
   }
 }
