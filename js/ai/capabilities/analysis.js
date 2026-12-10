@@ -83,7 +83,11 @@ function buildProseAnalysis(work) {
     if (!contentValue && !artisticValue && !summary) {
         parts.push('Hồ sơ hiện chưa có phần nội dung và nghệ thuật đủ để phân tích.');
     }
-    parts.push('<i>Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.</i>');
+    if (hasStructuredStudySections(content)) {
+        parts.push('<i>Phần nội dung trên được trích từ ghi chú học tập trong hồ sơ, không phải trích dẫn nguyên văn tác phẩm. Chưa có văn bản gốc để đối chiếu câu chữ.</i>');
+    } else {
+        parts.push('<i>Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.</i>');
+    }
 
     return {
         commentaryText: parts.join('<br><br>'),
