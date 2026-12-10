@@ -57,7 +57,7 @@ const questions=titles.flatMap(t=>prompts.map(make=>make(t)));
 test('100 câu hỏi văn học — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
  const snap=snapshot();
  try{
-  await boot();
+  const {works} = await boot();
   const results=[];
   for(let i=0;i<questions.length;i++){
    MemoryEngine.clear();
