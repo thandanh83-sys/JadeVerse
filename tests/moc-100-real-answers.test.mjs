@@ -60,9 +60,60 @@ const followUpPrompts=[
  t=>`Nhận xét những giá trị nội dung và nghệ thuật nổi bật trong ${t}.`,
  t=>`Xác định thể loại của tác phẩm ${t}.`
 ];
+const additionalPromptSets = [
+ [
+  t=>`Tác giả của tác phẩm ${t} là ai?`,
+  t=>`Nội dung chính của tác phẩm ${t} là gì?`,
+  t=>`Làm rõ chủ đề và nghệ thuật của ${t}.`,
+  t=>`Hãy cho biết thể loại của ${t}.`
+ ],
+ [
+  t=>`Ai là người viết ${t}?`,
+  t=>`Tác phẩm ${t} kể về điều gì?`,
+  t=>`Phân tích chủ đề tư tưởng và cách thể hiện trong ${t}.`,
+  t=>`Xếp ${t} vào thể loại nào?`
+ ],
+ [
+  t=>`Thông tin tác giả của ${t} là gì?`,
+  t=>`Trình bày ngắn gọn nội dung ${t}.`,
+  t=>`Nêu và phân tích những nét nghệ thuật của ${t}.`,
+  t=>`${t} là tác phẩm thuộc thể loại gì?`
+ ],
+ [
+  t=>`Tên tác giả gắn với ${t} là ai?`,
+  t=>`Tác phẩm ${t} có nội dung khái quát ra sao?`,
+  t=>`Phân tích tư tưởng và phương thức nghệ thuật trong ${t}.`,
+  t=>`Cho biết thể loại sáng tác của ${t}.`
+ ],
+ [
+  t=>`Cho biết ai sáng tác ${t}.`,
+  t=>`Hãy thuật lại nội dung cốt lõi của ${t}.`,
+  t=>`Đánh giá giá trị tư tưởng và nghệ thuật của ${t}.`,
+  t=>`${t} được xếp vào loại hình văn học nào?`
+ ],
+ [
+  t=>`Tác phẩm ${t} là sáng tác của nhà văn hay nhà thơ nào?`,
+  t=>`Tóm tắt những ý chính trong ${t}.`,
+  t=>`Nhận định chủ đề cùng những thủ pháp nghệ thuật của ${t}.`,
+  t=>`Xác định chính xác thể loại của ${t}.`
+ ],
+ [
+  t=>`Có thể xác định tác giả của ${t} là ai?`,
+  t=>`Hãy nêu vài nét về nội dung tác phẩm ${t}.`,
+  t=>`Phân tích thông điệp và nghệ thuật biểu đạt trong ${t}.`,
+  t=>`${t} thuộc nhóm thể loại nào?`
+ ],
+ [
+  t=>`Nhà văn hoặc nhà thơ nào đã sáng tác ${t}?`,
+  t=>`Tác phẩm ${t} phản ánh nội dung gì?`,
+  t=>`Phân tích những phương diện nội dung và hình thức nghệ thuật của ${t}.`,
+  t=>`Thể loại được ghi nhận cho ${t} là gì?`
+ ]
+];
 const questions=[
  ...titles.flatMap(t=>prompts.map(make=>make(t))),
- ...titles.flatMap(t=>followUpPrompts.map(make=>make(t)))
+ ...titles.flatMap(t=>followUpPrompts.map(make=>make(t))),
+ ...additionalPromptSets.flatMap(set=>titles.flatMap(t=>set.map(make=>make(t))))
 ];
 test('200 câu hỏi văn học tiếp theo — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
  const snap=snapshot();
@@ -76,9 +127,9 @@ test('200 câu hỏi văn học tiếp theo — ghi nguyên văn câu trả lờ
    try{result=await MocAI.dispatch(question);}catch(e){result={answer:'',source:'dispatch-error',detail:String(e),meta:[]};}
    results.push({number:i+1,question,answer:String(result?.answer||''),source:String(result?.source||''),detail:String(result?.detail||''),evidence:(Array.isArray(result?.meta)?result.meta:[]).map(x=>({id:x?.id||'',title:x?.title||x?.name||''}))});
   }
-  assert.equal(questions.length,200);
-  assert.equal(new Set(questions).size,100);
-  for(let start=0;start<results.length;start+=2){const batch=String(start/2+1).padStart(2,'0');console.log('[MOC-200-ANSWERS-'+batch+']'+JSON.stringify(results.slice(start,start+2)));}
+  assert.equal(questions.length,1000);
+  assert.equal(new Set(questions).size,1000);
+  for(let start=0;start<results.length;start+=10){const batch=String(start/10+1).padStart(3,'0');console.log('[MOC-1000-ANSWERS-'+batch+']'+JSON.stringify(results.slice(start,start+10)));}
   // Regression checks for the 26 defects found in the first real-answer run.
   const genreAnswers = results.filter((_,index)=>index % 4 === 3);
   assert.equal(
@@ -158,6 +209,6 @@ test('200 câu hỏi văn học tiếp theo — ghi nguyên văn câu trả lờ
   assert.doesNotMatch(chiPheoAuthor.answer,/ai la chi pheo/i,'The parser must not keep the interrogative prefix as part of the title.');
 
   const nonempty=results.filter(x=>x.answer.trim()).length;
-  console.log('[MOC-200-SUMMARY]'+JSON.stringify({total:200,nonempty,empty:200-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
+  console.log('[MOC-1000-SUMMARY]'+JSON.stringify({total:1000,unique:new Set(questions).size,nonempty,empty:1000-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
  }finally{restore(snap);}
 });
