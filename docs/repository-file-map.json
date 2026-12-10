@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 399,
     "directoryCount": 28,
-    "referenceEdgeCount": 867,
+    "referenceEdgeCount": 868,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4173,8 +4173,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14908,
-      "sha256": "f2a076cd32138682c203304f987c377739b9115820d50cabea969c9ae51df59b"
+      "bytes": 17798,
+      "sha256": "29a5fd20d005c92a1490a1bf07194245e55dd6d50104e00979e3bf9aea0bf2e9"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4327,8 +4327,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10345,
-      "sha256": "b1ce8b68e1f31703091adc45ec8ff3a012303200f67e9423edba66eee025cdaf"
+      "bytes": 10346,
+      "sha256": "aaa5b02d9f7f01abdf27a8db4d101fac746785989be1222514c2f339d0e64ee5"
     },
     {
       "id": "file:./js/ai/capabilities/translation.js",
@@ -4803,8 +4803,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 24447,
-      "sha256": "6a0609953cc36e26c3b8f37f3aa0733dce690bf74a9cd5e99a5b5359e8b40b23"
+      "bytes": 25293,
+      "sha256": "e6c95ecb4b115b1d67d402715f0ced0190e2b750ce6974abea1f1d01267426f3"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8721,
-      "sha256": "3ef82f497d4a586409afbcd84b2b53933993cc3a3a85fc2cc8eaa1e35a5a9591"
+      "bytes": 9360,
+      "sha256": "dd8238f77f7813284d7a2e3c4e75a8302269d3a1a5eaeca9a5c2397749281604"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
@@ -10339,6 +10339,12 @@
       "to": "file:./js/search.js",
       "relation": "module-import",
       "specifier": "../js/search.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../js/utils.js"
     },
     {
       "from": "file:./tests/moc-background-support.test.mjs",
