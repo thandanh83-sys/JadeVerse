@@ -6655,3 +6655,46 @@ Code/test checkpoint:
 - The dispatch suite retains a small out-of-domain negative-control group, including mathematics, to verify that Mộc refuses unrelated subject requests instead of pretending to teach them. This is boundary testing, not a math capability.
 - A separate audit is still required before claiming that every imported native skill is literary-only. The canonical specialist registry has 11 literary capabilities, while the shared Skill Engine also contains general workflow utilities and unrelated imported handlers. Do not describe the entire Skill Engine as literary-only until its public exposure and execution gates are reviewed.
 
+
+
+## Completed batch: Mộc title resolution and literary analysis corrections — 2026-12-10
+
+### Code changes on `main`
+
+- `js/network/data-hub.js`: exact work-title/alias matches now take precedence; multiword contiguous title fragments are accepted only when they contain at least three tokens. This resolves abbreviated queries such as “Tiểu Đội Xe Không Kính” without allowing one-word collisions such as “Sông” → “Sóng”.
+- `js/ai/capabilities/semantics.js`: title extraction now examines longer multiword spans (up to 12 tokens) before falling back to shorter tokens.
+- `js/ai/smart-input-parser.js`: explicit analysis intent takes precedence over factoid words that happen to occur inside a work title.
+- `js/ai/moc-master.js`: “của ai” is treated as an author question only when it occurs as a terminal question phrase (including common polite/teencode suffixes); work detail is merged into the analysis input; structured study-note HTML is not sent to poem-symbol extraction.
+- `js/ai/capabilities/analysis.js`: prose and structured study-note records are analyzed from their own “Giá trị nội dung” and “Đặc điểm nghệ thuật” sections. Poem prosody/praise templates are not applied to these structured notes. Unknown work forms retain the previous composite-analysis path rather than being assumed to be prose.
+- `tests/moc-100-real-answers.test.mjs`: every one of the 100 answers must cite the exact requested work ID; genre answers must match that work's genre metadata. Added explicit checks for the river essay summary/analysis and the shortened convoy-poem title/genre. The fixture prefers exact title matches before multiword fragments.
+
+### Actual 100-question retest
+
+- Questions: **100** (25 works × author, summary, analysis and genre).
+- Nonempty answers: **100/100**; empty: **0**.
+- Source counts: `local-data` **75**, `master-pipeline` **25**, `agent-guided-search` **0**.
+- Confirmed fixes:
+  - Questions 81–84 now resolve to **Ai Đã Đặt Tên Cho Dòng Sông?**, not **Sóng**.
+  - Question 82 returns the river-essay summary, not author metadata.
+  - Question 83 returns the prose analysis from the work's content/artistic sections.
+  - Questions 87–88 resolve to **Bài Thơ Về Tiểu Đội Xe Không Kính**; the analysis uses its structured content/artistic notes and the genre answer is **Thơ tự do**.
+  - Structured HTML headings are no longer treated as poem lines or symbolic evidence.
+- Full actual answers and evidence: `docs/MOC-100-REAL-QA-RESULTS.md`.
+- Important limitation: exact work identity and genre are asserted by tests; the full semantic quality of every literary claim is not independently gold-graded.
+
+### CI evidence — test commit `d2501c4001f21a861b0420e6225ab8fa037ae368`
+
+- Validate Văn Hiến native runtime: **success**, 865/865 tests passed, 0 failed; JavaScript syntax/import checks, native model compilation, path-safety and CLI checks passed.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/48500778351
+- Validate Data: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/48500778279
+- Deploy to GitHub Pages: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/48500778259
+- Auto Update Manifests: **success**.
+  - https://github.com/thandanh83-sys/van_hien/actions/runs/48500778333
+
+### Remaining work
+
+- Add a human-reviewed gold-answer set for summaries and analyses; current tests establish routing/evidence/genre integrity, not full literary correctness.
+- Continue reviewing prose analysis coverage for records that do not expose structured “II/III” sections.
+- Keep the report's 100 actual answers synchronized whenever the test matrix or runtime behavior changes.
