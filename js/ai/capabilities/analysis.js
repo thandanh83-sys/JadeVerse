@@ -46,6 +46,11 @@ function isKnownProseWork(work) {
     );
 }
 
+function hasStructuredStudySections(content) {
+    return typeof content === 'string'
+        && /<h[1-6]\\b[^>]*>\\s*(?:I|II|III|IV)\\s*\\./i.test(content);
+}
+
 function extractWorkSection(content, romanNumeral) {
     if (typeof content !== 'string' || !content.trim()) return '';
     const heading = new RegExp(
@@ -247,7 +252,7 @@ export async function analyzeWork(work = {}, options = {}) {
 
     // Only records explicitly identified as prose/memoir/research use the
     // prose report. Unknown forms retain the established composite analysis.
-    if (isKnownProseWork(work) && !isPoetryWork(work)) {
+    if ((isKnownProseWork(work) && !isPoetryWork(work)) || hasStructuredStudySections(contentText)) {
         const prose = buildProseAnalysis(work);
         return {
             themes,
@@ -257,7 +262,7 @@ export async function analyzeWork(work = {}, options = {}) {
             poemReport: null,
             evidence: {
                 focus,
-                form: 'prose',
+                form: isPoetryWork(work) ? 'structured-poetry-notes' : 'prose',
                 contentEvidence: prose.contentEvidence,
                 artisticEvidence: prose.artisticEvidence
             },
