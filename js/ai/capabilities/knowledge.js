@@ -298,9 +298,10 @@ export const KnowledgeCapability = {
             : `${bioCore}${worksBridge}${relationNote}`;
 
         const relationMeta = relationGroups.flat().slice(0, 12);
+        const relationSummary = relationNotes.length ? ` ${relationNotes.join('; ')}.` : '';
         return {
             answer: answer.trim(),
-            detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên/mục tác phẩm của ${authorName}; ${linkedWorks.length} tác phẩm có quan hệ tác giả đơn trong danh mục. ${relationNotes.join('; ')}.`,
+            detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên/mục tác phẩm của ${authorName}; ${linkedWorks.length} mục có quan hệ tác giả đơn trong danh mục.${relationSummary}`,
             source: 'knowledge',
             meta: [...linkedWorks.slice(0, 5), ...relationMeta]
         };
@@ -383,11 +384,27 @@ export const KnowledgeCapability = {
         const unverifiedAttributions = uniqueRelations(graph.unverifiedAttributions, detail?.unverifiedAttributions);
         const collections = uniqueRelations(graph.collections, detail?.collections);
         const collectiveWorks = uniqueRelations(graph.collectiveWorks, detail?.collectiveWorks);
+        const cataloguedExcerpts = linkedWorks.filter(work => work.sourceWorkId || work.recordType === 'excerpt');
+        const cataloguedWorks = linkedWorks.filter(work => !cataloguedExcerpts.includes(work));
+        const sourceWorks = new Map(
+            (typeof hub.getAllWorks === 'function' ? hub.getAllWorks() : [])
+                .filter(work => work && typeof work.id === 'string')
+                .map(work => [work.id, work])
+        );
 
         const formatTitles = items => items.map(item => `"${safeRecordTitle(item)}"`).join('; ');
+        const excerptTitles = cataloguedExcerpts.map(item => {
+            const sourceWork = sourceWorks.get(item.sourceWorkId);
+            return sourceWork
+                ? `"${safeRecordTitle(item)}" (đoạn trích từ "${safeRecordTitle(sourceWork)}")`
+                : `"${safeRecordTitle(item)}" (đoạn trích; chưa có bản ghi tác phẩm nguồn liên kết)`;
+        });
         const sections = [];
-        if (linkedWorks.length) {
-            sections.push(`Tác phẩm có quan hệ tác giả đơn đã xác nhận trong danh mục (${linkedWorks.length}): ${formatTitles(linkedWorks)}.`);
+        if (cataloguedWorks.length) {
+            sections.push(`Tác phẩm có quan hệ tác giả đơn đã xác nhận trong danh mục (${cataloguedWorks.length}): ${formatTitles(cataloguedWorks)}.`);
+        }
+        if (cataloguedExcerpts.length) {
+            sections.push(`Đoạn trích có liên hệ tác giả trong danh mục (${cataloguedExcerpts.length}): ${excerptTitles.join('; ')}.`);
         }
         if (profileOnly.length) {
             sections.push(`Tên tác phẩm chỉ được nêu trong hồ sơ tác giả, chưa có bản ghi riêng trong danh mục (${profileOnly.length}): ${formatTitles(profileOnly)}.`);
@@ -415,7 +432,8 @@ export const KnowledgeCapability = {
         }
 
         const allMeta = [
-            ...linkedWorks,
+            ...cataloguedWorks,
+            ...cataloguedExcerpts,
             ...profileOnly,
             ...attributedWorks,
             ...unverifiedAttributions,
@@ -424,7 +442,7 @@ export const KnowledgeCapability = {
         ];
         return {
             answer: `Theo hồ sơ và danh mục hiện có, các mục tác phẩm liên quan đến ${authorName} được phân loại như sau: ${sections.join(' ')} Không nên gộp các nhóm quy thuộc còn tranh luận, chờ xác minh, tuyển chọn hoặc tập thể vào danh sách tác phẩm đơn tác giả đã xác nhận.`,
-            detail: `Phạm vi gồm ${linkedWorks.length} tác phẩm đơn tác giả có liên kết trong danh mục, ${profileOnly.length} tên chỉ có trong hồ sơ, ${attributedWorks.length} quy thuộc tranh luận, ${unverifiedAttributions.length} liên hệ chờ xác minh, ${collections.length} tuyển chọn/nhóm tác phẩm và ${collectiveWorks.length} tác phẩm tập thể/khuyết danh.`,
+            detail: `Phạm vi gồm ${cataloguedWorks.length} tác phẩm đơn tác giả có liên kết trong danh mục, ${cataloguedExcerpts.length} đoạn trích, ${profileOnly.length} tên chỉ có trong hồ sơ, ${attributedWorks.length} quy thuộc tranh luận, ${unverifiedAttributions.length} liên hệ chờ xác minh, ${collections.length} tuyển chọn/nhóm tác phẩm và ${collectiveWorks.length} tác phẩm tập thể/khuyết danh.`,
             source: 'knowledge',
             meta: allMeta
         };
