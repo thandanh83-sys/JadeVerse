@@ -2210,7 +2210,7 @@ export const MocAI = {
 
                 // Pin factual output to a uniquely identified catalogue record.
                 const nonCatalogReplies = new Set([
-                    'dialogue-clarification', 'dialogue-social', 'dialogue-empathy',
+                    'dialogue-social', 'dialogue-empathy',
                     'out-of-domain', 'moc-input-out-of-domain', 'creative-boundary',
                     'context-update', 'moc-rag-cancelled'
                 ]);
