@@ -1,23 +1,30 @@
 # 100 câu hỏi văn học và câu trả lời thực tế của Mộc — kiểm thử sau sửa lỗi
 
-> Kết quả được ghi trực tiếp từ `MocAI.dispatch()` trên nhánh `main`, ngày 10/12/2026. Mỗi câu hỏi chạy trong lượt riêng; bộ nhớ hội thoại được xóa trước mỗi lượt. Nội dung dưới đây là câu trả lời thực tế của Mộc, đã chuyển HTML sang văn bản để dễ đọc.
+> Kết quả được ghi trực tiếp từ `MocAI.dispatch()` trên nhánh `main`, ngày 10/12/2026. Mỗi câu hỏi được gửi trong một lượt riêng; bộ nhớ được xóa trước mỗi lượt. Câu trả lời được chuyển HTML sang văn bản để dễ đọc.
 
 ## Tổng quan
 
-- Tổng số câu hỏi: **100** (25 tác phẩm × 4 dạng câu hỏi: tác giả, tóm tắt, phân tích, thể loại).
-- Có phản hồi không rỗng: **100/100**; phản hồi rỗng: **0**.
-- Nguồn: `local-data` 76; `master-pipeline` 23; `agent-guided-search` 1.
-- Runtime CI: **865/865 đạt, 0 thất bại**.
-- Hai lỗi được sửa trước lượt chạy này: tra cứu thể loại và phân tích tên tác phẩm trong câu hỏi tác giả.
+- Tổng số câu hỏi: **100** (25 tác phẩm × 4 dạng: tác giả, tóm tắt, phân tích, thể loại).
+- Phản hồi không rỗng: **100/100**; phản hồi rỗng: **0**.
+- Nguồn: `local-data` **75**; `master-pipeline` **25**; `agent-guided-search` **0**.
+- Kiểm thử runtime: **865/865 đạt, 0 thất bại**.
+- Kiểm thử dữ liệu: **đạt**.
+- Triển khai GitHub Pages: **đạt**.
+- Bộ kiểm thử xác nhận bằng chứng của từng câu hỏi có ID tác phẩm đích; kiểm tra thể loại dựa trên metadata của đúng tác phẩm.
 
-## Các vấn đề chất lượng vẫn thấy trong chính 100 kết quả
+## Các lỗi đã xử lý trong lượt sửa này
 
-1. Câu **81–84** hỏi về *Ai Đã Đặt Tên Cho Dòng Sông* nhưng Mộc trả lời về *Sóng* (Xuân Quỳnh). Đây là ghép nhầm tác phẩm.
-2. Câu **88** hỏi thể loại *Tiểu Đội Xe Không Kính* nhưng Mộc trả lời về *Tuổi thơ thơ (tên gọi chưa xác minh)*. Đây là ghép nhầm bản ghi.
-3. Câu **87** không đưa ra phân tích tác phẩm; chỉ trả về thông báo tìm thấy kết quả tìm kiếm.
-4. Một số câu phân tích vẫn dùng khuôn mẫu phân tích thơ cho văn xuôi, hoặc lấy dẫn chứng/biểu tượng và liên kết cảm xúc từ tác phẩm khác. Các phản hồi này không được xem là phân tích đã xác minh.
+1. Tên dài **Ai Đã Đặt Tên Cho Dòng Sông** không còn bị tách thành từ đơn `Sông` rồi ghép với tác phẩm **Sóng**.
+2. Tên rút gọn **Tiểu Đội Xe Không Kính** được ánh xạ tới bản ghi chuẩn **Bài Thơ Về Tiểu Đội Xe Không Kính**.
+3. Cụm “của Ai Đã...” trong nhan đề không còn khiến câu hỏi tóm tắt bị định tuyến nhầm thành câu hỏi tác giả.
+4. Ý định phân tích được ưu tiên hơn các từ khóa dữ kiện nằm trong phần nhan đề.
+5. Văn xuôi/ký và ghi chú học tập có cấu trúc được phân tích từ các mục nội dung, nghệ thuật trong hồ sơ; không bị xử lý như các dòng thơ.
+6. Với bài thơ có nội dung nguồn là ghi chú HTML theo mục, Mộc không còn trích tiêu đề HTML như thể đó là câu thơ; năng lực trích biểu tượng thơ cũng được bỏ qua cho loại nội dung này.
+7. Câu hỏi “... của ai vậy/v” vẫn được nhận diện là truy vấn tác giả.
 
-**Kết luận:** 100/100 câu có phản hồi không đồng nghĩa 100/100 câu đúng. Những lỗi ghép bản ghi và chất lượng phân tích cần được sửa tiếp.
+## Giới hạn diễn giải kết quả
+
+100 câu này là một ma trận kiểm thử có kiểm soát, không phải 100 dạng ngôn ngữ tự nhiên hoàn toàn độc lập. Việc xác nhận ID tác phẩm và thể loại giúp phát hiện ghép nhầm bản ghi, nhưng không thay thế việc thẩm định chuyên môn từng nhận định. Các phần phân tích được giới hạn theo nội dung/ghi chú thực có trong hồ sơ; không nên xem đây là đánh giá học thuật đã được chuyên gia duyệt.
 
 ---
 
@@ -38,10 +45,7 @@ Kiệt tác thơ Nôm lục bát, phản ánh số phận bi kịch của ngư�
 ### 3. Phân tích giá trị nội dung và nghệ thuật của Truyện Kiều.
 
 Bản ghi "Truyện Kiều": Tên ghi trong hồ sơ: Nguyễn Du; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Truyện Kiều"</i> (nằm ở câu 1/3).  Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra hệ thống hình ảnh nổi bật (hoa).<br><br><b>Khúc Tán Thưởng:</b> Câu **"Truyện Kiều"** khiến ta phải đọc lại lần thứ hai. Nhịp thơ cân bằng, như mặt hồ thu không gợn sóng. Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. Câu tiếp theo — **"Nguyễn Du"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Những gì ta vừa nói chỉ là một góc nhìn. Mỗi người đọc sẽ thấy một vẻ đẹp khác — và đó chính là điều kỳ diệu của thơ.<br><br><b>Lời Gợi Mở:</b> Đọc bài thơ "Truyện Kiều", ta tự hỏi một điều... Nhịp thơ cân bằng. Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. Nhưng đôi khi, một chút phá cách lại mở ra một trời mới. Câu tiếp theo — **"Nguyễn Du"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Câu **"Truyện Kiều"** có một từ đắt. Bạn thử thay nó bằng một từ đồng nghĩa — cảm xúc có đổi không? Nếu có, thì từ ấy đang gánh một trọng lượng riêng. Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Đôi khi, cái hay nằm ở chỗ ta không ngờ tới. Bạn có thể thấy khác ta.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>đoạn trường tân thanh</b> — tên chữ của Truyện Kiều, gợi tiếng lòng đau đớn trước số phận con người; <b>niêm</b> — Quy tắc về sự hòa hợp bằng trắc giữa các câu thơ trong bài thơ Đường luật.; <b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ..
-Liên kết cảm xúc (bi thương):
+Thể loại theo hồ sơ: Truyện thơ Nôm và Lục bát.Giá trị nội dung: 1. Giá trị hiện thực: Tác phẩm là bức tranh hiện thực sâu rộng về xã hội phong kiến bất công, thối nát, chà đạp lên quyền sống và nhân phẩm con người, đặc biệt là người phụ nữ. Đồng tiền đã trở thành thế lực ma quái tàn phá cuộc đời Thúy Kiều. 2. Giá trị nhân đạo: Nguyễn Du thể hiện niềm thương cảm sâu sắc trước những đau khổ, bất hạnh của con người. Ông ngợi ca vẻ đẹp, tài năng, khát vọng tình yêu tự do và khát vọng công lý của con người. Tác phẩm cất lên tiếng nói đòi quyền sống, quyền hạnh phúc cho con người.Đặc điểm nghệ thuật được ghi trong hồ sơ: Ngôn ngữ trong Truyện Kiều đạt đến độ tinh xảo, điêu luyện bậc thầy. Nghệ thuật tả cảnh ngụ tình được đánh giá là &#39;tuyệt kỹ&#39; (qua các bức tranh thiên nhiên ứng với tâm trạng Thúy Kiều). Nghệ thuật miêu tả tâm lý nhân vật tinh tế, sâu sắc. Thể thơ lục bát truyền thống được sử dụng nhuần nhuyễn, tạo nên âm hưởng nhạc điệu đặc biệt.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (bi thương):
 Những bản ghi cùng mang nhãn cảm xúc này: Bánh Trôi Nước, Bước Đường Cùng, Bỉ Vỏ.
 
 *Nguồn: master-pipeline · Bằng chứng: Truyện Kiều, Bánh Trôi Nước, Bước Đường Cùng, Bỉ Vỏ*
@@ -67,10 +71,7 @@ Bi kịch bị cự tuyệt quyền làm người của người nông dân bị
 ### 7. Phân tích giá trị nội dung và nghệ thuật của Chí Phèo.
 
 Bản ghi "Chí Phèo": Tên ghi trong hồ sơ: Nam Cao; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Chí Phèo"</i> (nằm ở câu 1/3).  Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển.<br><br><b>Khúc Tán Thưởng:</b> Khi đọc bài thơ "Chí Phèo", ta dừng lại ở câu **"Chí Phèo"**. Câu thơ có sự hòa phối Bằng/Trắc rất nhịp nhàng. Ta tự hỏi: sự cân bằng ấy có phải là điều tác giả muốn gửi gắm? Câu tiếp theo — **"Nam Cao"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Ta không dám nói đây là câu thơ hay nhất. Chỉ dám nói: nó đã chạm vào ta.<br><br><b>Lời Gợi Mở:</b> Ta không dám nói mình đúng. Nhưng có một gợi mở... Câu thơ **"Chí Phèo"** có sự đan xen Bằng/Trắc hài hòa. Ta tự hỏi: sự hài hòa ấy có đang làm phẳng đi một cảm xúc nào không? Câu tiếp theo — **"Nam Cao"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Có một chữ trong câu **"Chí Phèo"** làm ta dừng lại. Bạn thử bỏ chữ ấy đi — câu thơ có mất một cái gì không? Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Đôi khi, cái hay nằm ở chỗ ta không ngờ tới. Bạn có thể thấy khác ta.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ..
-Liên kết cảm xúc (bi thương):
+Thể loại theo hồ sơ: Truyện ngắn.Giá trị nội dung: 1. Bi kịch tha hóa: Chí Phèo vốn là một người nông dân hiền lành, khỏe mạnh nhưng bị nhà tù thực dân và xã hội làng Vũ Đại biến thành một con quỷ dữ, một kẻ say rượu triền miên, chuyên đâm thuê chém mướn. 2. Khát vọng làm người: Cuộc gặp gỡ với Thị Nở đã đánh thức phần &#39;người&#39; trong Chí Phèo. Hắn khao khát được yêu thương, được sống lương thiện, nhưng bị định kiến xã hội từ chối. Bi kịch của Chí Phèo là bi kịch của một con người bị cự tuyệt quyền làm người.Đặc điểm nghệ thuật được ghi trong hồ sơ: Ngòi bút phân tích tâm lý nhân vật cực kỳ tinh tế, sắc sảo. Kết cấu truyện độc đáo (mở đầu bằng tiếng chửi của Chí Phèo). Ngôn ngữ trần thuật vừa lạnh lùng, tỉnh táo, vừa đầy trăn trở, thương cảm. Tác phẩm thể hiện tư tưởng nhân đạo sâu sắc của Nam Cao.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (bi thương):
 Những bản ghi cùng mang nhãn cảm xúc này: Bánh Trôi Nước, Bước Đường Cùng, Bỉ Vỏ.
 
 *Nguồn: master-pipeline · Bằng chứng: Chí Phèo, Bánh Trôi Nước, Bước Đường Cùng, Bỉ Vỏ*
@@ -96,10 +97,7 @@ Truyện ngắn về tình người và khát vọng sống của người lao �
 ### 11. Phân tích giá trị nội dung và nghệ thuật của Vợ Nhặt.
 
 Bản ghi "Vợ Nhặt": Tên ghi trong hồ sơ: Kim Lân; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Vợ Nhặt"</i> (nằm ở câu 1/3).  Nhịp thơ dồn dập với nhiều thanh Trắc, thể hiện những cảm xúc mãnh liệt, trăn trở.<br><br><b>Khúc Tán Thưởng:</b> Đọc đến câu **"Vợ Nhặt"**, ta thấy lòng mình lắng lại. Sự phối hợp Bằng/Trắc ở câu **"Vợ Nhặt"** tạo nên một nhịp điệu mạnh mẽ. Có những cảm xúc chỉ có thể nói bằng nhịp điệu, không bằng lời. Câu tiếp theo — **"Kim Lân"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Không có gì để thêm, không có gì để bớt. Chỉ là một khoảnh khắc đẹp, và ta muốn chia sẻ lại cùng Bạn.<br><br><b>Lời Gợi Mở:</b> Ta có một gợi mở nho nhỏ cho bài thơ "Vợ Nhặt". Câu thơ **"Vợ Nhặt"** có nhiều thanh Trắc — tạo nhịp dồn dập. Bạn thử đọc chậm lại: cái dồn dập ấy có phải là điều Bạn muốn gửi gắm? Câu tiếp theo — **"Kim Lân"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Câu **"Vợ Nhặt"** có một từ đắt. Bạn thử thay nó bằng một từ đồng nghĩa — cảm xúc có đổi không? Nếu có, thì từ ấy đang gánh một trọng lượng riêng. Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Bạn thử ngẫm xem. Nếu thấy không cần đổi, thì đó cũng là một câu trả lời.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>trân trọng</b> — Thái độ quý mến, coi trọng và giữ gìn cẩn thận.; <b>niêm</b> — Quy tắc về sự hòa hợp bằng trắc giữa các câu thơ trong bài thơ Đường luật.; <b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ..
-Liên kết cảm xúc (nhiệt huyết):
+Thể loại theo hồ sơ: Truyện ngắn.Giá trị nội dung: Truyện xoay quanh Tràng, một người lao động nghèo sống ở xóm ngụ cư, bất ngờ có vợ sau một cuộc gặp gỡ tình cờ. Tình huống “nhặt vợ” vừa éo le vừa làm nổi bật tình cảnh khốn khó của người dân trong nạn đói. Trong hoàn cảnh thiếu thốn, Tràng, người vợ nhặt và bà cụ Tứ vẫn hướng về mái ấm, sự đùm bọc và hy vọng. Tác phẩm thể hiện niềm cảm thông với người nghèo, trân trọng khát vọng sống và tình người.Đặc điểm nghệ thuật được ghi trong hồ sơ: Kim Lân xây dựng tình huống truyện độc đáo, giàu sức gợi; miêu tả tâm lý nhân vật qua những thay đổi nhỏ trong lời nói, cử chỉ và không khí gia đình. Ngôn ngữ mộc mạc, gần với lời ăn tiếng nói của người dân vùng đồng bằng Bắc Bộ. Kết thúc mở với hình ảnh đoàn người đi phá kho thóc Nhật gợi ra khả năng đổi thay của số phận và thời cuộc.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (nhiệt huyết):
 Những bản ghi cùng mang nhãn cảm xúc này: Ba Người Lính Ngự Lâm, Bước Đường Cùng, Chiếu Dời Đô.
 
 *Nguồn: master-pipeline · Bằng chứng: Vợ Nhặt, Ba Người Lính Ngự Lâm, Bước Đường Cùng, Chiếu Dời Đô*
@@ -125,10 +123,7 @@ Bản tuyên ngôn độc lập, áng văn chính luận mẫu mực. — Trích
 ### 15. Phân tích giá trị nội dung và nghệ thuật của Bình Ngô Đại Cáo.
 
 Bản ghi "Bình Ngô Đại Cáo": Tên ghi trong hồ sơ: Nguyễn Trãi; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Bình Ngô Đại Cáo"</i> (nằm ở câu 1/3).  Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển.<br><br><b>Khúc Tán Thưởng:</b> Khi đọc bài thơ "Bình Ngô Đại Cáo", ta dừng lại ở câu **"Bình Ngô Đại Cáo"**. Nhịp thơ cân bằng, như mặt hồ thu không gợn sóng. Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. Câu tiếp theo — **"Nguyễn Trãi"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Những gì ta vừa nói chỉ là một góc nhìn. Mỗi người đọc sẽ thấy một vẻ đẹp khác — và đó chính là điều kỳ diệu của thơ.<br><br><b>Lời Gợi Mở:</b> Đứng trước câu **"Bình Ngô Đại Cáo"**, ta thấy có một hướng khác để ngắm. Nhịp thơ cân bằng. Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. Nhưng đôi khi, một chút phá cách lại mở ra một trời mới. Câu tiếp theo — **"Nguyễn Trãi"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Có một chữ trong câu **"Bình Ngô Đại Cáo"** làm ta dừng lại. Bạn thử bỏ chữ ấy đi — câu thơ có mất một cái gì không? Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Bạn là người viết. Bạn là người quyết định. Ta chỉ ở đây để cùng ngắm.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Liên kết cảm xúc (bi tráng):
+Thể loại theo hồ sơ: Cáo và Văn chính luận.Giá trị nội dung: 1. Tư tưởng nhân nghĩa: &#39;Việc nhân nghĩa cốt ở yên dân&#39; - khẳng định tư tưởng cốt lõi của cuộc khởi nghĩa là vì dân, mang lại cuộc sống bình yên cho nhân dân. 2. Tuyên ngôn độc lập: Khẳng định mạnh mẽ chủ quyền lãnh thổ, văn hóa, phong tục và lịch sử hào hùng của dân tộc ta (&#39;Núi sông bờ cõi đã chia...&#39;). 3. Bản cáo trạng tội ác và ca ngợi chiến thắng: Vạch trần tội ác tày trời của giặc Minh và ca ngợi sức mạnh đại đoàn kết toàn dân, tinh thần chiến đấu anh dũng của nghĩa quân Lam Sơn.Đặc điểm nghệ thuật được ghi trong hồ sơ: Là một áng văn chính luận mẫu mực. Lập luận chặt chẽ, sắc bén. Kết hợp hài hòa giữa lý trí và cảm xúc, giữa văn chính luận và văn trữ tình. Ngôn ngữ trang trọng, hùng hồn, đầy uy lực.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (bi tráng):
 Những bản ghi cùng mang nhãn cảm xúc này: Bài Thơ Về Tiểu Đội Xe Không Kính, Bước Đường Cùng, Nam Quốc Sơn Hà.
 
 *Nguồn: master-pipeline · Bằng chứng: Bình Ngô Đại Cáo, Bài Thơ Về Tiểu Đội Xe Không Kính, Bước Đường Cùng, Nam Quốc Sơn Hà*
@@ -154,10 +149,7 @@ Bức tranh lố lăng, giả dối của xã hội thượng lưu thực dân �
 ### 19. Phân tích giá trị nội dung và nghệ thuật của Số Đỏ.
 
 Bản ghi "Số Đỏ": Tên ghi trong hồ sơ: Vũ Trọng Phụng; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Vũ Trọng Phụng"</i> (nằm ở câu 2/3).  Nhịp thơ dồn dập với nhiều thanh Trắc, thể hiện những cảm xúc mãnh liệt, trăn trở.<br><br><b>Khúc Tán Thưởng:</b> Có một khoảnh khắc dừng lại ở câu **"Vũ Trọng Phụng"** — khoảnh khắc của sự nhận ra. Nhịp thơ dồn dập, như sóng vỗ vào bờ đá. Ta nghe được trong đó một điều gì muốn bật ra mà không thể. Hai câu **"Số Đỏ"** và **"Bức tranh lố lăng, giả dối của xã hội thượng lưu thực dân Âu hóa."** bao quanh câu thơ trung tâm, như hai cánh tay nâng đỡ một viên ngọc. Ta không dám nói đây là câu thơ hay nhất. Chỉ dám nói: nó đã chạm vào ta.<br><br><b>Lời Gợi Mở:</b> Ta không dám nói mình đúng. Nhưng có một gợi mở... Câu thơ **"Vũ Trọng Phụng"** có nhiều thanh Trắc — tạo nhịp dồn dập. Bạn thử đọc chậm lại: cái dồn dập ấy có phải là điều Bạn muốn gửi gắm? Ba câu thơ liền nhau tạo thành một cụm. Ta tự hỏi: cụm này có đang phục vụ một ý lớn hơn không? Có một chữ trong câu **"Vũ Trọng Phụng"** làm ta dừng lại. Bạn thử bỏ chữ ấy đi — câu thơ có mất một cái gì không? Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Đây chỉ là gợi mở. Bạn có thể giữ nguyên — vì đôi khi cái mơ hồ lại là cái hay.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Liên kết cảm xúc (trào phúng):
+Thể loại theo hồ sơ: Tiểu thuyết và Trào phúng.Giá trị nội dung: 1. Bức tranh trào phúng: Tác phẩm phơi bày bộ mặt thật của xã hội tư sản thành thị đang chạy theo lối sống Âu hóa một cách lố bịch, kệch cỡm. Đó là sự giả dối, rởm đời từ cái ăn, cái mặc đến lối sống, cách suy nghĩ. 2. Phê phán sâu sắc: Vũ Trọng Phụng đã dùng ngòi bút trào phúng sắc lạnh để đả kích thói háo danh, sự dốt nát, lòng tham và sự bất chấp đạo đức của con người khi bị đồng tiền chi phối.Đặc điểm nghệ thuật được ghi trong hồ sơ: Nghệ thuật trào phúng bậc thầy, xây dựng nhân vật Xuân Tóc Đỏ - một điển hình cho kẻ cơ hội, may mắn nhờ sự lố bịch của xã hội. Ngôn ngữ văn xuôi giàu chất khẩu ngữ, hài hước, châm biếm. Kết cấu truyện chặt chẽ, hấp dẫn.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (trào phúng):
 Những bản ghi cùng mang nhãn cảm xúc này: Lưu Hương Ký, Thầy Bói Xem Voi, Tây Du Ký.
 
 *Nguồn: master-pipeline · Bằng chứng: Số Đỏ, Lưu Hương Ký, Thầy Bói Xem Voi, Tây Du Ký*
@@ -183,10 +175,7 @@ Bản cáo trạng đanh thép về chế độ sưu thuế và nỗi khổ ngư
 ### 23. Phân tích giá trị nội dung và nghệ thuật của Tắt Đèn.
 
 Bản ghi "Tắt Đèn": Tên ghi trong hồ sơ: Ngô Tất Tố; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Ngô Tất Tố"</i> (nằm ở câu 2/3).  Nhịp thơ dồn dập với nhiều thanh Trắc, thể hiện những cảm xúc mãnh liệt, trăn trở.<br><br><b>Khúc Tán Thưởng:</b> Khi đọc bài thơ "Tắt Đèn", ta dừng lại ở câu **"Ngô Tất Tố"**. Câu thơ có nhiều thanh Trắc, tạo nên những đợt sóng lòng cuộn xiết. Đọc lên, ta cảm nhận được cái dồn nén của cảm xúc. Hai câu **"Tắt Đèn"** và **"Bản cáo trạng đanh thép về chế độ sưu thuế và nỗi khổ người nông dân."** bao quanh câu thơ trung tâm, như hai cánh tay nâng đỡ một viên ngọc. Đôi khi ta tự hỏi: liệu tác giả có biết mình đã tạo ra một nét đẹp như thế không? Có lẽ là không. Và đó lại càng làm cho nét đẹp ấy thêm quý.<br><br><b>Lời Gợi Mở:</b> Ta không dám nói mình đúng. Nhưng có một gợi mở... Câu thơ **"Ngô Tất Tố"** có nhiều thanh Trắc — tạo nhịp dồn dập. Bạn thử đọc chậm lại: cái dồn dập ấy có phải là điều Bạn muốn gửi gắm? Đặt giữa câu **"Tắt Đèn"** và câu **"Bản cáo trạng đanh thép về chế độ sưu thuế và nỗi khổ người nông dân."**, câu thơ trung tâm như một nhịp cầu. Bạn thử xem: nếu đảo thứ tự hai câu, mạch thơ có đổi không? Ta tự hỏi: nếu câu **"Ngô Tất Tố"** được viết lại với một trật tự khác, cảm xúc có đổi không? Đôi khi, sự đảo lộn lại làm sáng tỏ một điều gì. Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Đôi khi, cái hay nằm ở chỗ ta không ngờ tới. Bạn có thể thấy khác ta.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Mạng lưới quan hệ:
+Thể loại theo hồ sơ: Tiểu thuyết.Giá trị nội dung: Tiểu thuyết xoay quanh cuộc đời của chị Dậu - một người phụ nữ nông dân hiền lành, chịu thương chịu khó. Vì nợ sưu thuế, chồng chị bị bắt, gia đình chị lâm vào cảnh túng quẫn, phải bán con, bán chó. Khi bọn cai lệ và người nhà lý trưởng đến đánh trói chồng, chị Dậu đã vùng lên phản kháng quyết liệt. Tác phẩm là một bản cáo trạng đanh thép tố cáo chế độ sưu thuế vô nhân đạo, phơi bày bộ mặt tàn bạo của giai cấp thống trị và ca ngợi vẻ đẹp tâm hồn, sức sống tiềm tàng của người phụ nữ nông dân.Đặc điểm nghệ thuật được ghi trong hồ sơ: Ngòi bút hiện thực xuất sắc, khắc họa nhân vật sinh động, chân thực. Ngôn ngữ văn xuôi mộc mạc, đậm chất nông thôn Bắc Bộ. Nghệ thuật xây dựng tình huống truyện kịch tính, có sức lôi cuốn mạnh mẽ.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Mạng lưới quan hệ:
 Đặt "Tắt Đèn" trong mạng lưới liên kết văn học, có thể đối chiếu với "Ba Người Lính Ngự Lâm" (cùng thể loại Tiểu thuyết), "Bỉ Vỏ" (cùng thể loại Tiểu thuyết), "Bước Đường Cùng" (cùng thể loại Tiểu thuyết), "Chiến Tranh Và Hòa Bình" (cùng thể loại Tiểu thuyết) và "Dế Mèn Phiêu Lưu Ký" (cùng thể loại Tiểu thuyết). Lưu ý: chưa sử dụng quan hệ cùng tác giả vì Tên ghi trong hồ sơ: Ngô Tất Tố; trạng thái xác minh quy thuộc chưa được ghi rõ..
 
 *Nguồn: master-pipeline · Bằng chứng: Tắt Đèn*
@@ -212,10 +201,7 @@ Bài học về sự thật cuộc sống và tình thương con người. — T
 ### 27. Phân tích giá trị nội dung và nghệ thuật của Chiếc Thuyền Ngoài Xa.
 
 Bản ghi "Chiếc Thuyền Ngoài Xa": Tên ghi trong hồ sơ: Nguyễn Minh Châu; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Chiếc Thuyền Ngoài Xa"</i> (nằm ở câu 1/3).  Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra hệ thống hình ảnh nổi bật (thuyền).<br><br><b>Khúc Tán Thưởng:</b> Ta bị chạm ở câu **"Chiếc Thuyền Ngoài Xa"** trong bài thơ "Chiếc Thuyền Ngoài Xa". Câu thơ có nhiều thanh Bằng, tạo cảm giác êm đềm như một lời ru. Ta tự hỏi: cái êm ấy có đang ru cả tâm hồn người đọc? Câu tiếp theo — **"Nguyễn Minh Châu"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Đôi khi ta tự hỏi: liệu tác giả có biết mình đã tạo ra một nét đẹp như thế không? Có lẽ là không. Và đó lại càng làm cho nét đẹp ấy thêm quý.<br><br><b>Lời Gợi Mở:</b> Có một chiều sâu ta muốn cùng Bạn đào thêm ở bài thơ "Chiếc Thuyền Ngoài Xa". Câu thơ **"Chiếc Thuyền Ngoài Xa"** có nhiều thanh Bằng — tạo cảm giác êm đềm. Ta tự hỏi: cái êm ấy có đang nuôi dưỡng cảm xúc, hay đang làm nó chìm đi? Câu tiếp theo — **"Nguyễn Minh Châu"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Ta tự hỏi: nếu câu **"Chiếc Thuyền Ngoài Xa"** được viết lại với một trật tự khác, cảm xúc có đổi không? Đôi khi, sự đảo lộn lại làm sáng tỏ một điều gì. Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Đây chỉ là gợi mở. Bạn có thể giữ nguyên — vì đôi khi cái mơ hồ lại là cái hay.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Liên kết cảm xúc (triết lý):
+Thể loại theo hồ sơ: Truyện ngắn.Giá trị nội dung: Tác phẩm kể về chuyến đi thực tế của nghệ sĩ nhiếp ảnh Phùng. Anh đã chụp được một bức ảnh tuyệt đẹp về chiếc thuyền ngoài xa trong làn sương sớm. Nhưng khi đến gần, anh phát hiện ra một sự thật tàn nhẫn: người đàn bà bị chồng đánh đập dã man. Câu chuyện đặt ra bài học sâu sắc: Nghệ thuật không thể tách rời cuộc sống, người nghệ sĩ cần có cái nhìn đa chiều và trái tim yêu thương con người. Đồng thời, tác phẩm cũng lên án nạn bạo hành gia đình và sự nghèo đói.Đặc điểm nghệ thuật được ghi trong hồ sơ: Tình huống truyện độc đáo, đầy nghịch lý (từ xa thì đẹp, đến gần thì phũ phàng). Nghệ thuật miêu tả tâm lý nhân vật tinh tế, sắc sảo. Ngôn ngữ trần thuật giàu hình ảnh, đậm chất triết lý. Tác phẩm thể hiện phong cách văn học đặc trưng của Nguyễn Minh Châu.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (triết lý):
 Những bản ghi cùng mang nhãn cảm xúc này: Bến Quê, Ca Dao Tình Yêu, Chiến Tranh Và Hòa Bình.
 
 *Nguồn: master-pipeline · Bằng chứng: Chiếc Thuyền Ngoài Xa, Bến Quê, Ca Dao Tình Yêu, Chiến Tranh Và Hòa Bình*
@@ -241,10 +227,7 @@ Bài thơ năm chữ viết năm 1967, diễn tả những cung bậc của tìn
 ### 31. Phân tích giá trị nội dung và nghệ thuật của Sóng.
 
 Bản ghi "Sóng": Tên ghi trong hồ sơ: Xuân Quỳnh; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Xuân Quỳnh"</i> (nằm ở câu 1/2).  Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra hệ thống hình ảnh nổi bật (sóng, xuân) và phép điệp từ qua các chữ như "sóng" (2 dòng).<br><br><b>Khúc Tán Thưởng:</b> Khi đọc bài thơ "Sóng", ta dừng lại ở câu **"Xuân Quỳnh"**. Câu thơ có nhiều thanh Bằng, tạo cảm giác êm đềm như một lời ru. Ta tự hỏi: cái êm ấy có đang ru cả tâm hồn người đọc? Câu tiếp theo — **"Bài thơ năm chữ viết năm 1967, diễn tả những cung bậc của tình yêu qua hình tượng sóng và em."** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Các hình ảnh sóng, xuân xuất hiện trong bài nâng đỡ nhau, giúp cảm xúc có điểm tựa cụ thể thay vì nói suông. Ta dừng lại ở đây. Nhưng bài thơ thì vẫn tiếp tục — trong lòng Bạn, trong những lần đọc sau, trong những người đọc khác.<br><br><b>Lời Gợi Mở:</b> Đứng trước câu **"Xuân Quỳnh"**, ta thấy có một hướng khác để ngắm. Nhịp thơ nhẹ như hơi thở. Bạn thử đọc to lên — cái nhẹ ấy có làm cảm xúc bay đi, hay đọng lại? Câu tiếp theo — **"Bài thơ năm chữ viết năm 1967, diễn tả những cung bậc của tình yêu qua hình tượng sóng và em."** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Ta tự hỏi: việc chữ "sóng" trở đi trở lại qua 2 dòng là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại? Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Ta không dám nói mình đúng. Mỗi người đọc có một cách cảm riêng.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>nhân hóa</b> — Biện pháp gán thuộc tính, hành động của con người cho vật.; <b>nhịp</b> — Sự ngắt quãng đều đặn trong câu thơ, tạo tiết tấu.; <b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ..
-Liên kết cảm xúc (hào hùng):
+Thể loại theo hồ sơ: Thơ năm chữ và Thơ trữ tình.Giá trị nội dung: 1. Hình tượng Sóng: Sóng là biểu tượng cho tình yêu mãnh liệt, dạt dào nhưng cũng có lúc dịu êm, lặng lẽ. Sóng cũng là biểu tượng cho khát vọng vĩnh cửu của con người. 2. Tình yêu của em: Thể hiện tình yêu thủy chung, son sắt, luôn hướng về người mình yêu. Trong tình yêu, người phụ nữ luôn khao khát được thấu hiểu và được yêu thương.Đặc điểm nghệ thuật được ghi trong hồ sơ: Thơ năm chữ với nhịp điệu linh hoạt, khi sôi nổi khi lắng sâu, tạo âm hưởng tương ứng với những biến động của tình yêu. Nghệ thuật ẩn dụ, so sánh, nhân hóa tinh tế. Ngôn ngữ thơ giàu cảm xúc, tha thiết.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (hào hùng):
 Những bản ghi cùng mang nhãn cảm xúc này: Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Chiếc Lược Ngà.
 
 *Nguồn: master-pipeline · Bằng chứng: Sóng, Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Chiếc Lược Ngà*
@@ -270,10 +253,7 @@ Hình tượng người lính hào hoa, bi tráng giữa núi rừng Tây Bắc.
 ### 35. Phân tích giá trị nội dung và nghệ thuật của Tây Tiến.
 
 Bản ghi "Tây Tiến": Tên ghi trong hồ sơ: Quang Dũng; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Quang Dũng"</i> (nằm ở câu 2/3).  Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra hệ thống hình ảnh nổi bật (hoa, núi) và phép điệp từ qua các chữ như "tây" (2 dòng).<br><br><b>Khúc Tán Thưởng:</b> Khi đọc bài thơ "Tây Tiến", ta dừng lại ở câu **"Quang Dũng"**. Sự đan xen Bằng/Trắc ở câu **"Quang Dũng"** tạo nên một nhạc điệu uyển chuyển. Đọc lên, ta thấy câu thơ có một nhịp điệu riêng — nhịp của tâm hồn. Đặt giữa câu trước **"Tây Tiến"** và câu sau **"Hình tượng người lính hào hoa, bi tráng giữa núi rừng Tây Bắc."**, câu thơ này như một nhịp cầu nối hoàn hảo. Các hình ảnh hoa, núi xuất hiện trong bài nâng đỡ nhau, giúp cảm xúc có điểm tựa cụ thể thay vì nói suông. Bạn có thể thấy khác ta. Đó là điều tốt — vì thơ không có chân lý duy nhất.<br><br><b>Lời Gợi Mở:</b> Ta có một gợi mở nho nhỏ cho bài thơ "Tây Tiến". Nhịp thơ cân bằng. Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. Nhưng đôi khi, một chút phá cách lại mở ra một trời mới. Ba câu thơ liền nhau tạo thành một cụm. Ta tự hỏi: cụm này có đang phục vụ một ý lớn hơn không? Ta tự hỏi: việc chữ "tây" trở đi trở lại qua 2 dòng là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại? Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Bạn thử ngẫm xem. Nếu thấy không cần đổi, thì đó cũng là một câu trả lời.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Liên kết cảm xúc (bi tráng):
+Thể loại theo hồ sơ: Thơ tự do và Thơ kháng chiến.Giá trị nội dung: 1. Vẻ đẹp thiên nhiên Tây Bắc: Hùng vĩ, dữ dội nhưng cũng vô cùng thơ mộng, trữ tình. Đó là nơi có dốc đá gập ghềnh, có sương rừng, thác nước và những đêm liên hoan lửa đuốc. 2. Hình tượng người lính Tây Tiến: Họ là những chàng trai Hà Nội hào hoa, lãng mạn nhưng cũng vô cùng dũng cảm, bi tráng. Họ sống và chiến đấu với lý tưởng cao đẹp, chấp nhận hy sinh nơi biên cương. Hình ảnh người lính hiện lên vừa kiêu hùng, vừa mang nét bi thương.Đặc điểm nghệ thuật được ghi trong hồ sơ: Thể thơ thất ngôn trường thiên mang âm hưởng cổ điển. Bút pháp lãng mạn tài hoa, kết hợp hài hòa giữa chất nhạc và chất họa. Ngôn ngữ thơ giàu hình ảnh, giàu tính tạo hình và biểu cảm. Ghi chú văn bản: Có tư liệu về một bản chép tay khác mang nhan đề “Nhớ Tây Tiến – 1947”; nguồn Hội Nhà văn Việt Nam cho biết gia đình nhà thơ xác nhận bản lưu hành trong sách giáo khoa và các tập thơ của Quang Dũng là bản chính thức. Khi trích dẫn, cần nêu rõ đang dùng bản văn nào.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (bi tráng):
 Những bản ghi cùng mang nhãn cảm xúc này: Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Bước Đường Cùng.
 
 *Nguồn: master-pipeline · Bằng chứng: Tây Tiến, Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Bước Đường Cùng*
@@ -299,10 +279,7 @@ Lòng thành kính và biết ơn vô hạn đối với Bác Hồ. — Trích �
 ### 39. Phân tích giá trị nội dung và nghệ thuật của Viếng Lăng Bác.
 
 Bản ghi "Viếng Lăng Bác": Tên ghi trong hồ sơ: Viễn Phương; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Lòng thành kính và biết ơn vô hạn đối với Bác Hồ."</i> (nằm ở câu 3/3).  Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra phép điệp từ qua các chữ như "bác" (2 dòng).<br><br><b>Khúc Tán Thưởng:</b> Đọc đến câu **"Lòng thành kính và biết ơn vô hạn đối với Bác Hồ."**, ta thấy lòng mình lắng lại. Câu thơ có sự hòa phối Bằng/Trắc rất nhịp nhàng. Ta tự hỏi: sự cân bằng ấy có phải là điều tác giả muốn gửi gắm? Đặt câu này sau **"Viễn Phương"**, ta thấy mạch thơ như được mở ra một cách tự nhiên — như dòng suối chảy qua ghềnh đá. Bạn có thể thấy khác ta. Đó là điều tốt — vì thơ không có chân lý duy nhất.<br><br><b>Lời Gợi Mở:</b> Đọc bài thơ "Viếng Lăng Bác", ta tự hỏi một điều... Câu thơ **"Lòng thành kính và biết ơn vô hạn đối với Bác Hồ."** có sự đan xen Bằng/Trắc hài hòa. Ta tự hỏi: sự hài hòa ấy có đang làm phẳng đi một cảm xúc nào không? Đặt câu này sau **"Viễn Phương"**, ta thấy mạch thơ như được mở ra. Bạn thử xem: câu này có đang gánh vác quá nhiều ý không? Ta tự hỏi: việc chữ "bác" trở đi trở lại qua 2 dòng là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại? Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Ta không dám nói mình đúng. Mỗi người đọc có một cách cảm riêng.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>niêm</b> — Quy tắc về sự hòa hợp bằng trắc giữa các câu thơ trong bài thơ Đường luật.; <b>nhịp</b> — Sự ngắt quãng đều đặn trong câu thơ, tạo tiết tấu.; <b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ..
-Liên kết cảm xúc (trữ tình):
+Thể loại theo hồ sơ: Thơ trữ tình.Giá trị nội dung: Bài thơ thể hiện tấm lòng thành kính, biết ơn và niềm xúc động sâu sắc của một người con miền Nam nói riêng, và của toàn dân tộc Việt Nam nói chung, đối với vị lãnh tụ vĩ đại Hồ Chí Minh. Tác giả ca ngợi sự vĩ đại, cao cả của Bác, đồng thời bày tỏ nỗi đau xót khi Bác đã ra đi.Đặc điểm nghệ thuật được ghi trong hồ sơ: Thể thơ 8 chữ, nhịp điệu chậm rãi, trang nghiêm. Giọng điệu thành kính, tha thiết. Ngôn ngữ thơ giàu hình ảnh ẩn dụ, biểu tượng (hàng tre, mặt trời, tràng hoa...). Sự chuyển đổi linh hoạt giữa các cung bậc cảm xúc (từ tự hào, kính phục đến đau xót, nghẹn ngào).Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (trữ tình):
 Những bản ghi cùng mang nhãn cảm xúc này: Ai Đã Đặt Tên Cho Dòng Sông?, Bánh Trôi Nước, Bình Ngô Đại Cáo.
 
 *Nguồn: master-pipeline · Bằng chứng: Viếng Lăng Bác, Ai Đã Đặt Tên Cho Dòng Sông?, Bánh Trôi Nước, Bình Ngô Đại Cáo*
@@ -328,10 +305,7 @@ Tư tưởng Đất nước của nhân dân, sự thức tỉnh của tuổi tr
 ### 43. Phân tích giá trị nội dung và nghệ thuật của Đất Nước.
 
 Bản ghi "Đất Nước": Tên ghi trong hồ sơ: Nguyễn Khoa Điềm; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Nguyễn Khoa Điềm"</i> (nằm ở câu 2/3).  Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra hệ thống hình ảnh nổi bật (nước, đất) và phép điệp từ qua các chữ như "đất" (2 dòng), "nước" (2 dòng).<br><br><b>Khúc Tán Thưởng:</b> Có một nét đẹp rất riêng ở câu **"Nguyễn Khoa Điềm"**. Câu thơ có nhiều thanh Bằng, tạo cảm giác êm đềm như một lời ru. Ta tự hỏi: cái êm ấy có đang ru cả tâm hồn người đọc? Hai câu **"Đất Nước"** và **"Tư tưởng Đất nước của nhân dân, sự thức tỉnh của tuổi trẻ."** bao quanh câu thơ trung tâm, như hai cánh tay nâng đỡ một viên ngọc. Các hình ảnh nước, đất xuất hiện trong bài nâng đỡ nhau, giúp cảm xúc có điểm tựa cụ thể thay vì nói suông. Có những câu thơ không cần phải hiểu hết. Chỉ cần đọc lên, và để nó ngân vang.<br><br><b>Lời Gợi Mở:</b> Ta có một gợi mở nho nhỏ cho bài thơ "Đất Nước". Nhịp thơ nhẹ như hơi thở. Bạn thử đọc to lên — cái nhẹ ấy có làm cảm xúc bay đi, hay đọng lại? Ba câu thơ liền nhau tạo thành một cụm. Ta tự hỏi: cụm này có đang phục vụ một ý lớn hơn không? Ta tự hỏi: việc chữ "đất" trở đi trở lại qua 2 dòng là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại? Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Hãy để thời gian trả lời. Có những câu thơ chỉ chín sau nhiều năm.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>dường</b> — Dường như, tựa như, gợi một so sánh mờ ảo, không chắc chắn.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Liên kết cảm xúc (hào hoa):
+Thể loại theo hồ sơ: Trường ca.Giá trị nội dung: 1. Tư tưởng Đất nước của Nhân dân: Tác giả khẳng định đất nước không phải của riêng ai, mà được tạo nên bởi nhân dân, bởi những con người bình dị. Đất nước gắn liền với những gì gần gũi nhất (miếng trầu, hạt gạo...). 2. Sự hòa quyện giữa cá nhân và cộng đồng: Tác phẩm thể hiện sự gắn bó giữa số phận cá nhân và vận mệnh đất nước. Tuổi trẻ cần có trách nhiệm xây dựng và bảo vệ đất nước.Đặc điểm nghệ thuật được ghi trong hồ sơ: Thể thơ tự do phóng khoáng. Sử dụng chất liệu văn hóa dân gian (ca dao, tục ngữ, thần thoại). Giọng điệu vừa trữ tình, vừa chính luận, vừa triết lý. Ngôn ngữ thơ giàu hình ảnh.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (hào hoa):
 Những bản ghi cùng mang nhãn cảm xúc này: Bài Thơ Về Tiểu Đội Xe Không Kính, Duyên Số, Nhớ Rừng.
 
 *Nguồn: master-pipeline · Bằng chứng: Đất Nước, Bài Thơ Về Tiểu Đội Xe Không Kính, Duyên Số, Nhớ Rừng*
@@ -357,10 +331,7 @@ Tình người ấm áp giữa cái đói nghèo của mùa đông Hà Nội. �
 ### 47. Phân tích giá trị nội dung và nghệ thuật của Gió Lạnh Đầu Mùa.
 
 Bản ghi "Gió Lạnh Đầu Mùa": Tên ghi trong hồ sơ: Thạch Lam; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Gió Lạnh Đầu Mùa"</i> (nằm ở câu 1/3).  Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra hệ thống hình ảnh nổi bật (gió, đông) và phép điệp từ qua các chữ như "mùa" (2 dòng).<br><br><b>Khúc Tán Thưởng:</b> Đọc đến câu **"Gió Lạnh Đầu Mùa"**, ta thấy lòng mình lắng lại. Nhịp thơ cân bằng, như mặt hồ thu không gợn sóng. Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. Câu tiếp theo — **"Thạch Lam"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Các hình ảnh gió, đông xuất hiện trong bài nâng đỡ nhau, giúp cảm xúc có điểm tựa cụ thể thay vì nói suông. Ta không dám nói đây là câu thơ hay nhất. Chỉ dám nói: nó đã chạm vào ta.<br><br><b>Lời Gợi Mở:</b> Đọc bài thơ "Gió Lạnh Đầu Mùa", ta tự hỏi một điều... Câu thơ **"Gió Lạnh Đầu Mùa"** có sự đan xen Bằng/Trắc hài hòa. Ta tự hỏi: sự hài hòa ấy có đang làm phẳng đi một cảm xúc nào không? Câu tiếp theo — **"Thạch Lam"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Ta tự hỏi: việc chữ "mùa" trở đi trở lại qua 2 dòng là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại? Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Đôi khi, cái hay nằm ở chỗ ta không ngờ tới. Bạn có thể thấy khác ta.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>dường</b> — Dường như, tựa như, gợi một so sánh mờ ảo, không chắc chắn.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Liên kết cảm xúc (trữ tình):
+Thể loại theo hồ sơ: Truyện ngắn.Giá trị nội dung: Truyện kể về hai chị em Sơn và Lan - những đứa trẻ nhà khá giả - đã mang chiếc áo bông cũ của em mình cho bé Hiên - một cô bé hàng xóm nghèo khổ, rách rưới. Hành động ấy xuất phát từ tình thương, sự đồng cảm ngây thơ và trong sáng. Tác phẩm ca ngợi vẻ đẹp của tình người, lòng nhân hậu, sự sẻ chia trong cuộc sống. Đồng thời, nhà văn Thạch Lam cũng khéo léo phản ánh sự phân hóa giàu nghèo sâu sắc trong xã hội đương thời.Đặc điểm nghệ thuật được ghi trong hồ sơ: Ngòi bút miêu tả tâm lý trẻ thơ vô cùng tinh tế và tự nhiên. Ngôn ngữ văn xuôi trong sáng, nhẹ nhàng, giàu chất thơ. Tác phẩm mang đậm phong cách truyện ngắn trữ tình của Thạch Lam: không có cốt truyện gay cấn mà chủ yếu khai thác những rung động nhẹ nhàng trong tâm hồn con người.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (trữ tình):
 Những bản ghi cùng mang nhãn cảm xúc này: Ai Đã Đặt Tên Cho Dòng Sông?, Bánh Trôi Nước, Bình Ngô Đại Cáo.
 
 *Nguồn: master-pipeline · Bằng chứng: Gió Lạnh Đầu Mùa, Ai Đã Đặt Tên Cho Dòng Sông?, Bánh Trôi Nước, Bình Ngô Đại Cáo*
@@ -386,10 +357,7 @@ Tập thơ nhật ký thể hiện tinh thần thép và tình yêu thiên nhiê
 ### 51. Phân tích giá trị nội dung và nghệ thuật của Nhật Ký Trong Tù.
 
 Bản ghi "Nhật Ký Trong Tù": Tên ghi trong hồ sơ: Hồ Chí Minh; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Nhật Ký Trong Tù"</i> (nằm ở câu 1/3).  Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra phép điệp từ qua các chữ như "ký" (2 dòng), "nhật" (2 dòng).<br><br><b>Khúc Tán Thưởng:</b> Câu **"Nhật Ký Trong Tù"** khiến ta phải đọc lại lần thứ hai. Nhịp thơ cân bằng, như mặt hồ thu không gợn sóng. Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. Câu tiếp theo — **"Hồ Chí Minh"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Bạn có thể thấy khác ta. Đó là điều tốt — vì thơ không có chân lý duy nhất.<br><br><b>Lời Gợi Mở:</b> Ta có một gợi mở nho nhỏ cho bài thơ "Nhật Ký Trong Tù". Nhịp thơ cân bằng. Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. Nhưng đôi khi, một chút phá cách lại mở ra một trời mới. Câu tiếp theo — **"Hồ Chí Minh"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Ta tự hỏi: việc chữ "ký" trở đi trở lại qua 2 dòng là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại? Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Đây chỉ là gợi mở. Bạn có thể giữ nguyên — vì đôi khi cái mơ hồ lại là cái hay.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>dường</b> — Dường như, tựa như, gợi một so sánh mờ ảo, không chắc chắn.; <b>niêm</b> — Quy tắc về sự hòa hợp bằng trắc giữa các câu thơ trong bài thơ Đường luật.; <b>luật</b> — Quy tắc về bằng trắc được quy định chặt chẽ trong thơ cổ..
-Mạng lưới quan hệ:
+Thể loại theo hồ sơ: Nhật ký.Giá trị nội dung: 1. Tinh thần thép: Bức chân dung tinh thần của người chiến sĩ cộng sản kiên cường, bất khuất trước mọi thử thách của nhà tù, luôn giữ vững ý chí và niềm tin vào cách mạng. 2. Tình yêu thiên nhiên: Những vần thơ chan hòa tình yêu thiên nhiên, sự giao cảm tinh tế với vẻ đẹp của trăng, núi, rừng, sông... thể hiện một tâm hồn nghệ sĩ lớn.Đặc điểm nghệ thuật được ghi trong hồ sơ: Thể thơ Đường luật cổ điển, ngôn ngữ thơ hàm súc, giàu hình ảnh và ý nghĩa. Sự kết hợp hài hòa giữa chất thép và chất tình, giữa bút pháp cổ điển và tinh thần hiện đại.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Mạng lưới quan hệ:
 Đặt "Nhật Ký Trong Tù" trong mạng lưới liên kết văn học, có thể đối chiếu với "Lưu Hương Ký" (cùng thể loại Thơ chữ Hán), "Nam Quốc Sơn Hà" (cùng thể loại Thơ chữ Hán), "Hoàng Tử Bé" (cùng thời kỳ 1943) và "Lão Hạc" (cùng thời kỳ 1943). Lưu ý: chưa sử dụng quan hệ cùng tác giả vì Tên ghi trong hồ sơ: Hồ Chí Minh; trạng thái xác minh quy thuộc chưa được ghi rõ..
 
 *Nguồn: master-pipeline · Bằng chứng: Nhật Ký Trong Tù*
@@ -415,10 +383,7 @@ Bi kịch người nông dân nghèo và nhân cách cao đẹp. — Trích đo�
 ### 55. Phân tích giá trị nội dung và nghệ thuật của Lão Hạc.
 
 Bản ghi "Lão Hạc": Tên ghi trong hồ sơ: Nam Cao; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Bi kịch người nông dân nghèo và nhân cách cao đẹp."</i> (nằm ở câu 3/3).  Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra phép điệp từ qua các chữ như "cao" (2 dòng).<br><br><b>Khúc Tán Thưởng:</b> Câu **"Bi kịch người nông dân nghèo và nhân cách cao đẹp."** khiến ta phải đọc lại lần thứ hai. Sự phối hợp Bằng/Trắc ở câu **"Bi kịch người nông dân nghèo và nhân cách cao đẹp."** tạo nên một nhạc điệu dịu dàng. Đôi khi, cái dịu dàng lại là cái ở lại lâu nhất. Đặt câu này sau **"Nam Cao"**, ta thấy mạch thơ như được mở ra một cách tự nhiên — như dòng suối chảy qua ghềnh đá. Bạn có thể thấy khác ta. Đó là điều tốt — vì thơ không có chân lý duy nhất.<br><br><b>Lời Gợi Mở:</b> Có một điều ta chưa chắc — và ta muốn cùng Bạn nghĩ tiếp. Câu thơ **"Bi kịch người nông dân nghèo và nhân cách cao đẹp."** có nhiều thanh Bằng — tạo cảm giác êm đềm. Ta tự hỏi: cái êm ấy có đang nuôi dưỡng cảm xúc, hay đang làm nó chìm đi? Đặt câu này sau **"Nam Cao"**, ta thấy mạch thơ như được mở ra. Bạn thử xem: câu này có đang gánh vác quá nhiều ý không? Ta tự hỏi: việc chữ "cao" trở đi trở lại qua 2 dòng là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại? Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Đôi khi, cái hay nằm ở chỗ ta không ngờ tới. Bạn có thể thấy khác ta.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Liên kết cảm xúc (cô đơn):
+Thể loại theo hồ sơ: Truyện ngắn.Giá trị nội dung: 1. Số phận bất hạnh: Lão Hạc là người nông dân nghèo khổ, vợ mất sớm, con trai bỏ đi đồn điền cao su. Lão sống cô đơn với con chó Vàng. Do đói kém, lão phải bán cậu Vàng - người bạn duy nhất của mình. 2. Nhân cách cao đẹp: Dù nghèo khổ, lão Hạc vẫn giữ được lòng tự trọng và nhân cách trong sáng. Lão thà ăn củ chuối, sung luộc chứ không bán mảnh vườn của con. Cái chết đau đớn của lão là lời tố cáo xã hội tàn bạo.Đặc điểm nghệ thuật được ghi trong hồ sơ: Nghệ thuật miêu tả tâm lý nhân vật tinh tế. Ngôn ngữ trần thuật mộc mạc, giàu chất khẩu ngữ. Cốt truyện giản dị nhưng đầy kịch tính và cảm xúc. Tác phẩm thể hiện tư tưởng nhân đạo sâu sắc của Nam Cao.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (cô đơn):
 Những bản ghi cùng mang nhãn cảm xúc này: Chinh Phụ Ngâm, Cung Oán Ngâm Khúc, Qua Đèo Ngang.
 
 *Nguồn: master-pipeline · Bằng chứng: Lão Hạc, Chinh Phụ Ngâm, Cung Oán Ngâm Khúc, Qua Đèo Ngang*
@@ -444,10 +409,7 @@ Khúc ngâm bi tráng về nỗi sầu của người vợ có chồng đi chinh
 ### 59. Phân tích giá trị nội dung và nghệ thuật của Chinh Phụ Ngâm.
 
 Bản ghi "Chinh Phụ Ngâm": Tên ghi trong hồ sơ: Đặng Trần Côn; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Chinh Phụ Ngâm"</i> (nằm ở câu 1/3).  Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra phép điệp từ qua các chữ như "chinh" (2 dòng), "ngâm" (2 dòng).<br><br><b>Khúc Tán Thưởng:</b> Có một nét đẹp rất riêng ở câu **"Chinh Phụ Ngâm"**. Sự phối hợp Bằng/Trắc ở câu **"Chinh Phụ Ngâm"** tạo nên một nhạc điệu dịu dàng. Đôi khi, cái dịu dàng lại là cái ở lại lâu nhất. Câu tiếp theo — **"Đặng Trần Côn"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Không có gì để thêm, không có gì để bớt. Chỉ là một khoảnh khắc đẹp, và ta muốn chia sẻ lại cùng Bạn.<br><br><b>Lời Gợi Mở:</b> Đứng trước câu **"Chinh Phụ Ngâm"**, ta thấy có một hướng khác để ngắm. Nhịp thơ nhẹ như hơi thở. Bạn thử đọc to lên — cái nhẹ ấy có làm cảm xúc bay đi, hay đọng lại? Câu tiếp theo — **"Đặng Trần Côn"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Ta tự hỏi: việc chữ "chinh" trở đi trở lại qua 2 dòng là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại? Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Bạn là người viết. Bạn là người quyết định. Ta chỉ ở đây để cùng ngắm.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>trống canh</b> — tiếng trống báo thời khắc trong đêm, gợi đợi chờ, thao thức và thời gian dài đằng đẵng; <b>niêm</b> — Quy tắc về sự hòa hợp bằng trắc giữa các câu thơ trong bài thơ Đường luật.; <b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ..
-Liên kết cảm xúc (cô đơn):
+Thể loại theo hồ sơ: Ngâm khúc và Song thất lục bát.Giá trị nội dung: 1. Tiếng nói oán trách chiến tranh: Tác phẩm phản ánh nỗi sầu muộn, cô đơn và khát khao hạnh phúc lứa đôi của người chinh phụ khi chồng phải ra trận. Qua đó, tác phẩm gián tiếp tố cáo chiến tranh phi nghĩa đã chia lìa hạnh phúc gia đình. 2. Khát vọng hòa bình: Thể hiện niềm khao khát được sống trong cảnh thái bình, vợ chồng sum họp. Tác phẩm đề cao tình cảm gia đình và giá trị của hạnh phúc cá nhân.Đặc điểm nghệ thuật được ghi trong hồ sơ: Thể thơ song thất lục bát được vận dụng cực kỳ điêu luyện. Ngôn ngữ thơ giàu hình ảnh, giàu nhạc điệu và đậm chất trữ tình. Nghệ thuật tả cảnh ngụ tình tinh tế, diễn tả tâm trạng cô đơn, buồn bã của người chinh phụ vô cùng sâu sắc.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (cô đơn):
 Những bản ghi cùng mang nhãn cảm xúc này: Cung Oán Ngâm Khúc, Lão Hạc, Qua Đèo Ngang.
 
 *Nguồn: master-pipeline · Bằng chứng: Chinh Phụ Ngâm, Cung Oán Ngâm Khúc, Lão Hạc, Qua Đèo Ngang*
@@ -473,10 +435,7 @@ Bức tranh thiên nhiên và tâm trạng hoài cổ, cô đơn. — Trích đo
 ### 63. Phân tích giá trị nội dung và nghệ thuật của Qua Đèo Ngang.
 
 Bản ghi "Qua Đèo Ngang": Tên ghi trong hồ sơ: Bà Huyện Thanh Quan; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Bà Huyện Thanh Quan"</i> (nằm ở câu 2/3).  Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại.<br><br><b>Khúc Tán Thưởng:</b> Đọc đến câu **"Bà Huyện Thanh Quan"**, ta thấy lòng mình lắng lại. Nhịp thơ nhẹ như hơi thở. Đọc lên, ta thấy câu thơ không chỉ có âm thanh — nó có một sự tĩnh tại riêng. Hai câu **"Qua Đèo Ngang"** và **"Bức tranh thiên nhiên và tâm trạng hoài cổ, cô đơn."** bao quanh câu thơ trung tâm, như hai cánh tay nâng đỡ một viên ngọc. Ta không dám nói đây là câu thơ hay nhất. Chỉ dám nói: nó đã chạm vào ta.<br><br><b>Lời Gợi Mở:</b> Có một điều ta chưa chắc — và ta muốn cùng Bạn nghĩ tiếp. Nhịp thơ nhẹ như hơi thở. Bạn thử đọc to lên — cái nhẹ ấy có làm cảm xúc bay đi, hay đọng lại? Đặt giữa câu **"Qua Đèo Ngang"** và câu **"Bức tranh thiên nhiên và tâm trạng hoài cổ, cô đơn."**, câu thơ trung tâm như một nhịp cầu. Bạn thử xem: nếu đảo thứ tự hai câu, mạch thơ có đổi không? Câu **"Bà Huyện Thanh Quan"** có một từ đắt. Bạn thử thay nó bằng một từ đồng nghĩa — cảm xúc có đổi không? Nếu có, thì từ ấy đang gánh một trọng lượng riêng. Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Ta không dám nói mình đúng. Mỗi người đọc có một cách cảm riêng.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>dường</b> — Dường như, tựa như, gợi một so sánh mờ ảo, không chắc chắn.; <b>niêm</b> — Quy tắc về sự hòa hợp bằng trắc giữa các câu thơ trong bài thơ Đường luật.; <b>luật</b> — Quy tắc về bằng trắc được quy định chặt chẽ trong thơ cổ..
-Liên kết cảm xúc (cô đơn):
+Thể loại theo hồ sơ: Thơ Đường luật.Giá trị nội dung: 1. Cảnh Đèo Ngang: Bức tranh thiên nhiên hoang sơ, vắng vẻ nhưng hùng vĩ, tráng lệ (&#39;Cỏ cây chen đá, lá chen hoa&#39;). Sự sống thưa thớt, ít ỏi càng làm nổi bật không gian rộng lớn, tĩnh mịch. 2. Tâm trạng thi nhân: Giữa không gian bao la, tác giả cảm thấy vô cùng cô đơn, nhỏ bé (&#39;Một mảnh tình riêng, ta với ta&#39;). Đó còn là nỗi niềm hoài cổ, nhớ tiếc một thời quá khứ huy hoàng đã qua của đất nước.Đặc điểm nghệ thuật được ghi trong hồ sơ: Thể thơ thất ngôn bát cú Đường luật. Nghệ thuật đối rất chỉnh (đối giữa cảnh và tình, giữa âm thanh và hình ảnh). Sử dụng từ láy gợi cảm (lom khom, lác đác). Bút pháp tả cảnh ngụ tình sắc sảo, tinh tế.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (cô đơn):
 Những bản ghi cùng mang nhãn cảm xúc này: Chinh Phụ Ngâm, Cung Oán Ngâm Khúc, Lão Hạc.
 
 *Nguồn: master-pipeline · Bằng chứng: Qua Đèo Ngang, Chinh Phụ Ngâm, Cung Oán Ngâm Khúc, Lão Hạc*
@@ -502,10 +461,7 @@ Thể tứ tuyệt Đường luật, khẳng định vẻ đẹp và tấm lòng
 ### 67. Phân tích giá trị nội dung và nghệ thuật của Bánh Trôi Nước.
 
 Bản ghi "Bánh Trôi Nước": Tên ghi trong hồ sơ: Hồ Xuân Hương; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Bánh Trôi Nước"</i> (nằm ở câu 1/3).  Nhịp thơ dồn dập với nhiều thanh Trắc, thể hiện những cảm xúc mãnh liệt, trăn trở. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra hệ thống hình ảnh nổi bật (nước, hương, xuân).<br><br><b>Khúc Tán Thưởng:</b> Ta bị chạm ở câu **"Bánh Trôi Nước"** trong bài thơ "Bánh Trôi Nước". Câu thơ có nhiều thanh Trắc, tạo nên những đợt sóng lòng cuộn xiết. Đọc lên, ta cảm nhận được cái dồn nén của cảm xúc. Câu tiếp theo — **"Hồ Xuân Hương"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Các hình ảnh nước, hương, xuân xuất hiện trong bài nâng đỡ nhau, giúp cảm xúc có điểm tựa cụ thể thay vì nói suông. Đôi khi ta tự hỏi: liệu tác giả có biết mình đã tạo ra một nét đẹp như thế không? Có lẽ là không. Và đó lại càng làm cho nét đẹp ấy thêm quý.<br><br><b>Lời Gợi Mở:</b> Đọc bài thơ "Bánh Trôi Nước", ta tự hỏi một điều... Câu thơ **"Bánh Trôi Nước"** có nhiều thanh Trắc — tạo nhịp dồn dập. Bạn thử đọc chậm lại: cái dồn dập ấy có phải là điều Bạn muốn gửi gắm? Câu tiếp theo — **"Hồ Xuân Hương"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Ta tự hỏi: nếu câu **"Bánh Trôi Nước"** được viết lại với một trật tự khác, cảm xúc có đổi không? Đôi khi, sự đảo lộn lại làm sáng tỏ một điều gì. Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Không có khuôn mẫu cố định nào. Chỉ là một phép thử để thấy rõ hơn điều Bạn đã viết.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>xót xa</b> — Thái độ đau lòng, thương cảm trước một hoàn cảnh nào đó.; <b>dường</b> — Dường như, tựa như, gợi một so sánh mờ ảo, không chắc chắn.; <b>luật</b> — Quy tắc về bằng trắc được quy định chặt chẽ trong thơ cổ..
-Liên kết cảm xúc (bi thương):
+Thể loại theo hồ sơ: Thơ Đường luật.Giá trị nội dung: 1. Vẻ đẹp hình thể và phẩm chất: Thông qua hình ảnh bánh trôi (&#39;vừa trắng lại vừa tròn&#39;), tác giả khẳng định vẻ đẹp ngoại hình và phẩm chất trong sáng, thủy chung của người phụ nữ Việt Nam. 2. Thân phận bấp bênh: Câu thơ &#39;Bảy nổi ba chìm với nước non&#39; là tiếng lòng xót xa cho số phận trôi nổi, lênh đênh, không được làm chủ cuộc đời của người phụ nữ trong xã hội cũ. Dù vậy, họ vẫn giữ trọn &#39;tấm lòng son&#39; son sắt.Đặc điểm nghệ thuật được ghi trong hồ sơ: Sử dụng thể thơ thất ngôn tứ tuyệt Đường luật. Ngôn ngữ thơ bình dị nhưng đa nghĩa, sử dụng phép ẩn dụ độc đáo (bánh trôi nước tượng trưng cho người phụ nữ). Giọng điệu vừa trữ tình, vừa sâu sắc, thể hiện bản lĩnh của một nữ sĩ tài hoa.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (bi thương):
 Những bản ghi cùng mang nhãn cảm xúc này: Bước Đường Cùng, Bỉ Vỏ, Ca dao than thân (nhóm chủ đề).
 
 *Nguồn: master-pipeline · Bằng chứng: Bánh Trôi Nước, Bước Đường Cùng, Bỉ Vỏ, Ca dao than thân (nhóm chủ đề)*
@@ -518,32 +474,29 @@ Tác phẩm "Bánh Trôi Nước" thuộc thể loại: Thơ Đường luật v�
 
 ### 69. Ai là tác giả của tác phẩm Người Lái Đò Sông Đà?
 
-Tên ghi trong hồ sơ: Xuân Quỳnh; trạng thái xác minh quy thuộc chưa được ghi rõ..
+Tên ghi trong hồ sơ: Nguyễn Tuân; trạng thái xác minh quy thuộc chưa được ghi rõ..
 
-*Nguồn: local-data · Bằng chứng: Sóng*
+*Nguồn: local-data · Bằng chứng: Người Lái Đò Sông Đà*
 
 ### 70. Hãy tóm tắt nội dung chính của Người Lái Đò Sông Đà.
 
-Bài thơ năm chữ viết năm 1967, diễn tả những cung bậc của tình yêu qua hình tượng sóng và em. — Trích đoạn mở đầu: "I. Hoàn cảnh sáng tác Bài thơ được sáng tác năm 1967 và được in trong tập thơ Hoa dọc chiến hào , xuất bản năm 1968. Tác phẩm ra đời trong bối cảnh cuộc kháng chiến chống Mỹ đang d..."
+Ca ngợi vẻ đẹp thiên nhiên Tây Bắc và người lao động tài hoa. — Trích đoạn mở đầu: "I. Hoàn cảnh sáng tác Được in trong tập tùy bút 'Sông Đà' (1960), kết quả của chuyến đi thực tế của Nguyễn Tuân đến Tây Bắc sau chiến thắng Điện Biên Phủ. Tác phẩm thể hiện sự thay..."
 
-*Nguồn: local-data · Bằng chứng: Sóng*
+*Nguồn: local-data · Bằng chứng: Người Lái Đò Sông Đà*
 
 ### 71. Phân tích giá trị nội dung và nghệ thuật của Người Lái Đò Sông Đà.
 
-Bản ghi "Sóng": Tên ghi trong hồ sơ: Xuân Quỳnh; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Xuân Quỳnh"</i> (nằm ở câu 1/2).  Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra hệ thống hình ảnh nổi bật (sóng, xuân) và phép điệp từ qua các chữ như "sóng" (2 dòng).<br><br><b>Khúc Tán Thưởng:</b> Khi đọc bài thơ "Sóng", ta dừng lại ở câu **"Xuân Quỳnh"**. Nhịp thơ nhẹ như hơi thở. Đọc lên, ta thấy câu thơ không chỉ có âm thanh — nó có một sự tĩnh tại riêng. Câu tiếp theo — **"Bài thơ năm chữ viết năm 1967, diễn tả những cung bậc của tình yêu qua hình tượng sóng và em."** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Các hình ảnh sóng, xuân xuất hiện trong bài nâng đỡ nhau, giúp cảm xúc có điểm tựa cụ thể thay vì nói suông. Có những câu thơ không cần phải hiểu hết. Chỉ cần đọc lên, và để nó ngân vang.<br><br><b>Lời Gợi Mở:</b> Đọc bài thơ "Sóng", ta tự hỏi một điều... Nhịp thơ nhẹ như hơi thở. Bạn thử đọc to lên — cái nhẹ ấy có làm cảm xúc bay đi, hay đọng lại? Câu tiếp theo — **"Bài thơ năm chữ viết năm 1967, diễn tả những cung bậc của tình yêu qua hình tượng sóng và em."** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Ta tự hỏi: việc chữ "sóng" trở đi trở lại qua 2 dòng là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại? Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Hãy để thời gian trả lời. Có những câu thơ chỉ chín sau nhiều năm.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>nhân hóa</b> — Biện pháp gán thuộc tính, hành động của con người cho vật.; <b>nhịp</b> — Sự ngắt quãng đều đặn trong câu thơ, tạo tiết tấu.; <b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ..
-Liên kết cảm xúc (hào hùng):
-Những bản ghi cùng mang nhãn cảm xúc này: Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Chiếc Lược Ngà.
+Bản ghi "Người Lái Đò Sông Đà": Tên ghi trong hồ sơ: Nguyễn Tuân; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
+Thể loại theo hồ sơ: Tùy bút.Giá trị nội dung: 1. Vẻ đẹp sông Đà: Hiện lên vừa hung bạo, dữ dội (thác ghềnh, đá dựng) vừa trữ tình, thơ mộng (như một áng tóc trữ tình, tuôn dài). Sông Đà là một sinh thể có tính cách phức tạp. 2. Hình tượng ông lái đò: Là một người lao động bình dị nhưng tài hoa, dũng cảm, từng trải và giàu lòng tự trọng. Ông là biểu tượng cho vẻ đẹp của con người Tây Bắc trong công cuộc xây dựng và bảo vệ quê hương.Đặc điểm nghệ thuật được ghi trong hồ sơ: Ngôn ngữ tùy bút điêu luyện, giàu hình ảnh, giàu chất tạo hình và nhạc điệu. Sử dụng nhiều biện pháp tu từ độc đáo (nhân hóa sông Đà). Kiến thức uyên bác về địa lý, lịch sử, văn hóa. Tác phẩm là một kiệt tác của thể loại tùy bút.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (trữ tình):
+Những bản ghi cùng mang nhãn cảm xúc này: Ai Đã Đặt Tên Cho Dòng Sông?, Bánh Trôi Nước, Bình Ngô Đại Cáo.
 
-*Nguồn: master-pipeline · Bằng chứng: Sóng, Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Chiếc Lược Ngà*
+*Nguồn: master-pipeline · Bằng chứng: Người Lái Đò Sông Đà, Ai Đã Đặt Tên Cho Dòng Sông?, Bánh Trôi Nước, Bình Ngô Đại Cáo*
 
 ### 72. Người Lái Đò Sông Đà thuộc thể loại văn học nào?
 
-Tác phẩm "Sóng" thuộc thể loại: Thơ năm chữ và Thơ trữ tình.
+Tác phẩm "Người Lái Đò Sông Đà" thuộc thể loại: Tùy bút.
 
-*Nguồn: local-data · Bằng chứng: Sóng*
+*Nguồn: local-data · Bằng chứng: Người Lái Đò Sông Đà*
 
 ### 73. Ai là tác giả của tác phẩm Chiếc Lược Ngà?
 
@@ -560,10 +513,7 @@ Tình cha con sâu nặng trong hoàn cảnh chiến tranh khắc nghiệt. — 
 ### 75. Phân tích giá trị nội dung và nghệ thuật của Chiếc Lược Ngà.
 
 Bản ghi "Chiếc Lược Ngà": Tên ghi trong hồ sơ: Nguyễn Quang Sáng; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Nguyễn Quang Sáng"</i> (nằm ở câu 2/3).  Nhịp thơ dồn dập với nhiều thanh Trắc, thể hiện những cảm xúc mãnh liệt, trăn trở.<br><br><b>Khúc Tán Thưởng:</b> Có một khoảnh khắc dừng lại ở câu **"Nguyễn Quang Sáng"** — khoảnh khắc của sự nhận ra. Sự phối hợp Bằng/Trắc ở câu **"Nguyễn Quang Sáng"** tạo nên một nhịp điệu mạnh mẽ. Có những cảm xúc chỉ có thể nói bằng nhịp điệu, không bằng lời. Hai câu **"Chiếc Lược Ngà"** và **"Tình cha con sâu nặng trong hoàn cảnh chiến tranh khắc nghiệt."** bao quanh câu thơ trung tâm, như hai cánh tay nâng đỡ một viên ngọc. Đôi khi ta tự hỏi: liệu tác giả có biết mình đã tạo ra một nét đẹp như thế không? Có lẽ là không. Và đó lại càng làm cho nét đẹp ấy thêm quý.<br><br><b>Lời Gợi Mở:</b> Có một điều ta chưa chắc — và ta muốn cùng Bạn nghĩ tiếp. Câu thơ **"Nguyễn Quang Sáng"** có nhiều thanh Trắc — tạo nhịp dồn dập. Bạn thử đọc chậm lại: cái dồn dập ấy có phải là điều Bạn muốn gửi gắm? Đặt giữa câu **"Chiếc Lược Ngà"** và câu **"Tình cha con sâu nặng trong hoàn cảnh chiến tranh khắc nghiệt."**, câu thơ trung tâm như một nhịp cầu. Bạn thử xem: nếu đảo thứ tự hai câu, mạch thơ có đổi không? Ta tự hỏi: nếu câu **"Nguyễn Quang Sáng"** được viết lại với một trật tự khác, cảm xúc có đổi không? Đôi khi, sự đảo lộn lại làm sáng tỏ một điều gì. Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Bạn thử ngẫm xem. Nếu thấy không cần đổi, thì đó cũng là một câu trả lời.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>như</b> — Từ so sánh phổ biến, tạo liên tưởng giữa cái cụ thể và cái trừu tượng.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Liên kết cảm xúc (hào hùng):
+Thể loại theo hồ sơ: Truyện ngắn.Giá trị nội dung: Tác phẩm kể về tình cảm cha con của ông Sáu và bé Thu. Vì chiến tranh, ông Sáu phải xa nhà khi con gái còn nhỏ. Khi trở về, bé Thu không nhận ra cha vì vết thẹo trên mặt. Tình cảm của bé Thu dành cho cha được thể hiện qua những hành động, lời nói tưởng chừng như ương ngạnh nhưng thực chất lại vô cùng sâu sắc. Chiếc lược ngà là kỷ vật thiêng liêng, là cầu nối tình cảm của cha và con, vượt qua cả bom đạn chiến tranh.Đặc điểm nghệ thuật được ghi trong hồ sơ: Nghệ thuật xây dựng nhân vật đặc sắc (nhất là nhân vật bé Thu). Cốt truyện chặt chẽ, tình huống bất ngờ, éo le. Ngôn ngữ kể chuyện giản dị, giàu cảm xúc. Tác phẩm mang đậm tính nhân văn, ca ngợi tình cảm gia đình cao đẹp.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (hào hùng):
 Những bản ghi cùng mang nhãn cảm xúc này: Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Chiến Tranh Và Hòa Bình.
 
 *Nguồn: master-pipeline · Bằng chứng: Chiếc Lược Ngà, Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Chiến Tranh Và Hòa Bình*
@@ -589,10 +539,7 @@ Chiêm nghiệm về cuộc đời và những giá trị bình dị. — Trích
 ### 79. Phân tích giá trị nội dung và nghệ thuật của Bến Quê.
 
 Bản ghi "Bến Quê": Tên ghi trong hồ sơ: Nguyễn Minh Châu; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Chiêm nghiệm về cuộc đời và những giá trị bình dị."</i> (nằm ở câu 3/3).  Sự đan xen hài hòa giữa Bằng và Trắc tạo nên một nhạc điệu uyển chuyển. <b>Bút pháp và hình ảnh trong văn bản:</b> Có thể nhận ra hệ thống hình ảnh nổi bật (bến).<br><br><b>Khúc Tán Thưởng:</b> Khi đọc bài thơ "Bến Quê", ta dừng lại ở câu **"Chiêm nghiệm về cuộc đời và những giá trị bình dị."**. Sự đan xen Bằng/Trắc ở câu **"Chiêm nghiệm về cuộc đời và những giá trị bình dị."** tạo nên một nhạc điệu uyển chuyển. Đọc lên, ta thấy câu thơ có một nhịp điệu riêng — nhịp của tâm hồn. Đặt câu này sau **"Nguyễn Minh Châu"**, ta thấy mạch thơ như được mở ra một cách tự nhiên — như dòng suối chảy qua ghềnh đá. Ta dừng lại ở đây. Nhưng bài thơ thì vẫn tiếp tục — trong lòng Bạn, trong những lần đọc sau, trong những người đọc khác.<br><br><b>Lời Gợi Mở:</b> Ta có một gợi mở nho nhỏ cho bài thơ "Bến Quê". Nhịp thơ cân bằng. Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. Nhưng đôi khi, một chút phá cách lại mở ra một trời mới. Đặt câu này sau **"Nguyễn Minh Châu"**, ta thấy mạch thơ như được mở ra. Bạn thử xem: câu này có đang gánh vác quá nhiều ý không? Có một chữ trong câu **"Chiêm nghiệm về cuộc đời và những giá trị bình dị."** làm ta dừng lại. Bạn thử bỏ chữ ấy đi — câu thơ có mất một cái gì không? Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Bạn là người viết. Bạn là người quyết định. Ta chỉ ở đây để cùng ngắm.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>trân trọng</b> — Thái độ quý mến, coi trọng và giữ gìn cẩn thận.; <b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Liên kết cảm xúc (triết lý):
+Thể loại theo hồ sơ: Truyện ngắn.Giá trị nội dung: Tác phẩm kể về nhân vật Nhĩ, một người đàn ông từng trải qua nhiều nơi, nhưng đến khi bị bệnh nặng, không thể đi lại được, anh mới nhận ra những giá trị bình dị của quê hương. Tác phẩm gửi gắm bài học về sự trân trọng những gì gần gũi, bình dị xung quanh ta. Đôi khi, những điều đẹp đẽ nhất lại ở ngay bên cạnh chứ không phải ở những miền đất xa xôi.Đặc điểm nghệ thuật được ghi trong hồ sơ: Nghệ thuật xây dựng tình huống truyện độc đáo, đầy nghịch lý. Nghệ thuật miêu tả tâm lý nhân vật tinh tế. Ngôn ngữ trữ tình, giàu hình ảnh ẩn dụ, triết lý. Tác phẩm mang đậm phong cách văn học của Nguyễn Minh Châu: luôn trăn trở về con người, về cuộc đời.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (triết lý):
 Những bản ghi cùng mang nhãn cảm xúc này: Ca Dao Tình Yêu, Chiếc Thuyền Ngoài Xa, Chiến Tranh Và Hòa Bình.
 
 *Nguồn: master-pipeline · Bằng chứng: Bến Quê, Ca Dao Tình Yêu, Chiếc Thuyền Ngoài Xa, Chiến Tranh Và Hòa Bình*
@@ -605,27 +552,29 @@ Tác phẩm "Bến Quê" thuộc thể loại: Truyện ngắn.
 
 ### 81. Ai là tác giả của tác phẩm Ai Đã Đặt Tên Cho Dòng Sông?
 
-Tên ghi trong hồ sơ: Xuân Quỳnh; trạng thái xác minh quy thuộc chưa được ghi rõ..
+Tên ghi trong hồ sơ: Hoàng Phủ Ngọc Tường; trạng thái xác minh quy thuộc chưa được ghi rõ..
 
-*Nguồn: local-data · Bằng chứng: Sóng*
+*Nguồn: local-data · Bằng chứng: Ai Đã Đặt Tên Cho Dòng Sông?*
 
 ### 82. Hãy tóm tắt nội dung chính của Ai Đã Đặt Tên Cho Dòng Sông.
 
-Tên ghi trong hồ sơ: Xuân Quỳnh; trạng thái xác minh quy thuộc chưa được ghi rõ..
+Thể kí giàu chất trữ tình, tôn vinh vẻ đẹp sông Hương và xứ Huế. — Trích đoạn mở đầu: "I. Hoàn cảnh sáng tác Tác phẩm được viết năm 1981, in trong tập bút ký cùng tên. Đây là một áng văn xuôi giàu chất trữ tình, thể hiện tình yêu quê hương xứ Huế sâu đậm của nhà văn..."
 
-*Nguồn: local-data · Bằng chứng: Sóng*
+*Nguồn: local-data · Bằng chứng: Ai Đã Đặt Tên Cho Dòng Sông?*
 
 ### 83. Phân tích giá trị nội dung và nghệ thuật của Ai Đã Đặt Tên Cho Dòng Sông.
 
-Tên ghi trong hồ sơ: Xuân Quỳnh; trạng thái xác minh quy thuộc chưa được ghi rõ..
+Bản ghi "Ai Đã Đặt Tên Cho Dòng Sông?": Tên ghi trong hồ sơ: Hoàng Phủ Ngọc Tường; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
+Thể loại theo hồ sơ: Bút ký.Giá trị nội dung: 1. Vẻ đẹp sông Hương: Tác giả khám phá sông Hương từ nhiều góc độ: địa lý, lịch sử, văn hóa, thi ca. Sông Hương hiện lên như một sinh thể sống động, có tâm hồn, vừa hùng vĩ vừa thơ mộng, vừa mang nét đẹp cổ kính vừa hiện đại. 2. Tình yêu quê hương: Qua việc ca ngợi vẻ đẹp của sông Hương, tác giả thể hiện tình yêu tha thiết với quê hương, với văn hóa và con người xứ Huế. Đồng thời, tác phẩm cũng là một lời tri ân sâu sắc đối với những người đã có công khai phá, xây dựng và bảo vệ vùng đất này.Đặc điểm nghệ thuật được ghi trong hồ sơ: Bút ký giàu chất trữ tình, ngôn ngữ tài hoa, uyên bác. Tác giả sử dụng nhuần nhuyễn kiến thức lịch sử, văn hóa, địa lý. Hình ảnh so sánh, liên tưởng phong phú, độc đáo. Giọng điệu vừa trang trọng, vừa tha thiết, ngọt ngào.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (trữ tình):
+Những bản ghi cùng mang nhãn cảm xúc này: Bánh Trôi Nước, Bình Ngô Đại Cáo, Bến Quê.
 
-*Nguồn: local-data · Bằng chứng: Sóng*
+*Nguồn: master-pipeline · Bằng chứng: Ai Đã Đặt Tên Cho Dòng Sông?, Bánh Trôi Nước, Bình Ngô Đại Cáo, Bến Quê*
 
 ### 84. Ai Đã Đặt Tên Cho Dòng Sông thuộc thể loại văn học nào?
 
-Tác phẩm "Sóng" thuộc thể loại: Thơ năm chữ và Thơ trữ tình.
+Tác phẩm "Ai Đã Đặt Tên Cho Dòng Sông?" thuộc thể loại: Bút ký.
 
-*Nguồn: local-data · Bằng chứng: Sóng*
+*Nguồn: local-data · Bằng chứng: Ai Đã Đặt Tên Cho Dòng Sông?, Bút Ký*
 
 ### 85. Ai là tác giả của tác phẩm Tiểu Đội Xe Không Kính?
 
@@ -641,15 +590,17 @@ Tinh thần lạc quan, ngang tàng của người lính lái xe Trường Sơn.
 
 ### 87. Phân tích giá trị nội dung và nghệ thuật của Tiểu Đội Xe Không Kính.
 
-Ta đã tìm thấy 42 áng văn hữu duyên với từ khóa của bạn. 4/41 tác phẩm cùng thuộc thời kỳ THẾ KỶ XX.
+Bản ghi "Bài Thơ Về Tiểu Đội Xe Không Kính": Tên ghi trong hồ sơ: Phạm Tiến Duật; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
+Thể loại theo hồ sơ: Thơ tự do.Giá trị nội dung: Bài thơ khắc họa hình ảnh những người lính lái xe trên tuyến đường Trường Sơn với tinh thần lạc quan, dũng cảm, bất chấp mọi khó khăn, gian khổ, hiểm nguy. Những chiếc xe không kính là hình ảnh chân thực của chiến tranh, nhưng qua đó, tác giả ca ngợi vẻ đẹp tâm hồn, tư thế hiên ngang, ngang tàng và ý chí quyết chiến quyết thắng của thế hệ trẻ Việt Nam.Đặc điểm nghệ thuật được ghi trong hồ sơ: Thể thơ tự do, nhịp điệu linh hoạt, phóng khoáng. Giọng điệu thơ ngang tàng, tinh nghịch, đậm chất lính. Ngôn ngữ thơ giản dị, gần gũi với khẩu ngữ, kết hợp với các biện pháp tu từ độc đáo (điệp cấu trúc, liệt kê...).Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (bi tráng):
+Những bản ghi cùng mang nhãn cảm xúc này: Bình Ngô Đại Cáo, Bước Đường Cùng, Nam Quốc Sơn Hà.
 
-*Nguồn: agent-guided-search · Bằng chứng: Chân Dung Tác Giả: Hồ Xuân Hương, Bài Thơ Về Tiểu Đội Xe Không Kính, Quyển V. Từ Điển Biểu Tượng Và Ngôn Ngữ Nghệ Thuật, Quyển XVI. Bách Khoa Nghệ Thuật Và Mỹ Học, Chân Dung Tác Giả: Lão Tử*
+*Nguồn: master-pipeline · Bằng chứng: Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Bước Đường Cùng, Nam Quốc Sơn Hà*
 
 ### 88. Tiểu Đội Xe Không Kính thuộc thể loại văn học nào?
 
-Tác phẩm "Tuổi thơ thơ (tên gọi chưa xác minh)" thuộc thể loại: Thơ thiếu nhi.
+Tác phẩm "Bài Thơ Về Tiểu Đội Xe Không Kính" thuộc thể loại: Thơ tự do.
 
-*Nguồn: local-data · Bằng chứng: Tuổi thơ thơ (tên gọi chưa xác minh)*
+*Nguồn: local-data · Bằng chứng: Bài Thơ Về Tiểu Đội Xe Không Kính, Thơ Tự Do*
 
 ### 89. Ai là tác giả của tác phẩm Nam Quốc Sơn Hà?
 
@@ -666,10 +617,7 @@ Bản tuyên ngôn độc lập đầu tiên, khẳng định chủ quyền dân
 ### 91. Phân tích giá trị nội dung và nghệ thuật của Nam Quốc Sơn Hà.
 
 Tác phẩm "Nam Quốc Sơn Hà" có quy thuộc tác giả còn tranh luận. Tác phẩm thường được truyền thống gắn với Lý Thường Kiệt, nhưng các tư liệu hiện có chưa xác định chắc chắn danh tính tác giả. Nên ghi tác giả là Khuyết danh và trình bày tên Lý Thường Kiệt dưới dạng truyền thống quy thuộc, không khẳng định. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Nam Quốc Sơn Hà"</i> (nằm ở câu 1/3).  Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại.<br><br><b>Khúc Tán Thưởng:</b> Khi đọc bài thơ "Nam Quốc Sơn Hà", ta dừng lại ở câu **"Nam Quốc Sơn Hà"**. Câu thơ có nhiều thanh Bằng, tạo cảm giác êm đềm như một lời ru. Ta tự hỏi: cái êm ấy có đang ru cả tâm hồn người đọc? Câu tiếp theo — **"Khuyết danh"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Bạn có thể thấy khác ta. Đó là điều tốt — vì thơ không có chân lý duy nhất.<br><br><b>Lời Gợi Mở:</b> Đọc bài thơ "Nam Quốc Sơn Hà", ta tự hỏi một điều... Câu thơ **"Nam Quốc Sơn Hà"** có nhiều thanh Bằng — tạo cảm giác êm đềm. Ta tự hỏi: cái êm ấy có đang nuôi dưỡng cảm xúc, hay đang làm nó chìm đi? Câu tiếp theo — **"Khuyết danh"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Câu **"Nam Quốc Sơn Hà"** có một từ đắt. Bạn thử thay nó bằng một từ đồng nghĩa — cảm xúc có đổi không? Nếu có, thì từ ấy đang gánh một trọng lượng riêng. Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Đôi khi, cái hay nằm ở chỗ ta không ngờ tới. Bạn có thể thấy khác ta.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>dường</b> — Dường như, tựa như, gợi một so sánh mờ ảo, không chắc chắn.; <b>luật</b> — Quy tắc về bằng trắc được quy định chặt chẽ trong thơ cổ.; <b>như</b> — Từ so sánh phổ biến, tạo liên tưởng giữa cái cụ thể và cái trừu tượng..
-Liên kết cảm xúc (bi tráng):
+Thể loại theo hồ sơ: Thơ chữ Hán và Thất ngôn tứ tuyệt.Giá trị nội dung: Bài thơ là lời khẳng định đanh thép về chủ quyền lãnh thổ (Nam quốc, sơn hà) và quyền tự chủ của dân tộc. Hai câu đầu nêu cao chân lý: Đất nước ta là của vua Nam, điều đó đã được định rõ ở sách trời. Hai câu sau là lời cảnh báo, khẳng định ý chí quyết tâm bảo vệ độc lập, khiến kẻ thù (nghịch lỗ) phải chuốc lấy thất bại.Đặc điểm nghệ thuật được ghi trong hồ sơ: Thể thơ thất ngôn tứ tuyệt Đường luật chặt chẽ, giọng điệu hào hùng, đanh thép. Ngôn ngữ hàm súc, sử dụng hình ảnh mang tính biểu tượng cao (sách trời - thiên thư). Lối nói khẳng định dứt khoát, tạo nên sức mạnh của một bản tuyên ngôn.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (bi tráng):
 Những bản ghi cùng mang nhãn cảm xúc này: Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Bước Đường Cùng.
 
 *Nguồn: master-pipeline · Bằng chứng: Nam Quốc Sơn Hà, Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Bước Đường Cùng*
@@ -695,10 +643,7 @@ Truyện cổ tích thần kỳ Việt Nam về khát vọng công lý và hạn
 ### 95. Phân tích giá trị nội dung và nghệ thuật của Tấm Cám.
 
 Bản ghi "Tấm Cám": Tên ghi trong hồ sơ: Dân gian; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Tấm Cám"</i> (nằm ở câu 1/3).  Nhịp thơ dồn dập với nhiều thanh Trắc, thể hiện những cảm xúc mãnh liệt, trăn trở.<br><br><b>Khúc Tán Thưởng:</b> Đọc đến câu **"Tấm Cám"**, ta thấy lòng mình lắng lại. Câu thơ có nhiều thanh Trắc, tạo nên những đợt sóng lòng cuộn xiết. Đọc lên, ta cảm nhận được cái dồn nén của cảm xúc. Câu tiếp theo — **"Dân gian"** — như nối dài thêm ý thơ. Hai câu hòa quyện thành một chỉnh thể, không thể tách rời. Những gì ta vừa nói chỉ là một góc nhìn. Mỗi người đọc sẽ thấy một vẻ đẹp khác — và đó chính là điều kỳ diệu của thơ.<br><br><b>Lời Gợi Mở:</b> Có một điều ta chưa chắc — và ta muốn cùng Bạn nghĩ tiếp. Câu thơ **"Tấm Cám"** có nhiều thanh Trắc — tạo nhịp dồn dập. Bạn thử đọc chậm lại: cái dồn dập ấy có phải là điều Bạn muốn gửi gắm? Câu tiếp theo — **"Dân gian"** — mở ra một hướng mới. Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không? Có một chữ trong câu **"Tấm Cám"** làm ta dừng lại. Bạn thử bỏ chữ ấy đi — câu thơ có mất một cái gì không? Bài thơ không có vần rõ ràng. Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không? Đây chỉ là gợi mở. Bạn có thể giữ nguyên — vì đôi khi cái mơ hồ lại là cái hay.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>như</b> — Từ so sánh phổ biến, tạo liên tưởng giữa cái cụ thể và cái trừu tượng.; <b>vần</b> — Sự lặp lại phần âm cuối ở các tiếng nhất định để tạo nhạc điệu..
-Mạng lưới quan hệ:
+Thể loại theo hồ sơ: Cổ tích.Giá trị nội dung: Truyện xoay quanh Tấm, cô gái chịu nhiều bất công trong gia đình nhưng luôn tìm cách vượt qua thử thách. Các yếu tố kỳ ảo như Bụt và những lần hóa thân giúp thể hiện ước mơ về sự trợ giúp, công lý và hạnh phúc. Mâu thuẫn giữa Tấm với mẹ con Cám phản ánh xung đột gia đình và khát vọng chống lại sự áp bức.Đặc điểm nghệ thuật được ghi trong hồ sơ: Truyện sử dụng mô-típ mẹ kế – con chồng, vật thần kỳ, thử thách và hóa thân. Các chi tiết lặp lại tạo kết cấu tăng tiến; yếu tố kỳ ảo thể hiện ước mơ của nhân dân về công bằng. Khi phân tích đoạn kết, cần nêu rõ dị bản đang sử dụng vì các bản kể có khác biệt đáng kể.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Mạng lưới quan hệ:
 Đặt "Tấm Cám" trong mạng lưới liên kết văn học, có thể đối chiếu với "Cây Tre Trăm Đốt" (cùng thể loại Cổ tích, cùng thời kỳ Không rõ), "Sự Tích Trầu Cau" (cùng thể loại Cổ tích, cùng thời kỳ Không rõ), "Thạch Sanh" (cùng thể loại Cổ tích, cùng thời kỳ Không rõ), "Truyện Cây Khế" (cùng thể loại Cổ tích, cùng thời kỳ Không rõ) và "Ca dao than thân (nhóm chủ đề)" (cùng thời kỳ Không rõ). Lưu ý: chưa sử dụng quan hệ cùng tác giả vì Tên ghi trong hồ sơ: Dân gian; trạng thái xác minh quy thuộc chưa được ghi rõ..
 
 *Nguồn: master-pipeline · Bằng chứng: Tấm Cám*
@@ -724,10 +669,7 @@ Sử thi Ê-đê ca ngợi người anh hùng, sức mạnh cộng đồng và k
 ### 99. Phân tích giá trị nội dung và nghệ thuật của Đăm Săn.
 
 Bản ghi "Đăm Săn": Tên ghi trong hồ sơ: Dân gian Ê-đê; trạng thái xác minh quy thuộc chưa được ghi rõ.. Ta xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n1. Năng lực phân tích tổng hợp của Mộc:
-Tác phẩm được phân tích dựa trên câu thơ trung tâm: <i>"Dân gian Ê-đê"</i> (nằm ở câu 2/3).  Nhịp thơ mang nhiều thanh Bằng, tạo cảm giác êm đềm, tĩnh tại.<br><br><b>Khúc Tán Thưởng:</b> Khi đọc bài thơ "Đăm Săn", ta dừng lại ở câu **"Dân gian Ê-đê"**. Câu thơ có nhiều thanh Bằng, tạo cảm giác êm đềm như một lời ru. Ta tự hỏi: cái êm ấy có đang ru cả tâm hồn người đọc? Đặt giữa câu trước **"Đăm Săn"** và câu sau **"Sử thi Ê-đê ca ngợi người anh hùng, sức mạnh cộng đồng và khát vọng hòa bình."**, câu thơ này như một nhịp cầu nối hoàn hảo. Không có gì để thêm, không có gì để bớt. Chỉ là một khoảnh khắc đẹp, và ta muốn chia sẻ lại cùng Bạn.<br><br><b>Lời Gợi Mở:</b> Đứng trước câu **"Dân gian Ê-đê"**, ta thấy có một hướng khác để ngắm. Câu thơ **"Dân gian Ê-đê"** có nhiều thanh Bằng — tạo cảm giác êm đềm. Ta tự hỏi: cái êm ấy có đang nuôi dưỡng cảm xúc, hay đang làm nó chìm đi? Ba câu thơ liền nhau tạo thành một cụm. Ta tự hỏi: cụm này có đang phục vụ một ý lớn hơn không? Câu **"Dân gian Ê-đê"** có một từ đắt. Bạn thử thay nó bằng một từ đồng nghĩa — cảm xúc có đổi không? Nếu có, thì từ ấy đang gánh một trọng lượng riêng. Không có vần điệu cố định. Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không? Đôi khi, cái hay nằm ở chỗ ta không ngờ tới. Bạn có thể thấy khác ta.
-4. Biểu tượng và điển cố có trong văn bản:
-<b>đối</b> — Sự tương phản hoặc song hành về ý và lời giữa hai câu thơ..
-Liên kết cảm xúc (hào hùng):
+Thể loại theo hồ sơ: Sử thi và Anh hùng ca.Giá trị nội dung: Đăm Săn là một tù trưởng dũng mãnh, tài ba. Chàng trải qua nhiều cuộc chiến tranh để bảo vệ buôn làng, mở rộng bờ cõi. Sử thi ca ngợi sức mạnh, vẻ đẹp và lý tưởng sống của người anh hùng.Đặc điểm nghệ thuật được ghi trong hồ sơ: Nội dung: Phản ánh đời sống, phong tục và khát vọng của tộc người Ê-đê. Ca ngợi sức mạnh đoàn kết cộng đồng. Nghệ thuật: Ngôn ngữ trang trọng, giàu hình ảnh, sử dụng nhiều biện pháp so sánh, phóng đại.Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.Liên kết cảm xúc (hào hùng):
 Những bản ghi cùng mang nhãn cảm xúc này: Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Chiếc Lược Ngà.
 
 *Nguồn: master-pipeline · Bằng chứng: Đăm Săn, Bài Thơ Về Tiểu Đội Xe Không Kính, Bình Ngô Đại Cáo, Chiếc Lược Ngà*
@@ -737,3 +679,4 @@ Những bản ghi cùng mang nhãn cảm xúc này: Bài Thơ Về Tiểu Đội
 Tác phẩm "Đăm Săn" thuộc thể loại: Sử thi và Anh hùng ca.
 
 *Nguồn: local-data · Bằng chứng: Đăm Săn, Sử thi*
+
