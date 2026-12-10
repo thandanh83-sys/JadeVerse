@@ -4173,8 +4173,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 17818,
-      "sha256": "fde69932f2b25d379d0d9c6249eb1c9063deaa237aa25c96077100e41efcc5d2"
+      "bytes": 18316,
+      "sha256": "16337426837a7a616ff6348ed00c9d4797d0e155cc89f0026c4370dfc3ea0ce5"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 9360,
-      "sha256": "dd8238f77f7813284d7a2e3c4e75a8302269d3a1a5eaeca9a5c2397749281604"
+      "bytes": 9964,
+      "sha256": "2806f4e4a680ae460ee35d4aed564df7babeb4adea1836b93aa7f1905c6b9124"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
