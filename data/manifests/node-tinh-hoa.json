@@ -378,9 +378,9 @@
     "sourceCoverage": 10
   },
   "classificationIndexes": {
-    "authoredWorks": "../phan-loai-tac-pham/tac-pham-co-tac-gia.json",
-    "oralFolkLiterature": "../phan-loai-tac-pham/van-hoc-dan-gian.json",
-    "mythology": "../phan-loai-tac-pham/than-thoai.json",
+    "authoredWorks": "../tac-pham/phan-loai/tac-pham-co-tac-gia.json",
+    "oralFolkLiterature": "../tac-pham/phan-loai/van-hoc-dan-gian.json",
+    "mythology": "../tac-pham/phan-loai/than-thoai.json",
     "counts": {
       "authoredWorks": 69,
       "oralFolkLiterature": 21,
@@ -388,7 +388,7 @@
       "needsManualClassification": 4
     },
     "note": "Các chỉ mục phân loại là dữ liệu bổ sung; endpoint và các đường dẫn hồ sơ hiện có được giữ nguyên để tương thích runtime. Hồ sơ chờ xác minh không được tự động coi là tác phẩm đã xác nhận.",
-    "unverifiedWorks": "../phan-loai-tac-pham/ho-so-cho-xac-minh.json",
+    "unverifiedWorks": "../tac-pham/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedCounts": {
       "total": 20,
       "duplicateRecords": 1,
