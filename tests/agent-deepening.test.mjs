@@ -445,7 +445,7 @@ test('general record verification cannot be misreported as verified authorship',
         author: 'Tên tác giả',
         verificationStatus: 'verified'
     });
-    assert.match(note, /trạng thái xác minh quy thuộc chưa được ghi rõ/);
+    assert.equal(note, 'Tác giả: Tên tác giả.');
     assert.doesNotMatch(note, /sáng tác theo hồ sơ đã xác minh/);
 
     const verifiedAttribution = buildWorkAttributionNote({
