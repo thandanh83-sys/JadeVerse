@@ -184,7 +184,7 @@ function normalizeMocQueryText(value) {
 
 function buildCatalogGroundedAnswer(record) {
     const data = record && typeof record === 'object' ? record : {};
-    const title = String(data.title || data.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim();
+    const title = String(data.title || data.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
     const lines = [];
     if (title) lines.push('Hồ sơ trong kho Văn Hiến: ' + title + '.');
     const addField = (label, value) => {
@@ -212,7 +212,7 @@ function buildCatalogGroundedAnswer(record) {
     if (lines.length === 1) {
         lines.push('Kho hiện chỉ có dữ liệu nhận diện; chưa đủ thông tin để kết luận sâu hơn.');
     }
-    return lines.join('\\n');
+    return lines.join('\n');
 }
 
 function verifyMocResult(result) {

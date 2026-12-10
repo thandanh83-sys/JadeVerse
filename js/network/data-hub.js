@@ -88,12 +88,12 @@ const IDRouter = {
         // Resolve a full natural-language question containing a complete
         // catalogue title/name, while retaining multi-word title-fragment lookup.
         // Single-word partial matches are intentionally rejected.
-        const queryTokens = normalizedQuery.split(/\\s+/).filter(Boolean);
+        const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
         const matches = validEntries.flatMap(entry => {
             const names = getNames(entry);
             return names
                 .filter(name => {
-                    const nameTokens = name.split(/\\s+/).filter(Boolean);
+                    const nameTokens = name.split(/\s+/).filter(Boolean);
                     if (nameTokens.length < 2) return false;
                     const paddedName = ` ${name} `;
                     const paddedQuery = ` ${normalizedQuery} `;
@@ -104,7 +104,7 @@ const IDRouter = {
                 .map(name => ({
                     entry,
                     name,
-                    specificity: name.split(/\\s+/).filter(Boolean).length,
+                    specificity: name.split(/\s+/).filter(Boolean).length,
                     length: name.length
                 }));
         }).sort((a, b) => b.specificity - a.specificity || b.length - a.length);
