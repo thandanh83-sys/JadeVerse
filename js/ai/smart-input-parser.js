@@ -180,7 +180,7 @@ export const SmartInputParser = {
       'xin cho biet', 'cho biet', 'cho toi biet', 'tac gia cua', 'liet ke cac tac pham',
       'phan tich', 'so sanh', 'ke ten', 'cam nhan', 'tim giup', 'co bai nao', 've', 'tac pham cua',
       'cac tac pham cua', 'nhung tac pham cua', 'tac pham nao cua', 'tac pham',
-      'goi y', 'hay', 'cho toi', 'ai viet', 'cua ai',
+      'goi y', 'hay', 'cho toi', 'ai viet', 'ai la', 'cua ai',
       'tom tat', 'noi dung chinh', 'la gi', 'la ai', 'giup toi', 'hay la', 'biet', 'da', 'xin', 'cua',
       'nhu the nao', 'the nao', 'ra sao', 'tai sao', 'vi sao',
       'nhan vat', 'thong tin ve', 'dich thuat', 'chuyen ngu', 'translate', 'dich'
