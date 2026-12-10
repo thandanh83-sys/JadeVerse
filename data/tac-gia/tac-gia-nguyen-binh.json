@@ -40,5 +40,25 @@
     "unverifiedAttributions": 0,
     "authorCollections": 1,
     "collectiveWorks": 0
+  },
+  "unverifiedArchiveWorks": [
+    {
+      "id": "dong-song-xanh",
+      "title": "Dòng Sông Xanh",
+      "claimedAuthor": "Nguyễn Bính",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-claim-not-verified",
+      "file": "tac-pham/cho-xac-minh/dong-song-xanh.json",
+      "auditReason": "Chưa có bản thơ hoặc mục lục thư mục xác nhận bài thơ mang nhan đề này của Nguyễn Bính.",
+      "sourceReferences": []
+    }
+  ],
+  "archiveRelationCounts": {
+    "scope": "data/tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedArchiveWorks": 1,
+    "archivedCollectiveCandidates": 0,
+    "duplicateArchiveRecords": 0
   }
 }

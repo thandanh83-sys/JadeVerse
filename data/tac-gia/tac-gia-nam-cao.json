@@ -57,5 +57,27 @@
     "unverifiedAttributions": 0,
     "authorCollections": 1,
     "collectiveWorks": 0
+  },
+  "unverifiedArchiveWorks": [
+    {
+      "id": "an-may",
+      "title": "Ăn Mày",
+      "claimedAuthor": "Nam Cao",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-claim-not-verified",
+      "file": "tac-pham/cho-xac-minh/an-may.json",
+      "auditReason": "Danh mục tác phẩm Nam Cao được tra cứu không ghi nhận nhan đề khớp chính xác này. Chưa có ấn bản hoặc toàn văn để xác nhận.",
+      "sourceReferences": [
+        "https://thuvienthpttraicau.violet.vn/present/same/entry_id/14565126/same/show"
+      ]
+    }
+  ],
+  "archiveRelationCounts": {
+    "scope": "data/tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedArchiveWorks": 1,
+    "archivedCollectiveCandidates": 0,
+    "duplicateArchiveRecords": 0
   }
 }

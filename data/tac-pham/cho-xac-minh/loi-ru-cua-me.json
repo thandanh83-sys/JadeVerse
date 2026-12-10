@@ -1,7 +1,7 @@
 {
   "id": "loi-ru-cua-me",
   "title": "Lời Ru Của Mẹ",
-  "author": "Nguyễn Duy",
+  "author": "Chưa xác minh",
   "desc": "Tình mẫu tử thiêng liêng và nỗi nhớ quê hương.",
   "loai_hinh": "thi-ca",
   "the_loai": [
@@ -26,5 +26,6 @@
   ],
   "reviewStatus": "needs-source",
   "activeInCatalogue": false,
-  "auditReason": "Chưa tìm được nguồn thư mục hoặc toàn văn xác nhận nhan đề này là bài thơ của Nguyễn Duy; mô tả hiện tại khái quát về tình mẫu tử, không có văn bản đối chiếu."
+  "auditReason": "Chưa tìm được nguồn thư mục hoặc toàn văn xác nhận nhan đề này là bài thơ của Nguyễn Duy; mô tả hiện tại khái quát về tình mẫu tử, không có văn bản đối chiếu. Trường author đã chuyển thành “Chưa xác minh”; Nguyễn Duy chỉ là quy thuộc từng được ghi trong bản nháp và chưa được nguồn thư mục xác nhận.",
+  "previouslyListedAuthor": "Nguyễn Duy"
 }

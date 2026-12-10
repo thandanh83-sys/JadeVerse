@@ -37,5 +37,73 @@
     "unverifiedAttributions": 0,
     "authorCollections": 0,
     "collectiveWorks": 0
+  },
+  "unverifiedArchiveWorks": [
+    {
+      "id": "hoa-tren-dat",
+      "title": "Hoa Trên Đất",
+      "claimedAuthor": "Tô Hoài",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-author-claim-only",
+      "file": "tac-pham/cho-xac-minh/hoa-tren-dat.json",
+      "auditReason": "Danh mục tác phẩm Tô Hoài do Bảo tàng Văn học Việt Nam giới thiệu không ghi nhận nhan đề khớp chính xác. Đây là kết quả đối chiếu danh mục, không phải bằng chứng tuyệt đối rằng tác phẩm không tồn tại.",
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-to-hoai-1920-2014/",
+        "https://tracuu.ttvanhoavathuvien.hanoi.gov.vn/chuyen-de-tai-lieu-chi-tiet/to-hoai-%E2%80%93-nha-van-cua-moi-lua-tuoi-812d1a28e0ec4fe1a4a51d5de3b6cfdf.html"
+      ]
+    },
+    {
+      "id": "muoi-cua-nghe",
+      "title": "Muối Của Nghề",
+      "claimedAuthor": "Tô Hoài",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-author-claim-only",
+      "file": "tac-pham/cho-xac-minh/muoi-cua-nghe.json",
+      "auditReason": "Danh mục tác phẩm Tô Hoài được đối chiếu không ghi nhận nhan đề khớp chính xác; chưa có ấn bản hoặc văn bản để xác nhận.",
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-to-hoai-1920-2014/"
+      ]
+    },
+    {
+      "id": "to-lam",
+      "title": "Tố Lam",
+      "claimedAuthor": "Tô Hoài",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-author-claim-only",
+      "file": "tac-pham/cho-xac-minh/to-lam.json",
+      "auditReason": "Danh mục tác phẩm Tô Hoài được đối chiếu không ghi nhận nhan đề khớp; chưa có ấn bản hoặc nguồn xuất bản xác nhận.",
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-to-hoai-1920-2014/",
+        "https://tracuu.ttvanhoavathuvien.hanoi.gov.vn/chuyen-de-tai-lieu-chi-tiet/to-hoai-%E2%80%93-nha-van-cua-moi-lua-tuoi-812d1a28e0ec4fe1a4a51d5de3b6cfdf.html"
+      ]
+    },
+    {
+      "id": "truyen-mua",
+      "title": "Truyện Mùa",
+      "claimedAuthor": "Tô Hoài",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-author-claim-only",
+      "file": "tac-pham/cho-xac-minh/truyen-mua.json",
+      "auditReason": "Danh mục tác phẩm Tô Hoài được đối chiếu không ghi nhận nhan đề khớp; mô tả hiện tại chung chung và không có văn bản dẫn chứng.",
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-to-hoai-1920-2014/"
+      ]
+    }
+  ],
+  "archivedCollectiveCandidates": [],
+  "duplicateArchiveRecords": [],
+  "archiveRelationCounts": {
+    "scope": "data/tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedArchiveWorks": 4,
+    "archivedCollectiveCandidates": 0,
+    "duplicateArchiveRecords": 0
   }
 }

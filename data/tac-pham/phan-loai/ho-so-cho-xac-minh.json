@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "updatedAt": "2026-12-10",
-  "sourceDirectory": "../tac-pham-chua-xac-minh/",
+  "sourceDirectory": "../cho-xac-minh/",
   "totalRecords": 20,
   "classificationPolicy": "Chỉ chuyển một hồ sơ sang tác phẩm có tác giả hoặc văn học dân gian khi có nguồn xác nhận đủ cụ thể. Không tìm thấy trong danh mục đã tra cứu không đồng nghĩa chứng minh tác phẩm không tồn tại.",
   "counts": {
@@ -15,7 +15,7 @@
       {
         "id": "nguoi-tu-tu",
         "title": "Người Tử Tù",
-        "path": "../tac-pham-chua-xac-minh/nguoi-tu-tu.json",
+        "path": "../cho-xac-minh/nguoi-tu-tu.json",
         "claimedAuthor": "Nguyễn Tuân",
         "status": "duplicate-record",
         "canonicalRecord": "../tac-pham/chu-nguoi-tu-tu.json",
@@ -30,7 +30,7 @@
       {
         "id": "tai-ong-that-ma",
         "title": "Tái Ông Thất Mã",
-        "path": "../tac-pham-chua-xac-minh/tai-ong-that-ma.json",
+        "path": "../cho-xac-minh/tai-ong-that-ma.json",
         "claimedAuthor": "Hoài Nam Tử",
         "status": "reclassified-as-dictionary-entry",
         "target": "../tu-dien/dien-tich.json#/dienTich/tái ông thất mã",
@@ -45,7 +45,7 @@
       {
         "id": "su-tich-chuon-chuon",
         "title": "Sự Tích Chuồn Chuồn",
-        "path": "../tac-pham-chua-xac-minh/su-tich-chuon-chuon.json",
+        "path": "../cho-xac-minh/su-tich-chuon-chuon.json",
         "claimedAuthor": "Dân gian",
         "status": "title-attested-content-mismatch",
         "rationale": "Có các bản kể mang tên Sự tích con Chuồn Chuồn trên nguồn giáo dục/truyện kể, nhưng những bản tìm thấy kể về chuồn chuồn trông coi thời tiết hoặc một cậu bé hóa thành chuồn chuồn. Nội dung hồ sơ hiện tại kể chuyện người mẹ và người con hóa chuồn chuồn, không trùng các bản đối chiếu. Chưa đủ căn cứ xác định đây là dị bản truyền miệng hay cùng một truyện.",
@@ -59,7 +59,7 @@
       {
         "id": "an-may",
         "title": "Ăn Mày",
-        "path": "../tac-pham-chua-xac-minh/an-may.json",
+        "path": "../cho-xac-minh/an-may.json",
         "claimedAuthor": "Nam Cao",
         "rationale": "Danh mục tác phẩm Nam Cao được tra cứu không ghi nhận nhan đề khớp chính xác này. Chưa có ấn bản hoặc toàn văn để xác nhận.",
         "sourceReferences": [
@@ -69,35 +69,37 @@
       {
         "id": "binh-minh-tren-canh-dong",
         "title": "Bình Minh Trên Cánh Đồng",
-        "path": "../tac-pham-chua-xac-minh/binh-minh-tren-canh-dong.json",
+        "path": "../cho-xac-minh/binh-minh-tren-canh-dong.json",
         "claimedAuthor": "Lưu Quang Vũ",
         "rationale": "Chưa có nguồn xuất bản hoặc thư mục khớp chính xác nhan đề với Lưu Quang Vũ; phần giới thiệu hiện tại chỉ mô tả chủ đề chung."
       },
       {
         "id": "cay-lua-con-dao",
         "title": "Cây Lúa Còn Dao",
-        "path": "../tac-pham-chua-xac-minh/cay-lua-con-dao.json",
-        "claimedAuthor": "Nguyễn Bính",
-        "rationale": "Nhan đề có dấu hiệu sai chép hoặc không đầy đủ; hồ sơ tự nêu khả năng là dị bản nhưng không chỉ ra văn bản hay tuyển tập cụ thể."
+        "path": "../cho-xac-minh/cay-lua-con-dao.json",
+        "claimedAuthor": "Chưa xác minh",
+        "rationale": "Nhan đề có dấu hiệu sai chép hoặc không đầy đủ; hồ sơ tự nêu khả năng là dị bản nhưng không chỉ ra văn bản hay tuyển tập cụ thể.",
+        "previouslyClaimedAuthor": "Nguyễn Bính",
+        "authorResolution": "Không gán hồ sơ tác giả cá nhân: trường author của bản ghi lưu trữ hiện là Chưa xác minh và audit chưa có căn cứ xác nhận quy thuộc trước đây."
       },
       {
         "id": "dong-song-xanh",
         "title": "Dòng Sông Xanh",
-        "path": "../tac-pham-chua-xac-minh/dong-song-xanh.json",
+        "path": "../cho-xac-minh/dong-song-xanh.json",
         "claimedAuthor": "Nguyễn Bính",
         "rationale": "Chưa có bản thơ hoặc mục lục thư mục xác nhận bài thơ mang nhan đề này của Nguyễn Bính."
       },
       {
         "id": "giot-sau",
         "title": "Giọt Sầu",
-        "path": "../tac-pham-chua-xac-minh/giot-sau.json",
+        "path": "../cho-xac-minh/giot-sau.json",
         "claimedAuthor": "Tản Đà",
         "rationale": "Chưa có bản in hoặc mục lục thơ Tản Đà được dẫn ra để xác nhận nhan đề và văn bản."
       },
       {
         "id": "hoa-tren-dat",
         "title": "Hoa Trên Đất",
-        "path": "../tac-pham-chua-xac-minh/hoa-tren-dat.json",
+        "path": "../cho-xac-minh/hoa-tren-dat.json",
         "claimedAuthor": "Tô Hoài",
         "rationale": "Danh mục tác phẩm Tô Hoài do Bảo tàng Văn học Việt Nam giới thiệu không ghi nhận nhan đề khớp chính xác. Đây là kết quả đối chiếu danh mục, không phải bằng chứng tuyệt đối rằng tác phẩm không tồn tại.",
         "sourceReferences": [
@@ -108,45 +110,51 @@
       {
         "id": "hoan-chau",
         "title": "Hoàn Châu",
-        "path": "../tac-pham-chua-xac-minh/hoan-chau.json",
-        "claimedAuthor": "Nguyễn Trãi",
+        "path": "../cho-xac-minh/hoan-chau.json",
+        "claimedAuthor": "Chưa xác minh",
         "rationale": "Chưa tìm thấy nhan đề này trong các tư liệu khảo cứu Ức Trai thi tập đã đối chiếu. 'Hoan Châu' cũng xuất hiện như địa danh trong văn bản Hán Nôm, không đủ để xác nhận là nhan đề thơ.",
         "sourceReferences": [
           "https://hannom.vass.gov.vn/web/tchn/data/0305v.htm",
           "https://hannom.vass.gov.vn/web/tchn/data/8902v.htm"
-        ]
+        ],
+        "previouslyClaimedAuthor": "Nguyễn Trãi",
+        "authorResolution": "Không gán hồ sơ tác giả cá nhân: trường author của bản ghi lưu trữ hiện là Chưa xác minh và audit chưa có căn cứ xác nhận quy thuộc trước đây."
       },
       {
         "id": "kiep-lieu",
         "title": "Kiếp Liễu",
-        "path": "../tac-pham-chua-xac-minh/kiep-lieu.json",
+        "path": "../cho-xac-minh/kiep-lieu.json",
         "claimedAuthor": "Dân gian",
         "rationale": "Hồ sơ hiện mô tả mô-típ thân phận người phụ nữ và hình ảnh liễu trong ca dao, không trích được một văn bản cụ thể có nhan đề 'Kiếp Liễu'."
       },
       {
         "id": "lang-du",
         "title": "Lãng Du",
-        "path": "../tac-pham-chua-xac-minh/lang-du.json",
-        "claimedAuthor": "Nguyễn Bính",
+        "path": "../cho-xac-minh/lang-du.json",
+        "claimedAuthor": "Chưa xác minh",
         "rationale": "Tư liệu thơ Nguyễn Bính đã tra cứu có dùng từ 'lãng du' trong một bài thơ khác, nhưng chưa xác nhận 'Lãng Du' là nhan đề một bài thơ của ông.",
         "sourceReferences": [
           "https://www.vietnamvanhien.net/ThoNguyenBinh2.pdf"
-        ]
+        ],
+        "previouslyClaimedAuthor": "Nguyễn Bính",
+        "authorResolution": "Không gán hồ sơ tác giả cá nhân: trường author của bản ghi lưu trữ hiện là Chưa xác minh và audit chưa có căn cứ xác nhận quy thuộc trước đây."
       },
       {
         "id": "loi-ru-cua-me",
         "title": "Lời Ru Của Mẹ",
-        "path": "../tac-pham-chua-xac-minh/loi-ru-cua-me.json",
-        "claimedAuthor": "Nguyễn Duy",
+        "path": "../cho-xac-minh/loi-ru-cua-me.json",
+        "claimedAuthor": "Chưa xác minh",
         "rationale": "Có văn bản cùng nhan đề được công bố dưới tên Quang Huỳnh, không phải Nguyễn Duy. Chưa có nguồn xác nhận bản ghi hiện tại thuộc Nguyễn Duy; không được suy ra hai văn bản là một.",
         "sourceReferences": [
           "https://nguyenduyxuan.net/tac-pham-cua-ban/loi-ru-cua-me-tho-quang-huynh-10983.html"
-        ]
+        ],
+        "previouslyClaimedAuthor": "Nguyễn Duy",
+        "authorResolution": "Không gán hồ sơ tác giả cá nhân: trường author của bản ghi lưu trữ hiện là Chưa xác minh và audit chưa có căn cứ xác nhận quy thuộc trước đây."
       },
       {
         "id": "long-thuong-tuong",
         "title": "Lòng Thương Tưởng",
-        "path": "../tac-pham-chua-xac-minh/long-thuong-tuong.json",
+        "path": "../cho-xac-minh/long-thuong-tuong.json",
         "claimedAuthor": "Nguyễn Tuân",
         "rationale": "Chưa có văn bản hoặc biểu ghi thư mục xác nhận nhan đề này thuộc Nguyễn Tuân; danh mục tác phẩm được đối chiếu không ghi nhận nhan đề khớp.",
         "sourceReferences": [
@@ -156,7 +164,7 @@
       {
         "id": "muoi-cua-nghe",
         "title": "Muối Của Nghề",
-        "path": "../tac-pham-chua-xac-minh/muoi-cua-nghe.json",
+        "path": "../cho-xac-minh/muoi-cua-nghe.json",
         "claimedAuthor": "Tô Hoài",
         "rationale": "Danh mục tác phẩm Tô Hoài được đối chiếu không ghi nhận nhan đề khớp chính xác; chưa có ấn bản hoặc văn bản để xác nhận.",
         "sourceReferences": [
@@ -166,7 +174,7 @@
       {
         "id": "sieu-nhan-va-nhung-nguoi-kho",
         "title": "Siêu Nhân Và Những Người Khó",
-        "path": "../tac-pham-chua-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
+        "path": "../cho-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
         "claimedAuthor": "Nguyễn Tuân",
         "rationale": "Chưa có biểu ghi thư viện, ấn bản hoặc văn bản gốc xác nhận nhan đề và tác quyền; nhan đề có dấu hiệu sai chép hoặc không đầy đủ.",
         "sourceReferences": [
@@ -176,14 +184,14 @@
       {
         "id": "thoi-xa",
         "title": "Thỏi Xà",
-        "path": "../tac-pham-chua-xac-minh/thoi-xa.json",
+        "path": "../cho-xac-minh/thoi-xa.json",
         "claimedAuthor": "Dân gian",
         "rationale": "Không xác định được văn bản truyện, dị bản, địa phương lưu truyền hoặc nguồn sưu tầm khớp nhan đề; không tự sửa thành một nhan đề khác."
       },
       {
         "id": "to-lam",
         "title": "Tố Lam",
-        "path": "../tac-pham-chua-xac-minh/to-lam.json",
+        "path": "../cho-xac-minh/to-lam.json",
         "claimedAuthor": "Tô Hoài",
         "rationale": "Danh mục tác phẩm Tô Hoài được đối chiếu không ghi nhận nhan đề khớp; chưa có ấn bản hoặc nguồn xuất bản xác nhận.",
         "sourceReferences": [
@@ -194,14 +202,14 @@
       {
         "id": "trai-tim-dung-cam",
         "title": "Trái Tim Dũng Cảm",
-        "path": "../tac-pham-chua-xac-minh/trai-tim-dung-cam.json",
+        "path": "../cho-xac-minh/trai-tim-dung-cam.json",
         "claimedAuthor": "Ernest Hemingway",
         "rationale": "Không xác định được nhan đề gốc hoặc bản dịch tương ứng. Nội dung hồ sơ tự trộn tham chiếu đến In Our Time và The Undefeated, nên không đủ căn cứ gắn nội dung hiện tại với một tác phẩm cụ thể."
       },
       {
         "id": "truyen-mua",
         "title": "Truyện Mùa",
-        "path": "../tac-pham-chua-xac-minh/truyen-mua.json",
+        "path": "../cho-xac-minh/truyen-mua.json",
         "claimedAuthor": "Tô Hoài",
         "rationale": "Danh mục tác phẩm Tô Hoài được đối chiếu không ghi nhận nhan đề khớp; mô tả hiện tại chung chung và không có văn bản dẫn chứng.",
         "sourceReferences": [

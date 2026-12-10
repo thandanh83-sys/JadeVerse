@@ -206,5 +206,55 @@
     "unverifiedAttributions": 0,
     "authorCollections": 0,
     "collectiveWorks": 22
+  },
+  "unverifiedArchiveWorks": [
+    {
+      "id": "kiep-lieu",
+      "title": "Kiếp Liễu",
+      "claimedAuthor": "Dân gian",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "collective-archive-claim-only",
+      "file": "tac-pham/cho-xac-minh/kiep-lieu.json",
+      "auditReason": "Hồ sơ hiện mô tả mô-típ thân phận người phụ nữ và hình ảnh liễu trong ca dao, không trích được một văn bản cụ thể có nhan đề 'Kiếp Liễu'.",
+      "sourceReferences": []
+    },
+    {
+      "id": "thoi-xa",
+      "title": "Thỏi Xà",
+      "claimedAuthor": "Dân gian",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "collective-archive-claim-only",
+      "file": "tac-pham/cho-xac-minh/thoi-xa.json",
+      "auditReason": "Không xác định được văn bản truyện, dị bản, địa phương lưu truyền hoặc nguồn sưu tầm khớp nhan đề; không tự sửa thành một nhan đề khác.",
+      "sourceReferences": []
+    }
+  ],
+  "archivedCollectiveCandidates": [
+    {
+      "id": "su-tich-chuon-chuon",
+      "title": "Sự Tích Chuồn Chuồn",
+      "claimedAuthor": "Dân gian",
+      "recordStatus": "archived-collective-candidate",
+      "reviewStatus": "title-attested-content-mismatch",
+      "activeInCatalogue": false,
+      "relation": "collective-title-content-mismatch",
+      "file": "tac-pham/cho-xac-minh/su-tich-chuon-chuon.json",
+      "auditReason": "Có các bản kể mang tên Sự tích con Chuồn Chuồn trên nguồn giáo dục/truyện kể, nhưng những bản tìm thấy kể về chuồn chuồn trông coi thời tiết hoặc một cậu bé hóa thành chuồn chuồn. Nội dung hồ sơ hiện tại kể chuyện người mẹ và người con hóa chuồn chuồn, không trùng các bản đối chiếu. Chưa đủ căn cứ xác định đây là dị bản truyền miệng hay cùng một truyện.",
+      "sourceReferences": [
+        "https://mnhoamoclan.hanoi.edu.vn/truyen-ke-be-nghe/truyen-su-tich-con-chuon-chuon/ctfull/15227/662534",
+        "https://truyencotich.com.vn/video-su-tich-con-chuon-chuon"
+      ]
+    }
+  ],
+  "duplicateArchiveRecords": [],
+  "archiveRelationCounts": {
+    "scope": "data/tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedArchiveWorks": 2,
+    "archivedCollectiveCandidates": 1,
+    "duplicateArchiveRecords": 0
   }
 }

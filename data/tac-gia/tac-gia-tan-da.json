@@ -17,5 +17,25 @@
     "phong cách giao thời giữa văn học trung đại và hiện đại",
     "chất lãng mạn, trữ tình, hóm hỉnh và tài tử",
     "kết hợp thi liệu dân gian với thể thơ truyền thống"
-  ]
+  ],
+  "unverifiedArchiveWorks": [
+    {
+      "id": "giot-sau",
+      "title": "Giọt Sầu",
+      "claimedAuthor": "Tản Đà",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-claim-not-verified",
+      "file": "tac-pham/cho-xac-minh/giot-sau.json",
+      "auditReason": "Chưa có bản in hoặc mục lục thơ Tản Đà được dẫn ra để xác nhận nhan đề và văn bản.",
+      "sourceReferences": []
+    }
+  ],
+  "archiveRelationCounts": {
+    "scope": "data/tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedArchiveWorks": 1,
+    "archivedCollectiveCandidates": 0,
+    "duplicateArchiveRecords": 0
+  }
 }
