@@ -249,14 +249,27 @@ export const KnowledgeCapability = {
         const profileSummary = typeof meta.data.desc === 'string' ? cleanPlainText(meta.data.desc, 260) : '';
         const bioCore = detailSummary || profileSummary || 'Chưa có tiểu sử chi tiết.';
 
-        const linkedWorks = getDataHub(context).getWorksByAuthor(authorId);
+        const hub = getDataHub(context);
+        const linkedWorks = hub.getWorksByAuthor(authorId);
         const profileWorks = Array.isArray(detail?.works) ? detail.works : [];
+        const relationGraph = hub.getGraph(authorId) || {};
+        const relationGroups = [
+            relationGraph.attributedWorks || detail?.attributedWorks || [],
+            relationGraph.unverifiedAttributions || detail?.unverifiedAttributions || [],
+            relationGraph.collections || detail?.collections || [],
+            relationGraph.collectiveWorks || detail?.collectiveWorks || []
+        ];
         const knownTitles = new Set();
 
-        profileWorks.forEach(item => {
-            const entry = typeof item === 'string' ? { title: item } : item;
-            if (entry?.title) knownTitles.add(normalizeRouteText(entry.title));
-            (Array.isArray(entry?.aliases) ? entry.aliases : []).forEach(alias => knownTitles.add(normalizeRouteText(alias)));
+        [
+            profileWorks,
+            ...relationGroups
+        ].forEach(items => {
+            (Array.isArray(items) ? items : []).forEach(item => {
+                const entry = typeof item === 'string' ? { title: item } : item;
+                if (entry?.title) knownTitles.add(normalizeRouteText(entry.title));
+                (Array.isArray(entry?.aliases) ? entry.aliases : []).forEach(alias => knownTitles.add(normalizeRouteText(alias)));
+            });
         });
         linkedWorks.forEach(work => knownTitles.add(normalizeRouteText(work.title)));
 
@@ -269,18 +282,27 @@ export const KnowledgeCapability = {
         const workSample = linkedWorks.slice(0, 3).map(w => `"${safeRecordTitle(w)}"`);
         const traitSentence = traits.length ? ` (${traits.join(', ')})` : '';
         const worksBridge = workSample.length > 0
-            ? ` Tác phẩm tiêu biểu trong kho gồm ${formatVietnameseList(workSample)}.`
+            ? ` Tác phẩm có quan hệ tác giả đã xác nhận trong danh mục gồm ${formatVietnameseList(workSample)}.`
+            : '';
+        const relationNotes = [];
+        if (relationGroups[0].length) relationNotes.push(`${relationGroups[0].length} mục có quy thuộc truyền thống còn tranh luận`);
+        if (relationGroups[1].length) relationNotes.push(`${relationGroups[1].length} mục chờ xác minh quy thuộc`);
+        if (relationGroups[2].length) relationNotes.push(`${relationGroups[2].length} mục tuyển chọn/nhóm tác phẩm`);
+        if (relationGroups[3].length) relationNotes.push(`${relationGroups[3].length} mục tập thể hoặc khuyết danh`);
+        const relationNote = relationNotes.length
+            ? ` Hồ sơ cũng phân loại riêng ${relationNotes.join('; ')}; các nhóm này không được tính là tác phẩm đơn tác giả đã xác nhận.`
             : '';
 
         const answer = detailSummary && !detailSummary.startsWith(authorName)
-            ? `${authorName}${traitSentence}: ${bioCore}${worksBridge}`
-            : `${bioCore}${worksBridge}`;
+            ? `${authorName}${traitSentence}: ${bioCore}${worksBridge}${relationNote}`
+            : `${bioCore}${worksBridge}${relationNote}`;
 
+        const relationMeta = relationGroups.flat().slice(0, 12);
         return {
             answer: answer.trim(),
-            detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên tác phẩm của ${authorName}; ${linkedWorks.length} tác phẩm có bản ghi riêng trong danh mục.`,
+            detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên/mục tác phẩm của ${authorName}; ${linkedWorks.length} tác phẩm có quan hệ tác giả đơn trong danh mục. ${relationNotes.join('; ')}.`,
             source: 'knowledge',
-            meta: linkedWorks.slice(0, 5)
+            meta: [...linkedWorks.slice(0, 5), ...relationMeta]
         };
     },
 
@@ -311,67 +333,100 @@ export const KnowledgeCapability = {
         }
 
         const authorName = safeAuthorName(meta.data, input);
-        const linkedWorks = getDataHub(context).getWorksByAuthor(authorId);
+        const hub = getDataHub(context);
+        const linkedWorks = hub.getWorksByAuthor(authorId);
         const signal = getSignal(context);
         let detail = {};
         try {
-            detail = await getDataHub(context).getDetail(authorId, signal ? { signal } : {});
+            detail = await hub.getDetail(authorId, signal ? { signal } : {});
         } catch (error) {
             if (signal?.aborted || error?.name === 'AbortError') throw error;
             console.warn('[KNOWLEDGE] Không tải được hồ sơ tác giả:', error);
         }
 
+        const graph = hub.getGraph(authorId) || {};
         const profileWorks = Array.isArray(detail?.works) ? detail.works : [];
-        const listed = [];
-        const seen = new Set();
+        const linkedById = new Map(linkedWorks.filter(work => typeof work.id === 'string').map(work => [work.id, work]));
+        const profileOnly = [];
+        const profileOnlySeen = new Set();
 
         for (const item of profileWorks) {
             const entry = typeof item === 'string' ? { title: item } : item;
             if (!entry || typeof entry.title !== 'string' || !entry.title.trim()) continue;
-
-            const linked = (entry.id && linkedWorks.find(work => work.id === entry.id))
+            const linked = (entry.id && linkedById.get(entry.id))
                 || linkedWorks.find(work =>
                     normalizeRouteText(work.title) === normalizeRouteText(entry.title)
                     || (Array.isArray(entry.aliases) && entry.aliases.some(alias =>
                         normalizeRouteText(alias) === normalizeRouteText(work.title)
                     ))
                 );
-            const title = linked && normalizeRouteText(linked.title) !== normalizeRouteText(entry.title)
-                ? `${linked.title} (${entry.title})`
-                : (linked?.title || entry.title.trim());
-            const key = normalizeRouteText(title);
-            if (seen.has(key)) continue;
-            seen.add(key);
-            if (linked) {
-                seen.add(normalizeRouteText(linked.title));
-                (Array.isArray(entry.aliases) ? entry.aliases : []).forEach(alias => seen.add(normalizeRouteText(alias)));
-            }
-            listed.push(title);
+            if (linked) continue;
+            const key = normalizeRouteText(entry.title);
+            if (!key || profileOnlySeen.has(key)) continue;
+            profileOnlySeen.add(key);
+            profileOnly.push(entry);
         }
 
-        for (const work of linkedWorks) {
-            const key = normalizeRouteText(work.title);
-            if (!seen.has(key)) {
-                seen.add(key);
-                listed.push(work.title);
-            }
+        const uniqueRelations = (graphItems, profileItems) => {
+            const values = [...(Array.isArray(graphItems) ? graphItems : []), ...(Array.isArray(profileItems) ? profileItems : [])];
+            const result = new Map();
+            values.forEach(item => {
+                if (!item || typeof item !== 'object' || typeof item.title !== 'string' || !item.title.trim()) return;
+                const key = typeof item.id === 'string' && item.id.trim()
+                    ? item.id
+                    : normalizeRouteText(item.title);
+                if (!result.has(key)) result.set(key, item);
+            });
+            return [...result.values()];
+        };
+        const attributedWorks = uniqueRelations(graph.attributedWorks, detail?.attributedWorks);
+        const unverifiedAttributions = uniqueRelations(graph.unverifiedAttributions, detail?.unverifiedAttributions);
+        const collections = uniqueRelations(graph.collections, detail?.collections);
+        const collectiveWorks = uniqueRelations(graph.collectiveWorks, detail?.collectiveWorks);
+
+        const formatTitles = items => items.map(item => `"${safeRecordTitle(item)}"`).join('; ');
+        const sections = [];
+        if (linkedWorks.length) {
+            sections.push(`Tác phẩm có quan hệ tác giả đơn đã xác nhận trong danh mục (${linkedWorks.length}): ${formatTitles(linkedWorks)}.`);
+        }
+        if (profileOnly.length) {
+            sections.push(`Tên tác phẩm chỉ được nêu trong hồ sơ tác giả, chưa có bản ghi riêng trong danh mục (${profileOnly.length}): ${formatTitles(profileOnly)}.`);
+        }
+        if (attributedWorks.length) {
+            sections.push(`Quy thuộc theo truyền thống còn tranh luận (${attributedWorks.length}): ${formatTitles(attributedWorks)}.`);
+        }
+        if (unverifiedAttributions.length) {
+            sections.push(`Liên hệ tác giả chưa xác minh (${unverifiedAttributions.length}): ${formatTitles(unverifiedAttributions)}.`);
+        }
+        if (collections.length) {
+            sections.push(`Mục tuyển chọn hoặc nhóm tác phẩm gắn với tác giả (${collections.length}), không phải một tác phẩm đơn nhất đã xác nhận tác quyền: ${formatTitles(collections)}.`);
+        }
+        if (collectiveWorks.length) {
+            sections.push(`Tác phẩm tập thể, khuyết danh hoặc truyền khẩu có liên hệ với hồ sơ này (${collectiveWorks.length}): ${formatTitles(collectiveWorks)}.`);
         }
 
-        if (listed.length === 0) {
+        if (sections.length === 0) {
             return {
-                answer: `Chưa có tác phẩm nào của ${authorName} được ghi nhận trong dữ liệu hiện tại.`,
-                detail: 'Không có bản ghi tác phẩm liên kết hoặc danh mục tác phẩm trong hồ sơ tác giả.',
+                answer: `Chưa có tác phẩm hay mối liên hệ tác phẩm nào của ${authorName} được ghi nhận trong dữ liệu hiện tại.`,
+                detail: 'Không có bản ghi liên kết trong danh mục hoặc danh sách thư mục trong hồ sơ tác giả.',
                 source: 'knowledge',
                 meta: []
             };
         }
 
-        const profileOnlyCount = Math.max(0, listed.length - linkedWorks.length);
+        const allMeta = [
+            ...linkedWorks,
+            ...profileOnly,
+            ...attributedWorks,
+            ...unverifiedAttributions,
+            ...collections,
+            ...collectiveWorks
+        ];
         return {
-            answer: `Theo hồ sơ và danh mục hiện có, các tác phẩm được ghi nhận của ${authorName} gồm: ${listed.join('; ')}.`,
-            detail: `${linkedWorks.length} tác phẩm có bản ghi riêng trong danh mục; ${profileOnlyCount} tên tác phẩm chỉ được nêu trong hồ sơ tác giả. Đây không phải xác nhận rằng danh sách đã bao quát toàn bộ sự nghiệp sáng tác.`,
+            answer: `Theo hồ sơ và danh mục hiện có, các mục tác phẩm liên quan đến ${authorName} được phân loại như sau: ${sections.join(' ')} Không nên gộp các nhóm quy thuộc còn tranh luận, chờ xác minh, tuyển chọn hoặc tập thể vào danh sách tác phẩm đơn tác giả đã xác nhận.`,
+            detail: `Phạm vi gồm ${linkedWorks.length} tác phẩm đơn tác giả có liên kết trong danh mục, ${profileOnly.length} tên chỉ có trong hồ sơ, ${attributedWorks.length} quy thuộc tranh luận, ${unverifiedAttributions.length} liên hệ chờ xác minh, ${collections.length} tuyển chọn/nhóm tác phẩm và ${collectiveWorks.length} tác phẩm tập thể/khuyết danh.`,
             source: 'knowledge',
-            meta: linkedWorks
+            meta: allMeta
         };
     },
 
@@ -412,16 +467,26 @@ export const KnowledgeCapability = {
             const author = meta.data;
             const authorName = safeAuthorName(author, input);
             const works = Array.isArray(graph.works) ? graph.works : [];
+            const attributed = Array.isArray(graph.attributedWorks) ? graph.attributedWorks : [];
+            const unverified = Array.isArray(graph.unverifiedAttributions) ? graph.unverifiedAttributions : [];
+            const collections = Array.isArray(graph.collections) ? graph.collections : [];
+            const collective = Array.isArray(graph.collectiveWorks) ? graph.collectiveWorks : [];
             const styles = normalizeFieldArray(author.style);
             const traitParts = [];
             if (author.era) traitParts.push(`hoạt động trong thời kỳ ${author.era}`);
             if (styles.length) traitParts.push(`nổi bật với phong cách ${formatVietnameseList(styles)}`);
 
-            answer = `${authorName}${traitParts.length ? ` (${traitParts.join(', ')})` : ''} hiện có ${works.length} tác phẩm liên kết trực tiếp trong kho dữ liệu.`;
-            detail = works.length > 0
-                ? `Các tác phẩm đã lập chỉ mục: ${formatVietnameseList(works.slice(0, 4).map(w => safeRecordTitle(w)))}.`
-                : 'Chưa có bản ghi tác phẩm liên kết trực tiếp.';
-            metaList = works.slice(0, 4);
+            answer = `${authorName}${traitParts.length ? ` (${traitParts.join(', ')})` : ''} có ${works.length} tác phẩm đơn tác giả đã liên kết trực tiếp trong danh mục.`;
+            const relationNotes = [];
+            if (attributed.length) relationNotes.push(`quy thuộc truyền thống còn tranh luận: ${formatVietnameseList(attributed.map(w => safeRecordTitle(w))) }`);
+            if (unverified.length) relationNotes.push(`liên hệ chờ xác minh: ${formatVietnameseList(unverified.map(w => safeRecordTitle(w))) }`);
+            if (collections.length) relationNotes.push(`mục tuyển chọn/nhóm tác phẩm: ${formatVietnameseList(collections.map(w => safeRecordTitle(w))) }`);
+            if (collective.length) relationNotes.push(`tác phẩm tập thể/khuyết danh: ${formatVietnameseList(collective.map(w => safeRecordTitle(w))) }`);
+            const workNote = works.length
+                ? `Các tác phẩm có liên kết đơn tác giả trong danh mục: ${formatVietnameseList(works.map(w => safeRecordTitle(w)))}.`
+                : 'Chưa có bản ghi tác phẩm đơn tác giả liên kết trực tiếp.';
+            detail = [workNote, ...relationNotes].join(' ');
+            metaList = [...works, ...attributed, ...unverified, ...collections, ...collective].slice(0, 25);
 
         } else if (target.group === 'the-loai') {
             const genre = meta.data;
