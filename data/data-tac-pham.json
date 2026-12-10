@@ -452,7 +452,8 @@
     "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
     "file": "tac-pham/thi-ca/tho-hien-dai/tho-che-lan-vien.json",
     "authorSubjectId": "tac-gia-che-lan-vien",
-    "author": "Tuyển chọn tác phẩm của Chế Lan Viên"
+    "author": "Tuyển chọn tác phẩm của Chế Lan Viên",
+    "recordType": "collection"
   },
   {
     "id": "tho-moi-tuyen-tap",
@@ -467,7 +468,8 @@
     "title": "Thơ Nguyễn Bính về quê hương (mục tuyển chọn theo chủ đề)",
     "file": "tac-pham/thi-ca/tho-moi/tho-nguyen-binh-ve-que-huong.json",
     "authorSubjectId": "tac-gia-nguyen-binh",
-    "author": "Tuyển chọn tác phẩm của Nguyễn Bính"
+    "author": "Tuyển chọn tác phẩm của Nguyễn Bính",
+    "recordType": "collection"
   },
   {
     "id": "thach-sanh",
@@ -513,7 +515,8 @@
     "title": "Truyện Ngắn Nam Cao",
     "file": "tac-pham/van-xuoi/truyen-ngan/truyen-ngan-nam-cao.json",
     "authorSubjectId": "tac-gia-nam-cao",
-    "author": "Tuyển chọn tác phẩm của Nam Cao"
+    "author": "Tuyển chọn tác phẩm của Nam Cao",
+    "recordType": "collection"
   },
   {
     "id": "truyen-ngu-ngon-viet-nam",
