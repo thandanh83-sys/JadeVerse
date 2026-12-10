@@ -32,12 +32,28 @@ export function decodeAnswerEntities(value) {
 
 function convertLegacyMarkup(value) {
     let text = value;
+    // Preserve ordered/unordered list semantics before removing the HTML wrappers.
+    text = text
+        .replace(/<ol\b[^>]*>([\s\S]*?)<\/ol>/gi, (_, body) => {
+            let index = 0;
+            return '\n' + body
+                .replace(/<li\b[^>]*>/gi, () => (++index) + '. ')
+                .replace(/<\/li\s*>/gi, '\n') + '\n';
+        })
+        .replace(/<ul\b[^>]*>([\s\S]*?)<\/ul>/gi, (_, body) =>
+            '\n' + body
+                .replace(/<li\b[^>]*>/gi, '- ')
+                .replace(/<\/li\s*>/gi, '\n') + '\n'
+        );
+
     // Convert only presentation tags to Markdown. Unknown tags remain literal text
     // and are escaped by the renderer, so encoded scripts cannot become executable.
     text = text
         .replace(/<br\s*\/?>/gi, '\n')
         .replace(/<hr\s*\/?>/gi, '\n---\n')
         .replace(/<\/?p\b[^>]*>/gi, '\n\n')
+        .replace(/<\/?div\b[^>]*>/gi, '\n\n')
+        .replace(/<\/?span\b[^>]*>/gi, '')
         .replace(/<h([2-4])\b[^>]*>/gi, (_, level) => '\n' + '#'.repeat(Number(level)) + ' ')
         .replace(/<\/h[2-4]\s*>/gi, '\n\n')
         .replace(/<(strong|b)\b[^>]*>/gi, '**')
