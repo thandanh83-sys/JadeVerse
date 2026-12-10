@@ -84,15 +84,8 @@ export const LiteratureCapability = {
             }
         }
 
-        const top = getSearchEngine(context).search(adapted.normText || input.trim()).find(r =>
-            r.group === 'tinh-hoa' && Number.isFinite(r.score) && r.score >= 800
-        );
-        if (top) {
-            resolved = await resolveAndFetch(top.id, { dataHub: getDataHub(context), signal: getSignal(context) });
-            if (resolved) {
-                return { ok: true, record: resolved.record, detail: resolved.detail };
-            }
-        }
+        // Không tự nhận kết quả tìm kiếm gần đúng làm tác phẩm đích.
+        // Chỉ dùng tên/alias đã resolve rõ ràng hoặc thực thể hội thoại hợp lệ.
 
         if (context?.activeEntity?.id) {
             const activeResolved = await resolveAndFetch(context.activeEntity.id, { dataHub: getDataHub(context), signal: getSignal(context) });
@@ -136,16 +129,20 @@ export const LiteratureCapability = {
 
             let summaryText = cleanPlainText(work.desc || work.description || '') || 'Tác phẩm này chưa có tóm tắt.';
 
-            if (workInfo.detail && workInfo.detail.content) {
-                const plainText = cleanPlainText(String(workInfo.detail.content));
-                if (plainText.length > 50) {
+            if (workInfo.detail && typeof workInfo.detail.content === 'string') {
+                const detailContent = String(workInfo.detail.content);
+                const plainText = cleanPlainText(detailContent);
+                const isStructuredStudyContent = /<h[1-6]\\b[^>]*>\\s*(?:I|II|III|IV)\\s*\\./i.test(detailContent);
+                if (plainText.length > 50 && !isStructuredStudyContent) {
                     if (adapted.focus === 'ending' && plainText.length > 260) {
                         summaryText = `Phần cuối văn bản khép lại với đoạn: "${plainText.slice(Math.max(0, plainText.length - 260)).trim()}"`;
-                    } else if (!work.desc) {
+                    } else if (!work.desc && !work.description) {
                         summaryText = plainText.substring(0, 300).trimEnd() + (plainText.length > 300 ? '...' : '');
                     } else {
-                        summaryText = `${cleanPlainText(work.desc)} — Trích đoạn mở đầu: "${plainText.substring(0, 180).trimEnd()}${plainText.length > 180 ? '...' : ''}"`;
+                        summaryText = `${cleanPlainText(work.desc || work.description)} — Trích đoạn mở đầu: "${plainText.substring(0, 180).trimEnd()}${plainText.length > 180 ? '...' : ''}"`;
                     }
+                } else if (isStructuredStudyContent && !work.desc && !work.description) {
+                    summaryText = 'Hồ sơ hiện chứa ghi chú học tập có cấu trúc, chưa có phần tóm tắt riêng hoặc văn bản gốc để trích đoạn.';
                 }
             }
 
