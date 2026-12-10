@@ -173,8 +173,16 @@ export function buildWorkAttributionNote(work) {
     const note = typeof work.attributionNote === 'string' && work.attributionNote.trim()
         ? work.attributionNote.trim()
         : (typeof work.traditionalAttribution === 'string' ? work.traditionalAttribution.trim() : '');
-    // A missing authorship-status field is legacy metadata, not evidence
-    // that the author name itself should be hidden behind a disclaimer.
+    // An explicit authorId is a catalog relationship, not independent proof
+    // of authorship. When no verified status is recorded, keep that distinction
+    // visible rather than presenting the linked name as a confirmed author.
+    const hasAuthorshipStatus = Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')
+        && typeof work.authorshipStatus === 'string'
+        && work.authorshipStatus.trim().length > 0;
+    if ((work.authorshipStatusPresent === false || !hasAuthorshipStatus)
+        && typeof work.authorId === 'string' && work.authorId.trim()) {
+        return `Danh mục liên kết "${title}" với ${author} qua trường authorId; hồ sơ chưa ghi authorshipStatus: "verified", nên đây là liên kết dữ liệu chứ chưa phải xác minh tác quyền độc lập.`;
+    }
     if (work.authorshipStatusPresent === false || !Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')) {
         return `Tác giả: ${qualification}.`;
     }

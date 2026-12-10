@@ -452,6 +452,16 @@ test('general record verification cannot be misreported as verified authorship',
     assert.equal(note, 'Tác giả: Tên tác giả.');
     assert.doesNotMatch(note, /sáng tác theo hồ sơ đã xác minh/);
 
+    const linkedWithoutVerification = buildWorkAttributionNote({
+        id: 'catalog-author-link',
+        title: 'Tác phẩm liên kết trong danh mục',
+        author: 'Tên tác giả',
+        authorId: 'author-a'
+    });
+    assert.match(linkedWithoutVerification, /liên kết dữ liệu/);
+    assert.match(linkedWithoutVerification, /chưa phải xác minh tác quyền độc lập/);
+    assert.doesNotMatch(linkedWithoutVerification, /do Tên tác giả sáng tác/);
+
     const verifiedAttribution = buildWorkAttributionNote({
         title: 'Tác phẩm đã xác minh',
         author: 'Tên tác giả',
