@@ -9,6 +9,7 @@ import { VDSearchEngine } from '../js/search.js';
 import { DataHub } from '../js/network/data-hub.js';
 import { MocAI } from '../js/ai/moc-master.js';
 import { MemoryEngine } from '../js/ai/memory-engine.js';
+import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 import { getNativeMocCore } from '../js/runtime/moc-core.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 
