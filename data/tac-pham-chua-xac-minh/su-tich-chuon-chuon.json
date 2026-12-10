@@ -20,5 +20,9 @@
   ],
   "reviewStatus": "needs-source",
   "activeInCatalogue": false,
-  "auditReason": "Chưa xác định được dị bản, địa phương sưu tầm, người sưu tầm hoặc tuyển tập dân gian chứa truyện này; bản hiện tại chưa có nguồn kiểm chứng."
+  "auditReason": "Đã tìm thấy các bản kể cùng nhan đề 'Sự tích con Chuồn Chuồn' trong nguồn giáo dục/truyện kể, nhưng các bản đối chiếu kể về chuồn chuồn trông coi thời tiết hoặc một cậu bé hóa thành chuồn chuồn; không khớp nội dung hồ sơ hiện tại về người mẹ và người con. Chưa đủ căn cứ xác định hồ sơ hiện tại là dị bản truyền miệng hay cùng một truyện.",
+  "sourceReferences": [
+    "https://mnhoamoclan.hanoi.edu.vn/truyen-ke-be-nghe/truyen-su-tich-con-chuon-chuon/ctfull/15227/662534",
+    "https://truyencotich.com.vn/video-su-tich-con-chuon-chuon"
+  ]
 }
