@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — NETWORK LAYER FACADE (js/network/index.js)
  * Vị trí: js/network/index.js
- * Version: 3.2.1 (Fixed: Added missing imports)
+ * Version: 0.0.0 (Fixed: Added missing imports)
  * ==========================================================
  */
 
@@ -17,7 +17,7 @@ import { MocCapabilityRegistry } from '../ai/capabilities/index.js';
 export { DataHub, VDBus, MocCapabilityRegistry };
 
 export const NetworkLayer = Object.freeze({
-    version: '3.2.1',
+    version: '0.0.0',
     dataHub: DataHub,
     bus: VDBus,
     capabilityRegistry: MocCapabilityRegistry,

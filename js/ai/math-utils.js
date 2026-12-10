@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - MATH UTILS (js/ai/math-utils.js)
  * Vị trí: js/ai/math-utils.js
- * Version: 2.0.0 (Semantic Vector Space & Cosine Similarity)
+ * Version: 0.0.0 (Semantic Vector Space & Cosine Similarity)
  * ==========================================================
  * CHỨC NĂNG:
  * - Cung cấp các thuật toán đo lường độ tương đồng (Similarity).

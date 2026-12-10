@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO - SEARCH MODULE (js/search.js)
  * Vị trí: js/search.js
- * Version: 4.1.0 (Author/Work Metadata Facets)
+ * Version: 0.0.0 (Author/Work Metadata Facets)
  * ==========================================================
  * CHỨC NĂNG:
  * - Xây dựng Inverted Index (Chỉ mục ngược) từ STATE.GLOBAL_RECORDS.
