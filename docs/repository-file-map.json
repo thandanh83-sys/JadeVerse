@@ -3878,8 +3878,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 98918,
-      "sha256": "5a9aa942a8dfe7379128fd544d2b3aab83e3a8b421f29067e03181e64a040cdc"
+      "bytes": 92594,
+      "sha256": "abdb9f5dc38b0a6182b94995094c07815e6aff3e55a6d89b31b4875ec899be11"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
