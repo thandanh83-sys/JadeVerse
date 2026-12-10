@@ -157,3 +157,17 @@ test('author profile reverse indexes exactly mirror all catalog relations', () =
         }
     }
 });
+
+
+test('work detail files mirror catalogue identity and attribution labels', () => {
+    for (const work of workCatalog) {
+        const detail = readJson(`data/${work.file}`);
+        assert.equal(detail.id, work.id, `${work.id} detail file has a mismatched ID`);
+        assert.equal(detail.title, work.title, `${work.id} detail file has a mismatched title`);
+        assert.equal(
+            detail.author,
+            work.author,
+            `${work.id} detail attribution label differs from the canonical catalogue`
+        );
+    }
+});
