@@ -131,7 +131,7 @@ test('1000 câu hỏi văn học — ghi nguyên văn câu trả lời thực t�
   assert.equal(new Set(questions).size,1000);
   for (const item of results) {
    const encoded = Buffer.from(JSON.stringify(item), 'utf8').toString('base64');
-   const chunkSize = 1200;
+   const chunkSize = 300;
    const total = Math.ceil(encoded.length / chunkSize);
    for (let offset = 0; offset < encoded.length; offset += chunkSize) {
     const part = encoded.slice(offset, offset + chunkSize);
