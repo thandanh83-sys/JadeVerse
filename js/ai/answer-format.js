@@ -55,7 +55,7 @@ function convertLegacyMarkup(value) {
 
 function normalizePunctuation(value) {
     return value
-        .replace(/\.{2}(?!\.)/g, '.')
+        .replace(/(?<!\\.)\\.{2}(?!\\.)/g, '.')
         .replace(/[ \t]+([,.;!?])/g, '$1')
         .replace(/([,;:!?])\1+/g, '$1')
         .replace(/\n[ \t]+/g, '\n')
