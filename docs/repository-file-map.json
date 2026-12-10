@@ -4299,8 +4299,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 17852,
-      "sha256": "ca168443ede6915f984f22aedb35217b4700f97b0762aec444d917fbdc19639e"
+      "bytes": 18350,
+      "sha256": "ad74f5af5e515133a4e4267ffde9c82477d99cf578a3228b939b810138d73f20"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -5013,8 +5013,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 31115,
-      "sha256": "955cbc3f6a8f5e151044efcf42b97cf01cf3f3d58f2e0e9f383cc26935541b4e"
+      "bytes": 31334,
+      "sha256": "f8cb32dae5281c3407f51b690064d211c54d8c1c2dba71b30e5df38c9c3a5b12"
     },
     {
       "id": "file:./tests/audit-diagnostics.test.mjs",

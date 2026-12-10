@@ -9,7 +9,7 @@
 import { APP_DATA } from '../../config.js';
 import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
-import { formatWorkAttribution, isRecommendationWork } from '../work-policy.js';
+import { isRecommendationWork } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
@@ -27,12 +27,30 @@ import {
 
 function authorshipLabel(work) {
     if (work?.recordType === 'collection') {
-        return 'Đây là bản ghi nhóm chủ đề / tuyển tập, không phải một tác phẩm đơn lẻ.';
+        return 'Tác giả chưa xác định.';
     }
-    if (work?.authorshipStatus === 'unverified') {
-        return `${formatWorkAttribution(work)} (quy thuộc tác giả chưa được xác minh).`;
+
+    const names = Array.isArray(work?.authors)
+        ? work.authors
+        : (Array.isArray(work?.author) ? work.author : [work?.author]);
+    const authorNames = names
+        .filter(value => typeof value === 'string' || typeof value === 'number')
+        .map(value => String(value).trim())
+        .filter(Boolean);
+
+    if (authorNames.length > 0) {
+        return `Tác giả ${formatVietnameseList(authorNames)}.`;
     }
-    return `${formatWorkAttribution(work)}.`;
+
+    if (typeof work?.author === 'string' && work.author.trim()) {
+        return `Tác giả ${work.author.trim()}.`;
+    }
+
+    if (work?.authorshipStatus === 'anonymous') {
+        return 'Tác giả khuyết danh.';
+    }
+
+    return 'Tác giả chưa xác định.';
 }
 
 function verificationCaveat(record) {
@@ -354,7 +372,7 @@ LiteratureCapability.capabilityInfo = {
 
     intentPatterns: {
         'summarize-work': ['tom tat', 'noi dung chinh', 'ke lai', 'trinh bay'],
-        'find-author-of': ['ai viet', 'tac gia cua', 'ai sang tac', 'nguoi viet', 'cua ai'],
+        'find-author-of': ['ai viet', 'tac gia', 'ai la tac gia', 'tac gia cua', 'ai sang tac', 'do ai sang tac', 'nguoi sang tac', 'ai la nguoi sang tac', 'nguoi viet', 'cua ai'],
         'recommend': ['goi y', 'de xuat', 'nen doc', 'muon doc', 'tim truyen', 'tim tho'],
         'define-genre': ['the loai', 'the tho', 'dinh nghia the loai']
     },

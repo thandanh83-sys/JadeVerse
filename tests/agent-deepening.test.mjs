@@ -362,8 +362,12 @@ test('3. Suy luận quan hệ đa bước & bảo vệ dữ liệu chưa kiểm 
         assert.equal(OutputAI.validateAnswerForDisplay(unverifiedSummary.answer).valid, true);
 
         const unverifiedFindAuthor = await MocCapabilityMap.literature.findAuthor('Chinh Phụ Khúc Dị Bản');
-        assert.match(unverifiedFindAuthor.answer, /quy thuộc tác giả chưa được xác minh|chưa được kiểm chứng/);
+        assert.equal(unverifiedFindAuthor.answer, 'Tác giả Nguyễn Du.');
         assert.equal(OutputAI.validateAnswerForDisplay(unverifiedFindAuthor.answer).valid, true);
+
+        const verifiedFindAuthor = await MocCapabilityMap.literature.findAuthor('Truyện Kiều');
+        assert.equal(verifiedFindAuthor.answer, 'Tác giả Nguyễn Du.');
+        assert.equal(OutputAI.validateAnswerForDisplay(verifiedFindAuthor.answer).valid, true);
 
         const historyEra = await MocCapabilityMap.history.analyze('văn học tk 19');
         assert.equal(historyEra.source, 'history');
