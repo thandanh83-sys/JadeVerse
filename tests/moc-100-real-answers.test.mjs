@@ -9,7 +9,6 @@ import { VDSearchEngine } from '../js/search.js';
 import { DataHub } from '../js/network/data-hub.js';
 import { MocAI } from '../js/ai/moc-master.js';
 import { MemoryEngine } from '../js/ai/memory-engine.js';
-import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 import { getNativeMocCore } from '../js/runtime/moc-core.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 
@@ -120,6 +119,10 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
   assert.equal(convoyAnalysis.source, 'master-pipeline',
    'The shortened title of Bài Thơ Về Tiểu Đội Xe Không Kính must resolve to its work record.');
   assert.doesNotMatch(convoyAnalysis.answer, /42 áng văn|agent-guided-search|Chưa tìm thấy dữ liệu/i);
+  assert.doesNotMatch(convoyAnalysis.answer, /câu thơ trung tâm|nhịp thơ|vần điệu|&lt;h4&gt;/i,
+   'A structured study-note record must not be analyzed as if its HTML headings were poem lines.');
+  assert.match(convoyAnalysis.answer, /Giá trị nội dung/i);
+  assert.match(convoyAnalysis.answer, /Đặc điểm nghệ thuật/i);
   const convoyGenre = results[87];
   assert.ok(convoyGenre.evidence.some(e => e.id === 'tieu-doi-xe-khong-kinh'));
   assert.match(convoyGenre.answer, /Thơ tự do/i);
