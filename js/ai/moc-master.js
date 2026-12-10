@@ -438,7 +438,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     // Mộc chỉ gọi năng lực phân tích một lần. Năng lực này đã tích hợp
     // Khúc Tán Thưởng và Lời Gợi Mở; gọi riêng hai năng lực đó ở đây sẽ
     // lặp tính toán và lặp nội dung trong cùng một báo cáo.
-    const [analysis, symbols, relatedInfo] = await Promise.all([
+    const [analysis, symbols] = await Promise.all([
         MocAI.invokeCapability('analysis', 'analyze', [work, {
             focus,
             question: parsedInput.raw,
@@ -458,24 +458,8 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
             ? MocAI.invokeCapability('poetics', 'extractSymbols', [fullText, 3], {
                 requestContext: dispatchContext.requestContext, context: dispatchContext, target: work.id || work.title
             }).catch(() => [])
-            : Promise.resolve([]),
-        (MocCapabilityMap['knowledge']?.findRelated && work.id)
-            ? MocAI.invokeCapability('knowledge', 'findRelated', [work.id, dispatchContext], {
-                requestContext: dispatchContext.requestContext, context: dispatchContext, target: work.id
-            }).catch(() => null)
-            : Promise.resolve(null)
+            : Promise.resolve([])
     ]);
-
-    let relatedByMood = [];
-    if (Array.isArray(work.cam_xuc) && work.cam_xuc.length > 0) {
-        try {
-            relatedByMood = (await MocAI.invokeCapability('system:data-hub', 'getWorksByMood', [work.cam_xuc[0]], { requestContext: dispatchContext.requestContext, target: work.cam_xuc[0] }))
-                .filter(item => item && item.id !== work.id)
-                .slice(0, 3);
-        } catch (err) {
-            console.warn('[PIPELINE] Liên kết cảm xúc lỗi:', err);
-        }
-    }
 
     const attribution = sanitizeHTML(buildWorkAttributionNote(work));
     let report = `${attribution} ${Identity.pronouns.self} xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n`;
@@ -492,30 +476,19 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
         }
     }
 
-    if (relatedByMood.length > 0) {
-        const titles = relatedByMood.map(item => escapeHTML(item.title || item.name || '')).filter(Boolean);
-        if (titles.length) {
-            report += `<div style="margin-bottom:15px;"><b>Liên kết cảm xúc (${escapeHTML(work.cam_xuc[0])}):</b><br>Những bản ghi cùng mang nhãn cảm xúc này: <i>${titles.join(', ')}</i>.</div>`;
-        }
-    } else if (relatedInfo?.answer) {
-        report += `<div style="margin-bottom:15px;"><b>Mạng lưới quan hệ:</b><br>${sanitizeHTML(relatedInfo.answer)}</div>`;
-    }
-
     return {
         answer: report,
         detail: 'Phân tích đa chiều do Mộc điều phối; các nhận định được giới hạn theo dữ liệu và văn bản đã truy xuất.',
         source: 'master-pipeline',
-        meta: [work, ...relatedByMood],
+        meta: [work],
         evidenceText: [work.title, work.author, stripHtml(fullText)].filter(value => typeof value === 'string' && value.trim()).join(' '),
         capabilityInsights: {
             focus,
             symbolCount: Array.isArray(symbols) ? symbols.length : 0,
-            relationSource: relatedInfo?.source || null
         },
         agentInsights: { // Trường tương thích với consumer cũ.
             focus,
             symbolCount: Array.isArray(symbols) ? symbols.length : 0,
-            relationSource: relatedInfo?.source || null
         }
     };
 }
