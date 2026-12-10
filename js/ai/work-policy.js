@@ -162,7 +162,7 @@ export function formatWorkAttribution(work) {
       return `Theo truyền thống quy thuộc: ${traditional} (tác quyền còn tranh luận học thuật)`;
     }
     case AUTHORSHIP_STATUS.UNVERIFIED:
-      return `Chưa thẩm định: ${author}`;
+      return author;
     case AUTHORSHIP_STATUS.ANONYMOUS:
       return 'Khuyết danh (Vô danh)';
     case AUTHORSHIP_STATUS.CO_AUTHORED: {
