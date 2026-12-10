@@ -4803,8 +4803,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 25293,
-      "sha256": "e6c95ecb4b115b1d67d402715f0ced0190e2b750ce6974abea1f1d01267426f3"
+      "bytes": 25290,
+      "sha256": "d4fef4700bf6150c6abee197ec65b607348a8ac9a10fddfb5cafb21402c25034"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
