@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const readJson = path => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'));
+
+const authorCatalog = readJson('data/data-tac-gia.json');
+const workCatalog = readJson('data/data-tac-pham.json');
+const authorsById = new Map(authorCatalog.map(author => [author.id, author]));
+const authorProfiles = new Map(
+    authorCatalog.map(author => [
+        author.id,
+        readJson(`data/${author.file}`)
+    ])
+);
+
+const relationFields = [
+    'authorId',
+    'collectiveAuthorId',
+    'traditionalAttributionId',
+    'attributionCandidateId',
+    'authorSubjectId'
+];
+
+test('all catalog works have one explicit, resolvable authorship relation and an author label', () => {
+    assert.equal(workCatalog.length, 94);
+    for (const work of workCatalog) {
+        const relations = relationFields.filter(field =>
+            typeof work[field] === 'string' && work[field].trim()
+        );
+        assert.equal(relations.length, 1, `${work.id} must have exactly one authorship relation`);
+        assert.equal(typeof work.author, 'string', `${work.id} is missing its author/attribution label`);
+        assert.ok(work.author.trim(), `${work.id} has a blank author/attribution label`);
+        const relationId = work[relations[0]];
+        assert.ok(authorsById.has(relationId), `${work.id} references unknown author profile ${relationId}`);
+    }
+});
+
+test('author profiles mirror catalog links without promoting uncertain works to confirmed works', () => {
+    for (const work of workCatalog) {
+        const relation = relationFields.find(field =>
+            typeof work[field] === 'string' && work[field].trim()
+        );
+        const profile = authorProfiles.get(work[relation]);
+        assert.ok(profile, `${work.id} has no target author profile`);
+
+        if (relation === 'authorId') {
+            assert.ok(
+                profile.works?.some(item => item.id === work.id),
+                `${work.id} is missing from ${profile.id}.works`
+            );
+            assert.ok(
+                !['disputed', 'unverified', 'anonymous', 'co-authored'].includes(work.authorshipStatus),
+                `${work.id} has uncertain authorship but was linked as a single-author work`
+            );
+        } else if (relation === 'collectiveAuthorId') {
+            assert.ok(
+                profile.collectiveWorks?.some(item => item.id === work.id),
+                `${work.id} is missing from ${profile.id}.collectiveWorks`
+            );
+            assert.ok(
+                ['anonymous', 'co-authored'].includes(work.authorshipStatus),
+                `${work.id} must retain its anonymous or co-authored status`
+            );
+        } else if (relation === 'traditionalAttributionId') {
+            assert.ok(
+                profile.attributedWorks?.some(item => item.id === work.id),
+                `${work.id} is missing from ${profile.id}.attributedWorks`
+            );
+            assert.equal(work.authorshipStatus, 'disputed');
+        } else if (relation === 'attributionCandidateId') {
+            assert.ok(
+                profile.unverifiedAttributions?.some(item => item.id === work.id),
+                `${work.id} is missing from ${profile.id}.unverifiedAttributions`
+            );
+            assert.equal(work.authorshipStatus, 'unverified');
+        } else if (relation === 'authorSubjectId') {
+            assert.ok(
+                profile.collections?.some(item => item.id === work.id),
+                `${work.id} is missing from ${profile.id}.collections`
+            );
+            assert.equal(work.recordType, 'collection');
+        }
+    }
+});
+
+test('author relation counters match the catalog and profile-only bibliography is preserved', () => {
+    for (const [authorId, profile] of authorProfiles) {
+        const counts = {
+            singleAuthor: workCatalog.filter(work => work.authorId === authorId).length,
+            disputedAttributions: workCatalog.filter(work => work.traditionalAttributionId === authorId).length,
+            unverifiedAttributions: workCatalog.filter(work => work.attributionCandidateId === authorId).length,
+            authorCollections: workCatalog.filter(work => work.authorSubjectId === authorId).length,
+            collectiveWorks: workCatalog.filter(work => work.collectiveAuthorId === authorId).length
+        };
+        const hasCatalogueRelations = Object.values(counts).some(value => value > 0);
+        if (!hasCatalogueRelations) continue;
+        assert.deepEqual(
+            Object.fromEntries(Object.keys(counts).map(key => [key, profile.catalogRelationCounts?.[key]])),
+            counts,
+            `${authorId} has stale catalog relation counts`
+        );
+    }
+
+    const nguyenDu = authorProfiles.get('tac-gia-nguyen-du');
+    assert.ok(
+        nguyenDu.works.some(work => work.id === 'thanh-hien-thi-tap' && work.recordStatus === 'profile-only'),
+        'pre-existing profile-only bibliographic items must not be deleted'
+    );
+});
