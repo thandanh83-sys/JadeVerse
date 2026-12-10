@@ -490,8 +490,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5065,
-      "sha256": "795226c28acc47a5533a759dcc9774ef7ff7dfc963d01590c7a942b62e5a1511"
+      "bytes": 5333,
+      "sha256": "33120850ae746aa710d1188f1904ad6ef2f0f64879d05a879e54923a24cd9f31"
     },
     {
       "id": "file:./.gitignore",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 15223,
-      "sha256": "0abe52405ecaf091e4fa1def5e8835b5c5e7789243c16c121c26262f102a0ce9"
+      "bytes": 15437,
+      "sha256": "931c252c6e1342a3043e22b20a996095ecff5aea9e1cb7a9d81f0b96ef810007"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
