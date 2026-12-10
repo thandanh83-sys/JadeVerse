@@ -50,8 +50,27 @@ export class RagEngine {
         const searchOptions = typeof invokeCapability === 'function'
             ? { requestContext, ...(signal ? { signal } : {}) }
             : (signal ? { signal } : {});
-        const response = await invokeDataHub('search', [question, searchOptions], question);
-        const found = Array.isArray(response) ? response : [];
+        // Prefer a uniquely resolved catalogue entity embedded in the
+        // natural-language question; do not let generic tokens select another work.
+        const resolved = await invokeDataHub('resolveIdFromQuery', [question], question)
+            .catch(() => null);
+        let found = [];
+        if (resolved?.id && resolved?.group) {
+            const metadata = await invokeDataHub('getMetadata', [resolved.id], resolved.id);
+            if (metadata?.data && typeof metadata.data === 'object') {
+                found = [{
+                    id: resolved.id,
+                    title: metadata.data.title || metadata.data.name || '',
+                    author: metadata.data.author || '',
+                    type: resolved.group,
+                    data: metadata.data
+                }];
+            }
+        }
+        if (!found.length) {
+            const response = await invokeDataHub('search', [question, searchOptions], question);
+            found = Array.isArray(response) ? response : [];
+        }
 
         const candidates = found.filter(record =>
             record && typeof record === 'object' && !Array.isArray(record)
