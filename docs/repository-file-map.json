@@ -4299,8 +4299,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 18262,
-      "sha256": "bfc0d1757c0c10addfdd2fb7147a8ceb9878b752c822f3d79df03edf05557ec0"
+      "bytes": 18350,
+      "sha256": "ad74f5af5e515133a4e4267ffde9c82477d99cf578a3228b939b810138d73f20"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
