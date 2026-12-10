@@ -267,6 +267,7 @@ async function getDynamicPrecacheAssets() {
             manifest.js_ai,
             manifest.js_network,
             manifest.json_data,
+            manifest.data_modules,
             manifest.json_manifests,
             manifest.assets
         ];

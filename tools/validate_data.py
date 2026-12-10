@@ -347,6 +347,19 @@ def validate_manifests(authors, works, genres, theory):
     if "./data/contemplative-prompts.json" not in json_data:
         ERRORS.append("static-assets.json omits contemplative-prompts.json")
 
+    data_modules = static.get("data_modules", [])
+    if not isinstance(data_modules, list):
+        ERRORS.append("static-assets.json data_modules must be an array")
+        data_modules = []
+    expected_modules = {
+        "./" + path.relative_to(ROOT).as_posix()
+        for path in (DATA / "tac-pham").rglob("*.js")
+    }
+    if set(data_modules) != expected_modules:
+        missing = sorted(expected_modules - set(data_modules))
+        stale = sorted(set(data_modules) - expected_modules)
+        ERRORS.append(f"static-assets.json data_modules mismatch; missing={missing[:8]}, stale={stale[:8]}")
+
 def validate_offline_versions():
     manifest = load(DATA / "manifests/data-version.json")
     if not isinstance(manifest, dict): ERRORS.append("data-version.json must be an object"); return
