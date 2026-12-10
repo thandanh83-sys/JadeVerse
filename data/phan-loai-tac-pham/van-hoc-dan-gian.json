@@ -1,10 +1,11 @@
 {
   "$schema": "https://vandao.app/schemas/work-classification/v1.json",
-  "classificationVersion": "1.0.0",
+  "classificationVersion": "1.0.1",
   "group": "oral-folk-literature",
-  "description": "Tác phẩm/nhóm tác phẩm thuộc truyền thống dân gian, truyền miệng; gồm ca dao, cổ tích, ngụ ngôn, sử thi và truyền thuyết không tách riêng thành nhóm thần thoại.",
+  "description": "Tác phẩm/nhóm tác phẩm thuộc truyền thống dân gian, truyền miệng; gồm ca dao, cổ tích, ngụ ngôn, sử thi và truyền thuyết.",
   "sourceCatalog": "../data-tac-pham.json",
   "recordCount": 21,
+  "classificationBasis": "Đối chiếu metadata hiện có, sourceReferences và hồ sơ tác giả trong kho; đây là phân loại thư mục, không thay thế việc xác minh từng dị bản/ấn bản.",
   "records": [
     {
       "id": "ca-dao-than-than",
@@ -20,7 +21,7 @@
         "https://thanhdiavietnamhoc.com/day-hoc-ca-dao-trong-moi-quan-he-voi-van-hoa-dan-gian/",
         "https://vjol.info.vn/otn/vi/article/view/118728/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "ca-dao-tinh-yeu",
@@ -35,7 +36,7 @@
       "sourceReferences": [
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-278046.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "con-rong-chau-tien",
@@ -51,7 +52,7 @@
         "https://www.emiclib.com/Item/ItemDetail/1844535",
         "https://www.emiclib.com/Item/ItemDetail/1844536"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "cay-tre-tram-dot",
@@ -67,7 +68,7 @@
         "https://tuoitre.vn/phat-hanh-bo-tem-truyen-co-tich-viet-nam-cay-tre-tram-dot-20240601100000099.htm",
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966462.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "huyen-thoai-thoi-hung-vuong",
@@ -83,7 +84,7 @@
         "https://www.emiclib.com/Item/ItemDetail/1844535",
         "https://www.emiclib.com/Item/ItemDetail/1844536"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "nang-bach-tuyet",
@@ -99,7 +100,7 @@
         "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/788859",
         "https://www.emiclib.com/Item/ItemDetail/881736"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "son-tinh-thuy-tinh",
@@ -115,7 +116,7 @@
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-860038.html",
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-911001.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "su-tich-banh-chung-banh-giay",
@@ -131,7 +132,7 @@
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-910999.html",
         "https://ttvanhoavathuvien.hanoi.gov.vn/thu-muc-sach-chi-tiet/gioi-thieu-cuon-sach-%E2%80%9Csu-tich-banh-chung-banh-giay-va-nhung-truyen-co-tich-khac%E2%80%9D-1202d31377ab4640a8bc7b1a4a5c3f6c.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "su-tich-ca-voi",
@@ -147,7 +148,7 @@
         "https://vjol.info.vn/rsr/vi/article/view/85512/",
         "https://artstudio.vicast.org.vn/pages/detail/12149/Van-hoa-dan-gian-lang-ven-bien-Thua-Thien-Hue-nhin-tu-tin-nguong--tho-cung-ca-Ong.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "su-tich-dua-hau",
@@ -163,7 +164,7 @@
         "https://scov.gov.vn/que-huong/goc-thieu-nhi/su-tich-dua-hau.html",
         "https://vi.wikisource.org/wiki/S%E1%BB%B1_t%C3%ADch_tr%C3%A1i_d%C6%B0a_h%E1%BA%A5u"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "su-tich-trau-cau",
@@ -179,7 +180,7 @@
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-113832.html",
         "https://libol.hnue.edu.vn/Detail.aspx?id=68836"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "thanh-giong",
@@ -195,7 +196,7 @@
         "https://library.fpt.edu.vn/SearchBook/Detail?detail_id=19123",
         "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/798917?siteid=2"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "thach-sanh",
@@ -210,7 +211,7 @@
       "sourceReferences": [
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966660.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "thay-boi-xem-voi",
@@ -226,7 +227,7 @@
         "https://mntuoithantien.hanoi.edu.vn/goc-tho-truyen/truyen-ngu-ngon-thay-boi-xem-voi/ctmb/20135/132696",
         "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/603351"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "truyen-thuyet-den-hung",
@@ -242,7 +243,7 @@
         "https://www.emiclib.com/Item/ItemDetail/1844535",
         "https://www.emiclib.com/Item/ItemDetail/1844536"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "truyen-cay-khe",
@@ -258,7 +259,7 @@
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-923682.html",
         "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/822302?siteid=16"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "truyen-ngu-ngon-viet-nam",
@@ -274,7 +275,7 @@
         "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/603351",
         "https://lib.qnu.edu.vn/TraCuuTaiLieuTruyenThong2KetQuaTimKiem.aspx?KeyWord=Ng%E1%BB%A5+ng%C3%B4n"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "tam-cam",
@@ -290,7 +291,7 @@
         "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/p/257",
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966462.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "tuc-ngu-ve-thien-nhien",
@@ -306,7 +307,7 @@
         "https://vsl.ussh.vnu.edu.vn/vi/nghien-cuu-khoa-hoc/cong-trinh-bai-bao/du-bao-thoi-tiet-qua-ca-dao-tuc-ngu-cua-nguoi-viet-dong-bang-bac-bo-16197.html",
         "https://jol.vn/index.php/ngonngu/vi/article/view/888?articlesBySimilarityPage=1"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "dam-san",
@@ -323,7 +324,7 @@
         "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/579877",
         "https://www.emiclib.com/Item/ItemDetail/1236381"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     },
     {
       "id": "ech-ngoi-day-gieng",
@@ -338,8 +339,7 @@
       "sourceReferences": [
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-645027.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả ghi là dân gian/khuyết danh theo bản chất truyền thống; người sưu tầm hoặc biên soạn không được gán thành tác giả sáng tác."
     }
-  ],
-  "excludedFromThisGroup": []
+  ]
 }
