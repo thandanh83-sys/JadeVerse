@@ -1,0 +1,59 @@
+{
+  "$schema": "https://vandao.app/schemas/work-classification/v1.json",
+  "classificationVersion": "1.0.0",
+  "group": "mythology",
+  "description": "Nhóm thần thoại được tách riêng khỏi truyện cổ tích và truyền thuyết anh hùng. Các mục có thể đồng thời có quan hệ với kho văn học dân gian.",
+  "sourceCatalog": "../data-tac-pham.json",
+  "recordCount": 3,
+  "records": [
+    {
+      "id": "con-rong-chau-tien",
+      "title": "Con Rồng Cháu Tiên",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://www.emiclib.com/Item/ItemDetail/1844535",
+        "https://www.emiclib.com/Item/ItemDetail/1844536"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "huyen-thoai-thoi-hung-vuong",
+      "title": "Huyền Thoại Thời Hùng Vương",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "collection",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://www.emiclib.com/Item/ItemDetail/1844535",
+        "https://www.emiclib.com/Item/ItemDetail/1844536"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "son-tinh-thuy-tinh",
+      "title": "Sơn Tinh Thủy Tinh",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-860038.html",
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-911001.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    }
+  ],
+  "excludedFromThisGroup": []
+}
