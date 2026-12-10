@@ -46,13 +46,13 @@ test('does not change author facts or internal verification wording', () => {
 });
 
 test('keeps nested ordered lists at a distinct level', () => {
-    const html = formatAnswerHtml('1. Mục chính\\n  1. Ý phụ thứ nhất\\n  2. Ý phụ thứ hai\\n2. Mục chính tiếp theo');
-    assert.match(html, /<ol>[\\s\\S]*<li>Mục chính<ol>[\\s\\S]*<li>Ý phụ thứ nhất<\\/li>[\\s\\S]*<li>Ý phụ thứ hai<\\/li><\\/ol><\\/li>[\\s\\S]*<li>Mục chính tiếp theo<\\/li><\\/ol>/);
+    const html = formatAnswerHtml('1. Mục chính\n  1. Ý phụ thứ nhất\n  2. Ý phụ thứ hai\n2. Mục chính tiếp theo');
+    assert.match(html, /<ol>[\s\S]*<li>Mục chính<ol>[\s\S]*<li>Ý phụ thứ nhất<\/li>[\s\S]*<li>Ý phụ thứ hai<\/li><\/ol><\/li>[\s\S]*<li>Mục chính tiếp theo<\/li><\/ol>/);
 });
 
 test('formats legacy HTML bold and line breaks without exposing entity strings', () => {
     const html = formatAnswerHtml('Mở đầu.&amp;lt;br&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Giá trị:&amp;lt;/b&amp;gt; Nội dung.');
-    assert.match(html, /<p>Mở đầu\\.<\\/p>/);
-    assert.match(html, /<p><strong>Giá trị:<\\/strong> Nội dung\\.<\\/p>/);
+    assert.match(html, /<p>Mở đầu\.<\/p>/);
+    assert.match(html, /<p><strong>Giá trị:<\/strong> Nội dung\.<\/p>/);
     assert.doesNotMatch(html, /&amp;lt;|&lt;br/i);
 });
