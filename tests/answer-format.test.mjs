@@ -61,3 +61,16 @@ test('preserves ordered HTML list numbering during legacy markup conversion', ()
     const html = formatAnswerHtml('&lt;ol&gt;&lt;li&gt;Ý thứ nhất&lt;/li&gt;&lt;li&gt;Ý thứ hai&lt;/li&gt;&lt;/ol&gt;');
     assert.match(html, /<ol>[\s\S]*<li>Ý thứ nhất<\/li><li>Ý thứ hai<\/li><\/ol>/);
 });
+
+
+test('splits compact inline numbered sections into a nested list', () => {
+    const normalized = normalizeAnswerText('1. Năng lực phân tích: 1. Giá trị hiện thực: phản ánh xã hội. 2. Giá trị nhân đạo: cảm thông con người.');
+    assert.equal(normalized, '1. Năng lực phân tích:\n  1. Giá trị hiện thực: phản ánh xã hội.\n  2. Giá trị nhân đạo: cảm thông con người.');
+    const html = formatAnswerHtml(normalized);
+    assert.match(html, /<ol>[\s\S]*<li>Năng lực phân tích:<ol>[\s\S]*<li>Giá trị hiện thực:/);
+});
+
+test('separates inline notes from the answer body', () => {
+    const normalized = normalizeAnswerText('Nội dung chính đã kết thúc. Ghi chú: Nguồn tổng hợp.');
+    assert.equal(normalized, 'Nội dung chính đã kết thúc.\n\n---\n\nGhi chú: Nguồn tổng hợp.');
+});
