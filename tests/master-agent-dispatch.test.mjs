@@ -234,6 +234,7 @@ test('Mộc invokes one composite analysis capability and does not execute its c
         desc: 'Nội dung mô tả để kiểm tra pipeline.',
         recordType: 'work',
         authorshipStatus: 'verified',
+        the_loai: ['Thơ tự do'],
         cam_xuc: []
     };
 
