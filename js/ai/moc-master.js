@@ -182,6 +182,39 @@ function normalizeMocQueryText(value) {
         .trim();
 }
 
+function buildCatalogGroundedAnswer(record) {
+    const data = record && typeof record === 'object' ? record : {};
+    const title = String(data.title || data.name || '').replace(/^Chân Dung Tác Giả:\\s*/i, '').trim();
+    const lines = [];
+    if (title) lines.push('Hồ sơ trong kho Văn Hiến: ' + title + '.');
+    const addField = (label, value) => {
+        const values = Array.isArray(value)
+            ? value.filter(item => typeof item === 'string' && item.trim())
+            : (typeof value === 'string' && value.trim() ? [value.trim()] : []);
+        if (values.length) lines.push(label + ': ' + values.join(', ') + '.');
+    };
+    addField('Tác giả/chủ thể sáng tác được ghi nhận', data.author);
+    addField('Quốc gia/quốc tịch', data.nationality);
+    addField('Thời kỳ/niên đại', data.era || data.period || data.date);
+    addField('Thể loại', data.the_loai || data.genres || data.genre);
+    addField('Phong cách', data.style || data.phong_cach);
+    addField('Chủ đề/từ khóa', data.tags || data.keywords || data.topics);
+    addField('Tóm tắt trong kho', data.summary || data.desc || data.description || data.bio);
+    if (data.authorshipStatus === 'unverified') {
+        lines.push('Tình trạng quy thuộc tác giả: chưa được xác minh.');
+    } else if (data.authorshipStatus === 'disputed') {
+        lines.push('Tình trạng quy thuộc tác giả: còn tranh luận.');
+        addField('Ghi chú quy thuộc', data.attributionNote || data.traditionalAttribution);
+    }
+    if (data.verificationStatus === 'needs-source' || data.verificationStatus === 'source-listed-unreviewed') {
+        addField('Trạng thái kiểm chứng', data.verificationNote || data.verificationStatus);
+    }
+    if (lines.length === 1) {
+        lines.push('Kho hiện chỉ có dữ liệu nhận diện; chưa đủ thông tin để kết luận sâu hơn.');
+    }
+    return lines.join('\\n');
+}
+
 function verifyMocResult(result) {
     const issues = [];
     if (!result || typeof result !== 'object' || Array.isArray(result)) {
@@ -2174,6 +2207,51 @@ export const MocAI = {
                     requestContext,
                     deferMemoryWrite: true
                 });
+
+                // Pin factual output to a uniquely identified catalogue record.
+                const nonCatalogReplies = new Set([
+                    'dialogue-clarification', 'dialogue-social', 'dialogue-empathy',
+                    'out-of-domain', 'moc-input-out-of-domain', 'creative-boundary',
+                    'context-update', 'moc-rag-cancelled'
+                ]);
+                if (!nonCatalogReplies.has(result?.source)) {
+                    const target = await this.invokeCapability(
+                        'system:data-hub', 'resolveIdFromQuery', [query],
+                        { requestContext, target: query }
+                    ).catch(() => null);
+                    if (target?.id && target?.group) {
+                        const currentEvidence = Array.isArray(result?.meta) ? result.meta : [];
+                        const hasTargetEvidence = currentEvidence.some(item => item?.id === target.id);
+                        if (!hasTargetEvidence) {
+                            const metadata = await this.invokeCapability(
+                                'system:data-hub', 'getMetadata', [target.id],
+                                { requestContext, target: target.id }
+                            ).catch(() => null);
+                            const detail = ['tinh-hoa', 'ky-tai'].includes(target.group)
+                                ? await this.invokeCapability(
+                                    'system:data-hub', 'getDetail', [target.id],
+                                    { requestContext, target: target.id }
+                                ).catch(() => null)
+                                : null;
+                            const sourceRecord = metadata?.data && typeof metadata.data === 'object'
+                                ? { ...metadata.data, ...(detail && typeof detail === 'object' ? detail : {}) }
+                                : null;
+                            if (sourceRecord) {
+                                result = {
+                                    answer: buildCatalogGroundedAnswer(sourceRecord),
+                                    detail: 'Đã thay kết quả không khớp bằng dữ kiện của bản ghi được định danh trực tiếp trong kho.',
+                                    source: 'moc-catalog-grounded',
+                                    meta: [{ ...sourceRecord, id: target.id, _group: target.group }]
+                                };
+                            }
+                        } else {
+                            result = {
+                                ...result,
+                                meta: currentEvidence.filter(item => item?.id === target.id)
+                            };
+                        }
+                    }
+                }
             } catch (err) {
                 if (options?.signal?.aborted || err?.name === 'AbortError') {
                     requestContext.stage = 'cancelled';
