@@ -54,7 +54,7 @@ const prompts=[
  t=>`${t} thuộc thể loại văn học nào?`
 ];
 const questions=titles.flatMap(t=>prompts.map(make=>make(t)));
-test('100 câu hỏi văn học — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
+test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
  const snap=snapshot();
  try{
   const {works} = await boot();
