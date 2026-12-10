@@ -116,6 +116,20 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
   assert.match(riverAnalysis.answer, /Đặc điểm nghệ thuật/i);
   assert.doesNotMatch(riverAnalysis.answer, /câu thơ trung tâm|nhịp thơ|vần điệu/i,
    'Prose analysis must not reuse poem-only analysis language.');
+  // Analysis evidence must contain only the requested work; related works
+  // are not evidence for claims about the target text.
+  for (const item of results.filter((_, index) => index % 4 === 2)) {
+   assert.equal(item.evidence.length, 1,
+    `Analysis evidence must be scoped to one requested work: ${item.question}. Got: ${JSON.stringify(item.evidence)}`);
+  }
+  const proseAnalysisTitles = ['Chí Phèo','Vợ Nhặt','Bình Ngô Đại Cáo','Số Đỏ','Tắt Đèn','Chiếc Thuyền Ngoài Xa','Gió Lạnh Đầu Mùa','Lão Hạc','Người Lái Đò Sông Đà','Chiếc Lược Ngà','Bến Quê','Ai Đã Đặt Tên Cho Dòng Sông','Tấm Cám','Đăm Săn'];
+  for (const title of proseAnalysisTitles) {
+   const item = results[titles.findIndex(value => normalizeRouteText(value) === normalizeRouteText(title)) * 4 + 2];
+   assert.ok(item, `Missing analysis result for ${title}`);
+   assert.doesNotMatch(item.answer, /câu thơ trung tâm|nhịp thơ dồn dập|thanh Trắc|vần điệu/i,
+    `Non-poetry analysis must not use poem-only prosody language: ${title}`);
+  }
+
   const convoyAnalysis = results[86];
   assert.equal(convoyAnalysis.source, 'master-pipeline',
    'The shortened title of Bài Thơ Về Tiểu Đội Xe Không Kính must resolve to its work record.');
