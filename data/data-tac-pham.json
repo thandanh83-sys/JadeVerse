@@ -3,6 +3,7 @@
     "id": "ai-da-dat-ten-cho-dong-song",
     "title": "Ai Đã Đặt Tên Cho Dòng Sông?",
     "author": "Hoàng Phủ Ngọc Tường",
+    "authorId": "tac-gia-hoang-phu-ngoc-tuong",
     "desc": "Thể kí giàu chất trữ tình, tôn vinh vẻ đẹp sông Hương và xứ Huế.",
     "loai_hinh": "ky-khao-cuu",
     "the_loai": [
@@ -29,6 +30,7 @@
     "id": "ba-nguoi-linh-ngu",
     "title": "Ba Người Lính Ngự Lâm",
     "author": "Alexandre Dumas",
+    "authorId": "tac-gia-alexandre-dumas",
     "desc": "Cuộc phiêu lưu của chàng D'Artagnan và ba người bạn.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -55,6 +57,7 @@
     "id": "tieu-doi-xe-khong-kinh",
     "title": "Bài Thơ Về Tiểu Đội Xe Không Kính",
     "author": "Phạm Tiến Duật",
+    "authorId": "tac-gia-pham-tien-duat",
     "desc": "Tinh thần lạc quan, ngang tàng của người lính lái xe Trường Sơn.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -82,6 +85,7 @@
     "id": "banh-troi-nuoc",
     "title": "Bánh Trôi Nước",
     "author": "Hồ Xuân Hương",
+    "authorId": "tac-gia-ho-xuan-huong",
     "desc": "Thể tứ tuyệt Đường luật, khẳng định vẻ đẹp và tấm lòng son sắt.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -109,6 +113,7 @@
     "id": "binh-ngo-dai-cao",
     "title": "Bình Ngô Đại Cáo",
     "author": "Nguyễn Trãi",
+    "authorId": "tac-gia-nguyen-trai",
     "desc": "Bản tuyên ngôn độc lập, áng văn chính luận mẫu mực.",
     "loai_hinh": "van-chinh-luan",
     "the_loai": [
@@ -137,6 +142,7 @@
     "id": "buoc-duong-cung",
     "title": "Bước Đường Cùng",
     "author": "Nguyễn Công Hoan",
+    "authorId": "tac-gia-nguyen-cong-hoan",
     "desc": "Tiểu thuyết hiện thực phê phán xuất bản năm 1938, phản ánh thân phận người nông dân trước áp bức của địa chủ và cường hào.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -164,6 +170,7 @@
     "id": "ban-den-choi-nha",
     "title": "Bạn Đến Chơi Nhà",
     "author": "Nguyễn Khuyến",
+    "authorId": "tac-gia-nguyen-khuyen",
     "desc": "Tình bạn thân thiết và sự hóm hỉnh của nhà thơ.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -186,6 +193,7 @@
     "id": "ben-que",
     "title": "Bến Quê",
     "author": "Nguyễn Minh Châu",
+    "authorId": "tac-gia-nguyen-minh-chau",
     "desc": "Chiêm nghiệm về cuộc đời và những giá trị bình dị.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -212,6 +220,7 @@
     "id": "bi-vo",
     "title": "Bỉ Vỏ",
     "author": "Nguyên Hồng",
+    "authorId": "tac-gia-nguyen-hong",
     "desc": "Bức tranh xã hội đen tối của những người cùng khổ.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -288,6 +297,7 @@
     "id": "chinh-phu-ngam-khuc",
     "title": "Chinh Phụ Ngâm",
     "author": "Đặng Trần Côn",
+    "authorId": "tac-gia-dang-tran-con",
     "desc": "Khúc ngâm bi tráng về nỗi sầu của người vợ có chồng đi chinh chiến.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -317,6 +327,7 @@
     "id": "chiec-luoc-nga",
     "title": "Chiếc Lược Ngà",
     "author": "Nguyễn Quang Sáng",
+    "authorId": "tac-gia-nguyen-quang-sang",
     "desc": "Tình cha con sâu nặng trong hoàn cảnh chiến tranh khắc nghiệt.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -342,6 +353,7 @@
     "id": "chiec-thuyen-ngoai-xa",
     "title": "Chiếc Thuyền Ngoài Xa",
     "author": "Nguyễn Minh Châu",
+    "authorId": "tac-gia-nguyen-minh-chau",
     "desc": "Bài học về sự thật cuộc sống và tình thương con người.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -368,6 +380,7 @@
     "id": "chien-tranh-va-hoa-binh",
     "title": "Chiến Tranh Và Hòa Bình",
     "author": "Leo Tolstoy",
+    "authorId": "tac-gia-leo-tolstoy",
     "desc": "Bức tranh toàn cảnh xã hội Nga trong cuộc chiến tranh Napoleon.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -396,6 +409,7 @@
     "id": "chieu-doi-do",
     "title": "Chiếu Dời Đô",
     "author": "Lý Công Uẩn",
+    "authorId": "tac-gia-ly-cong-uan",
     "desc": "Bài chiếu trình bày tầm nhìn dời đô từ Hoa Lư về Đại La và khát vọng xây dựng quốc gia thịnh trị.",
     "loai_hinh": "van-chinh-luan",
     "the_loai": [
@@ -421,6 +435,7 @@
     "id": "chi-pheo",
     "title": "Chí Phèo",
     "author": "Nam Cao",
+    "authorId": "tac-gia-nam-cao",
     "desc": "Bi kịch bị cự tuyệt quyền làm người của người nông dân bị tha hóa.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -449,6 +464,7 @@
     "id": "chu-nguoi-tu-tu",
     "title": "Chữ Người Tử Tù",
     "author": "Nguyễn Tuân",
+    "authorId": "tac-gia-nguyen-tuan",
     "desc": "Sự chiến thắng của cái đẹp và thiên lương.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -496,6 +512,7 @@
     "id": "cung-oan-ngam-khuc",
     "title": "Cung Oán Ngâm Khúc",
     "author": "Nguyễn Gia Thiều",
+    "authorId": "tac-gia-nguyen-gia-thieu",
     "desc": "Tiếng lòng ai oán của người cung nữ bị vua lãng quên.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -549,6 +566,7 @@
     "id": "con-co-be-ban-diem",
     "title": "Cô Bé Bán Diêm",
     "author": "Hans Christian Andersen",
+    "authorId": "tac-gia-hans-christian-andersen",
     "desc": "Truyện cổ tích văn học của Andersen về một em bé nghèo và khát vọng được yêu thương, chở che.",
     "loai_hinh": "van-hoc-tre-em",
     "the_loai": [
@@ -574,6 +592,7 @@
     "id": "co-to",
     "title": "Cô Tô",
     "author": "Nguyễn Tuân",
+    "authorId": "tac-gia-nguyen-tuan",
     "desc": "Ký về vẻ đẹp biển đảo Cô Tô và nhịp sống lao động của người dân trên đảo.",
     "loai_hinh": "ky-khao-cuu",
     "the_loai": [
@@ -597,6 +616,7 @@
     "id": "de-men-phieu-luu-ky",
     "title": "Dế Mèn Phiêu Lưu Ký",
     "author": "Tô Hoài",
+    "authorId": "tac-gia-to-hoai",
     "desc": "Truyện đồng thoại, giáo dục lý tưởng hòa bình và lòng vị tha.",
     "loai_hinh": "van-hoc-tre-em",
     "the_loai": [
@@ -624,6 +644,7 @@
     "id": "gio-lanh-dau-mua",
     "title": "Gió Lạnh Đầu Mùa",
     "author": "Thạch Lam",
+    "authorId": "tac-gia-thach-lam",
     "desc": "Tình người ấm áp giữa cái đói nghèo của mùa đông Hà Nội.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -649,6 +670,7 @@
     "id": "hamlet",
     "title": "Hamlet",
     "author": "William Shakespeare",
+    "authorId": "tac-gia-william-shakespeare",
     "desc": "Kiệt tác bi kịch về sự trả thù và những triết lý nhân sinh sâu sắc.",
     "loai_hinh": "kich-san-khau",
     "the_loai": [
@@ -675,6 +697,7 @@
     "id": "hoang-hac-lau",
     "title": "Hoàng Hạc Lâu",
     "author": "Thôi Hiệu",
+    "authorId": "tac-gia-thoi-hieu",
     "desc": "Bài thơ Đường luật gợi nỗi hoài cổ và nhớ quê hương qua cảnh lầu Hoàng Hạc.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -701,6 +724,7 @@
     "id": "hoang-tu-be",
     "title": "Hoàng Tử Bé",
     "author": "Antoine de Saint-Exupéry",
+    "authorId": "tac-gia-antoine-de-saint-exupery",
     "desc": "Triết lý sâu sắc về tình yêu, sự cô đơn và ý nghĩa cuộc sống.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -751,6 +775,7 @@
     "id": "hich-tuong-si",
     "title": "Dụ chư tì tướng hịch văn (thường gọi Hịch tướng sĩ)",
     "author": "Trần Quốc Tuấn",
+    "authorId": "tac-gia-tran-quoc-tuan",
     "desc": "Lời kêu gọi chống giặc, khơi dậy lòng yêu nước.",
     "loai_hinh": "van-chinh-luan",
     "the_loai": [
@@ -777,6 +802,7 @@
     "id": "hong-lau",
     "title": "Hồng Lâu Mộng",
     "author": "Tào Tuyết Cần",
+    "authorId": "tac-gia-tao-tuyet-can",
     "desc": "Đỉnh cao tiểu thuyết chương hồi, phản ánh sự suy vong của phong kiến.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -802,6 +828,7 @@
     "id": "duyen-so",
     "title": "Duyên Số",
     "author": "Thạch Lam",
+    "authorId": "tac-gia-thach-lam",
     "desc": "Truyện ngắn đặt cuộc trò chuyện về tình yêu, hôn nhân và duyên số vào trung tâm câu chuyện.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -828,6 +855,7 @@
     "id": "lang",
     "title": "Làng",
     "author": "Kim Lân",
+    "authorId": "tac-gia-kim-lan",
     "desc": "Tình yêu làng, yêu nước của người nông dân trong kháng chiến.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -855,6 +883,7 @@
     "id": "lao-hac",
     "title": "Lão Hạc",
     "author": "Nam Cao",
+    "authorId": "tac-gia-nam-cao",
     "desc": "Bi kịch người nông dân nghèo và nhân cách cao đẹp.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -911,6 +940,7 @@
     "id": "luc-van-tien",
     "title": "Lục Vân Tiên",
     "author": "Nguyễn Đình Chiểu",
+    "authorId": "tac-gia-nguyen-dinh-chieu",
     "desc": "Truyện thơ Nôm ca ngợi đạo lý làm người, tinh thần nghĩa hiệp.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -939,6 +969,7 @@
     "id": "mua-xuan-nho-nho",
     "title": "Mùa Xuân Nho Nhỏ",
     "author": "Thanh Hải",
+    "authorId": "tac-gia-thanh-hai",
     "desc": "Khát vọng cống hiến một mùa xuân nhỏ cho đất nước.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -964,6 +995,7 @@
     "id": "mat-duong-khat-vong",
     "title": "Mặt Đường Khát Vọng",
     "author": "Nguyễn Khoa Điềm",
+    "authorId": "tac-gia-nguyen-khoa-diem",
     "desc": "Trường ca suy tư về đất nước, nhân dân và trách nhiệm của tuổi trẻ trước vận mệnh dân tộc.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -991,6 +1023,7 @@
     "id": "mot-nguoi-ha-noi",
     "title": "Một Người Hà Nội",
     "author": "Nguyễn Khải",
+    "authorId": "tac-gia-nguyen-khai",
     "desc": "Khẳng định những giá trị cốt cách văn hóa Tràng An.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -1046,6 +1079,7 @@
     "id": "nguoi-lai-do-song-da",
     "title": "Người Lái Đò Sông Đà",
     "author": "Nguyễn Tuân",
+    "authorId": "tac-gia-nguyen-tuan",
     "desc": "Ca ngợi vẻ đẹp thiên nhiên Tây Bắc và người lao động tài hoa.",
     "loai_hinh": "ky-khao-cuu",
     "the_loai": [
@@ -1070,6 +1104,7 @@
     "id": "nhat-ky-trong-tu",
     "title": "Nhật Ký Trong Tù",
     "author": "Hồ Chí Minh",
+    "authorId": "tac-gia-ho-chi-minh",
     "desc": "Tập thơ nhật ký thể hiện tinh thần thép và tình yêu thiên nhiên.",
     "loai_hinh": "ky-khao-cuu",
     "the_loai": [
@@ -1092,6 +1127,7 @@
     "id": "nho-rung",
     "title": "Nhớ Rừng",
     "author": "Thế Lữ",
+    "authorId": "tac-gia-the-lu",
     "desc": "Khát vọng tự do mãnh liệt qua lời con hổ trong cũi sắt.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1120,6 +1156,7 @@
     "id": "nho-dong",
     "title": "Nhớ Đồng",
     "author": "Tố Hữu",
+    "authorId": "tac-gia-to-huu",
     "desc": "Tình cảm thủy chung, son sắt với quê hương và đồng đội.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1147,6 +1184,7 @@
     "id": "nhung-ngay-tho-au",
     "title": "Những Ngày Thơ Ấu",
     "author": "Nguyên Hồng",
+    "authorId": "tac-gia-nguyen-hong",
     "desc": "Hồi ký đầy xúc động về tuổi thơ bất hạnh và tình mẫu tử.",
     "loai_hinh": "ky-khao-cuu",
     "the_loai": [
@@ -1175,6 +1213,7 @@
     "id": "nhung-ngoi-sao-xa-xoi",
     "title": "Những Ngôi Sao Xa Xôi",
     "author": "Lê Minh Khuê",
+    "authorId": "tac-gia-le-minh-khue",
     "desc": "Cuộc sống và chiến đấu của ba cô gái thanh niên xung phong.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -1204,6 +1243,7 @@
     "id": "nhung-nguoi-khon-kho",
     "title": "Những Người Khốn Khổ",
     "author": "Victor Hugo",
+    "authorId": "tac-gia-victor-hugo",
     "desc": "Bức tranh xã hội Pháp thế kỷ 19 và sức mạnh của tình thương.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -1255,6 +1295,7 @@
     "id": "noi-voi-con",
     "title": "Nói Với Con",
     "author": "Y Phương",
+    "authorId": "tac-gia-y-phuong",
     "desc": "Tình yêu thương con và niềm tự hào về quê hương.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1279,6 +1320,7 @@
     "id": "qua-deo-ngang",
     "title": "Qua Đèo Ngang",
     "author": "Bà Huyện Thanh Quan",
+    "authorId": "tac-gia-ba-huyen-thanh-quan",
     "desc": "Bức tranh thiên nhiên và tâm trạng hoài cổ, cô đơn.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1306,6 +1348,7 @@
     "id": "quoc-am-thi-tap",
     "title": "Quốc Âm Thi Tập",
     "author": "Nguyễn Trãi",
+    "authorId": "tac-gia-nguyen-trai",
     "desc": "Tập thơ Nôm đầu tiên của văn học Việt Nam, phản ánh tâm hồn thanh cao.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1334,6 +1377,7 @@
     "id": "sang-thu",
     "title": "Sang Thu",
     "author": "Hữu Thỉnh",
+    "authorId": "tac-gia-huu-thinh",
     "desc": "Những cảm nhận tinh tế về thiên nhiên và cuộc sống khi thu sang.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1361,6 +1405,7 @@
     "id": "song",
     "title": "Sóng",
     "author": "Xuân Quỳnh",
+    "authorId": "tac-gia-xuan-quynh",
     "desc": "Bài thơ năm chữ viết năm 1967, diễn tả những cung bậc của tình yêu qua hình tượng sóng và em.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1413,6 +1458,7 @@
     "id": "so-do",
     "title": "Số Đỏ",
     "author": "Vũ Trọng Phụng",
+    "authorId": "tac-gia-vu-trong-phung",
     "desc": "Bức tranh lố lăng, giả dối của xã hội thượng lưu thực dân Âu hóa.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -1535,6 +1581,7 @@
     "id": "tam-quoc-dien-nghia",
     "title": "Tam Quốc Diễn Nghĩa",
     "author": "La Quán Trung",
+    "authorId": "tac-gia-la-quan-trung",
     "desc": "Bộ tiểu thuyết chương hồi vĩ đại về cục diện Ngụy - Thục - Ngô.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -1558,6 +1605,7 @@
     "id": "thu-dieu",
     "title": "Thu Điếu",
     "author": "Nguyễn Khuyến",
+    "authorId": "tac-gia-nguyen-khuyen",
     "desc": "Thể thất ngôn bát cú, khắc họa bức tranh mùa thu làng quê Bắc Bộ.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1786,6 +1834,7 @@
     "id": "truyen-kieu",
     "title": "Truyện Kiều",
     "author": "Nguyễn Du",
+    "authorId": "tac-gia-nguyen-du",
     "desc": "Kiệt tác thơ Nôm lục bát, phản ánh số phận bi kịch của người phụ nữ tài hoa bạc mệnh.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1917,6 +1966,7 @@
     "id": "tay-tien",
     "title": "Tây Tiến",
     "author": "Quang Dũng",
+    "authorId": "tac-gia-quang-dung",
     "desc": "Hình tượng người lính hào hoa, bi tráng giữa núi rừng Tây Bắc.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -1969,6 +2019,7 @@
     "id": "toi-di-hoc",
     "title": "Tôi Đi Học",
     "author": "Thanh Tịnh",
+    "authorId": "tac-gia-thanh-tinh",
     "desc": "Kỷ niệm trong trẻo của ngày đầu tiên đến trường.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -1995,6 +2046,7 @@
     "id": "tinh-da-tu",
     "title": "Tĩnh Dạ Tứ",
     "author": "Lý Bạch",
+    "authorId": "tac-gia-ly-bach",
     "desc": "Bài thơ Đường thể hiện khoảnh khắc ngắm trăng và nỗi nhớ quê hương của Lý Bạch.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -2041,6 +2093,7 @@
     "id": "tat-den",
     "title": "Tắt Đèn",
     "author": "Ngô Tất Tố",
+    "authorId": "tac-gia-ngo-tat-to",
     "desc": "Bản cáo trạng đanh thép về chế độ sưu thuế và nỗi khổ người nông dân.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -2064,6 +2117,7 @@
     "id": "toi-ac-va-hinh-phat",
     "title": "Tội Ác Và Hình Phạt",
     "author": "Fyodor Dostoevsky",
+    "authorId": "tac-gia-fyodor-dostoevsky",
     "desc": "Cuộc đấu tranh nội tâm của kẻ giết người và sự chuộc tội.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -2141,6 +2195,7 @@
     "id": "vieng-lang-bac",
     "title": "Viếng Lăng Bác",
     "author": "Viễn Phương",
+    "authorId": "tac-gia-vien-phuong",
     "desc": "Lòng thành kính và biết ơn vô hạn đối với Bác Hồ.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -2167,6 +2222,7 @@
     "id": "van-te-nghia-si-can-giuoc",
     "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
     "author": "Nguyễn Đình Chiểu",
+    "authorId": "tac-gia-nguyen-dinh-chieu",
     "desc": "Áng văn tế bất hủ ca ngợi những người nông dân anh hùng.",
     "loai_hinh": "mo-rong",
     "the_loai": [
@@ -2195,6 +2251,7 @@
     "id": "vu-nhu-to",
     "title": "Vũ Như Tô",
     "author": "Nguyễn Huy Tưởng",
+    "authorId": "tac-gia-nguyen-huy-tuong",
     "desc": "Bi kịch về người nghệ sĩ giữa dòng xoáy lịch sử.",
     "loai_hinh": "kich-san-khau",
     "the_loai": [
@@ -2224,6 +2281,7 @@
     "id": "voi-vang",
     "title": "Vội Vàng",
     "author": "Xuân Diệu",
+    "authorId": "tac-gia-xuan-dieu",
     "desc": "Khát vọng sống cuồng nhiệt, trân trọng từng phút giây tuổi trẻ.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -2250,6 +2308,7 @@
     "id": "vo-nhat",
     "title": "Vợ Nhặt",
     "author": "Kim Lân",
+    "authorId": "tac-gia-kim-lan",
     "desc": "Truyện ngắn về tình người và khát vọng sống của người lao động trong nạn đói năm 1945.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -2278,6 +2337,7 @@
     "id": "ong-gia-va-bien-ca",
     "title": "Ông Già Và Biển Cả",
     "author": "Ernest Hemingway",
+    "authorId": "tac-gia-ernest-hemingway",
     "desc": "Ca ngợi ý chí kiên cường của con người trước thiên nhiên.",
     "loai_hinh": "van-xuoi",
     "the_loai": [
@@ -2304,6 +2364,7 @@
     "id": "day-thon-vi-da",
     "title": "Đây Thôn Vĩ Dạ",
     "author": "Hàn Mặc Tử",
+    "authorId": "tac-gia-han-mac-tu",
     "desc": "Bức tranh xứ Huế thơ mộng và nỗi niềm thi sĩ.",
     "loai_hinh": "thi-ca",
     "the_loai": [
@@ -2392,6 +2453,7 @@
     "id": "dong-chi",
     "title": "Đồng Chí",
     "author": "Chính Hữu",
+    "authorId": "tac-gia-chinh-huu",
     "desc": "Bài thơ tiêu biểu viết về tình đồng chí, đồng đội của người lính trong kháng chiến chống Pháp.",
     "loai_hinh": "thi-ca",
     "the_loai": [
