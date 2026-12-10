@@ -94,7 +94,10 @@ const IDRouter = {
             return names
                 .filter(name => {
                     const nameTokens = name.split(/\s+/).filter(Boolean);
-                    if (nameTokens.length < 2) return false;
+                    // A one-word title/author is accepted only when it is
+                    // embedded in a full question and long enough to avoid
+                    // matching common short words by accident.
+                    if (nameTokens.length < 2 && (queryTokens.length < 3 || name.length < 4)) return false;
                     const paddedName = ` ${name} `;
                     const paddedQuery = ` ${normalizedQuery} `;
                     const fullNameInQuestion = paddedQuery.includes(paddedName);

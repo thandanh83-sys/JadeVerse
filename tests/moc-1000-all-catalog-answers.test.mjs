@@ -162,6 +162,7 @@ test('1000 câu hỏi đa dạng trên toàn bộ hồ sơ tác giả và tác p
    }
   }
   console.log('[MOC-CATALOG-1000-SUMMARY]'+JSON.stringify(summary));
+  assert.equal(matchedEvidence,1000,'Every answer must cite its exact target record; inspect the report for mismatches.');
   assert.equal(nonempty,1000,'All 1000 dispatches must return a non-empty answer; inspect report for answer quality.');
  }finally{restore(snap);}
 });
