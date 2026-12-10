@@ -4327,8 +4327,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10655,
-      "sha256": "a9ad73d072da4b8c7948be491a5fe4565f9e506795eeb58ae0343c1b46508430"
+      "bytes": 10664,
+      "sha256": "8879f6b9e91b3246eb44d24997bc597aee8e045d95243fc3f2b98eea52c4cb03"
     },
     {
       "id": "file:./js/ai/capabilities/translation.js",
@@ -4705,8 +4705,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6774,
-      "sha256": "3bd66c0374c9a42181ea8c7664628251bd72473c8f59ef52d6eb983e1217c802"
+      "bytes": 6708,
+      "sha256": "6003cfd1c0e49b8c580176b2c545c2615aafe3b8de87147c4258d7b32dde9c33"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -5755,8 +5755,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 36758,
-      "sha256": "d6714701a0cc212251e5e77002fc4f4473b9b8f760d195c716e0ce17cdb3c5aa"
+      "bytes": 37238,
+      "sha256": "98d756403d0e3415492d200d27cdb28a39801ebffbfd8e61e3fd876869507734"
     },
     {
       "id": "file:./tests/search-regression-matrix.test.mjs",
@@ -5825,8 +5825,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6758,
-      "sha256": "87210b0772308242ee53bb843a3dc4871b39dd7009f7fc920a0440021b1af944"
+      "bytes": 6813,
+      "sha256": "b67f6ad415478484c75c4c5fa8ec01d6a860aca2ff866c1867a5b389a4722315"
     },
     {
       "id": "file:./tools/auto_fill_content.py",

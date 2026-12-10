@@ -175,7 +175,7 @@ export function buildWorkAttributionNote(work) {
         : (typeof work.traditionalAttribution === 'string' ? work.traditionalAttribution.trim() : '');
     // A missing authorship-status field is legacy metadata, not evidence
     // that the author name itself should be hidden behind a disclaimer.
-    if (!work.authorshipStatusPresent && !Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')) {
+    if (work.authorshipStatusPresent === false || !Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')) {
         return `Tác giả: ${qualification}.`;
     }
     return note
