@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — SERVICE WORKER
  * Vị trí: sw.js
- * Version: 1.3. (Grounded browser-local RAG and token guard)
+ * Version: 0.0.0. (Grounded browser-local RAG and token guard)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -36,13 +36,13 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.5.8';
+const CACHE_VERSION = 'v0.0.0';
 
 const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
 const DATA_CACHE    = `vandao-data-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `vandao-runtime-${CACHE_VERSION}`;
-const OFFLINE_CACHE = 'vandao-core-v1.3.1';
+const OFFLINE_CACHE = 'vandao-core-v0.0.0';
 
 const NETWORK_TIMEOUT = 4000; // 4 giây
 const MANIFEST_URL = './data/manifests/static-assets.json';
@@ -605,9 +605,9 @@ self.addEventListener('message', (event) => {
 // IX. GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // =====================================================================
 /**
- * SAU KHI DÙNG sw.js v1.0.0:
+ * SAU KHI DÙNG sw.js v0.0.0:
  *
- * 1. Cấu trúc đã được reset hoàn toàn về mốc v1.0.0.
+ * 1. Cấu trúc đã được reset hoàn toàn về mốc v0.0.0.
  * 2. Cache Strategy:
  *    - HTML           → Network First (timeout 4s)
  *    - JSON /data/    → Stale-While-Revalidate
@@ -616,7 +616,7 @@ self.addEventListener('message', (event) => {
  *    - Khác           → Stale-While-Revalidate
  *
  * 3. Khi sửa code (bất kỳ file nào):
- *    - Mở sw.js, đổi CACHE_VERSION (VD: v1.0.0 → v1.0.1)
+ *    - Mở sw.js, đổi CACHE_VERSION (VD: v0.0.0 → v0.0.0)
  *    - Hard reload (Ctrl+Shift+R)
  *    - Kiểm tra: F12 → Application → Service Workers
  */

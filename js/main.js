@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — MAIN ENTRY POINT
  * Vị trí: js/main.js
- * Version: 7.5.1 (Full Code)
+ * Version: 0.0.0 (Full Code)
  * ==========================================================
  */
 
@@ -966,7 +966,7 @@ function initServiceWorkerUpdates() {
         window.location.reload();
     });
 
-    navigator.serviceWorker.register('./sw.js?v=1.5.8')
+    navigator.serviceWorker.register('./sw.js?v=0.0.0')
         .then(observeRegistration)
         .catch(error => console.error('[SERVICE WORKER] Đăng ký thất bại:', error));
 }

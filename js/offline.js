@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO - OFFLINE MODULE (js/offline.js)
  * Vị trí: js/offline.js
- * Version: 5.1.0 (Offline Delta Strategy + Safe Clear)
+ * Version: 0.0.0 (Offline Delta Strategy + Safe Clear)
  * ==========================================================
  * TRIẾT LÝ:
  * - KHÔNG tải toàn bộ hàng ngàn file (tránh đầybộ nhớ).
@@ -23,7 +23,7 @@ import { DictionaryDB } from './network/dictionary-db.js';
 let isDownloading = false;
 let isCancelled = false;
 
-const CACHE_NAME = 'vandao-core-v1.3.1';
+const CACHE_NAME = 'vandao-core-v0.0.0';
 const VERSION_URL = './data/manifests/data-version.json';
 const APP_BASE_URL = new URL('../', import.meta.url);
 

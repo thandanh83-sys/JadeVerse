@@ -6,7 +6,7 @@
   <h3><i>"Không chấm điểm. Mỗi bài thơ đều có hồn, nét đẹp riêng."</i></h3>
   <p>Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.<br/>Nơi ngôn từ được phân tách, và vẻ đẹp được tôn vinh.</p>
   
-  ![Version](https://img.shields.io/badge/version-1.3.2-8bb8a8?style=for-the-badge)
+  ![Version](https://img.shields.io/badge/version-0.0.0-8bb8a8?style=for-the-badge)
   ![PWA](https://img.shields.io/badge/PWA-Ready-557a6f?style=for-the-badge)
   ![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-No_Framework-d4c4a8?style=for-the-badge)
   ![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub_Pages-2c3e38?style=for-the-badge)
@@ -18,7 +18,7 @@
 
 **VĂN ĐẠO** là một hệ thống tri thức tự vận hành, được thiết kế với triết lý **"Bạch Ngọc"** (Tĩnh tại, thanh tao, không phô trương).
 
-Ở phiên bản **v1.3.2**, Văn Đạo tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
+Ở phiên bản **v0.0.0**, Văn Đạo tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
 
 > **"Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."**
 
@@ -30,7 +30,7 @@ Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng
 
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
-Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
+Văn Đạo v0.0.0 vận hành dựa trên 3 trụ cột:
 
 ### 1. Không Chấm Điểm (No Scoring)
 - Không chấm điểm hoặc xếp hạng chất lượng văn chương. Trường `score` trong mã tìm kiếm chỉ biểu thị độ phù hợp của kết quả truy vấn, không phải điểm đánh giá tác phẩm.
@@ -189,4 +189,4 @@ Snapshot đã đối chiếu trực tiếp với nhánh `main` tại commit `995
 
 **Quy tắc cập nhật đường dẫn:** không tự đổi tên file dữ liệu hoặc ID. Khi thêm, xóa hay di chuyển file, cập nhật tất cả import, HTML/CSS assets, JSON path literals, workflow/CLI, README và tài liệu liên quan; sau đó chạy `python tools/build_repository_map.py --check --strict`, kiểm tra data map và chạy các workflow CI. Repository map phải được sinh lại từ cây Git, không chỉnh tay. Các đường dẫn động ghép lúc chạy vẫn cần regression test riêng vì static scanner không thể chứng minh chúng.
 
-Các đường dẫn chi tiết, SHA-256, kích thước, phân loại và tham chiếu được tra cứu trong [repository file map](docs/repository-file-map.json); hướng dẫn kiểm tra nằm tại [repository map guide](docs/repository-map-guide.md). Phiên bản ứng dụng là `VERSION` (`1.3.2`); phiên bản manifest dữ liệu có chu kỳ riêng và không được tự động đồng nhất với phiên bản ứng dụng.
+Các đường dẫn chi tiết, SHA-256, kích thước, phân loại và tham chiếu được tra cứu trong [repository file map](docs/repository-file-map.json); hướng dẫn kiểm tra nằm tại [repository map guide](docs/repository-map-guide.md). Phiên bản ứng dụng là `VERSION` (`0.0.0`); phiên bản manifest dữ liệu có chu kỳ riêng và không được tự động đồng nhất với phiên bản ứng dụng.
