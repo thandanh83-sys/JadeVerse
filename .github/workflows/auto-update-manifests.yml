@@ -219,6 +219,68 @@ jobs:
             # Always regenerate from the latest main; never rebase stale generated hashes.
             git fetch origin main
             git reset --hard origin/main
+
+            # One-time compatibility migration: move metadata removed from the
+            # lightweight catalogues into each existing detail JSON file.
+            python3 - <<'PY'
+            import json
+            import subprocess
+            from pathlib import Path
+
+            SOURCE_COMMIT = "c7e3e168f5444594b8831a06fdf345e4e377a21a"
+
+            def old_catalog(path):
+                raw = subprocess.check_output(
+                    ["git", "show", f"{SOURCE_COMMIT}:{path}"],
+                    text=True,
+                    encoding="utf-8",
+                )
+                return json.loads(raw)
+
+            def merge_detail(path, row):
+                detail_path = Path(path)
+                if not detail_path.is_file():
+                    raise SystemExit(f"Missing detail file during metadata migration: {path}")
+                detail = json.loads(detail_path.read_text(encoding="utf-8"))
+                if not isinstance(detail, dict):
+                    raise SystemExit(f"Invalid detail object during metadata migration: {path}")
+                changed = False
+                for key, value in row.items():
+                    if key == "file":
+                        continue
+                    if key == "sourceReferences" and isinstance(value, list):
+                        existing = detail.get(key, [])
+                        if not isinstance(existing, list):
+                            existing = []
+                        merged = list(dict.fromkeys(existing + value))
+                        if merged != existing:
+                            detail[key] = merged
+                            changed = True
+                    elif key not in detail:
+                        detail[key] = value
+                        changed = True
+                if changed:
+                    detail_path.write_text(
+                        json.dumps(detail, ensure_ascii=False, indent=2) + "\\n",
+                        encoding="utf-8",
+                    )
+                return changed
+
+            migrated_works = 0
+            for row in old_catalog("data/data-tac-pham.json"):
+                path = row.get("file")
+                if isinstance(path, str) and merge_detail(path, row):
+                    migrated_works += 1
+
+            migrated_authors = 0
+            for row in old_catalog("data/data-tac-gia.json"):
+                rid = row.get("id")
+                if isinstance(rid, str) and merge_detail(f"data/tac-gia/{rid}.json", row):
+                    migrated_authors += 1
+
+            print(f"Restored detail metadata: {migrated_works} works, {migrated_authors} authors.")
+            PY
+
             python "${{ env.SCRIPT_PATH }}" --verbose
             python tools/build_data_map.py
             python "${{ env.SCRIPT_PATH }}" --verbose
@@ -226,7 +288,7 @@ jobs:
             python tools/build_repository_map.py --strict
             python tools/build_repository_map.py --check --strict
             python tools/validate_data.py
-            git add data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
+            git add data/tac-pham data/tac-gia data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
             if git diff --cached --quiet; then
               echo "Manifests are already up to date on latest main."
               exit 0
