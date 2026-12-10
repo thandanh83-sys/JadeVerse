@@ -76,6 +76,17 @@ test('100 câu hỏi văn học — ghi nguyên văn câu trả lời thực t�
    0,
    'All 25 work-genre questions must be answered from the matched work metadata.'
   );
+  for (const item of genreAnswers) {
+   const evidenceWork = item.evidence.find(e=>works.some(work=>work.id===e.id));
+   assert.ok(evidenceWork, `Genre answer must cite its matched work: ${item.question}`);
+   const sourceWork = works.find(work=>work.id===evidenceWork.id);
+   const expectedGenres = Array.isArray(sourceWork?.the_loai) ? sourceWork.the_loai : [];
+   assert.ok(expectedGenres.length, `Source work must contain genre metadata: ${sourceWork?.title || item.question}`);
+   for (const genre of expectedGenres) {
+    assert.ok(item.answer.toLocaleLowerCase('vi').includes(String(genre).toLocaleLowerCase('vi')),
+     `Genre answer must reproduce the source genre "${genre}" for ${sourceWork.title}`);
+   }
+  }
   const chiPheoAuthor = results[4];
   assert.match(chiPheoAuthor.answer,/Nam Cao/i,'The author query for Chí Phèo must resolve the work title.');
   assert.doesNotMatch(chiPheoAuthor.answer,/ai la chi pheo/i,'The parser must not keep the interrogative prefix as part of the title.');
