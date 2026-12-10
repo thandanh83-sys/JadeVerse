@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — DICTIONARY DATABASE (IndexedDB Engine)
  * Vị trí: js/network/dictionary-db.js
- * Version: 1.1.0 (Validated Import & Transaction Safety)
+ * Version: 0.0.0 (Validated Import & Transaction Safety)
  * ==========================================================
  * TRIẾT LÝ:
  * - Lưu trữ từ điển lớn (Hán Việt) vào IndexedDB để giải phóng RAM.

@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO - DATA HUB (js/network/data-hub.js)
  * Vị trí: js/network/data-hub.js
- * Version: 4.2.0 (RAG Search Integration)
+ * Version: 0.0.0 (RAG Search Integration)
  * ==========================================================
  * CHỨC NĂNG:
  * - Cửa ngõ duy nhất (Facade) cho toàn bộ AI truy xuất dữ liệu.

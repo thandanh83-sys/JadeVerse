@@ -64,7 +64,7 @@ PRESERVED_KEYS: Set[str] = set()
 # =====================================================================
 def print_header() -> None:
     print(f"\n{C_TEAL}====================================================================={C_RESET}")
-    print(f"{C_GOLD}  VĂN ĐẠO ENGINE - TỰ ĐỘNG CẬP NHẬT MANIFESTS (v3.0.1){C_RESET}")
+    print(f"{C_GOLD}  VĂN ĐẠO ENGINE - TỰ ĐỘNG CẬP NHẬT MANIFESTS (v0.0.0){C_RESET}")
     print(f"{C_TEAL}====================================================================={C_RESET}")
     print(f"{C_GRAY}  Thư mục làm việc: {ROOT_DIR}{C_RESET}\n")
 
@@ -217,7 +217,7 @@ def write_data_version_manifest() -> None:
         files[f"./{relative}"] = digest
 
     manifest = dict(old_data)
-    manifest.setdefault("version", "1.0.0")
+    manifest.setdefault("version", "0.0.0")
     manifest["updatedAt"] = date.today().isoformat()
     manifest["hashAlgorithm"] = "git-blob-sha1"
     manifest["description"] = (

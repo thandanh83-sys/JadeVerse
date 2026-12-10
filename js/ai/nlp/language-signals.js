@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — LANGUAGE SIGNALS (Tín hiệu ngôn ngữ)
  * Vị trí: js/ai/nlp/language-signals.js
- * Version: 2.0.0 (Contemplative Signals — No Scoring)
+ * Version: 0.0.0 (Contemplative Signals — No Scoring)
  * ==========================================================
  *
  * MỤC ĐÍCH:
