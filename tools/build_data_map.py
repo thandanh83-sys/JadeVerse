@@ -33,6 +33,34 @@ def load_json(path: Path):
         raise ValueError(f"Cannot read {path.relative_to(ROOT)}: {exc}") from exc
 
 
+def load_js_record(path: Path):
+    try:
+        source = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ValueError(f"Cannot read {path.relative_to(ROOT)}: {exc}") from exc
+    prefix = "const record = "
+    marker = ";\\nexport default Object.freeze(record);"
+    if not source.startswith("// Hồ sơ dữ liệu thể loại") or prefix not in source or marker not in source:
+        raise ValueError(f"Invalid genre data module: {path.relative_to(ROOT)}")
+    payload = source.split(prefix, 1)[1].split(marker, 1)[0]
+    try:
+        value = json.loads(payload)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid genre module payload {path.relative_to(ROOT)}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"Genre module payload must be an object: {path.relative_to(ROOT)}")
+    return value
+
+
+def catalog_detail(row):
+    file_value = row.get("file") if isinstance(row, dict) else None
+    if not isinstance(file_value, str) or not file_value.strip():
+        return {}
+    relative = file_value if file_value.startswith("data/") else posixpath.join("data", file_value)
+    value = parsed.get(posixpath.normpath(relative), {})
+    return value if isinstance(value, dict) else {}
+
+
 def category_for(path: Path) -> str:
     rel = path.relative_to(DATA).as_posix()
     if rel == "manifests/system-map.json":
@@ -199,9 +227,11 @@ def build_map() -> dict:
     for row in works if isinstance(works, list) else []:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue
+        detail = catalog_detail(row)
+        work_record = {**detail, **row}
         source = record_id("work", row["id"])
-        author = row.get("author")
-        authorship_status = row.get("authorshipStatus")
+        author = work_record.get("author")
+        authorship_status = work_record.get("authorshipStatus")
         if not (isinstance(authorship_status, str) and authorship_status.strip().lower() == "verified"):
             if isinstance(author, str) and author.strip():
                 unresolved.append({
@@ -230,9 +260,23 @@ def build_map() -> dict:
                     "value": str(author)
                 })
 
-    # Genre relations are ID-based and must remain explicit.
-    genre_rows = parsed.get("data/data-tu-dien-the-loai.json", [])
-    for row in genre_rows if isinstance(genre_rows, list) else []:
+    # Genre relations are ID-based. Detail fields live in sibling JavaScript modules.
+    genre_catalog = parsed.get("data/data-tu-dien-the-loai.json", [])
+    genre_rows = []
+    for catalogue_row in genre_catalog if isinstance(genre_catalog, list) else []:
+        if not isinstance(catalogue_row, dict):
+            continue
+        file_value = catalogue_row.get("file")
+        if not isinstance(file_value, str) or not file_value.strip():
+            unresolved.append({"type": "genre-missing-detail-module", "id": catalogue_row.get("id")})
+            continue
+        module_path = DATA / file_value
+        if not module_path.is_file():
+            unresolved.append({"type": "genre-detail-module-not-found", "id": catalogue_row.get("id"), "file": file_value})
+            continue
+        detail = load_js_record(module_path)
+        genre_rows.append({**detail, **catalogue_row})
+    for row in genre_rows:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue
         source = record_id("genre", row["id"])
@@ -284,7 +328,8 @@ def build_map() -> dict:
         for row in works if isinstance(works, list) else []:
             if not isinstance(row, dict) or not row.get("id"):
                 continue
-            values = row.get("the_loai", [])
+            work_detail = catalog_detail(row)
+            values = work_detail.get("the_loai", [])
             if isinstance(values, str):
                 values = [values]
             for value in values if isinstance(values, list) else []:
