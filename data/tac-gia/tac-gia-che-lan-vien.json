@@ -16,5 +16,26 @@
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-tho-che-lan-vien-1920-1989/"
-  ]
+  ],
+  "works": [],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [
+    {
+      "id": "tho-che-lan-vien",
+      "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
+      "recordStatus": "catalogued-collection",
+      "relation": "collection-of-author-works",
+      "file": "tac-pham/thi-ca/tho-hien-dai/tho-che-lan-vien.json"
+    }
+  ],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 1,
+    "collectiveWorks": 0
+  }
 }

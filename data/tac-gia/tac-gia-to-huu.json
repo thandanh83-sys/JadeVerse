@@ -20,5 +20,35 @@
   "sourceReferences": [
     "https://tohuu.org/tu-lieu",
     "https://daihoidangtoanquoc.vn/ho-so/to-huu-profile314.html"
-  ]
+  ],
+  "works": [
+    {
+      "id": "nho-dong",
+      "title": "Nhớ Đồng",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-tru-tinh/nho-dong.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [
+    {
+      "id": "tuoi-tho-tho",
+      "title": "Tuổi thơ thơ (tên gọi chưa xác minh)",
+      "recordStatus": "unverified-attribution",
+      "authorshipStatus": "unverified",
+      "relation": "candidate-attribution",
+      "file": "tac-pham/van-hoc-tre-em/tho-thieu-nhi/tuoi-tho-tho.json"
+    }
+  ],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 1,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -16,5 +16,195 @@
     "tuyển tập",
     "hợp tuyển",
     "văn học dân gian"
-  ]
+  ],
+  "works": [],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [
+    {
+      "id": "ca-dao-than-than",
+      "title": "Ca dao than thân (nhóm chủ đề)",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/ca-dao/ca-dao-than-than.json"
+    },
+    {
+      "id": "ca-dao-tinh-yeu",
+      "title": "Ca Dao Tình Yêu",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/ca-dao/ca-dao-tinh-yeu.json"
+    },
+    {
+      "id": "con-rong-chau-tien",
+      "title": "Con Rồng Cháu Tiên",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/con-rong-chau-tien.json"
+    },
+    {
+      "id": "cay-tre-tram-dot",
+      "title": "Cây Tre Trăm Đốt",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/co-tich/cay-tre-tram-dot.json"
+    },
+    {
+      "id": "huyen-thoai-thoi-hung-vuong",
+      "title": "Huyền Thoại Thời Hùng Vương",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/huyen-thoai-thoi-hung-vuong.json"
+    },
+    {
+      "id": "son-tinh-thuy-tinh",
+      "title": "Sơn Tinh Thủy Tinh",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/son-tinh-thuy-tinh.json"
+    },
+    {
+      "id": "su-tich-banh-chung-banh-giay",
+      "title": "Sự Tích Bánh Chưng Bánh Giầy",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-banh-chung-banh-giay.json"
+    },
+    {
+      "id": "su-tich-ca-voi",
+      "title": "Sự Tích Cá Voi",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-ca-voi.json"
+    },
+    {
+      "id": "su-tich-dua-hau",
+      "title": "Sự Tích Dưa Hấu",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-dua-hau.json"
+    },
+    {
+      "id": "su-tich-trau-cau",
+      "title": "Sự Tích Trầu Cau",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/co-tich/su-tich-trau-cau.json"
+    },
+    {
+      "id": "thanh-giong",
+      "title": "Thánh Gióng",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/thanh-giong.json"
+    },
+    {
+      "id": "tho-moi-tuyen-tap",
+      "title": "Thơ Mới Tuyển Tập",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "co-authored",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/thi-ca/tho-moi/tho-moi-tuyen-tap.json"
+    },
+    {
+      "id": "thach-sanh",
+      "title": "Thạch Sanh",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/co-tich/thach-sanh.json"
+    },
+    {
+      "id": "thay-boi-xem-voi",
+      "title": "Thầy Bói Xem Voi",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/ngu-ngon/thay-boi-xem-voi.json"
+    },
+    {
+      "id": "truyen-thuyet-den-hung",
+      "title": "Truyền Thuyết Đền Hùng",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/truyen-thuyet-den-hung.json"
+    },
+    {
+      "id": "truyen-cay-khe",
+      "title": "Truyện Cây Khế",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/co-tich/truyen-cay-khe.json"
+    },
+    {
+      "id": "truyen-ngu-ngon-viet-nam",
+      "title": "Truyện Ngụ Ngôn Việt Nam",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/ngu-ngon/truyen-ngu-ngon-viet-nam.json"
+    },
+    {
+      "id": "tinh-nghia-thay-tro",
+      "title": "Tình Nghĩa Thầy Trò",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "co-authored",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-xuoi/tuyen-tap-truyen-ngan/tinh-nghia-thay-tro.json"
+    },
+    {
+      "id": "tam-cam",
+      "title": "Tấm Cám",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/co-tich/tam-cam.json"
+    },
+    {
+      "id": "tuc-ngu-ve-thien-nhien",
+      "title": "Tục ngữ về thiên nhiên (nhóm chủ đề)",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/tuc-ngu/tuc-ngu-ve-thien-nhien.json"
+    },
+    {
+      "id": "dam-san",
+      "title": "Đăm Săn",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/su-thi/dam-san.json"
+    },
+    {
+      "id": "ech-ngoi-day-gieng",
+      "title": "Ếch Ngồi Đáy Giếng",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "anonymous",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-dan-gian/ngu-ngon/ech-ngoi-day-gieng.json"
+    }
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 22
+  }
 }

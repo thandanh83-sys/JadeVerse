@@ -18,5 +18,26 @@
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-tho-quang-dung-1921-1988/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "tay-tien",
+      "title": "Tây Tiến",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-tu-do/tay-tien.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -19,5 +19,26 @@
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-tho-nguyen-binh-1918-1966/"
-  ]
+  ],
+  "works": [],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [
+    {
+      "id": "tho-nguyen-binh-ve-que-huong",
+      "title": "Thơ Nguyễn Bính về quê hương (mục tuyển chọn theo chủ đề)",
+      "recordStatus": "catalogued-collection",
+      "relation": "collection-of-author-works",
+      "file": "tac-pham/thi-ca/tho-moi/tho-nguyen-binh-ve-que-huong.json"
+    }
+  ],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 1,
+    "collectiveWorks": 0
+  }
 }

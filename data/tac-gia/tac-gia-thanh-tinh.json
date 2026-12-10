@@ -18,5 +18,26 @@
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-2-giai-thuong-nha-nuoc/nha-tho-thanh-tinh-1911-1988/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "toi-di-hoc",
+      "title": "Tôi Đi Học",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/toi-di-hoc.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

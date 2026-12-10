@@ -18,5 +18,33 @@
   "sourceReferences": [
     "https://baotangvanhoc.vn/cau-chuyen-nha-van/tho-van-nguyen-dinh-chieu-trong-bao-tang-van-hoc-viet-nam/",
     "https://www.nguyendinhchieu.vn/ndc.nsf/DynamicPage.xsp?pagename=cuoc-doi-su-nghiep&seoname=nguyen-dinh-chieu-tieu-su"
-  ]
+  ],
+  "works": [
+    {
+      "id": "luc-van-tien",
+      "title": "Lục Vân Tiên",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/truyen-tho-nom/luc-van-tien.json"
+    },
+    {
+      "id": "van-te-nghia-si-can-giuoc",
+      "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/mo-rong/van-te/van-te-nghia-si-can-giuoc.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -16,5 +16,26 @@
   "era": "THẾ KỶ XX–XXI",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-to-hoai-1920-2014/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "de-men-phieu-luu-ky",
+      "title": "Dế Mèn Phiêu Lưu Ký",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-hoc-tre-em/dong-thoai/de-men-phieu-luu-ky.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

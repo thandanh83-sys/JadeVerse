@@ -17,8 +17,9 @@
     {
       "id": "chieu-doi-do",
       "title": "Chiếu Dời Đô",
-      "type": "Chiếu / Văn chính luận",
-      "recordStatus": "catalogued"
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-chinh-luan/chieu/chieu-doi-do.json"
     }
   ],
   "nationality": "Việt Nam",
@@ -26,5 +27,17 @@
     "https://scov.gov.vn/dat-nuoc-con-nguoi/con-nguoi-viet-nam/ly-cong-uan-974-1028-.html",
     "https://chat.bvhttdl.gov.vn/lam-ro-gia-tri-lich-su-van-hoa-va-tam-voc-thoi-dai-cua-danh-nhan-ly-cong-uan.htm",
     "https://vjol.info.vn/ncpt-hue/en/article/view/8731/"
-  ]
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

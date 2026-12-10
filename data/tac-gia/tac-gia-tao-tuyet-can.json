@@ -19,5 +19,26 @@
     "https://open.lib.umn.edu/redchamber/chapter/authorship/",
     "https://researchportalplus.anu.edu.au/en/publications/cao-xueqin/"
   ],
-  "era": "NHÀ THANH (THẾ KỶ XVIII)"
+  "era": "NHÀ THANH (THẾ KỶ XVIII)",
+  "works": [
+    {
+      "id": "hong-lau",
+      "title": "Hồng Lâu Mộng",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-chuong-hoi/hong-lau.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

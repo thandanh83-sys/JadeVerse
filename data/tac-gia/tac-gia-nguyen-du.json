@@ -39,12 +39,14 @@
     },
     {
       "id": "truyen-kieu",
-      "title": "Đoạn trường tân thanh",
+      "title": "Truyện Kiều",
       "aliases": [
-        "Truyện Kiều"
+        "Truyện Kiều",
+        "Đoạn trường tân thanh"
       ],
-      "type": "Truyện thơ Nôm",
-      "recordStatus": "catalogued"
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/truyen-tho-nom/truyen-kieu.json"
     },
     {
       "id": "van-chieu-hon",
@@ -57,5 +59,17 @@
     "https://hannom.vass.gov.vn/web/tchn/DATA1/0201v.htm",
     "https://baochinhphu.vn/nguyen-du-thi-hao-nhan-dao-chu-nghia-cua-nhan-loai-102153381.htm",
     "https://bvhttdl.gov.vn/thong-cao-bao-chi-ky-niem-250-nam-ngay-sinh-dai-thi-hao-nguyen-du-danh-nhan-van-hoa-the-gioi-17652015-7219.htm"
-  ]
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

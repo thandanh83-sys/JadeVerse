@@ -21,34 +21,39 @@
     {
       "id": "co-to",
       "title": "Cô Tô",
-      "type": "Ký / Tùy bút",
-      "recordStatus": "catalogued"
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/ky-khao-cuu/ky/co-to.json"
     },
     {
       "id": "nguoi-lai-do-song-da",
       "title": "Người Lái Đò Sông Đà",
-      "type": "Tùy bút",
-      "recordStatus": "catalogued"
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/ky-khao-cuu/tuy-but/nguoi-lai-do-song-da.json"
     },
     {
       "id": "chu-nguoi-tu-tu",
       "title": "Chữ Người Tử Tù",
-      "type": "Truyện ngắn",
-      "recordStatus": "catalogued"
-    },
-    {
-      "title": "Vang bóng một thời",
-      "type": "Tập truyện",
-      "recordStatus": "profile-only"
-    },
-    {
-      "title": "Tùy bút kháng chiến",
-      "type": "Tập tùy bút",
-      "recordStatus": "profile-only"
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/chu-nguoi-tu-tu.json"
     }
   ],
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-tuan-1910-1987/"
-  ]
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 3,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -21,5 +21,26 @@
     "https://www.folger.edu/explore/shakespeares-works/frequently-asked-questions/",
     "https://www.folger.edu/explore/shakespeares-works/shakespeares-sonnets/about-shakespeares-sonnets/"
   ],
-  "era": "THẾ KỶ XVI–XVII"
+  "era": "THẾ KỶ XVI–XVII",
+  "works": [
+    {
+      "id": "hamlet",
+      "title": "Hamlet",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/kich-san-khau/bi-kich/hamlet.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -17,5 +17,26 @@
   "sourceReferences": [
     "https://scov.gov.vn/van-hoa-viet-nam/van-hoc/ba-huyen-thanh-quan-nu-si-noi-tieng-dat-kinh-ky.html",
     "https://www.qdnd.vn/van-hoa/van-hoc-nghe-thuat/ba-huyen-thanh-quan-va-nhung-dieu-chua-biet-675359"
-  ]
+  ],
+  "works": [
+    {
+      "id": "qua-deo-ngang",
+      "title": "Qua Đèo Ngang",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-duong-luat/qua-deo-ngang.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

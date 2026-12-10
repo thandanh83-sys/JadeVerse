@@ -16,5 +16,26 @@
     "văn xuôi giàu chất thơ và triết lý",
     "sử dụng ngụ ngôn và biểu tượng",
     "đề cao tình bạn, trách nhiệm và lòng trắc ẩn"
-  ]
+  ],
+  "works": [
+    {
+      "id": "hoang-tu-be",
+      "title": "Hoàng Tử Bé",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/hoang-tu-be.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

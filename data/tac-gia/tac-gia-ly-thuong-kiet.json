@@ -17,5 +17,27 @@
   ],
   "sourceReferences": [
     "https://www.sggp.org.vn/nam-quoc-son-ha-ai-la-tac-gia-post173902.html"
-  ]
+  ],
+  "works": [],
+  "attributedWorks": [
+    {
+      "id": "nam-quoc-son-ha",
+      "title": "Nam Quốc Sơn Hà",
+      "recordStatus": "disputed-attribution",
+      "authorshipStatus": "disputed",
+      "relation": "traditional-attribution",
+      "file": "tac-pham/thi-ca/tho-chu-han/nam-quoc-son-ha.json"
+    }
+  ],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 1,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -19,5 +19,33 @@
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-van-nguyen-minh-chau-1930-1989/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "ben-que",
+      "title": "Bến Quê",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/ben-que.json"
+    },
+    {
+      "id": "chiec-thuyen-ngoai-xa",
+      "title": "Chiếc Thuyền Ngoài Xa",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/chiec-thuyen-ngoai-xa.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

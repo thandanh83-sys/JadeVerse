@@ -21,5 +21,41 @@
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nam-cao-1917-1951/",
     "https://nvsk.vnanet.vn/nam-cao-6714.vna"
-  ]
+  ],
+  "works": [
+    {
+      "id": "chi-pheo",
+      "title": "Chí Phèo",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/chi-pheo.json"
+    },
+    {
+      "id": "lao-hac",
+      "title": "Lão Hạc",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/lao-hac.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [
+    {
+      "id": "truyen-ngan-nam-cao",
+      "title": "Truyện Ngắn Nam Cao",
+      "recordStatus": "catalogued-collection",
+      "relation": "collection-of-author-works",
+      "file": "tac-pham/van-xuoi/truyen-ngan/truyen-ngan-nam-cao.json"
+    }
+  ],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 1,
+    "collectiveWorks": 0
+  }
 }

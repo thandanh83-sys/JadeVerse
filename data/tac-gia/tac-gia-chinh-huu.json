@@ -19,5 +19,26 @@
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-tho-chinh-huu-1926-2007-2/",
     "https://baotangvanhoc.vn/cau-chuyen-nha-van/gia-tung-thuoc-dat-cua-nha-tho-chinh-huu/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "dong-chi",
+      "title": "Đồng Chí",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-tu-do/dong-chi.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

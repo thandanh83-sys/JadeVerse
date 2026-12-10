@@ -18,5 +18,26 @@
   "sourceReferences": [
     "https://ninhbinh.nssc.gov.vn/hung-dao-dai-vuong-tran-quoc-tuan/",
     "https://www.voer.edu.vn/m/hung-dao-dai-vuong-tran-quoc-tuan/7bc3fc2a"
-  ]
+  ],
+  "works": [
+    {
+      "id": "hich-tuong-si",
+      "title": "Dụ chư tì tướng hịch văn (thường gọi Hịch tướng sĩ)",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-chinh-luan/hich/hich-tuong-si.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -17,5 +17,26 @@
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-van-nguyen-khai-1930-2008/",
     "https://nvsk.vnanet.vn/nguyen-khai-2669.vna"
-  ]
+  ],
+  "works": [
+    {
+      "id": "mot-nguoi-ha-noi",
+      "title": "Một Người Hà Nội",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/mot-nguoi-ha-noi.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

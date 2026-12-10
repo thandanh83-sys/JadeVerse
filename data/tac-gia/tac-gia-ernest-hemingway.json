@@ -19,5 +19,26 @@
   "sourceReferences": [
     "https://www.nobelprize.org/prizes/literature/1954/hemingway/biographical/",
     "https://poets.org/poet/ernest-hemingway"
-  ]
+  ],
+  "works": [
+    {
+      "id": "ong-gia-va-bien-ca",
+      "title": "Ông Già Và Biển Cả",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-vua/ong-gia-va-bien-ca.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

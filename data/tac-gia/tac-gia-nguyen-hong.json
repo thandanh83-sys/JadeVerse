@@ -19,5 +19,33 @@
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-hong-1918-1982/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "bi-vo",
+      "title": "Bỉ Vỏ",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/tieu-thuyet/bi-vo.json"
+    },
+    {
+      "id": "nhung-ngay-tho-au",
+      "title": "Những Ngày Thơ Ấu",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/ky-khao-cuu/hoi-ky/nhung-ngay-tho-au.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

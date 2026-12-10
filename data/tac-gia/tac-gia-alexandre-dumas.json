@@ -20,5 +20,26 @@
     "https://catalogue.bnf.fr/ark:/12148/cb119010630.public",
     "https://www.panmacmillan.com/authors/alexandre-dumas/5488",
     "https://www.penguinrandomhouse.com/authors/7552/alexandre-dumas/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "ba-nguoi-linh-ngu",
+      "title": "Ba Người Lính Ngự Lâm",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/tieu-thuyet/ba-nguoi-linh-ngu.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

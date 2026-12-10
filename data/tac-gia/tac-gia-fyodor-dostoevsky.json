@@ -20,5 +20,26 @@
     "https://www.penguinrandomhouse.com/authors/7324/fyodor-dostoevsky/",
     "https://assets.cambridge.org/97805213/86012/frontmatter/9780521386012_frontmatter.pdf"
   ],
-  "era": "THẾ KỶ XIX (ĐẾ QUỐC NGA)"
+  "era": "THẾ KỶ XIX (ĐẾ QUỐC NGA)",
+  "works": [
+    {
+      "id": "toi-ac-va-hinh-phat",
+      "title": "Tội Ác Và Hình Phạt",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/tieu-thuyet-tam-ly/toi-ac-va-hinh-phat.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

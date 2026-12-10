@@ -19,5 +19,33 @@
   "era": "THẾ KỶ XIX–XX",
   "sourceReferences": [
     "https://scov.gov.vn/dat-nuoc-con-nguoi/con-nguoi-viet-nam/nguyen-khuyen-1835-1909-.html"
-  ]
+  ],
+  "works": [
+    {
+      "id": "ban-den-choi-nha",
+      "title": "Bạn Đến Chơi Nhà",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-duong-luat/ban-den-choi-nha.json"
+    },
+    {
+      "id": "thu-dieu",
+      "title": "Thu Điếu",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-duong-luat/thu-dieu.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }
