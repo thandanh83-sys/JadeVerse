@@ -67,14 +67,14 @@ const SEMANTIC_DICTIONARY = {
       'sang tac nhung tac pham nao', 'viet nhung tac pham nao',
       'viet nhung tac pham gi', 'sang tac nhung gi', 'viet nhung gi'
     ],
-    // Factoid: Trả lời ngắn gọn, chính xác (KHÔNG chạy Pipeline)
-    'factoid': [
-      'ai viet', 'tac gia cua', 'cua ai', 'la ai', 'tom tat', 'noi dung chinh', 
-      'bao nhieu cau', 'nam nao', 'thoi nao', 'the loai gi'
-    ],
     // Deep Query: Kích hoạt Hội đồng chuyên gia (Pipeline)
     'compare': ['so sanh', 'khac gi', 'giong gi', 'dat canh', 'doi chieu', 'diem giong va khac', 'dat canh nhau', 'tuong dong', 'khac biet'],
     'analyze': ['phan tich', 'cam nhan', 'binh giang', 'y nghia', 'nghe thuat', 'danh gia', 'binh luan', 'mo bai', 'lam ro', 'phan biet', 'chung minh', 'ket luan', 'vi sao', 'tai sao'],
+    // Factoid follows explicit analysis intents so "phân tích nội dung..." stays a deep query.
+    'factoid': [
+      'ai viet', 'tac gia cua', 'cua ai', 'la ai', 'tom tat', 'noi dung chinh',
+      'bao nhieu cau', 'nam nao', 'thoi nao', 'the loai gi'
+    ],
     'recommend': ['goi y', 'tim giup', 'co bai nao', 'doc gi', 'tac pham nao', 'tuong tu', 'gioi thieu'],
     'fortune': ['gieo que', 'ngau nhien', 'chon giup', 'tam su', 'met moi', 'chan', 'boi']
   }

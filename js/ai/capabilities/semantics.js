@@ -192,7 +192,7 @@ export function splitAuthorNames(value) {
  * Trích xuất các thực thể xuất hiện trong chuỗi đầu vào bằng chiến lược n-gram dài nhất.
  * Dùng hàm resolveFn (thường là DataHub.resolveIdFromQuery) để bảo đảm không bịa ID.
  */
-export function extractMatchedTargets(text, resolveFn, maxNgram = 5) {
+export function extractMatchedTargets(text, resolveFn, maxNgram = 12) {
     if (typeof text !== 'string' || !text.trim() || typeof resolveFn !== 'function') return [];
     const adapted = LanguageAdaptation.adapt(text);
     const norm = normalizeRouteText(adapted.adaptedText || text);

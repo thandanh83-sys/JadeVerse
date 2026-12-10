@@ -9,7 +9,7 @@
 import { LiteraryEngine } from '../literary-engine.js';
 import { KhucTanThuongCapability } from './khuc-tan-thuong.js';
 import { GoiMoCapability } from './goi-mo.js';
-import { escapeHTML } from '../../utils.js';
+import { escapeHTML, normalizeRouteText } from '../../utils.js';
 import {
     detectAnalysisFocus,
     formatVietnameseList,
@@ -27,6 +27,65 @@ const FALLBACK = Object.freeze({
     goiMo: 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.',
     noData: 'Chưa có đủ nội dung để phân tích chi tiết. Mời Bạn nhập một bài thơ — ta sẽ cùng ngắm.'
 });
+
+function isPoetryWork(work) {
+    const form = normalizeRouteText(typeof work?.loai_hinh === 'string' ? work.loai_hinh : '');
+    if (form === 'thi-ca') return true;
+    const genres = normalizeFieldArray(work?.the_loai).map(normalizeRouteText);
+    return genres.some(genre =>
+        /(?:^| )(?:tho|ca dao|dan ca|dong dao|hat noi|hat van|luc bat|ngu ngon|that ngon|song that luc bat)(?: |$)/.test(genre)
+    );
+}
+
+function isKnownProseWork(work) {
+    const form = normalizeRouteText(typeof work?.loai_hinh === 'string' ? work.loai_hinh : '');
+    if (['van-xuoi', 'ky-khao-cuu', 'van-chinh-luan', 'kich-san-khau'].includes(form)) return true;
+    const genres = normalizeFieldArray(work?.the_loai).map(normalizeRouteText);
+    return genres.some(genre =>
+        /(?:truyen ngan|tieu thuyet|but ky|tuy but|hoi ky|tan van|kich|cao|hich|truyen thuyet|co tich|ngu ngon)/.test(genre)
+    );
+}
+
+function extractWorkSection(content, romanNumeral) {
+    if (typeof content !== 'string' || !content.trim()) return '';
+    const heading = new RegExp(
+        `<h[1-6]\\b[^>]*>\\s*${romanNumeral}\\s*\\.\\s*[^<]*<\\/h[1-6]>([\\s\\S]*?)(?=<h[1-6]\\b|$)`,
+        'i'
+    );
+    const match = content.match(heading);
+    return match ? cleanPlainText(match[1], 1100) : '';
+}
+
+function buildProseAnalysis(work) {
+    const content = typeof work?.content === 'string' ? work.content : '';
+    const summary = cleanPlainText(work?.desc || work?.description || '', 700);
+    const contentValue = extractWorkSection(content, 'II');
+    const artisticValue = extractWorkSection(content, 'III');
+    const genres = normalizeFieldArray(work?.the_loai);
+    const parts = [];
+
+    if (genres.length) {
+        parts.push(`<b>Thể loại theo hồ sơ:</b> ${escapeHTML(formatVietnameseList(genres))}.`);
+    }
+    if (contentValue) {
+        parts.push(`<b>Giá trị nội dung:</b> ${escapeHTML(contentValue)}`);
+    } else if (summary) {
+        parts.push(`<b>Thông tin nội dung:</b> ${escapeHTML(summary)}`);
+    }
+    if (artisticValue) {
+        parts.push(`<b>Đặc điểm nghệ thuật được ghi trong hồ sơ:</b> ${escapeHTML(artisticValue)}`);
+    }
+    if (!contentValue && !artisticValue && !summary) {
+        parts.push('Hồ sơ hiện chưa có phần nội dung và nghệ thuật đủ để phân tích.');
+    }
+    parts.push('<i>Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.</i>');
+
+    return {
+        commentaryText: parts.join('<br><br>'),
+        contentEvidence: Boolean(contentValue || summary),
+        artisticEvidence: Boolean(artisticValue)
+    };
+}
 
 function buildStructureAndFocusSection(work, ctx, poeticForm, focus) {
     const structure = ctx?.structure;
@@ -167,6 +226,7 @@ export async function analyzeWork(work = {}, options = {}) {
     const contentText = typeof work.content === 'string' && work.content.trim()
         ? work.content
         : '';
+
     // When actual text exists, analyze that text alone. Titles, authors and
     // descriptions are metadata and must not be counted as poetic lines.
     const sourceText = contentText || [
@@ -182,6 +242,26 @@ export async function analyzeWork(work = {}, options = {}) {
             commentaryText: FALLBACK.noData,
             evidence: {},
             strength: 'Yếu'
+        };
+    }
+
+    // Only records explicitly identified as prose/memoir/research use the
+    // prose report. Unknown forms retain the established composite analysis.
+    if (isKnownProseWork(work) && !isPoetryWork(work)) {
+        const prose = buildProseAnalysis(work);
+        return {
+            themes,
+            commentaryText: prose.commentaryText,
+            praiseCommentary: '',
+            goiMoCommentary: '',
+            poemReport: null,
+            evidence: {
+                focus,
+                form: 'prose',
+                contentEvidence: prose.contentEvidence,
+                artisticEvidence: prose.artisticEvidence
+            },
+            strength: prose.contentEvidence && prose.artisticEvidence ? 'Vừa' : 'Yếu'
         };
     }
 

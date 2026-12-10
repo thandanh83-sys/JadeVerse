@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 399,
     "directoryCount": 28,
-    "referenceEdgeCount": 867,
+    "referenceEdgeCount": 868,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4173,8 +4173,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14908,
-      "sha256": "f2a076cd32138682c203304f987c377739b9115820d50cabea969c9ae51df59b"
+      "bytes": 18316,
+      "sha256": "16337426837a7a616ff6348ed00c9d4797d0e155cc89f0026c4370dfc3ea0ce5"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4327,8 +4327,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10345,
-      "sha256": "b1ce8b68e1f31703091adc45ec8ff3a012303200f67e9423edba66eee025cdaf"
+      "bytes": 10346,
+      "sha256": "aaa5b02d9f7f01abdf27a8db4d101fac746785989be1222514c2f339d0e64ee5"
     },
     {
       "id": "file:./js/ai/capabilities/translation.js",
@@ -4523,8 +4523,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 114462,
-      "sha256": "4e06858eb269cdcd0e7eef441b2359e72a94db14cef8e990f466497f5f6ac481"
+      "bytes": 114469,
+      "sha256": "0d1389b49bd77552e490ea001beb8d3b65f207744d303dfccd7c3e0ec373eb10"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4677,8 +4677,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13211,
-      "sha256": "0fea606ff5c1970afe41ca43919f34879b7de96586ccdb72f9fbcabd264e37a4"
+      "bytes": 13231,
+      "sha256": "e61a29b01101786197bd62eeb3497ed5d50a2c9a6f9a836f18ed1f31731a953d"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -4803,8 +4803,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 24447,
-      "sha256": "6a0609953cc36e26c3b8f37f3aa0733dce690bf74a9cd5e99a5b5359e8b40b23"
+      "bytes": 25290,
+      "sha256": "d4fef4700bf6150c6abee197ec65b607348a8ac9a10fddfb5cafb21402c25034"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8721,
-      "sha256": "3ef82f497d4a586409afbcd84b2b53933993cc3a3a85fc2cc8eaa1e35a5a9591"
+      "bytes": 9964,
+      "sha256": "2806f4e4a680ae460ee35d4aed564df7babeb4adea1836b93aa7f1905c6b9124"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
@@ -10339,6 +10339,12 @@
       "to": "file:./js/search.js",
       "relation": "module-import",
       "specifier": "../js/search.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../js/utils.js"
     },
     {
       "from": "file:./tests/moc-background-support.test.mjs",
