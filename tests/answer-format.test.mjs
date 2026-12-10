@@ -74,3 +74,9 @@ test('separates inline notes from the answer body', () => {
     const normalized = normalizeAnswerText('Nội dung chính đã kết thúc. Ghi chú: Nguồn tổng hợp.');
     assert.equal(normalized, 'Nội dung chính đã kết thúc.\n\n---\n\nGhi chú: Nguồn tổng hợp.');
 });
+
+
+test('separates italicized source notes without requiring a colon', () => {
+    const normalized = normalizeAnswerText('Nội dung chính. <i>Phần nội dung trên được trích từ ghi chú nội bộ.</i>');
+    assert.equal(normalized, 'Nội dung chính.\n\n---\n\n*Phần nội dung trên được trích từ ghi chú nội bộ.*');
+});
