@@ -9,7 +9,7 @@
 import { APP_DATA } from '../../config.js';
 import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
-import { formatWorkAttribution, isRecommendationWork } from '../work-policy.js';
+import { isRecommendationWork } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
