@@ -91,10 +91,14 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
    const requestedTitle = normalizeRouteText(titles[Math.floor(index / 4)]);
    assert.ok(item.question.includes(titles[Math.floor(index / 4)]),
     `The test must preserve its intended title: ${item.question}`);
-   return works.find(work => {
-    const canonicalTitle = normalizeRouteText(work?.title || '');
-    return canonicalTitle === requestedTitle || canonicalTitle.includes(requestedTitle);
-   });
+   const exact = works.find(work =>
+    normalizeRouteText(work?.title || '') === requestedTitle
+   );
+   if (exact) return exact;
+   if (requestedTitle.split(/\\s+/).filter(Boolean).length < 3) return null;
+   return works.find(work =>
+    normalizeRouteText(work?.title || '').includes(requestedTitle)
+   );
   };
   for (const item of results) {
    const expectedWork = expectedWorkFor(item);
