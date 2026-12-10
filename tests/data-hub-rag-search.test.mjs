@@ -105,6 +105,48 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
 });
 
 
+test('DataHub resolves explicit authorId links before author-name matching', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const author = { id: 'tac-gia-id-primary', group: 'ky-tai', data: { title: 'Chân Dung Tác Giả: Tác giả chuẩn' } };
+    const linked = { id: 'work-author-id-primary', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm liên kết bằng ID',
+        author: 'Tên hiển thị khác',
+        authorId: author.id,
+        authorshipStatus: 'verified'
+    } };
+    const wrongNameSameAsAuthor = { id: 'work-author-id-wrong', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm chỉ trùng tên',
+        author: 'Tác giả chuẩn',
+        authorId: 'tac-gia-id-other',
+        authorshipStatus: 'verified'
+    } };
+    const records = [author, linked, wrongNameSameAsAuthor];
+    try {
+        STATE.GLOBAL_RECORDS = records;
+        STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
+        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Chân Dung Tác Giả: Tác giả chuẩn' }];
+        APP_DATA.WORKS_DATA = [
+            { id: linked.id, title: linked.data.title, author: linked.data.author, authorId: author.id, authorshipStatus: 'verified' },
+            { id: wrongNameSameAsAuthor.id, title: wrongNameSameAsAuthor.data.title, author: 'Tác giả chuẩn', authorId: 'tac-gia-id-other', authorshipStatus: 'verified' }
+        ];
+        DataHub.clearCache();
+
+        assert.equal(DataHub.getGraph(linked.id).author.id, author.id);
+        assert.deepEqual(DataHub.getGraph(author.id).works.map(work => work.id), [linked.id]);
+        assert.deepEqual(DataHub.getWorksByAuthor(author.id).map(work => work.id), [linked.id]);
+        assert.deepEqual(DataHub.getWorksByAuthor(linked.id).map(work => work.id), [linked.id]);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});
+
 test('DataHub search normalizes whitespace in returned evidence excerpts', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
     const originalIndex = STATE.GLOBAL_INDEX;
