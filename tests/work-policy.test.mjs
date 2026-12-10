@@ -81,6 +81,12 @@ test('disputed attribution remains discoverable and explicitly qualified', () =>
   );
 });
 
+test('legacy records with a stored author return the name directly when authorship status is absent', () => {
+  assert.equal(formatWorkAttribution({ title: 'Truyện Kiều', author: 'Nguyễn Du' }), 'Nguyễn Du');
+  assert.equal(formatWorkAttribution({ title: 'Tác phẩm nhiều tác giả', author: [' Nguyễn Du ', ' Trần Tế Xương '] }), 'Nguyễn Du, Trần Tế Xương');
+  assert.equal(formatWorkAttribution({ title: 'Tác phẩm khuyết danh' }), 'chưa rõ tác giả');
+});
+
 test('author arrays are trimmed, filtered and formatted consistently', () => {
   assert.equal(
     formatWorkAttribution({
