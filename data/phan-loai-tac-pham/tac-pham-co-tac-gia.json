@@ -1,10 +1,11 @@
 {
   "$schema": "https://vandao.app/schemas/work-classification/v1.json",
-  "classificationVersion": "1.0.0",
+  "classificationVersion": "1.0.1",
   "group": "authored-works",
-  "description": "Tác phẩm có tác giả cá nhân hoặc nhóm tác giả được ghi nhận trong hồ sơ.",
+  "description": "Tác phẩm có tác giả cá nhân được nêu trong hồ sơ và liên kết tới hồ sơ tác giả khi đối chiếu được.",
   "sourceCatalog": "../data-tac-pham.json",
   "recordCount": 69,
+  "classificationBasis": "Đối chiếu metadata hiện có, sourceReferences và hồ sơ tác giả trong kho; đây là phân loại thư mục, không thay thế việc xác minh từng dị bản/ấn bản.",
   "records": [
     {
       "id": "ai-da-dat-ten-cho-dong-song",
@@ -20,7 +21,7 @@
         "https://khcb.tnus.edu.vn/chi-tiet/1666-BAI-14-AI-DA-DAT-TEN-CHO-DONG-SONG-Hoang-Phu-Ngoc-Tuong",
         "https://hoclieuxanh.com/download-file/1f060ffb-4483-4b70-8182-dabb322474d6/S%C3%81CH%20GI%C3%81O%20KHOA%20NG%E1%BB%AE%20V%C4%82N%2011%20T%E1%BA%ACP%202%20C%C3%81NH%20DI%E1%BB%80U.pdf"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "ba-nguoi-linh-ngu",
@@ -37,7 +38,7 @@
         "https://catalogue.bnf.fr/ark:/12148/cb357523280",
         "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/711260"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "tieu-doi-xe-khong-kinh",
@@ -53,7 +54,7 @@
         "https://www.thivien.net/Ph%E1%BA%A1m-Ti%E1%BA%BFn-Du%E1%BA%ADt/B%C3%A0i-th%C6%A1-v%E1%BB%81-ti%E1%BB%83u-%C4%91%E1%BB%99i-xe-kh%C3%B4ng-k%C3%ADnh/poem-2ZBCmv-1-OtKQTAwZYF7Kw",
         "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=132"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "banh-troi-nuoc",
@@ -70,7 +71,7 @@
         "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWkI1930&e=-------vi-20--1--txt-txIN%7CtxME------",
         "https://vjol.info.vn/khxhvn/vi/article/view/83476/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "binh-ngo-dai-cao",
@@ -87,7 +88,7 @@
         "https://hannom.vass.gov.vn/thu-muc-kho-sach/binh-ngo-dai-cao-chu-han-505830",
         "https://hannom.vass.gov.vn/web/tchn/data/0502v.htm"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "buoc-duong-cung",
@@ -103,7 +104,7 @@
         "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-cong-hoan-1903-1977/",
         "https://www.emiclib.com/Item/ItemDetail/1114862"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "ban-den-choi-nha",
@@ -120,7 +121,7 @@
         "https://dni-tpbienhoa-thcstrangdai.k12online.vn/upload/2007082/20241111/thuvienhoclieu_com-SGK-Ngu-Van-8-CTST-Tap-2_00770.pdf#page=99",
         "https://school.olm.vn/index.php/chu-de/ban-den-choi-nha-phan-1-2339726286"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "ben-que",
@@ -136,7 +137,7 @@
         "https://thuvienso.tcdktcnsl.edu.vn/files/products/ben_que_nguyen_minh_chau_lQE.pdf#page=1",
         "https://khoavanhue.husc.edu.vn/van-hoc-viet-nam-1975-1991-nhin-lai-cac-buoc-di-lang-nghe-cac-tieng-noi/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "bi-vo",
@@ -151,7 +152,7 @@
       "sourceReferences": [
         "https://baotangvanhoc.vn/cau-chuyen-nha-van/nha-van-nguyen-hong-va-hanh-trinh-ra-doi-tieu-thuyet-bi-vo/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "chinh-phu-ngam-khuc",
@@ -168,7 +169,7 @@
         "https://www.sggp.org.vn/ba-doan-thi-diem-la-dich-gia-cua-chinh-phu-ngam-post127908.html",
         "https://hannom.vass.gov.vn/tong-muc-luc/21-so-luoc-gioi-thieu-chinh-phu-ngam-tap-chu-tbhnh-2012-507069"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "chiec-luoc-nga",
@@ -184,7 +185,7 @@
         "https://vanhoadoc.hcmue.edu.vn/component/content/article?Itemid=101&id=358",
         "https://baotangvanhoc.vn/tac-pham/truyen/chiec-luoc-nga/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "chiec-thuyen-ngoai-xa",
@@ -200,7 +201,7 @@
         "https://khcb.tnus.edu.vn/chi-tiet/1715-BAI-19-CHIEC-THUYEN-NGOAI-XA-Nguyen-Minh-Chau",
         "https://vanvn.vn/nha-van-nguyen-minh-chau-nhin-tu-hai-chang-duong-sang-tac/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "chien-tranh-va-hoa-binh",
@@ -217,7 +218,7 @@
         "https://www.emiclib.com/Item/ItemDetail/1834630",
         "https://www.emiclib.com/Item/ItemDetail/1834574"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "chieu-doi-do",
@@ -233,7 +234,7 @@
       "sourceReferences": [
         "https://hannom.vass.gov.vn/nghien-cuu-van-ban/ve-bai-thien-do-chieu-trong-dai-viet-su-ky-toan-thu-va-cac-tai-lieu-lien-quan-tap-chi-han-nom-so-4-101-2010-tr-21-29-506648"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "chi-pheo",
@@ -250,7 +251,7 @@
         "https://vnexpress.net/5-cau-do-ve-nhan-vat-chi-pheo-4261024-p9.html",
         "https://books.google.com/books/about/Ch%C3%AD_Ph%C3%A8o.html?id=Myns0AEACAAJ"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "chu-nguoi-tu-tu",
@@ -265,7 +266,7 @@
       "sourceReferences": [
         "https://vnexpress.net/van-de-van-ban-cua-truyen-ngan-chu-nguoi-tu-tu-1972309.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "cung-oan-ngam-khuc",
@@ -282,7 +283,7 @@
         "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWdr1866&e=-------vi-20--1--txt-txIN%7CtxME-1%2F1%3D-----",
         "https://baotangvanhoc.vn/hien-vat-hinh-anh/hien-vat-len-tieng/cuon-cung-oan-ngam-khuc-chu-giai-cua-nguyen-gia-thieu/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "con-co-be-ban-diem",
@@ -298,7 +299,7 @@
         "https://www.kb.dk/en/inspiration/hans-christian-andersens-manuscripts-and-letters/life-hans-christian-andersen",
         "https://www.degruyterbrill.com/document/doi/10.1515/9780822386995-015/html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "co-to",
@@ -315,7 +316,7 @@
         "https://trithuc.itrithuc.vn/index.php?com=articles&fun=print&id=54231&language=vi",
         "https://baotangvanhoc.vn/hien-vat-hinh-anh/hien-vat-len-tieng/ba-toong-xe-dich-cua-nha-van-nguyen-tuan-2/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "de-men-phieu-luu-ky",
@@ -333,7 +334,7 @@
         "https://library.fpt.edu.vn/SearchBook/Detail?detail_id=18225",
         "https://mnthachban.hanoi.edu.vn/truyen-tho-cau-do/de-men-phieu-luu-ky-truyen-thieu-nhi-dac-sac-cua-nha-van-to-hoai/ctmb/4677/437161"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "gio-lanh-dau-mua",
@@ -349,7 +350,7 @@
         "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/631014",
         "https://sytu.vn/images/bookfile/sach-giao-khoa-sgk-chuyen-de-hoc-tap-ngu-van-1-lop-0-canh-dieu-217.pdf#page=63"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "hamlet",
@@ -365,7 +366,7 @@
         "https://www.folger.edu/explore/shakespeares-works/hamlet/",
         "https://www.folger.edu/explore/shakespeares-works/Hamlet/read/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "hoang-hac-lau",
@@ -381,7 +382,7 @@
       "sourceReferences": [
         "https://vi.wikisource.org/wiki/Ho%C3%A0ng_H%E1%BA%A1c_l%C3%A2u_%28Th%C3%B4i_Hi%E1%BB%87u%2C_T%E1%BA%A3n_%C4%90%C3%A0_d%E1%BB%8Bch%29"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "hoang-tu-be",
@@ -398,7 +399,7 @@
         "https://thuvien.angiang.gov.vn/gioi-thieu-sach-hoang-tu-be",
         "https://nxbkimdong.com.vn/hoang-tu-be-2026"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "hich-tuong-si",
@@ -414,7 +415,7 @@
       "sourceReferences": [
         "https://hannom.vass.gov.vn/doc-sach-trao-doi-y-kien/hung-dao-vuong-tran-quoc-tuan-co-tac-pham-nao-goi-la-hich-tuong-si-khong-tap-chi-han-nom-so-1-80-2007-tr-65-69-506108"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "hong-lau",
@@ -430,7 +431,7 @@
       "sourceReferences": [
         "https://open.lib.umn.edu/redchamber/chapter/authorship/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "duyen-so",
@@ -445,7 +446,7 @@
       "sourceReferences": [
         "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/Tuyen-Tap-Truyen-Ngan-Thach-Lam---Thach-Lam-b8168d5e-a405-4d21-840b-df0fe76c1315.pdf"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "lang",
@@ -461,7 +462,7 @@
         "https://libol.hnue.edu.vn/Results.aspx?f=tacgia&v=Kim+L%C3%A2n+",
         "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-van-kim-lan-1921-2007/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "lao-hac",
@@ -478,7 +479,7 @@
         "https://lib.lhbs.vn/BookViewDetail/3828/BK/Lao-Hac-tap-truyen-ngan.html",
         "https://www.cdn.supo.vn/timsach/ebooks/dfce9268db4acda8e0c07631c052178d/9635f6a6de20f0d994d6bb4f4c81883a/ngu-van-8-tap-1.pdf#page=46"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "luu-huong-ky",
@@ -495,7 +496,7 @@
         "https://khoavanhoc-ngonngu.edu.vn/home/index.php?Itemid=153&catid=65%3Ahan-nom&id=4638&lang=en&option=com_content&view=article",
         "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/KhoSachOnline.Com-ho-xuan-huong-tho-va-doi-pdf-3e2a55a6-c877-4f8f-bb26-456f9cc25cce.pdf#page=38"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "luc-van-tien",
@@ -512,7 +513,7 @@
         "https://hannom.vass.gov.vn/nghien-cuu-van-ban/may-nhan-xet-ve-cac-ban-nom-luc-van-tien-truyen-tap-chi-han-nom-so-1-74-2006-tr-14-20-504982",
         "https://nomproject2.cloud.ibiblio.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai_Sources/Tu-Dien-Chu-Nom-Dan_Giai_Sources?uiLang=vn"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "mua-xuan-nho-nho",
@@ -527,7 +528,7 @@
       "sourceReferences": [
         "https://images.tuyensinh247.com/protected/learning/lesson/2022/0907/TS247_BG_mua_xuan_nho_nho_76986_1662523137.pdf"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "mat-duong-khat-vong",
@@ -542,7 +543,7 @@
       "sourceReferences": [
         "https://www.vietnamplus.vn/doc-truong-ca-mat-duong-khat-vong-cua-nha-tho-nguyen-khoa-diem/690328.vnp"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "mot-nguoi-ha-noi",
@@ -557,7 +558,7 @@
       "sourceReferences": [
         "https://www.emiclib.com/Item/ItemDetail/134391"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "nguoi-lai-do-song-da",
@@ -572,7 +573,7 @@
       "sourceReferences": [
         "https://tailieuhoctap.edu.vn/chinh-ta/gioi-thieu-tac-gia-tac-pham-nguoi-lai-do-song-da/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "nhat-ky-trong-tu",
@@ -588,7 +589,7 @@
       "sourceReferences": [
         "https://www.nxbctqg.org.vn/nhat-ky-trong-tu.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "nho-rung",
@@ -604,7 +605,7 @@
       "sourceReferences": [
         "https://www.ahvinhnghiem.org/eBook/VANHOCMIENBAC5475.1.pdf#page=85"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "nho-dong",
@@ -620,7 +621,7 @@
         "https://sachgiaokhoa112.com/storage/images/sach_giao_khoa/lop_11/lop_11_nha_xuat_ban_giao_duc/ngu_van_11_tap_2_nang_cao.pdf#page=90",
         "https://thcsnguyenthuonghien.olm.vn/index.php/chu-de/nho-dong-phan-1-3686009813"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "nhung-ngay-tho-au",
@@ -638,7 +639,7 @@
         "https://nxbkimdong.com.vn/nhung-ngay-tho-au",
         "https://library.fpt.edu.vn/SearchBook/Detail?detail_id=16468"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "nhung-ngoi-sao-xa-xoi",
@@ -654,7 +655,7 @@
         "https://nxbkimdong.com.vn/truyen-ngan-le-minh-khue",
         "https://tracuu.ttvanhoavathuvien.hanoi.gov.vn/tai-lieu-chi-tiet/nhung-ngoi-sao-xa-xoi--le-minh-khue-176577.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "nhung-nguoi-khon-kho",
@@ -669,7 +670,7 @@
       "sourceReferences": [
         "https://tracuu.ttvanhoavathuvien.hanoi.gov.vn/tai-lieu-chi-tiet/nhung-nguoi-khon-kho-37559627fa5c41b5b7288a16beb1f3b5.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "noi-voi-con",
@@ -684,7 +685,7 @@
       "sourceReferences": [
         "https://sgkvn.com/lop-7-10/ket-noi-tri-thuc-voi-cuoc-song-3/bai-8-trai-nghiem-de-truong-thanh-1980/doc-trang-55-7263.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "qua-deo-ngang",
@@ -701,7 +702,7 @@
         "https://vi.wikisource.org/wiki/Qua_%C4%91%C3%A8o_Ngang_%28B%C3%A0_Huy%E1%BB%87n_Thanh_Quan%29",
         "https://vi.wikisource.org/wiki/Trang%3AQuoc_van_trich_diem_1930.pdf/36"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "quoc-am-thi-tap",
@@ -719,7 +720,7 @@
         "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn",
         "https://hannom.vass.gov.vn/web/tchn/data/0406v.htm"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "sang-thu",
@@ -736,7 +737,7 @@
         "https://giaoan.edu.vn/giao-an-ngu-van-9-tuan-26-tiet-121-van-ban-sang-thu-huu-thinh-3079/",
         "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-tho-huu-thinh-2/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "song",
@@ -755,7 +756,7 @@
         "https://www.emiclib.com/Item/ItemDetail/61899",
         "https://www.thivien.net/Xu%C3%A2n-Qu%E1%BB%B3nh/Hoa-d%E1%BB%8Dc-chi%E1%BA%BFn-h%C3%A0o-1968/group-vxKfpn_ztsdf03E6EPhZ6A"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "so-do",
@@ -771,7 +772,7 @@
       "sourceReferences": [
         "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/769620"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "tam-quoc-dien-nghia",
@@ -788,7 +789,7 @@
         "https://www.emiclib.com/Item/ItemDetail/1522005",
         "https://www.emiclib.com/Item/ItemDetail/1685645"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "thu-dieu",
@@ -804,7 +805,7 @@
       "sourceReferences": [
         "https://hannom.vass.gov.vn/nghien-cuu-van-ban/tu-lieu-chu-nom-ve-tho-nom-nguyen-khuyen-tap-chi-han-nom-so-3-94-2009-tr-46-57-506366"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "tho-che-lan-vien",
@@ -821,7 +822,7 @@
         "https://opac.hnue.edu.vn/Results.aspx?f=tacgia&v=Ch%E1%BA%BF+Lan+Vi%C3%AAn",
         "https://dev.tailieu.vn/doc/ve-tap-tho-dieu-tan-cua-che-lan-vien-500788.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "tho-nguyen-binh-ve-que-huong",
@@ -837,7 +838,7 @@
         "https://journal.hcmue.edu.vn/index.php/hcmuejos/article/download/90/82/91#page=1",
         "https://www.emiclib.com/Item/SearchAdvanced?AuthorIds=9210&ItemTypeIds=1&KeywordIds=1154"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "truyen-kieu",
@@ -855,7 +856,7 @@
         "https://vienvanhoc.vass.gov.vn/tu-lieu/thu-muc-tai-lieu-nguyen-du-507997",
         "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "truyen-ngan-nam-cao",
@@ -871,7 +872,7 @@
         "https://libol.hnue.edu.vn/Detail.aspx?f=tacgia&id=39945&v=Nam+Cao",
         "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-139611.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "tay-du-ky",
@@ -889,7 +890,7 @@
         "https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf",
         "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf#page=41"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "tay-tien",
@@ -905,7 +906,7 @@
         "https://vanvn.vn/co-mot-van-ban-tay-tien-khac-chep-tay-quang-dung-tang-hai-bang/",
         "https://www.sgkvn.com/lop-12-15/giao-duc-viet-nam-5/tuan-2-579/tay-tien-2684.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "toi-di-hoc",
@@ -921,7 +922,7 @@
         "https://vnexpress.net/ai-la-tac-gia-truyen-ngan-toi-di-hoc-4247997-p2.html",
         "https://www.emiclib.com/Item/ItemDetail/188006"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "tinh-da-tu",
@@ -936,7 +937,7 @@
       "sourceReferences": [
         "https://vi.wikisource.org/wiki/T%C4%A9nh_d%E1%BA%A1_t%E1%BB%A9"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "tat-den",
@@ -953,7 +954,7 @@
         "https://vi.wikisource.org/wiki/M%E1%BB%A5c_l%E1%BB%A5c%3ATat_den.pdf",
         "https://lib.hpu.edu.vn/items/f2e1ba60-6c5a-4e2c-9a16-96ee4e86b169"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "toi-ac-va-hinh-phat",
@@ -968,7 +969,7 @@
       "sourceReferences": [
         "https://books.google.com/books/about/T%E1%BB%99i_%C3%A1c_v%C3%A0_h%C3%ACnh_ph%E1%BA%A1t.html?id=kzQGzwEACAAJ"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "tu-tinh",
@@ -985,7 +986,7 @@
         "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWkI1930&e=-------vi-20--1--txt-txIN%7CtxME------",
         "https://vjol.info.vn/khxhvn/vi/article/view/83476/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "vieng-lang-bac",
@@ -1002,7 +1003,7 @@
         "https://sgkvn.com/lop-9-12/giao-duc-viet-nam-5/bai-23-556/van-ban-vieng-lang-bac-2558.html",
         "https://baigiang.violet.vn/present/vieng-lang-bac-ngu-van-9-4857349.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "van-te-nghia-si-can-giuoc",
@@ -1019,7 +1020,7 @@
         "https://baotanglichsu.vn/VI/Articles/3098/12153/dji-tim-nghia-si-can-giuoc.html",
         "https://baoquangtri.vn/van-hoa/202208/doc-lai-van-te-nghia-si-can-giuoc-cua-nguyen-dinh-chieu-2202728/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "vu-nhu-to",
@@ -1037,7 +1038,7 @@
         "https://libol.hnue.edu.vn/EDetail.aspx?id=26673",
         "https://vnexpress.net/nguyen-huy-tuong-song-trong-lich-su-va-viet-ve-lich-su-2135029.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "voi-vang",
@@ -1053,7 +1054,7 @@
       "sourceReferences": [
         "https://vnexpress.net/nhung-bai-tho-xuan-hay-cua-phong-trao-tho-moi-4240326-p4.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "vo-nhat",
@@ -1070,7 +1071,7 @@
         "https://vnexpress.net/tinh-huong-nhat-vo-nam-trong-sang-tac-cua-ai-3693543-p2.html",
         "https://opac.hnue.edu.vn/Detail.aspx?f=tacgia&id=355&pIdx=1&v=Kim+L%C3%A2n&vt=grid"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "ong-gia-va-bien-ca",
@@ -1086,7 +1087,7 @@
         "https://nxbhcm.com.vn/7/ong-gia-va-bien-ca-3821",
         "https://www.gieobooks.vn/ong-gia-va-bien-ca"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "day-thon-vi-da",
@@ -1103,7 +1104,7 @@
         "https://baotangvanhoc.vn/cau-chuyen-nha-van/thi-si-han-mac-tu-nhung-nang-tho-thoang-qua-cuoc-doi/",
         "https://thuviengiaoan.vn/giao-an/tim-hieu-bao-tho-day-thon-vi-da-cua-han-mac-tu-2143/"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "dat-nuoc",
@@ -1121,7 +1122,7 @@
         "https://khcb.tnus.edu.vn/chi-tiet/1652-BAI-10-DAT-NUOC--trich-Truong-ca-Mat-duong-khat-vong--Nguyen-Khoa-Diem",
         "https://www.sgkvn.com/lop-12-15/giao-duc-viet-nam-5/tuan-10-585/dat-nuoc-trich-truong-ca-mat-duong-khat-vong-2726.html"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     },
     {
       "id": "dong-chi",
@@ -1136,29 +1137,29 @@
       "sourceReferences": [
         "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=129"
       ],
-      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+      "classificationNote": "Tác giả được ghi trong danh mục; authorId dùng liên kết hồ sơ tác giả. Trường hợp có tranh luận về quy thuộc phải giữ trạng thái riêng, không suy đoán."
     }
   ],
-  "excludedFromThisGroup": [
+  "unclassifiedRecords": [
     {
       "id": "nam-quoc-son-ha",
       "title": "Nam Quốc Sơn Hà",
-      "reason": "Khuyết danh; quy thuộc tác giả còn tranh luận."
+      "reason": "Khuyết danh; quy thuộc truyền thống cho Lý Thường Kiệt còn tranh luận, không xếp thành tác phẩm có tác giả xác định hoặc văn học truyền miệng."
     },
     {
       "id": "tho-moi-tuyen-tap",
       "title": "Thơ Mới Tuyển Tập",
-      "reason": "Tập hợp nhiều tác giả hoặc tuyển tập; cần phân loại theo bản chất ấn phẩm."
+      "reason": "Tuyển tập nhiều tác giả; cần phân loại theo ấn bản/biên soạn, không phải tác phẩm đơn nhất."
     },
     {
       "id": "tuoi-tho-tho",
       "title": "Tuổi thơ thơ (tên gọi chưa xác minh)",
-      "reason": "Nhan đề chưa xác minh, cần kiểm tra trước khi xếp nhóm."
+      "reason": "Nhan đề trong hồ sơ được ghi rõ là chưa xác minh; giữ ngoài ba nhóm cho đến khi xác định đúng tác phẩm."
     },
     {
       "id": "tinh-nghia-thay-tro",
       "title": "Tình Nghĩa Thầy Trò",
-      "reason": "Tập hợp nhiều tác giả hoặc tuyển tập; cần phân loại theo bản chất ấn phẩm."
+      "reason": "Tuyển tập nhiều tác giả; không có một tác giả cá nhân để đưa vào nhóm tác phẩm có tác giả."
     }
   ]
 }
