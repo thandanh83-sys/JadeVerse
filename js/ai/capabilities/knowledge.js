@@ -303,7 +303,7 @@ export const KnowledgeCapability = {
         const relationSummary = relationNotes.length ? ` ${relationNotes.join('; ')}.` : '';
         return {
             answer: answer.trim(),
-            detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên/mục tác phẩm của ${authorName}; ${linkedWorks.length} mục có quan hệ tác giả đơn trong danh mục.${relationSummary}`,
+            detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên/mục tác phẩm của ${authorName}; ${linkedWorks.length} mục có liên kết authorId trong danh mục.${relationSummary}`,
             source: 'knowledge',
             meta: [...linkedWorks.slice(0, 5), ...relationMeta]
         };
