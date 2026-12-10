@@ -548,7 +548,7 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
             result = await MocAI.invokeCapability('knowledge', 'listAuthorWorks', [keyword, dispatchContext], {
                 requestContext: dispatchContext.requestContext, context: dispatchContext, target: keyword
             });
-        } else if (norm.includes('ai viet') || norm.includes('tac gia') || norm.trim().endsWith('cua ai')) {
+        } else if (norm.includes('ai viet') || norm.includes('tac gia') || /(?:^|\\s)cua ai(?:\\s+(?:v|vay|a|the|nhi))?$/.test(norm.trim())) {
             result = await MocAI.invokeCapability('literature', 'findAuthor', [keyword, dispatchContext], {
                 requestContext: dispatchContext.requestContext, context: dispatchContext, target: keyword
             });
