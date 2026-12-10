@@ -195,15 +195,30 @@ def build_map() -> dict:
             record_lookup[key] = node
             add_edge(key, file_id(rel), "stored-in", "sourceFile")
 
-    # Pair each active catalogue record with its detail file using its canonical ID.
-    for kind, folder in (("author", "tac-gia"), ("work", "tac-pham")):
-        for node in [r for r in records if r["recordType"] == kind]:
-            rel = f"data/{folder}/{node['recordId']}.json"
+    # Pair each active catalogue record with its explicitly declared detail path.
+    for kind, catalogue_path in (
+        ("author", "data/data-tac-gia.json"),
+        ("work", "data/data-tac-pham.json"),
+    ):
+        catalogue_rows = parsed.get(catalogue_path, [])
+        for row in catalogue_rows if isinstance(catalogue_rows, list) else []:
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+                continue
+            file_value = row.get("file")
+            if not isinstance(file_value, str) or not file_value.strip():
+                unresolved.append({
+                    "type": "missing-detail-file-reference",
+                    "record": record_id(kind, row["id"]),
+                })
+                continue
+            rel = file_value if file_value.startswith("data/") else posixpath.join("data", file_value)
+            rel = posixpath.normpath(rel)
+            target = record_id(kind, row["id"])
             if rel in file_by_path:
-                add_edge(node["id"], file_id(rel), "has-detail", "id")
+                add_edge(target, file_id(rel), "has-detail", "file")
             else:
                 unresolved.append({
-                    "type": "missing-detail-file", "record": node["id"],
+                    "type": "missing-detail-file", "record": target,
                     "expectedPath": "./" + rel
                 })
 
