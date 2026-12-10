@@ -104,11 +104,11 @@ test('OutputAI renders structured Markdown paragraphs and lists in the answer su
     };
 
     OutputAI.render(container, {
-        answer: 'Mở đầu.\\n\\n## Giá trị nội dung\\n1. **Hiện thực:** Phản ánh xã hội.\\n2. **Nhân đạo:** Cảm thông con người.'
+        answer: 'Mở đầu.\n\n## Giá trị nội dung\n1. **Hiện thực:** Phản ánh xã hội.\n2. **Nhân đạo:** Cảm thông con người.'
     }, 'Phân tích tác phẩm');
 
-    assert.match(container.innerHTML, /<p>Mở đầu\\.<\\/p>/);
-    assert.match(container.innerHTML, /<h2>Giá trị nội dung<\\/h2>/);
-    assert.match(container.innerHTML, /<ol>[\\s\\S]*<strong>Hiện thực:<\\/strong>/);
+    assert.match(container.innerHTML, /<p>Mở đầu\.<\/p>/);
+    assert.match(container.innerHTML, /<h2>Giá trị nội dung<\/h2>/);
+    assert.match(container.innerHTML, /<ol>[\s\S]*<strong>Hiện thực:<\/strong>/);
     assert.doesNotMatch(container.innerHTML, /&amp;lt;|&lt;br&gt;/i);
 });
