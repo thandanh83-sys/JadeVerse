@@ -358,6 +358,9 @@ const GraphEngine = {
         const edges = this.getStructuredGraph(id);
         const meta = SourceManager.getMetadata(id);
         if (!meta) return null;
+        const item = meta.data && typeof meta.data === 'object' && !Array.isArray(meta.data)
+            ? meta.data
+            : {};
 
         const authors = Array.isArray(APP_DATA.AUTHOR_DATA)
             ? APP_DATA.AUTHOR_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
