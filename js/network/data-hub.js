@@ -330,6 +330,24 @@ const GraphEngine = {
                     edges.push({ from: `author:${id}`, relation: 'wrote', to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
                 });
             }
+
+            // Non-single-author relationships must remain separate from "wrote".
+            // These explicit foreign keys preserve disputed, unverified, collective
+            // and collection links without turning them into confirmed authorship.
+            const relatedRelations = [
+                ['traditionalAttributionId', 'traditionally_attributed_to'],
+                ['attributionCandidateId', 'possible_attribution_to'],
+                ['authorSubjectId', 'has_author_work_collection'],
+                ['collectiveAuthorId', 'associated_with_collective_authorship']
+            ];
+            relatedRelations.forEach(([field, relation]) => {
+                works.filter(work =>
+                    typeof work.id === 'string' && work.id.trim()
+                    && work[field] === id
+                ).forEach(work => {
+                    edges.push({ from: `author:${id}`, relation, to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
+                });
+            });
         }
 
         this.graphCache.set(id, edges);
@@ -348,7 +366,7 @@ const GraphEngine = {
             ? APP_DATA.WORKS_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
             : [];
 
-        const graph = { author: null, works: [], genres: [], relatedWorks: [] };
+        const graph = { author: null, works: [], attributedWorks: [], unverifiedAttributions: [], collections: [], collectiveWorks: [], genres: [], relatedWorks: [] };
 
         if (meta.group === 'tinh-hoa') {
             edges.forEach(edge => {
@@ -370,13 +388,20 @@ const GraphEngine = {
                 }).slice(0, 5);
             }
         } else if (meta.group === 'ky-tai') {
-            graph.works = edges
-                .filter(edge => edge.relation === 'wrote')
-                .map(edge => {
-                    const workId = edge.to.replace('work:', '');
-                    return works.find(work => work.id === workId);
-                })
-                .filter(Boolean);
+            const workListsByRelation = {
+                wrote: graph.works,
+                traditionally_attributed_to: graph.attributedWorks,
+                possible_attribution_to: graph.unverifiedAttributions,
+                has_author_work_collection: graph.collections,
+                associated_with_collective_authorship: graph.collectiveWorks
+            };
+            edges.forEach(edge => {
+                const target = workListsByRelation[edge.relation];
+                if (!target) return;
+                const workId = edge.to.replace('work:', '');
+                const record = works.find(work => work.id === workId);
+                if (record) target.push(record);
+            });
         }
         return graph;
     }

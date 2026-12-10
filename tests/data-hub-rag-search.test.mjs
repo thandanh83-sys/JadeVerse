@@ -332,3 +332,72 @@ test('DataHub getEntity rejects prototype-sensitive projection keys from metadat
         DataHub.clearCache();
     }
 });
+
+test('DataHub separates confirmed works from disputed, unverified, curated and collective author relations', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const author = {
+        id: 'author-relation-categories',
+        group: 'ky-tai',
+        data: { title: 'Chân Dung Tác Giả: Tác giả phân loại quan hệ' }
+    };
+    const makeWork = (id, extra = {}) => ({
+        id,
+        group: 'tinh-hoa',
+        data: { title: id, author: 'Tác giả phân loại quan hệ', ...extra }
+    });
+    const direct = makeWork('relation-direct', {
+        authorId: author.id,
+        authorshipStatus: 'verified'
+    });
+    const disputed = makeWork('relation-disputed', {
+        author: 'Tác giả phân loại quan hệ',
+        traditionalAttributionId: author.id,
+        authorshipStatus: 'disputed'
+    });
+    const unverified = makeWork('relation-unverified', {
+        author: 'Tác giả phân loại quan hệ',
+        attributionCandidateId: author.id,
+        authorshipStatus: 'unverified'
+    });
+    const collection = makeWork('relation-collection', {
+        author: 'Tuyển chọn tác phẩm của tác giả phân loại quan hệ',
+        authorSubjectId: author.id,
+        recordType: 'collection'
+    });
+    const collective = makeWork('relation-collective', {
+        author: 'Dân gian',
+        collectiveAuthorId: author.id,
+        authorshipStatus: 'anonymous'
+    });
+    const records = [author, direct, disputed, unverified, collection, collective];
+
+    try {
+        STATE.GLOBAL_RECORDS = records;
+        STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
+        APP_DATA.AUTHOR_DATA = [author];
+        APP_DATA.WORKS_DATA = records.slice(1).map(record => ({ ...record.data, id: record.id }));
+        DataHub.clearCache();
+
+        const graph = DataHub.getGraph(author.id);
+        assert.deepEqual(graph.works.map(work => work.id), [direct.id]);
+        assert.deepEqual(graph.attributedWorks.map(work => work.id), [disputed.id]);
+        assert.deepEqual(graph.unverifiedAttributions.map(work => work.id), [unverified.id]);
+        assert.deepEqual(graph.collections.map(work => work.id), [collection.id]);
+        assert.deepEqual(graph.collectiveWorks.map(work => work.id), [collective.id]);
+
+        // The legacy single-author API remains strict: other relation kinds
+        // are available on the graph but are never returned as confirmed works.
+        assert.deepEqual(DataHub.getWorksByAuthor(author.id).map(work => work.id), [direct.id]);
+        assert.deepEqual(DataHub.getWorksByAuthor(disputed.id), []);
+        assert.deepEqual(DataHub.getWorksByAuthor(unverified.id), []);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});
