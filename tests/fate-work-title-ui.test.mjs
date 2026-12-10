@@ -20,7 +20,7 @@ test('Bói Thơ work title is separately styled with larger, lighter-weight call
     assert.doesNotMatch(css, /#fate-title \.fate-work-title\s*\{[^}]*text-shadow:/s);
     assert.doesNotMatch(css, /#fate-title \.fate-work-title\s*\{[^}]*-webkit-text-stroke:/s);
     assert.match(css, /@media\s*\(max-width:\s*850px\)[\s\S]*?#fate-title \.fate-work-title/);
-    assert.match(html, /href="css\/reader\.css\?v=108"/);
-    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.8'\)/);
-    assert.match(worker, /CACHE_VERSION = 'v1\.5\.8'/);
+    assert.match(html, /href="css\/reader\.css\?v=0.0.0"/);
+    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=0\.0\.0'\)/);
+    assert.match(worker, /CACHE_VERSION = 'v0\.0\.0'/);
 });
