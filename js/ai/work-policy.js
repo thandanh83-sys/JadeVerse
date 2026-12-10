@@ -156,7 +156,7 @@ export function formatWorkAttribution(work) {
 
   switch (status) {
     case AUTHORSHIP_STATUS.VERIFIED:
-      return `Tác giả được ghi nhận theo hồ sơ đã xác minh: ${author}`;
+      return author;
     case AUTHORSHIP_STATUS.DISPUTED: {
       const traditional = formatAuthorList(work.traditionalAttribution) || author;
       return `Theo truyền thống quy thuộc: ${traditional} (tác quyền còn tranh luận học thuật)`;
