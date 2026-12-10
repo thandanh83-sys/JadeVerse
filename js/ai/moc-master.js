@@ -423,11 +423,12 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     }
     if (!workInfo?.ok || !workInfo.record) return null;
 
-    const work = workInfo.record;
-    const fullText = (workInfo.detail && workInfo.detail.content)
-        || work.content
-        || work.desc
-        || '';
+    const work = { ...workInfo.record, ...(workInfo.detail || {}) };
+    const fullText = (work.content || work.desc || work.description || '');
+    const isPoetryWork = work.loai_hinh === 'thi-ca'
+        || (Array.isArray(work.the_loai) && work.the_loai.some(genre =>
+            typeof genre === 'string' && /\\btho\\b/i.test(normalizeMocQueryText(genre))
+        ));
     const focus = dispatchContext.focus || parsedInput.focus || 'general';
     const understanding = dispatchContext.understanding || parsedInput.understanding || null;
 
@@ -450,7 +451,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
             console.warn('[PIPELINE] Năng lực phân tích lỗi:', err);
             return { answer: 'Cần thêm thời gian để phân tích văn bản.' };
         }),
-        (MocCapabilityMap['poetics']?.extractSymbols && fullText)
+        (isPoetryWork && MocCapabilityMap['poetics']?.extractSymbols && fullText)
             ? MocAI.invokeCapability('poetics', 'extractSymbols', [fullText, 3], {
                 requestContext: dispatchContext.requestContext, context: dispatchContext, target: work.id || work.title
             }).catch(() => [])
