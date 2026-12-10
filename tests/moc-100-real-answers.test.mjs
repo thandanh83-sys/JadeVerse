@@ -69,6 +69,17 @@ test('100 câu hỏi văn học — ghi nguyên văn câu trả lời thực t�
   assert.equal(questions.length,100);
   assert.equal(new Set(questions).size,100);
   for(let start=0;start<results.length;start+=2){const batch=String(start/2+1).padStart(2,'0');console.log('[MOC-100-ANSWERS-'+batch+']'+JSON.stringify(results.slice(start,start+2)));}
+  // Regression checks for the 26 defects found in the first real-answer run.
+  const genreAnswers = results.filter((_,index)=>index % 4 === 3);
+  assert.equal(
+   genreAnswers.filter(item=>item.answer.includes('Thể loại không có trong từ điển')).length,
+   0,
+   'All 25 work-genre questions must be answered from the matched work metadata.'
+  );
+  const chiPheoAuthor = results[4];
+  assert.match(chiPheoAuthor.answer,/Nam Cao/i,'The author query for Chí Phèo must resolve the work title.');
+  assert.doesNotMatch(chiPheoAuthor.answer,/ai la chi pheo/i,'The parser must not keep the interrogative prefix as part of the title.');
+
   const nonempty=results.filter(x=>x.answer.trim()).length;
   console.log('[MOC-100-SUMMARY]'+JSON.stringify({total:100,nonempty,empty:100-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
  }finally{restore(snap);}
