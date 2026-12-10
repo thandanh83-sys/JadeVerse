@@ -5013,8 +5013,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 31145,
-      "sha256": "0aac4bdbaad766a3257dfb3e4eca808c39ba0ac6388ad6eb9c4f4fb8e456fb9a"
+      "bytes": 31115,
+      "sha256": "955cbc3f6a8f5e151044efcf42b97cf01cf3f3d58f2e0e9f383cc26935541b4e"
     },
     {
       "id": "file:./tests/audit-diagnostics.test.mjs",

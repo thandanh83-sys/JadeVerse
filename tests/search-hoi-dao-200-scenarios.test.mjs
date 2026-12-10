@@ -419,6 +419,13 @@ test('Suite 215+ kịch bản thực tế Tìm kiếm + Hỏi Đạo trên dữ 
         // =====================================================================
         // 9. HỎI ĐẠO QUA MỘC DISPATCH (FACTOID, PHÂN TÍCH, TÓM TẮT, TƯ VẤN) — 16 kịch bản
         // =====================================================================
+        recordScenario('S09-author-direct-answer-truyen-kieu', 'author-answer-format', async () => {
+            const result = await ask('Ai là tác giả của tác phẩm Truyện Kiều?');
+            assert.equal(result.source, 'local-data');
+            assert.equal(String(result.answer || '').trim().replace(/[.!?。！？]+$/u, ''), 'Nguyễn Du');
+            assert.ok(Array.isArray(result.meta) && result.meta.some(item => item?.id === 'truyen-kieu'));
+        });
+
         const hoiDaoContentCases = [
             ['Ai viết Truyện Kiều?', /nguyễn du/i],
             ['Tóm tắt Chí Phèo', /chí phèo|nam cao/i],
