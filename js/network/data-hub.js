@@ -71,7 +71,7 @@ const IDRouter = {
                 : (typeof item.name === 'string' ? item.name : '');
             return [
                 normalizeRouteText(primaryName),
-                normalizeRouteText(primaryName.replace(/^Chân Dung Tác Giả:\\s*/i, '')),
+                normalizeRouteText(primaryName.replace(/^Chân Dung Tác Giả:\s*/i, '')),
                 ...(Array.isArray(item.aliases)
                     ? item.aliases.filter(value => typeof value === 'string' && value.trim()).map(normalizeRouteText)
                     : [])
@@ -87,13 +87,13 @@ const IDRouter = {
 
         // Accept a complete multi-word title fragment (e.g. "tiểu đội xe không kính"
         // inside "Bài Thơ Về Tiểu Đội Xe Không Kính"), but never single-word matches.
-        const queryTokens = normalizedQuery.split(/\\s+/).filter(Boolean);
+        const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
         if (queryTokens.length < 3) return null;
 
         const partialMatches = validEntries.flatMap(entry => {
             const names = getNames(entry);
             const matchedName = names.find(name => ` ${name} `.includes(` ${normalizedQuery} `));
-            return matchedName ? [{ entry, extraTokens: Math.max(0, matchedName.split(/\\s+/).length - queryTokens.length) }] : [];
+            return matchedName ? [{ entry, extraTokens: Math.max(0, matchedName.split(/\s+/).length - queryTokens.length) }] : [];
         }).sort((a, b) => a.extraTokens - b.extraTokens);
 
         const best = partialMatches[0]?.entry;
