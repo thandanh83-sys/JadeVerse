@@ -85,23 +85,38 @@ const IDRouter = {
             }
         }
 
-        // Accept a complete multi-word title fragment (e.g. "tiểu đội xe không kính"
-        // inside "Bài Thơ Về Tiểu Đội Xe Không Kính"), but never single-word matches.
-        const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
-        if (queryTokens.length < 3) return null;
-
-        const partialMatches = validEntries.flatMap(entry => {
+        // Resolve a full natural-language question containing a complete
+        // catalogue title/name, while retaining multi-word title-fragment lookup.
+        // Single-word partial matches are intentionally rejected.
+        const queryTokens = normalizedQuery.split(/\\s+/).filter(Boolean);
+        const matches = validEntries.flatMap(entry => {
             const names = getNames(entry);
-            const matchedName = names.find(name => ` ${name} `.includes(` ${normalizedQuery} `));
-            return matchedName ? [{ entry, extraTokens: Math.max(0, matchedName.split(/\s+/).length - queryTokens.length) }] : [];
-        }).sort((a, b) => a.extraTokens - b.extraTokens);
+            return names
+                .filter(name => {
+                    const nameTokens = name.split(/\\s+/).filter(Boolean);
+                    if (nameTokens.length < 2) return false;
+                    const paddedName = ` ${name} `;
+                    const paddedQuery = ` ${normalizedQuery} `;
+                    const fullNameInQuestion = paddedQuery.includes(paddedName);
+                    const fragmentInFullTitle = queryTokens.length >= 3 && paddedName.includes(paddedQuery);
+                    return fullNameInQuestion || fragmentInFullTitle;
+                })
+                .map(name => ({
+                    entry,
+                    name,
+                    specificity: name.split(/\\s+/).filter(Boolean).length,
+                    length: name.length
+                }));
+        }).sort((a, b) => b.specificity - a.specificity || b.length - a.length);
 
-        const best = partialMatches[0];
+        const best = matches[0];
         if (!best) return null;
 
-        // Khi nhiều bản ghi cùng khớp tốt nhất, không chọn theo thứ tự mảng.
-        // Truy vấn mơ hồ phải được làm rõ thay vì ghép sang một tác phẩm bất kỳ.
-        const equallyGood = partialMatches.filter(match => match.extraTokens === best.extraTokens);
+        // Do not choose by catalogue order when equally specific names point
+        // to different records; ask the user to disambiguate instead.
+        const equallyGood = matches.filter(match =>
+            match.specificity === best.specificity && match.length === best.length
+        );
         if (equallyGood.some(match => match.entry.id !== best.entry.id)) return null;
 
         return { id: best.entry.id, group: best.entry.group };
