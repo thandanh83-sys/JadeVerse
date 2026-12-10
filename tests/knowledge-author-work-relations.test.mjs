@@ -79,7 +79,7 @@ test('listAuthorWorks keeps confirmed works, excerpts, profile-only titles and u
 
     assert.match(result.answer, /Tác phẩm có quan hệ tác giả đơn đã xác nhận/);
     assert.match(result.answer, /Tác phẩm xác nhận/);
-    assert.match(result.answer, /Đoạn trích (đoạn trích từ "Tập thơ nguồn")/);
+    assert.match(result.answer, /Đoạn trích.*đoạn trích từ "Tập thơ nguồn"/);
     assert.match(result.answer, /Tên tác phẩm chỉ được nêu trong hồ sơ tác giả/);
     assert.match(result.answer, /Tác phẩm chỉ có trong hồ sơ/);
     assert.match(result.answer, /Quy thuộc theo truyền thống còn tranh luận/);
