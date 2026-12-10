@@ -57,6 +57,7 @@ import { escapeHTML } from '../utils.js';
 import { DialogueEngine } from './dialogue-engine.js';
 import { Identity } from './identity.js';
 import { sanitizeHTML } from './html-sanitizer.js';
+import { formatAnswerHtml } from './answer-format.js';
 import { InsightValidator } from './validators/insight-validator.js';
 import { filterStyledOutput } from './moc-style.js';
 import { formatWorkAttribution, isVerifiedSingleAuthorAttribution } from './work-policy.js';
@@ -363,17 +364,10 @@ export const OutputAI = {
         // -----------------------------------------------------------------
         // BƯỚC 3: Format nội dung (HTML vs plain text)
         // -----------------------------------------------------------------
-        const answerText = String(answerRaw);
-        const answerIsHtml = /<[a-z][\s\S]*>/i.test(answerText);
-        const formattedAnswer = answerIsHtml
-            ? sanitizeHTML(answerText)
-            : escapeHTML(answerText).replace(/\n/g, '<br>');
+        const formattedAnswer = formatAnswerHtml(String(answerRaw));
 
         const detailRaw = result.detail == null ? '' : String(result.detail);
-        const detailIsHtml = /<[a-z][\s\S]*>/i.test(detailRaw);
-        const formattedDetail = detailRaw
-            ? (detailIsHtml ? sanitizeHTML(detailRaw) : escapeHTML(detailRaw).replace(/\n/g, '<br>'))
-            : '';
+        const formattedDetail = detailRaw ? formatAnswerHtml(detailRaw) : '';
 
         // Dialogue text may contain data derived from user input or retrieved records.
         const safeIntro = sanitizeHTML(dialogue.intro || '');
