@@ -153,7 +153,7 @@ def load_js_record(path, label, rid):
         ERRORS.append(f"{label} {rid}: cannot read module: {exc}")
         return None
     prefix = "const record = "
-    marker = ";\\nexport default Object.freeze(record);"
+    marker = ";\nexport default Object.freeze(record);"
     if not source.startswith("// Hồ sơ dữ liệu thể loại") or prefix not in source or marker not in source:
         ERRORS.append(f"{label} {rid}: invalid JS data-module envelope")
         return None
