@@ -37,7 +37,7 @@
     "titlePattern": "^Chân Dung Tác Giả: "
   },
   "detailEndpoint": {
-    "basePath": "../tac-gia/",
+    "basePath": "../",
     "urlTemplate": "{file}",
     "contentField": "content"
   },
