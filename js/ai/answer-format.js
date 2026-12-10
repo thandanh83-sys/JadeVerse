@@ -102,64 +102,93 @@ export function formatAnswerHtml(value) {
     const normalized = normalizeAnswerText(value);
     if (!normalized) return '';
 
-    const lines = normalized.split('\n');
+    const lines = normalized.split('\\n');
     const output = [];
     let paragraph = [];
-    let listType = null;
+    const listStack = [];
 
     const closeParagraph = () => {
         if (!paragraph.length) return;
         output.push('<p>' + paragraph.map(formatInline).join('<br>') + '</p>');
         paragraph = [];
     };
-    const closeList = () => {
-        if (!listType) return;
-        output.push('</' + listType + '>');
-        listType = null;
+    const closeLists = () => {
+        while (listStack.length) {
+            const current = listStack.pop();
+            if (current.itemOpen) output.push('</li>');
+            output.push('</' + current.type + '>');
+        }
+    };
+    const openList = (indent, type) => {
+        output.push('<' + type + '>');
+        listStack.push({ indent, type, itemOpen: false });
     };
 
     for (const rawLine of lines) {
         const line = rawLine.trim();
         if (!line) {
             closeParagraph();
-            closeList();
+            closeLists();
             continue;
         }
 
-        const heading = line.match(/^(#{1,4})\s+(.+)$/);
+        const heading = line.match(/^(#{1,4})\\s+(.+)$/);
         if (heading) {
             closeParagraph();
-            closeList();
+            closeLists();
             const level = Math.min(4, Math.max(2, heading[1].length));
             output.push('<h' + level + '>' + formatInline(heading[2]) + '</h' + level + '>');
             continue;
         }
-        if (/^(?:---+|___+|\*\*\*+)$/.test(line)) {
+        if (/^(?:---+|___+|\\*\\*\\*+)$/.test(line)) {
             closeParagraph();
-            closeList();
+            closeLists();
             output.push('<hr>');
             continue;
         }
 
-        const bullet = line.match(/^[-*+]\s+(.+)$/);
-        const ordered = line.match(/^\d+[.)]\s+(.+)$/);
+        const bullet = line.match(/^[-*+]\\s+(.+)$/);
+        const ordered = line.match(/^\\d+[.)]\\s+(.+)$/);
         if (bullet || ordered) {
             closeParagraph();
-            const nextType = bullet ? 'ul' : 'ol';
-            if (listType !== nextType) {
-                closeList();
-                output.push('<' + nextType + '>');
-                listType = nextType;
+            const indent = (rawLine.match(/^\\s*/) || [''])[0].replace(/\\t/g, '    ').length;
+            const type = bullet ? 'ul' : 'ol';
+
+            if (!listStack.length) {
+                openList(indent, type);
+            } else if (indent > listStack[listStack.length - 1].indent) {
+                openList(indent, type);
+            } else {
+                while (listStack.length && indent < listStack[listStack.length - 1].indent) {
+                    const current = listStack.pop();
+                    if (current.itemOpen) output.push('</li>');
+                    output.push('</' + current.type + '>');
+                }
+                let current = listStack[listStack.length - 1];
+                if (!current || indent > current.indent || type !== current.type) {
+                    if (current && indent === current.indent && current.itemOpen) {
+                        output.push('</li>');
+                        output.push('</' + current.type + '>');
+                        listStack.pop();
+                    }
+                    openList(indent, type);
+                } else if (current.itemOpen) {
+                    output.push('</li>');
+                    current.itemOpen = false;
+                }
             }
-            output.push('<li>' + formatInline((bullet || ordered)[1]) + '</li>');
+
+            const active = listStack[listStack.length - 1];
+            output.push('<li>' + formatInline((bullet || ordered)[1]));
+            active.itemOpen = true;
             continue;
         }
 
-        closeList();
+        closeLists();
         paragraph.push(line);
     }
 
     closeParagraph();
-    closeList();
-    return output.join('\n');
+    closeLists();
+    return output.join('\\n');
 }
