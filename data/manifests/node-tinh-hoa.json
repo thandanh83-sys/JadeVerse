@@ -7,7 +7,7 @@
   "version": "1.0.1",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
-  "lastUpdate": "2026-12-05",
+  "lastUpdate": "2026-12-10",
   "endpoint": "../data-tac-pham.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
@@ -393,5 +393,17 @@
     "avgContentSize": 4200,
     "lastMaintenanceCheck": "2026-12-05",
     "sourceCoverage": 10
+  },
+  "classificationIndexes": {
+    "authoredWorks": "../phan-loai-tac-pham/tac-pham-co-tac-gia.json",
+    "oralFolkLiterature": "../phan-loai-tac-pham/van-hoc-dan-gian.json",
+    "mythology": "../phan-loai-tac-pham/than-thoai.json",
+    "counts": {
+      "authoredWorks": 69,
+      "oralFolkLiterature": 21,
+      "mythology": 0,
+      "needsManualClassification": 4
+    },
+    "note": "Các file này là chỉ mục phân loại bổ sung; endpoint và 94 file chi tiết hiện tại được giữ nguyên để tương thích runtime."
   }
 }
