@@ -283,7 +283,7 @@ const GraphEngine = {
                     ? authors.find(record => record.id === linkedAuthorId)
                     : authors.find(record => {
                         const title = typeof record.title === 'string' ? record.title : '';
-                        const cleanTitle = title.replace(/^Chân Dung Tác Giả:\\s*/i, '').trim();
+                        const cleanTitle = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
                         return cleanTitle && normalizeRouteText(cleanTitle) === normalizeRouteText(authorName);
                     });
                 if (authorRecord && typeof authorRecord.id === 'string' && authorRecord.id.trim()) {
@@ -441,7 +441,7 @@ export const DataHub = {
             const authorMeta = SourceManager.getMetadata(target.id);
             const title = authorMeta?.data?.title;
             authorName = typeof title === 'string'
-                ? title.replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
+                ? title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
                 : '';
             authorId = target.id;
         } else if (target.group === 'tinh-hoa') {
