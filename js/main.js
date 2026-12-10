@@ -484,20 +484,32 @@ const safeFetch = async (url, fallback = []) => {
 
 async function hydrateCatalogRecords(catalog) {
     if (!Array.isArray(catalog)) return [];
-    return Promise.all(catalog.map(async entry => {
-        if (!entry || typeof entry !== 'object' || typeof entry.file !== 'string') return entry;
-        const detailUrl = entry.file.startsWith('data/')
-            ? `./${entry.file}`
-            : `./data/${entry.file}`;
-        const detail = await safeFetch(detailUrl, null);
-        if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
-            console.warn(`[DATA] Không tải được hồ sơ chi tiết: ${entry.id}`);
-            return entry;
+    const hydrated = new Array(catalog.length);
+    let nextIndex = 0;
+    const workerCount = Math.min(8, catalog.length);
+    const worker = async () => {
+        while (nextIndex < catalog.length) {
+            const index = nextIndex++;
+            const entry = catalog[index];
+            if (!entry || typeof entry !== 'object' || typeof entry.file !== 'string') {
+                hydrated[index] = entry;
+                continue;
+            }
+            const detailUrl = entry.file.startsWith('data/')
+                ? `./${entry.file}`
+                : `./data/${entry.file}`;
+            const detail = await safeFetch(detailUrl, null);
+            if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
+                console.warn(`[DATA] Không tải được hồ sơ chi tiết: ${entry.id}`);
+                hydrated[index] = entry;
+                continue;
+            }
+            hydrated[index] = { ...detail, ...entry };
         }
-        return { ...detail, ...entry };
-    }));
+    };
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    return hydrated;
 }
-
 async function loadModuleCatalog(catalog) {
     if (!Array.isArray(catalog)) return [];
     return Promise.all(catalog.map(async entry => {
