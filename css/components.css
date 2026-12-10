@@ -323,6 +323,64 @@ input[type="search"]::-webkit-search-results-decoration {
     font-weight: 500;
 }
 
+/* Structured answer typography — readable paragraphs and real list hierarchy. */
+.ask-answer p,
+.ask-detail-content p {
+    margin: 0 0 0.9em;
+}
+.ask-answer p:last-child,
+.ask-detail-content p:last-child {
+    margin-bottom: 0;
+}
+.ask-answer h2,
+.ask-answer h3,
+.ask-answer h4,
+.ask-detail-content h2,
+.ask-detail-content h3,
+.ask-detail-content h4 {
+    color: var(--accent-text);
+    font-size: 1.05em;
+    line-height: 1.45;
+    font-weight: 700;
+    margin: 1.15em 0 0.55em;
+}
+.ask-answer h2:first-child,
+.ask-answer h3:first-child,
+.ask-answer h4:first-child,
+.ask-detail-content h2:first-child,
+.ask-detail-content h3:first-child,
+.ask-detail-content h4:first-child {
+    margin-top: 0;
+}
+.ask-answer ul,
+.ask-answer ol,
+.ask-detail-content ul,
+.ask-detail-content ol {
+    margin: 0.45em 0 0.95em;
+    padding-left: 1.65em;
+}
+.ask-answer li,
+.ask-detail-content li {
+    margin: 0.28em 0;
+    padding-left: 0.15em;
+}
+.ask-answer ol ol,
+.ask-answer ol ul,
+.ask-answer ul ol,
+.ask-answer ul ul,
+.ask-detail-content ol ol,
+.ask-detail-content ol ul,
+.ask-detail-content ul ol,
+.ask-detail-content ul ul {
+    margin: 0.35em 0 0.45em;
+}
+.ask-answer hr,
+.ask-detail-content hr {
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    margin: 1.1em 0;
+}
+
 .ask-detail-box {
     background: rgba(46, 139, 87, 0.04); 
     padding: 18px 22px; 
