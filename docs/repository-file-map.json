@@ -5223,8 +5223,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11068,
-      "sha256": "71602fb8c2887cd05c1dcda308587b4ffb6762d791c62b2c5df487f1917726bb"
+      "bytes": 11067,
+      "sha256": "f3407ef14b8a5b48bae1fed6d8722f17568e5490ab605c65811b1844e210a8a4"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
