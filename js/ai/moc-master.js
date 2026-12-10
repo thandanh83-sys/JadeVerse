@@ -427,7 +427,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     const fullText = (work.content || work.desc || work.description || '');
     const isPoetryWork = work.loai_hinh === 'thi-ca'
         || (Array.isArray(work.the_loai) && work.the_loai.some(genre =>
-            typeof genre === 'string' && /\\btho\\b/i.test(normalizeMocQueryText(genre))
+            typeof genre === 'string' && /\btho\b/i.test(normalizeMocQueryText(genre))
         ));
     const focus = dispatchContext.focus || parsedInput.focus || 'general';
     const understanding = dispatchContext.understanding || parsedInput.understanding || null;
@@ -548,7 +548,7 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
             result = await MocAI.invokeCapability('knowledge', 'listAuthorWorks', [keyword, dispatchContext], {
                 requestContext: dispatchContext.requestContext, context: dispatchContext, target: keyword
             });
-        } else if (norm.includes('ai viet') || norm.includes('tac gia') || /(?:^|\\s)cua ai(?:\\s+(?:v|vay|a|the|nhi))?$/.test(norm.trim())) {
+        } else if (norm.includes('ai viet') || norm.includes('tac gia') || /(?:^|\s)cua ai(?:\s+(?:v|vay|a|the|nhi))?$/.test(norm.trim())) {
             result = await MocAI.invokeCapability('literature', 'findAuthor', [keyword, dispatchContext], {
                 requestContext: dispatchContext.requestContext, context: dispatchContext, target: keyword
             });
