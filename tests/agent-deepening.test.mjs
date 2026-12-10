@@ -481,6 +481,14 @@ test('general record verification cannot be misreported as verified authorship',
     assert.match(disputedAttribution, /Khuyết danh/);
     assert.match(disputedAttribution, /Lý Thường Kiệt/);
     assert.doesNotMatch(disputedAttribution, /gắn với "Khuyết danh" theo truyền thống/);
+
+    const unverifiedAttribution = buildWorkAttributionNote({
+        title: 'Tuổi thơ thơ',
+        author: 'Tố Hữu',
+        authorshipStatus: 'unverified'
+    });
+    assert.match(unverifiedAttribution, /quy thuộc tác giả chưa được xác minh/i);
+    assert.doesNotMatch(unverifiedAttribution, /Tác giả: Tố Hữu/);
 });
 
 

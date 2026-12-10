@@ -97,14 +97,14 @@ test('author arrays are trimmed, filtered and formatted consistently', () => {
   );
 });
 
-test('anonymous attribution stays distinct while unverified author names remain concise', () => {
+test('anonymous attribution stays distinct and unverified author names are explicitly qualified', () => {
   assert.equal(
     formatWorkAttribution({ author: 'Tên đang gắn với hồ sơ', authorshipStatus: 'anonymous' }),
     'Khuyết danh (Vô danh)'
   );
   assert.equal(
     formatWorkAttribution({ author: 'Tố Hữu', authorshipStatus: 'UNVERIFIED' }),
-    'Tố Hữu'
+    'Quy thuộc tác giả chưa xác minh: Tố Hữu'
   );
 });
 

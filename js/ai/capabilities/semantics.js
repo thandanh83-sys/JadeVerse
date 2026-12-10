@@ -158,7 +158,8 @@ export function buildWorkAttributionNote(work) {
     }
     const author = typeof work.author === 'string' && work.author.trim() ? work.author.trim() : 'chưa rõ tác giả';
     if (work.authorshipStatus === 'unverified') {
-        return `Tác giả: ${author}.`;
+        const note = typeof work.attributionNote === 'string' ? work.attributionNote.trim() : '';
+        return `Bản ghi "${title}" nêu tên ${author}, nhưng quy thuộc tác giả chưa được xác minh.${note ? ` ${note}` : ''}`;
     }
     if (work.authorshipStatus === 'disputed') {
         const note = typeof work.attributionNote === 'string' ? work.attributionNote.trim() : '';
