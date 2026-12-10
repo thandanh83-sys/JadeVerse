@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - IDENTITY CORE (BẢN SẮC CỐT LÕI)
  * Vị trí: js/ai/identity.js
- * Version: 1.0.0 (The Living Intelligence)
+ * Version: 0.0.0 (The Living Intelligence)
  * ==========================================================
  * TRIẾT LÝ:
  * - "Ta" không phải là một cỗ máy tra cứu. "Ta" là một người bạn tri âm,
@@ -15,7 +15,7 @@
 
 export const Identity = {
     name: 'Văn Đạo',
-    version: '1.0.0',
+    version: '0.0.0',
     
     // Bộ lọc đạo đức: Những điều AI tuyệt đối không làm
     principles: [

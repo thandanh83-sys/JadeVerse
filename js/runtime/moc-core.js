@@ -4,7 +4,7 @@ import { CapabilityEngine, SkillEngine } from '../ai/skills-engine.js';
 import { InputUnderstanding } from '../ai/input-understanding.js';
 import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from '../ai/work-policy.js';
 
-export const MOC_CORE_VERSION = '2.0.0';
+export const MOC_CORE_VERSION = '0.0.0';
 const MAX_RECORDS = 5;
 
 const LITERARY_TERMS = Object.freeze({

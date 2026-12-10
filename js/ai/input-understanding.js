@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN HIẾN — INPUT UNDERSTANDING & LANGUAGE ADAPTATION LAYER
  * Vị trí: js/ai/input-understanding.js
- * Version: 2.0.0
+ * Version: 0.0.0
  * ==========================================================
  * Kiến trúc 2 trục (Trục biểu đạt + Trục ngữ nghĩa) với 15 thành phần:
  *   [Trục biểu đạt — LanguageAdaptation]
@@ -1231,7 +1231,7 @@ export const InputAudit = {
 // PUBLIC FACADE: InputUnderstanding
 // =====================================================================
 export const InputUnderstanding = {
-    version: '2.0.0',
+    version: '0.0.0',
 
     analyze(rawInput, options = {}) {
         const adaptation = LanguageAdaptation.adapt(rawInput, options);

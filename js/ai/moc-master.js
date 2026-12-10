@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — MASTER MODULE (Bộ điều phối trung tâm)
  * Vị trí: js/ai/moc-master.js
- * Version: 11.0.0 (Contemplative Orchestrator — No Scoring)
+ * Version: 0.0.0 (Contemplative Orchestrator — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -79,8 +79,8 @@ import {
 // =====================================================================
 // PHẦN 2: PHIÊN BẢN & LOG TIỆN ÍCH
 // =====================================================================
-export const MOC_VERSION = '1.0.0';
-export const MASTER_VERSION = '11.1.0';
+export const MOC_VERSION = '0.0.0';
+export const MASTER_VERSION = '0.0.0';
 
 function debugLog(...args) {
     if (typeof window !== 'undefined' && window.VD_MASTER_DEBUG) {

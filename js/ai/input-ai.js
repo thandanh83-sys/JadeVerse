@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - INPUT AI (js/ai/input-ai.js)
  * Vị trí: js/ai/input-ai.js
- * Version: 11.0.0 (Legacy Context-Aware Diagnostic Router)
+ * Version: 0.0.0 (Legacy Context-Aware Diagnostic Router)
  * ==========================================================
  * TRẠNG THÁI:
  * - Bộ phân tích tương thích/diagnostic; không phải router của luồng UI chính.
@@ -121,7 +121,7 @@ function classifyIntent(text, entities, options = {}) {
 
 /** @deprecated Use MasterAI.parseIntent() for production request routing. */
 export const InputAI = {
-    version: '11.0.0',
+    version: '0.0.0',
 
     parseIntent(input) {
         const original = String(input || '').trim();

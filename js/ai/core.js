@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - CORE MODULE (js/ai/core.js)
  * Vị trí: js/ai/core.js
- * Version: 4.2.1 (Complete Dictionary Group Index)
+ * Version: 0.0.0 (Complete Dictionary Group Index)
  * ==========================================================
  * CHỨC NĂNG:
  * - Quản lý bộ nhớ đệm kết quả AI (CoreCache).
@@ -127,7 +127,7 @@ export const FORTUNE_MAP = Object.freeze(
 // =====================================================================
 const CACHE_LIMIT = 200;
 const resultCache = new Map();
-export const CACHE_VERSION = 'v4.2.1';
+export const CACHE_VERSION = 'v0.0.0';
 
 export const CoreCache = {
     set(key, value) {
