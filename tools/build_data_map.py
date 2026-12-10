@@ -257,8 +257,15 @@ def build_map() -> dict:
 
     # Genre parent categories and work genre labels.
     category_values = parsed.get("data/data-the-loai.json", {})
-    if isinstance(category_values, dict):
-        category_ids = set(category_values)
+    category_rows = category_values if isinstance(category_values, list) else (
+        [{"id": key, "name": value} for key, value in category_values.items()]
+        if isinstance(category_values, dict) else []
+    )
+    category_ids = {
+        row.get("id") for row in category_rows
+        if isinstance(row, dict) and isinstance(row.get("id"), str) and row.get("id").strip()
+    }
+    if category_ids:
         genre_name_lookup = {}
         for row in genre_rows if isinstance(genre_rows, list) else []:
             if isinstance(row, dict) and isinstance(row.get("id"), str) and row.get("id").strip():

@@ -126,6 +126,12 @@ const IDRouter = {
     },
 
     getDetailUrl(id, group) {
+        const record = STATE.GLOBAL_INDEX instanceof Map ? STATE.GLOBAL_INDEX.get(id) : null;
+        const file = record?.data?.file;
+        if (typeof file === 'string' && file.trim()) {
+            const normalized = file.replace(/^\.\//, '');
+            return normalized.startsWith('data/') ? `./${normalized}` : `./data/${normalized}`;
+        }
         if (group === 'tinh-hoa') return `./data/tac-pham/${encodeURIComponent(id)}.json`;
         if (group === 'ky-tai') return `./data/tac-gia/${encodeURIComponent(id)}.json`;
         return null;

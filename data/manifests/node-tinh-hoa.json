@@ -2,7 +2,7 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-tinh-hoa",
   "label": "Máy Con — Tinh Hoa",
-  "description": "Chuyên trách 94 bản ghi tác phẩm văn học. Index là danh sách tra cứu nhẹ; nội dung chi tiết được lưu theo ID và chỉ thêm dữ kiện có nguồn đối chiếu.",
+  "description": "Danh mục nhẹ gồm ID, tên hiển thị, khóa tác giả khi có và đường dẫn hồ sơ chi tiết. Hồ sơ tác phẩm nằm trong data/tac-pham/ theo thể loại.",
   "parent": "mother-00",
   "version": "1.0.1",
   "schemaVersion": 1,
@@ -26,36 +26,19 @@
     "fields": [
       "id",
       "title",
-      "author",
-      "desc",
-      "loai_hinh",
-      "the_loai",
-      "era",
-      "script",
-      "cam_xuc",
-      "tags",
-      "traditionalAttribution",
-      "recordType",
-      "parentWorkId",
-      "aliases",
-      "sourceReferences",
-      "publicationDate",
-      "authorshipStatus",
-      "attributionNote"
+      "file",
+      "authorId"
     ],
     "required": [
       "id",
       "title",
-      "author",
-      "desc",
-      "loai_hinh",
-      "the_loai"
+      "file"
     ],
     "idPattern": "^[a-z0-9-]+$"
   },
   "detailEndpoint": {
     "basePath": "../tac-pham/",
-    "urlTemplate": "../tac-pham/{id}.json",
+    "urlTemplate": "{file}",
     "contentField": "content",
     "fallbackContent": "Nội dung đang được Văn Đạo hiệu đính."
   },
@@ -389,7 +372,7 @@
   "metadata": {
     "language": "vi",
     "totalDetailFiles": 94,
-    "detailFilesDirectory": "../tac-pham/",
+    "detailFilesDirectory": "../tac-pham/{genre}/{subgenre}/",
     "avgContentSize": 4200,
     "lastMaintenanceCheck": "2026-12-05",
     "sourceCoverage": 10

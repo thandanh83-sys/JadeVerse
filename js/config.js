@@ -90,8 +90,9 @@ export const APP_DATA = {
     },
 
     // ---- Nhóm Thể loại ----
-    CATEGORY_NAMES: {},    // 17 nhóm phân loại chính (key-value)
-    THE_LOAI_DATA: [],     // 24 mục từ điển thể loại (có mô tả chi tiết)
+    CATEGORY_NAMES: {},    // Danh mục tên nhóm thể loại
+    GENRE_CATEGORIES: [],  // Hồ sơ chi tiết 17 nhóm thể loại từ các module .js
+    THE_LOAI_DATA: [],     // Hồ sơ chi tiết thể loại con từ các module .js
 
     // ---- Nhóm Vận khí ----
     FORTUNE_CONFIG: {},    // Cấu hình 6 mức vận khí

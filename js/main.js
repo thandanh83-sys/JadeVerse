@@ -482,6 +482,37 @@ const safeFetch = async (url, fallback = []) => {
     }
 };
 
+async function hydrateCatalogRecords(catalog) {
+    if (!Array.isArray(catalog)) return [];
+    return Promise.all(catalog.map(async entry => {
+        if (!entry || typeof entry !== 'object' || typeof entry.file !== 'string') return entry;
+        const detail = await safeFetch(`./data/${entry.file}`, null);
+        if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
+            console.warn(`[DATA] Không tải được hồ sơ chi tiết: ${entry.id}`);
+            return entry;
+        }
+        return { ...detail, ...entry };
+    }));
+}
+
+async function loadModuleCatalog(catalog) {
+    if (!Array.isArray(catalog)) return [];
+    return Promise.all(catalog.map(async entry => {
+        if (!entry || typeof entry.file !== 'string') return entry;
+        try {
+            const moduleUrl = new URL(`../data/${entry.file}`, import.meta.url);
+            const loaded = await import(moduleUrl.href);
+            const detail = loaded?.default;
+            return detail && typeof detail === 'object' && !Array.isArray(detail)
+                ? { ...detail, ...entry }
+                : entry;
+        } catch (error) {
+            console.warn(`[DATA] Không tải được mô-đun danh mục: ${entry.id}`, error);
+            return entry;
+        }
+    }));
+}
+
 function buildGlobalIndex() {
     STATE.GLOBAL_INDEX.clear();
     STATE.GLOBAL_INDEX_BY_KEY.clear();
@@ -510,13 +541,13 @@ function buildGlobalIndex() {
 
 async function loadAllData() {
     try {
-        const [quotes, works] = await Promise.all([
+        const [quotes, workCatalog] = await Promise.all([
             safeFetch('./data/data-danh-ngon.json', []),
             safeFetch('./data/data-tac-pham.json', [])
         ]);
 
         APP_DATA.QUOTES_DATA = Array.isArray(quotes) ? quotes : [];
-        APP_DATA.WORKS_DATA = Array.isArray(works) ? works : [];
+        APP_DATA.WORKS_DATA = await hydrateCatalogRecords(workCatalog);
 
         initMainFilters();
         if (APP_DATA.QUOTES_DATA.length > 0) {
@@ -553,12 +584,17 @@ async function loadAllData() {
                     const fortuneData = asObject(results[4]);
 
                     APP_DATA.THEORY_DATA = asArray(results[0]);
-                    APP_DATA.AUTHOR_DATA = asArray(results[1]);
+                    APP_DATA.AUTHOR_DATA = await hydrateCatalogRecords(asArray(results[1]));
                     APP_DATA.COMMENTARY_DATA = asObject(results[2]);
-                    APP_DATA.CATEGORY_NAMES = asObject(results[3]);
+                    const categoryCatalog = asArray(results[3]);
+                    APP_DATA.CATEGORY_NAMES = Object.fromEntries(
+                        categoryCatalog.filter(item => item && typeof item.id === 'string')
+                            .map(item => [item.id, item.name || item.id])
+                    );
+                    APP_DATA.GENRE_CATEGORIES = await loadModuleCatalog(categoryCatalog);
                     APP_DATA.FORTUNE_CONFIG = asObject(fortuneData.config);
                     APP_DATA.FORTUNE_ADVICE = asObject(fortuneData.advice);
-                    APP_DATA.THE_LOAI_DATA = asArray(results[5]);
+                    APP_DATA.THE_LOAI_DATA = await loadModuleCatalog(asArray(results[5]));
                     APP_DATA.CONTEMPLATIVE_PROMPTS = asObject(results[6]);
 
                     initMainFilters();
