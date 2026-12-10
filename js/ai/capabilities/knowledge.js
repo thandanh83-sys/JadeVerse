@@ -279,12 +279,14 @@ export const KnowledgeCapability = {
         const styles = normalizeFieldArray(meta.data.style);
         if (styles.length) traits.push(`phong cách ${formatVietnameseList(styles)}`);
 
+        const unmarkedAuthorLinks = linkedWorks.filter(work => !work.authorshipStatus || typeof work.authorshipStatus !== 'string');
         const workSample = linkedWorks.slice(0, 3).map(w => `"${safeRecordTitle(w)}"`);
         const traitSentence = traits.length ? ` (${traits.join(', ')})` : '';
         const worksBridge = workSample.length > 0
             ? ` Các mục có trường liên kết tác giả trong danh mục gồm ${formatVietnameseList(workSample)}.`
             : '';
         const relationNotes = [];
+        if (unmarkedAuthorLinks.length) relationNotes.push(`${unmarkedAuthorLinks.length} liên kết authorId chưa có trạng thái xác minh tác quyền tường minh`);
         if (relationGroups[0].length) relationNotes.push(`${relationGroups[0].length} mục có quy thuộc truyền thống còn tranh luận`);
         if (relationGroups[1].length) relationNotes.push(`${relationGroups[1].length} mục chờ xác minh quy thuộc`);
         if (relationGroups[2].length) relationNotes.push(`${relationGroups[2].length} mục tuyển chọn/nhóm tác phẩm`);
@@ -386,6 +388,8 @@ export const KnowledgeCapability = {
         const collectiveWorks = uniqueRelations(graph.collectiveWorks, detail?.collectiveWorks);
         const cataloguedExcerpts = linkedWorks.filter(work => work.sourceWorkId || work.recordType === 'excerpt');
         const cataloguedWorks = linkedWorks.filter(work => !cataloguedExcerpts.includes(work));
+        const unmarkedAuthorLinks = linkedWorks.filter(work => !work.authorshipStatus || typeof work.authorshipStatus !== 'string');
+        const explicitlyVerifiedAuthorLinks = linkedWorks.filter(work => work.authorshipStatus === 'verified');
         const sourceWorks = new Map(
             (typeof hub.getAllWorks === 'function' ? hub.getAllWorks() : [])
                 .filter(work => work && typeof work.id === 'string')
@@ -441,8 +445,8 @@ export const KnowledgeCapability = {
             ...collectiveWorks
         ];
         return {
-            answer: `Theo hồ sơ và danh mục hiện có, các mục tác phẩm liên quan đến ${authorName} được phân loại như sau: ${sections.join(' ')} Không nên gộp các nhóm quy thuộc còn tranh luận, chờ xác minh, tuyển chọn hoặc tập thể vào danh sách có liên kết authorId.`,
-            detail: `Phạm vi gồm ${cataloguedWorks.length} mục có liên kết authorId trong danh mục, ${cataloguedExcerpts.length} đoạn trích, ${profileOnly.length} tên chỉ có trong hồ sơ, ${attributedWorks.length} quy thuộc tranh luận, ${unverifiedAttributions.length} liên hệ chờ xác minh, ${collections.length} tuyển chọn/nhóm tác phẩm và ${collectiveWorks.length} tác phẩm tập thể/khuyết danh.`,
+            answer: `Theo hồ sơ và danh mục hiện có, các mục tác phẩm liên quan đến ${authorName} được phân loại như sau: ${sections.join(' ')} Trong ${linkedWorks.length} mục có liên kết authorId, ${explicitlyVerifiedAuthorLinks.length} mục ghi rõ authorshipStatus: "verified" và ${unmarkedAuthorLinks.length} mục chưa có trạng thái quy thuộc tường minh; không được hiểu liên kết còn thiếu trạng thái là xác minh tác quyền độc lập. Không nên gộp các nhóm quy thuộc còn tranh luận, chờ xác minh, tuyển chọn hoặc tập thể vào danh sách có liên kết authorId.`,
+            detail: `Phạm vi gồm ${cataloguedWorks.length} mục có liên kết authorId trong danh mục, ${cataloguedExcerpts.length} đoạn trích, ${explicitlyVerifiedAuthorLinks.length} liên kết ghi rõ authorshipStatus: verified, ${unmarkedAuthorLinks.length} liên kết thiếu trạng thái xác minh tường minh, ${profileOnly.length} tên chỉ có trong hồ sơ, ${attributedWorks.length} quy thuộc tranh luận, ${unverifiedAttributions.length} liên hệ chờ xác minh, ${collections.length} tuyển chọn/nhóm tác phẩm và ${collectiveWorks.length} tác phẩm tập thể/khuyết danh.`,
             source: 'knowledge',
             meta: allMeta
         };
@@ -494,15 +498,17 @@ export const KnowledgeCapability = {
             if (author.era) traitParts.push(`hoạt động trong thời kỳ ${author.era}`);
             if (styles.length) traitParts.push(`nổi bật với phong cách ${formatVietnameseList(styles)}`);
 
-            answer = `${authorName}${traitParts.length ? ` (${traitParts.join(', ')})` : ''} có ${works.length} tác phẩm đơn tác giả đã liên kết trực tiếp trong danh mục.`;
+            const unmarkedAuthorLinks = works.filter(work => !work.authorshipStatus || typeof work.authorshipStatus !== 'string');
+            const explicitlyVerifiedAuthorLinks = works.filter(work => work.authorshipStatus === 'verified');
+            answer = `${authorName}${traitParts.length ? ` (${traitParts.join(', ')})` : ''} có ${works.length} mục mang liên kết authorId trong danh mục.`;
             const relationNotes = [];
             if (attributed.length) relationNotes.push(`quy thuộc truyền thống còn tranh luận: ${formatVietnameseList(attributed.map(w => safeRecordTitle(w))) }`);
             if (unverified.length) relationNotes.push(`liên hệ chờ xác minh: ${formatVietnameseList(unverified.map(w => safeRecordTitle(w))) }`);
             if (collections.length) relationNotes.push(`mục tuyển chọn/nhóm tác phẩm: ${formatVietnameseList(collections.map(w => safeRecordTitle(w))) }`);
             if (collective.length) relationNotes.push(`tác phẩm tập thể/khuyết danh: ${formatVietnameseList(collective.map(w => safeRecordTitle(w))) }`);
             const workNote = works.length
-                ? `Các tác phẩm có liên kết đơn tác giả trong danh mục: ${formatVietnameseList(works.map(w => safeRecordTitle(w)))}.`
-                : 'Chưa có bản ghi tác phẩm đơn tác giả liên kết trực tiếp.';
+                ? `Các mục có liên kết authorId trong danh mục: ${formatVietnameseList(works.map(w => safeRecordTitle(w)))}. ${explicitlyVerifiedAuthorLinks.length} mục ghi rõ authorshipStatus: verified; ${unmarkedAuthorLinks.length} mục chưa có trạng thái quy thuộc tường minh.`
+                : 'Chưa có bản ghi mang liên kết authorId trực tiếp.';
             detail = [workNote, ...relationNotes].join(' ');
             metaList = [...works, ...attributed, ...unverified, ...collections, ...collective].slice(0, 25);
 
