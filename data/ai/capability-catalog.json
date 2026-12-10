@@ -12,17 +12,11 @@
     "core": "js/runtime/moc-core.js",
     "retrieval": "js/runtime/rag-engine.js",
     "dataHub": "js/network/data-hub.js",
-    "inference": "deterministic native JavaScript; no LLM weights, model inference worker, or remote inference API",
+    "inference": "Website PWA: deterministic native JavaScript and local RAG; Mộc native host: optional OpenMind OM-0 local inference through a private Python/PyTorch stdio worker; no remote inference API.",
     "memory": "browser conversation context managed by js/ai/memory-engine.js",
     "externalInferenceApis": false,
     "externalModelFallbacks": false,
     "toolsAndCapabilities": "Mộc invokes its registered local capabilities through MocCapabilityRegistry; capabilities do not create independent agents, models, memories, or orchestration layers.",
-    "researchPrototype": {
-      "runtime": "experiments/om0/assistant.mjs",
-      "modelDirectory": "experiments/om0/model/",
-      "status": "experimental-not-production",
-      "note": "OM-0 is an isolated local research prototype and is not the GitHub Pages runtime."
-    },
     "legacyCompatibility": "Former capability names, MocCapabilityMap and MocCapabilityRegistry remain only as source/API compatibility surfaces; they do not represent production actors.",
     "modelOrchestration": {
       "owner": "Mộc",
@@ -42,8 +36,8 @@
       "inferencePolicy": "local-only; no hosted inference endpoint",
       "status": "adapter-contract-ready-model-not-connected",
       "activeModelId": null,
-      "prototype": "experiments/om0/",
-      "prototypeStatus": "research-only-not-production"
+      "prototype": "moc/native/om0/",
+      "prototypeStatus": "native-runtime-integrated-checkpoint-required"
     },
     "workspace": {
       "owner": "Mộc",
@@ -60,6 +54,18 @@
       "field": "mocFootprint",
       "coverage": "all Git-tracked files and directories",
       "semantics": "owner, role, relation and runtime status; not a requirement for every file to import or execute Mộc"
+    },
+    "nativeModelRuntime": {
+      "runtime": "moc/native/om0/assistant.mjs",
+      "modelDirectory": "moc/native/om0/model/",
+      "sourceRepository": "https://github.com/thandanh83-sys/OpenMind",
+      "modelId": "openmind-om0",
+      "status": "integrated-native-runtime-checkpoint-required",
+      "host": "Node.js + Python/PyTorch via stdin/stdout",
+      "websiteRuntime": false,
+      "checkpoint": "artifacts/openmind-om0.pt",
+      "checkpointStatus": "not-committed-not-verified",
+      "note": "Mộc owns the native local runtime. GitHub Pages cannot launch a local Node.js/Python process; the browser PWA continues to use Native JavaScript Core and RAG."
     }
   },
   "currentVanHienCapabilities": [

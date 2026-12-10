@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-MODEL_DIR = Path(__file__).resolve().parents[2] / "experiments" / "om0" / "model"
+MODEL_DIR = Path(__file__).resolve().parents[2] / "moc" / "native" / "om0" / "model"
 sys.path.insert(0, str(MODEL_DIR))
 
 from om0_model import ByteTokenizer

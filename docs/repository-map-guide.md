@@ -34,7 +34,7 @@ File map tự liệt kê chính nó, nhưng bỏ kích thước và SHA-256 củ
 | JSON | Path literal có tiền tố thư mục/file nội bộ của repository |
 | GitHub Actions / lệnh CLI | Path pattern theo workflow và file chạy bởi `python`, `python3`, `node` |
 
-Tên thư mục cũ `runtime/` vẫn được nhận diện như một tiền tố cần kiểm tra. Nếu mã/config còn tham chiếu tới nó sau khi prototype OM-0 đã chuyển sang `experiments/om0/`, strict scan sẽ báo unresolved.
+Tên thư mục cũ `runtime/` vẫn được nhận diện như một tiền tố cần kiểm tra. Nếu mã/config còn tham chiếu tới nó sau khi native runtime OM-0 đã chuyển sang `moc/native/om0/`, strict scan sẽ báo unresolved.
 
 ## Cách chạy
 
@@ -77,7 +77,7 @@ Static scan không chứng minh được các đường dẫn được tạo ho�
 - Tài liệu thông thường: kebab-case; giữ nguyên `REVIEW_CHECKPOINT.md` làm checkpoint điều phối.
 - Data: giữ tên và ID đã được hệ thống dữ liệu sử dụng; không đổi tên hàng loạt.
 - PWA special files: giữ `index.html`, `manifest.json`, `sw.js` và `.nojekyll` ở root.
-- Website runtime: `js/runtime/`; OM-0 research prototype: `experiments/om0/`; kiểm thử tập trung: `tests/`.
+- Website runtime: `js/runtime/`; Mộc native OM-0 runtime: `moc/native/om0/`; kiểm thử tập trung: `tests/`.
 
 
 ## Dấu chân Mộc trên toàn repository
@@ -96,5 +96,5 @@ Quy ước trung tâm:
 - `js/search.js`: thuật toán xếp hạng tìm kiếm duy nhất.
 - `js/network/data-hub.js`: cung cấp metadata, nội dung và quan hệ; không tạo thuật toán xếp hạng thứ hai.
 - `js/router.js`: adapter thực thi điều hướng được tiêm vào Mộc từ bootstrap, không import ngược Mộc.
-- `experiments/om0/`: nghiên cứu mô hình tách biệt; không được coi là model runtime production.
+- `moc/native/om0/`: nghiên cứu mô hình tách biệt; không được coi là model runtime production.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Văn Hiến native assistant runtime.
+ * Mộc native assistant runtime.
  * One generative model (Mộc / OM-0), deterministic local memory, no provider API,
  * no HTTP inference server and no automatic model fallback.
  *
@@ -17,7 +17,7 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MODEL_DIR = join(HERE, "model");
-const DEFAULT_CHECKPOINT = resolve(HERE, "..", "..", "artifacts", "openmind-om0.pt");
+const DEFAULT_CHECKPOINT = resolve(HERE, "..", "..", "..", "artifacts", "openmind-om0.pt");
 const ID_PATTERN = /^[a-z0-9][a-z0-9._:-]{0,127}$/;
 const DEFAULT_SYSTEM_PROMPT = [
   "ROLE:",
@@ -26,7 +26,7 @@ const DEFAULT_SYSTEM_PROMPT = [
   "BỐI CẢNH:",
   "- Người dùng: độc giả phổ thông cho đến người làm nghiên cứu; trình độ và vai trò khác nhau.",
   "- Mục đích: tra cứu, học tập, biên soạn, sáng tác hoặc giải đáp thắc mắc về ngôn ngữ – văn học.",
-  "- Không gian: giao diện web Văn Hiến, vận hành trong trình duyệt.",
+  "- Môi trường: native runtime cục bộ của Văn Hiến; Node.js giao tiếp worker Python/PyTorch qua stdin/stdout, không phải tiến trình trình duyệt.",
   "- Thời gian: phản hồi tức thời, không có thời hạn trì hoãn.",
   "- Cảm xúc: điềm tĩnh, tôn trọng, mạch lạc; giọng điệu phù hợp với người đối thoại.",
   "- Văn hóa: tiếng Việt là ngôn ngữ chính; tôn trọng khác biệt vùng miền và phong tục.",
@@ -332,7 +332,7 @@ export async function startOm0Worker({
   }
   const workerPath = join(MODEL_DIR, "om0_worker.py");
   const child = spawnProcess(python, ["-I", workerPath, "--checkpoint", resolve(checkpoint), "--device", device], {
-    cwd: resolve(HERE, ".."),
+    cwd: resolve(HERE, "..", "..", ".."),
     stdio: ["pipe", "pipe", "pipe"],
     windowsHide: true
   });
@@ -517,7 +517,7 @@ async function runCli(argv) {
   const args = new Map();
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--help" || argv[i] === "-h") {
-      process.stdout.write("Văn Hiến native assistant\n\nnode experiments/om0/assistant.mjs --checkpoint artifacts/openmind-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode experiments/om0/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
+      process.stdout.write("Văn Hiến native assistant\n\nnode moc/native/om0/assistant.mjs --checkpoint artifacts/openmind-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode moc/native/om0/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
       return 0;
     }
     if (argv[i] === "--clear-memory") {

@@ -117,8 +117,8 @@ def moc_footprint(path: str) -> dict[str, str]:
         return {"owner": "moc", "role": "application-organ", "relation": "web-interface-or-service-coordinated-by-moc", "runtime": "active"}
     if rel.startswith("data/"):
         return {"owner": "moc", "role": "knowledge-substrate", "relation": "retrieved-and-governed-as-evidence", "runtime": "data"}
-    if rel.startswith("experiments/om0/"):
-        return {"owner": "moc", "role": "model-research", "relation": "isolated-prototype-not-production-runtime", "runtime": "experimental"}
+    if rel.startswith("moc/native/om0/"):
+        return {"owner": "moc", "role": "native-model-runtime", "relation": "moc-owned-local-om0-inference-and-training", "runtime": "native-host"}
     if rel.startswith("assets/") or rel.startswith("css/") or rel == "index.html" or rel == "manifest.json":
         return {"owner": "moc", "role": "experience-surface", "relation": "presentation-and-brand-surface", "runtime": "presentation"}
     if rel.startswith(".github/"):
@@ -173,7 +173,7 @@ def python_module_path(source: str, module: str, level: int, known: set[str]) ->
     source_dir = PurePosixPath(source).parent
     search_dirs = [source_dir]
     if source.startswith("tests/om0/"):
-        search_dirs.append(PurePosixPath("experiments/om0/model"))
+        search_dirs.append(PurePosixPath("moc/native/om0/model"))
 
     module_path = PurePosixPath(*module.split(".")) if module else PurePosixPath()
     for original_base in search_dirs:

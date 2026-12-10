@@ -45,7 +45,7 @@ Kiểm thử JavaScript dùng node:test và node:assert có sẵn trong Node.js 
 
 
 - Local conversation memory is bounded and can be cleared explicitly from Settings through `MocAI.clearConversationMemory()`; the action removes only the conversation-memory key.
-- Native CLI memory is a separate JSON store (`~/.van-hien/memory.json` or `VAN_HIEN_MEMORY_PATH`) and can be cleared without starting the worker via `node experiments/om0/assistant.mjs --clear-memory`; browser and native memory clears are independent.
+- Native CLI memory is a separate JSON store (`~/.van-hien/memory.json` or `VAN_HIEN_MEMORY_PATH`) and can be cleared without starting the worker via `node moc/native/om0/assistant.mjs --clear-memory`; browser and native memory clears are independent.
 
 
 ## Quy tắc thực thi năng lực — không phân tích trùng
@@ -70,7 +70,7 @@ Mộc không chỉ là một module hỏi đáp. Mộc là chủ thể điều p
 
 Mộc có hợp đồng `attachLocalModelRuntime()` / `invokeLocalModel()` để quản lý một runtime mô hình cục bộ dành riêng cho sản phẩm Ngọc Thanh. Adapter phải khai báo `kind: local`, `product: ngoc-thanh`, `modelId` và hàm `infer`. Mộc là nơi duy nhất gọi adapter này; kết quả vẫn phải đi qua các lớp căn cứ và kiểm chứng của Mộc. Không chấp nhận hosted inference endpoint trong hợp đồng này.
 
-**Trạng thái hiện tại:** chỉ có cổng tích hợp và hợp đồng adapter; chưa kết nối mô hình local đã được huấn luyện/đánh giá. OM-0 vẫn là prototype nghiên cứu riêng, không phải model đang chạy trên GitHub Pages. Không được tuyên bố website đã có LLM hoạt động khi chưa có adapter và checkpoint thực tế.
+**Trạng thái hiện tại:** chỉ có cổng tích hợp và hợp đồng adapter; chưa kết nối mô hình local đã được huấn luyện/đánh giá. OM-0 đã được chuyển vào `moc/native/om0/` làm native runtime của Mộc. Runtime này chạy qua Node.js/Python cục bộ, không được GitHub Pages tự khởi chạy. Chưa có checkpoint đã huấn luyện và đánh giá độc lập, vì vậy chưa thể tuyên bố mô hình đang sẵn sàng sinh câu trả lời.
 
 ### Chống thực thi năng lực trùng
 

@@ -24,7 +24,7 @@
 
 Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), Văn Đạo chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi năng lực của Mộc đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
-Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tải mô hình, không dùng Wllama, GGUF, Hugging Face model download hay API suy luận từ xa. Runtime OM-0 dùng Node.js và Python/PyTorch vẫn là prototype riêng, không phải backend của website.
+Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tự khởi chạy tiến trình mô hình. Mộc có thêm native runtime OM-0 tại `moc/native/om0/`, chạy cục bộ bằng Node.js và Python/PyTorch qua stdin/stdout, không dùng API suy luận từ xa. Native runtime không phải tiến trình của GitHub Pages.
 
 ---
 
@@ -57,7 +57,7 @@ Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
    - **VDBus:** Giao tiếp thời gian thực (BroadcastChannel).
 5. **Tầng 5 — HTML (Khung xương):** Cấu trúc PWA, Splash Screen, các View.
 6. **Tầng 6 — CSS (Da thịt):** Giao diện Bạch Ngọc, 5 file chuyên biệt.
-7. **Tầng 7 — Trí tuệ thống nhất:** Website dùng Native Mộc Core bằng JavaScript, kết hợp NLP, DataHub và 11 năng lực chuyên môn do Mộc điều phối; runtime OM-0 là prototype độc lập.
+7. **Tầng 7 — Trí tuệ thống nhất:** Website dùng Native Mộc Core bằng JavaScript, kết hợp NLP, DataHub và 11 năng lực chuyên môn do Mộc điều phối; native host có thể chạy cùng một mô hình OM-0 cục bộ thông qua worker riêng.
 8. **Tầng 8 — Service Worker (Bộ nhớ):** Hybrid Caching, quản lý Offline.
 
 ---
@@ -85,10 +85,11 @@ van_hien/
 │   ├── network/             # DataHub, bus, DictionaryDB và facade
 │   ├── runtime/             # Native Mộc Core và RAG cho website
 │   └── *.js                 # Entry points, UI, router, search, offline
-├── experiments/
-│   └── om0/                 # Prototype Node.js/Python tách biệt với website
+├── moc/
+│   └── native/
+│       └── om0/             # Native model runtime của Mộc (Node.js/Python)
 ├── tests/                   # Kiểm thử JavaScript, trình duyệt, Python và hợp đồng hệ thống
-│   └── om0/                 # Kiểm thử prototype OM-0
+│   └── om0/                 # Kiểm thử native model runtime
 ├── tools/                   # Build map, manifests, split, audit và validate
 ├── index.html               # Entry point của website
 ├── manifest.json            # PWA manifest
@@ -125,13 +126,15 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 
 Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 
-### Runtime OM-0 bản địa
+### Mộc Native OM-0 Runtime
 
-- `experiments/om0/` chứa prototype Python/Node riêng, có worker/model/preflight và CLI.
-- Đây không phải backend mà website GitHub Pages đang sử dụng và không được khởi chạy từ trình duyệt.
-- Checkpoint chưa được huấn luyện/đánh giá không được xem là mô hình sẵn sàng.
+- `moc/native/om0/` là runtime mô hình bản địa thuộc Mộc, kế thừa mã OM-0 từ repo [OpenMind](https://github.com/thandanh83-sys/OpenMind).
+- Node.js điều phối hội thoại và bộ nhớ cục bộ; worker Python/PyTorch nạp mô hình qua stdin/stdout. Không mở HTTP inference server và không gọi API AI bên ngoài.
+- Đây là native host runtime; GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python. Luồng PWA hiện vẫn dùng Native JavaScript Core và RAG.
+- Repository chưa có checkpoint OM-0 đã huấn luyện và đánh giá độc lập. Mã nguồn đã tích hợp không đồng nghĩa mô hình đã sẵn sàng suy luận.
+- Không đưa trọng số, corpus riêng tư hoặc artifact huấn luyện vào Git. Chỉ huấn luyện với corpus có quyền sử dụng và manifest provenance được kiểm tra.
 
-Hướng dẫn prototype OM-0: [experiments/om0/README.md](experiments/om0/README.md).
+Hướng dẫn Mộc Native OM-0: [moc/native/om0/README.md](moc/native/om0/README.md).
 
 Registry prompt/skill tham khảo và provenance được hợp nhất tại [data/ai/capability-catalog.json](data/ai/capability-catalog.json). Các bot còn trạng thái draft chỉ là tài liệu tham khảo, không được tự động kích hoạt.
 
@@ -171,8 +174,8 @@ Snapshot đã đối chiếu trực tiếp với nhánh `main` tại commit `995
 | AI catalog/Skills | `data/ai/capability-catalog.json`, `data/ai/claude-skills-index.json`, `js/ai/skills-engine.js`, `js/ai/native-skills/` | Metadata năng lực và các native Skill handlers |
 | Data manifests | `data/manifests/` | Routing, revisions, static assets và data graph |
 | Content data | `data/` | Chỉ mục, hồ sơ tác giả/tác phẩm, từ điển và lý thuyết |
-| OM-0 prototype | `experiments/om0/` | Nghiên cứu Node.js/Python tách biệt; không phải backend website |
-| Tests | `tests/` | Regression, runtime, browser, data contract và OM-0 |
+| OM-0 native runtime | `moc/native/om0/` | Runtime mô hình cục bộ của Mộc; cần checkpoint đã huấn luyện và không chạy trực tiếp trên GitHub Pages |
+| Tests | `tests/` | Regression, runtime, browser, data contract và native OM-0 |
 | Build/validation tools | `tools/` | Tạo map, manifests, chuẩn hóa và kiểm định |
 | Repository map | `docs/repository-file-map.json` | Inventory và đồ thị tham chiếu toàn repo |
 | Data graph | `data/manifests/system-map.json` | Quan hệ bản ghi dữ liệu, không thay thế repository map |
