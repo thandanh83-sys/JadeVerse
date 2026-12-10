@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — LỜI GỢI MỞ CAPABILITY
  * Vị trí: js/ai/capabilities/goi-mo.js
- * Version: 4.1.0 (Contemplative Open-Depth — No Scoring)
+ * Version: 0.0.0 (Contemplative Open-Depth — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):

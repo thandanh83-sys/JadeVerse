@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — CONTEMPLATIVE ENGINE (Bộ máy sinh câu hỏi chiêm nghiệm)
  * Vị trí: js/ai/contemplative-engine.js
- * Version: 1.1.0 (Contemplative Questions — No Scoring)
+ * Version: 0.0.0 (Contemplative Questions — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):

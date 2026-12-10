@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - LITERATURE CAPABILITY (js/ai/capabilities/literature.js)
  * Vị trí: js/ai/capabilities/literature.js
- * Version: 4.0.0 (Context-Aware Summaries, Mood/Dialect Recommendations & Genre Linking)
+ * Version: 0.0.0 (Context-Aware Summaries, Mood/Dialect Recommendations & Genre Linking)
  * ==========================================================
  */
 

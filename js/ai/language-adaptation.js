@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN HIẾN — LANGUAGE ADAPTATION LAYER (Trục biểu đạt)
  * Vị trí: js/ai/language-adaptation.js
- * Version: 1.0.0
+ * Version: 0.0.0
  * ==========================================================
  * Xử lý biến thể ngôn ngữ và lỗi đầu vào thực tế (25 nhóm):
  *   1. RawInputKeeper          — Giữ nguyên câu gốc + dấu vết bề mặt
