@@ -54,8 +54,17 @@ const prompts=[
  t=>`Phân tích giá trị nội dung và nghệ thuật của ${t}.`,
  t=>`${t} thuộc thể loại văn học nào?`
 ];
-const questions=titles.flatMap(t=>prompts.map(make=>make(t)));
-test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
+const followUpPrompts=[
+ t=>`Tác phẩm ${t} do ai sáng tác?`,
+ t=>`Tóm lược ${t} trong vài câu.`,
+ t=>`Nhận xét những giá trị nội dung và nghệ thuật nổi bật trong ${t}.`,
+ t=>`Xác định thể loại của tác phẩm ${t}.`
+];
+const questions=[
+ ...titles.flatMap(t=>prompts.map(make=>make(t))),
+ ...titles.flatMap(t=>followUpPrompts.map(make=>make(t)))
+];
+test('200 câu hỏi văn học tiếp theo — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
  const snap=snapshot();
  try{
   const {works} = await boot();
@@ -67,9 +76,9 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
    try{result=await MocAI.dispatch(question);}catch(e){result={answer:'',source:'dispatch-error',detail:String(e),meta:[]};}
    results.push({number:i+1,question,answer:String(result?.answer||''),source:String(result?.source||''),detail:String(result?.detail||''),evidence:(Array.isArray(result?.meta)?result.meta:[]).map(x=>({id:x?.id||'',title:x?.title||x?.name||''}))});
   }
-  assert.equal(questions.length,100);
+  assert.equal(questions.length,200);
   assert.equal(new Set(questions).size,100);
-  for(let start=0;start<results.length;start+=2){const batch=String(start/2+1).padStart(2,'0');console.log('[MOC-100-ANSWERS-'+batch+']'+JSON.stringify(results.slice(start,start+2)));}
+  for(let start=0;start<results.length;start+=2){const batch=String(start/2+1).padStart(2,'0');console.log('[MOC-200-ANSWERS-'+batch+']'+JSON.stringify(results.slice(start,start+2)));}
   // Regression checks for the 26 defects found in the first real-answer run.
   const genreAnswers = results.filter((_,index)=>index % 4 === 3);
   assert.equal(
@@ -78,7 +87,7 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
    'All 25 work-genre questions must be answered from the matched work metadata.'
   );
   const expectedWorkFor = item => {
-   const index = Number(item.number) - 1;
+   const index = (Number(item.number) - 1) % 100;
    const requestedTitle = normalizeRouteText(titles[Math.floor(index / 4)]);
    assert.ok(item.question.includes(titles[Math.floor(index / 4)]),
     `The test must preserve its intended title: ${item.question}`);
@@ -149,6 +158,6 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
   assert.doesNotMatch(chiPheoAuthor.answer,/ai la chi pheo/i,'The parser must not keep the interrogative prefix as part of the title.');
 
   const nonempty=results.filter(x=>x.answer.trim()).length;
-  console.log('[MOC-100-SUMMARY]'+JSON.stringify({total:100,nonempty,empty:100-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
+  console.log('[MOC-200-SUMMARY]'+JSON.stringify({total:200,nonempty,empty:200-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
  }finally{restore(snap);}
 });
