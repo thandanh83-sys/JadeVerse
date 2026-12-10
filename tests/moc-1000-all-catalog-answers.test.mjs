@@ -101,6 +101,13 @@ test('1000 câu hỏi đa dạng trên toàn bộ hồ sơ tác giả và tác p
   assert.equal(catalogEntities.length,176,'Every author and work record must be represented.');
   assert.equal(questions.length,1000,'Generate exactly 1000 catalog-wide questions.');
   assert.equal(new Set(questions.map(x=>x.question)).size,1000,'All 1000 questions must be distinct.');
+  const resolutionMismatches = questions.filter(item => DataHub.resolveIdFromQuery(item.question)?.id !== item.targetId);
+  assert.equal(
+   resolutionMismatches.length,
+   0,
+   'Every complete natural-language question must resolve to its exact catalog target: ' +
+    resolutionMismatches.slice(0,12).map(item => item.question + ' => ' + (DataHub.resolveIdFromQuery(item.question)?.id || 'unresolved') + ' (expected ' + item.targetId + ')').join(' | ')
+  );
   const targetIds=new Set(questions.map(x=>x.targetId));
   assert.equal(targetIds.size,176,'Every catalog record must receive questions.');
   const results=[];
