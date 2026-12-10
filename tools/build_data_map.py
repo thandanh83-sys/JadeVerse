@@ -71,6 +71,10 @@ def category_for(path: Path) -> str:
         return "ai-catalog"
     if rel.startswith("tac-gia/"):
         return "author-detail"
+    if rel.startswith("tac-pham/cho-xac-minh/"):
+        return "unverified-archive"
+    if rel.startswith("tac-pham/phan-loai/"):
+        return "classification"
     if rel.startswith("tac-pham/"):
         return "genre-detail-module" if path.suffix.lower() == ".js" else "work-detail"
     if rel.startswith("tac-pham-chua-xac-minh/"):
