@@ -4327,8 +4327,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10655,
-      "sha256": "a9ad73d072da4b8c7948be491a5fe4565f9e506795eeb58ae0343c1b46508430"
+      "bytes": 10664,
+      "sha256": "8879f6b9e91b3246eb44d24997bc597aee8e045d95243fc3f2b98eea52c4cb03"
     },
     {
       "id": "file:./js/ai/capabilities/translation.js",
