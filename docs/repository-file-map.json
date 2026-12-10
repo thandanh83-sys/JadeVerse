@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 399,
+    "fileCount": 400,
     "directoryCount": 28,
-    "referenceEdgeCount": 868,
+    "referenceEdgeCount": 878,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -44,7 +44,7 @@
       "generated-repository-map": 1,
       "root-or-configuration": 9,
       "styles": 5,
-      "tests": 59
+      "tests": 60
     },
     "filesByMocRole": {
       "application-organ": 5,
@@ -65,10 +65,10 @@
       "retrieval-index": 1,
       "system-configuration": 7,
       "system-maintenance": 9,
-      "verification": 59,
+      "verification": 60,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 399
+    "filesWithMocFootprint": 400
   },
   "directories": [
     {
@@ -490,8 +490,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5333,
-      "sha256": "33120850ae746aa710d1188f1904ad6ef2f0f64879d05a879e54923a24cd9f31"
+      "bytes": 5627,
+      "sha256": "b458578d0d13ecbd0eeb9a4f748d2ab328411c45fd40d0002bdc0a13198763b5"
     },
     {
       "id": "file:./.gitignore",
@@ -5211,6 +5211,20 @@
       "format": "mjs",
       "bytes": 15437,
       "sha256": "931c252c6e1342a3043e22b20a996095ecff5aea9e1cb7a9d81f0b96ef810007"
+    },
+    {
+      "id": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "path": "./tests/moc-1000-all-catalog-answers.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 11068,
+      "sha256": "71602fb8c2887cd05c1dcda308587b4ffb6762d791c62b2c5df487f1917726bb"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
@@ -10342,6 +10356,66 @@
     },
     {
       "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../js/utils.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "to": "file:./js/ai/input-understanding.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/input-understanding.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "to": "file:./js/ai/memory-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "to": "file:./js/config.js",
+      "relation": "module-import",
+      "specifier": "../js/config.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "to": "file:./js/runtime/moc-core.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/moc-core.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
+      "to": "file:./js/search.js",
+      "relation": "module-import",
+      "specifier": "../js/search.js"
+    },
+    {
+      "from": "file:./tests/moc-1000-all-catalog-answers.test.mjs",
       "to": "file:./js/utils.js",
       "relation": "module-import",
       "specifier": "../js/utils.js"
