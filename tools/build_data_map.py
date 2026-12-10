@@ -39,7 +39,7 @@ def load_js_record(path: Path):
     except OSError as exc:
         raise ValueError(f"Cannot read {path.relative_to(ROOT)}: {exc}") from exc
     prefix = "const record = "
-    marker = ";\\nexport default Object.freeze(record);"
+    marker = ";\nexport default Object.freeze(record);"
     if not source.startswith("// Hồ sơ dữ liệu thể loại") or prefix not in source or marker not in source:
         raise ValueError(f"Invalid genre data module: {path.relative_to(ROOT)}")
     payload = source.split(prefix, 1)[1].split(marker, 1)[0]
