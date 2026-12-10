@@ -4523,8 +4523,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 113312,
-      "sha256": "6f2becc475148964be67789f24f3d09c15e53b645f4ecb520806c0a6db0da7e1"
+      "bytes": 118075,
+      "sha256": "0e22de06de55504175d701abfc5d0bed298b48c2334bd05c3429c0c739515f2d"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4803,8 +4803,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 25705,
-      "sha256": "4dc5743a34a92d553281ad3ef82f4f8567ccdfba5185b68c79da73260b12ae47"
+      "bytes": 26272,
+      "sha256": "d32f0ebee36f060f8420b94c02c8302c5725eff126a9b2b34d5d8ded7282f2a5"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -4915,8 +4915,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 7168,
-      "sha256": "e7e7a5ecebe8edc0602d6a169af2b5ebbd97a4af87faf77b8cf47f2ac558b1b6"
+      "bytes": 8043,
+      "sha256": "8757d265d6049a118786bfb46a98dc8775f468c454c019f44695b760bd2cbf37"
     },
     {
       "id": "file:./js/search.js",
@@ -5223,8 +5223,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11067,
-      "sha256": "f3407ef14b8a5b48bae1fed6d8722f17568e5490ab605c65811b1844e210a8a4"
+      "bytes": 11528,
+      "sha256": "9db63cdba969aaa6b5d2cb662b3daf3ab3688fa088489e6a5c5fcb6cae52ba80"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
