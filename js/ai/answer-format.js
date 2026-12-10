@@ -74,7 +74,6 @@ function normalizePunctuation(value) {
         .replace(/(?<!\.)\.{2}(?!\.)/g, '.')
         .replace(/[ \t]+([,.;!?])/g, '$1')
         .replace(/([,;:!?])\1+/g, '$1')
-        .replace(/\n[ \t]+/g, '\n')
         .replace(/[ \t]+\n/g, '\n')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
@@ -91,17 +90,17 @@ export function normalizeAnswerText(value) {
 
     // Split compact inline numbered sections only when a colon introduces a labeled list.
     normalized = normalized.replace(
-        /:\\s*(\\d{1,2}[.)]\\s+(?=(?:\\*\\*)?(?:Giá trị|Hiện thực|Nhân đạo|Nghệ thuật|Đặc điểm|Nội dung|Nguyên nhân|Kết quả|Ý nghĩa|Luận điểm|Khía cạnh|Năng lực)))/gi,
-        ':\\n  $1'
+        /:\s*(\d{1,2}[.)]\s+(?=(?:\*\*)?(?:Giá trị|Hiện thực|Nhân đạo|Nghệ thuật|Đặc điểm|Nội dung|Nguyên nhân|Kết quả|Ý nghĩa|Luận điểm|Khía cạnh|Năng lực)))/gi,
+        ':\n  $1'
     ).replace(
-        /\\s+(\\d{1,2}[.)]\\s+(?=(?:\\*\\*)?(?:Giá trị|Hiện thực|Nhân đạo|Nghệ thuật|Đặc điểm|Nội dung|Nguyên nhân|Kết quả|Ý nghĩa|Luận điểm|Khía cạnh|Năng lực)))/gi,
-        '\\n  $1'
+        /\s+(\d{1,2}[.)]\s+(?=(?:\*\*)?(?:Giá trị|Hiện thực|Nhân đạo|Nghệ thuật|Đặc điểm|Nội dung|Nguyên nhân|Kết quả|Ý nghĩa|Luận điểm|Khía cạnh|Năng lực)))/gi,
+        '\n  $1'
     );
 
     // Separate a source note even when the model omitted its preceding blank line.
     normalized = normalized.replace(
-        /([.!?])\\s+(?=(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\\s*:)/gi,
-        '$1\\n\\n---\\n\\n'
+        /([.!?])\s+(?=(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\s*:)/gi,
+        '$1\n\n---\n\n'
     );
 
     // Keep source/record headings distinct from the explanatory body.
