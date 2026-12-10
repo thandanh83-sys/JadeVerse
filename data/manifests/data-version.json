@@ -1,5 +1,5 @@
 {
-  "version": "1.2.9",
+  "version": "0.0.0",
   "updatedAt": "2026-12-10",
   "hashAlgorithm": "git-blob-sha1",
   "description": "Git blob SHA-1 revision tokens for offline delta updates. Covers every non-AI file under data/ except this self-referential manifest.",
