@@ -372,7 +372,7 @@ LiteratureCapability.capabilityInfo = {
 
     intentPatterns: {
         'summarize-work': ['tom tat', 'noi dung chinh', 'ke lai', 'trinh bay'],
-        'find-author-of': ['ai viet', 'tac gia cua', 'ai sang tac', 'nguoi viet', 'cua ai'],
+        'find-author-of': ['ai viet', 'tac gia', 'ai la tac gia', 'tac gia cua', 'ai sang tac', 'do ai sang tac', 'nguoi sang tac', 'ai la nguoi sang tac', 'nguoi viet', 'cua ai'],
         'recommend': ['goi y', 'de xuat', 'nen doc', 'muon doc', 'tim truyen', 'tim tho'],
         'define-genre': ['the loai', 'the tho', 'dinh nghia the loai']
     },
