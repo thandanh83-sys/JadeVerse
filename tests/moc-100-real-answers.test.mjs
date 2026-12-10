@@ -115,7 +115,7 @@ const questions=[
  ...titles.flatMap(t=>followUpPrompts.map(make=>make(t))),
  ...additionalPromptSets.flatMap(set=>titles.flatMap(t=>set.map(make=>make(t))))
 ];
-test('200 câu hỏi văn học tiếp theo — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
+test('1000 câu hỏi văn học — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
  const snap=snapshot();
  try{
   const {works} = await boot();
