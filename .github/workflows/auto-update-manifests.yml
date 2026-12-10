@@ -109,84 +109,84 @@ jobs:
         if: github.event.inputs.dry_run != 'true'
         run: |
           python3 - <<'PY'
-        import json, sys
-        from pathlib import Path
+          import json, sys
+          from pathlib import Path
 
-        STATIC = Path("data/manifests/static-assets.json")
-        DATA_VERSION = Path("data/manifests/data-version.json")
-        SYSTEM_MAP = Path("data/manifests/system-map.json")
+          STATIC = Path("data/manifests/static-assets.json")
+          DATA_VERSION = Path("data/manifests/data-version.json")
+          SYSTEM_MAP = Path("data/manifests/system-map.json")
 
-        if not STATIC.exists() or not DATA_VERSION.exists() or not SYSTEM_MAP.exists():
-            sys.exit("❌ THIẾU FILE MANIFEST")
+          if not STATIC.exists() or not DATA_VERSION.exists() or not SYSTEM_MAP.exists():
+              sys.exit("❌ THIẾU FILE MANIFEST")
 
-        try:
-            static_data = json.loads(STATIC.read_text(encoding="utf-8"))
-            version_data = json.loads(DATA_VERSION.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as e:
-            sys.exit(f"❌ JSON HỎNG: {e}")
+          try:
+              static_data = json.loads(STATIC.read_text(encoding="utf-8"))
+              version_data = json.loads(DATA_VERSION.read_text(encoding="utf-8"))
+          except json.JSONDecodeError as e:
+              sys.exit(f"❌ JSON HỎNG: {e}")
 
-        system_map = json.loads(SYSTEM_MAP.read_text(encoding="utf-8"))
-        if not system_map.get("files") or not system_map.get("edges"):
-            sys.exit("❌ system-map.json thiếu danh mục file hoặc liên kết.")
-        if "./data/manifests/system-map.json" not in version_data.get("files", {}):
-            sys.exit("❌ data-version.json chưa theo dõi system-map.json.")
-        if "./data/manifests/system-map.json" not in static_data.get("json_manifests", []):
-            sys.exit("❌ static-assets.json chưa đăng ký system-map.json.")
+          system_map = json.loads(SYSTEM_MAP.read_text(encoding="utf-8"))
+          if not system_map.get("files") or not system_map.get("edges"):
+              sys.exit("❌ system-map.json thiếu danh mục file hoặc liên kết.")
+          if "./data/manifests/system-map.json" not in version_data.get("files", {}):
+              sys.exit("❌ data-version.json chưa theo dõi system-map.json.")
+          if "./data/manifests/system-map.json" not in static_data.get("json_manifests", []):
+              sys.exit("❌ static-assets.json chưa đăng ký system-map.json.")
 
-        versioned_paths = set(version_data.get("files", {}))
-        map_paths = {
-            item.get("path") for item in system_map.get("files", [])
-            if isinstance(item, dict) and isinstance(item.get("path"), str)
-        }
-        system_map_path = "./data/manifests/system-map.json"
-        expected_map_paths = versioned_paths - {system_map_path}
-        missing_map_paths = sorted(expected_map_paths - map_paths)
-        if missing_map_paths:
-            sys.exit(f"❌ system-map.json thiếu file đang được data-version theo dõi: {missing_map_paths[:10]}")
+          versioned_paths = set(version_data.get("files", {}))
+          map_paths = {
+              item.get("path") for item in system_map.get("files", [])
+              if isinstance(item, dict) and isinstance(item.get("path"), str)
+          }
+          system_map_path = "./data/manifests/system-map.json"
+          expected_map_paths = versioned_paths - {system_map_path}
+          missing_map_paths = sorted(expected_map_paths - map_paths)
+          if missing_map_paths:
+              sys.exit(f"❌ system-map.json thiếu file đang được data-version theo dõi: {missing_map_paths[:10]}")
 
-        revision_edges = {
-            edge.get("to", "").removeprefix("file:")
-            for edge in system_map.get("edges", [])
-            if isinstance(edge, dict)
-            and edge.get("relation") == "tracks-revision-of"
-            and isinstance(edge.get("to"), str)
-        }
-        missing_revision_edges = sorted(expected_map_paths - revision_edges)
-        if missing_revision_edges:
-            sys.exit(f"❌ system-map.json thiếu tracks-revision-of edges: {missing_revision_edges[:10]}")
+          revision_edges = {
+              edge.get("to", "").removeprefix("file:")
+              for edge in system_map.get("edges", [])
+              if isinstance(edge, dict)
+              and edge.get("relation") == "tracks-revision-of"
+              and isinstance(edge.get("to"), str)
+          }
+          missing_revision_edges = sorted(expected_map_paths - revision_edges)
+          if missing_revision_edges:
+              sys.exit(f"❌ system-map.json thiếu tracks-revision-of edges: {missing_revision_edges[:10]}")
 
-        REQUIRED_KEYS = ["root", "css", "js_core", "js_ai", "js_capabilities", "js_network", "json_data", "data_modules", "json_manifests", "assets"]
-        missing = [k for k in REQUIRED_KEYS if k not in static_data]
-        if missing:
-            sys.exit(f"❌ THIẾU KEY: {missing}")
+          REQUIRED_KEYS = ["root", "css", "js_core", "js_ai", "js_capabilities", "js_network", "json_data", "data_modules", "json_manifests", "assets"]
+          missing = [k for k in REQUIRED_KEYS if k not in static_data]
+          if missing:
+              sys.exit(f"❌ THIẾU KEY: {missing}")
 
-        for key in ["js_core", "js_ai", "js_capabilities", "root"]:
-            if not static_data[key]:
-                sys.exit(f"❌ KEY '{key}' RỖNG")
+          for key in ["js_core", "js_ai", "js_capabilities", "root"]:
+              if not static_data[key]:
+                  sys.exit(f"❌ KEY '{key}' RỖNG")
 
-        # Regression test: js_ai phải chứa file trong /nlp/ và literary-engine.js
-        ai_files = " ".join(static_data["js_ai"])
-        if "/js/ai/nlp/" not in ai_files:
-            sys.exit("❌ REGRESSION: js_ai KHÔNG chứa file trong /js/ai/nlp/.")
-        if "/js/ai/validators/" not in ai_files:
-            sys.exit("❌ REGRESSION: js_ai KHÔNG chứa file trong /js/ai/validators/.")
-        if "insight-validator.js" not in ai_files:
-            sys.exit("❌ REGRESSION: js_ai KHÔNG chứa insight-validator.js.")
-        if "literary-engine.js" not in ai_files:
-            sys.exit("❌ REGRESSION: js_ai KHÔNG chứa literary-engine.js.")
-        if "./data/contemplative-prompts.json" not in static_data["json_data"]:
-            sys.exit("❌ REGRESSION: json_data KHÔNG chứa contemplative-prompts.json.")
+          # Regression test: js_ai phải chứa file trong /nlp/ và literary-engine.js
+          ai_files = " ".join(static_data["js_ai"])
+          if "/js/ai/nlp/" not in ai_files:
+              sys.exit("❌ REGRESSION: js_ai KHÔNG chứa file trong /js/ai/nlp/.")
+          if "/js/ai/validators/" not in ai_files:
+              sys.exit("❌ REGRESSION: js_ai KHÔNG chứa file trong /js/ai/validators/.")
+          if "insight-validator.js" not in ai_files:
+              sys.exit("❌ REGRESSION: js_ai KHÔNG chứa insight-validator.js.")
+          if "literary-engine.js" not in ai_files:
+              sys.exit("❌ REGRESSION: js_ai KHÔNG chứa literary-engine.js.")
+          if "./data/contemplative-prompts.json" not in static_data["json_data"]:
+              sys.exit("❌ REGRESSION: json_data KHÔNG chứa contemplative-prompts.json.")
 
-        if version_data.get("hashAlgorithm") != "git-blob-sha1" or not version_data.get("files"):
-            sys.exit("❌ data-version.json thiếu thuật toán hoặc danh sách revision.")
-        if "./data/manifests/static-assets.json" not in version_data["files"]:
-            sys.exit("❌ data-version.json chưa theo dõi static-assets.json.")
+          if version_data.get("hashAlgorithm") != "git-blob-sha1" or not version_data.get("files"):
+              sys.exit("❌ data-version.json thiếu thuật toán hoặc danh sách revision.")
+          if "./data/manifests/static-assets.json" not in version_data["files"]:
+              sys.exit("❌ data-version.json chưa theo dõi static-assets.json.")
 
-        print("\n=== Tổng kết manifest ===")
-        for key in REQUIRED_KEYS:
-            print(f"  {key:<16} : {len(static_data[key]):>4} file")
-        print(f"\n✅ Manifest hợp lệ 100%.")
-        PY
+          print("\n=== Tổng kết manifest ===")
+          for key in REQUIRED_KEYS:
+              print(f"  {key:<16} : {len(static_data[key]):>4} file")
+          print(f"\n✅ Manifest hợp lệ 100%.")
+          PY
 
       - name: '8. Check for changes'
         id: git-check
@@ -223,63 +223,63 @@ jobs:
             # One-time compatibility migration: move metadata removed from the
             # lightweight catalogues into each existing detail JSON file.
             python3 - <<'PY'
-            import json
-            import subprocess
-            from pathlib import Path
+          import json
+          import subprocess
+          from pathlib import Path
 
-            SOURCE_COMMIT = "c7e3e168f5444594b8831a06fdf345e4e377a21a"
+          SOURCE_COMMIT = "c7e3e168f5444594b8831a06fdf345e4e377a21a"
 
-            def old_catalog(path):
-                raw = subprocess.check_output(
-                    ["git", "show", f"{SOURCE_COMMIT}:{path}"],
-                    text=True,
-                    encoding="utf-8",
-                )
-                return json.loads(raw)
+          def old_catalog(path):
+              raw = subprocess.check_output(
+                  ["git", "show", f"{SOURCE_COMMIT}:{path}"],
+                  text=True,
+                  encoding="utf-8",
+              )
+              return json.loads(raw)
 
-            def merge_detail(path, row):
-                detail_path = Path(path)
-                if not detail_path.is_file():
-                    raise SystemExit(f"Missing detail file during metadata migration: {path}")
-                detail = json.loads(detail_path.read_text(encoding="utf-8"))
-                if not isinstance(detail, dict):
-                    raise SystemExit(f"Invalid detail object during metadata migration: {path}")
-                changed = False
-                for key, value in row.items():
-                    if key == "file":
-                        continue
-                    if key == "sourceReferences" and isinstance(value, list):
-                        existing = detail.get(key, [])
-                        if not isinstance(existing, list):
-                            existing = []
-                        merged = list(dict.fromkeys(existing + value))
-                        if merged != existing:
-                            detail[key] = merged
-                            changed = True
-                    elif key not in detail:
-                        detail[key] = value
-                        changed = True
-                if changed:
-                    detail_path.write_text(
-                        json.dumps(detail, ensure_ascii=False, indent=2) + chr(10),
-                        encoding="utf-8",
-                    )
-                return changed
+          def merge_detail(path, row):
+              detail_path = Path(path)
+              if not detail_path.is_file():
+                  raise SystemExit(f"Missing detail file during metadata migration: {path}")
+              detail = json.loads(detail_path.read_text(encoding="utf-8"))
+              if not isinstance(detail, dict):
+                  raise SystemExit(f"Invalid detail object during metadata migration: {path}")
+              changed = False
+              for key, value in row.items():
+                  if key == "file":
+                      continue
+                  if key == "sourceReferences" and isinstance(value, list):
+                      existing = detail.get(key, [])
+                      if not isinstance(existing, list):
+                          existing = []
+                      merged = list(dict.fromkeys(existing + value))
+                      if merged != existing:
+                          detail[key] = merged
+                          changed = True
+                  elif key not in detail:
+                      detail[key] = value
+                      changed = True
+              if changed:
+                  detail_path.write_text(
+                      json.dumps(detail, ensure_ascii=False, indent=2) + chr(10),
+                      encoding="utf-8",
+                  )
+              return changed
 
-            migrated_works = 0
-            for row in old_catalog("data/data-tac-pham.json"):
-                path = row.get("file")
-                if isinstance(path, str) and merge_detail(path, row):
-                    migrated_works += 1
+          migrated_works = 0
+          for row in old_catalog("data/data-tac-pham.json"):
+              path = row.get("file")
+              if isinstance(path, str) and merge_detail(path, row):
+                  migrated_works += 1
 
-            migrated_authors = 0
-            for row in old_catalog("data/data-tac-gia.json"):
-                rid = row.get("id")
-                if isinstance(rid, str) and merge_detail(f"data/tac-gia/{rid}.json", row):
-                    migrated_authors += 1
+          migrated_authors = 0
+          for row in old_catalog("data/data-tac-gia.json"):
+              rid = row.get("id")
+              if isinstance(rid, str) and merge_detail(f"data/tac-gia/{rid}.json", row):
+                  migrated_authors += 1
 
-            print(f"Restored detail metadata: {migrated_works} works, {migrated_authors} authors.")
-            PY
+          print(f"Restored detail metadata: {migrated_works} works, {migrated_authors} authors.")
+          PY
 
             python "${{ env.SCRIPT_PATH }}" --verbose
             python tools/build_data_map.py
