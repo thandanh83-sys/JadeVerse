@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - CAPABILITY SEMANTICS & CONTEXT HELPERS
  * Vị trí: js/ai/capabilities/semantics.js
- * Version: 1.0.0
+ * Version: 0.0.0
  * ==========================================================
  * Cung cấp hạ tầng dùng chung cho 11 năng lực:
  * - Chuyển đổi đầu vào tiếng Việt tự nhiên / thiếu dấu / viết tắt / tiếng lóng

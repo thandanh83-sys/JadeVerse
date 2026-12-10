@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - LITERARY REASONING ENGINE
  * Vị trí: js/ai/literary-engine.js
- * Version: 2.1.0 (Length Filtering & Context Isolation)
+ * Version: 0.0.0 (Length Filtering & Context Isolation)
  * ==========================================================
  * TRIẾT LÝ THIẾT KẾ:
  * 1. Không cắt chuỗi vô hồn: Sử dụng bộ lọc Stopwords để loại bỏ

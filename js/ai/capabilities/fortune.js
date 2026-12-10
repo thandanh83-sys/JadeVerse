@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — FORTUNE CAPABILITY (Bói Thơ)
  * Vị trí: js/ai/capabilities/fortune.js
- * Version: 4.0.0 (Contemplative Fortune — No Scoring)
+ * Version: 0.0.0 (Contemplative Fortune — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
