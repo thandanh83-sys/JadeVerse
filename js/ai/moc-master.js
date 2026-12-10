@@ -425,10 +425,13 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
 
     const work = { ...workInfo.record, ...(workInfo.detail || {}) };
     const fullText = (work.content || work.desc || work.description || '');
-    const isPoetryWork = work.loai_hinh === 'thi-ca'
+    const hasStructuredStudySections = /<h[1-6]\\b[^>]*>\\s*(?:I|II|III|IV)\\s*\\./i.test(fullText);
+    const isPoetryWork = !hasStructuredStudySections && (
+        work.loai_hinh === 'thi-ca'
         || (Array.isArray(work.the_loai) && work.the_loai.some(genre =>
-            typeof genre === 'string' && /\btho\b/i.test(normalizeMocQueryText(genre))
-        ));
+            typeof genre === 'string' && /\\btho\\b/i.test(normalizeMocQueryText(genre))
+        ))
+    );
     const focus = dispatchContext.focus || parsedInput.focus || 'general';
     const understanding = dispatchContext.understanding || parsedInput.understanding || null;
 

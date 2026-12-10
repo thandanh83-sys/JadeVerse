@@ -4173,8 +4173,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 18316,
-      "sha256": "16337426837a7a616ff6348ed00c9d4797d0e155cc89f0026c4370dfc3ea0ce5"
+      "bytes": 18567,
+      "sha256": "2b2253493f6df8f1eb192fb67cf430966bed57912d58d42529d37d145dc15bd6"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
