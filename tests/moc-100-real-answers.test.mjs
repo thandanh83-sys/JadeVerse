@@ -95,7 +95,7 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
     normalizeRouteText(work?.title || '') === requestedTitle
    );
    if (exact) return exact;
-   if (requestedTitle.split(/\\s+/).filter(Boolean).length < 3) return null;
+   if (requestedTitle.split(/\s+/).filter(Boolean).length < 3) return null;
    return works.find(work =>
     normalizeRouteText(work?.title || '').includes(requestedTitle)
    );
