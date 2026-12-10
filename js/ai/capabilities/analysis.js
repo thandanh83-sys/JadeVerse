@@ -37,6 +37,15 @@ function isPoetryWork(work) {
     );
 }
 
+function isKnownProseWork(work) {
+    const form = normalizeRouteText(typeof work?.loai_hinh === 'string' ? work.loai_hinh : '');
+    if (['van-xuoi', 'ky-khao-cuu', 'van-chinh-luan', 'kich-san-khau'].includes(form)) return true;
+    const genres = normalizeFieldArray(work?.the_loai).map(normalizeRouteText);
+    return genres.some(genre =>
+        /(?:truyen ngan|tieu thuyet|but ky|tuy but|hoi ky|tan van|kich|cao|hich|truyen thuyet|co tich|ngu ngon)/.test(genre)
+    );
+}
+
 function extractWorkSection(content, romanNumeral) {
     if (typeof content !== 'string' || !content.trim()) return '';
     const heading = new RegExp(
@@ -218,25 +227,6 @@ export async function analyzeWork(work = {}, options = {}) {
         ? work.content
         : '';
 
-    // Prose, memoir and research works must not enter poem-specific prosody
-    // or poem-praise templates. Build a grounded report from their own sections.
-    if (!isPoetryWork(work)) {
-        const prose = buildProseAnalysis(work);
-        return {
-            themes,
-            commentaryText: prose.commentaryText,
-            praiseCommentary: '',
-            goiMoCommentary: '',
-            poemReport: null,
-            evidence: {
-                focus,
-                form: 'prose',
-                contentEvidence: prose.contentEvidence,
-                artisticEvidence: prose.artisticEvidence
-            },
-            strength: prose.contentEvidence && prose.artisticEvidence ? 'Vừa' : 'Yếu'
-        };
-    }
     // When actual text exists, analyze that text alone. Titles, authors and
     // descriptions are metadata and must not be counted as poetic lines.
     const sourceText = contentText || [
@@ -252,6 +242,26 @@ export async function analyzeWork(work = {}, options = {}) {
             commentaryText: FALLBACK.noData,
             evidence: {},
             strength: 'Yếu'
+        };
+    }
+
+    // Only records explicitly identified as prose/memoir/research use the
+    // prose report. Unknown forms retain the established composite analysis.
+    if (isKnownProseWork(work) && !isPoetryWork(work)) {
+        const prose = buildProseAnalysis(work);
+        return {
+            themes,
+            commentaryText: prose.commentaryText,
+            praiseCommentary: '',
+            goiMoCommentary: '',
+            poemReport: null,
+            evidence: {
+                focus,
+                form: 'prose',
+                contentEvidence: prose.contentEvidence,
+                artisticEvidence: prose.artisticEvidence
+            },
+            strength: prose.contentEvidence && prose.artisticEvidence ? 'Vừa' : 'Yếu'
         };
     }
 
