@@ -967,7 +967,7 @@
       },
       "format": "json",
       "bytes": 19572,
-      "sha256": "a3ed276d9f376610c5f5fab429ee9157fed54c34fd691e510048cad8cee60c4e"
+      "sha256": "5e6494de0a973dd5e139557b526763687dc15c580c508ead56edd3e7e7029a46"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1065,7 +1065,7 @@
       },
       "format": "json",
       "bytes": 402548,
-      "sha256": "fa0a0b6b479bc96ece692f2af60cd6f44dbdb523f92bbed5027d57df83c53076"
+      "sha256": "0ce7ba8060dc0d44bd23e0965edcd1b60f481200d1f840a729c454353ae6ef7d"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -4299,8 +4299,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16094,
-      "sha256": "cfe62e47a44c10c7f1129c07a3f9e6ccd210ba110551aae9d4ca08d4f9f1c416"
+      "bytes": 17595,
+      "sha256": "64b00ba1b3e743e9c09a816372eb011aebe5e18d49b1c69c22e8c74dcef8c187"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4677,8 +4677,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13202,
-      "sha256": "40acce335a9b8c86167fa6adb548b305b04147ee4c89617313381b210e8a8c74"
+      "bytes": 13211,
+      "sha256": "0fea606ff5c1970afe41ca43919f34879b7de96586ccdb72f9fbcabd264e37a4"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7320,
-      "sha256": "42cf9dcfff611cbafd0de5ff18ee7705042f9d81e79f53c050ccd23775299e72"
+      "bytes": 7965,
+      "sha256": "9e0be487990ba0a57cf0bbf32e638b7f2b2078de4e7f3ba87c76f2803aaa1c78"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",

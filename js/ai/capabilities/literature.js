@@ -270,6 +270,32 @@ export const LiteratureCapability = {
             return { answer: 'Vui lòng nhập tên hoặc ID thể loại cần tra cứu.', source: 'local-data', meta: [] };
         }
 
+        // Trường hợp hỏi thể loại của một tác phẩm: lấy thể loại từ chính hồ sơ tác phẩm,
+        // không cố tra toàn bộ câu hỏi như thể đó là tên một mục từ điển.
+        const workInfo = await this.getWorkInfo(input, context);
+        if (workInfo.ok && workInfo.record) {
+            const work = workInfo.record;
+            const workGenres = normalizeFieldArray(work.the_loai);
+            if (workGenres.length) {
+                const dictionary = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
+                const linkedGenres = workGenres.map(name => dictionary.find(item =>
+                    normalizeRouteText(item?.name || '') === normalizeRouteText(name)
+                )).filter(Boolean);
+                return {
+                    answer: `Tác phẩm "${safeRecordTitle(work)}" thuộc thể loại: ${formatVietnameseList(workGenres)}.`,
+                    detail: `Thể loại được lấy từ hồ sơ tác phẩm "${safeRecordTitle(work)}".`,
+                    source: 'local-data',
+                    meta: [work, ...linkedGenres]
+                };
+            }
+            return {
+                answer: `Hồ sơ tác phẩm "${safeRecordTitle(work)}" chưa ghi nhận thể loại.`,
+                detail: 'Không tự suy đoán thể loại khi dữ liệu nguồn chưa có.',
+                source: 'local-data',
+                meta: [work]
+            };
+        }
+
         const adapted = adaptCapabilityQuery(input, context);
         const rawNorm = normalizeRouteText(adapted.adaptedText || input);
         const query = cleanGenreQuery(adapted.adaptedText || input) || rawNorm;
