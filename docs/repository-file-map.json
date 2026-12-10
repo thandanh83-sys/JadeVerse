@@ -4173,8 +4173,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19536,
-      "sha256": "07546ddeefb8e258d5604c0f74b87bbcf2502681ed1cdbda2d98b77529175066"
+      "bytes": 19831,
+      "sha256": "02659ee5baa9f860f86e0c069b444e6c86bfd4b595b99dfb339ebcd3a97265eb"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -5167,8 +5167,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18381,
-      "sha256": "ce62f6103483b06097906fbd5a04d5cccc5ff3bfbb4a63f7450edea6a94cb574"
+      "bytes": 18417,
+      "sha256": "663aa1956abe4a8ac9af8c00181596950bfbab813850da821c69393703297d3a"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
