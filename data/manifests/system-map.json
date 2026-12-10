@@ -2443,7 +2443,7 @@
     },
     {
       "id": "file:./data/tac-pham/ai-da-dat-ten-cho-dong-song.json",
-      "path": "./data/tac-pham/ai-da-dat-ten-cho-dong-song.json",
+      "path": "./data/tac-pham/ky-khao-cuu/but-ky/ai-da-dat-ten-cho-dong-song.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2199,
@@ -2468,7 +2468,7 @@
     },
     {
       "id": "file:./data/tac-pham/ba-nguoi-linh-ngu.json",
-      "path": "./data/tac-pham/ba-nguoi-linh-ngu.json",
+      "path": "./data/tac-pham/van-xuoi/tieu-thuyet/ba-nguoi-linh-ngu.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2005,
@@ -2493,7 +2493,7 @@
     },
     {
       "id": "file:./data/tac-pham/ban-den-choi-nha.json",
-      "path": "./data/tac-pham/ban-den-choi-nha.json",
+      "path": "./data/tac-pham/thi-ca/tho-duong-luat/ban-den-choi-nha.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1807,
@@ -2517,7 +2517,7 @@
     },
     {
       "id": "file:./data/tac-pham/banh-troi-nuoc.json",
-      "path": "./data/tac-pham/banh-troi-nuoc.json",
+      "path": "./data/tac-pham/thi-ca/tho-duong-luat/banh-troi-nuoc.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2041,
@@ -2542,7 +2542,7 @@
     },
     {
       "id": "file:./data/tac-pham/ben-que.json",
-      "path": "./data/tac-pham/ben-que.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/ben-que.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1959,
@@ -2567,7 +2567,7 @@
     },
     {
       "id": "file:./data/tac-pham/bi-vo.json",
-      "path": "./data/tac-pham/bi-vo.json",
+      "path": "./data/tac-pham/van-xuoi/tieu-thuyet/bi-vo.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1841,
@@ -2592,7 +2592,7 @@
     },
     {
       "id": "file:./data/tac-pham/binh-ngo-dai-cao.json",
-      "path": "./data/tac-pham/binh-ngo-dai-cao.json",
+      "path": "./data/tac-pham/van-chinh-luan/cao/binh-ngo-dai-cao.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2025,
@@ -2617,7 +2617,7 @@
     },
     {
       "id": "file:./data/tac-pham/buoc-duong-cung.json",
-      "path": "./data/tac-pham/buoc-duong-cung.json",
+      "path": "./data/tac-pham/van-xuoi/tieu-thuyet/buoc-duong-cung.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1776,
@@ -2642,7 +2642,7 @@
     },
     {
       "id": "file:./data/tac-pham/ca-dao-than-than.json",
-      "path": "./data/tac-pham/ca-dao-than-than.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/ca-dao/ca-dao-than-than.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1446,
@@ -2668,7 +2668,7 @@
     },
     {
       "id": "file:./data/tac-pham/ca-dao-tinh-yeu.json",
-      "path": "./data/tac-pham/ca-dao-tinh-yeu.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/ca-dao/ca-dao-tinh-yeu.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1535,
@@ -2694,7 +2694,7 @@
     },
     {
       "id": "file:./data/tac-pham/cay-tre-tram-dot.json",
-      "path": "./data/tac-pham/cay-tre-tram-dot.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/co-tich/cay-tre-tram-dot.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2055,
@@ -2719,7 +2719,7 @@
     },
     {
       "id": "file:./data/tac-pham/chi-pheo.json",
-      "path": "./data/tac-pham/chi-pheo.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/chi-pheo.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2505,
@@ -2744,7 +2744,7 @@
     },
     {
       "id": "file:./data/tac-pham/chiec-luoc-nga.json",
-      "path": "./data/tac-pham/chiec-luoc-nga.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/chiec-luoc-nga.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1857,
@@ -2769,7 +2769,7 @@
     },
     {
       "id": "file:./data/tac-pham/chiec-thuyen-ngoai-xa.json",
-      "path": "./data/tac-pham/chiec-thuyen-ngoai-xa.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/chiec-thuyen-ngoai-xa.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2254,
@@ -2794,7 +2794,7 @@
     },
     {
       "id": "file:./data/tac-pham/chien-tranh-va-hoa-binh.json",
-      "path": "./data/tac-pham/chien-tranh-va-hoa-binh.json",
+      "path": "./data/tac-pham/van-xuoi/tieu-thuyet/chien-tranh-va-hoa-binh.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2009,
@@ -2819,7 +2819,7 @@
     },
     {
       "id": "file:./data/tac-pham/chieu-doi-do.json",
-      "path": "./data/tac-pham/chieu-doi-do.json",
+      "path": "./data/tac-pham/van-chinh-luan/chieu/chieu-doi-do.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1427,
@@ -2844,7 +2844,7 @@
     },
     {
       "id": "file:./data/tac-pham/chinh-phu-ngam-khuc.json",
-      "path": "./data/tac-pham/chinh-phu-ngam-khuc.json",
+      "path": "./data/tac-pham/thi-ca/ngam-khuc/chinh-phu-ngam-khuc.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2299,
@@ -2869,7 +2869,7 @@
     },
     {
       "id": "file:./data/tac-pham/chu-nguoi-tu-tu.json",
-      "path": "./data/tac-pham/chu-nguoi-tu-tu.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/chu-nguoi-tu-tu.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1836,
@@ -2894,7 +2894,7 @@
     },
     {
       "id": "file:./data/tac-pham/co-to.json",
-      "path": "./data/tac-pham/co-to.json",
+      "path": "./data/tac-pham/ky-khao-cuu/ky/co-to.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1900,
@@ -2918,7 +2918,7 @@
     },
     {
       "id": "file:./data/tac-pham/con-co-be-ban-diem.json",
-      "path": "./data/tac-pham/con-co-be-ban-diem.json",
+      "path": "./data/tac-pham/van-hoc-tre-em/truyen-co-tich-van-hoc/con-co-be-ban-diem.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2013,
@@ -2943,7 +2943,7 @@
     },
     {
       "id": "file:./data/tac-pham/con-rong-chau-tien.json",
-      "path": "./data/tac-pham/con-rong-chau-tien.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/truyen-thuyet/con-rong-chau-tien.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1758,
@@ -2967,7 +2967,7 @@
     },
     {
       "id": "file:./data/tac-pham/cung-oan-ngam-khuc.json",
-      "path": "./data/tac-pham/cung-oan-ngam-khuc.json",
+      "path": "./data/tac-pham/thi-ca/ngam-khuc/cung-oan-ngam-khuc.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2072,
@@ -2992,7 +2992,7 @@
     },
     {
       "id": "file:./data/tac-pham/dam-san.json",
-      "path": "./data/tac-pham/dam-san.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/su-thi/dam-san.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1513,
@@ -3017,7 +3017,7 @@
     },
     {
       "id": "file:./data/tac-pham/dat-nuoc.json",
-      "path": "./data/tac-pham/dat-nuoc.json",
+      "path": "./data/tac-pham/thi-ca/truong-ca/dat-nuoc.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2157,
@@ -3044,7 +3044,7 @@
     },
     {
       "id": "file:./data/tac-pham/day-thon-vi-da.json",
-      "path": "./data/tac-pham/day-thon-vi-da.json",
+      "path": "./data/tac-pham/thi-ca/tho-moi/day-thon-vi-da.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2226,
@@ -3069,7 +3069,7 @@
     },
     {
       "id": "file:./data/tac-pham/de-men-phieu-luu-ky.json",
-      "path": "./data/tac-pham/de-men-phieu-luu-ky.json",
+      "path": "./data/tac-pham/van-hoc-tre-em/dong-thoai/de-men-phieu-luu-ky.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2162,
@@ -3094,7 +3094,7 @@
     },
     {
       "id": "file:./data/tac-pham/dong-chi.json",
-      "path": "./data/tac-pham/dong-chi.json",
+      "path": "./data/tac-pham/thi-ca/tho-tu-do/dong-chi.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1986,
@@ -3119,7 +3119,7 @@
     },
     {
       "id": "file:./data/tac-pham/duyen-so.json",
-      "path": "./data/tac-pham/duyen-so.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/duyen-so.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1453,
@@ -3144,7 +3144,7 @@
     },
     {
       "id": "file:./data/tac-pham/ech-ngoi-day-gieng.json",
-      "path": "./data/tac-pham/ech-ngoi-day-gieng.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/ngu-ngon/ech-ngoi-day-gieng.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1618,
@@ -3168,7 +3168,7 @@
     },
     {
       "id": "file:./data/tac-pham/gio-lanh-dau-mua.json",
-      "path": "./data/tac-pham/gio-lanh-dau-mua.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/gio-lanh-dau-mua.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1942,
@@ -3193,7 +3193,7 @@
     },
     {
       "id": "file:./data/tac-pham/hamlet.json",
-      "path": "./data/tac-pham/hamlet.json",
+      "path": "./data/tac-pham/kich-san-khau/bi-kich/hamlet.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1950,
@@ -3218,7 +3218,7 @@
     },
     {
       "id": "file:./data/tac-pham/hich-tuong-si.json",
-      "path": "./data/tac-pham/hich-tuong-si.json",
+      "path": "./data/tac-pham/van-chinh-luan/hich/hich-tuong-si.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2294,
@@ -3243,7 +3243,7 @@
     },
     {
       "id": "file:./data/tac-pham/hoang-hac-lau.json",
-      "path": "./data/tac-pham/hoang-hac-lau.json",
+      "path": "./data/tac-pham/thi-ca/tho-duong-luat/hoang-hac-lau.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1417,
@@ -3268,7 +3268,7 @@
     },
     {
       "id": "file:./data/tac-pham/hoang-tu-be.json",
-      "path": "./data/tac-pham/hoang-tu-be.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/hoang-tu-be.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2161,
@@ -3293,7 +3293,7 @@
     },
     {
       "id": "file:./data/tac-pham/hong-lau.json",
-      "path": "./data/tac-pham/hong-lau.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-chuong-hoi/hong-lau.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1685,
@@ -3318,7 +3318,7 @@
     },
     {
       "id": "file:./data/tac-pham/huyen-thoai-thoi-hung-vuong.json",
-      "path": "./data/tac-pham/huyen-thoai-thoi-hung-vuong.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/truyen-thuyet/huyen-thoai-thoi-hung-vuong.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1730,
@@ -3343,7 +3343,7 @@
     },
     {
       "id": "file:./data/tac-pham/lang.json",
-      "path": "./data/tac-pham/lang.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/lang.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2107,
@@ -3368,7 +3368,7 @@
     },
     {
       "id": "file:./data/tac-pham/lao-hac.json",
-      "path": "./data/tac-pham/lao-hac.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/lao-hac.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2065,
@@ -3393,7 +3393,7 @@
     },
     {
       "id": "file:./data/tac-pham/luc-van-tien.json",
-      "path": "./data/tac-pham/luc-van-tien.json",
+      "path": "./data/tac-pham/thi-ca/truyen-tho-nom/luc-van-tien.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2214,
@@ -3418,7 +3418,7 @@
     },
     {
       "id": "file:./data/tac-pham/luu-huong-ky.json",
-      "path": "./data/tac-pham/luu-huong-ky.json",
+      "path": "./data/tac-pham/thi-ca/tho-chu-han/luu-huong-ky.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 3008,
@@ -3445,7 +3445,7 @@
     },
     {
       "id": "file:./data/tac-pham/mat-duong-khat-vong.json",
-      "path": "./data/tac-pham/mat-duong-khat-vong.json",
+      "path": "./data/tac-pham/thi-ca/truong-ca/mat-duong-khat-vong.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1332,
@@ -3471,7 +3471,7 @@
     },
     {
       "id": "file:./data/tac-pham/mot-nguoi-ha-noi.json",
-      "path": "./data/tac-pham/mot-nguoi-ha-noi.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/mot-nguoi-ha-noi.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1853,
@@ -3496,7 +3496,7 @@
     },
     {
       "id": "file:./data/tac-pham/mua-xuan-nho-nho.json",
-      "path": "./data/tac-pham/mua-xuan-nho-nho.json",
+      "path": "./data/tac-pham/thi-ca/tho-tu-do/mua-xuan-nho-nho.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1763,
@@ -3521,7 +3521,7 @@
     },
     {
       "id": "file:./data/tac-pham/nam-quoc-son-ha.json",
-      "path": "./data/tac-pham/nam-quoc-son-ha.json",
+      "path": "./data/tac-pham/thi-ca/tho-chu-han/nam-quoc-son-ha.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2693,
@@ -3549,7 +3549,7 @@
     },
     {
       "id": "file:./data/tac-pham/nang-bach-tuyet.json",
-      "path": "./data/tac-pham/nang-bach-tuyet.json",
+      "path": "./data/tac-pham/van-hoc-tre-em/truyen-co-tich/nang-bach-tuyet.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1868,
@@ -3574,7 +3574,7 @@
     },
     {
       "id": "file:./data/tac-pham/nguoi-lai-do-song-da.json",
-      "path": "./data/tac-pham/nguoi-lai-do-song-da.json",
+      "path": "./data/tac-pham/ky-khao-cuu/tuy-but/nguoi-lai-do-song-da.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1965,
@@ -3599,7 +3599,7 @@
     },
     {
       "id": "file:./data/tac-pham/nhat-ky-trong-tu.json",
-      "path": "./data/tac-pham/nhat-ky-trong-tu.json",
+      "path": "./data/tac-pham/ky-khao-cuu/nhat-ky/nhat-ky-trong-tu.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1663,
@@ -3623,7 +3623,7 @@
     },
     {
       "id": "file:./data/tac-pham/nho-dong.json",
-      "path": "./data/tac-pham/nho-dong.json",
+      "path": "./data/tac-pham/thi-ca/tho-tru-tinh/nho-dong.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2116,
@@ -3648,7 +3648,7 @@
     },
     {
       "id": "file:./data/tac-pham/nho-rung.json",
-      "path": "./data/tac-pham/nho-rung.json",
+      "path": "./data/tac-pham/thi-ca/tho-moi/nho-rung.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1770,
@@ -3673,7 +3673,7 @@
     },
     {
       "id": "file:./data/tac-pham/nhung-ngay-tho-au.json",
-      "path": "./data/tac-pham/nhung-ngay-tho-au.json",
+      "path": "./data/tac-pham/ky-khao-cuu/hoi-ky/nhung-ngay-tho-au.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2016,
@@ -3698,7 +3698,7 @@
     },
     {
       "id": "file:./data/tac-pham/nhung-ngoi-sao-xa-xoi.json",
-      "path": "./data/tac-pham/nhung-ngoi-sao-xa-xoi.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/nhung-ngoi-sao-xa-xoi.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2021,
@@ -3723,7 +3723,7 @@
     },
     {
       "id": "file:./data/tac-pham/nhung-nguoi-khon-kho.json",
-      "path": "./data/tac-pham/nhung-nguoi-khon-kho.json",
+      "path": "./data/tac-pham/van-xuoi/tieu-thuyet/nhung-nguoi-khon-kho.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2041,
@@ -3748,7 +3748,7 @@
     },
     {
       "id": "file:./data/tac-pham/noi-voi-con.json",
-      "path": "./data/tac-pham/noi-voi-con.json",
+      "path": "./data/tac-pham/thi-ca/tho-tu-do/noi-voi-con.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1640,
@@ -3773,7 +3773,7 @@
     },
     {
       "id": "file:./data/tac-pham/ong-gia-va-bien-ca.json",
-      "path": "./data/tac-pham/ong-gia-va-bien-ca.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-vua/ong-gia-va-bien-ca.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1939,
@@ -3798,7 +3798,7 @@
     },
     {
       "id": "file:./data/tac-pham/qua-deo-ngang.json",
-      "path": "./data/tac-pham/qua-deo-ngang.json",
+      "path": "./data/tac-pham/thi-ca/tho-duong-luat/qua-deo-ngang.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1867,
@@ -3823,7 +3823,7 @@
     },
     {
       "id": "file:./data/tac-pham/quoc-am-thi-tap.json",
-      "path": "./data/tac-pham/quoc-am-thi-tap.json",
+      "path": "./data/tac-pham/thi-ca/tho-nom/quoc-am-thi-tap.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2038,
@@ -3848,7 +3848,7 @@
     },
     {
       "id": "file:./data/tac-pham/sang-thu.json",
-      "path": "./data/tac-pham/sang-thu.json",
+      "path": "./data/tac-pham/thi-ca/tho-tu-do/sang-thu.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2015,
@@ -3873,7 +3873,7 @@
     },
     {
       "id": "file:./data/tac-pham/so-do.json",
-      "path": "./data/tac-pham/so-do.json",
+      "path": "./data/tac-pham/van-xuoi/tieu-thuyet/so-do.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1890,
@@ -3898,7 +3898,7 @@
     },
     {
       "id": "file:./data/tac-pham/son-tinh-thuy-tinh.json",
-      "path": "./data/tac-pham/son-tinh-thuy-tinh.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/truyen-thuyet/son-tinh-thuy-tinh.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1928,
@@ -3922,7 +3922,7 @@
     },
     {
       "id": "file:./data/tac-pham/song.json",
-      "path": "./data/tac-pham/song.json",
+      "path": "./data/tac-pham/thi-ca/tho-nam-chu/song.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2097,
@@ -3947,7 +3947,7 @@
     },
     {
       "id": "file:./data/tac-pham/su-tich-banh-chung-banh-giay.json",
-      "path": "./data/tac-pham/su-tich-banh-chung-banh-giay.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-banh-chung-banh-giay.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1729,
@@ -3972,7 +3972,7 @@
     },
     {
       "id": "file:./data/tac-pham/su-tich-ca-voi.json",
-      "path": "./data/tac-pham/su-tich-ca-voi.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-ca-voi.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1633,
@@ -3996,7 +3996,7 @@
     },
     {
       "id": "file:./data/tac-pham/su-tich-dua-hau.json",
-      "path": "./data/tac-pham/su-tich-dua-hau.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-dua-hau.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2209,
@@ -4021,7 +4021,7 @@
     },
     {
       "id": "file:./data/tac-pham/su-tich-trau-cau.json",
-      "path": "./data/tac-pham/su-tich-trau-cau.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/co-tich/su-tich-trau-cau.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1664,
@@ -4046,7 +4046,7 @@
     },
     {
       "id": "file:./data/tac-pham/tam-cam.json",
-      "path": "./data/tac-pham/tam-cam.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/co-tich/tam-cam.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1752,
@@ -4070,7 +4070,7 @@
     },
     {
       "id": "file:./data/tac-pham/tam-quoc-dien-nghia.json",
-      "path": "./data/tac-pham/tam-quoc-dien-nghia.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-chuong-hoi/tam-quoc-dien-nghia.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1712,
@@ -4094,7 +4094,7 @@
     },
     {
       "id": "file:./data/tac-pham/tat-den.json",
-      "path": "./data/tac-pham/tat-den.json",
+      "path": "./data/tac-pham/van-xuoi/tieu-thuyet/tat-den.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2068,
@@ -4118,7 +4118,7 @@
     },
     {
       "id": "file:./data/tac-pham/tay-du-ky.json",
-      "path": "./data/tac-pham/tay-du-ky.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-chuong-hoi/tay-du-ky.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2962,
@@ -4145,7 +4145,7 @@
     },
     {
       "id": "file:./data/tac-pham/tay-tien.json",
-      "path": "./data/tac-pham/tay-tien.json",
+      "path": "./data/tac-pham/thi-ca/tho-tu-do/tay-tien.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2343,
@@ -4170,7 +4170,7 @@
     },
     {
       "id": "file:./data/tac-pham/thach-sanh.json",
-      "path": "./data/tac-pham/thach-sanh.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/co-tich/thach-sanh.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1662,
@@ -4194,7 +4194,7 @@
     },
     {
       "id": "file:./data/tac-pham/thanh-giong.json",
-      "path": "./data/tac-pham/thanh-giong.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/truyen-thuyet/thanh-giong.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1923,
@@ -4219,7 +4219,7 @@
     },
     {
       "id": "file:./data/tac-pham/thay-boi-xem-voi.json",
-      "path": "./data/tac-pham/thay-boi-xem-voi.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/ngu-ngon/thay-boi-xem-voi.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1896,
@@ -4244,7 +4244,7 @@
     },
     {
       "id": "file:./data/tac-pham/tho-che-lan-vien.json",
-      "path": "./data/tac-pham/tho-che-lan-vien.json",
+      "path": "./data/tac-pham/thi-ca/tho-hien-dai/tho-che-lan-vien.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2558,
@@ -4270,7 +4270,7 @@
     },
     {
       "id": "file:./data/tac-pham/tho-moi-tuyen-tap.json",
-      "path": "./data/tac-pham/tho-moi-tuyen-tap.json",
+      "path": "./data/tac-pham/thi-ca/tho-moi/tho-moi-tuyen-tap.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2311,
@@ -4296,7 +4296,7 @@
     },
     {
       "id": "file:./data/tac-pham/tho-nguyen-binh-ve-que-huong.json",
-      "path": "./data/tac-pham/tho-nguyen-binh-ve-que-huong.json",
+      "path": "./data/tac-pham/thi-ca/tho-moi/tho-nguyen-binh-ve-que-huong.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2218,
@@ -4322,7 +4322,7 @@
     },
     {
       "id": "file:./data/tac-pham/thu-dieu.json",
-      "path": "./data/tac-pham/thu-dieu.json",
+      "path": "./data/tac-pham/thi-ca/tho-duong-luat/thu-dieu.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1747,
@@ -4347,7 +4347,7 @@
     },
     {
       "id": "file:./data/tac-pham/tieu-doi-xe-khong-kinh.json",
-      "path": "./data/tac-pham/tieu-doi-xe-khong-kinh.json",
+      "path": "./data/tac-pham/thi-ca/tho-tu-do/tieu-doi-xe-khong-kinh.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1954,
@@ -4372,7 +4372,7 @@
     },
     {
       "id": "file:./data/tac-pham/tinh-da-tu.json",
-      "path": "./data/tac-pham/tinh-da-tu.json",
+      "path": "./data/tac-pham/thi-ca/ngu-ngon-tuyet-cu/tinh-da-tu.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1700,
@@ -4397,7 +4397,7 @@
     },
     {
       "id": "file:./data/tac-pham/tinh-nghia-thay-tro.json",
-      "path": "./data/tac-pham/tinh-nghia-thay-tro.json",
+      "path": "./data/tac-pham/van-xuoi/tuyen-tap-truyen-ngan/tinh-nghia-thay-tro.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1303,
@@ -4422,7 +4422,7 @@
     },
     {
       "id": "file:./data/tac-pham/toi-ac-va-hinh-phat.json",
-      "path": "./data/tac-pham/toi-ac-va-hinh-phat.json",
+      "path": "./data/tac-pham/van-xuoi/tieu-thuyet-tam-ly/toi-ac-va-hinh-phat.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2415,
@@ -4447,7 +4447,7 @@
     },
     {
       "id": "file:./data/tac-pham/toi-di-hoc.json",
-      "path": "./data/tac-pham/toi-di-hoc.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/toi-di-hoc.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1667,
@@ -4472,7 +4472,7 @@
     },
     {
       "id": "file:./data/tac-pham/truyen-cay-khe.json",
-      "path": "./data/tac-pham/truyen-cay-khe.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/co-tich/truyen-cay-khe.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1745,
@@ -4496,7 +4496,7 @@
     },
     {
       "id": "file:./data/tac-pham/truyen-kieu.json",
-      "path": "./data/tac-pham/truyen-kieu.json",
+      "path": "./data/tac-pham/thi-ca/truyen-tho-nom/truyen-kieu.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2556,
@@ -4521,7 +4521,7 @@
     },
     {
       "id": "file:./data/tac-pham/truyen-ngan-nam-cao.json",
-      "path": "./data/tac-pham/truyen-ngan-nam-cao.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/truyen-ngan-nam-cao.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1915,
@@ -4547,7 +4547,7 @@
     },
     {
       "id": "file:./data/tac-pham/truyen-ngu-ngon-viet-nam.json",
-      "path": "./data/tac-pham/truyen-ngu-ngon-viet-nam.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/ngu-ngon/truyen-ngu-ngon-viet-nam.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2054,
@@ -4573,7 +4573,7 @@
     },
     {
       "id": "file:./data/tac-pham/truyen-thuyet-den-hung.json",
-      "path": "./data/tac-pham/truyen-thuyet-den-hung.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/truyen-thuyet/truyen-thuyet-den-hung.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1803,
@@ -4598,7 +4598,7 @@
     },
     {
       "id": "file:./data/tac-pham/tu-tinh.json",
-      "path": "./data/tac-pham/tu-tinh.json",
+      "path": "./data/tac-pham/thi-ca/tho-duong-luat/tu-tinh.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1932,
@@ -4623,7 +4623,7 @@
     },
     {
       "id": "file:./data/tac-pham/tuc-ngu-ve-thien-nhien.json",
-      "path": "./data/tac-pham/tuc-ngu-ve-thien-nhien.json",
+      "path": "./data/tac-pham/van-hoc-dan-gian/tuc-ngu/tuc-ngu-ve-thien-nhien.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1529,
@@ -4648,7 +4648,7 @@
     },
     {
       "id": "file:./data/tac-pham/tuoi-tho-tho.json",
-      "path": "./data/tac-pham/tuoi-tho-tho.json",
+      "path": "./data/tac-pham/van-hoc-tre-em/tho-thieu-nhi/tuoi-tho-tho.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2124,
@@ -4676,7 +4676,7 @@
     },
     {
       "id": "file:./data/tac-pham/van-te-nghia-si-can-giuoc.json",
-      "path": "./data/tac-pham/van-te-nghia-si-can-giuoc.json",
+      "path": "./data/tac-pham/mo-rong/van-te/van-te-nghia-si-can-giuoc.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1866,
@@ -4701,7 +4701,7 @@
     },
     {
       "id": "file:./data/tac-pham/vieng-lang-bac.json",
-      "path": "./data/tac-pham/vieng-lang-bac.json",
+      "path": "./data/tac-pham/thi-ca/tho-tru-tinh/vieng-lang-bac.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1744,
@@ -4726,7 +4726,7 @@
     },
     {
       "id": "file:./data/tac-pham/vo-nhat.json",
-      "path": "./data/tac-pham/vo-nhat.json",
+      "path": "./data/tac-pham/van-xuoi/truyen-ngan/vo-nhat.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2339,
@@ -4752,7 +4752,7 @@
     },
     {
       "id": "file:./data/tac-pham/voi-vang.json",
-      "path": "./data/tac-pham/voi-vang.json",
+      "path": "./data/tac-pham/thi-ca/tho-moi/voi-vang.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 1820,
@@ -4777,7 +4777,7 @@
     },
     {
       "id": "file:./data/tac-pham/vu-nhu-to.json",
-      "path": "./data/tac-pham/vu-nhu-to.json",
+      "path": "./data/tac-pham/kich-san-khau/bi-kich/vu-nhu-to.json",
       "category": "work-detail",
       "format": "json",
       "bytes": 2070,
