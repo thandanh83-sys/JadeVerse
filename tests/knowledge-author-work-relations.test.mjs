@@ -110,14 +110,14 @@ test('author info and network exploration disclose qualified relationship catego
     const info = await KnowledgeCapability.getAuthorInfo('Tác giả A', context);
     assert.match(info.answer, /quy thuộc truyền thống còn tranh luận/);
     assert.match(info.answer, /chờ xác minh quy thuộc/);
-    assert.match(info.answer, /mục tuyển chọn/nhóm tác phẩm/);
+    assert.ok(info.answer.includes('mục tuyển chọn/nhóm tác phẩm'));
     assert.match(info.answer, /tác phẩm tập thể hoặc khuyết danh/);
 
     const exploration = await KnowledgeCapability.exploreEntity('Tác giả A', context);
     assert.match(exploration.answer, /mục mang liên kết authorId trong danh mục/);
     assert.match(exploration.detail, /quy thuộc truyền thống còn tranh luận/);
     assert.match(exploration.detail, /liên hệ chờ xác minh/);
-    assert.match(exploration.detail, /mục tuyển chọn/nhóm tác phẩm/);
-    assert.match(exploration.detail, /tác phẩm tập thể/khuyết danh/);
+    assert.ok(exploration.detail.includes('mục tuyển chọn/nhóm tác phẩm'));
+    assert.ok(exploration.detail.includes('tác phẩm tập thể/khuyết danh'));
     assert.ok(exploration.meta.some(item => item.id === author.id) === false);
 });
