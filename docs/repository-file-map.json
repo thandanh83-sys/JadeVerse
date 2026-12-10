@@ -4327,8 +4327,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10346,
-      "sha256": "aaa5b02d9f7f01abdf27a8db4d101fac746785989be1222514c2f339d0e64ee5"
+      "bytes": 10655,
+      "sha256": "a9ad73d072da4b8c7948be491a5fe4565f9e506795eeb58ae0343c1b46508430"
     },
     {
       "id": "file:./js/ai/capabilities/translation.js",
@@ -4705,8 +4705,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6627,
-      "sha256": "ee7f5bf00cd9f0243c18ab044472e767f845e4b794d758342401f805a2bfe512"
+      "bytes": 6774,
+      "sha256": "3bd66c0374c9a42181ea8c7664628251bd72473c8f59ef52d6eb983e1217c802"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -5825,8 +5825,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6261,
-      "sha256": "1ce496a5d95d458bc1be7e2fa326f2ba044daa7aa16695c11b195ad76557bddf"
+      "bytes": 6758,
+      "sha256": "87210b0772308242ee53bb843a3dc4871b39dd7009f7fc920a0440021b1af944"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
