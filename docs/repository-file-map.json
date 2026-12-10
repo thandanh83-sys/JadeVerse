@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 399,
     "directoryCount": 28,
-    "referenceEdgeCount": 867,
+    "referenceEdgeCount": 868,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11151,
-      "sha256": "f582da6a445fe9f66257d7c0f554706c9a227427b7565bb695a4f08032fbc5b5"
+      "bytes": 11218,
+      "sha256": "2c28f36c78734a1aad4c7dc99b5c729c13b3fdf22fce06845ee3ae37882a459a"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
@@ -10303,6 +10303,12 @@
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "../js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./tests/moc-100-real-answers.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
     },
     {
       "from": "file:./tests/moc-100-real-answers.test.mjs",
