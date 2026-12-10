@@ -52,7 +52,7 @@ def load_js_record(path: Path):
     return value
 
 
-def catalog_detail(row):
+def catalog_detail(row, parsed):
     file_value = row.get("file") if isinstance(row, dict) else None
     if not isinstance(file_value, str) or not file_value.strip():
         return {}
@@ -227,7 +227,7 @@ def build_map() -> dict:
     for row in works if isinstance(works, list) else []:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue
-        detail = catalog_detail(row)
+        detail = catalog_detail(row, parsed)
         work_record = {**detail, **row}
         source = record_id("work", row["id"])
         author = work_record.get("author")
@@ -328,7 +328,7 @@ def build_map() -> dict:
         for row in works if isinstance(works, list) else []:
             if not isinstance(row, dict) or not row.get("id"):
                 continue
-            work_detail = catalog_detail(row)
+            work_detail = catalog_detail(row, parsed)
             values = work_detail.get("the_loai", [])
             if isinstance(values, str):
                 values = [values]
