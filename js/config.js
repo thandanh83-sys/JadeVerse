@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — CONFIG MODULE
  * Vị trí: js/config.js
- * Version: 4.2.0 (Hybrid Dictionary & Contemplative Config)
+ * Version: 0.0.0 (Hybrid Dictionary & Contemplative Config)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):

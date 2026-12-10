@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — AUDIT MODULE (Bác sĩ chẩn đoán hệ thống)
  * Vị trí: js/audit.js
- * Version: 6.0.0 (Hybrid Dictionary & Contemplative Edition)
+ * Version: 0.0.0 (Hybrid Dictionary & Contemplative Edition)
  * ==========================================================
  *
  * HƯỚNG DẪN SỬ DỤNG (Mở Console F12, gõ trực tiếp):

@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO - ROUTER MODULE (js/router.js)
  * Vị trí: js/router.js
- * Version: 2.0.0 (DataHub & Global Index Integration)
+ * Version: 0.0.0 (DataHub & Global Index Integration)
  * ==========================================================
  * CHỨC NĂNG:
  * - Quản lý chuyển trang (ViewManager), lưu vị trí cuộn, hiệu ứng Dải lụa.

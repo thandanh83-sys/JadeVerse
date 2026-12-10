@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — OUTPUT AI (Bộ hiển thị kết quả AI)
  * Vị trí: js/ai/output-ai.js
- * Version: 7.0.0 (Contemplative Renderer — No Scoring)
+ * Version: 0.0.0 (Contemplative Renderer — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):

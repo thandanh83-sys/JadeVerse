@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — RENDER MODULE
  * Vị trí: js/render.js
- * Version: 3.2.0 (Structured Record Metadata & Sources)
+ * Version: 0.0.0 (Structured Record Metadata & Sources)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
