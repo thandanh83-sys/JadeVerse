@@ -275,12 +275,17 @@ const GraphEngine = {
 
         if (meta.group === 'tinh-hoa') {
             const authorName = typeof item.author === 'string' ? item.author.trim() : '';
-            if (authorName && isAuthorLinkEligibleWork(item)) {
-                const authorRecord = authors.find(record => {
-                    const title = typeof record.title === 'string' ? record.title : '';
-                    const cleanTitle = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-                    return cleanTitle && normalizeRouteText(cleanTitle) === normalizeRouteText(authorName);
-                });
+            const linkedAuthorId = typeof item.authorId === 'string' ? item.authorId.trim() : '';
+            if ((linkedAuthorId || authorName) && isAuthorLinkEligibleWork(item)) {
+                // Prefer the explicit foreign key. Name matching is retained only
+                // for legacy records that do not yet carry authorId.
+                const authorRecord = linkedAuthorId
+                    ? authors.find(record => record.id === linkedAuthorId)
+                    : authors.find(record => {
+                        const title = typeof record.title === 'string' ? record.title : '';
+                        const cleanTitle = title.replace(/^Chân Dung Tác Giả:\\s*/i, '').trim();
+                        return cleanTitle && normalizeRouteText(cleanTitle) === normalizeRouteText(authorName);
+                    });
                 if (authorRecord && typeof authorRecord.id === 'string' && authorRecord.id.trim()) {
                     edges.push({ from: `work:${id}`, relation: 'written_by', to: `author:${authorRecord.id}`, source: 'local-data', confidence: 1.0 });
                 }
@@ -310,9 +315,11 @@ const GraphEngine = {
             if (authorName) {
                 const worksByAuthor = works.filter(work =>
                     isAuthorLinkEligibleWork(work)
-                    && typeof work.author === 'string'
-                    && normalizeRouteText(work.author) === normalizeRouteText(authorName)
                     && typeof work.id === 'string' && work.id.trim()
+                    && (typeof work.authorId === 'string' && work.authorId.trim()
+                        ? work.authorId.trim() === id
+                        : typeof work.author === 'string'
+                            && normalizeRouteText(work.author) === normalizeRouteText(authorName))
                 );
                 worksByAuthor.forEach(work => {
                     edges.push({ from: `author:${id}`, relation: 'wrote', to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
@@ -429,12 +436,14 @@ export const DataHub = {
         if (!target) return [];
 
         let authorName = '';
+        let authorId = '';
         if (target.group === 'ky-tai') {
             const authorMeta = SourceManager.getMetadata(target.id);
             const title = authorMeta?.data?.title;
             authorName = typeof title === 'string'
-                ? title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
+                ? title.replace(/^Chân Dung Tác Giả:\\s*/i, '').trim()
                 : '';
+            authorId = target.id;
         } else if (target.group === 'tinh-hoa') {
             const workMeta = SourceManager.getMetadata(target.id);
             // A work can seed a single-author lookup only when its attribution
@@ -444,18 +453,22 @@ export const DataHub = {
             if (!isRecommendationWork(workMeta?.data)
                 || !isSingleAuthorAttributionEligible(workMeta?.data)) return [];
             authorName = typeof workMeta?.data?.author === 'string' ? workMeta.data.author.trim() : '';
+            authorId = typeof workMeta?.data?.authorId === 'string' ? workMeta.data.authorId.trim() : '';
         } else {
             return [];
         }
 
-        if (!authorName) return [];
+        if (!authorId && !authorName) return [];
         const normalizedAuthor = normalizeRouteText(authorName);
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         return works.filter(work =>
             work && typeof work === 'object' && !Array.isArray(work)
             && isAuthorLinkEligibleWork(work)
-            && typeof work.author === 'string'
-            && normalizeRouteText(work.author) === normalizedAuthor
+            && (authorId
+                ? (typeof work.authorId === 'string' && work.authorId.trim()
+                    ? work.authorId.trim() === authorId
+                    : typeof work.author === 'string' && normalizeRouteText(work.author) === normalizedAuthor)
+                : typeof work.author === 'string' && normalizeRouteText(work.author) === normalizedAuthor)
         );
     },
 
