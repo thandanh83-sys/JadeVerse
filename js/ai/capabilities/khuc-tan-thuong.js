@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — KHÚC TÁN THƯỞNG CAPABILITY
  * Vị trí: js/ai/capabilities/khuc-tan-thuong.js
- * Version: 4.1.0 (Contemplative Praise — No Scoring)
+ * Version: 0.0.0 (Contemplative Praise — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):

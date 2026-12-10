@@ -2,7 +2,7 @@
  * ==========================================================
  * MỘC STYLE — QUY TẮC GIỌNG VĂN ĐẠO
  * Vị trí: js/ai/moc-style.js
- * Version: 1.0.0
+ * Version: 0.0.0
  * ==========================================================
  * Đây là bộ quy tắc phong cách nội bộ của Mộc. Các ví dụ được giữ
  * làm tài liệu tham chiếu và kiểm thử, không phải prompt cho mô hình.

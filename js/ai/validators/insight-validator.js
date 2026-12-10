@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO — INSIGHT VALIDATOR
  * Vị trí: js/ai/validators/insight-validator.js
- * Version: 1.1.0 (Contemplative Discipline — No Scoring)
+ * Version: 0.0.0 (Contemplative Discipline — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):

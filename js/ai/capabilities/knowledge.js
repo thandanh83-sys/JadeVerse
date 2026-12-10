@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO AI - KNOWLEDGE CAPABILITY (js/ai/capabilities/knowledge.js)
  * Vị trí: js/ai/capabilities/knowledge.js
- * Version: 3.0.0 (Multi-Hop Relational Reasoning & Natural Synthesis)
+ * Version: 0.0.0 (Multi-Hop Relational Reasoning & Natural Synthesis)
  * ==========================================================
  */
 

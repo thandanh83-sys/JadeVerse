@@ -2,7 +2,7 @@
  * ==========================================================
  * VĂN ĐẠO - UTILS MODULE (js/utils.js)
  * Vị trí: js/utils.js
- * Version: 2.2.0 (Standardized Text Processing & Dialog Modals)
+ * Version: 0.0.0 (Standardized Text Processing & Dialog Modals)
  * ==========================================================
  * CHỨC NĂNG:
  * - Các hàm tiện ích xử lý chuỗi, tiếng Việt (không dấu, chuẩn hóa).
