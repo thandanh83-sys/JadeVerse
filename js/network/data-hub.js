@@ -96,8 +96,15 @@ const IDRouter = {
             return matchedName ? [{ entry, extraTokens: Math.max(0, matchedName.split(/\s+/).length - queryTokens.length) }] : [];
         }).sort((a, b) => a.extraTokens - b.extraTokens);
 
-        const best = partialMatches[0]?.entry;
-        return best ? { id: best.id, group: best.group } : null;
+        const best = partialMatches[0];
+        if (!best) return null;
+
+        // Khi nhiều bản ghi cùng khớp tốt nhất, không chọn theo thứ tự mảng.
+        // Truy vấn mơ hồ phải được làm rõ thay vì ghép sang một tác phẩm bất kỳ.
+        const equallyGood = partialMatches.filter(match => match.extraTokens === best.extraTokens);
+        if (equallyGood.some(match => match.entry.id !== best.entry.id)) return null;
+
+        return { id: best.entry.id, group: best.entry.group };
     },
 
     getDetailUrl(id, group) {
