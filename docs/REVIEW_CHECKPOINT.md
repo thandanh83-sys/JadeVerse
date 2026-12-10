@@ -6720,3 +6720,53 @@ Code/test checkpoint:
 - JSON parse and mapping audit: success — 62 works contain authorId; all 62 IDs use existing tac-gia-* author records; no missing author-profile mapping was found.
 - JavaScript regression workflow: pending at this checkpoint. Do not mark this batch test-verified until the workflow result is inspected.
 
+
+
+## Data architecture migration — hierarchical catalog/detail split
+
+Updated: 2026-12-10
+Repository: `thandanh83-sys/van_hien`
+Branch: `main`
+
+### Changes committed
+
+- `bf1efd4db24f3701f3e85d1447c153c99a21c6f2` — split four catalog files from their detailed records and add 41 JavaScript genre modules.
+- `13f81bd9d32ad4e032b316d5059df2c7dad4aea7` — correct catalog detail URL resolution for paths already prefixed with `data/`.
+
+### Current catalog contracts
+
+- `data/data-the-loai.json`: 17 records with `id`, `name`, `file`.
+- `data/data-tu-dien-the-loai.json`: 24 records with `id`, `name`, `parent`, `file`.
+- `data/data-tac-pham.json`: 94 records with `id`, `title`, `file`, and optional `authorId`.
+- `data/data-tac-gia.json`: 82 records with `id`, `title`, `file`.
+
+### Detail layout
+
+- Parent genre modules: `data/tac-pham/{genre}.js` (17 modules).
+- Child genre modules: `data/tac-pham/{parent}/{subgenre}.js` (24 modules).
+- Work details remain in nested JSON files under `data/tac-pham/{parent}/{subgenre}/` (94 files).
+- Author details remain in `data/tac-gia/{author-id}.json` (82 files).
+- Unverified and classification records remain separate under `data/tac-pham/cho-xac-minh/` and `data/tac-pham/phan-loai/`.
+
+### Runtime integration
+
+- `js/main.js` now hydrates work and author catalog entries from their `file` paths.
+- Genre details are loaded from their JavaScript modules; category labels remain available to the UI.
+- `js/network/data-hub.js` resolves detail URLs from each catalogue record's `file` field.
+- `js/config.js` now exposes `GENRE_CATEGORIES`.
+- `tools/build_data_map.py` supports the array-based category catalogue.
+
+### Structural verification
+
+At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
+- 17/17 parent modules exist.
+- 24/24 child modules exist.
+- 94/94 work detail paths exist.
+- 82/82 author detail paths exist.
+- No missing file paths were found in the four catalogues.
+
+### Remaining validation
+
+- The legacy `tools/validate_data.py` schema still expected detailed metadata inside catalogues. This is being migrated to validate the new ID/path catalogues and load detailed JSON/JS records.
+- GitHub Actions for runtime validation, data validation, manifest regeneration and browser E2E were queued/pending at the time of this checkpoint. Do not mark this migration runtime-verified until those workflows complete successfully.
+- Verify that all fields previously stored only in the old work/author catalogues are available from the individual detail files; if a field is absent from a detail file and is still required by Mộc, migrate that field into the detail file before removing it from the catalogue.
