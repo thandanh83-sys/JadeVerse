@@ -261,7 +261,7 @@ jobs:
                         changed = True
                 if changed:
                     detail_path.write_text(
-                        json.dumps(detail, ensure_ascii=False, indent=2) + "\\n",
+                        json.dumps(detail, ensure_ascii=False, indent=2) + chr(10),
                         encoding="utf-8",
                     )
                 return changed
