@@ -63,6 +63,15 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
   for(let i=0;i<questions.length;i++){
    MemoryEngine.clear();
    const question=questions[i];
+   if (i >= 80 && i < 84) {
+    const parsed = SmartInputParser.parse(question);
+    console.log('[MOC-INPUT-DEBUG-'+(i+1)+']'+JSON.stringify({
+     question, intent: parsed.intent, normalized: parsed.normalized, coreKeyword: parsed.coreKeyword,
+     adaptedText: parsed.understanding?.adaptedText,
+     reconstructedQuery: parsed.understanding?.contextReconstruction?.reconstructedQuery,
+     reference: parsed.understanding?.reference?.primaryEntity
+    }));
+   }
    let result;
    try{result=await MocAI.dispatch(question);}catch(e){result={answer:'',source:'dispatch-error',detail:String(e),meta:[]};}
    results.push({number:i+1,question,answer:String(result?.answer||''),source:String(result?.source||''),detail:String(result?.detail||''),evidence:(Array.isArray(result?.meta)?result.meta:[]).map(x=>({id:x?.id||'',title:x?.title||x?.name||''}))});
@@ -78,8 +87,10 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
    'All 25 work-genre questions must be answered from the matched work metadata.'
   );
   const expectedWorkFor = item => {
-   const index = results.indexOf(item);
+   const index = Number(item.number) - 1;
    const requestedTitle = normalizeRouteText(titles[Math.floor(index / 4)]);
+   assert.ok(item.question.includes(titles[Math.floor(index / 4)]),
+    `The test must preserve its intended title: ${item.question}`);
    return works.find(work => {
     const canonicalTitle = normalizeRouteText(work?.title || '');
     return canonicalTitle === requestedTitle || canonicalTitle.includes(requestedTitle);
