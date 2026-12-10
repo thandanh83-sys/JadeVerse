@@ -4299,8 +4299,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 17856,
-      "sha256": "ed7a13ebf1631740a5c1e7fc231d4edc8f88c64fef9b504b849226b7bef565b8"
+      "bytes": 17852,
+      "sha256": "ca168443ede6915f984f22aedb35217b4700f97b0762aec444d917fbdc19639e"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12313,
-      "sha256": "b54a9ff8706099a08aa493f8b2877e2d1fe7a90faf616796ced2c9774cf0aaf9"
+      "bytes": 12477,
+      "sha256": "32dfee12368b9925432a4e1157beb8efaec78f618e872e47578f87bc54f426b8"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
