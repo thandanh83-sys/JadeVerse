@@ -235,9 +235,6 @@ function describe(record) {
             if (record.traditionalAttribution) parts.push('Thông tin quy thuộc truyền thống: ' + record.traditionalAttribution);
             if (record.attributionNote) parts.push(record.attributionNote);
         }
-        if (record.authorshipStatus === 'unverified') {
-            parts.push('Trạng thái quy thuộc tác giả: chưa được xác minh.');
-        }
     } else if (record.type === 'ky-tai') {
         if (record.nationality) parts.push('Quốc tịch được ghi nhận: ' + record.nationality + '.');
         if (record.era) parts.push('Thời kỳ: ' + record.era + '.');
@@ -250,7 +247,6 @@ function describe(record) {
     else if (record.content) parts.push('Nội dung lưu trong bản ghi: ' + shorten(record.content, 520));
     if (record.genres.length) parts.push('Thể loại ghi nhận: ' + record.genres.join(', ') + '.');
     if (record.tags.length) parts.push('Chủ đề hoặc sắc thái được gắn trong hồ sơ: ' + record.tags.join(', ') + '.');
-    if (record.authorshipStatus === 'unverified') parts.push('Trạng thái quy thuộc tác giả: chưa được xác minh.');
     if (record.verificationStatus === 'needs-source') {
         parts.push(record.verificationNote || 'Bản ghi đang cần bổ sung nguồn kiểm chứng.');
     } else if (record.verificationStatus === 'source-listed-unreviewed') {
