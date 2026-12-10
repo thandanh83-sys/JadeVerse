@@ -108,6 +108,8 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
   }
   const riverSummary = results[81];
   assert.match(riverSummary.answer, /sông Hương/i, 'The river essay summary must describe its own subject.');
+  assert.doesNotMatch(riverSummary.answer, /Trích đoạn mở đầu/i,
+   'Structured study notes must not be presented as quotations from the original work.');
   assert.doesNotMatch(riverSummary.answer, /Hoàng Phủ Ngọc Tường; trạng thái xác minh/i,
    'A summary request must not be answered with author metadata.');
   const riverAnalysis = results[82];
