@@ -1,25 +1,21 @@
 {
   "id": "lang-du",
   "title": "Lãng Du",
-  "author": "Nguyễn Bính",
-  "desc": "Tâm hồn phóng khoáng của người nghệ sĩ lang bạt.",
+  "author": "Chưa xác minh",
+  "desc": "Chưa tìm được văn bản gốc hoặc nguồn thư mục xác nhận đây là tác phẩm mang nhan đề “Lãng Du” của Nguyễn Bính.",
   "loai_hinh": "thi-ca",
   "the_loai": [
-    "Thơ Mới"
+    "Chưa xác minh"
   ],
-  "era": "1940",
-  "script": "Quốc ngữ",
-  "content": "<h4>I. Giới thiệu chung</h4><p>Nguyễn Bính được biết đến với những vần thơ đậm chất đồng quê. Tuy nhiên, \"Lãng du\" lại thể hiện một khía cạnh khác trong con người ông: tâm hồn phóng khoáng, thích lang bạt, yêu tự do và luôn khao khát khám phá những miền đất mới.</p><h4>II. Giá trị nội dung</h4><p>Bài thơ thể hiện tâm thế của một người nghệ sĩ xê dịch, luôn mang trong mình nỗi buồn tha hương và tình yêu thiên nhiên, con người. Trên mỗi nẻo đường, tác giả đều tìm thấy những vẻ đẹp bình dị và gửi gắm vào đó những tâm sự thầm kín của mình. Đó là sự hòa quyện giữa cái tôi cá nhân và vẻ đẹp của cuộc sống muôn màu.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ thơ bình dị, dân dã, giàu hình ảnh. Thể thơ linh hoạt, nhịp điệu nhẹ nhàng, uyển chuyển. Tác phẩm mang đậm phong cách trữ tình, lãng mạn của Nguyễn Bính.</p>",
-  "cam_xuc": [
-    "hào hoa",
-    "trữ tình"
-  ],
+  "era": "Chưa xác minh",
+  "script": "Chưa xác minh",
+  "content": "<h4>I. Tình trạng xác minh</h4><p>Hồ sơ hiện không có toàn văn bài thơ. Phần nội dung cũ chỉ diễn giải một hình tượng người nghệ sĩ thích xê dịch, không trích dẫn câu thơ hay dẫn nguồn văn bản. Những mô tả đó không đủ để xác nhận tác phẩm có nhan đề “Lãng Du”.</p><h4>II. Đối chiếu tác giả</h4><p>Chưa có chứng cứ thư mục xác nhận “Lãng Du” là nhan đề một bài thơ của Nguyễn Bính. Việc từ “lãng du” xuất hiện trong câu thơ của một tác phẩm khác không chứng minh đó là nhan đề tác phẩm này.</p><h4>III. Hướng xử lý</h4><p>Giữ nhan đề ở trạng thái chờ xác minh và bỏ quy thuộc tác giả Nguyễn Bính. Chỉ có thể kết luận sau khi đối chiếu toàn văn với tuyển tập, bản in hoặc thư mục đáng tin cậy.</p>",
+  "cam_xuc": [],
   "tags": [
-    "tình yêu",
-    "nông thôn",
-    "gia đình"
+    "chờ xác minh",
+    "thi-ca"
   ],
   "reviewStatus": "needs-source",
   "activeInCatalogue": false,
-  "auditReason": "Chưa có bản in hoặc mục lục thư viện chứng minh nhan đề 'Lãng Du' là bài thơ của Nguyễn Bính; mô tả hiện tại suy diễn phong cách thay cho dữ kiện văn bản."
+  "auditReason": "Đã bỏ khẳng định tác giả Nguyễn Bính và phần phân tích phong cách không dựa trên văn bản. Không được đổi nhan đề thành “Chú rể là anh” nếu chưa chứng minh nội dung hồ sơ trùng khớp toàn văn."
 }
