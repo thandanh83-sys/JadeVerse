@@ -200,9 +200,7 @@ function buildCatalogGroundedAnswer(record) {
     addField('Phong cách', data.style || data.phong_cach);
     addField('Chủ đề/từ khóa', data.tags || data.keywords || data.topics);
     addField('Tóm tắt trong kho', data.summary || data.desc || data.description || data.bio);
-    if (data.authorshipStatus === 'unverified') {
-        lines.push('Tình trạng quy thuộc tác giả: chưa được xác minh.');
-    } else if (data.authorshipStatus === 'disputed') {
+    if (data.authorshipStatus === 'disputed') {
         lines.push('Tình trạng quy thuộc tác giả: còn tranh luận.');
         addField('Ghi chú quy thuộc', data.attributionNote || data.traditionalAttribution);
     }
