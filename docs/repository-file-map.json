@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 399,
     "directoryCount": 28,
-    "referenceEdgeCount": 868,
+    "referenceEdgeCount": 867,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -4523,8 +4523,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 114726,
-      "sha256": "6dd361114e1a6442a3d7ac4593967a38d15fce58aacbd47866d49cbff9e14931"
+      "bytes": 114870,
+      "sha256": "d443b18711c4153df93d5755d4fa8d95e11698c2ac5f3d5e824914270f32b8d0"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 10873,
-      "sha256": "57b97792d8b46d76520bcdefcc739920a6f3b5b4c6b5614f67d23dab356b41a7"
+      "bytes": 11151,
+      "sha256": "f582da6a445fe9f66257d7c0f554706c9a227427b7565bb695a4f08032fbc5b5"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",
@@ -10303,12 +10303,6 @@
       "to": "file:./js/ai/moc-master.js",
       "relation": "module-import",
       "specifier": "../js/ai/moc-master.js"
-    },
-    {
-      "from": "file:./tests/moc-100-real-answers.test.mjs",
-      "to": "file:./js/ai/smart-input-parser.js",
-      "relation": "module-import",
-      "specifier": "../js/ai/smart-input-parser.js"
     },
     {
       "from": "file:./tests/moc-100-real-answers.test.mjs",
