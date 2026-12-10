@@ -1,0 +1,2032 @@
+{
+  "$schema": "../schemas/tac-pham-index.schema.json",
+  "schemaVersion": 1,
+  "description": "Mục lục phân loại các hồ sơ tác phẩm. Các tệp tác phẩm gốc được giữ nguyên vị trí để không phá vỡ đường dẫn đang được ứng dụng sử dụng.",
+  "generatedFrom": "data/data-tac-pham.json",
+  "totalRecords": 94,
+  "organization": "loai_hinh > the_loai",
+  "groups": [
+    {
+      "id": "kich-san-khau",
+      "label": "Kịch & Sân khấu",
+      "count": 2,
+      "subgroups": [
+        {
+          "genre": "Bi kịch",
+          "count": 2,
+          "works": [
+            {
+              "id": "hamlet",
+              "title": "Hamlet",
+              "author": "William Shakespeare",
+              "authorId": "tac-gia-william-shakespeare",
+              "genres": [
+                "Bi kịch"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/hamlet.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "vu-nhu-to",
+              "title": "Vũ Như Tô",
+              "author": "Nguyễn Huy Tưởng",
+              "authorId": "tac-gia-nguyen-huy-tuong",
+              "genres": [
+                "Bi kịch",
+                "Kịch lịch sử"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/vu-nhu-to.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Kịch lịch sử",
+          "count": 1,
+          "works": [
+            {
+              "id": "vu-nhu-to",
+              "title": "Vũ Như Tô",
+              "author": "Nguyễn Huy Tưởng",
+              "authorId": "tac-gia-nguyen-huy-tuong",
+              "genres": [
+                "Bi kịch",
+                "Kịch lịch sử"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/vu-nhu-to.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ky-khao-cuu",
+      "label": "Ký & Khảo cứu",
+      "count": 5,
+      "subgroups": [
+        {
+          "genre": "Bút ký",
+          "count": 1,
+          "works": [
+            {
+              "id": "ai-da-dat-ten-cho-dong-song",
+              "title": "Ai Đã Đặt Tên Cho Dòng Sông?",
+              "author": "Hoàng Phủ Ngọc Tường",
+              "authorId": "tac-gia-hoang-phu-ngoc-tuong",
+              "genres": [
+                "Bút ký"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/ai-da-dat-ten-cho-dong-song.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Hồi ký",
+          "count": 1,
+          "works": [
+            {
+              "id": "nhung-ngay-tho-au",
+              "title": "Những Ngày Thơ Ấu",
+              "author": "Nguyên Hồng",
+              "authorId": "tac-gia-nguyen-hong",
+              "genres": [
+                "Hồi ký",
+                "Tự truyện"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nhung-ngay-tho-au.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Ký",
+          "count": 1,
+          "works": [
+            {
+              "id": "co-to",
+              "title": "Cô Tô",
+              "author": "Nguyễn Tuân",
+              "authorId": "tac-gia-nguyen-tuan",
+              "genres": [
+                "Ký",
+                "Tùy bút"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/co-to.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Nhật ký",
+          "count": 1,
+          "works": [
+            {
+              "id": "nhat-ky-trong-tu",
+              "title": "Nhật Ký Trong Tù",
+              "author": "Hồ Chí Minh",
+              "authorId": "tac-gia-ho-chi-minh",
+              "genres": [
+                "Nhật ký",
+                "Thơ chữ Hán"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nhat-ky-trong-tu.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ chữ Hán",
+          "count": 1,
+          "works": [
+            {
+              "id": "nhat-ky-trong-tu",
+              "title": "Nhật Ký Trong Tù",
+              "author": "Hồ Chí Minh",
+              "authorId": "tac-gia-ho-chi-minh",
+              "genres": [
+                "Nhật ký",
+                "Thơ chữ Hán"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nhat-ky-trong-tu.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Tùy bút",
+          "count": 2,
+          "works": [
+            {
+              "id": "co-to",
+              "title": "Cô Tô",
+              "author": "Nguyễn Tuân",
+              "authorId": "tac-gia-nguyen-tuan",
+              "genres": [
+                "Ký",
+                "Tùy bút"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/co-to.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "nguoi-lai-do-song-da",
+              "title": "Người Lái Đò Sông Đà",
+              "author": "Nguyễn Tuân",
+              "authorId": "tac-gia-nguyen-tuan",
+              "genres": [
+                "Tùy bút"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nguoi-lai-do-song-da.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Tự truyện",
+          "count": 1,
+          "works": [
+            {
+              "id": "nhung-ngay-tho-au",
+              "title": "Những Ngày Thơ Ấu",
+              "author": "Nguyên Hồng",
+              "authorId": "tac-gia-nguyen-hong",
+              "genres": [
+                "Hồi ký",
+                "Tự truyện"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nhung-ngay-tho-au.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mo-rong",
+      "label": "Sáng tạo mở rộng",
+      "count": 1,
+      "subgroups": [
+        {
+          "genre": "Văn chính luận",
+          "count": 1,
+          "works": [
+            {
+              "id": "van-te-nghia-si-can-giuoc",
+              "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
+              "author": "Nguyễn Đình Chiểu",
+              "authorId": "tac-gia-nguyen-dinh-chieu",
+              "genres": [
+                "Văn tế",
+                "Văn chính luận"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/van-te-nghia-si-can-giuoc.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Văn tế",
+          "count": 1,
+          "works": [
+            {
+              "id": "van-te-nghia-si-can-giuoc",
+              "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
+              "author": "Nguyễn Đình Chiểu",
+              "authorId": "tac-gia-nguyen-dinh-chieu",
+              "genres": [
+                "Văn tế",
+                "Văn chính luận"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/van-te-nghia-si-can-giuoc.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thi-ca",
+      "label": "Thi ca",
+      "count": 31,
+      "subgroups": [
+        {
+          "genre": "Đường luật",
+          "count": 1,
+          "works": [
+            {
+              "id": "quoc-am-thi-tap",
+              "title": "Quốc Âm Thi Tập",
+              "author": "Nguyễn Trãi",
+              "authorId": "tac-gia-nguyen-trai",
+              "genres": [
+                "Thơ Nôm",
+                "Đường luật"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/quoc-am-thi-tap.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Lục bát",
+          "count": 2,
+          "works": [
+            {
+              "id": "luc-van-tien",
+              "title": "Lục Vân Tiên",
+              "author": "Nguyễn Đình Chiểu",
+              "authorId": "tac-gia-nguyen-dinh-chieu",
+              "genres": [
+                "Truyện thơ Nôm",
+                "Lục bát"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/luc-van-tien.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "truyen-kieu",
+              "title": "Truyện Kiều",
+              "author": "Nguyễn Du",
+              "authorId": "tac-gia-nguyen-du",
+              "genres": [
+                "Truyện thơ Nôm",
+                "Lục bát"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/truyen-kieu.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Ngâm khúc",
+          "count": 2,
+          "works": [
+            {
+              "id": "chinh-phu-ngam-khuc",
+              "title": "Chinh Phụ Ngâm",
+              "author": "Đặng Trần Côn",
+              "authorId": "tac-gia-dang-tran-con",
+              "genres": [
+                "Ngâm khúc",
+                "Song thất lục bát"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chinh-phu-ngam-khuc.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "cung-oan-ngam-khuc",
+              "title": "Cung Oán Ngâm Khúc",
+              "author": "Nguyễn Gia Thiều",
+              "authorId": "tac-gia-nguyen-gia-thieu",
+              "genres": [
+                "Ngâm khúc",
+                "Song thất lục bát"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/cung-oan-ngam-khuc.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Ngũ ngôn tuyệt cú",
+          "count": 1,
+          "works": [
+            {
+              "id": "tinh-da-tu",
+              "title": "Tĩnh Dạ Tứ",
+              "author": "Lý Bạch",
+              "authorId": "tac-gia-ly-bach",
+              "genres": [
+                "Ngũ ngôn tuyệt cú"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tinh-da-tu.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Song thất lục bát",
+          "count": 2,
+          "works": [
+            {
+              "id": "chinh-phu-ngam-khuc",
+              "title": "Chinh Phụ Ngâm",
+              "author": "Đặng Trần Côn",
+              "authorId": "tac-gia-dang-tran-con",
+              "genres": [
+                "Ngâm khúc",
+                "Song thất lục bát"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chinh-phu-ngam-khuc.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "cung-oan-ngam-khuc",
+              "title": "Cung Oán Ngâm Khúc",
+              "author": "Nguyễn Gia Thiều",
+              "authorId": "tac-gia-nguyen-gia-thieu",
+              "genres": [
+                "Ngâm khúc",
+                "Song thất lục bát"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/cung-oan-ngam-khuc.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thất ngôn bát cú",
+          "count": 5,
+          "works": [
+            {
+              "id": "ban-den-choi-nha",
+              "title": "Bạn Đến Chơi Nhà",
+              "author": "Nguyễn Khuyến",
+              "authorId": "tac-gia-nguyen-khuyen",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/ban-den-choi-nha.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "hoang-hac-lau",
+              "title": "Hoàng Hạc Lâu",
+              "author": "Thôi Hiệu",
+              "authorId": "tac-gia-thoi-hieu",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/hoang-hac-lau.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "qua-deo-ngang",
+              "title": "Qua Đèo Ngang",
+              "author": "Bà Huyện Thanh Quan",
+              "authorId": "tac-gia-ba-huyen-thanh-quan",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/qua-deo-ngang.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "thu-dieu",
+              "title": "Thu Điếu",
+              "author": "Nguyễn Khuyến",
+              "authorId": "tac-gia-nguyen-khuyen",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/thu-dieu.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "tu-tinh",
+              "title": "Tự Tình",
+              "author": "Hồ Xuân Hương",
+              "authorId": null,
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/tu-tinh.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thất ngôn tứ tuyệt",
+          "count": 2,
+          "works": [
+            {
+              "id": "banh-troi-nuoc",
+              "title": "Bánh Trôi Nước",
+              "author": "Hồ Xuân Hương",
+              "authorId": "tac-gia-ho-xuan-huong",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn tứ tuyệt"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/banh-troi-nuoc.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "nam-quoc-son-ha",
+              "title": "Nam Quốc Sơn Hà",
+              "author": "Khuyết danh",
+              "authorId": null,
+              "genres": [
+                "Thơ chữ Hán",
+                "Thất ngôn tứ tuyệt"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nam-quoc-son-ha.json",
+              "verificationStatus": "disputed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ 8 chữ",
+          "count": 2,
+          "works": [
+            {
+              "id": "nho-rung",
+              "title": "Nhớ Rừng",
+              "author": "Thế Lữ",
+              "authorId": "tac-gia-the-lu",
+              "genres": [
+                "Thơ Mới",
+                "Thơ 8 chữ"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nho-rung.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "vieng-lang-bac",
+              "title": "Viếng Lăng Bác",
+              "author": "Viễn Phương",
+              "authorId": "tac-gia-vien-phuong",
+              "genres": [
+                "Thơ trữ tình",
+                "Thơ 8 chữ"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/vieng-lang-bac.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ bảy chữ",
+          "count": 1,
+          "works": [
+            {
+              "id": "day-thon-vi-da",
+              "title": "Đây Thôn Vĩ Dạ",
+              "author": "Hàn Mặc Tử",
+              "authorId": "tac-gia-han-mac-tu",
+              "genres": [
+                "Thơ Mới",
+                "Thơ bảy chữ"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/day-thon-vi-da.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ chữ Hán",
+          "count": 2,
+          "works": [
+            {
+              "id": "luu-huong-ky",
+              "title": "Lưu Hương Ký",
+              "author": "Hồ Xuân Hương",
+              "authorId": null,
+              "genres": [
+                "Thơ chữ Hán"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/luu-huong-ky.json",
+              "verificationStatus": "disputed"
+            },
+            {
+              "id": "nam-quoc-son-ha",
+              "title": "Nam Quốc Sơn Hà",
+              "author": "Khuyết danh",
+              "authorId": null,
+              "genres": [
+                "Thơ chữ Hán",
+                "Thất ngôn tứ tuyệt"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nam-quoc-son-ha.json",
+              "verificationStatus": "disputed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ Đường luật",
+          "count": 6,
+          "works": [
+            {
+              "id": "banh-troi-nuoc",
+              "title": "Bánh Trôi Nước",
+              "author": "Hồ Xuân Hương",
+              "authorId": "tac-gia-ho-xuan-huong",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn tứ tuyệt"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/banh-troi-nuoc.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "ban-den-choi-nha",
+              "title": "Bạn Đến Chơi Nhà",
+              "author": "Nguyễn Khuyến",
+              "authorId": "tac-gia-nguyen-khuyen",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/ban-den-choi-nha.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "hoang-hac-lau",
+              "title": "Hoàng Hạc Lâu",
+              "author": "Thôi Hiệu",
+              "authorId": "tac-gia-thoi-hieu",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/hoang-hac-lau.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "qua-deo-ngang",
+              "title": "Qua Đèo Ngang",
+              "author": "Bà Huyện Thanh Quan",
+              "authorId": "tac-gia-ba-huyen-thanh-quan",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/qua-deo-ngang.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "thu-dieu",
+              "title": "Thu Điếu",
+              "author": "Nguyễn Khuyến",
+              "authorId": "tac-gia-nguyen-khuyen",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/thu-dieu.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "tu-tinh",
+              "title": "Tự Tình",
+              "author": "Hồ Xuân Hương",
+              "authorId": null,
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/tu-tinh.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ hiện đại",
+          "count": 1,
+          "works": [
+            {
+              "id": "tho-che-lan-vien",
+              "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
+              "author": "Chế Lan Viên",
+              "authorId": null,
+              "genres": [
+                "Thơ hiện đại"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/tho-che-lan-vien.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ Mới",
+          "count": 5,
+          "works": [
+            {
+              "id": "nho-rung",
+              "title": "Nhớ Rừng",
+              "author": "Thế Lữ",
+              "authorId": "tac-gia-the-lu",
+              "genres": [
+                "Thơ Mới",
+                "Thơ 8 chữ"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nho-rung.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "tho-moi-tuyen-tap",
+              "title": "Thơ Mới Tuyển Tập",
+              "author": "Nhiều tác giả",
+              "authorId": null,
+              "genres": [
+                "Thơ Mới"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/tho-moi-tuyen-tap.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "tho-nguyen-binh-ve-que-huong",
+              "title": "Thơ Nguyễn Bính về quê hương (mục tuyển chọn theo chủ đề)",
+              "author": "Nguyễn Bính",
+              "authorId": null,
+              "genres": [
+                "Thơ Mới"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/tho-nguyen-binh-ve-que-huong.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "voi-vang",
+              "title": "Vội Vàng",
+              "author": "Xuân Diệu",
+              "authorId": "tac-gia-xuan-dieu",
+              "genres": [
+                "Thơ Mới",
+                "Thơ tự do"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/voi-vang.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "day-thon-vi-da",
+              "title": "Đây Thôn Vĩ Dạ",
+              "author": "Hàn Mặc Tử",
+              "authorId": "tac-gia-han-mac-tu",
+              "genres": [
+                "Thơ Mới",
+                "Thơ bảy chữ"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/day-thon-vi-da.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ năm chữ",
+          "count": 1,
+          "works": [
+            {
+              "id": "song",
+              "title": "Sóng",
+              "author": "Xuân Quỳnh",
+              "authorId": "tac-gia-xuan-quynh",
+              "genres": [
+                "Thơ năm chữ",
+                "Thơ trữ tình"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/song.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ Nôm",
+          "count": 1,
+          "works": [
+            {
+              "id": "quoc-am-thi-tap",
+              "title": "Quốc Âm Thi Tập",
+              "author": "Nguyễn Trãi",
+              "authorId": "tac-gia-nguyen-trai",
+              "genres": [
+                "Thơ Nôm",
+                "Đường luật"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/quoc-am-thi-tap.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ trữ tình",
+          "count": 3,
+          "works": [
+            {
+              "id": "nho-dong",
+              "title": "Nhớ Đồng",
+              "author": "Tố Hữu",
+              "authorId": "tac-gia-to-huu",
+              "genres": [
+                "Thơ trữ tình"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nho-dong.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "song",
+              "title": "Sóng",
+              "author": "Xuân Quỳnh",
+              "authorId": "tac-gia-xuan-quynh",
+              "genres": [
+                "Thơ năm chữ",
+                "Thơ trữ tình"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/song.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "vieng-lang-bac",
+              "title": "Viếng Lăng Bác",
+              "author": "Viễn Phương",
+              "authorId": "tac-gia-vien-phuong",
+              "genres": [
+                "Thơ trữ tình",
+                "Thơ 8 chữ"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/vieng-lang-bac.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ tự do",
+          "count": 8,
+          "works": [
+            {
+              "id": "tieu-doi-xe-khong-kinh",
+              "title": "Bài Thơ Về Tiểu Đội Xe Không Kính",
+              "author": "Phạm Tiến Duật",
+              "authorId": "tac-gia-pham-tien-duat",
+              "genres": [
+                "Thơ tự do"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tieu-doi-xe-khong-kinh.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "mua-xuan-nho-nho",
+              "title": "Mùa Xuân Nho Nhỏ",
+              "author": "Thanh Hải",
+              "authorId": "tac-gia-thanh-hai",
+              "genres": [
+                "Thơ tự do"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/mua-xuan-nho-nho.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "noi-voi-con",
+              "title": "Nói Với Con",
+              "author": "Y Phương",
+              "authorId": "tac-gia-y-phuong",
+              "genres": [
+                "Thơ tự do"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/noi-voi-con.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "sang-thu",
+              "title": "Sang Thu",
+              "author": "Hữu Thỉnh",
+              "authorId": "tac-gia-huu-thinh",
+              "genres": [
+                "Thơ tự do"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/sang-thu.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "tay-tien",
+              "title": "Tây Tiến",
+              "author": "Quang Dũng",
+              "authorId": "tac-gia-quang-dung",
+              "genres": [
+                "Thơ tự do"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tay-tien.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "voi-vang",
+              "title": "Vội Vàng",
+              "author": "Xuân Diệu",
+              "authorId": "tac-gia-xuan-dieu",
+              "genres": [
+                "Thơ Mới",
+                "Thơ tự do"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/voi-vang.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "dat-nuoc",
+              "title": "Đất Nước",
+              "author": "Nguyễn Khoa Điềm",
+              "authorId": null,
+              "genres": [
+                "Trường ca",
+                "Thơ tự do"
+              ],
+              "recordType": "excerpt",
+              "path": "data/tac-pham/dat-nuoc.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "dong-chi",
+              "title": "Đồng Chí",
+              "author": "Chính Hữu",
+              "authorId": "tac-gia-chinh-huu",
+              "genres": [
+                "Thơ tự do"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/dong-chi.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Truyện thơ Nôm",
+          "count": 2,
+          "works": [
+            {
+              "id": "luc-van-tien",
+              "title": "Lục Vân Tiên",
+              "author": "Nguyễn Đình Chiểu",
+              "authorId": "tac-gia-nguyen-dinh-chieu",
+              "genres": [
+                "Truyện thơ Nôm",
+                "Lục bát"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/luc-van-tien.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "truyen-kieu",
+              "title": "Truyện Kiều",
+              "author": "Nguyễn Du",
+              "authorId": "tac-gia-nguyen-du",
+              "genres": [
+                "Truyện thơ Nôm",
+                "Lục bát"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/truyen-kieu.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Trường ca",
+          "count": 2,
+          "works": [
+            {
+              "id": "mat-duong-khat-vong",
+              "title": "Mặt Đường Khát Vọng",
+              "author": "Nguyễn Khoa Điềm",
+              "authorId": "tac-gia-nguyen-khoa-diem",
+              "genres": [
+                "Trường ca"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/mat-duong-khat-vong.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "dat-nuoc",
+              "title": "Đất Nước",
+              "author": "Nguyễn Khoa Điềm",
+              "authorId": null,
+              "genres": [
+                "Trường ca",
+                "Thơ tự do"
+              ],
+              "recordType": "excerpt",
+              "path": "data/tac-pham/dat-nuoc.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "van-chinh-luan",
+      "label": "Văn chính luận",
+      "count": 3,
+      "subgroups": [
+        {
+          "genre": "Cáo",
+          "count": 1,
+          "works": [
+            {
+              "id": "binh-ngo-dai-cao",
+              "title": "Bình Ngô Đại Cáo",
+              "author": "Nguyễn Trãi",
+              "authorId": "tac-gia-nguyen-trai",
+              "genres": [
+                "Cáo",
+                "Văn chính luận"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/binh-ngo-dai-cao.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Chiếu",
+          "count": 1,
+          "works": [
+            {
+              "id": "chieu-doi-do",
+              "title": "Chiếu Dời Đô",
+              "author": "Lý Công Uẩn",
+              "authorId": "tac-gia-ly-cong-uan",
+              "genres": [
+                "Chiếu",
+                "Văn chính luận"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chieu-doi-do.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Hịch",
+          "count": 1,
+          "works": [
+            {
+              "id": "hich-tuong-si",
+              "title": "Dụ chư tì tướng hịch văn (thường gọi Hịch tướng sĩ)",
+              "author": "Trần Quốc Tuấn",
+              "authorId": "tac-gia-tran-quoc-tuan",
+              "genres": [
+                "Hịch",
+                "Văn chính luận"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/hich-tuong-si.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Văn chính luận",
+          "count": 3,
+          "works": [
+            {
+              "id": "binh-ngo-dai-cao",
+              "title": "Bình Ngô Đại Cáo",
+              "author": "Nguyễn Trãi",
+              "authorId": "tac-gia-nguyen-trai",
+              "genres": [
+                "Cáo",
+                "Văn chính luận"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/binh-ngo-dai-cao.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "chieu-doi-do",
+              "title": "Chiếu Dời Đô",
+              "author": "Lý Công Uẩn",
+              "authorId": "tac-gia-ly-cong-uan",
+              "genres": [
+                "Chiếu",
+                "Văn chính luận"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chieu-doi-do.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "hich-tuong-si",
+              "title": "Dụ chư tì tướng hịch văn (thường gọi Hịch tướng sĩ)",
+              "author": "Trần Quốc Tuấn",
+              "authorId": "tac-gia-tran-quoc-tuan",
+              "genres": [
+                "Hịch",
+                "Văn chính luận"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/hich-tuong-si.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "van-hoc-dan-gian",
+      "label": "Văn học dân gian",
+      "count": 20,
+      "subgroups": [
+        {
+          "genre": "Anh hùng ca",
+          "count": 1,
+          "works": [
+            {
+              "id": "dam-san",
+              "title": "Đăm Săn",
+              "author": "Dân gian Ê-đê",
+              "authorId": null,
+              "genres": [
+                "Sử thi",
+                "Anh hùng ca"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/dam-san.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Ca dao",
+          "count": 2,
+          "works": [
+            {
+              "id": "ca-dao-than-than",
+              "title": "Ca dao than thân (nhóm chủ đề)",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Ca dao"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/ca-dao-than-than.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "ca-dao-tinh-yeu",
+              "title": "Ca Dao Tình Yêu",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Ca dao"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/ca-dao-tinh-yeu.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Cổ tích",
+          "count": 5,
+          "works": [
+            {
+              "id": "cay-tre-tram-dot",
+              "title": "Cây Tre Trăm Đốt",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Cổ tích"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/cay-tre-tram-dot.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "su-tich-trau-cau",
+              "title": "Sự Tích Trầu Cau",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Cổ tích"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/su-tich-trau-cau.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "thach-sanh",
+              "title": "Thạch Sanh",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Cổ tích"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/thach-sanh.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "truyen-cay-khe",
+              "title": "Truyện Cây Khế",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Cổ tích"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/truyen-cay-khe.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "tam-cam",
+              "title": "Tấm Cám",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Cổ tích"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tam-cam.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Ngụ ngôn",
+          "count": 3,
+          "works": [
+            {
+              "id": "thay-boi-xem-voi",
+              "title": "Thầy Bói Xem Voi",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Ngụ ngôn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/thay-boi-xem-voi.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "truyen-ngu-ngon-viet-nam",
+              "title": "Truyện Ngụ Ngôn Việt Nam",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Ngụ ngôn"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/truyen-ngu-ngon-viet-nam.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "ech-ngoi-day-gieng",
+              "title": "Ếch Ngồi Đáy Giếng",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Ngụ ngôn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/ech-ngoi-day-gieng.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Sử thi",
+          "count": 1,
+          "works": [
+            {
+              "id": "dam-san",
+              "title": "Đăm Săn",
+              "author": "Dân gian Ê-đê",
+              "authorId": null,
+              "genres": [
+                "Sử thi",
+                "Anh hùng ca"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/dam-san.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Truyền thuyết",
+          "count": 8,
+          "works": [
+            {
+              "id": "con-rong-chau-tien",
+              "title": "Con Rồng Cháu Tiên",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Truyền thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/con-rong-chau-tien.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "huyen-thoai-thoi-hung-vuong",
+              "title": "Huyền Thoại Thời Hùng Vương",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Truyền thuyết"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/huyen-thoai-thoi-hung-vuong.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "son-tinh-thuy-tinh",
+              "title": "Sơn Tinh Thủy Tinh",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Truyền thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/son-tinh-thuy-tinh.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "su-tich-banh-chung-banh-giay",
+              "title": "Sự Tích Bánh Chưng Bánh Giầy",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Truyền thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/su-tich-banh-chung-banh-giay.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "su-tich-ca-voi",
+              "title": "Sự Tích Cá Voi",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Truyền thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/su-tich-ca-voi.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "su-tich-dua-hau",
+              "title": "Sự Tích Dưa Hấu",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Truyền thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/su-tich-dua-hau.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "thanh-giong",
+              "title": "Thánh Gióng",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Truyền thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/thanh-giong.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "truyen-thuyet-den-hung",
+              "title": "Truyền Thuyết Đền Hùng",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Truyền thuyết"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/truyen-thuyet-den-hung.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Tục ngữ",
+          "count": 1,
+          "works": [
+            {
+              "id": "tuc-ngu-ve-thien-nhien",
+              "title": "Tục ngữ về thiên nhiên (nhóm chủ đề)",
+              "author": "Dân gian",
+              "authorId": null,
+              "genres": [
+                "Tục ngữ"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/tuc-ngu-ve-thien-nhien.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "van-hoc-tre-em",
+      "label": "Thiếu nhi & Đồng thoại",
+      "count": 4,
+      "subgroups": [
+        {
+          "genre": "Đồng thoại",
+          "count": 1,
+          "works": [
+            {
+              "id": "de-men-phieu-luu-ky",
+              "title": "Dế Mèn Phiêu Lưu Ký",
+              "author": "Tô Hoài",
+              "authorId": "tac-gia-to-hoai",
+              "genres": [
+                "Đồng thoại",
+                "Tiểu thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/de-men-phieu-luu-ky.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thơ thiếu nhi",
+          "count": 1,
+          "works": [
+            {
+              "id": "tuoi-tho-tho",
+              "title": "Tuổi thơ thơ (tên gọi chưa xác minh)",
+              "author": "Tố Hữu",
+              "authorId": null,
+              "genres": [
+                "Thơ thiếu nhi"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tuoi-tho-tho.json",
+              "verificationStatus": "needs-source"
+            }
+          ]
+        },
+        {
+          "genre": "Tiểu thuyết",
+          "count": 1,
+          "works": [
+            {
+              "id": "de-men-phieu-luu-ky",
+              "title": "Dế Mèn Phiêu Lưu Ký",
+              "author": "Tô Hoài",
+              "authorId": "tac-gia-to-hoai",
+              "genres": [
+                "Đồng thoại",
+                "Tiểu thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/de-men-phieu-luu-ky.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Truyện cổ tích",
+          "count": 1,
+          "works": [
+            {
+              "id": "nang-bach-tuyet",
+              "title": "Nàng Bạch Tuyết",
+              "author": "Anh em Grimm",
+              "authorId": null,
+              "genres": [
+                "Truyện cổ tích"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nang-bach-tuyet.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Truyện cổ tích văn học",
+          "count": 1,
+          "works": [
+            {
+              "id": "con-co-be-ban-diem",
+              "title": "Cô Bé Bán Diêm",
+              "author": "Hans Christian Andersen",
+              "authorId": "tac-gia-hans-christian-andersen",
+              "genres": [
+                "Truyện cổ tích văn học"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/con-co-be-ban-diem.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "van-xuoi",
+      "label": "Văn xuôi",
+      "count": 28,
+      "subgroups": [
+        {
+          "genre": "Phiêu lưu",
+          "count": 1,
+          "works": [
+            {
+              "id": "ba-nguoi-linh-ngu",
+              "title": "Ba Người Lính Ngự Lâm",
+              "author": "Alexandre Dumas",
+              "authorId": "tac-gia-alexandre-dumas",
+              "genres": [
+                "Tiểu thuyết",
+                "Phiêu lưu"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/ba-nguoi-linh-ngu.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Sử thi",
+          "count": 1,
+          "works": [
+            {
+              "id": "chien-tranh-va-hoa-binh",
+              "title": "Chiến Tranh Và Hòa Bình",
+              "author": "Leo Tolstoy",
+              "authorId": "tac-gia-leo-tolstoy",
+              "genres": [
+                "Tiểu thuyết",
+                "Sử thi"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chien-tranh-va-hoa-binh.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Thần thoại",
+          "count": 1,
+          "works": [
+            {
+              "id": "tay-du-ky",
+              "title": "Tây Du Ký",
+              "author": "Ngô Thừa Ân",
+              "authorId": null,
+              "genres": [
+                "Truyện chương hồi",
+                "Thần thoại"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tay-du-ky.json",
+              "verificationStatus": "disputed"
+            }
+          ]
+        },
+        {
+          "genre": "Tiểu thuyết",
+          "count": 8,
+          "works": [
+            {
+              "id": "ba-nguoi-linh-ngu",
+              "title": "Ba Người Lính Ngự Lâm",
+              "author": "Alexandre Dumas",
+              "authorId": "tac-gia-alexandre-dumas",
+              "genres": [
+                "Tiểu thuyết",
+                "Phiêu lưu"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/ba-nguoi-linh-ngu.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "buoc-duong-cung",
+              "title": "Bước Đường Cùng",
+              "author": "Nguyễn Công Hoan",
+              "authorId": "tac-gia-nguyen-cong-hoan",
+              "genres": [
+                "Tiểu thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/buoc-duong-cung.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "bi-vo",
+              "title": "Bỉ Vỏ",
+              "author": "Nguyên Hồng",
+              "authorId": "tac-gia-nguyen-hong",
+              "genres": [
+                "Tiểu thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/bi-vo.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "chien-tranh-va-hoa-binh",
+              "title": "Chiến Tranh Và Hòa Bình",
+              "author": "Leo Tolstoy",
+              "authorId": "tac-gia-leo-tolstoy",
+              "genres": [
+                "Tiểu thuyết",
+                "Sử thi"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chien-tranh-va-hoa-binh.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "hong-lau",
+              "title": "Hồng Lâu Mộng",
+              "author": "Tào Tuyết Cần",
+              "authorId": "tac-gia-tao-tuyet-can",
+              "genres": [
+                "Truyện chương hồi",
+                "Tiểu thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/hong-lau.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "nhung-nguoi-khon-kho",
+              "title": "Những Người Khốn Khổ",
+              "author": "Victor Hugo",
+              "authorId": "tac-gia-victor-hugo",
+              "genres": [
+                "Tiểu thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nhung-nguoi-khon-kho.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "so-do",
+              "title": "Số Đỏ",
+              "author": "Vũ Trọng Phụng",
+              "authorId": "tac-gia-vu-trong-phung",
+              "genres": [
+                "Tiểu thuyết",
+                "Trào phúng"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/so-do.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "tat-den",
+              "title": "Tắt Đèn",
+              "author": "Ngô Tất Tố",
+              "authorId": "tac-gia-ngo-tat-to",
+              "genres": [
+                "Tiểu thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tat-den.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Tiểu thuyết lịch sử",
+          "count": 1,
+          "works": [
+            {
+              "id": "tam-quoc-dien-nghia",
+              "title": "Tam Quốc Diễn Nghĩa",
+              "author": "La Quán Trung",
+              "authorId": "tac-gia-la-quan-trung",
+              "genres": [
+                "Truyện chương hồi",
+                "Tiểu thuyết lịch sử"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tam-quoc-dien-nghia.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Tiểu thuyết tâm lý",
+          "count": 1,
+          "works": [
+            {
+              "id": "toi-ac-va-hinh-phat",
+              "title": "Tội Ác Và Hình Phạt",
+              "author": "Fyodor Dostoevsky",
+              "authorId": "tac-gia-fyodor-dostoevsky",
+              "genres": [
+                "Tiểu thuyết tâm lý"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/toi-ac-va-hinh-phat.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Trào phúng",
+          "count": 1,
+          "works": [
+            {
+              "id": "so-do",
+              "title": "Số Đỏ",
+              "author": "Vũ Trọng Phụng",
+              "authorId": "tac-gia-vu-trong-phung",
+              "genres": [
+                "Tiểu thuyết",
+                "Trào phúng"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/so-do.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Triết lý",
+          "count": 1,
+          "works": [
+            {
+              "id": "hoang-tu-be",
+              "title": "Hoàng Tử Bé",
+              "author": "Antoine de Saint-Exupéry",
+              "authorId": "tac-gia-antoine-de-saint-exupery",
+              "genres": [
+                "Truyện ngắn",
+                "Triết lý"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/hoang-tu-be.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Truyện chương hồi",
+          "count": 3,
+          "works": [
+            {
+              "id": "hong-lau",
+              "title": "Hồng Lâu Mộng",
+              "author": "Tào Tuyết Cần",
+              "authorId": "tac-gia-tao-tuyet-can",
+              "genres": [
+                "Truyện chương hồi",
+                "Tiểu thuyết"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/hong-lau.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "tam-quoc-dien-nghia",
+              "title": "Tam Quốc Diễn Nghĩa",
+              "author": "La Quán Trung",
+              "authorId": "tac-gia-la-quan-trung",
+              "genres": [
+                "Truyện chương hồi",
+                "Tiểu thuyết lịch sử"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tam-quoc-dien-nghia.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "tay-du-ky",
+              "title": "Tây Du Ký",
+              "author": "Ngô Thừa Ân",
+              "authorId": null,
+              "genres": [
+                "Truyện chương hồi",
+                "Thần thoại"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tay-du-ky.json",
+              "verificationStatus": "disputed"
+            }
+          ]
+        },
+        {
+          "genre": "Truyện ngắn",
+          "count": 15,
+          "works": [
+            {
+              "id": "ben-que",
+              "title": "Bến Quê",
+              "author": "Nguyễn Minh Châu",
+              "authorId": "tac-gia-nguyen-minh-chau",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/ben-que.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "chiec-luoc-nga",
+              "title": "Chiếc Lược Ngà",
+              "author": "Nguyễn Quang Sáng",
+              "authorId": "tac-gia-nguyen-quang-sang",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chiec-luoc-nga.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "chiec-thuyen-ngoai-xa",
+              "title": "Chiếc Thuyền Ngoài Xa",
+              "author": "Nguyễn Minh Châu",
+              "authorId": "tac-gia-nguyen-minh-chau",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chiec-thuyen-ngoai-xa.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "chi-pheo",
+              "title": "Chí Phèo",
+              "author": "Nam Cao",
+              "authorId": "tac-gia-nam-cao",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chi-pheo.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "chu-nguoi-tu-tu",
+              "title": "Chữ Người Tử Tù",
+              "author": "Nguyễn Tuân",
+              "authorId": "tac-gia-nguyen-tuan",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/chu-nguoi-tu-tu.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "gio-lanh-dau-mua",
+              "title": "Gió Lạnh Đầu Mùa",
+              "author": "Thạch Lam",
+              "authorId": "tac-gia-thach-lam",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/gio-lanh-dau-mua.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "hoang-tu-be",
+              "title": "Hoàng Tử Bé",
+              "author": "Antoine de Saint-Exupéry",
+              "authorId": "tac-gia-antoine-de-saint-exupery",
+              "genres": [
+                "Truyện ngắn",
+                "Triết lý"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/hoang-tu-be.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "duyen-so",
+              "title": "Duyên Số",
+              "author": "Thạch Lam",
+              "authorId": "tac-gia-thach-lam",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/duyen-so.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "lang",
+              "title": "Làng",
+              "author": "Kim Lân",
+              "authorId": "tac-gia-kim-lan",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/lang.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "lao-hac",
+              "title": "Lão Hạc",
+              "author": "Nam Cao",
+              "authorId": "tac-gia-nam-cao",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/lao-hac.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "mot-nguoi-ha-noi",
+              "title": "Một Người Hà Nội",
+              "author": "Nguyễn Khải",
+              "authorId": "tac-gia-nguyen-khai",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/mot-nguoi-ha-noi.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "nhung-ngoi-sao-xa-xoi",
+              "title": "Những Ngôi Sao Xa Xôi",
+              "author": "Lê Minh Khuê",
+              "authorId": "tac-gia-le-minh-khue",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/nhung-ngoi-sao-xa-xoi.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "truyen-ngan-nam-cao",
+              "title": "Truyện Ngắn Nam Cao",
+              "author": "Nam Cao",
+              "authorId": null,
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "collection",
+              "path": "data/tac-pham/truyen-ngan-nam-cao.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "toi-di-hoc",
+              "title": "Tôi Đi Học",
+              "author": "Thanh Tịnh",
+              "authorId": "tac-gia-thanh-tinh",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/toi-di-hoc.json",
+              "verificationStatus": "not-assessed"
+            },
+            {
+              "id": "vo-nhat",
+              "title": "Vợ Nhặt",
+              "author": "Kim Lân",
+              "authorId": "tac-gia-kim-lan",
+              "genres": [
+                "Truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/vo-nhat.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Truyện vừa",
+          "count": 1,
+          "works": [
+            {
+              "id": "ong-gia-va-bien-ca",
+              "title": "Ông Già Và Biển Cả",
+              "author": "Ernest Hemingway",
+              "authorId": "tac-gia-ernest-hemingway",
+              "genres": [
+                "Truyện vừa"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/ong-gia-va-bien-ca.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        },
+        {
+          "genre": "Tuyển tập truyện ngắn",
+          "count": 1,
+          "works": [
+            {
+              "id": "tinh-nghia-thay-tro",
+              "title": "Tình Nghĩa Thầy Trò",
+              "author": "Nhiều tác giả",
+              "authorId": null,
+              "genres": [
+                "Tuyển tập truyện ngắn"
+              ],
+              "recordType": "work",
+              "path": "data/tac-pham/tinh-nghia-thay-tro.json",
+              "verificationStatus": "not-assessed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
