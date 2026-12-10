@@ -1,5 +1,4 @@
 {
-  "$schema": "../schemas/tac-pham-index.schema.json",
   "schemaVersion": 1,
   "description": "Mục lục phân loại các hồ sơ tác phẩm. Các tệp tác phẩm gốc được giữ nguyên vị trí để không phá vỡ đường dẫn đang được ứng dụng sử dụng.",
   "generatedFrom": "data/data-tac-pham.json",
@@ -24,7 +23,7 @@
                 "Bi kịch"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/hamlet.json",
+              "path": "./tac-pham/hamlet.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -37,7 +36,7 @@
                 "Kịch lịch sử"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/vu-nhu-to.json",
+              "path": "./tac-pham/vu-nhu-to.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -56,7 +55,7 @@
                 "Kịch lịch sử"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/vu-nhu-to.json",
+              "path": "./tac-pham/vu-nhu-to.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -81,7 +80,7 @@
                 "Bút ký"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/ai-da-dat-ten-cho-dong-song.json",
+              "path": "./tac-pham/ai-da-dat-ten-cho-dong-song.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -100,7 +99,7 @@
                 "Tự truyện"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nhung-ngay-tho-au.json",
+              "path": "./tac-pham/nhung-ngay-tho-au.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -119,7 +118,7 @@
                 "Tùy bút"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/co-to.json",
+              "path": "./tac-pham/co-to.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -138,7 +137,7 @@
                 "Thơ chữ Hán"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nhat-ky-trong-tu.json",
+              "path": "./tac-pham/nhat-ky-trong-tu.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -157,7 +156,7 @@
                 "Thơ chữ Hán"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nhat-ky-trong-tu.json",
+              "path": "./tac-pham/nhat-ky-trong-tu.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -176,7 +175,7 @@
                 "Tùy bút"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/co-to.json",
+              "path": "./tac-pham/co-to.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -188,7 +187,7 @@
                 "Tùy bút"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nguoi-lai-do-song-da.json",
+              "path": "./tac-pham/nguoi-lai-do-song-da.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -207,7 +206,7 @@
                 "Tự truyện"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nhung-ngay-tho-au.json",
+              "path": "./tac-pham/nhung-ngay-tho-au.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -233,7 +232,7 @@
                 "Văn chính luận"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/van-te-nghia-si-can-giuoc.json",
+              "path": "./tac-pham/van-te-nghia-si-can-giuoc.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -252,7 +251,7 @@
                 "Văn chính luận"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/van-te-nghia-si-can-giuoc.json",
+              "path": "./tac-pham/van-te-nghia-si-can-giuoc.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -278,7 +277,7 @@
                 "Đường luật"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/quoc-am-thi-tap.json",
+              "path": "./tac-pham/quoc-am-thi-tap.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -297,7 +296,7 @@
                 "Lục bát"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/luc-van-tien.json",
+              "path": "./tac-pham/luc-van-tien.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -310,7 +309,7 @@
                 "Lục bát"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/truyen-kieu.json",
+              "path": "./tac-pham/truyen-kieu.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -329,7 +328,7 @@
                 "Song thất lục bát"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chinh-phu-ngam-khuc.json",
+              "path": "./tac-pham/chinh-phu-ngam-khuc.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -342,7 +341,7 @@
                 "Song thất lục bát"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/cung-oan-ngam-khuc.json",
+              "path": "./tac-pham/cung-oan-ngam-khuc.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -360,7 +359,7 @@
                 "Ngũ ngôn tuyệt cú"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tinh-da-tu.json",
+              "path": "./tac-pham/tinh-da-tu.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -379,7 +378,7 @@
                 "Song thất lục bát"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chinh-phu-ngam-khuc.json",
+              "path": "./tac-pham/chinh-phu-ngam-khuc.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -392,7 +391,7 @@
                 "Song thất lục bát"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/cung-oan-ngam-khuc.json",
+              "path": "./tac-pham/cung-oan-ngam-khuc.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -411,7 +410,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/ban-den-choi-nha.json",
+              "path": "./tac-pham/ban-den-choi-nha.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -424,7 +423,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/hoang-hac-lau.json",
+              "path": "./tac-pham/hoang-hac-lau.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -437,7 +436,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/qua-deo-ngang.json",
+              "path": "./tac-pham/qua-deo-ngang.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -450,7 +449,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/thu-dieu.json",
+              "path": "./tac-pham/thu-dieu.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -463,7 +462,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/tu-tinh.json",
+              "path": "./tac-pham/tu-tinh.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -482,7 +481,7 @@
                 "Thất ngôn tứ tuyệt"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/banh-troi-nuoc.json",
+              "path": "./tac-pham/banh-troi-nuoc.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -495,7 +494,7 @@
                 "Thất ngôn tứ tuyệt"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nam-quoc-son-ha.json",
+              "path": "./tac-pham/nam-quoc-son-ha.json",
               "verificationStatus": "disputed"
             }
           ]
@@ -514,7 +513,7 @@
                 "Thơ 8 chữ"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nho-rung.json",
+              "path": "./tac-pham/nho-rung.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -527,7 +526,7 @@
                 "Thơ 8 chữ"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/vieng-lang-bac.json",
+              "path": "./tac-pham/vieng-lang-bac.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -546,7 +545,7 @@
                 "Thơ bảy chữ"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/day-thon-vi-da.json",
+              "path": "./tac-pham/day-thon-vi-da.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -564,7 +563,7 @@
                 "Thơ chữ Hán"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/luu-huong-ky.json",
+              "path": "./tac-pham/luu-huong-ky.json",
               "verificationStatus": "disputed"
             },
             {
@@ -577,7 +576,7 @@
                 "Thất ngôn tứ tuyệt"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nam-quoc-son-ha.json",
+              "path": "./tac-pham/nam-quoc-son-ha.json",
               "verificationStatus": "disputed"
             }
           ]
@@ -596,7 +595,7 @@
                 "Thất ngôn tứ tuyệt"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/banh-troi-nuoc.json",
+              "path": "./tac-pham/banh-troi-nuoc.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -609,7 +608,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/ban-den-choi-nha.json",
+              "path": "./tac-pham/ban-den-choi-nha.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -622,7 +621,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/hoang-hac-lau.json",
+              "path": "./tac-pham/hoang-hac-lau.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -635,7 +634,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/qua-deo-ngang.json",
+              "path": "./tac-pham/qua-deo-ngang.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -648,7 +647,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/thu-dieu.json",
+              "path": "./tac-pham/thu-dieu.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -661,7 +660,7 @@
                 "Thất ngôn bát cú"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/tu-tinh.json",
+              "path": "./tac-pham/tu-tinh.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -679,7 +678,7 @@
                 "Thơ hiện đại"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/tho-che-lan-vien.json",
+              "path": "./tac-pham/tho-che-lan-vien.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -698,7 +697,7 @@
                 "Thơ 8 chữ"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nho-rung.json",
+              "path": "./tac-pham/nho-rung.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -710,7 +709,7 @@
                 "Thơ Mới"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/tho-moi-tuyen-tap.json",
+              "path": "./tac-pham/tho-moi-tuyen-tap.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -722,7 +721,7 @@
                 "Thơ Mới"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/tho-nguyen-binh-ve-que-huong.json",
+              "path": "./tac-pham/tho-nguyen-binh-ve-que-huong.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -735,7 +734,7 @@
                 "Thơ tự do"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/voi-vang.json",
+              "path": "./tac-pham/voi-vang.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -748,7 +747,7 @@
                 "Thơ bảy chữ"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/day-thon-vi-da.json",
+              "path": "./tac-pham/day-thon-vi-da.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -767,7 +766,7 @@
                 "Thơ trữ tình"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/song.json",
+              "path": "./tac-pham/song.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -786,7 +785,7 @@
                 "Đường luật"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/quoc-am-thi-tap.json",
+              "path": "./tac-pham/quoc-am-thi-tap.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -804,7 +803,7 @@
                 "Thơ trữ tình"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nho-dong.json",
+              "path": "./tac-pham/nho-dong.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -817,7 +816,7 @@
                 "Thơ trữ tình"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/song.json",
+              "path": "./tac-pham/song.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -830,7 +829,7 @@
                 "Thơ 8 chữ"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/vieng-lang-bac.json",
+              "path": "./tac-pham/vieng-lang-bac.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -848,7 +847,7 @@
                 "Thơ tự do"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tieu-doi-xe-khong-kinh.json",
+              "path": "./tac-pham/tieu-doi-xe-khong-kinh.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -860,7 +859,7 @@
                 "Thơ tự do"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/mua-xuan-nho-nho.json",
+              "path": "./tac-pham/mua-xuan-nho-nho.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -872,7 +871,7 @@
                 "Thơ tự do"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/noi-voi-con.json",
+              "path": "./tac-pham/noi-voi-con.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -884,7 +883,7 @@
                 "Thơ tự do"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/sang-thu.json",
+              "path": "./tac-pham/sang-thu.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -896,7 +895,7 @@
                 "Thơ tự do"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tay-tien.json",
+              "path": "./tac-pham/tay-tien.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -909,7 +908,7 @@
                 "Thơ tự do"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/voi-vang.json",
+              "path": "./tac-pham/voi-vang.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -922,7 +921,7 @@
                 "Thơ tự do"
               ],
               "recordType": "excerpt",
-              "path": "data/tac-pham/dat-nuoc.json",
+              "path": "./tac-pham/dat-nuoc.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -934,7 +933,7 @@
                 "Thơ tự do"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/dong-chi.json",
+              "path": "./tac-pham/dong-chi.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -953,7 +952,7 @@
                 "Lục bát"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/luc-van-tien.json",
+              "path": "./tac-pham/luc-van-tien.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -966,7 +965,7 @@
                 "Lục bát"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/truyen-kieu.json",
+              "path": "./tac-pham/truyen-kieu.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -984,7 +983,7 @@
                 "Trường ca"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/mat-duong-khat-vong.json",
+              "path": "./tac-pham/mat-duong-khat-vong.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -997,7 +996,7 @@
                 "Thơ tự do"
               ],
               "recordType": "excerpt",
-              "path": "data/tac-pham/dat-nuoc.json",
+              "path": "./tac-pham/dat-nuoc.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1023,7 +1022,7 @@
                 "Văn chính luận"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/binh-ngo-dai-cao.json",
+              "path": "./tac-pham/binh-ngo-dai-cao.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1042,7 +1041,7 @@
                 "Văn chính luận"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chieu-doi-do.json",
+              "path": "./tac-pham/chieu-doi-do.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1061,7 +1060,7 @@
                 "Văn chính luận"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/hich-tuong-si.json",
+              "path": "./tac-pham/hich-tuong-si.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1080,7 +1079,7 @@
                 "Văn chính luận"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/binh-ngo-dai-cao.json",
+              "path": "./tac-pham/binh-ngo-dai-cao.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1093,7 +1092,7 @@
                 "Văn chính luận"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chieu-doi-do.json",
+              "path": "./tac-pham/chieu-doi-do.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1106,7 +1105,7 @@
                 "Văn chính luận"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/hich-tuong-si.json",
+              "path": "./tac-pham/hich-tuong-si.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1132,7 +1131,7 @@
                 "Anh hùng ca"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/dam-san.json",
+              "path": "./tac-pham/dam-san.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1150,7 +1149,7 @@
                 "Ca dao"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/ca-dao-than-than.json",
+              "path": "./tac-pham/ca-dao-than-than.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1162,7 +1161,7 @@
                 "Ca dao"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/ca-dao-tinh-yeu.json",
+              "path": "./tac-pham/ca-dao-tinh-yeu.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1180,7 +1179,7 @@
                 "Cổ tích"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/cay-tre-tram-dot.json",
+              "path": "./tac-pham/cay-tre-tram-dot.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1192,7 +1191,7 @@
                 "Cổ tích"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/su-tich-trau-cau.json",
+              "path": "./tac-pham/su-tich-trau-cau.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1204,7 +1203,7 @@
                 "Cổ tích"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/thach-sanh.json",
+              "path": "./tac-pham/thach-sanh.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1216,7 +1215,7 @@
                 "Cổ tích"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/truyen-cay-khe.json",
+              "path": "./tac-pham/truyen-cay-khe.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1228,7 +1227,7 @@
                 "Cổ tích"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tam-cam.json",
+              "path": "./tac-pham/tam-cam.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1246,7 +1245,7 @@
                 "Ngụ ngôn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/thay-boi-xem-voi.json",
+              "path": "./tac-pham/thay-boi-xem-voi.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1258,7 +1257,7 @@
                 "Ngụ ngôn"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/truyen-ngu-ngon-viet-nam.json",
+              "path": "./tac-pham/truyen-ngu-ngon-viet-nam.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1270,7 +1269,7 @@
                 "Ngụ ngôn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/ech-ngoi-day-gieng.json",
+              "path": "./tac-pham/ech-ngoi-day-gieng.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1289,7 +1288,7 @@
                 "Anh hùng ca"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/dam-san.json",
+              "path": "./tac-pham/dam-san.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1307,7 +1306,7 @@
                 "Truyền thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/con-rong-chau-tien.json",
+              "path": "./tac-pham/con-rong-chau-tien.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1319,7 +1318,7 @@
                 "Truyền thuyết"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/huyen-thoai-thoi-hung-vuong.json",
+              "path": "./tac-pham/huyen-thoai-thoi-hung-vuong.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1331,7 +1330,7 @@
                 "Truyền thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/son-tinh-thuy-tinh.json",
+              "path": "./tac-pham/son-tinh-thuy-tinh.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1343,7 +1342,7 @@
                 "Truyền thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/su-tich-banh-chung-banh-giay.json",
+              "path": "./tac-pham/su-tich-banh-chung-banh-giay.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1355,7 +1354,7 @@
                 "Truyền thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/su-tich-ca-voi.json",
+              "path": "./tac-pham/su-tich-ca-voi.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1367,7 +1366,7 @@
                 "Truyền thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/su-tich-dua-hau.json",
+              "path": "./tac-pham/su-tich-dua-hau.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1379,7 +1378,7 @@
                 "Truyền thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/thanh-giong.json",
+              "path": "./tac-pham/thanh-giong.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1391,7 +1390,7 @@
                 "Truyền thuyết"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/truyen-thuyet-den-hung.json",
+              "path": "./tac-pham/truyen-thuyet-den-hung.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1409,7 +1408,7 @@
                 "Tục ngữ"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/tuc-ngu-ve-thien-nhien.json",
+              "path": "./tac-pham/tuc-ngu-ve-thien-nhien.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1435,7 +1434,7 @@
                 "Tiểu thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/de-men-phieu-luu-ky.json",
+              "path": "./tac-pham/de-men-phieu-luu-ky.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1453,7 +1452,7 @@
                 "Thơ thiếu nhi"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tuoi-tho-tho.json",
+              "path": "./tac-pham/tuoi-tho-tho.json",
               "verificationStatus": "needs-source"
             }
           ]
@@ -1472,7 +1471,7 @@
                 "Tiểu thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/de-men-phieu-luu-ky.json",
+              "path": "./tac-pham/de-men-phieu-luu-ky.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1490,7 +1489,7 @@
                 "Truyện cổ tích"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nang-bach-tuyet.json",
+              "path": "./tac-pham/nang-bach-tuyet.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1508,7 +1507,7 @@
                 "Truyện cổ tích văn học"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/con-co-be-ban-diem.json",
+              "path": "./tac-pham/con-co-be-ban-diem.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1534,7 +1533,7 @@
                 "Phiêu lưu"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/ba-nguoi-linh-ngu.json",
+              "path": "./tac-pham/ba-nguoi-linh-ngu.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1553,7 +1552,7 @@
                 "Sử thi"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chien-tranh-va-hoa-binh.json",
+              "path": "./tac-pham/chien-tranh-va-hoa-binh.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1572,7 +1571,7 @@
                 "Thần thoại"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tay-du-ky.json",
+              "path": "./tac-pham/tay-du-ky.json",
               "verificationStatus": "disputed"
             }
           ]
@@ -1591,7 +1590,7 @@
                 "Phiêu lưu"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/ba-nguoi-linh-ngu.json",
+              "path": "./tac-pham/ba-nguoi-linh-ngu.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1603,7 +1602,7 @@
                 "Tiểu thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/buoc-duong-cung.json",
+              "path": "./tac-pham/buoc-duong-cung.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1615,7 +1614,7 @@
                 "Tiểu thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/bi-vo.json",
+              "path": "./tac-pham/bi-vo.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1628,7 +1627,7 @@
                 "Sử thi"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chien-tranh-va-hoa-binh.json",
+              "path": "./tac-pham/chien-tranh-va-hoa-binh.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1641,7 +1640,7 @@
                 "Tiểu thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/hong-lau.json",
+              "path": "./tac-pham/hong-lau.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1653,7 +1652,7 @@
                 "Tiểu thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nhung-nguoi-khon-kho.json",
+              "path": "./tac-pham/nhung-nguoi-khon-kho.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1666,7 +1665,7 @@
                 "Trào phúng"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/so-do.json",
+              "path": "./tac-pham/so-do.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1678,7 +1677,7 @@
                 "Tiểu thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tat-den.json",
+              "path": "./tac-pham/tat-den.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1697,7 +1696,7 @@
                 "Tiểu thuyết lịch sử"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tam-quoc-dien-nghia.json",
+              "path": "./tac-pham/tam-quoc-dien-nghia.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1715,7 +1714,7 @@
                 "Tiểu thuyết tâm lý"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/toi-ac-va-hinh-phat.json",
+              "path": "./tac-pham/toi-ac-va-hinh-phat.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1734,7 +1733,7 @@
                 "Trào phúng"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/so-do.json",
+              "path": "./tac-pham/so-do.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1753,7 +1752,7 @@
                 "Triết lý"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/hoang-tu-be.json",
+              "path": "./tac-pham/hoang-tu-be.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -1772,7 +1771,7 @@
                 "Tiểu thuyết"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/hong-lau.json",
+              "path": "./tac-pham/hong-lau.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1785,7 +1784,7 @@
                 "Tiểu thuyết lịch sử"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tam-quoc-dien-nghia.json",
+              "path": "./tac-pham/tam-quoc-dien-nghia.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1798,7 +1797,7 @@
                 "Thần thoại"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tay-du-ky.json",
+              "path": "./tac-pham/tay-du-ky.json",
               "verificationStatus": "disputed"
             }
           ]
@@ -1816,7 +1815,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/ben-que.json",
+              "path": "./tac-pham/ben-que.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1828,7 +1827,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chiec-luoc-nga.json",
+              "path": "./tac-pham/chiec-luoc-nga.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1840,7 +1839,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chiec-thuyen-ngoai-xa.json",
+              "path": "./tac-pham/chiec-thuyen-ngoai-xa.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1852,7 +1851,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chi-pheo.json",
+              "path": "./tac-pham/chi-pheo.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1864,7 +1863,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/chu-nguoi-tu-tu.json",
+              "path": "./tac-pham/chu-nguoi-tu-tu.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1876,7 +1875,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/gio-lanh-dau-mua.json",
+              "path": "./tac-pham/gio-lanh-dau-mua.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1889,7 +1888,7 @@
                 "Triết lý"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/hoang-tu-be.json",
+              "path": "./tac-pham/hoang-tu-be.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1901,7 +1900,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/duyen-so.json",
+              "path": "./tac-pham/duyen-so.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1913,7 +1912,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/lang.json",
+              "path": "./tac-pham/lang.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1925,7 +1924,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/lao-hac.json",
+              "path": "./tac-pham/lao-hac.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1937,7 +1936,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/mot-nguoi-ha-noi.json",
+              "path": "./tac-pham/mot-nguoi-ha-noi.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1949,7 +1948,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/nhung-ngoi-sao-xa-xoi.json",
+              "path": "./tac-pham/nhung-ngoi-sao-xa-xoi.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1961,7 +1960,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "collection",
-              "path": "data/tac-pham/truyen-ngan-nam-cao.json",
+              "path": "./tac-pham/truyen-ngan-nam-cao.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1973,7 +1972,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/toi-di-hoc.json",
+              "path": "./tac-pham/toi-di-hoc.json",
               "verificationStatus": "not-assessed"
             },
             {
@@ -1985,7 +1984,7 @@
                 "Truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/vo-nhat.json",
+              "path": "./tac-pham/vo-nhat.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -2003,7 +2002,7 @@
                 "Truyện vừa"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/ong-gia-va-bien-ca.json",
+              "path": "./tac-pham/ong-gia-va-bien-ca.json",
               "verificationStatus": "not-assessed"
             }
           ]
@@ -2021,7 +2020,7 @@
                 "Tuyển tập truyện ngắn"
               ],
               "recordType": "work",
-              "path": "data/tac-pham/tinh-nghia-thay-tro.json",
+              "path": "./tac-pham/tinh-nghia-thay-tro.json",
               "verificationStatus": "not-assessed"
             }
           ]
