@@ -1,0 +1,1164 @@
+{
+  "$schema": "https://vandao.app/schemas/work-classification/v1.json",
+  "classificationVersion": "1.0.0",
+  "group": "authored-works",
+  "description": "Tác phẩm có tác giả cá nhân hoặc nhóm tác giả được ghi nhận trong hồ sơ.",
+  "sourceCatalog": "../data-tac-pham.json",
+  "recordCount": 69,
+  "records": [
+    {
+      "id": "ai-da-dat-ten-cho-dong-song",
+      "title": "Ai Đã Đặt Tên Cho Dòng Sông?",
+      "author": "Hoàng Phủ Ngọc Tường",
+      "authorId": "tac-gia-hoang-phu-ngoc-tuong",
+      "recordType": "work",
+      "loai_hinh": "ky-khao-cuu",
+      "the_loai": [
+        "Bút ký"
+      ],
+      "sourceReferences": [
+        "https://khcb.tnus.edu.vn/chi-tiet/1666-BAI-14-AI-DA-DAT-TEN-CHO-DONG-SONG-Hoang-Phu-Ngoc-Tuong",
+        "https://hoclieuxanh.com/download-file/1f060ffb-4483-4b70-8182-dabb322474d6/S%C3%81CH%20GI%C3%81O%20KHOA%20NG%E1%BB%AE%20V%C4%82N%2011%20T%E1%BA%ACP%202%20C%C3%81NH%20DI%E1%BB%80U.pdf"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "ba-nguoi-linh-ngu",
+      "title": "Ba Người Lính Ngự Lâm",
+      "author": "Alexandre Dumas",
+      "authorId": "tac-gia-alexandre-dumas",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Tiểu thuyết",
+        "Phiêu lưu"
+      ],
+      "sourceReferences": [
+        "https://catalogue.bnf.fr/ark:/12148/cb357523280",
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/711260"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tieu-doi-xe-khong-kinh",
+      "title": "Bài Thơ Về Tiểu Đội Xe Không Kính",
+      "author": "Phạm Tiến Duật",
+      "authorId": "tac-gia-pham-tien-duat",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ tự do"
+      ],
+      "sourceReferences": [
+        "https://www.thivien.net/Ph%E1%BA%A1m-Ti%E1%BA%BFn-Du%E1%BA%ADt/B%C3%A0i-th%C6%A1-v%E1%BB%81-ti%E1%BB%83u-%C4%91%E1%BB%99i-xe-kh%C3%B4ng-k%C3%ADnh/poem-2ZBCmv-1-OtKQTAwZYF7Kw",
+        "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=132"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "banh-troi-nuoc",
+      "title": "Bánh Trôi Nước",
+      "author": "Hồ Xuân Hương",
+      "authorId": "tac-gia-ho-xuan-huong",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Đường luật",
+        "Thất ngôn tứ tuyệt"
+      ],
+      "sourceReferences": [
+        "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWkI1930&e=-------vi-20--1--txt-txIN%7CtxME------",
+        "https://vjol.info.vn/khxhvn/vi/article/view/83476/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "binh-ngo-dai-cao",
+      "title": "Bình Ngô Đại Cáo",
+      "author": "Nguyễn Trãi",
+      "authorId": "tac-gia-nguyen-trai",
+      "recordType": "work",
+      "loai_hinh": "van-chinh-luan",
+      "the_loai": [
+        "Cáo",
+        "Văn chính luận"
+      ],
+      "sourceReferences": [
+        "https://hannom.vass.gov.vn/thu-muc-kho-sach/binh-ngo-dai-cao-chu-han-505830",
+        "https://hannom.vass.gov.vn/web/tchn/data/0502v.htm"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "buoc-duong-cung",
+      "title": "Bước Đường Cùng",
+      "author": "Nguyễn Công Hoan",
+      "authorId": "tac-gia-nguyen-cong-hoan",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Tiểu thuyết"
+      ],
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-cong-hoan-1903-1977/",
+        "https://www.emiclib.com/Item/ItemDetail/1114862"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "ban-den-choi-nha",
+      "title": "Bạn Đến Chơi Nhà",
+      "author": "Nguyễn Khuyến",
+      "authorId": "tac-gia-nguyen-khuyen",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Đường luật",
+        "Thất ngôn bát cú"
+      ],
+      "sourceReferences": [
+        "https://dni-tpbienhoa-thcstrangdai.k12online.vn/upload/2007082/20241111/thuvienhoclieu_com-SGK-Ngu-Van-8-CTST-Tap-2_00770.pdf#page=99",
+        "https://school.olm.vn/index.php/chu-de/ban-den-choi-nha-phan-1-2339726286"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "ben-que",
+      "title": "Bến Quê",
+      "author": "Nguyễn Minh Châu",
+      "authorId": "tac-gia-nguyen-minh-chau",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://thuvienso.tcdktcnsl.edu.vn/files/products/ben_que_nguyen_minh_chau_lQE.pdf#page=1",
+        "https://khoavanhue.husc.edu.vn/van-hoc-viet-nam-1975-1991-nhin-lai-cac-buoc-di-lang-nghe-cac-tieng-noi/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "bi-vo",
+      "title": "Bỉ Vỏ",
+      "author": "Nguyên Hồng",
+      "authorId": "tac-gia-nguyen-hong",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Tiểu thuyết"
+      ],
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/cau-chuyen-nha-van/nha-van-nguyen-hong-va-hanh-trinh-ra-doi-tieu-thuyet-bi-vo/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "chinh-phu-ngam-khuc",
+      "title": "Chinh Phụ Ngâm",
+      "author": "Đặng Trần Côn",
+      "authorId": "tac-gia-dang-tran-con",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Ngâm khúc",
+        "Song thất lục bát"
+      ],
+      "sourceReferences": [
+        "https://www.sggp.org.vn/ba-doan-thi-diem-la-dich-gia-cua-chinh-phu-ngam-post127908.html",
+        "https://hannom.vass.gov.vn/tong-muc-luc/21-so-luoc-gioi-thieu-chinh-phu-ngam-tap-chu-tbhnh-2012-507069"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "chiec-luoc-nga",
+      "title": "Chiếc Lược Ngà",
+      "author": "Nguyễn Quang Sáng",
+      "authorId": "tac-gia-nguyen-quang-sang",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://vanhoadoc.hcmue.edu.vn/component/content/article?Itemid=101&id=358",
+        "https://baotangvanhoc.vn/tac-pham/truyen/chiec-luoc-nga/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "chiec-thuyen-ngoai-xa",
+      "title": "Chiếc Thuyền Ngoài Xa",
+      "author": "Nguyễn Minh Châu",
+      "authorId": "tac-gia-nguyen-minh-chau",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://khcb.tnus.edu.vn/chi-tiet/1715-BAI-19-CHIEC-THUYEN-NGOAI-XA-Nguyen-Minh-Chau",
+        "https://vanvn.vn/nha-van-nguyen-minh-chau-nhin-tu-hai-chang-duong-sang-tac/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "chien-tranh-va-hoa-binh",
+      "title": "Chiến Tranh Và Hòa Bình",
+      "author": "Leo Tolstoy",
+      "authorId": "tac-gia-leo-tolstoy",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Tiểu thuyết",
+        "Sử thi"
+      ],
+      "sourceReferences": [
+        "https://www.emiclib.com/Item/ItemDetail/1834630",
+        "https://www.emiclib.com/Item/ItemDetail/1834574"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "chieu-doi-do",
+      "title": "Chiếu Dời Đô",
+      "author": "Lý Công Uẩn",
+      "authorId": "tac-gia-ly-cong-uan",
+      "recordType": "work",
+      "loai_hinh": "van-chinh-luan",
+      "the_loai": [
+        "Chiếu",
+        "Văn chính luận"
+      ],
+      "sourceReferences": [
+        "https://hannom.vass.gov.vn/nghien-cuu-van-ban/ve-bai-thien-do-chieu-trong-dai-viet-su-ky-toan-thu-va-cac-tai-lieu-lien-quan-tap-chi-han-nom-so-4-101-2010-tr-21-29-506648"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "chi-pheo",
+      "title": "Chí Phèo",
+      "author": "Nam Cao",
+      "authorId": "tac-gia-nam-cao",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nam-cao-1917-1951/",
+        "https://vnexpress.net/5-cau-do-ve-nhan-vat-chi-pheo-4261024-p9.html",
+        "https://books.google.com/books/about/Ch%C3%AD_Ph%C3%A8o.html?id=Myns0AEACAAJ"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "chu-nguoi-tu-tu",
+      "title": "Chữ Người Tử Tù",
+      "author": "Nguyễn Tuân",
+      "authorId": "tac-gia-nguyen-tuan",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://vnexpress.net/van-de-van-ban-cua-truyen-ngan-chu-nguoi-tu-tu-1972309.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "cung-oan-ngam-khuc",
+      "title": "Cung Oán Ngâm Khúc",
+      "author": "Nguyễn Gia Thiều",
+      "authorId": "tac-gia-nguyen-gia-thieu",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Ngâm khúc",
+        "Song thất lục bát"
+      ],
+      "sourceReferences": [
+        "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWdr1866&e=-------vi-20--1--txt-txIN%7CtxME-1%2F1%3D-----",
+        "https://baotangvanhoc.vn/hien-vat-hinh-anh/hien-vat-len-tieng/cuon-cung-oan-ngam-khuc-chu-giai-cua-nguyen-gia-thieu/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "con-co-be-ban-diem",
+      "title": "Cô Bé Bán Diêm",
+      "author": "Hans Christian Andersen",
+      "authorId": "tac-gia-hans-christian-andersen",
+      "recordType": "work",
+      "loai_hinh": "van-hoc-tre-em",
+      "the_loai": [
+        "Truyện cổ tích văn học"
+      ],
+      "sourceReferences": [
+        "https://www.kb.dk/en/inspiration/hans-christian-andersens-manuscripts-and-letters/life-hans-christian-andersen",
+        "https://www.degruyterbrill.com/document/doi/10.1515/9780822386995-015/html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "co-to",
+      "title": "Cô Tô",
+      "author": "Nguyễn Tuân",
+      "authorId": "tac-gia-nguyen-tuan",
+      "recordType": "work",
+      "loai_hinh": "ky-khao-cuu",
+      "the_loai": [
+        "Ký",
+        "Tùy bút"
+      ],
+      "sourceReferences": [
+        "https://trithuc.itrithuc.vn/index.php?com=articles&fun=print&id=54231&language=vi",
+        "https://baotangvanhoc.vn/hien-vat-hinh-anh/hien-vat-len-tieng/ba-toong-xe-dich-cua-nha-van-nguyen-tuan-2/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "de-men-phieu-luu-ky",
+      "title": "Dế Mèn Phiêu Lưu Ký",
+      "author": "Tô Hoài",
+      "authorId": "tac-gia-to-hoai",
+      "recordType": "work",
+      "loai_hinh": "van-hoc-tre-em",
+      "the_loai": [
+        "Đồng thoại",
+        "Tiểu thuyết"
+      ],
+      "sourceReferences": [
+        "https://nxbkimdong.com.vn/de-men-phieu-luu-ky-26",
+        "https://library.fpt.edu.vn/SearchBook/Detail?detail_id=18225",
+        "https://mnthachban.hanoi.edu.vn/truyen-tho-cau-do/de-men-phieu-luu-ky-truyen-thieu-nhi-dac-sac-cua-nha-van-to-hoai/ctmb/4677/437161"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "gio-lanh-dau-mua",
+      "title": "Gió Lạnh Đầu Mùa",
+      "author": "Thạch Lam",
+      "authorId": "tac-gia-thach-lam",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/631014",
+        "https://sytu.vn/images/bookfile/sach-giao-khoa-sgk-chuyen-de-hoc-tap-ngu-van-1-lop-0-canh-dieu-217.pdf#page=63"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "hamlet",
+      "title": "Hamlet",
+      "author": "William Shakespeare",
+      "authorId": "tac-gia-william-shakespeare",
+      "recordType": "work",
+      "loai_hinh": "kich-san-khau",
+      "the_loai": [
+        "Bi kịch"
+      ],
+      "sourceReferences": [
+        "https://www.folger.edu/explore/shakespeares-works/hamlet/",
+        "https://www.folger.edu/explore/shakespeares-works/Hamlet/read/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "hoang-hac-lau",
+      "title": "Hoàng Hạc Lâu",
+      "author": "Thôi Hiệu",
+      "authorId": "tac-gia-thoi-hieu",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Đường luật",
+        "Thất ngôn bát cú"
+      ],
+      "sourceReferences": [
+        "https://vi.wikisource.org/wiki/Ho%C3%A0ng_H%E1%BA%A1c_l%C3%A2u_%28Th%C3%B4i_Hi%E1%BB%87u%2C_T%E1%BA%A3n_%C4%90%C3%A0_d%E1%BB%8Bch%29"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "hoang-tu-be",
+      "title": "Hoàng Tử Bé",
+      "author": "Antoine de Saint-Exupéry",
+      "authorId": "tac-gia-antoine-de-saint-exupery",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn",
+        "Triết lý"
+      ],
+      "sourceReferences": [
+        "https://thuvien.angiang.gov.vn/gioi-thieu-sach-hoang-tu-be",
+        "https://nxbkimdong.com.vn/hoang-tu-be-2026"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "hich-tuong-si",
+      "title": "Dụ chư tì tướng hịch văn (thường gọi Hịch tướng sĩ)",
+      "author": "Trần Quốc Tuấn",
+      "authorId": "tac-gia-tran-quoc-tuan",
+      "recordType": "work",
+      "loai_hinh": "van-chinh-luan",
+      "the_loai": [
+        "Hịch",
+        "Văn chính luận"
+      ],
+      "sourceReferences": [
+        "https://hannom.vass.gov.vn/doc-sach-trao-doi-y-kien/hung-dao-vuong-tran-quoc-tuan-co-tac-pham-nao-goi-la-hich-tuong-si-khong-tap-chi-han-nom-so-1-80-2007-tr-65-69-506108"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "hong-lau",
+      "title": "Hồng Lâu Mộng",
+      "author": "Tào Tuyết Cần",
+      "authorId": "tac-gia-tao-tuyet-can",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện chương hồi",
+        "Tiểu thuyết"
+      ],
+      "sourceReferences": [
+        "https://open.lib.umn.edu/redchamber/chapter/authorship/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "duyen-so",
+      "title": "Duyên Số",
+      "author": "Thạch Lam",
+      "authorId": "tac-gia-thach-lam",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/Tuyen-Tap-Truyen-Ngan-Thach-Lam---Thach-Lam-b8168d5e-a405-4d21-840b-df0fe76c1315.pdf"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "lang",
+      "title": "Làng",
+      "author": "Kim Lân",
+      "authorId": "tac-gia-kim-lan",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://libol.hnue.edu.vn/Results.aspx?f=tacgia&v=Kim+L%C3%A2n+",
+        "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-van-kim-lan-1921-2007/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "lao-hac",
+      "title": "Lão Hạc",
+      "author": "Nam Cao",
+      "authorId": "tac-gia-nam-cao",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://nxbvanhoc.com.vn/lao-hac",
+        "https://lib.lhbs.vn/BookViewDetail/3828/BK/Lao-Hac-tap-truyen-ngan.html",
+        "https://www.cdn.supo.vn/timsach/ebooks/dfce9268db4acda8e0c07631c052178d/9635f6a6de20f0d994d6bb4f4c81883a/ngu-van-8-tap-1.pdf#page=46"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "luu-huong-ky",
+      "title": "Lưu Hương Ký",
+      "author": "Hồ Xuân Hương",
+      "authorId": "tac-gia-ho-xuan-huong",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ chữ Hán"
+      ],
+      "sourceReferences": [
+        "https://hannom.vass.gov.vn/tong-muc-luc/8-vai-y-kien-ve-viec-phien-am-luu-huong-ky-tbhnh-2011-506881",
+        "https://khoavanhoc-ngonngu.edu.vn/home/index.php?Itemid=153&catid=65%3Ahan-nom&id=4638&lang=en&option=com_content&view=article",
+        "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/KhoSachOnline.Com-ho-xuan-huong-tho-va-doi-pdf-3e2a55a6-c877-4f8f-bb26-456f9cc25cce.pdf#page=38"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "luc-van-tien",
+      "title": "Lục Vân Tiên",
+      "author": "Nguyễn Đình Chiểu",
+      "authorId": "tac-gia-nguyen-dinh-chieu",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Truyện thơ Nôm",
+        "Lục bát"
+      ],
+      "sourceReferences": [
+        "https://hannom.vass.gov.vn/nghien-cuu-van-ban/may-nhan-xet-ve-cac-ban-nom-luc-van-tien-truyen-tap-chi-han-nom-so-1-74-2006-tr-14-20-504982",
+        "https://nomproject2.cloud.ibiblio.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai_Sources/Tu-Dien-Chu-Nom-Dan_Giai_Sources?uiLang=vn"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "mua-xuan-nho-nho",
+      "title": "Mùa Xuân Nho Nhỏ",
+      "author": "Thanh Hải",
+      "authorId": "tac-gia-thanh-hai",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ tự do"
+      ],
+      "sourceReferences": [
+        "https://images.tuyensinh247.com/protected/learning/lesson/2022/0907/TS247_BG_mua_xuan_nho_nho_76986_1662523137.pdf"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "mat-duong-khat-vong",
+      "title": "Mặt Đường Khát Vọng",
+      "author": "Nguyễn Khoa Điềm",
+      "authorId": "tac-gia-nguyen-khoa-diem",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Trường ca"
+      ],
+      "sourceReferences": [
+        "https://www.vietnamplus.vn/doc-truong-ca-mat-duong-khat-vong-cua-nha-tho-nguyen-khoa-diem/690328.vnp"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "mot-nguoi-ha-noi",
+      "title": "Một Người Hà Nội",
+      "author": "Nguyễn Khải",
+      "authorId": "tac-gia-nguyen-khai",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://www.emiclib.com/Item/ItemDetail/134391"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "nguoi-lai-do-song-da",
+      "title": "Người Lái Đò Sông Đà",
+      "author": "Nguyễn Tuân",
+      "authorId": "tac-gia-nguyen-tuan",
+      "recordType": "work",
+      "loai_hinh": "ky-khao-cuu",
+      "the_loai": [
+        "Tùy bút"
+      ],
+      "sourceReferences": [
+        "https://tailieuhoctap.edu.vn/chinh-ta/gioi-thieu-tac-gia-tac-pham-nguoi-lai-do-song-da/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "nhat-ky-trong-tu",
+      "title": "Nhật Ký Trong Tù",
+      "author": "Hồ Chí Minh",
+      "authorId": "tac-gia-ho-chi-minh",
+      "recordType": "work",
+      "loai_hinh": "ky-khao-cuu",
+      "the_loai": [
+        "Nhật ký",
+        "Thơ chữ Hán"
+      ],
+      "sourceReferences": [
+        "https://www.nxbctqg.org.vn/nhat-ky-trong-tu.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "nho-rung",
+      "title": "Nhớ Rừng",
+      "author": "Thế Lữ",
+      "authorId": "tac-gia-the-lu",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Mới",
+        "Thơ 8 chữ"
+      ],
+      "sourceReferences": [
+        "https://www.ahvinhnghiem.org/eBook/VANHOCMIENBAC5475.1.pdf#page=85"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "nho-dong",
+      "title": "Nhớ Đồng",
+      "author": "Tố Hữu",
+      "authorId": "tac-gia-to-huu",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ trữ tình"
+      ],
+      "sourceReferences": [
+        "https://sachgiaokhoa112.com/storage/images/sach_giao_khoa/lop_11/lop_11_nha_xuat_ban_giao_duc/ngu_van_11_tap_2_nang_cao.pdf#page=90",
+        "https://thcsnguyenthuonghien.olm.vn/index.php/chu-de/nho-dong-phan-1-3686009813"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "nhung-ngay-tho-au",
+      "title": "Những Ngày Thơ Ấu",
+      "author": "Nguyên Hồng",
+      "authorId": "tac-gia-nguyen-hong",
+      "recordType": "work",
+      "loai_hinh": "ky-khao-cuu",
+      "the_loai": [
+        "Hồi ký",
+        "Tự truyện"
+      ],
+      "sourceReferences": [
+        "https://phucvu.thuvientphcm.gov.vn//Item/ItemDetail/783092?siteid=2",
+        "https://nxbkimdong.com.vn/nhung-ngay-tho-au",
+        "https://library.fpt.edu.vn/SearchBook/Detail?detail_id=16468"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "nhung-ngoi-sao-xa-xoi",
+      "title": "Những Ngôi Sao Xa Xôi",
+      "author": "Lê Minh Khuê",
+      "authorId": "tac-gia-le-minh-khue",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://nxbkimdong.com.vn/truyen-ngan-le-minh-khue",
+        "https://tracuu.ttvanhoavathuvien.hanoi.gov.vn/tai-lieu-chi-tiet/nhung-ngoi-sao-xa-xoi--le-minh-khue-176577.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "nhung-nguoi-khon-kho",
+      "title": "Những Người Khốn Khổ",
+      "author": "Victor Hugo",
+      "authorId": "tac-gia-victor-hugo",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Tiểu thuyết"
+      ],
+      "sourceReferences": [
+        "https://tracuu.ttvanhoavathuvien.hanoi.gov.vn/tai-lieu-chi-tiet/nhung-nguoi-khon-kho-37559627fa5c41b5b7288a16beb1f3b5.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "noi-voi-con",
+      "title": "Nói Với Con",
+      "author": "Y Phương",
+      "authorId": "tac-gia-y-phuong",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ tự do"
+      ],
+      "sourceReferences": [
+        "https://sgkvn.com/lop-7-10/ket-noi-tri-thuc-voi-cuoc-song-3/bai-8-trai-nghiem-de-truong-thanh-1980/doc-trang-55-7263.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "qua-deo-ngang",
+      "title": "Qua Đèo Ngang",
+      "author": "Bà Huyện Thanh Quan",
+      "authorId": "tac-gia-ba-huyen-thanh-quan",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Đường luật",
+        "Thất ngôn bát cú"
+      ],
+      "sourceReferences": [
+        "https://vi.wikisource.org/wiki/Qua_%C4%91%C3%A8o_Ngang_%28B%C3%A0_Huy%E1%BB%87n_Thanh_Quan%29",
+        "https://vi.wikisource.org/wiki/Trang%3AQuoc_van_trich_diem_1930.pdf/36"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "quoc-am-thi-tap",
+      "title": "Quốc Âm Thi Tập",
+      "author": "Nguyễn Trãi",
+      "authorId": "tac-gia-nguyen-trai",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Nôm",
+        "Đường luật"
+      ],
+      "sourceReferences": [
+        "https://hannom.vass.gov.vn/nghien-cuu-van-ban/gop-vao-viec-phien-am-mot-so-chu-trong-quoc-am-thi-tap-cua-nguyen-trai-tap-chi-han-nom-so-3-76-2006-505004",
+        "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn",
+        "https://hannom.vass.gov.vn/web/tchn/data/0406v.htm"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "sang-thu",
+      "title": "Sang Thu",
+      "author": "Hữu Thỉnh",
+      "authorId": "tac-gia-huu-thinh",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ tự do"
+      ],
+      "sourceReferences": [
+        "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/Chinh-phuc--Kien-Thuc-Ngu-Van-9-314a3dc8-7bff-4e45-8e99-3f313ade4c3d.pdf#page=49",
+        "https://giaoan.edu.vn/giao-an-ngu-van-9-tuan-26-tiet-121-van-ban-sang-thu-huu-thinh-3079/",
+        "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-tho-huu-thinh-2/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "song",
+      "title": "Sóng",
+      "author": "Xuân Quỳnh",
+      "authorId": "tac-gia-xuan-quynh",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ năm chữ",
+        "Thơ trữ tình"
+      ],
+      "sourceReferences": [
+        "https://vnexpress.net/5-cau-do-ve-bai-tho-song-4267778-p8.html",
+        "https://tracuu.thuvienquangninh.org.vn/Item/ItemDetail/35483",
+        "https://www.emiclib.com/Item/ItemDetail/61899",
+        "https://www.thivien.net/Xu%C3%A2n-Qu%E1%BB%B3nh/Hoa-d%E1%BB%8Dc-chi%E1%BA%BFn-h%C3%A0o-1968/group-vxKfpn_ztsdf03E6EPhZ6A"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "so-do",
+      "title": "Số Đỏ",
+      "author": "Vũ Trọng Phụng",
+      "authorId": "tac-gia-vu-trong-phung",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Tiểu thuyết",
+        "Trào phúng"
+      ],
+      "sourceReferences": [
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/769620"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tam-quoc-dien-nghia",
+      "title": "Tam Quốc Diễn Nghĩa",
+      "author": "La Quán Trung",
+      "authorId": "tac-gia-la-quan-trung",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện chương hồi",
+        "Tiểu thuyết lịch sử"
+      ],
+      "sourceReferences": [
+        "https://www.emiclib.com/Item/ItemDetail/1522005",
+        "https://www.emiclib.com/Item/ItemDetail/1685645"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "thu-dieu",
+      "title": "Thu Điếu",
+      "author": "Nguyễn Khuyến",
+      "authorId": "tac-gia-nguyen-khuyen",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Đường luật",
+        "Thất ngôn bát cú"
+      ],
+      "sourceReferences": [
+        "https://hannom.vass.gov.vn/nghien-cuu-van-ban/tu-lieu-chu-nom-ve-tho-nom-nguyen-khuyen-tap-chi-han-nom-so-3-94-2009-tr-46-57-506366"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tho-che-lan-vien",
+      "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
+      "author": "Chế Lan Viên",
+      "authorId": "tac-gia-che-lan-vien",
+      "recordType": "collection",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ hiện đại"
+      ],
+      "sourceReferences": [
+        "https://tracuuthuvien.angiang.gov.vn/Item/ItemDetail/108058",
+        "https://opac.hnue.edu.vn/Results.aspx?f=tacgia&v=Ch%E1%BA%BF+Lan+Vi%C3%AAn",
+        "https://dev.tailieu.vn/doc/ve-tap-tho-dieu-tan-cua-che-lan-vien-500788.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tho-nguyen-binh-ve-que-huong",
+      "title": "Thơ Nguyễn Bính về quê hương (mục tuyển chọn theo chủ đề)",
+      "author": "Nguyễn Bính",
+      "authorId": "tac-gia-nguyen-binh",
+      "recordType": "collection",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Mới"
+      ],
+      "sourceReferences": [
+        "https://journal.hcmue.edu.vn/index.php/hcmuejos/article/download/90/82/91#page=1",
+        "https://www.emiclib.com/Item/SearchAdvanced?AuthorIds=9210&ItemTypeIds=1&KeywordIds=1154"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "truyen-kieu",
+      "title": "Truyện Kiều",
+      "author": "Nguyễn Du",
+      "authorId": "tac-gia-nguyen-du",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Truyện thơ Nôm",
+        "Lục bát"
+      ],
+      "sourceReferences": [
+        "https://hannom.vass.gov.vn/web/tchn/DATA1/0003v.htm",
+        "https://vienvanhoc.vass.gov.vn/tu-lieu/thu-muc-tai-lieu-nguyen-du-507997",
+        "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "truyen-ngan-nam-cao",
+      "title": "Truyện Ngắn Nam Cao",
+      "author": "Nam Cao",
+      "authorId": "tac-gia-nam-cao",
+      "recordType": "collection",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://libol.hnue.edu.vn/Detail.aspx?f=tacgia&id=39945&v=Nam+Cao",
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-139611.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tay-du-ky",
+      "title": "Tây Du Ký",
+      "author": "Ngô Thừa Ân",
+      "authorId": "tac-gia-ngo-thua-an",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện chương hồi",
+        "Thần thoại"
+      ],
+      "sourceReferences": [
+        "https://www.nlb.gov.sg/main/about-us/press-room-and-publications/media-releases/2025/-/media/1D48ACCB11944ACC92054DCA9916B377.ashx",
+        "https://afe.easia.columbia.edu/cosmos/main/using_monkey.pdf",
+        "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf#page=41"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tay-tien",
+      "title": "Tây Tiến",
+      "author": "Quang Dũng",
+      "authorId": "tac-gia-quang-dung",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ tự do"
+      ],
+      "sourceReferences": [
+        "https://vanvn.vn/co-mot-van-ban-tay-tien-khac-chep-tay-quang-dung-tang-hai-bang/",
+        "https://www.sgkvn.com/lop-12-15/giao-duc-viet-nam-5/tuan-2-579/tay-tien-2684.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "toi-di-hoc",
+      "title": "Tôi Đi Học",
+      "author": "Thanh Tịnh",
+      "authorId": "tac-gia-thanh-tinh",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://vnexpress.net/ai-la-tac-gia-truyen-ngan-toi-di-hoc-4247997-p2.html",
+        "https://www.emiclib.com/Item/ItemDetail/188006"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tinh-da-tu",
+      "title": "Tĩnh Dạ Tứ",
+      "author": "Lý Bạch",
+      "authorId": "tac-gia-ly-bach",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Ngũ ngôn tuyệt cú"
+      ],
+      "sourceReferences": [
+        "https://vi.wikisource.org/wiki/T%C4%A9nh_d%E1%BA%A1_t%E1%BB%A9"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tat-den",
+      "title": "Tắt Đèn",
+      "author": "Ngô Tất Tố",
+      "authorId": "tac-gia-ngo-tat-to",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Tiểu thuyết"
+      ],
+      "sourceReferences": [
+        "https://www.voer.edu.vn/public/m/ngo-tat-to/d57347e5",
+        "https://vi.wikisource.org/wiki/M%E1%BB%A5c_l%E1%BB%A5c%3ATat_den.pdf",
+        "https://lib.hpu.edu.vn/items/f2e1ba60-6c5a-4e2c-9a16-96ee4e86b169"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "toi-ac-va-hinh-phat",
+      "title": "Tội Ác Và Hình Phạt",
+      "author": "Fyodor Dostoevsky",
+      "authorId": "tac-gia-fyodor-dostoevsky",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Tiểu thuyết tâm lý"
+      ],
+      "sourceReferences": [
+        "https://books.google.com/books/about/T%E1%BB%99i_%C3%A1c_v%C3%A0_h%C3%ACnh_ph%E1%BA%A1t.html?id=kzQGzwEACAAJ"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tu-tinh",
+      "title": "Tự Tình",
+      "author": "Hồ Xuân Hương",
+      "authorId": "tac-gia-ho-xuan-huong",
+      "recordType": "collection",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Đường luật",
+        "Thất ngôn bát cú"
+      ],
+      "sourceReferences": [
+        "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWkI1930&e=-------vi-20--1--txt-txIN%7CtxME------",
+        "https://vjol.info.vn/khxhvn/vi/article/view/83476/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "vieng-lang-bac",
+      "title": "Viếng Lăng Bác",
+      "author": "Viễn Phương",
+      "authorId": "tac-gia-vien-phuong",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ trữ tình",
+        "Thơ 8 chữ"
+      ],
+      "sourceReferences": [
+        "https://sgkvn.com/lop-9-12/giao-duc-viet-nam-5/bai-23-556/van-ban-vieng-lang-bac-2558.html",
+        "https://baigiang.violet.vn/present/vieng-lang-bac-ngu-van-9-4857349.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "van-te-nghia-si-can-giuoc",
+      "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
+      "author": "Nguyễn Đình Chiểu",
+      "authorId": "tac-gia-nguyen-dinh-chieu",
+      "recordType": "work",
+      "loai_hinh": "mo-rong",
+      "the_loai": [
+        "Văn tế",
+        "Văn chính luận"
+      ],
+      "sourceReferences": [
+        "https://baotanglichsu.vn/VI/Articles/3098/12153/dji-tim-nghia-si-can-giuoc.html",
+        "https://baoquangtri.vn/van-hoa/202208/doc-lai-van-te-nghia-si-can-giuoc-cua-nguyen-dinh-chieu-2202728/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "vu-nhu-to",
+      "title": "Vũ Như Tô",
+      "author": "Nguyễn Huy Tưởng",
+      "authorId": "tac-gia-nguyen-huy-tuong",
+      "recordType": "work",
+      "loai_hinh": "kich-san-khau",
+      "the_loai": [
+        "Bi kịch",
+        "Kịch lịch sử"
+      ],
+      "sourceReferences": [
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/378512",
+        "https://libol.hnue.edu.vn/EDetail.aspx?id=26673",
+        "https://vnexpress.net/nguyen-huy-tuong-song-trong-lich-su-va-viet-ve-lich-su-2135029.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "voi-vang",
+      "title": "Vội Vàng",
+      "author": "Xuân Diệu",
+      "authorId": "tac-gia-xuan-dieu",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Mới",
+        "Thơ tự do"
+      ],
+      "sourceReferences": [
+        "https://vnexpress.net/nhung-bai-tho-xuan-hay-cua-phong-trao-tho-moi-4240326-p4.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "vo-nhat",
+      "title": "Vợ Nhặt",
+      "author": "Kim Lân",
+      "authorId": "tac-gia-kim-lan",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện ngắn"
+      ],
+      "sourceReferences": [
+        "https://khcb.tnus.edu.vn/chi-tiet/723-VO-NHAT-VA-CAC-DE-ON-LUYEN",
+        "https://vnexpress.net/tinh-huong-nhat-vo-nam-trong-sang-tac-cua-ai-3693543-p2.html",
+        "https://opac.hnue.edu.vn/Detail.aspx?f=tacgia&id=355&pIdx=1&v=Kim+L%C3%A2n&vt=grid"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "ong-gia-va-bien-ca",
+      "title": "Ông Già Và Biển Cả",
+      "author": "Ernest Hemingway",
+      "authorId": "tac-gia-ernest-hemingway",
+      "recordType": "work",
+      "loai_hinh": "van-xuoi",
+      "the_loai": [
+        "Truyện vừa"
+      ],
+      "sourceReferences": [
+        "https://nxbhcm.com.vn/7/ong-gia-va-bien-ca-3821",
+        "https://www.gieobooks.vn/ong-gia-va-bien-ca"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "day-thon-vi-da",
+      "title": "Đây Thôn Vĩ Dạ",
+      "author": "Hàn Mặc Tử",
+      "authorId": "tac-gia-han-mac-tu",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ Mới",
+        "Thơ bảy chữ"
+      ],
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/cau-chuyen-nha-van/thi-si-han-mac-tu-nhung-nang-tho-thoang-qua-cuoc-doi/",
+        "https://thuviengiaoan.vn/giao-an/tim-hieu-bao-tho-day-thon-vi-da-cua-han-mac-tu-2143/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "dat-nuoc",
+      "title": "Đất Nước",
+      "author": "Nguyễn Khoa Điềm",
+      "authorId": "tac-gia-nguyen-khoa-diem",
+      "recordType": "excerpt",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Trường ca",
+        "Thơ tự do"
+      ],
+      "sourceReferences": [
+        "https://c3tqp.sogddt.hungyen.gov.vn/upload/45994/fck/hyn-thpttrieuquangphuc/Ng%E1%BB%AF%20v%C4%83n%2012-HKI-%C4%90%E1%BB%81.pdf#page=9",
+        "https://khcb.tnus.edu.vn/chi-tiet/1652-BAI-10-DAT-NUOC--trich-Truong-ca-Mat-duong-khat-vong--Nguyen-Khoa-Diem",
+        "https://www.sgkvn.com/lop-12-15/giao-duc-viet-nam-5/tuan-10-585/dat-nuoc-trich-truong-ca-mat-duong-khat-vong-2726.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "dong-chi",
+      "title": "Đồng Chí",
+      "author": "Chính Hữu",
+      "authorId": "tac-gia-chinh-huu",
+      "recordType": "work",
+      "loai_hinh": "thi-ca",
+      "the_loai": [
+        "Thơ tự do"
+      ],
+      "sourceReferences": [
+        "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=129"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    }
+  ],
+  "excludedFromThisGroup": [
+    {
+      "id": "nam-quoc-son-ha",
+      "title": "Nam Quốc Sơn Hà",
+      "reason": "Khuyết danh; quy thuộc tác giả còn tranh luận."
+    },
+    {
+      "id": "tho-moi-tuyen-tap",
+      "title": "Thơ Mới Tuyển Tập",
+      "reason": "Tập hợp nhiều tác giả hoặc tuyển tập; cần phân loại theo bản chất ấn phẩm."
+    },
+    {
+      "id": "tuoi-tho-tho",
+      "title": "Tuổi thơ thơ (tên gọi chưa xác minh)",
+      "reason": "Nhan đề chưa xác minh, cần kiểm tra trước khi xếp nhóm."
+    },
+    {
+      "id": "tinh-nghia-thay-tro",
+      "title": "Tình Nghĩa Thầy Trò",
+      "reason": "Tập hợp nhiều tác giả hoặc tuyển tập; cần phân loại theo bản chất ấn phẩm."
+    }
+  ]
+}
