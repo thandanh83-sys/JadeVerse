@@ -27,12 +27,30 @@ import {
 
 function authorshipLabel(work) {
     if (work?.recordType === 'collection') {
-        return 'Đây là bản ghi nhóm chủ đề / tuyển tập, không phải một tác phẩm đơn lẻ.';
+        return 'Tác giả chưa xác định.';
     }
-    if (work?.authorshipStatus === 'unverified') {
-        return `${formatWorkAttribution(work)} (quy thuộc tác giả chưa được xác minh).`;
+
+    const names = Array.isArray(work?.authors)
+        ? work.authors
+        : (Array.isArray(work?.author) ? work.author : [work?.author]);
+    const authorNames = names
+        .filter(value => typeof value === 'string' || typeof value === 'number')
+        .map(value => String(value).trim())
+        .filter(Boolean);
+
+    if (authorNames.length > 0) {
+        return `Tác giả ${formatVietnameseList(authorNames)}.`;
     }
-    return `${formatWorkAttribution(work)}.`;
+
+    if (typeof work?.author === 'string' && work.author.trim()) {
+        return `Tác giả ${work.author.trim()}.`;
+    }
+
+    if (work?.authorshipStatus === 'anonymous') {
+        return 'Tác giả khuyết danh.';
+    }
+
+    return 'Tác giả chưa xác định.';
 }
 
 function verificationCaveat(record) {
