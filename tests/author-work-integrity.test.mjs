@@ -101,8 +101,15 @@ test('author relation counters match the catalog and profile-only bibliography i
         };
         const hasCatalogueRelations = Object.values(counts).some(value => value > 0);
         if (!hasCatalogueRelations) continue;
+        // `singleAuthor` is a legacy profile counter key. Its value counts
+        // authorId links only; it does not certify authorship when the status
+        // field is absent from a legacy catalogue record.
+        const profileCounts = Object.fromEntries(Object.entries(counts).map(([key]) => [
+            key === 'authorIdLinks' ? 'singleAuthor' : key,
+            profile.catalogRelationCounts?.[key === 'authorIdLinks' ? 'singleAuthor' : key]
+        ]));
         assert.deepEqual(
-            Object.fromEntries(Object.keys(counts).map(key => [key, profile.catalogRelationCounts?.[key]])),
+            profileCounts,
             counts,
             `${authorId} has stale catalog relation counts`
         );
