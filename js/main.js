@@ -486,7 +486,10 @@ async function hydrateCatalogRecords(catalog) {
     if (!Array.isArray(catalog)) return [];
     return Promise.all(catalog.map(async entry => {
         if (!entry || typeof entry !== 'object' || typeof entry.file !== 'string') return entry;
-        const detail = await safeFetch(`./data/${entry.file}`, null);
+        const detailUrl = entry.file.startsWith('data/')
+            ? `./${entry.file}`
+            : `./data/${entry.file}`;
+        const detail = await safeFetch(detailUrl, null);
         if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
             console.warn(`[DATA] Không tải được hồ sơ chi tiết: ${entry.id}`);
             return entry;
