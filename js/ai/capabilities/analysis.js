@@ -48,7 +48,7 @@ function isKnownProseWork(work) {
 
 function hasStructuredStudySections(content) {
     return typeof content === 'string'
-        && /<h[1-6]\\b[^>]*>\\s*(?:I|II|III|IV)\\s*\\./i.test(content);
+        && /<h[1-6]\b[^>]*>\s*(?:I|II|III|IV)\s*\./i.test(content);
 }
 
 function extractWorkSection(content, romanNumeral) {
