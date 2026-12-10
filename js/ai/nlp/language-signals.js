@@ -17,7 +17,7 @@
  *    - Không có action "chấm điểm", "đánh giá", "xếp hạng".
  *    - Chỉ có "phân tích", "tán thưởng", "gợi mở".
  *
- * 2. THAY THẾ CRITICIZE BẰNG OPEN (v2.0.0):
+ * 2. THAY THẾ CRITICIZE BẰNG OPEN (v0.0.0):
  *    - Action cũ `criticize` (phê bình) đã được thay bằng `open`
  *      (gợi mở chiều sâu).
  *    - Từ khóa cũ ('che', 'phe binh') được chuyển vào action `open`
@@ -33,8 +33,8 @@
  *    - QuestionTypes: Mẫu câu hỏi (identity, definition, reason...)
  *
  * LỊCH SỬ PHIÊN BẢN:
- * - v1.0.0: Định nghĩa tín hiệu cơ bản (có `criticize`).
- * - v2.0.0: Contemplative Signals.
+ * - v0.0.0: Định nghĩa tín hiệu cơ bản (có `criticize`).
+ * - v0.0.0: Contemplative Signals.
  *   - [ĐỔI] `criticize` → `open` (gợi mở chiều sâu).
  *   - [THÊM] Từ khóa mới cho gợi mở.
  *   - [GIỮ] Từ khóa cũ ('che', 'phe binh') trong `open` để
@@ -116,7 +116,7 @@ export const LANGUAGE_SIGNALS = {
         ],
 
         // =================================================================
-        // [v2.0.0 — THAY THẾ `criticize` BẰNG `open`]
+        // [v0.0.0 — THAY THẾ `criticize` BẰNG `open`]
         // =================================================================
         /**
          * Gợi mở chiều sâu — mở ra một góc nhìn mới.
@@ -219,7 +219,7 @@ export const LANGUAGE_SIGNALS = {
 // GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // ==========================================================
 /**
- * SAU KHI DÙNG language-signals.js v2.0.0:
+ * SAU KHI DÙNG language-signals.js v0.0.0:
  *
  * 1. Đã thay đổi:
  *    - `actions.criticize` (cũ) → `actions.open` (mới)

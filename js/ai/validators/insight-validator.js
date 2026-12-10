@@ -29,8 +29,8 @@
  *    (validate) để caller linh hoạt sử dụng.
  *
  * LỊCH SỬ PHIÊN BẢN:
- * - v1.0.0: 3 method riêng lẻ + 1 method tổng hợp.
- * - v1.1.0: Thêm `suggestion` cho mỗi lỗi, thêm `validateBatch`
+ * - v0.0.0: 3 method riêng lẻ + 1 method tổng hợp.
+ * - v0.0.0: Thêm `suggestion` cho mỗi lỗi, thêm `validateBatch`
  *           để kiểm tra nhiều insights cùng lúc, chuẩn hóa
  *           normalizeText nội bộ.
  *
@@ -472,7 +472,7 @@ export const InsightValidator = {
 // GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // ==========================================================
 /**
- * SAU KHI DÙNG insight-validator.js v1.1.0:
+ * SAU KHI DÙNG insight-validator.js v0.0.0:
  *
  * 1. Import trong test:
  *    import { InsightValidator } from '../js/ai/validators/insight-validator.js';

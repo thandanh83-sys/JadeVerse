@@ -32,8 +32,8 @@
  *      nhưng capability đổi từ `'praiser'` → `'khuc-tan-thuong'`.
  *
  * LỊCH SỬ PHIÊN BẢN:
- * - v1.0.0: Định nghĩa intent cơ bản (dùng praiser/critic).
- * - v2.0.0: Contemplative Intents.
+ * - v0.0.0: Định nghĩa intent cơ bản (dùng praiser/critic).
+ * - v0.0.0: Contemplative Intents.
  *   - [ĐỔI] `'criticize-work'` → `'open-depth'`.
  *   - [ĐỔI] capability `'critic'` → `'goi-mo'`.
  *   - [ĐỔI] capability `'praiser'` → `'khuc-tan-thuong'`.
@@ -283,7 +283,7 @@ export const INTENT_DEFINITIONS = {
     // =================================================================
     // NHÓM TÁN THƯỞNG (Khúc Tán Thưởng)
     // =================================================================
-    // [v2.0.0] Agent đổi từ 'praiser' → 'khuc-tan-thuong'
+    // [v0.0.0] Agent đổi từ 'praiser' → 'khuc-tan-thuong'
     // =================================================================
 
     /**
@@ -297,13 +297,13 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'praise',
         targetType: 'work',
-        capability: 'khuc-tan-thuong'  // [v2.0.0] Đổi từ 'praiser'
+        capability: 'khuc-tan-thuong'  // [v0.0.0] Đổi từ 'praiser'
     },
 
     // =================================================================
     // NHÓM GỢI MỞ (Lời Gợi Mở)
     // =================================================================
-    // [v2.0.0] Thay thế hoàn toàn 'criticize-work' (Phê bình)
+    // [v0.0.0] Thay thế hoàn toàn 'criticize-work' (Phê bình)
     // =================================================================
 
     /**
@@ -320,13 +320,13 @@ export const INTENT_DEFINITIONS = {
         mode: 'ask',
         action: 'open',           // Hành động mới: "mở ra"
         targetType: 'work',
-        capability: 'goi-mo'           // [v2.0.0] Thay thế 'critic'
+        capability: 'goi-mo'           // [v0.0.0] Thay thế 'critic'
     }
 
     // =================================================================
     // GHI CHÚ VỀ CÁC INTENT ĐÃ XÓA
     // =================================================================
-    // Intent 'criticize-work' (v1.0.0) đã được thay bằng 'open-depth'.
+    // Intent 'criticize-work' (v0.0.0) đã được thay bằng 'open-depth'.
     // Nếu code cũ vẫn tham chiếu 'criticize-work', cần cập nhật:
     //   - js/ai/nlp/language-signals.js: 'criticize' → 'open-depth'
     //   - js/audit.js: test case 'criticize-work' → 'open-depth'
@@ -337,7 +337,7 @@ export const INTENT_DEFINITIONS = {
 // GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // ==========================================================
 /**
- * SAU KHI DÙNG intent-definitions.js v2.0.0:
+ * SAU KHI DÙNG intent-definitions.js v0.0.0:
  *
  * 1. Đã thay đổi intent:
  *    - `'criticize-work'` (Phê bình) → `'open-depth'` (Gợi mở)
