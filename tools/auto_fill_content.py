@@ -31,7 +31,10 @@ def inspect_directory(directory: Path) -> tuple[int, int]:
 
     missing_or_short = 0
     placeholders = 0
-    for path in sorted(directory.glob("*.json")):
+    excluded = {"cho-xac-minh", "phan-loai"}
+    for path in sorted(directory.rglob("*.json")):
+        if any(part in excluded for part in path.relative_to(directory).parts):
+            continue
         try:
             item = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:

@@ -67,8 +67,27 @@ def report(label: str, rows: list[dict], fields: tuple[str, ...]) -> None:
 
 def main() -> int:
     print("Văn Hiến — read-only metadata completeness audit")
-    report("Works", read_array(DATA / "data-tac-pham.json"), CHECKS["works"])
-    report("Authors", read_array(DATA / "data-tac-gia.json"), CHECKS["authors"])
+
+    def hydrate(rows):
+        detailed = []
+        for row in rows:
+            file_value = row.get("file")
+            if not isinstance(file_value, str) or not file_value.strip():
+                detailed.append(row)
+                continue
+            relative = Path(file_value)
+            path = (ROOT / relative) if relative.parts and relative.parts[0] == "data" else (DATA / relative)
+            try:
+                detail = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise SystemExit(f"Cannot read detail {path.relative_to(ROOT)}: {exc}") from exc
+            if not isinstance(detail, dict):
+                raise SystemExit(f"Invalid detail object: {path.relative_to(ROOT)}")
+            detailed.append({**detail, **row})
+        return detailed
+
+    report("Works", hydrate(read_array(DATA / "data-tac-pham.json")), CHECKS["works"])
+    report("Authors", hydrate(read_array(DATA / "data-tac-gia.json")), CHECKS["authors"])
     print("\nNo metadata was inferred or written. Add values only with a traceable source.")
     return 0
 
