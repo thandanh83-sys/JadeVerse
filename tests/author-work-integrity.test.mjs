@@ -121,3 +121,39 @@ test('author relation counters match the catalog and profile-only bibliography i
         'pre-existing profile-only bibliographic items must not be deleted'
     );
 });
+
+test('author profile reverse indexes exactly mirror all catalog relations', () => {
+    const mappings = [
+        ['authorId', 'works'],
+        ['collectiveAuthorId', 'collectiveWorks'],
+        ['traditionalAttributionId', 'attributedWorks'],
+        ['attributionCandidateId', 'unverifiedAttributions'],
+        ['authorSubjectId', 'collections']
+    ];
+
+    for (const [authorId, profile] of authorProfiles) {
+        for (const [catalogField, profileField] of mappings) {
+            const expectedIds = workCatalog
+                .filter(work => work[catalogField] === authorId)
+                .map(work => work.id)
+                .sort();
+            // Keep bibliography items that exist only in the author profile,
+            // but compare every catalogued item against the canonical catalog.
+            const actualIds = (profile[profileField] || [])
+                .filter(item => workCatalog.some(work => work.id === item.id))
+                .map(item => item.id)
+                .sort();
+
+            assert.deepEqual(
+                actualIds,
+                expectedIds,
+                `${profile.id}.${profileField} must exactly mirror ${catalogField}`
+            );
+            assert.equal(
+                new Set(actualIds).size,
+                actualIds.length,
+                `${profile.id}.${profileField} must not duplicate catalog work IDs`
+            );
+        }
+    }
+});

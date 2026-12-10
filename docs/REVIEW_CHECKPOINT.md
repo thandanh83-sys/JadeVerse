@@ -6770,3 +6770,36 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 - The legacy `tools/validate_data.py` schema still expected detailed metadata inside catalogues. This is being migrated to validate the new ID/path catalogues and load detailed JSON/JS records.
 - GitHub Actions for runtime validation, data validation, manifest regeneration and browser E2E were queued/pending at the time of this checkpoint. Do not mark this migration runtime-verified until those workflows complete successfully.
 - Verify that all fields previously stored only in the old work/author catalogues are available from the individual detail files; if a field is absent from a detail file and is still required by Mộc, migrate that field into the detail file before removing it from the catalogue.
+
+
+## Author–work catalogue reconciliation — 2026-12-10
+
+### Canonical inventory on `main`
+- `data/data-tac-pham.json`: **94** work/collection records.
+- `data/data-tac-gia.json`: **82** author/collective profiles.
+- Every catalogue record has exactly one resolvable relationship:
+  - `authorId`: **64** confirmed single-author records.
+  - `collectiveAuthorId`: **23** collective, co-authored or oral-tradition records.
+  - `traditionalAttributionId`: **3** disputed traditional attributions.
+  - `attributionCandidateId`: **1** unverified attribution candidate.
+  - `authorSubjectId`: **3** author-focused collection records.
+- All 94 relationship IDs resolve to an existing profile. No catalogue record is missing a relation or points to an unknown profile.
+
+### Reverse author-profile audit
+- Checked all **58** profiles referenced by at least one of the 94 catalogue records.
+- All 58 profiles' `works`, `collectiveWorks`, `attributedWorks`, `unverifiedAttributions` and `collections` entries match the canonical catalogue exactly; no missing, stale or duplicate catalogue work IDs were found.
+- The remaining **24** author profiles have no direct relationship to a record in the current 94-item work catalogue; their profile records are retained and are not assigned works by guesswork.
+- Preserved bibliography items that exist only in an author profile and are not yet independent catalogue records, including Nguyễn Du's `Thánh Hiền Thi Tập`.
+
+### Authorship safeguards
+- Folk/oral works remain under the collective profile and retain `authorshipStatus: anonymous`.
+- Co-authored/anthology records remain collective, not attributed to one editor or compiler without evidence.
+- `Lưu Hương Ký`, `Nam Quốc Sơn Hà` and `Tây Du Ký` remain disputed traditional attributions, not confirmed author links.
+- `Tuổi thơ thơ` remains an unverified candidate attribution to Tố Hữu, not a confirmed work.
+- Three author-focused collections are linked through `authorSubjectId`; they are not misrepresented as single works authored under those collection titles.
+
+### Regression coverage
+- `tests/author-work-integrity.test.mjs` already validates one relation per work, resolvable author IDs, correct profile arrays and relation counters.
+- Added an exact reverse-index invariant: every author profile's catalogue-derived relationship arrays must equal the canonical catalogue, with no missing, stale or duplicate IDs. Profile-only bibliography remains allowed and preserved.
+- Manual GitHub content audit: **58/58** related author profiles matched exactly.
+- CI for the audited baseline commit was queued/pending at the time of this checkpoint. Do not mark the new regression as CI-passed until the workflow for the follow-up commit completes.
