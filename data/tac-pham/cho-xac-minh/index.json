@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "description": "Danh mục các hồ sơ chưa đủ chứng cứ xác minh; không được đưa vào danh mục tác phẩm đã xác minh.",
+  "recordCount": 20,
+  "records": [
+    {
+      "id": "an-may",
+      "file": "./cho-xac-minh/an-may.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "binh-minh-tren-canh-dong",
+      "file": "./cho-xac-minh/binh-minh-tren-canh-dong.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "cay-lua-con-dao",
+      "file": "./cho-xac-minh/cay-lua-con-dao.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "dong-song-xanh",
+      "file": "./cho-xac-minh/dong-song-xanh.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "giot-sau",
+      "file": "./cho-xac-minh/giot-sau.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "hoa-tren-dat",
+      "file": "./cho-xac-minh/hoa-tren-dat.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "hoan-chau",
+      "file": "./cho-xac-minh/hoan-chau.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "kiep-lieu",
+      "file": "./cho-xac-minh/kiep-lieu.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "lang-du",
+      "file": "./cho-xac-minh/lang-du.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "loi-ru-cua-me",
+      "file": "./cho-xac-minh/loi-ru-cua-me.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "long-thuong-tuong",
+      "file": "./cho-xac-minh/long-thuong-tuong.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "muoi-cua-nghe",
+      "file": "./cho-xac-minh/muoi-cua-nghe.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "nguoi-tu-tu",
+      "file": "./cho-xac-minh/nguoi-tu-tu.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "sieu-nhan-va-nhung-nguoi-kho",
+      "file": "./cho-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "su-tich-chuon-chuon",
+      "file": "./cho-xac-minh/su-tich-chuon-chuon.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "tai-ong-that-ma",
+      "file": "./cho-xac-minh/tai-ong-that-ma.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "thoi-xa",
+      "file": "./cho-xac-minh/thoi-xa.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "to-lam",
+      "file": "./cho-xac-minh/to-lam.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "trai-tim-dung-cam",
+      "file": "./cho-xac-minh/trai-tim-dung-cam.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    },
+    {
+      "id": "truyen-mua",
+      "file": "./cho-xac-minh/truyen-mua.json",
+      "status": "chua-xac-minh",
+      "activeInCatalogue": false
+    }
+  ]
+}
