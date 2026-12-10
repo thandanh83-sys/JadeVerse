@@ -234,6 +234,7 @@ test('Mộc invokes one composite analysis capability and does not execute its c
         desc: 'Nội dung mô tả để kiểm tra pipeline.',
         recordType: 'work',
         authorshipStatus: 'verified',
+        the_loai: ['Thơ tự do'],
         cam_xuc: []
     };
 
@@ -302,6 +303,7 @@ test('Mộc ghi nhận cả năng lực tổng hợp và năng lực con trong c
         content: 'Đêm thu gió thổi bên cầu,\\nVầng trăng lặng lẽ soi sầu bến sông.',
         recordType: 'work',
         authorshipStatus: 'verified',
+        the_loai: ['Thơ tự do'],
         cam_xuc: []
     };
     const requestContext = {

@@ -4173,8 +4173,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 18567,
-      "sha256": "2b2253493f6df8f1eb192fb67cf430966bed57912d58d42529d37d145dc15bd6"
+      "bytes": 19831,
+      "sha256": "02659ee5baa9f860f86e0c069b444e6c86bfd4b595b99dfb339ebcd3a97265eb"
     },
     {
       "id": "file:./js/ai/capabilities/character.js",
@@ -4299,8 +4299,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 17595,
-      "sha256": "64b00ba1b3e743e9c09a816372eb011aebe5e18d49b1c69c22e8c74dcef8c187"
+      "bytes": 17852,
+      "sha256": "ca168443ede6915f984f22aedb35217b4700f97b0762aec444d917fbdc19639e"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -4523,8 +4523,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 114870,
-      "sha256": "d443b18711c4153df93d5755d4fa8d95e11698c2ac5f3d5e824914270f32b8d0"
+      "bytes": 113312,
+      "sha256": "6f2becc475148964be67789f24f3d09c15e53b645f4ecb520806c0a6db0da7e1"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4803,8 +4803,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 25290,
-      "sha256": "d4fef4700bf6150c6abee197ec65b607348a8ac9a10fddfb5cafb21402c25034"
+      "bytes": 25705,
+      "sha256": "4dc5743a34a92d553281ad3ef82f4f8567ccdfba5185b68c79da73260b12ae47"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -5167,8 +5167,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18381,
-      "sha256": "ce62f6103483b06097906fbd5a04d5cccc5ff3bfbb4a63f7450edea6a94cb574"
+      "bytes": 18453,
+      "sha256": "54a7f58363b983a5ab46ff0c50d79a98cb200ae5f21fca153b1715b4c7777607"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
@@ -5209,8 +5209,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11218,
-      "sha256": "2c28f36c78734a1aad4c7dc99b5c729c13b3fdf22fce06845ee3ae37882a459a"
+      "bytes": 12477,
+      "sha256": "32dfee12368b9925432a4e1157beb8efaec78f618e872e47578f87bc54f426b8"
     },
     {
       "id": "file:./tests/moc-background-support.test.mjs",

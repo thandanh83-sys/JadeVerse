@@ -83,7 +83,11 @@ function buildProseAnalysis(work) {
     if (!contentValue && !artisticValue && !summary) {
         parts.push('Hồ sơ hiện chưa có phần nội dung và nghệ thuật đủ để phân tích.');
     }
-    parts.push('<i>Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.</i>');
+    if (hasStructuredStudySections(content)) {
+        parts.push('<i>Phần nội dung trên được trích từ ghi chú học tập trong hồ sơ, không phải trích dẫn nguyên văn tác phẩm. Chưa có văn bản gốc để đối chiếu câu chữ.</i>');
+    } else {
+        parts.push('<i>Nhận định chỉ dựa trên thông tin và nội dung hiện có trong hồ sơ tác phẩm.</i>');
+    }
 
     return {
         commentaryText: parts.join('<br><br>'),
@@ -234,12 +238,9 @@ export async function analyzeWork(work = {}, options = {}) {
 
     // When actual text exists, analyze that text alone. Titles, authors and
     // descriptions are metadata and must not be counted as poetic lines.
-    const sourceText = contentText || [
-        work.title,
-        work.author,
-        work.desc,
-        work.description
-    ].filter(value => typeof value === 'string' && value.trim()).join('\n');
+    // Không dùng nhan đề, tên tác giả hoặc mô tả metadata làm văn bản để
+    // phân tích thi pháp. Chỉ nội dung thực của bản ghi mới là nguồn phân tích.
+    const sourceText = contentText;
 
     if (!sourceText || sourceText.trim().length < 10) {
         return {
@@ -250,8 +251,8 @@ export async function analyzeWork(work = {}, options = {}) {
         };
     }
 
-    // Only records explicitly identified as prose/memoir/research use the
-    // prose report. Unknown forms retain the established composite analysis.
+    // Phân loại thể loại trước khi chọn phương pháp. Ghi chú học tập có cấu trúc
+    // được đọc theo các mục nội dung/nghệ thuật, kể cả khi hồ sơ mô tả một bài thơ.
     if ((isKnownProseWork(work) && !isPoetryWork(work)) || hasStructuredStudySections(contentText)) {
         const prose = buildProseAnalysis(work);
         return {
@@ -267,6 +268,21 @@ export async function analyzeWork(work = {}, options = {}) {
                 artisticEvidence: prose.artisticEvidence
             },
             strength: prose.contentEvidence && prose.artisticEvidence ? 'Vừa' : 'Yếu'
+        };
+    }
+
+    // Không mặc định tác phẩm chưa rõ thể loại là thơ. Khi metadata không đủ
+    // để phân loại, từ chối áp dụng thi luật và các nhận định cảm xúc theo khuôn thơ.
+    if (!isPoetryWork(work)) {
+        const genreText = themes.length ? formatVietnameseList(themes) : 'chưa được ghi rõ';
+        return {
+            themes,
+            commentaryText: `Hồ sơ ghi thể loại ${escapeHTML(genreText)}, nhưng chưa đủ căn cứ để chọn phương pháp phân tích phù hợp. Cần bổ sung metadata thể loại hoặc văn bản nguồn đã xác định.`,
+            praiseCommentary: '',
+            goiMoCommentary: '',
+            poemReport: null,
+            evidence: { focus, form: 'unknown', contentEvidence: false, artisticEvidence: false },
+            strength: 'Yếu'
         };
     }
 
