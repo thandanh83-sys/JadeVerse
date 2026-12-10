@@ -6803,3 +6803,16 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 - Added an exact reverse-index invariant: every author profile's catalogue-derived relationship arrays must equal the canonical catalogue, with no missing, stale or duplicate IDs. Profile-only bibliography remains allowed and preserved.
 - Manual GitHub content audit: **58/58** related author profiles matched exactly.
 - CI for the audited baseline commit was queued/pending at the time of this checkpoint. Do not mark the new regression as CI-passed until the workflow for the follow-up commit completes.
+
+
+## Batch: đối chiếu repository ThuNghiem (2026-12-11)
+
+- Đã đối chiếu `thandanh83-sys/ThuNghiem` tại commit `cc106de8d3e5679214cad570b507f825b549a920` với `van_hien/main`.
+- Nguồn là snapshot/thử nghiệm cùng hệ thống, không phải một mô-đun độc lập cần nhập nguyên repository.
+- OM-0 model, preflight, training, worker, CLI, teacher prompts và test suite đã có trong Văn Hiến dưới `moc/native/om0/` và `tests/om0/`.
+- Bản `moc/native/om0/assistant.mjs` của Văn Hiến mới hơn: tích hợp `MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()`; giữ bản đích, không ghi đè bằng assistant nguồn cũ.
+- `teacher_data_pipeline.py` và `requirements.txt` đã được điều chỉnh đường dẫn theo vị trí mới trong Văn Hiến; không chép đè.
+- Dữ liệu tác phẩm ở nguồn đã được tổ chức lại trong đích; không sao chép các bản ghi gây trùng lặp hoặc làm mất trạng thái xác minh.
+- CI nguồn tại commit trên: Validate Data, Deploy và Browser E2E thành công; Native Runtime thất bại ở bước JavaScript regression tests, các bước native tiếp theo bị bỏ qua. Chưa đủ log để kết luận nguyên nhân.
+- Tạo báo cáo chi tiết tại `docs/THU_NGHIEM_INTEGRATION.md`.
+- Kết luận: không có mã OM-0 mới cần nhập thêm; ưu tiên chạy lại CI trên `main` và xác minh checkpoint mô hình trước khi công nhận runtime sẵn sàng.
