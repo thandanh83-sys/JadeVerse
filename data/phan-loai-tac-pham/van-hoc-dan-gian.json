@@ -1,0 +1,345 @@
+{
+  "$schema": "https://vandao.app/schemas/work-classification/v1.json",
+  "classificationVersion": "1.0.0",
+  "group": "oral-folk-literature",
+  "description": "Tác phẩm/nhóm tác phẩm thuộc truyền thống dân gian, truyền miệng; gồm ca dao, cổ tích, ngụ ngôn, sử thi và truyền thuyết không tách riêng thành nhóm thần thoại.",
+  "sourceCatalog": "../data-tac-pham.json",
+  "recordCount": 21,
+  "records": [
+    {
+      "id": "ca-dao-than-than",
+      "title": "Ca dao than thân (nhóm chủ đề)",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "collection",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Ca dao"
+      ],
+      "sourceReferences": [
+        "https://thanhdiavietnamhoc.com/day-hoc-ca-dao-trong-moi-quan-he-voi-van-hoa-dan-gian/",
+        "https://vjol.info.vn/otn/vi/article/view/118728/"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "ca-dao-tinh-yeu",
+      "title": "Ca Dao Tình Yêu",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "collection",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Ca dao"
+      ],
+      "sourceReferences": [
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-278046.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "con-rong-chau-tien",
+      "title": "Con Rồng Cháu Tiên",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://www.emiclib.com/Item/ItemDetail/1844535",
+        "https://www.emiclib.com/Item/ItemDetail/1844536"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "cay-tre-tram-dot",
+      "title": "Cây Tre Trăm Đốt",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Cổ tích"
+      ],
+      "sourceReferences": [
+        "https://tuoitre.vn/phat-hanh-bo-tem-truyen-co-tich-viet-nam-cay-tre-tram-dot-20240601100000099.htm",
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966462.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "huyen-thoai-thoi-hung-vuong",
+      "title": "Huyền Thoại Thời Hùng Vương",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "collection",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://www.emiclib.com/Item/ItemDetail/1844535",
+        "https://www.emiclib.com/Item/ItemDetail/1844536"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "nang-bach-tuyet",
+      "title": "Nàng Bạch Tuyết",
+      "author": "Anh em Grimm",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-tre-em",
+      "the_loai": [
+        "Truyện cổ tích"
+      ],
+      "sourceReferences": [
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/788859",
+        "https://www.emiclib.com/Item/ItemDetail/881736"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "son-tinh-thuy-tinh",
+      "title": "Sơn Tinh Thủy Tinh",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-860038.html",
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-911001.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "su-tich-banh-chung-banh-giay",
+      "title": "Sự Tích Bánh Chưng Bánh Giầy",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-910999.html",
+        "https://ttvanhoavathuvien.hanoi.gov.vn/thu-muc-sach-chi-tiet/gioi-thieu-cuon-sach-%E2%80%9Csu-tich-banh-chung-banh-giay-va-nhung-truyen-co-tich-khac%E2%80%9D-1202d31377ab4640a8bc7b1a4a5c3f6c.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "su-tich-ca-voi",
+      "title": "Sự Tích Cá Voi",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://vjol.info.vn/rsr/vi/article/view/85512/",
+        "https://artstudio.vicast.org.vn/pages/detail/12149/Van-hoa-dan-gian-lang-ven-bien-Thua-Thien-Hue-nhin-tu-tin-nguong--tho-cung-ca-Ong.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "su-tich-dua-hau",
+      "title": "Sự Tích Dưa Hấu",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://scov.gov.vn/que-huong/goc-thieu-nhi/su-tich-dua-hau.html",
+        "https://vi.wikisource.org/wiki/S%E1%BB%B1_t%C3%ADch_tr%C3%A1i_d%C6%B0a_h%E1%BA%A5u"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "su-tich-trau-cau",
+      "title": "Sự Tích Trầu Cau",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Cổ tích"
+      ],
+      "sourceReferences": [
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-113832.html",
+        "https://libol.hnue.edu.vn/Detail.aspx?id=68836"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "thanh-giong",
+      "title": "Thánh Gióng",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://library.fpt.edu.vn/SearchBook/Detail?detail_id=19123",
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/798917?siteid=2"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "thach-sanh",
+      "title": "Thạch Sanh",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Cổ tích"
+      ],
+      "sourceReferences": [
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966660.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "thay-boi-xem-voi",
+      "title": "Thầy Bói Xem Voi",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Ngụ ngôn"
+      ],
+      "sourceReferences": [
+        "https://mntuoithantien.hanoi.edu.vn/goc-tho-truyen/truyen-ngu-ngon-thay-boi-xem-voi/ctmb/20135/132696",
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/603351"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "truyen-thuyet-den-hung",
+      "title": "Truyền Thuyết Đền Hùng",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "collection",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Truyền thuyết"
+      ],
+      "sourceReferences": [
+        "https://www.emiclib.com/Item/ItemDetail/1844535",
+        "https://www.emiclib.com/Item/ItemDetail/1844536"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "truyen-cay-khe",
+      "title": "Truyện Cây Khế",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Cổ tích"
+      ],
+      "sourceReferences": [
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-923682.html",
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/822302?siteid=16"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "truyen-ngu-ngon-viet-nam",
+      "title": "Truyện Ngụ Ngôn Việt Nam",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "collection",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Ngụ ngôn"
+      ],
+      "sourceReferences": [
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/603351",
+        "https://lib.qnu.edu.vn/TraCuuTaiLieuTruyenThong2KetQuaTimKiem.aspx?KeyWord=Ng%E1%BB%A5+ng%C3%B4n"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tam-cam",
+      "title": "Tấm Cám",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Cổ tích"
+      ],
+      "sourceReferences": [
+        "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/p/257",
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966462.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "tuc-ngu-ve-thien-nhien",
+      "title": "Tục ngữ về thiên nhiên (nhóm chủ đề)",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "collection",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Tục ngữ"
+      ],
+      "sourceReferences": [
+        "https://vsl.ussh.vnu.edu.vn/vi/nghien-cuu-khoa-hoc/cong-trinh-bai-bao/du-bao-thoi-tiet-qua-ca-dao-tuc-ngu-cua-nguoi-viet-dong-bang-bac-bo-16197.html",
+        "https://jol.vn/index.php/ngonngu/vi/article/view/888?articlesBySimilarityPage=1"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "dam-san",
+      "title": "Đăm Săn",
+      "author": "Dân gian Ê-đê",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Sử thi",
+        "Anh hùng ca"
+      ],
+      "sourceReferences": [
+        "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/579877",
+        "https://www.emiclib.com/Item/ItemDetail/1236381"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    },
+    {
+      "id": "ech-ngoi-day-gieng",
+      "title": "Ếch Ngồi Đáy Giếng",
+      "author": "Dân gian",
+      "authorId": null,
+      "recordType": "work",
+      "loai_hinh": "van-hoc-dan-gian",
+      "the_loai": [
+        "Ngụ ngôn"
+      ],
+      "sourceReferences": [
+        "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-645027.html"
+      ],
+      "classificationNote": "Nhóm thần thoại/chuỗi truyện mang cốt lõi thần thoại; phân biệt với truyền thuyết anh hùng và truyện cổ tích."
+    }
+  ],
+  "excludedFromThisGroup": []
+}
