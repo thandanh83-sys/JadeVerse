@@ -4523,8 +4523,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 114462,
-      "sha256": "4e06858eb269cdcd0e7eef441b2359e72a94db14cef8e990f466497f5f6ac481"
+      "bytes": 114469,
+      "sha256": "0d1389b49bd77552e490ea001beb8d3b65f207744d303dfccd7c3e0ec373eb10"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -4677,8 +4677,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13211,
-      "sha256": "0fea606ff5c1970afe41ca43919f34879b7de96586ccdb72f9fbcabd264e37a4"
+      "bytes": 13231,
+      "sha256": "e61a29b01101786197bd62eeb3497ed5d50a2c9a6f9a836f18ed1f31731a953d"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
