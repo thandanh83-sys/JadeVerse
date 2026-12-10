@@ -37,7 +37,7 @@
     "idPattern": "^[a-z0-9-]+$"
   },
   "detailEndpoint": {
-    "basePath": "../tac-pham/",
+    "basePath": "../",
     "urlTemplate": "{file}",
     "contentField": "content",
     "fallbackContent": "Nội dung đang được Văn Đạo hiệu đính."

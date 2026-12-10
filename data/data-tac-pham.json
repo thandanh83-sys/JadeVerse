@@ -2,533 +2,533 @@
   {
     "id": "ai-da-dat-ten-cho-dong-song",
     "title": "Ai Đã Đặt Tên Cho Dòng Sông?",
-    "file": "data/tac-pham/ky-khao-cuu/but-ky/ai-da-dat-ten-cho-dong-song.json",
+    "file": "tac-pham/ky-khao-cuu/but-ky/ai-da-dat-ten-cho-dong-song.json",
     "authorId": "tac-gia-hoang-phu-ngoc-tuong"
   },
   {
     "id": "ba-nguoi-linh-ngu",
     "title": "Ba Người Lính Ngự Lâm",
-    "file": "data/tac-pham/van-xuoi/tieu-thuyet/ba-nguoi-linh-ngu.json",
+    "file": "tac-pham/van-xuoi/tieu-thuyet/ba-nguoi-linh-ngu.json",
     "authorId": "tac-gia-alexandre-dumas"
   },
   {
     "id": "tieu-doi-xe-khong-kinh",
     "title": "Bài Thơ Về Tiểu Đội Xe Không Kính",
-    "file": "data/tac-pham/thi-ca/tho-tu-do/tieu-doi-xe-khong-kinh.json",
+    "file": "tac-pham/thi-ca/tho-tu-do/tieu-doi-xe-khong-kinh.json",
     "authorId": "tac-gia-pham-tien-duat"
   },
   {
     "id": "banh-troi-nuoc",
     "title": "Bánh Trôi Nước",
-    "file": "data/tac-pham/thi-ca/tho-duong-luat/banh-troi-nuoc.json",
+    "file": "tac-pham/thi-ca/tho-duong-luat/banh-troi-nuoc.json",
     "authorId": "tac-gia-ho-xuan-huong"
   },
   {
     "id": "binh-ngo-dai-cao",
     "title": "Bình Ngô Đại Cáo",
-    "file": "data/tac-pham/van-chinh-luan/cao/binh-ngo-dai-cao.json",
+    "file": "tac-pham/van-chinh-luan/cao/binh-ngo-dai-cao.json",
     "authorId": "tac-gia-nguyen-trai"
   },
   {
     "id": "buoc-duong-cung",
     "title": "Bước Đường Cùng",
-    "file": "data/tac-pham/van-xuoi/tieu-thuyet/buoc-duong-cung.json",
+    "file": "tac-pham/van-xuoi/tieu-thuyet/buoc-duong-cung.json",
     "authorId": "tac-gia-nguyen-cong-hoan"
   },
   {
     "id": "ban-den-choi-nha",
     "title": "Bạn Đến Chơi Nhà",
-    "file": "data/tac-pham/thi-ca/tho-duong-luat/ban-den-choi-nha.json",
+    "file": "tac-pham/thi-ca/tho-duong-luat/ban-den-choi-nha.json",
     "authorId": "tac-gia-nguyen-khuyen"
   },
   {
     "id": "ben-que",
     "title": "Bến Quê",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/ben-que.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/ben-que.json",
     "authorId": "tac-gia-nguyen-minh-chau"
   },
   {
     "id": "bi-vo",
     "title": "Bỉ Vỏ",
-    "file": "data/tac-pham/van-xuoi/tieu-thuyet/bi-vo.json",
+    "file": "tac-pham/van-xuoi/tieu-thuyet/bi-vo.json",
     "authorId": "tac-gia-nguyen-hong"
   },
   {
     "id": "ca-dao-than-than",
     "title": "Ca dao than thân (nhóm chủ đề)",
-    "file": "data/tac-pham/van-hoc-dan-gian/ca-dao/ca-dao-than-than.json"
+    "file": "tac-pham/van-hoc-dan-gian/ca-dao/ca-dao-than-than.json"
   },
   {
     "id": "ca-dao-tinh-yeu",
     "title": "Ca Dao Tình Yêu",
-    "file": "data/tac-pham/van-hoc-dan-gian/ca-dao/ca-dao-tinh-yeu.json"
+    "file": "tac-pham/van-hoc-dan-gian/ca-dao/ca-dao-tinh-yeu.json"
   },
   {
     "id": "chinh-phu-ngam-khuc",
     "title": "Chinh Phụ Ngâm",
-    "file": "data/tac-pham/thi-ca/ngam-khuc/chinh-phu-ngam-khuc.json",
+    "file": "tac-pham/thi-ca/ngam-khuc/chinh-phu-ngam-khuc.json",
     "authorId": "tac-gia-dang-tran-con"
   },
   {
     "id": "chiec-luoc-nga",
     "title": "Chiếc Lược Ngà",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/chiec-luoc-nga.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/chiec-luoc-nga.json",
     "authorId": "tac-gia-nguyen-quang-sang"
   },
   {
     "id": "chiec-thuyen-ngoai-xa",
     "title": "Chiếc Thuyền Ngoài Xa",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/chiec-thuyen-ngoai-xa.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/chiec-thuyen-ngoai-xa.json",
     "authorId": "tac-gia-nguyen-minh-chau"
   },
   {
     "id": "chien-tranh-va-hoa-binh",
     "title": "Chiến Tranh Và Hòa Bình",
-    "file": "data/tac-pham/van-xuoi/tieu-thuyet/chien-tranh-va-hoa-binh.json",
+    "file": "tac-pham/van-xuoi/tieu-thuyet/chien-tranh-va-hoa-binh.json",
     "authorId": "tac-gia-leo-tolstoy"
   },
   {
     "id": "chieu-doi-do",
     "title": "Chiếu Dời Đô",
-    "file": "data/tac-pham/van-chinh-luan/chieu/chieu-doi-do.json",
+    "file": "tac-pham/van-chinh-luan/chieu/chieu-doi-do.json",
     "authorId": "tac-gia-ly-cong-uan"
   },
   {
     "id": "chi-pheo",
     "title": "Chí Phèo",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/chi-pheo.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/chi-pheo.json",
     "authorId": "tac-gia-nam-cao"
   },
   {
     "id": "chu-nguoi-tu-tu",
     "title": "Chữ Người Tử Tù",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/chu-nguoi-tu-tu.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/chu-nguoi-tu-tu.json",
     "authorId": "tac-gia-nguyen-tuan"
   },
   {
     "id": "con-rong-chau-tien",
     "title": "Con Rồng Cháu Tiên",
-    "file": "data/tac-pham/van-hoc-dan-gian/truyen-thuyet/con-rong-chau-tien.json"
+    "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/con-rong-chau-tien.json"
   },
   {
     "id": "cung-oan-ngam-khuc",
     "title": "Cung Oán Ngâm Khúc",
-    "file": "data/tac-pham/thi-ca/ngam-khuc/cung-oan-ngam-khuc.json",
+    "file": "tac-pham/thi-ca/ngam-khuc/cung-oan-ngam-khuc.json",
     "authorId": "tac-gia-nguyen-gia-thieu"
   },
   {
     "id": "cay-tre-tram-dot",
     "title": "Cây Tre Trăm Đốt",
-    "file": "data/tac-pham/van-hoc-dan-gian/co-tich/cay-tre-tram-dot.json"
+    "file": "tac-pham/van-hoc-dan-gian/co-tich/cay-tre-tram-dot.json"
   },
   {
     "id": "con-co-be-ban-diem",
     "title": "Cô Bé Bán Diêm",
-    "file": "data/tac-pham/van-hoc-tre-em/truyen-co-tich-van-hoc/con-co-be-ban-diem.json",
+    "file": "tac-pham/van-hoc-tre-em/truyen-co-tich-van-hoc/con-co-be-ban-diem.json",
     "authorId": "tac-gia-hans-christian-andersen"
   },
   {
     "id": "co-to",
     "title": "Cô Tô",
-    "file": "data/tac-pham/ky-khao-cuu/ky/co-to.json",
+    "file": "tac-pham/ky-khao-cuu/ky/co-to.json",
     "authorId": "tac-gia-nguyen-tuan"
   },
   {
     "id": "de-men-phieu-luu-ky",
     "title": "Dế Mèn Phiêu Lưu Ký",
-    "file": "data/tac-pham/van-hoc-tre-em/dong-thoai/de-men-phieu-luu-ky.json",
+    "file": "tac-pham/van-hoc-tre-em/dong-thoai/de-men-phieu-luu-ky.json",
     "authorId": "tac-gia-to-hoai"
   },
   {
     "id": "gio-lanh-dau-mua",
     "title": "Gió Lạnh Đầu Mùa",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/gio-lanh-dau-mua.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/gio-lanh-dau-mua.json",
     "authorId": "tac-gia-thach-lam"
   },
   {
     "id": "hamlet",
     "title": "Hamlet",
-    "file": "data/tac-pham/kich-san-khau/bi-kich/hamlet.json",
+    "file": "tac-pham/kich-san-khau/bi-kich/hamlet.json",
     "authorId": "tac-gia-william-shakespeare"
   },
   {
     "id": "hoang-hac-lau",
     "title": "Hoàng Hạc Lâu",
-    "file": "data/tac-pham/thi-ca/tho-duong-luat/hoang-hac-lau.json",
+    "file": "tac-pham/thi-ca/tho-duong-luat/hoang-hac-lau.json",
     "authorId": "tac-gia-thoi-hieu"
   },
   {
     "id": "hoang-tu-be",
     "title": "Hoàng Tử Bé",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/hoang-tu-be.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/hoang-tu-be.json",
     "authorId": "tac-gia-antoine-de-saint-exupery"
   },
   {
     "id": "huyen-thoai-thoi-hung-vuong",
     "title": "Huyền Thoại Thời Hùng Vương",
-    "file": "data/tac-pham/van-hoc-dan-gian/truyen-thuyet/huyen-thoai-thoi-hung-vuong.json"
+    "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/huyen-thoai-thoi-hung-vuong.json"
   },
   {
     "id": "hich-tuong-si",
     "title": "Dụ chư tì tướng hịch văn (thường gọi Hịch tướng sĩ)",
-    "file": "data/tac-pham/van-chinh-luan/hich/hich-tuong-si.json",
+    "file": "tac-pham/van-chinh-luan/hich/hich-tuong-si.json",
     "authorId": "tac-gia-tran-quoc-tuan"
   },
   {
     "id": "hong-lau",
     "title": "Hồng Lâu Mộng",
-    "file": "data/tac-pham/van-xuoi/truyen-chuong-hoi/hong-lau.json",
+    "file": "tac-pham/van-xuoi/truyen-chuong-hoi/hong-lau.json",
     "authorId": "tac-gia-tao-tuyet-can"
   },
   {
     "id": "duyen-so",
     "title": "Duyên Số",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/duyen-so.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/duyen-so.json",
     "authorId": "tac-gia-thach-lam"
   },
   {
     "id": "lang",
     "title": "Làng",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/lang.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/lang.json",
     "authorId": "tac-gia-kim-lan"
   },
   {
     "id": "lao-hac",
     "title": "Lão Hạc",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/lao-hac.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/lao-hac.json",
     "authorId": "tac-gia-nam-cao"
   },
   {
     "id": "luu-huong-ky",
     "title": "Lưu Hương Ký",
-    "file": "data/tac-pham/thi-ca/tho-chu-han/luu-huong-ky.json"
+    "file": "tac-pham/thi-ca/tho-chu-han/luu-huong-ky.json"
   },
   {
     "id": "luc-van-tien",
     "title": "Lục Vân Tiên",
-    "file": "data/tac-pham/thi-ca/truyen-tho-nom/luc-van-tien.json",
+    "file": "tac-pham/thi-ca/truyen-tho-nom/luc-van-tien.json",
     "authorId": "tac-gia-nguyen-dinh-chieu"
   },
   {
     "id": "mua-xuan-nho-nho",
     "title": "Mùa Xuân Nho Nhỏ",
-    "file": "data/tac-pham/thi-ca/tho-tu-do/mua-xuan-nho-nho.json",
+    "file": "tac-pham/thi-ca/tho-tu-do/mua-xuan-nho-nho.json",
     "authorId": "tac-gia-thanh-hai"
   },
   {
     "id": "mat-duong-khat-vong",
     "title": "Mặt Đường Khát Vọng",
-    "file": "data/tac-pham/thi-ca/truong-ca/mat-duong-khat-vong.json",
+    "file": "tac-pham/thi-ca/truong-ca/mat-duong-khat-vong.json",
     "authorId": "tac-gia-nguyen-khoa-diem"
   },
   {
     "id": "mot-nguoi-ha-noi",
     "title": "Một Người Hà Nội",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/mot-nguoi-ha-noi.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/mot-nguoi-ha-noi.json",
     "authorId": "tac-gia-nguyen-khai"
   },
   {
     "id": "nam-quoc-son-ha",
     "title": "Nam Quốc Sơn Hà",
-    "file": "data/tac-pham/thi-ca/tho-chu-han/nam-quoc-son-ha.json"
+    "file": "tac-pham/thi-ca/tho-chu-han/nam-quoc-son-ha.json"
   },
   {
     "id": "nguoi-lai-do-song-da",
     "title": "Người Lái Đò Sông Đà",
-    "file": "data/tac-pham/ky-khao-cuu/tuy-but/nguoi-lai-do-song-da.json",
+    "file": "tac-pham/ky-khao-cuu/tuy-but/nguoi-lai-do-song-da.json",
     "authorId": "tac-gia-nguyen-tuan"
   },
   {
     "id": "nhat-ky-trong-tu",
     "title": "Nhật Ký Trong Tù",
-    "file": "data/tac-pham/ky-khao-cuu/nhat-ky/nhat-ky-trong-tu.json",
+    "file": "tac-pham/ky-khao-cuu/nhat-ky/nhat-ky-trong-tu.json",
     "authorId": "tac-gia-ho-chi-minh"
   },
   {
     "id": "nho-rung",
     "title": "Nhớ Rừng",
-    "file": "data/tac-pham/thi-ca/tho-moi/nho-rung.json",
+    "file": "tac-pham/thi-ca/tho-moi/nho-rung.json",
     "authorId": "tac-gia-the-lu"
   },
   {
     "id": "nho-dong",
     "title": "Nhớ Đồng",
-    "file": "data/tac-pham/thi-ca/tho-tru-tinh/nho-dong.json",
+    "file": "tac-pham/thi-ca/tho-tru-tinh/nho-dong.json",
     "authorId": "tac-gia-to-huu"
   },
   {
     "id": "nhung-ngay-tho-au",
     "title": "Những Ngày Thơ Ấu",
-    "file": "data/tac-pham/ky-khao-cuu/hoi-ky/nhung-ngay-tho-au.json",
+    "file": "tac-pham/ky-khao-cuu/hoi-ky/nhung-ngay-tho-au.json",
     "authorId": "tac-gia-nguyen-hong"
   },
   {
     "id": "nhung-ngoi-sao-xa-xoi",
     "title": "Những Ngôi Sao Xa Xôi",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/nhung-ngoi-sao-xa-xoi.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/nhung-ngoi-sao-xa-xoi.json",
     "authorId": "tac-gia-le-minh-khue"
   },
   {
     "id": "nhung-nguoi-khon-kho",
     "title": "Những Người Khốn Khổ",
-    "file": "data/tac-pham/van-xuoi/tieu-thuyet/nhung-nguoi-khon-kho.json",
+    "file": "tac-pham/van-xuoi/tieu-thuyet/nhung-nguoi-khon-kho.json",
     "authorId": "tac-gia-victor-hugo"
   },
   {
     "id": "nang-bach-tuyet",
     "title": "Nàng Bạch Tuyết",
-    "file": "data/tac-pham/van-hoc-tre-em/truyen-co-tich/nang-bach-tuyet.json"
+    "file": "tac-pham/van-hoc-tre-em/truyen-co-tich/nang-bach-tuyet.json"
   },
   {
     "id": "noi-voi-con",
     "title": "Nói Với Con",
-    "file": "data/tac-pham/thi-ca/tho-tu-do/noi-voi-con.json",
+    "file": "tac-pham/thi-ca/tho-tu-do/noi-voi-con.json",
     "authorId": "tac-gia-y-phuong"
   },
   {
     "id": "qua-deo-ngang",
     "title": "Qua Đèo Ngang",
-    "file": "data/tac-pham/thi-ca/tho-duong-luat/qua-deo-ngang.json",
+    "file": "tac-pham/thi-ca/tho-duong-luat/qua-deo-ngang.json",
     "authorId": "tac-gia-ba-huyen-thanh-quan"
   },
   {
     "id": "quoc-am-thi-tap",
     "title": "Quốc Âm Thi Tập",
-    "file": "data/tac-pham/thi-ca/tho-nom/quoc-am-thi-tap.json",
+    "file": "tac-pham/thi-ca/tho-nom/quoc-am-thi-tap.json",
     "authorId": "tac-gia-nguyen-trai"
   },
   {
     "id": "sang-thu",
     "title": "Sang Thu",
-    "file": "data/tac-pham/thi-ca/tho-tu-do/sang-thu.json",
+    "file": "tac-pham/thi-ca/tho-tu-do/sang-thu.json",
     "authorId": "tac-gia-huu-thinh"
   },
   {
     "id": "song",
     "title": "Sóng",
-    "file": "data/tac-pham/thi-ca/tho-nam-chu/song.json",
+    "file": "tac-pham/thi-ca/tho-nam-chu/song.json",
     "authorId": "tac-gia-xuan-quynh"
   },
   {
     "id": "son-tinh-thuy-tinh",
     "title": "Sơn Tinh Thủy Tinh",
-    "file": "data/tac-pham/van-hoc-dan-gian/truyen-thuyet/son-tinh-thuy-tinh.json"
+    "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/son-tinh-thuy-tinh.json"
   },
   {
     "id": "so-do",
     "title": "Số Đỏ",
-    "file": "data/tac-pham/van-xuoi/tieu-thuyet/so-do.json",
+    "file": "tac-pham/van-xuoi/tieu-thuyet/so-do.json",
     "authorId": "tac-gia-vu-trong-phung"
   },
   {
     "id": "su-tich-banh-chung-banh-giay",
     "title": "Sự Tích Bánh Chưng Bánh Giầy",
-    "file": "data/tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-banh-chung-banh-giay.json"
+    "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-banh-chung-banh-giay.json"
   },
   {
     "id": "su-tich-ca-voi",
     "title": "Sự Tích Cá Voi",
-    "file": "data/tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-ca-voi.json"
+    "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-ca-voi.json"
   },
   {
     "id": "su-tich-dua-hau",
     "title": "Sự Tích Dưa Hấu",
-    "file": "data/tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-dua-hau.json"
+    "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/su-tich-dua-hau.json"
   },
   {
     "id": "su-tich-trau-cau",
     "title": "Sự Tích Trầu Cau",
-    "file": "data/tac-pham/van-hoc-dan-gian/co-tich/su-tich-trau-cau.json"
+    "file": "tac-pham/van-hoc-dan-gian/co-tich/su-tich-trau-cau.json"
   },
   {
     "id": "tam-quoc-dien-nghia",
     "title": "Tam Quốc Diễn Nghĩa",
-    "file": "data/tac-pham/van-xuoi/truyen-chuong-hoi/tam-quoc-dien-nghia.json",
+    "file": "tac-pham/van-xuoi/truyen-chuong-hoi/tam-quoc-dien-nghia.json",
     "authorId": "tac-gia-la-quan-trung"
   },
   {
     "id": "thu-dieu",
     "title": "Thu Điếu",
-    "file": "data/tac-pham/thi-ca/tho-duong-luat/thu-dieu.json",
+    "file": "tac-pham/thi-ca/tho-duong-luat/thu-dieu.json",
     "authorId": "tac-gia-nguyen-khuyen"
   },
   {
     "id": "thanh-giong",
     "title": "Thánh Gióng",
-    "file": "data/tac-pham/van-hoc-dan-gian/truyen-thuyet/thanh-giong.json"
+    "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/thanh-giong.json"
   },
   {
     "id": "tho-che-lan-vien",
     "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
-    "file": "data/tac-pham/thi-ca/tho-hien-dai/tho-che-lan-vien.json"
+    "file": "tac-pham/thi-ca/tho-hien-dai/tho-che-lan-vien.json"
   },
   {
     "id": "tho-moi-tuyen-tap",
     "title": "Thơ Mới Tuyển Tập",
-    "file": "data/tac-pham/thi-ca/tho-moi/tho-moi-tuyen-tap.json"
+    "file": "tac-pham/thi-ca/tho-moi/tho-moi-tuyen-tap.json"
   },
   {
     "id": "tho-nguyen-binh-ve-que-huong",
     "title": "Thơ Nguyễn Bính về quê hương (mục tuyển chọn theo chủ đề)",
-    "file": "data/tac-pham/thi-ca/tho-moi/tho-nguyen-binh-ve-que-huong.json"
+    "file": "tac-pham/thi-ca/tho-moi/tho-nguyen-binh-ve-que-huong.json"
   },
   {
     "id": "thach-sanh",
     "title": "Thạch Sanh",
-    "file": "data/tac-pham/van-hoc-dan-gian/co-tich/thach-sanh.json"
+    "file": "tac-pham/van-hoc-dan-gian/co-tich/thach-sanh.json"
   },
   {
     "id": "thay-boi-xem-voi",
     "title": "Thầy Bói Xem Voi",
-    "file": "data/tac-pham/van-hoc-dan-gian/ngu-ngon/thay-boi-xem-voi.json"
+    "file": "tac-pham/van-hoc-dan-gian/ngu-ngon/thay-boi-xem-voi.json"
   },
   {
     "id": "truyen-thuyet-den-hung",
     "title": "Truyền Thuyết Đền Hùng",
-    "file": "data/tac-pham/van-hoc-dan-gian/truyen-thuyet/truyen-thuyet-den-hung.json"
+    "file": "tac-pham/van-hoc-dan-gian/truyen-thuyet/truyen-thuyet-den-hung.json"
   },
   {
     "id": "truyen-cay-khe",
     "title": "Truyện Cây Khế",
-    "file": "data/tac-pham/van-hoc-dan-gian/co-tich/truyen-cay-khe.json"
+    "file": "tac-pham/van-hoc-dan-gian/co-tich/truyen-cay-khe.json"
   },
   {
     "id": "truyen-kieu",
     "title": "Truyện Kiều",
-    "file": "data/tac-pham/thi-ca/truyen-tho-nom/truyen-kieu.json",
+    "file": "tac-pham/thi-ca/truyen-tho-nom/truyen-kieu.json",
     "authorId": "tac-gia-nguyen-du"
   },
   {
     "id": "truyen-ngan-nam-cao",
     "title": "Truyện Ngắn Nam Cao",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/truyen-ngan-nam-cao.json"
+    "file": "tac-pham/van-xuoi/truyen-ngan/truyen-ngan-nam-cao.json"
   },
   {
     "id": "truyen-ngu-ngon-viet-nam",
     "title": "Truyện Ngụ Ngôn Việt Nam",
-    "file": "data/tac-pham/van-hoc-dan-gian/ngu-ngon/truyen-ngu-ngon-viet-nam.json"
+    "file": "tac-pham/van-hoc-dan-gian/ngu-ngon/truyen-ngu-ngon-viet-nam.json"
   },
   {
     "id": "tuoi-tho-tho",
     "title": "Tuổi thơ thơ (tên gọi chưa xác minh)",
-    "file": "data/tac-pham/van-hoc-tre-em/tho-thieu-nhi/tuoi-tho-tho.json"
+    "file": "tac-pham/van-hoc-tre-em/tho-thieu-nhi/tuoi-tho-tho.json"
   },
   {
     "id": "tay-du-ky",
     "title": "Tây Du Ký",
-    "file": "data/tac-pham/van-xuoi/truyen-chuong-hoi/tay-du-ky.json"
+    "file": "tac-pham/van-xuoi/truyen-chuong-hoi/tay-du-ky.json"
   },
   {
     "id": "tay-tien",
     "title": "Tây Tiến",
-    "file": "data/tac-pham/thi-ca/tho-tu-do/tay-tien.json",
+    "file": "tac-pham/thi-ca/tho-tu-do/tay-tien.json",
     "authorId": "tac-gia-quang-dung"
   },
   {
     "id": "tinh-nghia-thay-tro",
     "title": "Tình Nghĩa Thầy Trò",
-    "file": "data/tac-pham/van-xuoi/tuyen-tap-truyen-ngan/tinh-nghia-thay-tro.json"
+    "file": "tac-pham/van-xuoi/tuyen-tap-truyen-ngan/tinh-nghia-thay-tro.json"
   },
   {
     "id": "toi-di-hoc",
     "title": "Tôi Đi Học",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/toi-di-hoc.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/toi-di-hoc.json",
     "authorId": "tac-gia-thanh-tinh"
   },
   {
     "id": "tinh-da-tu",
     "title": "Tĩnh Dạ Tứ",
-    "file": "data/tac-pham/thi-ca/ngu-ngon-tuyet-cu/tinh-da-tu.json",
+    "file": "tac-pham/thi-ca/ngu-ngon-tuyet-cu/tinh-da-tu.json",
     "authorId": "tac-gia-ly-bach"
   },
   {
     "id": "tam-cam",
     "title": "Tấm Cám",
-    "file": "data/tac-pham/van-hoc-dan-gian/co-tich/tam-cam.json"
+    "file": "tac-pham/van-hoc-dan-gian/co-tich/tam-cam.json"
   },
   {
     "id": "tat-den",
     "title": "Tắt Đèn",
-    "file": "data/tac-pham/van-xuoi/tieu-thuyet/tat-den.json",
+    "file": "tac-pham/van-xuoi/tieu-thuyet/tat-den.json",
     "authorId": "tac-gia-ngo-tat-to"
   },
   {
     "id": "toi-ac-va-hinh-phat",
     "title": "Tội Ác Và Hình Phạt",
-    "file": "data/tac-pham/van-xuoi/tieu-thuyet-tam-ly/toi-ac-va-hinh-phat.json",
+    "file": "tac-pham/van-xuoi/tieu-thuyet-tam-ly/toi-ac-va-hinh-phat.json",
     "authorId": "tac-gia-fyodor-dostoevsky"
   },
   {
     "id": "tuc-ngu-ve-thien-nhien",
     "title": "Tục ngữ về thiên nhiên (nhóm chủ đề)",
-    "file": "data/tac-pham/van-hoc-dan-gian/tuc-ngu/tuc-ngu-ve-thien-nhien.json"
+    "file": "tac-pham/van-hoc-dan-gian/tuc-ngu/tuc-ngu-ve-thien-nhien.json"
   },
   {
     "id": "tu-tinh",
     "title": "Tự Tình",
-    "file": "data/tac-pham/thi-ca/tho-duong-luat/tu-tinh.json"
+    "file": "tac-pham/thi-ca/tho-duong-luat/tu-tinh.json"
   },
   {
     "id": "vieng-lang-bac",
     "title": "Viếng Lăng Bác",
-    "file": "data/tac-pham/thi-ca/tho-tru-tinh/vieng-lang-bac.json",
+    "file": "tac-pham/thi-ca/tho-tru-tinh/vieng-lang-bac.json",
     "authorId": "tac-gia-vien-phuong"
   },
   {
     "id": "van-te-nghia-si-can-giuoc",
     "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
-    "file": "data/tac-pham/mo-rong/van-te/van-te-nghia-si-can-giuoc.json",
+    "file": "tac-pham/mo-rong/van-te/van-te-nghia-si-can-giuoc.json",
     "authorId": "tac-gia-nguyen-dinh-chieu"
   },
   {
     "id": "vu-nhu-to",
     "title": "Vũ Như Tô",
-    "file": "data/tac-pham/kich-san-khau/bi-kich/vu-nhu-to.json",
+    "file": "tac-pham/kich-san-khau/bi-kich/vu-nhu-to.json",
     "authorId": "tac-gia-nguyen-huy-tuong"
   },
   {
     "id": "voi-vang",
     "title": "Vội Vàng",
-    "file": "data/tac-pham/thi-ca/tho-moi/voi-vang.json",
+    "file": "tac-pham/thi-ca/tho-moi/voi-vang.json",
     "authorId": "tac-gia-xuan-dieu"
   },
   {
     "id": "vo-nhat",
     "title": "Vợ Nhặt",
-    "file": "data/tac-pham/van-xuoi/truyen-ngan/vo-nhat.json",
+    "file": "tac-pham/van-xuoi/truyen-ngan/vo-nhat.json",
     "authorId": "tac-gia-kim-lan"
   },
   {
     "id": "ong-gia-va-bien-ca",
     "title": "Ông Già Và Biển Cả",
-    "file": "data/tac-pham/van-xuoi/truyen-vua/ong-gia-va-bien-ca.json",
+    "file": "tac-pham/van-xuoi/truyen-vua/ong-gia-va-bien-ca.json",
     "authorId": "tac-gia-ernest-hemingway"
   },
   {
     "id": "day-thon-vi-da",
     "title": "Đây Thôn Vĩ Dạ",
-    "file": "data/tac-pham/thi-ca/tho-moi/day-thon-vi-da.json",
+    "file": "tac-pham/thi-ca/tho-moi/day-thon-vi-da.json",
     "authorId": "tac-gia-han-mac-tu"
   },
   {
     "id": "dam-san",
     "title": "Đăm Săn",
-    "file": "data/tac-pham/van-hoc-dan-gian/su-thi/dam-san.json"
+    "file": "tac-pham/van-hoc-dan-gian/su-thi/dam-san.json"
   },
   {
     "id": "dat-nuoc",
     "title": "Đất Nước",
-    "file": "data/tac-pham/thi-ca/truong-ca/dat-nuoc.json"
+    "file": "tac-pham/thi-ca/truong-ca/dat-nuoc.json"
   },
   {
     "id": "dong-chi",
     "title": "Đồng Chí",
-    "file": "data/tac-pham/thi-ca/tho-tu-do/dong-chi.json",
+    "file": "tac-pham/thi-ca/tho-tu-do/dong-chi.json",
     "authorId": "tac-gia-chinh-huu"
   },
   {
     "id": "ech-ngoi-day-gieng",
     "title": "Ếch Ngồi Đáy Giếng",
-    "file": "data/tac-pham/van-hoc-dan-gian/ngu-ngon/ech-ngoi-day-gieng.json"
+    "file": "tac-pham/van-hoc-dan-gian/ngu-ngon/ech-ngoi-day-gieng.json"
   }
 ]
