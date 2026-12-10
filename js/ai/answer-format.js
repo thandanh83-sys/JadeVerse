@@ -1,0 +1,165 @@
+import { escapeHTML } from '../utils.js';
+
+const ENTITY_MAP = Object.freeze({
+    amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", nbsp: ' '
+});
+const DISCLAIMER_START = /^(?:ghi chú|lưu ý|nguồn tham khảo|phần nội dung trên được|thông tin được tổng hợp từ)\s*:/i;
+
+function decodeEntityPass(value) {
+    return value.replace(/&(#x[\da-f]{1,6}|#\d{1,7}|amp|lt|gt|quot|apos|nbsp|#39);/gi, (entity, key) => {
+        const normalized = key.toLowerCase();
+        if (normalized[0] === '#') {
+            const hex = normalized[1] === 'x';
+            const number = Number.parseInt(normalized.slice(hex ? 2 : 1), hex ? 16 : 10);
+            if (!Number.isFinite(number) || number < 0 || number > 0x10ffff
+                || (number >= 0xd800 && number <= 0xdfff)) return entity;
+            try { return String.fromCodePoint(number); } catch { return entity; }
+        }
+        return ENTITY_MAP[normalized] ?? entity;
+    });
+}
+
+/** Decode at most two entity layers. The result is still treated as text, never trusted HTML. */
+export function decodeAnswerEntities(value) {
+    let output = String(value ?? '');
+    for (let pass = 0; pass < 2; pass += 1) {
+        const decoded = decodeEntityPass(output);
+        if (decoded === output) break;
+        output = decoded;
+    }
+    return output;
+}
+
+function convertLegacyMarkup(value) {
+    let text = value;
+    // Convert only presentation tags to Markdown. Unknown tags remain literal text
+    // and are escaped by the renderer, so encoded scripts cannot become executable.
+    text = text
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<hr\s*\/?>/gi, '\n---\n')
+        .replace(/<\/?p\b[^>]*>/gi, '\n\n')
+        .replace(/<h([2-4])\b[^>]*>/gi, (_, level) => '\n' + '#'.repeat(Number(level)) + ' ')
+        .replace(/<\/h[2-4]\s*>/gi, '\n\n')
+        .replace(/<(strong|b)\b[^>]*>/gi, '**')
+        .replace(/<\/(strong|b)\s*>/gi, '**')
+        .replace(/<(em|i)\b[^>]*>/gi, '*')
+        .replace(/<\/(em|i)\s*>/gi, '*')
+        .replace(/<u\b[^>]*>/gi, '<u>')
+        .replace(/<\/u\s*>/gi, '</u>')
+        .replace(/<(ul|ol)\b[^>]*>/gi, '\n')
+        .replace(/<\/(ul|ol)\s*>/gi, '\n')
+        .replace(/<li\b[^>]*>/gi, '- ')
+        .replace(/<\/li\s*>/gi, '\n');
+    return text;
+}
+
+function normalizePunctuation(value) {
+    return value
+        .replace(/\.{2}(?!\.)/g, '.')
+        .replace(/[ \t]+([,.;!?])/g, '$1')
+        .replace(/([,;:!?])\1+/g, '$1')
+        .replace(/\n[ \t]+/g, '\n')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+}
+
+/**
+ * Normalize mixed plain text, Markdown and legacy escaped HTML without changing facts.
+ * This function returns text only; it never interprets arbitrary HTML as trusted markup.
+ */
+export function normalizeAnswerText(value) {
+    const decoded = decodeAnswerEntities(value);
+    const converted = convertLegacyMarkup(decoded);
+    let normalized = normalizePunctuation(converted);
+
+    // Keep source/record headings distinct from the explanatory body.
+    normalized = normalized.replace(
+        /(^|\n)(\s*(?:Bản ghi|Hồ sơ)\s+[“"][^\n”"]+[”"]\s*:\s*)(?=\S)/g,
+        '$1$2\n'
+    );
+
+    // Notes and source qualifications are visually separated from the main answer.
+    normalized = normalized.replace(
+        /\n\s*(?=(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\s*:)/gi,
+        '\n\n---\n\n'
+    );
+    return normalized;
+}
+
+function formatInline(value) {
+    let html = escapeHTML(value);
+    html = html
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/gi, '<u>$1</u>');
+    return html;
+}
+
+/** Render a deliberately small Markdown subset into safe HTML for the answer surface. */
+export function formatAnswerHtml(value) {
+    const normalized = normalizeAnswerText(value);
+    if (!normalized) return '';
+
+    const lines = normalized.split('\n');
+    const output = [];
+    let paragraph = [];
+    let listType = null;
+
+    const closeParagraph = () => {
+        if (!paragraph.length) return;
+        output.push('<p>' + paragraph.map(formatInline).join('<br>') + '</p>');
+        paragraph = [];
+    };
+    const closeList = () => {
+        if (!listType) return;
+        output.push('</' + listType + '>');
+        listType = null;
+    };
+
+    for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+            closeParagraph();
+            closeList();
+            continue;
+        }
+
+        const heading = line.match(/^(#{1,4})\s+(.+)$/);
+        if (heading) {
+            closeParagraph();
+            closeList();
+            const level = Math.min(4, Math.max(2, heading[1].length));
+            output.push('<h' + level + '>' + formatInline(heading[2]) + '</h' + level + '>');
+            continue;
+        }
+        if (/^(?:---+|___+|\*\*\*+)$/.test(line)) {
+            closeParagraph();
+            closeList();
+            output.push('<hr>');
+            continue;
+        }
+
+        const bullet = line.match(/^[-*+]\s+(.+)$/);
+        const ordered = line.match(/^\d+[.)]\s+(.+)$/);
+        if (bullet || ordered) {
+            closeParagraph();
+            const nextType = bullet ? 'ul' : 'ol';
+            if (listType !== nextType) {
+                closeList();
+                output.push('<' + nextType + '>');
+                listType = nextType;
+            }
+            output.push('<li>' + formatInline((bullet || ordered)[1]) + '</li>');
+            continue;
+        }
+
+        closeList();
+        paragraph.push(line);
+    }
+
+    closeParagraph();
+    closeList();
+    return output.join('\n');
+}
