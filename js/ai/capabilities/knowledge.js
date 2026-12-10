@@ -282,7 +282,7 @@ export const KnowledgeCapability = {
         const workSample = linkedWorks.slice(0, 3).map(w => `"${safeRecordTitle(w)}"`);
         const traitSentence = traits.length ? ` (${traits.join(', ')})` : '';
         const worksBridge = workSample.length > 0
-            ? ` Tác phẩm có quan hệ tác giả đã xác nhận trong danh mục gồm ${formatVietnameseList(workSample)}.`
+            ? ` Các mục có trường liên kết tác giả trong danh mục gồm ${formatVietnameseList(workSample)}.`
             : '';
         const relationNotes = [];
         if (relationGroups[0].length) relationNotes.push(`${relationGroups[0].length} mục có quy thuộc truyền thống còn tranh luận`);
@@ -290,7 +290,7 @@ export const KnowledgeCapability = {
         if (relationGroups[2].length) relationNotes.push(`${relationGroups[2].length} mục tuyển chọn/nhóm tác phẩm`);
         if (relationGroups[3].length) relationNotes.push(`${relationGroups[3].length} mục tập thể hoặc khuyết danh`);
         const relationNote = relationNotes.length
-            ? ` Hồ sơ cũng phân loại riêng ${relationNotes.join('; ')}; các nhóm này không được tính là tác phẩm đơn tác giả đã xác nhận.`
+            ? ` Hồ sơ cũng phân loại riêng ${relationNotes.join('; ')}; các nhóm này không được gộp vào liên kết authorId thông thường.`
             : '';
 
         const answer = detailSummary && !detailSummary.startsWith(authorName)
@@ -401,7 +401,7 @@ export const KnowledgeCapability = {
         });
         const sections = [];
         if (cataloguedWorks.length) {
-            sections.push(`Tác phẩm có quan hệ tác giả đơn đã xác nhận trong danh mục (${cataloguedWorks.length}): ${formatTitles(cataloguedWorks)}.`);
+            sections.push(`Mục có liên kết authorId trong danh mục (${cataloguedWorks.length}): ${formatTitles(cataloguedWorks)}.`);
         }
         if (cataloguedExcerpts.length) {
             sections.push(`Đoạn trích có liên hệ tác giả trong danh mục (${cataloguedExcerpts.length}): ${excerptTitles.join('; ')}.`);
@@ -441,8 +441,8 @@ export const KnowledgeCapability = {
             ...collectiveWorks
         ];
         return {
-            answer: `Theo hồ sơ và danh mục hiện có, các mục tác phẩm liên quan đến ${authorName} được phân loại như sau: ${sections.join(' ')} Không nên gộp các nhóm quy thuộc còn tranh luận, chờ xác minh, tuyển chọn hoặc tập thể vào danh sách tác phẩm đơn tác giả đã xác nhận.`,
-            detail: `Phạm vi gồm ${cataloguedWorks.length} tác phẩm đơn tác giả có liên kết trong danh mục, ${cataloguedExcerpts.length} đoạn trích, ${profileOnly.length} tên chỉ có trong hồ sơ, ${attributedWorks.length} quy thuộc tranh luận, ${unverifiedAttributions.length} liên hệ chờ xác minh, ${collections.length} tuyển chọn/nhóm tác phẩm và ${collectiveWorks.length} tác phẩm tập thể/khuyết danh.`,
+            answer: `Theo hồ sơ và danh mục hiện có, các mục tác phẩm liên quan đến ${authorName} được phân loại như sau: ${sections.join(' ')} Không nên gộp các nhóm quy thuộc còn tranh luận, chờ xác minh, tuyển chọn hoặc tập thể vào danh sách có liên kết authorId.`,
+            detail: `Phạm vi gồm ${cataloguedWorks.length} mục có liên kết authorId trong danh mục, ${cataloguedExcerpts.length} đoạn trích, ${profileOnly.length} tên chỉ có trong hồ sơ, ${attributedWorks.length} quy thuộc tranh luận, ${unverifiedAttributions.length} liên hệ chờ xác minh, ${collections.length} tuyển chọn/nhóm tác phẩm và ${collectiveWorks.length} tác phẩm tập thể/khuyết danh.`,
             source: 'knowledge',
             meta: allMeta
         };

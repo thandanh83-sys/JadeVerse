@@ -52,10 +52,13 @@ test('author profiles mirror catalog links without promoting uncertain works to 
                 profile.works?.some(item => item.id === work.id),
                 `${work.id} is missing from ${profile.id}.works`
             );
-            assert.ok(
-                !['disputed', 'unverified', 'anonymous', 'co-authored'].includes(work.authorshipStatus),
-                `${work.id} has uncertain authorship but was linked as a single-author work`
-            );
+            if (Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')) {
+                assert.equal(
+                    work.authorshipStatus,
+                    'verified',
+                    `${work.id} has an explicit non-verified authorship status but uses authorId`
+                );
+            }
         } else if (relation === 'collectiveAuthorId') {
             assert.ok(
                 profile.collectiveWorks?.some(item => item.id === work.id),
@@ -90,7 +93,7 @@ test('author profiles mirror catalog links without promoting uncertain works to 
 test('author relation counters match the catalog and profile-only bibliography is preserved', () => {
     for (const [authorId, profile] of authorProfiles) {
         const counts = {
-            singleAuthor: workCatalog.filter(work => work.authorId === authorId).length,
+            authorIdLinks: workCatalog.filter(work => work.authorId === authorId).length,
             disputedAttributions: workCatalog.filter(work => work.traditionalAttributionId === authorId).length,
             unverifiedAttributions: workCatalog.filter(work => work.attributionCandidateId === authorId).length,
             authorCollections: workCatalog.filter(work => work.authorSubjectId === authorId).length,

@@ -77,7 +77,7 @@ test('listAuthorWorks keeps confirmed works, excerpts, profile-only titles and u
         mocServices: { dataHub: hub }
     });
 
-    assert.match(result.answer, /Tác phẩm có quan hệ tác giả đơn đã xác nhận/);
+    assert.match(result.answer, /Mục có liên kết authorId/);
     assert.match(result.answer, /Tác phẩm xác nhận/);
     assert.match(result.answer, /Đoạn trích.*đoạn trích từ "Tập thơ nguồn"/);
     assert.match(result.answer, /Tên tác phẩm chỉ được nêu trong hồ sơ tác giả/);
@@ -114,7 +114,7 @@ test('author info and network exploration disclose qualified relationship catego
     assert.match(info.answer, /tác phẩm tập thể hoặc khuyết danh/);
 
     const exploration = await KnowledgeCapability.exploreEntity('Tác giả A', context);
-    assert.match(exploration.answer, /tác phẩm đơn tác giả đã liên kết trực tiếp/);
+    assert.match(exploration.answer, /mục có liên kết authorId trực tiếp/);
     assert.match(exploration.detail, /quy thuộc truyền thống còn tranh luận/);
     assert.match(exploration.detail, /liên hệ chờ xác minh/);
     assert.match(exploration.detail, /mục tuyển chọn/nhóm tác phẩm/);

@@ -22,11 +22,11 @@ Các nhóm API chính:
 - `getMetadata(id)`: lấy metadata của một thực thể theo ID.
 - `getDetail(id, options)`: lấy nội dung chi tiết; hỗ trợ `AbortSignal`.
 - `getEntity(id, fields)`: lấy thực thể với các trường được yêu cầu.
-- `getStructuredGraph(id)` và `getGraph(id)`: lấy quan hệ tác giả–tác phẩm và metadata liên quan.
+- `getStructuredGraph(id)` và `getGraph(id)`: lấy quan hệ tác giả–tác phẩm và metadata liên quan. Đồ thị tác giả tách riêng `works` (liên kết `authorId`), `attributedWorks` (quy thuộc truyền thống còn tranh luận), `unverifiedAttributions`, `collections` và `collectiveWorks`; đồ thị tác phẩm cũng trả tác giả quy thuộc, tác giả ứng viên, nhóm tác giả tập thể, chủ thể tuyển chọn và tác phẩm nguồn của đoạn trích.
 - `getWorksByAuthor()`, `getWorksByGenre()`, `getWorksByMood()`, `getWorksByTag()`: truy vấn tác phẩm theo quan hệ hoặc metadata.
 - `getAuthorsByNationality()` và `getAuthorsByStyle()`: truy vấn hồ sơ tác giả theo thuộc tính.
 
-DataHub kiểm tra ID, nhóm và hình dạng bản ghi trước khi trả dữ liệu. Tác phẩm có `authorshipStatus: "unverified"` không được xem như một quy thuộc tác giả đã xác nhận trong các truy vấn liên quan.
+DataHub kiểm tra ID, nhóm và hình dạng bản ghi trước khi trả dữ liệu. `getWorksByAuthor()` chỉ trả các liên kết `authorId` đủ điều kiện theo chính sách quy thuộc; `authorId` không có `authorshipStatus: "verified"` được mô tả là liên kết theo catalog, không phải xác minh tác quyền độc lập. Quan hệ tranh luận, chờ xác minh, tuyển chọn và tập thể được cung cấp ở các nhóm riêng, không bị gộp thành tác phẩm đơn tác giả.
 
 ## 2. VDBus — giao tiếp giữa các tab
 
