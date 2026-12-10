@@ -6698,3 +6698,25 @@ Code/test checkpoint:
 - Add a human-reviewed gold-answer set for summaries and analyses; current tests establish routing/evidence/genre integrity, not full literary correctness.
 - Continue reviewing prose analysis coverage for records that do not expose structured “II/III” sections.
 - Keep the report's 100 actual answers synchronized whenever the test matrix or runtime behavior changes.
+
+## Completed batch: canonical author IDs on attributed works — 2026-12-10
+
+### Scope and data changes
+- Added the authorId field to the 62 standalone, named-author works previously inventoried from data/data-tac-pham.json.
+- Every added value points to an existing id in data/data-tac-gia.json; all 62 mappings were resolved by exact author-profile title/name correspondence.
+- Kept each work's existing id, author display name, source references and other metadata unchanged.
+- Did not assign IDs to folk/oral-tradition records, anonymous records, disputed/unverified attributions, collections or excerpts excluded from the requested inventory.
+- Did not create duplicate author profiles. Existing author IDs are reused across all works by the same author.
+
+### Runtime relationship changes
+- js/network/data-hub.js: work-to-author graph resolution now prefers the explicit authorId foreign key; exact author-name matching remains only as a compatibility fallback for legacy works without authorId.
+- Author-to-work graph lookup and getWorksByAuthor() now use authorId when present and retain name-based fallback only for legacy records.
+- An invalid explicit authorId does not silently fall back to a matching display name.
+
+### Regression coverage
+- tests/data-hub-rag-search.test.mjs: added a contract proving explicit authorId takes precedence over display-name matches in both graph directions and author-work lookup.
+
+### Validation status
+- JSON parse and mapping audit: success — 62 works contain authorId; all 62 IDs use existing tac-gia-* author records; no missing author-profile mapping was found.
+- JavaScript regression workflow: pending at this checkpoint. Do not mark this batch test-verified until the workflow result is inspected.
+
