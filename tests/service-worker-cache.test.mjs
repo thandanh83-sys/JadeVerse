@@ -70,7 +70,7 @@ test('Service Worker keeps stale-while-revalidate alive until the cache write co
 test('Service Worker install bounds manifest and precache requests with a timeout', () => {
     assert.match(source, /fetchWithTimeout\(MANIFEST_URL, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
     assert.match(source, /fetchWithTimeout\(url, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
-    assert.match(source, /const CACHE_VERSION = 'v1.5.8'/);
+    assert.match(source, /const CACHE_VERSION = 'v0.0.0'/);
 });
 
 test('Service Worker rejects external and traversal manifest paths before fetch', () => {
@@ -114,7 +114,7 @@ test('Service Worker serves the precached app shell when first navigation missed
         },
         caches: {
             async open(name) {
-                return name === 'vandao-html-v1.5.8' ? htmlCache : staticCache;
+                return name === 'vandao-html-v0.0.0' ? htmlCache : staticCache;
             },
             async keys() { return []; },
             async delete() { return true; }
@@ -157,7 +157,7 @@ test('Service Worker ignores a failed navigation preload and still checks the ap
             addEventListener(name, handler) { listeners.set(name, handler); }
         },
         caches: {
-            async open(name) { return name === 'vandao-html-v1.5.8' ? htmlCache : staticCache; },
+            async open(name) { return name === 'vandao-html-v0.0.0' ? htmlCache : staticCache; },
             async keys() { return []; },
             async delete() { return true; }
         },
@@ -201,9 +201,9 @@ test('Service Worker falls back to static precache for JSON data when offline do
         },
         caches: {
             async open(name) {
-                if (name === 'vandao-data-v1.5.8') return dataCache;
-                if (name === 'vandao-core-v1.3.1') return offlineCache;
-                if (name === 'vandao-static-v1.5.8') return staticCache;
+                if (name === 'vandao-data-v0.0.0') return dataCache;
+                if (name === 'vandao-core-v0.0.0') return offlineCache;
+                if (name === 'vandao-static-v0.0.0') return staticCache;
                 throw new Error('Unexpected cache: ' + name);
             },
             async keys() { return []; },

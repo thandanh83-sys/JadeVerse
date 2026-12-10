@@ -298,7 +298,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
     // cannot bypass Playwright's network routing for these test fixtures.
     await page.evaluate(async () => {
         localStorage.removeItem('vandao_core_version');
-        await caches.delete('vandao-core-v1.3.1');
+        await caches.delete('vandao-core-v0.0.0');
         window.__offlineFixtureRequests = 0;
         window.__offlineOriginalFetch = window.fetch;
         window.fetch = async (input, options = {}) => {
@@ -346,7 +346,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         await page.locator('#custom-modal-confirm').click();
         await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
         const offlineCancelState = await page.evaluate(async () => {
-            const cache = await caches.open('vandao-core-v1.3.1');
+            const cache = await caches.open('vandao-core-v0.0.0');
             return {
                 requests: window.__offlineFixtureRequests,
                 marker: localStorage.getItem('vandao_core_version'),
@@ -368,14 +368,14 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
             delete window.__offlineOriginalFetch;
             delete window.__offlineFixtureRequests;
             localStorage.removeItem('vandao_core_version');
-            await caches.delete('vandao-core-v1.3.1');
+            await caches.delete('vandao-core-v0.0.0');
         });
     }
 
     // Verify the destructive offline-clear confirmation uses the same custom
     // dialog and that choosing Cancel leaves the user's offline cache untouched.
     await page.evaluate(async () => {
-        const cache = await caches.open('vandao-core-v1.3.1');
+        const cache = await caches.open('vandao-core-v0.0.0');
         await cache.put(
             new URL('./data/offline-ui-confirm-fixture.json', location.href).href,
             new Response('{}', { status: 200 })
@@ -399,20 +399,20 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
     await page.locator('#custom-modal-cancel').click();
     await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
     const preservedOfflineCache = await page.evaluate(async () => {
-        const cache = await caches.open('vandao-core-v1.3.1');
+        const cache = await caches.open('vandao-core-v0.0.0');
         return (await cache.keys()).some(request => request.url.includes('offline-ui-confirm-fixture.json'));
     });
     assert.equal(preservedOfflineCache, true, "Cancelling offline clear must preserve the user's downloaded cache");
     await page.locator('#btn-close-settings').click();
     await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
-    await page.evaluate(() => caches.delete('vandao-core-v1.3.1'));
+    await page.evaluate(() => caches.delete('vandao-core-v0.0.0'));
 
     // Confirm offline-data deletion through the real settings UI. The
     // DictionaryDB transaction must succeed, the downloaded cache/version marker
     // must be removed, and the Service Worker app-shell cache must remain.
     await page.evaluate(async () => {
         localStorage.setItem('vandao_core_version', JSON.stringify({ files: { './data/offline-ui-clear-fixture.json': 'fixture' } }));
-        const cache = await caches.open('vandao-core-v1.3.1');
+        const cache = await caches.open('vandao-core-v0.0.0');
         await cache.put(
             new URL('./data/offline-ui-clear-fixture.json', location.href).href,
             new Response('{}', { status: 200 })
@@ -438,7 +438,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         const names = await caches.keys();
         return {
             marker: localStorage.getItem('vandao_core_version'),
-            coreCacheExists: names.includes('vandao-core-v1.3.1'),
+            coreCacheExists: names.includes('vandao-core-v0.0.0'),
             staticCacheCount: names.filter(name => name.startsWith('vandao-static-')).length
         };
     });

@@ -125,11 +125,11 @@ test('clearOfflineData removes only user-downloaded core caches and preserves ap
     globalThis.window = { caches: true };
     globalThis.caches = {
         keys: async () => [
-            'vandao-static-v1.5.6',
-            'vandao-html-v1.5.6',
-            'vandao-data-v1.5.6',
-            'vandao-runtime-v1.5.6',
-            'vandao-core-v1.3.1',
+            'vandao-static-v0.0.0',
+            'vandao-html-v0.0.0',
+            'vandao-data-v0.0.0',
+            'vandao-runtime-v0.0.0',
+            'vandao-core-v0.0.0',
             'unrelated-cache'
         ],
         delete: async name => { deleted.push(name); events.push('cache-delete'); return true; }
@@ -140,7 +140,7 @@ test('clearOfflineData removes only user-downloaded core caches and preserves ap
     DictionaryDB.clear = async () => { events.push('dictionary-clear'); };
     try {
         assert.equal(await clearOfflineData(), true);
-        assert.deepEqual(deleted, ['vandao-core-v1.3.1']);
+        assert.deepEqual(deleted, ['vandao-core-v0.0.0']);
         assert.deepEqual(removedKeys, ['vandao_core_version']);
         assert.ok(events.indexOf('dictionary-clear') < events.indexOf('cache-delete'));
         assert.ok(events.indexOf('cache-delete') < events.indexOf('version-remove'));
@@ -167,7 +167,7 @@ test('clearOfflineData does not delete caches or version marker when IndexedDB c
     const removedKeys = [];
     globalThis.window = { caches: true };
     globalThis.caches = {
-        keys: async () => ['vandao-core-v1.3.1', 'vandao-static-v1.5.6'],
+        keys: async () => ['vandao-core-v0.0.0', 'vandao-static-v0.0.0'],
         delete: async name => { deleted.push(name); return true; }
     };
     globalThis.localStorage = { removeItem: key => removedKeys.push(key) };
@@ -219,7 +219,7 @@ test('offline download cancellation stops before the next batch and does not com
     };
     const cacheApi = {
         async open() { return cache; },
-        async keys() { return ['vandao-core-v1.3.1']; },
+        async keys() { return ['vandao-core-v0.0.0']; },
         async delete() { return true; }
     };
     const files = Object.fromEntries(

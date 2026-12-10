@@ -120,11 +120,11 @@ function installDownloadEnvironment({ files, fetchFile, cachePut } = {}) {
 
 test('offline clear removes only the downloaded library and preserves app caches and preferences', async () => {
     const cache = makeCacheApi([
-        'vandao-core-v1.3.1',
-        'vandao-static-v1.5.8',
-        'vandao-html-v1.5.8',
-        'vandao-data-v1.5.8',
-        'vandao-runtime-v1.5.8',
+        'vandao-core-v0.0.0',
+        'vandao-static-v0.0.0',
+        'vandao-html-v0.0.0',
+        'vandao-data-v0.0.0',
+        'vandao-runtime-v0.0.0',
         'unrelated-cache'
     ]);
     const storage = makeStorage({
@@ -139,8 +139,8 @@ test('offline clear removes only the downloaded library and preserves app caches
     });
     try {
         assert.equal(await clearOfflineData(), true);
-        assert.deepEqual(cache.deleted, ['vandao-core-v1.3.1']);
-        for (const name of ['vandao-static-v1.5.8', 'vandao-html-v1.5.8', 'vandao-data-v1.5.8', 'vandao-runtime-v1.5.8', 'unrelated-cache']) {
+        assert.deepEqual(cache.deleted, ['vandao-core-v0.0.0']);
+        for (const name of ['vandao-static-v0.0.0', 'vandao-html-v0.0.0', 'vandao-data-v0.0.0', 'vandao-runtime-v0.0.0', 'unrelated-cache']) {
             assert.ok((await cache.api.keys()).includes(name), `Expected preserved cache: ${name}`);
         }
         assert.equal(storage.getItem('vandao_core_version'), null);
@@ -154,7 +154,7 @@ test('offline clear removes only the downloaded library and preserves app caches
 });
 
 test('offline clear fails closed and preserves cache/version marker when IndexedDB clear fails', async () => {
-    const cache = makeCacheApi(['vandao-core-v1.3.1', 'vandao-static-v1.5.8']);
+    const cache = makeCacheApi(['vandao-core-v0.0.0', 'vandao-static-v0.0.0']);
     const storage = makeStorage({ vandao_core_version: '{"files":{}}', theme: 'dark' });
     const restoreDictionary = stubDictionary({
         count: async () => 7,
@@ -167,7 +167,7 @@ test('offline clear fails closed and preserves cache/version marker when Indexed
     try {
         assert.equal(await clearOfflineData(), false);
         assert.deepEqual(cache.deleted, []);
-        assert.ok((await cache.api.keys()).includes('vandao-core-v1.3.1'));
+        assert.ok((await cache.api.keys()).includes('vandao-core-v0.0.0'));
         assert.equal(storage.getItem('vandao_core_version'), '{"files":{}}');
         assert.equal(storage.getItem('theme'), 'dark');
     } finally {
@@ -193,8 +193,8 @@ test('offline download cancellation stops before the next batch and does not com
         assert.equal(progress.length, 1);
         assert.equal(storage.getItem('vandao_core_version'), null);
         assert.equal(isDownloadingNow(), false);
-        assert.equal((await cache.api.keys()).includes('vandao-core-v1.3.1'), true);
-        assert.equal(cache.entries.get('vandao-core-v1.3.1').size, 5);
+        assert.equal((await cache.api.keys()).includes('vandao-core-v0.0.0'), true);
+        assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 5);
     } finally {
         restoreGlobals();
         restoreDictionary();
@@ -218,7 +218,7 @@ test('offline download does not mark a version complete when a cache write fails
         assert.equal(result.failed, 1);
         assert.equal(storage.getItem('vandao_core_version'), null);
         assert.equal(isDownloadingNow(), false);
-        assert.equal(cache.entries.get('vandao-core-v1.3.1').size, 1);
+        assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 1);
     } finally {
         restoreGlobals();
         restoreDictionary();
