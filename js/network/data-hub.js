@@ -366,7 +366,7 @@ const GraphEngine = {
             ? APP_DATA.WORKS_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
             : [];
 
-        const graph = { author: null, works: [], attributedWorks: [], unverifiedAttributions: [], collections: [], collectiveWorks: [], genres: [], relatedWorks: [] };
+        const graph = { author: null, works: [], attributedWorks: [], unverifiedAttributions: [], collections: [], collectiveWorks: [], attributedAuthors: [], candidateAuthors: [], collectiveAuthors: [], collectionSubjects: [], sourceWork: null, genres: [], relatedWorks: [] };
 
         if (meta.group === 'tinh-hoa') {
             edges.forEach(edge => {
@@ -377,6 +377,23 @@ const GraphEngine = {
                 }
                 if (edge.relation === 'has_genre') graph.genres.push(edge.to.replace('genre:', ''));
             });
+
+            // Resolve non-exclusive attribution and collection links as their
+            // own relationship types. They must never be collapsed into graph.author.
+            const relatedAuthorLists = [
+                ['traditionalAttributionId', graph.attributedAuthors],
+                ['attributionCandidateId', graph.candidateAuthors],
+                ['collectiveAuthorId', graph.collectiveAuthors],
+                ['authorSubjectId', graph.collectionSubjects]
+            ];
+            relatedAuthorLists.forEach(([field, target]) => {
+                const relatedId = typeof item[field] === 'string' ? item[field].trim() : '';
+                if (!relatedId) return;
+                const relatedAuthor = authors.find(record => record.id === relatedId);
+                if (relatedAuthor) target.push(relatedAuthor);
+            });
+            const sourceWorkId = typeof item.sourceWorkId === 'string' ? item.sourceWorkId.trim() : '';
+            if (sourceWorkId) graph.sourceWork = works.find(work => work.id === sourceWorkId) || null;
 
             if (graph.genres.length > 0) {
                 graph.relatedWorks = works.filter(work => {

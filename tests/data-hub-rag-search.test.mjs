@@ -401,3 +401,70 @@ test('DataHub separates confirmed works from disputed, unverified, curated and c
         DataHub.clearCache();
     }
 });
+
+test('DataHub resolves work-side disputed, unverified, collective, collection and excerpt relations distinctly', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const author = { id: 'author-side-author', group: 'ky-tai', data: { title: 'Chân Dung Tác Giả: Tác giả A' } };
+    const collectiveAuthor = { id: 'author-side-collective', group: 'ky-tai', data: { title: 'Nhiều tác giả' } };
+    const disputedWork = { id: 'work-side-disputed', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm tranh luận', author: 'Tác giả A',
+        traditionalAttributionId: author.id, authorshipStatus: 'disputed'
+    } };
+    const unverifiedWork = { id: 'work-side-unverified', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm chưa xác minh', author: 'Tác giả A',
+        attributionCandidateId: author.id, authorshipStatus: 'unverified'
+    } };
+    const collectiveWork = { id: 'work-side-collective', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm tập thể', author: 'Dân gian',
+        collectiveAuthorId: collectiveAuthor.id, authorshipStatus: 'anonymous'
+    } };
+    const collectionWork = { id: 'work-side-collection', group: 'tinh-hoa', data: {
+        title: 'Tuyển chọn của tác giả A', author: 'Tuyển chọn tác phẩm của Tác giả A',
+        authorSubjectId: author.id, recordType: 'collection'
+    } };
+    const sourceWork = { id: 'work-side-source', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm gốc', author: 'Tác giả A', authorId: author.id,
+        authorshipStatus: 'verified'
+    } };
+    const excerptWork = { id: 'work-side-excerpt', group: 'tinh-hoa', data: {
+        title: 'Đoạn trích', author: 'Tác giả A', authorId: author.id,
+        sourceWorkId: sourceWork.id, authorshipStatus: 'verified'
+    } };
+    const records = [author, collectiveAuthor, disputedWork, unverifiedWork, collectiveWork, collectionWork, sourceWork, excerptWork];
+    const works = records.filter(record => record.group === 'tinh-hoa').map(record => ({ ...record.data, id: record.id }));
+
+    try {
+        STATE.GLOBAL_RECORDS = records;
+        STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
+        APP_DATA.AUTHOR_DATA = [author, collectiveAuthor];
+        APP_DATA.WORKS_DATA = works;
+        DataHub.clearCache();
+
+        const disputedGraph = DataHub.getGraph(disputedWork.id);
+        assert.deepEqual(disputedGraph.attributedAuthors.map(item => item.id), [author.id]);
+        assert.equal(disputedGraph.author, null);
+
+        const unverifiedGraph = DataHub.getGraph(unverifiedWork.id);
+        assert.deepEqual(unverifiedGraph.candidateAuthors.map(item => item.id), [author.id]);
+        assert.equal(unverifiedGraph.author, null);
+
+        const collectiveGraph = DataHub.getGraph(collectiveWork.id);
+        assert.deepEqual(collectiveGraph.collectiveAuthors.map(item => item.id), [collectiveAuthor.id]);
+        assert.equal(collectiveGraph.author, null);
+
+        const collectionGraph = DataHub.getGraph(collectionWork.id);
+        assert.deepEqual(collectionGraph.collectionSubjects.map(item => item.id), [author.id]);
+        assert.equal(collectionGraph.author, null);
+
+        assert.equal(DataHub.getGraph(excerptWork.id).sourceWork.id, sourceWork.id);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});
