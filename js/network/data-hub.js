@@ -57,31 +57,47 @@ const IDRouter = {
         const normalizedQuery = normalizeRouteText(cleanQuery);
         if (!normalizedQuery || !Array.isArray(STATE.GLOBAL_RECORDS)) return null;
 
-        for (const entry of STATE.GLOBAL_RECORDS) {
-            if (!entry || typeof entry !== 'object' || Array.isArray(entry)
-                || typeof entry.id !== 'string' || !entry.id.trim()
-                || !['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai'].includes(entry.group)
-                || !entry.data || typeof entry.data !== 'object' || Array.isArray(entry.data)) {
-                continue;
-            }
+        const validEntries = STATE.GLOBAL_RECORDS.filter(entry =>
+            entry && typeof entry === 'object' && !Array.isArray(entry)
+            && typeof entry.id === 'string' && entry.id.trim()
+            && ['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai'].includes(entry.group)
+            && entry.data && typeof entry.data === 'object' && !Array.isArray(entry.data)
+        );
 
+        const getNames = entry => {
             const item = entry.data;
             const primaryName = typeof item.title === 'string' && item.title.trim()
                 ? item.title
                 : (typeof item.name === 'string' ? item.name : '');
-            const title = normalizeRouteText(primaryName);
-            const alias = normalizeRouteText(primaryName.replace(/^Chân Dung Tác Giả:\s*/i, ''));
-            const alternateNames = Array.isArray(item.aliases)
-                ? item.aliases
-                    .filter(value => typeof value === 'string' && value.trim())
-                    .map(value => normalizeRouteText(value))
-                : [];
+            return [
+                normalizeRouteText(primaryName),
+                normalizeRouteText(primaryName.replace(/^Chân Dung Tác Giả:\\s*/i, '')),
+                ...(Array.isArray(item.aliases)
+                    ? item.aliases.filter(value => typeof value === 'string' && value.trim()).map(normalizeRouteText)
+                    : [])
+            ].filter(Boolean);
+        };
 
-            if (title === normalizedQuery || alias === normalizedQuery || alternateNames.includes(normalizedQuery)) {
+        // Exact title/alias matches always win over any partial-name match.
+        for (const entry of validEntries) {
+            if (getNames(entry).includes(normalizedQuery)) {
                 return { id: entry.id, group: entry.group };
             }
         }
-        return null;
+
+        // Accept a complete multi-word title fragment (e.g. "tiểu đội xe không kính"
+        // inside "Bài Thơ Về Tiểu Đội Xe Không Kính"), but never single-word matches.
+        const queryTokens = normalizedQuery.split(/\\s+/).filter(Boolean);
+        if (queryTokens.length < 3) return null;
+
+        const partialMatches = validEntries.flatMap(entry => {
+            const names = getNames(entry);
+            const matchedName = names.find(name => ` ${name} `.includes(` ${normalizedQuery} `));
+            return matchedName ? [{ entry, extraTokens: Math.max(0, matchedName.split(/\\s+/).length - queryTokens.length) }] : [];
+        }).sort((a, b) => a.extraTokens - b.extraTokens);
+
+        const best = partialMatches[0]?.entry;
+        return best ? { id: best.id, group: best.group } : null;
     },
 
     getDetailUrl(id, group) {
