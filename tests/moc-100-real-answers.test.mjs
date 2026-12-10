@@ -1,7 +1,7 @@
 import test from 'node:test';
 import { normalizeRouteText } from '../js/utils.js';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP_DATA, STATE } from '../js/config.js';
@@ -129,6 +129,8 @@ test('1000 câu hỏi văn học — ghi nguyên văn câu trả lời thực t�
   }
   assert.equal(questions.length,1000);
   assert.equal(new Set(questions).size,1000);
+  const reportPath = resolve(ROOT, 'MOC-1000-REAL-ANSWERS.json');
+  writeFileSync(reportPath, JSON.stringify({total:results.length, generatedAt:new Date().toISOString(), results}, null, 2), 'utf8');
   for (const item of results) {
    const encoded = Buffer.from(JSON.stringify(item), 'utf8').toString('base64');
    const chunkSize = 300;
