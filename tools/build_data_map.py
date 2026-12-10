@@ -441,7 +441,7 @@ def build_map() -> dict:
     record_counts = Counter(item["recordType"] for item in records)
     return {
         "schemaVersion": SCHEMA_VERSION,
-        "mapVersion": "1.0.0",
+        "mapVersion": "0.0.0",
         "generatedOn": date.today().isoformat(),
         "description": "Complete inventory and relationship graph for every file under data/. The generated map excludes itself to avoid a self-referential hash.",
         "scope": {
