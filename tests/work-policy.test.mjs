@@ -136,7 +136,8 @@ test('single-author attribution requires explicit verification for claims but pr
   assert.equal(isSingleAuthorAttributionEligible(disputed), false);
   assert.equal(isSingleAuthorAttributionEligible(malformed), false);
 
-  assert.match(formatWorkAttribution(legacy), /chưa được ghi rõ/);
+  assert.equal(formatWorkAttribution(legacy), 'Tác giả B');
+  assert.equal(formatWorkAttribution(verified), 'Tác giả A');
   assert.match(formatWorkAttribution(coAuthored), /Đồng tác giả/);
   assert.match(formatWorkAttribution({ id: 'unknown', author: 'Tác giả X', authorshipStatus: 'pending-review' }), /chưa thể xác nhận/i);
 });
