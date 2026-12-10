@@ -129,7 +129,18 @@ test('1000 câu hỏi văn học — ghi nguyên văn câu trả lời thực t�
   }
   assert.equal(questions.length,1000);
   assert.equal(new Set(questions).size,1000);
-  for(let start=0;start<results.length;start+=10){const batch=String(start/10+1).padStart(3,'0');console.log('[MOC-1000-ANSWERS-'+batch+']'+JSON.stringify(results.slice(start,start+10)));}
+  for (const item of results) {
+   const encoded = Buffer.from(JSON.stringify(item), 'utf8').toString('base64');
+   const chunkSize = 1200;
+   const total = Math.ceil(encoded.length / chunkSize);
+   for (let offset = 0; offset < encoded.length; offset += chunkSize) {
+    const part = encoded.slice(offset, offset + chunkSize);
+    const partNumber = Math.floor(offset / chunkSize) + 1;
+    console.log('[MOC1000-RESULT]' + item.number + '|' + partNumber + '|' + total + '|' + part);
+   }
+  }
+  const nonempty=results.filter(x=>x.answer.trim()).length;
+  console.log('[MOC-1000-SUMMARY]'+JSON.stringify({total:1000,unique:new Set(questions).size,nonempty,empty:1000-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
   // Regression checks for the 26 defects found in the first real-answer run.
   const genreAnswers = results.filter((_,index)=>index % 4 === 3);
   assert.equal(
@@ -208,7 +219,5 @@ test('1000 câu hỏi văn học — ghi nguyên văn câu trả lời thực t�
   assert.match(chiPheoAuthor.answer,/Nam Cao/i,'The author query for Chí Phèo must resolve the work title.');
   assert.doesNotMatch(chiPheoAuthor.answer,/ai la chi pheo/i,'The parser must not keep the interrogative prefix as part of the title.');
 
-  const nonempty=results.filter(x=>x.answer.trim()).length;
-  console.log('[MOC-1000-SUMMARY]'+JSON.stringify({total:1000,unique:new Set(questions).size,nonempty,empty:1000-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
  }finally{restore(snap);}
 });
