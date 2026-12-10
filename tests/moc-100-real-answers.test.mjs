@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { normalizeRouteText } from '../js/utils.js';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, normalize } from 'node:path';
@@ -76,10 +77,22 @@ test('100 câu hỏi văn học sau sửa 26 lỗi — ghi nguyên văn câu tr�
    0,
    'All 25 work-genre questions must be answered from the matched work metadata.'
   );
+  const expectedWorkFor = item => {
+   const index = results.indexOf(item);
+   const requestedTitle = normalizeRouteText(titles[Math.floor(index / 4)]);
+   return works.find(work => {
+    const canonicalTitle = normalizeRouteText(work?.title || '');
+    return canonicalTitle === requestedTitle || canonicalTitle.includes(requestedTitle);
+   });
+  };
+  for (const item of results) {
+   const expectedWork = expectedWorkFor(item);
+   assert.ok(expectedWork, `Test fixture must map the requested title to a canonical work: ${item.question}`);
+   assert.ok(item.evidence.some(e => e.id === expectedWork.id),
+    `Answer evidence must identify the exact requested work "${expectedWork.title}", not a neighboring match: ${item.question}. Got: ${JSON.stringify(item.evidence)}`);
+  }
   for (const item of genreAnswers) {
-   const evidenceWork = item.evidence.find(e=>works.some(work=>work.id===e.id));
-   assert.ok(evidenceWork, `Genre answer must cite its matched work: ${item.question}`);
-   const sourceWork = works.find(work=>work.id===evidenceWork.id);
+   const sourceWork = expectedWorkFor(item);
    const expectedGenres = Array.isArray(sourceWork?.the_loai) ? sourceWork.the_loai : [];
    assert.ok(expectedGenres.length, `Source work must contain genre metadata: ${sourceWork?.title || item.question}`);
    for (const genre of expectedGenres) {
