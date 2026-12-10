@@ -9,7 +9,7 @@
 import { LiteraryEngine } from '../literary-engine.js';
 import { KhucTanThuongCapability } from './khuc-tan-thuong.js';
 import { GoiMoCapability } from './goi-mo.js';
-import { escapeHTML } from '../../utils.js';
+import { escapeHTML, normalizeRouteText } from '../../utils.js';
 import {
     detectAnalysisFocus,
     formatVietnameseList,
