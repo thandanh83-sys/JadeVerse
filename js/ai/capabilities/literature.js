@@ -132,7 +132,7 @@ export const LiteratureCapability = {
             if (workInfo.detail && typeof workInfo.detail.content === 'string') {
                 const detailContent = String(workInfo.detail.content);
                 const plainText = cleanPlainText(detailContent);
-                const isStructuredStudyContent = /<h[1-6]\b[^>]*>\\s*(?:I|II|III|IV)\\s*\\./i.test(detailContent);
+                const isStructuredStudyContent = /<h[1-6]\b[^>]*>\s*(?:I|II|III|IV)\s*\./i.test(detailContent);
                 if (plainText.length > 50 && !isStructuredStudyContent) {
                     if (adapted.focus === 'ending' && plainText.length > 260) {
                         summaryText = `Phần cuối văn bản khép lại với đoạn: "${plainText.slice(Math.max(0, plainText.length - 260)).trim()}"`;
