@@ -132,7 +132,6 @@ const IDRouter = {
             const normalized = file.replace(/^\.\//, '');
             return normalized.startsWith('data/') ? `./${normalized}` : `./data/${normalized}`;
         }
-        if (group === 'tinh-hoa') return `./data/tac-pham/${encodeURIComponent(id)}.json`;
         if (group === 'ky-tai') return `./data/tac-gia/${encodeURIComponent(id)}.json`;
         return null;
     }
