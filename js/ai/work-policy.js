@@ -174,7 +174,10 @@ export function formatWorkAttribution(work) {
         if (Object.prototype.hasOwnProperty.call(work, 'author') && !formatAuthorList(work.author)) {
           return 'Khuyết danh';
         }
-        return `Tên ghi trong hồ sơ: ${author}; trạng thái xác minh quy thuộc chưa được ghi rõ.`;
+        // Legacy catalog records often predate the explicit authorship-status
+        // field. Answer the user's direct authorship question with the stored
+        // author name; do not turn missing metadata into a verbose disclaimer.
+        return author;
       }
       if (!status) return 'Quy thuộc tác giả chưa thể xác nhận vì trạng thái trong hồ sơ không hợp lệ.';
       return `Quy thuộc tác giả chưa thể xác nhận: ${author} (trạng thái chưa được công nhận).`;
