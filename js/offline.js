@@ -9,7 +9,7 @@
  * - Chỉ tải "Kho lõi" (Core Data): Index, Từ điển, Lý thuyết.
  * - Áp dụng Delta Update: Chỉ tải file có mã hash thay đổi.
  * - Tự động nạp han-viet.json vào IndexedDB để giải phóng RAM.
- * - [v5.1.0] Hàm clearOfflineData xóa sạch Tủ Sách nhưng GIỮ LẠI
+ * - [v0.0.0] Hàm clearOfflineData xóa sạch Tủ Sách nhưng GIỮ LẠI
  *   cài đặt cá nhân (Theme, Draft).
  * ==========================================================
  */
@@ -84,7 +84,7 @@ async function fetchWithRetry(url, attempts = CONFIG.RETRY_PER_FILE, options = {
 }
 
 // ==========================================================
-// PHẦN 2: STORAGE CHECK & CLEAR (SAFE CLEAR - v5.1.0)
+// PHẦN 2: STORAGE CHECK & CLEAR (SAFE CLEAR - v0.0.0)
 // ==========================================================
 export async function checkStorageSize() {
     const storageText = document.getElementById('settings-storage-text');

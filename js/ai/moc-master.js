@@ -31,8 +31,8 @@
  *    - Giữ nguyên signature: parseIntent, dispatch, processQuery, validate.
  *
  * LỊCH SỬ PHIÊN BẢN:
- * - v10.0.2: Fixed Absolute Relative Imports.
- * - v11.0.0: Contemplative Orchestrator.
+ * - v0.0.0: Fixed Absolute Relative Imports.
+ * - v0.0.0: Contemplative Orchestrator.
  *   - [ĐỔI] MocCapabilityMap['praiser'] → MocCapabilityMap['khuc-tan-thuong']
  *   - [ĐỔI] MocCapabilityMap['critic']  → MocCapabilityMap['goi-mo']
  *   - [ĐỔI] `getQuickHighlight` → `getQuickComment`
@@ -2554,7 +2554,7 @@ if (typeof console !== 'undefined' && console.log) {
 // GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // =====================================================================
 /**
- * SAU KHI DÙNG master.js v11.0.0:
+ * SAU KHI DÙNG master.js v0.0.0:
  *
  * 1. Lớp tương thích cũ được ánh xạ vào các năng lực của Mộc:
  *    - `MocCapabilityMap['praiser']` → `MocCapabilityMap['khuc-tan-thuong']`

@@ -11,12 +11,12 @@
  *    Toàn bộ hằng số, dữ liệu tĩnh, trạng thái động đều ở đây.
  *    Không nơi nào khác được phép tự khai báo biến toàn cục.
  *
- * 2. KIẾN TRÚC TỪ ĐIỂN LAI (Hybrid Dictionary Strategy v4.2.0):
+ * 2. KIẾN TRÚC TỪ ĐIỂN LAI (Hybrid Dictionary Strategy v0.0.0):
  *    - RAM (Đồng bộ): Chỉ chứa Symbols & Điển tích (nhẹ, cần cho render).
  *    - IndexedDB (Bất đồng bộ): Chứa Hán Việt (nặng, giải phóng RAM).
  *    => Tuyệt đối KHÔNG fetch han-viet.json trong lazyLoadDictionary().
  *
- * 3. KHÔNG CHẤM ĐIỂM VĂN CHƯƠNG (v4.0.0):
+ * 3. KHÔNG CHẤM ĐIỂM VĂN CHƯƠNG (v0.0.0):
  *    - KHÔNG có trường `scores`, `rubric`, `weights` trong APP_DATA.
  *    - CHỈ có `CONTEMPLATIVE_PROMPTS` — bộ câu hỏi chiêm nghiệm.
  *
@@ -305,7 +305,7 @@ export function listContemplativeDimensions() {
 // GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // =====================================================================
 /**
- * SAU KHI DÙNG config.js v4.2.0:
+ * SAU KHI DÙNG config.js v0.0.0:
  *
  * 1. Kiến trúc Từ điển Lai (Hybrid Dictionary):
  *    - Symbols & DienTich → RAM (Tải qua lazyLoadDictionary).
