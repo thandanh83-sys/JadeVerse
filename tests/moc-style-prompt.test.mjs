@@ -39,7 +39,7 @@ test('styled system prompt declares Mộc identity once without duplicate instru
 
 test('Mộc style prompt uses Mộc as first person and standardizes author headings', () => {
     const prompt = buildStyledSystemPrompt();
-    assert.match(prompt, /Tự xưng là \\"Mộc\\"/);
-    assert.match(prompt, /Tác giả \\[Họ tên\\]/);
-    assert.doesNotMatch(prompt, /Xưng \\"Ta\\"/);
+    assert.ok(prompt.includes('Tự xưng là \\"Mộc\\"'));
+    assert.ok(prompt.includes('Tác giả [Họ tên]'));
+    assert.ok(prompt.includes('Tuyệt đối không tự xưng là \\"Ta\\"'));
 });
