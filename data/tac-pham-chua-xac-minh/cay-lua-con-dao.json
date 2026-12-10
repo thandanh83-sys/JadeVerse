@@ -1,26 +1,21 @@
 {
   "id": "cay-lua-con-dao",
   "title": "Cây Lúa Còn Dao",
-  "author": "Nguyễn Bính",
-  "desc": "Sự gắn bó giữa con người và đồng quê Việt Nam.",
+  "author": "Chưa xác minh",
+  "desc": "Chưa xác định được văn bản gốc tương ứng với nhan đề này; chưa đủ căn cứ xác nhận tác giả Nguyễn Bính.",
   "loai_hinh": "thi-ca",
   "the_loai": [
-    "Thơ Mới"
+    "Chưa xác minh"
   ],
-  "era": "1940",
-  "script": "Quốc ngữ",
-  "content": "<h4>I. Giới thiệu chung</h4><p>\"Cây lúa còn dao\" (có thể là một dị bản hoặc tên gọi khác của một tác phẩm thơ của Nguyễn Bính viết về cây lúa và người nông dân). Nguyễn Bính luôn dành tình cảm đặc biệt cho cây lúa, mùa màng và những người nông dân chân lấm tay bùn.</p><h4>II. Giá trị nội dung</h4><p>Tác phẩm ca ngợi vẻ đẹp của cây lúa - biểu tượng của nền văn minh lúa nước Việt Nam. Qua hình ảnh cây lúa, tác giả thể hiện sự gắn bó máu thịt giữa con người và đồng ruộng, quê hương. Đồng thời, bài thơ cũng thể hiện niềm tự hào và tình yêu tha thiết đối với những giá trị truyền thống tốt đẹp của dân tộc.</p><h4>III. Giá trị nghệ thuật</h4><p>Ngôn ngữ thơ bình dị, chân chất. Hình ảnh thơ gần gũi với đời sống nông nghiệp. Giọng điệu thơ vừa trữ tình, vừa mang đậm chất dân ca, tạo nên âm hưởng đồng quê sâu lắng.</p>",
-  "cam_xuc": [
-    "bi tráng",
-    "trữ tình"
-  ],
+  "era": "Chưa xác minh",
+  "script": "Chưa xác minh",
+  "content": "<h4>I. Tình trạng xác minh</h4><p>Hồ sơ hiện không chứa văn bản thơ gốc, chỉ có phần giới thiệu và nhận định khái quát được viết lại. Vì vậy chưa thể đối chiếu câu chữ, thể thơ hoặc nội dung để xác nhận nhan đề “Cây Lúa Còn Dao”.</p><h4>II. Đối chiếu tác giả</h4><p>Chưa có nguồn thư mục hoặc bản in đáng tin cậy chứng minh tác phẩm mang nhan đề này là của Nguyễn Bính. Không được gán tác giả Nguyễn Bính khi chưa có chứng cứ.</p><h4>III. Hướng xử lý</h4><p>Giữ nhan đề như tên đang chờ xác minh; không tự đổi thành một bài ca dao khác chỉ vì có cụm từ gần giống. Cần có toàn văn hoặc ảnh chụp nguồn xuất bản để tiếp tục đối chiếu.</p>",
+  "cam_xuc": [],
   "tags": [
-    "tình yêu",
-    "nông thôn",
-    "văn hóa",
-    "gia đình"
+    "chờ xác minh",
+    "thi-ca"
   ],
   "reviewStatus": "needs-source",
   "activeInCatalogue": false,
-  "auditReason": "Hồ sơ tự ghi rằng tên có thể là dị bản hoặc tên gọi khác nhưng không xác định được văn bản, tuyển tập hay nguồn thư mục. Không đủ căn cứ để hiển thị như tác phẩm đã xác minh."
+  "auditReason": "Đã loại bỏ khẳng định chưa có chứng cứ về tác giả Nguyễn Bính và các nhận định nội dung suy diễn. Hồ sơ không có văn bản gốc; nhan đề, tác giả, thể loại và niên đại chưa thể xác minh. Không tự đồng nhất với câu ca dao “Trâu ơi ta bảo trâu này” nếu chưa đối chiếu toàn văn."
 }
