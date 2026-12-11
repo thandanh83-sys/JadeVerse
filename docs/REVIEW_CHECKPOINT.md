@@ -1,3 +1,19 @@
+## Service Worker offline fallback coverage repair — 2026-12-11
+
+Finding:
+- The generated static manifest is the normal source for Service Worker precache, but the hard-coded `FALLBACK_ASSETS` list was stale after Mộc's task-adapter/native-skill modules were added. A comparison against the tracked tree found 33 missing JavaScript modules under `js/ai/`, including `answer-format.js`, all nested task adapters and all three native skills. If the static manifest could not be fetched during install, the fallback cache would omit those modules.
+
+Repair committed directly to `main`:
+- `f1bde12df102ad384ff5f90e8141484f8529a496`: add all 33 missing nested AI modules to the Service Worker fallback asset list.
+- `92be4ea79a30c1e325622d653b0cb497ba5c9453`: add a regression test comparing the fallback list with every tracked AI JavaScript module.
+- `7305c6b349e0a8797c02cdef55b5f805f2856fef`: make the fallback coverage test use portable filesystem path handling.
+- `4a1b77f20d6038507e54a1f10f97e77f5c17376a`: correct the static fallback-array parser regex in the test.
+
+Validation:
+- Static tree comparison before repair: 69 AI JavaScript files, 33 absent from the previous fallback list.
+- The test now enumerates `js/ai/**/*.js` from the checked-out repository and asserts no module is missing from `FALLBACK_ASSETS`.
+- Service Worker/runtime workflows are pending for this batch; no test pass is claimed yet.
+
 ## Public UI accessibility audit — navigation and modal semantics — 2026-12-11
 
 Findings:
