@@ -24,13 +24,17 @@ import { run as task18 } from './get-historical-context.js';
 import { run as task19 } from './compare-entities.js';
 import { run as task20 } from './find-common-thread.js';
 import { run as task21 } from './praise-work.js';
-import { run as task22 } from './quick-praise.js';
 import { run as task23 } from './open-depth.js';
-import { run as task24 } from './quick-open-depth.js';
 import { run as task25 } from './analyze-work.js';
 import { run as task26 } from './fortune.js';
 import { run as task27 } from './translate-work.js';
 import { run as task28 } from './get-character-info.js';
+import { run as task29 } from './quick-literary-comment.js';
+
+const taskAliases = Object.freeze({
+    'quick-praise': Object.freeze({ target: 'quick-literary-comment', mode: 'praise' }),
+    'quick-open-depth': Object.freeze({ target: 'quick-literary-comment', mode: 'open-depth' })
+});
 
 const tasks = Object.freeze({
     'summarize-work': Object.freeze({ id: 'summarize-work', run: task0, capabilityId: 'literature', methodName: 'summarize' }),
@@ -55,25 +59,37 @@ const tasks = Object.freeze({
     'compare-entities': Object.freeze({ id: 'compare-entities', run: task19, capabilityId: 'comparison', methodName: 'compare' }),
     'find-common-thread': Object.freeze({ id: 'find-common-thread', run: task20, capabilityId: 'comparison', methodName: 'findCommonThread' }),
     'praise-work': Object.freeze({ id: 'praise-work', run: task21, capabilityId: 'khuc-tan-thuong', methodName: 'analyze' }),
-    'quick-praise': Object.freeze({ id: 'quick-praise', run: task22, capabilityId: 'khuc-tan-thuong', methodName: 'getQuickComment' }),
     'open-depth': Object.freeze({ id: 'open-depth', run: task23, capabilityId: 'goi-mo', methodName: 'analyze' }),
-    'quick-open-depth': Object.freeze({ id: 'quick-open-depth', run: task24, capabilityId: 'goi-mo', methodName: 'getQuickComment' }),
     'analyze-work': Object.freeze({ id: 'analyze-work', run: task25, capabilityId: 'analysis', methodName: 'analyze' }),
     'fortune': Object.freeze({ id: 'fortune', run: task26, capabilityId: 'fortune', methodName: 'getFortune' }),
     'translate-work': Object.freeze({ id: 'translate-work', run: task27, capabilityId: 'translation', methodName: 'translate' }),
-    'get-character-info': Object.freeze({ id: 'get-character-info', run: task28, capabilityId: 'character', methodName: 'getCharacterInfo' })
+    'get-character-info': Object.freeze({ id: 'get-character-info', run: task28, capabilityId: 'character', methodName: 'getCharacterInfo' }),
+    'quick-literary-comment': Object.freeze({ id: 'quick-literary-comment', run: task29, capabilityId: 'literature', methodName: 'quickComment' })
 });
 
 export const MocTaskRegistry = Object.freeze({
     getAllTaskIds() { return Object.keys(tasks); },
-    getTaskInfo(id) { return typeof id === 'string' ? tasks[id.trim()] || null : null; },
+    getTaskInfo(id) {
+        if (typeof id !== 'string') return null;
+        const key = id.trim();
+        const alias = taskAliases[key];
+        const task = tasks[alias?.target || key];
+        return task ? (alias ? { ...task, requestedId: key, aliasOf: task.id, mode: alias.mode } : task) : null;
+    },
     getTaskRoute(id) {
         const task = this.getTaskInfo(id);
-        return task ? { taskId: task.id, capabilityId: task.capabilityId, methodName: task.methodName } : null;
+        return task ? { taskId: task.id, capabilityId: task.capabilityId, methodName: task.methodName, ...(task.mode ? { mode: task.mode, aliasOf: task.aliasOf } : {}) } : null;
     },
     run(taskId, ...args) {
-        const task = typeof taskId === 'string' ? tasks[taskId.trim()] : null;
+        const key = typeof taskId === 'string' ? taskId.trim() : '';
+        const alias = taskAliases[key];
+        const task = tasks[alias?.target || key];
         if (!task) return { ok: false, status: 'unavailable', code: 'TASK_NOT_REGISTERED', taskId };
+        if (alias) {
+            const input = args[0];
+            const context = args[1] && typeof args[1] === 'object' && !Array.isArray(args[1]) ? args[1] : {};
+            return task.run(input, { ...context, mode: alias.mode });
+        }
         return task.run(...args);
     },
     validate() {
@@ -96,7 +112,9 @@ export const MocTaskRegistry = Object.freeze({
         return {
             totalTasks: Object.keys(tasks).length,
             uniqueHandlers: handlers.size,
-            invalid
+            invalid,
+            totalAliases: Object.keys(taskAliases).length,
+            invalidAliases: Object.entries(taskAliases).filter(([id, alias]) => !id || !tasks[alias.target] || !['praise', 'open-depth'].includes(alias.mode)).map(([id]) => id)
         };
     }
 });
