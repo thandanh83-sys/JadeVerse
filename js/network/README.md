@@ -83,3 +83,16 @@ Dữ liệu Hán Việt được tải bởi luồng offline trong `js/offline.j
 - VDBus cần BroadcastChannel hoặc localStorage cùng khả năng nhận sự kiện storage.
 - Các API mạng trong lớp này không tự biến dữ liệu cục bộ thành dữ liệu đã kiểm chứng. Trạng thái nguồn và quy thuộc phải được giữ nguyên từ bản ghi.
 - Khi thêm hoặc đổi module, cập nhật facade, kiểm thử tương ứng và workflow kiểm tra import trước khi coi thay đổi là hoàn tất.
+
+
+## 6. Trích xuất dữ liệu có kiểm soát
+
+DataHub exposes an allowlisted, read-only extraction interface used by AI Trích xuất dữ liệu:
+
+- `getExtractionDatasetSummary()`: dataset availability, loaded state, record counts and sample fields.
+- `extractRecords(dataset, options)`: filter by ID, keyword, exact field values, project requested fields and paginate (maximum 500 records per call).
+- `extractRecordById(dataset, id, options)`: return one catalogue record by its existing ID.
+- `extractDetailById(id, fields, options)`: read a metadata/detail record by ID and report fields not present.
+- `validateExtractedRecords(records)`: detect non-object records, missing IDs and duplicate IDs.
+
+Supported datasets are explicitly allowlisted from loaded APP_DATA: works, authors, theory, quotes, genres, genre categories/names, dictionary symbols/điển tích, commentary, fortune settings/advice and contemplative prompts. Returned values are cloned; this interface never writes to APP_DATA and does not fabricate missing values. AI Trích xuất data access remains subject to Mộc's module allowlist and Master Trích xuất.
