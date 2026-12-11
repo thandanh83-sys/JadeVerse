@@ -211,8 +211,7 @@ function buildCatalogGroundedAnswer(record) {
     if (lines.length === 1) {
         lines.push('Kho hiện chỉ có dữ liệu nhận diện; chưa đủ thông tin để kết luận sâu hơn.');
     }
-    return lines.join('
-');
+    return lines.join('\n');
 }
 
 function verifyMocResult(result) {
@@ -523,9 +522,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     }
 
     const attribution = sanitizeHTML(buildWorkAttributionNote(work));
-    let report = `${attribution} ${Identity.pronouns.self} xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:
-
-`;
+    let report = `${attribution} ${Identity.pronouns.self} xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n`;
     report += `<div style="margin-bottom:15px;"><b>1. Năng lực phân tích tổng hợp của Mộc:</b><br>${sanitizeHTML(analysis?.answer || 'Chưa có đủ dữ liệu để phân tích.')}</div>`;
 
     if (Array.isArray(symbols) && symbols.length > 0) {
@@ -2386,17 +2383,10 @@ export const MocAI = {
                             },
                             {
                                 role: 'user',
-                                content: 'CÂU HỎI:
-' + query
-                                    + '
-
-CÂU TRẢ LỜI NỀN CỦA PIPELINE VĂN HIẾN:
-'
+                                content: 'CÂU HỎI:\n' + query
+                                    + '\n\nCÂU TRẢ LỜI NỀN CỦA PIPELINE VĂN HIẾN:\n'
                                     + String(result.answer).slice(0, 10000)
-                                    + '
-
-HỒ SƠ BẰNG CHỨNG (JSON):
-' + evidenceText
+                                    + '\n\nHỒ SƠ BẰNG CHỨNG (JSON):\n' + evidenceText
                             }
                         ],
                         maxNewTokens: 512,

@@ -324,11 +324,6 @@ export function createMocGameCapability({ dataHub, random = Math.random, now = (
       if(!q)return fail("INSUFFICIENT_VERIFIED_FACTS");
       return {ok:true,activity:{...q,mode:modeKey,interaction:{...(q.interaction||{}),durationSeconds:modeKey==="speed-run"?90:null,sequence:modeKey==="survival"?"end-on-first-wrong":null,scope:{topic:options.topic||null,grade:options.grade||null,workId:options.workId||null}}}};
     }
-    if (modeKey === "daily-challenge") {
-      const day=now().toISOString().slice(0,10);
-      const q=await buildActivity("mixed",options,seededRandom(day));
-      return q.ok?{...q,activity:{...q.activity,mode:modeKey,interaction:{...(q.activity.interaction||{}),dailyKey:day,questionCount:5}}}:q;
-    }
     return fail("MODE_DATA_NOT_SUPPORTED");
   }
 
