@@ -2849,6 +2849,11 @@ MocAI.getFullModuleCatalog = () => ({
         return { id, name: info?.name || id, methods: Object.keys(info?.methods || {}) };
     }),
     specialistGroups: mocEcosystem.listAgents(),
+    modules: mocEcosystem.listAgents().flatMap(agent => agent.modules.map(module => ({
+        ...module,
+        agentId: agent.id,
+        masterId: agent.master.id
+    }))),
     masterTruong: { id: mocEcosystem.masterTruong.id, name: mocEcosystem.masterTruong.name }
 });
 
