@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mộc Mộc Native Model CLI entrypoint with backwards-compatible public imports."""
+"""Mộc Native Model CLI entrypoint with backwards-compatible public imports."""
 from __future__ import annotations
 import argparse
 import json
@@ -95,12 +95,12 @@ def validate_generate_args(args):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description="Mộc Mộc Native Model from-scratch byte-level language model")
+    parser = argparse.ArgumentParser(description="Mộc Native Model from-scratch byte-level language model")
     commands = parser.add_subparsers(dest="command", required=True)
     train_parser = commands.add_parser("train", help="Train Mộc Native Model from random initialization")
     train_parser.add_argument("--data", required=True, help="Owned/licensed .txt corpus or directory containing .txt and human-approved teacher .jsonl files")
     train_parser.add_argument("--manifest", help="Dataset rights/provenance manifest; defaults to manifest.json beside the corpus")
-    train_parser.add_argument("--output", default="artifacts/moc-native-om0.pt")
+    train_parser.add_argument("--output", default="artifacts/moc-native-model.pt")
     train_parser.add_argument("--steps", type=int, default=1000, help="Number of additional training steps")
     train_parser.add_argument("--resume", help="Continue from an existing Mộc Native Model checkpoint")
     train_parser.add_argument(
@@ -146,7 +146,7 @@ def build_parser():
     # Inference runs in-process through the private stdio worker; no HTTP model server exists.
 
     status_parser = commands.add_parser("status", help="Validate the configured Mộc Native Model checkpoint and model weights")
-    status_parser.add_argument("--checkpoint", default="artifacts/moc-native-om0.pt")
+    status_parser.add_argument("--checkpoint", default="artifacts/moc-native-model.pt")
     status_parser.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
     status_parser.set_defaults(handler=checkpoint_status)
     return parser
