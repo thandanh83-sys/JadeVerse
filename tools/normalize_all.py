@@ -67,6 +67,7 @@ def inspect_file(filepath: Path, group: str) -> None:
         WARNINGS.append(f"{relative}: missing detail content")
     elif any(marker in content.casefold() for marker in (
         "đang được văn đạo hiệu đính",
+        "đang được mộc hiệu đính",
         "đang được văn hiến hiệu đính",
         "nội dung đang được cập nhật",
     )):
@@ -82,7 +83,7 @@ def inspect_file(filepath: Path, group: str) -> None:
 
 
 def main() -> int:
-    print("Văn Hiến — read-only detail structure audit")
+    print("Ngọc Thanh — read-only detail structure audit")
     total = 0
 
     for directory, group in TARGETS:
