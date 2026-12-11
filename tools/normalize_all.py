@@ -28,7 +28,8 @@ def discover_detail_files(directory: Path) -> list[Path]:
     """Return every active detail JSON, including nested work-category folders."""
     return sorted(
         path for path in directory.rglob("*.json")
-        if not any(part in EXCLUDED_DETAIL_DIRS for part in path.relative_to(directory).parts)
+        if not path.is_symlink()
+        and not any(part in EXCLUDED_DETAIL_DIRS for part in path.relative_to(directory).parts)
     )
 
 
