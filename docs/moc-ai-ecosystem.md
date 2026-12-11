@@ -31,7 +31,7 @@ Mộc remains the only root coordinator and can invoke every registered capabili
 6. Results and denials are written to a bounded audit log and returned to Mộc.
 7. Mộc remains responsible for final verification, synthesis and user-facing output.
 
-The first implementation exposes explicit delegation APIs and specialist profiles. It does not silently reroute every existing production query; existing dispatch behavior remains compatible until a route is deliberately migrated and tested.
+Production integration: every call to a capability owned by a specialist group is automatically routed through that group's Master by `MocAI.invokeCapability()`. System capabilities not assigned to a specialist remain under Mộc's direct gateway. `MocAI.delegateToAI()` is also available for explicit Mộc-directed delegation.
 
 ## Verification boundary
 
