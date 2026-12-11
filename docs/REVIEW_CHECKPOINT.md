@@ -7059,3 +7059,10 @@ Commits:
 Validation:
 - Code, task registry, aliases and tests are committed directly to `main`.
 - Runtime CI must pass before this consolidation is considered fully accepted.
+
+
+Follow-up hardening:
+- Legacy task aliases now return a mode-bound wrapper from `MocTaskRegistry.getTaskInfo()`, so production `MocAI.invokeTask()` preserves the requested mode instead of silently falling back to the default.
+- Alias task IDs remain distinct for request-ledger idempotency, while both resolve to the same canonical handler.
+- Added an orchestrator-gateway regression test for `quick-open-depth`.
+- Follow-up commits: `bdd7c18` (mode-bound alias dispatch), `daf5690` (canonical identity assertions), and the gateway test commit recorded below.
