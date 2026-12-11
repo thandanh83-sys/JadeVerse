@@ -1570,6 +1570,21 @@ export const MocAI = {
      * Dùng cùng allowlist và Request Context với invokeCapability().
      */
     invokeCapabilitySync(capabilityId, methodName, args = [], options = {}) {
+        const specialist = mocEcosystem.findSpecialistForModule(capabilityId);
+        if (specialist) {
+            const delegated = mocEcosystem.delegateSyncFromMoc(
+                specialist.agentId,
+                capabilityId,
+                methodName,
+                args,
+                options
+            );
+            if (!delegated.ok) {
+                throw new Error('Mộc không thể điều phối đồng bộ qua nhóm chuyên môn: '
+                    + (delegated.code || delegated.error || 'SPECIALIST_DELEGATION_FAILED'));
+            }
+            return delegated.result;
+        }
         const invocation = prepareMocCapabilityInvocation(capabilityId, methodName, args, options);
         return runMocSyncTaskOnce(
             invocation.dispatchContext,
@@ -2732,6 +2747,20 @@ export const MocAI = {
 const mocEcosystem = createMocEcosystem({
     capabilityRegistry: MocCapabilityRegistry,
     invokeCapability: (...args) => invokeMocCapabilityDirect(...args),
+    invokeCapabilitySync: (capabilityId, methodName, args = [], options = {}) => {
+        const invocation = prepareMocCapabilityInvocation(capabilityId, methodName, args, options);
+        return runMocSyncTaskOnce(
+            invocation.dispatchContext,
+            capabilityId,
+            methodName,
+            invocation.target,
+            () => {
+                const result = invocation.implementation[methodName].apply(invocation.implementation, invocation.safeArgs);
+                if (result && typeof result.then === 'function') throw new TypeError('invokeCapabilitySync chỉ nhận method đồng bộ.');
+                return result;
+            }
+        );
+    },
     verifyResult: result => verifyMocResult(result),
     getGovernanceSnapshot: () => ({
         root: 'moc',
