@@ -183,6 +183,46 @@ function normalizeMocQueryText(value) {
         .trim();
 }
 
+function normalizeEntityFact(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[đĐ]/g, 'd')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+}
+
+function isAuthorLookupQuestion(query) {
+    const normalized = normalizeEntityFact(query);
+    return /\\bai la tac gia cua\\b|\\btac gia cua tac pham\\b|\\btac pham .+ do ai sang tac\\b|\\bdo ai sang tac\\b|\\btac gia .+ la ai\\b|\\bai viet (?:tac pham|truyen|bai tho)\\b/.test(normalized);
+}
+
+function isGenreLookupQuestion(query) {
+    const normalized = normalizeEntityFact(query);
+    return /\\bxac dinh the loai\\b|\\bthe loai cua tac pham\\b|\\bthuoc the loai\\b|\\bthe loai nao\\b|\\bthuoc the tho\\b|\\bthe tho cua\\b/.test(normalized);
+}
+
+function getRecordAuthorNames(record) {
+    const value = record?.author ?? record?.authorName ?? record?.author_name ?? record?.tac_gia;
+    const values = Array.isArray(value) ? value : [value];
+    return values.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim());
+}
+
+function getRecordGenreNames(record) {
+    const value = record?.the_loai ?? record?.genres ?? record?.genre;
+    const values = Array.isArray(value) ? value : [value];
+    return values.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim());
+}
+
+function answerContainsEntityFact(answer, expectedValues) {
+    const normalizedAnswer = normalizeEntityFact(answer);
+    return expectedValues.some(value => {
+        const normalizedValue = normalizeEntityFact(value);
+        return normalizedValue.length > 1 && normalizedAnswer.includes(normalizedValue);
+    });
+}
+
 function buildCatalogGroundedAnswer(record) {
     const data = record && typeof record === 'object' ? record : {};
     const title = String(data.title || data.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
