@@ -2419,7 +2419,7 @@ export const MocAI = {
                         } else {
                             const currentEvidence = Array.isArray(result?.meta) ? result.meta : [];
                             const targetEvidence = currentEvidence.find(record =>
-                                record?.id === target.id || record?.key === target.key
+                                record?.id === target.id || (target.key && record?.key === target.key)
                             ) || null;
                             const hasTargetEvidence = Boolean(targetEvidence);
                             const metadata = (!hasTargetEvidence || asksAuthor || asksGenre)
@@ -2475,7 +2475,7 @@ export const MocAI = {
                                 }
                             } else {
                                 result.meta = currentEvidence.filter(record =>
-                                    record?.id === target.id || record?.key === target.key
+                                    record?.id === target.id || (target.key && record?.key === target.key)
                                 );
                             }
                         }
