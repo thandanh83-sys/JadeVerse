@@ -35,6 +35,79 @@ test('DataHub RAG search retrieves author records by structured nationality, era
 });
 
 
+
+test('DataHub refuses unsafe or cross-catalogue detail paths before fetch', async () => {
+    const original = {
+        records: STATE.GLOBAL_RECORDS,
+        index: STATE.GLOBAL_INDEX,
+        fetch: globalThis.fetch
+    };
+    const invalidFiles = [
+        '../../index.html',
+        'tac-pham/../../index.html',
+        'data/tac-gia/tac-gia-other.json',
+        'tac-pham/%2e%2e/%2e%2e/index.html',
+        'tac-pham\\\\outside.json',
+        '/data/tac-pham/outside.json',
+        'https://example.invalid/outside.json'
+    ];
+    const records = invalidFiles.map((file, index) => ({
+        id: 'unsafe-detail-' + index,
+        group: 'tinh-hoa',
+        data: { title: 'Bản ghi đường dẫn không an toàn ' + index, file }
+    }));
+    const index = new Map(records.map(record => [record.id, record]));
+    let fetchCalls = 0;
+    STATE.GLOBAL_RECORDS = records;
+    STATE.GLOBAL_INDEX = index;
+    globalThis.fetch = async () => {
+        fetchCalls += 1;
+        return new Response('{}', { status: 200 });
+    };
+    DataHub.clearCache();
+    try {
+        for (const record of records) {
+            const detail = await DataHub.getDetail(record.id);
+            assert.equal(detail.file, record.data.file);
+        }
+        assert.equal(fetchCalls, 0, 'invalid metadata paths must never be requested');
+    } finally {
+        STATE.GLOBAL_RECORDS = original.records;
+        STATE.GLOBAL_INDEX = original.index;
+        globalThis.fetch = original.fetch;
+        DataHub.clearCache();
+    }
+});
+
+test('DataHub accepts nested work detail paths inside the matching catalogue', async () => {
+    const original = {
+        records: STATE.GLOBAL_RECORDS,
+        index: STATE.GLOBAL_INDEX,
+        fetch: globalThis.fetch
+    };
+    const record = {
+        id: 'safe-nested-work',
+        group: 'tinh-hoa',
+        data: { title: 'Tác phẩm lồng thư mục', file: 'tac-pham/thi-ca/safe-nested-work.json' }
+    };
+    STATE.GLOBAL_RECORDS = [record];
+    STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+    globalThis.fetch = async url => {
+        assert.equal(String(url), './data/tac-pham/thi-ca/safe-nested-work.json');
+        return new Response(JSON.stringify({ content: 'Nội dung chi tiết hợp lệ.' }), { status: 200 });
+    };
+    DataHub.clearCache();
+    try {
+        const detail = await DataHub.getDetail(record.id);
+        assert.equal(detail.content, 'Nội dung chi tiết hợp lệ.');
+    } finally {
+        STATE.GLOBAL_RECORDS = original.records;
+        STATE.GLOBAL_INDEX = original.index;
+        globalThis.fetch = original.fetch;
+        DataHub.clearCache();
+    }
+});
+
 test('DataHub delegates production ranking to the request-scoped Mộc Search adapter', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
     const originalIndex = STATE.GLOBAL_INDEX;
