@@ -604,3 +604,39 @@ test('DataHub resolves work-side disputed, unverified, collective, collection an
         DataHub.clearCache();
     }
 });
+
+
+test('DataHub search honors an already-aborted signal before local ranking', () => {
+    const controller = new AbortController();
+    controller.abort();
+    let calls = 0;
+    const mocServices = {
+        search: {
+            search() {
+                calls += 1;
+                return [];
+            }
+        }
+    };
+    assert.throws(
+        () => DataHub.search('truy vấn đã hủy', { signal: controller.signal, mocServices }),
+        error => error?.name === 'AbortError'
+    );
+    assert.equal(calls, 0);
+});
+
+test('DataHub search discards local ranking if cancellation occurs during the synchronous adapter call', () => {
+    const controller = new AbortController();
+    const mocServices = {
+        search: {
+            search() {
+                controller.abort();
+                return [{ id: 'stale-result', group: 'tinh-hoa', score: 1 }];
+            }
+        }
+    };
+    assert.throws(
+        () => DataHub.search('truy vấn bị hủy', { signal: controller.signal, mocServices }),
+        error => error?.name === 'AbortError'
+    );
+});
