@@ -25,6 +25,12 @@ Các nhóm API chính:
 - `getStructuredGraph(id)` và `getGraph(id)`: lấy quan hệ tác giả–tác phẩm và metadata liên quan. Đồ thị tác giả tách riêng `works` (liên kết `authorId`), `attributedWorks` (quy thuộc truyền thống còn tranh luận), `unverifiedAttributions`, `collections` và `collectiveWorks`; đồ thị tác phẩm cũng trả tác giả quy thuộc, tác giả ứng viên, nhóm tác giả tập thể, chủ thể tuyển chọn và tác phẩm nguồn của đoạn trích.
 - `getWorksByAuthor()`, `getWorksByGenre()`, `getWorksByMood()`, `getWorksByTag()`: truy vấn tác phẩm theo quan hệ hoặc metadata.
 - `getAuthorsByNationality()` và `getAuthorsByStyle()`: truy vấn hồ sơ tác giả theo thuộc tính.
+- `getExtractionDatasetSummary()`: liệt kê các dataset được phép và số bản ghi đang có; phân biệt dataset khả dụng với dataset đã nạp có bản ghi.
+- `extractRecords(dataset, options)`: trích xuất bản ghi theo ID, từ khóa, bộ lọc, danh sách trường và phân trang; giới hạn tối đa 500 bản ghi mỗi lượt.
+- `extractRecordById(dataset, id, options)`: lấy một bản ghi theo ID hiện có.
+- `validateExtractedRecords(records)`: kiểm tra hình dạng bản ghi, ID thiếu và ID trùng.
+
+Các dataset được cho phép gồm tác phẩm, tác giả, lý thuyết, danh ngôn, thể loại, danh mục thể loại, từ điển biểu tượng/điển tích, lời bình, cấu hình vận khí và câu hỏi chiêm nghiệm. API trích xuất chỉ đọc, trả bản sao dữ liệu và không sửa `APP_DATA`. AI Trích xuất dữ liệu sử dụng các API này qua Master riêng; không được truy cập tệp tùy ý hoặc bỏ qua DataHub.
 
 DataHub kiểm tra ID, nhóm và hình dạng bản ghi trước khi trả dữ liệu. `getWorksByAuthor()` chỉ trả các liên kết `authorId` đủ điều kiện theo chính sách quy thuộc; `authorId` không có `authorshipStatus: "verified"` được mô tả là liên kết theo catalog, không phải xác minh tác quyền độc lập. Quan hệ tranh luận, chờ xác minh, tuyển chọn và tập thể được cung cấp ở các nhóm riêng, không bị gộp thành tác phẩm đơn tác giả.
 
