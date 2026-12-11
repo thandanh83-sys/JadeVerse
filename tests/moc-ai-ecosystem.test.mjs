@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMocEcosystem } from '../js/ai/ai-ecosystem.js';
+import { MocAI, MasterAI } from '../js/ai/moc-master.js';
+import { MocCapabilityMap } from '../js/ai/capabilities/index.js';
 
 function createFixture() {
     const methods = {
@@ -47,6 +49,8 @@ test('Mộc ecosystem registers four specialist groups with their own Masters an
         assert.ok(agent.modules.length > 0);
         assert.ok(agent.modules.every(module => module.available));
     }
+    assert.equal(ecosystem.getMaster('van-hoc').id, 'master-van-hoc');
+    assert.equal(typeof ecosystem.getMaster('van-hoc').delegateFromMoc, 'undefined');
 });
 
 test('Mộc can delegate a registered module through the specialist Master', async () => {
@@ -102,4 +106,46 @@ test('Mộc receives an audit trail for delegation decisions', async () => {
     assert.ok(log.some(item => item.status === 'completed'));
     assert.ok(log.some(item => item.status === 'denied'));
     assert.equal(ecosystem.getStatus().root, 'moc');
+});
+
+test('production Mộc exposes the hierarchy while legacy MasterAI remains the same root object', () => {
+    assert.equal(MasterAI, MocAI);
+    const status = MocAI.getEcosystemStatus();
+    assert.equal(status.root, 'moc');
+    assert.equal(status.agents.length, 4);
+    assert.ok(status.agents.every(agent => agent.ready));
+    assert.equal(MocAI.masterTruong.reportsTo, 'moc');
+    assert.equal(typeof MocAI.getSpecialistMaster('ngu-lieu').getStatus, 'function');
+});
+
+test('production capability gateway automatically delegates through the owning specialist Master', async () => {
+    const capability = MocCapabilityMap.literature;
+    const original = capability.findAuthor;
+    capability.findAuthor = async () => ({
+        answer: 'Delegated fixture answer.',
+        source: 'literature',
+        meta: [{ id: 'fixture-work' }]
+    });
+    try {
+        const result = await MocAI.invokeCapability('literature', 'findAuthor', ['fixture']);
+        assert.equal(result.answer, 'Delegated fixture answer.');
+        const log = MocAI.getEcosystemAuditLog();
+        assert.ok(log.some(item =>
+            item.actor === 'master-van-hoc'
+            && item.action === 'execute-module'
+            && item.status === 'completed'
+        ));
+    } finally {
+        capability.findAuthor = original;
+    }
+});
+
+test('Mộc delegates verification tasks to the verification specialist without granting root controls', async () => {
+    const result = await MocAI.delegateToAI('kiem-dinh', 'verification', 'verifyResult', [
+        { answer: 'grounded', source: 'fixture', meta: [{ id: 'record-1' }] }
+    ]);
+    assert.equal(result.ok, true);
+    assert.equal(result.result.ok, true);
+    assert.equal(MocAI.getSpecialistMaster('kiem-dinh').delegateToAI, undefined);
+    assert.equal(MocAI.getSpecialistMaster('kiem-dinh').setPermissions, undefined);
 });
