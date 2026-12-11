@@ -1,3 +1,17 @@
+## Hán–Việt IndexedDB normalization repair — 2026-12-11
+
+Finding:
+- `poetics.js` normalizes Vietnamese queries with `normalizeRouteText()` (for example, “nhân sinh” becomes “nhan sinh”), but `DictionaryDB.importData()` stored the fallback index key using only `toLocaleLowerCase('vi')` (retaining diacritics). `searchPartial()` also compared lowercased stored values directly against accent-stripped queries. The Hán–Việt JSON records do not provide a precomputed `normalized` field, so the fallback path affected the actual imported dictionary.
+- Existing IndexedDB rows created by older code may already contain accent-preserving normalized keys, so changing import alone would not repair existing users' local database.
+
+Repair committed directly to `main`:
+- `ded7e0fc3f3ecffbe73ebdea9bff46ac40ee55d9`: normalize imported keys and search queries with the shared `normalizeRouteText()`; normalize stored values during partial search; add a cursor fallback in exact lookup to support legacy accent-preserving IndexedDB rows.
+- `dc373fc219e757c5d37abc79bf61c247f0c250d6`: add tests for new imports, accent-insensitive exact/partial lookup and legacy IndexedDB values.
+
+Validation:
+- Static data inspection confirmed `data/tu-dien/han-viet.json` stores the terms under `hanViet` without a precomputed `normalized` property.
+- New Node tests use an isolated in-memory IndexedDB-compatible fixture; runtime CI must still complete before marking them passed.
+
 ## Native Mộc evidence normalization — preserve authorship and collection metadata — 2026-12-11
 
 Findings:
