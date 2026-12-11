@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only hardware and corpus readiness check for native OpenMind training."""
+"""Read-only hardware and corpus readiness check for native Mộc training."""
 from __future__ import annotations
 import argparse
 import json
@@ -62,7 +62,7 @@ def build_report(repo_root: Path, data_path: Path | None = None) -> dict:
     torch_info = _torch_status()
     report = {
         "report_schema": 1,
-        "tool": "OpenMind OM-0 Training Preflight",
+        "tool": "Mộc Mộc Native Model Training Preflight",
         "read_only": True,
         "system": {
             "os": platform.platform(), "python": sys.version.split()[0],
