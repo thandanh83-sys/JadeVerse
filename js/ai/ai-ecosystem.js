@@ -385,6 +385,114 @@ export function createMocEcosystem({
         }
     }
 
+    // AI Điều phối is a Mộc-owned communication broker, not an eighth specialist
+    // model and not a second root. Only Mộc can start collaboration or relay messages.
+    const collaborationMessages = [];
+    let collaborationSequence = 0;
+
+    function sendMessageFromMoc({ fromAgentId = 'moc', toAgentId, taskId, message, context = {} } = {}) {
+        const recipient = definitions.get(safeText(toAgentId));
+        const sender = fromAgentId === 'moc' ? null : definitions.get(safeText(fromAgentId));
+        const content = safeText(message);
+        if (!recipient || (fromAgentId !== 'moc' && !sender) || !content) {
+            return { ok: false, status: 'denied', code: 'INVALID_COLLABORATION_MESSAGE' };
+        }
+        const envelope = Object.freeze({
+            id: ++collaborationSequence,
+            taskId: safeText(taskId, `collab-${Date.now()}`),
+            from: fromAgentId === 'moc' ? 'moc' : sender.id,
+            to: recipient.id,
+            channel: 'ai-dieu-phoi',
+            message: content,
+            context,
+            timestamp: Date.now()
+        });
+        collaborationMessages.push(envelope);
+        if (collaborationMessages.length > 300) collaborationMessages.splice(0, collaborationMessages.length - 300);
+        record({ actor: 'ai-dieu-phoi', action: 'relay-message', status: 'completed', from: envelope.from, to: envelope.to, taskId: envelope.taskId });
+        return { ok: true, message: envelope };
+    }
+
+    function getMessagesForAgent(agentId) {
+        if (!definitions.has(safeText(agentId))) return [];
+        return collaborationMessages
+            .filter(item => item.to === agentId)
+            .map(item => ({ ...item }));
+    }
+
+    async function coordinateFromMoc({ task, participants, context = {}, options = {} } = {}) {
+        const taskText = safeText(task);
+        if (!taskText || !Array.isArray(participants) || participants.length < 1 || participants.length > AI_DEFINITIONS.length) {
+            return { ok: false, status: 'denied', code: 'INVALID_COLLABORATION_PLAN' };
+        }
+        const seenAgents = new Set();
+        const plan = [];
+        for (const participant of participants) {
+            const agentId = safeText(participant?.agentId);
+            const moduleId = safeText(participant?.moduleId);
+            const methodName = safeText(participant?.methodName);
+            const definition = definitions.get(agentId);
+            if (!definition || seenAgents.has(agentId) || !Array.isArray(participant?.args)) {
+                return { ok: false, status: 'denied', code: 'INVALID_COLLABORATION_PARTICIPANT', agentId };
+            }
+            const authorization = getMaster(agentId).authorize(moduleId, methodName);
+            if (!authorization.allowed) {
+                return { ok: false, status: 'denied', code: 'COLLABORATION_PLAN_NOT_AUTHORIZED', agentId, moduleId, methodName, reason: authorization.reason };
+            }
+            seenAgents.add(agentId);
+            plan.push({ agentId, moduleId, methodName, args: participant.args });
+        }
+
+        const taskId = safeText(options.taskId, `collab-${Date.now()}-${++collaborationSequence}`);
+        const results = [];
+        record({ actor: 'ai-dieu-phoi', action: 'collaboration', status: 'started', taskId, participants: plan.map(item => item.agentId) });
+
+        for (let index = 0; index < plan.length; index += 1) {
+            const step = plan[index];
+            sendMessageFromMoc({
+                toAgentId: step.agentId,
+                taskId,
+                message: taskText,
+                context: { ...context, step: index + 1, totalSteps: plan.length, role: 'specialist-contributor' }
+            });
+            const response = await delegateFromMoc(
+                step.agentId,
+                step.moduleId,
+                step.methodName,
+                step.args,
+                {
+                    ...options,
+                    collaboration: {
+                        coordinator: 'ai-dieu-phoi',
+                        taskId,
+                        task: taskText,
+                        context,
+                        step: index + 1,
+                        totalSteps: plan.length,
+                        previousResults: results.map(item => ({ agentId: item.agentId, result: item.result }))
+                    }
+                }
+            );
+            results.push({
+                agentId: step.agentId,
+                moduleId: step.moduleId,
+                methodName: step.methodName,
+                ok: Boolean(response?.ok),
+                status: response?.status || 'failed',
+                result: response?.result,
+                error: response?.error || response?.code || null
+            });
+            record({ actor: 'ai-dieu-phoi', action: 'collaboration-step', status: response?.ok ? 'completed' : 'failed', taskId, agentId: step.agentId, step: index + 1 });
+            if (!response?.ok) {
+                record({ actor: 'ai-dieu-phoi', action: 'collaboration', status: 'failed', taskId, failedAgentId: step.agentId });
+                return { ok: false, status: 'partial', taskId, coordinator: 'ai-dieu-phoi', results };
+            }
+        }
+
+        record({ actor: 'ai-dieu-phoi', action: 'collaboration', status: 'completed', taskId, participants: plan.map(item => item.agentId) });
+        return { ok: true, status: 'completed', taskId, coordinator: 'ai-dieu-phoi', results };
+    }
+
     const masterTruong = Object.freeze({
         id: 'master-truong',
         name: 'Master Trường',
