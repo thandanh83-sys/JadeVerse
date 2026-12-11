@@ -896,3 +896,17 @@ test('Contemplative prompts remain domain data and are not polluted with request
         ContemplativeEngine.generate = original;
     }
 });
+
+
+test('Pipeline phân tích liên kết thêm tác phẩm cùng nhãn cảm xúc từ DataHub, không tự suy diễn', () => {
+    const master = read('../js/ai/moc-master.js');
+    const start = master.indexOf('async function runMultiPerspectivePipeline');
+    const end = master.indexOf('// PHẦN 5: XỬ LÝ CÂU HỎI NGẮN', start);
+    assert.ok(start >= 0 && end > start, 'Không tìm thấy pipeline phân tích đa chiều');
+    const pipeline = master.slice(start, end);
+    assert.match(pipeline, /getWorksByMood/);
+    assert.match(pipeline, /item\\.id !== work\\.id/);
+    assert.match(pipeline, /slice\\(0, 3\\)/);
+    assert.match(pipeline, /Liên kết cảm xúc/);
+    assert.match(pipeline, /meta: \\[work, \\.\\.\\.relatedByMood\\]/);
+});
