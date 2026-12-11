@@ -6,6 +6,7 @@ Finding:
 Repair committed directly to `main`:
 - `67be7ef98ad5c428a47ed6d4ec9e369b905f8496`: align `AI_VERSION` to `0.0.0`.
 - `57be6e93f5e686786cd0d6915e45a3e1aa741ea8`: align diagnostic version labels to `0.0.0`.
+- `3ef9fb690b38bec1d386e69f9277be6306a1283a`: remove the remaining stale `v6.0.0` diagnostic comment.
 - `ab92941c8a64a64a6633844d7d1f663d2f446858`: align knowledge manifest `version` and `appVersion` to `0.0.0`.
 - `6b662aba2ef32749def2e7c926548540b6fe5db7`: align the manifest-generation tool's own version label to `0.0.0`.
 
