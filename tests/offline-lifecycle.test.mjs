@@ -244,6 +244,26 @@ test('offline download rejects unsupported manifest hash algorithms', async () =
     }
 });
 
+test('offline download re-fetches a cached asset whose content hash is wrong', async () => {
+    const url = './data/cached-corrupt.json';
+    const files = fixtureManifest([url]);
+    const { cache, storage, restoreDictionary } = installDownloadEnvironment({ files });
+    try {
+        storage.setItem('vandao_core_version', JSON.stringify({ files }));
+        const coreCache = await cache.api.open('vandao-core-v0.0.0');
+        await coreCache.put(url, new Response(JSON.stringify({ corrupted: true }), { status: 200 }));
+        const result = await downloadAllOffline();
+        assert.equal(result.status, 'completed');
+        assert.equal(result.completed, 1);
+        const cached = await coreCache.match(url);
+        assert.deepEqual(await cached.json(), { url });
+        assert.equal(JSON.parse(storage.getItem('vandao_core_version')).files[url], files[url]);
+    } finally {
+        restoreGlobals();
+        restoreDictionary();
+    }
+});
+
 test('offline download rejects content whose Git blob hash differs from the manifest', async () => {
     const files = fixtureManifest(['./data/fixture-mismatch.json']);
     const { cache, storage, restoreDictionary } = installDownloadEnvironment({
