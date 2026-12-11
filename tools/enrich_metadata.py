@@ -65,29 +65,55 @@ def report(label: str, rows: list[dict], fields: tuple[str, ...]) -> None:
                 print(f"    - {record_id}")
 
 
+def resolve_detail_path(
+    file_value: object,
+    expected_directory: str,
+    root: Path = ROOT,
+    data_root: Path = DATA,
+) -> Path:
+    if not isinstance(file_value, str) or not file_value.strip():
+        raise ValueError("detail path must be a non-empty string")
+    raw = file_value.strip()
+    if "\\\\" in raw:
+        raise ValueError("detail path must use repository-relative POSIX separators")
+    relative = Path(raw)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("detail path must not be absolute or traverse parent directories")
+    candidate = root / relative if relative.parts and relative.parts[0] == "data" else data_root / relative
+    allowed_root = (data_root / expected_directory).resolve()
+    resolved = candidate.resolve()
+    try:
+        resolved.relative_to(allowed_root)
+    except ValueError as exc:
+        raise ValueError(f"detail path must remain inside data/{expected_directory}") from exc
+    if not resolved.is_file():
+        raise ValueError(f"detail file does not exist: {resolved}")
+    return resolved
+
+
+def hydrate(rows: list[dict], expected_directory: str) -> list[dict]:
+    detailed = []
+    for row in rows:
+        file_value = row.get("file")
+        if not isinstance(file_value, str) or not file_value.strip():
+            detailed.append(row)
+            continue
+        try:
+            path = resolve_detail_path(file_value, expected_directory)
+            detail = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            raise SystemExit(f"Cannot read safe detail path for {row.get('id', '<no-id>')}: {exc}") from exc
+        if not isinstance(detail, dict):
+            raise SystemExit(f"Invalid detail object for {row.get('id', '<no-id>')}")
+        detailed.append({**detail, **row})
+    return detailed
+
+
 def main() -> int:
     print("Văn Hiến — read-only metadata completeness audit")
 
-    def hydrate(rows):
-        detailed = []
-        for row in rows:
-            file_value = row.get("file")
-            if not isinstance(file_value, str) or not file_value.strip():
-                detailed.append(row)
-                continue
-            relative = Path(file_value)
-            path = (ROOT / relative) if relative.parts and relative.parts[0] == "data" else (DATA / relative)
-            try:
-                detail = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError) as exc:
-                raise SystemExit(f"Cannot read detail {path.relative_to(ROOT)}: {exc}") from exc
-            if not isinstance(detail, dict):
-                raise SystemExit(f"Invalid detail object: {path.relative_to(ROOT)}")
-            detailed.append({**detail, **row})
-        return detailed
-
-    report("Works", hydrate(read_array(DATA / "data-tac-pham.json")), CHECKS["works"])
-    report("Authors", hydrate(read_array(DATA / "data-tac-gia.json")), CHECKS["authors"])
+    report("Works", hydrate(read_array(DATA / "data-tac-pham.json"), "tac-pham"), CHECKS["works"])
+    report("Authors", hydrate(read_array(DATA / "data-tac-gia.json"), "tac-gia"), CHECKS["authors"])
     print("\nNo metadata was inferred or written. Add values only with a traceable source.")
     return 0
 
