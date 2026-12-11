@@ -179,7 +179,7 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
     if (modeKey === "match-pairs") {
       const chosen=shuffle(pairs,sessionRandom).slice(0,Math.min(4,pairs.length));
       if(chosen.length<2)return fail("NOT_ENOUGH_VERIFIED_PAIRS");
-      return {ok:true,activity:resultQuestion({mode:modeKey,kind:"matching",prompt:"Ghép mỗi tác phẩm với tác giả được xác minh.",answer:chosen.map(item=>({work:item.work.title,author:item.authorName})),explanation:"Mỗi cặp được đối chiếu từ hồ sơ tác phẩm và tác giả.",evidence:chosen.map(item=>sourceRef(item.work,"author",item.authorName))})};
+      return {ok:true,activity:resultQuestion({mode:modeKey,kind:"matching",prompt:"Ghép mỗi tác phẩm với tác giả được xác minh.",answer:chosen.map(item=>({work:item.work.title,author:item.authorName})),explanation:"Mỗi cặp được đối chiếu từ hồ sơ tác phẩm và tác giả.",evidence:chosen.map(item=>sourceRef(item.work,"author",item.authorName)),interaction:{works:chosen.map(item=>item.work.title),authors:shuffle(chosen.map(item=>item.authorName),sessionRandom)}})};
     }
     if (modeKey === "sequence-events") {
       const candidates=[];

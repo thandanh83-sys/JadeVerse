@@ -35,6 +35,7 @@ import { ContemplativeEngine } from './ai/contemplative-engine.js';
 import { bootstrapNetwork, NetworkLayer } from './network/index.js';
 import { DataHub } from './network/data-hub.js';
 import { handleSmartSearch, resetSearchState, cancelSmartSearch } from './ask-dao.js';
+import { initLiteratureGamesUI } from './games/literature-games-ui.js';
 
 const NativeMocCore = getNativeMocCore();
 MocAI.connectWorkspace({
@@ -307,166 +308,7 @@ function initDewdrops() {
     }
 }
 
-// =====================================================================
-// 4. THI PHÁP HỌC (POETRY ANALYZER)
-// =====================================================================
-// =====================================================================
-// 5. EXECUTE PIPELINE — Phân tích Thi Pháp Học
-// =====================================================================
-async function executePipeline() {
-    const input = document.getElementById('analyze-input') || document.getElementById('poemInput');
-    const panel = document.getElementById('analyze-result') || document.getElementById('results-panel');
-    if (!input || !panel) return;
-
-    const raw = input.value;
-    if (!raw.trim()) {
-        panel.innerHTML = `
-            <div class="result-step" style="border-left-color:var(--accent-gold);">
-                <p style="font-style:italic;color:var(--text-muted);text-align:center;">
-                    Mời Bạn nhập một bài thơ — ta sẽ cùng ngắm.
-                </p>
-            </div>
-        `;
-        return;
-    }
-
-    const workName = 'Bài thơ của Bạn';
-    const reflection = await MocAI.analyzePoem(raw, {
-        title: workName,
-        question: raw,
-        prompts: APP_DATA.CONTEMPLATIVE_PROMPTS || {}
-    });
-    const report = reflection?.report;
-    if (!report || !Array.isArray(report.bangTrac) || report.bangTrac.length === 0) {
-        panel.innerHTML = '';
-        return;
-    }
-    const praise = { commentary: reflection.praiseCommentary || '' };
-    const goiMo = { commentary: reflection.goiMoCommentary || '' };
-    const contemplativeQuestions = Array.isArray(reflection.contemplativeQuestions)
-        ? reflection.contemplativeQuestions
-        : [];
-
-    const tier0 = `
-        <div style="margin-bottom: 20px; padding: 15px; background: rgba(139,184,168,0.05); border-radius: 8px; border: 1px dashed var(--border-color);">
-            <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; font-family: var(--font-body); font-weight: bold;">Bài thơ của Bạn</div>
-            <div style="font-style: italic; line-height: 1.8; white-space: pre-wrap; color: var(--text-main); font-size: 1.1rem;">${escapeHTML(raw)}</div>
-        </div>
-    ` + report.bangTrac.map(l =>
-        `<div class="line-row" style="border-bottom:none!important;padding:8px 0;">
-            <span style="color:var(--text-muted);font-size:0.85rem;min-width:30px;">${String(l.lineNum).padStart(2, '0')}</span>
-            <span style="flex:1;text-align:center;padding:0 10px;">${escapeHTML(l.text)}</span>
-            <span class="pattern-text">${escapeHTML(l.pattern)}</span>
-        </div>`
-    ).join('');
-
-    const renderRhyme = (title, arr, color) => {
-        const matches = arr.filter(i => i.isMatch);
-        const groups = {};
-        matches.forEach(i => {
-            if (!groups[i.rhyme]) groups[i.rhyme] = { cauSet: new Set(), wordSet: new Set() };
-            (i.text.match(/Câu \d+/g) || []).forEach(n => groups[i.rhyme].cauSet.add(n.replace('Câu ', '')));
-            (i.text.match(/"([^"]+)"/g) || []).forEach(w => groups[i.rhyme].wordSet.add(w.replace(/"/g, '')));
-        });
-        const list = Object.entries(groups).map(([r, d]) =>
-            `<li style="margin-bottom:12px;display:flex;justify-content:space-between;padding:12px 16px;background:rgba(139,184,168,0.06);border-radius:10px;flex-wrap:wrap;gap:16px;">
-                <span style="flex:1;min-width:220px;line-height:1.5;">Câu ${Array.from(d.cauSet).sort((a, b) => a - b).join(', ')}</span>
-                <span style="color:${color};font-weight:700;">${ICONS.check} cùng vần [${escapeHTML(r)}]</span>
-            </li>`
-        ).join('');
-        return `<div style="margin-bottom:24px;">
-            <strong style="display:block;margin-bottom:12px;color:${color};font-size:0.85rem;text-transform:uppercase;">${title}</strong>
-            <ul style="padding-left:0;list-style:none;margin:0;">${list}</ul>
-        </div>`;
-    };
-
-    const hChan = report.rhymes.details.chan.some(r => r.isMatch);
-    const hLung = report.rhymes.details.lung.some(r => r.isMatch);
-    const hLien = report.rhymes.details.lien.some(r => r.isMatch);
-    const hCach = report.rhymes.details.cach.some(r => r.isMatch);
-    let rhymeHtml = '';
-    if (hChan) rhymeHtml += renderRhyme('1. Vần chân', report.rhymes.details.chan, 'var(--accent)');
-    if (hLung) rhymeHtml += renderRhyme('2. Vần lưng', report.rhymes.details.lung, 'var(--accent-gold)');
-    if (hLien) rhymeHtml += renderRhyme('3. Vần liền', report.rhymes.details.lien, 'var(--text-main)');
-    if (hCach) rhymeHtml += renderRhyme('4. Vần cách', report.rhymes.details.cach, 'var(--text-muted)');
-    if (!hChan && !hLung && !hLien && !hCach) {
-        rhymeHtml = `<p style="font-style:italic;color:var(--text-muted);padding:15px 0;text-align:center;">Chưa tìm thấy vần rõ ràng — đây có thể là thơ tự do.</p>`;
-    }
-
-    const tier1 = `
-        <div style="margin-bottom:20px;">
-            <strong>Thể thơ:</strong> ${escapeHTML(report.form.form)}
-            <span style="color:var(--text-muted);font-size:0.85rem;"> — ${escapeHTML(report.form.note)}</span>
-        </div>
-        ${rhymeHtml}
-    `;
-
-    const tier2 = !report.symbols.length
-        ? `<p style="font-style:italic;color:var(--text-muted);">Không phát hiện biểu tượng đặc biệt.</p>`
-        : report.symbols.map(s => `<div class="symbol-row" style="padding:8px 0;">
-            <span class="symbol-keyword">${escapeHTML(s.keyword)}</span>
-            <span class="symbol-meaning"><em style="font-size:0.8rem;">[${escapeHTML(s.type)}]</em> ${escapeHTML(s.mean)}</span>
-        </div>`).join('');
-
-    const tier3 = renderContemplativeQuestions(contemplativeQuestions);
-
-    const safePraise = sanitizeHTML(praise.commentary || 'Cần thêm thời gian để cảm nhận trọn vẹn vẻ đẹp của bài thơ.');
-    const safeGoiMo = sanitizeHTML(goiMo.commentary || 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.');
-
-    const tier4 = `
-        <div style="background: #ffffff; padding: 18px; border-radius: 10px; border-left: 4px solid var(--accent); box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;">
-                <div style="display:flex; align-items:center; gap:6px; font-weight:700; color: var(--accent-text); text-transform:uppercase; font-size:0.8rem;">
-                    ${sparkleSvg(12, 'var(--accent-text)')} Khúc Tán Thưởng
-                </div>
-                ${renderCopyButton(praise.commentary || '', 'Chép')}
-            </div>
-            <p style="font-style: italic; color: var(--text-main); line-height: 1.7; margin-bottom: 0; font-size: 1.05rem;">
-                ${safePraise}
-            </p>
-        </div>
-    `;
-
-    const tier5 = `
-        <div style="background: #ffffff; padding: 18px; border-radius: 10px; border-left: 4px solid #a36b6b; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;">
-                <div style="display:flex; align-items:center; gap:6px; font-weight:700; color: #a36b6b; text-transform:uppercase; font-size:0.8rem;">
-                    ${sparkleSvg(12, '#a36b6b')} Lời Gợi Mở
-                </div>
-                ${renderCopyButton(goiMo.commentary || '', 'Chép')}
-            </div>
-            <p style="font-style: italic; color: var(--text-main); line-height: 1.7; margin-bottom: 0; font-size: 1.05rem;">
-                ${safeGoiMo}
-            </p>
-        </div>
-    `;
-
-    panel.innerHTML = `
-        <div class="result-step" style="border-left-color: var(--text-muted);">
-            <div class="step-title">Thanh điệu &amp; Nhịp điệu</div>
-            ${tier0}
-        </div>
-        <div class="result-step" style="border-left-color: var(--accent);">
-            <div class="step-title">Thể thơ &amp; Vần</div>
-            ${tier1}
-        </div>
-        <div class="result-step" style="border-left-color: var(--accent-gold);">
-            <div class="step-title">Biểu tượng &amp; Điển tích</div>
-            ${tier2}
-        </div>
-        <div class="result-step" style="border-left-color: #8b5a2b;">
-            <div class="step-title">Gợi mở chiêm nghiệm</div>
-            ${tier3}
-        </div>
-        <div class="result-step" style="border-left-color: var(--accent-text); background: #ffffff !important; box-shadow: 0 10px 30px rgba(26, 82, 50, 0.08);">
-            <div class="step-title">Góc Nhìn Từ Văn Đạo</div>
-            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
-                ${tier4}
-                ${tier5}
-            </div>
-        </div>
-    `;
-}
+// Trò chơi văn học được khởi tạo bởi module giao diện riêng, dùng MocAI.games.
 
 // =====================================================================
 // 6. LOAD DATA (PROGRESSIVE LOADING)
@@ -859,7 +701,6 @@ function refreshNetworkStatus() {
 // =====================================================================
 // 11. XUẤT CÁC HÀM RA WINDOW TOÀN CỤC
 // =====================================================================
-window.executePipeline = executePipeline;
 window.randomPoem = randomPoem;
 window.switchView = viewId => MocAI.switchView(viewId);
 window.toggleMobileMenu = toggleMobileMenu;
@@ -1080,38 +921,7 @@ const initializeApplication = async () => {
         }, 1000);
     }
 
-    try {
-        const draft = localStorage.getItem('vandao_draft_poem');
-        if (draft) {
-            const pi = document.getElementById('analyze-input') || document.getElementById('poemInput');
-            if (pi) pi.value = draft;
-            localStorage.removeItem('vandao_draft_poem');
-        }
-    } catch (storageError) {
-        console.info('[MỘC] Không thể khôi phục bản nháp từ bộ nhớ cục bộ:', storageError);
-    }
-
-    const analyzeButton = document.getElementById('btn-analyze');
-    const analyzePanel = document.getElementById('analyze-result') || document.getElementById('results-panel');
-    analyzeButton?.addEventListener('click', async () => {
-        if (analyzeButton.disabled) return;
-        const originalLabel = analyzeButton.textContent || 'Phân Tích';
-        analyzeButton.disabled = true;
-        analyzeButton.setAttribute('aria-busy', 'true');
-        analyzeButton.textContent = 'Đang phân tích...';
-        try {
-            await executePipeline();
-        } catch (error) {
-            console.error('[THI PHÁP] Không thể hoàn tất phân tích:', error);
-            if (analyzePanel) {
-                analyzePanel.textContent = 'Chưa thể hoàn tất phân tích. Hãy kiểm tra nội dung rồi thử lại.';
-            }
-        } finally {
-            analyzeButton.disabled = false;
-            analyzeButton.removeAttribute('aria-busy');
-            analyzeButton.textContent = originalLabel;
-        }
-    });
+    initLiteratureGamesUI(MocAI);
 
     const setupSearchEvents = (inputId, containerId, filterBarId, paginationId, fallbackFn, btnId) => {
         const input = document.getElementById(inputId);
