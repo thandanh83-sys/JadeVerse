@@ -417,6 +417,7 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
       "Đây là lượt chơi văn học do Mộc điều phối.",
       "Chế độ: "+session.mode+".",
       "Chỉ dẫn của Mộc: "+instruction,
+      "Ngữ cảnh chế độ do Mộc chọn: "+JSON.stringify(activity.interaction||{}),
       "Bằng chứng nguồn: "+evidence,
       "Lịch sử lượt chơi gần nhất: "+history,
       "Phản hồi người chơi: "+userText.trim(),
