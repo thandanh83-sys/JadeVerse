@@ -2299,6 +2299,8 @@ export const MocAI = {
                 });
 
                 // Pin factual output to a uniquely identified catalogue record.
+                const entityCheckStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                recordMocTrace(requestContext, 'entity-catalog-check', 'started');
                 const nonCatalogReplies = new Set([
                     'dialogue-social', 'dialogue-empathy',
                     'out-of-domain', 'moc-input-out-of-domain', 'creative-boundary',
@@ -2342,6 +2344,12 @@ export const MocAI = {
                         }
                     }
                 }
+                const entityCheckEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                recordMocTrace(requestContext, 'entity-catalog-check', nonCatalogReplies.has(result?.source) ? 'skipped' : 'completed', {
+                    durationMs: Math.max(0, Math.round(entityCheckEndedAt - entityCheckStartedAt)),
+                    source: result?.source || 'unknown',
+                    evidenceCount: Array.isArray(result?.meta) ? result.meta.length : 0
+                });
             } catch (err) {
                 const failedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
                 const attemptStatus = options?.signal?.aborted || err?.name === 'AbortError' ? 'cancelled' : 'failed';
