@@ -133,16 +133,15 @@ function isCollectiveOrCollection(work) {
   if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
   if (work.recordType === 'collection') return true;
   if (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim()) return true;
-  if (Array.isArray(work.authors)) {
-    const authors = new Set(work.authors
-      .filter(item => typeof item === 'string' && item.trim())
-      .map(item => item.trim().toLocaleLowerCase('vi')));
-    if (authors.size > 1) return true;
-  }
-  const labels = [
-    work.author,
+  const authorValues = [
+    ...(Array.isArray(work.author) ? work.author : [work.author]),
     ...(Array.isArray(work.authors) ? work.authors : [])
   ];
+  const namedAuthors = new Set(authorValues
+    .filter(item => typeof item === 'string' && item.trim())
+    .map(item => item.trim().toLocaleLowerCase('vi')));
+  if (namedAuthors.size > 1) return true;
+  const labels = authorValues;
   return labels.some(item => {
     const normalized = normalizeAttributionLabel(item);
     return COLLECTIVE_ATTRIBUTION_LABELS.has(normalized)
@@ -189,8 +188,9 @@ export function formatWorkAttribution(work) {
 
   switch (status) {
     case AUTHORSHIP_STATUS.VERIFIED: {
-      const normalizedAuthor = normalizeAttributionLabel(work.author)
-        || normalizeAttributionLabel(work.authors?.[0]);
+      const normalizedAuthor = normalizeAttributionLabel(
+        formatAuthorList(work.author) || formatAuthorList(work.authors)
+      );
       if (ANONYMOUS_ATTRIBUTION_LABELS.has(normalizedAuthor)) return 'Khuyết danh (Vô danh)';
       if (
         (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim())
@@ -198,8 +198,11 @@ export function formatWorkAttribution(work) {
       ) {
         return `Tập thể/nhóm tác giả: ${author}`;
       }
-      if (Array.isArray(work.authors) && new Set(work.authors.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim().toLocaleLowerCase('vi'))).size > 1) {
-        return `Đồng tác giả: ${formatAuthorList(work.authors)}`;
+      const listedAuthors = Array.isArray(work.authors)
+        ? work.authors
+        : (Array.isArray(work.author) ? work.author : []);
+      if (new Set(listedAuthors.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim().toLocaleLowerCase('vi'))).size > 1) {
+        return `Đồng tác giả: ${formatAuthorList(listedAuthors)}`;
       }
       return author;
     }
