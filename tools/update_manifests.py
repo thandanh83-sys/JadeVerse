@@ -178,7 +178,7 @@ def build_static_assets() -> Dict[str, List[str]]:
     return {
         "root":           list(ROOT_FILES),
         "css":            scan_glob("css", "*.css"),
-        "js_core":        sorted(set(scan_glob("js", "*.js") + scan_glob("js/runtime", "*.js", recursive=True))),
+        "js_core":        sorted(set(scan_glob("js", "*.js") + scan_glob("js/runtime", "*.js", recursive=True) + scan_glob("js/games", "*.js", recursive=True))),
         "js_ai":          build_js_ai(),              # Đã fix
         "js_capabilities": build_js_capabilities(),
         "js_network":     scan_glob("js/network", "*.js"),

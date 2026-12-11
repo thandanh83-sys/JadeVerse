@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import update_manifests  # noqa: E402
-from update_manifests import build_js_ai  # noqa: E402
+from update_manifests import build_js_ai, build_static_assets  # noqa: E402
 
 
 class BuildJsAiManifestTests(unittest.TestCase):
@@ -27,6 +27,20 @@ class BuildJsAiManifestTests(unittest.TestCase):
         self.assertEqual(actual, expected)
         self.assertIn("./js/ai/capabilities/tasks/search.js", actual)
         self.assertIn("./js/ai/native-skills/workflow-toolkit.js", actual)
+
+
+class BuildStaticAssetsTests(unittest.TestCase):
+    def test_nested_game_ui_modules_are_in_the_core_precache_bucket(self):
+        expected = {
+            "./" + path.relative_to(ROOT).as_posix()
+            for path in (ROOT / "js" / "games").rglob("*.js")
+            if path.is_file()
+            and not path.name.startswith(".")
+            and not path.name.endswith((".tmp", ".bak", ".swp", "~"))
+        }
+        actual = set(build_static_assets()["js_core"])
+        self.assertTrue(expected.issubset(actual))
+        self.assertIn("./js/games/literature-games-ui.js", actual)
 
 
 class ManifestSymlinkSafetyTests(unittest.TestCase):

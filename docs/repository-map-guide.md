@@ -2,7 +2,7 @@
 
 ## Mục đích
 
-Văn Hiến duy trì hai bản đồ riêng vì chúng mô tả hai lớp khác nhau:
+Ngọc Thanh duy trì hai bản đồ riêng vì chúng mô tả hai lớp khác nhau:
 
 - `docs/repository-file-map.json`: inventory toàn repository và đồ thị tham chiếu tĩnh giữa file/thư mục.
 - `data/manifests/system-map.json`: đồ thị dữ liệu văn học, gồm các record, ID và quan hệ giữa record.

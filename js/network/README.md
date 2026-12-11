@@ -1,4 +1,4 @@
-# Văn Hiến — Network Layer
+# Ngọc Thanh — Network Layer
 
 Tài liệu này mô tả các module mạng hiện đang có trong `js/network/`. Phiên bản trong header từng file là nguồn chính xác cho phiên bản từng module; `NetworkLayer.version` là phiên bản facade.
 

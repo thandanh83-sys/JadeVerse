@@ -121,12 +121,12 @@ export class RagEngine {
             const retrievalQuery = typeof context?.retrievalQuery === 'string' && context.retrievalQuery.trim()
                 ? context.retrievalQuery.trim()
                 : text;
-            onProgress?.({ stage: 'retrieval', message: 'Đang tra cứu kho dữ liệu Văn Hiến...' });
+            onProgress?.({ stage: 'retrieval', message: 'Đang tra cứu kho tri thức Ngọc Thanh...' });
             const retrieved = await this.retrieve(retrievalQuery, { signal, invokeCapability, requestContext });
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             if (!retrieved.records.length) {
                 return {
-                    answer: 'Chưa tìm thấy bản ghi đủ liên quan trong dữ liệu Văn Hiến để trả lời câu hỏi này. Mộc không tự bổ sung thông tin ngoài kho dữ liệu.',
+                    answer: 'Chưa tìm thấy bản ghi đủ liên quan trong dữ liệu Ngọc Thanh để trả lời câu hỏi này. Mộc không tự bổ sung thông tin ngoài kho dữ liệu.',
                     source: 'moc-rag-empty', meta: []
                 };
             }

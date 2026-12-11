@@ -2,7 +2,7 @@
  * ==========================================================
  * JADEVERSE — SERVICE WORKER
  * Vị trí: sw.js
- * Version: 0.0.0. (Grounded browser-local RAG and token guard)
+ * App version: 0.0.2; static cache revision: v0.0.3.
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -36,13 +36,13 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v0.0.2';
+const CACHE_VERSION = 'v0.0.3';
 
 const STATIC_CACHE  = `jadeverse-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `jadeverse-html-${CACHE_VERSION}`;
 const DATA_CACHE    = `jadeverse-data-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `jadeverse-runtime-${CACHE_VERSION}`;
-const OFFLINE_CACHE = 'jadeverse-core-v0.0.2';
+const OFFLINE_CACHE = 'jadeverse-core-v0.0.3';
 
 const NETWORK_TIMEOUT = 4000; // 4 giây
 const MANIFEST_URL = './data/manifests/static-assets.json';

@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN HIẾN — TRANSLATION AGENT (compatibility capability)
+ * MỘC — TRANSLATION CAPABILITY (compatibility module)
  * ==========================================================
  *
  * Mộc nhận diện và định tuyến yêu cầu chuyển ngữ, nhưng website hiện

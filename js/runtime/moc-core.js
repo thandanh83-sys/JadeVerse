@@ -289,7 +289,7 @@ export const SynthesisEngine = {
     compose(reasoning) {
         if (!reasoning?.supported || !Array.isArray(reasoning.evidence)) return '';
         const evidence = reasoning.evidence;
-        let opening = 'Theo các bản ghi trong kho tri thức Văn Hiến, ta tìm thấy thông tin sau:';
+        let opening = 'Theo các bản ghi trong kho tri thức Ngọc Thanh, ta tìm thấy thông tin sau:';
         if (reasoning.intent === 'comparison') opening = 'Đối chiếu các trường dữ liệu hiện có trong những bản ghi sau:';
         else if (reasoning.intent === 'analysis') opening = 'Phần dưới đây tách dữ kiện hồ sơ và quan sát hình thức có thể kiểm tra từ văn bản:';
         else if (reasoning.intent === 'summary') opening = 'Tóm lược các thông tin được lưu trong hồ sơ, không bổ sung chi tiết ngoài nguồn:';

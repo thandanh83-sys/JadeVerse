@@ -309,10 +309,9 @@ function initDewdrops() {
 }
 
 // =====================================================================
-// 4. THI PHÁP HỌC (POETRY ANALYZER)
+// 4. VĂN TRÍ (LITERATURE GAMES) — UI được khởi tạo bởi initLiteratureGamesUI.
 // =====================================================================
-// =====================================================================
-// 6. LOAD DATA (PROGRESSIVE LOADING)
+// 5. LOAD DATA (PROGRESSIVE LOADING)
 // =====================================================================
 const safeFetch = async (url, fallback = []) => {
     try {
