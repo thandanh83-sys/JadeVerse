@@ -244,10 +244,35 @@ jobs:
               )
               return json.loads(raw)
 
-          def merge_detail(path, row):
-              detail_path = Path(path)
-              if not detail_path.is_file():
-                  raise SystemExit(f"Missing detail file during metadata migration: {path}")
+          REPO_ROOT = Path.cwd().resolve()
+
+          def safe_detail_path(raw_path, expected_dir):
+              if not isinstance(raw_path, str) or not raw_path.strip():
+                  raise SystemExit("Missing detail path during metadata migration.")
+              relative = Path(raw_path)
+              if relative.is_absolute() or any(part in ("", ".", "..") for part in relative.parts):
+                  raise SystemExit(f"Unsafe detail path during metadata migration: {raw_path}")
+              parts = relative.parts
+              if parts and parts[0] == "data":
+                  parts = parts[1:]
+              if not parts or parts[0] != expected_dir:
+                  raise SystemExit(f"Detail path is outside data/{expected_dir}: {raw_path}")
+              candidate = REPO_ROOT / "data"
+              for part in parts:
+                  candidate = candidate / part
+                  if candidate.is_symlink():
+                      raise SystemExit(f"Symlinked detail path is not allowed: {raw_path}")
+              try:
+                  resolved = candidate.resolve(strict=True)
+                  resolved.relative_to(REPO_ROOT)
+              except (OSError, RuntimeError, ValueError):
+                  raise SystemExit(f"Detail path cannot be safely resolved: {raw_path}")
+              if not resolved.is_file():
+                  raise SystemExit(f"Missing detail file during metadata migration: {raw_path}")
+              return resolved
+
+          def merge_detail(path, row, expected_dir):
+              detail_path = safe_detail_path(path, expected_dir)
               detail = json.loads(detail_path.read_text(encoding="utf-8"))
               if not isinstance(detail, dict):
                   raise SystemExit(f"Invalid detail object during metadata migration: {path}")
@@ -276,13 +301,20 @@ jobs:
           migrated_works = 0
           for row in old_catalog("data/data-tac-pham.json"):
               path = row.get("file")
-              if isinstance(path, str) and merge_detail(path, row):
+              if isinstance(path, str) and merge_detail(path, row, "tac-pham"):
                   migrated_works += 1
 
           migrated_authors = 0
           for row in old_catalog("data/data-tac-gia.json"):
               rid = row.get("id")
-              if isinstance(rid, str) and merge_detail(f"data/tac-gia/{rid}.json", row):
+              if (
+                  isinstance(rid, str)
+                  and rid not in ("", ".", "..")
+                  and Path(rid).name == rid
+                  and "/" not in rid
+                  and "\\" not in rid
+                  and merge_detail(f"data/tac-gia/{rid}.json", row, "tac-gia")
+              ):
                   migrated_authors += 1
 
           print(f"Restored detail metadata: {migrated_works} works, {migrated_authors} authors.")
