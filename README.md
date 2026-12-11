@@ -24,7 +24,7 @@
 
 Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), JadeVerse chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi năng lực của Mộc đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
-Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tự khởi chạy tiến trình mô hình. Mộc là AI duy nhất của Ngọc Thanh. Mộc có native runtime mô hình cục bộ tại `moc/native/model/`, chạy bằng Node.js và Python/PyTorch qua stdin/stdout, không dùng API suy luận từ xa. Native runtime không phải tiến trình của GitHub Pages.
+Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tự khởi chạy tiến trình mô hình. Mộc là AI duy nhất của Ngọc Thanh. Mộc có native runtime mô hình cục bộ tại `moc/native/om0/`, chạy bằng Node.js và Python/PyTorch qua stdin/stdout, không dùng API suy luận từ xa. Native runtime không phải tiến trình của GitHub Pages.
 
 ---
 
@@ -128,13 +128,13 @@ Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 
 ### Mộc Native Runtime
 
-- `moc/native/model/` là runtime mô hình bản địa thuộc Mộc, được quản lý và phát triển như một bộ phận của hệ thống Mộc trong Ngọc Thanh.
+- `moc/native/om0/` là runtime mô hình bản địa thuộc Mộc, được quản lý và phát triển như một bộ phận của hệ thống Mộc trong Ngọc Thanh.
 - Mộc điều phối hội thoại qua `MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()`; adapter native của Mộc chuyển yêu cầu tới worker Python/PyTorch qua stdin/stdout. Không mở HTTP inference server và không gọi API AI bên ngoài.
 - Đây là native host runtime; GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python. Luồng PWA hiện vẫn dùng Native JavaScript Core và RAG.
 - Repository chưa có checkpoint native model đã huấn luyện và đánh giá độc lập. Mã nguồn đã tích hợp không đồng nghĩa mô hình đã sẵn sàng suy luận.
 - Không đưa trọng số, corpus riêng tư hoặc artifact huấn luyện vào Git. Chỉ huấn luyện với corpus có quyền sử dụng và manifest provenance được kiểm tra.
 
-Hướng dẫn Mộc Native Runtime: [moc/native/model/README.md](moc/native/model/README.md).
+Hướng dẫn Mộc Native Runtime: [moc/native/om0/README.md](moc/native/om0/README.md).
 
 Registry prompt/skill tham khảo và provenance được hợp nhất tại [data/ai/capability-catalog.json](data/ai/capability-catalog.json). Các bot còn trạng thái draft chỉ là tài liệu tham khảo, không được tự động kích hoạt.
 
@@ -174,7 +174,7 @@ Snapshot đã đối chiếu trực tiếp với nhánh `main` tại commit `995
 | AI catalog/Skills | `data/ai/capability-catalog.json`, `data/ai/claude-skills-index.json`, `js/ai/skills-engine.js`, `js/ai/native-skills/` | Metadata năng lực và các native Skill handlers |
 | Data manifests | `data/manifests/` | Routing, revisions, static assets và data graph |
 | Content data | `data/` | Chỉ mục, hồ sơ tác giả/tác phẩm, từ điển và lý thuyết |
-| Mộc Native Runtime | `moc/native/model/` | Runtime mô hình cục bộ do Mộc quản lý; cần checkpoint đã huấn luyện và không chạy trực tiếp trên GitHub Pages |
+| Mộc Native Runtime | `moc/native/om0/` | Runtime mô hình cục bộ do Mộc quản lý; cần checkpoint đã huấn luyện và không chạy trực tiếp trên GitHub Pages |
 | Tests | `tests/` | Regression, runtime, browser, data contract và native native model |
 | Build/validation tools | `tools/` | Tạo map, manifests, chuẩn hóa và kiểm định |
 | Repository map | `docs/repository-file-map.json` | Inventory và đồ thị tham chiếu toàn repo |
