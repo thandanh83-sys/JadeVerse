@@ -226,3 +226,65 @@ test('100 câu hỏi hồi quy văn học — kiểm tra tác giả, thể loạ
 
  }finally{restore(snap);}
 });
+
+
+test('focused Q1/Q3/Q101/Q104/Q105/Q106/Q107 regression: preserve exact work evidence', async () => {
+ const snap=snapshot();
+ try {
+  await boot();
+  const cases=[
+   {number:1, question:'Ai là tác giả của tác phẩm Truyện Kiều?', workId:'truyen-kieu'},
+   {number:3, question:'Phân tích giá trị nội dung và nghệ thuật của Truyện Kiều.', workId:'truyen-kieu'},
+   {number:101, question:'Tác phẩm Truyện Kiều do ai sáng tác?', workId:'truyen-kieu'},
+   {number:104, question:'Xác định thể loại của tác phẩm Truyện Kiều.', workId:'truyen-kieu'},
+   {number:105, question:'Tác phẩm Chí Phèo do ai sáng tác?', workId:'chi-pheo'},
+   {number:106, question:'Tóm lược Chí Phèo trong vài câu.', workId:'chi-pheo'},
+   {number:107, question:'Nhận xét những giá trị nội dung và nghệ thuật nổi bật trong Chí Phèo.', workId:'chi-pheo'}
+  ];
+  const results=[];
+  for(const item of cases){
+   MemoryEngine.clear();
+   const requestContext=MocAI.createRequestContext(item.question);
+   const startedAt=performance.now();
+   const result=await MocAI.dispatch(item.question,{requestContext});
+   const elapsedMs=Math.round(performance.now()-startedAt);
+   const evidence=(Array.isArray(result?.meta)?result.meta:[]).map(record=>record?.id).filter(Boolean);
+   results.push({
+    number:item.number,question:item.question,elapsedMs,
+    route:requestContext.executionPlan?.[0]?.strategy||null,
+    intent:requestContext.parsedInput?.intent||null,
+    attempt:requestContext.attempt||null,
+    source:result?.source||null,evidence,
+    answer:String(result?.answer||''),
+    trace:requestContext.trace||[]
+   });
+   if([1,3,101,104,105,107].includes(item.number)){
+    assert.ok(evidence.includes(item.workId),
+     'Q'+item.number+' must cite the exact requested work; got '+JSON.stringify(evidence));
+   }
+   if(item.number===101){
+    assert.doesNotMatch(result.answer,/Cao Văn Lầu|Lão Tử/);
+   }
+   if(item.number===104){
+    assert.doesNotMatch(result.answer,/Aesop|Lão Tử|Homer/);
+   }
+   if(item.number===105){
+    assert.doesNotMatch(result.answer,/Nguyễn Công Trứ/);
+    assert.match(result.answer,/Nam Cao|chưa đủ|không tìm thấy/i);
+   }
+   if(item.number===106 && !evidence.includes(item.workId)){
+    assert.match(result.answer,/chưa tìm thấy|chưa đủ dữ liệu|không đủ căn cứ/i);
+   }
+  }
+  writeFileSync(resolve(ROOT,'MOC-FOCUSED-REGRESSION.json'),JSON.stringify({
+   baseCommit:'d1da034fbdf239005934b85ae22baeb9ca60179e',
+   instrumented:true,generatedAt:new Date().toISOString(),total:results.length,results
+  },null,2),'utf8');
+  console.log('[MOC-FOCUSED-REGRESSION]'+JSON.stringify(results.map(({number,elapsedMs,route,intent,attempt,source,evidence,trace})=>({
+   number,elapsedMs,route,intent,attempt,source,evidence,
+   stageTimings:trace.filter(event=>Number.isFinite(event.durationMs)||event.stage==='route-selected')
+  }))));
+ } finally {
+  restore(snap);
+ }
+});
