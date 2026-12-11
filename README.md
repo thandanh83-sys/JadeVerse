@@ -45,6 +45,7 @@ Các nhóm trao đổi nhiệm vụ và kết quả qua AI Điều phối; chỉ
 
 - Kiến trúc và phân quyền: [docs/moc-ai-ecosystem.md](docs/moc-ai-ecosystem.md)
 - Quy tắc phối hợp: [docs/ai-collaboration-protocol.md](docs/ai-collaboration-protocol.md)
+- Tích hợp OpenMind/OM-0 vào Mộc: [docs/openmind-integration.md](docs/openmind-integration.md)
 - API trích xuất: [js/network/README.md](js/network/README.md)
 - Trò chơi Văn Trí: [js/ai/capabilities/literature-games.js](js/ai/capabilities/literature-games.js)
 

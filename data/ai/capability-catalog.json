@@ -56,7 +56,7 @@
     "nativeModelRuntime": {
       "runtime": "moc/native/om0/assistant.mjs",
       "modelDirectory": "moc/native/om0/model/",
-      "sourceRepository": "https://github.com/thandanh83-sys/Mộc",
+      "sourceRepository": "https://github.com/thandanh83-sys/OpenMind",
       "modelId": "moc-native-model",
       "status": "integrated-native-runtime-checkpoint-required",
       "host": "Node.js + Python/PyTorch via stdin/stdout",
@@ -69,7 +69,9 @@
         "MocAI.invokeLocalModel"
       ],
       "integration": "native-cli-routed-through-moc-local-model-gateway",
-      "displayName": "Mộc Native Model"
+      "displayName": "Mộc Native Model",
+      "sourceCommit": "35c85d2f2cdd1280a471e1e8b97f92568ee66521",
+      "sourceDisposition": "first-party OM-0 source adapted into the Mộc-owned runtime; not a separate AI or provider"
     }
   },
   "importedRegistries": {

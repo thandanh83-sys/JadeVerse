@@ -1,6 +1,6 @@
 # Mộc Native Runtime
 
-Đây là runtime mô hình bản địa của Mộc, được tích hợp từ mã Mộc Native Model trong repository [JadeVerse](https://github.com/thandanh83-sys/JadeVerse).
+Đây là runtime mô hình bản địa thuộc Mộc. Nguồn OM-0 được đối chiếu từ repository [OpenMind](https://github.com/thandanh83-sys/OpenMind), commit `35c85d2f2cdd1280a471e1e8b97f92568ee66521`; mã đã được chuyển đổi, đổi định danh và tăng cường kiểm soát đường dẫn trong JadeVerse. Bảng ánh xạ và phạm vi tích hợp nằm tại [docs/openmind-integration.md](../../../docs/openmind-integration.md).
 
 ## Kiến trúc
 
