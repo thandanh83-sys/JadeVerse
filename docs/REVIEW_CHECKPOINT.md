@@ -6931,3 +6931,28 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 - Bổ sung kiểm thử hợp đồng đối số cho ba wrapper trên.
 - Các thay đổi đã được commit trực tiếp trên `main`: `f6fd6bf`, `9b2a007`, `c45e8aa`, `9ab659b`.
 - Chưa có kết quả chạy test/CI xác nhận sau các commit này. Việc tách thân thuật toán trong 11 capability cũ và phân rã toàn bộ Python OM-0 vẫn chưa hoàn tất.
+
+
+## Capability completion — Batch 1 (2026-12-11)
+
+Repository: `thandanh83-sys/van_hien`; branch: `main`.
+
+Finding:
+- The foundational capability contract listed 12 IDs, while `SHARED_SKILLS` contained only 10 entries.
+- `collaboration` was used where the canonical capability ID is `coordination`.
+- The foundational capabilities `calculation` and `practical-execution` had no dedicated Shared Skill objective records.
+
+Changes:
+- Aligned `SHARED_SKILLS` to all 12 canonical `CAPABILITY_IDS`.
+- Added dedicated calculation objectives: bounded arithmetic, no dynamic code execution, reject invalid/non-finite results.
+- Added dedicated practical-execution objectives: prepare plans only; side effects remain behind host authorization and approval.
+- Renamed the Shared Skill identifier `collaboration` to canonical `coordination`; collaboration behavior remains covered by its objectives.
+- Added a regression test asserting exact set equality, non-empty objectives and complete profile coverage.
+
+Commits:
+- `3db95ddc76adb95932abea477e5e9301d6a74830` — align shared skills.
+- `9a3d7c3a0d6bc3d7c3e601680e32fb9510b98fe8` — add regression coverage.
+
+Validation:
+- Source and test changes are committed.
+- GitHub Actions result is not yet available at checkpoint creation. This batch is not marked fully validated until the workflow completes successfully.
