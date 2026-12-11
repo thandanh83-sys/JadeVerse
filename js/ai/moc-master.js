@@ -186,7 +186,7 @@ function normalizeMocQueryText(value) {
 function normalizeEntityFact(value) {
     return String(value ?? '')
         .normalize('NFD')
-        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[\u0300-\u036f]/g, '')
         .replace(/[đĐ]/g, 'd')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, ' ')
@@ -195,12 +195,12 @@ function normalizeEntityFact(value) {
 
 function isAuthorLookupQuestion(query) {
     const normalized = normalizeEntityFact(query);
-    return /\\bai la tac gia cua\\b|\\btac gia cua tac pham\\b|\\btac pham .+ do ai sang tac\\b|\\bdo ai sang tac\\b|\\btac gia .+ la ai\\b|\\bai viet (?:tac pham|truyen|bai tho)\\b/.test(normalized);
+    return /\bai la tac gia cua\b|\btac gia cua tac pham\b|\btac pham .+ do ai sang tac\b|\bdo ai sang tac\b|\btac gia .+ la ai\b|\bai viet (?:tac pham|truyen|bai tho)\b/.test(normalized);
 }
 
 function isGenreLookupQuestion(query) {
     const normalized = normalizeEntityFact(query);
-    return /\\bxac dinh the loai\\b|\\bthe loai cua tac pham\\b|\\bthuoc the loai\\b|\\bthe loai nao\\b|\\bthuoc the tho\\b|\\bthe tho cua\\b/.test(normalized);
+    return /\bxac dinh the loai\b|\bthe loai cua tac pham\b|\bthuoc the loai\b|\bthe loai nao\b|\bthuoc the tho\b|\bthe tho cua\b/.test(normalized);
 }
 
 function getRecordAuthorNames(record) {
