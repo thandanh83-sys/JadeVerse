@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = process.cwd();
@@ -53,6 +53,7 @@ test('every broad work type and subgenre has its matching directory', () => {
     for (const row of broadTypes) {
         const path = resolve(root, 'data', 'tac-pham', row.id);
         assert.ok(existsSync(path), 'Missing broad work-type directory: ' + path);
+        assert.ok(statSync(path).isDirectory(), 'Broad work-type path is not a directory: ' + path);
         assert.ok(readFileSync(resolve(root, row.file), 'utf8').length > 0,
             'Broad work-type module is empty: ' + row.file);
     }
@@ -60,5 +61,6 @@ test('every broad work type and subgenre has its matching directory', () => {
     for (const row of subgenres) {
         const path = resolve(root, 'data', 'tac-pham', row.parent, row.id);
         assert.ok(existsSync(path), 'Missing subgenre directory: ' + path);
+        assert.ok(statSync(path).isDirectory(), 'Subgenre path is not a directory: ' + path);
     }
 });
