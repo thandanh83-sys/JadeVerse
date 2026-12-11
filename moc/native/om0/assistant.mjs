@@ -554,7 +554,17 @@ export async function createVanHienAssistant(options = {}) {
       }
       await worker.close();
     };
-    return Object.freeze({assistant: loop, worker, memory, close});
+    const dispatch = async ({text, ...dispatchOptions} = {}) => {
+      const query = requireText(text, "text", 12000);
+      const result = await MocAI.dispatch(query, dispatchOptions);
+      return {
+        text: typeof result?.answer === "string" ? result.answer : "",
+        source: result?.source || "moc-dispatch",
+        meta: Array.isArray(result?.meta) ? result.meta : [],
+        verification: result?.verification || null
+      };
+    };
+    return Object.freeze({assistant: loop, dispatch, worker, memory, close});
   } catch (error) {
     if (MocAI.getModelRuntimeStatus().modelId === "openmind-om0") MocAI.attachLocalModelRuntime(null);
     await worker.close().catch(() => {});
@@ -600,7 +610,7 @@ async function runCli(argv) {
         if (parsed && typeof parsed.text === "string") text = parsed.text;
       } catch {}
       try {
-        const result = await runtime.assistant.processText({text});
+        const result = await runtime.dispatch({text});
         process.stdout.write(JSON.stringify({ok: true, ...result}) + "\n");
       } catch (error) {
         process.stdout.write(JSON.stringify({ok: false, code: error.code || "ASSISTANT_ERROR", error: error.message}) + "\n");
