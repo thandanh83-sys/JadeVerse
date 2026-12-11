@@ -29,7 +29,7 @@ const AI_DEFINITIONS = Object.freeze([
         masterId: 'master-hoc-thuat',
         masterName: 'Master Học thuật',
         description: 'Nhóm năng lực phân tích, đối chiếu và chuyển ngữ.',
-        modules: Object.freeze(['analysis', 'comparison', 'translation'])
+        modules: Object.freeze(['analysis', 'comparison'])
     }),
     Object.freeze({
         id: 'kiem-dinh',
@@ -46,6 +46,14 @@ const AI_DEFINITIONS = Object.freeze([
         masterName: 'Master Suy luận',
         description: 'Nhóm suy luận qua adapter mô hình cục bộ do Mộc quản lý.',
         modules: Object.freeze(['inference'])
+    }),
+    Object.freeze({
+        id: 'ngon-ngu',
+        name: 'AI Ngôn ngữ',
+        masterId: 'master-ngon-ngu',
+        masterName: 'Master Ngôn ngữ',
+        description: 'Nhóm chuyển ngữ; module hiện tại đang ở trạng thái giới hạn.',
+        modules: Object.freeze(['translation'])
     }),
     Object.freeze({
         id: 'game',
@@ -120,6 +128,7 @@ export function createMocEcosystem({
             id: moduleId,
             name: info.name || moduleId,
             methods: Object.freeze(Object.keys(info.methods || {})),
+            status: info.status || 'available',
             internal: false
         };
     }
@@ -142,6 +151,7 @@ export function createMocEcosystem({
                     id: moduleId,
                     name: info?.name || moduleId,
                     methods: info?.methods || Object.freeze([]),
+                    status: info?.status || 'available',
                     available: Boolean(info && (info.available ?? true))
                 });
             }))
