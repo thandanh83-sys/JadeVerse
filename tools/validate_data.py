@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Read-only structural and cross-reference validator for Văn Đạo data."""
+"""Read-only structural and cross-reference validator for Ngọc Thanh data."""
 from __future__ import annotations
 import hashlib, json, re, unicodedata
 from pathlib import Path
@@ -553,7 +553,7 @@ def validate_auxiliary():
                             ERRORS.append(f"Reclassified target does not exist: {path.name} -> {target}")
 
 def main():
-    print("Văn Đạo — data integrity validation (read-only)")
+    print("Ngọc Thanh — data integrity validation (read-only)")
     works, work_ids = catalog("Works", DATA / "data-tac-pham.json", DATA / "tac-pham", ("id", "title", "file"))
     authors, author_ids = catalog("Authors", DATA / "data-tac-gia.json", DATA / "tac-gia", ("id", "title", "file"))
     validate_author_references(works, authors, DATA / "tac-pham")
