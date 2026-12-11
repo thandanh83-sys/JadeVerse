@@ -1,3 +1,16 @@
+## DataHub entity projection own-property guard — 2026-12-11
+
+Finding:
+- `SourceManager.getEntity()` blocked `__proto__`, `prototype` and `constructor`, but read requested fields using ordinary property access. A caller requesting inherited names such as `toString`, `valueOf` or `hasOwnProperty` could receive prototype methods from the metadata/detail object's prototype rather than fields actually present in the JSON record.
+
+Repair committed directly to `main`:
+- `6c998064204487953bace3dd25a98e0b6ed1b6ea`: only project fields that are own properties of metadata or detail objects.
+- `cf17052b5b65ac98982fa39bdb952de17fa75400`: add regression coverage for inherited property names and prototype-sensitive fields.
+
+Validation:
+- The explicit blocked-field list remains in place; the new own-property check also prevents inherited values from being treated as record data.
+- Runtime CI pending.
+
 ## DataHub detail-path boundary hardening — 2026-12-11
 
 Finding:
