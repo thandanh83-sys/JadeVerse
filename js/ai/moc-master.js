@@ -2342,6 +2342,12 @@ export const MocAI = {
                     }
                 }
             } catch (err) {
+                const failedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                recordMocTrace(requestContext, 'pipeline', options?.signal?.aborted || err?.name === 'AbortError' ? 'cancelled' : 'failed', {
+                    durationMs: Math.max(0, Math.round(failedAt - attemptStartedAt)),
+                    route: requestContext.executionPlan?.[0]?.strategy || 'unknown',
+                    errorCode: String(err?.code || err?.name || 'INTERNAL_ERROR').slice(0, 80)
+                });
                 if (options?.signal?.aborted || err?.name === 'AbortError') {
                     requestContext.stage = 'cancelled';
                     requestContext.trace.push({ stage: 'dispatch', status: 'cancelled', attempt });
@@ -2386,6 +2392,8 @@ export const MocAI = {
                         return selected;
                     });
                     const evidenceText = JSON.stringify(evidence).slice(0, 24000);
+                    const generationStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                    recordMocTrace(requestContext, 'om0-generation', 'started', { evidenceCount: evidence.length });
                     const generated = await this.invokeLocalModel('moc-response', {
                         messages: [
                             {
@@ -2412,6 +2420,11 @@ export const MocAI = {
                         maxNewTokens: 512,
                         temperature: 0.35
                     }, { signal: options?.signal });
+                    const generationEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                    recordMocTrace(requestContext, 'om0-generation', generated?.status || 'completed', {
+                        durationMs: Math.max(0, Math.round(generationEndedAt - generationStartedAt)),
+                        evidenceCount: evidence.length
+                    });
                     const generatedText = generated?.status === 'ok'
                         ? (generated.result?.text ?? generated.result?.content)
                         : null;
@@ -2439,6 +2452,11 @@ export const MocAI = {
                         });
                     }
                 } catch (error) {
+                    const generationEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                    recordMocTrace(requestContext, 'om0-generation', options?.signal?.aborted || error?.name === 'AbortError' ? 'cancelled' : 'failed', {
+                        durationMs: Math.max(0, Math.round(generationEndedAt - generationStartedAt)),
+                        errorCode: String(error?.code || error?.name || 'GENERATION_ERROR').slice(0, 80)
+                    });
                     if (options?.signal?.aborted || error?.name === 'AbortError') {
                         requestContext.stage = 'cancelled';
                         requestContext.trace.push({ stage: 'om0-generation', status: 'cancelled' });
@@ -2483,8 +2501,13 @@ export const MocAI = {
             if (verification.ok) {
                 requestContext.stage = 'verified';
                 if (query.trim() && !NON_PERSISTABLE_SOURCES.has(result.source)) {
+                    const memoryStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
                     const persisted = await this.invokeCapability('system:moc-memory', 'saveTurn', [query, result], {
                         requestContext, target: query
+                    });
+                    const memoryEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                    recordMocTrace(requestContext, 'memory-write', persisted ? 'saved' : 'unavailable', {
+                        durationMs: Math.max(0, Math.round(memoryEndedAt - memoryStartedAt))
                     });
                     requestContext.trace.push({
                         stage: 'memory',
@@ -2609,12 +2632,23 @@ export const MocAI = {
             mocServices,
             memoryData: mocServices.memory.getData()
         };
+        const parseStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
         const parsed = this.invokeCapabilitySync('system:moc-input', 'parse', [text, inputOptions], {
             requestContext, target: text
         });
+        const parseEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+        recordMocTrace(requestContext, 'ui-input-parse', 'completed', { durationMs: Math.max(0, Math.round(parseEndedAt - parseStartedAt)) });
+        const understandingStartedAt = parseEndedAt;
         const understanding = parsed.understanding || this.invokeCapabilitySync(
             'system:moc-input', 'analyze', [text, inputOptions], { requestContext, target: text }
         );
+        const understandingEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+        recordMocTrace(requestContext, 'ui-input-understanding', 'completed', {
+            durationMs: Math.max(0, Math.round(understandingEndedAt - understandingStartedAt)),
+            intent: understanding.intent || parsed.intent || 'unknown'
+        });
+        requestContext.parsedInput = parsed;
+        requestContext.understanding = understanding;
         const needsRagProgress = RagEngine.isQuestion(text, parsed)
             || understanding.intent === 'SOURCE_VERIFICATION';
         let progress = null;
