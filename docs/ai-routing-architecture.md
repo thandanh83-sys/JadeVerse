@@ -15,7 +15,7 @@ Website không dùng mô hình Qwen, Wllama, Web Worker suy luận, GGUF, tải 
 - js/network/data-hub.js: nguồn metadata, hồ sơ chi tiết, quan hệ dữ liệu và API trích xuất chỉ đọc theo dataset/ID/từ khóa/trường/phân trang.
 - js/ai/moc-master.js: AI trưởng và bộ điều phối production duy nhất; tích hợp các Master chuyên môn và phân tuyến capability.
 - js/ai/ai-ecosystem.js: registry tám nhóm AI, Master riêng, module allowlist, broker AI Điều phối, hộp thư liên AI và audit log.
-- docs/ai-collaboration-protocol.md: quy tắc phối hợp, trách nhiệm chuyên môn và hợp đồng dữ liệu giữa bảy nhóm.
+- docs/ai-collaboration-protocol.md: quy tắc phối hợp, trách nhiệm chuyên môn và hợp đồng dữ liệu giữa tám nhóm.
 - js/main.js: gọi API của Mộc cho phân tích thơ/tác phẩm và luồng chiêm nghiệm; không tự điều phối năng lực.
 - js/ai/capabilities/: 11 năng lực chuyên môn là implementation chuẩn, thuộc quyền điều phối của Mộc; metadata được đăng ký qua một registry duy nhất.
 - js/ai/capabilities/semantics.js: bộ chuẩn hóa, ngữ cảnh và quy thuộc dùng chung, không phải một năng lực độc lập.
