@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 """
 =====================================================================
-VĂN ĐẠO ENGINE - TOOL: AUTO UPDATE MANIFESTS (FULL AUTOMATION)
+JADEVERSE — MỘC - TOOL: AUTO UPDATE MANIFESTS (FULL AUTOMATION)
 Tên file: tools/update_manifests.py
 Version: 0.0.0 (Synchronize Offline Revision Tokens)
 =====================================================================
-Tác giả: Văn Đạo
+Tác giả: Mộc
 
 TRIẾT LÝ THIẾT KẾ:
 1. TỰ ĐỘNG HÓA HOÀN TOÀN (Full Automation):
@@ -64,7 +64,7 @@ PRESERVED_KEYS: Set[str] = set()
 # =====================================================================
 def print_header() -> None:
     print(f"\n{C_TEAL}====================================================================={C_RESET}")
-    print(f"{C_GOLD}  VĂN ĐẠO ENGINE - TỰ ĐỘNG CẬP NHẬT MANIFESTS (v0.0.0){C_RESET}")
+    print(f"{C_GOLD}  JADEVERSE — MỘC - TỰ ĐỘNG CẬP NHẬT MANIFESTS (v0.0.0){C_RESET}")
     print(f"{C_TEAL}====================================================================={C_RESET}")
     print(f"{C_GRAY}  Thư mục làm việc: {ROOT_DIR}{C_RESET}\n")
 
@@ -284,7 +284,7 @@ def print_summary(static: Dict[str, List[str]]) -> int:
 # VII. HÀM MAIN
 # =====================================================================
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Văn Đạo - Cập nhật Manifests")
+    parser = argparse.ArgumentParser(description="Ngọc Thanh - Cập nhật Manifests")
     parser.add_argument("--dry-run", action="store_true", help="Chỉ in kết quả, không ghi file.")
     parser.add_argument("--verbose", "-v", action="store_true", help="In chi tiết từng file.")
     args = parser.parse_args()
