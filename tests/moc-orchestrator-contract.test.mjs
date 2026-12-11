@@ -904,9 +904,9 @@ test('Pipeline phân tích liên kết thêm tác phẩm cùng nhãn cảm xúc 
     const end = master.indexOf('// PHẦN 5: XỬ LÝ CÂU HỎI NGẮN', start);
     assert.ok(start >= 0 && end > start, 'Không tìm thấy pipeline phân tích đa chiều');
     const pipeline = master.slice(start, end);
-    assert.match(pipeline, /getWorksByMood/);
-    assert.match(pipeline, /item\\.id !== work\\.id/);
-    assert.match(pipeline, /slice\\(0, 3\\)/);
-    assert.match(pipeline, /Liên kết cảm xúc/);
-    assert.match(pipeline, /meta: \\[work, \\.\\.\\.relatedByMood\\]/);
+    assert.ok(pipeline.includes('getWorksByMood'));
+    assert.ok(pipeline.includes('item.id !== work.id'));
+    assert.ok(pipeline.includes('.slice(0, 3)'));
+    assert.ok(pipeline.includes('Liên kết cảm xúc'));
+    assert.ok(pipeline.includes('meta: [work, ...relatedByMood]'));
 });
