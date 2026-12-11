@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - COMPARISON CAPABILITY (js/ai/capabilities/comparison.js)
+ * MỘC AI - COMPARISON CAPABILITY (js/ai/capabilities/comparison.js)
  * Vị trí: js/ai/capabilities/comparison.js
  * Version: 0.0.0 (Relational Synthesis & Natural Vietnamese Phrasing)
  * ==========================================================
