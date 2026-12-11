@@ -1,3 +1,18 @@
+## Genre JavaScript module path confinement — 2026-12-11
+
+Finding:
+- Both `tools/validate_data.py` and `tools/build_data_map.py` joined category/genre `file` metadata to `DATA` and read the resulting JavaScript file without verifying that the resolved path stayed inside `data/tac-pham/`. Lexical parent traversal or a symlinked module directory could make these read-only tools inspect files outside the intended data subtree.
+
+Repair committed directly to `main`:
+- `f0df96aab702699231dfeebfd33b67f2b38ba478`: add a confined module-path resolver to the data validator and use it for category and genre modules.
+- `f35f1cf89d1a8c3bcac905d20ce63e757960cf61`: apply the same boundary before the system-map builder reads genre modules.
+- `24f88b14b6637d583140f06eb1d694e8e0b91042`: add tests for valid, absolute, parent-traversal, cross-catalogue and Windows-separator paths.
+- `ded6037d663f4d4af496969b372aeec266090b83`: ensure the regression covers a single backslash separator.
+
+Validation:
+- Current category and genre module paths are rooted under `data/tac-pham/`; the valid-path test checks an existing category module.
+- Python CI pending.
+
 ## Split-tool symlink escape protection — 2026-12-11
 
 Finding:
