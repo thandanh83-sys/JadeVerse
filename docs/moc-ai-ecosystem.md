@@ -51,7 +51,7 @@ The verification specialist currently wraps Mộc's existing structural result-c
 
 ## Security and runtime boundary
 
-The hierarchy is an application-level permission boundary inside the existing JavaScript runtime. It does not create eight independent LLMs or separate model processes. It prevents normal specialist APIs from accessing unassigned modules and prevents subordinate objects from receiving root dispatch controls. It is not process isolation against arbitrary code executing in the same page/runtime. No independent model or remote AI API is created.
+The hierarchy is an application-level permission boundary inside the existing JavaScript runtime. The seven groups are not seven independent LLMs or separate model processes. It prevents normal specialist APIs from accessing unassigned modules and prevents subordinate objects from receiving root dispatch controls. It is not process isolation against arbitrary code executing in the same page/runtime. No independent model or remote AI API is created.
 
 ## Tests
 
