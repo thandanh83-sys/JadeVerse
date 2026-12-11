@@ -188,19 +188,21 @@ export function formatWorkAttribution(work) {
   const author = formatAuthorList(work.author) || formatAuthorList(work.authors) || 'chưa rõ tác giả';
 
   switch (status) {
-    case AUTHORSHIP_STATUS.VERIFIED:
-      if (isCollectiveOrCollection(work)) {
-        const normalizedAuthor = normalizeAttributionLabel(work.author);
-        if (ANONYMOUS_ATTRIBUTION_LABELS.has(normalizedAuthor)) return 'Khuyết danh (Vô danh)';
-        return `Tập thể/nhóm tác giả: ${author}`;
-      }
-      if (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim()) {
+    case AUTHORSHIP_STATUS.VERIFIED: {
+      const normalizedAuthor = normalizeAttributionLabel(work.author)
+        || normalizeAttributionLabel(work.authors?.[0]);
+      if (ANONYMOUS_ATTRIBUTION_LABELS.has(normalizedAuthor)) return 'Khuyết danh (Vô danh)';
+      if (
+        (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim())
+        || COLLECTIVE_ATTRIBUTION_LABELS.has(normalizedAuthor)
+      ) {
         return `Tập thể/nhóm tác giả: ${author}`;
       }
       if (Array.isArray(work.authors) && new Set(work.authors.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim().toLocaleLowerCase('vi'))).size > 1) {
         return `Đồng tác giả: ${formatAuthorList(work.authors)}`;
       }
       return author;
+    }
     case AUTHORSHIP_STATUS.DISPUTED: {
       const traditional = formatAuthorList(work.traditionalAttribution) || author;
       return `Theo truyền thống quy thuộc: ${traditional} (tác quyền còn tranh luận học thuật)`;
