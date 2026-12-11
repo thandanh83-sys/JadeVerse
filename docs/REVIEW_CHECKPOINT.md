@@ -7,6 +7,8 @@ Repair committed directly to `main`:
 - `ab365326635a254d39b6b7780b38b3423e2c70d5`: detect existing work-detail path owners and reject reuse while the old owner is not included in the incoming batch.
 - `5c17fad3f8ba7d9ea3f8fa989cfd25f64f7a15f4`: add regression coverage proving a conflicting work update leaves both the detail file and catalogue unchanged.
 - `d830de49936e3f72dcf7c42103b4dfdefe0675bd`: apply the same existing-path ownership protection to author detail files.
+- `ba982331570560e598c0c653fbc1667d8289c4ed`: normalize legacy `./data/...` and `data/...` author path spellings before checking existing ownership.
+- `80b821361bb4429efa3443ac72fb57a12ace7c49`: cover a prefixed legacy path in the author collision regression.
 - `de295175b0c9d5784be414ce6d921600ddfd2593`: run the split-tool path ownership tests in Validate Data.
 
 Validation:
