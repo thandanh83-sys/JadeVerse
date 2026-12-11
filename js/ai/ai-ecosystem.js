@@ -472,7 +472,7 @@ export function createMocEcosystem({
                 toAgentId: step.agentId,
                 taskId,
                 message: taskText,
-                context: { ...context, step: index + 1, totalSteps: plan.length, role: 'specialist-contributor' }
+                context: { ...context, step: index + 1, totalSteps: plan.length, role: 'specialist-contributor', sharedRules: COLLABORATION_RULES, instructions: COLLABORATION_GUIDANCE[step.agentId] }
             });
             const response = await delegateFromMoc(
                 step.agentId,
@@ -488,7 +488,9 @@ export function createMocEcosystem({
                         context,
                         step: index + 1,
                         totalSteps: plan.length,
-                        previousResults: results.map(item => ({ agentId: item.agentId, result: item.result })),\n                        sharedRules: COLLABORATION_RULES,\n                        instructions: COLLABORATION_GUIDANCE[step.agentId]
+                        previousResults: results.map(item => ({ agentId: item.agentId, result: item.result })),
+                        sharedRules: COLLABORATION_RULES,
+                        instructions: COLLABORATION_GUIDANCE[step.agentId]
                     }
                 }
             );
