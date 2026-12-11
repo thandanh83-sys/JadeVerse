@@ -28,6 +28,15 @@ Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng
 
 ---
 
+## AI VÀ PHỐI HỢP CHUYÊN MÔN
+
+Mộc là AI trưởng duy nhất. Bảy nhóm AI chuyên môn có Master và module riêng; AI Điều phối là broker trung gian do Mộc kiểm soát, giúp chuyển nhiệm vụ, ngữ cảnh và kết quả giữa các nhóm. AI cấp dưới không gọi trực tiếp hoặc điều khiển lẫn nhau. Mộc chọn kế hoạch, kiểm định kết quả và trả lời người dùng.
+
+- Kiến trúc: [Mộc AI Ecosystem](docs/moc-ai-ecosystem.md)
+- Quy tắc phối hợp: [Giao thức phối hợp liên AI](docs/ai-collaboration-protocol.md)
+
+---
+
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
 Ngọc Thanh v0.0.0 vận hành dựa trên 3 trụ cột:
