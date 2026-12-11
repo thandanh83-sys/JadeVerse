@@ -126,6 +126,63 @@ test('Mộc receives an audit trail for delegation decisions', async () => {
     assert.equal(ecosystem.getStatus().root, 'moc');
 });
 
+test('AI Điều phối relays messages and exposes inboxes only through the Mộc-owned broker', () => {
+    const { ecosystem } = createFixture();
+    const sent = ecosystem.sendMessageFromMoc({
+        toAgentId: 'van-hoc',
+        taskId: 'task-1',
+        message: 'Phân tích hình tượng nhân vật.',
+        context: { source: 'moc' }
+    });
+    assert.equal(sent.ok, true);
+    assert.equal(sent.message.from, 'moc');
+    assert.equal(sent.message.to, 'van-hoc');
+    assert.equal(sent.message.channel, 'ai-dieu-phoi');
+    assert.equal(ecosystem.getMessagesForAgent('van-hoc').length, 1);
+    assert.equal(ecosystem.getMessagesForAgent('ngu-lieu').length, 0);
+    assert.equal(ecosystem.getMaster('van-hoc').sendMessage, undefined);
+    assert.equal(ecosystem.getMaster('van-hoc').coordinate, undefined);
+});
+
+test('AI Điều phối runs a validated collaboration plan sequentially and passes prior results to the next specialist', async () => {
+    const { ecosystem, calls } = createFixture();
+    const response = await ecosystem.coordinateFromMoc({
+        task: 'Đối chiếu thông tin tác phẩm và phân tích ý nghĩa.',
+        context: { workId: 'fixture-work' },
+        participants: [
+            { agentId: 'ngu-lieu', moduleId: 'knowledge', methodName: 'lookup', args: ['fixture-work'] },
+            { agentId: 'van-hoc', moduleId: 'literature', methodName: 'findAuthor', args: ['fixture-work'] },
+            { agentId: 'hoc-thuat', moduleId: 'analysis', methodName: 'analyze', args: ['fixture-work'] }
+        ]
+    });
+    assert.equal(response.ok, true);
+    assert.equal(response.coordinator, 'ai-dieu-phoi');
+    assert.equal(response.results.length, 3);
+    assert.equal(calls.length, 3);
+    assert.equal(calls[1][3].collaboration.coordinator, 'ai-dieu-phoi');
+    assert.equal(calls[1][3].collaboration.previousResults.length, 1);
+    assert.equal(calls[2][3].collaboration.previousResults.length, 2);
+    assert.equal(ecosystem.getMessagesForAgent('ngu-lieu').length, 1);
+    assert.equal(ecosystem.getMessagesForAgent('van-hoc').length, 1);
+    assert.equal(ecosystem.getMessagesForAgent('hoc-thuat').length, 1);
+    assert.ok(ecosystem.getAuditLog().some(item =>
+        item.actor === 'ai-dieu-phoi' && item.action === 'collaboration' && item.status === 'completed'
+    ));
+});
+
+test('AI Điều phối rejects unauthorized plans before running any specialist', async () => {
+    const { ecosystem, calls } = createFixture();
+    const response = await ecosystem.coordinateFromMoc({
+        task: 'Invalid plan',
+        participants: [
+            { agentId: 'van-hoc', moduleId: 'knowledge', methodName: 'lookup', args: [] }
+        ]
+    });
+    assert.equal(response.ok, false);
+    assert.equal(response.code, 'COLLABORATION_PLAN_NOT_AUTHORIZED');
+    assert.equal(calls.length, 0);
+});
+
 test('production Mộc exposes the hierarchy while legacy MasterAI remains the same root object', () => {
     assert.equal(MasterAI, MocAI);
     const status = MocAI.getEcosystemStatus();
@@ -140,6 +197,10 @@ test('production Mộc exposes the hierarchy while legacy MasterAI remains the s
     assert.equal(MocAI.getFullModuleCatalog().capabilities.length, 11);
     assert.equal(MocAI.getFullModuleCatalog().modules.length, 14);
     assert.equal(MocAI.masterTruong.reportsTo, 'moc');
+    assert.equal(MocAI.aiCoordinator.id, 'ai-dieu-phoi');
+    assert.equal(MocAI.aiCoordinator.reportsTo, 'moc');
+    assert.equal(typeof MocAI.coordinateSpecialists, 'function');
+    assert.equal(MocAI.getFullModuleCatalog().coordinator.id, 'ai-dieu-phoi');
     assert.equal(typeof MocAI.getSpecialistMaster('ngu-lieu').getStatus, 'function');
 });
 
