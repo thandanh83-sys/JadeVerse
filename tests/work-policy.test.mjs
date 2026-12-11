@@ -150,6 +150,36 @@ test('single-author attribution requires explicit verification for claims but pr
   assert.match(formatWorkAttribution({ id: 'unknown', author: 'Tác giả X', authorshipStatus: 'pending-review' }), /chưa thể xác nhận/i);
 });
 
+
+test('collections and collective references are never treated as single-author attributions', () => {
+  const collection = {
+    id: 'collection-verified',
+    recordType: 'collection',
+    author: 'Nhiều tác giả',
+    authorshipStatus: 'verified'
+  };
+  const collective = {
+    id: 'collective-verified',
+    author: 'Nhiều tác giả',
+    collectiveAuthorId: 'tac-gia-nhieu-tac-gia',
+    authorshipStatus: 'verified'
+  };
+  const multiAuthor = {
+    id: 'multi-author-verified',
+    author: 'Tác giả A, Tác giả B',
+    authors: ['Tác giả A', 'Tác giả B'],
+    authorshipStatus: 'verified'
+  };
+
+  for (const work of [collection, collective, multiAuthor]) {
+    assert.equal(isVerifiedSingleAuthorAttribution(work), false);
+    assert.equal(isSingleAuthorAttributionEligible(work), false);
+  }
+  assert.match(formatWorkAttribution(collection), /không xác định tác giả riêng/);
+  assert.equal(formatWorkAttribution(collective), 'Tập thể/nhóm tác giả: Nhiều tác giả');
+  assert.equal(formatWorkAttribution(multiAuthor), 'Đồng tác giả: Tác giả A, Tác giả B');
+});
+
 test('normalized records preserve absent bibliographic status separately from explicit empty or pending status', () => {
   assert.equal(isRecommendationWork({ id: 'normalized-legacy' }), true);
   assert.equal(isRecommendationWork({ id: 'normalized-pending', verificationStatus: 'needs-source' }), false);
