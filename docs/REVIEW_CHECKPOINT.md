@@ -1,3 +1,26 @@
+## Mộc literary capability attribution and character lookup audit — 2026-12-11
+
+Findings:
+1. `LiteratureCapability.authorshipLabel()` read the raw `author` field and returned `Tác giả <name>` even for explicitly unverified or disputed attributions. The unverified-author test previously encoded that unsafe wording.
+2. `CharacterCapability._synthesizeCharacterInfo()` described every eligible work as a work “của <author>”, despite eligibility allowing disputed/unverified authorship records.
+3. Character mention fallback searched normalized, accent-stripped text and used that normalized phrase as the display name, so Vietnamese names could be returned without diacritics.
+4. Knowledge profile detail wording called every related title a work “của <author>”, although its counted titles include disputed, unverified, collection and collective relations.
+
+Repairs committed directly to `main`:
+- `a077f2f9dae6d09ff2cb0eeb32532757742e366d`: use shared `formatWorkAttribution()` and explicit verified-status checks in literature author lookup; legacy records without explicit verification are labelled as profile metadata rather than confirmed authorship.
+- `069bd033ed9fae82d25fffdcbaad0604761c57a7`: update the unverified-author regression expectation; verified authors retain the concise `Tác giả <name>.` format.
+- `26294b89249d05a84b001e88e2cd064cfce03ff8`: use attribution-policy labels in character answers and details.
+- `cab433f31d90f5c2297a7aea7d06076cdd126a5f`: add disputed/unverified character attribution regression cases.
+- `bbf34f63f438a7a909e9ae05d593f7be8a301198`: preserve original Vietnamese spelling/diacritics during character-name fallback.
+- `64e094ab8a4559f2328edd62006807339290116a`: test character-name diacritic preservation.
+- `de32ae0b26690663bb02d2470f451a8797be60a6`: strip question scaffolding (for example “nhân vật”) from the detected character display name.
+- `06cb05cd09ee76d1aa370994a3c56149ee39b5b2`: describe knowledge-profile titles as related catalogue entries, not as proven works by the profile author.
+
+Validation:
+- Regression tests added/updated in `tests/agent-deepening.test.mjs`.
+- Existing history and comparison paths were inspected: history derives authors from works only when `isVerifiedSingleAuthorAttribution()` is true; comparison synthesis already applies the same policy.
+- Runtime workflow must complete before these changes are marked CI-verified.
+
 ## Mộc comparison capability — unique-work counting and wording — 2026-12-11
 
 Findings:
