@@ -556,7 +556,8 @@ export const DataHub = {
         const sample = records.find(isExtractionRecord) || null;
         return {
             dataset: name,
-            loaded: Array.isArray(source) || isExtractionRecord(source),
+            available: source !== undefined && source !== null,
+            loaded: records.length > 0,
             count: records.length,
             fields: sample ? Object.keys(sample).filter(key => !EXTRACTION_BLOCKED_KEYS.has(key)) : []
         };
