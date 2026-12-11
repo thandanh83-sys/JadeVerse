@@ -1,3 +1,22 @@
+## Multi-author array and repository-wide data symlink guards — 2026-12-11
+
+Findings:
+- Some legacy records store several contributors in the `author` array instead of the separate `authors` field. The attribution policy and system-map builder did not consistently treat that shape as collective/co-authored, so a verified record could be mistaken for a single-author work.
+- The data-system map and manifest generator could follow symlinked data assets while scanning, even though their detail-path resolvers already rejected unsafe symlink components.
+
+Repairs committed directly to `main`:
+- `78189da2f91f`: detect multi-author arrays stored in `author` and preserve the co-author label.
+- `90a3913616f4`: add a regression test for verified multi-author arrays.
+- `f9a60d1df479`: prevent system-map `authored-by` edges for multi-author arrays.
+- `567118eacee4`: add graph regression coverage for multi-author arrays.
+- `e19ed79e9649`, `06c436145b64`: fail closed when system-map scans encounter symlinked data paths.
+- `f81c8980ef96`, `bd76b66b9ed0`: fail closed when manifest scans or writes encounter symlinked paths.
+- `2ce1a0c7e401`, `88665b57e105`, `41ac9d8432d1`: reject symlink components in catalogue and genre module paths.
+
+Validation:
+- Regression tests cover the new array shape and symlinked scan/write paths.
+- GitHub Actions was still queued/cancelled during the high-volume commit sequence; passing CI is not claimed.
+
 ## Collective attribution and symlink-safe manifest scans — 2026-12-11
 
 Findings:
