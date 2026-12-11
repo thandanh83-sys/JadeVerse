@@ -2729,6 +2729,8 @@ export const MocAI = {
                 errors.push('System module registry: ' + issue);
             }
         }
+        const ecosystemStatus = mocEcosystem.getStatus();
+        if (!ecosystemStatus.ok) errors.push('Mộc Ecosystem có nhóm AI hoặc module chưa sẵn sàng.');
 
         return {
             ok: errors.length === 0,
@@ -2736,6 +2738,7 @@ export const MocAI = {
             skillRegistry,
             capabilityRegistry,
             systemModuleRegistry,
+            ecosystemStatus,
             totalCapabilities: capabilityRegistry?.totalCapabilities || 0,
             errors
         };
@@ -2775,6 +2778,14 @@ MocAI.getSpecialistAI = agentId => mocEcosystem.getAgent(agentId);
 MocAI.getSpecialistMaster = agentId => mocEcosystem.getMaster(agentId);
 MocAI.getEcosystemStatus = () => mocEcosystem.getStatus();
 MocAI.getEcosystemAuditLog = () => mocEcosystem.getAuditLog();
+MocAI.getFullModuleCatalog = () => ({
+    capabilities: MocCapabilityRegistry.getAllCapabilityIds().map(id => {
+        const info = MocCapabilityRegistry.getCapabilityInfo(id);
+        return { id, name: info?.name || id, methods: Object.keys(info?.methods || {}) };
+    }),
+    specialistGroups: mocEcosystem.listAgents(),
+    masterTruong: { id: mocEcosystem.masterTruong.id, name: mocEcosystem.masterTruong.name }
+});
 
 /**
  * Cổng điều phối chuyên gia chỉ thuộc Mộc.
