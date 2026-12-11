@@ -1,3 +1,24 @@
+## Public UI accessibility audit — navigation and modal semantics — 2026-12-11
+
+Findings:
+- The clickable `.nav-brand` was a `div` with an inline click handler, so it was not natively keyboard-operable or exposed as a button.
+- The main navigation declared `menubar` / `menuitem` roles without implementing the composite-widget keyboard interaction expected for an ARIA menubar. It is ordinary site navigation and should retain native semantics instead.
+- The settings and custom dialogs had visible headings but no explicit accessible-name association; the custom fate modal was a plain `div` without dialog semantics.
+
+Repairs committed directly to `main`:
+- `0c9588d3b1fb2ca0ddc7a64ded0401a909a42eb4`: replace the clickable brand `div` with a native `button`, remove unsupported menubar/menuitem roles.
+- `cabe5ccdaf8c9bd9eee6ee3825c000440f32ba01`: reset native button appearance while preserving the existing brand styling.
+- `6f4ab3185332ff5dfcee4f100b25cbd23d163e5f`: browser regression asserts native button semantics and keyboard focus.
+- `f85ce8c5f9eb480f1b09b30b37e8101aee697d65`: associate settings/custom dialogs with their headings and expose the fate modal as an accessible modal dialog.
+- `eab2c5bb95a1a6d1e25cd9643f8e7e843382e88c`: browser regression asserts dialog naming and modal semantics.
+
+Review:
+- Read `index.html` and all five application CSS files; inspected navigation and responsive rules and the browser smoke test's Axe integration.
+- Existing user-facing content and requested Ngọc Thanh button styling were preserved.
+
+Validation:
+- Browser E2E, runtime, data and deployment workflows were triggered by the UI commits; at checkpoint update time, the latest relevant runs were queued/in progress. No browser accessibility pass is claimed until the matching run completes and its report is inspected.
+
 ## OM-0 preflight repository-root correction — 2026-12-11
 
 Finding:
