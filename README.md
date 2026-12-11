@@ -131,7 +131,7 @@ Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 - `moc/native/om0/` là runtime mô hình bản địa thuộc Mộc, được quản lý và phát triển như một bộ phận của hệ thống Mộc trong Ngọc Thanh.
 - Mộc điều phối hội thoại qua `MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()`; adapter native của Mộc chuyển yêu cầu tới worker Python/PyTorch qua stdin/stdout. Không mở HTTP inference server và không gọi API AI bên ngoài.
 - Đây là native host runtime; GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python. Luồng PWA hiện vẫn dùng Native JavaScript Core và RAG.
-- Repository chưa có checkpoint OM-0 đã huấn luyện và đánh giá độc lập. Mã nguồn đã tích hợp không đồng nghĩa mô hình đã sẵn sàng suy luận.
+- Repository chưa có checkpoint native model đã huấn luyện và đánh giá độc lập. Mã nguồn đã tích hợp không đồng nghĩa mô hình đã sẵn sàng suy luận.
 - Không đưa trọng số, corpus riêng tư hoặc artifact huấn luyện vào Git. Chỉ huấn luyện với corpus có quyền sử dụng và manifest provenance được kiểm tra.
 
 Hướng dẫn Mộc Native Runtime: [moc/native/om0/README.md](moc/native/om0/README.md).
@@ -175,7 +175,7 @@ Snapshot đã đối chiếu trực tiếp với nhánh `main` tại commit `995
 | Data manifests | `data/manifests/` | Routing, revisions, static assets và data graph |
 | Content data | `data/` | Chỉ mục, hồ sơ tác giả/tác phẩm, từ điển và lý thuyết |
 | Mộc Native Runtime | `moc/native/om0/` | Runtime mô hình cục bộ do Mộc quản lý; cần checkpoint đã huấn luyện và không chạy trực tiếp trên GitHub Pages |
-| Tests | `tests/` | Regression, runtime, browser, data contract và native OM-0 |
+| Tests | `tests/` | Regression, runtime, browser, data contract và native native model |
 | Build/validation tools | `tools/` | Tạo map, manifests, chuẩn hóa và kiểm định |
 | Repository map | `docs/repository-file-map.json` | Inventory và đồ thị tham chiếu toàn repo |
 | Data graph | `data/manifests/system-map.json` | Quan hệ bản ghi dữ liệu, không thay thế repository map |
