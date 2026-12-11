@@ -1,3 +1,25 @@
+## Capability and skill duplicate audit — 2026-12-11
+
+Code commits in this batch (directly on `main`):
+- `d772cdca302da34da3eae9ab348b360399307c63`: moved the identical random-item selector into the shared `pickRandom()` helper in `js/ai/capabilities/semantics.js`.
+- `abe131850262b8fdd027f7761137f37dc5f22052`: removed the duplicate `_pick()` method from `khuc-tan-thuong.js` and reused the shared helper.
+- `04832294e8e15e640100208762cb3f90527bd028`: removed the duplicate `_pick()` method from `goi-mo.js` and reused the shared helper.
+- `1347c3c74e45dfc1e6b7dfc7376c233d1b77c86e`: added regression tests for empty, invalid and single-item picker inputs.
+
+Structural audit findings:
+- The capability registry currently contains 11 canonical capability IDs and the task registry contains 28 canonical tasks.
+- The 81 native skills in `js/ai/skills-engine.js` have distinct handler function instances. The DOCX/PDF/PPTX/XLSX entries intentionally use separate task-specific wrapper functions over a shared document-audit core; they are not duplicate handlers.
+- Native skill aliases already consolidate the known duplicate source entries into 12 canonical groups. The two research mode names share `evidence-research-workbench`; their modes remain distinct.
+- The old quick-comment task names `quick-praise` and `quick-open-depth` resolve to the one canonical `quick-literary-comment` task with different modes.
+- `praise-work` and `open-depth` remain separate tasks: their output goals, validations and commentary differ. Their `analyze()` method names are not evidence of duplicate behavior.
+- The only byte-for-byte duplicate helper found across the 11 capability modules in this pass was `_pick()`; it is now one shared `pickRandom()` helper. Similar helper names such as `_buildOpening`, `_buildEnding` and fallback builders differ in content or purpose and were not merged.
+
+Naming and compatibility policy:
+- Canonical task IDs remain kebab-case and descriptive; old source-path skill names remain compatibility aliases only.
+- Existing capability IDs are used by intent routing, task routes, tests and runtime consumers. Renaming all of them in one sweep without a complete consumer migration would introduce breaking routes. No blind mass rename was performed.
+- This pass is a structural duplicate audit, not certification that every internal helper or every behavior inside every native skill has undergone full semantic review. The remaining behavior-level review must continue file by file.
+- GitHub Actions for commit `1347c3c74e45dfc1e6b7dfc7376c233d1b77c86e` were pending/queued when checked: Auto Update Manifests run `48722682867`, Validate Data run `48722682878`, Validate Văn Hiến native runtime run `48722682918`. No CI pass is claimed.
+
 ## Native Skills and OM-0 audit update — 2026-12-11
 
 Code commits in this batch:
