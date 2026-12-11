@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
     CAPABILITY_SKILL_PROFILES, CapabilityEngine, SkillEngine, answerFromEvidence,
     buildExecutionPlan, calculateExpression, calibrateEvidence, comprehendText,
-    synthesizeEvidence, validateLiteraryInsight, reviewEditorialText
+    synthesizeEvidence, validateLiteraryInsight, reviewEditorialText, validateNativeSkillRegistry
 } from "../js/ai/skills-engine.js";
 
 test("OpenMind skills map exactly to the eleven Mộc capabilities", () => {
@@ -161,4 +161,14 @@ test("evidence calibration excludes explicitly retracted sources from supporting
     assert.equal(result.claims[0].retractedSourceCount,1);
     assert.equal(result.claims[0].supportingSourceCount,1);
     assert.equal(result.claims[0].evidence[0].assessment,"excluded-retracted-source");
+});
+
+
+test("Native skill registry contains 81 distinct single-handler skills and valid aliases", () => {
+    const result = validateNativeSkillRegistry();
+    assert.equal(result.totalSkills, 81);
+    assert.ok(result.totalAliases >= 1);
+    assert.equal(result.ok, true, JSON.stringify(result.invalid));
+    assert.deepEqual(result.invalid, []);
+    assert.equal(SkillEngine.validateNativeSkillRegistry().ok, true);
 });
