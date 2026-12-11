@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
 test('Service Worker fallback precache covers every nested Mộc JavaScript module', () => {
-    const match = source.match(/const FALLBACK_ASSETS = \[([\\s\\S]*?)\\n\\];/);
+    const match = source.match(/const FALLBACK_ASSETS = \[([\s\S]*?)\n\];/);
     assert.ok(match, 'fallback asset list must remain statically discoverable');
     const fallback = new Set([...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]));
     const walk = directory => readdirSync(directory).flatMap(name => {
