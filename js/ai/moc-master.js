@@ -2373,6 +2373,7 @@ export const MocAI = {
             if (modelStatus.connected && Array.isArray(result?.meta) && result.meta.length
                 && !nonGenerativeSources.has(result.source)
                 && !options?.signal?.aborted) {
+                let generationStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
                 try {
                     const evidence = result.meta.slice(0, 5).map(record => {
                         const source = record && typeof record === 'object' ? record : {};
@@ -2392,7 +2393,7 @@ export const MocAI = {
                         return selected;
                     });
                     const evidenceText = JSON.stringify(evidence).slice(0, 24000);
-                    const generationStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                    generationStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
                     recordMocTrace(requestContext, 'om0-generation', 'started', { evidenceCount: evidence.length });
                     const generated = await this.invokeLocalModel('moc-response', {
                         messages: [
