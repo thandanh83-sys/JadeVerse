@@ -26,6 +26,29 @@ def norm(value: object) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
+COLLECTIVE_ATTRIBUTION_LABELS = {
+    norm("Nhiều tác giả"), norm("Dân gian"), norm("Dân gian Ê-đê"),
+    norm("Tập thể"), norm("Khuyết danh"), norm("Vô danh"),
+}
+
+
+def is_collective_or_anonymous_attribution(work: dict) -> bool:
+    if work.get("recordType") == "collection":
+        return True
+    collective_id = work.get("collectiveAuthorId")
+    if isinstance(collective_id, str) and collective_id.strip():
+        return True
+    authors = work.get("authors")
+    if isinstance(authors, list):
+        named_authors = {norm(value) for value in authors if isinstance(value, str) and value.strip()}
+        if len(named_authors) > 1:
+            return True
+    labels = [work.get("author")]
+    if isinstance(authors, list):
+        labels.extend(authors)
+    return any(norm(value) in COLLECTIVE_ATTRIBUTION_LABELS for value in labels if isinstance(value, str))
+
+
 def load_json(path: Path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -307,6 +330,17 @@ def build_map() -> dict:
                     "status": authorship_status if isinstance(authorship_status, str) and authorship_status.strip() else "missing-or-invalid",
                     "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
                 })
+            continue
+
+        # Collective, anonymous and collection records never create an
+        # individual authored-by edge, even if their status says "verified".
+        if is_collective_or_anonymous_attribution(work_record):
+            unresolved.append({
+                "type": "collective-or-anonymous-attribution",
+                "record": source,
+                "value": work_record.get("author") or work_record.get("authors") or work_record.get("collectiveAuthorId"),
+                "resolution": "Collective/anonymous attribution is preserved as a reference, not an individual authorship claim."
+            })
             continue
 
         # An explicit verified authorId is authoritative; do not fall back to
