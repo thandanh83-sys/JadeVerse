@@ -95,8 +95,10 @@ const EXPECTED_TASKS = [
 
 test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', async () => {
     assert.deepEqual(getAllMocTaskIds().sort(), [...EXPECTED_TASKS].sort());
-    assert.equal(MocTaskRegistry.validate().totalTasks, EXPECTED_TASKS.length);
-    assert.deepEqual(MocTaskRegistry.validate().invalid, []);
+    const taskValidation = MocTaskRegistry.validate();
+    assert.equal(taskValidation.totalTasks, EXPECTED_TASKS.length);
+    assert.equal(taskValidation.uniqueHandlers, EXPECTED_TASKS.length);
+    assert.deepEqual(taskValidation.invalid, []);
     const { readFileSync } = await import('node:fs');
     for (const id of EXPECTED_TASKS) {
         const source = readFileSync(new URL('../js/ai/capabilities/tasks/' + id + '.js', import.meta.url), 'utf8');
