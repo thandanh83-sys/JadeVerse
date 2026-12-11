@@ -149,6 +149,36 @@ test('local assistant loop aborts before generation and advertises no external i
     assert.equal(generated, false);
 });
 
+test('MocAI local model gateway exposes OM-0 through the single model owner', async () => {
+    const previous = MocAI.getModelRuntimeStatus();
+    const adapter = createMocOM0Adapter({
+        async generate(messages, options) {
+            assert.equal(messages[0].role, 'system');
+            assert.equal(options.maxNewTokens, 41);
+            return { text: 'Mộc diễn đạt từ bằng chứng.' };
+        },
+        async close() {}
+    });
+    try {
+        assert.deepEqual(MocAI.attachLocalModelRuntime(adapter), {
+            ok: true, connected: true, modelId: 'openmind-om0'
+        });
+        const result = await MocAI.invokeLocalModel('moc-response', {
+            messages: [{ role: 'system', content: 'Chỉ dẫn' }],
+            maxNewTokens: 41,
+            temperature: 0.2
+        });
+        assert.equal(result.status, 'ok');
+        assert.equal(result.modelId, 'openmind-om0');
+        assert.equal(result.result.text, 'Mộc diễn đạt từ bằng chứng.');
+    } finally {
+        MocAI.attachLocalModelRuntime(null);
+        if (previous.connected) {
+            throw new Error('Test isolation expected no pre-attached native model runtime');
+        }
+    }
+});
+
 test('native worker startup has a bounded timeout and terminates a hung child', async () => {
     const child = new EventEmitter();
     child.stdout = new PassThrough();
