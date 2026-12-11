@@ -6,71 +6,14 @@
  * It reads the existing DataHub and fails closed when evidence is insufficient.
  */
 import { isRecommendationWork, isVerifiedSingleAuthorAttribution } from "../work-policy.js";
+import { MOC_LITERATURE_GAME_MODES, LITERATURE_GAME_MODE_BY_KEY as MODE_BY_KEY } from "./literature-game-catalog.js";
+import { clean, list, normalize, unique, pick, shuffle, seededRandom, hasPublicDomainText, recordId, makeOptions, sourceRef, resultQuestion, publicEvidence } from "./literature-game-utils.js";
+export { MOC_LITERATURE_GAME_MODES };
 
-const MODE_ROWS = [
-  ["01","literature-quiz","Đố vui văn học","recognition"],
-  ["02","guess-work","Đoán tác phẩm","recognition"],
-  ["03","guess-author","Đoán tác giả","recognition"],
-  ["04","mixed","Trộn ngẫu nhiên","recognition"],
-  ["05","guess-character","Đoán nhân vật","recognition"],
-  ["06","guess-quote","Đoán câu thơ / câu văn","recognition"],
-  ["07","guess-genre-from-excerpt","Đoán thể loại từ đoạn trích","recognition"],
-  ["08","guess-literary-period","Đoán giai đoạn / trào lưu","recognition"],
-  ["09","guess-rhetorical-device","Đoán biện pháp tu từ","recognition"],
-  ["10","guess-allusion","Đoán điển tích – điển cố","recognition"],
-  ["11","true-false-explain","Đúng / Sai có giải thích","assessment"],
-  ["12","find-error","Tìm lỗi sai","assessment"],
-  ["13","four-options","Bốn đáp án","assessment"],
-  ["14","match-pairs","Ghép cặp","ordering"],
-  ["15","sequence-events","Sắp xếp thứ tự","ordering"],
-  ["16","fill-blank","Điền vào chỗ trống","ordering"],
-  ["17","story-guess","Mộc kể — bạn đoán","story"],
-  ["18","character-roleplay","Đóng vai nhân vật","story"],
-  ["19","author-interview","Phỏng vấn tác giả","story"],
-  ["20","literary-investigation","Điều tra văn học","story"],
-  ["21","continue-writing","Viết tiếp đoạn văn","creative"],
-  ["22","change-perspective","Đổi góc nhìn","creative"],
-  ["23","duel-moc","Đấu trí với Mộc","creative"],
-  ["24","speed-run","Đua tốc độ","creative"],
-  ["25","daily-challenge","Thử thách hàng ngày","special"],
-  ["26","topic-play","Chơi theo chủ đề","special"],
-  ["27","school-grade","Chơi theo lớp / ôn thi","special"],
-  ["28","survival","Sinh tồn","special"],
-  ["29","author-focus","Theo tác giả","special"],
-  ["30","work-focus","Theo tác phẩm","special"]
-];
-export const MOC_GAME_MODES = Object.freeze(MODE_ROWS.map(([id,key,name,group]) =>
-  Object.freeze({ id, key, name, group, status: "available" })
-));
-const MODE_BY_KEY = new Map(MOC_GAME_MODES.map(mode => [mode.key, mode]));
-const OPTION_KEYS = ["A","B","C","D"];
-const clean = value => typeof value === "string" ? value.trim() : "";
-const list = value => Array.isArray(value) ? value.filter(item => item != null && String(item).trim()).map(item => typeof item === "string" ? item.trim() : item) : [];
-const normalize = value => clean(String(value ?? "")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLocaleLowerCase("vi").replace(/[^a-z0-9]+/g," ").trim();
-const unique = values => [...new Map(values.map(value => [normalize(value), value])).values()].filter(value => normalize(value));
-const pick = (values, random) => values.length ? values[Math.min(values.length - 1, Math.floor(random() * values.length))] : null;
-const shuffle = (values, random) => {
-  const output = [...values];
-  for (let i=output.length-1;i>0;i-=1) {
-    const j=Math.floor(random()*(i+1));
-    [output[i],output[j]]=[output[j],output[i]];
-  }
-  return output;
-};
-const seededRandom = seed => {
-  let value = 2166136261;
-  for (const char of String(seed)) value = Math.imul(value ^ char.charCodeAt(0), 16777619);
-  return () => {
-    value += 0x6D2B79F5;
-    let t = value;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-};
+
 
 function hasVerifiedBibliography(work) {
-  return Boolean(work && work.verificationStatus === "verified" && isRecommendationWork(work));
+  return Boolean(work && isRecommendationWork(work) && work.activeInCatalogue !== false && !["needs-source","rejected"].includes(work.reviewStatus));
 }
 function hasPublicDomainText(record) {
   return record?.copyrightStatus === "public-domain";
@@ -97,7 +40,7 @@ function resultQuestion({ mode, kind="choice", prompt, options=null, answer=null
   };
 }
 
-export function createMocGameCapability({ dataHub, respondWithMoc = null, random = Math.random, now = () => new Date() } = {}) {
+export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = null, random = Math.random, now = () => new Date() } = {}) {
   if (!dataHub || typeof dataHub.getAllWorks !== "function" || typeof dataHub.getMetadata !== "function") {
     throw new TypeError("Mộc game capability requires the existing DataHub.");
   }
@@ -136,10 +79,10 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
     const pairs = verifiedPairs();
     const difficulty = ["easy","medium","hard"].includes(options.difficulty) ? options.difficulty : "easy";
     const fail = code => ({ ok:false, code, message:"Mộc chưa có đủ dữ liệu đã xác minh để tạo lượt chơi này." });
-    const choice = (work, field, prompt, explanation = "") => {
+    const choice = (work, field, prompt, explanation = "", sourceWorks = works) => {
       const correct = answerFromFact(work, field);
       if (correct == null) return null;
-      const pool = works.flatMap(item => {
+      const pool = sourceWorks.flatMap(item => {
         const value = item[field];
         return Array.isArray(value) ? value : [value];
       }).filter(value => typeof value === "string" && value.trim());
@@ -242,7 +185,7 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
       for(const work of works){ const detail=await getDetail(work); for(const item of list(detail.allusions||detail.dienTich)){ if(item&&typeof item==="object"&&clean(item.name||item.title)&&clean(item.meaning||item.origin))candidates.push({work,item}); } }
       const selected=pick(candidates,sessionRandom); if(!selected)return fail("NO_VERIFIED_ALLUSION_DATA");
       const name=clean(selected.item.name||selected.item.title);
-      return {ok:true,activity:resultQuestion({mode:modeKey,prompt:`Điển tích/điển cố nào được giải nghĩa như sau: ${clean(selected.item.meaning||selected.item.origin)}?`,answer:name,explanation:clean(selected.item.context)||"Thông tin được đối chiếu với hồ sơ điển tích của tác phẩm.",work:selected.work,evidence:[sourceRef(selected.work,"allusions",selected.item)]})};
+      return {ok:true,activity:resultQuestion({mode:modeKey,kind:"short-answer",prompt:`Điển tích/điển cố nào được giải nghĩa như sau: ${clean(selected.item.meaning||selected.item.origin)}?`,answer:name,explanation:clean(selected.item.context)||"Thông tin được đối chiếu với hồ sơ điển tích của tác phẩm.",work:selected.work,evidence:[sourceRef(selected.work,"allusions",selected.item)]})};
     }
     if (modeKey === "true-false-explain") {
       const pairsAvailable=pairs.filter(pair=>works.some(item=>item.id!==pair.work.id));
@@ -324,7 +267,7 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
       if(modeKey==="work-focus"&&options.workId)scoped=works.filter(work=>recordId(work)===String(options.workId));
       if(!scoped.length)return fail("NO_VERIFIED_WORKS_FOR_SCOPE");
       const candidate=pick(scoped,sessionRandom);
-      const q=choice(candidate,clean(candidate.the_loai)?"the_loai":(candidate.genre?"genre":"the_loai"),`Trong phạm vi đã chọn, “${candidate.title}” thuộc thể loại nào?`);
+      const q=choice(candidate,Array.isArray(candidate.the_loai)?"the_loai":(candidate.genre?"genre":"the_loai"),`Trong phạm vi đã chọn, “${candidate.title}” thuộc thể loại nào?`,"",modeKey==="work-focus"?works:scoped);
       if(!q)return fail("INSUFFICIENT_VERIFIED_FACTS");
       return {ok:true,activity:{...q,mode:modeKey,interaction:{...(q.interaction||{}),durationSeconds:modeKey==="speed-run"?90:null,sequence:modeKey==="survival"?"end-on-first-wrong":null,scope:{topic:options.topic||null,grade:options.grade||null,workId:options.workId||null}}}};
     }
@@ -335,36 +278,42 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
     return "moc-game-" + Math.random().toString(36).slice(2,10) + "-" + Date.now().toString(36);
   }
   async function start(options = {}) {
-    const modeKey=MODE_BY_KEY.has(options.mode)?options.mode:"mixed";
+    options = options && typeof options === "object" && !Array.isArray(options) ? options : {};
+    const modeKey=options.mode == null || options.mode === "" ? "mixed" : options.mode;
     const mode=MODE_BY_KEY.get(modeKey);
+    if (!mode) return {ok:false,code:"UNKNOWN_GAME_MODE"};
     const sessionId=clean(options.sessionId)||createSessionId();
+    if (sessions.has(sessionId)) return {ok:false,code:"SESSION_ID_IN_USE"};
     const sessionRandom=modeKey==="daily-challenge"
       ? seededRandom(now().toISOString().slice(0,10))
       : random;
     const generated=await buildActivity(modeKey,options,sessionRandom);
     if(!generated.ok)return generated;
     const activity=generated.activity;
-    const session={id:sessionId,mode:modeKey,difficulty:options.difficulty||"easy",options:{...options},activity,answer:activity.answer,score:0,streak:0,round:1,startedAt:now().getTime(),history:[],dialogue:[],status:"active",random:sessionRandom};
+    const session={id:sessionId,mode:modeKey,difficulty:options.difficulty||"easy",options:{...options},activity,answer:activity.answer,score:0,streak:0,round:1,startedAt:now().getTime(),history:[],dialogue:[],status:"active",answered:false,random:sessionRandom};
     sessions.set(sessionId,session);
     return {ok:true,sessionId,mode,activity:publicActivity(activity),score:0,streak:0,round:1};
   }
   function publicActivity(activity) {
-    const {answer, ...visible}=activity;
-    return visible;
+    const {answer, evidence, ...visible}=activity;
+    return { ...visible, evidence: publicEvidence(evidence) };
   }
   async function next(sessionId) {
     const session=sessions.get(String(sessionId));
     if(!session||session.status!=="active")return {ok:false,code:"SESSION_NOT_ACTIVE"};
+    if(!session.answered)return {ok:false,code:"ROUND_NOT_SUBMITTED"};
     if(session.mode==="daily-challenge"&&session.round>=5){session.status="finished";return {ok:true,complete:true,sessionId:session.id,score:session.score,rounds:session.round};}
     const generated=await buildActivity(session.mode,session.options,session.random);
     if(!generated.ok)return generated;
-    session.activity=generated.activity;session.answer=generated.activity.answer;session.round+=1;
+    session.activity=generated.activity;session.answer=generated.activity.answer;session.round+=1;session.answered=false;
     return {ok:true,sessionId:session.id,activity:publicActivity(session.activity),round:session.round,score:session.score,streak:session.streak};
   }
   function compareAnswer(activity, expected, response) {
     if(activity.kind==="true-false"){
-      const value=String(response).toLowerCase();
-      return (value==="false"||value==="sai"||value==="0")=== (expected==="false");
+      const value=normalize(response);
+      const submitted = ["true","dung","1"].includes(value) ? true
+        : ["false","sai","0"].includes(value) ? false : null;
+      return submitted !== null && submitted === (expected === "true");
     }
     if(activity.kind==="fill-blank"||activity.kind==="short-answer"){
       return normalize(response)===normalize(expected);
@@ -376,36 +325,40 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
     const session=sessions.get(String(sessionId));
     if(!session||session.status!=="active")return {ok:false,code:"SESSION_NOT_ACTIVE"};
     const activity=session.activity;
+    if(session.answered)return {ok:false,code:"ROUND_ALREADY_SUBMITTED"};
     if(session.mode==="speed-run"&&now().getTime()-session.startedAt>90000){session.status="finished";return {ok:false,code:"TIME_EXPIRED",score:session.score};}
     if(activity.kind==="creative-response"||activity.kind==="conversation"||activity.kind==="investigation"){
-      return {ok:true,accepted:true,needsMocReview:true,scoring:false,mocInstruction:"Gọi MocAI.game.respond để Mộc trực tiếp phản hồi/đánh giá dựa trên bằng chứng.",evidence:activity.evidence};
+      session.answered=true;
+      return {ok:true,accepted:true,needsMocReview:true,scoring:false,mocInstruction:"Gọi MocAI.games.respond để Mộc trực tiếp phản hồi/đánh giá dựa trên bằng chứng.",evidence:publicEvidence(activity.evidence)};
     }
     if(activity.kind==="matching"){
       const expected=new Map((session.answer||[]).map(pair=>[normalize(pair.work),normalize(pair.author)]));
       const submitted=response&&typeof response==="object"&&!Array.isArray(response)?Object.entries(response):Array.isArray(response)?response.map(pair=>[pair.work,pair.author]):[];
       const actual=new Map(submitted.map(pair=>[normalize(pair[0]),normalize(pair[1])]));
       const correct=expected.size===actual.size&&[...expected].every(([work,author])=>actual.get(work)===author);
-      session.history.push({round:session.round,correct});
+      session.history.push({round:session.round,correct});session.answered=true;
       if(correct){session.score+=10;session.streak+=1;}else session.streak=0;
-      return {ok:true,correct,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:activity.evidence};
+      return {ok:true,correct,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:publicEvidence(activity.evidence)};
     }
     if(activity.kind==="ordering"){
       const expected=(session.answer||[]).map(normalize);
       const actual=Array.isArray(response)?response.map(normalize):[];
       const correct=expected.length===actual.length&&expected.every((value,index)=>value===actual[index]);
-      session.history.push({round:session.round,correct});
+      session.history.push({round:session.round,correct});session.answered=true;
       if(correct){session.score+=10;session.streak+=1;}else session.streak=0;
-      return {ok:true,correct,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:activity.evidence};
+      return {ok:true,correct,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:publicEvidence(activity.evidence)};
     }
     const correct=compareAnswer(activity,session.answer,response);
-    session.history.push({round:session.round,correct,response});
+    session.history.push({round:session.round,correct});session.answered=true;
     if(correct){session.score+=10;session.streak+=1;}else{session.streak=0;if(session.mode==="survival")session.status="finished";}
-    return {ok:true,correct,answer:session.answer,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,round:session.round,evidence:activity.evidence};
+    return {ok:true,correct,answer:session.answer,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,round:session.round,evidence:publicEvidence(activity.evidence)};
   }
   async function respond(sessionId,userText,options={}) {
     const session=sessions.get(String(sessionId));
     if(!session||session.status!=="active")return {ok:false,code:"SESSION_NOT_ACTIVE"};
     if(typeof userText!=="string"||!userText.trim())return {ok:false,code:"EMPTY_PLAYER_RESPONSE"};
+    if(userText.length>8000)return {ok:false,code:"PLAYER_RESPONSE_TOO_LONG"};
+    if(!["creative-response","conversation","investigation"].includes(session.activity.kind))return {ok:false,code:"INTERACTION_NOT_SUPPORTED"};
     if(typeof respondWithMoc!=="function")return {ok:false,code:"MOC_RESPONSE_UNAVAILABLE"};
     const activity=session.activity;
     const instruction=activity.interaction?.guardrail
@@ -423,10 +376,14 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
       "Phản hồi người chơi: "+userText.trim(),
       "Hãy tiếp tục đúng chế độ chơi. Không bịa dữ kiện hoặc trích dẫn."
     ].join("\n");
-    const result=await respondWithMoc(query,options);
+    let result;
+    try { result=await respondWithMoc(query,options); }
+    catch (error) { session.dialogue.pop(); return {ok:false,code:"MOC_RESPONSE_FAILED",message:error?.message||"Mộc chưa thể phản hồi lượt này."}; }
     const answer=typeof result?.answer==="string"?result.answer:typeof result==="string"?result:"";
     if(answer)session.dialogue.push({role:"moc",content:answer});
-    return {ok:true,response:result,dialogue:[...session.dialogue],evidence:activity.evidence};
+    session.answered=true;
+    session.history.push({round:session.round,interaction:true});
+    return {ok:true,response:result,dialogue:[...session.dialogue],evidence:publicEvidence(activity.evidence)};
   }
   function finish(sessionId) {
     const session=sessions.get(String(sessionId));
@@ -434,7 +391,7 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
     session.status="finished";
     return {ok:true,sessionId:session.id,score:session.score,streak:session.streak,rounds:session.history.length,history:[...session.history]};
   }
-  function getModes() { return MOC_GAME_MODES.map(mode=>({...mode})); }
+  function getModes() { return MOC_LITERATURE_GAME_MODES.map(mode=>({...mode})); }
   function getSession(sessionId) {
     const session=sessions.get(String(sessionId));
     if(!session)return null;

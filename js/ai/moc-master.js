@@ -55,7 +55,7 @@ import { MemoryEngine } from './memory-engine.js';
 import { Identity } from './identity.js';
 import { OutputAI } from './output-ai.js';
 import { DataHub } from '../network/data-hub.js';
-import { createMocGameCapability } from './capabilities/game.js';
+import { createMocLiteratureGamesCapability } from './capabilities/literature-games.js';
 import { VDSearchEngine } from '../search.js';
 import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
@@ -1480,12 +1480,21 @@ function snapshotBackgroundSupport() {
     };
 }
 
-const mocGameCapability = createMocGameCapability({
+const mocLiteratureGamesCapability = createMocLiteratureGamesCapability({
     dataHub: DataHub,
     respondWithMoc: (query, options = {}) => MocAI.dispatch(query, {
         requestContext: MocAI.createRequestContext(query, options),
         ...options
     })
+});
+const mocGamesAPI = Object.freeze({
+    getModes: (...args) => mocLiteratureGamesCapability.getModes(...args),
+    start: (...args) => mocLiteratureGamesCapability.start(...args),
+    next: (...args) => mocLiteratureGamesCapability.next(...args),
+    submit: (...args) => mocLiteratureGamesCapability.submit(...args),
+    respond: (...args) => mocLiteratureGamesCapability.respond(...args),
+    finish: (...args) => mocLiteratureGamesCapability.finish(...args),
+    getSession: (...args) => mocLiteratureGamesCapability.getSession(...args)
 });
 
 export const MocAI = {
@@ -1493,16 +1502,10 @@ export const MocAI = {
     version: MOC_VERSION,
     role: 'Mộc — trí tuệ điều phối thống nhất của Ngọc Thanh',
 
-    /** Trò chơi văn học là một năng lực do chính Mộc sở hữu và điều phối. */
-    game: Object.freeze({
-        getModes: (...args) => mocGameCapability.getModes(...args),
-        start: (...args) => mocGameCapability.start(...args),
-        next: (...args) => mocGameCapability.next(...args),
-        submit: (...args) => mocGameCapability.submit(...args),
-        respond: (...args) => mocGameCapability.respond(...args),
-        finish: (...args) => mocGameCapability.finish(...args),
-        getSession: (...args) => mocGameCapability.getSession(...args)
-    }),
+    /** Năng lực trò chơi văn học do chính Mộc sở hữu và điều phối. */
+    games: mocGamesAPI,
+    /** @deprecated Dùng MocAI.games; bí danh này chỉ để tương thích. */
+    game: mocGamesAPI,
 
     /**
      * Tạo ngữ cảnh dùng chung cho toàn bộ năng lực trong một lượt yêu cầu.
