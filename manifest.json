@@ -1,7 +1,7 @@
 {
-  "name": "JadeVerse — Đại Bách Khoa Toàn Thư",
+  "name": "JadeVerse — Ngọc Thanh",
   "short_name": "JadeVerse",
-  "description": "Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại. Không chấm điểm — Mỗi bài thơ đều có hồn, nét đẹp riêng.",
+  "description": "Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại, cùng Mộc.",
   "version": "0.0.0",
   "id": "./?source=pwa",
   "start_url": "./?source=pwa",
@@ -62,7 +62,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Tinh Hoa (Tác phẩm)",
+      "name": "Tinh Hoa",
       "short_name": "Tinh Hoa",
       "description": "Tra cứu danh mục 94 tác phẩm và bản ghi văn học",
       "url": "./index.html?tab=heritage&source=shortcut",
