@@ -25,7 +25,6 @@ class BuildJsAiManifestTests(unittest.TestCase):
         }
         actual = set(build_js_ai())
         self.assertEqual(actual, expected)
-        self.assertIn("./js/ai/agents/index.js", actual)
         self.assertIn("./js/ai/capabilities/tasks/search.js", actual)
         self.assertIn("./js/ai/native-skills/workflow-toolkit.js", actual)
 

@@ -76,7 +76,7 @@ van_hien/
 │   ├── manifests/           # Routing, offline revisions, static assets, data map
 │   ├── tac-gia/             # Hồ sơ tác giả
 │   ├── tac-pham/            # Hồ sơ tác phẩm đã xác minh
-│   ├── tac-pham-chua-xac-minh/ # Hồ sơ lưu trữ chờ xác minh
+│   │   └── cho-xac-minh/      # Hồ sơ lưu trữ chờ xác minh
 │   ├── tu-dien/             # Các bộ từ điển
 │   └── *.json               # Danh mục, chỉ mục và dữ liệu dùng chung
 ├── docs/                    # Kiến trúc, kiểm toán, checkpoint và repository file map

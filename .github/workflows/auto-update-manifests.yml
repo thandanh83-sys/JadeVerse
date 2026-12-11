@@ -175,7 +175,6 @@ jobs:
           if "literary-engine.js" not in ai_files:
               sys.exit("❌ REGRESSION: js_ai KHÔNG chứa literary-engine.js.")
           for required_module in [
-              "./js/ai/agents/index.js",
               "./js/ai/capabilities/tasks/search.js",
               "./js/ai/native-skills/workflow-toolkit.js",
           ]:

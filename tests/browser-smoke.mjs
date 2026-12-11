@@ -11,7 +11,7 @@ const context = await browser.newContext({ viewport: { width: 1365, height: 900 
 const page = await context.newPage();
 const pageErrors = [];
 const consoleErrors = [];
-const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, accessibility: null, error: null };
+const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, accessibility: null, answers: [], error: null };
 page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
 let failed = false;
@@ -161,6 +161,7 @@ try {
     assert.ok(ragProgressObservation.text.trim(), 'RAG progress UI did not display a status message');
     const firstUiAnswer = await page.locator('#heritage-grid .ask-result .ask-answer').innerText();
     assert.ok(firstUiAnswer.trim(), 'Public Q&A UI did not render the grounded RAG answer');
+    report.answers.push({ stage: 'public-ui', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: firstUiAnswer });
     assert.equal(await page.locator('#main-filter-bar').evaluate(element => getComputedStyle(element).display), 'none', 'Q&A mode should hide catalogue filters');
 
     await page.locator('#search-input').fill('Tác phẩm này thuộc thể loại nào?');
@@ -172,6 +173,7 @@ try {
     );
     const followUpUiAnswer = await page.locator('#heritage-grid .ask-result .ask-answer').innerText();
     assert.ok(followUpUiAnswer.trim(), 'Public Q&A UI returned an empty contextual follow-up');
+    report.answers.push({ stage: 'public-ui-follow-up', question: 'Tác phẩm này thuộc thể loại nào?', answer: followUpUiAnswer });
 
     // Verify a grounded factoid and a subsequent entity-reference turn.
     const memoryFlow = await page.evaluate(async () => {
@@ -195,6 +197,10 @@ try {
     assert.ok(memoryFlow.context?.isFollowUp, 'Conversation memory did not resolve the work reference');
     assert.ok(memoryFlow.followUpAnswer.trim(), 'Mộc returned an empty follow-up answer');
     assert.ok(memoryFlow.historyLength >= 2, 'Conversation turns were not persisted locally');
+    report.answers.push(
+        { stage: 'memory', question: 'Ai viết Truyện Kiều?', answer: memoryFlow.firstAnswer, source: memoryFlow.firstSource },
+        { stage: 'memory-follow-up', question: 'Tác phẩm này thuộc thể loại nào?', answer: memoryFlow.followUpAnswer }
+    );
 
     // Verify that Mộc owns the RAG route and emits retrieval progress.
     const ragFlow = await page.evaluate(async () => {
@@ -221,6 +227,7 @@ try {
     assert.ok(ragFlow.stages.includes('retrieval'), 'RAG did not emit retrieval progress');
     assert.equal(ragFlow.source, 'moc-native-grounded', `Expected the native grounded RAG result, got ${ragFlow.source}`);
     assert.ok(ragFlow.answer.trim(), 'RAG returned an empty answer');
+    report.answers.push({ stage: 'rag', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: ragFlow.answer, source: ragFlow.source, stages: ragFlow.stages });
 
     // Compare the production literary-analysis and daily-poem UI paths with the
     // broader smoke coverage used in the experimental repository.
@@ -600,6 +607,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
             'Offline bootstrap did not restore the local knowledge records: ' + JSON.stringify({ works: offlineRuntime.works, authors: offlineRuntime.authors, indexedRecords: offlineRuntime.indexedRecords }));
         assert.match(offlineRuntime.answer, /Nguyễn Du/i, 'Mộc could not answer a grounded factoid while offline');
         assert.ok(offlineRuntime.source, 'Offline Mộc response is missing its source label');
+        report.answers.push({ stage: 'offline', question: 'Ai viết Truyện Kiều?', answer: offlineRuntime.answer, source: offlineRuntime.source });
     } finally {
         await page.context().setOffline(false);
     }
@@ -616,6 +624,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
             historyLength: memoryFlow.historyLength
         },
         ragFlow: { source: ragFlow.source, stages: ragFlow.stages },
+        answers: report.answers,
         cacheVersion: cacheState.version
     }));
 } catch (error) {
