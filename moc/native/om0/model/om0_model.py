@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OpenMind OM-0: an original byte-level decoder Transformer for from-scratch training.
+"""Mộc Mộc Native Model: an original byte-level decoder Transformer for from-scratch training.
 
 No pretrained checkpoint, external tokenizer, remote dataset or upstream model code
 is loaded. Supply a corpus that you own or are licensed to use.
@@ -20,7 +20,7 @@ except ImportError:
     nn = None
     F = None
 
-TOKENIZER_VERSION = "openmind-byte-v1"
+TOKENIZER_VERSION = "moc-native-byte-v1"
 CHECKPOINT_SCHEMA_VERSION = 1
 MAX_HTTP_BODY_BYTES = 1_048_576
 MAX_GENERATION_TOKENS = 4096
@@ -160,7 +160,7 @@ class ModelConfig:
                 raise ValueError(f"{field_name} must be an integer")
 
         if self.vocab_size != ByteTokenizer.VOCAB_SIZE:
-            raise ValueError("OM-0 requires vocab_size=259")
+            raise ValueError("Mộc Native Model requires vocab_size=259")
         if self.max_seq_len < 8 or self.d_model < 16:
             raise ValueError("max_seq_len must be >= 8 and d_model must be >= 16")
         if self.n_layers < 1 or self.n_heads < 1 or self.d_model % self.n_heads:
@@ -307,7 +307,7 @@ if torch is not None:
             return value + self.mlp(self.mlp_norm(value))
 
 
-    class OpenMindDecoderLM(nn.Module):
+    class MộcDecoderLM(nn.Module):
         """Compact decoder-only Transformer initialized from random parameters."""
 
         def __init__(self, config: ModelConfig | None = None):
@@ -435,6 +435,6 @@ if torch is not None:
                         generated[row, safe_length:] = ByteTokenizer.PAD_ID
             return generated
 else:
-    class OpenMindDecoderLM:
+    class MộcDecoderLM:
         def __init__(self, config: ModelConfig | None = None):
-            raise RuntimeError("PyTorch is required for OM-0 training and inference")
+            raise RuntimeError("PyTorch is required for Mộc Native Model training and inference")
