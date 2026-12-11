@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - HISTORY CAPABILITY (js/ai/capabilities/history.js)
+ * MỘC AI - HISTORY CAPABILITY (js/ai/capabilities/history.js)
  * Vị trí: js/ai/capabilities/history.js
  * Version: 0.0.0 (Era Synthesis & Cross-Author Contextualization)
  * ==========================================================
@@ -116,7 +116,7 @@ export const HistoryCapability = {
 
         if (matchedWorks.length === 0) {
             return {
-                answer: `Không tìm thấy tác phẩm nào thuộc thời kỳ "${eraQuery}" trong kho tàng Văn Đạo.`,
+                answer: `Không tìm thấy tác phẩm nào thuộc thời kỳ "${eraQuery}" trong kho tàng Mộc.`,
                 source: 'history',
                 meta: []
             };
