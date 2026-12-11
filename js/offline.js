@@ -64,6 +64,19 @@ const CONFIG = Object.freeze({
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+async function calculateGitBlobSha1(response) {
+    if (!globalThis.crypto?.subtle || typeof TextEncoder === 'undefined') {
+        throw new Error('Không thể xác minh SHA-1 của dữ liệu trong môi trường này.');
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const header = new TextEncoder().encode(`blob ${bytes.byteLength}\\0`);
+    const payload = new Uint8Array(header.byteLength + bytes.byteLength);
+    payload.set(header, 0);
+    payload.set(bytes, header.byteLength);
+    const digest = await globalThis.crypto.subtle.digest('SHA-1', payload);
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 async function fetchWithRetry(url, attempts = CONFIG.RETRY_PER_FILE, options = {}) {
     for (let i = 0; i <= attempts; i++) {
         let timer = null;
@@ -235,6 +248,10 @@ export async function downloadAllOffline(progressCallback) {
                 batch.map(async (item) => {
                     const res = await fetchWithRetry(item.url, CONFIG.RETRY_PER_FILE);
                     if (!res || !res.ok) throw new Error(`Không tải được ${item.url}`);
+                    const actualHash = await calculateGitBlobSha1(res.clone());
+                    if (actualHash !== item.hash) {
+                        throw new Error(`Sai SHA-1 Git blob cho ${item.url}: mong đợi ${item.hash}, nhận ${actualHash}`);
+                    }
                     await cache.put(item.url, res.clone());
 
                     // XỬ LÝ ĐẶC BIỆT CHO TỪ ĐIỂN HÁN VIỆT
