@@ -72,6 +72,65 @@ const DEFAULT_SYSTEM_PROMPT = [
   "Tự kiểm tra logic, độ chính xác và tính nhất quán trước khi xuất kết quả. Chỉ xuất kết quả cuối cùng."
 ].join("\n");
 
+const REPOSITORY_ROOT = resolve(HERE, "..", "..", "..");
+export const OM0_CAPABILITIES = Object.freeze([
+  {id:"local-inference",group:"model"},
+  {id:"checkpoint-inspection",group:"model"},
+  {id:"hardware-preflight",group:"runtime"},
+  {id:"training",group:"learning"},
+  {id:"evaluation",group:"quality"},
+  {id:"teacher-generation",group:"data"},
+  {id:"teacher-review",group:"governance"},
+  {id:"teacher-audit",group:"governance"},
+  {id:"persistent-memory",group:"memory"}
+]);
+function om0Path(value,name){return resolve(requireText(value,name,4096));}
+function om0Device(value="auto"){if(!["auto","cpu","cuda","mps"].includes(value))throw new TypeError("Invalid OM-0 device");return value;}
+function om0Arg(args,flag,value){if(value!==undefined&&value!==null&&value!=="")args.push(flag,String(value));}
+function om0Json(text,label){try{return JSON.parse(text);}catch{throw new Error(label+" returned invalid JSON");}}
+function runOm0Process({executable,args,cwd=REPOSITORY_ROOT,spawnProcess=spawn,timeoutMs=60000,signal,acceptedExitCodes=[0]}={}){
+ if(!Array.isArray(args)||args.some(x=>typeof x!=="string"))throw new TypeError("Invalid native arguments");
+ if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>86400000)throw new RangeError("Invalid OM-0 timeout");
+ if(signal?.aborted)return Promise.reject(Object.assign(new Error("OM-0 operation aborted"),{code:"ABORT_ERR"}));
+ return new Promise((resolvePromise,rejectPromise)=>{
+  let child,stdout="",stderr="",settled=false,timer;
+  const finish=(err,value)=>{if(settled)return;settled=true;if(timer)clearTimeout(timer);signal?.removeEventListener("abort",abort);err?rejectPromise(err):resolvePromise(value);};
+  const abort=()=>{try{child?.kill();}catch{}finish(Object.assign(new Error("OM-0 operation aborted"),{code:"ABORT_ERR"}));};
+  try{child=spawnProcess(executable,args,{cwd,stdio:["ignore","pipe","pipe"],windowsHide:true,shell:false});}catch(e){finish(e);return;}
+  child.stdout?.setEncoding?.("utf8");child.stderr?.setEncoding?.("utf8");
+  child.stdout?.on("data",chunk=>{stdout+=chunk;if(stdout.length>2_000_000){try{child.kill();}catch{}finish(new Error("OM-0 output limit exceeded"));}});
+  child.stderr?.on("data",chunk=>{stderr=(stderr+chunk).slice(-12000);});
+  child.once("error",e=>finish(e));
+  child.once("exit",(code,signalName)=>{const result={code,signal:signalName||null,stdout:stdout.trim(),stderr:stderr.trim()};if(!acceptedExitCodes.includes(code)){const e=new Error("OM-0 operation failed ("+code+"): "+stderr.slice(-3000));e.code="OM0_OPERATION_FAILED";e.result=result;finish(e);}else finish(null,result);});
+  timer=setTimeout(()=>{try{child.kill();}catch{}finish(Object.assign(new Error("OM-0 operation timed out"),{code:"OM0_OPERATION_TIMEOUT"}));},timeoutMs);
+  signal?.addEventListener("abort",abort,{once:true});if(signal?.aborted)abort();
+ });
+}
+export function createOm0CapabilitySuite({python=process.env.VAN_HIEN_PYTHON||"python",spawnProcess=spawn,repoRoot=REPOSITORY_ROOT,defaultCheckpoint=DEFAULT_CHECKPOINT}={}){
+ const root=resolve(repoRoot);
+ const run=(script,args,options={})=>runOm0Process({executable:python,args:["-I",join(MODEL_DIR,script),...args],cwd:root,spawnProcess,...options});
+ const status=async({checkpoint=defaultCheckpoint,device="auto",signal}={})=>om0Json((await run("openmind_lm.py",["status","--checkpoint",om0Path(checkpoint,"checkpoint"),"--device",om0Device(device)],{signal})).stdout,"Checkpoint inspection");
+ return Object.freeze({
+  catalog:OM0_CAPABILITIES,
+  async preflight({dataPath,reportPath,signal}={}){const a=["--repo-root",root];om0Arg(a,"--data",dataPath?om0Path(dataPath,"dataPath"):null);om0Arg(a,"--json",reportPath?om0Path(reportPath,"reportPath"):null);const r=await run("om0_preflight.py",a,{signal,acceptedExitCodes:[0,2]});return {...om0Json(r.stdout,"Preflight"),processExitCode:r.code};},
+  status,
+  async train({dataPath,manifestPath,outputCheckpoint=defaultCheckpoint,resumeCheckpoint,steps=1000,seqLen,dModel=128,layers=4,heads=4,kvHeads=2,batchSize=16,gradAccumulation=1,learningRate=3e-4,evalEvery=100,device="auto",signal,timeoutMs=86400000}={}){
+   const ints={steps:[steps,1,100000000],dModel:[dModel,16,8192],layers:[layers,1,128],heads:[heads,1,128],kvHeads:[kvHeads,1,128],batchSize:[batchSize,1,4096],gradAccumulation:[gradAccumulation,1,4096],evalEvery:[evalEvery,1,100000000]};
+   for(const [n,[v,min,max]] of Object.entries(ints))if(!Number.isInteger(v)||v<min||v>max)throw new RangeError(n+" is invalid");
+   if(heads%kvHeads)throw new RangeError("kvHeads must divide heads");
+   if(seqLen!==undefined&&(!Number.isInteger(seqLen)||seqLen<8||seqLen>32768))throw new RangeError("seqLen is invalid");
+   if(typeof learningRate!=="number"||!Number.isFinite(learningRate)||learningRate<=0||learningRate>1)throw new RangeError("learningRate is invalid");
+   const output=om0Path(outputCheckpoint,"outputCheckpoint"),a=["train","--data",om0Path(dataPath,"dataPath"),"--output",output,"--steps",String(steps),"--d-model",String(dModel),"--layers",String(layers),"--heads",String(heads),"--kv-heads",String(kvHeads),"--batch-size",String(batchSize),"--grad-accumulation",String(gradAccumulation),"--learning-rate",String(learningRate),"--eval-every",String(evalEvery),"--device",om0Device(device)];
+   om0Arg(a,"--manifest",manifestPath?om0Path(manifestPath,"manifestPath"):null);om0Arg(a,"--resume",resumeCheckpoint?om0Path(resumeCheckpoint,"resumeCheckpoint"):null);om0Arg(a,"--seq-len",seqLen);
+   const process=await run("openmind_lm.py",a,{signal,timeoutMs});return {ok:true,process,checkpoint:await status({checkpoint:output,device,signal})};
+  },
+  async evaluate({checkpoint=defaultCheckpoint,dataPath,manifestPath,device="auto",signal}={}){const a=["evaluate","--checkpoint",om0Path(checkpoint,"checkpoint"),"--data",om0Path(dataPath,"dataPath"),"--device",om0Device(device)];om0Arg(a,"--manifest",manifestPath?om0Path(manifestPath,"manifestPath"):null);return om0Json((await run("openmind_lm.py",a,{signal,timeoutMs:86400000})).stdout,"Evaluation");},
+  async generateTeacher({outputPath,promptsPath,checkpoint=defaultCheckpoint,device="auto",maxTokens=512,temperature=.3,limit=0,append=false,signal,timeoutMs=86400000}={}){if(!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>4096||!Number.isInteger(limit)||limit<0||typeof temperature!=="number"||!Number.isFinite(temperature)||temperature<0||temperature>2)throw new RangeError("Invalid teacher generation options");const a=["generate","--output",om0Path(outputPath,"outputPath"),"--checkpoint",om0Path(checkpoint,"checkpoint"),"--device",om0Device(device),"--max-tokens",String(maxTokens),"--temperature",String(temperature),"--limit",String(limit)];om0Arg(a,"--prompts",promptsPath?om0Path(promptsPath,"promptsPath"):null);if(append)a.push("--append");const r=await run("teacher_data_pipeline.py",a,{signal,timeoutMs});return {ok:true,outputPath:om0Path(outputPath,"outputPath"),log:r.stdout};},
+  async reviewTeacher({inputPath,ids,decision,reviewer,signal}={}){if(!Array.isArray(ids)||!ids.length||ids.length>500||ids.some(x=>typeof x!=="string"||!x.trim()||x.includes(",")))throw new TypeError("Invalid teacher sample ids");if(!["approved","rejected"].includes(decision))throw new TypeError("Invalid review decision");const r=await run("teacher_data_pipeline.py",["review","--input",om0Path(inputPath,"inputPath"),"--ids",ids.join(","),"--decision",decision,"--reviewed-by",requireText(reviewer,"reviewer",160)],{signal});return {ok:true,updated:ids.length,decision,log:r.stdout};},
+  async summarizeTeacher({inputPath,signal}={}){return om0Json((await run("teacher_data_pipeline.py",["summary","--input",om0Path(inputPath,"inputPath")],{signal})).stdout,"Teacher summary");}
+ });
+}
+
 function requireId(value, name) {
   if (typeof value !== "string" || !ID_PATTERN.test(value)) {
     throw new TypeError(name + " must be a normalized identifier");
@@ -564,7 +623,8 @@ export async function createVanHienAssistant(options = {}) {
         verification: result?.verification || null
       };
     };
-    return Object.freeze({assistant: loop, dispatch, worker, memory, close});
+    const om0 = createOm0CapabilitySuite({python: options.python, spawnProcess: options.spawnProcess, repoRoot: REPOSITORY_ROOT, defaultCheckpoint: options.checkpoint || DEFAULT_CHECKPOINT});
+    return Object.freeze({assistant: loop, dispatch, worker, memory, om0, capabilities: OM0_CAPABILITIES, close});
   } catch (error) {
     if (MocAI.getModelRuntimeStatus().modelId === "openmind-om0") MocAI.attachLocalModelRuntime(null);
     await worker.close().catch(() => {});
