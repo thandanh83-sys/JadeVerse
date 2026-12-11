@@ -122,6 +122,21 @@ class CatalogueDetailPathTests(unittest.TestCase):
             )
         self.assertTrue(any("authorId references unknown" in error for error in ERRORS))
 
+    def test_conflicting_author_ids_between_catalogue_and_detail_are_rejected(self):
+        from unittest.mock import patch
+        from validate_data import validate_author_references
+
+        ERRORS.clear()
+        with patch("validate_data.resolve_catalog_detail", return_value=Path("detail.json")), patch(
+            "validate_data.load",
+            return_value={"authorId": "author-a"},
+        ):
+            validate_author_references(
+                [{"id": "conflicting-work", "title": "Work", "file": "tac-pham/detail.json", "authorId": "author-b"}],
+                [{"id": "author-a"}, {"id": "author-b"}],
+            )
+        self.assertTrue(any("conflicting authorId between detail and catalogue" in error for error in ERRORS))
+
     def test_work_catalogue_accepts_nested_work_detail_file(self):
         works = json.loads((DATA / "data-tac-pham.json").read_text(encoding="utf-8"))
         ERRORS.clear()
