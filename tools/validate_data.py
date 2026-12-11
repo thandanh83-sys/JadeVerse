@@ -62,6 +62,24 @@ def resolve_catalog_detail(row, label, rid, detail_dir):
     return path
 
 
+def validate_author_references(works, authors):
+    author_ids = {
+        author.get("id") for author in authors
+        if isinstance(author, dict) and isinstance(author.get("id"), str) and author["id"].strip()
+    }
+    for work in works:
+        if not isinstance(work, dict):
+            continue
+        for field in ("authorId", "traditionalAttributionId", "collectiveAuthorId"):
+            if field not in work:
+                continue
+            value = work[field]
+            if not isinstance(value, str) or not value.strip():
+                ERRORS.append(f"Works {work.get('id', '<no-id>')}: {field} must be a non-empty author ID")
+            elif value not in author_ids:
+                ERRORS.append(f"Works {work.get('id', '<no-id>')}: {field} references unknown author ID {value!r}")
+
+
 def validate_source_references(label, rid, refs):
     if refs is None:
         return
@@ -475,6 +493,7 @@ def main():
     print("Văn Đạo — data integrity validation (read-only)")
     works, work_ids = catalog("Works", DATA / "data-tac-pham.json", DATA / "tac-pham", ("id", "title", "file"))
     authors, author_ids = catalog("Authors", DATA / "data-tac-gia.json", DATA / "tac-gia", ("id", "title", "file"))
+    validate_author_references(works, authors)
     theory = load(DATA / "data-ly-thuyet.json")
     if not isinstance(theory, list): ERRORS.append("data-ly-thuyet.json must be an array"); theory = []
     for i, row in enumerate(theory):
