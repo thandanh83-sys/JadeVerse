@@ -38,7 +38,7 @@ def norm(value):
 def str_list(value):
     return isinstance(value, list) and all(isinstance(x, str) and x.strip() for x in value)
 
-def resolve_catalog_detail(row, label, rid):
+def resolve_catalog_detail(row, label, rid, detail_dir):
     file_value = row.get("file")
     if not isinstance(file_value, str) or not file_value.strip():
         ERRORS.append(f"{label} {rid}: missing/invalid file")
@@ -49,9 +49,12 @@ def resolve_catalog_detail(row, label, rid):
         return None
     path = ROOT / relative if relative.parts and relative.parts[0] == "data" else DATA / relative
     try:
-        path.resolve().relative_to(ROOT.resolve())
+        resolved = path.resolve()
+        resolved.relative_to(ROOT.resolve())
+        resolved.relative_to(detail_dir.resolve())
     except ValueError:
-        ERRORS.append(f"{label} {rid}: detail path escapes repository root")
+        expected = detail_dir.relative_to(ROOT)
+        ERRORS.append(f"{label} {rid}: detail path must remain inside {expected}")
         return None
     if not path.is_file():
         ERRORS.append(f"{label} {rid}: missing detail file {file_value}")
@@ -102,7 +105,7 @@ def catalog(label, index_path, detail_dir, required):
         ):
             ERRORS.append(f"Works {rid}: authorId must be a non-empty string when present")
 
-        path = resolve_catalog_detail(row, label, rid)
+        path = resolve_catalog_detail(row, label, rid, detail_dir)
         if path is None:
             continue
         referenced_files.add(path.resolve())
