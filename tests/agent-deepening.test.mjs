@@ -603,6 +603,21 @@ test('Character summaries preserve disputed and unverified authorship labels', (
     }]);
     assert.match(unverified.answer, /quy thuộc: Quy thuộc tác giả chưa xác minh: Nam Cao/);
     assert.match(unverified.detail, /Quy thuộc tác giả: Quy thuộc tác giả chưa xác minh/);
+
+    const collection = MocCapabilityMap.character._synthesizeCharacterInfo('Nhân vật tập hợp', [{
+        work: {
+            id: 'character-collection-attribution',
+            title: 'Tuyển tập nhân vật',
+            author: 'Nhiều tác giả',
+            recordType: 'collection',
+            authorshipStatus: 'verified',
+            verificationStatus: 'verified',
+            desc: 'Bản ghi tuyển tập có nhiều nhân vật.'
+        },
+        context: 'Bản ghi nhắc đến nhân vật.'
+    }]);
+    assert.match(collection.answer, /không xác định tác giả riêng/);
+    assert.doesNotMatch(collection.answer, /tác phẩm "Tuyển tập nhân vật" của Nhiều tác giả/);
 });
 
 test('Character lookup does not use works with pending or unreviewed bibliographic status', async () => {
