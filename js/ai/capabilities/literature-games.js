@@ -13,7 +13,7 @@ export { MOC_LITERATURE_GAME_MODES };
 
 
 
-function hasVerifiedBibliography(work) {
+function isEligibleGameWork(work) {
   return Boolean(work && isRecommendationWork(work) && work.activeInCatalogue !== false && !["needs-source","rejected"].includes(work.reviewStatus));
 }
 export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = null, random = Math.random, now = () => new Date() } = {}) {
@@ -22,8 +22,8 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
   }
   const sessions = new Map();
 
-  const verifiedWorks = () => dataHub.getAllWorks().filter(hasVerifiedBibliography);
-  const verifiedPairs = () => verifiedWorks().filter(isVerifiedSingleAuthorAttribution).map(work => {
+  const eligibleWorks = () => dataHub.getAllWorks().filter(isEligibleGameWork);
+  const verifiedPairs = () => eligibleWorks().filter(isVerifiedSingleAuthorAttribution).map(work => {
     const authorName = clean(work.author) || list(work.authors).map(String).join(", ");
     const resolved = clean(work.authorId)
       ? { id: clean(work.authorId), group: "ky-tai" }
@@ -51,7 +51,7 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
   async function buildActivity(modeKey, options = {}, sessionRandom = random) {
     const mode = MODE_BY_KEY.get(modeKey);
     if (!mode) return { ok:false, code:"UNKNOWN_GAME_MODE" };
-    const works = verifiedWorks();
+    const works = eligibleWorks();
     const pairs = verifiedPairs();
     const difficulty = ["easy","medium","hard"].includes(options.difficulty) ? options.difficulty : "easy";
     const fail = code => ({ ok:false, code, message:"Mộc chưa có đủ dữ liệu đã xác minh để tạo lượt chơi này." });
@@ -260,9 +260,9 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
     if (!mode) return {ok:false,code:"UNKNOWN_GAME_MODE"};
     const sessionId=clean(options.sessionId)||createSessionId();
     if (sessions.has(sessionId)) return {ok:false,code:"SESSION_ID_IN_USE"};
-    const sessionRandom=modeKey==="daily-challenge"
-      ? seededRandom(now().toISOString().slice(0,10))
-      : random;
+    const currentDate = now();
+    const localDateKey = [currentDate.getFullYear(), String(currentDate.getMonth()+1).padStart(2,"0"), String(currentDate.getDate()).padStart(2,"0")].join("-");
+    const sessionRandom=modeKey==="daily-challenge" ? seededRandom(localDateKey) : random;
     const generated=await buildActivity(modeKey,options,sessionRandom);
     if(!generated.ok)return generated;
     const activity=generated.activity;

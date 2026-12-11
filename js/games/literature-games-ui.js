@@ -105,6 +105,7 @@ export function initLiteratureGamesUI(MocAI) {
     wrapper.append(element("span", "", label), input); scopeFields.append(wrapper);
   }
   function selectMode(mode) {
+    if (activeSessionId) games.finish(activeSessionId);
     selectedMode = mode; activeSessionId = null; renderModes();
     $("games-config-title").textContent = mode.name;
     $("games-config-description").textContent = MODE_HINTS[mode.key] || "Mộc sẽ tạo lượt chơi từ dữ liệu đã có.";

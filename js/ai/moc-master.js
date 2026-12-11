@@ -1504,8 +1504,6 @@ export const MocAI = {
 
     /** Năng lực trò chơi văn học do chính Mộc sở hữu và điều phối. */
     games: mocGamesAPI,
-    /** @deprecated Dùng MocAI.games; bí danh này chỉ để tương thích. */
-    game: mocGamesAPI,
 
     /**
      * Tạo ngữ cảnh dùng chung cho toàn bộ năng lực trong một lượt yêu cầu.
