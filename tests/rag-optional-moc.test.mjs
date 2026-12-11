@@ -60,6 +60,76 @@ test('RAG tải metadata và nội dung chi tiết từ DataHub', async () => {
     } finally { restore(); }
 });
 
+
+test('Native evidence normalization preserves authorship fields and collection type', async () => {
+    const { EvidenceEngine } = await import('../js/runtime/moc-core.js');
+    const coAuthored = EvidenceEngine.select([{
+        id: 'native-coauthored',
+        title: 'Truyện đồng sáng tác',
+        type: 'tinh-hoa',
+        data: {
+            title: 'Truyện đồng sáng tác',
+            recordType: 'work',
+            authors: ['Tác giả A', 'Tác giả B'],
+            author: 'Tác giả A, Tác giả B',
+            authorshipStatus: 'co-authored'
+        }
+    }], {
+        normalized: 'truyen dong sang tac',
+        tokens: ['truyen', 'dong', 'sang', 'tac'],
+        compounds: [],
+        contextEntityId: 'native-coauthored'
+    });
+    assert.equal(coAuthored.length, 1);
+    assert.deepEqual(coAuthored[0].authors, ['Tác giả A', 'Tác giả B']);
+    assert.match((await import('../js/ai/work-policy.js')).formatWorkAttribution(coAuthored[0]), /Đồng tác giả: Tác giả A, Tác giả B/);
+
+    const legacyLinked = EvidenceEngine.select([{
+        id: 'native-legacy-link',
+        title: 'Bản ghi liên kết cũ',
+        type: 'tinh-hoa',
+        data: {
+            title: 'Bản ghi liên kết cũ',
+            recordType: 'work',
+            author: 'Tác giả C',
+            authorId: 'author-c'
+        }
+    }], {
+        normalized: 'ban ghi lien ket cu',
+        tokens: ['ban', 'ghi', 'lien', 'ket', 'cu'],
+        compounds: [],
+        contextEntityId: 'native-legacy-link'
+    });
+    assert.equal(legacyLinked.length, 1);
+    assert.equal(legacyLinked[0].authorId, 'author-c');
+    assert.match((await import('../js/ai/work-policy.js')).formatWorkAttribution(legacyLinked[0]), /chưa có trạng thái xác minh tác quyền tường minh/);
+
+    const collection = EvidenceEngine.select([{
+        id: 'native-collection',
+        title: 'Tuyển tập chủ đề',
+        type: 'tinh-hoa',
+        data: {
+            title: 'Tuyển tập chủ đề',
+            recordType: 'collection',
+            author: 'Nhiều tác giả',
+            authorshipStatus: 'verified'
+        }
+    }], {
+        normalized: 'tuyen tap chu de',
+        tokens: ['tuyen', 'tap', 'chu', 'de'],
+        compounds: [],
+        contextEntityId: 'native-collection'
+    });
+    assert.equal(collection.length, 1);
+    assert.equal(collection[0].recordType, 'collection');
+    assert.match((await import('../js/runtime/moc-core.js')).SynthesisEngine.compose({
+        supported: true,
+        evidence: collection,
+        intent: 'lookup',
+        relations: { authors: [], eras: [], sharedGenres: [] }
+    }), /Bản ghi nhóm chủ đề hoặc tuyển tập/);
+});
+
 test('RAG trả lời bằng Native Mộc mà không khởi tạo mô hình hay Worker', async () => {
     const restore = mockDataHub({
         search: () => [{ id: 'fixture-work', title: 'Tác phẩm thử', type: 'tinh-hoa', content: 'Nội dung chi tiết.' }],
