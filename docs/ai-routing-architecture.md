@@ -122,3 +122,10 @@ Các phép kiểm tra dữ liệu trong `audit.js` dùng facade DataHub của M�
 ### Parser chẩn đoán tương thích
 
 `InputAI` không tham gia định tuyến production; nó được giữ cho audit và consumer cũ. Khi được gọi, parser này lấy Memory/DataHub adapter từ `MocAI.getRequestServices()` theo Request Context, không sở hữu registry hoặc quyền điều phối riêng.
+
+
+## Hệ sinh thái AI chuyên môn và phối hợp
+
+Mộc là root duy nhất. Tám nhóm chuyên môn (Văn học, Ngữ liệu, Học thuật, Suy luận, Game, Kiểm định, Ngôn ngữ và Trích xuất dữ liệu) có Master và allowlist riêng. AI Điều phối chuyển thông điệp và ngữ cảnh giữa các nhóm theo kế hoạch do Mộc chọn; các nhóm chuyên môn không tự gọi hoặc điều khiển nhóm khác. Xem [moc-ai-ecosystem.md](moc-ai-ecosystem.md) và [ai-collaboration-protocol.md](ai-collaboration-protocol.md).
+
+AI Trích xuất dữ liệu chỉ đọc qua DataHub. AI Game được giao diện Văn Trí sử dụng qua `MocAI.games`. Đây là ranh giới năng lực trong cùng JavaScript runtime, không phải tám LLM độc lập hay các tiến trình tự trò chuyện nền.
