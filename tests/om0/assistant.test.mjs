@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createJsonMemoryStore, createLocalAssistantLoop, createMocOM0Adapter, startOm0Worker } from '../../moc/native/om0/assistant.mjs';
+import { createJsonMemoryStore, createLocalAssistantLoop, createMocOM0Adapter, createOm0CapabilitySuite, OM0_CAPABILITIES, startOm0Worker } from '../../moc/native/om0/assistant.mjs';
 import { MocAI } from '../../js/ai/moc-master.js';
 
 async function withTempDirectory(run) {
@@ -319,6 +319,49 @@ test('native worker validates shutdown timeout bounds', async () => {
     await assert.rejects(
         startOm0Worker({ spawnProcess: () => ({}), shutdownTimeoutMs: 0 }),
         /shutdownTimeoutMs must be an integer/
+    );
+});
+
+test('OM-0 capability suite exposes model, training, evaluation and teacher governance as one Mộc surface', async () => {
+    const suite = createOm0CapabilitySuite();
+    assert.deepEqual(suite.catalog.map(item => item.id), OM0_CAPABILITIES.map(item => item.id));
+    assert.deepEqual(
+        OM0_CAPABILITIES.map(item => item.id),
+        ['local-inference','checkpoint-inspection','hardware-preflight','training','evaluation','teacher-generation','teacher-review','teacher-audit','persistent-memory']
+    );
+});
+
+test('OM-0 preflight uses a fixed Python script without a shell and parses its readiness report', async () => {
+    let invoked;
+    const fakeSpawn = (executable, args, options) => {
+        invoked = {executable,args,options};
+        const child = new EventEmitter();
+        child.stdout = new PassThrough();
+        child.stderr = new PassThrough();
+        queueMicrotask(() => {
+            child.stdout.end(JSON.stringify({ok:true,ready_for_training:false,blockers:['No accelerator']}));
+            child.emit('exit', 2, null);
+        });
+        return child;
+    };
+    const suite = createOm0CapabilitySuite({python:'python-test',spawnProcess:fakeSpawn});
+    const report = await suite.preflight();
+    assert.equal(report.ready_for_training, false);
+    assert.equal(report.processExitCode, 2);
+    assert.equal(invoked.executable, 'python-test');
+    assert.equal(invoked.options.shell, false);
+    assert.equal(invoked.args[1].endsWith('om0_preflight.py'), true);
+});
+
+test('OM-0 training rejects invalid architecture before starting a process', async () => {
+    const suite = createOm0CapabilitySuite({spawnProcess:() => { throw new Error('must not spawn'); }});
+    await assert.rejects(
+        suite.train({dataPath:'/tmp/corpus',heads:3,kvHeads:2}),
+        /kvHeads must divide heads/
+    );
+    await assert.rejects(
+        suite.generateTeacher({outputPath:'/tmp/teacher.jsonl',maxTokens:5000}),
+        /Invalid teacher generation options/
     );
 });
 
