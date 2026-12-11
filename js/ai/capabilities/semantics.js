@@ -248,3 +248,12 @@ export function normalizeFieldArray(value) {
     }
     return [];
 }
+
+/**
+ * Chọn một phần tử từ danh sách; dùng chung cho các năng lực văn học.
+ * Trả chuỗi rỗng khi đầu vào không phải mảng hoặc mảng rỗng.
+ */
+export function pickRandom(items) {
+    if (!Array.isArray(items) || items.length === 0) return '';
+    return items[Math.floor(Math.random() * items.length)];
+}
