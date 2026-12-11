@@ -8,21 +8,15 @@ This architecture introduces application-level specialist AI groups under Mộc.
 
 ```text
 MỘC — AI TRƯỞNG / ROOT MASTER
-├── Master Trường — hỗ trợ quản trị, audit và báo cáo
-├── AI Văn học — Master Văn học
-│   └── literature, poetics, character, khuc-tan-thuong, goi-mo, fortune
-├── AI Ngữ liệu — Master Ngữ liệu
-│   └── knowledge, history
-├── AI Học thuật — Master Học thuật
-│   └── analysis, comparison
-├── AI Kiểm định — Master Kiểm định
-│   └── verification
-├── AI Suy luận — Master Suy luận
-│   └── inference (chỉ gọi local model adapter do Mộc quản lý)
-├── AI Ngôn ngữ — Master Ngôn ngữ
-│   └── translation (đang giới hạn, chưa có bộ máy dịch thực)
-└── AI Game — Master Game
-    └── games (hiện điều hành trò chơi văn học đã có)
+├── Master Trường — quản trị, audit và báo cáo
+└── AI Điều phối — broker giao tiếp liên AI do Mộc sở hữu
+    ├── Master Văn học → AI Văn học
+    ├── Master Ngữ liệu → AI Ngữ liệu
+    ├── Master Học thuật → AI Học thuật
+    ├── Master Suy luận → AI Suy luận
+    ├── Master Game → AI Game
+    ├── Master Kiểm định → AI Kiểm định
+    └── Master Ngôn ngữ → AI Ngôn ngữ
 ```
 
 Mộc remains the only root coordinator and can invoke every registered capability and internal module through its existing gateway. Each specialist group can execute only the modules and methods explicitly assigned to that group. Specialist Masters manage their own group's module bundle but cannot dispatch to other groups, change permissions, or invoke Mộc's root controls. Master Trường reports to Mộc and provides audit/report functions only. Mộc can call this support Master; the Master has no authority to assign tasks to specialist AIs or change their permissions.
@@ -38,6 +32,19 @@ Mộc remains the only root coordinator and can invoke every registered capabili
 7. Mộc remains responsible for final verification, synthesis and user-facing output.
 
 Production integration: every call to a capability owned by a specialist group is automatically routed through that group's Master by `MocAI.invokeCapability()` and `MocAI.invokeCapabilitySync()`. System capabilities not assigned to a specialist remain under Mộc's direct gateway. `MocAI.delegateToAI()` is also available for explicit Mộc-directed delegation.
+
+## AI Điều phối — giao tiếp và phối hợp liên AI
+
+AI Điều phối là broker nằm dưới quyền Mộc, không phải AI trưởng thứ hai hoặc AI chuyên môn thứ tám. Mộc chọn nhóm, module, phương thức và thứ tự; broker kiểm tra allowlist, chuyển thông điệp, đưa kết quả bước trước vào collaboration context của bước sau và ghi audit log. Các AI không gọi trực tiếp hoặc điều khiển lẫn nhau.
+
+- `MocAI.aiCoordinator`: danh tính broker.
+- `MocAI.coordinateSpecialists(plan)`: chạy kế hoạch nhiều nhóm theo thứ tự do Mộc chỉ định.
+- `MocAI.relaySpecialistMessage(message)`: chuyển thông điệp tới inbox của một nhóm.
+- `MocAI.getSpecialistInbox(agentId)`: đọc thông điệp đã nhận.
+- Nếu một bước lỗi, broker dừng và trả trạng thái `partial`; không giả vờ hoàn tất.
+- Master Trường vẫn là bộ phận audit/quản trị riêng, không phải broker giao tiếp.
+
+Quy tắc chuyên môn, hợp đồng dữ liệu, trách nhiệm của từng nhóm và chu trình phối hợp được ghi tại [Giao thức phối hợp liên AI](ai-collaboration-protocol.md).
 
 ## Operational availability
 
