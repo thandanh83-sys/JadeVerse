@@ -639,7 +639,7 @@ test('Comparison common-thread counts each work and metadata value only once', (
     };
     const summary = MocCapabilityMap.comparison.findCommonThread([first, first, second]);
     assert.match(summary, /Tất cả tác phẩm cùng mang cảm xúc <b>buồn<\/b>/);
-    assert.match(summary, /Tất cả tác phẩm cùng cùng thuộc thể loại <b>Thơ<\/b>/);
+    assert.match(summary, /Tất cả tác phẩm cùng thuộc thể loại <b>Thơ<\/b>/);
     assert.doesNotMatch(summary, /3\/2|2\/2/);
 });
 
