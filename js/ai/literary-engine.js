@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - LITERARY REASONING ENGINE
+ * MỘC AI - LITERARY REASONING ENGINE
  * Vị trí: js/ai/literary-engine.js
  * Version: 0.0.0 (Length Filtering & Context Isolation)
  * ==========================================================
