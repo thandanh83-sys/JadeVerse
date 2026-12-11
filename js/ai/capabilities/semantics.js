@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - CAPABILITY SEMANTICS & CONTEXT HELPERS
+ * MỘC AI - CAPABILITY SEMANTICS & CONTEXT HELPERS
  * Vị trí: js/ai/capabilities/semantics.js
  * Version: 0.0.0
  * ==========================================================
