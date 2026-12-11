@@ -2797,6 +2797,7 @@ const mocEcosystem = createMocEcosystem({
             getDatasetSummary: () => DataHub.getExtractionDatasetSummary(),
             extractRecords: args => DataHub.extractRecords(...args),
             extractRecordById: args => DataHub.extractRecordById(...args),
+            extractDetailById: async args => DataHub.extractDetailById(...args),
             validateExtractedRecords: args => DataHub.validateExtractedRecords(...args)
         }
     }
@@ -2858,6 +2859,9 @@ MocAI.dataExtraction = Object.freeze({
     ),
     extractRecordById: (dataset, id, options = {}) => unwrapMocSpecialistResult(
         mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'extractRecordById', [dataset, id, options])
+    ),
+    extractDetailById: async (id, fields = [], options = {}) => unwrapMocSpecialistResult(
+        await mocEcosystem.delegateFromMoc('trich-xuat', 'data-extraction', 'extractDetailById', [id, fields, options])
     ),
     validateRecords: records => unwrapMocSpecialistResult(
         mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'validateExtractedRecords', [records])
