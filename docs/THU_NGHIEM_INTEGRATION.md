@@ -58,3 +58,25 @@ Không có đủ bằng chứng trong kết quả đã truy xuất để kết l
 ## Trạng thái tiếp nhận
 
 **Không cần nhập thêm mã OM-0 từ ThuNghiem ở lượt đối chiếu này.** Phần có giá trị đã có trong Văn Hiến, và bản đích đã tiến thêm ở điểm tích hợp assistant với MocAI. Việc cần tiếp tục là chạy lại CI trên `main`, xử lý các workflow còn pending/skipped, rồi kiểm chứng runtime native bằng checkpoint hợp lệ. Không được tuyên bố mô hình sẵn sàng khi chưa có checkpoint được huấn luyện và đánh giá độc lập.
+
+ 
+## Kiểm tra toàn bộ nội dung repository (2026-12-11)
+
+Lượt rà soát này không giới hạn ở README, tài liệu hoặc checkpoint. Đã đối chiếu inventory đầy đủ 398 tệp nguồn với 400 tệp đích theo đường dẫn và SHA-256, sau đó đọc nội dung các nhóm AI/runtime và các tệp có khác biệt.
+
+- 395 đường dẫn tồn tại ở cả hai repository.
+- 378 tệp có nội dung byte-for-byte giống nhau.
+- 17 tệp cùng đường dẫn nhưng khác nội dung; gồm workflow, hai manifest, các capability/phần điều phối Mộc, DataHub/RAG và bộ kiểm thử. Các phiên bản ở Văn Hiến nhìn chung mở rộng hơn; không tìm thấy hàm/capability riêng của nguồn bị mất hoàn toàn ở bản đích trong nhóm mã đã kiểm tra.
+- 3 tệp chỉ có ở nguồn: package.json, server.js, metadata.json. Chúng lần lượt khai báo Express, máy chủ tĩnh và metadata trống; không phù hợp để nhập vào kiến trúc hiện tại.
+- 5 tệp chỉ có ở đích: các kiểm thử tải lớn/ma trận hỏi đáp và báo cáo QA; đây là phần mở rộng của Văn Hiến.
+- Toàn bộ hồ sơ dữ liệu tác giả, tác phẩm, thể loại, từ điển, lý thuyết, danh ngôn, lời bình, prompts và các tệp dữ liệu chi tiết trùng nội dung ở hai bản; khác biệt dữ liệu nằm ở data-version.json và system-map.json. Không có corpus tác giả/tác phẩm mới để nhập từ snapshot này.
+
+### Giá trị riêng phát hiện và đã tiếp nhận
+
+Bản ThuNghiem có một bước trong pipeline phân tích tác phẩm mà bản Văn Hiến tại thời điểm kiểm tra chưa còn: lấy tối đa 3 tác phẩm khác có cùng nhãn cam_xuc qua DataHub.getWorksByMood, loại chính tác phẩm đang phân tích, rồi đưa liên kết này vào báo cáo và metadata. Đây là liên kết dựa trên nhãn có sẵn trong dữ liệu, không phải suy luận cảm xúc tự do.
+
+Đã chuyển riêng hành vi này vào js/ai/moc-master.js theo kiến trúc hiện tại, có xử lý lỗi an toàn và chỉ dùng DataHub hiện có; đồng thời bổ sung kiểm thử hợp đồng trong tests/moc-orchestrator-contract.test.mjs. Không sao chép nguyên hàm điều phối cũ hoặc các capability đã được Văn Hiến mở rộng.
+
+### Giới hạn kết luận
+
+Đối chiếu hash xác nhận mức độ giống nhau của tệp, không tự chứng minh chất lượng đầu ra AI. Các nhận định về việc bản đích mở rộng hơn dựa trên so sánh nội dung các tệp thay đổi; cần CI sau commit để xác nhận tính tương thích của phần vừa tiếp nhận.
