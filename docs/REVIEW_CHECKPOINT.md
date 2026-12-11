@@ -1,3 +1,17 @@
+## Native Skills and OM-0 audit update — 2026-12-11
+
+Code commits in this batch:
+- `be258b40a37eece63f4a4aff890a9ae2e7929332`: added `validateNativeSkillRegistry()` to verify skill IDs, handler presence/uniqueness and alias targets.
+- `dfb95cc180b80607189bafa6c79875448262d0c3`: corrected alias validation so source-path aliases without a mode remain valid.
+- `ebef0da952880807899e678f43cc3b7ad3236a50`: added a regression test for the 81 registered native skills.
+
+Audit findings:
+- The current registry contains **81 native skills**. Each registry entry has its own handler; the DOCX/PDF/PPTX/XLSX handlers are distinct task-specific wrappers around a shared document-audit implementation.
+- Corrected `interview-evidence-synthesis` to call the imported `synthesizeInterviewEvidence` implementation rather than the broader `runResearchSynthesis` handler.
+- OM-0 exposes separate operations for preflight, checkpoint status, training, evaluation, teacher generation, teacher review and teacher summary. Memory search/remember/clear and worker generate/close are also exposed as distinct operations. The assistant factories and conversation-turn loop remain orchestration functions by design.
+- This is an audit and registry-validation pass, not proof that every internal helper in every JavaScript/Python file has been decomposed into one-purpose functions. The Python model/training pipeline and all legacy capability bodies still require deeper file-by-file review.
+- CI for the latest native-skill test commit is still queued/pending; no pass is claimed.
+
 ## Mộc single-task gateway update — 2026-12-11
 
 Code commits in this batch:
