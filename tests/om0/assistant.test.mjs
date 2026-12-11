@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createJsonMemoryStore, createLocalAssistantLoop, createMocOM0Adapter, createOm0CapabilitySuite, OM0_CAPABILITIES, startOm0Worker } from '../../moc/native/om0/assistant.mjs';
+import { createJsonMemoryStore, createLocalAssistantLoop, createMocNativeModelAdapter, createMocNativeModelCapabilitySuite, MOC_NATIVE_MODEL_CAPABILITIES, startMocNativeModelWorker } from '../../moc/native/om0/assistant.mjs';
 import { MocAI } from '../../js/ai/moc-master.js';
 
 async function withTempDirectory(run) {
@@ -151,7 +151,7 @@ test('local assistant loop aborts before generation and advertises no external i
 
 test('MocAI local model gateway exposes OM-0 through the single model owner', async () => {
     const previous = MocAI.getModelRuntimeStatus();
-    const adapter = createMocOM0Adapter({
+    const adapter = createMocNativeModelAdapter({
         async generate(messages, options) {
             assert.equal(messages[0].role, 'system');
             assert.equal(options.maxNewTokens, 41);
@@ -195,7 +195,7 @@ test('native worker startup has a bounded timeout and terminates a hung child', 
     };
 
     await assert.rejects(
-        startOm0Worker({ spawnProcess: () => child, startupTimeoutMs: 10 }),
+        startMocNativeModelWorker({ spawnProcess: () => child, startupTimeoutMs: 10 }),
         /startup timed out/
     );
     assert.equal(child.killed, true);
@@ -253,7 +253,7 @@ test('native worker exchanges the line protocol and shuts down cleanly', async (
     };
     queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true, model: 'openmind-om0' }) + '\n'));
 
-    const worker = await startOm0Worker({ spawnProcess: () => child, startupTimeoutMs: 100 });
+    const worker = await startMocNativeModelWorker({ spawnProcess: () => child, startupTimeoutMs: 100 });
     const response = await worker.generate(
         [{ role: 'user', content: 'Xin chào Mộc' }],
         { maxNewTokens: 17, temperature: 0.3 }
@@ -284,7 +284,7 @@ test('native worker treats malformed protocol output as fatal', async () => {
     };
     queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true }) + '\n'));
 
-    const worker = await startOm0Worker({ spawnProcess: () => child, startupTimeoutMs: 100 });
+    const worker = await startMocNativeModelWorker({ spawnProcess: () => child, startupTimeoutMs: 100 });
     const pending = worker.generate([{ role: 'user', content: 'Kiểm thử giao thức' }]);
     child.stdout.write('not-json\n');
     await assert.rejects(pending, /malformed protocol line/);
@@ -306,7 +306,7 @@ test('native worker shutdown has a bounded timeout and kills a hung child', asyn
     };
     queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true }) + '\n'));
 
-    const worker = await startOm0Worker({
+    const worker = await startMocNativeModelWorker({
         spawnProcess: () => child,
         startupTimeoutMs: 100,
         shutdownTimeoutMs: 10
@@ -317,16 +317,16 @@ test('native worker shutdown has a bounded timeout and kills a hung child', asyn
 
 test('native worker validates shutdown timeout bounds', async () => {
     await assert.rejects(
-        startOm0Worker({ spawnProcess: () => ({}), shutdownTimeoutMs: 0 }),
+        startMocNativeModelWorker({ spawnProcess: () => ({}), shutdownTimeoutMs: 0 }),
         /shutdownTimeoutMs must be an integer/
     );
 });
 
 test('OM-0 capability suite exposes model, training, evaluation and teacher governance as one Mộc surface', async () => {
-    const suite = createOm0CapabilitySuite();
-    assert.deepEqual(suite.catalog.map(item => item.id), OM0_CAPABILITIES.map(item => item.id));
+    const suite = createMocNativeModelCapabilitySuite();
+    assert.deepEqual(suite.catalog.map(item => item.id), MOC_NATIVE_MODEL_CAPABILITIES.map(item => item.id));
     assert.deepEqual(
-        OM0_CAPABILITIES.map(item => item.id),
+        MOC_NATIVE_MODEL_CAPABILITIES.map(item => item.id),
         ['local-inference','checkpoint-inspection','hardware-preflight','training','evaluation','teacher-generation','teacher-review','teacher-audit','persistent-memory']
     );
 });
@@ -342,7 +342,7 @@ test('OM-0 preflight uses a fixed Python script without a shell and parses its r
         setImmediate(() => child.emit('exit', 2, null));
         return child;
     };
-    const suite = createOm0CapabilitySuite({python:'python-test',spawnProcess:fakeSpawn});
+    const suite = createMocNativeModelCapabilitySuite({python:'python-test',spawnProcess:fakeSpawn});
     const report = await suite.preflight();
     assert.equal(report.ready_for_training, false);
     assert.equal(report.processExitCode, 2);
@@ -352,7 +352,7 @@ test('OM-0 preflight uses a fixed Python script without a shell and parses its r
 });
 
 test('OM-0 training rejects invalid architecture before starting a process', async () => {
-    const suite = createOm0CapabilitySuite({spawnProcess:() => { throw new Error('must not spawn'); }});
+    const suite = createMocNativeModelCapabilitySuite({spawnProcess:() => { throw new Error('must not spawn'); }});
     await assert.rejects(
         suite.train({dataPath:'/tmp/corpus',heads:3,kvHeads:2}),
         /kvHeads must divide heads/
@@ -364,7 +364,7 @@ test('OM-0 training rejects invalid architecture before starting a process', asy
 });
 
 test('OM-0 native worker is routed through the Mộc local model gateway', async () => {
-    const adapter = createMocOM0Adapter({
+    const adapter = createMocNativeModelAdapter({
         async generate(messages, options) {
             assert.equal(messages[0].role, 'user');
             assert.equal(options.maxNewTokens, 48);
