@@ -15,7 +15,7 @@ const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
 const getSearchEngine = context => context?.mocServices?.search || VDSearchEngine;
 import { resolveAndFetch } from '../core.js';
-import { normalizeRouteText } from '../../utils.js';
+import { escapeHTML, normalizeRouteText } from '../../utils.js';
 import {
     adaptCapabilityQuery,
     cleanPlainText,
@@ -71,6 +71,39 @@ function cleanGenreQuery(text) {
 }
 
 export const LiteratureCapability = {
+    /**
+     * Một điểm xử lý duy nhất cho lời bình ngắn; mode chỉ thay đổi mục tiêu diễn đạt.
+     * @param {Object} work - Bản ghi tác phẩm từ DataHub
+     * @param {{mode?: 'praise'|'open-depth'}} options
+     */
+    quickComment(work, { mode = 'praise' } = {}) {
+        if (!['praise', 'open-depth'].includes(mode)) {
+            throw new RangeError('mode must be praise or open-depth');
+        }
+        const openDepth = mode === 'open-depth';
+        if (!work || typeof work !== 'object') {
+            return openDepth
+                ? 'Có một chiều sâu có thể tiếp tục khám phá khi có thêm dữ liệu về tác phẩm.'
+                : 'Chưa có đủ thông tin về tác phẩm để nêu một nét đẹp cụ thể.';
+        }
+        const mood = Array.isArray(work.cam_xuc) ? work.cam_xuc.find(value => typeof value === 'string' && value.trim()) : null;
+        if (mood) {
+            const safeMood = escapeHTML(mood);
+            return openDepth
+                ? `Cảm xúc <b>${safeMood}</b> đã xuất hiện; còn sắc thái nào trong văn bản giúp làm rõ cảm xúc ấy?`
+                : `Tác phẩm gợi lên cảm xúc <b>${safeMood}</b>; đây là một điểm đáng chú ý khi đọc.`;
+        }
+        const genre = Array.isArray(work.the_loai) ? work.the_loai.find(value => typeof value === 'string' && value.trim()) : null;
+        if (genre) {
+            const safeGenre = escapeHTML(genre);
+            return openDepth
+                ? `Tác phẩm thuộc thể loại <b>${safeGenre}</b>; chi tiết nào trong văn bản thể hiện rõ đặc trưng ấy?`
+                : `Tác phẩm được xếp vào thể loại <b>${safeGenre}</b>; có thể bắt đầu cảm nhận từ đặc trưng thể loại này.`;
+        }
+        return openDepth
+            ? 'Có thể đọc chậm lại và tìm một chi tiết cụ thể mở ra hướng suy ngẫm khác.'
+            : 'Chưa có metadata đủ cụ thể để nhận xét riêng về vẻ đẹp của tác phẩm.';
+    },
     /**
      * Lấy thông tin cơ bản và chi tiết của một tác phẩm.
      * Hỗ trợ ID, tên tác phẩm hoặc câu hỏi tiếng Việt chứa tên tác phẩm / ngữ cảnh hội thoại.
@@ -364,7 +397,8 @@ LiteratureCapability.capabilityInfo = {
         'recommend': 'recommend',
         'get-work-info': 'getWorkInfo',
         'define-genre': 'defineGenre',
-        'search': 'search'
+        'search': 'search',
+        'quick-literary-comment': 'quickComment'
     },
 
     canRead: ['work', 'author', 'genre'],
