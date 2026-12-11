@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — CONTEMPLATIVE ENGINE (Bộ máy sinh câu hỏi chiêm nghiệm)
+ * MỘC — CONTEMPLATIVE ENGINE (Bộ máy sinh câu hỏi chiêm nghiệm)
  * Vị trí: js/ai/contemplative-engine.js
  * Version: 0.0.0 (Contemplative Questions — No Scoring)
  * ==========================================================
