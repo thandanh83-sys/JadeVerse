@@ -85,6 +85,7 @@ test('answer normalization is idempotent across encoded markup, notes and punctu
     const samples = [
         'Mở đầu.&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Giá trị:&amp;lt;/b&amp;gt; Nội dung.',
         'Nội dung chính. Ghi chú: Nguồn tổng hợp.',
+        'Bản ghi "Chí Phèo": Tên ghi trong hồ sơ: Nam Cao; trạng thái xác minh cần đối chiếu.',
         'Tác giả Nguyễn Du...',
         '&amp;lt;script&amp;gt;không thực thi&amp;lt;/script&amp;gt;',
         'Nội dung &amp;amp;amp;lt;b&amp;amp;amp;gt;lồng nhiều lớp&amp;amp;amp;lt;/b&amp;amp;amp;gt;.'
@@ -93,4 +94,7 @@ test('answer normalization is idempotent across encoded markup, notes and punctu
         const once = normalizeAnswerText(sample);
         assert.equal(normalizeAnswerText(once), once);
     }
+    const note = normalizeAnswerText(samples[1]);
+    assert.match(note, /\\n\\n---\\n\\nGhi chú:/);
+    assert.doesNotMatch(note, /---\\s*\\n\\s*---/);
 });
