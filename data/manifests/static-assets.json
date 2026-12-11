@@ -8,6 +8,7 @@
     "./css/base.css",
     "./css/components.css",
     "./css/layouts.css",
+    "./css/literature-games.css",
     "./css/reader.css",
     "./css/variables.css"
   ],
@@ -16,6 +17,7 @@
     "./js/ask-dao.js",
     "./js/audit.js",
     "./js/config.js",
+    "./js/games/literature-games-ui.js",
     "./js/main.js",
     "./js/offline.js",
     "./js/render.js",
@@ -26,6 +28,7 @@
     "./js/utils.js"
   ],
   "js_ai": [
+    "./js/ai/ai-ecosystem.js",
     "./js/ai/capabilities/analysis.js",
     "./js/ai/capabilities/character.js",
     "./js/ai/capabilities/comparison.js",
@@ -35,6 +38,9 @@
     "./js/ai/capabilities/index.js",
     "./js/ai/capabilities/khuc-tan-thuong.js",
     "./js/ai/capabilities/knowledge.js",
+    "./js/ai/capabilities/literature-game-catalog.js",
+    "./js/ai/capabilities/literature-game-utils.js",
+    "./js/ai/capabilities/literature-games.js",
     "./js/ai/capabilities/literature.js",
     "./js/ai/capabilities/poetics.js",
     "./js/ai/capabilities/semantics.js",
@@ -73,6 +79,9 @@
     "./js/ai/capabilities/index.js",
     "./js/ai/capabilities/khuc-tan-thuong.js",
     "./js/ai/capabilities/knowledge.js",
+    "./js/ai/capabilities/literature-game-catalog.js",
+    "./js/ai/capabilities/literature-game-utils.js",
+    "./js/ai/capabilities/literature-games.js",
     "./js/ai/capabilities/literature.js",
     "./js/ai/capabilities/poetics.js",
     "./js/ai/capabilities/semantics.js",
