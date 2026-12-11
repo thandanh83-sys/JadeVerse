@@ -381,7 +381,8 @@ export async function startOm0Worker({
   device = "auto",
   spawnProcess = spawn,
   startupTimeoutMs = 30000,
-  shutdownTimeoutMs = 5000
+  shutdownTimeoutMs = 5000,
+  abortGraceMs = 500
 } = {}) {
   if (typeof spawnProcess !== "function") throw new TypeError("spawnProcess must be a function");
   if (!Number.isInteger(startupTimeoutMs) || startupTimeoutMs < 1 || startupTimeoutMs > 120000) {
@@ -389,6 +390,9 @@ export async function startOm0Worker({
   }
   if (!Number.isInteger(shutdownTimeoutMs) || shutdownTimeoutMs < 1 || shutdownTimeoutMs > 120000) {
     throw new RangeError("shutdownTimeoutMs must be an integer between 1 and 120000");
+  }
+  if (!Number.isInteger(abortGraceMs) || abortGraceMs < 1 || abortGraceMs > 30000) {
+    throw new RangeError("abortGraceMs must be an integer between 1 and 30000");
   }
   const workerPath = join(MODEL_DIR, "om0_worker.py");
   const child = spawnProcess(python, ["-I", workerPath, "--checkpoint", resolve(checkpoint), "--device", device], {
@@ -399,6 +403,7 @@ export async function startOm0Worker({
   const pending = new Map();
   let ready = false;
   let closed = false;
+  let terminationPromise = null;
   let stderr = "";
   let resolveReady;
   let rejectReady;
@@ -423,6 +428,46 @@ export async function startOm0Worker({
     for (const entry of pending.values()) entry.reject(error);
     pending.clear();
   });
+
+  // A request cancellation invalidates the persistent worker: Python inference
+  // is synchronous and cannot safely resume another request after being abandoned.
+  const terminateForAbort = error => {
+    if (terminationPromise) return terminationPromise;
+    closed = true;
+    for (const entry of pending.values()) entry.reject(error);
+    pending.clear();
+    try { child.stdin.destroy(); } catch {}
+    terminationPromise = new Promise(resolvePromise => {
+      let settled = false;
+      let graceTimer = null;
+      let finalTimer = null;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (graceTimer !== null) clearTimeout(graceTimer);
+        if (finalTimer !== null) clearTimeout(finalTimer);
+        child.off("exit", finish);
+        child.off("close", finish);
+        resolvePromise();
+      };
+      child.once("exit", finish);
+      child.once("close", finish);
+      try {
+        if (child.exitCode == null && child.signalCode == null) child.kill("SIGTERM");
+        else { finish(); return; }
+      } catch {
+        finish();
+        return;
+      }
+      graceTimer = setTimeout(() => {
+        try {
+          if (child.exitCode == null && child.signalCode == null) child.kill("SIGKILL");
+        } catch {}
+        finalTimer = setTimeout(finish, abortGraceMs);
+      }, abortGraceMs);
+    });
+    return terminationPromise;
+  };
 
   lines.on("line", line => {
     let payload;
@@ -486,10 +531,9 @@ export async function startOm0Worker({
         });
         if (signal) {
           abortHandler = () => {
-            const entry = pending.get(id);
-            if (!entry) return;
-            pending.delete(id);
-            entry.reject(Object.assign(new Error("Assistant request was aborted"), {code: "ASSISTANT_ABORTED"}));
+            if (!pending.has(id)) return;
+            const error = Object.assign(new Error("Assistant request was aborted"), {code: "ASSISTANT_ABORTED"});
+            void terminateForAbort(error);
           };
           signal.addEventListener("abort", abortHandler, {once: true});
           if (signal.aborted) abortHandler();
@@ -508,6 +552,10 @@ export async function startOm0Worker({
       return response;
     },
     async close() {
+      if (terminationPromise) {
+        await terminationPromise;
+        return;
+      }
       if (closed) return;
       let shutdownTimer = null;
       let timedOut = false;
