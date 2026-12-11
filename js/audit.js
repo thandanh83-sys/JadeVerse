@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — AUDIT MODULE (Bác sĩ chẩn đoán hệ thống)
+ * MỘC — AUDIT MODULE (Bác sĩ chẩn đoán hệ thống)
  * Vị trí: js/audit.js
  * Version: 0.0.0 (Hybrid Dictionary & Contemplative Edition)
  * ==========================================================
@@ -504,7 +504,7 @@ export function countDiagnosisErrors({
 export async function runFullDiagnosis() {
     console.clear();
     console.log(
-        "%c=== BỆNH VIỆN VĂN ĐẠO - CHẨN ĐOÁN TOÀN DIỆN v0.0.0 ===",
+        "%c=== BỆNH VIỆN MỘC - CHẨN ĐOÁN TOÀN DIỆN v0.0.0 ===",
         "background: linear-gradient(135deg, #2c3e38, #557a6f); color: #d4c4a8; font-size: 16px; font-weight: bold; padding: 10px 20px; border-radius: 8px;"
     );
 
@@ -538,7 +538,7 @@ export async function runFullDiagnosis() {
     }
 
     console.log(
-        `%c[TRIẾT LÝ VĂN ĐẠO] Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng.`,
+        `%c[TRIẾT LÝ MỘC] Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng.`,
         'color: #c9a96e; font-style: italic; font-weight: bold; padding: 6px 12px;'
     );
 }
