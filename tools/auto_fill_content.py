@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 PLACEHOLDER_MARKERS = (
     "đang được văn đạo hiệu đính",
+    "đang được mộc hiệu đính",
     "đang được văn hiến hiệu đính",
     "nội dung đang được cập nhật",
 )
@@ -64,7 +65,7 @@ def inspect_directory(directory: Path) -> tuple[int, int]:
 
 
 def main() -> int:
-    print("Văn Hiến — read-only content completeness audit")
+    print("Ngọc Thanh — read-only content completeness audit")
     inspect_directory(DATA / "tac-pham")
     inspect_directory(DATA / "tac-gia")
     print("No files were changed. Add content only after editorial/source review.")
