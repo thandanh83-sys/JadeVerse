@@ -2769,7 +2769,29 @@ const mocEcosystem = createMocEcosystem({
         root: 'moc',
         validation: MocAI.validate(),
         ecosystem: mocEcosystem.getStatus()
-    })
+    }),
+    internalModuleHandlers: {
+        inference: {
+            infer: async (args, options = {}) => {
+                const [task, input] = args;
+                const allowedTasks = new Set(['reasoning', 'analysis', 'compare', 'summarize', 'classify', 'extract-claims', 'check-consistency']);
+                if (typeof task !== 'string' || !allowedTasks.has(task)) {
+                    return { status: 'denied', reason: 'unsupported-inference-task' };
+                }
+                return MocAI.invokeLocalModel(task, input, options);
+            },
+            getStatus: () => MocAI.getModelRuntimeStatus()
+        },
+        games: {
+            getModes: args => MocAI.games.getModes(...args),
+            start: args => MocAI.games.start(...args),
+            next: args => MocAI.games.next(...args),
+            submit: args => MocAI.games.submit(...args),
+            respond: (args, options) => MocAI.games.respond(...args, options),
+            finish: args => MocAI.games.finish(...args),
+            getSession: args => MocAI.games.getSession(...args)
+        }
+    }
 });
 MocAI.ecosystem = mocEcosystem;
 MocAI.masterTruong = mocEcosystem.masterTruong;
