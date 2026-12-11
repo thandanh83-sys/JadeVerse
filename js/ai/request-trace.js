@@ -5,7 +5,20 @@
  * Enable console output with window.VD_MASTER_DEBUG = true.
  */
 const MAX_TRACE_EVENTS = 200;
+const TRACE_STORAGE_KEY = 'MOC_LAST_REQUEST_TRACE';
 let lastRequestTrace = null;
+
+function persistTraceSnapshot(snapshot) {
+    try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+            // Only timing, route and aggregate evidence metadata are stored.
+            // Raw prompts, answers and source text are deliberately excluded.
+            window.localStorage.setItem(TRACE_STORAGE_KEY, JSON.stringify(snapshot));
+        }
+    } catch {
+        // Storage can be disabled or full; diagnostics must remain non-blocking.
+    }
+}
 
 function monotonicNow() {
     return typeof performance !== 'undefined' && typeof performance.now === 'function'
@@ -78,6 +91,7 @@ export function recordMocTrace(requestContext, stage, status = 'completed', deta
     }
     requestContext.traceLastAt = now;
     lastRequestTrace = snapshotTrace(requestContext);
+    persistTraceSnapshot(lastRequestTrace);
     if (debugTraceEnabled() && typeof console !== 'undefined' && typeof console.info === 'function') {
         console.info('[MOC_TRACE_EVENT]', JSON.stringify({
             requestId: requestContext.id || '',
@@ -100,6 +114,7 @@ export function publishMocRequestTrace(requestContext, onTrace = null) {
     const snapshot = snapshotTrace(requestContext);
     if (!snapshot) return null;
     lastRequestTrace = snapshot;
+    persistTraceSnapshot(snapshot);
 
     if (typeof onTrace === 'function') {
         try { onTrace(JSON.parse(JSON.stringify(snapshot))); }
