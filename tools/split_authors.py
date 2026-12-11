@@ -24,6 +24,17 @@ def read_json(path: Path, expected_type):
     return value
 
 
+def is_safe_detail_destination(destination: Path) -> bool:
+    try:
+        data_root = DATA.resolve()
+        expected_root = (DATA / "tac-gia").resolve()
+        expected_root.relative_to(data_root)
+        destination.resolve().relative_to(expected_root)
+    except ValueError:
+        return False
+    return True
+
+
 def main() -> int:
     if not MASTER_FILE.exists():
         print(f"[SKIP] No master file: {MASTER_FILE.relative_to(ROOT)}")
@@ -81,6 +92,9 @@ def main() -> int:
             errors.append(f"detail path {detail_file} is still owned by existing author(s): {', '.join(conflicts)}")
             continue
         destination = DATA / detail_file
+        if not is_safe_detail_destination(destination):
+            errors.append(f"detail destination escapes data/tac-gia through a symlink: {detail_file}")
+            continue
         if rid not in index_by_id and destination.exists():
             errors.append(f"detail path already exists for an unindexed author: {detail_file}")
             continue
