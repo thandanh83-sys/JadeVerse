@@ -1,3 +1,19 @@
+## Native Mộc evidence normalization — preserve authorship and collection metadata — 2026-12-11
+
+Findings:
+- `normalizeRecord()` in `js/runtime/moc-core.js` discarded `authors`, `authorId` and `recordType` while flattening DataHub evidence. Downstream `formatWorkAttribution()` therefore could not reliably distinguish co-authored records, legacy authorId-only links or collection records.
+- `ReasoningEngine.evaluate()` compared all evidence as individual works. A collection with a populated/verified author field could incorrectly participate in same-author, same-era and shared-genre relations.
+
+Repairs committed directly to `main`:
+- `59debf631da236b59e0092ea99e33d1a9b8671af`: preserve `authors`, `authorId` and `recordType` in normalized native evidence; describe collections as topic/collection records rather than a single-author work.
+- `90593c83a84846da0f444e9efb6fd869ae57dfa5`: add tests for co-authored names, legacy authorId caveats and collection labels.
+- `80b84b4142a1653035e37e4ce818944b5d853b95`: exclude collection records from work-level author/era/genre relation claims.
+- `b9ca0624166e1e3572a7db6c65ad3bb122a82d5b`: add regression coverage that a collection cannot establish a shared single-author relationship.
+
+Validation:
+- Source-level trace confirms the normalized fields now reach `formatWorkAttribution()`; collections are excluded from work-level comparison metadata.
+- Native runtime Actions remain pending for this latest batch; no CI pass is claimed.
+
 ## Native RAG resolver sync/async compatibility repair — 2026-12-11
 
 Finding:
