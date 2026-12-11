@@ -207,6 +207,18 @@ test('verified multi-author arrays stored in author are not single-author claims
   assert.equal(formatWorkAttribution(work), 'Đồng tác giả: Tác giả A, Tác giả B');
 });
 
+test('conflicting author and authors arrays remain explicitly co-authored', () => {
+  const work = {
+    id: 'mixed-author-arrays',
+    author: ['Tác giả A', 'Tác giả B'],
+    authors: ['Tác giả A'],
+    authorshipStatus: 'verified'
+  };
+  assert.equal(isVerifiedSingleAuthorAttribution(work), false);
+  assert.equal(isSingleAuthorAttributionEligible(work), false);
+  assert.equal(formatWorkAttribution(work), 'Đồng tác giả: Tác giả A, Tác giả B');
+});
+
 test('Vietnamese collective labels normalize đ and punctuation consistently', () => {
   const work = { id: 'folk-collective', author: 'Dân gian Ê-đê', authorshipStatus: 'verified' };
   assert.equal(isVerifiedSingleAuthorAttribution(work), false);
