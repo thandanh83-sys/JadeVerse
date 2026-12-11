@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO - ROUTER MODULE (js/router.js)
+ * NGỌC THANH - ROUTER MODULE (js/router.js)
  * Vị trí: js/router.js
  * Version: 0.0.0 (DataHub & Global Index Integration)
  * ==========================================================
