@@ -47,7 +47,7 @@ test('DataHub refuses unsafe or cross-catalogue detail paths before fetch', asyn
         'tac-pham/../../index.html',
         'data/tac-gia/tac-gia-other.json',
         'tac-pham/%2e%2e/%2e%2e/index.html',
-        'tac-pham\\\\outside.json',
+        'tac-pham\\outside.json',
         '/data/tac-pham/outside.json',
         'https://example.invalid/outside.json'
     ];
