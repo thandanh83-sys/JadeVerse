@@ -46,6 +46,12 @@ def normalize_detail_path(value: object) -> str | None:
 def is_safe_detail_destination(destination: Path) -> bool:
     try:
         data_root = DATA.resolve()
+        relative = destination.relative_to(DATA)
+        current = DATA
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return False
         expected_root = (DATA / "tac-pham").resolve()
         expected_root.relative_to(data_root)
         destination.resolve().relative_to(expected_root)
