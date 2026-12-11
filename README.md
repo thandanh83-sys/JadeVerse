@@ -119,7 +119,7 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 
 - **Mộc** chạy bằng mã JavaScript nội bộ trong js/runtime/moc-core.js.
 - **RAG** lấy metadata và nội dung chi tiết qua DataHub trước khi tổng hợp.
-- MocAI là AI trưởng và bộ điều phối production duy nhất; MasterAI/AIDispatcher là bí danh tương thích. Mộc điều phối 4 nhóm AI chuyên môn, mỗi nhóm có Master và module được phân quyền; mọi lời gọi capability chuyên môn đi qua cổng Mộc.
+- MocAI là AI trưởng và bộ điều phối production duy nhất; MasterAI/AIDispatcher là bí danh tương thích. Mộc điều phối 7 nhóm AI chuyên môn, mỗi nhóm có Master và module được phân quyền; mọi lời gọi capability chuyên môn đi qua cổng Mộc.
 - Không tải Wllama, WebAssembly inference runtime, GGUF hoặc trọng số từ Hugging Face; không gọi API suy luận AI từ xa.
 - Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
 - Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.
