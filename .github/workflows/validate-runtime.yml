@@ -170,6 +170,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Upload focused seven-question baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moc-focused-baseline-d1da034
+          path: MOC-FOCUSED-BASELINE.json
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Compile native model sources
         run: python -m compileall -q moc/native/om0/model
 
