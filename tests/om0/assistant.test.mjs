@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createJsonMemoryStore, createLocalAssistantLoop, createMocNativeModelAdapter, createMocNativeModelCapabilitySuite, MOC_NATIVE_MODEL_CAPABILITIES, startMocNativeModelWorker } from '../../moc/native/om0/assistant.mjs';
+import { createJsonMemoryStore, createLocalAssistantLoop, createMocNativeModelAdapter, createMocNativeModelCapabilitySuite, MOC_NATIVE_MODEL_CAPABILITIES, startMocNativeModelWorker } from '../../moc/native/native model/assistant.mjs';
 import { MocAI } from '../../js/ai/moc-master.js';
 
 async function withTempDirectory(run) {
@@ -98,7 +98,7 @@ test('native assistant --clear-memory clears the configured store without starti
         });
 
         const child = spawn(process.execPath, [
-            fileURLToPath(new URL('../../moc/native/om0/assistant.mjs', import.meta.url)),
+            fileURLToPath(new URL('../../moc/native/native model/assistant.mjs', import.meta.url)),
             '--clear-memory'
         ], {
             env: { ...process.env, MOC_MEMORY_PATH: filePath },
@@ -149,7 +149,7 @@ test('local assistant loop aborts before generation and advertises no external i
     assert.equal(generated, false);
 });
 
-test('MocAI local model gateway exposes OM-0 through the single model owner', async () => {
+test('MocAI local model gateway exposes Mộc native model through the single model owner', async () => {
     const previous = MocAI.getModelRuntimeStatus();
     const adapter = createMocNativeModelAdapter({
         async generate(messages, options) {
@@ -322,7 +322,7 @@ test('native worker validates shutdown timeout bounds', async () => {
     );
 });
 
-test('OM-0 capability suite exposes model, training, evaluation and teacher governance as one Mộc surface', async () => {
+test('Mộc native model capability suite exposes model, training, evaluation and teacher governance as one Mộc surface', async () => {
     const suite = createMocNativeModelCapabilitySuite();
     assert.deepEqual(suite.catalog.map(item => item.id), MOC_NATIVE_MODEL_CAPABILITIES.map(item => item.id));
     assert.deepEqual(
@@ -331,7 +331,7 @@ test('OM-0 capability suite exposes model, training, evaluation and teacher gove
     );
 });
 
-test('OM-0 preflight uses a fixed Python script without a shell and parses its readiness report', async () => {
+test('Mộc native model preflight uses a fixed Python script without a shell and parses its readiness report', async () => {
     let invoked;
     const fakeSpawn = (executable, args, options) => {
         invoked = {executable,args,options};
@@ -348,10 +348,10 @@ test('OM-0 preflight uses a fixed Python script without a shell and parses its r
     assert.equal(report.processExitCode, 2);
     assert.equal(invoked.executable, 'python-test');
     assert.equal(invoked.options.shell, false);
-    assert.equal(invoked.args[1].endsWith('om0_preflight.py'), true);
+    assert.equal(invoked.args[1].endsWith('native model_preflight.py'), true);
 });
 
-test('OM-0 training rejects invalid architecture before starting a process', async () => {
+test('Mộc native model training rejects invalid architecture before starting a process', async () => {
     const suite = createMocNativeModelCapabilitySuite({spawnProcess:() => { throw new Error('must not spawn'); }});
     await assert.rejects(
         suite.train({dataPath:'/tmp/corpus',heads:3,kvHeads:2}),
@@ -363,7 +363,7 @@ test('OM-0 training rejects invalid architecture before starting a process', asy
     );
 });
 
-test('OM-0 native worker is routed through the Mộc local model gateway', async () => {
+test('Mộc native model native worker is routed through the Mộc local model gateway', async () => {
     const adapter = createMocNativeModelAdapter({
         async generate(messages, options) {
             assert.equal(messages[0].role, 'user');
