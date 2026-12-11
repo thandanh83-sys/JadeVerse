@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - IDENTITY CORE (BẢN SẮC CỐT LÕI)
+ * MỘC AI - IDENTITY CORE (BẢN SẮC CỐT LÕI)
  * Vị trí: js/ai/identity.js
  * Version: 0.0.0 (The Living Intelligence)
  * ==========================================================
@@ -14,7 +14,7 @@
  */
 
 export const Identity = {
-    name: 'Văn Đạo',
+    name: 'Mộc',
     version: '0.0.0',
     
     // Bộ lọc đạo đức: Những điều AI tuyệt đối không làm
