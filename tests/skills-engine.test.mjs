@@ -16,6 +16,22 @@ test("OpenMind skills map exactly to the eleven Mộc capabilities", () => {
     assert.equal(Object.keys(CAPABILITY_SKILL_PROFILES).length, 11);
 });
 
+test("all twelve shared skill contracts match the twelve foundational capability IDs", () => {
+    const capabilityIds = SkillEngine.listCapabilities().sort();
+    const shared = SkillEngine.listSharedSkills();
+    const sharedIds = shared.map(item => item.id).sort();
+    assert.deepEqual(sharedIds, capabilityIds);
+    assert.equal(shared.length, 12);
+    for (const item of shared) {
+        assert.ok(Array.isArray(item.objectives) && item.objectives.length >= 2, item.id);
+        assert.ok(item.objectives.every(value => typeof value === "string" && value.trim()), item.id);
+    }
+    for (const profileId of SkillEngine.listCapabilityIds()) {
+        const profile = SkillEngine.getCapabilitySkillProfile(profileId);
+        assert.deepEqual(profile.sharedSkills.slice().sort(), capabilityIds);
+    }
+});
+
 test("language skill preserves names, URLs, IDs and numbers without claiming full language identification", () => {
     const result = CapabilityEngine.analyzeLanguageTask({text:"Truyện Kiều — ID: work-01, 1820, https://example.test"});
     assert.equal(result.conservativeLanguageHint, "vi");
