@@ -328,7 +328,7 @@ export const KhucTanThuongCapability = {
             `Có một khoảnh khắc dừng lại ở câu **"${safeLine}"** — khoảnh khắc của sự nhận ra.`
         ];
 
-        return this._pick(openings);
+        return pickRandom(openings);
     },
 
     /**
@@ -343,7 +343,7 @@ export const KhucTanThuongCapability = {
         const safeLine = escapeHTML(coreLine);
 
         if (prosody.rhythmType === 'gentle') {
-            return this._pick([
+            return pickRandom([
                 `Câu thơ có nhiều thanh Bằng, tạo cảm giác êm đềm như một lời ru. ` +
                 `Ta tự hỏi: cái êm ấy có đang ru cả tâm hồn người đọc?`,
 
@@ -356,7 +356,7 @@ export const KhucTanThuongCapability = {
         }
 
         if (prosody.rhythmType === 'intense') {
-            return this._pick([
+            return pickRandom([
                 `Câu thơ có nhiều thanh Trắc, tạo nên những đợt sóng lòng cuộn xiết. ` +
                 `Đọc lên, ta cảm nhận được cái dồn nén của cảm xúc.`,
 
@@ -368,7 +368,7 @@ export const KhucTanThuongCapability = {
             ]);
         }
 
-        return this._pick([
+        return pickRandom([
             `Sự đan xen Bằng/Trắc ở câu **"${safeLine}"** tạo nên một nhạc điệu uyển chuyển. ` +
             `Đọc lên, ta thấy câu thơ có một nhịp điệu riêng — nhịp của tâm hồn.`,
 
@@ -393,7 +393,7 @@ export const KhucTanThuongCapability = {
         if (hasPrev && hasNext) {
             const safePrev = escapeHTML(context.prevLine);
             const safeNext = escapeHTML(context.nextLine);
-            return this._pick([
+            return pickRandom([
                 `Đặt giữa câu trước **"${safePrev}"** và câu sau **"${safeNext}"**, ` +
                 `câu thơ này như một nhịp cầu nối hoàn hảo.`,
 
@@ -429,7 +429,7 @@ export const KhucTanThuongCapability = {
         const safeLine = escapeHTML(coreLine);
         const safeDetails = escapeHTML(rhyme.details);
 
-        return this._pick([
+        return pickRandom([
             `Đặc biệt, câu thơ **"${safeLine}"** có ${safeDetails}. ` +
             `Sự gieo vần này không chỉ là kỹ thuật — nó làm cho câu thơ ngân vang, ` +
             `như tiếng chuông buông trong đêm tĩnh.`,
@@ -460,7 +460,7 @@ export const KhucTanThuongCapability = {
         const isBalanced = prosody.rhythmType === 'balanced';
 
         if (hasTotal && hasRhyme && isBalanced) {
-            snippets.push(this._pick([
+            snippets.push(pickRandom([
                 `Cấu trúc bài thơ có sự cân bằng giữa nhịp điệu và vần điệu. ` +
                 `Đó là dấu hiệu của một người viết biết mình đang làm gì.`,
 
@@ -498,21 +498,12 @@ export const KhucTanThuongCapability = {
 
             `Bạn có thể thấy khác ta. Đó là điều tốt — vì thơ không có chân lý duy nhất.`
         ];
-        return this._pick(endings);
+        return pickRandom(endings);
     },
 
     // =================================================================
     // 5. CÁC HÀM TIỆN ÍCH (Utilities)
     // =================================================================
-
-    /**
-     * Chọn ngẫu nhiên một phần tử từ mảng.
-     * @private
-     */
-    _pick(arr) {
-        if (!Array.isArray(arr) || arr.length === 0) return '';
-        return arr[Math.floor(Math.random() * arr.length)];
-    },
 
     /**
      * Fallback khi input rỗng.
