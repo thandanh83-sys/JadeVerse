@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { APP_DATA } from '../js/config.js';
+import { APP_DATA, STATE } from '../js/config.js';
 import { DataHub } from '../js/network/data-hub.js';
 
 test('DataHub exposes an allowlisted summary of currently loaded extraction datasets', () => {
@@ -58,6 +58,35 @@ test('DataHub extracts a single record by its existing ID and does not invent mi
         assert.equal(missing.record, null);
     } finally {
         APP_DATA.AUTHOR_DATA = original;
+    }
+});
+
+test('DataHub extracts fields from a detail record by ID while reporting unavailable fields', async () => {
+    const previousIndex = STATE.GLOBAL_INDEX;
+    const id = 'data-extraction-detail-fixture';
+    try {
+        STATE.GLOBAL_INDEX = new Map([
+            [id, {
+                id,
+                group: 'triet-thuyet',
+                data: { id, title: 'Fixture detail', author: 'Fixture author', content: 'Verified fixture content.' }
+            }]
+        ]);
+        const full = await DataHub.extractDetailById(id);
+        assert.equal(full.ok, true);
+        assert.equal(full.group, 'triet-thuyet');
+        assert.equal(full.record.content, 'Verified fixture content.');
+
+        const projected = await DataHub.extractDetailById(id, ['title', 'notPresent']);
+        assert.equal(projected.ok, true);
+        assert.deepEqual(projected.record, { title: 'Fixture detail' });
+        assert.deepEqual(projected.missingFields, ['notPresent']);
+
+        const missing = await DataHub.extractDetailById('unknown-detail-fixture');
+        assert.equal(missing.ok, false);
+        assert.equal(missing.code, 'RECORD_NOT_FOUND');
+    } finally {
+        STATE.GLOBAL_INDEX = previousIndex;
     }
 });
 
