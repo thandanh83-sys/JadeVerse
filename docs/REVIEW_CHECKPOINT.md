@@ -1,3 +1,23 @@
+## System-map structured author-reference graph — 2026-12-11
+
+Finding:
+- `tools/build_data_map.py` only constructed work-to-author `authored-by` edges by normalized display-name matching, and only when `authorshipStatus` was explicitly `verified`. It ignored structured `authorId`, `traditionalAttributionId` and `collectiveAuthorId` fields, so the generated system graph did not represent the catalogue's explicit author-reference relationships. It was correct not to turn unverified links into `authored-by` edges, but it omitted the distinct reference relationships entirely.
+
+Repair committed directly to `main`:
+- `39dddbbad7652a0c4b4e5003d8cdff962bcc645d`: create separate `author-id-reference`, `traditional-attribution` and `collective-attribution` edges without asserting authorship.
+- `419d1a981edf567971deb2a8360633506a46087c`: add regression coverage against the actual author/work catalogues.
+- `c3e746b13395c9abf055029446ab494fb1f74cfb`: when a work is explicitly verified and has `authorId`, use that ID as the authoritative `authored-by` target instead of a potentially conflicting name match.
+- `e846fbdc05dabd3c308857cdd23a08fce59e95f7`: assert that any `authored-by` edge is backed by explicit `authorshipStatus: verified`.
+- `7227820e5aa4dd2e027b3e500c4c2c9f48041c91`: allow additional structured references present in detail records as well as catalogue rows.
+
+Current data:
+- Catalogue contains 64 `authorId`, 3 `traditionalAttributionId` and 23 `collectiveAuthorId` references; all target IDs were previously cross-checked against the author catalogue.
+- Current work catalogue has no explicitly verified authorship statuses; therefore no individual `authored-by` edges are expected from the current data. The new reference edge types preserve links without upgrading authorship certainty.
+
+Validation:
+- `tests/test_build_data_map.py` runs the full read-only map builder and checks the generated edge set.
+- Validate Data CI remains pending.
+
 ## Author foreign-key validation coverage — 2026-12-11
 
 Finding:
