@@ -43,6 +43,17 @@ def normalize_detail_path(value: object) -> str | None:
     return path.as_posix()
 
 
+def is_safe_detail_destination(destination: Path) -> bool:
+    try:
+        data_root = DATA.resolve()
+        expected_root = (DATA / "tac-pham").resolve()
+        expected_root.relative_to(data_root)
+        destination.resolve().relative_to(expected_root)
+    except ValueError:
+        return False
+    return True
+
+
 def main() -> int:
     if not MASTER_FILE.exists():
         print(f"[SKIP] No master file: {MASTER_FILE.relative_to(ROOT)}")
@@ -104,6 +115,9 @@ def main() -> int:
             errors.append(f"detail path {detail_file} is still owned by existing work(s): {', '.join(conflicts)}")
             continue
         destination = DATA / detail_file
+        if not is_safe_detail_destination(destination):
+            errors.append(f"detail destination escapes data/tac-pham through a symlink: {detail_file}")
+            continue
         if rid not in index_by_id and destination.exists():
             errors.append(f"detail path already exists for an unindexed work: {detail_file}")
             continue
