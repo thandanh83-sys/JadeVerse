@@ -1,3 +1,19 @@
+## Mộc comparison capability — unique-work counting and wording — 2026-12-11
+
+Findings:
+- `ComparisonCapability.findCommonThread()` counted every result entry and every repeated mood/genre value. Duplicate results or duplicate metadata values could inflate frequencies and produce misleading ratios such as counts exceeding the number of works.
+- The shared-value formatter already prefixes descriptions with “Tất cả tác phẩm cùng”; the genre description also began with “cùng thuộc”, producing the duplicated phrase “cùng cùng thuộc thể loại”.
+
+Repairs committed directly to `main`:
+- `941863f472d1fbba47c6c2dc58308ff9a20c8734`: deduplicate recommendation records by ID and count each normalized mood/genre value at most once per work.
+- `81a7de2476fcb72abb41dd965ac3305119eb782f`: add regression coverage for duplicate work results and repeated metadata values.
+- `27527432032988001e7a439a0fcdd0a37267d300`: remove the duplicate conjunction from the genre summary.
+- `a743dcf5f18215bcec26c4d1962293ae0d82e5df`: assert natural Vietnamese summary wording.
+
+Validation:
+- Static review confirmed `isRecommendationWork()` rejects explicitly invalid bibliographic/authorship statuses before frequency counting.
+- Runtime regression suite has not yet completed for these commits; no pass is claimed.
+
 ## Service Worker offline fallback coverage repair — 2026-12-11
 
 Finding:
