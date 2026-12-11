@@ -46,7 +46,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
         self.assertIsNone(resolve_data_module_path("../README.md"))
         self.assertIsNone(resolve_data_module_path("tac-gia/tac-gia-nguyen-du.json"))
         self.assertIsNone(resolve_data_module_path("tac-pham/../../README.md"))
-        self.assertIsNone(resolve_data_module_path(r"tac-pham\\outside.js"))
+        self.assertIsNone(resolve_data_module_path(r"tac-pham\outside.js"))
 
     def test_all_author_foreign_keys_must_resolve_to_author_catalogue(self):
         from validate_data import validate_author_references
