@@ -70,25 +70,35 @@ def validate_author_references(works, authors):
     for work in works:
         if not isinstance(work, dict):
             continue
-        # Structured author references may live in the detailed work JSON
-        # rather than in the lightweight catalogue row.
-        combined = {}
+        # Validate detail and catalogue values independently: merging them
+        # first would hide stale or conflicting IDs in one of the two sources.
+        detail = {}
         detail_path = None
         if isinstance(work.get("file"), str) and work["file"].strip():
             detail_path = resolve_catalog_detail(work, "Works", work.get("id", "<no-id>"), DATA / "tac-pham")
         if detail_path is not None:
-            detail = load(detail_path)
-            if isinstance(detail, dict):
-                combined.update(detail)
-        combined.update(work)
+            loaded_detail = load(detail_path)
+            if isinstance(loaded_detail, dict):
+                detail = loaded_detail
         for field in ("authorId", "traditionalAttributionId", "collectiveAuthorId"):
-            if field not in combined:
-                continue
-            value = combined[field]
-            if not isinstance(value, str) or not value.strip():
-                ERRORS.append(f"Works {work.get('id', '<no-id>')}: {field} must be a non-empty author ID")
-            elif value not in author_ids:
-                ERRORS.append(f"Works {work.get('id', '<no-id>')}: {field} references unknown author ID {value!r}")
+            detail_has = field in detail
+            catalogue_has = field in work
+            if detail_has and catalogue_has and detail[field] != work[field]:
+                ERRORS.append(
+                    f"Works {work.get('id', '<no-id>')}: conflicting {field} between detail and catalogue"
+                )
+            for source, source_record in (("detail", detail), ("catalogue", work)):
+                if field not in source_record:
+                    continue
+                value = source_record[field]
+                if not isinstance(value, str) or not value.strip():
+                    ERRORS.append(
+                        f"Works {work.get('id', '<no-id>')}: {source} {field} must be a non-empty author ID"
+                    )
+                elif value not in author_ids:
+                    ERRORS.append(
+                        f"Works {work.get('id', '<no-id>')}: {source} {field} references unknown author ID {value!r}"
+                    )
 
 
 def validate_source_references(label, rid, refs):
