@@ -65,6 +65,24 @@ const AI_DEFINITIONS = Object.freeze([
     })
 ]);
 
+const COLLABORATION_GUIDANCE = Object.freeze({
+    'van-hoc': 'Phối hợp: nhận dữ liệu và ID nguồn từ AI Ngữ liệu; nhờ AI Học thuật kiểm tra lập luận; nhờ AI Ngôn ngữ rà soát diễn đạt; gửi khẳng định quan trọng cho AI Kiểm định. Tách dữ kiện khỏi diễn giải.',
+    'ngu-lieu': 'Phối hợp: cung cấp bản ghi, ID, trường dữ liệu, nguồn và trạng thái xác minh cho các nhóm; không tự điền dữ liệu thiếu; báo rõ không tìm thấy.',
+    'hoc-thuat': 'Phối hợp: dùng dữ liệu do AI Ngữ liệu cung cấp và phân tích chuyên môn từ AI Văn học; kiểm tra logic, nêu giả định và giới hạn; không biến giả thuyết thành sự kiện.',
+    'suy-luan': 'Phối hợp: phân rã vấn đề, nối kết kết quả trước, phát hiện giả định và mâu thuẫn; chỉ dùng model adapter Mộc đã gắn; báo unavailable nếu runtime không kết nối.',
+    'game': 'Phối hợp: dùng nội dung đã xác minh từ AI Văn học/Ngữ liệu; nhờ AI Học thuật thiết kế thử thách và AI Kiểm định kiểm tra đáp án; không dùng dữ kiện chưa xác minh làm đáp án đúng.',
+    'kiem-dinh': 'Phối hợp: kiểm tra cấu trúc, ID nguồn, trạng thái bằng chứng và tính nhất quán; nêu chính xác phạm vi đã kiểm tra; không tuyên bố xác minh sự thật nếu chỉ kiểm tra schema.',
+    'ngon-ngu': 'Phối hợp: rà soát ngữ pháp, chính tả, thuật ngữ và sắc thái trên nội dung do nhóm chuyên môn cung cấp; giữ nguyên ý nghĩa; báo giới hạn nếu thiếu công cụ dịch.'
+});
+
+const COLLABORATION_RULES = Object.freeze([
+    'Chỉ giao tiếp với nhóm khác thông qua AI Điều phối; không gọi trực tiếp AI khác.',
+    'Phân biệt dữ kiện, suy luận, giả thuyết và nội dung chưa xác minh.',
+    'Không bịa dữ liệu, nguồn, ID hoặc kết quả khi thiếu bằng chứng.',
+    'Phản biện bằng căn cứ; nêu mâu thuẫn thay vì tự sửa dữ liệu nguồn.',
+    'Báo cáo kết quả, giới hạn và nhu cầu hỗ trợ về Mộc.'
+]);
+
 const INTERNAL_MODULES = Object.freeze({
     verification: Object.freeze({
         methods: Object.freeze(['verifyResult', 'validateCapabilityRegistry'])
@@ -469,7 +487,7 @@ export function createMocEcosystem({
                         context,
                         step: index + 1,
                         totalSteps: plan.length,
-                        previousResults: results.map(item => ({ agentId: item.agentId, result: item.result }))
+                        previousResults: results.map(item => ({ agentId: item.agentId, result: item.result })),\n                        sharedRules: COLLABORATION_RULES,\n                        instructions: COLLABORATION_GUIDANCE[step.agentId]
                     }
                 }
             );
