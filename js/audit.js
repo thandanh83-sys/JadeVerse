@@ -132,13 +132,8 @@ export async function auditStaticFiles() {
         if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
             throw new Error('static-assets.json phải là một object JSON.');
         }
-        const buckets = [
-            'root', 'css', 'js_core', 'js_ai', 'js_capabilities',
-            'js_network', 'json_data', 'json_manifests', 'assets'
-        ];
         const allUrls = [];
-        for (const bucket of buckets) {
-            const entries = manifest[bucket] ?? [];
+        for (const [bucket, entries] of Object.entries(manifest)) {
             if (!Array.isArray(entries)) {
                 throw new Error('Nhóm ' + bucket + ' trong static-assets.json phải là một mảng.');
             }
