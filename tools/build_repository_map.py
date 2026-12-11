@@ -239,6 +239,13 @@ def json_references(source: str, content: str) -> list[tuple[str, str]]:
         elif isinstance(value, list):
             for item in value:
                 add_value(item)
+        elif isinstance(value, dict):
+            # Version manifests store repository paths as object keys:
+            # {"files": {"./data/file.json": "<git-blob-sha1>"}}.
+            for key, item in value.items():
+                if isinstance(key, str) and key.startswith(("./",) + tuple(prefix + "/" for prefix in ROOT_PREFIXES)):
+                    refs.append((key, "json-path-literal"))
+                add_value(item)
 
     def visit(value: object) -> None:
         if isinstance(value, dict):
