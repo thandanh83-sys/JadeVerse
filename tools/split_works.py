@@ -55,7 +55,7 @@ def is_safe_detail_destination(destination: Path) -> bool:
         expected_root = (DATA / "tac-pham").resolve()
         expected_root.relative_to(data_root)
         destination.resolve().relative_to(expected_root)
-    except ValueError:
+    except (OSError, RuntimeError, ValueError):
         return False
     return True
 
