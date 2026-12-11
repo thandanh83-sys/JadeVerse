@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -47,6 +48,38 @@ class CatalogueDetailPathTests(unittest.TestCase):
         self.assertIsNone(resolve_data_module_path("tac-gia/tac-gia-nguyen-du.json"))
         self.assertIsNone(resolve_data_module_path("tac-pham/../../README.md"))
         self.assertIsNone(resolve_data_module_path(r"tac-pham\outside.js"))
+
+    def test_catalogue_and_genre_module_resolvers_reject_symlinks(self):
+        import validate_data
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data = root / "data"
+            work_dir = data / "tac-pham"
+            work_dir.mkdir(parents=True)
+            outside = root / "outside.json"
+            outside.write_text('{"id": "outside"}', encoding="utf-8")
+            detail_link = work_dir / "linked.json"
+            module_link = work_dir / "linked.js"
+            try:
+                detail_link.symlink_to(outside)
+                module_link.symlink_to(outside)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlinks are unavailable")
+            old_root, old_data = validate_data.ROOT, validate_data.DATA
+            validate_data.ROOT, validate_data.DATA = root, data
+            try:
+                ERRORS.clear()
+                self.assertIsNone(resolve_catalog_detail(
+                    {"file": "tac-pham/linked.json"},
+                    "Works",
+                    "symlinked-work",
+                    work_dir,
+                ))
+                self.assertTrue(any("must not be a symlink" in error for error in ERRORS))
+                self.assertIsNone(resolve_data_module_path("tac-pham/linked.js"))
+            finally:
+                validate_data.ROOT, validate_data.DATA = old_root, old_data
 
     def test_all_author_foreign_keys_must_resolve_to_author_catalogue(self):
         from validate_data import validate_author_references
