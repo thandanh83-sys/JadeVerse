@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — CONFIG MODULE
+ * NGỌC THANH — CONFIG MODULE
  * Vị trí: js/config.js
  * Version: 0.0.0 (Hybrid Dictionary & Contemplative Config)
  * ==========================================================
