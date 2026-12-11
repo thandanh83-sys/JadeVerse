@@ -100,6 +100,30 @@ test('record audits reject missing or out-of-scope detail paths without fetching
     }
 });
 
+test('record audits report empty or unloaded catalogues as errors', async () => {
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const originalConsole = {
+        group: console.group, groupEnd: console.groupEnd,
+        error: console.error, log: console.log, table: console.table
+    };
+    APP_DATA.WORKS_DATA = [];
+    APP_DATA.AUTHOR_DATA = null;
+    console.group = console.groupEnd = console.error = console.log = console.table = () => {};
+    try {
+        const works = await auditWorks();
+        const authors = await auditAuthors();
+        assert.equal(works.issues.length, 1);
+        assert.match(works.issues[0].error, /chưa được nạp hoặc đang rỗng/);
+        assert.equal(authors.issues.length, 1);
+        assert.match(authors.issues[0].error, /chưa được nạp hoặc đang rỗng/);
+    } finally {
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        Object.assign(console, originalConsole);
+    }
+});
+
 test('auditStaticFiles counts an invalid manifest as a diagnostic error', async () => {
     const originalFetch = globalThis.fetch;
     const originalConsole = {
