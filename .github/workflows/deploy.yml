@@ -1,9 +1,9 @@
 # =====================================================================
-# VĂN ĐẠO ENGINE - GITHUB ACTION: DEPLOY TO GITHUB PAGES
+# JADEVERSE - GITHUB ACTION: DEPLOY TO GITHUB PAGES
 # Tên file: .github/workflows/deploy.yml
 # Version: 0.0.0 (Direct publish; no JSON minification)
 # =====================================================================
-# Tác giả: Văn Đạo
+# Tác giả: Ngọc Thanh
 #
 # TRIẾT LÝ THIẾT KẾ:
 # 1. TRIỂN KHAI TRỰC TIẾP:
@@ -114,7 +114,7 @@ jobs:
           PAGES_URL="https://${OWNER}.github.io/${REPO_NAME}/"
 
           {
-            echo "## 🚀 Văn Đạo Deploy to GitHub Pages"
+            echo "## 🚀 JadeVerse Deploy to GitHub Pages"
             echo ""
             echo "| Hạng mục | Giá trị |"
             echo "|---|---|"
