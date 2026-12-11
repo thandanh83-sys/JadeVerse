@@ -174,6 +174,13 @@ jobs:
               sys.exit("❌ REGRESSION: js_ai KHÔNG chứa insight-validator.js.")
           if "literary-engine.js" not in ai_files:
               sys.exit("❌ REGRESSION: js_ai KHÔNG chứa literary-engine.js.")
+          for required_module in [
+              "./js/ai/agents/index.js",
+              "./js/ai/capabilities/tasks/search.js",
+              "./js/ai/native-skills/workflow-toolkit.js",
+          ]:
+              if required_module not in static_data["js_ai"]:
+                  sys.exit(f"❌ REGRESSION: js_ai thiếu module lồng: {required_module}")
           if "./data/contemplative-prompts.json" not in static_data["json_data"]:
               sys.exit("❌ REGRESSION: json_data KHÔNG chứa contemplative-prompts.json.")
 
