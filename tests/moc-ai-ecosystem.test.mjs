@@ -53,6 +53,7 @@ function createFixture() {
                 getDatasetSummary: () => [{ dataset: 'works', loaded: true, count: 2, fields: ['id', 'title'] }],
                 extractRecords: args => ({ ok: true, dataset: args[0], records: [{ id: 'work-1', title: 'Fixture' }] }),
                 extractRecordById: args => ({ ok: true, dataset: args[0], id: args[1], found: true, record: { id: args[1] } }),
+                extractDetailById: async args => ({ ok: true, id: args[0], group: 'triet-thuyet', record: { id: args[0], title: 'Fixture detail' } }),
                 validateExtractedRecords: args => ({ ok: true, total: args[0].length, invalidIndexes: [], missingIdIndexes: [], duplicateIds: [] })
             }
         }
@@ -77,6 +78,7 @@ test('Mộc ecosystem registers eight specialist groups with their own Masters a
     assert.match(ecosystem.getAgent('van-hoc').collaborationGuidance, /AI Ngữ liệu/);
     assert.match(ecosystem.getAgent('trich-xuat').collaborationGuidance, /DataHub/);
     assert.equal(ecosystem.getMaster('trich-xuat').authorize('data-extraction', 'extractRecords').allowed, true);
+    assert.equal(ecosystem.getMaster('trich-xuat').authorize('data-extraction', 'extractDetailById').allowed, true);
     assert.equal(ecosystem.getMaster('trich-xuat').authorize('knowledge', 'lookup').allowed, false);
     assert.equal(typeof literatureMaster.delegateFromMoc, 'undefined');
 });
@@ -227,6 +229,9 @@ test('Mộc exposes read-only data extraction through Master Trích xuất', () 
     const byId = MocAI.dataExtraction.extractRecordById('works', 'fixture-id');
     assert.equal(byId.ok, true);
     assert.equal(byId.id, 'fixture-id');
+    const detail = await MocAI.dataExtraction.extractDetailById('fixture-detail-id', ['title']);
+    assert.equal(detail.ok, true);
+    assert.equal(detail.group, 'triet-thuyet');
     const validation = MocAI.dataExtraction.validateRecords([{ id: 'fixture-id' }]);
     assert.equal(validation.ok, true);
     assert.ok(MocAI.getEcosystemAuditLog().some(item =>
