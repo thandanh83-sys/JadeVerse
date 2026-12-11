@@ -288,6 +288,18 @@ def build_map() -> dict:
                     "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
                 })
             continue
+
+        # An explicit verified authorId is authoritative; do not fall back to
+        # a potentially conflicting display-name match.
+        if "authorId" in work_record:
+            author_id = work_record.get("authorId")
+            if not isinstance(author_id, str) or not author_id.strip():
+                continue
+            target = record_id("author", author_id)
+            if target in record_lookup:
+                add_edge(source, target, "authored-by", "verified-authorId")
+            continue
+
         if not isinstance(author, str) or not author.strip():
             continue
         target = author_names.get(norm(author))
