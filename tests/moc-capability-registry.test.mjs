@@ -91,9 +91,9 @@ test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', 
     const { readFileSync } = await import('node:fs');
     for (const id of EXPECTED_TASKS) {
         const source = readFileSync(new URL('../js/ai/capabilities/tasks/' + id + '.js', import.meta.url), 'utf8');
-        assert.match(source, new RegExp("export const taskId = ['\\\"]" + id + "['\\\"]"));
-        assert.equal((source.match(/export function run\\(/g) || []).length, 1, id + ' phải có đúng một run');
-        assert.doesNotMatch(source, /export function (?!run\\()/, id + ' không được xuất thêm tác vụ khác');
+        assert.ok(source.includes("export const taskId = '" + id + "'"));
+        assert.equal(source.split('export function run(').length - 1, 1, id + ' phải có đúng một run');
+        assert.equal(source.split('export function ').length - 1, 1, id + ' không được xuất thêm tác vụ khác');
     }
 });
 

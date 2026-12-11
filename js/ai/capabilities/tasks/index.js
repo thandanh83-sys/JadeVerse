@@ -7,7 +7,7 @@ import { run as task1 } from './find-author-of.js';
 import { run as task2 } from './recommend.js';
 import { run as task3 } from './get-work-info.js';
 import { run as task4 } from './define-genre.js';
-import { run as task5 } from './search-literature.js';
+import { run as task5 } from './search.js';
 import { run as task6 } from './explain-symbol.js';
 import { run as task7 } from './explain-allusion.js';
 import { run as task8 } from './define-term.js';
@@ -38,7 +38,7 @@ const tasks = Object.freeze({
     'recommend': Object.freeze({ id: 'recommend', run: task2 }),
     'get-work-info': Object.freeze({ id: 'get-work-info', run: task3 }),
     'define-genre': Object.freeze({ id: 'define-genre', run: task4 }),
-    'search-literature': Object.freeze({ id: 'search-literature', run: task5 }),
+    'search': Object.freeze({ id: 'search', run: task5 }),
     'explain-symbol': Object.freeze({ id: 'explain-symbol', run: task6 }),
     'explain-allusion': Object.freeze({ id: 'explain-allusion', run: task7 }),
     'define-term': Object.freeze({ id: 'define-term', run: task8 }),
