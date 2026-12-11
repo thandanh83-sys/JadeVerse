@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO - SEARCH MODULE (js/search.js)
+ * NGỌC THANH - SEARCH MODULE (js/search.js)
  * Vị trí: js/search.js
  * Version: 0.0.0 (Author/Work Metadata Facets)
  * ==========================================================
