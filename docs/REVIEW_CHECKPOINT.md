@@ -1,3 +1,17 @@
+## Python catalogue-specific detail path validation — 2026-12-11
+
+Finding:
+- `tools/validate_data.py::resolve_catalog_detail()` checked that a detail path remained inside the repository root, but it did not check that a work catalogue row pointed inside `data/tac-pham/` or that an author row pointed inside `data/tac-gia/`. A cross-catalogue reference to an existing JSON file with matching `id` and `title` could pass this validation even though the record was stored in the wrong catalogue.
+
+Repair committed directly to `main`:
+- `73202873c8d5856e520d1aa45052e617d56baec4`: require the resolved detail path to remain both inside the repository and inside the catalogue-specific detail directory.
+- `4efdac6397b1cf4e984eb33f7da142230862ff4a`: add tests for work-to-author cross-links, author-to-work cross-links and valid nested work files.
+- `4d2fdf2d7969b953c0e89d36ccd38d766439166f`: include the new focused validator test in Validate Data.
+
+Validation:
+- Existing data path conventions remain supported: work records can be nested below `data/tac-pham/`; author records remain below `data/tac-gia/`.
+- Python CI has not completed for this batch yet.
+
 ## Offline cache content-integrity verification — 2026-12-11
 
 Findings:
