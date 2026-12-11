@@ -194,30 +194,7 @@ export const KhucTanThuongCapability = {
      * @param {Object} work - Object tác phẩm (từ DataHub)
      * @returns {string} Câu nhận xét ngắn, có HTML
      */
-    getQuickComment(work) {
-        // GUARD: Không có work
-        if (!work || typeof work !== 'object') {
-            return 'Một áng văn hữu duyên — cần thêm thời gian để cảm nhận.';
-        }
 
-        // Ưu tiên 1: Dựa trên cảm xúc (cam_xuc)
-        if (Array.isArray(work.cam_xuc) && work.cam_xuc.length > 0) {
-            const mood = escapeHTML(work.cam_xuc[0]);
-            return `Áng văn này mang đậm cảm xúc <b>${mood}</b>. `
-                 + `Đọc lên, ta thấy tâm hồn lắng lại — như có một làn gió nhẹ đi qua.`;
-        }
-
-        // Ưu tiên 2: Dựa trên thể loại (the_loai)
-        if (Array.isArray(work.the_loai) && work.the_loai.length > 0) {
-            const genre = escapeHTML(work.the_loai[0]);
-            return `Một tác phẩm tiêu biểu của thể loại <b>${genre}</b>. `
-                 + `Mỗi lần đọc lại, ta lại thấy một tầng nghĩa mới.`;
-        }
-
-        // Ưu tiên 3: Fallback — không có metadata
-        return 'Nét đẹp của tác phẩm nằm ở sự chân thành và mộc mạc. '
-             + 'Đôi khi, cái giản dị lại là cái ở lại lâu nhất.';
-    },
 
     // =================================================================
     // 3. VALIDATE (Kiểm tra kỷ luật của sự tinh tế)
@@ -602,8 +579,7 @@ KhucTanThuongCapability.capabilityInfo = {
 
     // ---- Năng lực (task → method) ----
     capabilities: {
-        'praise-work': 'analyze',          // "Khen bài thơ này", "Tìm vẻ đẹp"
-        'quick-praise': 'getQuickComment'  // Dùng cho Fortune Modal
+        'praise-work': 'analyze'           // "Khen bài thơ này", "Tìm vẻ đẹp"
     },
 
     // ---- Loại dữ liệu có thể đọc ----
