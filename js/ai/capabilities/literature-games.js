@@ -322,7 +322,7 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
       const correct=expected.length===actual.length&&expected.every((value,index)=>value===actual[index]);
       session.history.push({round:session.round,correct});session.answered=true;
       if(correct){session.score+=10;session.streak+=1;}else session.streak=0;
-      return {ok:true,correct,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:publicEvidence(activity.evidence)};
+      return {ok:true,correct,answer:correct?null:session.answer,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:publicEvidence(activity.evidence)};
     }
     const correct=compareAnswer(activity,session.answer,response);
     session.history.push({round:session.round,correct});session.answered=true;
