@@ -5,29 +5,28 @@ const ENTITY_MAP = Object.freeze({
 });
 const DISCLAIMER_START = /^(?:ghi chú|lưu ý|nguồn tham khảo|phần nội dung trên được|thông tin được tổng hợp từ)\s*:/i;
 
-function decodeEntityPass(value) {
-    return value.replace(/&(#x[\da-f]{1,6}|#\d{1,7}|amp|lt|gt|quot|apos|nbsp|#39);/gi, (entity, key) => {
-        const normalized = key.toLowerCase();
-        if (normalized[0] === '#') {
-            const hex = normalized[1] === 'x';
-            const number = Number.parseInt(normalized.slice(hex ? 2 : 1), hex ? 16 : 10);
-            if (!Number.isFinite(number) || number < 0 || number > 0x10ffff
-                || (number >= 0xd800 && number <= 0xdfff)) return entity;
-            try { return String.fromCodePoint(number); } catch { return entity; }
-        }
-        return ENTITY_MAP[normalized] ?? entity;
-    });
+function decodeEntityValue(entity, key) {
+    const normalized = key.toLowerCase();
+    if (normalized[0] === '#') {
+        const hex = normalized[1] === 'x';
+        const number = Number.parseInt(normalized.slice(hex ? 2 : 1), hex ? 16 : 10);
+        if (!Number.isFinite(number) || number < 0 || number > 0x10ffff
+            || (number >= 0xd800 && number <= 0xdfff)) return entity;
+        try { return String.fromCodePoint(number); } catch { return entity; }
+    }
+    return ENTITY_MAP[normalized] ?? entity;
 }
 
-/** Decode at most two entity layers. The result is still treated as text, never trusted HTML. */
+/**
+ * Decode nested amp-escaped entities in one deterministic pass. This keeps
+ * normalization idempotent even when upstream data contains multiple escapes.
+ * The result remains text and is never treated as trusted HTML.
+ */
 export function decodeAnswerEntities(value) {
-    let output = String(value ?? '');
-    for (let pass = 0; pass < 2; pass += 1) {
-        const decoded = decodeEntityPass(output);
-        if (decoded === output) break;
-        output = decoded;
-    }
-    return output;
+    return String(value ?? '').replace(
+        /&(?:amp;)*(#x[\\da-f]{1,6}|#\\d{1,7}|amp|lt|gt|quot|apos|nbsp|#39);/gi,
+        decodeEntityValue
+    );
 }
 
 function convertLegacyMarkup(value) {
@@ -111,7 +110,7 @@ export function normalizeAnswerText(value) {
 
     // Notes and source qualifications are visually separated from the main answer.
     normalized = normalized.replace(
-        /\n\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
+        /(?<!---)\n\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
         '\n\n---\n\n'
     );
     return normalized;
