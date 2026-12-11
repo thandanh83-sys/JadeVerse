@@ -257,7 +257,7 @@ const SourceManager = {
 
         fields.forEach(field => {
             if (typeof field !== 'string' || !field || blockedFieldNames.has(field)) return;
-            if (meta.data[field] !== undefined) {
+            if (Object.prototype.hasOwnProperty.call(meta.data, field) && meta.data[field] !== undefined) {
                 result[field] = meta.data[field];
             } else {
                 missingFields.push(field);
@@ -268,7 +268,9 @@ const SourceManager = {
             const detail = await this.getDetail(id, signal ? { signal } : {});
             if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
                 missingFields.forEach(field => {
-                    if (detail[field] !== undefined) result[field] = detail[field];
+                    if (Object.prototype.hasOwnProperty.call(detail, field) && detail[field] !== undefined) {
+                        result[field] = detail[field];
+                    }
                 });
             }
         }
