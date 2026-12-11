@@ -177,7 +177,7 @@ jobs:
         run: python -m unittest discover -s tests/om0 -p 'test_*.py'
 
       - name: Check native model CLI
-        run: python moc/native/om0/model/openmind_lm.py --help
+        run: python moc/native/om0/model/moc_native_lm.py --help
         
       - name: Validate imported capability catalog
         run: python -c "import json; json.load(open('data/ai/capability-catalog.json', encoding='utf-8'))"
