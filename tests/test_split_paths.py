@@ -55,6 +55,69 @@ class SplitPathOwnershipTests(unittest.TestCase):
             finally:
                 split_works.ROOT, split_works.DATA, split_works.MASTER_FILE, split_works.INDEX_FILE = old
 
+    def test_work_splitter_rejects_symlinked_detail_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data = root / "data"
+            outside = root / "outside"
+            outside.mkdir()
+            data.mkdir()
+            try:
+                (data / "tac-pham").symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Directory symlinks are unavailable")
+            index_path = data / "data-tac-pham.json"
+            index_path.write_text("[]", encoding="utf-8")
+            master_path = data / "data-tac-pham-master.json"
+            master_path.write_text(json.dumps([{
+                "id": "work-symlink",
+                "title": "Tác phẩm symlink",
+                "file": "tac-pham/escape.json",
+                "author": "Tác giả",
+                "desc": "Mô tả.",
+                "loai_hinh": "Thơ",
+                "the_loai": ["Thơ"],
+            }]), encoding="utf-8")
+            old = (split_works.ROOT, split_works.DATA, split_works.MASTER_FILE, split_works.INDEX_FILE)
+            split_works.ROOT, split_works.DATA = root, data
+            split_works.MASTER_FILE, split_works.INDEX_FILE = master_path, index_path
+            try:
+                with self.assertRaises(SystemExit):
+                    split_works.main()
+                self.assertFalse((outside / "escape.json").exists())
+            finally:
+                split_works.ROOT, split_works.DATA, split_works.MASTER_FILE, split_works.INDEX_FILE = old
+
+    def test_author_splitter_rejects_symlinked_detail_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data = root / "data"
+            outside = root / "outside"
+            outside.mkdir()
+            data.mkdir()
+            try:
+                (data / "tac-gia").symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Directory symlinks are unavailable")
+            index_path = data / "data-tac-gia.json"
+            index_path.write_text("[]", encoding="utf-8")
+            master_path = data / "data-tac-gia-master.json"
+            master_path.write_text(json.dumps([{
+                "id": "author-symlink",
+                "title": "Tác giả symlink",
+                "nationality": "Việt Nam",
+                "bio": "Tiểu sử."
+            }]), encoding="utf-8")
+            old = (split_authors.ROOT, split_authors.DATA, split_authors.MASTER_FILE, split_authors.INDEX_FILE)
+            split_authors.ROOT, split_authors.DATA = root, data
+            split_authors.MASTER_FILE, split_authors.INDEX_FILE = master_path, index_path
+            try:
+                with self.assertRaises(SystemExit):
+                    split_authors.main()
+                self.assertFalse((outside / "tac-gia-author-symlink.json").exists())
+            finally:
+                split_authors.ROOT, split_authors.DATA, split_authors.MASTER_FILE, split_authors.INDEX_FILE = old
+
     def test_author_splitter_rejects_path_owned_by_author_not_in_master(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
