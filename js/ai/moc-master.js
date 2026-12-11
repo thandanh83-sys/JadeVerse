@@ -49,7 +49,7 @@
 import { SmartInputParser } from './smart-input-parser.js';
 import { InputIntegrityGuard } from './language-adaptation.js';
 import { InputUnderstanding } from './input-understanding.js';
-import { MocCapabilityMap, MocCapabilityRegistry } from './capabilities/index.js';
+import { MocCapabilityMap, MocCapabilityRegistry, MocTaskRegistry } from './capabilities/index.js';
 import { EntityExtractor } from './nlp/entity-extractor.js';
 import { MemoryEngine } from './memory-engine.js';
 import { Identity } from './identity.js';
@@ -697,19 +697,19 @@ async function dispatchRegisteredCapabilityIntent(parsedInput, dispatchContext =
     const task = parsedInput?.intent;
     if (typeof task !== 'string' || !task.trim() || task === 'search') return null;
 
-    const capabilityKey = MocCapabilityRegistry.findCapabilityForTask(task);
-    // Generic parser intents such as "analyze", "factoid" or "recommend"
-    // are not registry task IDs; leave them to Mộc's corresponding pipeline.
-    if (!capabilityKey) return null;
-    const methodName = MocCapabilityRegistry.getMethodName(capabilityKey, task);
+    const taskDefinition = MocTaskRegistry.getTaskInfo(task);
+    const taskRoute = MocTaskRegistry.getTaskRoute(task);
+    if (!taskDefinition || !taskRoute) return null;
+    const capabilityKey = taskRoute.capabilityId;
+    const methodName = taskRoute.methodName;
     const capability = MocCapabilityMap[capabilityKey];
     const handler = capability && methodName ? capability[methodName] : null;
 
     if (!capabilityKey || typeof handler !== 'function') {
-        errorLog(`Không tìm thấy handler cho capability "${task}" trong MocCapabilityRegistry.`);
+        errorLog(`Không tìm thấy handler cho task "${task}" trong MocTaskRegistry.`);
         return {
             answer: 'Tính năng này hiện chưa có bộ xử lý khả dụng.',
-            detail: `Capability: ${task}.`,
+            detail: `Task: ${task}.`,
             source: 'error',
             meta: []
         };
@@ -724,7 +724,7 @@ async function dispatchRegisteredCapabilityIntent(parsedInput, dispatchContext =
         : (parsedInput.facetQuery || parsedInput.coreKeyword || parsedInput.raw || '');
 
     try {
-        const rawResult = await MocAI.invokeCapability(capabilityKey, methodName, [query, dispatchContext], {
+        const rawResult = await MocAI.invokeTask(task, [query, dispatchContext], {
             requestContext: dispatchContext.requestContext, context: dispatchContext, target: query
         });
         if (!rawResult) {
@@ -1508,6 +1508,20 @@ export const MocAI = {
                 invocation.implementation,
                 invocation.safeArgs
             )
+        );
+    },
+    async invokeTask(taskId, args = [], options = {}) {
+        const task = MocTaskRegistry.getTaskInfo(taskId);
+        if (!task || !task.capabilityId || !task.methodName || typeof task.run !== 'function') {
+            return { ok: false, status: 'unavailable', code: 'TASK_NOT_REGISTERED', taskId };
+        }
+        const invocation = prepareMocCapabilityInvocation(task.capabilityId, task.methodName, args, options);
+        return executeMocTaskOnce(
+            invocation.dispatchContext,
+            task.capabilityId,
+            task.id,
+            invocation.target,
+            () => task.run(...invocation.safeArgs)
         );
     },
     /**
