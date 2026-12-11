@@ -74,11 +74,21 @@ export const MocTaskRegistry = Object.freeze({
         const key = id.trim();
         const alias = taskAliases[key];
         const task = tasks[alias?.target || key];
-        return task ? (alias ? { ...task, requestedId: key, aliasOf: task.id, mode: alias.mode } : task) : null;
+        if (!task) return null;
+        return alias
+            ? {
+                ...task,
+                id: key,
+                canonicalId: task.id,
+                aliasOf: task.id,
+                mode: alias.mode,
+                run: (input, context = {}) => task.run(input, { ...context, mode: alias.mode })
+            }
+            : task;
     },
     getTaskRoute(id) {
         const task = this.getTaskInfo(id);
-        return task ? { taskId: task.id, capabilityId: task.capabilityId, methodName: task.methodName, ...(task.mode ? { mode: task.mode, aliasOf: task.aliasOf } : {}) } : null;
+        return task ? { taskId: task.canonicalId || task.id, requestedTaskId: task.canonicalId ? task.id : undefined, capabilityId: task.capabilityId, methodName: task.methodName, ...(task.mode ? { mode: task.mode, aliasOf: task.aliasOf } : {}) } : null;
     },
     run(taskId, ...args) {
         const key = typeof taskId === 'string' ? taskId.trim() : '';
