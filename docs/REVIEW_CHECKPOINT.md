@@ -1,3 +1,21 @@
+## Project version alignment repair — 2026-12-11
+
+Finding:
+- The repository root `VERSION` and PWA `manifest.json` already declared `0.0.0`, but Mộc's public `AI_VERSION` still declared `6.0.0`; diagnostic labels still showed `v6.0.0`; the knowledge routing manifest declared both `version` and `appVersion` as `1.3.0`; and the manifest tool header declared `3.0.3`.
+
+Repair committed directly to `main`:
+- `67be7ef98ad5c428a47ed6d4ec9e369b905f8496`: align `AI_VERSION` to `0.0.0`.
+- `57be6e93f5e686786cd0d6915e45a3e1aa741ea8`: align diagnostic version labels to `0.0.0`.
+- `ab92941c8a64a64a6633844d7d1f663d2f446858`: align knowledge manifest `version` and `appVersion` to `0.0.0`.
+- `6b662aba2ef32749def2e7c926548540b6fe5db7`: align the manifest-generation tool's own version label to `0.0.0`.
+
+Scope:
+- This aligns project/tool release labels only. `schemaVersion` values, external dependency versions, and version numbers used as test fixtures or historical source identifiers are not release labels and were not rewritten.
+
+Validation:
+- Source-level search identified the listed live release-label mismatches; changes were applied directly on `main`.
+- Runtime, data-validation and manifest workflows must complete on the resulting code before this batch is considered CI-verified.
+
 ## Service Worker activation resilience repair — 2026-12-11
 
 Finding:
