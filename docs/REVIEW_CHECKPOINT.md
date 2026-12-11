@@ -1,3 +1,16 @@
+## Author foreign-key validation extended to detail JSON — 2026-12-11
+
+Finding:
+- The initial author-reference validator checked the catalogue rows but did not inspect the corresponding nested work-detail JSON. An invalid `authorId`, `traditionalAttributionId` or `collectiveAuthorId` present only in a detail file could therefore remain undetected.
+
+Repair committed directly to `main`:
+- `b6dd4266620a032140551f90bf36d4c51801b1a7`: validate author-reference fields in both work catalogue rows and their resolved detail JSON; detect mismatches when a field is present in both places.
+- `b6e36be915e8761e43e64a7375be32499d14133b`: update the detail-reference regression test to exercise the resolved detail path.
+
+Validation:
+- The first 12 nested work-detail files were spot-checked; their structured author IDs are carried by the catalogue rather than duplicated in those detail files. The validator now checks both representations without requiring optional fields to be duplicated.
+- Full Python data validation remains pending CI.
+
 ## Symlink rejection across data tooling — 2026-12-11
 
 Finding:
