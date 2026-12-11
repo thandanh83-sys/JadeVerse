@@ -99,13 +99,13 @@ function makeNavigator() {
     return { storage: { estimate: async () => ({ usage: 1024, quota: 1024 * 1024 }) } };
 }
 
-function installDownloadEnvironment({ files, fetchFile, cachePut } = {}) {
+function installDownloadEnvironment({ files, fetchFile, cachePut, hashAlgorithm = 'git-blob-sha1' } = {}) {
     const cache = makeCacheApi();
     const storage = makeStorage();
     const restoreDictionary = stubDictionary();
     const fetchImpl = async url => {
         if (String(url).includes('data-version.json')) {
-            return new Response(JSON.stringify({ version: 'fixture', hashAlgorithm: 'git-blob-sha1', files }), { status: 200 });
+            return new Response(JSON.stringify({ version: 'fixture', hashAlgorithm, files }), { status: 200 });
         }
         if (fetchFile) return fetchFile(url);
         return new Response(JSON.stringify({ url: String(url) }), { status: 200 });
@@ -219,7 +219,24 @@ test('offline download rejects unsupported hash algorithms and malformed manifes
     try {
         const result = await downloadAllOffline();
         assert.equal(result.success, false);
-        assert.equal(result.status, 'error');
+        assert.equal(result.status, undefined);
+        assert.match(result.message, /Manifest chứa dữ liệu không hợp lệ/);
+        assert.equal(storage.getItem('vandao_core_version'), null);
+    } finally {
+        restoreGlobals();
+        restoreDictionary();
+    }
+});
+
+test('offline download rejects unsupported manifest hash algorithms', async () => {
+    const { storage, restoreDictionary } = installDownloadEnvironment({
+        files: {},
+        hashAlgorithm: 'sha256'
+    });
+    try {
+        const result = await downloadAllOffline();
+        assert.equal(result.success, false);
+        assert.match(result.message, /thuật toán hash không được hỗ trợ/);
         assert.equal(storage.getItem('vandao_core_version'), null);
     } finally {
         restoreGlobals();
