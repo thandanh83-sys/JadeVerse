@@ -49,6 +49,21 @@ def is_collective_or_anonymous_attribution(work: dict) -> bool:
     return any(norm(value) in COLLECTIVE_ATTRIBUTION_LABELS for value in labels if isinstance(value, str))
 
 
+def has_symlink_component(path: Path) -> bool:
+    try:
+        if DATA.is_symlink():
+            return True
+        relative = path.relative_to(DATA)
+        current = DATA
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return True
+    except (OSError, RuntimeError, ValueError):
+        return True
+    return False
+
+
 def load_json(path: Path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -165,12 +180,17 @@ def record_id(kind: str, rid: str) -> str:
 
 
 def build_map() -> dict:
-    paths = sorted(
-        p for p in DATA.rglob("*")
-        if p.is_file() and p != OUTPUT
-        and not p.name.startswith(".")
-        and not p.name.endswith((".tmp", ".bak", ".swp", "~"))
-    )
+    paths = []
+    for path in DATA.rglob("*"):
+        if has_symlink_component(path):
+            raise ValueError(f"Symlinked data path is not allowed in the system map: {path}")
+        if (
+            path.is_file() and path != OUTPUT
+            and not path.name.startswith(".")
+            and not path.name.endswith((".tmp", ".bak", ".swp", "~"))
+        ):
+            paths.append(path)
+    paths.sort()
     files = []
     file_by_path = {}
     parsed = {}
