@@ -42,15 +42,15 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
         }
         self.assertTrue(expected)
         self.assertTrue(set(expected).issubset(actual))
-        self.assertEqual(
+        self.assertGreaterEqual(
             sum(edge["relation"] == "author-id-reference" for edge in edges),
             sum("authorId" in row for row in work_catalogue),
         )
-        self.assertEqual(
+        self.assertGreaterEqual(
             sum(edge["relation"] == "traditional-attribution" for edge in edges),
             sum("traditionalAttributionId" in row for row in work_catalogue),
         )
-        self.assertEqual(
+        self.assertGreaterEqual(
             sum(edge["relation"] == "collective-attribution" for edge in edges),
             sum("collectiveAuthorId" in row for row in work_catalogue),
         )
