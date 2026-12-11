@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createJsonMemoryStore, createLocalAssistantLoop, createMocNativeModelAdapter, createMocNativeModelCapabilitySuite, MOC_NATIVE_MODEL_CAPABILITIES, startMocNativeModelWorker } from '../../moc/native/native model/assistant.mjs';
+import { createJsonMemoryStore, createLocalAssistantLoop, createMocNativeModelAdapter, createMocNativeModelCapabilitySuite, MOC_NATIVE_MODEL_CAPABILITIES, startMocNativeModelWorker } from '../../moc/native/om0/assistant.mjs';
 import { MocAI } from '../../js/ai/moc-master.js';
 
 async function withTempDirectory(run) {
-    const directory = await mkdtemp(join(tmpdir(), 'van-hien-assistant-'));
+    const directory = await mkdtemp(join(tmpdir(), 'jadeverse-assistant-'));
     try {
         await run(directory);
     } finally {
@@ -98,7 +98,7 @@ test('native assistant --clear-memory clears the configured store without starti
         });
 
         const child = spawn(process.execPath, [
-            fileURLToPath(new URL('../../moc/native/native model/assistant.mjs', import.meta.url)),
+            fileURLToPath(new URL('../../moc/native/om0/assistant.mjs', import.meta.url)),
             '--clear-memory'
         ], {
             env: { ...process.env, MOC_MEMORY_PATH: filePath },
@@ -348,7 +348,7 @@ test('Mộc native model preflight uses a fixed Python script without a shell an
     assert.equal(report.processExitCode, 2);
     assert.equal(invoked.executable, 'python-test');
     assert.equal(invoked.options.shell, false);
-    assert.equal(invoked.args[1].endsWith('native model_preflight.py'), true);
+    assert.equal(invoked.args[1].endsWith('om0_preflight.py'), true);
 });
 
 test('Mộc native model training rejects invalid architecture before starting a process', async () => {
