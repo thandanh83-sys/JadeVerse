@@ -62,43 +62,49 @@ def resolve_catalog_detail(row, label, rid, detail_dir):
     return path
 
 
-def validate_author_references(works, authors):
+def validate_author_references(works, authors, detail_dir=None):
     author_ids = {
         author.get("id") for author in authors
         if isinstance(author, dict) and isinstance(author.get("id"), str) and author["id"].strip()
     }
+    checked = set()
+
+    def check_record_references(record, work_id, source_label):
+        if not isinstance(record, dict):
+            return
+        for field in ("authorId", "traditionalAttributionId", "collectiveAuthorId"):
+            if field not in record:
+                continue
+            value = record[field]
+            key = (work_id, field, repr(value))
+            if key in checked:
+                continue
+            checked.add(key)
+            if not isinstance(value, str) or not value.strip():
+                ERRORS.append(f"Works {work_id} ({source_label}): {field} must be a non-empty author ID")
+            elif value not in author_ids:
+                ERRORS.append(f"Works {work_id} ({source_label}): {field} references unknown author ID {value!r}")
+
     for work in works:
         if not isinstance(work, dict):
             continue
-        # Validate detail and catalogue values independently: merging them
-        # first would hide stale or conflicting IDs in one of the two sources.
-        detail = {}
-        detail_path = None
-        if isinstance(work.get("file"), str) and work["file"].strip():
-            detail_path = resolve_catalog_detail(work, "Works", work.get("id", "<no-id>"), DATA / "tac-pham")
-        if detail_path is not None:
-            loaded_detail = load(detail_path)
-            if isinstance(loaded_detail, dict):
-                detail = loaded_detail
+        work_id = work.get("id", "<no-id>")
+        check_record_references(work, work_id, "catalogue")
+        if detail_dir is None:
+            continue
+        detail_path = resolve_catalog_detail(work, "Works", work_id, detail_dir)
+        if detail_path is None:
+            continue
+        detail = load(detail_path)
+        if not isinstance(detail, dict):
+            continue
         for field in ("authorId", "traditionalAttributionId", "collectiveAuthorId"):
-            detail_has = field in detail
-            catalogue_has = field in work
-            if detail_has and catalogue_has and detail[field] != work[field]:
+            if field in work and field in detail and work[field] != detail[field]:
                 ERRORS.append(
-                    f"Works {work.get('id', '<no-id>')}: conflicting {field} between detail and catalogue"
+                    f"Works {work_id}: catalogue/detail mismatch for {field}: "
+                    f"{work[field]!r} != {detail[field]!r}"
                 )
-            for source, source_record in (("detail", detail), ("catalogue", work)):
-                if field not in source_record:
-                    continue
-                value = source_record[field]
-                if not isinstance(value, str) or not value.strip():
-                    ERRORS.append(
-                        f"Works {work.get('id', '<no-id>')}: {source} {field} must be a non-empty author ID"
-                    )
-                elif value not in author_ids:
-                    ERRORS.append(
-                        f"Works {work.get('id', '<no-id>')}: {source} {field} references unknown author ID {value!r}"
-                    )
+        check_record_references(detail, work_id, "detail")
 
 
 def validate_source_references(label, rid, refs):
@@ -536,7 +542,7 @@ def main():
     print("Văn Đạo — data integrity validation (read-only)")
     works, work_ids = catalog("Works", DATA / "data-tac-pham.json", DATA / "tac-pham", ("id", "title", "file"))
     authors, author_ids = catalog("Authors", DATA / "data-tac-gia.json", DATA / "tac-gia", ("id", "title", "file"))
-    validate_author_references(works, authors)
+    validate_author_references(works, authors, DATA / "tac-pham")
     theory = load(DATA / "data-ly-thuyet.json")
     if not isinstance(theory, list): ERRORS.append("data-ly-thuyet.json must be an array"); theory = []
     for i, row in enumerate(theory):
