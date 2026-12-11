@@ -48,6 +48,9 @@ function normalizeRecord(record) {
         title,
         type: clean(record.type || record.group || record._group, 50),
         author: field(data, ['author'], 180) || field(record, ['author'], 180),
+        authors: list(data.authors || record.authors),
+        authorId: field(data, ['authorId'], 180) || field(record, ['authorId'], 180),
+        recordType: field(data, ['recordType'], 60) || field(record, ['recordType'], 60),
         summary: field(data, ['summary', 'tom_tat', 'desc', 'description', 'bio', 'overview'], 2400),
         content: clean(record.content || data.content, 6000),
         genres: list(data.the_loai || data.genres || data.genre),
@@ -229,7 +232,11 @@ function shorten(value, limit) {
 function describe(record) {
     const parts = [];
     if (record.type === 'tinh-hoa') {
-        parts.push(formatWorkAttribution(record) + '.');
+        if (record.recordType === 'collection') {
+            parts.push('Bản ghi nhóm chủ đề hoặc tuyển tập; không xác định một tác giả riêng cho toàn bộ bản ghi.');
+        } else {
+            parts.push(formatWorkAttribution(record) + '.');
+        }
         if (record.authorshipStatus === 'disputed') {
             parts.push('Tác quyền của bản ghi còn tranh luận.');
             if (record.traditionalAttribution) parts.push('Thông tin quy thuộc truyền thống: ' + record.traditionalAttribution);
