@@ -1,3 +1,16 @@
+## Service Worker activation resilience repair — 2026-12-11
+
+Finding:
+- The activation handler awaited optional `navigationPreload.enable()` and all legacy cache deletions with rejecting `Promise.all`. A browser-level preload rejection or one cache deletion failure could abort activation before `clients.claim()`, despite both operations being optional/cleanup work.
+
+Repair committed directly to `main`:
+- `cfe771fb4909c52e0b102bfbb3944b5ab3dac095`: catch navigation-preload failures and use `Promise.allSettled` for old-cache deletion, logging failures without blocking activation.
+- `7f3cf9c9b7061d4491dbd810ddf4b16b7fb29c37`: add a regression test that simulates both failures and asserts that `clients.claim()` still runs.
+
+Validation:
+- Service Worker regression test added. Runtime and browser E2E Actions for code commit `cfe771fb4909c52e0b102bfbb3944b5ab3dac095` were queued when checked; results remain pending.
+- This repair does not change cache naming, offline content, or user preferences.
+
 ## Empty-catalogue diagnostic repair — 2026-12-11
 
 Finding:
