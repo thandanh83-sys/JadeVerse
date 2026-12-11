@@ -357,7 +357,13 @@ self.addEventListener('activate', (event) => {
             // 1. Bật Navigation Preload (Giúp tải HTML nhanh hơn trên mobile)
             // -----------------------------------------------------------------
             if ('navigationPreload' in self.registration) {
-                await self.registration.navigationPreload.enable();
+                try {
+                    await self.registration.navigationPreload.enable();
+                } catch (error) {
+                    // Navigation preload is an optimization, not a prerequisite
+                    // for activating the worker or claiming controlled clients.
+                    console.warn('[SW] Không bật được navigation preload:', error?.message || error);
+                }
             }
 
             // -----------------------------------------------------------------
@@ -374,8 +380,16 @@ self.addEventListener('activate', (event) => {
             });
 
             if (cachesToDelete.length > 0) {
-                await Promise.all(cachesToDelete.map((name) => caches.delete(name)));
-                console.log(`[SW ${CACHE_VERSION}] Đã xóa ${cachesToDelete.length} cache cũ:`, cachesToDelete);
+                const deletionResults = await Promise.allSettled(
+                    cachesToDelete.map(name => caches.delete(name))
+                );
+                const failedDeletes = deletionResults
+                    .map((result, index) => result.status === 'rejected' || result.value === false ? cachesToDelete[index] : null)
+                    .filter(Boolean);
+                console.log(`[SW ${CACHE_VERSION}] Đã xử lý ${cachesToDelete.length} cache cũ.`);
+                if (failedDeletes.length) {
+                    console.warn('[SW] Không xóa được một số cache cũ:', failedDeletes);
+                }
             }
 
             // -----------------------------------------------------------------
