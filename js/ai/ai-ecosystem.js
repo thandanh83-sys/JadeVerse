@@ -54,6 +54,7 @@ function safeText(value, fallback = '') {
 export function createMocEcosystem({
     capabilityRegistry,
     invokeCapability,
+    invokeCapabilitySync,
     verifyResult,
     getGovernanceSnapshot
 } = {}) {
@@ -262,6 +263,35 @@ export function createMocEcosystem({
         }
     }
 
+    function delegateSyncFromMoc(agentId, moduleId, methodName, args = [], options = {}) {
+        const definition = definitions.get(safeText(agentId));
+        const moduleKey = safeText(moduleId);
+        const methodKey = safeText(methodName);
+        if (!Array.isArray(args)) return { ok: false, status: 'denied', code: 'ARGS_MUST_BE_ARRAY' };
+        if (!definition) return { ok: false, status: 'denied', code: 'UNKNOWN_AGENT', agentId };
+        if (!definition.modules.includes(moduleKey)) {
+            record({ actor: 'moc', action: 'delegate-sync', status: 'denied', reason: 'module-out-of-scope', agentId, moduleId: moduleKey });
+            return { ok: false, status: 'denied', code: 'MODULE_OUT_OF_SCOPE', agentId, moduleId: moduleKey };
+        }
+        const moduleInfo = getModuleInfo(moduleKey);
+        if (!moduleInfo || !moduleInfo.methods.includes(methodKey)) {
+            return { ok: false, status: 'denied', code: 'METHOD_NOT_REGISTERED', agentId, moduleId: moduleKey, method: methodKey };
+        }
+        if (moduleKey === 'verification' || typeof invokeCapabilitySync !== 'function') {
+            return { ok: false, status: 'unavailable', code: 'SYNC_MODULE_UNAVAILABLE' };
+        }
+        const startedAt = Date.now();
+        record({ actor: definition.masterId, action: 'execute-module-sync', status: 'started', agentId, moduleId: moduleKey, method: methodKey });
+        try {
+            const result = invokeCapabilitySync(moduleKey, methodKey, args, options);
+            record({ actor: definition.masterId, action: 'execute-module-sync', status: 'completed', agentId, moduleId: moduleKey, method: methodKey, durationMs: Date.now() - startedAt });
+            return { ok: true, status: 'completed', agentId, masterId: definition.masterId, moduleId: moduleKey, method: methodKey, result };
+        } catch (error) {
+            record({ actor: definition.masterId, action: 'execute-module-sync', status: 'failed', agentId, moduleId: moduleKey, method: methodKey, error: error?.message || 'unknown-error', durationMs: Date.now() - startedAt });
+            return { ok: false, status: 'failed', code: 'SPECIALIST_EXECUTION_FAILED', error: error?.message || 'Lỗi không xác định.' };
+        }
+    }
+
     const masterTruong = Object.freeze({
         id: 'master-truong',
         name: 'Master Trường',
@@ -291,7 +321,8 @@ export function createMocEcosystem({
         findSpecialistForModule,
         getStatus,
         getAuditLog: () => auditLog.map(item => ({ ...item })),
-        delegateFromMoc
+        delegateFromMoc,
+        delegateSyncFromMoc
     });
 }
 
