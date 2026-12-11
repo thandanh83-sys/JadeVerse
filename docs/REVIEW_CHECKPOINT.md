@@ -6827,3 +6827,5 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 - Giá trị riêng còn thiếu được xác định: pipeline phân tích tác phẩm liên kết tối đa 3 tác phẩm cùng nhãn cam_xuc qua DataHub.getWorksByMood, loại tác phẩm hiện tại và đưa kết quả vào báo cáo/metadata.
 - Đã tiếp nhận có chọn lọc vào js/ai/moc-master.js; thêm kiểm thử hợp đồng vào tests/moc-orchestrator-contract.test.mjs.
 - Chưa kết luận kiểm thử đạt cho tới khi GitHub Actions trên commit mới hoàn tất. Báo cáo chi tiết: docs/THU_NGHIEM_INTEGRATION.md.
+
+- Bổ sung phát hiện sâu: nguồn còn gọi KnowledgeCapability.findRelated (quan hệ theo tác giả đã xác minh, thể loại, cảm xúc, thời kỳ); capability đã tồn tại ở đích nhưng pipeline chưa sử dụng. Đã khôi phục như fallback khi không có kết quả cùng nhãn cảm xúc, chỉ hiển thị khi có metadata liên quan; ghi nguồn quan hệ vào capabilityInsights và bổ sung kiểm thử hợp đồng.
