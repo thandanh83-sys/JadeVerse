@@ -53,6 +53,15 @@ test('Mộc xác thực toàn bộ method và khai báo quan hệ phân tích t�
     assert.equal(MocCapabilityRegistry.canDelegateWithin('analysis', 'goi-mo'), true);
 });
 
+test('Capability registry validates every declared method against its unique task route', () => {
+    const validation = MocCapabilityRegistry.validate();
+    assert.equal(validation.ok, true, JSON.stringify(validation));
+    assert.equal(validation.totalCapabilities, EXPECTED_CAPABILITIES.length);
+    assert.equal(validation.totalTasks, EXPECTED_TASKS.length);
+    assert.deepEqual(validation.invalid, []);
+    assert.deepEqual(validation.invalidTasks, []);
+});
+
 test('Task lookup chỉ trả về năng lực và method đã đăng ký', () => {
     assert.equal(MocCapabilityRegistry.findCapabilityForTask('analyze-work'), 'analysis');
     assert.equal(MocCapabilityRegistry.getMethodName('literature', 'summarize-work'), 'summarize');
