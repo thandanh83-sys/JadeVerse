@@ -55,6 +55,8 @@ import { MemoryEngine } from './memory-engine.js';
 import { Identity } from './identity.js';
 import { OutputAI } from './output-ai.js';
 import { DataHub } from '../network/data-hub.js';
+import { createMocEcosystem } from './ai-ecosystem.js';
+import { createMocLiteratureGamesCapability } from './capabilities/literature-games.js';
 import { VDSearchEngine } from '../search.js';
 import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
@@ -1254,7 +1256,7 @@ function resolveBuiltinSystemCapability(moduleId) {
         },
         'data-hub': {
             instance: DataHub,
-            methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'search', 'clearCache']
+            methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'getExtractionDatasetSummary', 'extractRecords', 'extractRecordById', 'extractDetailById', 'validateExtractedRecords', 'search', 'clearCache']
         },
         search: {
             instance: VDSearchEngine,
@@ -1356,7 +1358,12 @@ function createMocServiceContext(requestContext) {
             query,
             options && typeof options === 'object' && !Array.isArray(options) ? options : {}
         ], typeof query === 'string' ? query : 'global'),
-        clearCache: (...args) => invokeSync('data-hub', 'clearCache', args)
+        clearCache: (...args) => invokeSync('data-hub', 'clearCache', args),
+        getExtractionDatasetSummary: (...args) => invokeSync('data-hub', 'getExtractionDatasetSummary', args),
+        extractRecords: (...args) => invokeSync('data-hub', 'extractRecords', args),
+        extractRecordById: (...args) => invokeSync('data-hub', 'extractRecordById', args),
+        extractDetailById: (id, fields = [], options = {}) => invoke('data-hub', 'extractDetailById', [id, fields, options], id),
+        validateExtractedRecords: (...args) => invokeSync('data-hub', 'validateExtractedRecords', args)
     });
     const search = Object.freeze({
         search: (...args) => invokeSync('search', 'search', args),
@@ -1371,7 +1378,7 @@ function createMocServiceContext(requestContext) {
         learnLesson: (...args) => invokeSync('moc-memory', 'learnLesson', args),
         logKnowledgeGap: (...args) => invokeSync('moc-memory', 'logKnowledgeGap', args)
     });
-    return Object.freeze({ requestContext, dataHub, search, memory });
+    return Object.freeze({ requestContext, dataHub, search, memory, collaboration: requestContext?.collaboration || null });
 }
 
 function attachMocServiceContext(args, requestContext, signal = null) {
@@ -1428,6 +1435,9 @@ function prepareMocCapabilityInvocation(capabilityId, methodName, args = [], opt
         || createMocRequestContext(options.input || '', { signal: effectiveSignal });
     if (effectiveSignal && !requestContext.signal) {
         requestContext.signal = effectiveSignal;
+    }
+    if (options.collaboration && typeof options.collaboration === 'object') {
+        requestContext.collaboration = options.collaboration;
     }
     // ContemplativeEngine.generate(text, prompts) receives domain data in
     // argument 2, not an options object. Do not inject service handles into it.
@@ -2685,6 +2695,138 @@ export const MocAI = {
         };
     }
 };
+
+
+/*
+ * Mộc là root duy nhất. Các nhóm bên dưới là ranh giới năng lực ứng dụng,
+ * không phải mô hình ngôn ngữ độc lập. AI Điều phối chỉ nhận kế hoạch từ Mộc.
+ */
+const invokeCapabilityDirect = MocAI.invokeCapability.bind(MocAI);
+const invokeCapabilitySyncDirect = MocAI.invokeCapabilitySync.bind(MocAI);
+const invokeLocalModelDirect = MocAI.invokeLocalModel.bind(MocAI);
+
+const mocGameDataHub = Object.freeze({
+    getAllWorks: () => invokeCapabilitySyncDirect('system:data-hub', 'getAllWorks', [], { target: 'literature-game-works' }),
+    getMetadata: id => invokeCapabilitySyncDirect('system:data-hub', 'getMetadata', [id], { target: id }),
+    resolveIdFromQuery: query => invokeCapabilitySyncDirect('system:data-hub', 'resolveIdFromQuery', [query], { target: query }),
+    getDetail: (id, options = {}) => invokeCapabilityDirect('system:data-hub', 'getDetail', [id, options], { target: id })
+});
+const mocGamesAPI = createMocLiteratureGamesCapability({
+    dataHub: mocGameDataHub,
+    respondWithMoc: (query, options = {}) => MocAI.dispatch(query, options)
+});
+
+const mocEcosystem = createMocEcosystem({
+    capabilityRegistry: MocCapabilityRegistry,
+    invokeCapability: (...args) => invokeCapabilityDirect(...args),
+    invokeCapabilitySync: (...args) => invokeCapabilitySyncDirect(...args),
+    verifyResult: result => MocAI.verifyResult(result),
+    getGovernanceSnapshot: () => ({
+        root: 'moc',
+        validation: MocAI.validate(),
+        ecosystem: mocEcosystem.getStatus()
+    }),
+    internalModuleHandlers: {
+        inference: {
+            infer: async (args, options = {}) => {
+                const [task, input] = args;
+                const allowedTasks = new Set(['moc-response', 'literary-analysis', 'reasoning', 'analysis', 'compare', 'summarize', 'classify', 'extract-claims', 'check-consistency']);
+                if (typeof task !== 'string' || !allowedTasks.has(task)) return { status: 'denied', reason: 'unsupported-inference-task' };
+                return invokeLocalModelDirect(task, input, options);
+            },
+            getStatus: () => MocAI.getModelRuntimeStatus()
+        },
+        games: {
+            getModes: args => mocGamesAPI.getModes(...args),
+            start: args => mocGamesAPI.start(...args),
+            next: args => mocGamesAPI.next(...args),
+            submit: args => mocGamesAPI.submit(...args),
+            respond: args => mocGamesAPI.respond(...args),
+            finish: args => mocGamesAPI.finish(...args),
+            getSession: args => mocGamesAPI.getSession(...args)
+        },
+        'data-extraction': {
+            getDatasetSummary: () => invokeCapabilitySyncDirect('system:data-hub', 'getExtractionDatasetSummary', [], { target: 'extraction-datasets' }),
+            extractRecords: args => invokeCapabilitySyncDirect('system:data-hub', 'extractRecords', args, { target: args?.[0] || 'extraction' }),
+            extractRecordById: args => invokeCapabilitySyncDirect('system:data-hub', 'extractRecordById', args, { target: args?.[1] || 'extraction' }),
+            extractDetailById: args => invokeCapabilityDirect('system:data-hub', 'extractDetailById', args, { target: args?.[0] || 'extraction' }),
+            validateExtractedRecords: args => invokeCapabilitySyncDirect('system:data-hub', 'validateExtractedRecords', args, { target: 'extraction-validation' })
+        }
+    }
+});
+
+function unwrapMocSpecialistResult(response) {
+    if (response?.ok) return response.result;
+    const error = new Error(response?.error || response?.code || 'SPECIALIST_DELEGATION_FAILED');
+    error.code = response?.code || 'SPECIALIST_DELEGATION_FAILED';
+    error.status = response?.status || 'failed';
+    throw error;
+}
+MocAI.invokeCapability = async (capabilityId, methodName, args = [], options = {}) => {
+    const specialist = mocEcosystem.findSpecialistForModule(capabilityId);
+    if (!specialist) return invokeCapabilityDirect(capabilityId, methodName, args, options);
+    return unwrapMocSpecialistResult(await mocEcosystem.delegateFromMoc(specialist.agentId, capabilityId, methodName, args, options));
+};
+MocAI.invokeCapabilitySync = (capabilityId, methodName, args = [], options = {}) => {
+    const specialist = mocEcosystem.findSpecialistForModule(capabilityId);
+    if (!specialist) return invokeCapabilitySyncDirect(capabilityId, methodName, args, options);
+    return unwrapMocSpecialistResult(mocEcosystem.delegateSyncFromMoc(specialist.agentId, capabilityId, methodName, args, options));
+};
+MocAI.invokeLocalModel = async (task, input, options = {}) => unwrapMocSpecialistResult(
+    await mocEcosystem.delegateFromMoc('suy-luan', 'inference', 'infer', [task, input], options)
+);
+MocAI.games = Object.freeze({
+    getModes: (...args) => unwrapMocSpecialistResult(mocEcosystem.delegateSyncFromMoc('game', 'games', 'getModes', args)),
+    start: async (...args) => unwrapMocSpecialistResult(await mocEcosystem.delegateFromMoc('game', 'games', 'start', args)),
+    next: async (...args) => unwrapMocSpecialistResult(await mocEcosystem.delegateFromMoc('game', 'games', 'next', args)),
+    submit: async (...args) => unwrapMocSpecialistResult(await mocEcosystem.delegateFromMoc('game', 'games', 'submit', args)),
+    respond: async (...args) => unwrapMocSpecialistResult(await mocEcosystem.delegateFromMoc('game', 'games', 'respond', args)),
+    finish: (...args) => unwrapMocSpecialistResult(mocEcosystem.delegateSyncFromMoc('game', 'games', 'finish', args)),
+    getSession: (...args) => unwrapMocSpecialistResult(mocEcosystem.delegateSyncFromMoc('game', 'games', 'getSession', args))
+});
+MocAI.ecosystem = mocEcosystem;
+MocAI.masterTruong = mocEcosystem.masterTruong;
+MocAI.listSpecialistAIs = () => mocEcosystem.listAgents();
+MocAI.getSpecialistAI = agentId => mocEcosystem.getAgent(agentId);
+MocAI.getSpecialistMaster = agentId => mocEcosystem.getMaster(agentId);
+MocAI.getEcosystemStatus = () => mocEcosystem.getStatus();
+MocAI.getEcosystemAuditLog = () => mocEcosystem.getAuditLog();
+MocAI.aiCoordinator = Object.freeze({
+    id: 'ai-dieu-phoi', name: 'AI Điều phối', role: 'moc-owned-inter-agent-communication-broker',
+    reportsTo: 'moc',
+    coordinate: plan => mocEcosystem.coordinateFromMoc(plan),
+    relayMessage: message => mocEcosystem.sendMessageFromMoc(message),
+    getInbox: agentId => mocEcosystem.getMessagesForAgent(agentId)
+});
+MocAI.coordinateSpecialists = plan => mocEcosystem.coordinateFromMoc(plan);
+MocAI.relaySpecialistMessage = message => mocEcosystem.sendMessageFromMoc(message);
+MocAI.getSpecialistInbox = agentId => mocEcosystem.getMessagesForAgent(agentId);
+MocAI.delegateToAI = (agentId, moduleId, methodName, args = [], options = {}) => mocEcosystem.delegateFromMoc(agentId, moduleId, methodName, args, options);
+MocAI.dataExtraction = Object.freeze({
+    getDatasetSummary: () => unwrapMocSpecialistResult(mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'getDatasetSummary', [])),
+    extractRecords: (dataset, options = {}) => unwrapMocSpecialistResult(mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'extractRecords', [dataset, options])),
+    extractRecordById: (dataset, id, options = {}) => unwrapMocSpecialistResult(mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'extractRecordById', [dataset, id, options])),
+    extractDetailById: async (id, fields = [], options = {}) => unwrapMocSpecialistResult(await mocEcosystem.delegateFromMoc('trich-xuat', 'data-extraction', 'extractDetailById', [id, fields, options])),
+    validateRecords: records => unwrapMocSpecialistResult(mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'validateExtractedRecords', [records]))
+});
+MocAI.getFullModuleCatalog = () => ({
+    capabilities: MocCapabilityRegistry.getAllCapabilityIds().map(id => {
+        const info = MocCapabilityRegistry.getCapabilityInfo(id);
+        return { id, name: info?.name || id, methods: Object.keys(info?.methods || {}) };
+    }),
+    specialistGroups: mocEcosystem.listAgents(),
+    modules: mocEcosystem.listAgents().flatMap(agent => agent.modules.map(module => ({ ...module, agentId: agent.id, masterId: agent.master.id }))),
+    masterTruong: { id: mocEcosystem.masterTruong.id, name: mocEcosystem.masterTruong.name },
+    coordinator: { id: MocAI.aiCoordinator.id, name: MocAI.aiCoordinator.name, reportsTo: 'moc' }
+});
+const validateMocWithoutEcosystem = MocAI.validate.bind(MocAI);
+MocAI.validate = () => ({ ...validateMocWithoutEcosystem(), ecosystemStatus: mocEcosystem.getStatus() });
+const architectureStatusWithoutEcosystem = MocAI.getArchitectureStatus.bind(MocAI);
+MocAI.getArchitectureStatus = () => ({
+    ...architectureStatusWithoutEcosystem(),
+    specialistGroups: mocEcosystem.getStatus(),
+    coordinator: { id: MocAI.aiCoordinator.id, reportsTo: 'moc' }
+});
 
 // Legacy names resolve to this exact Mộc object.
 export const MasterAI = MocAI;
