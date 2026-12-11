@@ -62,8 +62,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Danh mục tác phẩm",
-      "short_name": "Danh mục",
+      "name": "Văn Hiến",
+      "short_name": "Văn Hiến",
       "description": "Tra cứu danh mục và hồ sơ tác phẩm văn học.",
       "url": "./index.html?tab=heritage&source=shortcut",
       "icons": [
@@ -88,8 +88,8 @@
       ]
     },
     {
-      "name": "Trò Chơi Văn Học",
-      "short_name": "Trò Chơi",
+      "name": "Văn Trí",
+      "short_name": "Văn Trí",
       "description": "30 chế độ chơi văn học do Mộc điều phối từ dữ liệu hiện có.",
       "url": "./index.html?tab=games&source=shortcut",
       "icons": [
