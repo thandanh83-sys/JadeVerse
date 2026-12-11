@@ -6,8 +6,8 @@ Mộc được triển khai bằng các module JavaScript nội bộ, không dù
 
 main.js / ask-dao.js → MocAI → SmartInputParser / InputUnderstanding → MocCapabilityRegistry / Search / DataHub / Native RAG → OutputAI và Router adapter
 
-- MocAI giữ quyền điều phối request duy nhất; MasterAI và AIDispatcher là bí danh tương thích của cùng object.
-- Mộc sở hữu và điều phối 11 năng lực chuyên môn đã đăng ký trong MocCapabilityRegistry; không có Agent độc lập.
+- MocAI là AI trưởng và giữ quyền điều phối request duy nhất; MasterAI và AIDispatcher là bí danh tương thích của cùng object.
+- Mộc sở hữu 11 capability và phân tuyến qua bốn nhóm AI chuyên môn có Master riêng; module chỉ chạy qua cổng quyền hạn của Mộc.
 - DataHub là nguồn dữ liệu nội bộ của nhánh RAG.
 - NativeMocCore phân tích câu hỏi, chuẩn hóa bằng chứng, sắp xếp bản ghi, tổng hợp câu trả lời theo trường dữ liệu và kiểm tra ID trích dẫn.
 - Năng lực phân tích tổng hợp tự gọi phần cấu trúc, Khúc Tán Thưởng và Lời Gợi Mở trong cùng một lượt; pipeline Mộc không gọi lặp các năng lực này.
@@ -58,3 +58,6 @@ RagEngine.ask(question, callbacks) giữ giao diện bất đồng bộ cho Mộ
 ### Request-scoped service adapters
 
 Mỗi lần Mộc gọi một capability có context, gateway gắn `context.mocServices` với adapter theo Request Context hiện tại. Adapter cung cấp DataHub, Search và Memory; mọi thao tác được chuyển tiếp bằng `invokeCapability()` hoặc `invokeCapabilitySync()` dưới namespace hệ thống. Vì vậy, các capability có thể chuyển khỏi import trực tiếp mà vẫn giữ nguyên chữ ký công khai. Các adapter dùng chung ledger nên một lần đọc trùng service/method/target trong cùng request được chia sẻ Promise hoặc kết quả.
+
+
+Kiến trúc nhóm AI và Master: [docs/moc-ai-ecosystem.md](../../docs/moc-ai-ecosystem.md).
