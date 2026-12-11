@@ -70,10 +70,21 @@ def validate_author_references(works, authors):
     for work in works:
         if not isinstance(work, dict):
             continue
+        # Structured author references may live in the detailed work JSON
+        # rather than in the lightweight catalogue row.
+        combined = {}
+        detail_path = None
+        if isinstance(work.get("file"), str) and work["file"].strip():
+            detail_path = resolve_catalog_detail(work, "Works", work.get("id", "<no-id>"), DATA / "tac-pham")
+        if detail_path is not None:
+            detail = load(detail_path)
+            if isinstance(detail, dict):
+                combined.update(detail)
+        combined.update(work)
         for field in ("authorId", "traditionalAttributionId", "collectiveAuthorId"):
-            if field not in work:
+            if field not in combined:
                 continue
-            value = work[field]
+            value = combined[field]
             if not isinstance(value, str) or not value.strip():
                 ERRORS.append(f"Works {work.get('id', '<no-id>')}: {field} must be a non-empty author ID")
             elif value not in author_ids:
