@@ -13,6 +13,16 @@ function monotonicNow() {
         : Date.now();
 }
 
+function debugTraceEnabled() {
+    try {
+        return typeof window !== 'undefined'
+            && (window.VD_MASTER_DEBUG === true
+                || window.localStorage?.getItem('MOC_TRACE') === '1');
+    } catch {
+        return typeof window !== 'undefined' && window.VD_MASTER_DEBUG === true;
+    }
+}
+
 function snapshotTrace(requestContext) {
     if (!requestContext || typeof requestContext !== 'object') return null;
     const events = Array.isArray(requestContext.trace) ? requestContext.trace : [];
@@ -68,6 +78,12 @@ export function recordMocTrace(requestContext, stage, status = 'completed', deta
     }
     requestContext.traceLastAt = now;
     lastRequestTrace = snapshotTrace(requestContext);
+    if (debugTraceEnabled() && typeof console !== 'undefined' && typeof console.info === 'function') {
+        console.info('[MOC_TRACE_EVENT]', JSON.stringify({
+            requestId: requestContext.id || '',
+            ...event
+        }));
+    }
     return event;
 }
 
@@ -90,15 +106,7 @@ export function publishMocRequestTrace(requestContext, onTrace = null) {
         catch { /* Diagnostics must never break the answer pipeline. */ }
     }
 
-    let debugEnabled = false;
-    try {
-        debugEnabled = typeof window !== 'undefined'
-            && (window.VD_MASTER_DEBUG === true
-                || window.localStorage?.getItem('MOC_TRACE') === '1');
-    } catch {
-        debugEnabled = typeof window !== 'undefined' && window.VD_MASTER_DEBUG === true;
-    }
-    if (debugEnabled && typeof console !== 'undefined' && typeof console.info === 'function') {
+    if (debugTraceEnabled() && typeof console !== 'undefined' && typeof console.info === 'function') {
         console.info('[MOC_TRACE]', JSON.stringify(snapshot));
     }
     return snapshot;
