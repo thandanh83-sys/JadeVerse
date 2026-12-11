@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - POETICS CAPABILITY (js/ai/capabilities/poetics.js)
+ * MỘC AI - POETICS CAPABILITY (js/ai/capabilities/poetics.js)
  * Vị trí: js/ai/capabilities/poetics.js
  * Version: 0.0.0 (Hybrid Dictionary + Semantic Symbol Extraction)
  * ==========================================================
