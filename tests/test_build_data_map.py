@@ -2,6 +2,7 @@
 """Regression tests for explicit author-reference edges in the system map."""
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -16,8 +17,7 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
     def test_explicit_author_ids_are_mapped_without_claiming_authorship(self):
         result = build_map()
         edges = result["edges"]
-        works = result["records"]
-        work_catalogue = __import__("json").loads(
+        work_catalogue = json.loads(
             (ROOT / "data" / "data-tac-pham.json").read_text(encoding="utf-8")
         )
         expected = []
@@ -54,11 +54,14 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
             sum(edge["relation"] == "collective-attribution" for edge in edges),
             sum("collectiveAuthorId" in row for row in work_catalogue),
         )
-        self.assertEqual(
-            sum(edge["relation"] == "authored-by" for edge in edges),
-            0,
-            "unverified, anonymous, disputed and co-authored records must not become authored-by edges",
-        )
+        work_rows = {record_id("work", row["id"]): row for row in work_catalogue}
+        for edge in edges:
+            if edge["relation"] == "authored-by":
+                self.assertEqual(
+                    work_rows[edge["from"]].get("authorshipStatus"),
+                    "verified",
+                    "only explicitly verified work attributions may create authored-by edges",
+                )
 
 
 if __name__ == "__main__":
