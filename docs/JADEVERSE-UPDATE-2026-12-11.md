@@ -22,7 +22,7 @@
 - Native runtime của Mộc hiện được đặt dưới `moc/native/om0/`; CLI, worker, trainer và bộ kiểm thử đã được đổi nhận diện sang Mộc. Runtime chỉ chạy trong native host/CLI, không tự chạy trên GitHub Pages.
 - Chưa có checkpoint đã huấn luyện và đánh giá độc lập; không tuyên bố mô hình native đã sẵn sàng suy luận.
 - Không thấy thư mục gốc experiments/ trong cây main tại lần rà soát này; không xóa moc/native/om0 vì đây là runtime native được README và kiểm thử tham chiếu.
-- Chưa xác nhận hoàn tất tái cấu trúc toàn bộ hồ sơ tác phẩm, danh sách tác phẩm theo từng tác giả, hay kiểm thử baseline 7 câu của Mộc.
+- Kiểm tra cấu trúc tĩnh hiện tại: 17/17 module và thư mục thể loại tồn tại; 82/82 hồ sơ tác giả và 94/94 hồ sơ tác phẩm có đường dẫn hợp lệ. Đối chiếu cả 82 hồ sơ tác giả cho thấy mọi tác phẩm có `authorId` trong danh mục đều đã được liệt kê trong các mảng quan hệ của tác giả. Đây là kiểm tra liên kết dữ liệu, chưa thay thế xác minh học thuật nguồn hoặc kiểm thử hỏi đáp.
 - Các tài liệu audit/checkpoint cũ được giữ nguyên như hồ sơ lịch sử, không sửa hồi tố nội dung tại thời điểm lập tài liệu.
 
 ## Kiểm chứng
