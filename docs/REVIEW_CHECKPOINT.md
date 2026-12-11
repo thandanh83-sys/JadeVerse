@@ -1,3 +1,20 @@
+## Safe metadata migration and CI queue corrections — 2026-12-11
+
+Findings:
+- The one-time catalogue-to-detail metadata migration embedded in the manifest workflow trusted the catalogue `file` path and author ID. A malformed or symlinked path could make the migration read or write outside its intended detail directory.
+- Repeated commits caused a large backlog of redundant validation runs. The first concurrency-group change also allowed a `workflow_run` validation to cancel a `push` validation for the same ref.
+
+Repairs committed directly to `main`:
+- `1b8f2cf0c0c8`: constrain migration paths to the expected `data/tac-pham` or `data/tac-gia` subtree; reject traversal, absolute paths, symlink components and unresolved paths.
+- `bc4bb6c98110`: stop silently skipping malformed catalogue rows, missing work detail paths and unsafe author IDs during migration.
+- `57abeff3aa00`: reject a symlinked `data` root in the migration.
+- `24ff37b37653`, `e470f1acdde0`: keep only the latest data/runtime validation run for each ref.
+- `06a1b42d4c6b`, `2d51c5953222`: isolate validation concurrency by GitHub event type so a `workflow_run` does not cancel the corresponding `push` run.
+
+Validation:
+- The latest `Validate Data`, `Validate Văn Hiến native runtime`, and `Auto Update Manifests` runs were queued/pending when checked.
+- No passing CI result is claimed. The embedded migration guard has not yet been exercised by a completed workflow run.
+
 ## Collective placeholder versus explicit contributor names — 2026-12-11
 
 Finding:
