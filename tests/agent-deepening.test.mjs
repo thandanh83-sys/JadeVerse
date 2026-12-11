@@ -553,6 +553,28 @@ test('Literature recommendations apply the shared bibliographic eligibility poli
 });
 
 
+test('Character lookup preserves Vietnamese diacritics from the original question', async () => {
+    const result = MocCapabilityMap.character._findCharacterMentionInText(
+        'sao nhân vật Thị Nở thương Chí Phèo vậy?',
+        {
+            mocServices: {
+                dataHub: {
+                    getAllWorks: () => [{
+                        id: 'character-thi-no',
+                        title: 'Chí Phèo',
+                        recordType: 'work',
+                        authorshipStatus: 'verified',
+                        verificationStatus: 'verified',
+                        desc: 'Nhân vật Thị Nở xuất hiện trong truyện.'
+                    }]
+                }
+            }
+        }
+    );
+    assert.equal(result?.displayName, 'Thị Nở');
+    assert.equal(result?.findings.length, 1);
+});
+
 test('Character summaries preserve disputed and unverified authorship labels', () => {
     const disputed = MocCapabilityMap.character._synthesizeCharacterInfo('Chí Phèo', [{
         work: {
