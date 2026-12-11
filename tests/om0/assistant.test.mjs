@@ -338,10 +338,8 @@ test('OM-0 preflight uses a fixed Python script without a shell and parses its r
         const child = new EventEmitter();
         child.stdout = new PassThrough();
         child.stderr = new PassThrough();
-        queueMicrotask(() => {
-            child.stdout.end(JSON.stringify({ok:true,ready_for_training:false,blockers:['No accelerator']}));
-            child.emit('exit', 2, null);
-        });
+        queueMicrotask(() => child.stdout.end(JSON.stringify({ok:true,ready_for_training:false,blockers:['No accelerator']})));
+        setImmediate(() => child.emit('exit', 2, null));
         return child;
     };
     const suite = createOm0CapabilitySuite({python:'python-test',spawnProcess:fakeSpawn});
