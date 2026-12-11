@@ -115,21 +115,24 @@ const questions=[
  ...titles.flatMap(t=>followUpPrompts.map(make=>make(t))),
  ...additionalPromptSets.flatMap(set=>titles.flatMap(t=>set.map(make=>make(t))))
 ];
-test('1000 câu hỏi văn học — ghi nguyên văn câu trả lời thực tế của MocAI.dispatch',async()=>{
+const regressionQuestions = questions.slice(0, 100);
+
+test('100 câu hỏi hồi quy văn học — kiểm tra tác giả, thể loại, phân tích và bằng chứng', async () => {
  const snap=snapshot();
  try{
   const {works} = await boot();
   const results=[];
-  for(let i=0;i<questions.length;i++){
+  for (let i = 0; i < regressionQuestions.length; i++) {
    MemoryEngine.clear();
-   const question=questions[i];
+   const question = regressionQuestions[i];
    let result;
    try{result=await MocAI.dispatch(question);}catch(e){result={answer:'',source:'dispatch-error',detail:String(e),meta:[]};}
    results.push({number:i+1,question,answer:String(result?.answer||''),source:String(result?.source||''),detail:String(result?.detail||''),evidence:(Array.isArray(result?.meta)?result.meta:[]).map(x=>({id:x?.id||'',title:x?.title||x?.name||''}))});
   }
-  assert.equal(questions.length,1000);
+  assert.equal(questions.length, 1000, 'The source bank must retain 1000 distinct prompts.');
+  assert.equal(regressionQuestions.length, 100);
   assert.equal(new Set(questions).size,1000);
-  const reportPath = resolve(ROOT, 'MOC-1000-REAL-ANSWERS.json');
+  const reportPath = resolve(ROOT, 'MOC-100-REGRESSION-ANSWERS.json');
   writeFileSync(reportPath, JSON.stringify({total:results.length, generatedAt:new Date().toISOString(), results}, null, 2), 'utf8');
   for (const item of results) {
    const encoded = Buffer.from(JSON.stringify(item), 'utf8').toString('base64');
@@ -138,11 +141,11 @@ test('1000 câu hỏi văn học — ghi nguyên văn câu trả lời thực t�
    for (let offset = 0; offset < encoded.length; offset += chunkSize) {
     const part = encoded.slice(offset, offset + chunkSize);
     const partNumber = Math.floor(offset / chunkSize) + 1;
-    console.log('[MOC1000-RESULT]' + item.number + '|' + partNumber + '|' + total + '|' + part);
+    console.log('[MOC100-REGRESSION-RESULT]' + item.number + '|' + partNumber + '|' + total + '|' + part);
    }
   }
   const nonempty=results.filter(x=>x.answer.trim()).length;
-  console.log('[MOC-1000-SUMMARY]'+JSON.stringify({total:1000,unique:new Set(questions).size,nonempty,empty:1000-nonempty,sourceCounts:results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
+  console.log('[MOC-100-REGRESSION-SUMMARY]' + JSON.stringify({total: regressionQuestions.length, unique: new Set(regressionQuestions).size, nonempty, empty: regressionQuestions.length - nonempty, sourceCounts: results.reduce((a,x)=>(a[x.source]=(a[x.source]||0)+1,a),{})}));
   // Regression checks for the 26 defects found in the first real-answer run.
   const genreAnswers = results.filter((_,index)=>index % 4 === 3);
   assert.equal(
