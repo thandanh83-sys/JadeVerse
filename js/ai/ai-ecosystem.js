@@ -124,6 +124,28 @@ export function createMocEcosystem({
         return AI_DEFINITIONS.map(item => getAgentProfile(item.id));
     }
 
+    function getMaster(agentId) {
+        const definition = definitions.get(agentId);
+        if (!definition) return null;
+        return Object.freeze({
+            id: definition.masterId,
+            name: definition.masterName,
+            reportsTo: 'moc',
+            role: 'specialist-master',
+            getProfile: () => getAgentProfile(agentId),
+            listModules: () => getAgentProfile(agentId)?.modules || [],
+            getStatus: () => {
+                const profile = getAgentProfile(agentId);
+                return Object.freeze({
+                    agentId,
+                    masterId: definition.masterId,
+                    ready: Boolean(profile && profile.modules.every(module => module.available)),
+                    moduleCount: profile?.modules.length || 0
+                });
+            }
+        });
+    }
+
     function getStatus() {
         const agents = listAgents();
         return Object.freeze({
@@ -145,6 +167,9 @@ export function createMocEcosystem({
         const definition = definitions.get(safeText(agentId));
         const moduleKey = safeText(moduleId);
         const methodKey = safeText(methodName);
+        if (!Array.isArray(args)) {
+            return { ok: false, status: 'denied', code: 'ARGS_MUST_BE_ARRAY' };
+        }
         if (!definition) {
             record({ actor: 'moc', action: 'delegate', status: 'denied', reason: 'unknown-agent', agentId });
             return { ok: false, status: 'denied', code: 'UNKNOWN_AGENT', agentId };
@@ -187,8 +212,8 @@ export function createMocEcosystem({
             }
 
             record({
-                actor: 'moc',
-                action: 'delegate',
+                actor: definition.masterId,
+                action: 'execute-module',
                 status: 'completed',
                 agentId,
                 moduleId: moduleKey,
@@ -206,8 +231,8 @@ export function createMocEcosystem({
             };
         } catch (error) {
             record({
-                actor: 'moc',
-                action: 'delegate',
+                actor: definition.masterId,
+                action: 'execute-module',
                 status: 'failed',
                 agentId,
                 moduleId: moduleKey,
@@ -252,6 +277,7 @@ export function createMocEcosystem({
         masterTruong,
         listAgents,
         getAgent: getAgentProfile,
+        getMaster,
         getStatus,
         getAuditLog: () => auditLog.map(item => ({ ...item })),
         delegateFromMoc
