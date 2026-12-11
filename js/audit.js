@@ -221,6 +221,9 @@ export async function auditWorks() {
     const issues = [];
 
     const records = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+    if (!Array.isArray(APP_DATA.WORKS_DATA) || records.length === 0) {
+        issues.push({ id: '', title: '', error: 'Danh mục tác phẩm chưa được nạp hoặc đang rỗng' });
+    }
     for (const item of records) {
         if (!item || typeof item !== 'object' || Array.isArray(item)
             || typeof item.id !== 'string' || !item.id.trim()) {
@@ -264,6 +267,9 @@ export async function auditAuthors() {
     const issues = [];
 
     const records = Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [];
+    if (!Array.isArray(APP_DATA.AUTHOR_DATA) || records.length === 0) {
+        issues.push({ id: '', title: '', error: 'Danh mục tác giả chưa được nạp hoặc đang rỗng' });
+    }
     for (const item of records) {
         if (!item || typeof item !== 'object' || Array.isArray(item)
             || typeof item.id !== 'string' || !item.id.trim()) {
