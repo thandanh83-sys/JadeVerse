@@ -19,11 +19,21 @@ async function withAuditFixtures(run) {
         log: console.log,
         table: console.table
     };
-    APP_DATA.WORKS_DATA = [{ id: 'fixture-work', title: 'Tác phẩm thử' }, { title: 'Thiếu ID' }];
-    APP_DATA.AUTHOR_DATA = [{ id: 'fixture-author', title: 'Tác giả thử' }, null];
-    globalThis.fetch = async () => ({ ok: true, json: async () => ({ content: { unsafe: true } }) });
+    APP_DATA.WORKS_DATA = [
+        { id: 'fixture-work', title: 'Tác phẩm thử', file: 'tac-pham/thi-ca/fixture-work.json' },
+        { title: 'Thiếu ID' }
+    ];
+    APP_DATA.AUTHOR_DATA = [
+        { id: 'tac-gia-fixture-author', title: 'Tác giả thử', file: 'tac-gia/tac-gia-fixture-author.json' },
+        null
+    ];
+    const fetchedPaths = [];
+    globalThis.fetch = async url => {
+        fetchedPaths.push(new URL(String(url)).pathname);
+        return { ok: true, json: async () => ({ content: { unsafe: true } }) };
+    };
     console.group = console.groupEnd = console.error = console.log = console.table = () => {};
-    try { await run(); }
+    try { await run(fetchedPaths); }
     finally {
         APP_DATA.WORKS_DATA = originalWorks;
         APP_DATA.AUTHOR_DATA = originalAuthors;
@@ -33,8 +43,9 @@ async function withAuditFixtures(run) {
 }
 
 test('auditWorks reports missing IDs and malformed content without crashing', async () => {
-    await withAuditFixtures(async () => {
+    await withAuditFixtures(async fetchedPaths => {
         const result = await auditWorks();
+        assert.ok(fetchedPaths.some(path => path.endsWith('/data/tac-pham/thi-ca/fixture-work.json')));
         assert.equal(result.issues.length, 2);
         assert.match(result.issues[0].error, /content dạng văn bản/);
         assert.match(result.issues[1].error, /thiếu ID/i);
@@ -42,12 +53,51 @@ test('auditWorks reports missing IDs and malformed content without crashing', as
 });
 
 test('auditAuthors reports malformed detail JSON and missing IDs without crashing', async () => {
-    await withAuditFixtures(async () => {
+    await withAuditFixtures(async fetchedPaths => {
         const result = await auditAuthors();
+        assert.ok(fetchedPaths.some(path => path.endsWith('/data/tac-gia/tac-gia-fixture-author.json')));
         assert.equal(result.issues.length, 2);
         assert.match(result.issues[0].error, /content dạng văn bản/);
         assert.match(result.issues[1].error, /thiếu ID/i);
     });
+});
+
+
+test('record audits reject missing or out-of-scope detail paths without fetching them', async () => {
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const originalFetch = globalThis.fetch;
+    const originalConsole = {
+        group: console.group, groupEnd: console.groupEnd,
+        error: console.error, log: console.log, table: console.table
+    };
+    const fetched = [];
+    APP_DATA.WORKS_DATA = [
+        { id: 'missing-path', title: 'Thiếu đường dẫn' },
+        { id: 'wrong-path', title: 'Sai thư mục', file: 'tac-gia/tac-gia-sai.json' }
+    ];
+    APP_DATA.AUTHOR_DATA = [
+        { id: 'missing-author-path', title: 'Thiếu đường dẫn' },
+        { id: 'traversal', title: 'Vượt thư mục', file: 'tac-gia/../outside.json' }
+    ];
+    globalThis.fetch = async url => {
+        fetched.push(String(url));
+        return { ok: true, json: async () => ({ content: 'Nội dung đủ dài để vượt qua kiểm tra độ dài.' }) };
+    };
+    console.group = console.groupEnd = console.error = console.log = console.table = () => {};
+    try {
+        const works = await auditWorks();
+        const authors = await auditAuthors();
+        assert.equal(works.issues.length, 2);
+        assert.equal(authors.issues.length, 2);
+        assert.ok([...works.issues, ...authors.issues].every(item => /đường dẫn file chi tiết/i.test(item.error)));
+        assert.equal(fetched.length, 0, 'invalid metadata paths must not trigger network requests');
+    } finally {
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        globalThis.fetch = originalFetch;
+        Object.assign(console, originalConsole);
+    }
 });
 
 test('auditStaticFiles counts an invalid manifest as a diagnostic error', async () => {
