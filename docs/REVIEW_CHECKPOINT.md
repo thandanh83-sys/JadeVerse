@@ -1,3 +1,20 @@
+## Author-array precedence and symlinked data-root guards — 2026-12-11
+
+Findings:
+- When `author` and `authors` both contained contributor names, the display formatter could choose only one field and hide contributors from the other.
+- Data-root symlinks needed an explicit guard before recursive scans; otherwise a scan that returned no entries could silently produce an incomplete graph.
+
+Repairs committed directly to `main`:
+- `d069d6885a8b`: combine and deduplicate both author arrays before formatting co-authorship.
+- `4bcbdabc1639`: test conflicting author arrays.
+- `d4f0023f285d`: prefer explicit contributor names over a collective placeholder such as `Nhiều tác giả`.
+- `253cf0485d0b`: test that named contributors take precedence over the placeholder.
+- `70b448dfa083`: reject a symlinked data root before building the system map.
+- `cbce16966681`: add a regression test for a symlinked data root.
+
+Validation:
+- Tests were added, but the matching GitHub Actions runs remained queued when checked.
+
 ## Conflicting legacy author-array fields — 2026-12-11
 
 Finding:
