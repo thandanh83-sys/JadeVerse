@@ -36,13 +36,13 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v0.0.1';
+const CACHE_VERSION = 'v0.0.2';
 
 const STATIC_CACHE  = `jadeverse-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `jadeverse-html-${CACHE_VERSION}`;
 const DATA_CACHE    = `jadeverse-data-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `jadeverse-runtime-${CACHE_VERSION}`;
-const OFFLINE_CACHE = 'jadeverse-core-v0.0.1';
+const OFFLINE_CACHE = 'jadeverse-core-v0.0.2';
 
 const NETWORK_TIMEOUT = 4000; // 4 giây
 const MANIFEST_URL = './data/manifests/static-assets.json';
@@ -174,6 +174,7 @@ const FALLBACK_ASSETS = [
     './css/components.css',
     './css/layouts.css',
     './css/reader.css',
+    './css/literature-games.css',
 
     // ---- JS Core ----
     './js/config.js',
@@ -194,6 +195,7 @@ const FALLBACK_ASSETS = [
     './js/ai/nlp-tools.js',
     './js/ai/input-ai.js',
     './js/ai/moc-master.js',
+    './js/ai/ai-ecosystem.js',
     './js/ai/moc-hybrid.js',
     './js/ai/moc-style.js',
     './js/ai/input-understanding.js',
@@ -265,11 +267,15 @@ const FALLBACK_ASSETS = [
     './js/ai/capabilities/khuc-tan-thuong.js',
     './js/ai/capabilities/knowledge.js',
     './js/ai/capabilities/literature.js',
+    './js/ai/capabilities/literature-games.js',
+    './js/ai/capabilities/literature-game-catalog.js',
+    './js/ai/capabilities/literature-game-utils.js',
     './js/ai/capabilities/poetics.js',
     './js/ai/capabilities/translation.js',
 
     // ---- JS Network ----
     './js/network/data-hub.js',
+    './js/games/literature-games-ui.js',
     './js/network/bus.js',
     './js/network/index.js',
     './js/network/dictionary-db.js',
