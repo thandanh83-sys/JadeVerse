@@ -1,6 +1,6 @@
 /**
  * Mộc task registry. Every public task has its own module and one run entrypoint.
- * Shared internal helpers remain in the owning implementation modules.
+ * Each task record also declares the single legacy implementation method it adapts.
  */
 import { run as task0 } from './summarize-work.js';
 import { run as task1 } from './find-author-of.js';
@@ -33,47 +33,51 @@ import { run as task27 } from './translate-work.js';
 import { run as task28 } from './get-character-info.js';
 
 const tasks = Object.freeze({
-    'summarize-work': Object.freeze({ id: 'summarize-work', run: task0 }),
-    'find-author-of': Object.freeze({ id: 'find-author-of', run: task1 }),
-    'recommend': Object.freeze({ id: 'recommend', run: task2 }),
-    'get-work-info': Object.freeze({ id: 'get-work-info', run: task3 }),
-    'define-genre': Object.freeze({ id: 'define-genre', run: task4 }),
-    'search': Object.freeze({ id: 'search', run: task5 }),
-    'explain-symbol': Object.freeze({ id: 'explain-symbol', run: task6 }),
-    'explain-allusion': Object.freeze({ id: 'explain-allusion', run: task7 }),
-    'define-term': Object.freeze({ id: 'define-term', run: task8 }),
-    'extract-symbols': Object.freeze({ id: 'extract-symbols', run: task9 }),
-    'find-related': Object.freeze({ id: 'find-related', run: task10 }),
-    'find-author-info': Object.freeze({ id: 'find-author-info', run: task11 }),
-    'list-author-works': Object.freeze({ id: 'list-author-works', run: task12 }),
-    'find-authors-by-nationality': Object.freeze({ id: 'find-authors-by-nationality', run: task13 }),
-    'find-authors-by-style': Object.freeze({ id: 'find-authors-by-style', run: task14 }),
-    'explore': Object.freeze({ id: 'explore', run: task15 }),
-    'find-works-by-era': Object.freeze({ id: 'find-works-by-era', run: task16 }),
-    'find-authors-by-era': Object.freeze({ id: 'find-authors-by-era', run: task17 }),
-    'get-historical-context': Object.freeze({ id: 'get-historical-context', run: task18 }),
-    'compare-entities': Object.freeze({ id: 'compare-entities', run: task19 }),
-    'find-common-thread': Object.freeze({ id: 'find-common-thread', run: task20 }),
-    'praise-work': Object.freeze({ id: 'praise-work', run: task21 }),
-    'quick-praise': Object.freeze({ id: 'quick-praise', run: task22 }),
-    'open-depth': Object.freeze({ id: 'open-depth', run: task23 }),
-    'quick-open-depth': Object.freeze({ id: 'quick-open-depth', run: task24 }),
-    'analyze-work': Object.freeze({ id: 'analyze-work', run: task25 }),
-    'fortune': Object.freeze({ id: 'fortune', run: task26 }),
-    'translate-work': Object.freeze({ id: 'translate-work', run: task27 }),
-    'get-character-info': Object.freeze({ id: 'get-character-info', run: task28 })
+    'summarize-work': Object.freeze({ id: 'summarize-work', run: task0, capabilityId: 'literature', methodName: 'summarize' }),
+    'find-author-of': Object.freeze({ id: 'find-author-of', run: task1, capabilityId: 'literature', methodName: 'findAuthor' }),
+    'recommend': Object.freeze({ id: 'recommend', run: task2, capabilityId: 'literature', methodName: 'recommend' }),
+    'get-work-info': Object.freeze({ id: 'get-work-info', run: task3, capabilityId: 'literature', methodName: 'getWorkInfo' }),
+    'define-genre': Object.freeze({ id: 'define-genre', run: task4, capabilityId: 'literature', methodName: 'defineGenre' }),
+    'search': Object.freeze({ id: 'search', run: task5, capabilityId: 'literature', methodName: 'search' }),
+    'explain-symbol': Object.freeze({ id: 'explain-symbol', run: task6, capabilityId: 'poetics', methodName: 'explainSymbol' }),
+    'explain-allusion': Object.freeze({ id: 'explain-allusion', run: task7, capabilityId: 'poetics', methodName: 'explainAllusion' }),
+    'define-term': Object.freeze({ id: 'define-term', run: task8, capabilityId: 'poetics', methodName: 'defineTerm' }),
+    'extract-symbols': Object.freeze({ id: 'extract-symbols', run: task9, capabilityId: 'poetics', methodName: 'extractSymbols' }),
+    'find-related': Object.freeze({ id: 'find-related', run: task10, capabilityId: 'knowledge', methodName: 'findRelated' }),
+    'find-author-info': Object.freeze({ id: 'find-author-info', run: task11, capabilityId: 'knowledge', methodName: 'getAuthorInfo' }),
+    'list-author-works': Object.freeze({ id: 'list-author-works', run: task12, capabilityId: 'knowledge', methodName: 'listAuthorWorks' }),
+    'find-authors-by-nationality': Object.freeze({ id: 'find-authors-by-nationality', run: task13, capabilityId: 'knowledge', methodName: 'findAuthorsByNationality' }),
+    'find-authors-by-style': Object.freeze({ id: 'find-authors-by-style', run: task14, capabilityId: 'knowledge', methodName: 'findAuthorsByStyle' }),
+    'explore': Object.freeze({ id: 'explore', run: task15, capabilityId: 'knowledge', methodName: 'exploreEntity' }),
+    'find-works-by-era': Object.freeze({ id: 'find-works-by-era', run: task16, capabilityId: 'history', methodName: 'findWorksByEra' }),
+    'find-authors-by-era': Object.freeze({ id: 'find-authors-by-era', run: task17, capabilityId: 'history', methodName: 'findAuthorsByEra' }),
+    'get-historical-context': Object.freeze({ id: 'get-historical-context', run: task18, capabilityId: 'history', methodName: 'getHistoricalContext' }),
+    'compare-entities': Object.freeze({ id: 'compare-entities', run: task19, capabilityId: 'comparison', methodName: 'compare' }),
+    'find-common-thread': Object.freeze({ id: 'find-common-thread', run: task20, capabilityId: 'comparison', methodName: 'findCommonThread' }),
+    'praise-work': Object.freeze({ id: 'praise-work', run: task21, capabilityId: 'khuc-tan-thuong', methodName: 'analyze' }),
+    'quick-praise': Object.freeze({ id: 'quick-praise', run: task22, capabilityId: 'khuc-tan-thuong', methodName: 'getQuickComment' }),
+    'open-depth': Object.freeze({ id: 'open-depth', run: task23, capabilityId: 'goi-mo', methodName: 'analyze' }),
+    'quick-open-depth': Object.freeze({ id: 'quick-open-depth', run: task24, capabilityId: 'goi-mo', methodName: 'getQuickComment' }),
+    'analyze-work': Object.freeze({ id: 'analyze-work', run: task25, capabilityId: 'analysis', methodName: 'analyze' }),
+    'fortune': Object.freeze({ id: 'fortune', run: task26, capabilityId: 'fortune', methodName: 'getFortune' }),
+    'translate-work': Object.freeze({ id: 'translate-work', run: task27, capabilityId: 'translation', methodName: 'translate' }),
+    'get-character-info': Object.freeze({ id: 'get-character-info', run: task28, capabilityId: 'character', methodName: 'getCharacterInfo' })
 });
 
 export const MocTaskRegistry = Object.freeze({
     getAllTaskIds() { return Object.keys(tasks); },
     getTaskInfo(id) { return typeof id === 'string' ? tasks[id.trim()] || null : null; },
+    getTaskRoute(id) {
+        const task = this.getTaskInfo(id);
+        return task ? { taskId: task.id, capabilityId: task.capabilityId, methodName: task.methodName } : null;
+    },
     run(taskId, ...args) {
         const task = typeof taskId === 'string' ? tasks[taskId.trim()] : null;
         if (!task) return { ok: false, status: 'unavailable', code: 'TASK_NOT_REGISTERED', taskId };
         return task.run(...args);
     },
     validate() {
-        const invalid = Object.entries(tasks).filter(([id, task]) => task.id !== id || typeof task.run !== 'function').map(([id]) => id);
+        const invalid = Object.entries(tasks).filter(([id, task]) => task.id !== id || typeof task.run !== 'function' || typeof task.capabilityId !== 'string' || typeof task.methodName !== 'string').map(([id]) => id);
         return { totalTasks: Object.keys(tasks).length, invalid };
     }
 });
