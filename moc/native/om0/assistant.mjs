@@ -117,6 +117,7 @@ function runOm0Process({
     let stderr = "";
     let settled = false;
     let terminationRequested = false;
+    let childExited = false;
     let timer = null;
     let killEscalationTimer = null;
 
@@ -140,6 +141,7 @@ function runOm0Process({
       if (!child || terminationRequested) return;
       terminationRequested = true;
       try { child.kill("SIGTERM"); } catch {}
+      if (childExited) return;
       killEscalationTimer = setTimeout(() => {
         if (child.exitCode == null && child.signalCode == null) {
           try { child.kill("SIGKILL"); } catch {}
@@ -179,6 +181,7 @@ function runOm0Process({
     });
     child.once("error", error => finish(error));
     child.once("exit", (code, signalName) => {
+      childExited = true;
       clearKillEscalation();
       const result = {
         code,
