@@ -2792,6 +2792,12 @@ const mocEcosystem = createMocEcosystem({
             respond: args => mocGamesAPI.respond(...args),
             finish: args => mocGamesAPI.finish(...args),
             getSession: args => mocGamesAPI.getSession(...args)
+        },
+        'data-extraction': {
+            getDatasetSummary: () => DataHub.getExtractionDatasetSummary(),
+            extractRecords: args => DataHub.extractRecords(...args),
+            extractRecordById: args => DataHub.extractRecordById(...args),
+            validateExtractedRecords: args => DataHub.validateExtractedRecords(...args)
         }
     }
 });
@@ -2843,6 +2849,20 @@ MocAI.getSpecialistAI = agentId => mocEcosystem.getAgent(agentId);
 MocAI.getSpecialistMaster = agentId => mocEcosystem.getMaster(agentId);
 MocAI.getEcosystemStatus = () => mocEcosystem.getStatus();
 MocAI.getEcosystemAuditLog = () => mocEcosystem.getAuditLog();
+MocAI.dataExtraction = Object.freeze({
+    getDatasetSummary: () => unwrapMocSpecialistResult(
+        mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'getDatasetSummary', [])
+    ),
+    extractRecords: (dataset, options = {}) => unwrapMocSpecialistResult(
+        mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'extractRecords', [dataset, options])
+    ),
+    extractRecordById: (dataset, id, options = {}) => unwrapMocSpecialistResult(
+        mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'extractRecordById', [dataset, id, options])
+    ),
+    validateRecords: records => unwrapMocSpecialistResult(
+        mocEcosystem.delegateSyncFromMoc('trich-xuat', 'data-extraction', 'validateExtractedRecords', [records])
+    )
+});
 MocAI.aiCoordinator = Object.freeze({
     id: 'ai-dieu-phoi',
     name: 'AI Điều phối',
