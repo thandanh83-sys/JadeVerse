@@ -181,6 +181,7 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
     }
     if (modeKey === "guess-work" || modeKey === "guess-author" || modeKey === "author-focus") {
       let filtered = pairs;
+      if (modeKey === "author-focus" && !options.authorId && !options.author) return fail("AUTHOR_REQUIRED");
       if (modeKey === "author-focus" && options.authorId) filtered = pairs.filter(pair=>pair.authorId===options.authorId);
       if (modeKey === "author-focus" && options.author) filtered = pairs.filter(pair=>normalize(pair.authorName)===normalize(options.author));
       if (!filtered.length) return fail("NO_VERIFIED_AUTHOR_WORK_RELATIONS");
@@ -308,6 +309,9 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
       return q.ok?{...q,activity:{...q.activity,mode:modeKey,interaction:{...(q.activity.interaction||{}),dailyKey:day,questionCount:5}}}:q;
     }
     if (modeKey === "speed-run" || modeKey === "survival" || modeKey === "topic-play" || modeKey === "school-grade" || modeKey === "work-focus") {
+      if(modeKey==="topic-play"&&!clean(options.topic))return fail("TOPIC_REQUIRED");
+      if(modeKey==="school-grade"&&!options.grade)return fail("GRADE_REQUIRED");
+      if(modeKey==="work-focus"&&!clean(options.workId))return fail("WORK_ID_REQUIRED");
       let scoped=works;
       if(modeKey==="topic-play"&&options.topic){
         const topic=normalize(options.topic);
@@ -351,6 +355,7 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
   async function next(sessionId) {
     const session=sessions.get(String(sessionId));
     if(!session||session.status!=="active")return {ok:false,code:"SESSION_NOT_ACTIVE"};
+    if(session.mode==="daily-challenge"&&session.round>=5){session.status="finished";return {ok:true,complete:true,sessionId:session.id,score:session.score,rounds:session.round};}
     const generated=await buildActivity(session.mode,session.options,session.random);
     if(!generated.ok)return generated;
     session.activity=generated.activity;session.answer=generated.activity.answer;session.round+=1;
@@ -371,6 +376,7 @@ export function createMocGameCapability({ dataHub, respondWithMoc = null, random
     const session=sessions.get(String(sessionId));
     if(!session||session.status!=="active")return {ok:false,code:"SESSION_NOT_ACTIVE"};
     const activity=session.activity;
+    if(session.mode==="speed-run"&&now().getTime()-session.startedAt>90000){session.status="finished";return {ok:false,code:"TIME_EXPIRED",score:session.score};}
     if(activity.kind==="creative-response"||activity.kind==="conversation"||activity.kind==="investigation"){
       return {ok:true,accepted:true,needsMocReview:true,scoring:false,mocInstruction:"Gọi MocAI.game.respond để Mộc trực tiếp phản hồi/đánh giá dựa trên bằng chứng.",evidence:activity.evidence};
     }
