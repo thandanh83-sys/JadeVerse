@@ -178,6 +178,26 @@ def catalog(label, index_path, detail_dir, required):
     return rows, by_id
 
 
+def resolve_data_module_path(file_value):
+    if not isinstance(file_value, str) or not file_value.strip():
+        return None
+    raw = file_value.strip()
+    if "\\" in raw:
+        return None
+    relative = Path(raw)
+    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".js":
+        return None
+    candidate = DATA / relative
+    try:
+        data_root = DATA.resolve()
+        expected_root = (DATA / "tac-pham").resolve()
+        expected_root.relative_to(data_root)
+        candidate.resolve().relative_to(expected_root)
+    except ValueError:
+        return None
+    return candidate if candidate.is_file() else None
+
+
 def load_js_record(path, label, rid):
     try:
         source = path.read_text(encoding="utf-8")
@@ -228,9 +248,9 @@ def validate_genres(categories, works, authors, theory):
         if not isinstance(file_value, str) or not file_value.strip():
             ERRORS.append(f"Category {cid} missing module file")
             continue
-        module_path = DATA / file_value
-        if not module_path.is_file():
-            ERRORS.append(f"Category {cid} missing module: {file_value}")
+        module_path = resolve_data_module_path(file_value)
+        if module_path is None:
+            ERRORS.append(f"Category {cid} has an unsafe or missing module path: {file_value}")
             continue
         detail = load_js_record(module_path, "Category", cid)
         if detail and (detail.get("id") != cid or detail.get("name") != category.get("name")):
@@ -258,9 +278,9 @@ def validate_genres(categories, works, authors, theory):
         file_value = row.get("file")
         if not isinstance(file_value, str) or not file_value.strip():
             continue
-        module_path = DATA / file_value
-        if not module_path.is_file():
-            ERRORS.append(f"Genre {gid} missing detail module: {file_value}")
+        module_path = resolve_data_module_path(file_value)
+        if module_path is None:
+            ERRORS.append(f"Genre {gid} has an unsafe or missing detail module path: {file_value}")
             continue
         detail = load_js_record(module_path, "Genre", gid)
         if not detail:
