@@ -80,3 +80,8 @@ Bản ThuNghiem có một bước trong pipeline phân tích tác phẩm mà b�
 ### Giới hạn kết luận
 
 Đối chiếu hash xác nhận mức độ giống nhau của tệp, không tự chứng minh chất lượng đầu ra AI. Các nhận định về việc bản đích mở rộng hơn dựa trên so sánh nội dung các tệp thay đổi; cần CI sau commit để xác nhận tính tương thích của phần vừa tiếp nhận.
+
+ 
+### Bổ sung lớp mạng lưới quan hệ
+
+Đối chiếu sâu pipeline cho thấy nguồn còn gọi KnowledgeCapability.findRelated như một lớp quan hệ nhiều tiêu chí (tác giả chỉ khi quy thuộc được xác minh, thể loại, nhãn cảm xúc, thời kỳ), đồng thời chỉ hiển thị fallback khi có metadata liên quan. Văn Hiến đã có capability này nhưng pipeline chưa gọi. Đã khôi phục theo hướng an toàn: truy vấn cùng lượt với phân tích/biểu tượng; ưu tiên danh sách cùng nhãn cảm xúc đã xác thực trong DataHub; nếu không có thì mới dùng mạng lưới liên quan đã có metadata. Các bản ghi liên quan được đưa vào meta và nguồn quan hệ được ghi trong capabilityInsights. Kiểm thử hợp đồng được mở rộng để giữ cả hai đường.
