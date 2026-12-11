@@ -41,6 +41,7 @@ function snapshotTrace(requestContext) {
     const events = Array.isArray(requestContext.trace) ? requestContext.trace : [];
     return {
         requestId: String(requestContext.id || ''),
+        startedAt: requestContext.traceStartedAtISO || null,
         status: String(requestContext.stage || 'unknown'),
         attempt: Number.isInteger(requestContext.attempt) ? requestContext.attempt : null,
         route: requestContext.executionPlan?.[0]?.strategy || null,
@@ -68,6 +69,7 @@ export function recordMocTrace(requestContext, stage, status = 'completed', deta
     const event = {
         stage: String(stage || 'unknown'),
         status: String(status || 'completed'),
+        timestamp: new Date().toISOString(),
         elapsedMs: Math.max(0, Math.round(now - requestContext.traceStartedAt)),
         deltaMs: Math.max(0, Math.round(now - previous))
     };
