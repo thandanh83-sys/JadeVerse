@@ -1,3 +1,18 @@
+## Split-tool detail-path ownership protection — 2026-12-11
+
+Finding:
+- `split_works.py` and `split_authors.py` rejected duplicate destination paths within the incoming batch, but did not account for paths still owned by catalogue records omitted from the current master snapshot. An update to an existing ID could therefore overwrite another record's detail file and leave the omitted record pointing to the overwritten file.
+
+Repair committed directly to `main`:
+- `ab365326635a254d39b6b7780b38b3423e2c70d5`: detect existing work-detail path owners and reject reuse while the old owner is not included in the incoming batch.
+- `5c17fad3f8ba7d9ea3f8fa989cfd25f64f7a15f4`: add regression coverage proving a conflicting work update leaves both the detail file and catalogue unchanged.
+- `d830de49936e3f72dcf7c42103b4dfdefe0675bd`: apply the same existing-path ownership protection to author detail files.
+- `de295175b0c9d5784be414ce6d921600ddfd2593`: run the split-tool path ownership tests in Validate Data.
+
+Validation:
+- The protection allows a path to be reused only when its previous owner is also part of the incoming batch (so that the owner can move to a different path) and the incoming batch itself has no duplicate destination.
+- Splitter regression tests remain pending CI.
+
 ## Repository map JSON manifest path coverage — 2026-12-11
 
 Finding:
