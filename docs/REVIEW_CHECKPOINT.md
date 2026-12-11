@@ -4490,6 +4490,8 @@ Mốc bắt đầu: `main` tại `abde2e92da8c058b0184fc18bab79ac9339d06b4`.
 ### Phạm vi chưa được tuyên bố hoàn tất
 Đây là batch đầu của quá trình hợp nhất, không phải bằng chứng toàn bộ hệ thống đã được chuyển xong. Các luồng Search, DataHub, RAG, Memory, Output, Router và các điểm gọi trực tiếp còn lại cần được lần lượt đưa qua hợp đồng điều phối chung; chỉ gỡ lớp tương thích cũ sau khi xác minh không còn consumer.
 
+- `moc/native/om0/assistant.mjs`: native CLI hiện gọi `MocAI.dispatch()` thay vì chạy một vòng trả lời độc lập; OM-0 vì vậy đi qua cùng pipeline năng lực, bằng chứng và kiểm chứng của Mộc. Hàm `assistant.processText()` cũ vẫn được giữ để tương thích.
+
 ### Kiểm thử
 - Đã bổ sung regression tests trong `tests/moc-orchestrator-contract.test.mjs`.
 - Chưa có kết quả chạy Node test/CI cho commit này tại thời điểm ghi checkpoint; cần xác nhận workflow sau khi đẩy commit.
