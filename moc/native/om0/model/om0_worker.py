@@ -45,7 +45,7 @@ def run(checkpoint: str, requested_device: str) -> int:
     print(json.dumps({
         "type": "ready",
         "ok": True,
-        "model": "moc-native-om0",
+        "model": "moc-native-model",
         "display_name": "Mộc",
         "device": str(device),
         "completed_steps": training.get("completed_steps", training.get("steps")) if isinstance(training, dict) else None
@@ -91,7 +91,7 @@ def run(checkpoint: str, requested_device: str) -> int:
             print(json.dumps({
                 "id": request_id,
                 "ok": True,
-                "model": "moc-native-om0",
+                "model": "moc-native-model",
                 "display_name": "Mộc",
                 "text": answer,
                 "finish_reason": _finish_reason(generated_token_ids),
