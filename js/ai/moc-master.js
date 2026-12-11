@@ -223,6 +223,14 @@ function answerContainsEntityFact(answer, expectedValues) {
     });
 }
 
+function answerContainsAllEntityFacts(answer, expectedValues) {
+    const normalizedAnswer = normalizeEntityFact(answer);
+    return expectedValues.length > 0 && expectedValues.every(value => {
+        const normalizedValue = normalizeEntityFact(value);
+        return normalizedValue.length > 1 && normalizedAnswer.includes(normalizedValue);
+    });
+}
+
 function buildCatalogGroundedAnswer(record) {
     const data = record && typeof record === 'object' ? record : {};
     const title = String(data.title || data.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
@@ -2396,19 +2404,22 @@ export const MocAI = {
 
                             const authorValues = getRecordAuthorNames(sourceRecord);
                             const genreValues = getRecordGenreNames(sourceRecord);
-                            const expectedAuthorId = sourceRecord.authorId || sourceRecord.author_id || null;
+                            const expectedAuthorIds = [
+                                ...(Array.isArray(sourceRecord.authorId) ? sourceRecord.authorId : [sourceRecord.authorId]),
+                                ...(Array.isArray(sourceRecord.author_id) ? sourceRecord.author_id : [sourceRecord.author_id])
+                            ].filter(value => typeof value === 'string' && value);
                             const conflictingAuthorEvidence = currentEvidence.some(record => {
                                 const recordId = String(record?.id || '');
                                 const group = record?.group || record?.type || '';
                                 const isAuthorRecord = group === 'ky-tai' || /^tac-gia-/.test(recordId);
                                 if (!isAuthorRecord) return false;
-                                if (expectedAuthorId) return recordId !== expectedAuthorId;
+                                if (expectedAuthorIds.length) return !expectedAuthorIds.includes(recordId);
                                 const evidenceAuthor = String(record?.data?.name || record?.data?.title || record?.name || record?.title || '')
                                     .replace(/^Chân Dung Tác Giả:\s*/i, '');
                                 return normalizeEntityFact(evidenceAuthor) !== normalizeEntityFact(authorValues[0] || '');
                             });
                             const authorMismatch = asksAuthor && (
-                                !answerContainsEntityFact(result?.answer, authorValues)
+                                !answerContainsAllEntityFacts(result?.answer, authorValues)
                                 || conflictingAuthorEvidence
                             );
                             const genreMismatch = asksGenre
