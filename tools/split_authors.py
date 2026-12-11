@@ -43,7 +43,12 @@ def main() -> int:
     for old_id, old_row in index_by_id.items():
         old_file = old_row.get("file")
         if isinstance(old_file, str) and old_file.strip():
-            existing_path_owners.setdefault(old_file.strip().replace("\\", "/"), set()).add(old_id)
+            normalized_old_file = old_file.strip().replace("\\", "/")
+            if normalized_old_file.startswith("./"):
+                normalized_old_file = normalized_old_file[2:]
+            if normalized_old_file.startswith("data/"):
+                normalized_old_file = normalized_old_file[5:]
+            existing_path_owners.setdefault(normalized_old_file, set()).add(old_id)
     incoming_ids = {
         row.get("id") for row in incoming
         if isinstance(row, dict) and isinstance(row.get("id"), str)
