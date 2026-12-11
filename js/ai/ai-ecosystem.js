@@ -217,8 +217,18 @@ export function createMocEcosystem({
 
     function getStatus() {
         const agents = listAgents();
+        const modules = agents.flatMap(agent => agent.modules.map(module => ({
+            agentId: agent.id,
+            moduleId: module.id,
+            available: module.available,
+            status: module.status
+        })));
+        const degradedModules = modules.filter(module => module.status !== 'available');
+        const registryReady = modules.every(module => module.available);
         return Object.freeze({
-            ok: agents.every(agent => agent.modules.every(module => module.available)),
+            ok: registryReady,
+            operational: registryReady && degradedModules.length === 0,
+            degradedModules,
             hierarchy: 'moc > specialist-master > specialist-ai > module',
             root: 'moc',
             agents: agents.map(agent => ({
