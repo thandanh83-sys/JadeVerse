@@ -229,28 +229,22 @@ try {
     assert.ok(ragFlow.answer.trim(), 'RAG returned an empty answer');
     report.answers.push({ stage: 'rag', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: ragFlow.answer, source: ragFlow.source, stages: ragFlow.stages });
 
-    // Compare the production literary-analysis and daily-poem UI paths with the
-    // broader smoke coverage used in the experimental repository.
-    await page.locator('#nav-analyze').click();
+    // Văn Trí replaces the former Thi Pháp page. The page must render the
+    // registered modes through Mộc's game facade without assuming a mode has
+    // eligible source data before the user chooses it.
+    await page.locator('#nav-games').click();
     await page.waitForFunction(
-        () => document.querySelector('#view-analyze')?.classList.contains('active'),
+        () => document.querySelector('#view-games')?.classList.contains('active'),
         null,
         { timeout: 7000 }
     );
-    const samplePoem = `Trăm năm trong cõi người ta
-Chữ tài chữ mệnh khéo là ghét nhau`;
-    await page.locator('#analyze-input').fill(samplePoem);
-    await page.locator('#btn-analyze').click();
     await page.waitForFunction(
-        () => document.querySelectorAll('#analyze-result .result-step').length >= 5,
+        () => document.querySelectorAll('#games-mode-list .games-mode-card').length > 0,
         null,
-        { timeout: 20000 }
+        { timeout: 10000 }
     );
-    const analysisText = await page.locator('#analyze-result').innerText();
-    assert.match(analysisText, /THỂ THƠ & VẦN/i);
-    assert.match(analysisText, /Khúc Tán Thưởng/i);
-    assert.match(analysisText, /Lời Gợi Mở/i);
-    assert.match(analysisText, /Trăm năm trong cõi người ta/);
+    assert.ok(await page.locator('#games-group-filters .games-group-button').count() > 0);
+    assert.ok(await page.locator('#games-idle').isVisible());
 
     await page.locator('#nav-home').click();
     await page.locator('#btn-daily-poem').click();
