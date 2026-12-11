@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Regression tests for split-tool protection against reusing another record's detail path."""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import split_authors  # noqa: E402
+import split_works  # noqa: E402
+
+
+class SplitPathOwnershipTests(unittest.TestCase):
+    def test_work_splitter_rejects_path_owned_by_an_existing_work_not_in_master(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data = root / "data"
+            detail_dir = data / "tac-pham" / "thi-ca"
+            detail_dir.mkdir(parents=True)
+            shared = detail_dir / "shared.json"
+            other = detail_dir / "other.json"
+            original_detail = {"id": "work-a", "title": "Tác phẩm A"}
+            shared.write_text(json.dumps(original_detail), encoding="utf-8")
+            other.write_text(json.dumps({"id": "work-b", "title": "Tác phẩm B"}), encoding="utf-8")
+            index_path = data / "data-tac-pham.json"
+            original_index = [
+                {"id": "work-a", "title": "Tác phẩm A", "file": "tac-pham/thi-ca/shared.json"},
+                {"id": "work-b", "title": "Tác phẩm B", "file": "tac-pham/thi-ca/other.json"},
+            ]
+            index_path.write_text(json.dumps(original_index), encoding="utf-8")
+            master_path = data / "data-tac-pham-master.json"
+            master_path.write_text(json.dumps([{
+                "id": "work-b",
+                "title": "Tác phẩm B cập nhật",
+                "file": "tac-pham/thi-ca/shared.json",
+                "author": "Tác giả B",
+                "desc": "Mô tả.",
+                "loai_hinh": "Thơ",
+                "the_loai": ["Thơ"],
+            }]), encoding="utf-8")
+
+            old = (split_works.ROOT, split_works.DATA, split_works.MASTER_FILE, split_works.INDEX_FILE)
+            split_works.ROOT, split_works.DATA = root, data
+            split_works.MASTER_FILE, split_works.INDEX_FILE = master_path, index_path
+            try:
+                with self.assertRaises(SystemExit):
+                    split_works.main()
+                self.assertEqual(json.loads(shared.read_text(encoding="utf-8")), original_detail)
+                self.assertEqual(json.loads(index_path.read_text(encoding="utf-8")), original_index)
+            finally:
+                split_works.ROOT, split_works.DATA, split_works.MASTER_FILE, split_works.INDEX_FILE = old
+
+    def test_author_splitter_rejects_path_owned_by_author_not_in_master(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data = root / "data"
+            detail_dir = data / "tac-gia"
+            detail_dir.mkdir(parents=True)
+            shared = detail_dir / "tac-gia-author-b.json"
+            original_detail = {"id": "author-a", "title": "Tác giả A"}
+            shared.write_text(json.dumps(original_detail), encoding="utf-8")
+            index_path = data / "data-tac-gia.json"
+            original_index = [
+                {"id": "author-a", "title": "Tác giả A", "file": "tac-gia/tac-gia-author-b.json"},
+                {"id": "author-b", "title": "Tác giả B", "file": "tac-gia/tac-gia-author-b.json"},
+            ]
+            index_path.write_text(json.dumps(original_index), encoding="utf-8")
+            master_path = data / "data-tac-gia-master.json"
+            master_path.write_text(json.dumps([{
+                "id": "author-b",
+                "title": "Tác giả B cập nhật",
+                "nationality": "Việt Nam",
+                "bio": "Tiểu sử."
+            }]), encoding="utf-8")
+
+            old = (split_authors.ROOT, split_authors.DATA, split_authors.MASTER_FILE, split_authors.INDEX_FILE)
+            split_authors.ROOT, split_authors.DATA = root, data
+            split_authors.MASTER_FILE, split_authors.INDEX_FILE = master_path, index_path
+            try:
+                with self.assertRaises(SystemExit):
+                    split_authors.main()
+                self.assertEqual(json.loads(shared.read_text(encoding="utf-8")), original_detail)
+                self.assertEqual(json.loads(index_path.read_text(encoding="utf-8")), original_index)
+            finally:
+                split_authors.ROOT, split_authors.DATA, split_authors.MASTER_FILE, split_authors.INDEX_FILE = old
+
+
+if __name__ == "__main__":
+    unittest.main()
