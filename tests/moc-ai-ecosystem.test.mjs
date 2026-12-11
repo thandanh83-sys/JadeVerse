@@ -132,6 +132,10 @@ test('production Mộc exposes the hierarchy while legacy MasterAI remains the s
     assert.equal(status.root, 'moc');
     assert.equal(status.agents.length, 7);
     assert.ok(status.agents.every(agent => agent.ready));
+    assert.equal(status.ok, true);
+    assert.equal(status.operational, false);
+    assert.ok(status.degradedModules.some(module => module.moduleId === 'inference' && module.status === 'runtime-disconnected'));
+    assert.ok(status.degradedModules.some(module => module.moduleId === 'translation' && module.status === 'limited'));
     assert.equal(MocAI.validate().ecosystemStatus.ok, true);
     assert.equal(MocAI.getFullModuleCatalog().capabilities.length, 11);
     assert.equal(MocAI.masterTruong.reportsTo, 'moc');
@@ -195,6 +199,8 @@ test('AI Suy luận uses only Mộc-provided local inference and reports no mode
     assert.equal(result.result.status, 'unavailable');
     const publicCall = await MocAI.invokeLocalModel('reasoning', { question: 'fixture' });
     assert.equal(publicCall.status, 'unavailable');
+    const groundedResponseCall = await MocAI.invokeLocalModel('moc-response', { question: 'fixture' });
+    assert.equal(groundedResponseCall.status, 'unavailable');
     assert.ok(MocAI.getEcosystemAuditLog().some(item => item.actor === 'master-suy-luan' && item.status === 'completed'));
     const status = await MocAI.delegateToAI('suy-luan', 'inference', 'getStatus', []);
     assert.equal(status.ok, true);
