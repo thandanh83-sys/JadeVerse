@@ -129,8 +129,26 @@ const IDRouter = {
         const record = STATE.GLOBAL_INDEX instanceof Map ? STATE.GLOBAL_INDEX.get(id) : null;
         const file = record?.data?.file;
         if (typeof file === 'string' && file.trim()) {
-            const normalized = file.replace(/^\.\//, '');
-            return normalized.startsWith('data/') ? `./${normalized}` : `./data/${normalized}`;
+            const raw = file.trim();
+            if (raw.includes('\\\\') || raw.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return null;
+            const withoutPrefix = raw.replace(/^\.\//, '');
+            const relative = withoutPrefix.startsWith('data/') ? withoutPrefix.slice(5) : withoutPrefix;
+            let decoded;
+            try {
+                decoded = decodeURIComponent(relative);
+            } catch {
+                return null;
+            }
+            const segments = decoded.split('/');
+            if (segments.some(segment => !segment || segment === '.' || segment === '..')
+                || decoded.includes('\\\\')) return null;
+            const expectedDirectory = group === 'tinh-hoa'
+                ? 'tac-pham'
+                : (group === 'ky-tai' ? 'tac-gia' : null);
+            if (!expectedDirectory || segments[0] !== expectedDirectory || !decoded.toLowerCase().endsWith('.json')) {
+                return null;
+            }
+            return `./data/${relative}`;
         }
         if (group === 'ky-tai') return `./data/tac-gia/${encodeURIComponent(id)}.json`;
         return null;
