@@ -97,21 +97,25 @@ export function normalizeAnswerText(value) {
     );
 
     // Separate source notes even when they are italicized or omit a colon.
+    // Use explicit whitespace/colon boundaries because JavaScript \\b is ASCII-oriented
+    // and does not form a word boundary after Vietnamese characters such as "ú" or "ý".
     normalized = normalized.replace(
-        /([.!?])\s+(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
-        '$1\n\n---\n\n'
+        /([.!?])\\s+(?=\\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)(?=\\s|:|$))/gi,
+        '$1\\n\\n---\\n\\n'
     );
 
     // Keep source/record headings distinct from the explanatory body.
+    // Do not consume existing line breaks; that makes this transform idempotent.
     normalized = normalized.replace(
-        /(^|\n)(\s*(?:Bản ghi|Hồ sơ)\s+[“"][^\n”"]+[”"]\s*:\s*)(?=\S)/g,
-        '$1$2\n'
+        /(^|\\n)([ \\t]*(?:Bản ghi|Hồ sơ)[ \\t]+[“"][^\\n”"]+[”"][ \\t]*:[ \\t]*)(?=\\S)/g,
+        '$1$2\\n'
     );
 
     // Notes and source qualifications are visually separated from the main answer.
+    // Avoid inserting another separator when the preceding line is already "---".
     normalized = normalized.replace(
-        /(?<!---)\n\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
-        '\n\n---\n\n'
+        /(?<!---)\\n\\s*(?=\\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)(?=\\s|:|$))/gi,
+        '\\n\\n---\\n\\n'
     );
     return normalized;
 }
