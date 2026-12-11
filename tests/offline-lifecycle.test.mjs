@@ -105,7 +105,7 @@ function installDownloadEnvironment({ files, fetchFile, cachePut } = {}) {
     const restoreDictionary = stubDictionary();
     const fetchImpl = async url => {
         if (String(url).includes('data-version.json')) {
-            return new Response(JSON.stringify({ version: 'fixture', files }), { status: 200 });
+            return new Response(JSON.stringify({ version: 'fixture', hashAlgorithm: 'git-blob-sha1', files }), { status: 200 });
         }
         if (fetchFile) return fetchFile(url);
         return new Response(JSON.stringify({ url: String(url) }), { status: 200 });
@@ -206,6 +206,21 @@ test('offline download cancellation stops before the next batch and does not com
         assert.equal(isDownloadingNow(), false);
         assert.equal((await cache.api.keys()).includes('vandao-core-v0.0.0'), true);
         assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 5);
+    } finally {
+        restoreGlobals();
+        restoreDictionary();
+    }
+});
+
+test('offline download rejects unsupported hash algorithms and malformed manifest hashes', async () => {
+    const { storage, restoreDictionary } = installDownloadEnvironment({
+        files: { './data/invalid-hash.json': 'not-a-git-blob-sha1' }
+    });
+    try {
+        const result = await downloadAllOffline();
+        assert.equal(result.success, false);
+        assert.equal(result.status, 'error');
+        assert.equal(storage.getItem('vandao_core_version'), null);
     } finally {
         restoreGlobals();
         restoreDictionary();
