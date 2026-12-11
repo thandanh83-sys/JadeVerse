@@ -907,6 +907,8 @@ test('Pipeline phân tích liên kết thêm tác phẩm cùng nhãn cảm xúc 
     assert.ok(pipeline.includes('getWorksByMood'));
     assert.ok(pipeline.includes('item.id !== work.id'));
     assert.ok(pipeline.includes('.slice(0, 3)'));
+    assert.ok(pipeline.includes('findRelated'));
     assert.ok(pipeline.includes('Liên kết cảm xúc'));
-    assert.ok(pipeline.includes('meta: [work, ...relatedByMood]'));
+    assert.ok(pipeline.includes('Mạng lưới quan hệ'));
+    assert.ok(pipeline.includes('relatedInfo.meta'));
 });
