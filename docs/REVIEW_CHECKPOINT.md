@@ -7007,3 +7007,55 @@ Commits:
 Validation:
 - Source and test changes committed directly to `main`.
 - GitHub Actions validation remains pending; this batch is not marked accepted until the runtime workflow passes.
+
+
+## Duplicate-task consolidation — Quick literary comment (2026-12-11)
+
+Audit finding:
+- `KhucTanThuongCapability.getQuickComment` and `GoiMoCapability.getQuickComment` both generated short metadata-based literary commentary for Fortune.
+- Their presentation intent differed (praise vs. open-depth), but their task boundary was the same: one short comment from one work record.
+- The previous task registry exposed two independent task IDs and two capability methods for this shared operation.
+
+Consolidation:
+- Added one canonical capability method: `LiteratureCapability.quickComment(work, { mode })`.
+- Added one canonical task: `quick-literary-comment`.
+- Preserved the two presentation modes: `praise` and `open-depth`.
+- Converted `quick-praise` and `quick-open-depth` into compatibility aliases that resolve to the one canonical task.
+- Updated Fortune to invoke the same capability twice with distinct modes and idempotency targets.
+- Removed duplicate `getQuickComment` methods from `khuc-tan-thuong` and `goi-mo`.
+- Removed the two obsolete task wrapper files.
+- Updated capability registry and orchestrator tests, including alias resolution and one-handler invariants.
+
+Canonical task count:
+- Before: 29 registered tasks.
+- After: 28 registered tasks.
+- Legacy names remain callable as aliases; they are not separate registered capabilities or handlers.
+
+Already-consolidated Native Skill alias groups (12):
+1. `dependency-mapping` ← `engineering/agent-workflow-designer`, `project-management/execution/dependency-map`.
+2. `ai-security-audit` ← `engineering/ai-security`, `engineering/skill-security-auditor`.
+3. `design-system-audit` ← `engineering/design-auditor`, `markdown-html/design-system`.
+4. `playwright-report-audit` ← `engineering/playwright-pro`, `engineering/qa-browser-automation`.
+5. `prompt-governance-audit` ← `engineering/prompt-engineer-toolkit`, `engineering/prompt-governance`.
+6. `test-quality-audit` ← `engineering/senior-qa`, `engineering/tdd-guide`.
+7. `skill-package-audit` ← `engineering/skill-tester`, `engineering/write-a-skill`.
+8. `interview-evidence-synthesis` ← `project-management/discovery/interview-synthesis`, `product-team/research-summarizer`.
+9. `roadmap-communication` ← `project-management/execution/roadmap-communication`, `product-team/roadmap-communicator`.
+10. `design-token-system` ← `product-team/design-system-lead`, `product-team/ui-design-system`.
+11. `user-research-design` ← `product-team/product-designer`, `product-team/ux-researcher-designer`.
+12. `evidence-research-workbench` ← `research-dossier`, `literature-review`, `research/dossier`, `research/litreview` (two explicit modes).
+
+Not merged:
+- `changelog-generation` and `release-notes`: different inputs and output contracts (commit-derived changelog vs. audience-specific notes).
+- `agent-transcript-evaluation` and `agent-evaluation`: different evaluation evidence and scoring contracts.
+- `code-review-precheck` and `pr-review-analysis`: static diff-pattern scan vs. dependency/blast-radius analysis.
+These remain separate until a shared contract can preserve both behaviors without duplicating a task.
+
+Commits:
+- Quick-comment consolidation source commits: `bc20d43`, `ecc70e8`, `e10a45a`, `23d435b`, `92c0213`, `a62729e`.
+- Regression tests: `31a38e4`, `61ae0e8`, plus alias assertion follow-up.
+- Obsolete wrappers deleted in commits `e03cc72` and `05b9882`.
+
+Validation:
+- Code, task registry, aliases and tests are committed directly to `main`.
+- Runtime CI must pass before this consolidation is considered fully accepted.
