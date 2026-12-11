@@ -1,3 +1,24 @@
+## Offline cache content-integrity verification — 2026-12-11
+
+Findings:
+- `data-version.json` explicitly declares `hashAlgorithm: git-blob-sha1` and supplies Git blob SHA-1 hashes, but the downloader previously trusted HTTP 200 responses and wrote them to Cache Storage without verifying bytes against the manifest. A corrupted/stale response could be cached and then marked complete.
+- Existing cache entries were treated as valid solely because `cache.match()` returned an OK response and the local manifest hash matched; their stored bytes were not rechecked.
+- Invalid/non-string hash values were silently skipped, allowing malformed manifest entries to be omitted from the download queue.
+
+Repairs committed directly to `main`:
+- `3fb78bfc5dd0c40cd4b390d57ba40d7978929a0d`: calculate Git blob SHA-1 from response bytes and verify every downloaded asset before caching it.
+- `9a9aa3ca7a8eb7af9a7db2519b7c330b94487de2`: use the required Git blob NUL delimiter in the hash preimage.
+- `f3e6958bf5f54a74eab6addb0caae528804f5fdb`: reject unsupported hash algorithms and malformed SHA-1 manifest entries rather than silently skipping them.
+- `a20bdf3085b4d4b94d08ee6ae2bc3eb96910bd4d`: test malformed hashes and unsupported algorithms.
+- `6e9ba5f06900424fc7ed7c2d493c84c115e31f36`: align assertions with the offline downloader's explicit error result.
+- `b84a5b59b896d432737fff37179fc10d3a398257`: verify existing cached bytes against the expected Git blob hash before reusing them; queue corrupted entries for re-download.
+- `10b2e136bb3a0556b1ae6c1c62184b322a27ac85`: add a regression test for re-downloading a corrupted cached response.
+
+Validation:
+- The current manifest declares `git-blob-sha1`; sample hashes are 40-character hexadecimal values.
+- Offline lifecycle tests now cover correct Git blob hashes, corrupted network responses, malformed hashes, unsupported algorithms and corrupted existing cache entries.
+- Runtime CI remains pending; do not mark these tests passed until the matching workflow completes.
+
 ## DataHub exact-name ambiguity repair — 2026-12-11
 
 Finding:
