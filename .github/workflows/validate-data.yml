@@ -38,6 +38,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_validate_data.py' -v
           python -m unittest discover -s tests -p 'test_build_data_map.py' -v
           python -m unittest discover -s tests -p 'test_build_repository_map.py' -v
+          python -m unittest discover -s tests -p 'test_split_paths.py' -v
 
       - name: Run read-only detail structure audit
         run: python tools/normalize_all.py
