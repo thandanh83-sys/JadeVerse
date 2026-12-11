@@ -61,6 +61,7 @@ test("all 30 modes can create an activity from the verified fixture",async()=>{
     assert.equal(result.ok,true,`${mode.id} ${mode.key}: ${result.code || "failed"}`);
     assert.ok(result.activity);
     assert.equal("answer" in result.activity,false,"answer key must not be exposed to player");
+    assert.equal("explanation" in result.activity,false,"answer explanations must be withheld until submission");
     assert.ok(result.activity.evidence.every(item => !Object.prototype.hasOwnProperty.call(item,"value")),"fact values must not leak through public evidence");
   }
 });

@@ -271,7 +271,7 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
     return {ok:true,sessionId,mode,activity:publicActivity(activity),score:0,streak:0,round:1};
   }
   function publicActivity(activity) {
-    const {answer, evidence, ...visible}=activity;
+    const {answer, evidence, explanation, ...visible}=activity;
     return { ...visible, evidence: publicEvidence(evidence) };
   }
   async function next(sessionId) {
@@ -314,7 +314,7 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
       const correct=expected.size===actual.size&&[...expected].every(([work,author])=>actual.get(work)===author);
       session.history.push({round:session.round,correct});session.answered=true;
       if(correct){session.score+=10;session.streak+=1;}else session.streak=0;
-      return {ok:true,correct,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:publicEvidence(activity.evidence)};
+      return {ok:true,correct,answer:correct?null:session.answer,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:publicEvidence(activity.evidence)};
     }
     if(activity.kind==="ordering"){
       const expected=(session.answer||[]).map(normalize);
