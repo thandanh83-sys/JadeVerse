@@ -6956,3 +6956,18 @@ Commits:
 Validation:
 - Source and test changes are committed.
 - GitHub Actions result is not yet available at checkpoint creation. This batch is not marked fully validated until the workflow completes successfully.
+
+
+## Capability completion — Batch 2 (2026-12-11)
+
+Changes:
+- Added a table-driven regression test that invokes every one of the 12 foundational capability entrypoints through `CapabilityEngine.runCapability()`.
+- Covered domain expertise, synthesis, coordination, information management, communication, question answering, reading comprehension, calculation, presentation, language, evidence calibration and practical execution.
+- Added a negative assertion for an unregistered capability.
+- The tests use bounded in-memory fixtures; practical execution is asserted to prepare a plan only and does not perform side effects.
+
+Commit:
+- `da7d36b4f2153b9844c07146ac36afbb7b475b82` — cover all foundational capability entrypoints.
+
+Validation:
+- Test code is committed. GitHub Actions has not yet completed; this batch remains pending runtime CI.
