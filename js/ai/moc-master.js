@@ -58,6 +58,7 @@ import { DataHub } from '../network/data-hub.js';
 import { VDSearchEngine } from '../search.js';
 import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
+import { recordMocTrace, publishMocRequestTrace, getLastMocRequestTrace } from './request-trace.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/semantics.js';
 import { validateCapabilitySkillRegistry, runNativeSkill, getNativeSkillInfo, runCapability as runCoreCapability, SkillEngine } from './skills-engine.js';
@@ -285,6 +286,8 @@ function createMocRequestContext(rawInput, options = {}) {
     const request = {
         id: 'moc-request-' + (++requestSequence),
         signal: options?.signal || null,
+        traceStartedAt: typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now(),
+        traceLastAt: null,
         stage: 'received',
         parsedInput: null,
         understanding: null,
@@ -294,6 +297,7 @@ function createMocRequestContext(rawInput, options = {}) {
         trace: [{ stage: 'input', status: 'received' }],
         output: null
     };
+    recordMocTrace(request, 'request', 'started');
     Object.defineProperty(request, 'input', {
         value: InputIntegrityGuard.create(rawInput, rawInput, rawInput),
         enumerable: true,
@@ -788,6 +792,10 @@ async function internalHandle(rawQuery, options = {}) {
             source: requestContext.output.source,
             evidenceCount: evidenceIds.length
         });
+        recordMocTrace(requestContext, 'pipeline-output', 'completed', {
+            source: result?.source || 'unknown',
+            evidenceCount: evidenceIds.length
+        });
         return options.deferMemoryWrite === true ? true : createMocServiceContext(requestContext).memory.saveTurn(safeQuery, result);
     };
     if (!safeQuery) {
@@ -815,9 +823,13 @@ async function internalHandle(rawQuery, options = {}) {
         mocServices,
         memoryData: mocServices.memory.getData()
     };
+    const parseStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
     const parsed = reusedParsed || MocAI.invokeCapabilitySync('system:moc-input', 'parse', [safeQuery, inputOptions], {
         requestContext, target: safeQuery
     });
+    const parseEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+    recordMocTrace(requestContext, 'input-parse', 'completed', { durationMs: Math.max(0, Math.round(parseEndedAt - parseStartedAt)) });
+    const understandingStartedAt = parseEndedAt;
     const understanding = options?.understanding || parsed.understanding
         || MocAI.invokeCapabilitySync('system:moc-input', 'analyze', [safeQuery, inputOptions], {
             requestContext, target: safeQuery
@@ -826,6 +838,11 @@ async function internalHandle(rawQuery, options = {}) {
     requestContext.understanding = understanding;
     requestContext.stage = 'understood';
     requestContext.trace.push({ stage: 'understanding', status: 'completed', intent: understanding.intent || parsed.intent || null });
+    const understandingEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+    recordMocTrace(requestContext, 'input-understanding', 'completed', {
+        durationMs: Math.max(0, Math.round(understandingEndedAt - understandingStartedAt)),
+        intent: understanding.intent || parsed.intent || 'unknown'
+    });
 
     // Tầng hiểu đầu vào có quyền yêu cầu làm rõ trước khi Mộc gọi năng lực/RAG.
     if (!parsed.resolvedEntity && understanding.reference?.resolved && understanding.reference?.primaryId) {
@@ -951,6 +968,11 @@ async function internalHandle(rawQuery, options = {}) {
         owner: 'moc',
         strategy: requestContext.executionPlan[0].strategy,
         capability: requestContext.executionPlan[0].capability
+    });
+    recordMocTrace(requestContext, 'route-selected', 'completed', {
+        route: parsed.intent || 'unknown',
+        strategy: requestContext.executionPlan[0].strategy,
+        capability: requestContext.executionPlan[0].capability || 'none'
     });
 
     // -----------------------------------------------------------------
@@ -2236,6 +2258,7 @@ export const MocAI = {
         const query = String(rawQuery ?? '');
         const requestContext = options?.requestContext || createMocRequestContext(query, { signal: options?.signal });
         if (options?.signal && !requestContext.signal) requestContext.signal = options.signal;
+        try {
         const maxAttempts = 2;
         let result = null;
         let verification = null;
@@ -2249,6 +2272,8 @@ export const MocAI = {
             }
 
             requestContext.attempt = attempt;
+            const attemptStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+            recordMocTrace(requestContext, 'attempt', 'started', { route: requestContext.parsedInput?.intent || 'unknown' });
             requestContext.stage = attempt === 1 ? 'planning' : 'replanning';
             requestContext.trace.push({
                 stage: attempt === 1 ? 'execution' : 're-execution',
@@ -2258,10 +2283,18 @@ export const MocAI = {
             });
 
             try {
+                const pipelineStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
                 result = await internalHandle(query, {
                     ...options,
                     requestContext,
                     deferMemoryWrite: true
+                });
+                const pipelineEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                recordMocTrace(requestContext, 'pipeline', 'completed', {
+                    durationMs: Math.max(0, Math.round(pipelineEndedAt - pipelineStartedAt)),
+                    route: requestContext.executionPlan?.[0]?.strategy || 'unknown',
+                    source: result?.source || 'unknown',
+                    evidenceCount: Array.isArray(result?.meta) ? result.meta.length : 0
                 });
 
                 // Pin factual output to a uniquely identified catalogue record.
@@ -2429,7 +2462,14 @@ export const MocAI = {
                 return { answer: '', source: 'moc-rag-cancelled', meta: [] };
             }
 
+            const verificationStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
             verification = verifyMocResult(result);
+            const verificationEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+            recordMocTrace(requestContext, 'result-verification', verification.ok ? 'passed' : 'failed', {
+                durationMs: Math.max(0, Math.round(verificationEndedAt - verificationStartedAt)),
+                source: result?.source || 'unknown',
+                evidenceCount: verification.evidenceIds.length
+            });
             requestContext.verification = verification;
             requestContext.trace.push({
                 stage: 'verification',
@@ -2454,6 +2494,11 @@ export const MocAI = {
                 }
                 requestContext.stage = 'completed';
                 requestContext.trace.push({ stage: 'dispatch', status: 'completed', attempt });
+                const attemptEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+                recordMocTrace(requestContext, 'attempt', 'completed', {
+                    durationMs: Math.max(0, Math.round(attemptEndedAt - attemptStartedAt)),
+                    source: result?.source || 'unknown'
+                });
                 return result;
             }
 
@@ -2477,6 +2522,13 @@ export const MocAI = {
             source: 'moc-verification-fallback',
             meta: []
         };
+        } finally {
+            publishMocRequestTrace(requestContext, options?.onTrace);
+        }
+    },
+
+    getLastRequestTrace() {
+        return getLastMocRequestTrace();
     },
 
     verifyResult(result) {
