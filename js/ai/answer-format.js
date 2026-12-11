@@ -24,7 +24,7 @@ function decodeEntityValue(entity, key) {
  */
 export function decodeAnswerEntities(value) {
     return String(value ?? '').replace(
-        /&(?:amp;)*(#x[\\da-f]{1,6}|#\\d{1,7}|amp|lt|gt|quot|apos|nbsp|#39);/gi,
+        /&(?:amp;)*(#x[\da-f]{1,6}|#\d{1,7}|amp|lt|gt|quot|apos|nbsp|#39);/gi,
         decodeEntityValue
     );
 }
