@@ -306,7 +306,7 @@ def _load_checkpoint_file(checkpoint_path: Path, device):
         raise ValueError("Mộc Native Model checkpoint must be a dictionary")
     if checkpoint.get("schema_version") != CHECKPOINT_SCHEMA_VERSION:
         raise ValueError("Unsupported Mộc Native Model checkpoint schema")
-    if checkpoint.get("model_id") != "moc-native-om0" or checkpoint.get("tokenizer") != TOKENIZER_VERSION:
+    if checkpoint.get("model_id") != "moc-native-model" or checkpoint.get("tokenizer") != TOKENIZER_VERSION:
         raise ValueError("Checkpoint identity or tokenizer version is invalid")
     if not isinstance(checkpoint.get("model_config"), dict) or not isinstance(checkpoint.get("state_dict"), dict):
         raise ValueError("Checkpoint is missing model configuration or weights")
@@ -483,7 +483,7 @@ def train(args) -> dict:
                 best_validation_loss = validation_loss
                 checkpoint = {
                     "schema_version": CHECKPOINT_SCHEMA_VERSION,
-                    "model_id": "moc-native-om0",
+                    "model_id": "moc-native-model",
                     "model_config": asdict(config),
                     "tokenizer": TOKENIZER_VERSION,
                     "state_dict": model.state_dict(),
@@ -495,7 +495,7 @@ def train(args) -> dict:
                         "best_validation_loss": best_validation_loss,
                         "initialization": "random",
                         "architecture": "om0-rope-gqa" if config.position_embedding_type == "rotary" else "om0-learned-position",
-                        "created_by": "Mộc Mộc Native Model",
+                        "created_by": "Mộc Native Model",
                         "continued_from": str(args.resume) if args.resume else None,
                         "dataset_id": manifest.get("dataset_id"),
                         "source_document_count": len(documents),
