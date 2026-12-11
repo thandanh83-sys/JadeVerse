@@ -356,7 +356,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## 🧾 Văn Đạo Manifest Update"
+            echo "## 🧾 JadeVerse Manifest Update"
             echo "| Hạng mục | Giá trị |"
             echo "|---|---|"
             echo "| Trạng thái | \`${{ job.status }}\` |"
