@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Regression tests for explicit author-reference edges in the system map."""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from build_data_map import build_map, record_id  # noqa: E402
+
+
+class SystemMapAuthorReferenceTests(unittest.TestCase):
+    def test_explicit_author_ids_are_mapped_without_claiming_authorship(self):
+        result = build_map()
+        edges = result["edges"]
+        works = result["records"]
+        work_catalogue = __import__("json").loads(
+            (ROOT / "data" / "data-tac-pham.json").read_text(encoding="utf-8")
+        )
+        expected = []
+        for row in work_catalogue:
+            for field, relation in (
+                ("authorId", "author-id-reference"),
+                ("traditionalAttributionId", "traditional-attribution"),
+                ("collectiveAuthorId", "collective-attribution"),
+            ):
+                author_id = row.get(field)
+                if isinstance(author_id, str) and author_id.strip():
+                    expected.append((
+                        record_id("work", row["id"]),
+                        record_id("author", author_id),
+                        relation,
+                        field,
+                    ))
+
+        actual = {
+            (edge["from"], edge["to"], edge["relation"], edge["field"])
+            for edge in edges
+        }
+        self.assertTrue(expected)
+        self.assertTrue(set(expected).issubset(actual))
+        self.assertEqual(
+            sum(edge["relation"] == "author-id-reference" for edge in edges),
+            sum("authorId" in row for row in work_catalogue),
+        )
+        self.assertEqual(
+            sum(edge["relation"] == "traditional-attribution" for edge in edges),
+            sum("traditionalAttributionId" in row for row in work_catalogue),
+        )
+        self.assertEqual(
+            sum(edge["relation"] == "collective-attribution" for edge in edges),
+            sum("collectiveAuthorId" in row for row in work_catalogue),
+        )
+        self.assertEqual(
+            sum(edge["relation"] == "authored-by" for edge in edges),
+            0,
+            "unverified, anonymous, disputed and co-authored records must not become authored-by edges",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
