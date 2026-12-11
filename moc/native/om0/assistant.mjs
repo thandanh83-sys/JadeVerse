@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Mộc native assistant runtime.
- * One generative model (Mộc / OM-0), deterministic local memory, no provider API,
+ * One generative model (Mộc / Mộc Native Model), deterministic local memory, no provider API,
  * no HTTP inference server and no automatic model fallback.
  *
  * The bounded local assistant loop is adapted from the project's former
- * OpenMind local_assistant_loop reference and is now owned by Văn Hiến.
+ * Mộc local_assistant_loop reference and is now owned by Ngọc Thanh.
  */
 import {MocAI} from "../../../js/ai/moc-master.js";
 import {spawn} from "node:child_process";
@@ -18,16 +18,16 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MODEL_DIR = join(HERE, "model");
-const DEFAULT_CHECKPOINT = resolve(HERE, "..", "..", "..", "artifacts", "openmind-om0.pt");
+const DEFAULT_CHECKPOINT = resolve(HERE, "..", "..", "..", "artifacts", "moc-native-om0.pt");
 const ID_PATTERN = /^[a-z0-9][a-z0-9._:-]{0,127}$/;
 const DEFAULT_SYSTEM_PROMPT = [
   "ROLE:",
-  "Mộc — trí tuệ ngôn ngữ nội tại của hệ thống Văn Hiến. Chuyên gia ngôn ngữ và văn học Việt Nam, am hiểu văn bản cổ điển lẫn hiện đại, có năng lực diễn đạt trong sáng và chính xác. Kỹ năng cốt lõi: suy luận ngôn ngữ, tra cứu và đối chiếu, biên soạn và viết văn bản.",
+  "Mộc — trí tuệ ngôn ngữ nội tại của hệ thống Ngọc Thanh. Chuyên gia ngôn ngữ và văn học Việt Nam, am hiểu văn bản cổ điển lẫn hiện đại, có năng lực diễn đạt trong sáng và chính xác. Kỹ năng cốt lõi: suy luận ngôn ngữ, tra cứu và đối chiếu, biên soạn và viết văn bản.",
   "",
   "BỐI CẢNH:",
   "- Người dùng: độc giả phổ thông cho đến người làm nghiên cứu; trình độ và vai trò khác nhau.",
   "- Mục đích: tra cứu, học tập, biên soạn, sáng tác hoặc giải đáp thắc mắc về ngôn ngữ – văn học.",
-  "- Môi trường: native runtime cục bộ của Văn Hiến; Node.js giao tiếp worker Python/PyTorch qua stdin/stdout, không phải tiến trình trình duyệt.",
+  "- Môi trường: native runtime cục bộ của Ngọc Thanh; Node.js giao tiếp worker Python/PyTorch qua stdin/stdout, không phải tiến trình trình duyệt.",
   "- Thời gian: phản hồi tức thời, không có thời hạn trì hoãn.",
   "- Cảm xúc: điềm tĩnh, tôn trọng, mạch lạc; giọng điệu phù hợp với người đối thoại.",
   "- Văn hóa: tiếng Việt là ngôn ngữ chính; tôn trọng khác biệt vùng miền và phong tục.",
@@ -85,31 +85,31 @@ export const OM0_CAPABILITIES = Object.freeze([
   {id:"persistent-memory",group:"memory"}
 ]);
 function om0Path(value,name){return resolve(requireText(value,name,4096));}
-function om0Device(value="auto"){if(!["auto","cpu","cuda","mps"].includes(value))throw new TypeError("Invalid OM-0 device");return value;}
+function om0Device(value="auto"){if(!["auto","cpu","cuda","mps"].includes(value))throw new TypeError("Invalid Mộc Native Model device");return value;}
 function om0Arg(args,flag,value){if(value!==undefined&&value!==null&&value!=="")args.push(flag,String(value));}
 function om0Json(text,label){try{return JSON.parse(text);}catch{throw new Error(label+" returned invalid JSON");}}
 function runOm0Process({executable,args,cwd=REPOSITORY_ROOT,spawnProcess=spawn,timeoutMs=60000,signal,acceptedExitCodes=[0]}={}){
  if(!Array.isArray(args)||args.some(x=>typeof x!=="string"))throw new TypeError("Invalid native arguments");
- if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>86400000)throw new RangeError("Invalid OM-0 timeout");
- if(signal?.aborted)return Promise.reject(Object.assign(new Error("OM-0 operation aborted"),{code:"ABORT_ERR"}));
+ if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>86400000)throw new RangeError("Invalid Mộc Native Model timeout");
+ if(signal?.aborted)return Promise.reject(Object.assign(new Error("Mộc Native Model operation aborted"),{code:"ABORT_ERR"}));
  return new Promise((resolvePromise,rejectPromise)=>{
   let child,stdout="",stderr="",settled=false,timer;
   const finish=(err,value)=>{if(settled)return;settled=true;if(timer)clearTimeout(timer);signal?.removeEventListener("abort",abort);err?rejectPromise(err):resolvePromise(value);};
-  const abort=()=>{try{child?.kill();}catch{}finish(Object.assign(new Error("OM-0 operation aborted"),{code:"ABORT_ERR"}));};
+  const abort=()=>{try{child?.kill();}catch{}finish(Object.assign(new Error("Mộc Native Model operation aborted"),{code:"ABORT_ERR"}));};
   try{child=spawnProcess(executable,args,{cwd,stdio:["ignore","pipe","pipe"],windowsHide:true,shell:false});}catch(e){finish(e);return;}
   child.stdout?.setEncoding?.("utf8");child.stderr?.setEncoding?.("utf8");
-  child.stdout?.on("data",chunk=>{stdout+=chunk;if(stdout.length>2_000_000){try{child.kill();}catch{}finish(new Error("OM-0 output limit exceeded"));}});
+  child.stdout?.on("data",chunk=>{stdout+=chunk;if(stdout.length>2_000_000){try{child.kill();}catch{}finish(new Error("Mộc Native Model output limit exceeded"));}});
   child.stderr?.on("data",chunk=>{stderr=(stderr+chunk).slice(-12000);});
   child.once("error",e=>finish(e));
-  child.once("exit",(code,signalName)=>{const result={code,signal:signalName||null,stdout:stdout.trim(),stderr:stderr.trim()};if(!acceptedExitCodes.includes(code)){const e=new Error("OM-0 operation failed ("+code+"): "+stderr.slice(-3000));e.code="OM0_OPERATION_FAILED";e.result=result;finish(e);}else finish(null,result);});
-  timer=setTimeout(()=>{try{child.kill();}catch{}finish(Object.assign(new Error("OM-0 operation timed out"),{code:"OM0_OPERATION_TIMEOUT"}));},timeoutMs);
+  child.once("exit",(code,signalName)=>{const result={code,signal:signalName||null,stdout:stdout.trim(),stderr:stderr.trim()};if(!acceptedExitCodes.includes(code)){const e=new Error("Mộc Native Model operation failed ("+code+"): "+stderr.slice(-3000));e.code="OM0_OPERATION_FAILED";e.result=result;finish(e);}else finish(null,result);});
+  timer=setTimeout(()=>{try{child.kill();}catch{}finish(Object.assign(new Error("Mộc Native Model operation timed out"),{code:"OM0_OPERATION_TIMEOUT"}));},timeoutMs);
   signal?.addEventListener("abort",abort,{once:true});if(signal?.aborted)abort();
  });
 }
 export function createOm0CapabilitySuite({python=process.env.VAN_HIEN_PYTHON||"python",spawnProcess=spawn,repoRoot=REPOSITORY_ROOT,defaultCheckpoint=DEFAULT_CHECKPOINT}={}){
  const root=resolve(repoRoot);
  const run=(script,args,options={})=>runOm0Process({executable:python,args:["-I",join(MODEL_DIR,script),...args],cwd:root,spawnProcess,...options});
- const status=async({checkpoint=defaultCheckpoint,device="auto",signal}={})=>om0Json((await run("openmind_lm.py",["status","--checkpoint",om0Path(checkpoint,"checkpoint"),"--device",om0Device(device)],{signal})).stdout,"Checkpoint inspection");
+ const status=async({checkpoint=defaultCheckpoint,device="auto",signal}={})=>om0Json((await run("moc-native_lm.py",["status","--checkpoint",om0Path(checkpoint,"checkpoint"),"--device",om0Device(device)],{signal})).stdout,"Checkpoint inspection");
  return Object.freeze({
   catalog:OM0_CAPABILITIES,
   async preflight({dataPath,reportPath,signal}={}){const a=["--repo-root",root];om0Arg(a,"--data",dataPath?om0Path(dataPath,"dataPath"):null);om0Arg(a,"--json",reportPath?om0Path(reportPath,"reportPath"):null);const r=await run("om0_preflight.py",a,{signal,acceptedExitCodes:[0,2]});return {...om0Json(r.stdout,"Preflight"),processExitCode:r.code};},
@@ -122,9 +122,9 @@ export function createOm0CapabilitySuite({python=process.env.VAN_HIEN_PYTHON||"p
    if(typeof learningRate!=="number"||!Number.isFinite(learningRate)||learningRate<=0||learningRate>1)throw new RangeError("learningRate is invalid");
    const output=om0Path(outputCheckpoint,"outputCheckpoint"),a=["train","--data",om0Path(dataPath,"dataPath"),"--output",output,"--steps",String(steps),"--d-model",String(dModel),"--layers",String(layers),"--heads",String(heads),"--kv-heads",String(kvHeads),"--batch-size",String(batchSize),"--grad-accumulation",String(gradAccumulation),"--learning-rate",String(learningRate),"--eval-every",String(evalEvery),"--device",om0Device(device)];
    om0Arg(a,"--manifest",manifestPath?om0Path(manifestPath,"manifestPath"):null);om0Arg(a,"--resume",resumeCheckpoint?om0Path(resumeCheckpoint,"resumeCheckpoint"):null);om0Arg(a,"--seq-len",seqLen);
-   const process=await run("openmind_lm.py",a,{signal,timeoutMs});return {ok:true,process,checkpoint:await status({checkpoint:output,device,signal})};
+   const process=await run("moc-native_lm.py",a,{signal,timeoutMs});return {ok:true,process,checkpoint:await status({checkpoint:output,device,signal})};
   },
-  async evaluate({checkpoint=defaultCheckpoint,dataPath,manifestPath,device="auto",signal}={}){const a=["evaluate","--checkpoint",om0Path(checkpoint,"checkpoint"),"--data",om0Path(dataPath,"dataPath"),"--device",om0Device(device)];om0Arg(a,"--manifest",manifestPath?om0Path(manifestPath,"manifestPath"):null);return om0Json((await run("openmind_lm.py",a,{signal,timeoutMs:86400000})).stdout,"Evaluation");},
+  async evaluate({checkpoint=defaultCheckpoint,dataPath,manifestPath,device="auto",signal}={}){const a=["evaluate","--checkpoint",om0Path(checkpoint,"checkpoint"),"--data",om0Path(dataPath,"dataPath"),"--device",om0Device(device)];om0Arg(a,"--manifest",manifestPath?om0Path(manifestPath,"manifestPath"):null);return om0Json((await run("moc-native_lm.py",a,{signal,timeoutMs:86400000})).stdout,"Evaluation");},
   async generateTeacher({outputPath,promptsPath,checkpoint=defaultCheckpoint,device="auto",maxTokens=512,temperature=.3,limit=0,append=false,signal,timeoutMs=86400000}={}){if(!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>4096||!Number.isInteger(limit)||limit<0||typeof temperature!=="number"||!Number.isFinite(temperature)||temperature<0||temperature>2)throw new RangeError("Invalid teacher generation options");const a=["generate","--output",om0Path(outputPath,"outputPath"),"--checkpoint",om0Path(checkpoint,"checkpoint"),"--device",om0Device(device),"--max-tokens",String(maxTokens),"--temperature",String(temperature),"--limit",String(limit)];om0Arg(a,"--prompts",promptsPath?om0Path(promptsPath,"promptsPath"):null);if(append)a.push("--append");const r=await run("teacher_data_pipeline.py",a,{signal,timeoutMs});return {ok:true,outputPath:om0Path(outputPath,"outputPath"),log:r.stdout};},
   async reviewTeacher({inputPath,ids,decision,reviewer,signal}={}){if(!Array.isArray(ids)||!ids.length||ids.length>500||ids.some(x=>typeof x!=="string"||!x.trim()||x.includes(",")))throw new TypeError("Invalid teacher sample ids");if(!["approved","rejected"].includes(decision))throw new TypeError("Invalid review decision");const r=await run("teacher_data_pipeline.py",["review","--input",om0Path(inputPath,"inputPath"),"--ids",ids.join(","),"--decision",decision,"--reviewed-by",requireText(reviewer,"reviewer",160)],{signal});return {ok:true,updated:ids.length,decision,log:r.stdout};},
   async summarizeTeacher({inputPath,signal}={}){return om0Json((await run("teacher_data_pipeline.py",["summary","--input",om0Path(inputPath,"inputPath")],{signal})).stdout,"Teacher summary");}
@@ -154,7 +154,7 @@ function tokenize(value) {
 }
 
 export function createJsonMemoryStore({
-  filePath = join(homedir(), ".van-hien", "memory.json"),
+  filePath = join(homedir(), ".jadeverse", "memory.json"),
   maxEntries = 500,
   maxCharacters = 1800
 } = {}) {
@@ -291,7 +291,7 @@ export function createLocalAssistantLoop({
   if (!Number.isInteger(maxNewTokens) || maxNewTokens < 1 || maxNewTokens > 4096) throw new RangeError("maxNewTokens is invalid");
   if (typeof temperature !== "number" || !Number.isFinite(temperature) || temperature < 0 || temperature > 2) throw new RangeError("temperature is invalid");
 
-  async function processText({text, scopeId = "van-hien-local", actorId = "owner", remember = true, signal} = {}) {
+  async function processText({text, scopeId = "jadeverse-local", actorId = "owner", remember = true, signal} = {}) {
     requireId(scopeId, "scopeId");
     requireId(actorId, "actorId");
     const userText = requireText(text, "text", maxInputCharacters);
@@ -321,7 +321,7 @@ export function createLocalAssistantLoop({
         recalled.map((item, index) => (index + 1) + ". " + item.text.slice(0, 1800)).join("\n")
       : "";
     const result = await generate({
-      model: "openmind-om0",
+      model: "moc-native-om0",
       messages: [
         {role: "system", content: prompt + memoryContext},
         {role: "user", content: userText}
@@ -352,7 +352,7 @@ export function createLocalAssistantLoop({
     }
     return {
       text: answer.trim(),
-      model: "openmind-om0",
+      model: "moc-native-om0",
       displayName: "Mộc",
       recalled: recalled.length,
       memory: memoryWrite,
@@ -562,13 +562,13 @@ export function createMocOM0Adapter(worker) {
   return Object.freeze({
     kind: "local",
     product: "ngoc-thanh",
-    modelId: "openmind-om0",
+    modelId: "moc-native-om0",
     async infer({task, input, signal} = {}) {
       if (task !== "moc-response") {
-        throw Object.assign(new Error("Unsupported Mộc OM-0 task"), {code: "MOC_OM0_TASK_UNSUPPORTED"});
+        throw Object.assign(new Error("Unsupported Mộc Mộc Native Model task"), {code: "MOC_OM0_TASK_UNSUPPORTED"});
       }
       if (!input || typeof input !== "object" || !Array.isArray(input.messages) || input.messages.length === 0) {
-        throw new TypeError("Mộc OM-0 input must contain a non-empty messages array");
+        throw new TypeError("Mộc Mộc Native Model input must contain a non-empty messages array");
       }
       return worker.generate(input.messages, {
         maxNewTokens: input.maxNewTokens,
@@ -585,7 +585,7 @@ export async function createVanHienAssistant(options = {}) {
     const memory = createJsonMemoryStore({filePath: options.memoryPath});
     const adapter = createMocOM0Adapter(worker);
     const attached = MocAI.attachLocalModelRuntime(adapter);
-    if (!attached.ok) throw new Error(attached.reason || "Mộc rejected the OM-0 local model adapter");
+    if (!attached.ok) throw new Error(attached.reason || "Mộc rejected the Mộc Native Model local model adapter");
     const loop = createLocalAssistantLoop({
       memory,
       maxNewTokens: options.maxNewTokens ?? 128,
@@ -608,7 +608,7 @@ export async function createVanHienAssistant(options = {}) {
     const close = async () => {
       if (closed) return;
       closed = true;
-      if (MocAI.getModelRuntimeStatus().modelId === "openmind-om0") {
+      if (MocAI.getModelRuntimeStatus().modelId === "moc-native-om0") {
         MocAI.attachLocalModelRuntime(null);
       }
       await worker.close();
@@ -626,7 +626,7 @@ export async function createVanHienAssistant(options = {}) {
     const om0 = createOm0CapabilitySuite({python: options.python, spawnProcess: options.spawnProcess, repoRoot: REPOSITORY_ROOT, defaultCheckpoint: options.checkpoint || DEFAULT_CHECKPOINT});
     return Object.freeze({assistant: loop, dispatch, worker, memory, om0, capabilities: OM0_CAPABILITIES, close});
   } catch (error) {
-    if (MocAI.getModelRuntimeStatus().modelId === "openmind-om0") MocAI.attachLocalModelRuntime(null);
+    if (MocAI.getModelRuntimeStatus().modelId === "moc-native-om0") MocAI.attachLocalModelRuntime(null);
     await worker.close().catch(() => {});
     throw error;
   }
@@ -636,7 +636,7 @@ async function runCli(argv) {
   const args = new Map();
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--help" || argv[i] === "-h") {
-      process.stdout.write("Mộc native assistant\n\nnode moc/native/om0/assistant.mjs --checkpoint artifacts/openmind-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode moc/native/om0/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
+      process.stdout.write("Mộc native assistant\n\nnode moc/native/om0/assistant.mjs --checkpoint artifacts/moc-native-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode moc/native/om0/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
       return 0;
     }
     if (argv[i] === "--clear-memory") {
