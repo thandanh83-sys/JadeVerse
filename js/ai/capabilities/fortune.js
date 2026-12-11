@@ -45,8 +45,7 @@ import { APP_DATA } from '../../config.js';
 import { escapeHTML } from '../../utils.js';
 import { formatWorkAttribution, isVerifiedSingleAuthorAttribution } from '../work-policy.js';
 import { FORTUNE_LEVELS, FORTUNE_MAP } from '../core.js';
-import { KhucTanThuongCapability } from './khuc-tan-thuong.js';
-import { GoiMoCapability }         from './goi-mo.js';
+import { LiteratureCapability } from './literature.js';
 
 // ==========================================================
 // PHẦN 1: TÍNH TOÁN VẬN KHÍ (Ngẫu nhiên có trọng số)
@@ -120,30 +119,32 @@ export function synthesizeDynamicFortune(work = {}, fortuneKey = 'binh-hoa', ana
     const validKey = fortune.key;
 
     // -----------------------------------------------------------------
-    // BƯỚC 2: Lấy lời bình từ hai năng lực hiện tại, thay cho các implementation tiền thân
-    // -----------------------------------------------------------------
-    // - KhucTanThuongCapability.getQuickComment: khen ngắn, có căn cứ
-    // - GoiMoCapability.getQuickComment: gợi mở ngắn, không phán xét
+    // BƯỚC 2: Một capability duy nhất tạo lời bình ngắn theo hai chế độ
     // -----------------------------------------------------------------
     let praiseCommentary = '';
     let goiMoCommentary = '';
 
+    const getQuickComment = mode => typeof options.invokeCapabilitySync === 'function'
+        ? options.invokeCapabilitySync(
+            'literature',
+            'quickComment',
+            [work, { mode }],
+            [work.id || work.title || 'untitled-work', mode].join('|')
+        )
+        : LiteratureCapability.quickComment(work, { mode });
+
     try {
-        praiseCommentary = typeof options.invokeCapabilitySync === 'function'
-            ? options.invokeCapabilitySync('khuc-tan-thuong', 'getQuickComment', [work], work.id || work.title)
-            : KhucTanThuongCapability.getQuickComment(work);
+        praiseCommentary = getQuickComment('praise');
     } catch (err) {
-        console.warn('[FORTUNE] KhucTanThuongCapability lỗi:', err);
-        praiseCommentary = 'Áng văn này có một nét đẹp riêng, cần thêm thời gian để cảm nhận.';
+        console.warn('[FORTUNE] Quick literary comment (praise) lỗi:', err);
+        praiseCommentary = 'Chưa có đủ thông tin về tác phẩm để nêu một nét đẹp cụ thể.';
     }
 
     try {
-        goiMoCommentary = typeof options.invokeCapabilitySync === 'function'
-            ? options.invokeCapabilitySync('goi-mo', 'getQuickComment', [work], work.id || work.title)
-            : GoiMoCapability.getQuickComment(work);
+        goiMoCommentary = getQuickComment('open-depth');
     } catch (err) {
-        console.warn('[FORTUNE] GoiMoCapability lỗi:', err);
-        goiMoCommentary = 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.';
+        console.warn('[FORTUNE] Quick literary comment (open-depth) lỗi:', err);
+        goiMoCommentary = 'Có thể đọc chậm lại và tìm một chi tiết cụ thể mở ra hướng suy ngẫm khác.';
     }
 
     // -----------------------------------------------------------------
