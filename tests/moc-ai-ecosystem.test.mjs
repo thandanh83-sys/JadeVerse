@@ -149,3 +149,20 @@ test('Mộc delegates verification tasks to the verification specialist without 
     assert.equal(MocAI.getSpecialistMaster('kiem-dinh').delegateToAI, undefined);
     assert.equal(MocAI.getSpecialistMaster('kiem-dinh').setPermissions, undefined);
 });
+
+test('synchronous specialist capability calls also pass through their Master', () => {
+    const capability = MocCapabilityMap.literature;
+    const original = capability.quickComment;
+    capability.quickComment = () => 'Synchronous specialist result.';
+    try {
+        const result = MocAI.invokeCapabilitySync('literature', 'quickComment', [{}]);
+        assert.equal(result, 'Synchronous specialist result.');
+        assert.ok(MocAI.getEcosystemAuditLog().some(item =>
+            item.actor === 'master-van-hoc'
+            && item.action === 'execute-module-sync'
+            && item.status === 'completed'
+        ));
+    } finally {
+        capability.quickComment = original;
+    }
+});
