@@ -6,11 +6,11 @@ import json
 import math
 from pathlib import Path
 if __package__:
-    from .om0_model import ByteTokenizer, ModelConfig, MộcDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
+    from .om0_model import ByteTokenizer, ModelConfig, MocNativeDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
     from .om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint, validate_training_output_path, validate_evaluation_output_path
     from .om0_server import serve
 else:
-    from om0_model import ByteTokenizer, ModelConfig, MộcDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
+    from om0_model import ByteTokenizer, ModelConfig, MocNativeDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
     from om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint, validate_training_output_path, validate_evaluation_output_path
     from om0_server import serve
 
