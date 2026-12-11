@@ -1,8 +1,8 @@
 {
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-triet-thuyet",
-  "label": "Máy Con — Triết Thuyết",
-  "description": "Chuyên trách 18 quyển lý thuyết nền tảng của Văn Đạo. Từ Tâm Thư, Sáu Nguyên Tắc Học Thuật, đến Thi Pháp Học, Văn Học Sử, và Bách Khoa Triết Học.",
+  "label": "Máy Con — Mộc Kí",
+  "description": "Tập hợp những ghi chép, nhận định và điều tâm đắc do Mộc đúc kết từ quá trình tiếp nhận, khám phá và kết nối tri thức. Đây không phải hệ thống triết học hay một học thuyết.",
   "parent": "mother-00",
   "version": "1.0.1",
   "schemaVersion": 1,
