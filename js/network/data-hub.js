@@ -78,12 +78,16 @@ const IDRouter = {
             ].filter(Boolean);
         };
 
-        // Exact title/alias matches always win over any partial-name match.
-        for (const entry of validEntries) {
-            if (getNames(entry).includes(normalizedQuery)) {
-                return { id: entry.id, group: entry.group };
-            }
+        // Exact title/alias matches always win over partial-name matches,
+        // but duplicate exact names must remain unresolved rather than
+        // selecting whichever record happens to appear first in the catalogue.
+        const exactMatches = validEntries.filter(entry => getNames(entry).includes(normalizedQuery));
+        const exactIds = new Set(exactMatches.map(entry => entry.id));
+        if (exactIds.size === 1) {
+            const entry = exactMatches[0];
+            return { id: entry.id, group: entry.group };
         }
+        if (exactIds.size > 1) return null;
 
         // Resolve a full natural-language question containing a complete
         // catalogue title/name, while retaining multi-word title-fragment lookup.
