@@ -9,6 +9,7 @@ Repair committed directly to `main`:
 - `8a9b87c315bd21146771c0fc0b9536caa5ebe078`: reject symlinked catalogue detail files and genre modules in the validator.
 - `ba7ef385e11b09ec533eb564fe086fe18d9b6a39`: reject symlinked genre modules in the system-map builder.
 - `7753d3214e93ca42326948cd3f172328a075c9bb`: add regression coverage for symlinked catalogue and genre module inputs.
+- `04511f6628a6d7ec57d74c7d6b0fec86c1efcf17`: qualify the genre resolver through its module namespace in the symlink test.
 
 Validation:
 - Both external and internal symlink paths are rejected before read/write operations.
