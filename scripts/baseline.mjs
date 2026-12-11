@@ -23,8 +23,8 @@ function currentCommit() {
 
 function containsExpected(text, expected) {
   const actual = String(text ?? '').toLocaleLowerCase('vi');
-  return String(expected ?? '').toLocaleLowerCase('vi')
-    .split(/\s+/).filter(Boolean).every(word => actual.includes(word));
+  const phrase = String(expected ?? '').toLocaleLowerCase('vi').trim();
+  return phrase.length > 0 && actual.includes(phrase);
 }
 
 async function main() {
