@@ -13,14 +13,9 @@ on:
       - "sw.js"
       - "index.html"
       - "manifest.json"
-      - "data/data-tac-gia.json"
-      - "data/data-tac-pham.json"
-      - "data/tac-pham/**"
+      - "data/**"
       - "js/ai/**"
       - "js/network/**"
-      - "data/manifests/index.json"
-      - "data/ai/**"
-      - "data/tac-gia/**"
       - ".github/workflows/validate-runtime.yml"
   pull_request:
     paths:
@@ -33,14 +28,9 @@ on:
       - "sw.js"
       - "index.html"
       - "manifest.json"
-      - "data/data-tac-gia.json"
-      - "data/data-tac-pham.json"
-      - "data/tac-pham/**"
+      - "data/**"
       - "js/ai/**"
       - "js/network/**"
-      - "data/manifests/index.json"
-      - "data/ai/**"
-      - "data/tac-gia/**"
       - ".github/workflows/validate-runtime.yml"
   workflow_dispatch:
 
