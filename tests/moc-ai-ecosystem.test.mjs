@@ -68,6 +68,7 @@ test('Mộc ecosystem registers seven specialist groups with their own Masters a
     assert.equal(literatureMaster.id, 'master-van-hoc');
     assert.equal(literatureMaster.authorize('literature', 'findAuthor').allowed, true);
     assert.equal(literatureMaster.authorize('knowledge', 'lookup').allowed, false);
+    assert.match(ecosystem.getAgent('van-hoc').collaborationGuidance, /AI Ngữ liệu/);
     assert.equal(typeof literatureMaster.delegateFromMoc, 'undefined');
 });
 
@@ -161,6 +162,8 @@ test('AI Điều phối runs a validated collaboration plan sequentially and pas
     assert.equal(calls.length, 3);
     assert.equal(calls[1][3].collaboration.coordinator, 'ai-dieu-phoi');
     assert.equal(calls[1][3].collaboration.previousResults.length, 1);
+    assert.match(calls[1][3].collaboration.instructions, /AI Học thuật/);
+    assert.ok(calls[1][3].collaboration.sharedRules.length >= 5);
     assert.equal(calls[2][3].collaboration.previousResults.length, 2);
     assert.equal(ecosystem.getMessagesForAgent('ngu-lieu').length, 1);
     assert.equal(ecosystem.getMessagesForAgent('van-hoc').length, 1);
