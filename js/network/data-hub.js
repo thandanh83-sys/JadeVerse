@@ -641,6 +641,34 @@ export const DataHub = {
         };
     },
 
+    extractDetailById: async (id, fields = [], options = {}) => {
+        if (typeof id !== 'string' || !id.trim()) {
+            return { ok: false, code: 'INVALID_RECORD_ID', id, record: null };
+        }
+        if (!Array.isArray(fields) || fields.some(field =>
+            typeof field !== 'string' || !field.trim() || EXTRACTION_BLOCKED_KEYS.has(field)
+        )) {
+            return { ok: false, code: 'INVALID_FIELDS', id, record: null };
+        }
+        const metadata = DataHub.getMetadata(id);
+        if (!metadata) return { ok: false, code: 'RECORD_NOT_FOUND', id, record: null };
+
+        const record = fields.length
+            ? await DataHub.getEntity(id, fields, options)
+            : await DataHub.getDetail(id, options);
+        const safeRecord = isExtractionRecord(record) ? cloneExtractionValue(record) : null;
+        const missingFields = fields.filter(field => !safeRecord || !Object.hasOwn(safeRecord, field));
+        return {
+            ok: Boolean(safeRecord),
+            code: safeRecord ? null : 'DETAIL_UNAVAILABLE',
+            id,
+            group: metadata.group,
+            requestedFields: [...fields],
+            missingFields,
+            record: safeRecord
+        };
+    },
+
     validateExtractedRecords: (records) => {
         if (!Array.isArray(records)) {
             return { ok: false, code: 'RECORDS_MUST_BE_ARRAY', total: 0, invalidIndexes: [], missingIdIndexes: [], duplicateIds: [] };
