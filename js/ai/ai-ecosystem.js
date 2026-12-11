@@ -286,13 +286,17 @@ export function createMocEcosystem({
         const methodKey = safeText(methodName);
         if (!Array.isArray(args)) return { ok: false, status: 'denied', code: 'ARGS_MUST_BE_ARRAY' };
         if (!definition) return { ok: false, status: 'denied', code: 'UNKNOWN_AGENT', agentId };
-        if (!definition.modules.includes(moduleKey)) {
-            record({ actor: 'moc', action: 'delegate-sync', status: 'denied', reason: 'module-out-of-scope', agentId, moduleId: moduleKey });
-            return { ok: false, status: 'denied', code: 'MODULE_OUT_OF_SCOPE', agentId, moduleId: moduleKey };
-        }
-        const moduleInfo = getModuleInfo(moduleKey);
-        if (!moduleInfo || !moduleInfo.methods.includes(methodKey)) {
-            return { ok: false, status: 'denied', code: 'METHOD_NOT_REGISTERED', agentId, moduleId: moduleKey, method: methodKey };
+        const authorization = getMaster(agentId).authorize(moduleKey, methodKey);
+        if (!authorization.allowed) {
+            record({ actor: definition.masterId, action: 'authorize-sync', status: 'denied', reason: authorization.reason, agentId, moduleId: moduleKey, method: methodKey });
+            return {
+                ok: false,
+                status: 'denied',
+                code: authorization.reason === 'module-out-of-scope' ? 'MODULE_OUT_OF_SCOPE' : 'METHOD_NOT_REGISTERED',
+                agentId,
+                moduleId: moduleKey,
+                method: methodKey
+            };
         }
         if (moduleKey === 'verification' || typeof invokeCapabilitySync !== 'function') {
             return { ok: false, status: 'unavailable', code: 'SYNC_MODULE_UNAVAILABLE' };
