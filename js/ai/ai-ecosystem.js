@@ -135,6 +135,21 @@ export function createMocEcosystem({
             role: 'specialist-master',
             getProfile: () => getAgentProfile(agentId),
             listModules: () => getAgentProfile(agentId)?.modules || [],
+            authorize: (moduleId, methodName) => {
+                const moduleKey = safeText(moduleId);
+                const methodKey = safeText(methodName);
+                const allowed = definition.modules.includes(moduleKey);
+                const info = allowed ? getModuleInfo(moduleKey) : null;
+                const methodAllowed = Boolean(info && info.methods.includes(methodKey));
+                return Object.freeze({
+                    allowed: allowed && methodAllowed,
+                    agentId,
+                    masterId: definition.masterId,
+                    moduleId: moduleKey,
+                    method: methodKey,
+                    reason: !allowed ? 'module-out-of-scope' : (!methodAllowed ? 'method-not-registered' : null)
+                });
+            },
             getStatus: () => {
                 const profile = getAgentProfile(agentId);
                 return Object.freeze({
@@ -185,15 +200,17 @@ export function createMocEcosystem({
             record({ actor: 'moc', action: 'delegate', status: 'denied', reason: 'unknown-agent', agentId });
             return { ok: false, status: 'denied', code: 'UNKNOWN_AGENT', agentId };
         }
-        if (!definition.modules.includes(moduleKey)) {
-            record({ actor: 'moc', action: 'delegate', status: 'denied', reason: 'module-out-of-scope', agentId, moduleId: moduleKey });
-            return { ok: false, status: 'denied', code: 'MODULE_OUT_OF_SCOPE', agentId, moduleId: moduleKey };
-        }
-
-        const moduleInfo = getModuleInfo(moduleKey);
-        if (!moduleInfo || !moduleInfo.methods.includes(methodKey)) {
-            record({ actor: 'moc', action: 'delegate', status: 'denied', reason: 'method-not-registered', agentId, moduleId: moduleKey, method: methodKey });
-            return { ok: false, status: 'denied', code: 'METHOD_NOT_REGISTERED', agentId, moduleId: moduleKey, method: methodKey };
+        const authorization = getMaster(agentId).authorize(moduleKey, methodKey);
+        if (!authorization.allowed) {
+            record({ actor: definition.masterId, action: 'authorize', status: 'denied', reason: authorization.reason, agentId, moduleId: moduleKey, method: methodKey });
+            return {
+                ok: false,
+                status: 'denied',
+                code: authorization.reason === 'module-out-of-scope' ? 'MODULE_OUT_OF_SCOPE' : 'METHOD_NOT_REGISTERED',
+                agentId,
+                moduleId: moduleKey,
+                method: methodKey
+            };
         }
 
         const startedAt = Date.now();
