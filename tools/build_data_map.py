@@ -186,6 +186,8 @@ def record_id(kind: str, rid: str) -> str:
 
 
 def build_map() -> dict:
+    if DATA.is_symlink():
+        raise ValueError(f"Data root must not be a symlink: {DATA}")
     paths = []
     for path in DATA.rglob("*"):
         if has_symlink_component(path):
