@@ -164,6 +164,7 @@ export function createMocEcosystem({
             id: definition.id,
             name: definition.name,
             description: definition.description,
+            collaborationGuidance: COLLABORATION_GUIDANCE[definition.id],
             master: Object.freeze({
                 id: definition.masterId,
                 name: definition.masterName,
