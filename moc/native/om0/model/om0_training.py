@@ -11,9 +11,9 @@ from dataclasses import asdict
 from uuid import uuid4
 from pathlib import Path
 if __package__:
-    from .om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, CHECKPOINT_SCHEMA_VERSION, TOKENIZER_VERSION, torch
+    from .om0_model import ByteTokenizer, ModelConfig, MocNativeDecoderLM, CHECKPOINT_SCHEMA_VERSION, TOKENIZER_VERSION, torch
 else:
-    from om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, CHECKPOINT_SCHEMA_VERSION, TOKENIZER_VERSION, torch
+    from om0_model import ByteTokenizer, ModelConfig, MocNativeDecoderLM, CHECKPOINT_SCHEMA_VERSION, TOKENIZER_VERSION, torch
 
 def _require_torch():
     if torch is None:
@@ -403,12 +403,12 @@ def train(args) -> dict:
         )
 
     if resume_checkpoint is None:
-        model = OpenMindDecoderLM(config).to(device)
+        model = MocNativeDecoderLM(config).to(device)
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
         start_step = 0
         best_validation_loss = float("inf")
     else:
-        model = OpenMindDecoderLM(config).to(device)
+        model = MocNativeDecoderLM(config).to(device)
         model.load_state_dict(resume_checkpoint["state_dict"], strict=True)
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
         optimizer_state = resume_checkpoint.get("optimizer_state_dict")
@@ -524,7 +524,7 @@ def load_model(checkpoint_path: Path, device):
     _require_torch()
     checkpoint = _load_checkpoint_file(checkpoint_path, device)
     config = ModelConfig(**checkpoint["model_config"]).validate()
-    model = OpenMindDecoderLM(config).to(device)
+    model = MocNativeDecoderLM(config).to(device)
     model.load_state_dict(checkpoint["state_dict"], strict=True)
     model.eval()
     return model, checkpoint
