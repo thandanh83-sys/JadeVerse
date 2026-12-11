@@ -11,8 +11,7 @@ import { AnalysisCapability } from '../js/ai/capabilities/analysis.js';
 import { PoeticsCapability } from '../js/ai/capabilities/poetics.js';
 import { ContemplativeEngine } from '../js/ai/contemplative-engine.js';
 import { DataHub } from '../js/network/data-hub.js';
-import { KhucTanThuongCapability } from '../js/ai/capabilities/khuc-tan-thuong.js';
-import { GoiMoCapability } from '../js/ai/capabilities/goi-mo.js';
+import { LiteratureCapability } from '../js/ai/capabilities/literature.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -315,14 +314,14 @@ test('Cổng gọi capability từ chối method không được registry công 
     );
 });
 
-test('Mộc điều phối đồng bộ hai góc nhìn Fortune qua cổng capability chung', () => {
-    const originalPraise = KhucTanThuongCapability.getQuickComment;
-    const originalOpen = GoiMoCapability.getQuickComment;
-    let praiseCalls = 0;
-    let openCalls = 0;
+test('Mộc điều phối hai chế độ lời bình qua một quick literary comment capability', () => {
+    const originalQuickComment = LiteratureCapability.quickComment;
+    const calls = [];
     try {
-        KhucTanThuongCapability.getQuickComment = () => { praiseCalls += 1; return 'Vẻ đẹp có căn cứ.'; };
-        GoiMoCapability.getQuickComment = () => { openCalls += 1; return 'Một hướng suy ngẫm.'; };
+        LiteratureCapability.quickComment = (_work, { mode }) => {
+            calls.push(mode);
+            return mode === 'praise' ? 'Vẻ đẹp có căn cứ.' : 'Một hướng suy ngẫm.';
+        };
         const requestContext = MocAI.createRequestContext('fortune fixture');
         const result = MocAI.synthesizeFortune(
             { id: 'fixture-fortune', title: 'Tác phẩm kiểm thử' },
@@ -330,16 +329,15 @@ test('Mộc điều phối đồng bộ hai góc nhìn Fortune qua cổng capabi
             null,
             { requestContext }
         );
-        assert.equal(praiseCalls, 1);
-        assert.equal(openCalls, 1);
+        assert.deepEqual(calls.sort(), ['open-depth', 'praise']);
         assert.equal(result.praiseCommentary, 'Vẻ đẹp có căn cứ.');
         assert.equal(result.goiMoCommentary, 'Một hướng suy ngẫm.');
         assert.equal(requestContext.capabilityLedger.size, 2);
     } finally {
-        KhucTanThuongCapability.getQuickComment = originalPraise;
-        GoiMoCapability.getQuickComment = originalOpen;
+        LiteratureCapability.quickComment = originalQuickComment;
     }
 });
+
 
 test('Registry công bố đủ method phục vụ pipeline phân tích và truy xuất tác phẩm', () => {
     assert.equal(MocCapabilityRegistry.getMethodName('literature', 'get-work-info'), 'getWorkInfo');
@@ -348,7 +346,7 @@ test('Registry công bố đủ method phục vụ pipeline phân tích và truy
 });
 
 test('Các helper chuyên môn được công bố trong registry trước khi Mộc gọi', () => {
-    assert.equal(MocCapabilityRegistry.getMethodName('khuc-tan-thuong', 'quick-praise'), 'getQuickComment');
+    assert.equal(MocCapabilityRegistry.getMethodName('literature', 'quick-literary-comment'), 'quickComment');
     assert.equal(MocCapabilityRegistry.getMethodName('comparison', 'find-common-thread'), 'findCommonThread');
     assert.deepEqual(MocCapabilityRegistry.validate().invalid, []);
 });
