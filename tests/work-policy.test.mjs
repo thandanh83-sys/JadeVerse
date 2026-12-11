@@ -219,6 +219,17 @@ test('conflicting author and authors arrays remain explicitly co-authored', () =
   assert.equal(formatWorkAttribution(work), 'Đồng tác giả: Tác giả A, Tác giả B');
 });
 
+test('explicit contributor names take precedence over a collective placeholder label', () => {
+  const work = {
+    id: 'collective-placeholder-with-names',
+    author: 'Nhiều tác giả',
+    authors: ['Tác giả A', 'Tác giả B'],
+    authorshipStatus: 'verified'
+  };
+  assert.equal(isVerifiedSingleAuthorAttribution(work), false);
+  assert.equal(formatWorkAttribution(work), 'Đồng tác giả: Tác giả A, Tác giả B');
+});
+
 test('Vietnamese collective labels normalize đ and punctuation consistently', () => {
   const work = { id: 'folk-collective', author: 'Dân gian Ê-đê', authorshipStatus: 'verified' };
   assert.equal(isVerifiedSingleAuthorAttribution(work), false);
