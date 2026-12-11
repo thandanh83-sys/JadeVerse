@@ -62,7 +62,7 @@ Native runtime trả về một mặt quản trị thống nhất `runtime.nativ
 
 | Năng lực | API |
 |---|---|
-| Kiểm tra phần cứng, PyTorch, dung lượng và manifest | `om0.preflight()` |
+| Kiểm tra phần cứng, PyTorch, dung lượng và manifest | `nativeModel.preflight()` |
 | Kiểm tra checkpoint | `nativeModel.status()` |
 | Huấn luyện / tiếp tục huấn luyện | `nativeModel.train(...)` |
 | Đánh giá trên corpus held-out | `nativeModel.evaluate(...)` |
