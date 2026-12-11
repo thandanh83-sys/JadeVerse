@@ -18,7 +18,7 @@ Tại thư mục gốc repository:
 
 ```bash
 python -m pip install -r moc/native/model/requirements.txt
-python moc/native/model/model/openmind_lm.py --help
+python moc/native/model/model/moc-native_lm.py --help
 node moc/native/model/assistant.mjs --help
 ```
 
@@ -33,7 +33,7 @@ Mỗi dòng đầu vào là văn bản hoặc JSON có trường `text`; đầu 
 ## Trạng thái mô hình
 
 - Mộc native model là mô hình byte-level do dự án Mộc tự triển khai, khởi tạo từ trọng số ngẫu nhiên.
-- **Chưa có checkpoint đã huấn luyện và đánh giá độc lập được commit trong Văn Hiến.** Vì vậy, việc chuyển mã runtime không có nghĩa Mộc đã có chất lượng của một LLM đã huấn luyện.
+- **Chưa có checkpoint đã huấn luyện và đánh giá độc lập được commit trong Ngọc Thanh.** Vì vậy, việc chuyển mã runtime không có nghĩa Mộc đã có chất lượng của một LLM đã huấn luyện.
 - Chỉ huấn luyện với corpus có quyền sử dụng, manifest hash/provenance và kiểm tra quyền riêng tư. Không dùng dữ liệu riêng tư hoặc dữ liệu chưa được cấp quyền.
 - Checkpoint và dữ liệu huấn luyện không được commit vào Git.
 
