@@ -6,7 +6,7 @@
   <h3><i>"Không chấm điểm. Mỗi bài thơ đều có hồn, nét đẹp riêng."</i></h3>
   <p>Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.<br/>Nơi ngôn từ được phân tách, và vẻ đẹp được tôn vinh.</p>
   
-  ![Version](https://img.shields.io/badge/version-0.0.0-8bb8a8?style=for-the-badge)
+  ![Version](https://img.shields.io/badge/version-0.0.1-8bb8a8?style=for-the-badge)
   ![PWA](https://img.shields.io/badge/PWA-Ready-557a6f?style=for-the-badge)
   ![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-No_Framework-d4c4a8?style=for-the-badge)
   ![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub_Pages-2c3e38?style=for-the-badge)
@@ -18,7 +18,7 @@
 
 **JADEVERSE** là một hệ thống tri thức tự vận hành, được thiết kế với triết lý **"Bạch Ngọc"** (Tĩnh tại, thanh tao, không phô trương).
 
-Ở phiên bản **v0.0.0**, JadeVerse tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
+Ở phiên bản **v0.0.1**, JadeVerse tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
 
 > **"Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."**
 
