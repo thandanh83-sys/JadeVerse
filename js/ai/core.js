@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - CORE MODULE (js/ai/core.js)
+ * NGỌC THANH AI - CORE MODULE (js/ai/core.js)
  * Vị trí: js/ai/core.js
  * Version: 0.0.0 (Complete Dictionary Group Index)
  * ==========================================================
