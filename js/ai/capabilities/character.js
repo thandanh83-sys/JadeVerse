@@ -70,7 +70,7 @@ export const CharacterCapability = {
 
         // Nếu câu hỏi dài ("sao nhân vật Chí Phèo khổ dữ vậy?"), thử dò theo cụm con trong câu
         if (findings.length === 0) {
-            const candidate = this._findCharacterMentionInText(adapted.normText || normalizeRouteText(input), context);
+            const candidate = this._findCharacterMentionInText(adapted.adaptedText || input, context);
             if (candidate) {
                 findings = candidate.findings;
                 displayCharacter = candidate.displayName;
@@ -157,11 +157,15 @@ export const CharacterCapability = {
         const words = normText.split(/\s+/).filter(Boolean);
         for (let len = Math.min(4, words.length); len >= 2; len--) {
             for (let i = 0; i <= words.length - len; i++) {
-                const phrase = words.slice(i, i + len).join(' ');
-                const findings = this._scanWorksForCharacter(phrase, context);
+                const phrase = words.slice(i, i + len).join(' ')
+                    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+                const normalizedPhrase = normalizeRouteText(phrase);
+                const findings = normalizedPhrase
+                    ? this._scanWorksForCharacter(normalizedPhrase, context)
+                    : [];
                 if (findings.length > 0) {
                     return {
-                        displayName: phrase.replace(/\b\p{L}/gu, c => c.toUpperCase()),
+                        displayName: phrase,
                         findings
                     };
                 }
