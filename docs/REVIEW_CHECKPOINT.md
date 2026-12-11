@@ -1,3 +1,18 @@
+## DataHub detail-path boundary hardening — 2026-12-11
+
+Finding:
+- `IDRouter.getDetailUrl()` previously prefixed a catalogue-provided `file` value and passed it directly to `fetch()`. It did not enforce the expected work/author catalogue directory or reject parent traversal, absolute URLs, encoded traversal, malformed escapes or Windows separators. A malformed metadata path could therefore request an unrelated same-origin resource.
+
+Repair committed directly to `main`:
+- `27d394057382f6b0d26ab5ded68b9313c35eda50`: restrict detail files to `data/tac-pham/**/*.json` for work records and `data/tac-gia/**/*.json` for author records; reject invalid URL schemes, absolute paths, empty/dot/parent segments, encoded traversal and malformed percent escapes.
+- `5ebbb4e7322c71a6f388efcd223a642a78888731`: add tests for unsafe, cross-catalogue and valid nested paths.
+- `6b342a0dd3e0998d0906602434ce01cdb4c07d26`: reject a single Windows backslash separator, not only doubled separators.
+- `8f2097c14e3ce0daae0862444d6ff05efa7d107e`: cover the single-backslash case in regression tests.
+
+Validation:
+- Existing catalogue records use the expected `tac-pham/` and `tac-gia/` relative paths; nested work paths remain supported.
+- DataHub/RAG Node regression tests must pass in Validate Runtime before marking this repair verified.
+
 ## Hán–Việt IndexedDB normalization repair — 2026-12-11
 
 Finding:
