@@ -6923,3 +6923,11 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 - Bổ sung kiểm thử danh mục 29 task, mỗi task có đúng một entrypoint, task không đăng ký bị từ chối và ba method thi pháp có mapping riêng.
 - Giới hạn batch: các module task hiện là entrypoint độc lập gọi logic chuyên môn trong module legacy; chưa di chuyển toàn bộ thân thuật toán khỏi 11 module cũ. Cần tiếp tục tách phần implementation nội bộ và audit 81 native skills/OM-0 để bảo đảm từng hàm nội bộ cũng chỉ làm một nhiệm vụ.
 - Chưa có kết quả chạy test/CI trong batch này; không đánh dấu pass trước khi Actions hoàn tất.
+
+## Batch: sửa hợp đồng đối số của task wrapper — 2026-12-11
+
+- Sửa `praise-work` và `open-depth`: đối số thứ hai từ dispatcher là request context, không còn bị hiểu nhầm thành tiêu đề tác phẩm. Tiêu đề chỉ lấy từ `activeEntity.name`, `workTitle` hoặc `title` trong context.
+- Sửa `extract-symbols`: đối số thứ hai là context; giới hạn kết quả lấy từ `context.limit` và được chặn trong khoảng 1–50, mặc định 5.
+- Bổ sung kiểm thử hợp đồng đối số cho ba wrapper trên.
+- Các thay đổi đã được commit trực tiếp trên `main`: `f6fd6bf`, `9b2a007`, `c45e8aa`, `9ab659b`.
+- Chưa có kết quả chạy test/CI xác nhận sau các commit này. Việc tách thân thuật toán trong 11 capability cũ và phân rã toàn bộ Python OM-0 vẫn chưa hoàn tất.
