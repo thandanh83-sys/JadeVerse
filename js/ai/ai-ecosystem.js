@@ -331,7 +331,7 @@ export function createMocEcosystem({
                 method: methodKey
             };
         }
-        if (moduleKey === 'verification' || typeof invokeCapabilitySync !== 'function') {
+        if (INTERNAL_MODULES[moduleKey] || typeof invokeCapabilitySync !== 'function') {
             return { ok: false, status: 'unavailable', code: 'SYNC_MODULE_UNAVAILABLE' };
         }
         const startedAt = Date.now();
