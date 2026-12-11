@@ -407,7 +407,7 @@ self.addEventListener('activate', (event) => {
             const cacheNames = await caches.keys();
             const cachesToDelete = cacheNames.filter((name) => {
                 // Nếu là cache của mình nhưng không phải phiên bản hiện tại → XÓA SẠCH
-                if ((name.startsWith('jadeverse-') || name.startsWith('ngocthanh-')) &&
+                if ((name.startsWith('jadeverse-') || name.startsWith('ngocthanh-') || name.startsWith('vandao-')) &&
                     ![STATIC_CACHE, HTML_CACHE, DATA_CACHE, RUNTIME_CACHE, OFFLINE_CACHE].includes(name)) {
                     return true;
                 }
