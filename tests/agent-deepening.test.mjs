@@ -552,6 +552,37 @@ test('Literature recommendations apply the shared bibliographic eligibility poli
     }
 });
 
+
+test('Character summaries preserve disputed and unverified authorship labels', () => {
+    const disputed = MocCapabilityMap.character._synthesizeCharacterInfo('Chí Phèo', [{
+        work: {
+            id: 'character-disputed-attribution',
+            title: 'Chí Phèo dị bản',
+            author: 'Nam Cao',
+            authorshipStatus: 'disputed',
+            recordType: 'work',
+            desc: 'Một bản ghi có quy thuộc còn tranh luận.'
+        },
+        context: 'Nhân vật xuất hiện trong hồ sơ.'
+    }]);
+    assert.match(disputed.answer, /quy thuộc: Theo truyền thống quy thuộc: Nam Cao/);
+    assert.doesNotMatch(disputed.answer, /tác phẩm "Chí Phèo dị bản" của Nam Cao/);
+
+    const unverified = MocCapabilityMap.character._synthesizeCharacterInfo('Chí Phèo', [{
+        work: {
+            id: 'character-unverified-attribution',
+            title: 'Chí Phèo bản ghi chưa xác minh',
+            author: 'Nam Cao',
+            authorshipStatus: 'unverified',
+            recordType: 'work',
+            desc: 'Một bản ghi chưa xác minh.'
+        },
+        context: 'Nhân vật xuất hiện trong hồ sơ.'
+    }]);
+    assert.match(unverified.answer, /quy thuộc: Quy thuộc tác giả chưa xác minh: Nam Cao/);
+    assert.match(unverified.detail, /Quy thuộc tác giả: Quy thuộc tác giả chưa xác minh/);
+});
+
 test('Character lookup does not use works with pending or unreviewed bibliographic status', async () => {
     const workRecords = [
         { id: 'chi-pheo-verified', title: 'Chí Phèo', recordType: 'work', authorshipStatus: 'verified', verificationStatus: 'verified', desc: 'Nhân vật Chí Phèo.' },
