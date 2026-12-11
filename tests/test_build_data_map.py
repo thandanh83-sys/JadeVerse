@@ -31,6 +31,12 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
         for work in fixtures:
             self.assertTrue(is_collective_or_anonymous_attribution(work), work)
 
+        self.assertTrue(is_collective_or_anonymous_attribution({
+            "author": ["Tác giả A", "Tác giả B"],
+            "authorshipStatus": "verified",
+            "authorId": "author-a",
+        }))
+
         self.assertFalse(is_collective_or_anonymous_attribution({
             "author": "Tác giả A", "authorshipStatus": "verified", "authorId": "author-a"
         }))
