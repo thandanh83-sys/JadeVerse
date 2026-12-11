@@ -1,9 +1,10 @@
 /**
  * MỘC — public AI facade.
  *
- * Application modules import the single Mộc orchestrator and the canonical
- * capability registry from this entry point. Specialist implementations are
- * capabilities owned by Mộc; no separate Agent registry or dispatcher exists.
+ * Application modules import the single Mộc root orchestrator and canonical
+ * capability registry from this entry point. Specialist groups and their
+ * subordinate Masters are registered in ai-ecosystem.js and remain controlled
+ * by MocAI; no independent model or root dispatcher is created.
  */
 
 // One central orchestrator. Historical aliases are exported by this exact object.
