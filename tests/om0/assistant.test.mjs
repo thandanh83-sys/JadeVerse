@@ -388,3 +388,48 @@ test('OM-0 native worker is routed through the Mộc local model gateway', async
         MocAI.attachLocalModelRuntime(null);
     }
 });
+
+
+test('native worker abort rejects pending inference and escalates SIGTERM to SIGKILL', async () => {
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.stdin = new PassThrough();
+    child.killed = false;
+    child.signals = [];
+    child.kill = signal => {
+        child.signals.push(signal);
+        if (signal === 'SIGKILL') {
+            child.killed = true;
+            child.stdout.end();
+            child.stderr.end();
+            child.stdin.destroy();
+            queueMicrotask(() => child.emit('exit', null, 'SIGKILL'));
+        }
+        return true;
+    };
+    queueMicrotask(() => child.stdout.write(JSON.stringify({
+        type: 'ready', ok: true, model: 'openmind-om0'
+    }) + '\\n'));
+
+    const worker = await startOm0Worker({
+        spawnProcess: () => child,
+        startupTimeoutMs: 100,
+        abortGraceMs: 5
+    });
+    const controller = new AbortController();
+    const pending = worker.generate(
+        [{ role: 'user', content: 'Yêu cầu đang chờ worker.' }],
+        { signal: controller.signal }
+    );
+
+    controller.abort();
+    await assert.rejects(pending, /aborted/);
+    assert.deepEqual(child.signals, ['SIGTERM', 'SIGKILL']);
+    assert.equal(child.killed, true);
+    await assert.rejects(
+        worker.generate([{ role: 'user', content: 'Không được gửi tiếp.' }]),
+        /worker is closed/
+    );
+    await worker.close();
+});
