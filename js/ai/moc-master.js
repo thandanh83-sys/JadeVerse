@@ -55,6 +55,7 @@ import { MemoryEngine } from './memory-engine.js';
 import { Identity } from './identity.js';
 import { OutputAI } from './output-ai.js';
 import { DataHub } from '../network/data-hub.js';
+import { createMocGameCapability } from './capabilities/game.js';
 import { VDSearchEngine } from '../search.js';
 import { escapeHTML, stripHtml } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
@@ -210,7 +211,8 @@ function buildCatalogGroundedAnswer(record) {
     if (lines.length === 1) {
         lines.push('Kho hiện chỉ có dữ liệu nhận diện; chưa đủ thông tin để kết luận sâu hơn.');
     }
-    return lines.join('\n');
+    return lines.join('
+');
 }
 
 function verifyMocResult(result) {
@@ -521,7 +523,9 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     }
 
     const attribution = sanitizeHTML(buildWorkAttributionNote(work));
-    let report = `${attribution} ${Identity.pronouns.self} xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n`;
+    let report = `${attribution} ${Identity.pronouns.self} xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:
+
+`;
     report += `<div style="margin-bottom:15px;"><b>1. Năng lực phân tích tổng hợp của Mộc:</b><br>${sanitizeHTML(analysis?.answer || 'Chưa có đủ dữ liệu để phân tích.')}</div>`;
 
     if (Array.isArray(symbols) && symbols.length > 0) {
@@ -1479,10 +1483,22 @@ function snapshotBackgroundSupport() {
     };
 }
 
+const mocGameCapability = createMocGameCapability({ dataHub: DataHub });
+
 export const MocAI = {
     // Mộc là đầu mối duy nhất điều phối trí tuệ và vòng đời các module Ngọc Thanh.
     version: MOC_VERSION,
     role: 'Mộc — trí tuệ điều phối thống nhất của Ngọc Thanh',
+
+    /** Trò chơi văn học là một năng lực do chính Mộc sở hữu và điều phối. */
+    game: Object.freeze({
+        getModes: (...args) => mocGameCapability.getModes(...args),
+        start: (...args) => mocGameCapability.start(...args),
+        next: (...args) => mocGameCapability.next(...args),
+        submit: (...args) => mocGameCapability.submit(...args),
+        finish: (...args) => mocGameCapability.finish(...args),
+        getSession: (...args) => mocGameCapability.getSession(...args)
+    }),
 
     /**
      * Tạo ngữ cảnh dùng chung cho toàn bộ năng lực trong một lượt yêu cầu.
@@ -2370,10 +2386,17 @@ export const MocAI = {
                             },
                             {
                                 role: 'user',
-                                content: 'CÂU HỎI:\n' + query
-                                    + '\n\nCÂU TRẢ LỜI NỀN CỦA PIPELINE VĂN HIẾN:\n'
+                                content: 'CÂU HỎI:
+' + query
+                                    + '
+
+CÂU TRẢ LỜI NỀN CỦA PIPELINE VĂN HIẾN:
+'
                                     + String(result.answer).slice(0, 10000)
-                                    + '\n\nHỒ SƠ BẰNG CHỨNG (JSON):\n' + evidenceText
+                                    + '
+
+HỒ SƠ BẰNG CHỨNG (JSON):
+' + evidenceText
                             }
                         ],
                         maxNewTokens: 512,
