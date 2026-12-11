@@ -38,6 +38,16 @@ class CatalogueDetailPathTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertTrue(any("must remain inside" in error for error in ERRORS))
 
+    def test_genre_module_paths_are_confined_to_tac_pham(self):
+        from validate_data import resolve_data_module_path
+
+        valid = resolve_data_module_path("tac-pham/thi-ca.js")
+        self.assertIsNotNone(valid)
+        self.assertIsNone(resolve_data_module_path("../README.md"))
+        self.assertIsNone(resolve_data_module_path("tac-gia/tac-gia-nguyen-du.json"))
+        self.assertIsNone(resolve_data_module_path("tac-pham/../../README.md"))
+        self.assertIsNone(resolve_data_module_path(r"tac-pham\\outside.js"))
+
     def test_all_author_foreign_keys_must_resolve_to_author_catalogue(self):
         from validate_data import validate_author_references
 
