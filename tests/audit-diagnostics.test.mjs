@@ -152,6 +152,35 @@ test('VDBus does not open a Node BroadcastChannel outside a browser', () => {
     assert.equal(VDBus.debug().adapter, 'none');
 });
 
+test('auditStaticFiles checks every manifest bucket, including data_modules', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalConsole = {
+        group: console.group, groupEnd: console.groupEnd,
+        error: console.error, log: console.log, table: console.table
+    };
+    const requests = [];
+    globalThis.fetch = async (url, options = {}) => {
+        requests.push({ url: String(url), method: options.method || 'GET' });
+        if (String(url).endsWith('data/manifests/static-assets.json')) {
+            return { ok: true, json: async () => ({ data_modules: ['./data/tac-pham/thi-ca/fixture.js'] }) };
+        }
+        return { ok: true, status: 200 };
+    };
+    console.group = console.groupEnd = console.error = console.log = console.table = () => {};
+    try {
+        const result = await auditStaticFiles();
+        assert.equal(result.totalFiles, 1);
+        assert.equal(result.validFiles, 1);
+        assert.equal(result.missingFiles.length, 0);
+        assert.ok(requests.some(request =>
+            request.method === 'HEAD' && request.url.endsWith('/data/tac-pham/thi-ca/fixture.js')
+        ));
+    } finally {
+        globalThis.fetch = originalFetch;
+        Object.assign(console, originalConsole);
+    }
+});
+
 test('auditStaticFiles rejects external and parent paths in the manifest without fetching them', async () => {
     const originalFetch = globalThis.fetch;
     const originalConsole = {
