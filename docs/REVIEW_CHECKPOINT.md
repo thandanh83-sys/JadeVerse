@@ -1,3 +1,17 @@
+## Split-tool symlink escape protection — 2026-12-11
+
+Finding:
+- The splitter path validators rejected lexical `..` and absolute paths, but writes still used the unresolved destination path. If `data/tac-pham/` or `data/tac-gia/` (or a nested destination parent) were a symlink outside the expected catalogue root, the split tools could write through that symlink.
+
+Repair committed directly to `main`:
+- `cf56fea0deda70f8bd86f836efd6a08c5d3a5eb9`: verify the resolved work destination remains inside the resolved `data/tac-pham/` directory and that this directory itself remains inside `data/`.
+- `fee1d71eeeb93741e71610dbe3d7761c5e89077d`: apply the same resolved-path boundary check to author destinations.
+- `9917dca195d55096f86f279838b105793bfab6a7`: add symlink-escape regression tests for both splitters.
+
+Validation:
+- The checks occur during planning, before any detail or catalogue file is written.
+- Python splitter tests remain pending CI.
+
 ## Shared authorship policy — collection and collective-record classification — 2026-12-11
 
 Finding:
