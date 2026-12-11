@@ -40,7 +40,7 @@
     "basePath": "../",
     "urlTemplate": "{file}",
     "contentField": "content",
-    "fallbackContent": "Nội dung đang được Văn Đạo hiệu đính."
+    "fallbackContent": "Nội dung đang được Mộc hiệu đính."
   },
   "samples": [
     {
