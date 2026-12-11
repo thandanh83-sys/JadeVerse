@@ -35,7 +35,7 @@ for (const [id, implementation] of Object.entries(moduleMap)) {
     const methods = info.capabilities && typeof info.capabilities === 'object' ? { ...info.capabilities } : {};
     const specialDetector = typeof info.specialDetector === 'function' ? info.specialDetector : null;
     capabilityRecords[id] = {
-        id, key: id, name: info.name || id, description: info.description || '',
+        id, key: id, name: info.name || id, description: info.description || '', status: info.status || 'available',
         methods: Object.freeze(methods),
         dataScopes: Object.freeze(Array.isArray(info.canRead) ? [...info.canRead] : []),
         delegatedCapabilities: Object.freeze(Array.isArray(info.canDelegate) ? [...info.canDelegate] : []),
