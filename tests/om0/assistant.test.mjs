@@ -433,3 +433,34 @@ test('native worker abort rejects pending inference and escalates SIGTERM to SIG
     );
     await worker.close();
 });
+
+
+test('Mộc detaches the persistent OM-0 adapter after its worker is aborted', async () => {
+    const previous = MocAI.getModelRuntimeStatus();
+    assert.equal(previous.connected, false, 'test isolation expects no attached model runtime');
+    const worker = {
+        generate(_messages, { signal } = {}) {
+            return new Promise((_resolve, reject) => {
+                signal?.addEventListener('abort', () => {
+                    reject(Object.assign(new Error('Assistant request was aborted'), {
+                        code: 'ASSISTANT_ABORTED'
+                    }));
+                }, { once: true });
+            });
+        }
+    };
+    const adapter = createMocOM0Adapter(worker);
+    assert.equal(MocAI.attachLocalModelRuntime(adapter).ok, true);
+    const controller = new AbortController();
+    const pending = MocAI.invokeLocalModel(
+        'moc-response',
+        { messages: [{ role: 'user', content: 'Kiểm tra hủy worker.' }] },
+        { signal: controller.signal }
+    );
+
+    controller.abort();
+    const result = await pending;
+    assert.equal(result.status, 'cancelled');
+    assert.equal(MocAI.getModelRuntimeStatus().connected, false);
+    MocAI.attachLocalModelRuntime(null);
+});
