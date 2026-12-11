@@ -317,5 +317,5 @@ export function listContemplativeDimensions() {
  *    - 3 helper functions đã sẵn sàng để dùng.
  *
  * 3. KHÔNG thêm trường score/rubric/weight vào APP_DATA.
- *    Đó là tư duy của Prompt Evaluator, không phải Văn Đạo.
+ *    Đó là tư duy của Prompt Evaluator, không phải Mộc.
  */
