@@ -61,9 +61,15 @@ class CatalogueDetailPathTests(unittest.TestCase):
             outside.write_text('{"id": "outside"}', encoding="utf-8")
             detail_link = work_dir / "linked.json"
             module_link = work_dir / "linked.js"
+            inside_dir = work_dir / "inside"
+            inside_dir.mkdir()
+            (inside_dir / "safe.json").write_text('{"id": "safe"}', encoding="utf-8")
+            (inside_dir / "safe.js").write_text("module", encoding="utf-8")
+            linked_dir = work_dir / "linked-dir"
             try:
                 detail_link.symlink_to(outside)
                 module_link.symlink_to(outside)
+                linked_dir.symlink_to(inside_dir, target_is_directory=True)
             except (OSError, NotImplementedError):
                 self.skipTest("Symlinks are unavailable")
             old_root, old_data = validate_data.ROOT, validate_data.DATA
@@ -78,6 +84,13 @@ class CatalogueDetailPathTests(unittest.TestCase):
                 ))
                 self.assertTrue(any("must not be a symlink" in error for error in ERRORS))
                 self.assertIsNone(validate_data.resolve_data_module_path("tac-pham/linked.js"))
+                self.assertIsNone(resolve_catalog_detail(
+                    {"file": "tac-pham/linked-dir/safe.json"},
+                    "Works",
+                    "symlinked-directory-work",
+                    work_dir,
+                ))
+                self.assertIsNone(validate_data.resolve_data_module_path("tac-pham/linked-dir/safe.js"))
             finally:
                 validate_data.ROOT, validate_data.DATA = old_root, old_data
 
