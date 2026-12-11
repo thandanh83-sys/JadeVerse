@@ -8,7 +8,7 @@
 
 import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
-import { isRecommendationWork } from '../work-policy.js';
+import { formatWorkAttribution, isRecommendationWork } from '../work-policy.js';
 import { normalizeRouteText } from '../../utils.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
@@ -217,16 +217,16 @@ export const CharacterCapability = {
         const mainWork = findings[0].work;
         const otherWorks = findings.slice(1);
         const workTitle = safeRecordTitle(mainWork, 'chưa rõ nhan đề');
-        const author = mainWork.author || 'chưa rõ tác giả';
+        const attribution = formatWorkAttribution(mainWork);
         const moods = normalizeFieldArray(mainWork.cam_xuc);
         const genres = normalizeFieldArray(mainWork.the_loai);
         const workDesc = cleanPlainText(mainWork.desc || mainWork.description || '', 240);
 
         let answer = '';
         if (findings.length === 1) {
-            answer += `Hình tượng nhân vật "${characterName}" gắn liền với tác phẩm "${workTitle}" của ${author}. `;
+            answer += `Hình tượng nhân vật "${characterName}" gắn liền với tác phẩm "${workTitle}" (quy thuộc: ${attribution}). `;
         } else {
-            answer += `Nhân vật "${characterName}" được ghi nhận trong ${findings.length} bản ghi tác phẩm, tiêu biểu là "${workTitle}" của ${author}. `;
+            answer += `Nhân vật "${characterName}" được ghi nhận trong ${findings.length} bản ghi tác phẩm, tiêu biểu là "${workTitle}" (quy thuộc: ${attribution}). `;
         }
 
         if (workDesc) {
@@ -241,7 +241,7 @@ export const CharacterCapability = {
             answer += 'Để quan sát rõ hơn diễn biến nội tâm và bút pháp xây dựng nhân vật, Bạn có thể mở đọc trực tiếp tác phẩm hoặc chuyển sang phân tích chuyên sâu.';
         }
 
-        let detail = `Tác giả: ${mainWork.author || 'Chưa rõ'}. Thời kỳ: ${mainWork.era || 'Không rõ'}.`;
+        let detail = `Quy thuộc tác giả: ${attribution}. Thời kỳ: ${mainWork.era || 'Không rõ'}.`;
         if (otherWorks.length > 0) {
             detail += ` Ngoài ra, tên nhân vật còn xuất hiện trong: ${otherWorks.map(w => w.work.title).join(', ')}.`;
         }
