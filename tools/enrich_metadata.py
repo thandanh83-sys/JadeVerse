@@ -74,7 +74,7 @@ def resolve_detail_path(
     if not isinstance(file_value, str) or not file_value.strip():
         raise ValueError("detail path must be a non-empty string")
     raw = file_value.strip()
-    if "\\\\" in raw:
+    if "\\" in raw:
         raise ValueError("detail path must use repository-relative POSIX separators")
     relative = Path(raw)
     if relative.is_absolute() or ".." in relative.parts:
