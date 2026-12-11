@@ -416,8 +416,8 @@ export function createMocEcosystem({
         }
     }
 
-    // AI Điều phối is a Mộc-owned communication broker, not an eighth specialist
-    // model and not a second root. Only Mộc can start collaboration or relay messages.
+    // AI Điều phối is a Mộc-owned communication broker, not an additional
+    // specialist AI or a second root. Only Mộc can start collaboration or relay messages.
     const collaborationMessages = [];
     let collaborationSequence = 0;
 
@@ -556,7 +556,10 @@ export function createMocEcosystem({
         getStatus,
         getAuditLog: () => auditLog.map(item => ({ ...item })),
         delegateFromMoc,
-        delegateSyncFromMoc
+        delegateSyncFromMoc,
+        coordinateFromMoc,
+        sendMessageFromMoc,
+        getMessagesForAgent
     });
 }
 
