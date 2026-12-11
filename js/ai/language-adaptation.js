@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN HIẾN — LANGUAGE ADAPTATION LAYER (Trục biểu đạt)
+ * NGỌC THANH — LANGUAGE ADAPTATION LAYER (Trục biểu đạt)
  * Vị trí: js/ai/language-adaptation.js
  * Version: 0.0.0
  * ==========================================================
