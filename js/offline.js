@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO - OFFLINE MODULE (js/offline.js)
+ * NGỌC THANH - OFFLINE MODULE (js/offline.js)
  * Vị trí: js/offline.js
  * Version: 0.0.0 (Offline Delta Strategy + Safe Clear)
  * ==========================================================
