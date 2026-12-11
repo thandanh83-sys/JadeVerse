@@ -1,10 +1,10 @@
-# 🌸 VĂN ĐẠO — ĐẠI BÁCH KHOA TOÀN THƯ
+# 🌸 NGỌC THANH — ĐẠI BÁCH KHOA TOÀN THƯ
 
 <div align="center">
-  <img src="assets/web-app-manifest-192x192.png" alt="Văn Đạo Logo" width="120" style="border-radius: 24px; box-shadow: 0 10px 30px rgba(139, 184, 168, 0.3);" />
+  <img src="assets/web-app-manifest-192x192.png" alt="Ngọc Thanh Logo" width="120" style="border-radius: 24px; box-shadow: 0 10px 30px rgba(139, 184, 168, 0.3);" />
   <br/>
   <h3><i>"Không chấm điểm. Mỗi bài thơ đều có hồn, nét đẹp riêng."</i></h3>
-  <p>Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.<br/>Nơi ngôn từ được phân tách, và vẻ đẹp được tôn vinh.</p>
+  <p>Không gian khám phá văn học, tra cứu tri thức và trò chơi văn học do Mộc điều phối.<br/>Nơi ngôn từ được phân tách, và vẻ đẹp được tôn vinh.</p>
   
   ![Version](https://img.shields.io/badge/version-0.0.0-8bb8a8?style=for-the-badge)
   ![PWA](https://img.shields.io/badge/PWA-Ready-557a6f?style=for-the-badge)
@@ -16,13 +16,13 @@
 
 ## I. TỔNG QUAN (OVERVIEW)
 
-**VĂN ĐẠO** là một hệ thống tri thức tự vận hành, được thiết kế với triết lý **"Bạch Ngọc"** (Tĩnh tại, thanh tao, không phô trương).
+**NGỌC THANH** là một hệ thống tri thức tự vận hành, được thiết kế với triết lý **"Bạch Ngọc"** (Tĩnh tại, thanh tao, không phô trương).
 
-Ở phiên bản **v0.0.0**, Văn Đạo tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
+Ở phiên bản **v0.0.0**, Ngọc Thanh tiếp tục phát triển như một **Không gian Tri thức Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
 
 > **"Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."**
 
-Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), Văn Đạo chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi năng lực của Mộc đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
+Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), Ngọc Thanh chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi năng lực của Mộc đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
 Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tự khởi chạy tiến trình mô hình. Mộc có thêm native runtime OM-0 tại `moc/native/om0/`, chạy cục bộ bằng Node.js và Python/PyTorch qua stdin/stdout, không dùng API suy luận từ xa. Native runtime không phải tiến trình của GitHub Pages.
 
@@ -30,7 +30,7 @@ Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng
 
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
-Văn Đạo v0.0.0 vận hành dựa trên 3 trụ cột:
+Ngọc Thanh v0.0.0 vận hành dựa trên 3 trụ cột:
 
 ### 1. Không Chấm Điểm (No Scoring)
 - Không chấm điểm hoặc xếp hạng chất lượng văn chương. Trường `score` trong mã tìm kiếm chỉ biểu thị độ phù hợp của kết quả truy vấn, không phải điểm đánh giá tác phẩm.

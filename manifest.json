@@ -1,7 +1,7 @@
 {
-  "name": "VĂN ĐẠO — Đại Bách Khoa Toàn Thư",
-  "short_name": "Văn Đạo",
-  "description": "Không gian chiêm nghiệm văn học, thi pháp và tinh hoa tri thức nhân loại. Không chấm điểm — Mỗi bài thơ đều có hồn, nét đẹp riêng.",
+  "name": "NGỌC THANH — Đại Bách Khoa Toàn Thư",
+  "short_name": "Ngọc Thanh",
+  "description": "Không gian khám phá văn học, tra cứu tri thức và trò chơi văn học do Mộc điều phối.",
   "version": "0.0.0",
   "id": "./?source=pwa",
   "start_url": "./?source=pwa",
@@ -62,9 +62,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Văn Hiến (Tác phẩm)",
-      "short_name": "Văn Hiến",
-      "description": "Tra cứu danh mục 94 tác phẩm và bản ghi văn học",
+      "name": "Danh mục tác phẩm",
+      "short_name": "Danh mục",
+      "description": "Tra cứu danh mục và hồ sơ tác phẩm văn học.",
       "url": "./index.html?tab=heritage&source=shortcut",
       "icons": [
         {
@@ -88,10 +88,10 @@
       ]
     },
     {
-      "name": "Thi Pháp Học",
-      "short_name": "Thi Pháp",
-      "description": "Chiêm nghiệm vẻ đẹp thơ — Không chấm điểm",
-      "url": "./index.html?tab=analyze&source=shortcut",
+      "name": "Trò Chơi Văn Học",
+      "short_name": "Trò Chơi",
+      "description": "30 chế độ chơi văn học do Mộc điều phối từ dữ liệu hiện có.",
+      "url": "./index.html?tab=games&source=shortcut",
       "icons": [
         {
           "src": "assets/web-app-manifest-192x192.png",

@@ -174,6 +174,7 @@ const FALLBACK_ASSETS = [
     './css/components.css',
     './css/layouts.css',
     './css/reader.css',
+    './css/literature-games.css',
 
     // ---- JS Core ----
     './js/config.js',
@@ -185,6 +186,7 @@ const FALLBACK_ASSETS = [
     './js/audit.js',
     './js/ask-dao.js',
     './js/main.js',
+    './js/games/literature-games-ui.js',
     './js/ai.js',
 
     // ---- JS AI (Core) ----
@@ -265,6 +267,9 @@ const FALLBACK_ASSETS = [
     './js/ai/capabilities/khuc-tan-thuong.js',
     './js/ai/capabilities/knowledge.js',
     './js/ai/capabilities/literature.js',
+    './js/ai/capabilities/literature-game-catalog.js',
+    './js/ai/capabilities/literature-game-utils.js',
+    './js/ai/capabilities/literature-games.js',
     './js/ai/capabilities/poetics.js',
     './js/ai/capabilities/translation.js',
 
