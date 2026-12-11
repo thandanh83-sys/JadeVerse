@@ -9,7 +9,7 @@
 import { APP_DATA } from '../../config.js';
 import { VDSearchEngine } from '../../search.js';
 import { DataHub } from '../../network/data-hub.js';
-import { isRecommendationWork } from '../work-policy.js';
+import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
 const getSignal = context => context?.signal || context?.requestContext?.signal;
@@ -30,27 +30,19 @@ function authorshipLabel(work) {
         return 'Tác giả chưa xác định.';
     }
 
-    const names = Array.isArray(work?.authors)
-        ? work.authors
-        : (Array.isArray(work?.author) ? work.author : [work?.author]);
-    const authorNames = names
-        .filter(value => typeof value === 'string' || typeof value === 'number')
-        .map(value => String(value).trim())
-        .filter(Boolean);
-
-    if (authorNames.length > 0) {
-        return `Tác giả ${formatVietnameseList(authorNames)}.`;
+    const attribution = formatWorkAttribution(work);
+    if (isVerifiedSingleAuthorAttribution(work)) {
+        return `Tác giả ${attribution}.`;
     }
 
-    if (typeof work?.author === 'string' && work.author.trim()) {
-        return `Tác giả ${work.author.trim()}.`;
+    const hasExplicitStatus = Object.prototype.hasOwnProperty.call(work || {}, 'authorshipStatus')
+        || work?.authorshipStatusPresent === true;
+    const hasAuthorLink = typeof work?.authorId === 'string' && work.authorId.trim();
+    if (!hasExplicitStatus && !hasAuthorLink && attribution && attribution !== 'Khuyết danh') {
+        return `Tên tác giả ghi trong hồ sơ: ${attribution} (chưa có trạng thái xác minh tác quyền tường minh).`;
     }
 
-    if (work?.authorshipStatus === 'anonymous') {
-        return 'Tác giả khuyết danh.';
-    }
-
-    return 'Tác giả chưa xác định.';
+    return `${attribution}.`;
 }
 
 function verificationCaveat(record) {
