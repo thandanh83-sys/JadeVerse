@@ -4,7 +4,7 @@
 
 ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding
 
-Mộc là bộ điều phối production duy nhất. MasterAI và AIDispatcher chỉ là bí danh tương thích trỏ tới cùng một object; chúng không có logic điều phối riêng. Mọi yêu cầu từ UI và API đi qua cùng một tuyến: hiểu đầu vào, giải quyết ngữ cảnh MemoryEngine, gọi năng lực đã đăng ký trong MocCapabilityRegistry hoặc Native RAG khi phù hợp. RAG truy xuất qua DataHub và chỉ chấp nhận kết quả được NativeMocCore kiểm chứng ID nguồn. Không còn bộ định tuyến ba tầng/cache độc lập trong Hybrid.
+Mộc là AI trưởng và bộ điều phối production duy nhất. MasterAI và AIDispatcher là bí danh tương thích trỏ tới cùng object Mộc. Mộc quản lý bốn nhóm AI chuyên môn, mỗi nhóm có Master và module riêng. Mọi lời gọi capability chuyên môn từ cổng MocAI.invokeCapability được phân tuyến qua Master của nhóm sở hữu module; nhóm chỉ được thực thi module nằm trong allowlist. Mộc giữ quyền tổng hợp, kiểm chứng và trả lời. RAG truy xuất qua DataHub và giữ nguyên kiểm tra ID nguồn của NativeMocCore.
 
 ## Native Mộc Core
 
@@ -50,12 +50,12 @@ Kiểm thử JavaScript dùng node:test và node:assert có sẵn trong Node.js 
 
 ## Quy tắc thực thi năng lực — không phân tích trùng
 
-- Mộc là bộ điều phối duy nhất; registry canonical là `MocCapabilityRegistry` trong `js/ai/capabilities/index.js`.
-- Các ID như `analysis`, `literature`, `poetics`, `knowledge`, `history`, `character`, `comparison`, `translation`, `fortune`, `khuc-tan-thuong` và `goi-mo` là các năng lực nội tại của Mộc; không có Agent độc lập hoặc registry thứ hai.
+- Mộc là AI trưởng và bộ điều phối duy nhất; registry capability canonical vẫn là `MocCapabilityRegistry` trong `js/ai/capabilities/index.js`.
+- Các capability vẫn là module dùng chung do Mộc sở hữu. `js/ai/ai-ecosystem.js` gán chúng vào bốn nhóm AI chuyên môn: Văn học, Ngữ liệu, Học thuật và Kiểm định.
 - Tuyến phân tích đa chiều gọi `analysis.analyze()` một lần. Implementation của năng lực `analysis` đã tổng hợp cấu trúc, Khúc Tán Thưởng và Lời Gợi Mở; Mộc không gọi lại hai năng lực con ở cùng pipeline.
 - `poetics.extractSymbols()` và `knowledge.findRelated()` chỉ được gọi như năng lực bổ trợ khi cần thêm thông tin khác biệt, không thay thế hay chạy lại phân tích.
-- Registry và module triển khai dùng tên `*Capability`; không duy trì namespace Agent hoặc lớp điều phối Agent riêng.
-- `MemoryEngine`, `InputUnderstanding`, `SmartInputParser`, `OutputAI`, `RagEngine`, `NativeMocCore` là các engine/hạ tầng phục vụ năng lực và luồng của Mộc, không phải một AI/Agent thứ hai.
+- Registry triển khai capability vẫn dùng tên `*Capability`; registry AI chuyên môn chỉ quản lý nhóm, Master và quyền truy cập module, không thay thế capability registry.
+- `MemoryEngine`, `InputUnderstanding`, `SmartInputParser`, `OutputAI`, `RagEngine`, `NativeMocCore` là hạ tầng dùng chung dưới quyền Mộc; AI chuyên môn không có runtime hoặc mô hình suy luận độc lập.
 
 
 ## Mộc là lớp trí tuệ xuyên suốt Ngọc Thanh
@@ -122,3 +122,8 @@ Các phép kiểm tra dữ liệu trong `audit.js` dùng facade DataHub của M�
 ### Parser chẩn đoán tương thích
 
 `InputAI` không tham gia định tuyến production; nó được giữ cho audit và consumer cũ. Khi được gọi, parser này lấy Memory/DataHub adapter từ `MocAI.getRequestServices()` theo Request Context, không sở hữu registry hoặc quyền điều phối riêng.
+
+
+## Mộc Ecosystem
+
+Xem [moc-ai-ecosystem.md](moc-ai-ecosystem.md) để biết phân cấp quyền, Master Trường, bốn nhóm AI, module allowlist và giới hạn bảo mật. Tất cả capability call chuyên môn được tự động chuyển qua Master của nhóm sở hữu module; capability hệ thống tiếp tục đi qua cổng Mộc trực tiếp.
