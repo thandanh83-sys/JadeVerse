@@ -2776,7 +2776,7 @@ const mocEcosystem = createMocEcosystem({
         inference: {
             infer: async (args, options = {}) => {
                 const [task, input] = args;
-                const allowedTasks = new Set(['reasoning', 'analysis', 'compare', 'summarize', 'classify', 'extract-claims', 'check-consistency']);
+                const allowedTasks = new Set(['moc-response', 'reasoning', 'analysis', 'compare', 'summarize', 'classify', 'extract-claims', 'check-consistency']);
                 if (typeof task !== 'string' || !allowedTasks.has(task)) {
                     return { status: 'denied', reason: 'unsupported-inference-task' };
                 }
