@@ -318,9 +318,9 @@
     </main>
 
     <!-- SETTINGS MODAL -->
-    <dialog id="settings-modal">
+    <dialog id="settings-modal" aria-labelledby="settings-modal-title">
         <button id="btn-close-settings" aria-label="Đóng">×</button>
-        <h2>Cài đặt</h2>
+        <h2 id="settings-modal-title">Cài đặt</h2>
         <div>
             <p>DỮ LIỆU & LƯU TRỮ</p>
             <div style="background: #fcfdfc; border: 1px solid rgba(46, 139, 87, 0.15); border-radius: 16px; padding: 20px;">
@@ -366,7 +366,7 @@
         </div>
     </dialog>
 
-    <dialog id="custom-modal">
+    <dialog id="custom-modal" aria-labelledby="custom-modal-title">
         <h3 id="custom-modal-title">Thông báo</h3>
         <p id="custom-modal-message">Nội dung thông báo</p>
         <div style="display: flex; gap: 10px;">
@@ -379,7 +379,7 @@
          FATE MODAL (Bói Thơ) — Cấu trúc đầy đủ
          ============================================================ -->
     <div id="fate-modal-overlay">
-        <div id="fate-modal">
+        <div id="fate-modal" role="dialog" aria-modal="true" aria-label="Kết quả Bói Thơ">
             <button id="fate-close-btn" class="fate-close-btn" type="button" aria-label="Đóng">×</button>
 
             <div id="fate-loading">
