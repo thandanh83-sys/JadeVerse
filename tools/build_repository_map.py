@@ -95,10 +95,10 @@ def moc_footprint(path: str) -> dict[str, str]:
         return {"owner": "moc", "role": "central-intelligence", "relation": "single-orchestrator", "runtime": "active"}
     if rel == "js/ai/capabilities/index.js":
         return {"owner": "moc", "role": "capability-registry", "relation": "canonical-capability-entry", "runtime": "active"}
-    if rel.startswith("js/ai/capabilities/"):
-        return {"owner": "moc", "role": "owned-capability", "relation": "invoked-through-moc-registry", "runtime": "active"}
     if rel == "js/ai/capabilities/semantics.js":
         return {"owner": "moc", "role": "shared-capability-semantics", "relation": "reused-by-capabilities-and-request-understanding", "runtime": "active"}
+    if rel.startswith("js/ai/capabilities/"):
+        return {"owner": "moc", "role": "owned-capability", "relation": "invoked-through-moc-registry", "runtime": "active"}
     if rel == "js/network/data-hub.js":
         return {"owner": "moc", "role": "knowledge-access", "relation": "metadata-detail-and-relationship-service", "runtime": "active"}
     if rel == "js/search.js":
