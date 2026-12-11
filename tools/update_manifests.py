@@ -80,16 +80,33 @@ def print_warn(text: str) -> None:
 def print_info(text: str) -> None:
     print(f"  {C_GRAY}[INFO]{C_RESET} {text}")
 
+def has_symlink_component(path: Path) -> bool:
+    try:
+        relative = path.relative_to(ROOT_DIR)
+        current = ROOT_DIR
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return True
+    except (OSError, RuntimeError, ValueError):
+        return True
+    return False
+
 def ensure_dir(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
 def write_json(path: Path, data: Any) -> None:
+    if has_symlink_component(path):
+        raise ValueError(f"Refusing to write through a symlinked path: {path}")
     ensure_dir(path)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
 def read_json_safe(path: Path) -> Any:
+    if has_symlink_component(path):
+        print_warn(f"Refusing to read a symlinked path: {path}")
+        return None
     if not path.exists():
         return None
     try:
@@ -104,6 +121,8 @@ def read_json_safe(path: Path) -> Any:
 # =====================================================================
 def scan_glob(sub_dir: str, pattern: str, recursive: bool = False) -> List[str]:
     base = ROOT_DIR / sub_dir
+    if has_symlink_component(base):
+        raise ValueError(f"Refusing to scan a symlinked directory: {base}")
     if not base.exists():
         return []
 
@@ -111,6 +130,8 @@ def scan_glob(sub_dir: str, pattern: str, recursive: bool = False) -> List[str]:
     iterator = base.rglob(pattern) if recursive else base.glob(pattern)
 
     for p in iterator:
+        if has_symlink_component(p):
+            raise ValueError(f"Refusing to include a symlinked asset: {p}")
         if not p.is_file():
             continue
         name = p.name
@@ -205,6 +226,8 @@ def write_data_version_manifest() -> None:
 
     files: Dict[str, str] = {}
     for path in sorted(DATA_DIR.rglob("*")):
+        if has_symlink_component(path):
+            raise ValueError(f"Refusing to hash a symlinked data path: {path}")
         if not path.is_file() or path == DATA_VERSION_MANIFEST:
             continue
         relative = path.relative_to(ROOT_DIR).as_posix()
