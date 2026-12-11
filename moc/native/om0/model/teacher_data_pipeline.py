@@ -32,7 +32,7 @@ SYSTEM_INSTRUCTION = (
 NATIVE_TEACHER = {
     "id": "moc-native-model",
     "name": "Mộc Native Model",
-    "provider": "moc-native-native",
+    "provider": "moc-native",
     "model_tag": "moc-native-model",
     "enabled": True,
     "distillation_allowed": True,
@@ -191,8 +191,8 @@ def generate_samples(args) -> int:
                 "reviewed_by": None,
                 "reviewed_at": None,
                 "provenance": {
-                    "source_kind": "moc-native-native-checkpoint",
-                    "provider": "moc-native-native",
+                    "source_kind": "moc-native-checkpoint",
+                    "provider": "moc-native",
                     "teacher_id": profile["id"],
                     "model_tag": profile["model_tag"],
                     "checkpoint_sha256": checkpoint_hash,
