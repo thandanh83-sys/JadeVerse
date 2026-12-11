@@ -1161,7 +1161,7 @@ export function validateNativeSkillRegistry() {
     }
     for (const [alias, item] of Object.entries(NATIVE_SKILL_ALIASES)) {
         if (!NATIVE_SKILL_DEFINITIONS[item.target]) invalid.push({ id: alias, reason: "alias-target-missing" });
-        if (typeof item.mode !== "string" || !item.mode.trim()) invalid.push({ id: alias, reason: "alias-mode-missing" });
+        if (item.mode !== undefined && (typeof item.mode !== "string" || !item.mode.trim())) invalid.push({ id: alias, reason: "alias-mode-invalid" });
     }
     return {
         ok: invalid.length === 0,
