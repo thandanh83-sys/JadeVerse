@@ -1,3 +1,16 @@
+## Recursive normalizer symlink handling — 2026-12-11
+
+Finding:
+- After changing `normalize_all.py` to recursively discover nested detail files, its discovery function would also return symlinked JSON files. `inspect_file()` would then follow a symlink and read content outside the catalogue tree.
+
+Repair committed directly to `main`:
+- `16ee7d02370b818285c825e39a4437c77813de35`: exclude symlinked detail files from recursive normalization discovery.
+- `a8d80f60dc999ca5e3dc83040d315c3839085e74`: add a symlink-file regression test.
+
+Validation:
+- Regular nested detail JSON files remain included; archive directories remain excluded.
+- Python CI pending.
+
 ## Genre JavaScript module path confinement — 2026-12-11
 
 Finding:
