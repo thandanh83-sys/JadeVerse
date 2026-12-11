@@ -24,6 +24,14 @@ const AI_DEFINITIONS = Object.freeze([
         modules: Object.freeze(['knowledge', 'history'])
     }),
     Object.freeze({
+        id: 'trich-xuat',
+        name: 'AI Trích xuất dữ liệu',
+        masterId: 'master-trich-xuat',
+        masterName: 'Master Trích xuất',
+        description: 'Nhóm trích xuất, lọc, chiếu trường và kiểm tra cấu trúc dữ liệu qua DataHub.',
+        modules: Object.freeze(['data-extraction'])
+    }),
+    Object.freeze({
         id: 'hoc-thuat',
         name: 'AI Học thuật',
         masterId: 'master-hoc-thuat',
@@ -67,7 +75,8 @@ const AI_DEFINITIONS = Object.freeze([
 
 const COLLABORATION_GUIDANCE = Object.freeze({
     'van-hoc': 'Phối hợp: nhận dữ liệu và ID nguồn từ AI Ngữ liệu; nhờ AI Học thuật kiểm tra lập luận; nhờ AI Ngôn ngữ rà soát diễn đạt; gửi khẳng định quan trọng cho AI Kiểm định. Tách dữ kiện khỏi diễn giải.',
-    'ngu-lieu': 'Phối hợp: cung cấp bản ghi, ID, trường dữ liệu, nguồn và trạng thái xác minh cho các nhóm; không tự điền dữ liệu thiếu; báo rõ không tìm thấy.',
+    'ngu-lieu': 'Phối hợp: cung cấp bản ghi, ID, trường dữ liệu, nguồn và trạng thái xác minh cho các nhóm; dùng AI Trích xuất dữ liệu khi cần lọc hoặc lấy tập trường có cấu trúc; không tự điền dữ liệu thiếu; báo rõ không tìm thấy.',
+    'trich-xuat': 'Trích xuất bản ghi và trường dữ liệu qua API DataHub được cho phép; giữ nguyên ID và giá trị nguồn; hỗ trợ AI Ngữ liệu tạo tập dữ liệu có cấu trúc; không tự suy ra trường thiếu, không sửa hoặc ghi đè dữ liệu gốc; báo rõ số bản ghi, phân trang, lỗi và giới hạn.',
     'hoc-thuat': 'Phối hợp: dùng dữ liệu do AI Ngữ liệu cung cấp và phân tích chuyên môn từ AI Văn học; kiểm tra logic, nêu giả định và giới hạn; không biến giả thuyết thành sự kiện.',
     'suy-luan': 'Phối hợp: phân rã vấn đề, nối kết kết quả trước, phát hiện giả định và mâu thuẫn; chỉ dùng model adapter Mộc đã gắn; báo unavailable nếu runtime không kết nối.',
     'game': 'Phối hợp: dùng nội dung đã xác minh từ AI Văn học/Ngữ liệu; nhờ AI Học thuật thiết kế thử thách và AI Kiểm định kiểm tra đáp án; không dùng dữ kiện chưa xác minh làm đáp án đúng.',
@@ -92,6 +101,9 @@ const INTERNAL_MODULES = Object.freeze({
     }),
     games: Object.freeze({
         methods: Object.freeze(['getModes', 'start', 'next', 'submit', 'respond', 'finish', 'getSession'])
+    }),
+    'data-extraction': Object.freeze({
+        methods: Object.freeze(['getDatasetSummary', 'extractRecords', 'extractRecordById', 'validateExtractedRecords'])
     })
 });
 
@@ -129,7 +141,7 @@ export function createMocEcosystem({
 
     function getModuleInfo(moduleId) {
         if (INTERNAL_MODULES[moduleId]) {
-            const names = { verification: 'Bộ kiểm định Mộc', inference: 'Bộ suy luận cục bộ', games: 'Bộ điều hành trò chơi' };
+            const names = { verification: 'Bộ kiểm định Mộc', inference: 'Bộ suy luận cục bộ', games: 'Bộ điều hành trò chơi', 'data-extraction': 'Bộ trích xuất dữ liệu' };
             const handlers = internalModuleHandlers[moduleId] || {};
             const handlersReady = INTERNAL_MODULES[moduleId].methods.every(method => typeof handlers[method] === 'function');
             const runtimeStatus = moduleId === 'inference' && typeof handlers.getStatus === 'function'
