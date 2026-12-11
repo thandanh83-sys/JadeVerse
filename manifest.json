@@ -2,7 +2,7 @@
   "name": "JadeVerse — Ngọc Thanh",
   "short_name": "JadeVerse",
   "description": "Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại, cùng Mộc.",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "id": "./?source=pwa",
   "start_url": "./?source=pwa",
   "scope": "./",
