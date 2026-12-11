@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — FORTUNE CAPABILITY (Bói Thơ)
+ * MỘC — FORTUNE CAPABILITY (Bói Thơ)
  * Vị trí: js/ai/capabilities/fortune.js
  * Version: 0.0.0 (Contemplative Fortune — No Scoring)
  * ==========================================================
