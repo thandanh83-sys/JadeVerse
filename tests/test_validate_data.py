@@ -38,6 +38,28 @@ class CatalogueDetailPathTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertTrue(any("must remain inside" in error for error in ERRORS))
 
+    def test_all_author_foreign_keys_must_resolve_to_author_catalogue(self):
+        from validate_data import validate_author_references
+
+        ERRORS.clear()
+        validate_author_references(
+            [
+                {"id": "good", "authorId": "author-a", "traditionalAttributionId": "author-b", "collectiveAuthorId": "author-c"},
+                {"id": "bad-author", "authorId": "missing-author"},
+                {"id": "bad-traditional", "traditionalAttributionId": "missing-traditional"},
+                {"id": "bad-collective", "collectiveAuthorId": ""},
+            ],
+            [
+                {"id": "author-a"},
+                {"id": "author-b"},
+                {"id": "author-c"},
+            ],
+        )
+        self.assertEqual(len(ERRORS), 3)
+        self.assertTrue(any("authorId references unknown" in error for error in ERRORS))
+        self.assertTrue(any("traditionalAttributionId references unknown" in error for error in ERRORS))
+        self.assertTrue(any("collectiveAuthorId must be a non-empty" in error for error in ERRORS))
+
     def test_work_catalogue_accepts_nested_work_detail_file(self):
         works = json.loads((DATA / "data-tac-pham.json").read_text(encoding="utf-8"))
         ERRORS.clear()
