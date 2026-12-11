@@ -101,24 +101,6 @@
     width: calc(100% - 32px); max-width: 1050px; z-index: 999; 
 }
 
-.nav-brand {
-    appearance: none;
-    -webkit-appearance: none;
-    border: 0;
-    padding: 0;
-    background: transparent;
-    text-align: left;
-    font-family: var(--font-body) !important; 
-    font-size: 1.6rem; 
-    font-weight: 700; 
-    letter-spacing: 5px; 
-    text-transform: uppercase; 
-    line-height: 1; 
-    cursor: pointer; 
-    color: var(--accent-text); /* Đổi sang màu ngọc đậm */
-    margin-right: auto; 
-    text-shadow: 0 2px 4px rgba(46, 139, 87, 0.1);
-}
 .nav-links { display: flex; align-items: center; gap: 24px; }
 .nav-actions { display: flex; align-items: center; gap: 8px; margin-left: 15px; }
 
