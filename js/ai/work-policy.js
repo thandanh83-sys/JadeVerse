@@ -198,11 +198,17 @@ export function formatWorkAttribution(work) {
       ) {
         return `Tập thể/nhóm tác giả: ${author}`;
       }
-      const listedAuthors = Array.isArray(work.authors)
-        ? work.authors
-        : (Array.isArray(work.author) ? work.author : []);
-      if (new Set(listedAuthors.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim().toLocaleLowerCase('vi'))).size > 1) {
-        return `Đồng tác giả: ${formatAuthorList(listedAuthors)}`;
+      const listedAuthors = [
+        ...(Array.isArray(work.author) ? work.author : []),
+        ...(Array.isArray(work.authors) ? work.authors : [])
+      ];
+      const uniqueAuthors = [...new Map(
+        listedAuthors
+          .filter(item => typeof item === 'string' && item.trim())
+          .map(item => [item.trim().toLocaleLowerCase('vi'), item.trim()])
+      ).values()];
+      if (uniqueAuthors.length > 1) {
+        return `Đồng tác giả: ${formatAuthorList(uniqueAuthors)}`;
       }
       return author;
     }
