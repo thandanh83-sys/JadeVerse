@@ -2346,46 +2346,97 @@ export const MocAI = {
                 const entityCheckStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
                 recordMocTrace(requestContext, 'entity-catalog-check', 'started');
                 const nonCatalogReplies = new Set([
-                    'dialogue-social', 'dialogue-empathy',
-                    'out-of-domain', 'moc-input-out-of-domain', 'creative-boundary',
-                    'context-update', 'moc-rag-cancelled'
+                    'moc-rag-no-evidence',
+                    'moc-rag-cancelled',
+                    'moc-verification-fallback',
+                    'moc-master-fallback'
                 ]);
                 if (!nonCatalogReplies.has(result?.source)) {
-                    const target = await this.invokeCapability(
-                        'system:data-hub', 'resolveIdFromQuery', [query],
-                        { requestContext, target: query }
-                    ).catch(() => null);
-                    if (target?.id && target?.group) {
-                        const currentEvidence = Array.isArray(result?.meta) ? result.meta : [];
-                        const hasTargetEvidence = currentEvidence.some(item => item?.id === target.id);
-                        if (!hasTargetEvidence) {
-                            const metadata = await this.invokeCapability(
-                                'system:data-hub', 'getMetadata', [target.id],
-                                { requestContext, target: target.id }
-                            ).catch(() => null);
-                            const detail = ['tinh-hoa', 'ky-tai'].includes(target.group)
-                                ? await this.invokeCapability(
-                                    'system:data-hub', 'getDetail', [target.id],
-                                    { requestContext, target: target.id }
-                                ).catch(() => null)
-                                : null;
-                            const sourceRecord = metadata?.data && typeof metadata.data === 'object'
-                                ? { ...metadata.data, ...(detail && typeof detail === 'object' ? detail : {}) }
-                                : null;
-                            if (sourceRecord) {
-                                result = {
-                                    answer: buildCatalogGroundedAnswer(sourceRecord),
-                                    detail: 'Đã thay kết quả không khớp bằng dữ kiện của bản ghi được định danh trực tiếp trong kho.',
-                                    source: 'moc-catalog-grounded',
-                                    meta: [{ ...sourceRecord, id: target.id, _group: target.group }]
-                                };
-                            }
-                        } else {
+                    const asksAuthor = isAuthorLookupQuestion(query);
+                    const asksGenre = isGenreLookupQuestion(query);
+                    const target = await this.invokeCapability('system:data-hub', 'resolveIdFromQuery', [query], {
+                        requestContext, target: query
+                    }).catch(() => null);
+
+                    if (target?.id && target.group) {
+                        if ((asksAuthor || asksGenre) && target.group !== 'tinh-hoa') {
                             result = {
-                                ...result,
-                                meta: currentEvidence.filter(item => item?.id === target.id)
+                                answer: 'Chưa xác định được hồ sơ tác phẩm phù hợp để kiểm chứng thông tin này.',
+                                detail: 'WORK_ENTITY_NOT_RESOLVED',
+                                source: 'moc-verification-fallback',
+                                meta: []
                             };
+                        } else {
+                            const currentEvidence = Array.isArray(result?.meta) ? result.meta : [];
+                            const targetEvidence = currentEvidence.find(record =>
+                                record?.id === target.id || record?.key === target.key
+                            ) || null;
+                            const hasTargetEvidence = Boolean(targetEvidence);
+                            const metadata = (!hasTargetEvidence || asksAuthor || asksGenre)
+                                ? await this.invokeCapability('system:data-hub', 'getMetadata', [target.id], {
+                                    requestContext, target: target.id
+                                }).catch(() => null)
+                                : null;
+
+                            let detail = null;
+                            let sourceRecord = targetEvidence?.data || metadata?.data || metadata || null;
+                            if (!hasTargetEvidence || (asksGenre && !getRecordGenreNames(sourceRecord).length)) {
+                                detail = await this.invokeCapability('system:data-hub', 'getDetail', [target.id, {
+                                    signal: options?.signal || requestContext.signal
+                                }], {
+                                    requestContext, target: target.id
+                                }).catch(() => null);
+                            }
+
+                            sourceRecord = {
+                                ...(metadata?.data || metadata || {}),
+                                ...(detail?.data || detail || {}),
+                                ...(targetEvidence?.data || targetEvidence || {})
+                            };
+
+                            const authorValues = getRecordAuthorNames(sourceRecord);
+                            const genreValues = getRecordGenreNames(sourceRecord);
+                            const authorMismatch = asksAuthor
+                                && !answerContainsEntityFact(result?.answer, authorValues);
+                            const genreMismatch = asksGenre
+                                && !answerContainsEntityFact(result?.answer, genreValues);
+
+                            if (!hasTargetEvidence || authorMismatch || genreMismatch) {
+                                const missingAuthor = asksAuthor && authorValues.length === 0;
+                                const missingGenre = asksGenre && genreValues.length === 0;
+                                const evidenceRef = targetEvidence || detail || metadata;
+                                if (missingAuthor || missingGenre || !Object.keys(sourceRecord).length) {
+                                    result = {
+                                        answer: missingAuthor
+                                            ? 'Kho dữ liệu chưa ghi nhận tác giả đủ căn cứ cho tác phẩm này.'
+                                            : 'Kho dữ liệu chưa ghi nhận thể loại đủ căn cứ cho tác phẩm này.',
+                                        detail: missingAuthor ? 'AUTHOR_FACT_MISSING' : 'GENRE_FACT_MISSING',
+                                        source: 'moc-verification-fallback',
+                                        meta: evidenceRef ? [evidenceRef] : []
+                                    };
+                                } else {
+                                    result.answer = buildCatalogGroundedAnswer(sourceRecord);
+                                    result.source = 'moc-catalog-grounded';
+                                    result.meta = evidenceRef ? [evidenceRef] : [];
+                                    result.detail = authorMismatch
+                                        ? 'AUTHOR_FACT_REPLACED_WITH_CATALOG_RECORD'
+                                        : (genreMismatch
+                                            ? 'GENRE_FACT_REPLACED_WITH_CATALOG_RECORD'
+                                            : 'ANSWER_PINNED_TO_CATALOG_RECORD');
+                                }
+                            } else {
+                                result.meta = currentEvidence.filter(record =>
+                                    record?.id === target.id || record?.key === target.key
+                                );
+                            }
                         }
+                    } else if (asksAuthor || asksGenre) {
+                        result = {
+                            answer: 'Chưa xác định được tác phẩm trong danh mục để kiểm chứng tác giả hoặc thể loại.',
+                            detail: 'WORK_ENTITY_NOT_RESOLVED',
+                            source: 'moc-verification-fallback',
+                            meta: []
+                        };
                     }
                 }
                 const entityCheckEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
