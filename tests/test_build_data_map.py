@@ -63,6 +63,26 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
             finally:
                 build_data_map.DATA = old_data
 
+    def test_system_map_builder_rejects_a_symlinked_data_root(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            outside = root / "outside"
+            outside.mkdir()
+            link = root / "data"
+            try:
+                link.symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Directory symlinks are unavailable")
+            old_data = build_data_map.DATA
+            build_data_map.DATA = link
+            try:
+                with self.assertRaises(ValueError):
+                    build_data_map.build_map()
+            finally:
+                build_data_map.DATA = old_data
+
     def test_genre_module_resolver_rejects_symlinked_parent_directory(self):
         import tempfile
 
