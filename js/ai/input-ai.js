@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - INPUT AI (js/ai/input-ai.js)
+ * MỘC AI - INPUT AI (js/ai/input-ai.js)
  * Vị trí: js/ai/input-ai.js
  * Version: 0.0.0 (Legacy Context-Aware Diagnostic Router)
  * ==========================================================
