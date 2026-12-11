@@ -62,6 +62,7 @@ import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/semantics.js';
 import { validateCapabilitySkillRegistry, runNativeSkill, getNativeSkillInfo, runCapability as runCoreCapability, SkillEngine } from './skills-engine.js';
+import { createMocEcosystem } from './ai-ecosystem.js';
 
 // Native Mộc Core xử lý RAG bằng JavaScript nội bộ; không tải mô hình suy luận.
 import { APP_DATA } from '../config.js';
@@ -2706,6 +2707,33 @@ export const MocAI = {
         };
     }
 };
+
+// Mộc là chủ thể duy nhất khởi tạo và gọi các nhóm AI chuyên môn.
+// Các nhóm dùng lại capability hiện hữu; không tạo mô hình suy luận độc lập.
+const mocEcosystem = createMocEcosystem({
+    capabilityRegistry: MocCapabilityRegistry,
+    invokeCapability: (...args) => MocAI.invokeCapability(...args),
+    verifyResult: result => verifyMocResult(result),
+    getGovernanceSnapshot: () => ({
+        root: 'moc',
+        validation: MocAI.validate(),
+        ecosystem: mocEcosystem.getStatus()
+    })
+});
+MocAI.ecosystem = mocEcosystem;
+MocAI.masterTruong = mocEcosystem.masterTruong;
+MocAI.listSpecialistAIs = () => mocEcosystem.listAgents();
+MocAI.getSpecialistAI = agentId => mocEcosystem.getAgent(agentId);
+MocAI.getSpecialistMaster = agentId => mocEcosystem.getMaster(agentId);
+MocAI.getEcosystemStatus = () => mocEcosystem.getStatus();
+MocAI.getEcosystemAuditLog = () => mocEcosystem.getAuditLog();
+
+/**
+ * Cổng điều phối chuyên gia chỉ thuộc Mộc.
+ * Specialist AI không nhận tham chiếu tới MocAI và không có API điều phối ngang/cấp trên.
+ */
+MocAI.delegateToAI = (agentId, moduleId, methodName, args = [], options = {}) =>
+    mocEcosystem.delegateFromMoc(agentId, moduleId, methodName, args, options);
 
 // Legacy names resolve to this exact Mộc object.
 export const MasterAI = MocAI;
