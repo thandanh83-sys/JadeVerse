@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — SERVICE WORKER
+ * JADEVERSE — SERVICE WORKER
  * Vị trí: sw.js
  * Version: 0.0.0. (Grounded browser-local RAG and token guard)
  * ==========================================================
@@ -27,7 +27,7 @@
  * 5. KHÔNG CHẤM ĐIỂM:
  *    - Service Worker chỉ quan tâm cache.
  *    - Không có logic chấm điểm, không có xếp hạng.
- *    - Offline HTML mang triết lý Văn Đạo: "Vạn vật đều vô thường, chỉ có tâm là ở lại."
+ *    - Offline HTML mang triết lý JadeVerse: "Vạn vật đều vô thường, chỉ có tâm là ở lại."
  * ==========================================================
  */
 
@@ -36,13 +36,13 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v0.0.0';
+const CACHE_VERSION = 'v0.0.1';
 
-const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
-const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
-const DATA_CACHE    = `vandao-data-${CACHE_VERSION}`;
-const RUNTIME_CACHE = `vandao-runtime-${CACHE_VERSION}`;
-const OFFLINE_CACHE = 'vandao-core-v0.0.0';
+const STATIC_CACHE  = `jadeverse-static-${CACHE_VERSION}`;
+const HTML_CACHE    = `jadeverse-html-${CACHE_VERSION}`;
+const DATA_CACHE    = `jadeverse-data-${CACHE_VERSION}`;
+const RUNTIME_CACHE = `jadeverse-runtime-${CACHE_VERSION}`;
+const OFFLINE_CACHE = 'jadeverse-core-v0.0.1';
 
 const NETWORK_TIMEOUT = 4000; // 4 giây
 const MANIFEST_URL = './data/manifests/static-assets.json';
@@ -79,7 +79,7 @@ const OFFLINE_HTML = `
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Văn Đạo — Tĩnh Tại</title>
+    <title>JadeVerse — Tĩnh Tại</title>
     <style>
         body {
             background-color: #f7fcf9;
@@ -143,7 +143,7 @@ const OFFLINE_HTML = `
         <h1>Vạn vật đều vô thường</h1>
         <p>
             Duyên chưa tụ, mạng chưa thông.<br>
-            Nhưng tri thức Văn Đạo vẫn luôn ở đây cùng bạn.<br>
+            Nhưng tri thức JadeVerse vẫn luôn ở đây cùng bạn.<br>
             Hãy kiểm tra kết nối và thử lại.
         </p>
         <button onclick="window.location.reload()">Kết nối lại</button>
@@ -402,12 +402,12 @@ self.addEventListener('activate', (event) => {
             }
 
             // -----------------------------------------------------------------
-            // 2. Quét và xóa sạch mọi cache cũ (vandao-*, ngocthanh-*)
+            // 2. Quét và xóa sạch mọi cache cũ (jadeverse-*, ngocthanh-*)
             // -----------------------------------------------------------------
             const cacheNames = await caches.keys();
             const cachesToDelete = cacheNames.filter((name) => {
                 // Nếu là cache của mình nhưng không phải phiên bản hiện tại → XÓA SẠCH
-                if ((name.startsWith('vandao-') || name.startsWith('ngocthanh-')) &&
+                if ((name.startsWith('jadeverse-') || name.startsWith('ngocthanh-')) &&
                     ![STATIC_CACHE, HTML_CACHE, DATA_CACHE, RUNTIME_CACHE, OFFLINE_CACHE].includes(name)) {
                     return true;
                 }
