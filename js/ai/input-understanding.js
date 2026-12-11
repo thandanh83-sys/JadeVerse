@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN HIẾN — INPUT UNDERSTANDING & LANGUAGE ADAPTATION LAYER
+ * NGỌC THANH — INPUT UNDERSTANDING & LANGUAGE ADAPTATION LAYER
  * Vị trí: js/ai/input-understanding.js
  * Version: 0.0.0
  * ==========================================================
