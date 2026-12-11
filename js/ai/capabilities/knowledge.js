@@ -303,7 +303,7 @@ export const KnowledgeCapability = {
         const relationSummary = relationNotes.length ? ` ${relationNotes.join('; ')}.` : '';
         return {
             answer: answer.trim(),
-            detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên/mục tác phẩm của ${authorName}; ${linkedWorks.length} mục có liên kết authorId trong danh mục.${relationSummary}`,
+            detail: `Hồ sơ hiện ghi nhận ${knownTitles.size} tên/mục tác phẩm liên quan đến ${authorName}; ${linkedWorks.length} mục có liên kết authorId trong danh mục.${relationSummary}`,
             source: 'knowledge',
             meta: [...linkedWorks.slice(0, 5), ...relationMeta]
         };
@@ -428,7 +428,7 @@ export const KnowledgeCapability = {
 
         if (sections.length === 0) {
             return {
-                answer: `Chưa có tác phẩm hay mối liên hệ tác phẩm nào của ${authorName} được ghi nhận trong dữ liệu hiện tại.`,
+                answer: `Chưa có tác phẩm hoặc mối liên hệ tác phẩm nào gắn với hồ sơ ${authorName} được ghi nhận trong dữ liệu hiện tại.`,
                 detail: 'Không có bản ghi liên kết trong danh mục hoặc danh sách thư mục trong hồ sơ tác giả.',
                 source: 'knowledge',
                 meta: []
