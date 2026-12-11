@@ -32,6 +32,29 @@ test("all twelve shared skill contracts match the twelve foundational capability
     }
 });
 
+test("all twelve foundational capabilities have callable, bounded native entrypoints", () => {
+    const cases = [
+        ["domain-expertise", {capabilityId:"literature"}],
+        ["synthesis", {sources:[]}],
+        ["coordination", {tasks:[{id:"task-a",dependsOn:[]}]}],
+        ["information-management", {record:{id:"record-a",sourceId:"source-a",recordedAt:"2026-12-11T00:00:00Z"}}],
+        ["communication", {text:"Bạn có thể giúp tôi?"}],
+        ["question-answering", {question:"Truyện Kiều",evidence:[{id:"work-a",text:"Truyện Kiều là tác phẩm văn học."}]}],
+        ["reading-comprehension", {text:"# Tựa đề\\n\\nMột câu văn."}],
+        ["calculation", {expression:"2 + 2"}],
+        ["presentation", {text:"Phần một.\\n\\nPhần hai.",format:"outline"}],
+        ["language", {text:"Xin chào"}],
+        ["evidence-calibration", {claims:[]}],
+        ["practical-execution", {goal:"Rà soát hồ sơ",tasks:[{id:"read-a",capability:"literature",effect:"read",dependsOn:[]}]}]
+    ];
+    for (const [id,input] of cases) {
+        const result = CapabilityEngine.runCapability(id,input);
+        assert.equal(result.ok,true,id);
+        assert.equal(result.capability,id);
+    }
+    assert.equal(CapabilityEngine.runCapability("not-a-capability",{}).code,"CAPABILITY_NOT_BOUND");
+});
+
 test("language skill preserves names, URLs, IDs and numbers without claiming full language identification", () => {
     const result = CapabilityEngine.analyzeLanguageTask({text:"Truyện Kiều — ID: work-01, 1820, https://example.test"});
     assert.equal(result.conservativeLanguageHint, "vi");
