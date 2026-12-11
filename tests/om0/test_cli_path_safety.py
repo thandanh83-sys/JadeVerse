@@ -9,13 +9,16 @@ from pathlib import Path
 MODEL_DIR = Path(__file__).resolve().parents[2] / "moc" / "native" / "om0" / "model"
 sys.path.insert(0, str(MODEL_DIR))
 
-from om0_preflight import validate_report_output_path
+from om0_preflight import DEFAULT_REPO_ROOT, validate_report_output_path
 from teacher_data_pipeline import reject_output_overwrite
 from om0_training import validate_training_output_path, validate_evaluation_output_path
 from openmind_lm import validate_generate_args
 
 
 class OutputPathSafetyTests(unittest.TestCase):
+    def test_preflight_default_repo_root_points_to_repository_root(self) -> None:
+        self.assertEqual(DEFAULT_REPO_ROOT, Path(__file__).resolve().parents[2])
+
     def test_preflight_rejects_report_inside_corpus_directory(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             corpus = Path(temporary) / "corpus"
