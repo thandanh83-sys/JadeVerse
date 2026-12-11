@@ -75,6 +75,8 @@ Các thao tác huấn luyện, đánh giá và quản trị dữ liệu chỉ ch
 
 Các thao tác native dùng danh sách script cố định, đối số tách riêng (không shell), giới hạn thời gian, giới hạn đầu ra và hỗ trợ hủy. Không có API thực thi lệnh tùy ý, không mở HTTP inference server, không gọi AI bên ngoài.
 
+Khi một lượt suy luận trên worker persistent bị hủy, Mộc kết thúc worker đó bằng `SIGTERM`, nâng lên `SIGKILL` nếu hết thời gian chờ, và đánh dấu worker không thể tái sử dụng. Native assistant cần khởi tạo worker mới trước lượt suy luận tiếp theo.
+
 ## Kiểm thử
 
 ```bash
