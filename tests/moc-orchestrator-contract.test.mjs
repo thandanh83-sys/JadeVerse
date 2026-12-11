@@ -339,6 +339,29 @@ test('Mộc điều phối hai chế độ lời bình qua một quick literary 
 });
 
 
+test('MocAI.invokeTask preserves mode when dispatching legacy quick-comment aliases', async () => {
+    const originalQuickComment = LiteratureCapability.quickComment;
+    let receivedMode = null;
+    try {
+        LiteratureCapability.quickComment = (_work, { mode }) => {
+            receivedMode = mode;
+            return 'Đã nhận đúng chế độ.';
+        };
+        const result = await MocAI.invokeTask(
+            'quick-open-depth',
+            [{ id: 'quick-comment-alias-fixture', cam_xuc: ['bình yên'] }],
+            {
+                requestContext: MocAI.createRequestContext('quick-comment-alias-fixture'),
+                target: 'quick-comment-alias-fixture'
+            }
+        );
+        assert.equal(receivedMode, 'open-depth');
+        assert.equal(result, 'Đã nhận đúng chế độ.');
+    } finally {
+        LiteratureCapability.quickComment = originalQuickComment;
+    }
+});
+
 test('Registry công bố đủ method phục vụ pipeline phân tích và truy xuất tác phẩm', () => {
     assert.equal(MocCapabilityRegistry.getMethodName('literature', 'get-work-info'), 'getWorkInfo');
     assert.equal(MocCapabilityRegistry.getMethodName('poetics', 'extract-symbols'), 'extractSymbols');
