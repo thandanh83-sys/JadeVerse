@@ -18,7 +18,7 @@ import { renderEncyclopedia, sortEncyData, renderHeritage } from './render.js';
 /* =====================================================================
    PHẦN 1: VIEW MANAGER (QUẢN LÝ CHUYỂN TRANG)
    ===================================================================== */
-const scrollPositions = { home: 0, heritage: 0, encyclopedia: 0, analyze: 0 };
+const scrollPositions = { home: 0, heritage: 0, encyclopedia: 0, games: 0 };
 let switchToken = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -38,7 +38,7 @@ export function unloadView(viewId) {
 }
 
 /**
- * Hàm chuyển đổi qua lại giữa các View (Home, Văn Hiến, Bách Khoa, Thi Pháp)
+ * Hàm chuyển đổi qua lại giữa các View (Home, Văn Hiến, Bách Khoa, Văn Trí)
  */
 export async function switchView(viewId) {
     const targetView = document.getElementById(`view-${viewId}`);
