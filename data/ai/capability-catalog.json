@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "product": "Văn Hiến",
+  "product": "Ngọc Thanh",
   "assistant": {
     "name": "Mộc",
     "role": "single-production-orchestrator"
@@ -12,7 +12,7 @@
     "core": "js/runtime/moc-core.js",
     "retrieval": "js/runtime/rag-engine.js",
     "dataHub": "js/network/data-hub.js",
-    "inference": "Website PWA: deterministic native JavaScript and local RAG; Mộc native host: optional OpenMind OM-0 local inference through a private Python/PyTorch stdio worker; no remote inference API.",
+    "inference": "Website PWA: deterministic Native JavaScript Core and local RAG; Mộc native host: optional Mộc Native Model local inference through a private Python/PyTorch stdio worker; no remote inference API.",
     "memory": "browser conversation context managed by js/ai/memory-engine.js",
     "externalInferenceApis": false,
     "externalModelFallbacks": false,
@@ -57,77 +57,21 @@
       "runtime": "moc/native/om0/assistant.mjs",
       "modelDirectory": "moc/native/om0/model/",
       "sourceRepository": "https://github.com/thandanh83-sys/OpenMind",
-      "modelId": "openmind-om0",
+      "modelId": "moc-native-model",
       "status": "integrated-native-runtime-checkpoint-required",
       "host": "Node.js + Python/PyTorch via stdin/stdout",
       "websiteRuntime": false,
-      "checkpoint": "artifacts/openmind-om0.pt",
+      "checkpoint": "artifacts/moc-native-model.pt",
       "checkpointStatus": "not-committed-not-verified",
       "note": "Mộc owns the native local runtime. GitHub Pages cannot launch a local Node.js/Python process; the browser PWA continues to use Native JavaScript Core and RAG.",
       "mocGateway": [
         "MocAI.attachLocalModelRuntime",
         "MocAI.invokeLocalModel"
       ],
-      "integration": "native-cli-routed-through-moc-local-model-gateway"
+      "integration": "native-cli-routed-through-moc-local-model-gateway",
+      "displayName": "Mộc Native Model"
     }
   },
-  "currentVanHienCapabilities": [
-    {
-      "id": "literary-knowledge",
-      "source": "js/ai/capabilities/knowledge.js",
-      "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "literature",
-      "source": "js/ai/capabilities/literature.js",
-      "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "poetics",
-      "source": "js/ai/capabilities/poetics.js",
-      "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "history",
-      "source": "js/ai/capabilities/history.js",
-      "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "literary-analysis",
-      "source": "js/ai/capabilities/analysis.js",
-      "kind": "composite-deterministic-capability"
-    },
-    {
-      "id": "khuc-tan-thuong",
-      "source": "js/ai/capabilities/khuc-tan-thuong.js",
-      "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "goi-mo",
-      "source": "js/ai/capabilities/goi-mo.js",
-      "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "character-analysis",
-      "source": "js/ai/capabilities/character.js",
-      "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "comparison",
-      "source": "js/ai/capabilities/comparison.js",
-      "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "translation",
-      "source": "js/ai/capabilities/translation.js",
-      "kind": "deterministic-domain-capability"
-    },
-    {
-      "id": "fortune",
-      "source": "js/ai/capabilities/fortune.js",
-      "kind": "deterministic-domain-capability"
-    }
-  ],
   "importedRegistries": {
     "agentDiscovery": {
       "schema_version": 1,
@@ -2706,7 +2650,9 @@
         "All imported entries remain inactive until reviewed and adapted."
       ],
       "manifestUrl": "https://raw.githubusercontent.com/borghei/Claude-Skills/main/cli/skills.json"
-    }
+    },
+    "integrationStatus": "integrated-into-moc",
+    "integrationNote": "The current production AI identity and sole orchestrator are Mộc. Imported registry identifiers and source provenance are historical metadata only; they do not represent a second AI or an active independent runtime."
   },
   "deferredOrExcluded": [
     {
@@ -2770,6 +2716,63 @@
       "id": "data-hub",
       "source": "js/network/data-hub.js",
       "kind": "data-access-layer"
+    }
+  ],
+  "currentNgocThanhCapabilities": [
+    {
+      "id": "literary-knowledge",
+      "source": "js/ai/capabilities/knowledge.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "literature",
+      "source": "js/ai/capabilities/literature.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "poetics",
+      "source": "js/ai/capabilities/poetics.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "history",
+      "source": "js/ai/capabilities/history.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "literary-analysis",
+      "source": "js/ai/capabilities/analysis.js",
+      "kind": "composite-deterministic-capability"
+    },
+    {
+      "id": "khuc-tan-thuong",
+      "source": "js/ai/capabilities/khuc-tan-thuong.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "goi-mo",
+      "source": "js/ai/capabilities/goi-mo.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "character-analysis",
+      "source": "js/ai/capabilities/character.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "comparison",
+      "source": "js/ai/capabilities/comparison.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "translation",
+      "source": "js/ai/capabilities/translation.js",
+      "kind": "deterministic-domain-capability"
+    },
+    {
+      "id": "fortune",
+      "source": "js/ai/capabilities/fortune.js",
+      "kind": "deterministic-domain-capability"
     }
   ]
 }
