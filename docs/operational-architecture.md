@@ -1,4 +1,4 @@
-# Văn Hiến — Operational Architecture
+# Ngọc Thanh — Operational Architecture
 
 **Status:** architecture note based on the code currently present on `main`. This document distinguishes implemented behavior from experimental claims; it is not a claim that every described route is fully autonomous or model-level language understanding.
 
