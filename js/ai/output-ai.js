@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — OUTPUT AI (Bộ hiển thị kết quả AI)
+ * MỘC — OUTPUT AI (Bộ hiển thị kết quả AI)
  * Vị trí: js/ai/output-ai.js
  * Version: 0.0.0 (Contemplative Renderer — No Scoring)
  * ==========================================================
@@ -773,7 +773,7 @@ export const OutputAI = {
  *    - Bấm "Chép tất cả" → toast "Đã chép N mục." xuất hiện.
  *
  * 4. KHÔNG BAO GIỜ thêm hiển thị điểm số vào file này.
- *    Đó là tư duy của Prompt Evaluator, không phải Văn Đạo.
+ *    Đó là tư duy của Prompt Evaluator, không phải Mộc.
  *
  * 5. Triết lý cốt lõi:
  *    - Ta — Bạn
