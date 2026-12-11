@@ -1,3 +1,5 @@
+import { normalizeRouteText } from '../utils.js';
+
 /**
  * ==========================================================
  * VĂN ĐẠO — DICTIONARY DATABASE (IndexedDB Engine)
@@ -112,9 +114,11 @@ export const DictionaryDB = {
 
                 let count = 0;
                 for (const [keyword, info] of entries) {
-                    const normalized = typeof info.normalized === 'string' && info.normalized.trim()
-                        ? info.normalized.trim()
-                        : keyword.toLocaleLowerCase('vi');
+                    const normalized = normalizeRouteText(
+                        typeof info.normalized === 'string' && info.normalized.trim()
+                            ? info.normalized
+                            : keyword
+                    );
                     const record = {
                         id: `han_viet_${keyword}`,
                         keyword,
@@ -143,17 +147,41 @@ export const DictionaryDB = {
 
     async getExact(normalizedKeyword) {
         if (typeof normalizedKeyword !== 'string' || !normalizedKeyword.trim()) return null;
+        const normalizedQuery = normalizeRouteText(normalizedKeyword);
+        if (!normalizedQuery) return null;
         const db = await this.init();
         return new Promise((resolve, reject) => {
             let tx;
             try {
                 tx = db.transaction(STORE_NAME, 'readonly');
                 const index = tx.objectStore(STORE_NAME).index('normalized');
-                const request = index.getAll(normalizedKeyword.trim());
+                const request = index.getAll(normalizedQuery);
 
                 request.onsuccess = () => {
                     const matches = Array.isArray(request.result) ? request.result : [];
-                    resolve(matches.length > 0 ? matches[0] : null);
+                    if (matches.length > 0) {
+                        resolve(matches[0]);
+                        return;
+                    }
+
+                    // Older IndexedDB entries may contain accent-preserving
+                    // normalized values from releases before normalizeRouteText.
+                    const cursorRequest = tx.objectStore(STORE_NAME).openCursor();
+                    cursorRequest.onsuccess = event => {
+                        const cursor = event?.target?.result;
+                        if (!cursor) {
+                            resolve(null);
+                            return;
+                        }
+                        const item = cursor.value;
+                        const stored = normalizeRouteText(item?.normalized || item?.keyword || '');
+                        if (stored === normalizedQuery) {
+                            resolve(item);
+                            return;
+                        }
+                        cursor.continue();
+                    };
+                    cursorRequest.onerror = event => reject(event?.target?.error || cursorRequest.error || transactionFailure(tx, 'Không thể tra từ điển.'));
                 };
                 request.onerror = event => reject(event?.target?.error || request.error || transactionFailure(tx, 'Không thể tra từ điển.'));
                 tx.onabort = event => reject(event?.target?.error || transactionFailure(tx, 'Giao dịch tra từ điển đã bị hủy.'));
@@ -169,7 +197,8 @@ export const DictionaryDB = {
         const safeLimit = Number.isFinite(limit)
             ? Math.max(1, Math.min(50, Math.floor(limit)))
             : 5;
-        const query = queryNormalized.trim().toLocaleLowerCase('vi');
+        const query = normalizeRouteText(queryNormalized);
+        if (!query) return [];
         const db = await this.init();
 
         return new Promise((resolve, reject) => {
@@ -188,9 +217,7 @@ export const DictionaryDB = {
                     }
 
                     const item = cursor.value;
-                    const normalized = item && typeof item.normalized === 'string'
-                        ? item.normalized.toLocaleLowerCase('vi')
-                        : '';
+                    const normalized = normalizeRouteText(item?.normalized || item?.keyword || '');
                     if (normalized && (normalized.includes(query) || query.includes(normalized))) {
                         results.push(item);
                     }
