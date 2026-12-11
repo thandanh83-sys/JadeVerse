@@ -4,7 +4,7 @@
 
 ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding
 
-Mộc là AI trưởng và bộ điều phối production duy nhất. MasterAI và AIDispatcher là bí danh tương thích trỏ tới cùng object Mộc. Mộc quản lý bảy nhóm AI chuyên môn, mỗi nhóm có Master và module riêng. Mọi lời gọi capability chuyên môn từ cổng MocAI.invokeCapability được phân tuyến qua Master của nhóm sở hữu module; nhóm chỉ được thực thi module nằm trong allowlist. Mộc giữ quyền tổng hợp, kiểm chứng và trả lời. RAG truy xuất qua DataHub và giữ nguyên kiểm tra ID nguồn của NativeMocCore.
+Mộc là AI trưởng và bộ điều phối production duy nhất. MasterAI và AIDispatcher là bí danh tương thích trỏ tới cùng object Mộc. Mộc quản lý bảy nhóm AI chuyên môn, mỗi nhóm có Master và module riêng. Mọi lời gọi capability chuyên môn từ cổng MocAI.invokeCapability được phân tuyến qua Master của nhóm sở hữu module; nhóm chỉ được thực thi module nằm trong allowlist. AI Điều phối là broker giao tiếp nằm dưới Mộc: chỉ Mộc khởi chạy kế hoạch phối hợp, broker chuyển thông điệp và kết quả tuần tự giữa các nhóm, không trao quyền gọi ngang cho AI cấp dưới. Mộc giữ quyền tổng hợp, kiểm chứng và trả lời. RAG truy xuất qua DataHub và giữ nguyên kiểm tra ID nguồn của NativeMocCore.
 
 ## Native Mộc Core
 
@@ -14,7 +14,8 @@ Website không dùng mô hình Qwen, Wllama, Web Worker suy luận, GGUF, tải 
 - js/runtime/moc-core.js: xử lý câu hỏi, chuẩn hóa và chọn bằng chứng, suy luận theo quy tắc, tổng hợp văn bản có căn cứ, kiểm tra citation ID.
 - js/network/data-hub.js: nguồn metadata, hồ sơ chi tiết và quan hệ dữ liệu.
 - js/ai/moc-master.js: AI trưởng và bộ điều phối production duy nhất; tích hợp các Master chuyên môn và phân tuyến capability.
-- js/ai/ai-ecosystem.js: registry bảy nhóm AI, Master riêng, module allowlist, Master Trường và audit log.
+- js/ai/ai-ecosystem.js: registry bảy nhóm AI, Master riêng, module allowlist, broker AI Điều phối, hộp thư liên AI và audit log.
+- docs/ai-collaboration-protocol.md: quy tắc phối hợp, trách nhiệm chuyên môn và hợp đồng dữ liệu giữa bảy nhóm.
 - js/main.js: gọi API của Mộc cho phân tích thơ/tác phẩm và luồng chiêm nghiệm; không tự điều phối năng lực.
 - js/ai/capabilities/: 11 năng lực chuyên môn là implementation chuẩn, thuộc quyền điều phối của Mộc; metadata được đăng ký qua một registry duy nhất.
 - js/ai/capabilities/semantics.js: bộ chuẩn hóa, ngữ cảnh và quy thuộc dùng chung, không phải một năng lực độc lập.
