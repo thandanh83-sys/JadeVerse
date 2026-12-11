@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline teacher-data generation using only a locally trained OpenMind OM-0 checkpoint.
+"""Offline teacher-data generation using only a locally trained Mộc Mộc Native Model checkpoint.
 
 All generated records remain pending human review. This module does not call
 third-party inference services, hosted endpoints or any HTTP service.
@@ -19,7 +19,7 @@ from typing import Any
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_PROMPTS = Path(__file__).with_name("teacher_prompts.jsonl")
-DEFAULT_CHECKPOINT = REPOSITORY_ROOT / "artifacts" / "openmind-om0.pt"
+DEFAULT_CHECKPOINT = REPOSITORY_ROOT / "artifacts" / "moc-native-om0.pt"
 MAX_RESPONSE_CHARS = 40_000
 SYSTEM_INSTRUCTION = (
     "Create one supervised training example for an experimental language model. "
@@ -30,17 +30,17 @@ SYSTEM_INSTRUCTION = (
     "Do not invent citations, sources, dates or facts. Keep the answer suitable for general education."
 )
 NATIVE_TEACHER = {
-    "id": "openmind-om0",
-    "name": "OpenMind OM-0",
-    "provider": "openmind-native",
-    "model_tag": "openmind-om0",
+    "id": "moc-native-om0",
+    "name": "Mộc Mộc Native Model",
+    "provider": "moc-native-native",
+    "model_tag": "moc-native-om0",
     "enabled": True,
     "distillation_allowed": True,
 }
 
 
 def load_teacher_registry(_catalog_path: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Expose only the OpenMind-owned local checkpoint as a training teacher."""
+    """Expose only the Mộc-owned local checkpoint as a training teacher."""
     return {NATIVE_TEACHER["id"]: dict(NATIVE_TEACHER)}
 
 
@@ -118,9 +118,9 @@ def _generate_local_answer(model, tokenizer, torch_module, prompt: str, *, max_t
         )
     answer = tokenizer.decode(output[0, len(prompt_ids):].tolist()).strip()
     if not answer:
-        raise RuntimeError("The local OM-0 checkpoint generated an empty answer; no sample was written.")
+        raise RuntimeError("The local Mộc Native Model checkpoint generated an empty answer; no sample was written.")
     if len(answer) > MAX_RESPONSE_CHARS:
-        raise RuntimeError("OM-0 answer exceeded the maximum sample length.")
+        raise RuntimeError("Mộc Native Model answer exceeded the maximum sample length.")
     return answer
 
 
@@ -155,7 +155,7 @@ def generate_samples(args) -> int:
     if not isinstance(steps, int) or steps < 1:
         raise ValueError("Teacher generation requires a checkpoint with at least one completed training step.")
     checkpoint_hash = _sha256_file(checkpoint_path)
-    profile = load_teacher_registry()["openmind-om0"]
+    profile = load_teacher_registry()["moc-native-om0"]
     prompts = read_prompts(prompts_path)
     if args.limit:
         prompts = prompts[:args.limit]
@@ -191,8 +191,8 @@ def generate_samples(args) -> int:
                 "reviewed_by": None,
                 "reviewed_at": None,
                 "provenance": {
-                    "source_kind": "openmind-native-checkpoint",
-                    "provider": "openmind-native",
+                    "source_kind": "moc-native-native-checkpoint",
+                    "provider": "moc-native-native",
                     "teacher_id": profile["id"],
                     "model_tag": profile["model_tag"],
                     "checkpoint_sha256": checkpoint_hash,
@@ -304,10 +304,10 @@ def dataset_summary(path: Path) -> dict[str, Any]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Offline OpenMind OM-0 teacher-data pipeline")
+    parser = argparse.ArgumentParser(description="Offline Mộc Mộc Native Model teacher-data pipeline")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    generate = commands.add_parser("generate", help="Generate pending-review samples from a local trained OM-0 checkpoint")
+    generate = commands.add_parser("generate", help="Generate pending-review samples from a local trained Mộc Native Model checkpoint")
     generate.add_argument("--prompts", default=str(DEFAULT_PROMPTS))
     generate.add_argument("--output", required=True)
     generate.add_argument("--checkpoint", default=str(DEFAULT_CHECKPOINT))
