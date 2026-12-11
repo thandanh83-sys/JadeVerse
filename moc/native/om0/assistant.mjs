@@ -598,7 +598,7 @@ export async function createMocAssistant(options = {}) {
         );
         if (routed.status !== "ok") {
           throw Object.assign(new Error(routed.reason || "Mộc local model invocation failed"), {
-            code: "MOC_OM0_INFERENCE_FAILED"
+            code: "MOC_NATIVE_MODEL_INFERENCE_FAILED"
           });
         }
         return routed.result;
@@ -649,7 +649,7 @@ async function runCli(argv) {
     }
   }
   if (args.has("clear-memory")) {
-    const memory = createJsonMemoryStore({filePath: process.env.VAN_HIEN_MEMORY_PATH});
+    const memory = createJsonMemoryStore({filePath: process.env.MOC_MEMORY_PATH});
     await memory.clear();
     process.stdout.write("Đã xóa trí nhớ cục bộ của Mộc.\n");
     return 0;
@@ -658,7 +658,7 @@ async function runCli(argv) {
     checkpoint: args.get("checkpoint") || process.env.MOC_CHECKPOINT || DEFAULT_CHECKPOINT,
     python: args.get("python") || process.env.MOC_PYTHON || "python",
     device: args.get("device") || "auto",
-    memoryPath: process.env.VAN_HIEN_MEMORY_PATH
+    memoryPath: process.env.MOC_MEMORY_PATH
   });
   const input = createInterface({input: process.stdin, crlfDelay: Infinity});
   try {
