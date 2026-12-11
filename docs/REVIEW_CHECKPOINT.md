@@ -1,3 +1,21 @@
+## Author foreign-key validation coverage — 2026-12-11
+
+Finding:
+- `tools/validate_data.py` checked that `authorId`, when present, was a non-empty string, but did not verify that it existed in the author catalogue. It also did not validate the foreign keys `traditionalAttributionId` and `collectiveAuthorId`. Invalid author references could therefore pass the data validator.
+
+Repair committed directly to `main`:
+- `018f14bcc9607fd06cf7527b57624137396364d3`: validate all three author reference fields against the actual author ID set.
+- `b26f37560cd6812e386b7c0eb162d159a788963d`: add regression tests for missing author IDs and empty reference fields.
+
+Current-data cross-check:
+- `authorId`: 64 present, 0 unresolved.
+- `traditionalAttributionId`: 3 present, 0 unresolved.
+- `collectiveAuthorId`: 23 present, 0 unresolved.
+- The repair strengthens future validation; no current catalogue references were rewritten.
+
+Validation:
+- Python unit tests and Validate Data workflow pending.
+
 ## Python catalogue-specific detail path validation — 2026-12-11
 
 Finding:
