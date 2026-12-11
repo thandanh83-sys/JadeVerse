@@ -77,8 +77,27 @@ export const MocTaskRegistry = Object.freeze({
         return task.run(...args);
     },
     validate() {
-        const invalid = Object.entries(tasks).filter(([id, task]) => task.id !== id || typeof task.run !== 'function' || typeof task.capabilityId !== 'string' || typeof task.methodName !== 'string').map(([id]) => id);
-        return { totalTasks: Object.keys(tasks).length, invalid };
+        const invalid = [];
+        const handlers = new Map();
+        for (const [id, task] of Object.entries(tasks)) {
+            if (task.id !== id || typeof task.run !== 'function'
+                || typeof task.capabilityId !== 'string' || !task.capabilityId
+                || typeof task.methodName !== 'string' || !task.methodName) {
+                invalid.push({ id, reason: 'task-contract-invalid' });
+                continue;
+            }
+            const previous = handlers.get(task.run);
+            if (previous) {
+                invalid.push({ id, reason: 'task-handler-reused', sharedWith: previous });
+            } else {
+                handlers.set(task.run, id);
+            }
+        }
+        return {
+            totalTasks: Object.keys(tasks).length,
+            uniqueHandlers: handlers.size,
+            invalid
+        };
     }
 });
 
