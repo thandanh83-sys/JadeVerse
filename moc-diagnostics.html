@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Mộc · Chẩn đoán request</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 900px; margin: 0 auto; padding: 24px 16px; line-height: 1.55; }
+    h1 { font-size: 1.45rem; }
+    .muted { opacity: .75; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    button { border: 1px solid currentColor; border-radius: 8px; padding: 9px 14px; background: transparent; color: inherit; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; border: 1px solid #8888; border-radius: 10px; min-height: 160px; }
+    #status { min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Chẩn đoán request Mộc</h1>
+    <p>Trang này đọc trace gần nhất được lưu trên thiết bị. Trace chỉ chứa thời gian, route, attempt, trạng thái và số lượng bằng chứng; không lưu câu hỏi, câu trả lời hoặc nội dung tài liệu.</p>
+    <p class="muted">Cách dùng: mở Mộc ở cùng website, gửi một câu hỏi, sau đó quay lại trang này và tải trace.</p>
+    <div class="actions">
+      <button id="refresh" type="button">Làm mới trace</button>
+      <button id="download" type="button">Tải trace JSON</button>
+      <button id="copy" type="button">Sao chép JSON</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <pre id="trace">Chưa có trace được lưu trên thiết bị này.</pre>
+  </main>
+  <script type="module">
+    const KEY = 'MOC_LAST_REQUEST_TRACE';
+    const output = document.getElementById('trace');
+    const status = document.getElementById('status');
+    let current = null;
+
+    function loadTrace() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        current = raw ? JSON.parse(raw) : null;
+        if (!current || typeof current !== 'object' || !Array.isArray(current.events)) {
+          output.textContent = 'Chưa có trace. Hãy gửi một câu hỏi trên Mộc rồi làm mới trang này.';
+          status.textContent = 'Không tìm thấy trace.';
+          current = null;
+          return;
+        }
+        output.textContent = JSON.stringify(current, null, 2);
+        status.textContent = 'Đã đọc trace ' + (current.requestId || '') + ' · ' + current.events.length + ' mốc.';
+      } catch (error) {
+        current = null;
+        output.textContent = 'Không đọc được trace: ' + String(error?.message || error);
+        status.textContent = 'Lỗi đọc dữ liệu.';
+      }
+    }
+
+    document.getElementById('refresh').addEventListener('click', loadTrace);
+    document.getElementById('download').addEventListener('click', () => {
+      if (!current) loadTrace();
+      if (!current) return;
+      const blob = new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'moc-request-trace.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      status.textContent = 'Đã tạo tệp trace JSON.';
+    });
+    document.getElementById('copy').addEventListener('click', async () => {
+      if (!current) loadTrace();
+      if (!current) return;
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(current, null, 2));
+        status.textContent = 'Đã sao chép trace.';
+      } catch {
+        status.textContent = 'Trình duyệt không cấp quyền sao chép. Hãy dùng nút tải JSON.';
+      }
+    });
+    loadTrace();
+  </script>
+</body>
+</html>
