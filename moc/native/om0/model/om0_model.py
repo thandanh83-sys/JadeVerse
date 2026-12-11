@@ -307,7 +307,7 @@ if torch is not None:
             return value + self.mlp(self.mlp_norm(value))
 
 
-    class MộcDecoderLM(nn.Module):
+    class OpenMindDecoderLM(nn.Module):
         """Compact decoder-only Transformer initialized from random parameters."""
 
         def __init__(self, config: ModelConfig | None = None):
@@ -435,6 +435,6 @@ if torch is not None:
                         generated[row, safe_length:] = ByteTokenizer.PAD_ID
             return generated
 else:
-    class MộcDecoderLM:
+    class OpenMindDecoderLM:
         def __init__(self, config: ModelConfig | None = None):
             raise RuntimeError("PyTorch is required for Mộc Native Model training and inference")
