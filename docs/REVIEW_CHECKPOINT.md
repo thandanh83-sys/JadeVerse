@@ -1,3 +1,16 @@
+## Work-detail author foreign-key validation — 2026-12-11
+
+Finding:
+- The author-reference validator checked `authorId`, `traditionalAttributionId` and `collectiveAuthorId` only on lightweight work catalogue rows. The same structured fields can also exist in a work's detail JSON, so an invalid ID stored only in the detail file could escape validation.
+
+Repair committed directly to `main`:
+- `2348fd88dd7083337f499c285aad7dc52a32ca81` (subsequently refreshed as `0100253877c4e2b724275fe3e77e463e2ca9cd60`): merge detail fields with catalogue fields before validating all structured author references; catalogue values retain precedence.
+- `a44419dec81400c2d375cbe3355c5f46f6d7f1df`: add a regression test for a dangling author ID that appears only in the detail JSON.
+- `d1943d6bbe5f8e9dc92b3c31549238324ec84dd0`: isolate the regression test from repository filesystem paths so it tests the validation logic deterministically.
+
+Validation:
+- The Validate Data and native-runtime workflows were queued when checked; their results must be read before declaring the batch passed.
+
 ## Split-tool detail-path ownership protection — 2026-12-11
 
 Finding:
