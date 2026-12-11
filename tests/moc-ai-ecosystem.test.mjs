@@ -188,6 +188,8 @@ test('synchronous specialist capability calls also pass through their Master', (
 });
 
 test('AI Suy luận uses only Mộc-provided local inference and reports no model when disconnected', async () => {
+    const profile = MocAI.getSpecialistAI('suy-luan');
+    assert.equal(profile.modules[0].status, 'runtime-disconnected');
     const result = await MocAI.delegateToAI('suy-luan', 'inference', 'infer', ['reasoning', { question: 'fixture' }]);
     assert.equal(result.ok, true);
     assert.equal(result.result.status, 'unavailable');
