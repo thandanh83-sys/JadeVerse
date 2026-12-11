@@ -77,7 +77,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
                     work_dir,
                 ))
                 self.assertTrue(any("must not be a symlink" in error for error in ERRORS))
-                self.assertIsNone(resolve_data_module_path("tac-pham/linked.js"))
+                self.assertIsNone(validate_data.resolve_data_module_path("tac-pham/linked.js"))
             finally:
                 validate_data.ROOT, validate_data.DATA = old_root, old_data
 
