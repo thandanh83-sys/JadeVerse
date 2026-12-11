@@ -341,13 +341,25 @@ export function createMocEcosystem({
                 method: methodKey
             };
         }
-        if (INTERNAL_MODULES[moduleKey] || typeof invokeCapabilitySync !== 'function') {
+        if (moduleKey === 'verification' || (!INTERNAL_MODULES[moduleKey] && typeof invokeCapabilitySync !== 'function')) {
             return { ok: false, status: 'unavailable', code: 'SYNC_MODULE_UNAVAILABLE' };
         }
         const startedAt = Date.now();
         record({ actor: definition.masterId, action: 'execute-module-sync', status: 'started', agentId, moduleId: moduleKey, method: methodKey });
         try {
-            const result = invokeCapabilitySync(moduleKey, methodKey, args, options);
+            let result;
+            if (INTERNAL_MODULES[moduleKey]) {
+                const handler = internalModuleHandlers[moduleKey]?.[methodKey];
+                if (typeof handler !== 'function') {
+                    return { ok: false, status: 'unavailable', code: 'INTERNAL_MODULE_HANDLER_UNAVAILABLE' };
+                }
+                result = handler(args, options);
+                if (result && typeof result.then === 'function') {
+                    return { ok: false, status: 'unavailable', code: 'SYNC_MODULE_ASYNC' };
+                }
+            } else {
+                result = invokeCapabilitySync(moduleKey, methodKey, args, options);
+            }
             record({ actor: definition.masterId, action: 'execute-module-sync', status: 'completed', agentId, moduleId: moduleKey, method: methodKey, durationMs: Date.now() - startedAt });
             return { ok: true, status: 'completed', agentId, masterId: definition.masterId, moduleId: moduleKey, method: methodKey, result };
         } catch (error) {
