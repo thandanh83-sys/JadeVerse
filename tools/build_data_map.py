@@ -66,6 +66,8 @@ def resolve_data_module_path(file_value: object) -> Path | None:
     if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".js":
         return None
     candidate = DATA / relative
+    if candidate.is_symlink():
+        return None
     try:
         data_root = DATA.resolve()
         expected_root = (DATA / "tac-pham").resolve()
