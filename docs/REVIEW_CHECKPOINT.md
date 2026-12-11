@@ -1,6 +1,6 @@
 # Văn Hiến — Repository Review Checkpoint
 
-Updated: 2026-12-09
+Updated: 2026-12-11
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
 
@@ -6829,3 +6829,34 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 - Chưa kết luận kiểm thử đạt cho tới khi GitHub Actions trên commit mới hoàn tất. Báo cáo chi tiết: docs/THU_NGHIEM_INTEGRATION.md.
 
 - Bổ sung phát hiện sâu: nguồn còn gọi KnowledgeCapability.findRelated (quan hệ theo tác giả đã xác minh, thể loại, cảm xúc, thời kỳ); capability đã tồn tại ở đích nhưng pipeline chưa sử dụng. Đã khôi phục như fallback khi không có kết quả cùng nhãn cảm xúc, chỉ hiển thị khi có metadata liên quan; ghi nguồn quan hệ vào capabilityInsights và bổ sung kiểm thử hợp đồng.
+
+
+## Test-suite consolidation batch — 2026-12-11
+
+### Reviewed scope
+
+- Reviewed the Mộc live-answer suites, the catalog-wide answer suite, the 100,000-input matrix, and the 200+ Tìm kiếm + Hỏi Đạo scenario suite.
+- Compared their stated purposes and core assertions rather than deleting tests based only on similar filenames.
+- The all-catalog suite remains responsible for coverage of every author/work record and exact target evidence.
+- The diverse-live suite remains responsible for broad question categories, repeat-dispatch stability, answer structure, and publication-quality gates.
+- The 100,000-input suite remains responsible for input-integrity/parser stress, dispatch routing, and exact evidence-ID matching.
+- The 200+ scenario suite remains responsible for end-to-end search/Q&A edge cases, including accentless input, typos, out-of-domain, ambiguity, disputed attribution, and multi-turn dialogue.
+
+### Consolidation performed
+
+- Reduced the legacy tests/moc-100-real-answers.test.mjs live dispatch loop from 1,000 repeated dispatches to 100 focused regression dispatches across the first 25 work titles.
+- Preserved the source bank assertion that all 1,000 prompts are distinct, and retained its targeted checks for exact work evidence, work-genre metadata, prose-vs-poetry analysis, Sông Hương summary, Tiểu đội xe không kính routing, and Chí Phèo author resolution.
+- Changed its generated report to MOC-100-REGRESSION-ANSWERS.json.
+- Updated .github/workflows/validate-runtime.yml to upload the new focused regression artifact rather than expecting the removed MOC-1000-REAL-ANSWERS.json output.
+
+### Commits
+
+- ce73c5d943f9c44a468d0905f3ef5bcdcecf3dcb — focused 100-case Mộc regression suite.
+- 7f1d5bdd67582ffda350ab3f492f742728c3311b — CI artifact path/name aligned with the focused regression report.
+- Checkpoint documentation update is recorded in the commit containing this file.
+
+### Validation and remaining review
+
+- The repository runtime workflow executes every *.test.js, *.test.mjs, and *.test.cjs file under tests/; no package-level test script was assumed.
+- CI for this consolidation has not yet been confirmed. Do not mark the batch as passed until the GitHub Actions run completes successfully.
+- No other test file was deleted in this batch: the inspected 1,000-case suites and large scenario suites have distinct coverage responsibilities, while targeted legacy assertions were retained rather than discarded.
