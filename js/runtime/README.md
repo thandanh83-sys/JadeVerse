@@ -7,7 +7,7 @@ Mộc được triển khai bằng các module JavaScript nội bộ, không dù
 main.js / ask-dao.js → MocAI → SmartInputParser / InputUnderstanding → MocCapabilityRegistry / Search / DataHub / Native RAG → OutputAI và Router adapter
 
 - MocAI là AI trưởng và giữ quyền điều phối request duy nhất; MasterAI và AIDispatcher là bí danh tương thích của cùng object.
-- Mộc sở hữu 11 capability và phân tuyến qua bốn nhóm AI chuyên môn có Master riêng; module chỉ chạy qua cổng quyền hạn của Mộc.
+- Mộc sở hữu 11 capability và điều phối bảy nhóm AI chuyên môn có Master riêng. AI Suy luận dùng local model adapter chỉ do Mộc quản lý; AI Game bọc engine trò chơi văn học hiện có; AI Ngôn ngữ đang giới hạn do chưa có bộ máy dịch đã kiểm chứng.
 - DataHub là nguồn dữ liệu nội bộ của nhánh RAG.
 - NativeMocCore phân tích câu hỏi, chuẩn hóa bằng chứng, sắp xếp bản ghi, tổng hợp câu trả lời theo trường dữ liệu và kiểm tra ID trích dẫn.
 - Năng lực phân tích tổng hợp tự gọi phần cấu trúc, Khúc Tán Thưởng và Lời Gợi Mở trong cùng một lượt; pipeline Mộc không gọi lặp các năng lực này.
