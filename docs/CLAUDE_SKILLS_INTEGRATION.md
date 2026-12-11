@@ -7,7 +7,7 @@ Claude-Skills là **nguồn mã để nghiên cứu và chuyển đổi**, khôn
 Quy tắc chuyển đổi:
 
 1. Đọc mã nguồn, thuật toán, quy tắc, schema, ví dụ và test của từng Skill được chọn.
-2. Chuyển logic có thể thực thi thành JavaScript thuộc Văn Hiến.
+2. Chuyển logic có thể thực thi thành JavaScript thuộc Ngọc Thanh.
 3. Skill trùng với năng lực hiện có phải được hợp nhất vào module hiện hữu; không tạo module hoặc registry trùng lặp.
 4. Chỉ tạo năng lực mới khi chức năng thực sự khác biệt và có hợp đồng đầu vào/đầu ra rõ ràng.
 5. Mộc vẫn là chủ sở hữu, cổng gọi và bộ điều phối duy nhất.
