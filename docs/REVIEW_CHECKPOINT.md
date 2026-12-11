@@ -1,3 +1,15 @@
+## Manifest checks, path documentation and answer transcript — 2026-12-11
+
+Repairs committed directly to `main`:
+- `5a9f3d67ec50`: removed the invalid requirement for the nonexistent `js/ai/agents/index.js` from the manifest regression test and workflow. The recursive manifest test continues to compare the complete discovered JavaScript file set and retains checks for existing nested modules.
+- `5a9f3d67ec50`: corrected the README archive path to `data/tac-pham/cho-xac-minh/`.
+- `5a9f3d67ec50`: Browser E2E now records raw answers for public Q&A, contextual follow-up, memory, native RAG and offline questions in `test-results/report.json` and the console summary.
+
+Verification after the commit:
+- Read back all four changed files from `main`; confirmed the nonexistent module is no longer required and the answer transcript fields are present.
+- Actions for commit `5a9f3d67ec50`: Validate Data run `48767771866`, Auto Update Manifests run `48767772036`, native runtime run `48767772035`, Browser E2E run `48767771923`. At checkpoint time, the data/runtime/browser jobs were queued and manifest generation was pending; no passing result is claimed.
+- Full runtime and browser behavior remains unverified until these workflows complete.
+
 ## Safe metadata migration and CI queue corrections — 2026-12-11
 
 Findings:
