@@ -4,7 +4,7 @@
 
 ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding
 
-Mộc là AI trưởng và bộ điều phối production duy nhất. MasterAI và AIDispatcher là bí danh tương thích trỏ tới cùng object Mộc. Mộc quản lý bốn nhóm AI chuyên môn, mỗi nhóm có Master và module riêng. Mọi lời gọi capability chuyên môn từ cổng MocAI.invokeCapability được phân tuyến qua Master của nhóm sở hữu module; nhóm chỉ được thực thi module nằm trong allowlist. Mộc giữ quyền tổng hợp, kiểm chứng và trả lời. RAG truy xuất qua DataHub và giữ nguyên kiểm tra ID nguồn của NativeMocCore.
+Mộc là AI trưởng và bộ điều phối production duy nhất. MasterAI và AIDispatcher là bí danh tương thích trỏ tới cùng object Mộc. Mộc quản lý bảy nhóm AI chuyên môn, mỗi nhóm có Master và module riêng. Mọi lời gọi capability chuyên môn từ cổng MocAI.invokeCapability được phân tuyến qua Master của nhóm sở hữu module; nhóm chỉ được thực thi module nằm trong allowlist. Mộc giữ quyền tổng hợp, kiểm chứng và trả lời. RAG truy xuất qua DataHub và giữ nguyên kiểm tra ID nguồn của NativeMocCore.
 
 ## Native Mộc Core
 
@@ -14,7 +14,7 @@ Website không dùng mô hình Qwen, Wllama, Web Worker suy luận, GGUF, tải 
 - js/runtime/moc-core.js: xử lý câu hỏi, chuẩn hóa và chọn bằng chứng, suy luận theo quy tắc, tổng hợp văn bản có căn cứ, kiểm tra citation ID.
 - js/network/data-hub.js: nguồn metadata, hồ sơ chi tiết và quan hệ dữ liệu.
 - js/ai/moc-master.js: AI trưởng và bộ điều phối production duy nhất; tích hợp các Master chuyên môn và phân tuyến capability.
-- js/ai/ai-ecosystem.js: registry bốn nhóm AI, Master riêng, module allowlist, Master Trường và audit log.
+- js/ai/ai-ecosystem.js: registry bảy nhóm AI, Master riêng, module allowlist, Master Trường và audit log.
 - js/main.js: gọi API của Mộc cho phân tích thơ/tác phẩm và luồng chiêm nghiệm; không tự điều phối năng lực.
 - js/ai/capabilities/: 11 năng lực chuyên môn là implementation chuẩn, thuộc quyền điều phối của Mộc; metadata được đăng ký qua một registry duy nhất.
 - js/ai/capabilities/semantics.js: bộ chuẩn hóa, ngữ cảnh và quy thuộc dùng chung, không phải một năng lực độc lập.
@@ -90,7 +90,7 @@ Mộc có hợp đồng `attachLocalModelRuntime()` / `invokeLocalModel()` để
 
 ## Cổng thực thi thống nhất của Mộc
 
-Mọi năng lực chuyên môn và dịch vụ hệ thống được Mộc gọi qua `MocAI.invokeCapability()`. Năng lực chuyên môn được kiểm soát bằng `MocCapabilityRegistry`; dịch vụ hệ thống được kiểm soát bằng danh sách method cho phép trong đăng ký vòng đời. Hai loại đều dùng chung `RequestContext` và `capabilityLedger`, chia sẻ Promise đang chạy theo khóa năng lực–method–đối tượng trong một lượt yêu cầu.
+Mọi năng lực chuyên môn và dịch vụ hệ thống được Mộc gọi qua `MocAI.invokeCapability()` hoặc các handler nội bộ được allowlist. AI Suy luận dùng adapter local qua `MocAI.invokeLocalModel()`; AI Game bọc `MocAI.games`; AI Ngôn ngữ hiện chỉ có module chuyển ngữ ở trạng thái giới hạn. Năng lực chuyên môn được kiểm soát bằng `MocCapabilityRegistry`; dịch vụ hệ thống được kiểm soát bằng danh sách method cho phép trong đăng ký vòng đời. Hai loại đều dùng chung `RequestContext` và `capabilityLedger`, chia sẻ Promise đang chạy theo khóa năng lực–method–đối tượng trong một lượt yêu cầu.
 
 Các dịch vụ hệ thống hiện được đưa qua cổng chung trong tuyến production gồm DataHub, Search, Memory, RAG và Output. Registry vòng đời chỉ khởi tạo, kiểm tra sức khỏe và quản lý dependency; nó không được quyền lập kế hoạch hoặc điều phối yêu cầu. API công khai cũ tiếp tục được giữ để tương thích.
 
@@ -127,4 +127,4 @@ Các phép kiểm tra dữ liệu trong `audit.js` dùng facade DataHub của M�
 
 ## Mộc Ecosystem
 
-Xem [moc-ai-ecosystem.md](moc-ai-ecosystem.md) để biết phân cấp quyền, Master Trường, bốn nhóm AI, module allowlist và giới hạn bảo mật. Tất cả capability call chuyên môn được tự động chuyển qua Master của nhóm sở hữu module; capability hệ thống tiếp tục đi qua cổng Mộc trực tiếp.
+Xem [moc-ai-ecosystem.md](moc-ai-ecosystem.md) để biết phân cấp quyền, Master Trường, bảy nhóm AI, module allowlist và giới hạn bảo mật. Tất cả capability call chuyên môn được tự động chuyển qua Master của nhóm sở hữu module; capability hệ thống tiếp tục đi qua cổng Mộc trực tiếp.
