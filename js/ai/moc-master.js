@@ -492,6 +492,27 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
             : Promise.resolve([])
     ]);
 
+    // Bổ sung liên kết tác phẩm theo nhãn cảm xúc đã có trong hồ sơ.
+    // Chỉ dùng dữ liệu DataHub; không suy diễn quan hệ khi không có nhãn chung.
+    let relatedByMood = [];
+    const primaryMood = Array.isArray(work.cam_xuc)
+        ? work.cam_xuc.find(value => typeof value === 'string' && value.trim())
+        : '';
+    if (primaryMood) {
+        try {
+            const moodWorks = await MocAI.invokeCapability('system:data-hub', 'getWorksByMood', [primaryMood], {
+                requestContext: dispatchContext.requestContext,
+                context: dispatchContext,
+                target: primaryMood
+            });
+            relatedByMood = (Array.isArray(moodWorks) ? moodWorks : [])
+                .filter(item => item && (!work.id || item.id !== work.id))
+                .slice(0, 3);
+        } catch (error) {
+            debugLog('[PIPELINE] Không lấy được liên kết cảm xúc:', error);
+        }
+    }
+
     const attribution = sanitizeHTML(buildWorkAttributionNote(work));
     let report = `${attribution} ${Identity.pronouns.self} xin trình bày một số góc nhìn dựa trên hồ sơ và văn bản hiện có:\n\n`;
     report += `<div style="margin-bottom:15px;"><b>1. Năng lực phân tích tổng hợp của Mộc:</b><br>${sanitizeHTML(analysis?.answer || 'Chưa có đủ dữ liệu để phân tích.')}</div>`;
@@ -507,19 +528,30 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
         }
     }
 
+    if (relatedByMood.length > 0) {
+        const relatedTitles = relatedByMood
+            .map(item => escapeHTML(item.title || item.name || ''))
+            .filter(Boolean);
+        if (relatedTitles.length > 0) {
+            report += `<div style="margin-bottom:15px;"><b>Liên kết cảm xúc (${escapeHTML(primaryMood)}):</b><br>Các tác phẩm cùng mang nhãn cảm xúc này: <i>${relatedTitles.join(', ')}</i>.</div>`;
+        }
+    }
+
     return {
         answer: report,
         detail: 'Phân tích đa chiều do Mộc điều phối; các nhận định được giới hạn theo dữ liệu và văn bản đã truy xuất.',
         source: 'master-pipeline',
-        meta: [work],
+        meta: [work, ...relatedByMood],
         evidenceText: [work.title, work.author, stripHtml(fullText)].filter(value => typeof value === 'string' && value.trim()).join(' '),
         capabilityInsights: {
             focus,
             symbolCount: Array.isArray(symbols) ? symbols.length : 0,
+            relatedMoodCount: relatedByMood.length,
         },
         agentInsights: { // Trường tương thích với consumer cũ.
             focus,
             symbolCount: Array.isArray(symbols) ? symbols.length : 0,
+            relatedMoodCount: relatedByMood.length,
         }
     };
 }
