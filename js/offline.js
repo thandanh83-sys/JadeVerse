@@ -171,8 +171,9 @@ async function getFilesToDownload() {
     if (!res) throw new Error('Không thể tải data-version.json sau các lần thử.');
     if (!res.ok) throw new Error('Không thể tải data-version.json');
     const serverManifest = await res.json();
-    if (!serverManifest || !serverManifest.files || typeof serverManifest.files !== 'object' || Array.isArray(serverManifest.files)) {
-        throw new Error('Manifest dữ liệu không hợp lệ.');
+    if (!serverManifest || !serverManifest.files || typeof serverManifest.files !== 'object' || Array.isArray(serverManifest.files)
+        || serverManifest.hashAlgorithm !== 'git-blob-sha1') {
+        throw new Error('Manifest dữ liệu không hợp lệ hoặc dùng thuật toán hash không được hỗ trợ.');
     }
 
     let localManifest = { files: {} };
@@ -188,10 +189,14 @@ async function getFilesToDownload() {
 
     const queue = [];
     const invalidPaths = [];
+    const invalidHashes = [];
     const cache = await caches.open(CACHE_NAME);
 
     for (const [url, hash] of Object.entries(serverManifest.files)) {
-        if (typeof hash !== 'string' || !hash.trim()) continue;
+        if (typeof hash !== 'string' || !/^[a-f0-9]{40}$/i.test(hash)) {
+            invalidHashes.push(String(url).slice(0, 120));
+            continue;
+        }
         const safeUrl = normalizeLocalAssetPath(url);
         if (!safeUrl) {
             invalidPaths.push(String(url).slice(0, 120));
@@ -203,8 +208,12 @@ async function getFilesToDownload() {
         if (hash !== localHash || !cacheEntryExists) queue.push({ url: safeUrl, hash });
     }
 
-    if (invalidPaths.length) {
-        throw new Error(`Manifest chứa đường dẫn không an toàn: ${invalidPaths.join(', ')}`);
+    if (invalidPaths.length || invalidHashes.length) {
+        const details = [
+            ...(invalidPaths.length ? [`đường dẫn: ${invalidPaths.join(', ')}`] : []),
+            ...(invalidHashes.length ? [`hash: ${invalidHashes.join(', ')}`] : [])
+        ];
+        throw new Error(`Manifest chứa dữ liệu không hợp lệ (${details.join('; ')}).`);
     }
     return { queue, serverManifest };
 }
