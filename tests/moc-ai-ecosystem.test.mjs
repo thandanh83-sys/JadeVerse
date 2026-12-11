@@ -54,10 +54,10 @@ function createFixture() {
     return { ecosystem, calls };
 }
 
-test('Mộc ecosystem registers six specialist groups with their own Masters and module bundles', () => {
+test('Mộc ecosystem registers seven specialist groups with their own Masters and module bundles', () => {
     const { ecosystem } = createFixture();
     const agents = ecosystem.listAgents();
-    assert.deepEqual(agents.map(agent => agent.id), ['van-hoc', 'ngu-lieu', 'hoc-thuat', 'kiem-dinh', 'suy-luan', 'game']);
+    assert.deepEqual(agents.map(agent => agent.id), ['van-hoc', 'ngu-lieu', 'hoc-thuat', 'kiem-dinh', 'suy-luan', 'ngon-ngu', 'game']);
     for (const agent of agents) {
         assert.ok(agent.master.id);
         assert.equal(agent.master.reportsTo, 'moc');
@@ -130,7 +130,7 @@ test('production Mộc exposes the hierarchy while legacy MasterAI remains the s
     assert.equal(MasterAI, MocAI);
     const status = MocAI.getEcosystemStatus();
     assert.equal(status.root, 'moc');
-    assert.equal(status.agents.length, 6);
+    assert.equal(status.agents.length, 7);
     assert.ok(status.agents.every(agent => agent.ready));
     assert.equal(MocAI.validate().ecosystemStatus.ok, true);
     assert.equal(MocAI.getFullModuleCatalog().capabilities.length, 11);
@@ -206,4 +206,12 @@ test('AI Game owns the existing Mộc game API behind its specialist Master', as
     const master = MocAI.getSpecialistMaster('game');
     assert.equal(master.authorize('games', 'start').allowed, true);
     assert.equal(master.authorize('inference', 'infer').allowed, false);
+});
+
+test('AI Ngôn ngữ owns translation while preserving its explicitly limited runtime status', () => {
+    const profile = MocAI.getSpecialistAI('ngon-ngu');
+    assert.equal(profile.master.id, 'master-ngon-ngu');
+    assert.equal(profile.modules[0].id, 'translation');
+    assert.equal(profile.modules[0].status, 'limited');
+    assert.equal(MocAI.getSpecialistMaster('ngon-ngu').authorize('translation', 'translate').allowed, true);
 });
