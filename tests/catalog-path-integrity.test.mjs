@@ -44,3 +44,21 @@ test('all genre catalogue module paths resolve', () => {
         }
     }
 });
+
+
+test('every broad work type and subgenre has its matching directory', () => {
+    const broadTypes = readJson('data/data-the-loai.json');
+    const subgenres = readJson('data/data-tu-dien-the-loai.json');
+
+    for (const row of broadTypes) {
+        const path = resolve(root, 'data', 'tac-pham', row.id);
+        assert.ok(existsSync(path), 'Missing broad work-type directory: ' + path);
+        assert.ok(readFileSync(resolve(root, row.file), 'utf8').length > 0,
+            'Broad work-type module is empty: ' + row.file);
+    }
+
+    for (const row of subgenres) {
+        const path = resolve(root, 'data', 'tac-pham', row.parent, row.id);
+        assert.ok(existsSync(path), 'Missing subgenre directory: ' + path);
+    }
+});
