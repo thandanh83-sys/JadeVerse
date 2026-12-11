@@ -146,6 +146,16 @@ export function createMocEcosystem({
         });
     }
 
+    function findSpecialistForModule(moduleId) {
+        const key = safeText(moduleId);
+        for (const definition of AI_DEFINITIONS) {
+            if (definition.modules.includes(key)) {
+                return Object.freeze({ agentId: definition.id, masterId: definition.masterId });
+            }
+        }
+        return null;
+    }
+
     function getStatus() {
         const agents = listAgents();
         return Object.freeze({
@@ -278,6 +288,7 @@ export function createMocEcosystem({
         listAgents,
         getAgent: getAgentProfile,
         getMaster,
+        findSpecialistForModule,
         getStatus,
         getAuditLog: () => auditLog.map(item => ({ ...item })),
         delegateFromMoc
