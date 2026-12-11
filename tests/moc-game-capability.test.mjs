@@ -91,6 +91,8 @@ test("matching and ordering tasks are returned as interactive activities",async(
   const ordering=await game.start({mode:"sequence-events"});
   assert.equal(matching.activity.kind,"matching");
   assert.equal(ordering.activity.kind,"ordering");
+  assert.equal(matching.activity.interaction.works.length,4);
+  assert.equal(matching.activity.interaction.authors.length,4);
   const correctPairs=works.map((work,index)=>({work:work.title,author:authors[index]}));
   assert.equal((await game.submit(matching.sessionId,correctPairs)).correct,true);
   assert.equal((await game.submit(ordering.sessionId,details.get("work-2").eventSequence)).correct,true);
@@ -148,6 +150,8 @@ test("a round cannot be skipped or scored repeatedly",async()=>{
 
 test("true-false rejects arbitrary response strings",async()=>{
   const game=makeGame();
+  const allusion=await game.start({mode:"guess-allusion"});
+  assert.equal(allusion.activity.kind,"short-answer");
   const started=await game.start({mode:"true-false-explain"});
   const submitted=await game.submit(started.sessionId,"maybe");
   assert.equal(submitted.correct,false);

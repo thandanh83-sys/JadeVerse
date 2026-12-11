@@ -21,6 +21,10 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
     throw new TypeError("Mộc game capability requires the existing DataHub.");
   }
   const sessions = new Map();
+  const getLocalDateKey = () => {
+    const date = now();
+    return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
+  };
 
   const eligibleWorks = () => dataHub.getAllWorks().filter(isEligibleGameWork);
   const verifiedPairs = () => eligibleWorks().filter(isVerifiedSingleAuthorAttribution).map(work => {
@@ -223,7 +227,7 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
       return {ok:true,activity:{...generated.activity,mode:modeKey,interaction:{turn:"player",nextTurn:"moc",rules:"Mỗi lượt một câu; Mộc chỉ ra câu trả lời và bằng chứng trước khi chuyển lượt."}}};
     }
     if (modeKey === "daily-challenge") {
-      const day=now().toISOString().slice(0,10);
+      const day=getLocalDateKey();
       const q=await buildActivity("mixed",options,sessionRandom);
       return q.ok?{...q,activity:{...q.activity,mode:modeKey,interaction:{...(q.activity.interaction||{}),dailyKey:day,questionCount:5}}}:q;
     }
@@ -260,9 +264,7 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
     if (!mode) return {ok:false,code:"UNKNOWN_GAME_MODE"};
     const sessionId=clean(options.sessionId)||createSessionId();
     if (sessions.has(sessionId)) return {ok:false,code:"SESSION_ID_IN_USE"};
-    const currentDate = now();
-    const localDateKey = [currentDate.getFullYear(), String(currentDate.getMonth()+1).padStart(2,"0"), String(currentDate.getDate()).padStart(2,"0")].join("-");
-    const sessionRandom=modeKey==="daily-challenge" ? seededRandom(localDateKey) : random;
+    const sessionRandom=modeKey==="daily-challenge" ? seededRandom(getLocalDateKey()) : random;
     const generated=await buildActivity(modeKey,options,sessionRandom);
     if(!generated.ok)return generated;
     const activity=generated.activity;
