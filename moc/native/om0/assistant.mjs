@@ -208,9 +208,9 @@ function runOm0Process({
     if (signal?.aborted) abort();
   });
 }
-export function createOm0CapabilitySuite({python=process.env.VAN_HIEN_PYTHON||"python",spawnProcess=spawn,repoRoot=REPOSITORY_ROOT,defaultCheckpoint=DEFAULT_CHECKPOINT}={}){
+export function createOm0CapabilitySuite({python=process.env.VAN_HIEN_PYTHON||"python",spawnProcess=spawn,repoRoot=REPOSITORY_ROOT,defaultCheckpoint=DEFAULT_CHECKPOINT,abortGraceMs=500}={}){
  const root=resolve(repoRoot);
- const run=(script,args,options={})=>runOm0Process({executable:python,args:["-I",join(MODEL_DIR,script),...args],cwd:root,spawnProcess,...options});
+ const run=(script,args,options={})=>runOm0Process({executable:python,args:["-I",join(MODEL_DIR,script),...args],cwd:root,spawnProcess,abortGraceMs,...options});
  const status=async({checkpoint=defaultCheckpoint,device="auto",signal}={})=>om0Json((await run("openmind_lm.py",["status","--checkpoint",om0Path(checkpoint,"checkpoint"),"--device",om0Device(device)],{signal})).stdout,"Checkpoint inspection");
  return Object.freeze({
   catalog:OM0_CAPABILITIES,
