@@ -719,7 +719,7 @@ const NATIVE_SKILL_DEFINITIONS = Object.freeze({
     "interview-evidence-synthesis": Object.freeze({
         id: "interview-evidence-synthesis", owner: "MocAI", capability: "synthesis",
         sourceAdaptation: "Claude-Skills project-management/discovery/interview-synthesis + product-team/research-summarizer",
-        status: "native-js", handler: runResearchSynthesis,
+        status: "native-js", handler: synthesizeInterviewEvidence,
         description: "Nhóm trích dẫn phỏng vấn theo chủ đề, đếm người tham gia và đánh dấu thiếu bằng chứng."
     }),
     "blameless-postmortem": Object.freeze({
@@ -1147,6 +1147,30 @@ const NATIVE_SKILL_ALIASES = Object.freeze({
     "research/litreview": Object.freeze({target:"evidence-research-workbench",mode:"literature-review"})
 });
 
+export function validateNativeSkillRegistry() {
+    const invalid = [];
+    const handlers = new Map();
+    for (const [key, item] of Object.entries(NATIVE_SKILL_DEFINITIONS)) {
+        if (!item || item.id !== key) invalid.push({ id: key, reason: "id-mismatch" });
+        if (typeof item?.handler !== "function") invalid.push({ id: key, reason: "handler-missing" });
+        else {
+            const previous = handlers.get(item.handler);
+            if (previous) invalid.push({ id: key, reason: "handler-reused", sharedWith: previous });
+            else handlers.set(item.handler, key);
+        }
+    }
+    for (const [alias, item] of Object.entries(NATIVE_SKILL_ALIASES)) {
+        if (!NATIVE_SKILL_DEFINITIONS[item.target]) invalid.push({ id: alias, reason: "alias-target-missing" });
+        if (typeof item.mode !== "string" || !item.mode.trim()) invalid.push({ id: alias, reason: "alias-mode-missing" });
+    }
+    return {
+        ok: invalid.length === 0,
+        totalSkills: Object.keys(NATIVE_SKILL_DEFINITIONS).length,
+        totalAliases: Object.keys(NATIVE_SKILL_ALIASES).length,
+        invalid
+    };
+}
+
 export function getNativeSkillInfo(skillId) {
     const key=String(skillId ?? "").trim();
     const alias=NATIVE_SKILL_ALIASES[key];
@@ -1177,6 +1201,7 @@ export const SkillEngine = Object.freeze({
     listCapabilityIds:()=>Object.keys(CAPABILITY_SKILL_PROFILES).sort(),
     listNativeSkills:()=>Object.values(NATIVE_SKILL_DEFINITIONS).map(({handler,...item})=>({...item})),
     getNativeSkillInfo,
+    validateNativeSkillRegistry,
     runNativeSkill,
     runCapability,
     getCapabilitySkillProfile,
