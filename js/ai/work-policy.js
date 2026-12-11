@@ -38,7 +38,7 @@ const ANONYMOUS_ATTRIBUTION_LABELS = new Set(['khuyet danh', 'vo danh']);
 
 function normalizeAttributionLabel(value) {
   return typeof value === 'string'
-    ? value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('vi').replace(/\s+/g, ' ').trim()
+    ? value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('vi').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim()
     : '';
 }
 
