@@ -1,3 +1,18 @@
+## Static asset manifest audit coverage repair — 2026-12-11
+
+Finding:
+- `data/manifests/static-assets.json` contains 10 array buckets and 230 asset entries. The previous `auditStaticFiles()` hard-coded nine bucket names and silently omitted `data_modules` (41 JavaScript data modules).
+- A normalized path comparison against the current recursive Git tree confirmed all 230 manifest entries point to tracked files; the root directory entry `./` is intentionally not a blob.
+
+Repair committed directly to `main`:
+- `24bb4e196811f62655c17eaef9a665c946ef2f28`: iterate every manifest bucket dynamically and validate its array shape.
+- `cb139c0ee0b9a632a790e26acf18c15f65dbba25`: add a regression test proving `data_modules` entries are checked with HEAD requests.
+
+Validation:
+- Static manifest/tree cross-check: 230/230 asset entries resolve to tracked repository files.
+- Runtime and browser E2E Actions for code commit `24bb4e196811f62655c17eaef9a665c946ef2f28` were queued when checked; do not mark the tests passed until their logs complete.
+- This batch addresses audit coverage only; remaining runtime, UI, offline and data paths still require review.
+
 ## Record audit metadata-path repair — 2026-12-11
 
 Finding:
