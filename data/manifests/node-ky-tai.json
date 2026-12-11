@@ -7,7 +7,7 @@
   "version": "1.0.1",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
-  "lastUpdate": "2026-12-05",
+  "lastUpdate": "2026-12-11",
   "endpoint": "../data-tac-gia.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
