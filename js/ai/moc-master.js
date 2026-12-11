@@ -1480,7 +1480,13 @@ function snapshotBackgroundSupport() {
     };
 }
 
-const mocGameCapability = createMocGameCapability({ dataHub: DataHub });
+const mocGameCapability = createMocGameCapability({
+    dataHub: DataHub,
+    respondWithMoc: (query, options = {}) => MocAI.dispatch(query, {
+        requestContext: MocAI.createRequestContext(query, options),
+        ...options
+    })
+});
 
 export const MocAI = {
     // Mộc là đầu mối duy nhất điều phối trí tuệ và vòng đời các module Ngọc Thanh.
@@ -1493,6 +1499,7 @@ export const MocAI = {
         start: (...args) => mocGameCapability.start(...args),
         next: (...args) => mocGameCapability.next(...args),
         submit: (...args) => mocGameCapability.submit(...args),
+        respond: (...args) => mocGameCapability.respond(...args),
         finish: (...args) => mocGameCapability.finish(...args),
         getSession: (...args) => mocGameCapability.getSession(...args)
     }),

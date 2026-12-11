@@ -97,7 +97,7 @@ function resultQuestion({ mode, kind="choice", prompt, options=null, answer=null
   };
 }
 
-export function createMocGameCapability({ dataHub, random = Math.random, now = () => new Date() } = {}) {
+export function createMocGameCapability({ dataHub, respondWithMoc = null, random = Math.random, now = () => new Date() } = {}) {
   if (!dataHub || typeof dataHub.getAllWorks !== "function" || typeof dataHub.getMetadata !== "function") {
     throw new TypeError("Mộc game capability requires the existing DataHub.");
   }
@@ -340,7 +340,7 @@ export function createMocGameCapability({ dataHub, random = Math.random, now = (
     const generated=await buildActivity(modeKey,options,sessionRandom);
     if(!generated.ok)return generated;
     const activity=generated.activity;
-    const session={id:sessionId,mode:modeKey,difficulty:options.difficulty||"easy",options:{...options},activity,answer:activity.answer,score:0,streak:0,round:1,startedAt:now().getTime(),history:[],status:"active",random:sessionRandom};
+    const session={id:sessionId,mode:modeKey,difficulty:options.difficulty||"easy",options:{...options},activity,answer:activity.answer,score:0,streak:0,round:1,startedAt:now().getTime(),history:[],dialogue:[],status:"active",random:sessionRandom};
     sessions.set(sessionId,session);
     return {ok:true,sessionId,mode,activity:publicActivity(activity),score:0,streak:0,round:1};
   }
@@ -371,13 +371,55 @@ export function createMocGameCapability({ dataHub, random = Math.random, now = (
     const session=sessions.get(String(sessionId));
     if(!session||session.status!=="active")return {ok:false,code:"SESSION_NOT_ACTIVE"};
     const activity=session.activity;
-    if(activity.kind==="creative-response"||activity.kind==="conversation"||activity.kind==="investigation"||activity.kind==="matching"||activity.kind==="ordering"){
-      return {ok:true,accepted:true,needsMocReview:true,scoring:false,mocInstruction:"Mộc đánh giá câu trả lời dựa trên bằng chứng của lượt chơi. Không tự kết luận khi thiếu dữ liệu.",evidence:activity.evidence};
+    if(activity.kind==="creative-response"||activity.kind==="conversation"||activity.kind==="investigation"){
+      return {ok:true,accepted:true,needsMocReview:true,scoring:false,mocInstruction:"Gọi MocAI.game.respond để Mộc trực tiếp phản hồi/đánh giá dựa trên bằng chứng.",evidence:activity.evidence};
+    }
+    if(activity.kind==="matching"){
+      const expected=new Map((session.answer||[]).map(pair=>[normalize(pair.work),normalize(pair.author)]));
+      const submitted=response&&typeof response==="object"&&!Array.isArray(response)?Object.entries(response):Array.isArray(response)?response.map(pair=>[pair.work,pair.author]):[];
+      const actual=new Map(submitted.map(pair=>[normalize(pair[0]),normalize(pair[1])]));
+      const correct=expected.size===actual.size&&[...expected].every(([work,author])=>actual.get(work)===author);
+      session.history.push({round:session.round,correct});
+      if(correct){session.score+=10;session.streak+=1;}else session.streak=0;
+      return {ok:true,correct,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:activity.evidence};
+    }
+    if(activity.kind==="ordering"){
+      const expected=(session.answer||[]).map(normalize);
+      const actual=Array.isArray(response)?response.map(normalize):[];
+      const correct=expected.length===actual.length&&expected.every((value,index)=>value===actual[index]);
+      session.history.push({round:session.round,correct});
+      if(correct){session.score+=10;session.streak+=1;}else session.streak=0;
+      return {ok:true,correct,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,evidence:activity.evidence};
     }
     const correct=compareAnswer(activity,session.answer,response);
     session.history.push({round:session.round,correct,response});
     if(correct){session.score+=10;session.streak+=1;}else{session.streak=0;if(session.mode==="survival")session.status="finished";}
     return {ok:true,correct,answer:session.answer,explanation:activity.explanation,score:session.score,streak:session.streak,status:session.status,round:session.round,evidence:activity.evidence};
+  }
+  async function respond(sessionId,userText,options={}) {
+    const session=sessions.get(String(sessionId));
+    if(!session||session.status!=="active")return {ok:false,code:"SESSION_NOT_ACTIVE"};
+    if(typeof userText!=="string"||!userText.trim())return {ok:false,code:"EMPTY_PLAYER_RESPONSE"};
+    if(typeof respondWithMoc!=="function")return {ok:false,code:"MOC_RESPONSE_UNAVAILABLE"};
+    const activity=session.activity;
+    const instruction=activity.interaction?.guardrail
+      || (activity.interaction?.reviewCriteria?("Đánh giá theo: "+activity.interaction.reviewCriteria.join(", ")+". Không chấm đúng/sai."): "Chỉ dùng dữ kiện có nguồn; thừa nhận rõ khi không đủ dữ liệu.");
+    session.dialogue.push({role:"user",content:userText.trim()});
+    const history=session.dialogue.slice(-8).map(turn=>turn.role+": "+turn.content).join("\n");
+    const evidence=JSON.stringify(activity.evidence||[]);
+    const query=[
+      "Đây là lượt chơi văn học do Mộc điều phối.",
+      "Chế độ: "+session.mode+".",
+      "Chỉ dẫn của Mộc: "+instruction,
+      "Bằng chứng nguồn: "+evidence,
+      "Lịch sử lượt chơi gần nhất: "+history,
+      "Phản hồi người chơi: "+userText.trim(),
+      "Hãy tiếp tục đúng chế độ chơi. Không bịa dữ kiện hoặc trích dẫn."
+    ].join("\n");
+    const result=await respondWithMoc(query,options);
+    const answer=typeof result?.answer==="string"?result.answer:typeof result==="string"?result:"";
+    if(answer)session.dialogue.push({role:"moc",content:answer});
+    return {ok:true,response:result,dialogue:[...session.dialogue],evidence:activity.evidence};
   }
   function finish(sessionId) {
     const session=sessions.get(String(sessionId));
@@ -391,5 +433,5 @@ export function createMocGameCapability({ dataHub, random = Math.random, now = (
     if(!session)return null;
     return {id:session.id,mode:session.mode,difficulty:session.difficulty,score:session.score,streak:session.streak,round:session.round,status:session.status,history:[...session.history]};
   }
-  return Object.freeze({getModes,start,next,submit,finish,getSession});
+  return Object.freeze({getModes,start,next,submit,respond,finish,getSession});
 }

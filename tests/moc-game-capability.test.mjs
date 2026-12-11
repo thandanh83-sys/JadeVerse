@@ -37,7 +37,7 @@ const dataHub = {
     return index<0?null:{id:`author-${index+1}`,group:"ky-tai"};
   }
 };
-const makeGame=()=>createMocGameCapability({dataHub,random:()=>0.31,now:()=>new Date("2026-12-11T12:00:00Z")});
+const makeGame=(extra={})=>createMocGameCapability({dataHub,random:()=>0.31,now:()=>new Date("2026-12-11T12:00:00Z"),...extra});
 
 test("Mộc owns one game capability with all 30 modes and no separate game AI",()=>{
   const game=makeGame();
@@ -89,7 +89,7 @@ test("matching and ordering tasks are returned as interactive activities",async(
   const ordering=await game.start({mode:"sequence-events"});
   assert.equal(matching.activity.kind,"matching");
   assert.equal(ordering.activity.kind,"ordering");
-  assert.equal((await game.submit(matching.sessionId,[])).needsMocReview,true);
+  const correctPairs=works.map((work,index)=>({work:work.title,author:authors[index]}));\n  assert.equal((await game.submit(matching.sessionId,correctPairs)).correct,true);\n  assert.equal((await game.submit(ordering.sessionId,ordering.activity.evidence[0].value)).correct,true);
 });
 
 test("creative activities are not graded as right or wrong",async()=>{
@@ -115,4 +115,14 @@ test("daily challenge is deterministic for the same date",async()=>{
   const b=await second.start({mode:"daily-challenge"});
   assert.equal(a.activity.prompt,b.activity.prompt);
   assert.equal(a.activity.interaction.dailyKey,"2026-12-11");
+});
+
+test("conversation and creative turns are answered through Mộc's supplied dispatcher",async()=>{
+  const calls=[];
+  const game=makeGame({respondWithMoc:async(query)=>{calls.push(query);return {answer:"Phản hồi do Mộc điều phối."};}});
+  const started=await game.start({mode:"character-roleplay"});
+  const reply=await game.respond(started.sessionId,"Tại sao nhân vật lại lựa chọn như vậy?");
+  assert.equal(reply.response.answer,"Phản hồi do Mộc điều phối.");
+  assert.equal(calls.length,1);
+  assert.match(calls[0],/Bằng chứng nguồn/);
 });
