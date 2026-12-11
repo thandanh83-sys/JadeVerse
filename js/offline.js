@@ -69,7 +69,7 @@ async function calculateGitBlobSha1(response) {
         throw new Error('Không thể xác minh SHA-1 của dữ liệu trong môi trường này.');
     }
     const bytes = new Uint8Array(await response.arrayBuffer());
-    const header = new TextEncoder().encode(`blob ${bytes.byteLength}\\0`);
+    const header = new TextEncoder().encode(`blob ${bytes.byteLength}\0`);
     const payload = new Uint8Array(header.byteLength + bytes.byteLength);
     payload.set(header, 0);
     payload.set(bytes, header.byteLength);
