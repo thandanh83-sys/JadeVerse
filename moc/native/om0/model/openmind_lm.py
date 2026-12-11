@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""OpenMind OM-0 CLI entrypoint with backwards-compatible public imports."""
+"""Mộc Mộc Native Model CLI entrypoint with backwards-compatible public imports."""
 from __future__ import annotations
 import argparse
 import json
 import math
 from pathlib import Path
 if __package__:
-    from .om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
+    from .om0_model import ByteTokenizer, ModelConfig, MộcDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
     from .om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint, validate_training_output_path, validate_evaluation_output_path
     from .om0_server import serve
 else:
-    from om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
+    from om0_model import ByteTokenizer, ModelConfig, MộcDecoderLM, torch, TOKENIZER_VERSION, CHECKPOINT_SCHEMA_VERSION, MAX_GENERATION_TOKENS
     from om0_training import _read_teacher_jsonl, _read_corpus, _choose_device, _sample_batch, _estimate_loss, _load_checkpoint_file, train, load_model, generate, inspect_checkpoint, evaluate_checkpoint, validate_training_output_path, validate_evaluation_output_path
     from om0_server import serve
 
@@ -95,14 +95,14 @@ def validate_generate_args(args):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description="OpenMind OM-0 from-scratch byte-level language model")
+    parser = argparse.ArgumentParser(description="Mộc Mộc Native Model from-scratch byte-level language model")
     commands = parser.add_subparsers(dest="command", required=True)
-    train_parser = commands.add_parser("train", help="Train OM-0 from random initialization")
+    train_parser = commands.add_parser("train", help="Train Mộc Native Model from random initialization")
     train_parser.add_argument("--data", required=True, help="Owned/licensed .txt corpus or directory containing .txt and human-approved teacher .jsonl files")
     train_parser.add_argument("--manifest", help="Dataset rights/provenance manifest; defaults to manifest.json beside the corpus")
-    train_parser.add_argument("--output", default="artifacts/openmind-om0.pt")
+    train_parser.add_argument("--output", default="artifacts/moc-native-om0.pt")
     train_parser.add_argument("--steps", type=int, default=1000, help="Number of additional training steps")
-    train_parser.add_argument("--resume", help="Continue from an existing OM-0 checkpoint")
+    train_parser.add_argument("--resume", help="Continue from an existing Mộc Native Model checkpoint")
     train_parser.add_argument(
         "--seq-len", type=int, default=None,
         help="Sequence length (default 128 for new training; resume uses the checkpoint value)",
@@ -126,7 +126,7 @@ def build_parser():
     train_parser.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
     train_parser.set_defaults(handler=train)
 
-    generate_parser = commands.add_parser("generate", help="Generate text from a trained OM-0 checkpoint")
+    generate_parser = commands.add_parser("generate", help="Generate text from a trained Mộc Native Model checkpoint")
     generate_parser.add_argument("--checkpoint", required=True)
     generate_parser.add_argument("--prompt", required=True)
     generate_parser.add_argument("--max-new-tokens", type=int, default=100)
@@ -145,8 +145,8 @@ def build_parser():
 
     # Inference runs in-process through the private stdio worker; no HTTP model server exists.
 
-    status_parser = commands.add_parser("status", help="Validate the configured OM-0 checkpoint and model weights")
-    status_parser.add_argument("--checkpoint", default="artifacts/openmind-om0.pt")
+    status_parser = commands.add_parser("status", help="Validate the configured Mộc Native Model checkpoint and model weights")
+    status_parser.add_argument("--checkpoint", default="artifacts/moc-native-om0.pt")
     status_parser.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
     status_parser.set_defaults(handler=checkpoint_status)
     return parser
