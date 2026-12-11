@@ -1,7 +1,7 @@
 {
-  "name": "VĂN ĐẠO — Đại Bách Khoa Toàn Thư",
-  "short_name": "Văn Đạo",
-  "description": "Không gian chiêm nghiệm văn học, thi pháp và tinh hoa tri thức nhân loại. Không chấm điểm — Mỗi bài thơ đều có hồn, nét đẹp riêng.",
+  "name": "JadeVerse — Đại Bách Khoa Toàn Thư",
+  "short_name": "JadeVerse",
+  "description": "Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại. Không chấm điểm — Mỗi bài thơ đều có hồn, nét đẹp riêng.",
   "version": "0.0.0",
   "id": "./?source=pwa",
   "start_url": "./?source=pwa",
@@ -62,8 +62,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Văn Hiến (Tác phẩm)",
-      "short_name": "Văn Hiến",
+      "name": "Tinh Hoa (Tác phẩm)",
+      "short_name": "Tinh Hoa",
       "description": "Tra cứu danh mục 94 tác phẩm và bản ghi văn học",
       "url": "./index.html?tab=heritage&source=shortcut",
       "icons": [
@@ -77,7 +77,7 @@
     {
       "name": "Bách Khoa & Hỏi Đạo",
       "short_name": "Bách Khoa",
-      "description": "Hệ thống tri thức: 18 quyển lý thuyết, 82 tác giả, Hỏi Đạo AI",
+      "description": "Hệ thống tri thức: Mộc Kí, Kì Tài, Tinh Hoa và Hỏi Đạo AI",
       "url": "./index.html?tab=encyclopedia&source=shortcut",
       "icons": [
         {
