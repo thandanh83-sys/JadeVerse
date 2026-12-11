@@ -180,6 +180,22 @@ test('collections and collective references are never treated as single-author a
   assert.equal(formatWorkAttribution(multiAuthor), 'Đồng tác giả: Tác giả A, Tác giả B');
 });
 
+test('collective and anonymous author labels never become verified single-author claims', () => {
+  for (const label of ['Nhiều tác giả', 'Dân gian', 'Dân gian Ê-đê', 'Tập thể', 'Khuyết danh', 'Vô danh']) {
+    const work = { id: `label-${label}`, author: label, authorshipStatus: 'verified' };
+    assert.equal(isVerifiedSingleAuthorAttribution(work), false, label);
+    assert.equal(isSingleAuthorAttributionEligible(work), false, label);
+  }
+  assert.equal(
+    formatWorkAttribution({ id: 'label-collective', author: 'Nhiều tác giả', authorshipStatus: 'verified' }),
+    'Tập thể/nhóm tác giả: Nhiều tác giả'
+  );
+  assert.equal(
+    formatWorkAttribution({ id: 'label-anonymous', author: 'Khuyết danh', authorshipStatus: 'verified' }),
+    'Khuyết danh (Vô danh)'
+  );
+});
+
 test('normalized records preserve absent bibliographic status separately from explicit empty or pending status', () => {
   assert.equal(isRecommendationWork({ id: 'normalized-legacy' }), true);
   assert.equal(isRecommendationWork({ id: 'normalized-pending', verificationStatus: 'needs-source' }), false);
