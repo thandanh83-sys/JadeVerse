@@ -1,3 +1,16 @@
+## Empty-catalogue diagnostic repair — 2026-12-11
+
+Finding:
+- The author/work audit loops treated a missing or empty `APP_DATA.AUTHOR_DATA` / `APP_DATA.WORKS_DATA` as a successful audit of zero records. This could falsely report a healthy catalogue after a failed or incomplete data bootstrap.
+
+Repair committed directly to `main`:
+- `b264378f2f07697e22bc59d6b9b1c05da9bfd235`: report a diagnostic issue when either catalogue is not an array or is empty.
+- `5d5961aa96d899ce6e6824c6a763dcbe975c7ad3`: add regression coverage for empty and unloaded catalogues.
+
+Validation:
+- Regression tests added. Runtime and browser E2E Actions for the code commit were queued when checked; results remain unverified.
+- Existing non-empty catalogue validation remains unchanged.
+
 ## Static asset manifest audit coverage repair — 2026-12-11
 
 Finding:
