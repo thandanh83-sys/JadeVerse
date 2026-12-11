@@ -114,6 +114,8 @@ test('production Mộc exposes the hierarchy while legacy MasterAI remains the s
     assert.equal(status.root, 'moc');
     assert.equal(status.agents.length, 4);
     assert.ok(status.agents.every(agent => agent.ready));
+    assert.equal(MocAI.validate().ecosystemStatus.ok, true);
+    assert.equal(MocAI.getFullModuleCatalog().capabilities.length, 11);
     assert.equal(MocAI.masterTruong.reportsTo, 'moc');
     assert.equal(typeof MocAI.getSpecialistMaster('ngu-lieu').getStatus, 'function');
 });
