@@ -1,3 +1,17 @@
+## Mộc single-task gateway update — 2026-12-11
+
+Code commits in this batch:
+- `0a6f63adff76e843e77bbebe79de6a4f16c1eec0`: added explicit `capabilityId` and `methodName` routes for all 29 task modules; registry validation now requires both fields.
+- `64844c5dbfb736a0d22fe6b32877ff86c409a681`: added `MocAI.invokeTask()`. It resolves only registered task adapters and passes arguments through `prepareMocCapabilityInvocation` and `executeMocTaskOnce`, retaining the existing allowlist, request context, cancellation and execution ledger. Registered capability-intent dispatch now calls this gateway.
+- `30fda54a8c82c7f456853d8639cdc7830c63714a`: corrected the task test's expected ID from `search-literature` to the actual registered ID `search`, and added route/gateway contract checks.
+
+Scope and limitations:
+- The 29 task files remain thin adapters over the legacy capability implementation methods. The legacy implementation bodies have not yet all been extracted into physically independent files.
+- The current batch routes registered capability intents through the task gateway; non-task pipeline calls and synchronous service calls continue to use the existing capability gateway.
+- Native Skills and OM-0 functions have not yet undergone a complete single-responsibility audit or decomposition.
+- The new test assertions have been committed, but no test/CI success is claimed until the matching GitHub Actions runs finish and logs are inspected.
+- Repository-wide review and full one-task-per-function decomposition remain in progress; this checkpoint does not certify completion.
+
 # Văn Hiến — Repository Review Checkpoint
 
 Updated: 2026-12-11
