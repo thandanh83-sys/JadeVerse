@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — INSIGHT VALIDATOR
+ * MỘC — INSIGHT VALIDATOR
  * Vị trí: js/ai/validators/insight-validator.js
  * Version: 0.0.0 (Contemplative Discipline — No Scoring)
  * ==========================================================
@@ -16,7 +16,7 @@
  *
  * 2. KHÔNG BAO GIỜ TỪ CHỐI HOÀN TOÀN (Never Reject Fully):
  *    Validator trả về `{ valid, reason, suggestion }` để caller
- *    biết cần sửa gì. Nó không ném lỗi (throw) — vì Văn Đạo
+ *    biết cần sửa gì. Nó không ném lỗi (throw) — vì Mộc
  *    không phá vỡ dòng chảy chiêm nghiệm.
  *
  * 3. TỰ CHỨA (Self-Contained):
