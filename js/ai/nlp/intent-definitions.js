@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — INTENT DEFINITIONS (Định nghĩa ý định)
+ * MỘC — INTENT DEFINITIONS (Định nghĩa ý định)
  * Vị trí: js/ai/nlp/intent-definitions.js
  * Version: 0.0.0 (Contemplative Intents — No Scoring)
  * ==========================================================
