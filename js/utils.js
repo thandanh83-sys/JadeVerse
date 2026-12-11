@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO - UTILS MODULE (js/utils.js)
+ * NGỌC THANH - UTILS MODULE (js/utils.js)
  * Vị trí: js/utils.js
  * Version: 0.0.0 (Standardized Text Processing & Dialog Modals)
  * ==========================================================
