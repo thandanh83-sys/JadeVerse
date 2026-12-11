@@ -44,6 +44,18 @@ GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python trên 
 - OM-0 chạy trong native host/CLI cục bộ.
 - Không được hiển thị trạng thái mô hình sẵn sàng nếu chưa tìm thấy checkpoint hợp lệ và worker khởi động thành công.
 
+Có thể dùng bộ quản trị trước khi checkpoint tồn tại (ví dụ chạy preflight trước lần huấn luyện đầu tiên):
+
+```js
+import { createOm0CapabilitySuite } from "./moc/native/om0/assistant.mjs";
+
+const om0 = createOm0CapabilitySuite();
+const readiness = await om0.preflight({ dataPath: "./data/approved-corpus" });
+console.log(readiness);
+```
+
+Sau khi có checkpoint hợp lệ, khởi tạo `createVanHienAssistant()` để gắn mô hình vào bộ điều phối Mộc.
+
 ## Năng lực OM-0 do Mộc điều phối
 
 Native runtime trả về một mặt quản trị thống nhất `runtime.om0`; đây là API cục bộ dành cho ứng dụng/CLI, không phải quyền gọi công cụ tự do từ nội dung hội thoại.
