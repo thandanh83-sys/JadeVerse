@@ -222,7 +222,9 @@ export const CharacterCapability = {
         const mainWork = findings[0].work;
         const otherWorks = findings.slice(1);
         const workTitle = safeRecordTitle(mainWork, 'chưa rõ nhan đề');
-        const attribution = formatWorkAttribution(mainWork);
+        const attribution = mainWork.recordType === 'collection'
+            ? 'Bản ghi tuyển tập/nhóm chủ đề; không xác định tác giả riêng'
+            : formatWorkAttribution(mainWork);
         const moods = normalizeFieldArray(mainWork.cam_xuc);
         const genres = normalizeFieldArray(mainWork.the_loai);
         const workDesc = cleanPlainText(mainWork.desc || mainWork.description || '', 240);
