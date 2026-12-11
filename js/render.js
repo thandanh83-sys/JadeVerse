@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — RENDER MODULE
+ * NGỌC THANH — RENDER MODULE
  * Vị trí: js/render.js
  * Version: 0.0.0 (Structured Record Metadata & Sources)
  * ==========================================================
@@ -468,7 +468,7 @@ export async function ensureAccordionContent(details) {
             contentDiv.innerHTML = sanitizeHTML(formatContent(String(data.content)));
             highlightSymbolsInContent(contentDiv);
         } else {
-            contentDiv.innerHTML = `<p style="text-align:center;padding:30px;font-style:italic;">Nội dung đang được Văn Đạo hiệu đính.</p>`;
+            contentDiv.innerHTML = `<p style="text-align:center;padding:30px;font-style:italic;">Nội dung đang được Mộc hiệu đính.</p>`;
         }
         // Keep navigable author/work relationships; profile metadata and
         // source-reference panels are intentionally omitted from the reader.
