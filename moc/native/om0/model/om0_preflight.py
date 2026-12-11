@@ -134,9 +134,12 @@ def validate_report_output_path(data_path: Path | None, output_path: Path | None
         raise ValueError("JSON report output must not overwrite the selected corpus file or its manifest.")
 
 
+DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[4]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[3])
+    parser.add_argument("--repo-root", type=Path, default=DEFAULT_REPO_ROOT)
     parser.add_argument("--data", type=Path, help="Optional approved corpus path to validate")
     parser.add_argument("--json", type=Path, help="Optional path to write the JSON report")
     args = parser.parse_args(argv)
