@@ -12,6 +12,7 @@ MỘC — AI TRƯỞNG / ROOT MASTER
 └── AI Điều phối — broker giao tiếp liên AI do Mộc sở hữu
     ├── Master Văn học → AI Văn học
     ├── Master Ngữ liệu → AI Ngữ liệu
+    ├── Master Trích xuất → AI Trích xuất dữ liệu
     ├── Master Học thuật → AI Học thuật
     ├── Master Suy luận → AI Suy luận
     ├── Master Game → AI Game
@@ -35,7 +36,7 @@ Production integration: every call to a capability owned by a specialist group i
 
 ## AI Điều phối — giao tiếp và phối hợp liên AI
 
-AI Điều phối là broker nằm dưới quyền Mộc, không phải AI trưởng thứ hai hoặc AI chuyên môn thứ tám. Mộc chọn nhóm, module, phương thức và thứ tự; broker kiểm tra allowlist, chuyển thông điệp, đưa kết quả bước trước vào collaboration context của bước sau và ghi audit log. Các AI không gọi trực tiếp hoặc điều khiển lẫn nhau.
+AI Điều phối là broker nằm dưới quyền Mộc, không phải AI trưởng thứ hai hoặc nhóm chuyên môn thứ chín. Mộc chọn nhóm, module, phương thức và thứ tự; broker kiểm tra allowlist, chuyển thông điệp, đưa kết quả bước trước vào collaboration context của bước sau và ghi audit log. Các AI không gọi trực tiếp hoặc điều khiển lẫn nhau.
 
 - `MocAI.aiCoordinator`: danh tính broker.
 - `MocAI.coordinateSpecialists(plan)`: chạy kế hoạch nhiều nhóm theo thứ tự do Mộc chỉ định.
@@ -48,6 +49,7 @@ Quy tắc chuyên môn, hợp đồng dữ liệu, trách nhiệm của từng n
 
 ## Operational availability
 
+- AI Trích xuất dữ liệu dùng module nội bộ `data-extraction` và DataHub để liệt kê trạng thái dataset, trích xuất bản ghi theo dataset/ID/từ khóa/bộ lọc/trường/phân trang, lấy bản ghi theo ID và kiểm tra ID thiếu/trùng. API này chỉ đọc dữ liệu đã nạp; không ghi hoặc sửa dữ liệu nguồn. Dataset chưa được nạp sẽ trả tập kết quả rỗng kèm trạng thái loaded=false trong phần tóm tắt.
 - AI Suy luận is wired to `MocAI.invokeLocalModel()` and accepts only the tasks `moc-response`, `literary-analysis`, `reasoning`, `analysis`, `compare`, `summarize`, `classify`, `extract-claims` and `check-consistency`. It uses only a local adapter attached by Mộc. The repository does not establish that a trained, independently evaluated checkpoint is available; without an attached model the module returns `unavailable`.
 - AI Game wraps the existing `MocAI.games` API. The current implementation is specifically a literature-game engine; it is not yet a general-purpose game engine.
 - AI Ngôn ngữ owns `translation`, but that capability is explicitly marked `limited`: it recognizes requests and reports that no verified offline translation engine/corpus is available. It must not claim to produce real translations.
@@ -58,12 +60,14 @@ The verification specialist currently wraps Mộc's existing structural result-c
 
 ## Security and runtime boundary
 
-The hierarchy is an application-level permission boundary inside the existing JavaScript runtime. The seven groups are not seven independent LLMs or separate model processes. It prevents normal specialist APIs from accessing unassigned modules and prevents subordinate objects from receiving root dispatch controls. It is not process isolation against arbitrary code executing in the same page/runtime. No independent model or remote AI API is created.
+The hierarchy is an application-level permission boundary inside the existing JavaScript runtime. The eight groups are not eight independent LLMs or separate model processes. It prevents normal specialist APIs from accessing unassigned modules and prevents subordinate objects from receiving root dispatch controls. It is not process isolation against arbitrary code executing in the same page/runtime. No independent model or remote AI API is created.
 
 ## Tests
 
 Run the targeted tests with Node.js 22:
 
 ```bash
-node --test tests/moc-ai-ecosystem.test.mjs
+node --test tests/moc-ai-ecosystem.test.mjs tests/data-extraction.test.mjs
 ```
+
+The expected specialist registry now contains eight groups and 15 modules in total: 11 registered capabilities and four internal modules (`verification`, `inference`, `games`, `data-extraction`).
