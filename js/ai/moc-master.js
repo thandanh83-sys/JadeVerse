@@ -2323,8 +2323,8 @@ export const MocAI = {
                 };
             }
 
-            // OM-0 là tầng sinh ngôn ngữ tùy chọn của chính Mộc. Pipeline năng lực
-            // và DataHub vẫn quyết định bằng chứng; OM-0 chỉ diễn đạt lại từ bằng chứng đó.
+            // Mộc Native Model là tầng sinh ngôn ngữ tùy chọn của chính Mộc. Pipeline năng lực
+            // và DataHub vẫn quyết định bằng chứng; Mộc Native Model chỉ diễn đạt lại từ bằng chứng đó.
             const modelStatus = this.getModelRuntimeStatus();
             const nonGenerativeSources = new Set([
                 'dialogue-social', 'dialogue-empathy', 'out-of-domain',
@@ -2388,7 +2388,7 @@ export const MocAI = {
                             ...result,
                             answer: generatedText.trim(),
                             source: 'moc-om0-grounded',
-                            detail: [result.detail, 'Diễn đạt bằng mô hình OM-0 cục bộ trên bằng chứng của pipeline.']
+                            detail: [result.detail, 'Diễn đạt bằng mô hình Mộc Native Model cục bộ trên bằng chứng của pipeline.']
                                 .filter(Boolean).join(' ')
                         };
                         requestContext.trace.push({
