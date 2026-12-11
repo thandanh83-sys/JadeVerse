@@ -28,7 +28,7 @@ const AI_DEFINITIONS = Object.freeze([
         name: 'AI Học thuật',
         masterId: 'master-hoc-thuat',
         masterName: 'Master Học thuật',
-        description: 'Nhóm năng lực phân tích, đối chiếu và chuyển ngữ.',
+        description: 'Nhóm năng lực phân tích và đối chiếu chuyên môn.',
         modules: Object.freeze(['analysis', 'comparison'])
     }),
     Object.freeze({
