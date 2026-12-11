@@ -2,7 +2,7 @@ import { normalizeRouteText } from '../utils.js';
 
 /**
  * ==========================================================
- * VĂN ĐẠO — DICTIONARY DATABASE (IndexedDB Engine)
+ * NGỌC THANH — DICTIONARY DATABASE (IndexedDB Engine)
  * Vị trí: js/network/dictionary-db.js
  * Version: 0.0.0 (Validated Import & Transaction Safety)
  * ==========================================================
