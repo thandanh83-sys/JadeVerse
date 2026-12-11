@@ -6876,3 +6876,12 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 ### Kiểm thử
 - Bổ sung kiểm thử cổng model cục bộ OM-0 qua `MocAI.invokeLocalModel()`.
 - Cần chạy toàn bộ JavaScript regression và native OM-0 test suite trên commit mới; chưa tuyên bố chất lượng câu trả lời của checkpoint khi chưa có checkpoint đã huấn luyện và đánh giá độc lập.
+
+
+## Batch: mở rộng toàn bộ bề mặt năng lực OM-0 cho Mộc — 2026-12-11
+
+- `moc/native/om0/assistant.mjs`: thêm `OM0_CAPABILITIES` và `createOm0CapabilitySuite()`; native runtime cung cấp preflight, checkpoint inspection, training/resume, held-out evaluation, teacher generation, human review và teacher audit qua `runtime.om0`.
+- Các thao tác quản trị chỉ được gọi tường minh từ native host; không tự kích hoạt huấn luyện từ câu chat. Script Python và tập đối số được cố định, không dùng shell, có timeout, giới hạn đầu ra và AbortSignal.
+- Teacher generation tiếp tục tạo mẫu `pending`; review yêu cầu quyết định `approved/rejected` và danh tính người duyệt. Huấn luyện vẫn chịu kiểm tra manifest/provenance và corpus độc lập.
+- `tests/om0/assistant.test.mjs`: kiểm thử danh mục năng lực, preflight exit-code/report, không shell và chặn tham số huấn luyện sai trước khi spawn.
+- Chưa có bằng chứng rằng checkpoint OM-0 đã huấn luyện đạt chất lượng LLM; không được hiển thị “đã huấn luyện/đạt chuẩn” nếu chưa có checkpoint và báo cáo đánh giá độc lập.
