@@ -27,7 +27,8 @@ Các nhóm API chính:
 - `getAuthorsByNationality()` và `getAuthorsByStyle()`: truy vấn hồ sơ tác giả theo thuộc tính.
 - `getExtractionDatasetSummary()`: liệt kê các dataset được phép và số bản ghi đang có; phân biệt dataset khả dụng với dataset đã nạp có bản ghi.
 - `extractRecords(dataset, options)`: trích xuất bản ghi theo ID, từ khóa, bộ lọc, danh sách trường và phân trang; giới hạn tối đa 500 bản ghi mỗi lượt.
-- `extractRecordById(dataset, id, options)`: lấy một bản ghi theo ID hiện có.
+- `extractRecordById(dataset, id, options)`: lấy một bản ghi danh mục theo ID hiện có.
+- `extractDetailById(id, fields, options)`: lấy nội dung chi tiết theo ID qua metadata/DataHub; có thể yêu cầu một tập trường và trả lại danh sách trường không tìm thấy.
 - `validateExtractedRecords(records)`: kiểm tra hình dạng bản ghi, ID thiếu và ID trùng.
 
 Các dataset được cho phép gồm tác phẩm, tác giả, lý thuyết, danh ngôn, thể loại, danh mục thể loại, từ điển biểu tượng/điển tích, lời bình, cấu hình vận khí và câu hỏi chiêm nghiệm. API trích xuất chỉ đọc, trả bản sao dữ liệu và không sửa `APP_DATA`. AI Trích xuất dữ liệu sử dụng các API này qua Master riêng; không được truy cập tệp tùy ý hoặc bỏ qua DataHub.
