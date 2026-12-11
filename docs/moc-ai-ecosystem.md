@@ -1,0 +1,50 @@
+# Mộc Hierarchical AI Ecosystem
+
+## Status and scope
+
+This architecture introduces application-level specialist AI groups under Mộc. It does not create independent language models, remote inference services, background agents, or separate user-facing identities. Specialist groups are controlled execution boundaries over existing registered capabilities.
+
+## Authority hierarchy
+
+```text
+MỘC — AI TRƯỞNG / MASTER TRƯỞNG
+├── Master Trường — governance, audit and reporting support
+├── AI Văn học — Master Văn học
+│   └── literature, poetics, character, khuc-tan-thuong, goi-mo, fortune
+├── AI Ngữ liệu — Master Ngữ liệu
+│   └── knowledge, history
+├── AI Học thuật — Master Học thuật
+│   └── analysis, comparison, translation
+└── AI Kiểm định — Master Kiểm định
+    └── verification (Mộc-owned result-contract and registry checks)
+```
+
+Mộc remains the only root coordinator and can invoke every registered capability through its existing gateway. Each specialist group can execute only the modules and methods explicitly assigned to that group. Specialist Masters manage their own group's module bundle but cannot dispatch to other groups, change permissions, or invoke Mộc's root controls. Master Trường reports to Mộc and provides audit/report functions only.
+
+## Execution contract
+
+1. User requests enter through the existing Mộc production route.
+2. Mộc chooses whether specialist delegation is useful.
+3. Mộc calls `MocAI.delegateToAI(agentId, moduleId, methodName, args, options)`.
+4. The ecosystem checks the specialist's module allowlist and the registered method.
+5. Execution is performed through `MocAI.invokeCapability`; specialist code never calls capability implementations directly.
+6. Results and denials are written to a bounded audit log and returned to Mộc.
+7. Mộc remains responsible for final verification, synthesis and user-facing output.
+
+The first implementation exposes explicit delegation APIs and specialist profiles. It does not silently reroute every existing production query; existing dispatch behavior remains compatible until a route is deliberately migrated and tested.
+
+## Verification boundary
+
+The verification specialist currently wraps Mộc's existing structural result-contract check and capability-registry validation. These checks confirm output shape, registered evidence identifiers and registry consistency; they do not independently prove that every factual claim is true.
+
+## Security and runtime boundary
+
+The hierarchy is an application-level permission boundary inside the existing JavaScript runtime. It prevents normal specialist APIs from accessing unassigned modules and prevents subordinate objects from receiving root dispatch controls. It is not process isolation against arbitrary code executing in the same page/runtime. No independent model or remote AI API is created.
+
+## Tests
+
+Run the targeted tests with Node.js 22:
+
+```bash
+node --test tests/moc-ai-ecosystem.test.mjs
+```
