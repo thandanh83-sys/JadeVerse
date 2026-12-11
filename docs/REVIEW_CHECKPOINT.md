@@ -1,3 +1,20 @@
+## Shared authorship policy — collection and collective-record classification — 2026-12-11
+
+Finding:
+- The shared `isVerifiedSingleAuthorAttribution()` and `isSingleAuthorAttributionEligible()` helpers used only the status token. A collection with `authorshipStatus: verified`, a record with `collectiveAuthorId`, or a record with multiple names in `authors[]` could therefore be treated as a single-author record by downstream author graphs and history/knowledge capabilities.
+- `formatWorkAttribution()` also returned a raw author name for a verified collection record.
+
+Repair committed directly to `main`:
+- `1851fc943a339fbe49c4746ab950d2378d0212e8`: centralize collection/collective detection; exclude these records from single-author eligibility and verified single-author claims; format collection and collective records explicitly.
+- `c19414207692e772835c69fd278b82c5898de665`: add regression tests for verified-looking collections, collective-author IDs and multiple-author arrays.
+
+Impact:
+- DataHub author relations, history, knowledge and any future caller of the shared policy no longer treat collections/collective records as single-author works.
+- Explicit verified single-author records and legacy single-author compatibility remain supported.
+
+Validation:
+- Work-policy Node tests pending CI.
+
 ## Character capability collection-attribution guard — 2026-12-11
 
 Finding:
