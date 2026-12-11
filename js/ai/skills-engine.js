@@ -35,14 +35,16 @@ export const CAPABILITY_IDS = Object.freeze([
 export const SHARED_SKILLS = Object.freeze([
     {id:"domain-expertise", objectives:["Chọn đúng năng lực chuyên môn từ ý định và registry của Mộc.","Nêu rõ phạm vi dữ liệu và giới hạn chuyên môn."]},
     {id:"synthesis", objectives:["Tách dữ kiện, suy luận, mâu thuẫn và điều chưa biết.","Không hợp nhất các giá trị mâu thuẫn thành một kết luận giả."]},
-    {id:"collaboration", objectives:["Lập kế hoạch phụ thuộc hữu hạn giữa các capability.","Giữ Mộc làm bộ điều phối duy nhất."]},
+    {id:"coordination", objectives:["Lập kế hoạch phụ thuộc hữu hạn giữa các capability.","Giữ Mộc làm bộ điều phối duy nhất; không tạo orchestrator hoặc Agent độc lập."]},
     {id:"information-management", objectives:["Giữ nguồn, ID, thời điểm và trạng thái xác minh.","Không biến ký ức hội thoại thành bằng chứng sự kiện."]},
     {id:"communication", objectives:["Diễn đạt trung lập, tôn trọng và không chẩn đoán người dùng.","Điều chỉnh cách trình bày theo yêu cầu, không suy diễn tâm lý."]},
     {id:"question-answering", objectives:["Trả lời đúng trọng tâm từ bằng chứng được cung cấp.","Từ chối kết luận khi bằng chứng không đủ."]},
     {id:"reading-comprehension", objectives:["Phân biệt cấu trúc văn bản, luận điểm và chi tiết hỗ trợ.","Không thêm nội dung ngoài văn bản nguồn."]},
+    {id:"calculation", objectives:["Phân tích và tính biểu thức số học trong giới hạn được định nghĩa.","Không dùng eval hoặc thực thi mã; từ chối phép tính không hợp lệ và kết quả không hữu hạn."]},
     {id:"presentation", objectives:["Chọn cấu trúc rõ ràng, phù hợp độ phức tạp của câu hỏi.","Giữ nguyên số liệu, tên riêng và trích dẫn."]},
     {id:"language", objectives:["Nhận diện hệ chữ và tín hiệu ngôn ngữ một cách thận trọng.","Bảo toàn thuật ngữ, tên riêng, con số và token đặc biệt."]},
-    {id:"evidence-calibration", objectives:["Phân biệt đã xác minh, suy luận, mâu thuẫn và chưa đủ dữ liệu.","Không coi nhãn đánh giá là sự thật nếu chưa có kiểm chứng độc lập."]}
+    {id:"evidence-calibration", objectives:["Phân biệt đã xác minh, suy luận, mâu thuẫn và chưa đủ dữ liệu.","Không coi nhãn đánh giá là sự thật nếu chưa có kiểm chứng độc lập."]},
+    {id:"practical-execution", objectives:["Chuẩn bị tác vụ theo mục tiêu, dependency, hiệu ứng và quyền cần thiết.","Không thực hiện side effect; mọi thao tác ghi, thiết bị hoặc bên ngoài phải qua host có thẩm quyền và phê duyệt phù hợp."]}
 ]);
 
 const SPECIALTY_SKILLS = Object.freeze({
