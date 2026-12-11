@@ -159,13 +159,14 @@ export const CharacterCapability = {
             for (let i = 0; i <= words.length - len; i++) {
                 const phrase = words.slice(i, i + len).join(' ')
                     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-                const normalizedPhrase = normalizeRouteText(phrase);
+                const candidateName = this._cleanCharacterName(phrase);
+                const normalizedPhrase = normalizeRouteText(candidateName);
                 const findings = normalizedPhrase
                     ? this._scanWorksForCharacter(normalizedPhrase, context)
                     : [];
                 if (findings.length > 0) {
                     return {
-                        displayName: phrase,
+                        displayName: candidateName,
                         findings
                     };
                 }
