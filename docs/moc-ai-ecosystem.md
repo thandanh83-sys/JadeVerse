@@ -7,8 +7,8 @@ This architecture introduces application-level specialist AI groups under Mộc.
 ## Authority hierarchy
 
 ```text
-MỘC — AI TRƯỞNG / MASTER TRƯỞNG
-├── Master Trường — governance, audit and reporting support
+MỘC — AI TRƯỞNG / ROOT MASTER
+├── Master Trường — subordinate governance, audit and reporting support
 ├── AI Văn học — Master Văn học
 │   └── literature, poetics, character, khuc-tan-thuong, goi-mo, fortune
 ├── AI Ngữ liệu — Master Ngữ liệu
@@ -19,7 +19,7 @@ MỘC — AI TRƯỞNG / MASTER TRƯỞNG
     └── verification (Mộc-owned result-contract and registry checks)
 ```
 
-Mộc remains the only root coordinator and can invoke every registered capability through its existing gateway. Each specialist group can execute only the modules and methods explicitly assigned to that group. Specialist Masters manage their own group's module bundle but cannot dispatch to other groups, change permissions, or invoke Mộc's root controls. Master Trường reports to Mộc and provides audit/report functions only.
+Mộc remains the only root coordinator and can invoke every registered capability through its existing gateway. Each specialist group can execute only the modules and methods explicitly assigned to that group. Specialist Masters manage their own group's module bundle but cannot dispatch to other groups, change permissions, or invoke Mộc's root controls. Master Trường reports to Mộc and provides audit/report functions only. Mộc can call this support Master; the Master has no authority to assign tasks to specialist AIs or change their permissions.
 
 ## Execution contract
 
@@ -31,7 +31,7 @@ Mộc remains the only root coordinator and can invoke every registered capabili
 6. Results and denials are written to a bounded audit log and returned to Mộc.
 7. Mộc remains responsible for final verification, synthesis and user-facing output.
 
-Production integration: every call to a capability owned by a specialist group is automatically routed through that group's Master by `MocAI.invokeCapability()`. System capabilities not assigned to a specialist remain under Mộc's direct gateway. `MocAI.delegateToAI()` is also available for explicit Mộc-directed delegation.
+Production integration: every call to a capability owned by a specialist group is automatically routed through that group's Master by `MocAI.invokeCapability()` and `MocAI.invokeCapabilitySync()`. System capabilities not assigned to a specialist remain under Mộc's direct gateway. `MocAI.delegateToAI()` is also available for explicit Mộc-directed delegation.
 
 ## Verification boundary
 
