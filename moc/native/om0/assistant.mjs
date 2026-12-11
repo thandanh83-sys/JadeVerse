@@ -88,23 +88,125 @@ function om0Path(value,name){return resolve(requireText(value,name,4096));}
 function om0Device(value="auto"){if(!["auto","cpu","cuda","mps"].includes(value))throw new TypeError("Invalid OM-0 device");return value;}
 function om0Arg(args,flag,value){if(value!==undefined&&value!==null&&value!=="")args.push(flag,String(value));}
 function om0Json(text,label){try{return JSON.parse(text);}catch{throw new Error(label+" returned invalid JSON");}}
-function runOm0Process({executable,args,cwd=REPOSITORY_ROOT,spawnProcess=spawn,timeoutMs=60000,signal,acceptedExitCodes=[0]}={}){
- if(!Array.isArray(args)||args.some(x=>typeof x!=="string"))throw new TypeError("Invalid native arguments");
- if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>86400000)throw new RangeError("Invalid OM-0 timeout");
- if(signal?.aborted)return Promise.reject(Object.assign(new Error("OM-0 operation aborted"),{code:"ABORT_ERR"}));
- return new Promise((resolvePromise,rejectPromise)=>{
-  let child,stdout="",stderr="",settled=false,timer;
-  const finish=(err,value)=>{if(settled)return;settled=true;if(timer)clearTimeout(timer);signal?.removeEventListener("abort",abort);err?rejectPromise(err):resolvePromise(value);};
-  const abort=()=>{try{child?.kill();}catch{}finish(Object.assign(new Error("OM-0 operation aborted"),{code:"ABORT_ERR"}));};
-  try{child=spawnProcess(executable,args,{cwd,stdio:["ignore","pipe","pipe"],windowsHide:true,shell:false});}catch(e){finish(e);return;}
-  child.stdout?.setEncoding?.("utf8");child.stderr?.setEncoding?.("utf8");
-  child.stdout?.on("data",chunk=>{stdout+=chunk;if(stdout.length>2_000_000){try{child.kill();}catch{}finish(new Error("OM-0 output limit exceeded"));}});
-  child.stderr?.on("data",chunk=>{stderr=(stderr+chunk).slice(-12000);});
-  child.once("error",e=>finish(e));
-  child.once("exit",(code,signalName)=>{const result={code,signal:signalName||null,stdout:stdout.trim(),stderr:stderr.trim()};if(!acceptedExitCodes.includes(code)){const e=new Error("OM-0 operation failed ("+code+"): "+stderr.slice(-3000));e.code="OM0_OPERATION_FAILED";e.result=result;finish(e);}else finish(null,result);});
-  timer=setTimeout(()=>{try{child.kill();}catch{}finish(Object.assign(new Error("OM-0 operation timed out"),{code:"OM0_OPERATION_TIMEOUT"}));},timeoutMs);
-  signal?.addEventListener("abort",abort,{once:true});if(signal?.aborted)abort();
- });
+function runOm0Process({
+  executable,
+  args,
+  cwd = REPOSITORY_ROOT,
+  spawnProcess = spawn,
+  timeoutMs = 60000,
+  signal,
+  acceptedExitCodes = [0],
+  abortGraceMs = 500
+} = {}) {
+  if (!Array.isArray(args) || args.some(value => typeof value !== "string")) {
+    throw new TypeError("Invalid native arguments");
+  }
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 86400000) {
+    throw new RangeError("Invalid OM-0 timeout");
+  }
+  if (!Number.isInteger(abortGraceMs) || abortGraceMs < 1 || abortGraceMs > 30000) {
+    throw new RangeError("Invalid OM-0 abort grace period");
+  }
+  if (signal?.aborted) {
+    return Promise.reject(Object.assign(new Error("OM-0 operation aborted"), { code: "ABORT_ERR" }));
+  }
+
+  return new Promise((resolvePromise, rejectPromise) => {
+    let child;
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+    let terminationRequested = false;
+    let timer = null;
+    let killEscalationTimer = null;
+
+    const clearKillEscalation = () => {
+      if (killEscalationTimer !== null) {
+        clearTimeout(killEscalationTimer);
+        killEscalationTimer = null;
+      }
+    };
+
+    const finish = (error, value) => {
+      if (settled) return;
+      settled = true;
+      if (timer !== null) clearTimeout(timer);
+      if (!terminationRequested) clearKillEscalation();
+      signal?.removeEventListener("abort", abort);
+      error ? rejectPromise(error) : resolvePromise(value);
+    };
+
+    const terminateChild = () => {
+      if (!child || terminationRequested) return;
+      terminationRequested = true;
+      try { child.kill("SIGTERM"); } catch {}
+      killEscalationTimer = setTimeout(() => {
+        if (child.exitCode == null && child.signalCode == null) {
+          try { child.kill("SIGKILL"); } catch {}
+        }
+      }, abortGraceMs);
+    };
+
+    const abort = () => {
+      if (settled) return;
+      terminateChild();
+      finish(Object.assign(new Error("OM-0 operation aborted"), { code: "ABORT_ERR" }));
+    };
+
+    try {
+      child = spawnProcess(executable, args, {
+        cwd,
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+        shell: false
+      });
+    } catch (error) {
+      finish(error);
+      return;
+    }
+
+    child.stdout?.setEncoding?.("utf8");
+    child.stderr?.setEncoding?.("utf8");
+    child.stdout?.on("data", chunk => {
+      stdout += chunk;
+      if (stdout.length > 2_000_000) {
+        terminateChild();
+        finish(new Error("OM-0 output limit exceeded"));
+      }
+    });
+    child.stderr?.on("data", chunk => {
+      stderr = (stderr + chunk).slice(-12000);
+    });
+    child.once("error", error => finish(error));
+    child.once("exit", (code, signalName) => {
+      clearKillEscalation();
+      const result = {
+        code,
+        signal: signalName || null,
+        stdout: stdout.trim(),
+        stderr: stderr.trim()
+      };
+      if (!acceptedExitCodes.includes(code)) {
+        const error = new Error("OM-0 operation failed (" + code + "): " + stderr.slice(-3000));
+        error.code = "OM0_OPERATION_FAILED";
+        error.result = result;
+        finish(error);
+      } else {
+        finish(null, result);
+      }
+    });
+    child.once("close", clearKillEscalation);
+
+    timer = setTimeout(() => {
+      terminateChild();
+      finish(Object.assign(new Error("OM-0 operation timed out"), {
+        code: "OM0_OPERATION_TIMEOUT"
+      }));
+    }, timeoutMs);
+
+    signal?.addEventListener("abort", abort, { once: true });
+    if (signal?.aborted) abort();
+  });
 }
 export function createOm0CapabilitySuite({python=process.env.VAN_HIEN_PYTHON||"python",spawnProcess=spawn,repoRoot=REPOSITORY_ROOT,defaultCheckpoint=DEFAULT_CHECKPOINT}={}){
  const root=resolve(repoRoot);
