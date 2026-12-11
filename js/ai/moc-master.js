@@ -2745,6 +2745,8 @@ export const MocAI = {
     }
 };
 
+const invokeLocalModelDirect = MocAI.invokeLocalModel.bind(MocAI);
+
 // Mộc là chủ thể duy nhất khởi tạo và gọi các nhóm AI chuyên môn.
 // Các nhóm dùng lại capability hiện hữu; không tạo mô hình suy luận độc lập.
 const mocEcosystem = createMocEcosystem({
@@ -2778,20 +2780,61 @@ const mocEcosystem = createMocEcosystem({
                 if (typeof task !== 'string' || !allowedTasks.has(task)) {
                     return { status: 'denied', reason: 'unsupported-inference-task' };
                 }
-                return MocAI.invokeLocalModel(task, input, options);
+                return invokeLocalModelDirect(task, input, options);
             },
             getStatus: () => MocAI.getModelRuntimeStatus()
         },
         games: {
-            getModes: args => MocAI.games.getModes(...args),
-            start: args => MocAI.games.start(...args),
-            next: args => MocAI.games.next(...args),
-            submit: args => MocAI.games.submit(...args),
-            respond: (args, options) => MocAI.games.respond(...args, options),
-            finish: args => MocAI.games.finish(...args),
-            getSession: args => MocAI.games.getSession(...args)
+            getModes: args => mocGamesAPI.getModes(...args),
+            start: args => mocGamesAPI.start(...args),
+            next: args => mocGamesAPI.next(...args),
+            submit: args => mocGamesAPI.submit(...args),
+            respond: args => mocGamesAPI.respond(...args),
+            finish: args => mocGamesAPI.finish(...args),
+            getSession: args => mocGamesAPI.getSession(...args)
         }
     }
+});
+function unwrapMocSpecialistResult(response) {
+    return response?.ok ? response.result : {
+        ok: false,
+        code: response?.code || 'SPECIALIST_DELEGATION_FAILED',
+        status: response?.status || 'failed'
+    };
+}
+
+// Public Mộc model calls are routed through AI Suy luận's Master.
+// The underlying local adapter remains attachable and callable only by Mộc.
+MocAI.invokeLocalModel = async (task, input, options = {}) => {
+    const response = await mocEcosystem.delegateFromMoc(
+        'suy-luan', 'inference', 'infer', [task, input], options
+    );
+    return unwrapMocSpecialistResult(response);
+};
+
+// Preserve the existing game API signatures while routing each call through Master Game.
+MocAI.games = Object.freeze({
+    getModes: (...args) => unwrapMocSpecialistResult(
+        mocEcosystem.delegateSyncFromMoc('game', 'games', 'getModes', args)
+    ),
+    start: async (...args) => unwrapMocSpecialistResult(
+        await mocEcosystem.delegateFromMoc('game', 'games', 'start', args)
+    ),
+    next: async (...args) => unwrapMocSpecialistResult(
+        await mocEcosystem.delegateFromMoc('game', 'games', 'next', args)
+    ),
+    submit: async (...args) => unwrapMocSpecialistResult(
+        await mocEcosystem.delegateFromMoc('game', 'games', 'submit', args)
+    ),
+    respond: async (...args) => unwrapMocSpecialistResult(
+        await mocEcosystem.delegateFromMoc('game', 'games', 'respond', args)
+    ),
+    finish: (...args) => unwrapMocSpecialistResult(
+        mocEcosystem.delegateSyncFromMoc('game', 'games', 'finish', args)
+    ),
+    getSession: (...args) => unwrapMocSpecialistResult(
+        mocEcosystem.delegateSyncFromMoc('game', 'games', 'getSession', args)
+    )
 });
 MocAI.ecosystem = mocEcosystem;
 MocAI.masterTruong = mocEcosystem.masterTruong;
