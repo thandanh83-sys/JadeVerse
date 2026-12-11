@@ -1,7 +1,7 @@
 {
   "$schema": "https://vandao.app/schemas/manifest-index/v1.json",
   "motherId": "mother-00",
-  "label": "Văn Đạo — Máy Mẹ",
+  "label": "JadeVerse — Máy Mẹ",
   "description": "Bản đồ định tuyến tri thức toàn mạng. Chứa thông tin về cấu trúc, routing table và trạng thái các Máy Con.",
   "version": "0.0.0",
   "schemaVersion": 1,
@@ -94,6 +94,6 @@
     "totalRecords": 218,
     "totalGroups": 4,
     "appVersion": "0.0.0",
-    "maintainer": "Văn Đạo"
+    "maintainer": "JadeVerse"
   }
 }
