@@ -204,6 +204,7 @@ test('baseline format cleanup and idempotence', () => {
     const samples = [
         'Mở đầu.&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Giá trị:&amp;lt;/b&amp;gt; Nội dung.',
         'Nội dung chính. Ghi chú: Nguồn tổng hợp.',
+        'Bản ghi "Chí Phèo": Tên ghi trong hồ sơ: Nam Cao; trạng thái xác minh cần đối chiếu.',
         'Tác giả Nguyễn Du...'
     ];
     for (const sample of samples) {
