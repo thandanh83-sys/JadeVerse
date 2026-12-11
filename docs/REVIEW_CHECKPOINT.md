@@ -1,3 +1,18 @@
+## Record audit metadata-path repair — 2026-12-11
+
+Finding:
+- `auditWorks()` and `auditAuthors()` constructed flat detail paths from record IDs. The current catalogue stores canonical nested paths in each metadata record's `file` field; all 94 work records and 82 author records have a tracked target at that path.
+- The old audit path therefore did not match the repository's current data layout. Existing tests masked this because their mocked fetch returned the same response for every URL.
+
+Repair committed directly to `main`:
+- `57962d935c1ab3841772f221f272efe615366845`: resolve work/author detail files from the metadata `file` field, require the expected `tac-pham/` or `tac-gia/` directory, reject traversal/absolute/backslash paths, and report invalid metadata without fetching.
+- `7e84736500b36263d8a0692480c490acec6ee7db`: regression tests assert the actual nested fetch paths and verify invalid/missing metadata paths are rejected without network access.
+
+Validation:
+- Static metadata/tree cross-check: 94/94 work detail paths and 82/82 author detail paths resolve to tracked files.
+- Regression tests have been added; GitHub Actions for code commit `57962d935c1ab3841772f221f272efe615366845` were queued when checked. The test commit is `7e84736500b36263d8a0692480c490acec6ee7db`; CI results must be checked before marking this batch validated.
+- No claim is made that all audit, runtime, data or repository files have been reviewed. Continue the file-by-file audit and update this checkpoint after each batch.
+
 ## Capability and skill duplicate audit — 2026-12-11
 
 Code commits in this batch (directly on `main`):
