@@ -459,6 +459,7 @@ export async function startOm0Worker({
         finish();
         return;
       }
+      if (settled) return;
       graceTimer = setTimeout(() => {
         try {
           if (child.exitCode == null && child.signalCode == null) child.kill("SIGKILL");
