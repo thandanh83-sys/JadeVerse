@@ -1,3 +1,16 @@
+## Native RAG resolver sync/async compatibility repair — 2026-12-11
+
+Finding:
+- `RagEngine.retrieve()` called `.catch()` directly on the result of `invokeDataHub('resolveIdFromQuery', ...)`. The direct compatibility path calls `DataHub.resolveIdFromQuery()`, which is synchronous and returns an object or `null`, not a Promise. Therefore a normal direct RAG lookup could throw `TypeError: ...catch is not a function` before falling back to DataHub search. The production Mộc gateway may be asynchronous, so both return types must be supported.
+
+Repair committed directly to `main`:
+- `92208cfe393791ecba732731dc7cde81e0824f52`: wrap the resolver call in `try { await ... } catch { ... }`, supporting synchronous values and Promises while retaining the fallback-to-search behavior on resolver errors.
+- `b36402d63ce0095b48dc9f3ee73d499c1cb2a53d`: add a regression test with a synchronous resolver returning `null` and assert that search fallback retrieves the record.
+
+Validation:
+- Confirmed directly from `js/network/data-hub.js` that `resolveIdFromQuery()` is synchronous; `getDetail()` is asynchronous.
+- Runtime tests are pending; no pass is claimed.
+
 ## Mộc literary capability attribution and character lookup audit — 2026-12-11
 
 Findings:
