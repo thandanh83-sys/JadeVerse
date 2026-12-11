@@ -231,6 +231,48 @@ function answerContainsAllEntityFacts(answer, expectedValues) {
     });
 }
 
+export function verifyMocEntityFacts(query, answer, record, evidence = []) {
+    const asksAuthor = isAuthorLookupQuestion(query);
+    const asksGenre = isGenreLookupQuestion(query);
+    const authorValues = getRecordAuthorNames(record);
+    const genreValues = getRecordGenreNames(record);
+    const expectedAuthorIds = [
+        ...(Array.isArray(record?.authorId) ? record.authorId : [record?.authorId]),
+        ...(Array.isArray(record?.author_id) ? record.author_id : [record?.author_id])
+    ].filter(value => typeof value === 'string' && value);
+    const conflictingAuthorEvidence = evidence.some(item => {
+        const recordId = String(item?.id || '');
+        const group = item?.group || item?.type || '';
+        const isAuthorRecord = group === 'ky-tai' || /^tac-gia-/.test(recordId);
+        if (!isAuthorRecord) return false;
+        if (expectedAuthorIds.length) return !expectedAuthorIds.includes(recordId);
+        const evidenceAuthor = String(item?.data?.name || item?.data?.title || item?.name || item?.title || '')
+            .replace(/^Chân Dung Tác Giả:\s*/i, '');
+        return normalizeEntityFact(evidenceAuthor) !== normalizeEntityFact(authorValues[0] || '');
+    });
+
+    const issues = [];
+    if (asksAuthor && !answerContainsAllEntityFacts(answer, authorValues)) {
+        issues.push('AUTHOR_FACT_MISMATCH');
+    }
+    if (asksAuthor && conflictingAuthorEvidence) {
+        issues.push('AUTHOR_EVIDENCE_CONFLICT');
+    }
+    if (asksGenre && !answerContainsEntityFact(answer, genreValues)) {
+        issues.push('GENRE_FACT_MISMATCH');
+    }
+
+    return {
+        applicable: asksAuthor || asksGenre,
+        asksAuthor,
+        asksGenre,
+        ok: issues.length === 0,
+        issues,
+        expectedAuthors: authorValues,
+        expectedGenres: genreValues
+    };
+}
+
 function buildCatalogGroundedAnswer(record) {
     const data = record && typeof record === 'object' ? record : {};
     const title = String(data.title || data.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
@@ -2402,28 +2444,11 @@ export const MocAI = {
                                 ...(targetEvidence?.data || targetEvidence || {})
                             };
 
-                            const authorValues = getRecordAuthorNames(sourceRecord);
-                            const genreValues = getRecordGenreNames(sourceRecord);
-                            const expectedAuthorIds = [
-                                ...(Array.isArray(sourceRecord.authorId) ? sourceRecord.authorId : [sourceRecord.authorId]),
-                                ...(Array.isArray(sourceRecord.author_id) ? sourceRecord.author_id : [sourceRecord.author_id])
-                            ].filter(value => typeof value === 'string' && value);
-                            const conflictingAuthorEvidence = currentEvidence.some(record => {
-                                const recordId = String(record?.id || '');
-                                const group = record?.group || record?.type || '';
-                                const isAuthorRecord = group === 'ky-tai' || /^tac-gia-/.test(recordId);
-                                if (!isAuthorRecord) return false;
-                                if (expectedAuthorIds.length) return !expectedAuthorIds.includes(recordId);
-                                const evidenceAuthor = String(record?.data?.name || record?.data?.title || record?.name || record?.title || '')
-                                    .replace(/^Chân Dung Tác Giả:\s*/i, '');
-                                return normalizeEntityFact(evidenceAuthor) !== normalizeEntityFact(authorValues[0] || '');
-                            });
-                            const authorMismatch = asksAuthor && (
-                                !answerContainsAllEntityFacts(result?.answer, authorValues)
-                                || conflictingAuthorEvidence
+                            const factCheck = verifyMocEntityFacts(query, result?.answer, sourceRecord, currentEvidence);
+                            const authorMismatch = factCheck.issues.some(issue =>
+                                issue === 'AUTHOR_FACT_MISMATCH' || issue === 'AUTHOR_EVIDENCE_CONFLICT'
                             );
-                            const genreMismatch = asksGenre
-                                && !answerContainsEntityFact(result?.answer, genreValues);
+                            const genreMismatch = factCheck.issues.includes('GENRE_FACT_MISMATCH');
 
                             if (!hasTargetEvidence || authorMismatch || genreMismatch) {
                                 const missingAuthor = asksAuthor && authorValues.length === 0;
