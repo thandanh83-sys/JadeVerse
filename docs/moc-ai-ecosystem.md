@@ -49,7 +49,7 @@ Quy tắc chuyên môn, hợp đồng dữ liệu, trách nhiệm của từng n
 
 ## Operational availability
 
-- AI Trích xuất dữ liệu dùng module nội bộ `data-extraction` và DataHub để liệt kê trạng thái dataset, trích xuất bản ghi theo dataset/ID/từ khóa/bộ lọc/trường/phân trang, lấy bản ghi theo ID và kiểm tra ID thiếu/trùng. API này chỉ đọc dữ liệu đã nạp; không ghi hoặc sửa dữ liệu nguồn. Dataset chưa được nạp sẽ trả tập kết quả rỗng kèm trạng thái loaded=false trong phần tóm tắt.
+- AI Trích xuất dữ liệu dùng module nội bộ `data-extraction` và DataHub để liệt kê trạng thái dataset, trích xuất bản ghi theo dataset/ID/từ khóa/bộ lọc/trường/phân trang, lấy bản ghi theo ID, tải trường chi tiết từ hồ sơ theo ID và kiểm tra ID thiếu/trùng. API này chỉ đọc dữ liệu đã nạp; không ghi hoặc sửa dữ liệu nguồn. Dataset chưa được nạp sẽ trả tập kết quả rỗng kèm trạng thái loaded=false trong phần tóm tắt.
 - AI Suy luận is wired to `MocAI.invokeLocalModel()` and accepts only the tasks `moc-response`, `literary-analysis`, `reasoning`, `analysis`, `compare`, `summarize`, `classify`, `extract-claims` and `check-consistency`. It uses only a local adapter attached by Mộc. The repository does not establish that a trained, independently evaluated checkpoint is available; without an attached model the module returns `unavailable`.
 - AI Game wraps the existing `MocAI.games` API. The current implementation is specifically a literature-game engine; it is not yet a general-purpose game engine.
 - AI Ngôn ngữ owns `translation`, but that capability is explicitly marked `limited`: it recognizes requests and reports that no verified offline translation engine/corpus is available. It must not claim to produce real translations.
