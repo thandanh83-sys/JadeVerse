@@ -34,6 +34,10 @@ on:
       - ".github/workflows/validate-runtime.yml"
   workflow_dispatch:
 
+concurrency:
+  group: "validate-runtime-${{ github.ref }}"
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
