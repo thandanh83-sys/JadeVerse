@@ -191,6 +191,9 @@ test('AI Suy luận uses only Mộc-provided local inference and reports no mode
     const result = await MocAI.delegateToAI('suy-luan', 'inference', 'infer', ['reasoning', { question: 'fixture' }]);
     assert.equal(result.ok, true);
     assert.equal(result.result.status, 'unavailable');
+    const publicCall = await MocAI.invokeLocalModel('reasoning', { question: 'fixture' });
+    assert.equal(publicCall.status, 'unavailable');
+    assert.ok(MocAI.getEcosystemAuditLog().some(item => item.actor === 'master-suy-luan' && item.status === 'completed'));
     const status = await MocAI.delegateToAI('suy-luan', 'inference', 'getStatus', []);
     assert.equal(status.ok, true);
     assert.equal(status.result.connected, false);
