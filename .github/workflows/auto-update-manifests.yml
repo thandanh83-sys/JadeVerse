@@ -257,7 +257,10 @@ jobs:
                   parts = parts[1:]
               if not parts or parts[0] != expected_dir:
                   raise SystemExit(f"Detail path is outside data/{expected_dir}: {raw_path}")
-              candidate = REPO_ROOT / "data"
+              data_root = REPO_ROOT / "data"
+              if data_root.is_symlink():
+                  raise SystemExit("The data directory must not be a symlink during metadata migration.")
+              candidate = data_root
               for part in parts:
                   candidate = candidate / part
                   if candidate.is_symlink():
