@@ -21,7 +21,10 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
         fixtures = [
             {"author": "Nhiều tác giả", "authorshipStatus": "verified", "authorId": "author-a"},
             {"author": "Dân gian", "authorshipStatus": "verified", "authorId": "author-a"},
+            {"author": "Dân gian Ê-đê", "authorshipStatus": "verified", "authorId": "author-a"},
             {"author": "Khuyết danh", "authorshipStatus": "verified", "authorId": "author-a"},
+            {"author": "Vô danh", "authorshipStatus": "verified", "authorId": "author-a"},
+            {"author": "Tập thể", "authorshipStatus": "verified", "authorId": "author-a"},
             {"recordType": "collection", "author": "Tác giả A", "authorshipStatus": "verified", "authorId": "author-a"},
             {"authors": ["Tác giả A", "Tác giả B"], "authorshipStatus": "verified", "authorId": "author-a"},
         ]
