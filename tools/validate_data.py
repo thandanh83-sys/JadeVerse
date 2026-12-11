@@ -49,10 +49,19 @@ def resolve_catalog_detail(row, label, rid, detail_dir):
         return None
     path = ROOT / relative if relative.parts and relative.parts[0] == "data" else DATA / relative
     try:
+        if DATA.is_symlink():
+            raise ValueError("data directory is a symlink")
+        lexical_relative = path.relative_to(DATA)
+        current = DATA
+        for part in lexical_relative.parts:
+            current = current / part
+            if current.is_symlink():
+                ERRORS.append(f"{label} {rid}: detail path must not be a symlink: {current.relative_to(ROOT)}")
+                return None
         resolved = path.resolve()
         resolved.relative_to(ROOT.resolve())
         resolved.relative_to(detail_dir.resolve())
-    except ValueError:
+    except (OSError, RuntimeError, ValueError):
         expected = detail_dir.relative_to(ROOT)
         ERRORS.append(f"{label} {rid}: detail path must remain inside {expected}")
         return None
