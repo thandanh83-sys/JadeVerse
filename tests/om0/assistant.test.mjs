@@ -101,7 +101,7 @@ test('native assistant --clear-memory clears the configured store without starti
             fileURLToPath(new URL('../../moc/native/om0/assistant.mjs', import.meta.url)),
             '--clear-memory'
         ], {
-            env: { ...process.env, VAN_HIEN_MEMORY_PATH: filePath },
+            env: { ...process.env, MOC_MEMORY_PATH: filePath },
             stdio: ['ignore', 'pipe', 'pipe']
         });
         let stdout = '';
@@ -161,7 +161,7 @@ test('MocAI local model gateway exposes OM-0 through the single model owner', as
     });
     try {
         assert.deepEqual(MocAI.attachLocalModelRuntime(adapter), {
-            ok: true, connected: true, modelId: 'openmind-om0'
+            ok: true, connected: true, modelId: 'moc-native-model'
         });
         const result = await MocAI.invokeLocalModel('moc-response', {
             messages: [{ role: 'system', content: 'Chỉ dẫn' }],
@@ -169,7 +169,7 @@ test('MocAI local model gateway exposes OM-0 through the single model owner', as
             temperature: 0.2
         });
         assert.equal(result.status, 'ok');
-        assert.equal(result.modelId, 'openmind-om0');
+        assert.equal(result.modelId, 'moc-native-model');
         assert.equal(result.result.text, 'Mộc diễn đạt từ bằng chứng.');
     } finally {
         MocAI.attachLocalModelRuntime(null);
@@ -251,7 +251,7 @@ test('native worker exchanges the line protocol and shuts down cleanly', async (
         queueMicrotask(() => child.emit('exit', null, 'SIGTERM'));
         return true;
     };
-    queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true, model: 'openmind-om0' }) + '\n'));
+    queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true, model: 'moc-native-model' }) + '\n'));
 
     const worker = await startMocNativeModelWorker({ spawnProcess: () => child, startupTimeoutMs: 100 });
     const response = await worker.generate(
@@ -369,12 +369,12 @@ test('OM-0 native worker is routed through the Mộc local model gateway', async
             assert.equal(messages[0].role, 'user');
             assert.equal(options.maxNewTokens, 48);
             assert.equal(options.temperature, 0.25);
-            return { ok: true, model: 'openmind-om0', text: 'Mộc đã nhận câu hỏi.' };
+            return { ok: true, model: 'moc-native-model', text: 'Mộc đã nhận câu hỏi.' };
         }
     });
     try {
         assert.deepEqual(MocAI.attachLocalModelRuntime(adapter), {
-            ok: true, connected: true, modelId: 'openmind-om0'
+            ok: true, connected: true, modelId: 'moc-native-model'
         });
         const result = await MocAI.invokeLocalModel('moc-response', {
             messages: [{ role: 'user', content: 'Xin chào Mộc.' }],
@@ -382,7 +382,7 @@ test('OM-0 native worker is routed through the Mộc local model gateway', async
             temperature: 0.25
         });
         assert.equal(result.status, 'ok');
-        assert.equal(result.modelId, 'openmind-om0');
+        assert.equal(result.modelId, 'moc-native-model');
         assert.equal(result.result.text, 'Mộc đã nhận câu hỏi.');
     } finally {
         MocAI.attachLocalModelRuntime(null);
