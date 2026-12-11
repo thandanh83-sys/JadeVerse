@@ -58,6 +58,16 @@ def main() -> int:
             raise SystemExit(f"Existing work catalogue contains duplicate id {row['id']}; no files written")
         index_by_id[row["id"]] = row
 
+    existing_path_owners: dict[str, set[str]] = {}
+    for old_id, old_row in index_by_id.items():
+        old_path = normalize_detail_path(old_row.get("file"))
+        if old_path:
+            existing_path_owners.setdefault(old_path, set()).add(old_id)
+    incoming_ids = {
+        row.get("id") for row in incoming
+        if isinstance(row, dict) and isinstance(row.get("id"), str)
+    }
+
     seen: set[str] = set()
     errors: list[str] = []
     plans = []
@@ -86,6 +96,13 @@ def main() -> int:
             errors.append(f"duplicate detail path: {detail_file}")
             continue
         reserved_paths.add(detail_file)
+        conflicts = sorted(
+            owner for owner in existing_path_owners.get(detail_file, set())
+            if owner != rid and owner not in incoming_ids
+        )
+        if conflicts:
+            errors.append(f"detail path {detail_file} is still owned by existing work(s): {', '.join(conflicts)}")
+            continue
         destination = DATA / detail_file
         if rid not in index_by_id and destination.exists():
             errors.append(f"detail path already exists for an unindexed work: {detail_file}")
