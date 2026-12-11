@@ -2403,7 +2403,8 @@ export const MocAI = {
                                 const isAuthorRecord = group === 'ky-tai' || /^tac-gia-/.test(recordId);
                                 if (!isAuthorRecord) return false;
                                 if (expectedAuthorId) return recordId !== expectedAuthorId;
-                                const evidenceAuthor = record?.data?.name || record?.data?.title || record?.name || record?.title || '';
+                                const evidenceAuthor = String(record?.data?.name || record?.data?.title || record?.name || record?.title || '')
+                                    .replace(/^Chân Dung Tác Giả:\\s*/i, '');
                                 return normalizeEntityFact(evidenceAuthor) !== normalizeEntityFact(authorValues[0] || '');
                             });
                             const authorMismatch = asksAuthor && (
