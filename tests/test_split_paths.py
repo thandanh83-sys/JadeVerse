@@ -66,7 +66,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
             shared.write_text(json.dumps(original_detail), encoding="utf-8")
             index_path = data / "data-tac-gia.json"
             original_index = [
-                {"id": "author-a", "title": "Tác giả A", "file": "tac-gia/tac-gia-author-b.json"},
+                {"id": "author-a", "title": "Tác giả A", "file": "./data/tac-gia/tac-gia-author-b.json"},
                 {"id": "author-b", "title": "Tác giả B", "file": "tac-gia/tac-gia-author-b.json"},
             ]
             index_path.write_text(json.dumps(original_index), encoding="utf-8")
