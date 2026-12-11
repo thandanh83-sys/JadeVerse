@@ -39,6 +39,16 @@ def main() -> int:
             raise SystemExit(f"Existing author catalogue contains duplicate id {row['id']}; no files written")
         index_by_id[row["id"]] = row
 
+    existing_path_owners: dict[str, set[str]] = {}
+    for old_id, old_row in index_by_id.items():
+        old_file = old_row.get("file")
+        if isinstance(old_file, str) and old_file.strip():
+            existing_path_owners.setdefault(old_file.strip().replace("\\", "/"), set()).add(old_id)
+    incoming_ids = {
+        row.get("id") for row in incoming
+        if isinstance(row, dict) and isinstance(row.get("id"), str)
+    }
+
     seen: set[str] = set()
     errors: list[str] = []
     plans = []
@@ -58,6 +68,13 @@ def main() -> int:
             errors.append(f"row {position}: missing title")
             continue
         detail_file = f"tac-gia/{rid}.json"
+        conflicts = sorted(
+            owner for owner in existing_path_owners.get(detail_file, set())
+            if owner != rid and owner not in incoming_ids
+        )
+        if conflicts:
+            errors.append(f"detail path {detail_file} is still owned by existing author(s): {', '.join(conflicts)}")
+            continue
         destination = DATA / detail_file
         if rid not in index_by_id and destination.exists():
             errors.append(f"detail path already exists for an unindexed author: {detail_file}")
