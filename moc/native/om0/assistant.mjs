@@ -612,6 +612,7 @@ export function createMocOM0Adapter(worker) {
     kind: "local",
     product: "ngoc-thanh",
     modelId: "openmind-om0",
+    abortTerminatesWorker: true,
     async infer({task, input, signal} = {}) {
       if (task !== "moc-response") {
         throw Object.assign(new Error("Unsupported Mộc OM-0 task"), {code: "MOC_OM0_TASK_UNSUPPORTED"});
