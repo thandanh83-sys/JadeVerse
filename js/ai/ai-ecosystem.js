@@ -38,12 +38,34 @@ const AI_DEFINITIONS = Object.freeze([
         masterName: 'Master Kiểm định',
         description: 'Nhóm kiểm tra hợp đồng đầu ra và tính toàn vẹn registry.',
         modules: Object.freeze(['verification'])
+    }),
+    Object.freeze({
+        id: 'suy-luan',
+        name: 'AI Suy luận',
+        masterId: 'master-suy-luan',
+        masterName: 'Master Suy luận',
+        description: 'Nhóm suy luận qua adapter mô hình cục bộ do Mộc quản lý.',
+        modules: Object.freeze(['inference'])
+    }),
+    Object.freeze({
+        id: 'game',
+        name: 'AI Game',
+        masterId: 'master-game',
+        masterName: 'Master Game',
+        description: 'Nhóm điều hành trò chơi, phiên chơi, câu hỏi và đánh giá.',
+        modules: Object.freeze(['games'])
     })
 ]);
 
 const INTERNAL_MODULES = Object.freeze({
     verification: Object.freeze({
         methods: Object.freeze(['verifyResult', 'validateCapabilityRegistry'])
+    }),
+    inference: Object.freeze({
+        methods: Object.freeze(['infer', 'getStatus'])
+    }),
+    games: Object.freeze({
+        methods: Object.freeze(['getModes', 'start', 'next', 'submit', 'respond', 'finish', 'getSession'])
     })
 });
 
@@ -56,7 +78,8 @@ export function createMocEcosystem({
     invokeCapability,
     invokeCapabilitySync,
     verifyResult,
-    getGovernanceSnapshot
+    getGovernanceSnapshot,
+    internalModuleHandlers = {}
 } = {}) {
     if (!capabilityRegistry || typeof capabilityRegistry.getCapabilityInfo !== 'function') {
         throw new TypeError('MocEcosystem cần capabilityRegistry hợp lệ.');
@@ -79,12 +102,16 @@ export function createMocEcosystem({
     }
 
     function getModuleInfo(moduleId) {
-        if (moduleId === 'verification') {
+        if (INTERNAL_MODULES[moduleId]) {
+            const names = { verification: 'Bộ kiểm định Mộc', inference: 'Bộ suy luận cục bộ', games: 'Bộ điều hành trò chơi' };
+            const handlers = internalModuleHandlers[moduleId] || {};
             return {
                 id: moduleId,
-                name: 'Bộ kiểm định Mộc',
-                methods: INTERNAL_MODULES.verification.methods,
-                internal: true
+                name: names[moduleId] || moduleId,
+                methods: INTERNAL_MODULES[moduleId].methods,
+                internal: true,
+                available: moduleId === 'verification'
+                    || INTERNAL_MODULES[moduleId].methods.every(method => typeof handlers[method] === 'function')
             };
         }
         const info = capabilityRegistry.getCapabilityInfo(moduleId);
@@ -115,7 +142,7 @@ export function createMocEcosystem({
                     id: moduleId,
                     name: info?.name || moduleId,
                     methods: info?.methods || Object.freeze([]),
-                    available: Boolean(info)
+                    available: Boolean(info && (info.available ?? true))
                 });
             }))
         });
@@ -235,6 +262,12 @@ export function createMocEcosystem({
                 } else {
                     result = capabilityRegistry.validate();
                 }
+            } else if (INTERNAL_MODULES[moduleKey]) {
+                const handler = internalModuleHandlers[moduleKey]?.[methodKey];
+                if (typeof handler !== 'function') {
+                    return { ok: false, status: 'unavailable', code: 'INTERNAL_MODULE_HANDLER_UNAVAILABLE', agentId, moduleId: moduleKey, method: methodKey };
+                }
+                result = await handler(args, options);
             } else {
                 result = await invokeCapability(moduleKey, methodKey, args, options);
             }
