@@ -1,0 +1,261 @@
+/**
+ * MỘC ECOSYSTEM — hierarchical specialist groups controlled by Mộc.
+ *
+ * These are application-level specialist units over existing capabilities,
+ * not separate language models or autonomous processes. All execution is
+ * invoked through Mộc's capability gateway.
+ */
+
+const AI_DEFINITIONS = Object.freeze([
+    Object.freeze({
+        id: 'van-hoc',
+        name: 'AI Văn học',
+        masterId: 'master-van-hoc',
+        masterName: 'Master Văn học',
+        description: 'Nhóm năng lực đọc, tra cứu và cảm thụ văn học.',
+        modules: Object.freeze(['literature', 'poetics', 'character', 'khuc-tan-thuong', 'goi-mo', 'fortune'])
+    }),
+    Object.freeze({
+        id: 'ngu-lieu',
+        name: 'AI Ngữ liệu',
+        masterId: 'master-ngu-lieu',
+        masterName: 'Master Ngữ liệu',
+        description: 'Nhóm năng lực truy xuất và xử lý quan hệ dữ liệu.',
+        modules: Object.freeze(['knowledge', 'history'])
+    }),
+    Object.freeze({
+        id: 'hoc-thuat',
+        name: 'AI Học thuật',
+        masterId: 'master-hoc-thuat',
+        masterName: 'Master Học thuật',
+        description: 'Nhóm năng lực phân tích, đối chiếu và chuyển ngữ.',
+        modules: Object.freeze(['analysis', 'comparison', 'translation'])
+    }),
+    Object.freeze({
+        id: 'kiem-dinh',
+        name: 'AI Kiểm định',
+        masterId: 'master-kiem-dinh',
+        masterName: 'Master Kiểm định',
+        description: 'Nhóm kiểm tra hợp đồng đầu ra và tính toàn vẹn registry.',
+        modules: Object.freeze(['verification'])
+    })
+]);
+
+const INTERNAL_MODULES = Object.freeze({
+    verification: Object.freeze({
+        methods: Object.freeze(['verifyResult', 'validateCapabilityRegistry'])
+    })
+});
+
+function safeText(value, fallback = '') {
+    return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+}
+
+export function createMocEcosystem({
+    capabilityRegistry,
+    invokeCapability,
+    verifyResult,
+    getGovernanceSnapshot
+} = {}) {
+    if (!capabilityRegistry || typeof capabilityRegistry.getCapabilityInfo !== 'function') {
+        throw new TypeError('MocEcosystem cần capabilityRegistry hợp lệ.');
+    }
+    if (typeof invokeCapability !== 'function') {
+        throw new TypeError('MocEcosystem cần cổng invokeCapability của Mộc.');
+    }
+
+    const definitions = new Map(AI_DEFINITIONS.map(item => [item.id, item]));
+    const auditLog = [];
+    let sequence = 0;
+
+    function record(event) {
+        auditLog.push(Object.freeze({
+            sequence: ++sequence,
+            timestamp: Date.now(),
+            ...event
+        }));
+        if (auditLog.length > 200) auditLog.splice(0, auditLog.length - 200);
+    }
+
+    function getModuleInfo(moduleId) {
+        if (moduleId === 'verification') {
+            return {
+                id: moduleId,
+                name: 'Bộ kiểm định Mộc',
+                methods: INTERNAL_MODULES.verification.methods,
+                internal: true
+            };
+        }
+        const info = capabilityRegistry.getCapabilityInfo(moduleId);
+        if (!info) return null;
+        return {
+            id: moduleId,
+            name: info.name || moduleId,
+            methods: Object.freeze(Object.keys(info.methods || {})),
+            internal: false
+        };
+    }
+
+    function getAgentProfile(agentId) {
+        const definition = definitions.get(agentId);
+        if (!definition) return null;
+        return Object.freeze({
+            id: definition.id,
+            name: definition.name,
+            description: definition.description,
+            master: Object.freeze({
+                id: definition.masterId,
+                name: definition.masterName,
+                reportsTo: 'moc'
+            }),
+            modules: Object.freeze(definition.modules.map(moduleId => {
+                const info = getModuleInfo(moduleId);
+                return Object.freeze({
+                    id: moduleId,
+                    name: info?.name || moduleId,
+                    methods: info?.methods || Object.freeze([]),
+                    available: Boolean(info)
+                });
+            }))
+        });
+    }
+
+    function listAgents() {
+        return AI_DEFINITIONS.map(item => getAgentProfile(item.id));
+    }
+
+    function getStatus() {
+        const agents = listAgents();
+        return Object.freeze({
+            ok: agents.every(agent => agent.modules.every(module => module.available)),
+            hierarchy: 'moc > specialist-master > specialist-ai > module',
+            root: 'moc',
+            agents: agents.map(agent => ({
+                id: agent.id,
+                name: agent.name,
+                master: agent.master.name,
+                modules: agent.modules.map(module => module.id),
+                ready: agent.modules.every(module => module.available)
+            })),
+            auditEntries: auditLog.length
+        });
+    }
+
+    async function delegateFromMoc(agentId, moduleId, methodName, args = [], options = {}) {
+        const definition = definitions.get(safeText(agentId));
+        const moduleKey = safeText(moduleId);
+        const methodKey = safeText(methodName);
+        if (!definition) {
+            record({ actor: 'moc', action: 'delegate', status: 'denied', reason: 'unknown-agent', agentId });
+            return { ok: false, status: 'denied', code: 'UNKNOWN_AGENT', agentId };
+        }
+        if (!definition.modules.includes(moduleKey)) {
+            record({ actor: 'moc', action: 'delegate', status: 'denied', reason: 'module-out-of-scope', agentId, moduleId: moduleKey });
+            return { ok: false, status: 'denied', code: 'MODULE_OUT_OF_SCOPE', agentId, moduleId: moduleKey };
+        }
+
+        const moduleInfo = getModuleInfo(moduleKey);
+        if (!moduleInfo || !moduleInfo.methods.includes(methodKey)) {
+            record({ actor: 'moc', action: 'delegate', status: 'denied', reason: 'method-not-registered', agentId, moduleId: moduleKey, method: methodKey });
+            return { ok: false, status: 'denied', code: 'METHOD_NOT_REGISTERED', agentId, moduleId: moduleKey, method: methodKey };
+        }
+
+        const startedAt = Date.now();
+        record({
+            actor: 'moc',
+            action: 'delegate',
+            status: 'started',
+            agentId,
+            masterId: definition.masterId,
+            moduleId: moduleKey,
+            method: methodKey
+        });
+
+        try {
+            let result;
+            if (moduleKey === 'verification') {
+                if (methodKey === 'verifyResult') {
+                    if (typeof verifyResult !== 'function') {
+                        return { ok: false, status: 'unavailable', code: 'VERIFIER_UNAVAILABLE' };
+                    }
+                    result = verifyResult(args[0]);
+                } else {
+                    result = capabilityRegistry.validate();
+                }
+            } else {
+                result = await invokeCapability(moduleKey, methodKey, args, options);
+            }
+
+            record({
+                actor: 'moc',
+                action: 'delegate',
+                status: 'completed',
+                agentId,
+                moduleId: moduleKey,
+                method: methodKey,
+                durationMs: Date.now() - startedAt
+            });
+            return {
+                ok: true,
+                status: 'completed',
+                agentId,
+                masterId: definition.masterId,
+                moduleId: moduleKey,
+                method: methodKey,
+                result
+            };
+        } catch (error) {
+            record({
+                actor: 'moc',
+                action: 'delegate',
+                status: 'failed',
+                agentId,
+                moduleId: moduleKey,
+                method: methodKey,
+                error: error?.message || 'unknown-error',
+                durationMs: Date.now() - startedAt
+            });
+            return {
+                ok: false,
+                status: 'failed',
+                code: 'SPECIALIST_EXECUTION_FAILED',
+                agentId,
+                moduleId: moduleKey,
+                method: methodKey,
+                error: error?.message || 'Lỗi không xác định.'
+            };
+        }
+    }
+
+    const masterTruong = Object.freeze({
+        id: 'master-truong',
+        name: 'Master Trường',
+        reportsTo: 'moc',
+        role: 'governance-support',
+        audit() {
+            const snapshot = typeof getGovernanceSnapshot === 'function'
+                ? getGovernanceSnapshot()
+                : getStatus();
+            record({ actor: 'master-truong', action: 'audit', status: 'completed' });
+            return snapshot;
+        },
+        getReport() {
+            return Object.freeze({
+                hierarchy: getStatus(),
+                recentActivity: auditLog.slice(-30).map(item => ({ ...item }))
+            });
+        }
+    });
+
+    return Object.freeze({
+        root: Object.freeze({ id: 'moc', name: 'Mộc', role: 'ai-chief', unrestricted: true }),
+        masterTruong,
+        listAgents,
+        getAgent: getAgentProfile,
+        getStatus,
+        getAuditLog: () => auditLog.map(item => ({ ...item })),
+        delegateFromMoc
+    });
+}
+
+export const MOC_ECOSYSTEM_DEFINITIONS = AI_DEFINITIONS;
