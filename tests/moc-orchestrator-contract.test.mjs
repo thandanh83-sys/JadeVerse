@@ -378,7 +378,7 @@ test('RAG production path delegates every DataHub read through Mộc', () => {
     const rag = read('../js/runtime/rag-engine.js');
     const master = read('../js/ai/moc-master.js');
     assert.match(rag, /invokeCapability\('system:data-hub', method, args/);
-    assert.match(master, /invokeCapability: \(capabilityId, methodName, args, invocationOptions = \{\}\)/);
+    assert.match(master, /invokeCapability: \(\.\.\.args\) => invokeMocCapabilityDirect\(\.\.\.args\)/);
     assert.doesNotMatch(rag, /await DataHub\.search\(question\)/);
     assert.doesNotMatch(rag, /DataHub\.getMetadata\?\./);
     assert.doesNotMatch(rag, /DataHub\.getDetail\(/);
