@@ -48,16 +48,22 @@ function createFixture() {
                 respond: async args => ({ ok: true, args }),
                 finish: args => ({ ok: true, args }),
                 getSession: args => ({ id: args[0] })
+            },
+            'data-extraction': {
+                getDatasetSummary: () => [{ dataset: 'works', loaded: true, count: 2, fields: ['id', 'title'] }],
+                extractRecords: args => ({ ok: true, dataset: args[0], records: [{ id: 'work-1', title: 'Fixture' }] }),
+                extractRecordById: args => ({ ok: true, dataset: args[0], id: args[1], found: true, record: { id: args[1] } }),
+                validateExtractedRecords: args => ({ ok: true, total: args[0].length, invalidIndexes: [], missingIdIndexes: [], duplicateIds: [] })
             }
         }
     });
     return { ecosystem, calls };
 }
 
-test('Mộc ecosystem registers seven specialist groups with their own Masters and module bundles', () => {
+test('Mộc ecosystem registers eight specialist groups with their own Masters and module bundles', () => {
     const { ecosystem } = createFixture();
     const agents = ecosystem.listAgents();
-    assert.deepEqual(agents.map(agent => agent.id), ['van-hoc', 'ngu-lieu', 'hoc-thuat', 'kiem-dinh', 'suy-luan', 'ngon-ngu', 'game']);
+    assert.deepEqual(agents.map(agent => agent.id), ['van-hoc', 'ngu-lieu', 'trich-xuat', 'hoc-thuat', 'kiem-dinh', 'suy-luan', 'ngon-ngu', 'game']);
     for (const agent of agents) {
         assert.ok(agent.master.id);
         assert.equal(agent.master.reportsTo, 'moc');
@@ -69,6 +75,9 @@ test('Mộc ecosystem registers seven specialist groups with their own Masters a
     assert.equal(literatureMaster.authorize('literature', 'findAuthor').allowed, true);
     assert.equal(literatureMaster.authorize('knowledge', 'lookup').allowed, false);
     assert.match(ecosystem.getAgent('van-hoc').collaborationGuidance, /AI Ngữ liệu/);
+    assert.match(ecosystem.getAgent('trich-xuat').collaborationGuidance, /DataHub/);
+    assert.equal(ecosystem.getMaster('trich-xuat').authorize('data-extraction', 'extractRecords').allowed, true);
+    assert.equal(ecosystem.getMaster('trich-xuat').authorize('knowledge', 'lookup').allowed, false);
     assert.equal(typeof literatureMaster.delegateFromMoc, 'undefined');
 });
 
@@ -190,7 +199,7 @@ test('production Mộc exposes the hierarchy while legacy MasterAI remains the s
     assert.equal(MasterAI, MocAI);
     const status = MocAI.getEcosystemStatus();
     assert.equal(status.root, 'moc');
-    assert.equal(status.agents.length, 7);
+    assert.equal(status.agents.length, 8);
     assert.ok(status.agents.every(agent => agent.ready));
     assert.equal(status.ok, true);
     assert.equal(status.operational, false);
@@ -198,13 +207,33 @@ test('production Mộc exposes the hierarchy while legacy MasterAI remains the s
     assert.ok(status.degradedModules.some(module => module.moduleId === 'translation' && module.status === 'limited'));
     assert.equal(MocAI.validate().ecosystemStatus.ok, true);
     assert.equal(MocAI.getFullModuleCatalog().capabilities.length, 11);
-    assert.equal(MocAI.getFullModuleCatalog().modules.length, 14);
+    assert.equal(MocAI.getFullModuleCatalog().modules.length, 15);
     assert.equal(MocAI.masterTruong.reportsTo, 'moc');
     assert.equal(MocAI.aiCoordinator.id, 'ai-dieu-phoi');
     assert.equal(MocAI.aiCoordinator.reportsTo, 'moc');
     assert.equal(typeof MocAI.coordinateSpecialists, 'function');
     assert.equal(MocAI.getFullModuleCatalog().coordinator.id, 'ai-dieu-phoi');
     assert.equal(typeof MocAI.getSpecialistMaster('ngu-lieu').getStatus, 'function');
+});
+
+test('Mộc exposes read-only data extraction through Master Trích xuất', () => {
+    const summary = MocAI.dataExtraction.getDatasetSummary();
+    assert.ok(Array.isArray(summary));
+    assert.ok(summary.some(item => item.dataset === 'works'));
+    const extracted = MocAI.dataExtraction.extractRecords('works', { limit: 2, fields: ['id', 'title'] });
+    assert.equal(extracted.ok, true);
+    assert.equal(extracted.dataset, 'works');
+    assert.ok(Array.isArray(extracted.records));
+    const byId = MocAI.dataExtraction.extractRecordById('works', 'fixture-id');
+    assert.equal(byId.ok, true);
+    assert.equal(byId.id, 'fixture-id');
+    const validation = MocAI.dataExtraction.validateRecords([{ id: 'fixture-id' }]);
+    assert.equal(validation.ok, true);
+    assert.ok(MocAI.getEcosystemAuditLog().some(item =>
+        item.actor === 'master-trich-xuat' && item.action === 'execute-module-sync' && item.status === 'completed'
+    ));
+    assert.equal(MocAI.getSpecialistMaster('trich-xuat').authorize('data-extraction', 'extractRecords').allowed, true);
+    assert.equal(MocAI.getSpecialistMaster('trich-xuat').authorize('games', 'start').allowed, false);
 });
 
 test('production capability gateway automatically delegates through the owning specialist Master', async () => {
