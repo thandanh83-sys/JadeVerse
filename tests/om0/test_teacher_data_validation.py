@@ -24,8 +24,8 @@ def approved_row(**overrides):
         "provenance": {
             "source_kind": "moc-native-checkpoint",
             "provider": "moc-native",
-            "teacher_id": "moc-native-om0",
-            "model_tag": "moc-native-om0",
+            "teacher_id": "moc-native-model",
+            "model_tag": "moc-native-model",
             "checkpoint_sha256": "a" * 64,
         },
     }
