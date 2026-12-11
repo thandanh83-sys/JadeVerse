@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OM-0 corpus validation, checkpoint management and model training."""
+"""Mộc Native Model corpus validation, checkpoint management and model training."""
 from __future__ import annotations
 import hashlib
 import json
@@ -11,9 +11,9 @@ from dataclasses import asdict
 from uuid import uuid4
 from pathlib import Path
 if __package__:
-    from .om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, CHECKPOINT_SCHEMA_VERSION, TOKENIZER_VERSION, torch
+    from .om0_model import ByteTokenizer, ModelConfig, MộcDecoderLM, CHECKPOINT_SCHEMA_VERSION, TOKENIZER_VERSION, torch
 else:
-    from om0_model import ByteTokenizer, ModelConfig, OpenMindDecoderLM, CHECKPOINT_SCHEMA_VERSION, TOKENIZER_VERSION, torch
+    from om0_model import ByteTokenizer, ModelConfig, MộcDecoderLM, CHECKPOINT_SCHEMA_VERSION, TOKENIZER_VERSION, torch
 
 def _require_torch():
     if torch is None:
@@ -195,16 +195,16 @@ def _read_teacher_jsonl_documents(file_path: Path, tokenizer: ByteTokenizer) -> 
                 raise ValueError(f"{file_path}:{line_number}: approved rows require a non-empty response")
 
             provenance = record.get("provenance")
-            if not isinstance(provenance, dict) or provenance.get("source_kind") != "openmind-native-checkpoint":
+            if not isinstance(provenance, dict) or provenance.get("source_kind") != "moc-native-native-checkpoint":
                 raise ValueError(f"{file_path}:{line_number}: unsupported teacher data provenance")
             teacher_id = provenance.get("teacher_id")
             if not isinstance(teacher_id, str) or not teacher_id.strip():
                 raise ValueError(f"{file_path}:{line_number}: provenance requires a non-empty teacher_id")
             profile = teachers.get(teacher_id)
             if not isinstance(profile, dict) or not profile.get("enabled") or not profile.get("distillation_allowed"):
-                raise ValueError(f"{file_path}:{line_number}: teacher is not approved in the OpenMind native teacher registry")
-            if provenance.get("provider") != "openmind-native":
-                raise ValueError(f"{file_path}:{line_number}: only OpenMind native checkpoint samples are accepted")
+                raise ValueError(f"{file_path}:{line_number}: teacher is not approved in the Mộc native teacher registry")
+            if provenance.get("provider") != "moc-native-native":
+                raise ValueError(f"{file_path}:{line_number}: only Mộc native checkpoint samples are accepted")
             if provenance.get("model_tag") != profile.get("model_tag"):
                 raise ValueError(f"{file_path}:{line_number}: teacher model identity does not match the native registry")
             checkpoint_hash = provenance.get("checkpoint_sha256")
@@ -300,13 +300,13 @@ def _estimate_loss(model, tokens, *, batch_size: int, sequence_length: int, devi
 
 def _load_checkpoint_file(checkpoint_path: Path, device):
     if not checkpoint_path.is_file():
-        raise FileNotFoundError("OM-0 checkpoint does not exist: " + str(checkpoint_path))
+        raise FileNotFoundError("Mộc Native Model checkpoint does not exist: " + str(checkpoint_path))
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=True)
     if not isinstance(checkpoint, dict):
-        raise ValueError("OM-0 checkpoint must be a dictionary")
+        raise ValueError("Mộc Native Model checkpoint must be a dictionary")
     if checkpoint.get("schema_version") != CHECKPOINT_SCHEMA_VERSION:
-        raise ValueError("Unsupported OM-0 checkpoint schema")
-    if checkpoint.get("model_id") != "openmind-om0" or checkpoint.get("tokenizer") != TOKENIZER_VERSION:
+        raise ValueError("Unsupported Mộc Native Model checkpoint schema")
+    if checkpoint.get("model_id") != "moc-native-om0" or checkpoint.get("tokenizer") != TOKENIZER_VERSION:
         raise ValueError("Checkpoint identity or tokenizer version is invalid")
     if not isinstance(checkpoint.get("model_config"), dict) or not isinstance(checkpoint.get("state_dict"), dict):
         raise ValueError("Checkpoint is missing model configuration or weights")
@@ -403,12 +403,12 @@ def train(args) -> dict:
         )
 
     if resume_checkpoint is None:
-        model = OpenMindDecoderLM(config).to(device)
+        model = MộcDecoderLM(config).to(device)
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
         start_step = 0
         best_validation_loss = float("inf")
     else:
-        model = OpenMindDecoderLM(config).to(device)
+        model = MộcDecoderLM(config).to(device)
         model.load_state_dict(resume_checkpoint["state_dict"], strict=True)
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
         optimizer_state = resume_checkpoint.get("optimizer_state_dict")
@@ -424,7 +424,7 @@ def train(args) -> dict:
             best_validation_loss = float("inf")
             print("Dataset fingerprint changed or is absent; resetting the previous best validation loss.")
         print(
-            "Resuming OM-0 from " + str(args.resume) + " at step " + str(start_step)
+            "Resuming Mộc Native Model from " + str(args.resume) + " at step " + str(start_step)
             + "; optimizer_state="
             + ("restored" if optimizer_restored else "not present (fresh AdamW state)")
         )
@@ -438,7 +438,7 @@ def train(args) -> dict:
 
     parameter_count = sum(parameter.numel() for parameter in model.parameters())
     print(
-        "OM-0 training on " + str(device) + "; parameters=" + format(parameter_count, ",")
+        "Mộc Native Model training on " + str(device) + "; parameters=" + format(parameter_count, ",")
         + "; additional_steps=" + str(args.steps)
         + "; total_target_step=" + str(start_step + args.steps)
     )
@@ -483,7 +483,7 @@ def train(args) -> dict:
                 best_validation_loss = validation_loss
                 checkpoint = {
                     "schema_version": CHECKPOINT_SCHEMA_VERSION,
-                    "model_id": "openmind-om0",
+                    "model_id": "moc-native-om0",
                     "model_config": asdict(config),
                     "tokenizer": TOKENIZER_VERSION,
                     "state_dict": model.state_dict(),
@@ -495,7 +495,7 @@ def train(args) -> dict:
                         "best_validation_loss": best_validation_loss,
                         "initialization": "random",
                         "architecture": "om0-rope-gqa" if config.position_embedding_type == "rotary" else "om0-learned-position",
-                        "created_by": "OpenMind OM-0",
+                        "created_by": "Mộc Mộc Native Model",
                         "continued_from": str(args.resume) if args.resume else None,
                         "dataset_id": manifest.get("dataset_id"),
                         "source_document_count": len(documents),
@@ -524,7 +524,7 @@ def load_model(checkpoint_path: Path, device):
     _require_torch()
     checkpoint = _load_checkpoint_file(checkpoint_path, device)
     config = ModelConfig(**checkpoint["model_config"]).validate()
-    model = OpenMindDecoderLM(config).to(device)
+    model = MộcDecoderLM(config).to(device)
     model.load_state_dict(checkpoint["state_dict"], strict=True)
     model.eval()
     return model, checkpoint
