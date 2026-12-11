@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
@@ -11,14 +13,12 @@ test('Service Worker fallback precache covers every nested Mộc JavaScript modu
     const fallback = new Set([...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]));
     const walk = directory => readdirSync(directory).flatMap(name => {
         const path = new URL('../js/ai/' + name, import.meta.url);
-        const localPath = decodeURIComponent(path.pathname);
+        const localPath = fileURLToPath(path);
         if (statSync(localPath).isDirectory()) return walk(localPath);
         return localPath.endsWith('.js') ? [localPath] : [];
     });
-    const root = decodeURIComponent(new URL('../js/ai/', import.meta.url).pathname);
-    const expected = walk(root).map(path => './' + path.split('/').slice(-(
-        path.split('/').length - root.split('/').filter(Boolean).length + 1
-    )).join('/'));
+    const root = fileURLToPath(new URL('../js/ai/', import.meta.url));
+    const expected = walk(root).map(path => './js/ai/' + relative(root, path).split(sep).join('/'));
     const missing = expected.filter(path => !fallback.has(path));
     assert.deepEqual(missing, [], 'fallback must include agents, task adapters, native skills and core AI modules');
 });
