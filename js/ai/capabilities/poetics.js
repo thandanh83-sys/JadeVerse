@@ -28,7 +28,7 @@ export const PoeticsCapability = {
      * @param {Object} context - Ngữ cảnh hội thoại tùy chọn
      * @returns {Promise<Object>} Kết quả chuẩn { answer, detail, source, meta }
      */
-    async explainSymbol(keyword, context = {}) {
+    async explainSymbol(keyword, context = {}, expectedType = null) {
         if (!keyword || typeof keyword !== 'string' || keyword.trim().length < 2) {
             return {
                 answer: 'Từ khóa quá ngắn để tra cứu. Vui lòng nhập rõ hơn (VD: "ý nghĩa của trăng").',
@@ -57,7 +57,7 @@ export const PoeticsCapability = {
         // Bước 1: Tra chính xác trong IndexedDB (Hán Việt)
         for (const q of candidateQueries) {
             try {
-                const exactDbMatch = await DictionaryDB.getExact(q);
+                const exactDbMatch = (!expectedType || expectedType === 'term') ? await DictionaryDB.getExact(q) : null;
                 if (exactDbMatch) {
                     return {
                         answer: this._formatPoeticsAnswer(exactDbMatch.keyword, 'Hán Việt', exactDbMatch.mean, context),
@@ -74,15 +74,22 @@ export const PoeticsCapability = {
         // Bước 2: Tra trong RAM (Biểu tượng & Điển tích) theo thứ tự ưu tiên:
         // khớp chính xác -> khớp cụm dài nhất nằm trong câu -> khớp một phần
         const allEntries = await getDictionaryIndex();
+        const eligibleEntries = expectedType ? allEntries.filter(item => {
+            const type = normalizeRouteText(item?.type || '');
+            if (expectedType === 'symbol') return /bieu tuong|symbol|hinh tuong/.test(type);
+            if (expectedType === 'allusion') return /dien tich|allusion|dien co/.test(type);
+            if (expectedType === 'term') return /han viet|thuat ngu|term|khai niem/.test(type);
+            return false;
+        }) : allEntries;
         let found = null;
 
         for (const q of candidateQueries) {
-            found = allEntries.find(item => item.normalizedKeyword === q);
+            found = eligibleEntries.find(item => item.normalizedKeyword === q);
             if (found) break;
         }
 
         if (!found) {
-            const containedMatches = allEntries.filter(item =>
+            const containedMatches = eligibleEntries.filter(item =>
                 item.normalizedKeyword &&
                 candidateQueries.some(q =>
                     ` ${q} `.includes(` ${item.normalizedKeyword} `)
@@ -97,7 +104,7 @@ export const PoeticsCapability = {
 
         if (!found) {
             const primaryQ = candidateQueries[0];
-            const partialMatches = allEntries.filter(item =>
+            const partialMatches = eligibleEntries.filter(item =>
                 item.normalizedKeyword.includes(primaryQ) || primaryQ.includes(item.normalizedKeyword)
             );
             if (partialMatches.length > 0) {
@@ -112,7 +119,7 @@ export const PoeticsCapability = {
         if (!found) {
             for (const q of candidateQueries) {
                 try {
-                    const dbMatches = await DictionaryDB.searchPartial(q, 1);
+                    const dbMatches = expectedType && expectedType !== 'term' ? [] : await DictionaryDB.searchPartial(q, 1);
                     if (dbMatches.length > 0) {
                         const match = dbMatches[0];
                         return {
@@ -153,6 +160,14 @@ export const PoeticsCapability = {
      * @param {number} limit
      * @returns {Promise<Array<{ keyword: string, type: string, mean: string }>>}
      */
+    async explainAllusion(keyword, context = {}) {
+        return this.explainSymbol(keyword, context, 'allusion');
+    },
+
+    async defineTerm(keyword, context = {}) {
+        return this.explainSymbol(keyword, context, 'term');
+    },
+
     async extractSymbols(text, limit = 5) {
         if (typeof text !== 'string' || !text.trim()) return [];
         const normalizedText = ` ${normalizeRouteText(text)} `;
@@ -252,8 +267,8 @@ PoeticsCapability.capabilityInfo = {
 
     capabilities: {
         'explain-symbol': 'explainSymbol',
-        'explain-allusion': 'explainSymbol',
-        'define-term': 'explainSymbol',
+        'explain-allusion': 'explainAllusion',
+        'define-term': 'defineTerm',
         'extract-symbols': 'extractSymbols'
     },
 

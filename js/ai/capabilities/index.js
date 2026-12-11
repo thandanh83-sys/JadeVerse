@@ -82,3 +82,5 @@ export const MocCapabilityRegistry = {
     }
 };
 export function getMocCapabilityInfo(id) { return MocCapabilityRegistry.getCapabilityInfo(id); }
+
+export { MocTaskRegistry, runMocTask, getAllMocTaskIds } from './tasks/index.js';

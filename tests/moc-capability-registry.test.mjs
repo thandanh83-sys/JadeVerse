@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {
     MocCapabilityMap,
     MocCapabilityRegistry,
-    getMocCapabilityInfo
+    getMocCapabilityInfo,
+    MocTaskRegistry,
+    runMocTask,
+    getAllMocTaskIds
 } from '../js/ai/capabilities/index.js';
 
 const EXPECTED_CAPABILITIES = [
@@ -69,4 +72,36 @@ test('Public AI facade và NetworkLayer dùng registry duy nhất của Mộc', 
     assert.match(facade, /MocCapabilityRegistry/);
     assert.match(network, /MocCapabilityRegistry/);
     assert.match(master, /MocCapabilityRegistry/);
+});
+
+
+const EXPECTED_TASKS = [
+    'summarize-work','find-author-of','recommend','get-work-info','define-genre','search-literature',
+    'explain-symbol','explain-allusion','define-term','extract-symbols',
+    'find-related','find-author-info','list-author-works','find-authors-by-nationality','find-authors-by-style','explore',
+    'find-works-by-era','find-authors-by-era','get-historical-context',
+    'compare-entities','find-common-thread','praise-work','quick-praise','open-depth','quick-open-depth',
+    'analyze-work','fortune','translate-work','get-character-info'
+];
+
+test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', async () => {
+    assert.deepEqual(getAllMocTaskIds().sort(), [...EXPECTED_TASKS].sort());
+    assert.equal(MocTaskRegistry.validate().totalTasks, EXPECTED_TASKS.length);
+    assert.deepEqual(MocTaskRegistry.validate().invalid, []);
+    const { readFileSync } = await import('node:fs');
+    for (const id of EXPECTED_TASKS) {
+        const source = readFileSync(new URL('../js/ai/capabilities/tasks/' + id + '.js', import.meta.url), 'utf8');
+        assert.match(source, new RegExp("export const taskId = ['\\\"]" + id + "['\\\"]"));
+        assert.equal((source.match(/export function run\\(/g) || []).length, 1, id + ' phải có đúng một run');
+        assert.doesNotMatch(source, /export function (?!run\\()/, id + ' không được xuất thêm tác vụ khác');
+    }
+});
+
+test('Task registry từ chối task không đăng ký và tách riêng ba truy vấn thi pháp', () => {
+    assert.deepEqual(runMocTask('not-a-task', 'x'), {
+        ok: false, status: 'unavailable', code: 'TASK_NOT_REGISTERED', taskId: 'not-a-task'
+    });
+    assert.equal(MocCapabilityMap.poetics.capabilityInfo.capabilities['explain-symbol'], 'explainSymbol');
+    assert.equal(MocCapabilityMap.poetics.capabilityInfo.capabilities['explain-allusion'], 'explainAllusion');
+    assert.equal(MocCapabilityMap.poetics.capabilityInfo.capabilities['define-term'], 'defineTerm');
 });

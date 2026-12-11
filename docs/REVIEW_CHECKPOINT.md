@@ -6885,3 +6885,13 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 - Teacher generation tiếp tục tạo mẫu `pending`; review yêu cầu quyết định `approved/rejected` và danh tính người duyệt. Huấn luyện vẫn chịu kiểm tra manifest/provenance và corpus độc lập.
 - `tests/om0/assistant.test.mjs`: kiểm thử danh mục năng lực, preflight exit-code/report, không shell và chặn tham số huấn luyện sai trước khi spawn.
 - Chưa có bằng chứng rằng checkpoint OM-0 đã huấn luyện đạt chất lượng LLM; không được hiển thị “đã huấn luyện/đạt chuẩn” nếu chưa có checkpoint và báo cáo đánh giá độc lập.
+
+
+## Batch: tách task entrypoint của các năng lực Mộc — 2026-12-11
+
+- Tạo `js/ai/capabilities/tasks/` với 29 module task riêng; mỗi module chỉ công bố một `run()` cho đúng một task.
+- Bổ sung `MocTaskRegistry`, `runMocTask()` và `getAllMocTaskIds()`; registry cũ 11 capability được giữ để tương thích trong giai đoạn chuyển đổi.
+- Tách ba intent thi pháp trước đây cùng trỏ `explainSymbol`: `explain-symbol`, `explain-allusion`, `define-term` nay có method riêng và lọc loại mục từ tương ứng.
+- Bổ sung kiểm thử danh mục 29 task, mỗi task có đúng một entrypoint, task không đăng ký bị từ chối và ba method thi pháp có mapping riêng.
+- Giới hạn batch: các module task hiện là entrypoint độc lập gọi logic chuyên môn trong module legacy; chưa di chuyển toàn bộ thân thuật toán khỏi 11 module cũ. Cần tiếp tục tách phần implementation nội bộ và audit 81 native skills/OM-0 để bảo đảm từng hàm nội bộ cũng chỉ làm một nhiệm vụ.
+- Chưa có kết quả chạy test/CI trong batch này; không đánh dấu pass trước khi Actions hoàn tất.
