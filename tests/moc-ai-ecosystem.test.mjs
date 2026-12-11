@@ -64,6 +64,8 @@ test('Mộc remains the only root and registers eight specialist groups', () => 
     assert.equal(ecosystem.root.id, 'moc');
     assert.equal(ecosystem.getMaster('van-hoc').authorize('knowledge', 'lookup').allowed, false);
     assert.equal(ecosystem.getMaster('trich-xuat').authorize('data-extraction', 'extractRecords').allowed, true);
+    assert.match(ecosystem.getAgent('trich-xuat').collaborationGuidance, /DataHub/);
+    assert.match(ecosystem.getAgent('game').collaborationGuidance, /chế độ sáng tác/);
 });
 
 test('AI Điều phối forwards prior results, role guidance and collaboration context sequentially', async () => {

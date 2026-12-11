@@ -48,7 +48,7 @@ Các nhóm trao đổi nhiệm vụ và kết quả qua AI Điều phối; chỉ
 - API trích xuất: [js/network/README.md](js/network/README.md)
 - Trò chơi Văn Trí: [js/ai/capabilities/literature-games.js](js/ai/capabilities/literature-games.js)
 
-AI Trích xuất dữ liệu chỉ đọc dữ liệu qua DataHub, hỗ trợ lọc, phân trang, lấy hồ sơ theo ID và kiểm tra ID thiếu/trùng; không ghi đè dữ liệu gốc. AI Game chỉ tạo nội dung từ dữ liệu đủ điều kiện. AI Suy luận chỉ dùng adapter mô hình cục bộ do Mộc quản lý; AI Ngôn ngữ vẫn ở trạng thái giới hạn khi chưa có engine dịch đã kiểm chứng.
+AI Trích xuất dữ liệu chỉ đọc dữ liệu qua DataHub, hỗ trợ lọc, phân trang, lấy hồ sơ theo ID và kiểm tra ID thiếu/trùng; không ghi đè dữ liệu gốc. AI Game dùng dữ liệu hợp lệ cho câu hỏi kiến thức; chế độ sáng tác phải ghi rõ văn bản mới do Mộc tạo, không gán thành trích dẫn nguồn. AI Suy luận chỉ dùng adapter mô hình cục bộ do Mộc quản lý; AI Ngôn ngữ vẫn ở trạng thái giới hạn khi chưa có engine dịch đã kiểm chứng.
 
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 

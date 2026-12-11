@@ -28,7 +28,7 @@ Master Trường vẫn làm audit, quản trị và báo cáo dưới Mộc; kh�
 | AI Ngữ liệu | Tra cứu dữ liệu, quan hệ tác giả–tác phẩm, nguồn và bối cảnh |
 | AI Học thuật | Phân tích, so sánh và lập luận chuyên môn |
 | AI Suy luận | Phân rã vấn đề, nối kết kết quả và kiểm tra giả định qua adapter local của Mộc |
-| AI Game | Vận hành trò chơi văn học có nguồn, trạng thái và điều kiện chơi |
+| AI Game | Trò chơi kiến thức dựa trên nguồn hợp lệ và chế độ sáng tác có nhãn nội dung mới |
 | AI Kiểm định | Kiểm tra cấu trúc đầu ra, registry và liên kết evidence; không tự chứng minh mọi sự kiện |
 | AI Ngôn ngữ | Diễn đạt/chuyển ngữ trong phạm vi engine đã xác minh; hiện còn giới hạn |
 | AI Trích xuất dữ liệu | Trích xuất bản ghi và trường dữ liệu chỉ đọc qua DataHub |

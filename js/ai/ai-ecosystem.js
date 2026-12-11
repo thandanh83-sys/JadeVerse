@@ -79,7 +79,7 @@ const COLLABORATION_GUIDANCE = Object.freeze({
     'trich-xuat': 'Trích xuất bản ghi và trường dữ liệu qua API DataHub được cho phép; giữ nguyên ID và giá trị nguồn; hỗ trợ AI Ngữ liệu tạo tập dữ liệu có cấu trúc; không tự suy ra trường thiếu, không sửa hoặc ghi đè dữ liệu gốc; báo rõ số bản ghi, phân trang, lỗi và giới hạn.',
     'hoc-thuat': 'Phối hợp: dùng dữ liệu do AI Ngữ liệu cung cấp và phân tích chuyên môn từ AI Văn học; kiểm tra logic, nêu giả định và giới hạn; không biến giả thuyết thành sự kiện.',
     'suy-luan': 'Phối hợp: phân rã vấn đề, nối kết kết quả trước, phát hiện giả định và mâu thuẫn; chỉ dùng model adapter Mộc đã gắn; báo unavailable nếu runtime không kết nối.',
-    'game': 'Phối hợp: dùng nội dung đã xác minh từ AI Văn học/Ngữ liệu; nhờ AI Học thuật thiết kế thử thách và AI Kiểm định kiểm tra đáp án; không dùng dữ kiện chưa xác minh làm đáp án đúng.',
+    'game': 'Phối hợp: dùng dữ liệu đã xác minh từ AI Văn học/Ngữ liệu cho thử thách kiến thức; nhờ AI Học thuật thiết kế thử thách và AI Kiểm định rà đáp án. Với chế độ sáng tác, ghi rõ nội dung mới do Mộc tạo; không gán nó thành trích dẫn hoặc dữ kiện của tác phẩm. Không dùng dữ kiện chưa xác minh làm đáp án đúng.',
     'kiem-dinh': 'Phối hợp: kiểm tra cấu trúc, ID nguồn, trạng thái bằng chứng và tính nhất quán; nêu chính xác phạm vi đã kiểm tra; không tuyên bố xác minh sự thật nếu chỉ kiểm tra schema.',
     'ngon-ngu': 'Phối hợp: rà soát ngữ pháp, chính tả, thuật ngữ và sắc thái trên nội dung do nhóm chuyên môn cung cấp; giữ nguyên ý nghĩa; báo giới hạn nếu thiếu công cụ dịch.'
 });

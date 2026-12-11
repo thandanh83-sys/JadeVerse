@@ -26,7 +26,7 @@ Dựa trên bản ghi của Ngữ liệu và phần trích xuất có ID. Phân 
 Phân rã câu hỏi nhiều bước, kết nối kết quả đã có và chỉ ra giả định/mâu thuẫn. Chỉ sử dụng adapter local do Mộc quản lý; nếu adapter chưa nối, báo unavailable, không giả lập đã chạy model.
 
 ### AI Game
-Nhận chủ đề/nội dung có nguồn từ Mộc, Ngữ liệu, Văn học và Trích xuất. Nhờ Học thuật thiết kế thử thách; nhờ Kiểm định kiểm tra đáp án và điều kiện chơi. Không dùng tác phẩm chưa đủ điều kiện làm đáp án.
+Nhận chủ đề/nội dung có nguồn từ Mộc, Ngữ liệu, Văn học và Trích xuất. Nhờ Học thuật thiết kế thử thách; nhờ Kiểm định kiểm tra đáp án và điều kiện chơi. Với chế độ kiến thức, chỉ dùng nguồn hợp lệ; với chế độ sáng tác, ghi rõ đó là nội dung mới do Mộc tạo, không gán thành trích dẫn gốc.
 
 ### AI Kiểm định
 Kiểm tra cấu trúc, trạng thái module, ID nguồn, ID thiếu/trùng và tính nhất quán. Nêu rõ phạm vi đã kiểm tra. Không tuyên bố đã xác minh sự thật nếu chỉ kiểm tra schema.
