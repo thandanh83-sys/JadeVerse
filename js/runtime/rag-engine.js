@@ -6,6 +6,7 @@ import { DataHub } from '../network/data-hub.js';
 import { SmartInputParser } from '../ai/smart-input-parser.js';
 import { getNativeMocCore } from './moc-core.js';
 import { stripHtml } from '../utils.js';
+import { recordMocTrace } from '../ai/request-trace.js';
 
 export class RagEngine {
     constructor() {
@@ -36,6 +37,8 @@ export class RagEngine {
     }
 
     async retrieve(question, { signal, invokeCapability, requestContext } = {}) {
+        const retrievalStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+        recordMocTrace(requestContext, 'rag-retrieval', 'started');
         if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
 
         // Production calls are delegated back to Mộc's one invocation gateway.
@@ -53,6 +56,8 @@ export class RagEngine {
         // Prefer a uniquely resolved catalogue entity embedded in the
         // natural-language question; do not let generic tokens select another work.
         let resolved = null;
+        const resolveStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+        recordMocTrace(requestContext, 'rag-entity-resolution', 'started');
         try {
             // DataHub's compatibility resolver is synchronous, while the
             // Mộc invocation gateway may return a Promise. Await supports both.
@@ -60,6 +65,10 @@ export class RagEngine {
         } catch {
             resolved = null;
         }
+        const resolveEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+        recordMocTrace(requestContext, 'rag-entity-resolution', resolved?.id ? 'matched' : 'not-found', {
+            durationMs: Math.max(0, Math.round(resolveEndedAt - resolveStartedAt))
+        });
         let found = [];
         if (resolved?.id && resolved?.group) {
             const metadata = await invokeDataHub('getMetadata', [resolved.id], resolved.id);
@@ -74,8 +83,17 @@ export class RagEngine {
             }
         }
         if (!found.length) {
+            const searchStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+            recordMocTrace(requestContext, 'rag-datahub-search', 'started');
             const response = await invokeDataHub('search', [question, searchOptions], question);
             found = Array.isArray(response) ? response : [];
+            const searchEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+            recordMocTrace(requestContext, 'rag-datahub-search', 'completed', {
+                durationMs: Math.max(0, Math.round(searchEndedAt - searchStartedAt)),
+                candidateCount: found.length
+            });
+        } else {
+            recordMocTrace(requestContext, 'rag-datahub-search', 'skipped', { candidateCount: found.length });
         }
 
         const candidates = found.filter(record =>
@@ -83,6 +101,8 @@ export class RagEngine {
             && typeof record.id === 'string' && record.id.trim()
         ).slice(0, 5);
 
+        const detailStartedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+        recordMocTrace(requestContext, 'rag-record-details', 'started', { candidateCount: candidates.length });
         const records = await Promise.all(candidates.map(async record => {
             const metadata = await invokeDataHub('getMetadata', [record.id], record.id);
             const base = metadata?.data && typeof metadata.data === 'object' && !Array.isArray(metadata.data)
@@ -109,6 +129,16 @@ export class RagEngine {
                 content: this.cleanText(content)
             };
         }));
+        const detailEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+        recordMocTrace(requestContext, 'rag-record-details', 'completed', {
+            durationMs: Math.max(0, Math.round(detailEndedAt - detailStartedAt)),
+            recordCount: records.length
+        });
+        const retrievalEndedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+        recordMocTrace(requestContext, 'rag-retrieval', 'completed', {
+            durationMs: Math.max(0, Math.round(retrievalEndedAt - retrievalStartedAt)),
+            recordCount: records.length
+        });
         return { records };
     }
 
@@ -139,6 +169,9 @@ export class RagEngine {
             onToken?.(result.answer);
             return result;
         } catch (error) {
+            recordMocTrace(requestContext, 'rag', signal?.aborted || error?.name === 'AbortError' ? 'cancelled' : 'failed', {
+                errorCode: String(error?.code || error?.name || 'RAG_ERROR').slice(0, 80)
+            });
             if (signal?.aborted || error?.name === 'AbortError') {
                 return { answer: '', source: 'moc-rag-cancelled', meta: [] };
             }
