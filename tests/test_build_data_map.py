@@ -35,6 +35,28 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
             "author": "Tác giả A", "authorshipStatus": "verified", "authorId": "author-a"
         }))
 
+    def test_system_map_scan_rejects_symlinked_data_files(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data = root / "data"
+            data.mkdir()
+            outside = root / "outside.json"
+            outside.write_text("{}", encoding="utf-8")
+            try:
+                (data / "linked.json").symlink_to(outside)
+            except (OSError, NotImplementedError):
+                self.skipTest("File symlinks are unavailable")
+            old_data = build_data_map.DATA
+            build_data_map.DATA = data
+            try:
+                self.assertTrue(build_data_map.has_symlink_component(data / "linked.json"))
+                with self.assertRaises(ValueError):
+                    build_data_map.build_map()
+            finally:
+                build_data_map.DATA = old_data
+
     def test_genre_module_resolver_rejects_symlinked_parent_directory(self):
         import tempfile
 
