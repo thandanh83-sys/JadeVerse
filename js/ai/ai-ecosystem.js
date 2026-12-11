@@ -103,7 +103,7 @@ const INTERNAL_MODULES = Object.freeze({
         methods: Object.freeze(['getModes', 'start', 'next', 'submit', 'respond', 'finish', 'getSession'])
     }),
     'data-extraction': Object.freeze({
-        methods: Object.freeze(['getDatasetSummary', 'extractRecords', 'extractRecordById', 'validateExtractedRecords'])
+        methods: Object.freeze(['getDatasetSummary', 'extractRecords', 'extractRecordById', 'extractDetailById', 'validateExtractedRecords'])
     })
 });
 
