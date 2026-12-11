@@ -86,6 +86,25 @@ test('AI Điều phối forwards prior results, role guidance and collaboration 
     assert.equal(result.coordinator, 'ai-dieu-phoi');
 });
 
+test('AI Điều phối owns message identity and exposes routed inbox messages', () => {
+    const { ecosystem } = fixture();
+    const denied = ecosystem.sendMessageFromMoc({
+        fromAgentId: 'ngu-lieu',
+        toAgentId: 'van-hoc',
+        message: 'Không được giả danh nhóm khác.'
+    });
+    assert.equal(denied.ok, false);
+    const sent = ecosystem.sendMessageFromMoc({
+        toAgentId: 'van-hoc',
+        taskId: 'broker-message-1',
+        message: 'Dùng nguồn có ID để phân tích.'
+    });
+    assert.equal(sent.ok, true);
+    assert.equal(sent.message.from, 'moc');
+    assert.equal(ecosystem.getMessagesForAgent('van-hoc').length, 1);
+    assert.equal(ecosystem.getMessagesForAgent('ngu-lieu').length, 0);
+});
+
 test('AI Điều phối rejects unauthorized plans before running any module', async () => {
     const { ecosystem, calls } = fixture();
     const result = await ecosystem.coordinateFromMoc({
