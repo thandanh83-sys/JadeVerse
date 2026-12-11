@@ -629,9 +629,9 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
 
         if (isSearchMode) {
             displayTitle = highlightText(displayTitle, tokens);
-            let bt = group === 'triet-thuyet' ? 'Lý Thuyết' : (group === 'ky-tai' ? 'Tác Giả' : 'Tác Phẩm');
+            let bt = group === 'triet-thuyet' ? 'Mộc Kí' : (group === 'ky-tai' ? 'Kì Tài' : 'Tinh Hoa');
             let bc = group === 'triet-thuyet' ? '#557a6f' : (group === 'ky-tai' ? '#8bb8a8' : '#d4c4a8');
-            if (group === 'the-loai') { bt = 'Thể Loại'; bc = '#b89a64'; }
+            if (group === 'the-loai') { bt = 'Thể loại'; bc = '#b89a64'; }
             badge = `<span style="font-size:0.65em;opacity:0.9;color:#fff;background-color:${bc};padding:2px 6px;border-radius:4px;margin-left:8px;white-space:nowrap;font-family:var(--font-body);">${bt}</span>`;
         }
 
