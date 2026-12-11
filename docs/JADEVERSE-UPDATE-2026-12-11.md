@@ -19,7 +19,8 @@
 
 ## Các phần chưa được coi là hoàn tất
 - Việc đổi tên repository GitHub đã được người dùng thực hiện; cần kiểm tra thủ công cấu hình Pages/homepage nếu metadata cũ còn xuất hiện.
-- Chưa có bằng chứng OpenMind đã được tích hợp vào runtime JadeVerse.
+- Native runtime của Mộc hiện được đặt dưới `moc/native/om0/`; CLI, worker, trainer và bộ kiểm thử đã được đổi nhận diện sang Mộc. Runtime chỉ chạy trong native host/CLI, không tự chạy trên GitHub Pages.
+- Chưa có checkpoint đã huấn luyện và đánh giá độc lập; không tuyên bố mô hình native đã sẵn sàng suy luận.
 - Không thấy thư mục gốc experiments/ trong cây main tại lần rà soát này; không xóa moc/native/om0 vì đây là runtime native được README và kiểm thử tham chiếu.
 - Chưa xác nhận hoàn tất tái cấu trúc toàn bộ hồ sơ tác phẩm, danh sách tác phẩm theo từng tác giả, hay kiểm thử baseline 7 câu của Mộc.
 - Các tài liệu audit/checkpoint cũ được giữ nguyên như hồ sơ lịch sử, không sửa hồi tố nội dung tại thời điểm lập tài liệu.
