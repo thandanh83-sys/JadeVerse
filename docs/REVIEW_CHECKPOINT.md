@@ -1,3 +1,15 @@
+## Conflicting legacy author-array fields — 2026-12-11
+
+Finding:
+- A record can carry multiple names in either `author` or `authors`. If both fields exist but differ, formatting from only one array could hide a co-author listed in the other field.
+
+Repair committed directly to `main`:
+- `d069d6885a8b`: merge and deduplicate both author arrays before formatting a verified multi-author attribution.
+- `4bcbdabc1639`: add a regression test for conflicting `author` and `authors` arrays.
+
+Validation:
+- The work-policy test suite must pass before treating the attribution repair as verified.
+
 ## Multi-author array and repository-wide data symlink guards — 2026-12-11
 
 Findings:
