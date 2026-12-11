@@ -178,6 +178,40 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
 });
 
 
+test('DataHub entity projection ignores inherited object properties', async () => {
+    const original = {
+        records: STATE.GLOBAL_RECORDS,
+        index: STATE.GLOBAL_INDEX,
+        fetch: globalThis.fetch
+    };
+    const record = {
+        id: 'entity-own-fields',
+        group: 'tinh-hoa',
+        data: { title: 'Bản ghi an toàn', file: 'tac-pham/entity-own-fields.json' }
+    };
+    STATE.GLOBAL_RECORDS = [record];
+    STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+    globalThis.fetch = async () => new Response(JSON.stringify({ desc: 'Chi tiết an toàn.' }), { status: 200 });
+    DataHub.clearCache();
+    try {
+        const result = await DataHub.getEntity(record.id, [
+            'title', 'desc', 'toString', 'valueOf', 'hasOwnProperty', '__proto__', 'constructor'
+        ]);
+        assert.equal(result.title, 'Bản ghi an toàn');
+        assert.equal(result.desc, 'Chi tiết an toàn.');
+        assert.equal(Object.hasOwn(result, 'toString'), false);
+        assert.equal(Object.hasOwn(result, 'valueOf'), false);
+        assert.equal(Object.hasOwn(result, 'hasOwnProperty'), false);
+        assert.equal(Object.hasOwn(result, '__proto__'), false);
+        assert.equal(Object.hasOwn(result, 'constructor'), false);
+    } finally {
+        STATE.GLOBAL_RECORDS = original.records;
+        STATE.GLOBAL_INDEX = original.index;
+        globalThis.fetch = original.fetch;
+        DataHub.clearCache();
+    }
+});
+
 test('DataHub resolves explicit authorId links before author-name matching', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
     const originalIndex = STATE.GLOBAL_INDEX;
