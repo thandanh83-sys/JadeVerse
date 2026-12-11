@@ -113,13 +113,19 @@ export function createMocEcosystem({
         if (INTERNAL_MODULES[moduleId]) {
             const names = { verification: 'Bộ kiểm định Mộc', inference: 'Bộ suy luận cục bộ', games: 'Bộ điều hành trò chơi' };
             const handlers = internalModuleHandlers[moduleId] || {};
+            const handlersReady = INTERNAL_MODULES[moduleId].methods.every(method => typeof handlers[method] === 'function');
+            const runtimeStatus = moduleId === 'inference' && typeof handlers.getStatus === 'function'
+                ? handlers.getStatus()
+                : null;
             return {
                 id: moduleId,
                 name: names[moduleId] || moduleId,
                 methods: INTERNAL_MODULES[moduleId].methods,
+                status: moduleId === 'inference' && !runtimeStatus?.connected
+                    ? 'runtime-disconnected'
+                    : 'available',
                 internal: true,
-                available: moduleId === 'verification'
-                    || INTERNAL_MODULES[moduleId].methods.every(method => typeof handlers[method] === 'function')
+                available: moduleId === 'verification' || handlersReady
             };
         }
         const info = capabilityRegistry.getCapabilityInfo(moduleId);
@@ -220,7 +226,8 @@ export function createMocEcosystem({
                 name: agent.name,
                 master: agent.master.name,
                 modules: agent.modules.map(module => module.id),
-                ready: agent.modules.every(module => module.available)
+                ready: agent.modules.every(module => module.available),
+                moduleStatuses: agent.modules.map(module => ({ id: module.id, status: module.status }))
             })),
             auditEntries: auditLog.length
         });
