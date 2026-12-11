@@ -195,7 +195,7 @@ def _read_teacher_jsonl_documents(file_path: Path, tokenizer: ByteTokenizer) -> 
                 raise ValueError(f"{file_path}:{line_number}: approved rows require a non-empty response")
 
             provenance = record.get("provenance")
-            if not isinstance(provenance, dict) or provenance.get("source_kind") != "moc-native-native-checkpoint":
+            if not isinstance(provenance, dict) or provenance.get("source_kind") != "moc-native-checkpoint":
                 raise ValueError(f"{file_path}:{line_number}: unsupported teacher data provenance")
             teacher_id = provenance.get("teacher_id")
             if not isinstance(teacher_id, str) or not teacher_id.strip():
@@ -203,7 +203,7 @@ def _read_teacher_jsonl_documents(file_path: Path, tokenizer: ByteTokenizer) -> 
             profile = teachers.get(teacher_id)
             if not isinstance(profile, dict) or not profile.get("enabled") or not profile.get("distillation_allowed"):
                 raise ValueError(f"{file_path}:{line_number}: teacher is not approved in the Mộc native teacher registry")
-            if provenance.get("provider") != "moc-native-native":
+            if provenance.get("provider") != "moc-native":
                 raise ValueError(f"{file_path}:{line_number}: only Mộc native checkpoint samples are accepted")
             if provenance.get("model_tag") != profile.get("model_tag"):
                 raise ValueError(f"{file_path}:{line_number}: teacher model identity does not match the native registry")
