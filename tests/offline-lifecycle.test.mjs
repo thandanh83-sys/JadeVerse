@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { DictionaryDB } from '../js/network/dictionary-db.js';
 import {
     cancelDownload,
@@ -30,6 +31,15 @@ function restoreGlobals() {
         else delete globalThis[key];
     }
     originalGlobals.clear();
+}
+
+function gitBlobHash(content) {
+    const bytes = Buffer.from(content, 'utf8');
+    return createHash('sha1').update(`blob ${bytes.length}\\0`).update(bytes).digest('hex');
+}
+
+function fixtureManifest(urls) {
+    return Object.fromEntries(urls.map(url => [url, gitBlobHash(JSON.stringify({ url }))]));
 }
 
 function makeStorage(initial = {}) {
@@ -177,7 +187,8 @@ test('offline clear fails closed and preserves cache/version marker when Indexed
 });
 
 test('offline download cancellation stops before the next batch and does not commit a complete version marker', async () => {
-    const files = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`./data/fixture-${i}.json`, `hash-${i}`]));
+    const urls = Array.from({ length: 8 }, (_, i) => `./data/fixture-${i}.json`);
+    const files = fixtureManifest(urls);
     const { cache, storage, restoreDictionary } = installDownloadEnvironment({ files });
     try {
         const progress = [];
@@ -201,8 +212,28 @@ test('offline download cancellation stops before the next batch and does not com
     }
 });
 
+test('offline download rejects content whose Git blob hash differs from the manifest', async () => {
+    const files = fixtureManifest(['./data/fixture-mismatch.json']);
+    const { cache, storage, restoreDictionary } = installDownloadEnvironment({
+        files,
+        fetchFile: async () => new Response(JSON.stringify({ tampered: true }), { status: 200 })
+    });
+    try {
+        const result = await downloadAllOffline();
+        assert.equal(result.status, 'partial');
+        assert.equal(result.success, false);
+        assert.equal(result.completed, 0);
+        assert.equal(result.failed, 1);
+        assert.equal(storage.getItem('vandao_core_version'), null);
+        assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 0);
+    } finally {
+        restoreGlobals();
+        restoreDictionary();
+    }
+});
+
 test('offline download does not mark a version complete when a cache write fails', async () => {
-    const files = { './data/fixture-a.json': 'hash-a', './data/fixture-b.json': 'hash-b' };
+    const files = fixtureManifest(['./data/fixture-a.json', './data/fixture-b.json']);
     const { cache, storage, restoreDictionary } = installDownloadEnvironment({
         files,
         cachePut: async (url, response, opened) => {
