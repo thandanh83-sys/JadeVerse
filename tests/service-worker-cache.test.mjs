@@ -67,6 +67,36 @@ test('Service Worker keeps stale-while-revalidate alive until the cache write co
     assert.equal(cacheWriteCompleted, true, 'background cache update must finish before waitUntil resolves');
 });
 
+test('Service Worker activation survives optional navigation-preload and old-cache deletion failures', async () => {
+    const listeners = new Map();
+    const waitUntilPromises = [];
+    let claimed = false;
+    const context = {
+        self: {
+            location: { origin: 'https://example.test', href: 'https://example.test/van_hien/sw.js' },
+            registration: {
+                navigationPreload: {
+                    async enable() { throw new Error('preload-unavailable'); }
+                }
+            },
+            clients: { async claim() { claimed = true; } },
+            addEventListener(name, handler) { listeners.set(name, handler); }
+        },
+        caches: {
+            async keys() { return ['vandao-static-v-old', 'unrelated-cache']; },
+            async delete() { throw new Error('cache-delete-denied'); }
+        },
+        URL, Response, AbortController, setTimeout, clearTimeout, console,
+        Promise, Set, Array, Object, String, RegExp, Map
+    };
+    vm.runInNewContext(source, context, { filename: 'sw.js' });
+    const handler = listeners.get('activate');
+    assert.equal(typeof handler, 'function');
+    handler({ waitUntil(promise) { waitUntilPromises.push(promise); } });
+    await Promise.all(waitUntilPromises);
+    assert.equal(claimed, true, 'optional activation failures must not prevent clients.claim()');
+});
+
 test('Service Worker install bounds manifest and precache requests with a timeout', () => {
     assert.match(source, /fetchWithTimeout\(MANIFEST_URL, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
     assert.match(source, /fetchWithTimeout\(url, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
