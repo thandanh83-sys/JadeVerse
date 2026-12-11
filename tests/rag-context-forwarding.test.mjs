@@ -20,6 +20,37 @@ test('RAG passes resolved conversation context into Native Mộc', async () => {
     assert.equal(received.question,'Ý nghĩa nhan đề của tác phẩm này?');
 });
 
+test('RAG supports the synchronous DataHub resolver compatibility path', async () => {
+    const original = {
+        resolveIdFromQuery: DataHub.resolveIdFromQuery,
+        search: DataHub.search,
+        getMetadata: DataHub.getMetadata,
+        getDetail: DataHub.getDetail
+    };
+    const calls = [];
+    DataHub.resolveIdFromQuery = query => {
+        calls.push(['resolve', query]);
+        return null;
+    };
+    DataHub.search = async query => {
+        calls.push(['search', query]);
+        return [{ id: 'sync-resolver-work', title: 'Tác phẩm đồng bộ', type: 'tinh-hoa' }];
+    };
+    DataHub.getMetadata = id => ({
+        id, group: 'tinh-hoa', data: { id, title: 'Tác phẩm đồng bộ', desc: 'Mô tả có căn cứ.' }
+    });
+    DataHub.getDetail = async () => ({ content: 'Nội dung chi tiết.' });
+    try {
+        const result = await new RagEngine().retrieve('Câu hỏi chưa resolve trực tiếp');
+        assert.equal(result.records.length, 1);
+        assert.equal(result.records[0].id, 'sync-resolver-work');
+        assert.deepEqual(calls.map(call => call[0]), ['resolve', 'search']);
+    } finally {
+        Object.assign(DataHub, original);
+        DataHub.clearCache();
+    }
+});
+
 test('RAG prefers full metadata content over a short search excerpt', async () => {
     const original = {
         search: DataHub.search,
