@@ -204,8 +204,15 @@ async function getFilesToDownload() {
         }
         const localHash = localManifest.files[url];
         const cachedResponse = await cache.match(safeUrl);
-        const cacheEntryExists = Boolean(cachedResponse && cachedResponse.ok);
-        if (hash !== localHash || !cacheEntryExists) queue.push({ url: safeUrl, hash });
+        let cacheEntryVerified = false;
+        if (cachedResponse?.ok && hash === localHash) {
+            try {
+                cacheEntryVerified = await calculateGitBlobSha1(cachedResponse.clone()) === hash;
+            } catch {
+                cacheEntryVerified = false;
+            }
+        }
+        if (hash !== localHash || !cacheEntryVerified) queue.push({ url: safeUrl, hash });
     }
 
     if (invalidPaths.length || invalidHashes.length) {
