@@ -111,8 +111,8 @@ test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', 
 });
 
 test('Hai tên quick-comment cũ chỉ là alias của một nhiệm vụ chuẩn', () => {
-    assert.equal(MocTaskRegistry.getTaskInfo('quick-praise').id, 'quick-literary-comment');
-    assert.equal(MocTaskRegistry.getTaskInfo('quick-open-depth').id, 'quick-literary-comment');
+    assert.equal(MocTaskRegistry.getTaskInfo('quick-praise').canonicalId, 'quick-literary-comment');
+    assert.equal(MocTaskRegistry.getTaskInfo('quick-open-depth').canonicalId, 'quick-literary-comment');
     assert.equal(MocTaskRegistry.getTaskRoute('quick-praise').mode, 'praise');
     assert.equal(MocTaskRegistry.getTaskRoute('quick-open-depth').mode, 'open-depth');
     assert.match(runMocTask('quick-praise', { cam_xuc: ['bình yên'] }), /bình yên/);
