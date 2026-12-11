@@ -34,15 +34,30 @@ function createFixture() {
             return { answer: 'fixture-result', source: args[0], meta: [] };
         },
         verifyResult: result => ({ ok: Boolean(result?.answer), status: 'checked' }),
-        getGovernanceSnapshot: () => ({ ok: true, owner: 'moc' })
+        getGovernanceSnapshot: () => ({ ok: true, owner: 'moc' }),
+        internalModuleHandlers: {
+            inference: {
+                infer: async args => ({ status: 'ok', task: args[0] }),
+                getStatus: () => ({ connected: false })
+            },
+            games: {
+                getModes: () => ['fixture-mode'],
+                start: async args => ({ ok: true, args }),
+                next: async args => ({ ok: true, args }),
+                submit: async args => ({ ok: true, args }),
+                respond: async args => ({ ok: true, args }),
+                finish: args => ({ ok: true, args }),
+                getSession: args => ({ id: args[0] })
+            }
+        }
     });
     return { ecosystem, calls };
 }
 
-test('Mộc ecosystem registers four specialist groups with their own Masters and module bundles', () => {
+test('Mộc ecosystem registers six specialist groups with their own Masters and module bundles', () => {
     const { ecosystem } = createFixture();
     const agents = ecosystem.listAgents();
-    assert.deepEqual(agents.map(agent => agent.id), ['van-hoc', 'ngu-lieu', 'hoc-thuat', 'kiem-dinh']);
+    assert.deepEqual(agents.map(agent => agent.id), ['van-hoc', 'ngu-lieu', 'hoc-thuat', 'kiem-dinh', 'suy-luan', 'game']);
     for (const agent of agents) {
         assert.ok(agent.master.id);
         assert.equal(agent.master.reportsTo, 'moc');
@@ -115,7 +130,7 @@ test('production Mộc exposes the hierarchy while legacy MasterAI remains the s
     assert.equal(MasterAI, MocAI);
     const status = MocAI.getEcosystemStatus();
     assert.equal(status.root, 'moc');
-    assert.equal(status.agents.length, 4);
+    assert.equal(status.agents.length, 6);
     assert.ok(status.agents.every(agent => agent.ready));
     assert.equal(MocAI.validate().ecosystemStatus.ok, true);
     assert.equal(MocAI.getFullModuleCatalog().capabilities.length, 11);
@@ -170,4 +185,25 @@ test('synchronous specialist capability calls also pass through their Master', (
     } finally {
         capability.quickComment = original;
     }
+});
+
+test('AI Suy luận uses only Mộc-provided local inference and reports no model when disconnected', async () => {
+    const result = await MocAI.delegateToAI('suy-luan', 'inference', 'infer', ['reasoning', { question: 'fixture' }]);
+    assert.equal(result.ok, true);
+    assert.equal(result.result.status, 'unavailable');
+    const status = await MocAI.delegateToAI('suy-luan', 'inference', 'getStatus', []);
+    assert.equal(status.ok, true);
+    assert.equal(status.result.connected, false);
+    const denied = await MocAI.delegateToAI('suy-luan', 'inference', 'infer', ['arbitrary-task', {}]);
+    assert.equal(denied.result.status, 'denied');
+});
+
+test('AI Game owns the existing Mộc game API behind its specialist Master', async () => {
+    const result = await MocAI.delegateToAI('game', 'games', 'getModes', []);
+    assert.equal(result.ok, true);
+    assert.ok(Array.isArray(result.result));
+    assert.ok(result.result.length > 0);
+    const master = MocAI.getSpecialistMaster('game');
+    assert.equal(master.authorize('games', 'start').allowed, true);
+    assert.equal(master.authorize('inference', 'infer').allowed, false);
 });
