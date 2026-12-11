@@ -12,7 +12,7 @@ sys.path.insert(0, str(MODEL_DIR))
 from om0_preflight import DEFAULT_REPO_ROOT, validate_report_output_path
 from teacher_data_pipeline import reject_output_overwrite
 from om0_training import validate_training_output_path, validate_evaluation_output_path
-from openmind_lm import validate_generate_args
+from moc_native_lm import validate_generate_args
 
 
 class OutputPathSafetyTests(unittest.TestCase):
