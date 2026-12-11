@@ -410,7 +410,7 @@ test('native worker abort rejects pending inference and escalates SIGTERM to SIG
     };
     queueMicrotask(() => child.stdout.write(JSON.stringify({
         type: 'ready', ok: true, model: 'openmind-om0'
-    }) + '\\n'));
+    }) + '\n'));
 
     const worker = await startOm0Worker({
         spawnProcess: () => child,
