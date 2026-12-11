@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - MATH UTILS (js/ai/math-utils.js)
+ * MỘC AI - MATH UTILS (js/ai/math-utils.js)
  * Vị trí: js/ai/math-utils.js
  * Version: 0.0.0 (Semantic Vector Space & Cosine Similarity)
  * ==========================================================
