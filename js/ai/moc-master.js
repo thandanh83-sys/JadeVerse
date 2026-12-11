@@ -2025,7 +2025,11 @@ export const MocAI = {
             return { status: 'ok', modelId: localModelRuntime.modelId, result };
         } catch (error) {
             if (options?.signal?.aborted || error?.name === 'AbortError') {
-                return { status: 'cancelled', modelId: localModelRuntime.modelId };
+                const modelId = localModelRuntime?.modelId || null;
+                if (localModelRuntime?.abortTerminatesWorker === true) {
+                    localModelRuntime = null;
+                }
+                return { status: 'cancelled', modelId };
             }
             return {
                 status: 'error',
