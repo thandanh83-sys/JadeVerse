@@ -18,7 +18,7 @@ Tại thư mục gốc repository:
 
 ```bash
 python -m pip install -r moc/native/om0/requirements.txt
-python moc/native/om0/model/moc-native_lm.py --help
+python moc/native/om0/model/openmind_lm.py --help
 node moc/native/om0/assistant.mjs --help
 ```
 
