@@ -54,3 +54,33 @@ test('trace publishing is opt-in and callback failures never break request handl
     }));
     assert.equal(getLastMocRequestTrace().requestId, 'trace-fixture-2');
 });
+
+
+test('trace snapshots persist locally without storing prompt or answer text', () => {
+    const originalWindow = globalThis.window;
+    const values = new Map();
+    globalThis.window = {
+        localStorage: {
+            getItem: key => values.get(key) ?? null,
+            setItem: (key, value) => values.set(key, String(value))
+        }
+    };
+    try {
+        const requestContext = {
+            id: 'trace-storage-fixture',
+            stage: 'running',
+            traceStartedAt: performance.now(),
+            traceLastAt: null,
+            trace: []
+        };
+        recordMocTrace(requestContext, 'rag-datahub-search', 'started');
+        const stored = JSON.parse(values.get('MOC_LAST_REQUEST_TRACE'));
+        assert.equal(stored.requestId, 'trace-storage-fixture');
+        assert.ok(stored.events.some(event => event.stage === 'rag-datahub-search'));
+        assert.equal(JSON.stringify(stored).includes('raw prompt'), false);
+        assert.equal(JSON.stringify(stored).includes('answer text'), false);
+    } finally {
+        if (originalWindow === undefined) delete globalThis.window;
+        else globalThis.window = originalWindow;
+    }
+});
