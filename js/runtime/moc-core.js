@@ -186,23 +186,24 @@ export const ReasoningEngine = {
         if (!Array.isArray(evidence) || evidence.length === 0) {
             return { supported: false, reason: 'no-local-evidence', evidence: [] };
         }
-        const confirmedAuthorRecords = evidence.filter(record =>
+        const comparableEvidence = evidence.filter(record => record.recordType !== 'collection');
+        const confirmedAuthorRecords = comparableEvidence.filter(record =>
             record.author
             && isRecommendationWork(record)
             && isVerifiedSingleAuthorAttribution(record)
         );
         const authors = unique(confirmedAuthorRecords.map(record => record.author));
-        const allAuthorsConfirmed = confirmedAuthorRecords.length === evidence.length;
-        const eras = unique(evidence.map(record => record.era));
-        const nationalities = unique(evidence.map(record => record.nationality));
-        const commonGenres = evidence.length > 1
-            ? evidence[0].genres.filter(genre => evidence.every(record => record.genres.includes(genre)))
+        const allAuthorsConfirmed = confirmedAuthorRecords.length === comparableEvidence.length;
+        const eras = unique(comparableEvidence.map(record => record.era));
+        const nationalities = unique(comparableEvidence.map(record => record.nationality));
+        const commonGenres = comparableEvidence.length > 1
+            ? comparableEvidence[0].genres.filter(genre => comparableEvidence.every(record => record.genres.includes(genre)))
             : [];
-        const sameConfirmedAuthor = evidence.length > 1 && allAuthorsConfirmed && authors.length === 1;
+        const sameConfirmedAuthor = comparableEvidence.length > 1 && allAuthorsConfirmed && authors.length === 1;
         // A shared value is only a confirmed relation when every compared
-        // record actually supplies that field; missing metadata is not agreement.
-        const sameEra = evidence.length > 1
-            && evidence.every(record => typeof record.era === 'string' && record.era.trim())
+        // work actually supplies that field; collections are not individual works.
+        const sameEra = comparableEvidence.length > 1
+            && comparableEvidence.every(record => typeof record.era === 'string' && record.era.trim())
             && eras.length === 1;
         const relations = {
             sameAuthor: sameConfirmedAuthor,
