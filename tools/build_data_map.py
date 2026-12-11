@@ -43,10 +43,16 @@ def is_collective_or_anonymous_attribution(work: dict) -> bool:
         named_authors = {norm(value) for value in authors if isinstance(value, str) and value.strip()}
         if len(named_authors) > 1:
             return True
-    labels = [work.get("author")]
+    author_value = work.get("author")
+    labels = list(author_value) if isinstance(author_value, list) else [author_value]
     if isinstance(authors, list):
         labels.extend(authors)
-    return any(norm(value) in COLLECTIVE_ATTRIBUTION_LABELS for value in labels if isinstance(value, str))
+    named_author_values = [
+        value for value in labels if isinstance(value, str) and value.strip()
+    ]
+    if len({norm(value) for value in named_author_values}) > 1:
+        return True
+    return any(norm(value) in COLLECTIVE_ATTRIBUTION_LABELS for value in named_author_values)
 
 
 def has_symlink_component(path: Path) -> bool:
