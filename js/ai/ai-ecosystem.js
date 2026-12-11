@@ -423,15 +423,15 @@ export function createMocEcosystem({
 
     function sendMessageFromMoc({ fromAgentId = 'moc', toAgentId, taskId, message, context = {} } = {}) {
         const recipient = definitions.get(safeText(toAgentId));
-        const sender = fromAgentId === 'moc' ? null : definitions.get(safeText(fromAgentId));
         const content = safeText(message);
-        if (!recipient || (fromAgentId !== 'moc' && !sender) || !content) {
+        // Messages are authored by Mộc's broker only; specialists cannot impersonate one another.
+        if (fromAgentId !== 'moc' || !recipient || !content) {
             return { ok: false, status: 'denied', code: 'INVALID_COLLABORATION_MESSAGE' };
         }
         const envelope = Object.freeze({
             id: ++collaborationSequence,
             taskId: safeText(taskId, `collab-${Date.now()}`),
-            from: fromAgentId === 'moc' ? 'moc' : sender.id,
+            from: 'moc',
             to: recipient.id,
             channel: 'ai-dieu-phoi',
             message: content,
