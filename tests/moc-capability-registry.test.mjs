@@ -117,3 +117,14 @@ test('Task registry từ chối task không đăng ký và tách riêng ba truy 
     assert.equal(MocCapabilityMap.poetics.capabilityInfo.capabilities['explain-allusion'], 'explainAllusion');
     assert.equal(MocCapabilityMap.poetics.capabilityInfo.capabilities['define-term'], 'defineTerm');
 });
+
+test('Task wrappers treat the dispatcher second argument as context, not title or limit', async () => {
+    const { readFileSync } = await import('node:fs');
+    const read = id => readFileSync(new URL('../js/ai/capabilities/tasks/' + id + '.js', import.meta.url), 'utf8');
+    for (const id of ['praise-work', 'open-depth', 'extract-symbols']) {
+        assert.match(read(id), /run\(input, context = \{\}\)/, id + ' phải nhận context ở đối số thứ hai');
+    }
+    assert.match(read('praise-work'), /analyze\(input, title, context\)/);
+    assert.match(read('open-depth'), /analyze\(input, title, context\)/);
+    assert.match(read('extract-symbols'), /context\?\.limit/);
+});
