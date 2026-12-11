@@ -206,6 +206,11 @@ test('AI Game owns the existing Mộc game API behind its specialist Master', as
     assert.equal(result.ok, true);
     assert.ok(Array.isArray(result.result));
     assert.ok(result.result.length > 0);
+    const publicModes = MocAI.games.getModes();
+    assert.ok(Array.isArray(publicModes));
+    assert.ok(MocAI.getEcosystemAuditLog().some(item =>
+        item.actor === 'master-game' && item.action === 'execute-module-sync'
+    ));
     const master = MocAI.getSpecialistMaster('game');
     assert.equal(master.authorize('games', 'start').allowed, true);
     assert.equal(master.authorize('inference', 'infer').allowed, false);
