@@ -1,3 +1,16 @@
+## DataHub exact-name ambiguity repair — 2026-12-11
+
+Finding:
+- `IDRouter.resolveIdFromQuery()` returned immediately on the first exact title/alias match. If multiple records shared the same normalized exact title, resolution depended on catalogue order instead of returning an ambiguity result. The later partial-match branch already rejected equally specific collisions, but the exact-match branch did not.
+
+Repair committed directly to `main`:
+- `b8477eda1b87b833f9554b9d985b50c58ae4a70f`: collect all exact title/alias matches and resolve only when they point to one unique record ID; return `null` for collisions.
+- `2c91dc1fab8062289e712038e87660113705d559`: add regression tests for duplicate exact titles and a unique alias.
+
+Validation:
+- Existing partial-match ambiguity handling remains unchanged.
+- Runtime Node tests pending.
+
 ## DataHub entity projection own-property guard — 2026-12-11
 
 Finding:
