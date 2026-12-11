@@ -8234,7 +8234,7 @@
       "workflow/session-retro",
       "workflow/skill-router"
     ],
-    "selectionBasis": "Keep skills aligned with Mộc's current literary, research, evidence, language, learning, knowledge-management, documentation and Văn Hiến/Mộc engineering-support scope. Exclude unrelated commercial, marketing-growth, executive, HR, finance, sales, legal-specialist and vertical-industry skill packages.",
+    "selectionBasis": "Keep skills aligned with Mộc's current literary, research, evidence, language, learning, knowledge-management, documentation and Ngọc Thanh/Mộc engineering-support scope. Exclude unrelated commercial, marketing-growth, executive, HR, finance, sales, legal-specialist and vertical-industry skill packages.",
     "removalMode": "Removed from Mộc's active index and deploy bundle; complete upstream source remains pinned in third_party/claude-skills for provenance and future re-evaluation."
   }
 }
