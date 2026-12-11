@@ -44,6 +44,25 @@ GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python trên 
 - OM-0 chạy trong native host/CLI cục bộ.
 - Không được hiển thị trạng thái mô hình sẵn sàng nếu chưa tìm thấy checkpoint hợp lệ và worker khởi động thành công.
 
+## Năng lực OM-0 do Mộc điều phối
+
+Native runtime trả về một mặt quản trị thống nhất `runtime.om0`; đây là API cục bộ dành cho ứng dụng/CLI, không phải quyền gọi công cụ tự do từ nội dung hội thoại.
+
+| Năng lực | API |
+|---|---|
+| Kiểm tra phần cứng, PyTorch, dung lượng và manifest | `om0.preflight()` |
+| Kiểm tra checkpoint | `om0.status()` |
+| Huấn luyện / tiếp tục huấn luyện | `om0.train(...)` |
+| Đánh giá trên corpus held-out | `om0.evaluate(...)` |
+| Sinh mẫu teacher cục bộ (pending) | `om0.generateTeacher(...)` |
+| Duyệt / từ chối mẫu bởi người | `om0.reviewTeacher(...)` |
+| Kiểm toán số lượng và trạng thái mẫu | `om0.summarizeTeacher(...)` |
+| Suy luận và ký ức | `runtime.dispatch()`, `runtime.assistant`, `runtime.memory` |
+
+Các thao tác huấn luyện, đánh giá và quản trị dữ liệu chỉ chạy khi ứng dụng native chủ động gọi API tương ứng. Không tự huấn luyện trong lúc trả lời người dùng. Dữ liệu teacher mới luôn ở trạng thái `pending`; chỉ mẫu được người duyệt với dấu thời gian và provenance hợp lệ mới đủ điều kiện tham gia huấn luyện. Đánh giá phải dùng corpus độc lập, khác fingerprint tập huấn luyện.
+
+Các thao tác native dùng danh sách script cố định, đối số tách riêng (không shell), giới hạn thời gian, giới hạn đầu ra và hỗ trợ hủy. Không có API thực thi lệnh tùy ý, không mở HTTP inference server, không gọi AI bên ngoài.
+
 ## Kiểm thử
 
 ```bash
