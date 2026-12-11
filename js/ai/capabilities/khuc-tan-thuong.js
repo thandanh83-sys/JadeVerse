@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — KHÚC TÁN THƯỞNG CAPABILITY
+ * MỘC — KHÚC TÁN THƯỞNG CAPABILITY
  * Vị trí: js/ai/capabilities/khuc-tan-thuong.js
  * Version: 0.0.0 (Contemplative Praise — No Scoring)
  * ==========================================================
@@ -8,7 +8,7 @@
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
  *
  * 1. KHÔNG CHẤM ĐIỂM (No Scoring):
- *    Đây là quy tắc vàng thứ 12 của Văn Đạo — "Mỗi bài thơ đều có
+ *    Đây là quy tắc vàng thứ 12 của Mộc — "Mỗi bài thơ đều có
  *    hồn, nét đẹp riêng". Năng lực này KHÔNG cho điểm, KHÔNG xếp hạng.
  *    Nó chỉ "chỉ ra vẻ đẹp" — như người bạn chỉ cho ta thấy một
  *    vì sao trên trời đêm.
