@@ -5,7 +5,7 @@
  * agent, model, knowledge base, or independent decision-maker.
  * It reads the existing DataHub and fails closed when evidence is insufficient.
  */
-import { isRecommendationWork, isVerifiedSingleAuthorAttribution } from "./work-policy.js";
+import { isRecommendationWork, isVerifiedSingleAuthorAttribution } from "../work-policy.js";
 
 const MODE_ROWS = [
   ["01","literature-quiz","Đố vui văn học","recognition"],
