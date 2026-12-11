@@ -1,7 +1,7 @@
 # =====================================================================
-# VĂN ĐẠO ENGINE - GITHUB ACTION: TỰ ĐỘNG TÁCH DỮ LIỆU TÁC GIẢ
+# NGỌC THANH — MỘC - GITHUB ACTION: TỰ ĐỘNG TÁCH DỮ LIỆU TÁC GIẢ
 # Tên file: .github/workflows/auto-split-authors.yml
-# Tác giả: Văn Đạo
+# Tác giả: Mộc
 # 
 # TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
 # - Khiêm nhường: Chỉ thức giậy khi thực sự có "hạt giống" mới được gieo 
