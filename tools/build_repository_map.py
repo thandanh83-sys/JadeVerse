@@ -452,7 +452,7 @@ def build_map() -> dict:
             "singleOrchestrator": "./js/ai/moc-master.js",
             "capabilityRegistry": "./js/ai/capabilities/index.js",
             "fileFootprintPolicy": "Every tracked file has a Mộc role and relation. Static assets, data, documentation and automation are part of the system but do not execute AI.",
-            "localModelPort": "Mộc owns the native OM-0 runtime; no active model is asserted until a valid trained checkpoint is installed.",
+            "localModelPort": "Mộc owns the native model runtime; no active model is asserted until a valid trained checkpoint is installed.",
         },
         "scope": {
             "root": "./",
