@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — LỜI GỢI MỞ CAPABILITY
+ * MỘC — LỜI GỢI MỞ CAPABILITY
  * Vị trí: js/ai/capabilities/goi-mo.js
  * Version: 0.0.0 (Contemplative Open-Depth — No Scoring)
  * ==========================================================
