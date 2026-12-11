@@ -191,13 +191,6 @@ export function formatWorkAttribution(work) {
       const normalizedAuthor = normalizeAttributionLabel(
         formatAuthorList(work.author) || formatAuthorList(work.authors)
       );
-      if (ANONYMOUS_ATTRIBUTION_LABELS.has(normalizedAuthor)) return 'Khuyết danh (Vô danh)';
-      if (
-        (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim())
-        || COLLECTIVE_ATTRIBUTION_LABELS.has(normalizedAuthor)
-      ) {
-        return `Tập thể/nhóm tác giả: ${author}`;
-      }
       const listedAuthors = [
         ...(Array.isArray(work.author) ? work.author : []),
         ...(Array.isArray(work.authors) ? work.authors : [])
@@ -209,6 +202,13 @@ export function formatWorkAttribution(work) {
       ).values()];
       if (uniqueAuthors.length > 1) {
         return `Đồng tác giả: ${formatAuthorList(uniqueAuthors)}`;
+      }
+      if (ANONYMOUS_ATTRIBUTION_LABELS.has(normalizedAuthor)) return 'Khuyết danh (Vô danh)';
+      if (
+        (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim())
+        || COLLECTIVE_ATTRIBUTION_LABELS.has(normalizedAuthor)
+      ) {
+        return `Tập thể/nhóm tác giả: ${author}`;
       }
       return author;
     }
