@@ -617,6 +617,32 @@ test('Comparison common-thread summaries exclude records without verified biblio
 });
 
 
+
+test('Comparison common-thread counts each work and metadata value only once', () => {
+    const first = {
+        id: 'comparison-duplicate-a',
+        title: 'Tác phẩm A',
+        authorshipStatus: 'verified',
+        verificationStatus: 'verified',
+        era: 'Thế kỷ XIX',
+        cam_xuc: ['buồn', 'Buồn', 'buồn'],
+        the_loai: ['Thơ', 'thơ', 'Thơ']
+    };
+    const second = {
+        id: 'comparison-duplicate-b',
+        title: 'Tác phẩm B',
+        authorshipStatus: 'verified',
+        verificationStatus: 'verified',
+        era: 'Thế kỷ XIX',
+        cam_xuc: ['buồn'],
+        the_loai: ['Thơ']
+    };
+    const summary = MocCapabilityMap.comparison.findCommonThread([first, first, second]);
+    assert.match(summary, /Tất cả tác phẩm cùng mang cảm xúc <b>buồn<\/b>/);
+    assert.match(summary, /Tất cả tác phẩm cùng cùng thuộc thể loại <b>Thơ<\/b>/);
+    assert.doesNotMatch(summary, /3\/2|2\/2/);
+});
+
 test('Các năng lực văn học dùng chung một hàm chọn phần tử an toàn', async () => {
     const { pickRandom } = await import('../js/ai/capabilities/semantics.js');
     assert.equal(pickRandom([]), '');
