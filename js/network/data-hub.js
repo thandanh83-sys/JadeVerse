@@ -130,7 +130,7 @@ const IDRouter = {
         const file = record?.data?.file;
         if (typeof file === 'string' && file.trim()) {
             const raw = file.trim();
-            if (raw.includes('\\\\') || raw.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return null;
+            if (raw.includes('\\') || raw.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return null;
             const withoutPrefix = raw.replace(/^\.\//, '');
             const relative = withoutPrefix.startsWith('data/') ? withoutPrefix.slice(5) : withoutPrefix;
             let decoded;
@@ -141,7 +141,7 @@ const IDRouter = {
             }
             const segments = decoded.split('/');
             if (segments.some(segment => !segment || segment === '.' || segment === '..')
-                || decoded.includes('\\\\')) return null;
+                || decoded.includes('\\')) return null;
             const expectedDirectory = group === 'tinh-hoa'
                 ? 'tac-pham'
                 : (group === 'ky-tai' ? 'tac-gia' : null);
