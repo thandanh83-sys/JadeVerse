@@ -469,7 +469,7 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
     // Mộc chỉ gọi năng lực phân tích một lần. Năng lực này đã tích hợp
     // Khúc Tán Thưởng và Lời Gợi Mở; gọi riêng hai năng lực đó ở đây sẽ
     // lặp tính toán và lặp nội dung trong cùng một báo cáo.
-    const [analysis, symbols] = await Promise.all([
+    const [analysis, symbols, relatedInfo] = await Promise.all([
         MocAI.invokeCapability('analysis', 'analyze', [work, {
             focus,
             question: parsedInput.raw,
@@ -489,7 +489,14 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
             ? MocAI.invokeCapability('poetics', 'extractSymbols', [fullText, 3], {
                 requestContext: dispatchContext.requestContext, context: dispatchContext, target: work.id || work.title
             }).catch(() => [])
-            : Promise.resolve([])
+            : Promise.resolve([]),
+        (MocCapabilityMap['knowledge']?.findRelated && work.id)
+            ? MocAI.invokeCapability('knowledge', 'findRelated', [work.id, dispatchContext], {
+                requestContext: dispatchContext.requestContext,
+                context: dispatchContext,
+                target: work.id
+            }).catch(() => null)
+            : Promise.resolve(null)
     ]);
 
     // Bổ sung liên kết tác phẩm theo nhãn cảm xúc đã có trong hồ sơ.
@@ -536,17 +543,22 @@ async function runMultiPerspectivePipeline(parsedInput, dispatchContext = {}) {
             report += `<div style="margin-bottom:15px;"><b>Liên kết cảm xúc (${escapeHTML(primaryMood)}):</b><br>Các tác phẩm cùng mang nhãn cảm xúc này: <i>${relatedTitles.join(', ')}</i>.</div>`;
         }
     }
+    else if (Array.isArray(relatedInfo?.meta) && relatedInfo.meta.length > 0
+        && typeof relatedInfo.answer === 'string' && relatedInfo.answer.trim()) {
+        report += `<div style="margin-bottom:15px;"><b>Mạng lưới quan hệ:</b><br>${sanitizeHTML(relatedInfo.answer)}</div>`;
+    }
 
     return {
         answer: report,
         detail: 'Phân tích đa chiều do Mộc điều phối; các nhận định được giới hạn theo dữ liệu và văn bản đã truy xuất.',
         source: 'master-pipeline',
-        meta: [work, ...relatedByMood],
+        meta: [work, ...(relatedByMood.length > 0 ? relatedByMood : (Array.isArray(relatedInfo?.meta) ? relatedInfo.meta : []))],
         evidenceText: [work.title, work.author, stripHtml(fullText)].filter(value => typeof value === 'string' && value.trim()).join(' '),
         capabilityInsights: {
             focus,
             symbolCount: Array.isArray(symbols) ? symbols.length : 0,
             relatedMoodCount: relatedByMood.length,
+            relationSource: relatedByMood.length > 0 ? 'data-hub:mood' : (relatedInfo?.source || null),
         },
         agentInsights: { // Trường tương thích với consumer cũ.
             focus,
