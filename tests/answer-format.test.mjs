@@ -86,7 +86,8 @@ test('answer normalization is idempotent across encoded markup, notes and punctu
         'Mở đầu.&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Giá trị:&amp;lt;/b&amp;gt; Nội dung.',
         'Nội dung chính. Ghi chú: Nguồn tổng hợp.',
         'Tác giả Nguyễn Du...',
-        '&amp;lt;script&amp;gt;không thực thi&amp;lt;/script&amp;gt;'
+        '&amp;lt;script&amp;gt;không thực thi&amp;lt;/script&amp;gt;',
+        'Nội dung &amp;amp;amp;lt;b&amp;amp;amp;gt;lồng nhiều lớp&amp;amp;amp;lt;/b&amp;amp;amp;gt;.'
     ];
     for (const sample of samples) {
         const once = normalizeAnswerText(sample);
