@@ -49,11 +49,12 @@
     <meta name="twitter:image" content="https://thandanh83-sys.github.io/JadeVerse/assets/khung.jpg">
 
     <!-- Tăng phiên bản tài nguyên giao diện để làm mới cache -->
-    <link rel="stylesheet" href="css/variables.css?v=0.0.0">
-    <link rel="stylesheet" href="css/base.css?v=0.0.0">
-    <link rel="stylesheet" href="css/components.css?v=0.0.0">
-    <link rel="stylesheet" href="css/layouts.css?v=0.0.0">
-    <link rel="stylesheet" href="css/reader.css?v=0.0.0">
+    <link rel="stylesheet" href="css/variables.css?v=0.0.1">
+    <link rel="stylesheet" href="css/base.css?v=0.0.1">
+    <link rel="stylesheet" href="css/components.css?v=0.0.1">
+    <link rel="stylesheet" href="css/layouts.css?v=0.0.1">
+    <link rel="stylesheet" href="css/reader.css?v=0.0.1">
+    <link rel="stylesheet" href="css/literature-games.css?v=0.0.1">
 
     <!-- ============================================================
          [v0.0.0] OVERRIDE: Trang chủ — nút CTA + Bói Thơ
@@ -205,9 +206,9 @@
                     Bách Khoa
                 </button>
                 
-                <button class="nav-btn" onclick="window.switchView('analyze')" id="nav-analyze">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-                    Thi Pháp
+                <button class="nav-btn" onclick="window.switchView('games')" id="nav-games">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4m-2-2v4m5-2h.01M17 10h.01M7 19h10a3 3 0 0 0 2.9-3.75l-1.1-4.4A3 3 0 0 0 15.9 8H8.1a3 3 0 0 0-2.9 2.85l-1.1 4.4A3 3 0 0 0 7 19z"></path></svg>
+                    Văn Trí
                 </button>
             </div>
 
@@ -300,18 +301,61 @@
             <div id="encyclopedia-pagination" class="pagination-container" aria-label="Phân trang Bách Khoa"></div>
         </section>
 
-        <!-- ================= VIEW: THI PHÁP HỌC ================= -->
-        <section id="view-analyze" class="view">
-            <h2 class="page-title">Thi Pháp</h2>
-            <p class="page-desc">Phân tích cấu trúc, ngôn từ và tầng nghĩa của thơ ca.</p>
-            <div class="analyze-box">
-                <label for="analyze-input" class="sr-only">Nội dung bài thơ cần phân tích</label>
-                <textarea id="analyze-input" placeholder="Dán bài thơ của bạn vào đây..." aria-describedby="analyze-help"></textarea>
-                <p id="analyze-help" class="page-desc">Có thể nhập nhiều dòng thơ; hệ thống sẽ phân tích hình thức, nhịp điệu, vần và gợi mở chiêm nghiệm.</p>
-                <button id="btn-analyze" type="button">Phân Tích</button>
+        <!-- ================= VIEW: VĂN TRÍ ================= -->
+        <section id="view-games" class="view">
+            <h2 class="page-title">Văn Trí</h2>
+            <p class="page-desc">Trò chơi văn học do Mộc điều phối. Câu hỏi được tạo từ dữ liệu hiện có; chế độ thiếu dữ liệu hoặc nguồn hợp lệ sẽ không tự dựng đáp án.</p>
+            <div class="literature-games-layout">
+                <section class="games-browser" aria-label="Danh sách chế độ chơi">
+                    <div class="games-search-wrap">
+                        <label class="sr-only" for="games-mode-search">Tìm chế độ chơi</label>
+                        <input id="games-mode-search" type="search" placeholder="Tìm chế độ chơi..." autocomplete="off">
+                    </div>
+                    <div id="games-group-filters" class="games-group-filters" aria-label="Nhóm trò chơi"></div>
+                    <div id="games-mode-list" class="games-mode-list" aria-live="polite"></div>
+                </section>
+                <section class="games-stage" aria-label="Khu vực chơi">
+                    <div id="games-idle" class="games-empty-state">
+                        <div class="games-empty-mark" aria-hidden="true">✦</div>
+                        <h3>Chọn một chế độ để bắt đầu</h3>
+                        <p>Mộc sẽ tạo lượt chơi mới từ dữ liệu trong Ngọc Thanh. Mỗi câu hỏi cần hồ sơ nguồn phù hợp.</p>
+                    </div>
+                    <div id="games-config" class="games-config" hidden>
+                        <p class="games-eyebrow">THIẾT LẬP LƯỢT CHƠI</p>
+                        <h3 id="games-config-title"></h3>
+                        <p id="games-config-description" class="games-config-description"></p>
+                        <div id="games-scope-fields" class="games-scope-fields"></div>
+                        <label class="games-field"><span>Độ khó</span>
+                            <select id="games-difficulty">
+                                <option value="easy">Cơ bản</option>
+                                <option value="medium">Trung bình</option>
+                                <option value="hard">Nâng cao</option>
+                            </select>
+                        </label>
+                        <p id="games-config-message" class="games-message" role="status" aria-live="polite"></p>
+                        <button id="games-start-button" class="games-primary-button" type="button">Bắt đầu với Mộc</button>
+                    </div>
+                    <div id="games-session" class="games-session" hidden>
+                        <div class="games-session-top">
+                            <div>
+                                <p id="games-session-mode" class="games-eyebrow"></p>
+                                <p id="games-session-progress" class="games-session-progress"></p>
+                            </div>
+                            <div class="games-score" aria-live="polite">
+                                <span>Điểm</span><strong id="games-score">0</strong><small id="games-streak">Chuỗi: 0</small>
+                            </div>
+                        </div>
+                        <h3 id="games-prompt" class="games-prompt"></h3>
+                        <div id="games-response" class="games-response"></div>
+                        <div id="games-feedback" class="games-feedback" role="status" aria-live="polite"></div>
+                        <div class="games-session-actions">
+                            <button id="games-next-button" class="games-primary-button" type="button" hidden>Lượt tiếp theo</button>
+                            <button id="games-finish-button" class="games-secondary-button" type="button">Kết thúc</button>
+                        </div>
+                    </div>
+                </section>
             </div>
-            <div id="analyze-result" aria-live="polite" aria-atomic="true"></div>
-        </section>
+        </section>section>
 
     </main>
 
@@ -404,7 +448,7 @@
     </div>
 
     <!-- MAIN SCRIPT -->
-    <script type="module" src="js/main.js?v=0.0.0"></script>
+    <script type="module" src="js/main.js?v=0.0.1"></script>
 
     <!-- Service Worker registration and update lifecycle are managed by js/main.js. -->
 </body>
