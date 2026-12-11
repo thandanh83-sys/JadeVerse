@@ -54,6 +54,17 @@ function getMostFrequent(map) {
         .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'vi'))[0] || null;
 }
 
+function addUniqueFrequencies(map, values) {
+    const seen = new Set();
+    for (const value of values) {
+        if (typeof value !== 'string' || !value.trim()) continue;
+        const key = normalizeRouteText(value);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        addFrequency(map, value);
+    }
+}
+
 function describeSharedValue(entry, total, description) {
     if (!entry || entry.count < 2) return '';
 
@@ -359,8 +370,15 @@ export const ComparisonCapability = {
      * Mọi con số và cách diễn đạt đều dựa trên số bản ghi thực tế.
      */
     findCommonThread(results) {
+        const seenWorkIds = new Set();
         const validResults = Array.isArray(results)
-            ? results.filter(isRecommendationWork)
+            ? results.filter(work => {
+                if (!isRecommendationWork(work)) return false;
+                const id = String(work.id);
+                if (seenWorkIds.has(id)) return false;
+                seenWorkIds.add(id);
+                return true;
+            })
             : [];
         if (validResults.length === 0) return '';
 
@@ -375,8 +393,8 @@ export const ComparisonCapability = {
             }
             addFrequency(eraCount, work.era);
 
-            normalizeFieldArray(work.cam_xuc).forEach(value => addFrequency(moodCount, value));
-            normalizeFieldArray(work.the_loai).forEach(value => addFrequency(genreCount, value));
+            addUniqueFrequencies(moodCount, normalizeFieldArray(work.cam_xuc));
+            addUniqueFrequencies(genreCount, normalizeFieldArray(work.the_loai));
         });
 
         const total = validResults.length;
