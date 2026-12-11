@@ -22,10 +22,10 @@ def approved_row(**overrides):
         "reviewed_by": "human-reviewer",
         "reviewed_at": "2026-12-07T04:00:00+00:00",
         "provenance": {
-            "source_kind": "openmind-native-checkpoint",
-            "provider": "openmind-native",
-            "teacher_id": "openmind-om0",
-            "model_tag": "openmind-om0",
+            "source_kind": "moc-native-checkpoint",
+            "provider": "moc-native",
+            "teacher_id": "moc-native-om0",
+            "model_tag": "moc-native-om0",
             "checkpoint_sha256": "a" * 64,
         },
     }
