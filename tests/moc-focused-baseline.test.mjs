@@ -191,7 +191,7 @@ test('baseline d1da034: capture seven focused answers, route, evidence and elaps
             results
         };
         writeFileSync(resolve(ROOT, 'MOC-FOCUSED-BASELINE.json'), JSON.stringify(report, null, 2), 'utf8');
-        console.log('[MOC-FOCUSED-BASELINE]' + JSON.stringify(results.map(({ number, elapsedMs, route, intent, attempt, source, evidence }) => ({
+        console.log('[MOC-FOCUSED-BASELINE]' + JSON.stringify(results.map(({ number, elapsedMs, route, intent, attempt, source, evidence, answer: answer.slice(0, 400) }) => ({
             number, elapsedMs, route, intent, attempt, source, evidence
         }))));
         assert.equal(results.length, 7);
