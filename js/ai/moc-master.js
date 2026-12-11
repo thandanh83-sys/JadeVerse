@@ -2396,8 +2396,20 @@ export const MocAI = {
 
                             const authorValues = getRecordAuthorNames(sourceRecord);
                             const genreValues = getRecordGenreNames(sourceRecord);
-                            const authorMismatch = asksAuthor
-                                && !answerContainsEntityFact(result?.answer, authorValues);
+                            const expectedAuthorId = sourceRecord.authorId || sourceRecord.author_id || null;
+                            const conflictingAuthorEvidence = currentEvidence.some(record => {
+                                const recordId = String(record?.id || '');
+                                const group = record?.group || record?.type || '';
+                                const isAuthorRecord = group === 'ky-tai' || /^tac-gia-/.test(recordId);
+                                if (!isAuthorRecord) return false;
+                                if (expectedAuthorId) return recordId !== expectedAuthorId;
+                                const evidenceAuthor = record?.data?.name || record?.data?.title || record?.name || record?.title || '';
+                                return normalizeEntityFact(evidenceAuthor) !== normalizeEntityFact(authorValues[0] || '');
+                            });
+                            const authorMismatch = asksAuthor && (
+                                !answerContainsEntityFact(result?.answer, authorValues)
+                                || conflictingAuthorEvidence
+                            );
                             const genreMismatch = asksGenre
                                 && !answerContainsEntityFact(result?.answer, genreValues);
 
