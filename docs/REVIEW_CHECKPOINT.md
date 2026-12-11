@@ -1,3 +1,16 @@
+## Repository map symlink-safe file inspection — 2026-12-11
+
+Finding:
+- `tools/build_repository_map.py` used `Path.is_file()` followed by `read_bytes()` for every tracked path. For a tracked symlink to a file outside the repository, the map builder followed the link and read the external target's bytes.
+
+Repair committed directly to `main`:
+- `01ede9ee6fa53357ffdcedc351d0e9ed2aadc216`: represent tracked symlinks by their link text and metadata, never read their targets; skip content parsing for symlink entries.
+- `55d4d56cc603ef393872afb16a22ca2c45d23e31`: add a regression test proving that a symlink target's content is not read.
+
+Validation:
+- Regular tracked files retain their existing hashing and reference scanning.
+- Repository-map Python tests pending CI.
+
 ## Recursive normalizer symlink handling — 2026-12-11
 
 Finding:
