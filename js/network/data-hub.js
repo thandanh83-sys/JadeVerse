@@ -527,13 +527,14 @@ function collectExtractionText(value, output = [], seen = new WeakSet(), depth =
     return output;
 }
 
-function cloneExtractionValue(value, depth = 0) {
-    if (depth > 12 || value === null || typeof value !== 'object') return value;
-    if (Array.isArray(value)) return value.map(item => cloneExtractionValue(item, depth + 1));
-    const copy = {};
+function cloneExtractionValue(value, seen = new WeakMap()) {
+    if (value === null || typeof value !== 'object') return value;
+    if (seen.has(value)) return seen.get(value);
+    const copy = Array.isArray(value) ? [] : {};
+    seen.set(value, copy);
     for (const [key, child] of Object.entries(value)) {
         if (EXTRACTION_BLOCKED_KEYS.has(key)) continue;
-        copy[key] = cloneExtractionValue(child, depth + 1);
+        copy[key] = cloneExtractionValue(child, seen);
     }
     return copy;
 }
