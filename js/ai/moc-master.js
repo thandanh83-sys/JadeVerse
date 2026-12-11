@@ -2343,10 +2343,18 @@ export const MocAI = {
                 }
             } catch (err) {
                 const failedAt = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
-                recordMocTrace(requestContext, 'pipeline', options?.signal?.aborted || err?.name === 'AbortError' ? 'cancelled' : 'failed', {
-                    durationMs: Math.max(0, Math.round(failedAt - attemptStartedAt)),
+                const attemptStatus = options?.signal?.aborted || err?.name === 'AbortError' ? 'cancelled' : 'failed';
+                const attemptDurationMs = Math.max(0, Math.round(failedAt - attemptStartedAt));
+                const errorCode = String(err?.code || err?.name || 'INTERNAL_ERROR').slice(0, 80);
+                recordMocTrace(requestContext, 'pipeline', attemptStatus, {
+                    durationMs: attemptDurationMs,
                     route: requestContext.executionPlan?.[0]?.strategy || 'unknown',
-                    errorCode: String(err?.code || err?.name || 'INTERNAL_ERROR').slice(0, 80)
+                    errorCode
+                });
+                recordMocTrace(requestContext, 'attempt', attemptStatus, {
+                    durationMs: attemptDurationMs,
+                    route: requestContext.executionPlan?.[0]?.strategy || 'unknown',
+                    errorCode
                 });
                 if (options?.signal?.aborted || err?.name === 'AbortError') {
                     requestContext.stage = 'cancelled';
