@@ -1,3 +1,15 @@
+## Collective placeholder versus explicit contributor names — 2026-12-11
+
+Finding:
+- A verified record may use a collective placeholder in `author` while listing named contributors in `authors`. Prior formatting could prefer the placeholder and hide the available names.
+
+Repair committed directly to `main`:
+- `d4f0023f285d`: prefer the explicit contributor list when it contains multiple named people, while retaining the collective/anonymous guard against single-author claims.
+- `253cf0485d0b`: add a regression test for a collective placeholder with named contributors.
+
+Validation:
+- Work-policy tests are queued in GitHub Actions; no passing result is claimed.
+
 ## Author-array precedence and symlinked data-root guards — 2026-12-11
 
 Findings:
