@@ -52,7 +52,7 @@ Kiểm thử JavaScript dùng node:test và node:assert có sẵn trong Node.js 
 ## Quy tắc thực thi năng lực — không phân tích trùng
 
 - Mộc là AI trưởng và bộ điều phối duy nhất; registry capability canonical vẫn là `MocCapabilityRegistry` trong `js/ai/capabilities/index.js`.
-- Các capability vẫn là module dùng chung do Mộc sở hữu. `js/ai/ai-ecosystem.js` gán chúng vào bốn nhóm AI chuyên môn: Văn học, Ngữ liệu, Học thuật và Kiểm định.
+- Các capability vẫn là module dùng chung do Mộc sở hữu. `js/ai/ai-ecosystem.js` gán chúng vào các nhóm AI chuyên môn tương ứng. Ba module nội bộ `inference`, `games` và `verification` được cấp quyền riêng; AI Ngôn ngữ sở hữu module `translation` đang giới hạn.
 - Tuyến phân tích đa chiều gọi `analysis.analyze()` một lần. Implementation của năng lực `analysis` đã tổng hợp cấu trúc, Khúc Tán Thưởng và Lời Gợi Mở; Mộc không gọi lại hai năng lực con ở cùng pipeline.
 - `poetics.extractSymbols()` và `knowledge.findRelated()` chỉ được gọi như năng lực bổ trợ khi cần thêm thông tin khác biệt, không thay thế hay chạy lại phân tích.
 - Registry triển khai capability vẫn dùng tên `*Capability`; registry AI chuyên môn chỉ quản lý nhóm, Master và quyền truy cập module, không thay thế capability registry.
