@@ -471,7 +471,119 @@ function isAuthorLinkEligibleWork(work) {
 // II. FACADE CÔNG KHAI (PUBLIC API)
 // =====================================================================
 
+
+const EXTRACTION_DATASET_SOURCES = Object.freeze({
+    works: () => APP_DATA.WORKS_DATA,
+    authors: () => APP_DATA.AUTHOR_DATA,
+    theory: () => APP_DATA.THEORY_DATA,
+    quotes: () => APP_DATA.QUOTES_DATA,
+    genres: () => APP_DATA.THE_LOAI_DATA,
+    genreCategories: () => APP_DATA.GENRE_CATEGORIES,
+    genreNames: () => APP_DATA.CATEGORY_NAMES,
+    dictionarySymbols: () => APP_DATA.DICTIONARY_DATA?.symbols,
+    dictionaryDienTich: () => APP_DATA.DICTIONARY_DATA?.dienTich,
+    commentary: () => APP_DATA.COMMENTARY_DATA,
+    fortuneConfig: () => APP_DATA.FORTUNE_CONFIG,
+    fortuneAdvice: () => APP_DATA.FORTUNE_ADVICE,
+    contemplativePrompts: () => APP_DATA.CONTEMPLATIVE_PROMPTS
+});
+const EXTRACTION_BLOCKED_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+const isExtractionRecord = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+function toExtractionRecords(source) {
+    if (Array.isArray(source)) return source.filter(isExtractionRecord);
+    if (!isExtractionRecord(source)) return [];
+    return Object.entries(source).map(([key, value]) => {
+        if (isExtractionRecord(value)) return typeof value.id === 'string' && value.id.trim() ? value : { ...value, id: key };
+        return { id: key, value };
+    });
+}
+function collectExtractionText(value, output = [], seen = new WeakSet(), depth = 0) {
+    if (typeof value === 'string') { output.push(value); return output; }
+    if (!value || typeof value !== 'object' || depth > 8 || seen.has(value)) return output;
+    seen.add(value);
+    const entries = Array.isArray(value) ? value.map(item => [null, item]) : Object.entries(value);
+    for (const [key, child] of entries) {
+        if (key !== null && EXTRACTION_BLOCKED_KEYS.has(key)) continue;
+        collectExtractionText(child, output, seen, depth + 1);
+    }
+    return output;
+}
+function cloneExtractionValue(value, seen = new WeakMap()) {
+    if (value === null || typeof value !== 'object') return value;
+    if (seen.has(value)) return seen.get(value);
+    const copy = Array.isArray(value) ? [] : {};
+    seen.set(value, copy);
+    for (const [key, child] of Object.entries(value)) {
+        if (EXTRACTION_BLOCKED_KEYS.has(key)) continue;
+        copy[key] = cloneExtractionValue(child, seen);
+    }
+    return copy;
+}
+function extractionValueMatches(actual, expected) {
+    if (Array.isArray(actual)) return actual.some(value => extractionValueMatches(value, expected));
+    if (typeof actual === 'string' && typeof expected === 'string') return normalizeRouteText(actual) === normalizeRouteText(expected);
+    return actual === expected;
+}
 export const DataHub = {
+    getExtractionDatasetSummary: () => Object.entries(EXTRACTION_DATASET_SOURCES).map(([dataset, getSource]) => {
+        const source = getSource(), records = toExtractionRecords(source), sample = records[0] || null;
+        return { dataset, available: source !== undefined && source !== null, loaded: records.length > 0,
+            count: records.length, fields: sample ? Object.keys(sample).filter(key => !EXTRACTION_BLOCKED_KEYS.has(key)) : [] };
+    }),
+    extractRecords: (dataset, options = {}) => {
+        if (typeof dataset !== 'string' || !Object.hasOwn(EXTRACTION_DATASET_SOURCES, dataset)) return { ok: false, code: 'UNKNOWN_DATASET', dataset: null, total: 0, records: [] };
+        if (!isExtractionRecord(options)) return { ok: false, code: 'INVALID_EXTRACTION_OPTIONS', dataset, total: 0, records: [] };
+        const { fields, ids, query, filters } = options;
+        if (fields !== undefined && (!Array.isArray(fields) || fields.some(field => typeof field !== 'string' || !field.trim() || EXTRACTION_BLOCKED_KEYS.has(field)))) return { ok: false, code: 'INVALID_FIELDS', dataset, total: 0, records: [] };
+        if (ids !== undefined && (!Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !id.trim()))) return { ok: false, code: 'INVALID_IDS', dataset, total: 0, records: [] };
+        if (query !== undefined && typeof query !== 'string') return { ok: false, code: 'INVALID_QUERY', dataset, total: 0, records: [] };
+        if (filters !== undefined && !isExtractionRecord(filters)) return { ok: false, code: 'INVALID_FILTERS', dataset, total: 0, records: [] };
+        const rawLimit = options.limit === undefined ? 100 : Number(options.limit), rawOffset = options.offset === undefined ? 0 : Number(options.offset);
+        if (!Number.isInteger(rawLimit) || rawLimit < 1 || !Number.isInteger(rawOffset) || rawOffset < 0) return { ok: false, code: 'INVALID_PAGINATION', dataset, total: 0, records: [] };
+        const limit = Math.min(rawLimit, 500), offset = rawOffset, selectedIds = ids ? new Set(ids) : null;
+        const normalizedQuery = typeof query === 'string' ? normalizeRouteText(query.trim()) : '';
+        const filterEntries = Object.entries(filters || {}).filter(([key]) => !EXTRACTION_BLOCKED_KEYS.has(key));
+        const matched = toExtractionRecords(EXTRACTION_DATASET_SOURCES[dataset]()).filter(record => {
+            if (selectedIds && !selectedIds.has(String(record.id || ''))) return false;
+            if (normalizedQuery && !collectExtractionText(record).map(normalizeRouteText).join(' ').includes(normalizedQuery)) return false;
+            return filterEntries.every(([key, expected]) => Object.hasOwn(record, key) && extractionValueMatches(record[key], expected));
+        });
+        const page = matched.slice(offset, offset + limit), projection = Array.isArray(fields) && fields.length ? [...new Set(fields)] : null;
+        const records = page.map(record => cloneExtractionValue(projection
+            ? Object.fromEntries(projection.filter(key => Object.hasOwn(record, key)).map(key => [key, record[key]]))
+            : record));
+        return { ok: true, dataset, total: matched.length, offset, limit, returned: records.length, truncated: offset + records.length < matched.length, records };
+    },
+    extractRecordById: (dataset, id, options = {}) => {
+        if (typeof id !== 'string' || !id.trim()) return { ok: false, code: 'INVALID_RECORD_ID', dataset, record: null };
+        const result = DataHub.extractRecords(dataset, { ...options, ids: [id], limit: 1, offset: 0 });
+        if (!result.ok) return { ...result, record: null };
+        return { ok: true, dataset, id, found: result.records.length === 1, record: result.records[0] || null };
+    },
+    extractDetailById: async (id, fields = [], options = {}) => {
+        if (typeof id !== 'string' || !id.trim()) return { ok: false, code: 'INVALID_RECORD_ID', id, record: null };
+        if (!Array.isArray(fields) || fields.some(field => typeof field !== 'string' || !field.trim() || EXTRACTION_BLOCKED_KEYS.has(field))) return { ok: false, code: 'INVALID_FIELDS', id, record: null };
+        const metadata = DataHub.getMetadata(id);
+        if (!metadata) return { ok: false, code: 'RECORD_NOT_FOUND', id, record: null };
+        const detail = fields.length ? await DataHub.getEntity(id, fields, options) : await DataHub.getDetail(id, options);
+        const record = isExtractionRecord(detail) ? cloneExtractionValue(detail) : null;
+        return { ok: Boolean(record), code: record ? null : 'DETAIL_UNAVAILABLE', id, group: metadata.group,
+            requestedFields: [...fields], missingFields: fields.filter(field => !record || !Object.hasOwn(record, field)), record };
+    },
+    validateExtractedRecords: records => {
+        if (!Array.isArray(records)) return { ok: false, code: 'RECORDS_MUST_BE_ARRAY', total: 0, invalidIndexes: [], missingIdIndexes: [], duplicateIds: [] };
+        const invalidIndexes = [], missingIdIndexes = [], duplicateIds = [], seenIds = new Set();
+        records.forEach((record, index) => {
+            if (!isExtractionRecord(record)) { invalidIndexes.push(index); return; }
+            if (typeof record.id !== 'string' || !record.id.trim()) { missingIdIndexes.push(index); return; }
+            if (seenIds.has(record.id)) duplicateIds.push(record.id);
+            seenIds.add(record.id);
+        });
+        return { ok: !invalidIndexes.length && !missingIdIndexes.length && !duplicateIds.length, total: records.length,
+            invalidIndexes, missingIdIndexes, duplicateIds: [...new Set(duplicateIds)] };
+    },
+
+
     // --- Nhóm hàm định tuyến cũ ---
     resolveIdFromQuery: (query) => IDRouter.resolveIdFromQuery(query),
 
