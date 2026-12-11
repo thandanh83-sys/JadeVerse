@@ -60,6 +60,26 @@ class CatalogueDetailPathTests(unittest.TestCase):
         self.assertTrue(any("traditionalAttributionId references unknown" in error for error in ERRORS))
         self.assertTrue(any("collectiveAuthorId must be a non-empty" in error for error in ERRORS))
 
+    def test_author_foreign_keys_in_detail_files_are_validated(self):
+        from validate_data import validate_author_references
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            detail_dir = Path(tmp)
+            detail = detail_dir / "detail.json"
+            detail.write_text(json.dumps({
+                "authorId": "missing-detail-author",
+                "traditionalAttributionId": "author-a",
+                "collectiveAuthorId": "author-a",
+            }), encoding="utf-8")
+            ERRORS.clear()
+            validate_author_references(
+                [{"id": "detail-work", "title": "Work", "file": str(detail)}],
+                [{"id": "author-a"}],
+            )
+            self.assertTrue(any("authorId references unknown" in error for error in ERRORS))
+
     def test_work_catalogue_accepts_nested_work_detail_file(self):
         works = json.loads((DATA / "data-tac-pham.json").read_text(encoding="utf-8"))
         ERRORS.clear()
