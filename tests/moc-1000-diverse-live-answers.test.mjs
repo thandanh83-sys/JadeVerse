@@ -378,7 +378,12 @@ test('Mộc — 1000 câu hỏi mới, đa dạng; lưu nguyên văn câu trả 
         assert.equal(new Set(questions.map(item => item.question)).size, 1000, 'Every question must be unique.');
 
         const rawResults = [];
-        for (let index = 0; index < questions.length; index += 1) {
+        const batchSize = 500;
+        const batchCount = Math.ceil(questions.length / batchSize);
+        for (let batchIndex = 0; batchIndex < batchCount; batchIndex += 1) {
+            const batchStart = batchIndex * batchSize;
+            const batchEnd = Math.min(batchStart + batchSize, questions.length);
+            for (let index = batchStart; index < batchEnd; index += 1) {
             const item = questions[index];
             MemoryEngine.clear();
 
@@ -434,6 +439,30 @@ test('Mộc — 1000 câu hỏi mới, đa dạng; lưu nguyên văn câu trả 
                 quality: assessment,
                 publicationStatus: assessment.publishable ? 'approved-for-review' : 'needs-repair'
             });
+            }
+
+            const batchResults = rawResults.slice(batchStart, batchEnd);
+            const batchSummary = {
+                batch: batchIndex + 1,
+                batchCount,
+                startQuestion: batchStart + 1,
+                endQuestion: batchEnd,
+                totalQuestions: batchResults.length,
+                repeatedDispatches: batchResults.length * 2,
+                stableCount: batchResults.filter(item => item.quality.stable).length,
+                needsRepairCount: batchResults.filter(item => !item.quality.publishable).length
+            };
+            writeFileSync(
+                resolve(ROOT, 'MOC-1000-DIVERSE-ANSWERS-BATCH-' + (batchIndex + 1) + '.json'),
+                JSON.stringify({
+                    benchmark: 'MocAI — 1000 diverse live answers',
+                    ...batchSummary,
+                    generatedAt: new Date().toISOString(),
+                    allResults: batchResults
+                }, null, 2),
+                'utf8'
+            );
+            console.log('[MOC-1000-DIVERSE-BATCH-' + (batchIndex + 1) + '-SUMMARY]' + JSON.stringify(batchSummary));
         }
 
         const categoryCounts = {};
