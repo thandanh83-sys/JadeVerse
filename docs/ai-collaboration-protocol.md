@@ -2,7 +2,7 @@
 
 ## 1. Vị trí và quyền hạn
 
-`AI Điều phối` là bộ phận trung gian do Mộc sở hữu, không phải AI trưởng thứ hai và không phải AI chuyên môn thứ tám. Nó không có mô hình, bộ nhớ độc lập, quyền tự chọn mục tiêu hoặc quyền cấp quyền.
+`AI Điều phối` là bộ phận trung gian do Mộc sở hữu, không phải AI trưởng thứ hai và không phải thành viên thứ chín của các nhóm chuyên môn. Nó không có mô hình, bộ nhớ độc lập, quyền tự chọn mục tiêu hoặc quyền cấp quyền.
 
 Thứ bậc:
 ```text
@@ -10,6 +10,7 @@ MỘC — AI TRƯỞNG / ROOT MASTER
 └── AI Điều phối — bộ trung gian giao tiếp và điều phối
     ├── Master Văn học → AI Văn học
     ├── Master Ngữ liệu → AI Ngữ liệu
+    ├── Master Trích xuất → AI Trích xuất dữ liệu
     ├── Master Học thuật → AI Học thuật
     ├── Master Suy luận → AI Suy luận
     ├── Master Game → AI Game
@@ -46,6 +47,14 @@ Mộc quyết định mục tiêu, chọn nhóm tham gia, phê duyệt thứ t�
 - Trả nguồn gốc và trạng thái xác minh cùng dữ liệu.
 - Báo thiếu bản ghi thay vì tự điền thông tin.
 - Tiếp nhận yêu cầu truy vấn cụ thể từ Văn học, Học thuật và Kiểm định.
+- Phối hợp với AI Trích xuất dữ liệu khi cần chọn tập bản ghi, lấy một số trường hoặc phân trang kết quả.
+
+### AI Trích xuất dữ liệu
+- Chỉ đọc dữ liệu đang được DataHub cung cấp; không tự đọc tệp tùy ý hoặc vượt qua cửa ngõ dữ liệu.
+- Trích xuất theo dataset được cho phép, ID, từ khóa, bộ lọc, trường và phân trang.
+- Giữ nguyên ID, giá trị nguồn và trạng thái dữ liệu; không tự điền trường còn thiếu.
+- Kiểm tra cấu trúc, ID bị thiếu và ID trùng; báo rõ các chỉ số có vấn đề.
+- Không sửa, ghi đè hoặc xóa dữ liệu gốc; kết quả trích xuất là bản sao chỉ đọc để Mộc và nhóm khác sử dụng.
 
 ### AI Học thuật
 - Nhận dữ liệu nền từ Ngữ liệu và câu hỏi chuyên môn từ Văn học.
@@ -107,4 +116,4 @@ Không được tự tạo trường evidence hoặc nguồn giả. Nếu module
 - `MocAI.getSpecialistInbox(agentId)`: Mộc xem thông điệp đã chuyển tới nhóm.
 - `MocAI.delegateToAI(...)`: Mộc gọi trực tiếp một module khi không cần phối hợp nhiều nhóm.
 
-Đây là cơ chế điều phối ứng dụng trong cùng JavaScript runtime. Nó cung cấp luồng thông điệp và ngữ cảnh cho các module hiện có; không tự tạo ra bảy mô hình ngôn ngữ độc lập, không khiến các AI tự trò chuyện nền và không thay thế việc triển khai model/capability còn thiếu.
+Đây là cơ chế điều phối ứng dụng trong cùng JavaScript runtime. Nó cung cấp luồng thông điệp và ngữ cảnh cho các module hiện có; không tự tạo ra tám mô hình ngôn ngữ độc lập, không khiến các AI tự trò chuyện nền và không thay thế việc triển khai model/capability còn thiếu.
