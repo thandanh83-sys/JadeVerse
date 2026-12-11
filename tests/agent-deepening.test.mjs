@@ -615,3 +615,11 @@ test('Comparison common-thread summaries exclude records without verified biblio
     assert.match(summary, /Tất cả tác phẩm đều của cùng tác giả <b>Nguyễn Du<\/b>/);
     assert.doesNotMatch(summary, /Tác giả không được suy ra/);
 });
+
+
+test('Các năng lực văn học dùng chung một hàm chọn phần tử an toàn', async () => {
+    const { pickRandom } = await import('../js/ai/capabilities/semantics.js');
+    assert.equal(pickRandom([]), '');
+    assert.equal(pickRandom(null), '');
+    assert.equal(pickRandom(['only']), 'only');
+});
