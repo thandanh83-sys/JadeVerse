@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline teacher-data generation using only a locally trained Mộc Mộc Native Model checkpoint.
+"""Offline teacher-data generation using only a locally trained Mộc Native Model checkpoint.
 
 All generated records remain pending human review. This module does not call
 third-party inference services, hosted endpoints or any HTTP service.
@@ -19,7 +19,7 @@ from typing import Any
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_PROMPTS = Path(__file__).with_name("teacher_prompts.jsonl")
-DEFAULT_CHECKPOINT = REPOSITORY_ROOT / "artifacts" / "moc-native-om0.pt"
+DEFAULT_CHECKPOINT = REPOSITORY_ROOT / "artifacts" / "moc-native-model.pt"
 MAX_RESPONSE_CHARS = 40_000
 SYSTEM_INSTRUCTION = (
     "Create one supervised training example for an experimental language model. "
@@ -30,10 +30,10 @@ SYSTEM_INSTRUCTION = (
     "Do not invent citations, sources, dates or facts. Keep the answer suitable for general education."
 )
 NATIVE_TEACHER = {
-    "id": "moc-native-om0",
-    "name": "Mộc Mộc Native Model",
+    "id": "moc-native-model",
+    "name": "Mộc Native Model",
     "provider": "moc-native-native",
-    "model_tag": "moc-native-om0",
+    "model_tag": "moc-native-model",
     "enabled": True,
     "distillation_allowed": True,
 }
@@ -155,7 +155,7 @@ def generate_samples(args) -> int:
     if not isinstance(steps, int) or steps < 1:
         raise ValueError("Teacher generation requires a checkpoint with at least one completed training step.")
     checkpoint_hash = _sha256_file(checkpoint_path)
-    profile = load_teacher_registry()["moc-native-om0"]
+    profile = load_teacher_registry()["moc-native-model"]
     prompts = read_prompts(prompts_path)
     if args.limit:
         prompts = prompts[:args.limit]
@@ -304,7 +304,7 @@ def dataset_summary(path: Path) -> dict[str, Any]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Offline Mộc Mộc Native Model teacher-data pipeline")
+    parser = argparse.ArgumentParser(description="Offline Mộc Native Model teacher-data pipeline")
     commands = parser.add_subparsers(dest="command", required=True)
 
     generate = commands.add_parser("generate", help="Generate pending-review samples from a local trained Mộc Native Model checkpoint")
