@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: "validate-data-${{ github.ref }}"
+  group: "validate-data-${{ github.ref }}-${{ github.event_name }}"
   cancel-in-progress: true
 
 permissions:
