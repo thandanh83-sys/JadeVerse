@@ -7,6 +7,7 @@ import argparse
 import ast
 import hashlib
 import json
+import os
 import re
 import subprocess
 from collections import Counter
@@ -66,6 +67,15 @@ def tracked_paths() -> list[str]:
             if p.is_file() and ".git" not in p.parts
         ]
     return sorted(p for p in paths if not p.startswith(SKIP_PREFIXES))
+
+
+def read_repository_bytes(path: Path) -> tuple[bytes, bool]:
+    """Read tracked regular files; represent symlinks by their link text, never follow them."""
+    if path.is_symlink():
+        return os.readlink(path).encode("utf-8"), True
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    return path.read_bytes(), False
 
 
 def category(path: str) -> str:
@@ -384,27 +394,29 @@ def build_map() -> dict:
     files, directories, edges, unresolved, optional = [], set(), [], [], []
     for rel in paths:
         full = ROOT / rel
-        if not full.is_file():
+        if not full.is_file() and not full.is_symlink():
             continue
         for parent in PurePosixPath(rel).parents:
             if str(parent) != ".":
                 directories.add(parent.as_posix())
-        raw = full.read_bytes()
+        raw, is_symlink = read_repository_bytes(full)
         entry = {
             "id": "file:./" + rel,
             "path": "./" + rel,
             "category": category(rel),
             "mocFootprint": moc_footprint(rel),
-            "format": full.suffix.lstrip(".").lower() or "binary",
+            "format": "symlink" if is_symlink else (full.suffix.lstrip(".").lower() or "binary"),
             "bytes": len(raw),
             "sha256": hashlib.sha256(raw).hexdigest(),
         }
+        if is_symlink:
+            entry["linkTarget"] = os.readlink(full)
         if rel == OUTPUT.relative_to(ROOT).as_posix():
             entry["selfReference"] = True
             entry["bytes"] = None
             entry["sha256"] = None
         files.append(entry)
-        if full.suffix.lower() in TEXT_SUFFIXES and rel != OUTPUT.relative_to(ROOT).as_posix():
+        if not is_symlink and full.suffix.lower() in TEXT_SUFFIXES and rel != OUTPUT.relative_to(ROOT).as_posix():
             try:
                 content = raw.decode("utf-8")
             except UnicodeDecodeError:
