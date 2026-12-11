@@ -1,3 +1,20 @@
+## Symlinked parent-directory hardening — 2026-12-11
+
+Additional follow-up findings:
+- Checking only the final detail file or resolved destination was insufficient if an intermediate parent directory was a symlink. The path could resolve within a broad root while still aliasing another location, and the error handling needed to fail closed for symlink loops and filesystem resolution errors.
+
+Additional repairs committed directly to `main`:
+- `2ce1a0c7e401`: reject symlink components in catalogue detail paths.
+- `88665b57e105`: reject symlink components in genre module paths.
+- `41ac9d8432d1`: apply the same rule to system-map genre module paths.
+- `a14612c6afd0`: add tests for symlinked parent directories in data paths.
+- `dd8ff9b667f8`: add tests for symlinked genre-module directories in the graph builder.
+
+Validation:
+- Resolvers now walk every path component from the data root and reject symlinks before reading or writing.
+- Filesystem resolution errors and symlink loops are handled as unsafe paths.
+- Python CI pending.
+
 ## Author foreign-key validation extended to detail JSON — 2026-12-11
 
 Finding:
