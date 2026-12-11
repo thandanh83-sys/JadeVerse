@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — NETWORK LAYER FACADE (js/network/index.js)
+ * NGỌC THANH — NETWORK LAYER FACADE (js/network/index.js)
  * Vị trí: js/network/index.js
  * Version: 0.0.0 (Fixed: Added missing imports)
  * ==========================================================
@@ -30,7 +30,7 @@ export const NetworkLayer = Object.freeze({
             const capabilityCount = MocCapabilityRegistry.getAllCapabilityIds().length;
 
             console.log(
-                `%c[NETWORK] Văn Đạo Network Layer v${this.version}`,
+                `%c[NETWORK] Mộc Network Layer v${this.version}`,
                 'color: #8bb8a8; font-weight: bold; font-size: 14px;',
                 `\n• DataHub: Sẵn sàng (${totalRecords} thực thể)`,
                 `\n• Mộc Capability Registry: Sẵn sàng (${capabilityCount} năng lực)`,
