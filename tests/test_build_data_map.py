@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+import build_data_map  # noqa: E402
 from build_data_map import build_map, record_id  # noqa: E402
 
 
@@ -30,6 +31,27 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
         self.assertFalse(is_collective_or_anonymous_attribution({
             "author": "Tác giả A", "authorshipStatus": "verified", "authorId": "author-a"
         }))
+
+    def test_genre_module_resolver_rejects_symlinked_parent_directory(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data = root / "data"
+            detail_dir = data / "tac-pham"
+            inside = detail_dir / "inside"
+            inside.mkdir(parents=True)
+            (inside / "module.js").write_text("module", encoding="utf-8")
+            try:
+                (detail_dir / "linked-dir").symlink_to(inside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Directory symlinks are unavailable")
+            old_data = build_data_map.DATA
+            build_data_map.DATA = data
+            try:
+                self.assertIsNone(build_data_map.resolve_data_module_path("tac-pham/linked-dir/module.js"))
+            finally:
+                build_data_map.DATA = old_data
 
     def test_explicit_author_ids_are_mapped_without_claiming_authorship(self):
         result = build_map()
