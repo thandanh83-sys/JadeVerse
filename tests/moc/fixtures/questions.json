@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "purpose": "7 câu trọng điểm cho baseline d1da034",
+    "source": "moc-1000-cau-hoi-cau-tra-loi.json (Q1, Q3, Q101, Q104, Q105, Q106, Q107)"
+  },
+  "questions": [
+    {"id":"Q1","question":"Ai là tác giả của tác phẩm Truyện Kiều?","expected_author":"Nguyễn Du","known_issue":null},
+    {"id":"Q3","question":"Phân tích giá trị nội dung và nghệ thuật của Truyện Kiều.","expected_contains":["Nguyễn Du","giá trị"],"known_issue":null},
+    {"id":"Q101","question":"Tác phẩm Truyện Kiều do ai sáng tác?","expected_author":"Nguyễn Du","known_issue":"Bản ghi kiểm thử cũ mô tả kết quả agent-guided-search sai; cần đối chiếu baseline."},
+    {"id":"Q104","question":"Xác định thể loại của tác phẩm Truyện Kiều.","expected_contains":["Truyện thơ Nôm","Lục bát"],"known_issue":"Bản ghi kiểm thử cũ mô tả kết quả agent-guided-search sai; cần đối chiếu baseline."},
+    {"id":"Q105","question":"Tác phẩm Chí Phèo do ai sáng tác?","expected_author":"Nam Cao","known_issue":"Bản ghi kiểm thử cũ mô tả kết quả agent-guided-search trả Nguyễn Công Trứ; cần xác nhận lại."},
+    {"id":"Q106","question":"Tóm lược Chí Phèo trong vài câu.","expected_contains":["Chí Phèo"],"known_issue":"Bản ghi kiểm thử cũ mô tả trường hợp không tìm thấy dữ liệu; cần đối chiếu baseline."},
+    {"id":"Q107","question":"Nhận xét những giá trị nội dung và nghệ thuật nổi bật trong Chí Phèo.","expected_contains":["Nam Cao","Chí Phèo"],"known_issue":null}
+  ]
+}
