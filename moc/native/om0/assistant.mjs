@@ -73,7 +73,7 @@ const DEFAULT_SYSTEM_PROMPT = [
 ].join("\n");
 
 const REPOSITORY_ROOT = resolve(HERE, "..", "..", "..");
-export const OM0_CAPABILITIES = Object.freeze([
+export const MOC_NATIVE_MODEL_CAPABILITIES = Object.freeze([
   {id:"local-inference",group:"model"},
   {id:"checkpoint-inspection",group:"model"},
   {id:"hardware-preflight",group:"runtime"},
@@ -84,10 +84,10 @@ export const OM0_CAPABILITIES = Object.freeze([
   {id:"teacher-audit",group:"governance"},
   {id:"persistent-memory",group:"memory"}
 ]);
-function om0Path(value,name){return resolve(requireText(value,name,4096));}
-function om0Device(value="auto"){if(!["auto","cpu","cuda","mps"].includes(value))throw new TypeError("Invalid Mộc Native Model device");return value;}
-function om0Arg(args,flag,value){if(value!==undefined&&value!==null&&value!=="")args.push(flag,String(value));}
-function om0Json(text,label){try{return JSON.parse(text);}catch{throw new Error(label+" returned invalid JSON");}}
+function nativeModelPath(value,name){return resolve(requireText(value,name,4096));}
+function nativeModelDevice(value="auto"){if(!["auto","cpu","cuda","mps"].includes(value))throw new TypeError("Invalid Mộc Native Model device");return value;}
+function nativeModelArg(args,flag,value){if(value!==undefined&&value!==null&&value!=="")args.push(flag,String(value));}
+function nativeModelJson(text,label){try{return JSON.parse(text);}catch{throw new Error(label+" returned invalid JSON");}}
 function runOm0Process({executable,args,cwd=REPOSITORY_ROOT,spawnProcess=spawn,timeoutMs=60000,signal,acceptedExitCodes=[0]}={}){
  if(!Array.isArray(args)||args.some(x=>typeof x!=="string"))throw new TypeError("Invalid native arguments");
  if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>86400000)throw new RangeError("Invalid Mộc Native Model timeout");
@@ -101,18 +101,18 @@ function runOm0Process({executable,args,cwd=REPOSITORY_ROOT,spawnProcess=spawn,t
   child.stdout?.on("data",chunk=>{stdout+=chunk;if(stdout.length>2_000_000){try{child.kill();}catch{}finish(new Error("Mộc Native Model output limit exceeded"));}});
   child.stderr?.on("data",chunk=>{stderr=(stderr+chunk).slice(-12000);});
   child.once("error",e=>finish(e));
-  child.once("exit",(code,signalName)=>{const result={code,signal:signalName||null,stdout:stdout.trim(),stderr:stderr.trim()};if(!acceptedExitCodes.includes(code)){const e=new Error("Mộc Native Model operation failed ("+code+"): "+stderr.slice(-3000));e.code="OM0_OPERATION_FAILED";e.result=result;finish(e);}else finish(null,result);});
-  timer=setTimeout(()=>{try{child.kill();}catch{}finish(Object.assign(new Error("Mộc Native Model operation timed out"),{code:"OM0_OPERATION_TIMEOUT"}));},timeoutMs);
+  child.once("exit",(code,signalName)=>{const result={code,signal:signalName||null,stdout:stdout.trim(),stderr:stderr.trim()};if(!acceptedExitCodes.includes(code)){const e=new Error("Mộc Native Model operation failed ("+code+"): "+stderr.slice(-3000));e.code="MOC_NATIVE_MODEL_OPERATION_FAILED";e.result=result;finish(e);}else finish(null,result);});
+  timer=setTimeout(()=>{try{child.kill();}catch{}finish(Object.assign(new Error("Mộc Native Model operation timed out"),{code:"MOC_NATIVE_MODEL_OPERATION_TIMEOUT"}));},timeoutMs);
   signal?.addEventListener("abort",abort,{once:true});if(signal?.aborted)abort();
  });
 }
-export function createOm0CapabilitySuite({python=process.env.VAN_HIEN_PYTHON||"python",spawnProcess=spawn,repoRoot=REPOSITORY_ROOT,defaultCheckpoint=DEFAULT_CHECKPOINT}={}){
+export function createMocNativeModelCapabilitySuite({python=process.env.MOC_PYTHON||"python",spawnProcess=spawn,repoRoot=REPOSITORY_ROOT,defaultCheckpoint=DEFAULT_CHECKPOINT}={}){
  const root=resolve(repoRoot);
  const run=(script,args,options={})=>runOm0Process({executable:python,args:["-I",join(MODEL_DIR,script),...args],cwd:root,spawnProcess,...options});
- const status=async({checkpoint=defaultCheckpoint,device="auto",signal}={})=>om0Json((await run("moc_native_lm.py",["status","--checkpoint",om0Path(checkpoint,"checkpoint"),"--device",om0Device(device)],{signal})).stdout,"Checkpoint inspection");
+ const status=async({checkpoint=defaultCheckpoint,device="auto",signal}={})=>nativeModelJson((await run("moc_native_lm.py",["status","--checkpoint",nativeModelPath(checkpoint,"checkpoint"),"--device",nativeModelDevice(device)],{signal})).stdout,"Checkpoint inspection");
  return Object.freeze({
-  catalog:OM0_CAPABILITIES,
-  async preflight({dataPath,reportPath,signal}={}){const a=["--repo-root",root];om0Arg(a,"--data",dataPath?om0Path(dataPath,"dataPath"):null);om0Arg(a,"--json",reportPath?om0Path(reportPath,"reportPath"):null);const r=await run("om0_preflight.py",a,{signal,acceptedExitCodes:[0,2]});return {...om0Json(r.stdout,"Preflight"),processExitCode:r.code};},
+  catalog:MOC_NATIVE_MODEL_CAPABILITIES,
+  async preflight({dataPath,reportPath,signal}={}){const a=["--repo-root",root];nativeModelArg(a,"--data",dataPath?nativeModelPath(dataPath,"dataPath"):null);nativeModelArg(a,"--json",reportPath?nativeModelPath(reportPath,"reportPath"):null);const r=await run("om0_preflight.py",a,{signal,acceptedExitCodes:[0,2]});return {...nativeModelJson(r.stdout,"Preflight"),processExitCode:r.code};},
   status,
   async train({dataPath,manifestPath,outputCheckpoint=defaultCheckpoint,resumeCheckpoint,steps=1000,seqLen,dModel=128,layers=4,heads=4,kvHeads=2,batchSize=16,gradAccumulation=1,learningRate=3e-4,evalEvery=100,device="auto",signal,timeoutMs=86400000}={}){
    const ints={steps:[steps,1,100000000],dModel:[dModel,16,8192],layers:[layers,1,128],heads:[heads,1,128],kvHeads:[kvHeads,1,128],batchSize:[batchSize,1,4096],gradAccumulation:[gradAccumulation,1,4096],evalEvery:[evalEvery,1,100000000]};
@@ -120,14 +120,14 @@ export function createOm0CapabilitySuite({python=process.env.VAN_HIEN_PYTHON||"p
    if(heads%kvHeads)throw new RangeError("kvHeads must divide heads");
    if(seqLen!==undefined&&(!Number.isInteger(seqLen)||seqLen<8||seqLen>32768))throw new RangeError("seqLen is invalid");
    if(typeof learningRate!=="number"||!Number.isFinite(learningRate)||learningRate<=0||learningRate>1)throw new RangeError("learningRate is invalid");
-   const output=om0Path(outputCheckpoint,"outputCheckpoint"),a=["train","--data",om0Path(dataPath,"dataPath"),"--output",output,"--steps",String(steps),"--d-model",String(dModel),"--layers",String(layers),"--heads",String(heads),"--kv-heads",String(kvHeads),"--batch-size",String(batchSize),"--grad-accumulation",String(gradAccumulation),"--learning-rate",String(learningRate),"--eval-every",String(evalEvery),"--device",om0Device(device)];
-   om0Arg(a,"--manifest",manifestPath?om0Path(manifestPath,"manifestPath"):null);om0Arg(a,"--resume",resumeCheckpoint?om0Path(resumeCheckpoint,"resumeCheckpoint"):null);om0Arg(a,"--seq-len",seqLen);
+   const output=nativeModelPath(outputCheckpoint,"outputCheckpoint"),a=["train","--data",nativeModelPath(dataPath,"dataPath"),"--output",output,"--steps",String(steps),"--d-model",String(dModel),"--layers",String(layers),"--heads",String(heads),"--kv-heads",String(kvHeads),"--batch-size",String(batchSize),"--grad-accumulation",String(gradAccumulation),"--learning-rate",String(learningRate),"--eval-every",String(evalEvery),"--device",nativeModelDevice(device)];
+   nativeModelArg(a,"--manifest",manifestPath?nativeModelPath(manifestPath,"manifestPath"):null);nativeModelArg(a,"--resume",resumeCheckpoint?nativeModelPath(resumeCheckpoint,"resumeCheckpoint"):null);nativeModelArg(a,"--seq-len",seqLen);
    const process=await run("moc_native_lm.py",a,{signal,timeoutMs});return {ok:true,process,checkpoint:await status({checkpoint:output,device,signal})};
   },
-  async evaluate({checkpoint=defaultCheckpoint,dataPath,manifestPath,device="auto",signal}={}){const a=["evaluate","--checkpoint",om0Path(checkpoint,"checkpoint"),"--data",om0Path(dataPath,"dataPath"),"--device",om0Device(device)];om0Arg(a,"--manifest",manifestPath?om0Path(manifestPath,"manifestPath"):null);return om0Json((await run("moc_native_lm.py",a,{signal,timeoutMs:86400000})).stdout,"Evaluation");},
-  async generateTeacher({outputPath,promptsPath,checkpoint=defaultCheckpoint,device="auto",maxTokens=512,temperature=.3,limit=0,append=false,signal,timeoutMs=86400000}={}){if(!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>4096||!Number.isInteger(limit)||limit<0||typeof temperature!=="number"||!Number.isFinite(temperature)||temperature<0||temperature>2)throw new RangeError("Invalid teacher generation options");const a=["generate","--output",om0Path(outputPath,"outputPath"),"--checkpoint",om0Path(checkpoint,"checkpoint"),"--device",om0Device(device),"--max-tokens",String(maxTokens),"--temperature",String(temperature),"--limit",String(limit)];om0Arg(a,"--prompts",promptsPath?om0Path(promptsPath,"promptsPath"):null);if(append)a.push("--append");const r=await run("teacher_data_pipeline.py",a,{signal,timeoutMs});return {ok:true,outputPath:om0Path(outputPath,"outputPath"),log:r.stdout};},
-  async reviewTeacher({inputPath,ids,decision,reviewer,signal}={}){if(!Array.isArray(ids)||!ids.length||ids.length>500||ids.some(x=>typeof x!=="string"||!x.trim()||x.includes(",")))throw new TypeError("Invalid teacher sample ids");if(!["approved","rejected"].includes(decision))throw new TypeError("Invalid review decision");const r=await run("teacher_data_pipeline.py",["review","--input",om0Path(inputPath,"inputPath"),"--ids",ids.join(","),"--decision",decision,"--reviewed-by",requireText(reviewer,"reviewer",160)],{signal});return {ok:true,updated:ids.length,decision,log:r.stdout};},
-  async summarizeTeacher({inputPath,signal}={}){return om0Json((await run("teacher_data_pipeline.py",["summary","--input",om0Path(inputPath,"inputPath")],{signal})).stdout,"Teacher summary");}
+  async evaluate({checkpoint=defaultCheckpoint,dataPath,manifestPath,device="auto",signal}={}){const a=["evaluate","--checkpoint",nativeModelPath(checkpoint,"checkpoint"),"--data",nativeModelPath(dataPath,"dataPath"),"--device",nativeModelDevice(device)];nativeModelArg(a,"--manifest",manifestPath?nativeModelPath(manifestPath,"manifestPath"):null);return nativeModelJson((await run("moc_native_lm.py",a,{signal,timeoutMs:86400000})).stdout,"Evaluation");},
+  async generateTeacher({outputPath,promptsPath,checkpoint=defaultCheckpoint,device="auto",maxTokens=512,temperature=.3,limit=0,append=false,signal,timeoutMs=86400000}={}){if(!Number.isInteger(maxTokens)||maxTokens<1||maxTokens>4096||!Number.isInteger(limit)||limit<0||typeof temperature!=="number"||!Number.isFinite(temperature)||temperature<0||temperature>2)throw new RangeError("Invalid teacher generation options");const a=["generate","--output",nativeModelPath(outputPath,"outputPath"),"--checkpoint",nativeModelPath(checkpoint,"checkpoint"),"--device",nativeModelDevice(device),"--max-tokens",String(maxTokens),"--temperature",String(temperature),"--limit",String(limit)];nativeModelArg(a,"--prompts",promptsPath?nativeModelPath(promptsPath,"promptsPath"):null);if(append)a.push("--append");const r=await run("teacher_data_pipeline.py",a,{signal,timeoutMs});return {ok:true,outputPath:nativeModelPath(outputPath,"outputPath"),log:r.stdout};},
+  async reviewTeacher({inputPath,ids,decision,reviewer,signal}={}){if(!Array.isArray(ids)||!ids.length||ids.length>500||ids.some(x=>typeof x!=="string"||!x.trim()||x.includes(",")))throw new TypeError("Invalid teacher sample ids");if(!["approved","rejected"].includes(decision))throw new TypeError("Invalid review decision");const r=await run("teacher_data_pipeline.py",["review","--input",nativeModelPath(inputPath,"inputPath"),"--ids",ids.join(","),"--decision",decision,"--reviewed-by",requireText(reviewer,"reviewer",160)],{signal});return {ok:true,updated:ids.length,decision,log:r.stdout};},
+  async summarizeTeacher({inputPath,signal}={}){return nativeModelJson((await run("teacher_data_pipeline.py",["summary","--input",nativeModelPath(inputPath,"inputPath")],{signal})).stdout,"Teacher summary");}
  });
 }
 
@@ -375,9 +375,9 @@ export function createLocalAssistantLoop({
   });
 }
 
-export async function startOm0Worker({
+export async function startMocNativeModelWorker({
   checkpoint = DEFAULT_CHECKPOINT,
-  python = process.env.VAN_HIEN_PYTHON || "python",
+  python = process.env.MOC_PYTHON || "python",
   device = "auto",
   spawnProcess = spawn,
   startupTimeoutMs = 30000,
@@ -555,7 +555,7 @@ export async function startOm0Worker({
   });
 }
 
-export function createMocOM0Adapter(worker) {
+export function createMocNativeModelAdapter(worker) {
   if (!worker || typeof worker.generate !== "function") {
     throw new TypeError("worker must expose generate()");
   }
@@ -565,7 +565,7 @@ export function createMocOM0Adapter(worker) {
     modelId: "moc-native-model",
     async infer({task, input, signal} = {}) {
       if (task !== "moc-response") {
-        throw Object.assign(new Error("Unsupported native model task"), {code: "MOC_OM0_TASK_UNSUPPORTED"});
+        throw Object.assign(new Error("Unsupported native model task"), {code: "MOC_NATIVE_MODEL_TASK_UNSUPPORTED"});
       }
       if (!input || typeof input !== "object" || !Array.isArray(input.messages) || input.messages.length === 0) {
         throw new TypeError("native model input must contain a non-empty messages array");
@@ -579,11 +579,11 @@ export function createMocOM0Adapter(worker) {
   });
 }
 
-export async function createVanHienAssistant(options = {}) {
-  const worker = await startOm0Worker(options);
+export async function createMocAssistant(options = {}) {
+  const worker = await startMocNativeModelWorker(options);
   try {
     const memory = createJsonMemoryStore({filePath: options.memoryPath});
-    const adapter = createMocOM0Adapter(worker);
+    const adapter = createMocNativeModelAdapter(worker);
     const attached = MocAI.attachLocalModelRuntime(adapter);
     if (!attached.ok) throw new Error(attached.reason || "Mộc rejected the local model adapter");
     const loop = createLocalAssistantLoop({
@@ -623,8 +623,8 @@ export async function createVanHienAssistant(options = {}) {
         verification: result?.verification || null
       };
     };
-    const om0 = createOm0CapabilitySuite({python: options.python, spawnProcess: options.spawnProcess, repoRoot: REPOSITORY_ROOT, defaultCheckpoint: options.checkpoint || DEFAULT_CHECKPOINT});
-    return Object.freeze({assistant: loop, dispatch, worker, memory, om0, capabilities: OM0_CAPABILITIES, close});
+    const om0 = createMocNativeModelCapabilitySuite({python: options.python, spawnProcess: options.spawnProcess, repoRoot: REPOSITORY_ROOT, defaultCheckpoint: options.checkpoint || DEFAULT_CHECKPOINT});
+    return Object.freeze({assistant: loop, dispatch, worker, memory, om0, capabilities: MOC_NATIVE_MODEL_CAPABILITIES, close});
   } catch (error) {
     if (MocAI.getModelRuntimeStatus().modelId === "moc-native-model") MocAI.attachLocalModelRuntime(null);
     await worker.close().catch(() => {});
@@ -654,9 +654,9 @@ async function runCli(argv) {
     process.stdout.write("Đã xóa trí nhớ cục bộ của Mộc.\n");
     return 0;
   }
-  const runtime = await createVanHienAssistant({
-    checkpoint: args.get("checkpoint") || process.env.VAN_HIEN_CHECKPOINT || DEFAULT_CHECKPOINT,
-    python: args.get("python") || process.env.VAN_HIEN_PYTHON || "python",
+  const runtime = await createMocAssistant({
+    checkpoint: args.get("checkpoint") || process.env.MOC_CHECKPOINT || DEFAULT_CHECKPOINT,
+    python: args.get("python") || process.env.MOC_PYTHON || "python",
     device: args.get("device") || "auto",
     memoryPath: process.env.VAN_HIEN_MEMORY_PATH
   });
