@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — ANALYSIS CAPABILITY (Phân tích Thi pháp)
+ * MỘC — ANALYSIS CAPABILITY (Phân tích Thi pháp)
  * Vị trí: js/ai/capabilities/analysis.js
  * Version: 0.0.0 (Grounded Literary Synthesis & Focus Awareness)
  * ==========================================================
