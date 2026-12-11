@@ -14,6 +14,23 @@ from build_data_map import build_map, record_id  # noqa: E402
 
 
 class SystemMapAuthorReferenceTests(unittest.TestCase):
+    def test_collective_and_anonymous_records_never_create_individual_authorship_edges(self):
+        from build_data_map import is_collective_or_anonymous_attribution
+
+        fixtures = [
+            {"author": "Nhiều tác giả", "authorshipStatus": "verified", "authorId": "author-a"},
+            {"author": "Dân gian", "authorshipStatus": "verified", "authorId": "author-a"},
+            {"author": "Khuyết danh", "authorshipStatus": "verified", "authorId": "author-a"},
+            {"recordType": "collection", "author": "Tác giả A", "authorshipStatus": "verified", "authorId": "author-a"},
+            {"authors": ["Tác giả A", "Tác giả B"], "authorshipStatus": "verified", "authorId": "author-a"},
+        ]
+        for work in fixtures:
+            self.assertTrue(is_collective_or_anonymous_attribution(work), work)
+
+        self.assertFalse(is_collective_or_anonymous_attribution({
+            "author": "Tác giả A", "authorshipStatus": "verified", "authorId": "author-a"
+        }))
+
     def test_explicit_author_ids_are_mapped_without_claiming_authorship(self):
         result = build_map()
         edges = result["edges"]
