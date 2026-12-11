@@ -1,3 +1,33 @@
+## Python tooling audit — recursive detail coverage and safe metadata paths — 2026-12-11
+
+Findings:
+1. `tools/normalize_all.py` used `directory.glob("*.json")`, which only visits direct children. The live Git tree has 118 active work-detail JSON files under nested genre directories and zero at the root of `data/tac-pham/`; the previous validator therefore inspected none of the work details. The author catalogue's 82 detail files are at the root and were discovered.
+2. `tools/update_manifests.py::build_js_ai()` enumerated only the AI root, NLP, validators and top-level capabilities. A comparison with the tracked tree found 69 JavaScript files under `js/ai/`, with 33 nested modules absent from the generated `js_ai` bucket, including agents, task adapters and native skills. The Service Worker consumes this bucket for precache.
+3. `tools/enrich_metadata.py` followed catalogue-provided `file` paths without checking that the resolved path remained inside the expected author/work detail directory. This was hardened against parent traversal, absolute paths, Windows separators, wrong catalogue directories and symlink escapes.
+
+Repairs committed directly to `main`:
+- `bb9b7a865d31d870573bd291a2f5526edfbadf6c`: recursive active detail discovery; excludes `cho-xac-minh` and `phan-loai` from the structural audit.
+- `c96b20cdd3ed8e9b70e83af0773a1dd3dac25698`: regression tests for nested active details, excluded archives and missing directories.
+- `7caf6cbb8f52b1f0bcadbaf504b07eaca2bac52a`: recursively enumerate all JavaScript modules under `js/ai/` for the Service Worker precache bucket.
+- `e6e7b31095c1634d67f2ff11e9840282edd15890`: regression test verifies full AI-module coverage, including agents, nested task adapters and native skills.
+- `377092b6d7d72a7c151b7186adaa063abc0447d1`: constrain metadata hydration to the expected catalogue subtree and reject unsafe paths.
+- `a3046454de5a53d50c019f599d08a4b2dd348d70`: regression tests for safe relative paths, traversal, absolute paths, wrong catalogue paths, missing files and symlink escape.
+- `2cd32cec3b2ff6d8e0b7b05a9044e56931618b0b`: explicitly reject Windows backslash separators.
+- `58d9738730c3a5324190ac7b29c9ff271a611c5e`: run the focused Python tooling tests in Validate Data.
+- `21281ba95432d394ac75bd92ce3e779d94f25871`: restrict the Validate Data unit-test discovery to the three focused tooling test files, avoiding unrelated OM-0 tests.
+- `108b144224c07c43ccd5f27d59ecfeee84eb20d0`: add manifest workflow regression guards for nested agents, task adapters and native skills.
+
+Validation status:
+- Static Git-tree inspection: 118/118 active work JSON detail files are nested; this confirms why the old top-level-only glob was incomplete.
+- Static AI-module comparison: 69 tracked `js/ai/**/*.js` modules, 33 absent from the previous manifest coverage; the generator now scans recursively.
+- Focused Python tests and CI were triggered on the updated main branch. At checkpoint update time, Validate Data and Validate Runtime were queued, and the Auto Update Manifests run was cancelled/superseded; do not claim test or workflow success yet.
+- The next run must verify generated `static-assets.json` includes every tracked `js/ai/**/*.js` path and that the three Python unit-test files pass.
+
+Remaining Python review:
+- Continue complete review of `tools/build_data_map.py`, `tools/build_repository_map.py`, `tools/split_authors.py`, `tools/split_works.py`, and all OM-0 Python model/training files.
+- Review each workflow's trigger, permissions, concurrency, write operations, and failure handling.
+- Repository-wide audit remains incomplete.
+
 ## Project version alignment repair — 2026-12-11
 
 Finding:
