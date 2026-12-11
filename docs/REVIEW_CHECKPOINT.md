@@ -6860,3 +6860,17 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 - The repository runtime workflow executes every *.test.js, *.test.mjs, and *.test.cjs file under tests/; no package-level test script was assumed.
 - CI for this consolidation has not yet been confirmed. Do not mark the batch as passed until the GitHub Actions run completes successfully.
 - No other test file was deleted in this batch: the inspected 1,000-case suites and large scenario suites have distinct coverage responsibilities, while targeted legacy assertions were retained rather than discarded.
+
+
+## Batch: đưa OM-0 thành tầng sinh ngôn ngữ của Mộc — 2026-12-11
+
+### Tích hợp runtime
+- `js/ai/moc-master.js`: khi một native model cục bộ được gắn qua cổng duy nhất `MocAI.attachLocalModelRuntime()`, `MocAI.dispatch()` chuyển câu hỏi, câu trả lời nền và tối đa 5 hồ sơ bằng chứng đã truy xuất cho OM-0 để diễn đạt lại.
+- DataHub/RAG và các capability vẫn chịu trách nhiệm truy xuất, định danh và cung cấp bằng chứng; OM-0 không tự thay thế kho dữ liệu hoặc tự chọn tác phẩm.
+- Không gọi OM-0 cho hội thoại xã giao, câu hỏi ngoài phạm vi, ranh giới sáng tác hoặc phản hồi không có hồ sơ bằng chứng.
+- Nếu mô hình không sẵn sàng, lỗi, trả đầu ra rỗng hoặc vượt giới hạn, Mộc giữ câu trả lời nền của pipeline. Không gọi API AI bên ngoài và không thêm HTTP inference server.
+- Giữ nguyên metadata bằng chứng để cổng kiểm chứng đầu ra tiếp tục kiểm tra liên kết ID.
+
+### Kiểm thử
+- Bổ sung kiểm thử cổng model cục bộ OM-0 qua `MocAI.invokeLocalModel()`.
+- Cần chạy toàn bộ JavaScript regression và native OM-0 test suite trên commit mới; chưa tuyên bố chất lượng câu trả lời của checkpoint khi chưa có checkpoint đã huấn luyện và đánh giá độc lập.
