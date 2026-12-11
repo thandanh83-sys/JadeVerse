@@ -281,7 +281,7 @@ test('focused Q1/Q3/Q101/Q104/Q105/Q106/Q107 regression: preserve exact work evi
    instrumented:true,generatedAt:new Date().toISOString(),total:results.length,results
   },null,2),'utf8');
   console.log('[MOC-FOCUSED-REGRESSION]'+JSON.stringify(results.map(({number,elapsedMs,route,intent,attempt,source,evidence,trace})=>({
-   number,elapsedMs,route,intent,attempt,source,evidence,
+   number,elapsedMs,route,intent,attempt,source,evidence,answer:String(result.answer||'').slice(0,400),
    stageTimings:trace.filter(event=>Number.isFinite(event.durationMs)||event.stage==='route-selected')
   }))));
  } finally {
