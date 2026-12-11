@@ -41,7 +41,7 @@ Production integration: every call to a capability owned by a specialist group i
 
 ## Operational availability
 
-- AI Suy luận is wired to `MocAI.invokeLocalModel()` and accepts only the tasks `reasoning`, `analysis`, `compare`, `summarize`, `classify`, `extract-claims` and `check-consistency`. It uses only a local adapter attached by Mộc. The repository does not establish that a trained, independently evaluated checkpoint is available; without an attached model the module returns `unavailable`.
+- AI Suy luận is wired to `MocAI.invokeLocalModel()` and accepts only the tasks `moc-response`, `literary-analysis`, `reasoning`, `analysis`, `compare`, `summarize`, `classify`, `extract-claims` and `check-consistency`. It uses only a local adapter attached by Mộc. The repository does not establish that a trained, independently evaluated checkpoint is available; without an attached model the module returns `unavailable`.
 - AI Game wraps the existing `MocAI.games` API. The current implementation is specifically a literature-game engine; it is not yet a general-purpose game engine.
 - AI Ngôn ngữ owns `translation`, but that capability is explicitly marked `limited`: it recognizes requests and reports that no verified offline translation engine/corpus is available. It must not claim to produce real translations.
 
