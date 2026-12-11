@@ -33,5 +33,5 @@ const MODE_ROWS = [
 export const MOC_LITERATURE_GAME_MODES = Object.freeze(MODE_ROWS.map(([id,key,name,group]) =>
   Object.freeze({ id, key, name, group, status: "implemented", availability: "data-dependent" })
 ));
-export const LITERATURE_GAME_MODE_BY_KEY = new Map(MOC_GAME_MODES.map(mode => [mode.key, mode]));
+export const LITERATURE_GAME_MODE_BY_KEY = new Map(MOC_LITERATURE_GAME_MODES.map(mode => [mode.key, mode]));
 export const LITERATURE_GAME_OPTION_KEYS = ["A","B","C","D"];

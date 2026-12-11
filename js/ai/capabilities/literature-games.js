@@ -7,7 +7,8 @@
  */
 import { isRecommendationWork, isVerifiedSingleAuthorAttribution } from "../work-policy.js";
 import { MOC_LITERATURE_GAME_MODES, LITERATURE_GAME_MODE_BY_KEY as MODE_BY_KEY } from "./literature-game-catalog.js";
-import { clean, list, normalize, unique, pick, shuffle, seededRandom, hasPublicDomainText, recordId, makeOptions, sourceRef, resultQuestion, publicEvidence } from "./literature-game-utils.js";
+import { clean, list, normalize, pick, shuffle, seededRandom, hasPublicDomainText, recordId, makeOptions, sourceRef, resultQuestion, publicEvidence } from "./literature-game-utils.js";
+import { LITERATURE_GAME_OPTION_KEYS as OPTION_KEYS } from "./literature-game-catalog.js";
 export { MOC_LITERATURE_GAME_MODES };
 
 
@@ -15,31 +16,6 @@ export { MOC_LITERATURE_GAME_MODES };
 function hasVerifiedBibliography(work) {
   return Boolean(work && isRecommendationWork(work) && work.activeInCatalogue !== false && !["needs-source","rejected"].includes(work.reviewStatus));
 }
-function hasPublicDomainText(record) {
-  return record?.copyrightStatus === "public-domain";
-}
-function recordId(record) {
-  return clean(String(record?.id ?? ""));
-}
-function makeOptions(correct, pool, random) {
-  const wrong = shuffle(unique(pool).filter(value => normalize(value) !== normalize(correct)), random).slice(0,3);
-  if (!clean(String(correct ?? "")) || wrong.length !== 3) return null;
-  const values = shuffle([String(correct), ...wrong.map(String)], random);
-  return Object.fromEntries(OPTION_KEYS.map((key,index)=>[key,values[index]]));
-}
-function sourceRef(work, field, value) {
-  return { id: recordId(work), group: "tinh-hoa", field, value };
-}
-function resultQuestion({ mode, kind="choice", prompt, options=null, answer=null, explanation="", evidence=[], work=null, interaction=null, difficulty="easy" }) {
-  return {
-    mode, kind, prompt, options, answer, explanation, difficulty,
-    evidence: evidence.filter(Boolean),
-    sourceIds: [...new Set(evidence.filter(Boolean).map(item=>item.id))],
-    workId: work ? recordId(work) : null,
-    interaction
-  };
-}
-
 export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = null, random = Math.random, now = () => new Date() } = {}) {
   if (!dataHub || typeof dataHub.getAllWorks !== "function" || typeof dataHub.getMetadata !== "function") {
     throw new TypeError("Mộc game capability requires the existing DataHub.");
