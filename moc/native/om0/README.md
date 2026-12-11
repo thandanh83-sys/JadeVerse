@@ -22,10 +22,10 @@ python moc/native/om0/model/moc_native_lm.py --help
 node moc/native/om0/assistant.mjs --help
 ```
 
-Để chạy hội thoại, cần có checkpoint hợp lệ tại `artifacts/moc-native-om0.pt` hoặc truyền đường dẫn bằng `--checkpoint`:
+Để chạy hội thoại, cần có checkpoint hợp lệ tại `artifacts/moc-native-model.pt` hoặc truyền đường dẫn bằng `--checkpoint`:
 
 ```bash
-node moc/native/om0/assistant.mjs --checkpoint artifacts/moc-native-om0.pt
+node moc/native/om0/assistant.mjs --checkpoint artifacts/moc-native-model.pt
 ```
 
 Mỗi dòng đầu vào là văn bản hoặc JSON có trường `text`; đầu ra là JSON-lines.
