@@ -33,6 +33,26 @@ def load_json(path: Path):
         raise ValueError(f"Cannot read {path.relative_to(ROOT)}: {exc}") from exc
 
 
+def resolve_data_module_path(file_value: object) -> Path | None:
+    if not isinstance(file_value, str) or not file_value.strip():
+        return None
+    raw = file_value.strip()
+    if "\\" in raw:
+        return None
+    relative = Path(raw)
+    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".js":
+        return None
+    candidate = DATA / relative
+    try:
+        data_root = DATA.resolve()
+        expected_root = (DATA / "tac-pham").resolve()
+        expected_root.relative_to(data_root)
+        candidate.resolve().relative_to(expected_root)
+    except ValueError:
+        return None
+    return candidate if candidate.is_file() else None
+
+
 def load_js_record(path: Path):
     try:
         source = path.read_text(encoding="utf-8")
@@ -328,9 +348,9 @@ def build_map() -> dict:
         if not isinstance(file_value, str) or not file_value.strip():
             unresolved.append({"type": "genre-missing-detail-module", "id": catalogue_row.get("id")})
             continue
-        module_path = DATA / file_value
-        if not module_path.is_file():
-            unresolved.append({"type": "genre-detail-module-not-found", "id": catalogue_row.get("id"), "file": file_value})
+        module_path = resolve_data_module_path(file_value)
+        if module_path is None:
+            unresolved.append({"type": "genre-detail-module-invalid-path", "id": catalogue_row.get("id"), "file": file_value})
             continue
         detail = load_js_record(module_path)
         genre_rows.append({**detail, **catalogue_row})
