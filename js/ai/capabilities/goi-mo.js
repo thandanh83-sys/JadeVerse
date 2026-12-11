@@ -189,29 +189,7 @@ export const GoiMoCapability = {
      * @param {Object} work - Object tác phẩm (từ DataHub)
      * @returns {string} Câu gợi mở ngắn, có HTML
      */
-    getQuickComment(work) {
-        // GUARD: Không có work
-        if (!work || typeof work !== 'object') {
-            return 'Có một chiều sâu ta muốn cùng Bạn đào thêm, nhưng cần đọc chậm hơn.';
-        }
 
-        // Ưu tiên 1: Dựa trên cảm xúc (cam_xuc)
-        if (Array.isArray(work.cam_xuc) && work.cam_xuc.length > 0) {
-            const mood = escapeHTML(work.cam_xuc[0]);
-            return `Cảm xúc <b>${mood}</b> được khai thác. `
-                 + `Ta tự hỏi: còn tầng cảm xúc nào phía sau chưa được chạm tới?`;
-        }
-
-        // Ưu tiên 2: Dựa trên thể loại (the_loai)
-        if (Array.isArray(work.the_loai) && work.the_loai.length > 0) {
-            const genre = escapeHTML(work.the_loai[0]);
-            return `Một tác phẩm của thể loại <b>${genre}</b>. `
-                 + `Bạn thử đọc chậm lại — có chi tiết nào đang chờ được khám phá?`;
-        }
-
-        // Ưu tiên 3: Fallback
-        return 'Tác phẩm có ý vị riêng. Đọc chậm và ngẫm nghĩ sẽ thấy nhiều điều hơn.';
-    },
 
     // =================================================================
     // 3. VALIDATE (Kiểm tra kỷ luật của sự gợi mở)
@@ -598,8 +576,7 @@ GoiMoCapability.capabilityInfo = {
 
     // ---- Năng lực (task → method) ----
     capabilities: {
-        'open-depth': 'analyze',           // "Gợi mở chiều sâu", "Đào sâu"
-        'quick-open-depth': 'getQuickComment' // Dùng cho Fortune Modal
+        'open-depth': 'analyze'             // "Gợi mở chiều sâu", "Đào sâu"
     },
 
     // ---- Loại dữ liệu có thể đọc ----
