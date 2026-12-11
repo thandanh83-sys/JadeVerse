@@ -6971,3 +6971,23 @@ Commit:
 
 Validation:
 - Test code is committed. GitHub Actions has not yet completed; this batch remains pending runtime CI.
+
+
+## Capability completion — Batch 3 (2026-12-11)
+
+Finding:
+- The specialist capability registry validated module methods, while the separate task registry validated wrapper shape. Neither validator itself guaranteed that every declared capability method and every task route agreed in both directions.
+
+Changes:
+- Extended `MocCapabilityRegistry.validate()` to cross-check every capability method against its task route.
+- Added reverse validation so no registered task can point to an undeclared or missing capability method.
+- Added explicit `ok`, `totalTasks` and `invalidTasks` validation fields while preserving the existing `totalCapabilities`, `invalid` and `reasons` fields.
+- Added regression coverage for all declared capability-to-task mappings.
+
+Commits:
+- `376f11d57facb31d5d02ad9d4e850a3ea6281f10` — cross-check capability and task routes.
+- `f21652a2741ee2bb92b79602e89061566e44c7d8` — add route-integrity regression test.
+
+Validation:
+- Changes are committed directly to `main`.
+- Runtime CI remains the acceptance gate; no passing result is claimed until the matching GitHub Actions run completes.
