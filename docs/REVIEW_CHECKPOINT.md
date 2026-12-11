@@ -1,3 +1,19 @@
+## Symlink rejection across data tooling — 2026-12-11
+
+Finding:
+- Resolved-path containment alone still allowed symlinks whose targets remained inside the same catalogue directory. Such links can alias another record's path and bypass lexical path-owner checks; the recursive normalizer already skips symlinks, so validators and splitters needed the same explicit policy.
+
+Repair committed directly to `main`:
+- `60663607b7e8a86bdc9cdffc0773e6754a115e0c`: reject any symlink component in work detail destinations, including internal catalogue symlinks.
+- `2e4089caadff1ab1b343a08e0968eeb3fb0f18cb`: apply the same no-symlink rule to author detail destinations.
+- `8a9b87c315bd21146771c0fc0b9536caa5ebe078`: reject symlinked catalogue detail files and genre modules in the validator.
+- `ba7ef385e11b09ec533eb564fe086fe18d9b6a39`: reject symlinked genre modules in the system-map builder.
+- `7753d3214e93ca42326948cd3f172328a075c9bb`: add regression coverage for symlinked catalogue and genre module inputs.
+
+Validation:
+- Both external and internal symlink paths are rejected before read/write operations.
+- Python CI pending.
+
 ## Repository map symlink-safe file inspection — 2026-12-11
 
 Finding:
