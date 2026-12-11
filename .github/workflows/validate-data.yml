@@ -31,7 +31,10 @@ jobs:
         run: python -m py_compile tools/*.py
 
       - name: Test recursive detail-file discovery
-        run: python -m unittest discover -s tests -p 'test_*.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_normalize_all.py' -v
+          python -m unittest discover -s tests -p 'test_update_manifests.py' -v
+          python -m unittest discover -s tests -p 'test_enrich_metadata.py' -v
 
       - name: Run read-only detail structure audit
         run: python tools/normalize_all.py
