@@ -49,8 +49,11 @@ test('Mộc ecosystem registers four specialist groups with their own Masters an
         assert.ok(agent.modules.length > 0);
         assert.ok(agent.modules.every(module => module.available));
     }
-    assert.equal(ecosystem.getMaster('van-hoc').id, 'master-van-hoc');
-    assert.equal(typeof ecosystem.getMaster('van-hoc').delegateFromMoc, 'undefined');
+    const literatureMaster = ecosystem.getMaster('van-hoc');
+    assert.equal(literatureMaster.id, 'master-van-hoc');
+    assert.equal(literatureMaster.authorize('literature', 'findAuthor').allowed, true);
+    assert.equal(literatureMaster.authorize('knowledge', 'lookup').allowed, false);
+    assert.equal(typeof literatureMaster.delegateFromMoc, 'undefined');
 });
 
 test('Mộc can delegate a registered module through the specialist Master', async () => {
