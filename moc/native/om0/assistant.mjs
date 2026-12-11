@@ -18,7 +18,7 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MODEL_DIR = join(HERE, "model");
-const DEFAULT_CHECKPOINT = resolve(HERE, "..", "..", "..", "artifacts", "moc-native-om0.pt");
+const DEFAULT_CHECKPOINT = resolve(HERE, "..", "..", "..", "artifacts", "moc-native-model.pt");
 const ID_PATTERN = /^[a-z0-9][a-z0-9._:-]{0,127}$/;
 const DEFAULT_SYSTEM_PROMPT = [
   "ROLE:",
@@ -321,7 +321,7 @@ export function createLocalAssistantLoop({
         recalled.map((item, index) => (index + 1) + ". " + item.text.slice(0, 1800)).join("\n")
       : "";
     const result = await generate({
-      model: "moc-native-om0",
+      model: "moc-native-model",
       messages: [
         {role: "system", content: prompt + memoryContext},
         {role: "user", content: userText}
@@ -352,7 +352,7 @@ export function createLocalAssistantLoop({
     }
     return {
       text: answer.trim(),
-      model: "moc-native-om0",
+      model: "moc-native-model",
       displayName: "Mộc",
       recalled: recalled.length,
       memory: memoryWrite,
@@ -562,13 +562,13 @@ export function createMocOM0Adapter(worker) {
   return Object.freeze({
     kind: "local",
     product: "ngoc-thanh",
-    modelId: "moc-native-om0",
+    modelId: "moc-native-model",
     async infer({task, input, signal} = {}) {
       if (task !== "moc-response") {
-        throw Object.assign(new Error("Unsupported Mộc Mộc Native Model task"), {code: "MOC_OM0_TASK_UNSUPPORTED"});
+        throw Object.assign(new Error("Unsupported native model task"), {code: "MOC_OM0_TASK_UNSUPPORTED"});
       }
       if (!input || typeof input !== "object" || !Array.isArray(input.messages) || input.messages.length === 0) {
-        throw new TypeError("Mộc Mộc Native Model input must contain a non-empty messages array");
+        throw new TypeError("native model input must contain a non-empty messages array");
       }
       return worker.generate(input.messages, {
         maxNewTokens: input.maxNewTokens,
@@ -585,7 +585,7 @@ export async function createVanHienAssistant(options = {}) {
     const memory = createJsonMemoryStore({filePath: options.memoryPath});
     const adapter = createMocOM0Adapter(worker);
     const attached = MocAI.attachLocalModelRuntime(adapter);
-    if (!attached.ok) throw new Error(attached.reason || "Mộc rejected the Mộc Native Model local model adapter");
+    if (!attached.ok) throw new Error(attached.reason || "Mộc rejected the local model adapter");
     const loop = createLocalAssistantLoop({
       memory,
       maxNewTokens: options.maxNewTokens ?? 128,
@@ -608,7 +608,7 @@ export async function createVanHienAssistant(options = {}) {
     const close = async () => {
       if (closed) return;
       closed = true;
-      if (MocAI.getModelRuntimeStatus().modelId === "moc-native-om0") {
+      if (MocAI.getModelRuntimeStatus().modelId === "moc-native-model") {
         MocAI.attachLocalModelRuntime(null);
       }
       await worker.close();
@@ -626,7 +626,7 @@ export async function createVanHienAssistant(options = {}) {
     const om0 = createOm0CapabilitySuite({python: options.python, spawnProcess: options.spawnProcess, repoRoot: REPOSITORY_ROOT, defaultCheckpoint: options.checkpoint || DEFAULT_CHECKPOINT});
     return Object.freeze({assistant: loop, dispatch, worker, memory, om0, capabilities: OM0_CAPABILITIES, close});
   } catch (error) {
-    if (MocAI.getModelRuntimeStatus().modelId === "moc-native-om0") MocAI.attachLocalModelRuntime(null);
+    if (MocAI.getModelRuntimeStatus().modelId === "moc-native-model") MocAI.attachLocalModelRuntime(null);
     await worker.close().catch(() => {});
     throw error;
   }
@@ -636,7 +636,7 @@ async function runCli(argv) {
   const args = new Map();
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--help" || argv[i] === "-h") {
-      process.stdout.write("Mộc native assistant\n\nnode moc/native/om0/assistant.mjs --checkpoint artifacts/moc-native-om0.pt [--python python] [--device auto|cpu|cuda|mps]\nnode moc/native/om0/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
+      process.stdout.write("Mộc native assistant\n\nnode moc/native/om0/assistant.mjs --checkpoint artifacts/moc-native-model.pt [--python python] [--device auto|cpu|cuda|mps]\nnode moc/native/om0/assistant.mjs --clear-memory\n\nInput: one text line or JSON {\"text\":\"...\"} per line on stdin.\n");
       return 0;
     }
     if (argv[i] === "--clear-memory") {
