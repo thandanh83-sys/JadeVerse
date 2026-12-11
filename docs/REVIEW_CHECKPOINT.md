@@ -6816,3 +6816,14 @@ At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
 - CI nguồn tại commit trên: Validate Data, Deploy và Browser E2E thành công; Native Runtime thất bại ở bước JavaScript regression tests, các bước native tiếp theo bị bỏ qua. Chưa đủ log để kết luận nguyên nhân.
 - Tạo báo cáo chi tiết tại `docs/THU_NGHIEM_INTEGRATION.md`.
 - Kết luận: không có mã OM-0 mới cần nhập thêm; ưu tiên chạy lại CI trên `main` và xác minh checkpoint mô hình trước khi công nhận runtime sẵn sàng.
+
+ 
+## Batch: rà soát toàn bộ nội dung ThuNghiem và tiếp nhận phần còn thiếu (2026-12-11)
+
+- Phạm vi: inventory toàn bộ 398 tệp nguồn, đối chiếu 400 tệp đích theo đường dẫn/SHA-256; đọc các nhóm AI, capability, DataHub, RAG, OM-0, dữ liệu và test có thay đổi.
+- Kết quả: 395 đường dẫn chung; 378 tệp giống byte-for-byte; 17 tệp khác nội dung; 3 tệp chỉ ở nguồn (package.json, server.js, metadata.json); 5 tệp chỉ ở đích.
+- Các tệp dữ liệu tác giả/tác phẩm/thể loại/từ điển/lý thuyết/danh ngôn/lời bình/prompts trùng nội dung. Hai khác biệt thuộc manifests, không có hồ sơ tác giả/tác phẩm mới từ nguồn cần nhập.
+- Mã Mộc ở Văn Hiến là phiên bản mở rộng ở các tệp lõi đã so sánh; không ghi đè bằng phiên bản snapshot cũ.
+- Giá trị riêng còn thiếu được xác định: pipeline phân tích tác phẩm liên kết tối đa 3 tác phẩm cùng nhãn cam_xuc qua DataHub.getWorksByMood, loại tác phẩm hiện tại và đưa kết quả vào báo cáo/metadata.
+- Đã tiếp nhận có chọn lọc vào js/ai/moc-master.js; thêm kiểm thử hợp đồng vào tests/moc-orchestrator-contract.test.mjs.
+- Chưa kết luận kiểm thử đạt cho tới khi GitHub Actions trên commit mới hoàn tất. Báo cáo chi tiết: docs/THU_NGHIEM_INTEGRATION.md.
