@@ -121,6 +121,17 @@ function hasExplicitAuthorshipStatus(work) {
   return Object.prototype.hasOwnProperty.call(work, 'authorshipStatus');
 }
 
+function isCollectiveOrCollection(work) {
+  if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
+  if (work.recordType === 'collection') return true;
+  if (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim()) return true;
+  if (!Array.isArray(work.authors)) return false;
+  const authors = new Set(work.authors
+    .filter(item => typeof item === 'string' && item.trim())
+    .map(item => item.trim().toLocaleLowerCase('vi')));
+  return authors.size > 1;
+}
+
 /**
  * True only when the data explicitly confirms a single-author attribution.
  * Missing status is deliberately not considered a positive verification.
@@ -128,6 +139,7 @@ function hasExplicitAuthorshipStatus(work) {
 export function isVerifiedSingleAuthorAttribution(work) {
   return Boolean(
     work && typeof work === 'object' && !Array.isArray(work)
+    && !isCollectiveOrCollection(work)
     && hasExplicitAuthorshipStatus(work)
     && normalizeStatus(work.authorshipStatus) === AUTHORSHIP_STATUS.VERIFIED
   );
@@ -138,7 +150,7 @@ export function isVerifiedSingleAuthorAttribution(work) {
  * linkable for backwards compatibility, but explicit non-verified values fail.
  */
 export function isSingleAuthorAttributionEligible(work) {
-  if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
+  if (!work || typeof work !== 'object' || Array.isArray(work) || isCollectiveOrCollection(work)) return false;
   if (!hasExplicitAuthorshipStatus(work)) return true;
   return normalizeStatus(work.authorshipStatus) === AUTHORSHIP_STATUS.VERIFIED;
 }
@@ -149,13 +161,22 @@ export function isSingleAuthorAttributionEligible(work) {
  */
 export function formatWorkAttribution(work) {
   if (!work || typeof work !== 'object' || Array.isArray(work)) return 'Khuyết danh';
+  if (work.recordType === 'collection') {
+    return 'Bản ghi nhóm chủ đề hoặc tuyển tập; không xác định tác giả riêng';
+  }
 
   const statusPresent = hasExplicitAuthorshipStatus(work);
   const status = normalizeStatus(work.authorshipStatus);
-  const author = formatAuthorList(work.author) || 'chưa rõ tác giả';
+  const author = formatAuthorList(work.author) || formatAuthorList(work.authors) || 'chưa rõ tác giả';
 
   switch (status) {
     case AUTHORSHIP_STATUS.VERIFIED:
+      if (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim()) {
+        return `Tập thể/nhóm tác giả: ${author}`;
+      }
+      if (Array.isArray(work.authors) && new Set(work.authors.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim().toLocaleLowerCase('vi'))).size > 1) {
+        return `Đồng tác giả: ${formatAuthorList(work.authors)}`;
+      }
       return author;
     case AUTHORSHIP_STATUS.DISPUTED: {
       const traditional = formatAuthorList(work.traditionalAttribution) || author;
