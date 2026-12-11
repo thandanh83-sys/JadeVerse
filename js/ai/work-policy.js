@@ -33,6 +33,14 @@ const ALLOWED_RECOMMENDATION_STATUSES = new Set([
 // Missing status is retained for older catalogue records, but an explicit
 // non-verified status must not be presented as an established work.
 const ALLOWED_BIBLIOGRAPHIC_STATUSES = new Set(['verified']);
+const COLLECTIVE_ATTRIBUTION_LABELS = new Set(['nhieu tac gia', 'dan gian', 'dan gian e de', 'tap the']);
+const ANONYMOUS_ATTRIBUTION_LABELS = new Set(['khuyet danh', 'vo danh']);
+
+function normalizeAttributionLabel(value) {
+  return typeof value === 'string'
+    ? value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('vi').replace(/\\s+/g, ' ').trim()
+    : '';
+}
 
 /**
  * Normalize a status token without coercing arbitrary objects.
@@ -125,11 +133,21 @@ function isCollectiveOrCollection(work) {
   if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
   if (work.recordType === 'collection') return true;
   if (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim()) return true;
-  if (!Array.isArray(work.authors)) return false;
-  const authors = new Set(work.authors
-    .filter(item => typeof item === 'string' && item.trim())
-    .map(item => item.trim().toLocaleLowerCase('vi')));
-  return authors.size > 1;
+  if (Array.isArray(work.authors)) {
+    const authors = new Set(work.authors
+      .filter(item => typeof item === 'string' && item.trim())
+      .map(item => item.trim().toLocaleLowerCase('vi')));
+    if (authors.size > 1) return true;
+  }
+  const labels = [
+    work.author,
+    ...(Array.isArray(work.authors) ? work.authors : [])
+  ];
+  return labels.some(item => {
+    const normalized = normalizeAttributionLabel(item);
+    return COLLECTIVE_ATTRIBUTION_LABELS.has(normalized)
+      || ANONYMOUS_ATTRIBUTION_LABELS.has(normalized);
+  });
 }
 
 /**
@@ -171,6 +189,11 @@ export function formatWorkAttribution(work) {
 
   switch (status) {
     case AUTHORSHIP_STATUS.VERIFIED:
+      if (isCollectiveOrCollection(work)) {
+        const normalizedAuthor = normalizeAttributionLabel(work.author);
+        if (ANONYMOUS_ATTRIBUTION_LABELS.has(normalizedAuthor)) return 'Khuyết danh (Vô danh)';
+        return `Tập thể/nhóm tác giả: ${author}`;
+      }
       if (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim()) {
         return `Tập thể/nhóm tác giả: ${author}`;
       }
