@@ -30,7 +30,7 @@
   "nodes": [
     {
       "id": "node-triet-thuyet",
-      "label": "Triết Thuyết",
+      "label": "Mộc Kí",
       "manifest": "./node-triet-thuyet.json",
       "status": "online",
       "priority": 1,
@@ -41,7 +41,7 @@
     },
     {
       "id": "node-ky-tai",
-      "label": "Kỳ Tài",
+      "label": "Kì Tài",
       "manifest": "./node-ky-tai.json",
       "status": "online",
       "priority": 1,
