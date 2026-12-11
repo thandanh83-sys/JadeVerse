@@ -13,11 +13,12 @@ Website không dùng mô hình Qwen, Wllama, Web Worker suy luận, GGUF, tải 
 - js/runtime/rag-engine.js: truy xuất bản ghi từ DataHub và quản lý tiến trình RAG.
 - js/runtime/moc-core.js: xử lý câu hỏi, chuẩn hóa và chọn bằng chứng, suy luận theo quy tắc, tổng hợp văn bản có căn cứ, kiểm tra citation ID.
 - js/network/data-hub.js: nguồn metadata, hồ sơ chi tiết và quan hệ dữ liệu.
-- js/ai/moc-master.js: bộ điều phối production duy nhất, nối input, MemoryEngine, capability, pipeline phân tích và Native RAG.
+- js/ai/moc-master.js: AI trưởng và bộ điều phối production duy nhất; tích hợp các Master chuyên môn và phân tuyến capability.
+- js/ai/ai-ecosystem.js: registry bốn nhóm AI, Master riêng, module allowlist, Master Trường và audit log.
 - js/main.js: gọi API của Mộc cho phân tích thơ/tác phẩm và luồng chiêm nghiệm; không tự điều phối năng lực.
 - js/ai/capabilities/: 11 năng lực chuyên môn là implementation chuẩn, thuộc quyền điều phối của Mộc; metadata được đăng ký qua một registry duy nhất.
 - js/ai/capabilities/semantics.js: bộ chuẩn hóa, ngữ cảnh và quy thuộc dùng chung, không phải một năng lực độc lập.
-- js/ai/moc-master.js: bộ điều phối duy nhất; MasterAI và AIDispatcher chỉ là tên export tương thích của cùng object Mộc.
+- MasterAI và AIDispatcher chỉ là tên export tương thích của cùng object Mộc; các Master chuyên môn là thành phần cấp dưới, không phải root dispatcher.
 - js/ai/moc-hybrid.js: adapter tương thích cũ, chỉ forward request sang MocAI.dispatch(), không còn cache hay router ba tầng.
 
 Mộc Core chỉ trình bày trường thực sự có trong bản ghi. Trạng thái quy thuộc tác giả và trạng thái kiểm chứng được giữ lại. Mỗi phần thông tin được dẫn bằng ID của bản ghi đã truy xuất. Nếu không có bằng chứng, Mộc trả trạng thái thiếu dữ liệu; không tự dựng câu trả lời hoặc chuyển sang một bộ điều phối thứ hai.
