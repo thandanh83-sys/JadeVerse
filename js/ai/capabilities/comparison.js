@@ -405,7 +405,7 @@ export const ComparisonCapability = {
 
         let thread = '';
         thread += describeSharedValue(topMood, total, 'mang cảm xúc');
-        thread += describeSharedValue(topGenre, total, 'cùng thuộc thể loại');
+        thread += describeSharedValue(topGenre, total, 'thuộc thể loại');
         thread += describeSharedValue(topEra, total, 'thuộc thời kỳ');
         if (topAuthor && topAuthor.count > 1) {
             const scope = topAuthor.count === total
