@@ -2455,11 +2455,17 @@ export const MocAI = {
                                 const missingGenre = asksGenre && genreValues.length === 0;
                                 const evidenceRef = targetEvidence || detail || metadata;
                                 if (missingAuthor || missingGenre || !Object.keys(sourceRecord).length) {
+                                    const missingMessage = missingAuthor
+                                        ? 'Kho dữ liệu chưa ghi nhận tác giả đủ căn cứ cho tác phẩm này.'
+                                        : (missingGenre
+                                            ? 'Kho dữ liệu chưa ghi nhận thể loại đủ căn cứ cho tác phẩm này.'
+                                            : 'Kho dữ liệu chưa có đủ hồ sơ chi tiết để xác minh câu trả lời.');
+                                    const missingReason = missingAuthor
+                                        ? 'AUTHOR_FACT_MISSING'
+                                        : (missingGenre ? 'GENRE_FACT_MISSING' : 'WORK_DETAIL_MISSING');
                                     result = {
-                                        answer: missingAuthor
-                                            ? 'Kho dữ liệu chưa ghi nhận tác giả đủ căn cứ cho tác phẩm này.'
-                                            : 'Kho dữ liệu chưa ghi nhận thể loại đủ căn cứ cho tác phẩm này.',
-                                        detail: missingAuthor ? 'AUTHOR_FACT_MISSING' : 'GENRE_FACT_MISSING',
+                                        answer: missingMessage,
+                                        detail: missingReason,
                                         source: 'moc-verification-fallback',
                                         meta: evidenceRef ? [evidenceRef] : []
                                     };
