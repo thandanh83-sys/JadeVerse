@@ -7759,3 +7759,15 @@ Commit:
 
 Validation status:
 - Workflow YAML and GitHub Actions execution have not yet been confirmed by a completed run for this commit. Do not claim CI success until its run finishes.
+
+
+## Browser E2E queue deduplication — 2026-12-11
+
+Finding:
+- Browser E2E had no concurrency group. Repeated pushes to main could leave redundant browser runs competing for the same hosted-runner capacity.
+
+Repair committed directly to main:
+- `eff03e6b7a76`: add a ref-scoped concurrency group to Browser E2E and cancel superseded runs. The newest main-branch browser test remains the relevant run.
+
+Validation:
+- This is a workflow scheduling change only. It does not prove that GitHub has assigned a runner or that Mộc tests have passed. Check the newly triggered Browser E2E run and its answer-report artifact before claiming actual answers.
