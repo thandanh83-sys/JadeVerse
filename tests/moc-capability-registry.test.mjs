@@ -76,7 +76,7 @@ test('Public AI facade và NetworkLayer dùng registry duy nhất của Mộc', 
 
 
 const EXPECTED_TASKS = [
-    'summarize-work','find-author-of','recommend','get-work-info','define-genre','search-literature',
+    'summarize-work','find-author-of','recommend','get-work-info','define-genre','search',
     'explain-symbol','explain-allusion','define-term','extract-symbols',
     'find-related','find-author-info','list-author-works','find-authors-by-nationality','find-authors-by-style','explore',
     'find-works-by-era','find-authors-by-era','get-historical-context',
@@ -97,6 +97,18 @@ test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', 
     }
 });
 
+test('Task Registry khai báo một route implementation cho từng task và Mộc dùng gateway an toàn', async () => {
+    for (const id of EXPECTED_TASKS) {
+        const route = MocTaskRegistry.getTaskRoute(id);
+        assert.ok(route, 'Thiếu route cho ' + id);
+        assert.equal(typeof route.capabilityId, 'string');
+        assert.equal(typeof route.methodName, 'string');
+        assert.equal(typeof MocCapabilityMap[route.capabilityId]?.[route.methodName], 'function');
+    }
+    const master = (await import('../js/ai/moc-master.js')).MocAI;
+    assert.equal(typeof master.invokeTask, 'function');
+});
+ 
 test('Task registry từ chối task không đăng ký và tách riêng ba truy vấn thi pháp', () => {
     assert.deepEqual(runMocTask('not-a-task', 'x'), {
         ok: false, status: 'unavailable', code: 'TASK_NOT_REGISTERED', taskId: 'not-a-task'
