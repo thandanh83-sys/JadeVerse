@@ -7088,3 +7088,19 @@ Follow-up hardening:
 - Alias task IDs remain distinct for request-ledger idempotency, while both resolve to the same canonical handler.
 - Added an orchestrator-gateway regression test for `quick-open-depth`.
 - Follow-up commits: `bdd7c18` (mode-bound alias dispatch), `daf5690` (canonical identity assertions), and the gateway test commit recorded below.
+
+
+## Runtime CI data-trigger coverage — 2026-12-11
+
+Finding:
+- `.github/workflows/validate-runtime.yml` listed only selected data paths under `push.paths` and `pull_request.paths`. JSON data files at the `data/` root or in other data subfolders could change without triggering the native runtime regression suite.
+
+Repair:
+- Replaced the partial data-path allowlist in both event filters with `data/**`, while retaining the explicit JS, tests, tools, assets, service worker and HTML triggers.
+- This ensures every tracked data change can trigger runtime validation; it does not certify the data contents or runtime behavior by itself.
+
+Commit:
+- `98c2cdc302bdff2c09f74cf2a7823674e2643b52` — `ci: validate runtime on every data change`.
+
+Validation status:
+- Workflow YAML and GitHub Actions execution have not yet been confirmed by a completed run for this commit. Do not claim CI success until its run finishes.
