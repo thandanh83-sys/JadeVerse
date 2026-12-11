@@ -89,7 +89,7 @@ const EXPECTED_TASKS = [
     'explain-symbol','explain-allusion','define-term','extract-symbols',
     'find-related','find-author-info','list-author-works','find-authors-by-nationality','find-authors-by-style','explore',
     'find-works-by-era','find-authors-by-era','get-historical-context',
-    'compare-entities','find-common-thread','praise-work','quick-praise','open-depth','quick-open-depth',
+    'compare-entities','find-common-thread','praise-work','open-depth','quick-literary-comment',
     'analyze-work','fortune','translate-work','get-character-info'
 ];
 
@@ -106,6 +106,15 @@ test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', 
         assert.equal(source.split('export function run(').length - 1, 1, id + ' phải có đúng một run');
         assert.equal(source.split('export function ').length - 1, 1, id + ' không được xuất thêm tác vụ khác');
     }
+});
+
+test('Hai tên quick-comment cũ chỉ là alias của một nhiệm vụ chuẩn', () => {
+    assert.equal(MocTaskRegistry.getTaskInfo('quick-praise').id, 'quick-literary-comment');
+    assert.equal(MocTaskRegistry.getTaskInfo('quick-open-depth').id, 'quick-literary-comment');
+    assert.equal(MocTaskRegistry.getTaskRoute('quick-praise').mode, 'praise');
+    assert.equal(MocTaskRegistry.getTaskRoute('quick-open-depth').mode, 'open-depth');
+    assert.match(runMocTask('quick-praise', { cam_xuc: ['bình yên'] }), /bình yên/);
+    assert.match(runMocTask('quick-open-depth', { cam_xuc: ['bình yên'] }), /sắc thái|cảm xúc/);
 });
 
 test('Task Registry khai báo một route implementation cho từng task và Mộc dùng gateway an toàn', async () => {
