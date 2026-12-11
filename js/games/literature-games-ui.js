@@ -204,6 +204,13 @@ export function initLiteratureGamesUI(MocAI) {
     feedback.append(element("strong", correct ? "is-correct" : "is-incorrect", correct ? "Chính xác" : "Chưa chính xác"));
     if (result.answer != null) feedback.append(element("p", "games-answer-reveal", "Đáp án: " + formatAnswer(result.answer, activeActivity)));
     if (result.explanation) feedback.append(element("p", "games-explanation", result.explanation));
+    if (activeActivity.interaction?.duel) {
+      const selectedText = activeActivity.options?.[answer] || String(answer);
+      const duelReply = await games.respond(activeSessionId, "Tôi chọn " + answer + ": " + selectedText + ". Kết quả chấm của lượt này là " + (correct ? "đúng" : "chưa đúng") + ". Hãy phản hồi dựa trên bằng chứng.");
+      const mocAnswer = duelReply?.response?.answer || duelReply?.response?.response || duelReply?.response;
+      if (duelReply?.ok && mocAnswer) feedback.append(element("p", "games-moc-reply", "Mộc: " + (typeof mocAnswer === "string" ? mocAnswer : JSON.stringify(mocAnswer))));
+      else if (!duelReply?.ok) feedback.append(element("p", "games-explanation", "Mộc chưa thể phản hồi lượt đấu này."));
+    }
     feedback.classList.add(correct ? "is-success" : "is-error"); nextButton.hidden = false; updateSessionMeta();
   }
   async function nextRound() {

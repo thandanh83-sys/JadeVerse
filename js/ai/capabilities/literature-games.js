@@ -224,7 +224,7 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
     if (modeKey === "duel-moc") {
       const generated=await buildActivity("literature-quiz",options,sessionRandom);
       if(!generated.ok)return generated;
-      return {ok:true,activity:{...generated.activity,mode:modeKey,interaction:{turn:"player",nextTurn:"moc",rules:"Mỗi lượt một câu; Mộc chỉ ra câu trả lời và bằng chứng trước khi chuyển lượt."}}};
+      return {ok:true,activity:{...generated.activity,mode:modeKey,interaction:{duel:true,turn:"player",nextTurn:"moc",guardrail:"Đánh giá lựa chọn của người chơi bằng hồ sơ nguồn; giải thích ngắn gọn và không bổ sung dữ kiện ngoài bằng chứng.",rules:"Mỗi lượt một câu; sau khi người chơi chọn, Mộc phản hồi dựa trên bằng chứng."}}};
     }
     if (modeKey === "daily-challenge") {
       const day=getLocalDateKey();
@@ -336,7 +336,8 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
     if(!session||session.status!=="active")return {ok:false,code:"SESSION_NOT_ACTIVE"};
     if(typeof userText!=="string"||!userText.trim())return {ok:false,code:"EMPTY_PLAYER_RESPONSE"};
     if(userText.length>8000)return {ok:false,code:"PLAYER_RESPONSE_TOO_LONG"};
-    if(!["creative-response","conversation","investigation"].includes(session.activity.kind))return {ok:false,code:"INTERACTION_NOT_SUPPORTED"};
+    const isDuel = session.mode === "duel-moc" && session.activity.kind === "choice" && session.activity.interaction?.duel === true;
+    if(!["creative-response","conversation","investigation"].includes(session.activity.kind) && !isDuel)return {ok:false,code:"INTERACTION_NOT_SUPPORTED"};
     if(typeof respondWithMoc!=="function")return {ok:false,code:"MOC_RESPONSE_UNAVAILABLE"};
     const activity=session.activity;
     const instruction=activity.interaction?.guardrail
@@ -359,8 +360,10 @@ export function createMocLiteratureGamesCapability({ dataHub, respondWithMoc = n
     catch (error) { session.dialogue.pop(); return {ok:false,code:"MOC_RESPONSE_FAILED",message:error?.message||"Mộc chưa thể phản hồi lượt này."}; }
     const answer=typeof result?.answer==="string"?result.answer:typeof result==="string"?result:"";
     if(answer)session.dialogue.push({role:"moc",content:answer});
-    session.answered=true;
-    session.history.push({round:session.round,interaction:true});
+    if(!session.answered){
+      session.answered=true;
+      session.history.push({round:session.round,interaction:true});
+    }
     return {ok:true,response:result,dialogue:[...session.dialogue],evidence:publicEvidence(activity.evidence)};
   }
   function finish(sessionId) {

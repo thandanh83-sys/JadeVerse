@@ -166,3 +166,16 @@ test("legacy catalogue records follow shared policy but explicitly excluded reco
   assert.equal(result.ok,true);
   assert.notEqual(result.activity.workId,"rejected-work");
 });
+
+
+test("duel mode sends the player's choice back through Mộc's dispatcher",async()=>{
+  const calls=[];
+  const game=makeGame({respondWithMoc:async query=>{calls.push(query);return {answer:"Mộc đã đối chiếu lựa chọn với hồ sơ."};}});
+  const started=await game.start({mode:"duel-moc"});
+  const choice=Object.keys(started.activity.options)[0];
+  await game.submit(started.sessionId,choice);
+  const reply=await game.respond(started.sessionId,"Tôi chọn "+choice+".");
+  assert.equal(reply.ok,true);
+  assert.equal(reply.response.answer,"Mộc đã đối chiếu lựa chọn với hồ sơ.");
+  assert.equal(calls.length,1);
+});
