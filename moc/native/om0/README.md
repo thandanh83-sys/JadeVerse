@@ -1,11 +1,11 @@
-# Mộc Native Mộc Native Model Runtime
+# Mộc Native Model Runtime
 
-Đây là runtime mô hình bản địa của Mộc, được tích hợp từ mã Mộc Native Model trong repository [thandanh83-sys/Mộc](JadeVerse).
+Đây là runtime mô hình bản địa của Mộc, được tích hợp từ mã Mộc Native Model trong repository [JadeVerse](https://github.com/thandanh83-sys/JadeVerse).
 
 ## Kiến trúc
 
 - **Mộc assistant:** `assistant.mjs` quản lý hội thoại, system prompt và bộ nhớ JSON cục bộ; mọi lượt sinh văn bản được chuyển qua `MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()`.
-- **Mộc Native Model model:** `model/om0_model.py` định nghĩa tokenizer byte-level UTF-8 và decoder Transformer.
+- **Mộc native model:** `model/om0_model.py` định nghĩa tokenizer byte-level UTF-8 và decoder Transformer.
 - **Training/checkpoint:** `model/om0_training.py` kiểm tra corpus, provenance, huấn luyện và nạp checkpoint.
 - **Inference worker:** `model/om0_worker.py` nạp checkpoint trong tiến trình Python riêng; Node.js trao đổi JSON-lines qua stdin/stdout.
 - **Preflight/teacher pipeline:** kiểm tra điều kiện máy và tạo dữ liệu teacher cục bộ có bước duyệt thủ công.
@@ -47,28 +47,28 @@ GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python trên 
 Có thể dùng bộ quản trị trước khi checkpoint tồn tại (ví dụ chạy preflight trước lần huấn luyện đầu tiên):
 
 ```js
-import { createOm0CapabilitySuite } from "./moc/native/om0/assistant.mjs";
+import { createMocNativeModelCapabilitySuite } from "./moc/native/om0/assistant.mjs";
 
 const om0 = createOm0CapabilitySuite();
-const readiness = await om0.preflight({ dataPath: "./data/approved-corpus" });
+const readiness = await nativeModel.preflight({ dataPath: "./data/approved-corpus" });
 console.log(readiness);
 ```
 
-Sau khi có checkpoint hợp lệ, khởi tạo `createVanHienAssistant()` để gắn mô hình vào bộ điều phối Mộc.
+Sau khi có checkpoint hợp lệ, khởi tạo `createMocAssistant()` để gắn mô hình vào bộ điều phối Mộc.
 
 ## Năng lực Mộc Native Model do Mộc điều phối
 
-Native runtime trả về một mặt quản trị thống nhất `runtime.om0`; đây là API cục bộ dành cho ứng dụng/CLI, không phải quyền gọi công cụ tự do từ nội dung hội thoại.
+Native runtime trả về một mặt quản trị thống nhất `runtime.nativeModel`; đây là API cục bộ dành cho ứng dụng/CLI, không phải quyền gọi công cụ tự do từ nội dung hội thoại.
 
 | Năng lực | API |
 |---|---|
 | Kiểm tra phần cứng, PyTorch, dung lượng và manifest | `om0.preflight()` |
-| Kiểm tra checkpoint | `om0.status()` |
-| Huấn luyện / tiếp tục huấn luyện | `om0.train(...)` |
-| Đánh giá trên corpus held-out | `om0.evaluate(...)` |
-| Sinh mẫu teacher cục bộ (pending) | `om0.generateTeacher(...)` |
-| Duyệt / từ chối mẫu bởi người | `om0.reviewTeacher(...)` |
-| Kiểm toán số lượng và trạng thái mẫu | `om0.summarizeTeacher(...)` |
+| Kiểm tra checkpoint | `nativeModel.status()` |
+| Huấn luyện / tiếp tục huấn luyện | `nativeModel.train(...)` |
+| Đánh giá trên corpus held-out | `nativeModel.evaluate(...)` |
+| Sinh mẫu teacher cục bộ (pending) | `nativeModel.generateTeacher(...)` |
+| Duyệt / từ chối mẫu bởi người | `nativeModel.reviewTeacher(...)` |
+| Kiểm toán số lượng và trạng thái mẫu | `nativeModel.summarizeTeacher(...)` |
 | Suy luận và ký ức | `runtime.dispatch()`, `runtime.assistant`, `runtime.memory` |
 
 Các thao tác huấn luyện, đánh giá và quản trị dữ liệu chỉ chạy khi ứng dụng native chủ động gọi API tương ứng. Không tự huấn luyện trong lúc trả lời người dùng. Dữ liệu teacher mới luôn ở trạng thái `pending`; chỉ mẫu được người duyệt với dấu thời gian và provenance hợp lệ mới đủ điều kiện tham gia huấn luyện. Đánh giá phải dùng corpus độc lập, khác fingerprint tập huấn luyện.
