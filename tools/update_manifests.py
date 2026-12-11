@@ -142,10 +142,10 @@ def build_js_ai() -> List[str]:
     Các năng lực của Mộc chỉ được quản lý trong capabilities/.
     """
     files: Set[str] = set()
-    files.update(scan_glob("js/ai", "*.js"))             # Cấp 1
-    files.update(scan_glob("js/ai/nlp", "*.js"))         # Cấp 2 (nlp)
-    files.update(scan_glob("js/ai/validators", "*.js"))  # Cấp 2 (validators)
-    files.update(scan_glob("js/ai/capabilities", "*.js"))  # Cấp 2 (capabilities)
+    # The Service Worker consumes this bucket as its AI module precache.
+    # Scan recursively so agents, native skills and task adapters are not
+    # silently omitted when new nested modules are added.
+    files.update(scan_glob("js/ai", "*.js", recursive=True))
     return sorted(files)
 
 def build_json_manifests() -> List[str]:
