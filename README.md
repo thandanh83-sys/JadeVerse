@@ -28,6 +28,28 @@ Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng
 
 ---
 
+## KIẾN TRÚC AI MỘC
+
+Mộc là AI trưởng và bộ điều phối duy nhất. Tám nhóm chuyên môn được quản lý dưới Mộc; mỗi nhóm có Master và phạm vi module riêng. AI Điều phối là broker giao tiếp do Mộc sở hữu, không phải AI trưởng thứ hai hay mô hình AI độc lập.
+
+1. AI Văn học
+2. AI Ngữ liệu
+3. AI Học thuật
+4. AI Suy luận
+5. AI Game
+6. AI Kiểm định
+7. AI Ngôn ngữ
+8. AI Trích xuất dữ liệu
+
+Các nhóm trao đổi nhiệm vụ và kết quả qua AI Điều phối; chỉ Mộc được khởi tạo kế hoạch phối hợp, quyết định thứ tự, kiểm định và tổng hợp câu trả lời. Master Trường vẫn là bộ phận audit/quản trị dưới Mộc.
+
+- Kiến trúc và phân quyền: [docs/moc-ai-ecosystem.md](docs/moc-ai-ecosystem.md)
+- Quy tắc phối hợp: [docs/ai-collaboration-protocol.md](docs/ai-collaboration-protocol.md)
+- API trích xuất: [js/network/README.md](js/network/README.md)
+- Trò chơi Văn Trí: [js/ai/capabilities/literature-games.js](js/ai/capabilities/literature-games.js)
+
+AI Trích xuất dữ liệu chỉ đọc dữ liệu qua DataHub, hỗ trợ lọc, phân trang, lấy hồ sơ theo ID và kiểm tra ID thiếu/trùng; không ghi đè dữ liệu gốc. AI Game chỉ tạo nội dung từ dữ liệu đủ điều kiện. AI Suy luận chỉ dùng adapter mô hình cục bộ do Mộc quản lý; AI Ngôn ngữ vẫn ở trạng thái giới hạn khi chưa có engine dịch đã kiểm chứng.
+
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
 JadeVerse v0.0.0 vận hành dựa trên 3 trụ cột:
