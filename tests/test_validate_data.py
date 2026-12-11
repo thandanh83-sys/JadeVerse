@@ -119,6 +119,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
             validate_author_references(
                 [{"id": "detail-work", "title": "Work", "file": "tac-pham/detail.json"}],
                 [{"id": "author-a"}],
+                DATA / "tac-pham",
             )
         self.assertTrue(any("authorId references unknown" in error for error in ERRORS))
 
