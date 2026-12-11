@@ -627,12 +627,26 @@ export const DataHub = {
      * @returns {Array<{id:string,title:string,author:string,type:string,content:string,score:number}>}
      */
     search: (query, options = {}) => {
+        const signal = options && typeof options === 'object' ? options.signal : undefined;
+        if (signal?.aborted) {
+            const error = new Error('The DataHub search was aborted before it started.');
+            error.name = 'AbortError';
+            throw error;
+        }
         if (typeof query !== 'string' || !query.trim()) return [];
         // In production, Mộc injects its request-scoped Search adapter so this
         // retrieval is visible to the same capability ledger as every other search.
         // Keep the direct engine only for standalone legacy consumers.
         const searchEngine = options?.mocServices?.search || VDSearchEngine;
         const hits = searchEngine.search(query).slice(0, 3);
+        // Search is synchronous and cannot be interrupted mid-call on the main
+        // thread. Recheck before hydrating records so an already-cancelled request
+        // cannot continue through the DataHub pipeline.
+        if (signal?.aborted) {
+            const error = new Error('The DataHub search was aborted after local ranking.');
+            error.name = 'AbortError';
+            throw error;
+        }
         return hits.map(hit => {
             const metadata = IDRouter.getMetadata(hit.id);
             const fallback = Array.isArray(STATE.GLOBAL_RECORDS)
