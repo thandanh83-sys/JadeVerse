@@ -110,7 +110,7 @@ def hydrate(rows: list[dict], expected_directory: str) -> list[dict]:
 
 
 def main() -> int:
-    print("Văn Hiến — read-only metadata completeness audit")
+    print("Ngọc Thanh — read-only metadata completeness audit")
 
     report("Works", hydrate(read_array(DATA / "data-tac-pham.json"), "tac-pham"), CHECKS["works"])
     report("Authors", hydrate(read_array(DATA / "data-tac-gia.json"), "tac-gia"), CHECKS["authors"])
