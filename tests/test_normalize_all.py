@@ -43,6 +43,19 @@ class DiscoverDetailFilesTests(unittest.TestCase):
 
             self.assertEqual(discover_detail_files(root), [active])
 
+    def test_skips_symlinked_detail_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            outside = root.parent / (root.name + "-outside.json")
+            outside.write_text("{}", encoding="utf-8")
+            link = root / "linked.json"
+            try:
+                link.symlink_to(outside)
+            except (OSError, NotImplementedError):
+                self.skipTest("File symlinks are unavailable")
+            self.assertEqual(discover_detail_files(root), [])
+            outside.unlink(missing_ok=True)
+
     def test_missing_directory_returns_empty_list(self):
         with tempfile.TemporaryDirectory() as temporary:
             missing = Path(temporary) / "missing"
