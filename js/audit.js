@@ -307,7 +307,7 @@ export async function auditAuthors() {
     return { issues };
 }
 
-// 2.5 Khám Từ Điển IndexedDB (v6.0.0)
+// 2.5 Khám Từ Điển IndexedDB (v0.0.0)
 export async function auditDictionaryDB() {
     logGroup('[BÁC SĨ] KHÁM TỪ ĐIỂN INDEXEDDB (Hán Việt)...');
     const errors = [];
@@ -504,7 +504,7 @@ export function countDiagnosisErrors({
 export async function runFullDiagnosis() {
     console.clear();
     console.log(
-        "%c=== BỆNH VIỆN VĂN ĐẠO - CHẨN ĐOÁN TOÀN DIỆN v6.0.0 ===",
+        "%c=== BỆNH VIỆN VĂN ĐẠO - CHẨN ĐOÁN TOÀN DIỆN v0.0.0 ===",
         "background: linear-gradient(135deg, #2c3e38, #557a6f); color: #d4c4a8; font-size: 16px; font-weight: bold; padding: 10px 20px; border-radius: 8px;"
     );
 
