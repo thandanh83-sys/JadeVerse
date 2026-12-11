@@ -1,7 +1,7 @@
 {
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-ky-tai",
-  "label": "Máy Con — Kỳ Tài",
+  "label": "Máy Con — Kì Tài",
   "description": "Danh mục nhẹ gồm ID, tên hiển thị và đường dẫn hồ sơ tác giả; nội dung chi tiết nằm trong data/tac-gia/.",
   "parent": "mother-00",
   "version": "1.0.1",
