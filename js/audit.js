@@ -70,6 +70,17 @@ async function checkFile(relativePath) {
     }
 }
 
+function resolveRecordDetailPath(item, expectedDirectory) {
+    const file = typeof item?.file === 'string' ? item.file.trim().replace(/^\.\//, '') : '';
+    if (!file || file.startsWith('/') || file.includes('\\')
+        || file.split('/').some(segment => segment === '..')
+        || !file.startsWith(expectedDirectory + '/')
+        || !file.toLowerCase().endsWith('.json')) {
+        return null;
+    }
+    return 'data/' + file;
+}
+
 async function fetchJson(relativePath) {
     let absoluteUrl;
     try {
@@ -221,7 +232,11 @@ export async function auditWorks() {
             issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
             continue;
         }
-        const relPath = `data/tac-pham/${encodeURIComponent(item.id)}.json`;
+        const relPath = resolveRecordDetailPath(item, 'tac-pham');
+        if (!relPath) {
+            issues.push({ id: item.id, title: item.title, error: 'Thiếu đường dẫn file chi tiết hợp lệ trong metadata' });
+            continue;
+        }
         const { data, error } = await fetchJson(relPath);
 
         if (error) {
@@ -260,7 +275,11 @@ export async function auditAuthors() {
             issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
             continue;
         }
-        const relPath = `data/tac-gia/${encodeURIComponent(item.id)}.json`;
+        const relPath = resolveRecordDetailPath(item, 'tac-gia');
+        if (!relPath) {
+            issues.push({ id: item.id, title: item.title, error: 'Thiếu đường dẫn file chi tiết hợp lệ trong metadata' });
+            continue;
+        }
         const { data, error } = await fetchJson(relPath);
 
         if (error) {
