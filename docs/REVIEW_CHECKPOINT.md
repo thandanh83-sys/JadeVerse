@@ -1,3 +1,15 @@
+## Character capability collection-attribution guard — 2026-12-11
+
+Finding:
+- The character capability now preserved disputed/unverified author labels, but still passed collection records to `formatWorkAttribution()`. A collection may have a populated or verified catalogue author field for grouping purposes, but it does not establish one individual author for the entire collection.
+
+Repair committed directly to `main`:
+- `284a00ca6e78a8f3732be506e4ab8ef210a98b60`: label collection evidence as a topic/collection record without assigning one author.
+- `8f4f8c15fb8943e7806c77034d1c7393b77c6e14`: add a regression test for a verified-looking multi-author collection record.
+
+Validation:
+- Character attribution tests now cover disputed, unverified and collection records; runtime CI pending.
+
 ## Work-detail author foreign-key validation — 2026-12-11
 
 Finding:
