@@ -119,7 +119,7 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 
 - **Mộc** chạy bằng mã JavaScript nội bộ trong js/runtime/moc-core.js.
 - **RAG** lấy metadata và nội dung chi tiết qua DataHub trước khi tổng hợp.
-- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. Mộc sở hữu và điều phối 11 năng lực chuyên môn; không có Agent độc lập.
+- MocAI là AI trưởng và bộ điều phối production duy nhất; MasterAI/AIDispatcher là bí danh tương thích. Mộc điều phối 4 nhóm AI chuyên môn, mỗi nhóm có Master và module được phân quyền; mọi lời gọi capability chuyên môn đi qua cổng Mộc.
 - Không tải Wllama, WebAssembly inference runtime, GGUF hoặc trọng số từ Hugging Face; không gọi API suy luận AI từ xa.
 - Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
 - Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.
@@ -130,7 +130,7 @@ Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 
 - `moc/native/om0/` là runtime mô hình bản địa thuộc Mộc, kế thừa mã OM-0 từ repo [OpenMind](https://github.com/thandanh83-sys/OpenMind).
 - Mộc điều phối hội thoại qua `MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()`; adapter OM-0 chuyển yêu cầu tới worker Python/PyTorch qua stdin/stdout. Không mở HTTP inference server và không gọi API AI bên ngoài.
-- Đây là native host runtime; GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python. Luồng PWA hiện vẫn dùng Native JavaScript Core và RAG.
+- Đây là native host runtime; GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python. Luồng PWA hiện vẫn dùng Native JavaScript Core và RAG; các nhóm AI chuyên môn là lớp điều phối logic trong cùng runtime, không phải mô hình LLM độc lập.
 - Repository chưa có checkpoint OM-0 đã huấn luyện và đánh giá độc lập. Mã nguồn đã tích hợp không đồng nghĩa mô hình đã sẵn sàng suy luận.
 - Không đưa trọng số, corpus riêng tư hoặc artifact huấn luyện vào Git. Chỉ huấn luyện với corpus có quyền sử dụng và manifest provenance được kiểm tra.
 
