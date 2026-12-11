@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - CHARACTER CAPABILITY (js/ai/capabilities/character.js)
+ * MỘC AI - CHARACTER CAPABILITY (js/ai/capabilities/character.js)
  * Vị trí: js/ai/capabilities/character.js
  * Version: 0.0.0 (Psychological Focus, Safe Prose & Relation Links)
  * ==========================================================
@@ -264,7 +264,7 @@ export const CharacterCapability = {
     _handleNotFound(characterName) {
         return {
             answer: `Kho tàng hiện tại chưa có dữ liệu chi tiết về nhân vật "${characterName}".`,
-            detail: 'Văn Đạo liên tục được cập nhật. Bạn có thể thử tra cứu tên tác phẩm hoặc tác giả liên quan.',
+            detail: 'Mộc liên tục được cập nhật. Bạn có thể thử tra cứu tên tác phẩm hoặc tác giả liên quan.',
             source: 'character',
             meta: []
         };
