@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO - DATA HUB (js/network/data-hub.js)
+ * NGỌC THANH - DATA HUB (js/network/data-hub.js)
  * Vị trí: js/network/data-hub.js
  * Version: 0.0.0 (RAG Search Integration)
  * ==========================================================
