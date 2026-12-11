@@ -249,6 +249,33 @@ def build_map() -> dict:
         detail = catalog_detail(row, parsed)
         work_record = {**detail, **row}
         source = record_id("work", row["id"])
+        for field, relation in (
+            ("authorId", "author-id-reference"),
+            ("traditionalAttributionId", "traditional-attribution"),
+            ("collectiveAuthorId", "collective-attribution"),
+        ):
+            if field not in work_record:
+                continue
+            author_id = work_record.get(field)
+            if not isinstance(author_id, str) or not author_id.strip():
+                unresolved.append({
+                    "type": "invalid-author-reference",
+                    "record": source,
+                    "field": field,
+                    "value": author_id,
+                })
+                continue
+            target = record_id("author", author_id)
+            if target not in record_lookup:
+                unresolved.append({
+                    "type": "missing-author-reference",
+                    "record": source,
+                    "field": field,
+                    "value": author_id,
+                })
+                continue
+            add_edge(source, target, relation, field)
+
         author = work_record.get("author")
         authorship_status = work_record.get("authorshipStatus")
         if not (isinstance(authorship_status, str) and authorship_status.strip().lower() == "verified"):
