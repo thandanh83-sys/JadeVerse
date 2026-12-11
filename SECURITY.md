@@ -1,6 +1,6 @@
 # Security Policy
 
-The Văn Hiến project takes the security of its users, contributors, maintainers, source code, and data seriously.
+The Ngọc Thanh project takes the security of its users, contributors, maintainers, source code, and data seriously.
 
 We appreciate responsible security research and welcome reports that help us identify, understand, and resolve vulnerabilities.
 
@@ -42,7 +42,7 @@ Public disclosure before a vulnerability has been assessed and addressed may exp
 
 Please use GitHub's private vulnerability reporting mechanism:
 
-1. Open the Văn Hiến repository on GitHub.
+1. Open the Ngọc Thanh repository on GitHub.
 2. Navigate to the **Security** tab.
 3. Select **Report a vulnerability** under Security Advisories.
 4. Submit a private vulnerability report with the relevant technical information.
@@ -418,7 +418,7 @@ If you are uncertain whether a particular test is permitted, contact the maintai
 
 ## 14. Recognition
 
-We appreciate the contributions of security researchers who help improve the safety and reliability of Văn Hiến.
+We appreciate the contributions of security researchers who help improve the safety and reliability of Ngọc Thanh.
 
 With the researcher's consent, responsible reporters may be acknowledged in:
 
@@ -435,16 +435,16 @@ Recognition is optional and will not require the disclosure of personal informat
 
 This security policy may be updated as the project architecture, supported versions, development practices, and security requirements evolve.
 
-The latest published version of this document in the official Văn Hiến repository is the authoritative version.
+The latest published version of this document in the official Ngọc Thanh repository is the authoritative version.
 
 For security-related questions, use the private reporting methods described in Section 2.
 
 ---
 
-**Project:** Văn Hiến  
-**Repository:** https://github.com/thandanh83-sys/van_hien  
+**Project:** Ngọc Thanh  
+**Repository:** https://github.com/thandanh83-sys/JadeVerse  
 **Security Policy:** `SECURITY.md`  
 **Supported Release Line:** `1.x.x`  
 **Responsible Disclosure:** Private reporting through GitHub Security Advisories
 
-Thank you for helping keep Văn Hiến secure.
+Thank you for helping keep Ngọc Thanh secure.
