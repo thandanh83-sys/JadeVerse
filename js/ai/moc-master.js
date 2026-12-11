@@ -287,6 +287,7 @@ function createMocRequestContext(rawInput, options = {}) {
         id: 'moc-request-' + (++requestSequence),
         signal: options?.signal || null,
         traceStartedAt: typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now(),
+        traceStartedAtISO: new Date().toISOString(),
         traceLastAt: null,
         stage: 'received',
         parsedInput: null,
