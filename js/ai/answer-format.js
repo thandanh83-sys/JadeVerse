@@ -107,14 +107,14 @@ export function normalizeAnswerText(value) {
     // Keep source/record headings distinct from the explanatory body.
     // Do not consume existing line breaks; that makes this transform idempotent.
     normalized = normalized.replace(
-        /(^|\n)([ \t]*(?:Bản ghi|Hồ sơ)[ \t]+[“"][^\n”"]+[”"][ \t]*:[ \t]*)(?=\S)/g,
+        /(^|\n)([ \t]*(?:Bản ghi|Hồ sơ)[ \t]+[“"][^\n”"]+[”"][ \t]*:)[ \t]*(?=\S)/g,
         '$1$2\n'
     );
 
     // Notes and source qualifications are visually separated from the main answer.
     // Avoid inserting another separator when the preceding line is already "---".
     normalized = normalized.replace(
-        /(?<!---)\n\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)(?=\s|:|$))/gi,
+        /(?<!---)(?<!---\n)\n\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)(?=\s|:|$))/gi,
         '\n\n---\n\n'
     );
     return normalized;
