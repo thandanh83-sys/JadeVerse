@@ -88,7 +88,7 @@ function nativeModelPath(value,name){return resolve(requireText(value,name,4096)
 function nativeModelDevice(value="auto"){if(!["auto","cpu","cuda","mps"].includes(value))throw new TypeError("Invalid Mộc Native Model device");return value;}
 function nativeModelArg(args,flag,value){if(value!==undefined&&value!==null&&value!=="")args.push(flag,String(value));}
 function nativeModelJson(text,label){try{return JSON.parse(text);}catch{throw new Error(label+" returned invalid JSON");}}
-function runOm0Process({executable,args,cwd=REPOSITORY_ROOT,spawnProcess=spawn,timeoutMs=60000,signal,acceptedExitCodes=[0]}={}){
+function runMocNativeModelProcess({executable,args,cwd=REPOSITORY_ROOT,spawnProcess=spawn,timeoutMs=60000,signal,acceptedExitCodes=[0]}={}){
  if(!Array.isArray(args)||args.some(x=>typeof x!=="string"))throw new TypeError("Invalid native arguments");
  if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>86400000)throw new RangeError("Invalid Mộc Native Model timeout");
  if(signal?.aborted)return Promise.reject(Object.assign(new Error("Mộc Native Model operation aborted"),{code:"ABORT_ERR"}));
@@ -108,7 +108,7 @@ function runOm0Process({executable,args,cwd=REPOSITORY_ROOT,spawnProcess=spawn,t
 }
 export function createMocNativeModelCapabilitySuite({python=process.env.MOC_PYTHON||"python",spawnProcess=spawn,repoRoot=REPOSITORY_ROOT,defaultCheckpoint=DEFAULT_CHECKPOINT}={}){
  const root=resolve(repoRoot);
- const run=(script,args,options={})=>runOm0Process({executable:python,args:["-I",join(MODEL_DIR,script),...args],cwd:root,spawnProcess,...options});
+ const run=(script,args,options={})=>runMocNativeModelProcess({executable:python,args:["-I",join(MODEL_DIR,script),...args],cwd:root,spawnProcess,...options});
  const status=async({checkpoint=defaultCheckpoint,device="auto",signal}={})=>nativeModelJson((await run("moc_native_lm.py",["status","--checkpoint",nativeModelPath(checkpoint,"checkpoint"),"--device",nativeModelDevice(device)],{signal})).stdout,"Checkpoint inspection");
  return Object.freeze({
   catalog:MOC_NATIVE_MODEL_CAPABILITIES,
@@ -331,7 +331,7 @@ export function createLocalAssistantLoop({
       signal
     });
     if (result && typeof result === "object" && result.ok === false) {
-      throw Object.assign(new Error(result.error || "Local model generation failed"), {code: result.code || "OM0_INFERENCE_FAILED"});
+      throw Object.assign(new Error(result.error || "Local model generation failed"), {code: result.code || "MOC_NATIVE_MODEL_INFERENCE_FAILED"});
     }
     throwIfAborted();
     const answer = typeof result === "string" ? result : result?.text ?? result?.content;
@@ -449,7 +449,7 @@ export async function startMocNativeModelWorker({
     if (!entry) return;
     pending.delete(payload.id);
     if (payload.ok === true) entry.resolve(payload);
-    else entry.reject(Object.assign(new Error(payload.error || "Mộc inference failed"), {code: payload.code || "OM0_INFERENCE_FAILED"}));
+    else entry.reject(Object.assign(new Error(payload.error || "Mộc inference failed"), {code: payload.code || "MOC_NATIVE_MODEL_INFERENCE_FAILED"}));
   });
 
   let readyInfo;
@@ -624,7 +624,7 @@ export async function createMocAssistant(options = {}) {
       };
     };
     const om0 = createMocNativeModelCapabilitySuite({python: options.python, spawnProcess: options.spawnProcess, repoRoot: REPOSITORY_ROOT, defaultCheckpoint: options.checkpoint || DEFAULT_CHECKPOINT});
-    return Object.freeze({assistant: loop, dispatch, worker, memory, om0, capabilities: MOC_NATIVE_MODEL_CAPABILITIES, close});
+    return Object.freeze({assistant: loop, dispatch, worker, memory, nativeModel: om0, capabilities: MOC_NATIVE_MODEL_CAPABILITIES, close});
   } catch (error) {
     if (MocAI.getModelRuntimeStatus().modelId === "moc-native-model") MocAI.attachLocalModelRuntime(null);
     await worker.close().catch(() => {});
