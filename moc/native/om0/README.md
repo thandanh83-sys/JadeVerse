@@ -1,4 +1,4 @@
-# Mộc Native Model Runtime
+# Mộc Native Runtime
 
 Đây là runtime mô hình bản địa của Mộc, được tích hợp từ mã Mộc Native Model trong repository [JadeVerse](https://github.com/thandanh83-sys/JadeVerse).
 
@@ -49,7 +49,7 @@ Có thể dùng bộ quản trị trước khi checkpoint tồn tại (ví dụ 
 ```js
 import { createMocNativeModelCapabilitySuite } from "./moc/native/om0/assistant.mjs";
 
-const om0 = createOm0CapabilitySuite();
+const nativeModel = createMocNativeModelCapabilitySuite();
 const readiness = await nativeModel.preflight({ dataPath: "./data/approved-corpus" });
 console.log(readiness);
 ```
