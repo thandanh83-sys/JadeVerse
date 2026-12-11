@@ -459,7 +459,7 @@ async function executePipeline() {
             ${tier3}
         </div>
         <div class="result-step" style="border-left-color: var(--accent-text); background: #ffffff !important; box-shadow: 0 10px 30px rgba(26, 82, 50, 0.08);">
-            <div class="step-title">Góc Nhìn Từ Văn Đạo</div>
+            <div class="step-title">Góc Nhìn Từ Mộc</div>
             <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
                 ${tier4}
                 ${tier5}
@@ -1338,7 +1338,7 @@ const initializeApplication = async () => {
     });
 
     console.log(
-        `%c[TRIẾT LÝ VĂN ĐẠO] Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng.`,
+        `%c[TRIẾT LÝ MỘC] Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng.`,
         'color: #c9a96e; font-style: italic; font-weight: bold; padding: 6px 12px;'
     );
 
