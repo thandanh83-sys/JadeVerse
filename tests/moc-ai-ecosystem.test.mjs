@@ -218,7 +218,7 @@ test('production Mộc exposes the hierarchy while legacy MasterAI remains the s
     assert.equal(typeof MocAI.getSpecialistMaster('ngu-lieu').getStatus, 'function');
 });
 
-test('Mộc exposes read-only data extraction through Master Trích xuất', () => {
+test('Mộc exposes read-only data extraction through Master Trích xuất', async () => {
     const summary = MocAI.dataExtraction.getDatasetSummary();
     assert.ok(Array.isArray(summary));
     assert.ok(summary.some(item => item.dataset === 'works'));
