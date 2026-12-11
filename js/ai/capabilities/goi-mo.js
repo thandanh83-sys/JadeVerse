@@ -331,7 +331,7 @@ export const GoiMoCapability = {
             `Ta không dám nói mình đúng. Nhưng có một gợi mở...`
         ];
 
-        return this._pick(openings);
+        return pickRandom(openings);
     },
 
     /**
@@ -346,7 +346,7 @@ export const GoiMoCapability = {
         const safeLine = escapeHTML(coreLine);
 
         if (prosody.rhythmType === 'gentle') {
-            return this._pick([
+            return pickRandom([
                 `Câu thơ **"${safeLine}"** có nhiều thanh Bằng — tạo cảm giác êm đềm. ` +
                 `Ta tự hỏi: cái êm ấy có đang nuôi dưỡng cảm xúc, hay đang làm nó chìm đi?`,
 
@@ -356,7 +356,7 @@ export const GoiMoCapability = {
         }
 
         if (prosody.rhythmType === 'intense') {
-            return this._pick([
+            return pickRandom([
                 `Câu thơ **"${safeLine}"** có nhiều thanh Trắc — tạo nhịp dồn dập. ` +
                 `Bạn thử đọc chậm lại: cái dồn dập ấy có phải là điều Bạn muốn gửi gắm?`,
 
@@ -365,7 +365,7 @@ export const GoiMoCapability = {
             ]);
         }
 
-        return this._pick([
+        return pickRandom([
             `Câu thơ **"${safeLine}"** có sự đan xen Bằng/Trắc hài hòa. ` +
             `Ta tự hỏi: sự hài hòa ấy có đang làm phẳng đi một cảm xúc nào không?`,
 
@@ -388,7 +388,7 @@ export const GoiMoCapability = {
         if (hasPrev && hasNext) {
             const safePrev = escapeHTML(context.prevLine);
             const safeNext = escapeHTML(context.nextLine);
-            return this._pick([
+            return pickRandom([
                 `Đặt giữa câu **"${safePrev}"** và câu **"${safeNext}"**, ` +
                 `câu thơ trung tâm như một nhịp cầu. ` +
                 `Bạn thử xem: nếu đảo thứ tự hai câu, mạch thơ có đổi không?`,
@@ -437,7 +437,7 @@ export const GoiMoCapability = {
             return extraPrompts[0];
         }
 
-        return this._pick([
+        return pickRandom([
             `Câu **"${safeLine}"** có một từ đắt. ` +
             `Bạn thử thay nó bằng một từ đồng nghĩa — cảm xúc có đổi không? ` +
             `Nếu có, thì từ ấy đang gánh một trọng lượng riêng.`,
@@ -459,7 +459,7 @@ export const GoiMoCapability = {
 
         if (rhyme.hasRhyme && rhyme.details) {
             const safeDetails = escapeHTML(rhyme.details);
-            return this._pick([
+            return pickRandom([
                 `Bài thơ có ${safeDetails}. ` +
                 `Bạn thử xem: vần ấy có đang hỗ trợ cảm xúc, hay chỉ là kỹ thuật?`,
 
@@ -468,7 +468,7 @@ export const GoiMoCapability = {
             ]);
         }
 
-        return this._pick([
+        return pickRandom([
             `Bài thơ không có vần rõ ràng. ` +
             `Đó không phải là điều xấu — thơ tự do có cái hay riêng của nó. ` +
             `Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không?`,
@@ -492,21 +492,12 @@ export const GoiMoCapability = {
             `Hãy để thời gian trả lời. Có những câu thơ chỉ chín sau nhiều năm.`,
             `Bạn là người viết. Bạn là người quyết định. Ta chỉ ở đây để cùng ngắm.`
         ];
-        return this._pick(endings);
+        return pickRandom(endings);
     },
 
     // =================================================================
     // 5. CÁC HÀM TIỆN ÍCH (Utilities)
     // =================================================================
-
-    /**
-     * Chọn ngẫu nhiên một phần tử từ mảng.
-     * @private
-     */
-    _pick(arr) {
-        if (!Array.isArray(arr) || arr.length === 0) return '';
-        return arr[Math.floor(Math.random() * arr.length)];
-    },
 
     /**
      * Fallback khi input rỗng.
