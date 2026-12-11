@@ -512,7 +512,7 @@ export async function runFullDiagnosis() {
     const networkResult = await auditNetwork();
     const worksResult = await auditWorks();
     const authorsResult = await auditAuthors();
-    const dictionaryResult = await auditDictionaryDB(); // [MỚI v6.0.0]
+    const dictionaryResult = await auditDictionaryDB(); // [MỚI v0.0.0]
     const aiResult = await auditAIPipeline();
 
     const totalErrors = countDiagnosisErrors({
