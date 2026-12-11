@@ -464,3 +464,37 @@ test('Mộc detaches the persistent OM-0 adapter after its worker is aborted', a
     assert.equal(MocAI.getModelRuntimeStatus().connected, false);
     MocAI.attachLocalModelRuntime(null);
 });
+
+
+test('OM-0 command abort escalates a non-responsive child from SIGTERM to SIGKILL', async () => {
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.exitCode = null;
+    child.signalCode = null;
+    child.signals = [];
+    child.kill = signal => {
+        child.signals.push(signal);
+        if (signal === 'SIGKILL') {
+            child.signalCode = 'SIGKILL';
+            child.stdout.end();
+            child.stderr.end();
+            queueMicrotask(() => child.emit('exit', null, 'SIGKILL'));
+        }
+        return true;
+    };
+
+    const suite = createOm0CapabilitySuite({
+        python: 'python',
+        spawnProcess: () => child,
+        repoRoot: '/tmp',
+        abortGraceMs: 5
+    });
+    const controller = new AbortController();
+    const pending = suite.status({ signal: controller.signal });
+
+    controller.abort();
+    await assert.rejects(pending, error => error.code === 'ABORT_ERR');
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.deepEqual(child.signals, ['SIGTERM', 'SIGKILL']);
+});
