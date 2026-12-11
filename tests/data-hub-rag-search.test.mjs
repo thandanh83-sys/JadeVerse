@@ -108,6 +108,35 @@ test('DataHub accepts nested work detail paths inside the matching catalogue', a
     }
 });
 
+test('DataHub does not resolve duplicate exact titles by catalogue order', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const first = {
+        id: 'duplicate-exact-a',
+        group: 'tinh-hoa',
+        data: { title: 'Truyện trùng nhan đề' }
+    };
+    const second = {
+        id: 'duplicate-exact-b',
+        group: 'tinh-hoa',
+        data: { title: 'Truyện trùng nhan đề', aliases: ['Một tên gọi khác'] }
+    };
+    try {
+        STATE.GLOBAL_RECORDS = [first, second];
+        STATE.GLOBAL_INDEX = new Map([[first.id, first], [second.id, second]]);
+        DataHub.clearCache();
+        assert.equal(DataHub.resolveIdFromQuery('Truyện trùng nhan đề'), null);
+        assert.deepEqual(DataHub.resolveIdFromQuery('Một tên gọi khác'), {
+            id: second.id,
+            group: second.group
+        });
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        DataHub.clearCache();
+    }
+});
+
 test('DataHub delegates production ranking to the request-scoped Mộc Search adapter', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
     const originalIndex = STATE.GLOBAL_INDEX;
