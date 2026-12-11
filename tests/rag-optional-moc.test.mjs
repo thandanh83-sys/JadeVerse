@@ -122,12 +122,23 @@ test('Native evidence normalization preserves authorship fields and collection t
     });
     assert.equal(collection.length, 1);
     assert.equal(collection[0].recordType, 'collection');
-    assert.match((await import('../js/runtime/moc-core.js')).SynthesisEngine.compose({
+    const { SynthesisEngine, ReasoningEngine } = await import('../js/runtime/moc-core.js');
+    assert.match(SynthesisEngine.compose({
         supported: true,
         evidence: collection,
         intent: 'lookup',
         relations: { authors: [], eras: [], sharedGenres: [] }
     }), /Bản ghi nhóm chủ đề hoặc tuyển tập/);
+
+    const collectionComparison = ReasoningEngine.evaluate(
+        { normalized: 'so sanh', intent: 'comparison', facet: 'comparative', mood: 'trung_tinh' },
+        [
+            { ...coAuthored[0], recordType: 'work', author: 'Tác giả A', authorshipStatus: 'verified', authorshipStatusPresent: true },
+            { ...collection[0], author: 'Tác giả A', authorshipStatus: 'verified', authorshipStatusPresent: true }
+        ]
+    );
+    assert.equal(collectionComparison.relations.sameAuthor, false,
+        'a collection must not count as a single-author work in comparison relations');
 });
 
 test('RAG trả lời bằng Native Mộc mà không khởi tạo mô hình hay Worker', async () => {
