@@ -1498,6 +1498,20 @@ const mocGamesAPI = Object.freeze({
     getSession: (...args) => mocLiteratureGamesCapability.getSession(...args)
 });
 
+async function invokeMocCapabilityDirect(capabilityId, methodName, args = [], options = {}) {
+    const invocation = prepareMocCapabilityInvocation(capabilityId, methodName, args, options);
+    return executeMocTaskOnce(
+        invocation.dispatchContext,
+        capabilityId,
+        methodName,
+        invocation.target,
+        () => invocation.implementation[methodName].apply(
+            invocation.implementation,
+            invocation.safeArgs
+        )
+    );
+}
+
 export const MocAI = {
     // Mộc là đầu mối duy nhất điều phối trí tuệ và vòng đời các module Ngọc Thanh.
     version: MOC_VERSION,
@@ -1520,17 +1534,22 @@ export const MocAI = {
      * công bố; không cho phép module bên ngoài tự gọi implementation tùy ý.
      */
     async invokeCapability(capabilityId, methodName, args = [], options = {}) {
-        const invocation = prepareMocCapabilityInvocation(capabilityId, methodName, args, options);
-        return executeMocTaskOnce(
-            invocation.dispatchContext,
-            capabilityId,
-            methodName,
-            invocation.target,
-            () => invocation.implementation[methodName].apply(
-                invocation.implementation,
-                invocation.safeArgs
-            )
-        );
+        const specialist = mocEcosystem.findSpecialistForModule(capabilityId);
+        if (specialist) {
+            const delegated = await mocEcosystem.delegateFromMoc(
+                specialist.agentId,
+                capabilityId,
+                methodName,
+                args,
+                options
+            );
+            if (!delegated.ok) {
+                throw new Error('Mộc không thể điều phối năng lực qua nhóm chuyên môn: '
+                    + (delegated.code || delegated.error || 'SPECIALIST_DELEGATION_FAILED'));
+            }
+            return delegated.result;
+        }
+        return invokeMocCapabilityDirect(capabilityId, methodName, args, options);
     },
     async invokeTask(taskId, args = [], options = {}) {
         const task = MocTaskRegistry.getTaskInfo(taskId);
@@ -2712,7 +2731,7 @@ export const MocAI = {
 // Các nhóm dùng lại capability hiện hữu; không tạo mô hình suy luận độc lập.
 const mocEcosystem = createMocEcosystem({
     capabilityRegistry: MocCapabilityRegistry,
-    invokeCapability: (...args) => MocAI.invokeCapability(...args),
+    invokeCapability: (...args) => invokeMocCapabilityDirect(...args),
     verifyResult: result => verifyMocResult(result),
     getGovernanceSnapshot: () => ({
         root: 'moc',
