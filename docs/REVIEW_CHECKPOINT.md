@@ -1,3 +1,20 @@
+## OM-0 preflight repository-root correction — 2026-12-11
+
+Finding:
+- `moc/native/om0/model/om0_preflight.py` defaulted `--repo-root` to `Path(__file__).resolve().parents[3]`. Given the module path depth, that resolves to the `moc/` directory, not the repository root. Disk-capacity reporting therefore measured the wrong directory's filesystem mount in environments where `moc/` is mounted separately.
+
+Repair committed directly to `main`:
+- `07c9fee3fc2b97c58d51456de545915bcadb76a2`: define `DEFAULT_REPO_ROOT` using `parents[4]` and use it as the CLI default.
+- `f944ad07733f3808de047316930bfcd8785bbc48`: add a regression assertion that the default resolves to the repository root.
+
+Review notes:
+- Read the complete OM-0 preflight, worker, CLI facade, model and teacher-data pipeline modules, plus the current CLI path-safety and teacher-data validation tests; reviewed the training corpus/checkpoint validation, training/resume, evaluation and model-generation paths.
+- The corpus manifest requires explicit training permission, provenance review, privacy approval, exact file inventory, file sizes and Git-blob hashes. Approved teacher JSONL rows require human review and native-checkpoint provenance. No change was made to those policy gates.
+- The full OM-0 model/training implementation review continues; no claim of a trained/installed checkpoint is made.
+
+Validation:
+- OM-0 path-safety regression test added. The Validate Runtime workflow is queued for the current code; no CI pass is claimed until its test logs finish.
+
 ## Python tooling audit — recursive detail coverage and safe metadata paths — 2026-12-11
 
 Findings:
