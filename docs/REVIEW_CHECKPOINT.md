@@ -1,3 +1,26 @@
+## Collective attribution and symlink-safe manifest scans — 2026-12-11
+
+Findings:
+- Verified records labelled only with collective/anonymous names such as `Nhiều tác giả`, `Dân gian`, `Dân gian Ê-đê`, `Tập thể`, `Khuyết danh` or `Vô danh` could still be interpreted as single-author works when they lacked a structured collective ID.
+- The system-map graph could create an individual `authored-by` edge for a verified collection or collective record with an `authorId`, even though its separate attribution edge correctly represented a group reference.
+- Manifest and system-map file scans followed symlinked files and could hash or include content outside the intended repository data tree.
+
+Repairs committed directly to `main`:
+- `5945e1fd4800`, `93fa9197be3c`: normalize Vietnamese attribution labels correctly, including combining marks, `đ`, and punctuation.
+- `a4f38c11bc51`: preserve the distinction between collective labels and true co-author lists while preventing collective/anonymous labels from becoming single-author claims.
+- `283853eb0db1`: cover Vietnamese collective-label normalization.
+- `fa275979f74d`: prevent collection, collective, multi-author and anonymous records from generating individual `authored-by` edges.
+- `76e3b8dadc07`, `7db7be9af295`: add graph regression coverage for collective and anonymous attribution labels.
+- `e19ed79e9649`, `06c436145b64`: reject symlinked files during system-map scans and test the rejection.
+- `f81c8980ef96`, `bd76b66b9ed0`: reject symlinked paths during manifest scans and writes, with regression tests for asset scans and manifest destinations.
+- `2ce1a0c7e401`, `88665b57e105`, `41ac9d8432d1`: reject symlink components in catalogue and genre module paths, including parent directories.
+- `c9b8d68d782d`, `38720b6128a8`: reject conflicting author IDs between work detail files and catalogue rows.
+- `b6dd4266620a`, `b6e36be915e8`: validate author IDs independently in both detail and catalogue records and test the detail-only references.
+
+Validation:
+- Regression tests were added for collective labels, collection graph edges, symlinked data paths, and conflicting/detail-only author IDs.
+- GitHub Actions runs for Validate Data and native runtime were queued or skipped while the branch was receiving concurrent commits; no passing result is claimed yet.
+
 ## Symlinked parent-directory hardening — 2026-12-11
 
 Additional follow-up findings:
