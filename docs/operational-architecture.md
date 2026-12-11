@@ -27,7 +27,7 @@ flowchart TD
     MEM <--> M
 ```
 
-The parser runs input adaptation and understanding before legacy intent classification. `MocAI` is the only root production coordinator. It delegates specialist capability calls through the four subordinate AI groups and their Masters; `MasterAI` and `AIDispatcher` remain aliases of the same root object. `RagEngine` is invoked inside Mộc's central dispatch path; the UI does not run a separate RAG or Hybrid pass.
+The parser runs input adaptation and understanding before legacy intent classification. `MocAI` is the only root production coordinator. It delegates specialist capability calls through the seven subordinate AI groups and their Masters; `MasterAI` and `AIDispatcher` remain aliases of the same root object. `RagEngine` is invoked inside Mộc's central dispatch path; the UI does not run a separate RAG or Hybrid pass.
 
 ## 2. Seven operational layers
 
