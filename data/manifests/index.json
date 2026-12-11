@@ -25,7 +25,10 @@
     "works": "tinh-hoa",
     "heritage": "tinh-hoa",
     "genre": "the-loai",
-    "genres": "the-loai"
+    "genres": "the-loai",
+    "moc-ki": "triet-thuyet",
+    "ki-tai": "ky-tai",
+    "tinh-hoa": "tinh-hoa"
   },
   "nodes": [
     {
@@ -94,6 +97,7 @@
     "totalRecords": 218,
     "totalGroups": 4,
     "appVersion": "0.0.0",
-    "maintainer": "JadeVerse"
+    "maintainer": "JadeVerse",
+    "updatedAt": "2026-12-11T00:00:00Z"
   }
 }
