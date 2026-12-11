@@ -2843,6 +2843,18 @@ MocAI.getSpecialistAI = agentId => mocEcosystem.getAgent(agentId);
 MocAI.getSpecialistMaster = agentId => mocEcosystem.getMaster(agentId);
 MocAI.getEcosystemStatus = () => mocEcosystem.getStatus();
 MocAI.getEcosystemAuditLog = () => mocEcosystem.getAuditLog();
+MocAI.aiCoordinator = Object.freeze({
+    id: 'ai-dieu-phoi',
+    name: 'AI Điều phối',
+    role: 'moc-owned-inter-agent-communication-broker',
+    reportsTo: 'moc',
+    coordinate: plan => mocEcosystem.coordinateFromMoc(plan),
+    relayMessage: message => mocEcosystem.sendMessageFromMoc(message),
+    getInbox: agentId => mocEcosystem.getMessagesForAgent(agentId)
+});
+MocAI.coordinateSpecialists = plan => mocEcosystem.coordinateFromMoc(plan);
+MocAI.relaySpecialistMessage = message => mocEcosystem.sendMessageFromMoc(message);
+MocAI.getSpecialistInbox = agentId => mocEcosystem.getMessagesForAgent(agentId);
 MocAI.getFullModuleCatalog = () => ({
     capabilities: MocCapabilityRegistry.getAllCapabilityIds().map(id => {
         const info = MocCapabilityRegistry.getCapabilityInfo(id);
@@ -2854,7 +2866,8 @@ MocAI.getFullModuleCatalog = () => ({
         agentId: agent.id,
         masterId: agent.master.id
     }))),
-    masterTruong: { id: mocEcosystem.masterTruong.id, name: mocEcosystem.masterTruong.name }
+    masterTruong: { id: mocEcosystem.masterTruong.id, name: mocEcosystem.masterTruong.name },
+    coordinator: { id: MocAI.aiCoordinator.id, name: MocAI.aiCoordinator.name, reportsTo: 'moc' }
 });
 
 /**
