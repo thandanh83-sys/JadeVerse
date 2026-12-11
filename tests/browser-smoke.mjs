@@ -30,6 +30,10 @@ try {
     await homeBrand.focus();
     assert.equal(await homeBrand.evaluate(element => document.activeElement === element), true,
         'The home brand must be reachable by keyboard focus');
+    assert.equal(await page.locator('#settings-modal').getAttribute('aria-labelledby'), 'settings-modal-title');
+    assert.equal(await page.locator('#custom-modal').getAttribute('aria-labelledby'), 'custom-modal-title');
+    assert.equal(await page.locator('#fate-modal').getAttribute('role'), 'dialog');
+    assert.equal(await page.locator('#fate-modal').getAttribute('aria-modal'), 'true');
 
     const accessibility = await new AxeBuilder({ page }).analyze();
     report.accessibility = { violations: accessibility.violations.map(item => ({ id: item.id, impact: item.impact, description: item.description, help: item.help, nodes: item.nodes.length })), passes: accessibility.passes.length, incomplete: accessibility.incomplete.length };
