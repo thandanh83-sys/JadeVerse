@@ -702,7 +702,6 @@ function refreshNetworkStatus() {
 // =====================================================================
 // 11. XUẤT CÁC HÀM RA WINDOW TOÀN CỤC
 // =====================================================================
-window.executePipeline = executePipeline;
 window.randomPoem = randomPoem;
 window.switchView = viewId => MocAI.switchView(viewId);
 window.toggleMobileMenu = toggleMobileMenu;
