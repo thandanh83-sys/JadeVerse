@@ -6991,3 +6991,19 @@ Commits:
 Validation:
 - Changes are committed directly to `main`.
 - Runtime CI remains the acceptance gate; no passing result is claimed until the matching GitHub Actions run completes.
+
+
+## Capability completion — Batch 4 (2026-12-11)
+
+Changes:
+- Strengthened `MocTaskRegistry.validate()` to reject invalid task contracts and reused handler functions.
+- The registry now reports the number of unique task handlers.
+- Extended the registry test to require one unique handler for each of the 29 registered tasks.
+
+Commits:
+- `3ce1421da6909361f0830b0bc30f00813bad0c1b` — enforce unique task handlers.
+- `502bcee02d9704b5330074ae0c32f0c6a6a003ae` — test one-handler-per-task invariant.
+
+Validation:
+- Source and test changes committed directly to `main`.
+- GitHub Actions validation remains pending; this batch is not marked accepted until the runtime workflow passes.
