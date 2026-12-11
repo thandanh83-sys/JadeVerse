@@ -51,7 +51,7 @@ Mộc quyết định mục tiêu, chọn nhóm tham gia, phê duyệt thứ t�
 
 ### AI Trích xuất dữ liệu
 - Chỉ đọc dữ liệu đang được DataHub cung cấp; không tự đọc tệp tùy ý hoặc vượt qua cửa ngõ dữ liệu.
-- Trích xuất theo dataset được cho phép, ID, từ khóa, bộ lọc, trường và phân trang.
+- Trích xuất theo dataset được cho phép, ID, từ khóa, bộ lọc, trường và phân trang; lấy nội dung chi tiết theo ID thông qua DataHub khi cần.
 - Giữ nguyên ID, giá trị nguồn và trạng thái dữ liệu; không tự điền trường còn thiếu.
 - Kiểm tra cấu trúc, ID bị thiếu và ID trùng; báo rõ các chỉ số có vấn đề.
 - Không sửa, ghi đè hoặc xóa dữ liệu gốc; kết quả trích xuất là bản sao chỉ đọc để Mộc và nhóm khác sử dụng.
@@ -114,6 +114,7 @@ Không được tự tạo trường evidence hoặc nguồn giả. Nếu module
 - `MocAI.coordinateSpecialists(plan)`: Mộc khởi chạy kế hoạch phối hợp tuần tự.
 - `MocAI.relaySpecialistMessage(message)`: Mộc chuyển thông điệp tới một nhóm.
 - `MocAI.getSpecialistInbox(agentId)`: Mộc xem thông điệp đã chuyển tới nhóm.
+- `MocAI.dataExtraction`: API do Mộc công khai để xem dataset, trích xuất danh mục, lấy chi tiết theo ID và kiểm tra bản ghi.
 - `MocAI.delegateToAI(...)`: Mộc gọi trực tiếp một module khi không cần phối hợp nhiều nhóm.
 
 Đây là cơ chế điều phối ứng dụng trong cùng JavaScript runtime. Nó cung cấp luồng thông điệp và ngữ cảnh cho các module hiện có; không tự tạo ra tám mô hình ngôn ngữ độc lập, không khiến các AI tự trò chuyện nền và không thay thế việc triển khai model/capability còn thiếu.
