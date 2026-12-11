@@ -2004,36 +2004,36 @@ export const MocAI = {
     },
 
     async invokeLocalModel(task, input, options = {}) {
-        if (!localModelRuntime) {
+        const runtime = localModelRuntime;
+        if (!runtime) {
             return { status: 'unavailable', reason: 'no-local-ngoc-thanh-model-connected' };
         }
         if (typeof task !== 'string' || !task.trim()) {
             return { status: 'invalid-request', reason: 'task-required' };
         }
         if (options?.signal?.aborted) {
-            return { status: 'cancelled', reason: 'request-aborted' };
+            return { status: 'cancelled', modelId: runtime.modelId, reason: 'request-aborted' };
         }
         try {
-            const result = await localModelRuntime.infer({
+            const result = await runtime.infer({
                 task: task.trim(),
                 input,
                 signal: options.signal
             });
             if (!result || typeof result !== 'object' || Array.isArray(result)) {
-                return { status: 'invalid-output', modelId: localModelRuntime.modelId };
+                return { status: 'invalid-output', modelId: runtime.modelId };
             }
-            return { status: 'ok', modelId: localModelRuntime.modelId, result };
+            return { status: 'ok', modelId: runtime.modelId, result };
         } catch (error) {
             if (options?.signal?.aborted || error?.name === 'AbortError') {
-                const modelId = localModelRuntime?.modelId || null;
-                if (localModelRuntime?.abortTerminatesWorker === true) {
+                if (runtime.abortTerminatesWorker === true && localModelRuntime === runtime) {
                     localModelRuntime = null;
                 }
-                return { status: 'cancelled', modelId };
+                return { status: 'cancelled', modelId: runtime.modelId };
             }
             return {
                 status: 'error',
-                modelId: localModelRuntime.modelId,
+                modelId: runtime.modelId,
                 reason: String(error?.message || 'local-model-inference-failed')
             };
         }
