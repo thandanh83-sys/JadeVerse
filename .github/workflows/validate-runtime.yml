@@ -72,7 +72,7 @@ jobs:
       - name: Check syntax of all JavaScript modules
         shell: bash
         run: |
-          for dir in js tests moc/native/om0; do
+          for dir in js tests moc/native/om0 data scripts; do
             if [ -d "$dir" ]; then
               find "$dir" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 |
                 while IFS= read -r -d '' file; do
@@ -89,7 +89,7 @@ jobs:
           import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
           import { dirname, extname, resolve } from "node:path";
 
-          const roots = ["js", "tests", "moc/native/om0"];
+          const roots = ["js", "tests", "moc/native/om0", "data", "scripts"];
           const files = [];
           const walk = (directory) => {
             for (const entry of readdirSync(directory)) {
