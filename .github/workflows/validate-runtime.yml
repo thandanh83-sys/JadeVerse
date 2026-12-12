@@ -37,7 +37,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: "validate-runtime-${{ github.ref }}-${{ github.event_name }}"
+  # One runtime check per branch, regardless of push or manual dispatch.
+  # New commits cancel obsolete checks rather than reserving runner slots.
+  group: "validate-runtime-${{ github.ref }}"
   cancel-in-progress: true
 
 permissions:
@@ -46,7 +48,7 @@ permissions:
 jobs:
   runtime-checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -121,6 +123,7 @@ jobs:
 
       - name: Run JavaScript regression tests
         shell: bash
+        timeout-minutes: 20
         run: |
           mapfile -d '' TEST_FILES < <(
             {
