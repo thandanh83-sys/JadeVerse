@@ -7,6 +7,7 @@ on:
       - "js/**"
       - "tests/**"
       - "moc/native/om0/**"
+      - "third_party/**"
       - "tools/**"
       - "css/**"
       - "assets/**"
@@ -22,6 +23,7 @@ on:
       - "js/**"
       - "tests/**"
       - "moc/native/om0/**"
+      - "third_party/**"
       - "tools/**"
       - "css/**"
       - "assets/**"
@@ -47,6 +49,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
