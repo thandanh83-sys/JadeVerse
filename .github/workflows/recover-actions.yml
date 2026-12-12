@@ -84,10 +84,11 @@ jobs:
           console.log(`Found ${initial.length} active/stale run(s) across the repository.`);
           for (const run of initial) await cancelRun(run);
 
-          // Wait for cancellation to settle and catch delayed push-triggered runs.
+          // Wait for cancellation to settle and catch delayed queued runs.
+          // GitHub may take several minutes to terminate a runner process.
           let consecutiveEmptyPolls = 0;
-          for (let attempt = 0; attempt < 240 && consecutiveEmptyPolls < 2; attempt += 1) {
-            await new Promise((resolve) => setTimeout(resolve, 1500));
+          for (let attempt = 0; attempt < 30 && consecutiveEmptyPolls < 2; attempt += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 10000));
             const remaining = await listActiveRuns();
             if (remaining.length === 0) {
               consecutiveEmptyPolls += 1;
