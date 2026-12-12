@@ -11,10 +11,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from build_repository_map import json_references, moc_footprint, read_repository_bytes  # noqa: E402
+from build_repository_map import SCHEMA_VERSION, json_references, moc_footprint, read_repository_bytes  # noqa: E402
 
 
 class MocFootprintTests(unittest.TestCase):
+    def test_repository_map_schema_version_matches_current_format(self):
+        self.assertEqual(SCHEMA_VERSION, 2)
+
     def test_shared_capability_semantics_is_not_misclassified_as_an_owned_capability(self):
         self.assertEqual(
             moc_footprint("js/ai/capabilities/semantics.js"),
