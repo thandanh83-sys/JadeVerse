@@ -35,12 +35,6 @@ on:
       - "js/network/**"
       - ".github/workflows/validate-runtime.yml"
   workflow_dispatch:
-    inputs:
-      include_stress_tests:
-        description: "Run the 10k/100k and 1,000-answer benchmark suites"
-        required: false
-        default: false
-        type: boolean
 
 concurrency:
   group: "validate-runtime-${{ github.ref }}-${{ github.event_name }}"
@@ -53,8 +47,6 @@ jobs:
   runtime-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      INCLUDE_STRESS_TESTS: ${{ inputs.include_stress_tests || 'false' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -130,80 +122,20 @@ jobs:
       - name: Run JavaScript regression tests
         shell: bash
         run: |
-          mapfile -d '' DISCOVERED_TEST_FILES < <(
+          mapfile -d '' TEST_FILES < <(
             {
               find tests -type f -name '*.test.js' -print0
               find tests -type f -name '*.test.mjs' -print0
               find tests -type f -name '*.test.cjs' -print0
             } | sort -z
           )
-          TEST_FILES=()
-          STRESS_FILES=(
-            "tests/input-stability-10000.test.mjs"
-            "tests/moc-question-matrix-100000.test.mjs"
-            "tests/moc-1000-all-catalog-answers.test.mjs"
-            "tests/moc-1000-diverse-live-answers.test.mjs"
-          )
-          for file in "${DISCOVERED_TEST_FILES[@]}"; do
-            is_stress=false
-            for stress_file in "${STRESS_FILES[@]}"; do
-              if [ "$file" = "$stress_file" ]; then
-                is_stress=true
-                break
-              fi
-            done
-            if [ "$INCLUDE_STRESS_TESTS" = "true" ] || [ "$is_stress" = "false" ]; then
-              TEST_FILES+=("$file")
-            else
-              echo "Deferred stress suite: $file"
-            fi
-          done
           if [ "${#TEST_FILES[@]}" -eq 0 ]; then
             echo "No JavaScript regression tests found under tests/."
             exit 1
           fi
-          printf 'Running %s of %s JavaScript test files (include_stress_tests=%s).\n' \
-            "${#TEST_FILES[@]}" "${#DISCOVERED_TEST_FILES[@]}" "$INCLUDE_STRESS_TESTS"
+          printf 'Running %s JavaScript regression test files.\n' "${#TEST_FILES[@]}"
           printf ' - %s\n' "${TEST_FILES[@]}"
           node --experimental-default-type=module --test "${TEST_FILES[@]}"
-
-      - name: Upload Mộc focused 100-case regression report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: moc-100-regression-answers
-          path: MOC-100-REGRESSION-ANSWERS.json
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload all-catalog Mộc 1000-answer report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: moc-1000-all-catalog-answers
-          path: MOC-1000-ALL-CATALOG-ANSWERS.json
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Upload Mộc diverse 1000-answer report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: moc-1000-diverse-answers
-          path: MOC-1000-DIVERSE-ANSWERS.json
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Upload Mộc diverse 500-question batch reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: moc-1000-diverse-answer-batches
-          path: |
-            MOC-1000-DIVERSE-ANSWERS-BATCH-1.json
-            MOC-1000-DIVERSE-ANSWERS-BATCH-2.json
-          if-no-files-found: warn
-          retention-days: 14
 
       - name: Compile native model sources
         run: python -m compileall -q moc/native/om0/model
