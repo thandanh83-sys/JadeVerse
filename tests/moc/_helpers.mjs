@@ -154,10 +154,6 @@ export async function ask(question, options = {}) {
   }
 }
 
-export function loadQuestions() {
-  return readJson('tests/moc/fixtures/questions.json').questions;
-}
-
 export function extractText(result) {
   if (typeof result === 'string') return result;
   return result?.answer ?? result?.text ?? result?.detail ?? '';
