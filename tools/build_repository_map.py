@@ -16,7 +16,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "docs" / "repository-file-map.json"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 TEXT_SUFFIXES = {".js", ".mjs", ".cjs", ".html", ".htm", ".css", ".md", ".json", ".py", ".yml", ".yaml", ".xml", ".webmanifest"}
 IMPORT_RE = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)["'](\.{1,2}/[^"']+)["']""")
 HTML_ATTR_RE = re.compile(r"""\b(?:src|href|poster|data-src)\s*=\s*["']([^"']+)["']""", re.I)
@@ -444,7 +444,7 @@ def build_map() -> dict:
     counts = Counter(item["category"] for item in files)
     moc_counts = Counter(item["mocFootprint"]["role"] for item in files)
     return {
-        "schemaVersion": 2,
+        "schemaVersion": SCHEMA_VERSION,
         "mapVersion": "0.0.2",
         "description": "Repository-wide inventory, static dependency graph and per-file Mộc ownership/role/relation/runtime footprint. Every tracked file belongs to the Ngọc Thanh system without implying that every file executes AI. The map omits its own hash and size to avoid recursion.",
         "mocSystem": {
