@@ -57,7 +57,7 @@ class MocFootprintTests(unittest.TestCase):
     def test_json_source_path_references_are_discovered(self):
         document = {
             "guidance": [
-                {"sourcePath": "docs/SINGLE_INTELLIGENCE_ARCHITECTURE.md", "content": "# embedded text"}
+                {"localPath": "docs/SINGLE_INTELLIGENCE_ARCHITECTURE.md", "content": "# embedded text"}
             ]
         }
         references = json_references("data/ai/capability-catalog.json", json.dumps(document))
