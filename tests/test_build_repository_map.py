@@ -54,6 +54,15 @@ class MocFootprintTests(unittest.TestCase):
         self.assertIn(("./data/tac-pham/thi-ca/example.json", "json-path-literal"), references)
         self.assertIn(("./data/tac-gia/example.json", "json-path-literal"), references)
 
+    def test_json_source_path_references_are_discovered(self):
+        document = {
+            "guidance": [
+                {"sourcePath": "docs/SINGLE_INTELLIGENCE_ARCHITECTURE.md", "content": "# embedded text"}
+            ]
+        }
+        references = json_references("data/ai/capability-catalog.json", json.dumps(document))
+        self.assertIn(("docs/SINGLE_INTELLIGENCE_ARCHITECTURE.md", "json-path-literal"), references)
+
     def test_regular_capability_remains_owned_and_invoked_through_registry(self):
         self.assertEqual(
             moc_footprint("js/ai/capabilities/literature.js")["role"],
