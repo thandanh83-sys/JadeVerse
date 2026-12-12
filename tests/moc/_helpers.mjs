@@ -1,5 +1,4 @@
 // Shared real-runtime boot helper for the focused Mộc tests.
-// Mirrors the boot sequence in tests/moc-100-real-answers.test.mjs.
 // All questions reach MocAI.dispatch(); this helper does not mock answers.
 import { readFileSync } from 'node:fs';
 import { dirname, normalize, resolve } from 'node:path';
