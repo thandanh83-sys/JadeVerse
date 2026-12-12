@@ -18,7 +18,7 @@ concurrency:
 jobs:
   recover:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Cancel stale main runs and relaunch core workflows
         env:
@@ -49,17 +49,24 @@ jobs:
 
           const activeStates = new Set(["queued", "pending", "waiting", "requested", "in_progress"]);
 
-          async function listActiveMainRuns() {
-            const data = await call("/actions/runs?branch=main&per_page=100");
-            return (data.workflow_runs || []).filter((run) =>
-              run.id !== currentRunId && activeStates.has(run.status)
-            );
+          async function listActiveRuns() {
+            const runs = new Map();
+            for (const status of activeStates) {
+              for (let page = 1; page <= 5; page += 1) {
+                const data = await call(`/actions/runs?status=${status}&per_page=100&page=${page}`);
+                for (const run of data.workflow_runs || []) {
+                  if (run.id !== currentRunId) runs.set(run.id, run);
+                }
+                if (page * 100 >= (data.total_count || 0)) break;
+              }
+            }
+            return [...runs.values()];
           }
 
           async function cancelRun(run) {
             const path = `/actions/runs/${run.id}/cancel`;
             const response = await fetch(api + path, { method: "POST", headers });
-            if (response.ok || response.status === 404 || response.status === 409) {
+            if (response.ok || response.status === 404) {
               console.log(`Cancel requested: ${run.name} #${run.id} (${run.status})`);
               return;
             }
@@ -73,15 +80,15 @@ jobs:
             console.log(`Force-cancel requested: ${run.name} #${run.id}`);
           }
 
-          const initial = await listActiveMainRuns();
+          const initial = await listActiveRuns();
           console.log(`Found ${initial.length} active/stale run(s) on main.`);
           for (const run of initial) await cancelRun(run);
 
           // Wait for cancellation to settle and catch delayed push-triggered runs.
           let consecutiveEmptyPolls = 0;
-          for (let attempt = 0; attempt < 20 && consecutiveEmptyPolls < 2; attempt += 1) {
+          for (let attempt = 0; attempt < 240 && consecutiveEmptyPolls < 2; attempt += 1) {
             await new Promise((resolve) => setTimeout(resolve, 1500));
-            const remaining = await listActiveMainRuns();
+            const remaining = await listActiveRuns();
             if (remaining.length === 0) {
               consecutiveEmptyPolls += 1;
               continue;
