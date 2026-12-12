@@ -24,7 +24,7 @@ CSS_URL_RE = re.compile(r"""url\(\s*["']?([^)'"]+)["']?\s*\)|@import\s+["']([^"'
 MD_LINK_RE = re.compile(r"""!?\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+["'][^"']*["'])?\s*\)""")
 MD_CODE_PATH_RE = re.compile(r"\x60((?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools)/[^\x60\s]*\.(?:js|mjs|cjs|py|json|yml|yaml|md|css|html|png|svg|ico|webp|jpg|woff2|txt|jsonl|toml))\x60")
 ROOT_PREFIXES = {".github", "assets", "css", "data", "docs", "js", "experiments", "tests", "tools", "runtime"}
-JSON_PATH_KEYS = {"runtime", "modelDirectory", "source", "path", "src", "href", "file", "files", "assets", "manifest", "entrypoint", "script", "directory"}
+JSON_PATH_KEYS = {"runtime", "modelDirectory", "source", "sourcePath", "path", "src", "href", "file", "files", "assets", "manifest", "entrypoint", "script", "directory"}
 ROOT_CODE_PATH_RE = re.compile(
     r"\x60(?P<path>(?:\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[^\x60\s]+)\x60"
 )
