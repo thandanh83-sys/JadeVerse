@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - name: Cancel stale main runs and relaunch core workflows
+      - name: Cancel stale repository runs and relaunch core workflows
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -81,7 +81,7 @@ jobs:
           }
 
           const initial = await listActiveRuns();
-          console.log(`Found ${initial.length} active/stale run(s) on main.`);
+          console.log(`Found ${initial.length} active/stale run(s) across the repository.`);
           for (const run of initial) await cancelRun(run);
 
           // Wait for cancellation to settle and catch delayed push-triggered runs.
@@ -99,7 +99,7 @@ jobs:
           }
 
           if (consecutiveEmptyPolls < 2) {
-            throw new Error("Old main runs did not clear; refusing to start duplicate workflows.");
+            throw new Error("Active repository runs did not clear; refusing to start duplicate workflows.");
           }
 
           // Start one clean manifest update. Its successful workflow_run event
