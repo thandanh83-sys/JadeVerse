@@ -1,0 +1,112 @@
+name: Recover GitHub Actions queue
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/recover-actions.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: actions-recovery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel stale main runs and relaunch core workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const api = `https://api.github.com/repos/${process.env.GH_REPOSITORY}`;
+          const token = process.env.GH_TOKEN;
+          const currentRunId = Number(process.env.GH_RUN_ID);
+          const headers = {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${token}`,
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json",
+          };
+
+          async function call(path, options = {}) {
+            const response = await fetch(api + path, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+            const body = await response.text();
+            if (!response.ok) {
+              throw new Error(`GitHub API ${response.status} for ${path}: ${body}`);
+            }
+            return body ? JSON.parse(body) : null;
+          }
+
+          const activeStates = new Set(["queued", "pending", "waiting", "requested", "in_progress"]);
+
+          async function listActiveMainRuns() {
+            const data = await call("/actions/runs?branch=main&per_page=100");
+            return (data.workflow_runs || []).filter((run) =>
+              run.id !== currentRunId && activeStates.has(run.status)
+            );
+          }
+
+          async function cancelRun(run) {
+            const path = `/actions/runs/${run.id}/cancel`;
+            const response = await fetch(api + path, { method: "POST", headers });
+            if (response.ok || response.status === 404 || response.status === 409) {
+              console.log(`Cancel requested: ${run.name} #${run.id} (${run.status})`);
+              return;
+            }
+
+            const forcePath = `/actions/runs/${run.id}/force-cancel`;
+            const forceResponse = await fetch(api + forcePath, { method: "POST", headers });
+            if (!forceResponse.ok && forceResponse.status !== 404 && forceResponse.status !== 409) {
+              const detail = await forceResponse.text();
+              throw new Error(`Could not cancel run ${run.id}: ${response.status}; force-cancel ${forceResponse.status}: ${detail}`);
+            }
+            console.log(`Force-cancel requested: ${run.name} #${run.id}`);
+          }
+
+          const initial = await listActiveMainRuns();
+          console.log(`Found ${initial.length} active/stale run(s) on main.`);
+          for (const run of initial) await cancelRun(run);
+
+          // Wait for cancellation to settle and catch delayed push-triggered runs.
+          let consecutiveEmptyPolls = 0;
+          for (let attempt = 0; attempt < 20 && consecutiveEmptyPolls < 2; attempt += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            const remaining = await listActiveMainRuns();
+            if (remaining.length === 0) {
+              consecutiveEmptyPolls += 1;
+              continue;
+            }
+            consecutiveEmptyPolls = 0;
+            console.log(`Still active: ${remaining.map((run) => `${run.name}#${run.id}`).join(", ")}`);
+            for (const run of remaining) await cancelRun(run);
+          }
+
+          if (consecutiveEmptyPolls < 2) {
+            throw new Error("Old main runs did not clear; refusing to start duplicate workflows.");
+          }
+
+          // Start one clean manifest update. Its successful workflow_run event
+          // starts Validate Data and the single Pages deployment.
+          await call("/actions/workflows/auto-update-manifests.yml/dispatches", {
+            method: "POST",
+            body: JSON.stringify({ ref: "main", inputs: { dry_run: "false" } }),
+          });
+          console.log("Dispatched: Auto Update Manifests");
+
+          // Runtime checks do not depend on generated manifests and can run in parallel.
+          await call("/actions/workflows/validate-runtime.yml/dispatches", {
+            method: "POST",
+            body: JSON.stringify({ ref: "main" }),
+          });
+          console.log("Dispatched: Validate JadeVerse Mộc native runtime");
+          NODE

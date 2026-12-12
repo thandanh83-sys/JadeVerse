@@ -21,8 +21,13 @@ on:
       - 'data/manifests/node-*.json'
       - 'tools/update_manifests.py'
       - 'tools/build_data_map.py'
-      - '.github/workflows/auto-update-manifests.yml'
       - 'sw.js'
+      # Exclude generated outputs so the bot commit does not retrigger itself.
+      # Workflow maintenance and recovery pushes are restarted explicitly by
+      # recover-actions.yml to avoid a duplicate auto-update run.
+      - '!.github/workflows/auto-update-manifests.yml'
+      - '!.github/workflows/deploy.yml'
+      - '!.github/workflows/recover-actions.yml'
       # Exclude generated outputs so the bot commit does not retrigger itself.
       - '!data/manifests/static-assets.json'
       - '!data/manifests/data-version.json'
