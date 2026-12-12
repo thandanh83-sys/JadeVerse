@@ -79,7 +79,7 @@ JadeVerse v0.0.2 vận hành dựa trên 3 trụ cột:
    - **DataHub:** Trung tâm truy xuất dữ liệu duy nhất (Offline-First).
    - **VDBus:** Giao tiếp thời gian thực (BroadcastChannel).
 5. **Tầng 5 — HTML (Khung xương):** Cấu trúc PWA, Splash Screen, các View.
-6. **Tầng 6 — CSS (Da thịt):** Giao diện Bạch Ngọc, 5 file chuyên biệt.
+6. **Tầng 6 — CSS (Da thịt):** Giao diện Bạch Ngọc, 6 file chuyên biệt.
 7. **Tầng 7 — Trí tuệ thống nhất:** Mộc là bộ điều phối duy nhất; tám nhóm chuyên môn phối hợp qua broker do Mộc sở hữu. Registry hiện có 11 capability nội bộ, không phải 11 AI độc lập. Website dùng Native Mộc Core bằng JavaScript, kết hợp NLP, DataHub và RAG; native host có thể gọi runtime cục bộ khi có checkpoint hợp lệ.
 8. **Tầng 8 — Service Worker (Bộ nhớ):** Hybrid Caching, quản lý Offline.
 
