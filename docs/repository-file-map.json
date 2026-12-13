@@ -1497,8 +1497,8 @@
         "runtime": "presentation"
       },
       "format": "css",
-      "bytes": 36430,
-      "sha256": "d8475612b09ed085c73f848c7f9ca35b8dac8a46c14cc1c4cdb7efaee6130734"
+      "bytes": 36750,
+      "sha256": "5b0c46e1d709ce749b4f6c8db017904ebba997ea3785171ad975085aa287165c"
     },
     {
       "id": "file:./css/variables.css",
@@ -5656,8 +5656,8 @@
         "runtime": "presentation"
       },
       "format": "html",
-      "bytes": 27266,
-      "sha256": "51775f1e98a1946c2959998aaaa3779d364a83af421b225d2f3384f9f6220f9c"
+      "bytes": 27541,
+      "sha256": "5cd1b1621ed1b2046590089a94c8127372146281e9146385e3aa884a7b5ad8d8"
     },
     {
       "id": "file:./js/ai.js",
@@ -7224,8 +7224,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 41097,
-      "sha256": "86208883d85337aa519a48deb0a89624342a8a91c080f06a6460d28daabbf0ae"
+      "bytes": 42400,
+      "sha256": "03dadbb429fb19d6941c6489dc35cda29cfcd243571ffb0c8341243def5aae07"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -7994,8 +7994,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13160,
-      "sha256": "1d730e501c2bb34d52ffebcfea515623d84b7cb96a72e0f497eb18bd52af82dc"
+      "bytes": 13505,
+      "sha256": "c63018a25df791ad13a9b9766f5309693a65817582cb6a6feebfa5b27704a6fa"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
@@ -13551,7 +13551,7 @@
       "from": "file:./index.html",
       "to": "file:./css/reader.css",
       "relation": "html-resource",
-      "specifier": "css/reader.css?v=0.0.5"
+      "specifier": "css/reader.css?v=0.0.6"
     },
     {
       "from": "file:./index.html",
