@@ -5698,8 +5698,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8832,
-      "sha256": "c04b3caf359bf09b96d93e10b7ae74242fa99f4733af38f9f8a212e5efbe49fd"
+      "bytes": 8513,
+      "sha256": "65cfd82cc15133a83bb6c40c87c6eb77406b96abe542e1ebb12e9a99dc23da94"
     },
     {
       "id": "file:./js/ai/capabilities/analysis.js",
@@ -5726,8 +5726,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13676,
-      "sha256": "8523b62954d972b162c8a288bf65d3edcfaae312bc1b9e12bb0a84e4a5bc4086"
+      "bytes": 15048,
+      "sha256": "7550cfe6e1796360c065f43d2578236a9ae01426246779700e68f0c19caccf02"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -5824,8 +5824,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 32170,
-      "sha256": "f5472b1a5b144e20a53747b1e749fa85baad2c1c4eb0b77061c1b5b0211f80bd"
+      "bytes": 32176,
+      "sha256": "278b89d8387a5910bfc7183ad2654371220112e746e417a202cd24eacd36ee3c"
     },
     {
       "id": "file:./js/ai/capabilities/literature-game-catalog.js",
@@ -6916,8 +6916,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8268,
-      "sha256": "37963530f1850de3a31f97747ce7f7c36e94761ce5831f16c30c180c4fa2c747"
+      "bytes": 8195,
+      "sha256": "a03e97cb783309ca7a488a17313fba3f4c6e4f1e09004b4710c09546935d21b8"
     },
     {
       "id": "file:./js/search.js",
@@ -7168,8 +7168,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 36455,
-      "sha256": "7e12ff2c2b762a67eacfd5b8b6aa0e40f0a956fd4d1844e799d407eb5485aa18"
+      "bytes": 36464,
+      "sha256": "d370eac88f7b3024734a4dbff3684446a646590fb3b0762ad8532d314c567669"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -7295,7 +7295,7 @@
       },
       "format": "mjs",
       "bytes": 1566,
-      "sha256": "b5f515e169cb73a6af67d86be47afac96174202218656c3d65d5d3e134a14a36"
+      "sha256": "2858412e72da90dded0ab7639ab97b6f37e00e47bcfa0ceca50afbe11bcded28"
     },
     {
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
