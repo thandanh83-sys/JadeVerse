@@ -587,10 +587,10 @@ export function buildEncyclopediaCardModel(item, group = item?._group || '', det
 
     let byline = '';
     if (group === 'tinh-hoa') {
-        const author = typeof record.author === 'string'
-            ? record.author.trim()
-            : (Array.isArray(record.authors) ? record.authors.filter(value => typeof value === 'string' && value.trim()).join(', ') : '');
-        byline = author;
+        const hasAuthor = (typeof record.author === 'string' && record.author.trim())
+            || (Array.isArray(record.author) && record.author.some(value => typeof value === 'string' && value.trim()))
+            || (Array.isArray(record.authors) && record.authors.some(value => typeof value === 'string' && value.trim()));
+        byline = hasAuthor ? formatWorkAttribution(record) : '';
     } else if (group === 'ky-tai') {
         const styles = Array.isArray(record.style) ? record.style : [];
         byline = styles.find(value => typeof value === 'string' && value.trim()) || '';
@@ -642,13 +642,11 @@ function applyEncyclopediaCardModel(details, item, group, data) {
     if (!details || !details.isConnected) return;
     const model = buildEncyclopediaCardModel(item, group, data);
     const category = details.querySelector('[data-card-category]');
-    const title = details.querySelector('[data-card-title]');
     const byline = details.querySelector('[data-card-byline]');
     const description = details.querySelector('[data-card-description]');
     const meta = details.querySelector('[data-card-meta]');
 
     if (category) category.textContent = model.category.toLocaleUpperCase('vi');
-    if (title) title.textContent = model.title;
     if (byline) {
         byline.textContent = model.byline;
         byline.hidden = !model.byline;
@@ -890,25 +888,25 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
         const safeId = escapeHTML(item.id);
         const safeGroup = escapeHTML(group);
 
-        return \`
-        <div class="accordion-item encyclopedia-card" id="\${escapeHTML(safeDomId)}"
-             data-id="\${safeId}" data-item-id="\${safeId}" data-group="\${safeGroup}">
-            <details data-id="\${safeId}" data-item-id="\${safeId}" data-group="\${safeGroup}">
+        return `
+        <div class="accordion-item encyclopedia-card" id="${escapeHTML(safeDomId)}"
+             data-id="${safeId}" data-item-id="${safeId}" data-group="${safeGroup}">
+            <details data-id="${safeId}" data-item-id="${safeId}" data-group="${safeGroup}">
                 <summary class="ency-card-summary">
-                    <span class="ency-card-category" data-card-category>\${escapeHTML(model.category.toLocaleUpperCase('vi'))}</span>
-                    <h3 class="summary-title ency-card-title" data-card-title>\${displayTitle}</h3>
-                    <div class="ency-card-byline" data-card-byline\${model.byline ? '' : ' hidden'}>
-                        \${ICONS.pen} <span>\${escapeHTML(model.byline)}</span>
+                    <span class="ency-card-category" data-card-category>${escapeHTML(model.category.toLocaleUpperCase('vi'))}</span>
+                    <h3 class="summary-title ency-card-title" data-card-title>${displayTitle}</h3>
+                    <div class="ency-card-byline" data-card-byline${model.byline ? '' : ' hidden'}>
+                        ${ICONS.pen} <span>${escapeHTML(model.byline)}</span>
                     </div>
-                    <p class="ency-card-description" data-card-description\${model.description ? '' : ' hidden'}>\${escapeHTML(model.description)}</p>
+                    <p class="ency-card-description" data-card-description${model.description ? '' : ' hidden'}>${escapeHTML(model.description)}</p>
                     <div class="ency-card-footer">
-                        <div class="ency-card-meta" data-card-meta>\${renderEncyclopediaCardMeta(model.meta)}</div>
-                        <span class="ency-card-action">CHI TIẾT \${ICONS.arrowRight}</span>
+                        <div class="ency-card-meta" data-card-meta>${renderEncyclopediaCardMeta(model.meta)}</div>
+                        <span class="ency-card-action">CHI TIẾT ${ICONS.arrowRight}</span>
                     </div>
                 </summary>
                 <div class="accordion-content"></div>
             </details>
-        </div>\`;
+        </div>`;
     }).join('');
 
     renderPagination(totalPages, 'encyclopedia-pagination', 'encyclopedia');
