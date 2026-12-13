@@ -115,8 +115,16 @@ function restoreGlobalState(snap) {
 }
 
 async function setupCorpus() {
-    const works = loadJson('data/data-tac-pham.json');
-    const authors = loadJson('data/data-tac-gia.json');
+    const hydrateCatalog = relativePath => loadJson(relativePath).map(entry => {
+        const detailPath = typeof entry?.file === 'string'
+            ? (entry.file.startsWith('data/') ? entry.file : 'data/' + entry.file)
+            : '';
+        if (!detailPath) return entry;
+        const detail = loadJson(detailPath);
+        return { ...detail, ...entry };
+    });
+    const works = hydrateCatalog('data/data-tac-pham.json');
+    const authors = hydrateCatalog('data/data-tac-gia.json');
     const theory = loadJson('data/data-ly-thuyet.json');
     const theLoai = loadJson('data/data-tu-dien-the-loai.json');
     const categories = loadJson('data/data-the-loai.json');
