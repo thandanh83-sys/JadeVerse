@@ -12,10 +12,11 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: "validate-data-${{ github.run_id }}"
+  group: "validate-data-main"
   cancel-in-progress: false
 
 permissions:
+  actions: write
   contents: read
 
 jobs:
@@ -71,3 +72,9 @@ jobs:
            github.event_name == 'pull_request') &&
           hashFiles('docs/repository-file-map.json') != ''
         run: python tools/build_repository_map.py --check --strict
+
+      - name: Dispatch Runtime tests after successful data validation
+        if: success() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run validate-runtime.yml --ref main
