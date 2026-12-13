@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — CONTEMPLATIVE ENGINE (Bộ máy sinh câu hỏi chiêm nghiệm)
+ * MỘC — CONTEMPLATIVE ENGINE (Bộ máy sinh câu hỏi chiêm nghiệm)
  * Vị trí: js/ai/contemplative-engine.js
- * Version: 1.1.0 (Contemplative Questions — No Scoring)
+ * Version: 0.0.0 (Contemplative Questions — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -35,8 +35,8 @@
  *    - Nếu cả hai đều không có → trả về mảng rỗng (không lỗi).
  *
  * LỊCH SỬ PHIÊN BẢN:
- * - v1.0.0: Sinh câu hỏi từ prosody/rhyme + corpus.
- * - v1.1.0: Thêm nhiều chiều kích hơn (khong_gian, thoi_gian,
+ * - v0.0.0: Sinh câu hỏi từ prosody/rhyme + corpus.
+ * - v0.0.0: Thêm nhiều chiều kích hơn (khong_gian, thoi_gian,
  *           tinh_thai), cải thiện randomness, thêm guard toàn diện,
  *           thêm metadata `dimension` cho mỗi câu hỏi.
  *
@@ -498,7 +498,7 @@ export const ContemplativeEngine = {
 // GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // ==========================================================
 /**
- * SAU KHI DÙNG contemplative-engine.js v1.1.0:
+ * SAU KHI DÙNG contemplative-engine.js v0.0.0:
  *
  * 1. Import trong main.js:
  *    const mod = await import('./ai/contemplative-engine.js');

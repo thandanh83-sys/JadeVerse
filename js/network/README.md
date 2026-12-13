@@ -1,4 +1,4 @@
-# Văn Hiến — Network Layer
+# Ngọc Thanh — Network Layer
 
 Tài liệu này mô tả các module mạng hiện đang có trong `js/network/`. Phiên bản trong header từng file là nguồn chính xác cho phiên bản từng module; `NetworkLayer.version` là phiên bản facade.
 
@@ -22,11 +22,11 @@ Các nhóm API chính:
 - `getMetadata(id)`: lấy metadata của một thực thể theo ID.
 - `getDetail(id, options)`: lấy nội dung chi tiết; hỗ trợ `AbortSignal`.
 - `getEntity(id, fields)`: lấy thực thể với các trường được yêu cầu.
-- `getStructuredGraph(id)` và `getGraph(id)`: lấy quan hệ tác giả–tác phẩm và metadata liên quan.
+- `getStructuredGraph(id)` và `getGraph(id)`: lấy quan hệ tác giả–tác phẩm và metadata liên quan. Đồ thị tác giả tách riêng `works` (liên kết `authorId`), `attributedWorks` (quy thuộc truyền thống còn tranh luận), `unverifiedAttributions`, `collections` và `collectiveWorks`; đồ thị tác phẩm cũng trả tác giả quy thuộc, tác giả ứng viên, nhóm tác giả tập thể, chủ thể tuyển chọn và tác phẩm nguồn của đoạn trích.
 - `getWorksByAuthor()`, `getWorksByGenre()`, `getWorksByMood()`, `getWorksByTag()`: truy vấn tác phẩm theo quan hệ hoặc metadata.
 - `getAuthorsByNationality()` và `getAuthorsByStyle()`: truy vấn hồ sơ tác giả theo thuộc tính.
 
-DataHub kiểm tra ID, nhóm và hình dạng bản ghi trước khi trả dữ liệu. Tác phẩm có `authorshipStatus: "unverified"` không được xem như một quy thuộc tác giả đã xác nhận trong các truy vấn liên quan.
+DataHub kiểm tra ID, nhóm và hình dạng bản ghi trước khi trả dữ liệu. `getWorksByAuthor()` chỉ trả các liên kết `authorId` đủ điều kiện theo chính sách quy thuộc; `authorId` không có `authorshipStatus: "verified"` được mô tả là liên kết theo catalog, không phải xác minh tác quyền độc lập. Quan hệ tranh luận, chờ xác minh, tuyển chọn và tập thể được cung cấp ở các nhóm riêng, không bị gộp thành tác phẩm đơn tác giả.
 
 ## 2. VDBus — giao tiếp giữa các tab
 
@@ -83,3 +83,16 @@ Dữ liệu Hán Việt được tải bởi luồng offline trong `js/offline.j
 - VDBus cần BroadcastChannel hoặc localStorage cùng khả năng nhận sự kiện storage.
 - Các API mạng trong lớp này không tự biến dữ liệu cục bộ thành dữ liệu đã kiểm chứng. Trạng thái nguồn và quy thuộc phải được giữ nguyên từ bản ghi.
 - Khi thêm hoặc đổi module, cập nhật facade, kiểm thử tương ứng và workflow kiểm tra import trước khi coi thay đổi là hoàn tất.
+
+
+## 6. Trích xuất dữ liệu có kiểm soát
+
+DataHub exposes an allowlisted, read-only extraction interface used by AI Trích xuất dữ liệu:
+
+- `getExtractionDatasetSummary()`: dataset availability, loaded state, record counts and sample fields.
+- `extractRecords(dataset, options)`: filter by ID, keyword, exact field values, project requested fields and paginate (maximum 500 records per call).
+- `extractRecordById(dataset, id, options)`: return one catalogue record by its existing ID.
+- `extractDetailById(id, fields, options)`: read a metadata/detail record by ID and report fields not present.
+- `validateExtractedRecords(records)`: detect non-object records, missing IDs and duplicate IDs.
+
+Supported datasets are explicitly allowlisted from loaded APP_DATA: works, authors, theory, quotes, genres, genre categories/names, dictionary symbols/điển tích, commentary, fortune settings/advice and contemplative prompts. Returned values are cloned; this interface never writes to APP_DATA and does not fabricate missing values. AI Trích xuất data access remains subject to Mộc's module allowlist and Master Trích xuất.

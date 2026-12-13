@@ -1,0 +1,30 @@
+{
+  "$schema": "https://vandao.app/schemas/work-classification/v1.json",
+  "classificationVersion": "1.0.1",
+  "group": "mythology",
+  "description": "Danh mục riêng cho tác phẩm thần thoại độc lập đã được phân biệt với truyền thuyết, cổ tích và tiểu thuyết có yếu tố thần thoại.",
+  "sourceCatalog": "../data-tac-pham.json",
+  "recordCount": 0,
+  "classificationBasis": "Đối chiếu metadata hiện có, sourceReferences và hồ sơ tác giả trong kho; đây là phân loại thư mục, không thay thế việc xác minh từng dị bản/ấn bản.",
+  "records": [],
+  "relatedCandidates": [
+    {
+      "id": "con-rong-chau-tien",
+      "title": "Con Rồng Cháu Tiên",
+      "currentGenre": "Truyền thuyết",
+      "note": "Hồ sơ hiện xếp là truyền thuyết nguồn gốc; chưa chuyển loại."
+    },
+    {
+      "id": "son-tinh-thuy-tinh",
+      "title": "Sơn Tinh Thủy Tinh",
+      "currentGenre": "Truyền thuyết",
+      "note": "Hồ sơ hiện xếp là truyền thuyết; không tự đổi sang thần thoại."
+    },
+    {
+      "id": "huyen-thoai-thoi-hung-vuong",
+      "title": "Huyền Thoại Thời Hùng Vương",
+      "currentGenre": "Tuyển tập truyền thuyết",
+      "note": "Bản ghi tập hợp; cần tách tác phẩm thành phần trước khi xác định thần thoại cụ thể."
+    }
+  ]
+}

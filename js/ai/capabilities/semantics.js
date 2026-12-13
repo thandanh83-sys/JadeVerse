@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - CAPABILITY SEMANTICS & CONTEXT HELPERS
+ * MỘC AI - CAPABILITY SEMANTICS & CONTEXT HELPERS
  * Vị trí: js/ai/capabilities/semantics.js
- * Version: 1.0.0
+ * Version: 0.0.0
  * ==========================================================
  * Cung cấp hạ tầng dùng chung cho 11 năng lực:
  * - Chuyển đổi đầu vào tiếng Việt tự nhiên / thiếu dấu / viết tắt / tiếng lóng
@@ -158,7 +158,8 @@ export function buildWorkAttributionNote(work) {
     }
     const author = typeof work.author === 'string' && work.author.trim() ? work.author.trim() : 'chưa rõ tác giả';
     if (work.authorshipStatus === 'unverified') {
-        return `Bản ghi "${title}" hiện gắn với tên "${author}", nhưng quy thuộc tác giả chưa được xác minh.`;
+        const note = typeof work.attributionNote === 'string' ? work.attributionNote.trim() : '';
+        return `Bản ghi "${title}" nêu tên ${author}, nhưng quy thuộc tác giả chưa được xác minh.${note ? ` ${note}` : ''}`;
     }
     if (work.authorshipStatus === 'disputed') {
         const note = typeof work.attributionNote === 'string' ? work.attributionNote.trim() : '';
@@ -173,8 +174,16 @@ export function buildWorkAttributionNote(work) {
     const note = typeof work.attributionNote === 'string' && work.attributionNote.trim()
         ? work.attributionNote.trim()
         : (typeof work.traditionalAttribution === 'string' ? work.traditionalAttribution.trim() : '');
-    // A missing authorship-status field is legacy metadata, not evidence
-    // that the author name itself should be hidden behind a disclaimer.
+    // An explicit authorId is a catalog relationship, not independent proof
+    // of authorship. When no verified status is recorded, keep that distinction
+    // visible rather than presenting the linked name as a confirmed author.
+    const hasAuthorshipStatus = Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')
+        && typeof work.authorshipStatus === 'string'
+        && work.authorshipStatus.trim().length > 0;
+    if ((work.authorshipStatusPresent === false || !hasAuthorshipStatus)
+        && typeof work.authorId === 'string' && work.authorId.trim()) {
+        return `Danh mục liên kết "${title}" với ${author} qua trường authorId; hồ sơ chưa ghi authorshipStatus: "verified", nên đây là liên kết dữ liệu chứ chưa phải xác minh tác quyền độc lập.`;
+    }
     if (work.authorshipStatusPresent === false || !Object.prototype.hasOwnProperty.call(work, 'authorshipStatus')) {
         return `Tác giả: ${qualification}.`;
     }
@@ -238,4 +247,13 @@ export function normalizeFieldArray(value) {
         return [value.trim()];
     }
     return [];
+}
+
+/**
+ * Chọn một phần tử từ danh sách; dùng chung cho các năng lực văn học.
+ * Trả chuỗi rỗng khi đầu vào không phải mảng hoặc mảng rỗng.
+ */
+export function pickRandom(items) {
+    if (!Array.isArray(items) || items.length === 0) return '';
+    return items[Math.floor(Math.random() * items.length)];
 }

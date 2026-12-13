@@ -7,10 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createJsonMemoryStore, createLocalAssistantLoop, startOm0Worker } from '../../experiments/om0/assistant.mjs';
+import { createJsonMemoryStore, createLocalAssistantLoop, createMocNativeModelAdapter, createMocNativeModelCapabilitySuite, MOC_NATIVE_MODEL_CAPABILITIES, startMocNativeModelWorker } from '../../moc/native/om0/assistant.mjs';
+import { MocAI } from '../../js/ai/moc-master.js';
 
 async function withTempDirectory(run) {
-    const directory = await mkdtemp(join(tmpdir(), 'van-hien-assistant-'));
+    const directory = await mkdtemp(join(tmpdir(), 'jadeverse-assistant-'));
     try {
         await run(directory);
     } finally {
@@ -97,10 +98,10 @@ test('native assistant --clear-memory clears the configured store without starti
         });
 
         const child = spawn(process.execPath, [
-            fileURLToPath(new URL('../../experiments/om0/assistant.mjs', import.meta.url)),
+            fileURLToPath(new URL('../../moc/native/om0/assistant.mjs', import.meta.url)),
             '--clear-memory'
         ], {
-            env: { ...process.env, VAN_HIEN_MEMORY_PATH: filePath },
+            env: { ...process.env, MOC_MEMORY_PATH: filePath },
             stdio: ['ignore', 'pipe', 'pipe']
         });
         let stdout = '';
@@ -148,6 +149,36 @@ test('local assistant loop aborts before generation and advertises no external i
     assert.equal(generated, false);
 });
 
+test('MocAI local model gateway exposes Mộc native model through the single model owner', async () => {
+    const previous = MocAI.getModelRuntimeStatus();
+    const adapter = createMocNativeModelAdapter({
+        async generate(messages, options) {
+            assert.equal(messages[0].role, 'system');
+            assert.equal(options.maxNewTokens, 41);
+            return { text: 'Mộc diễn đạt từ bằng chứng.' };
+        },
+        async close() {}
+    });
+    try {
+        assert.deepEqual(MocAI.attachLocalModelRuntime(adapter), {
+            ok: true, connected: true, modelId: 'moc-native-model'
+        });
+        const result = await MocAI.invokeLocalModel('moc-response', {
+            messages: [{ role: 'system', content: 'Chỉ dẫn' }],
+            maxNewTokens: 41,
+            temperature: 0.2
+        });
+        assert.equal(result.status, 'ok');
+        assert.equal(result.modelId, 'moc-native-model');
+        assert.equal(result.result.text, 'Mộc diễn đạt từ bằng chứng.');
+    } finally {
+        MocAI.attachLocalModelRuntime(null);
+        if (previous.connected) {
+            throw new Error('Test isolation expected no pre-attached native model runtime');
+        }
+    }
+});
+
 test('native worker startup has a bounded timeout and terminates a hung child', async () => {
     const child = new EventEmitter();
     child.stdout = new PassThrough();
@@ -164,7 +195,7 @@ test('native worker startup has a bounded timeout and terminates a hung child', 
     };
 
     await assert.rejects(
-        startOm0Worker({ spawnProcess: () => child, startupTimeoutMs: 10 }),
+        startMocNativeModelWorker({ spawnProcess: () => child, startupTimeoutMs: 10 }),
         /startup timed out/
     );
     assert.equal(child.killed, true);
@@ -220,9 +251,9 @@ test('native worker exchanges the line protocol and shuts down cleanly', async (
         queueMicrotask(() => child.emit('exit', null, 'SIGTERM'));
         return true;
     };
-    queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true, model: 'openmind-om0' }) + '\n'));
+    queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true, model: 'moc-native-model' }) + '\n'));
 
-    const worker = await startOm0Worker({ spawnProcess: () => child, startupTimeoutMs: 100 });
+    const worker = await startMocNativeModelWorker({ spawnProcess: () => child, startupTimeoutMs: 100 });
     const response = await worker.generate(
         [{ role: 'user', content: 'Xin chào Mộc' }],
         { maxNewTokens: 17, temperature: 0.3 }
@@ -253,7 +284,7 @@ test('native worker treats malformed protocol output as fatal', async () => {
     };
     queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true }) + '\n'));
 
-    const worker = await startOm0Worker({ spawnProcess: () => child, startupTimeoutMs: 100 });
+    const worker = await startMocNativeModelWorker({ spawnProcess: () => child, startupTimeoutMs: 100 });
     const pending = worker.generate([{ role: 'user', content: 'Kiểm thử giao thức' }]);
     child.stdout.write('not-json\n');
     await assert.rejects(pending, /malformed protocol line/);
@@ -275,7 +306,7 @@ test('native worker shutdown has a bounded timeout and kills a hung child', asyn
     };
     queueMicrotask(() => child.stdout.write(JSON.stringify({ type: 'ready', ok: true }) + '\n'));
 
-    const worker = await startOm0Worker({
+    const worker = await startMocNativeModelWorker({
         spawnProcess: () => child,
         startupTimeoutMs: 100,
         shutdownTimeoutMs: 10
@@ -286,7 +317,74 @@ test('native worker shutdown has a bounded timeout and kills a hung child', asyn
 
 test('native worker validates shutdown timeout bounds', async () => {
     await assert.rejects(
-        startOm0Worker({ spawnProcess: () => ({}), shutdownTimeoutMs: 0 }),
+        startMocNativeModelWorker({ spawnProcess: () => ({}), shutdownTimeoutMs: 0 }),
         /shutdownTimeoutMs must be an integer/
     );
+});
+
+test('Mộc native model capability suite exposes model, training, evaluation and teacher governance as one Mộc surface', async () => {
+    const suite = createMocNativeModelCapabilitySuite();
+    assert.deepEqual(suite.catalog.map(item => item.id), MOC_NATIVE_MODEL_CAPABILITIES.map(item => item.id));
+    assert.deepEqual(
+        MOC_NATIVE_MODEL_CAPABILITIES.map(item => item.id),
+        ['local-inference','checkpoint-inspection','hardware-preflight','training','evaluation','teacher-generation','teacher-review','teacher-audit','persistent-memory']
+    );
+});
+
+test('Mộc native model preflight uses a fixed Python script without a shell and parses its readiness report', async () => {
+    let invoked;
+    const fakeSpawn = (executable, args, options) => {
+        invoked = {executable,args,options};
+        const child = new EventEmitter();
+        child.stdout = new PassThrough();
+        child.stderr = new PassThrough();
+        queueMicrotask(() => child.stdout.end(JSON.stringify({ok:true,ready_for_training:false,blockers:['No accelerator']})));
+        setImmediate(() => child.emit('exit', 2, null));
+        return child;
+    };
+    const suite = createMocNativeModelCapabilitySuite({python:'python-test',spawnProcess:fakeSpawn});
+    const report = await suite.preflight();
+    assert.equal(report.ready_for_training, false);
+    assert.equal(report.processExitCode, 2);
+    assert.equal(invoked.executable, 'python-test');
+    assert.equal(invoked.options.shell, false);
+    assert.equal(invoked.args[1].endsWith('om0_preflight.py'), true);
+});
+
+test('Mộc native model training rejects invalid architecture before starting a process', async () => {
+    const suite = createMocNativeModelCapabilitySuite({spawnProcess:() => { throw new Error('must not spawn'); }});
+    await assert.rejects(
+        suite.train({dataPath:'/tmp/corpus',heads:3,kvHeads:2}),
+        /kvHeads must divide heads/
+    );
+    await assert.rejects(
+        suite.generateTeacher({outputPath:'/tmp/teacher.jsonl',maxTokens:5000}),
+        /Invalid teacher generation options/
+    );
+});
+
+test('Mộc native model native worker is routed through the Mộc local model gateway', async () => {
+    const adapter = createMocNativeModelAdapter({
+        async generate(messages, options) {
+            assert.equal(messages[0].role, 'user');
+            assert.equal(options.maxNewTokens, 48);
+            assert.equal(options.temperature, 0.25);
+            return { ok: true, model: 'moc-native-model', text: 'Mộc đã nhận câu hỏi.' };
+        }
+    });
+    try {
+        assert.deepEqual(MocAI.attachLocalModelRuntime(adapter), {
+            ok: true, connected: true, modelId: 'moc-native-model'
+        });
+        const result = await MocAI.invokeLocalModel('moc-response', {
+            messages: [{ role: 'user', content: 'Xin chào Mộc.' }],
+            maxNewTokens: 48,
+            temperature: 0.25
+        });
+        assert.equal(result.status, 'ok');
+        assert.equal(result.modelId, 'moc-native-model');
+        assert.equal(result.result.text, 'Mộc đã nhận câu hỏi.');
+    } finally {
+        MocAI.attachLocalModelRuntime(null);
+    }
 });

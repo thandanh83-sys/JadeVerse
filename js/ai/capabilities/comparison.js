@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - COMPARISON CAPABILITY (js/ai/capabilities/comparison.js)
+ * MỘC AI - COMPARISON CAPABILITY (js/ai/capabilities/comparison.js)
  * Vị trí: js/ai/capabilities/comparison.js
- * Version: 2.0.0 (Relational Synthesis & Natural Vietnamese Phrasing)
+ * Version: 0.0.0 (Relational Synthesis & Natural Vietnamese Phrasing)
  * ==========================================================
  */
 
@@ -52,6 +52,17 @@ function addFrequency(map, value) {
 function getMostFrequent(map) {
     return Array.from(map.values())
         .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'vi'))[0] || null;
+}
+
+function addUniqueFrequencies(map, values) {
+    const seen = new Set();
+    for (const value of values) {
+        if (typeof value !== 'string' || !value.trim()) continue;
+        const key = normalizeRouteText(value);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        addFrequency(map, value);
+    }
 }
 
 function describeSharedValue(entry, total, description) {
@@ -359,8 +370,15 @@ export const ComparisonCapability = {
      * Mọi con số và cách diễn đạt đều dựa trên số bản ghi thực tế.
      */
     findCommonThread(results) {
+        const seenWorkIds = new Set();
         const validResults = Array.isArray(results)
-            ? results.filter(isRecommendationWork)
+            ? results.filter(work => {
+                if (!isRecommendationWork(work)) return false;
+                const id = String(work.id);
+                if (seenWorkIds.has(id)) return false;
+                seenWorkIds.add(id);
+                return true;
+            })
             : [];
         if (validResults.length === 0) return '';
 
@@ -375,8 +393,8 @@ export const ComparisonCapability = {
             }
             addFrequency(eraCount, work.era);
 
-            normalizeFieldArray(work.cam_xuc).forEach(value => addFrequency(moodCount, value));
-            normalizeFieldArray(work.the_loai).forEach(value => addFrequency(genreCount, value));
+            addUniqueFrequencies(moodCount, normalizeFieldArray(work.cam_xuc));
+            addUniqueFrequencies(genreCount, normalizeFieldArray(work.the_loai));
         });
 
         const total = validResults.length;
@@ -387,7 +405,7 @@ export const ComparisonCapability = {
 
         let thread = '';
         thread += describeSharedValue(topMood, total, 'mang cảm xúc');
-        thread += describeSharedValue(topGenre, total, 'cùng thuộc thể loại');
+        thread += describeSharedValue(topGenre, total, 'thuộc thể loại');
         thread += describeSharedValue(topEra, total, 'thuộc thời kỳ');
         if (topAuthor && topAuthor.count > 1) {
             const scope = topAuthor.count === total

@@ -1,9 +1,9 @@
 {
   "$schema": "https://vandao.app/schemas/manifest-index/v1.json",
   "motherId": "mother-00",
-  "label": "Văn Đạo — Máy Mẹ",
+  "label": "JadeVerse — Máy Mẹ",
   "description": "Bản đồ định tuyến tri thức toàn mạng. Chứa thông tin về cấu trúc, routing table và trạng thái các Máy Con.",
-  "version": "1.3.0",
+  "version": "0.0.0",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
   "updatedAt": "2026-12-05T00:00:00Z",
@@ -25,12 +25,15 @@
     "works": "tinh-hoa",
     "heritage": "tinh-hoa",
     "genre": "the-loai",
-    "genres": "the-loai"
+    "genres": "the-loai",
+    "moc-ki": "triet-thuyet",
+    "ki-tai": "ky-tai",
+    "tinh-hoa": "tinh-hoa"
   },
   "nodes": [
     {
       "id": "node-triet-thuyet",
-      "label": "Triết Thuyết",
+      "label": "Mộc Kí",
       "manifest": "./node-triet-thuyet.json",
       "status": "online",
       "priority": 1,
@@ -41,7 +44,7 @@
     },
     {
       "id": "node-ky-tai",
-      "label": "Kỳ Tài",
+      "label": "Kì Tài",
       "manifest": "./node-ky-tai.json",
       "status": "online",
       "priority": 1,
@@ -93,7 +96,8 @@
     "totalNodes": 4,
     "totalRecords": 218,
     "totalGroups": 4,
-    "appVersion": "1.3.0",
-    "maintainer": "Văn Đạo"
+    "appVersion": "0.0.0",
+    "maintainer": "JadeVerse",
+    "updatedAt": "2026-12-11T00:00:00Z"
   }
 }

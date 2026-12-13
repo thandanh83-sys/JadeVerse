@@ -15,5 +15,26 @@
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-tho-the-lu-1907-1989/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "nho-rung",
+      "title": "Nhớ Rừng",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-moi/nho-rung.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

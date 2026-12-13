@@ -4,7 +4,7 @@ import { CapabilityEngine, SkillEngine } from '../ai/skills-engine.js';
 import { InputUnderstanding } from '../ai/input-understanding.js';
 import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from '../ai/work-policy.js';
 
-export const MOC_CORE_VERSION = '2.0.0';
+export const MOC_CORE_VERSION = '0.0.0';
 const MAX_RECORDS = 5;
 
 const LITERARY_TERMS = Object.freeze({
@@ -48,6 +48,9 @@ function normalizeRecord(record) {
         title,
         type: clean(record.type || record.group || record._group, 50),
         author: field(data, ['author'], 180) || field(record, ['author'], 180),
+        authors: list(data.authors || record.authors),
+        authorId: field(data, ['authorId'], 180) || field(record, ['authorId'], 180),
+        recordType: field(data, ['recordType'], 60) || field(record, ['recordType'], 60),
         summary: field(data, ['summary', 'tom_tat', 'desc', 'description', 'bio', 'overview'], 2400),
         content: clean(record.content || data.content, 6000),
         genres: list(data.the_loai || data.genres || data.genre),
@@ -183,23 +186,24 @@ export const ReasoningEngine = {
         if (!Array.isArray(evidence) || evidence.length === 0) {
             return { supported: false, reason: 'no-local-evidence', evidence: [] };
         }
-        const confirmedAuthorRecords = evidence.filter(record =>
+        const comparableEvidence = evidence.filter(record => record.recordType !== 'collection');
+        const confirmedAuthorRecords = comparableEvidence.filter(record =>
             record.author
             && isRecommendationWork(record)
             && isVerifiedSingleAuthorAttribution(record)
         );
         const authors = unique(confirmedAuthorRecords.map(record => record.author));
-        const allAuthorsConfirmed = confirmedAuthorRecords.length === evidence.length;
-        const eras = unique(evidence.map(record => record.era));
-        const nationalities = unique(evidence.map(record => record.nationality));
-        const commonGenres = evidence.length > 1
-            ? evidence[0].genres.filter(genre => evidence.every(record => record.genres.includes(genre)))
+        const allAuthorsConfirmed = confirmedAuthorRecords.length === comparableEvidence.length;
+        const eras = unique(comparableEvidence.map(record => record.era));
+        const nationalities = unique(comparableEvidence.map(record => record.nationality));
+        const commonGenres = comparableEvidence.length > 1
+            ? comparableEvidence[0].genres.filter(genre => comparableEvidence.every(record => record.genres.includes(genre)))
             : [];
-        const sameConfirmedAuthor = evidence.length > 1 && allAuthorsConfirmed && authors.length === 1;
+        const sameConfirmedAuthor = comparableEvidence.length > 1 && allAuthorsConfirmed && authors.length === 1;
         // A shared value is only a confirmed relation when every compared
-        // record actually supplies that field; missing metadata is not agreement.
-        const sameEra = evidence.length > 1
-            && evidence.every(record => typeof record.era === 'string' && record.era.trim())
+        // work actually supplies that field; collections are not individual works.
+        const sameEra = comparableEvidence.length > 1
+            && comparableEvidence.every(record => typeof record.era === 'string' && record.era.trim())
             && eras.length === 1;
         const relations = {
             sameAuthor: sameConfirmedAuthor,
@@ -229,14 +233,15 @@ function shorten(value, limit) {
 function describe(record) {
     const parts = [];
     if (record.type === 'tinh-hoa') {
-        parts.push(formatWorkAttribution(record) + '.');
+        if (record.recordType === 'collection') {
+            parts.push('Bản ghi nhóm chủ đề hoặc tuyển tập; không xác định một tác giả riêng cho toàn bộ bản ghi.');
+        } else {
+            parts.push(formatWorkAttribution(record) + '.');
+        }
         if (record.authorshipStatus === 'disputed') {
             parts.push('Tác quyền của bản ghi còn tranh luận.');
             if (record.traditionalAttribution) parts.push('Thông tin quy thuộc truyền thống: ' + record.traditionalAttribution);
             if (record.attributionNote) parts.push(record.attributionNote);
-        }
-        if (record.authorshipStatus === 'unverified') {
-            parts.push('Trạng thái quy thuộc tác giả: chưa được xác minh.');
         }
     } else if (record.type === 'ky-tai') {
         if (record.nationality) parts.push('Quốc tịch được ghi nhận: ' + record.nationality + '.');
@@ -250,7 +255,6 @@ function describe(record) {
     else if (record.content) parts.push('Nội dung lưu trong bản ghi: ' + shorten(record.content, 520));
     if (record.genres.length) parts.push('Thể loại ghi nhận: ' + record.genres.join(', ') + '.');
     if (record.tags.length) parts.push('Chủ đề hoặc sắc thái được gắn trong hồ sơ: ' + record.tags.join(', ') + '.');
-    if (record.authorshipStatus === 'unverified') parts.push('Trạng thái quy thuộc tác giả: chưa được xác minh.');
     if (record.verificationStatus === 'needs-source') {
         parts.push(record.verificationNote || 'Bản ghi đang cần bổ sung nguồn kiểm chứng.');
     } else if (record.verificationStatus === 'source-listed-unreviewed') {
@@ -285,7 +289,7 @@ export const SynthesisEngine = {
     compose(reasoning) {
         if (!reasoning?.supported || !Array.isArray(reasoning.evidence)) return '';
         const evidence = reasoning.evidence;
-        let opening = 'Theo các bản ghi trong kho tri thức Văn Hiến, ta tìm thấy thông tin sau:';
+        let opening = 'Theo các bản ghi trong kho tri thức Ngọc Thanh, ta tìm thấy thông tin sau:';
         if (reasoning.intent === 'comparison') opening = 'Đối chiếu các trường dữ liệu hiện có trong những bản ghi sau:';
         else if (reasoning.intent === 'analysis') opening = 'Phần dưới đây tách dữ kiện hồ sơ và quan sát hình thức có thể kiểm tra từ văn bản:';
         else if (reasoning.intent === 'summary') opening = 'Tóm lược các thông tin được lưu trong hồ sơ, không bổ sung chi tiết ngoài nguồn:';

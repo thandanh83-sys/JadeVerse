@@ -1,7 +1,7 @@
 # =====================================================================
 # VĂN ĐẠO ENGINE - TỆP KHAI BÁO MÔI TRƯỜNG PYTHON & CẨM NANG BẢO TRÌ
 # Tác giả: Văn Đạo
-# Phiên bản: 1.0.0 (Initial Release — No Scoring)
+# Phiên bản: 0.0.0 (Initial Release — No Scoring)
 #
 # MỤC ĐÍCH:
 # 1. Quản lý các thư viện Python phụ thuộc cho thư mục tools/.
@@ -10,10 +10,10 @@
 #    để các lần sửa code sau không bị mù quáng.
 #
 # LỊCH SỬ PHIÊN BẢN:
-# - v1.0.0: Khai báo cơ bản.
-# - v2.0.0: Thêm 8 Quy tắc vàng (từ dự án cũ).
-# - v3.0.0: Nâng cấp lên 12 Quy tắc vàng (thêm 4 quy tắc contemplative).
-# - v4.0.0: Cập nhật Quy tắc 12 — "Không chấm điểm văn chương".
+# - v0.0.0: Khai báo cơ bản.
+# - v0.0.0: Thêm 8 Quy tắc vàng (từ dự án cũ).
+# - v0.0.0: Nâng cấp lên 12 Quy tắc vàng (thêm 4 quy tắc contemplative).
+# - v0.0.0: Cập nhật Quy tắc 12 — "Không chấm điểm văn chương".
 # =====================================================================
 
 

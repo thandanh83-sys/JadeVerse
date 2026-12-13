@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Split a validated authors master array into detail JSON and an index.
-
-Safety rules:
-- Validate the entire input before writing any file.
-- Abort on duplicate or invalid IDs; never silently overwrite collisions.
-- Never delete the source master file automatically.
-"""
+"""Split a validated author master array into individual detail JSON and a lightweight ID catalogue."""
 from __future__ import annotations
 
 import json
@@ -14,9 +8,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MASTER_FILE = ROOT / "data" / "data-tac-gia-master.json"
-DETAIL_DIR = ROOT / "data" / "tac-gia"
-INDEX_FILE = ROOT / "data" / "data-tac-gia.json"
+DATA = ROOT / "data"
+MASTER_FILE = DATA / "data-tac-gia-master.json"
+INDEX_FILE = DATA / "data-tac-gia.json"
 ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
@@ -30,64 +24,106 @@ def read_json(path: Path, expected_type):
     return value
 
 
+def is_safe_detail_destination(destination: Path) -> bool:
+    try:
+        data_root = DATA.resolve()
+        relative = destination.relative_to(DATA)
+        current = DATA
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return False
+        expected_root = (DATA / "tac-gia").resolve()
+        expected_root.relative_to(data_root)
+        destination.resolve().relative_to(expected_root)
+    except (OSError, RuntimeError, ValueError):
+        return False
+    return True
+
+
 def main() -> int:
     if not MASTER_FILE.exists():
         print(f"[SKIP] No master file: {MASTER_FILE.relative_to(ROOT)}")
         return 0
 
     incoming = read_json(MASTER_FILE, list)
-    seen: set[str] = set()
-    errors: list[str] = []
-    for position, row in enumerate(incoming):
-        if not isinstance(row, dict):
-            errors.append(f"row {position}: expected an object")
-            continue
-        record_id = row.get("id")
-        title = row.get("title")
-        if not isinstance(record_id, str) or not ID_PATTERN.fullmatch(record_id):
-            errors.append(f"row {position}: invalid id {record_id!r}")
-        elif record_id in seen:
-            errors.append(f"duplicate id: {record_id}")
-        else:
-            seen.add(record_id)
-        if not isinstance(title, str) or not title.strip():
-            errors.append(f"row {position}: missing title")
-    if errors:
-        raise SystemExit("Input rejected; no files written:\n- " + "\n- ".join(errors))
-
     previous = read_json(INDEX_FILE, list) if INDEX_FILE.exists() else []
     index_by_id = {}
     for row in previous:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str):
-            raise SystemExit("Existing index contains an invalid row; no files written")
+            raise SystemExit("Existing author catalogue contains an invalid row; no files written")
         if row["id"] in index_by_id:
-            raise SystemExit(f"Existing index contains duplicate id {row['id']}; no files written")
+            raise SystemExit(f"Existing author catalogue contains duplicate id {row['id']}; no files written")
         index_by_id[row["id"]] = row
 
-    DETAIL_DIR.mkdir(parents=True, exist_ok=True)
-    for row in incoming:
-        record_id = row["id"]
-        detail_path = DETAIL_DIR / f"{record_id}.json"
-        temp_path = detail_path.with_suffix(".json.tmp")
-        temp_path.write_text(
-            json.dumps(row, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        temp_path.replace(detail_path)
-        index_by_id[record_id] = {key: value for key, value in row.items() if key != "content"}
+    existing_path_owners: dict[str, set[str]] = {}
+    for old_id, old_row in index_by_id.items():
+        old_file = old_row.get("file")
+        if isinstance(old_file, str) and old_file.strip():
+            normalized_old_file = old_file.strip().replace("\\", "/")
+            if normalized_old_file.startswith("./"):
+                normalized_old_file = normalized_old_file[2:]
+            if normalized_old_file.startswith("data/"):
+                normalized_old_file = normalized_old_file[5:]
+            existing_path_owners.setdefault(normalized_old_file, set()).add(old_id)
+    incoming_ids = {
+        row.get("id") for row in incoming
+        if isinstance(row, dict) and isinstance(row.get("id"), str)
+    }
 
-    final_index = sorted(
-        index_by_id.values(),
-        key=lambda row: str(row.get("title", "")).casefold(),
-    )
+    seen: set[str] = set()
+    errors: list[str] = []
+    plans = []
+    for position, row in enumerate(incoming):
+        if not isinstance(row, dict):
+            errors.append(f"row {position}: expected an object")
+            continue
+        rid, title = row.get("id"), row.get("title")
+        if not isinstance(rid, str) or not ID_PATTERN.fullmatch(rid):
+            errors.append(f"row {position}: invalid id {rid!r}")
+            continue
+        if rid in seen:
+            errors.append(f"duplicate id: {rid}")
+            continue
+        seen.add(rid)
+        if not isinstance(title, str) or not title.strip():
+            errors.append(f"row {position}: missing title")
+            continue
+        detail_file = f"tac-gia/{rid}.json"
+        conflicts = sorted(
+            owner for owner in existing_path_owners.get(detail_file, set())
+            if owner != rid and owner not in incoming_ids
+        )
+        if conflicts:
+            errors.append(f"detail path {detail_file} is still owned by existing author(s): {', '.join(conflicts)}")
+            continue
+        destination = DATA / detail_file
+        if not is_safe_detail_destination(destination):
+            errors.append(f"detail destination escapes data/tac-gia through a symlink: {detail_file}")
+            continue
+        if rid not in index_by_id and destination.exists():
+            errors.append(f"detail path already exists for an unindexed author: {detail_file}")
+            continue
+        plans.append((row, detail_file, destination))
+
+    if errors:
+        raise SystemExit("Input rejected; no files written:\n- " + "\n- ".join(errors))
+
+    next_index = dict(index_by_id)
+    for row, detail_file, destination in plans:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        detail = dict(row)
+        temp = destination.with_suffix(destination.suffix + ".tmp")
+        temp.write_text(json.dumps(detail, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temp.replace(destination)
+        next_index[row["id"]] = {"id": row["id"], "title": row["title"], "file": detail_file}
+
+    final_index = sorted(next_index.values(), key=lambda row: str(row.get("title", "")).casefold())
     temp_index = INDEX_FILE.with_suffix(".json.tmp")
-    temp_index.write_text(
-        json.dumps(final_index, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    temp_index.write_text(json.dumps(final_index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temp_index.replace(INDEX_FILE)
 
-    print(f"Updated {len(incoming)} authors; index now contains {len(final_index)} records.")
+    print(f"Updated {len(plans)} author details; catalogue now contains {len(final_index)} ID/path records.")
     print(f"Master source preserved at {MASTER_FILE.relative_to(ROOT)}.")
     return 0
 

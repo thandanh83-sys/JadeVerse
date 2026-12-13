@@ -17,5 +17,26 @@
   "sourceReferences": [
     "https://poets.org/poet/victor-hugo"
   ],
-  "era": "THẾ KỶ XIX"
+  "era": "THẾ KỶ XIX",
+  "works": [
+    {
+      "id": "nhung-nguoi-khon-kho",
+      "title": "Những Người Khốn Khổ",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/tieu-thuyet/nhung-nguoi-khon-kho.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

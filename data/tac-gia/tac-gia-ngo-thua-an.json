@@ -19,5 +19,27 @@
     "https://www.nlb.gov.sg/main/about-us/press-room-and-publications/media-releases/2025/-/media/1D48ACCB11944ACC92054DCA9916B377.ashx",
     "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf#page=41"
   ],
-  "era": "NHÀ MINH (THẾ KỶ XVI; NIÊN ĐẠI TIỂU SỬ VÀ TÁC QUYỀN CÒN TRANH LUẬN)"
+  "era": "NHÀ MINH (THẾ KỶ XVI; NIÊN ĐẠI TIỂU SỬ VÀ TÁC QUYỀN CÒN TRANH LUẬN)",
+  "works": [],
+  "attributedWorks": [
+    {
+      "id": "tay-du-ky",
+      "title": "Tây Du Ký",
+      "recordStatus": "disputed-attribution",
+      "authorshipStatus": "disputed",
+      "relation": "traditional-attribution",
+      "file": "tac-pham/van-xuoi/truyen-chuong-hoi/tay-du-ky.json"
+    }
+  ],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 1,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

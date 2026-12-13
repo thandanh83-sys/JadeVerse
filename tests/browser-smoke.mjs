@@ -11,7 +11,7 @@ const context = await browser.newContext({ viewport: { width: 1365, height: 900 
 const page = await context.newPage();
 const pageErrors = [];
 const consoleErrors = [];
-const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, accessibility: null, error: null };
+const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, accessibility: null, answers: [], error: null };
 page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
 let failed = false;
@@ -23,6 +23,17 @@ try {
     report.httpStatus = response?.status() ?? null;
     assert.ok(response?.ok(), `Homepage returned HTTP ${response?.status()}`);
     await page.waitForSelector('#view-home');
+
+    const homeBrand = page.locator('.nav-brand');
+    assert.equal(await homeBrand.evaluate(element => element.tagName), 'BUTTON',
+        'The clickable home brand must be keyboard-operable native button semantics');
+    await homeBrand.focus();
+    assert.equal(await homeBrand.evaluate(element => document.activeElement === element), true,
+        'The home brand must be reachable by keyboard focus');
+    assert.equal(await page.locator('#settings-modal').getAttribute('aria-labelledby'), 'settings-modal-title');
+    assert.equal(await page.locator('#custom-modal').getAttribute('aria-labelledby'), 'custom-modal-title');
+    assert.equal(await page.locator('#fate-modal').getAttribute('role'), 'dialog');
+    assert.equal(await page.locator('#fate-modal').getAttribute('aria-modal'), 'true');
 
     const accessibility = await new AxeBuilder({ page }).analyze();
     report.accessibility = { violations: accessibility.violations.map(item => ({ id: item.id, impact: item.impact, description: item.description, help: item.help, nodes: item.nodes.length })), passes: accessibility.passes.length, incomplete: accessibility.incomplete.length };
@@ -150,6 +161,7 @@ try {
     assert.ok(ragProgressObservation.text.trim(), 'RAG progress UI did not display a status message');
     const firstUiAnswer = await page.locator('#heritage-grid .ask-result .ask-answer').innerText();
     assert.ok(firstUiAnswer.trim(), 'Public Q&A UI did not render the grounded RAG answer');
+    report.answers.push({ stage: 'public-ui', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: firstUiAnswer });
     assert.equal(await page.locator('#main-filter-bar').evaluate(element => getComputedStyle(element).display), 'none', 'Q&A mode should hide catalogue filters');
 
     await page.locator('#search-input').fill('Tác phẩm này thuộc thể loại nào?');
@@ -161,6 +173,7 @@ try {
     );
     const followUpUiAnswer = await page.locator('#heritage-grid .ask-result .ask-answer').innerText();
     assert.ok(followUpUiAnswer.trim(), 'Public Q&A UI returned an empty contextual follow-up');
+    report.answers.push({ stage: 'public-ui-follow-up', question: 'Tác phẩm này thuộc thể loại nào?', answer: followUpUiAnswer });
 
     // Verify a grounded factoid and a subsequent entity-reference turn.
     const memoryFlow = await page.evaluate(async () => {
@@ -184,6 +197,10 @@ try {
     assert.ok(memoryFlow.context?.isFollowUp, 'Conversation memory did not resolve the work reference');
     assert.ok(memoryFlow.followUpAnswer.trim(), 'Mộc returned an empty follow-up answer');
     assert.ok(memoryFlow.historyLength >= 2, 'Conversation turns were not persisted locally');
+    report.answers.push(
+        { stage: 'memory', question: 'Ai viết Truyện Kiều?', answer: memoryFlow.firstAnswer, source: memoryFlow.firstSource },
+        { stage: 'memory-follow-up', question: 'Tác phẩm này thuộc thể loại nào?', answer: memoryFlow.followUpAnswer }
+    );
 
     // Verify that Mộc owns the RAG route and emits retrieval progress.
     const ragFlow = await page.evaluate(async () => {
@@ -210,29 +227,24 @@ try {
     assert.ok(ragFlow.stages.includes('retrieval'), 'RAG did not emit retrieval progress');
     assert.equal(ragFlow.source, 'moc-native-grounded', `Expected the native grounded RAG result, got ${ragFlow.source}`);
     assert.ok(ragFlow.answer.trim(), 'RAG returned an empty answer');
+    report.answers.push({ stage: 'rag', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: ragFlow.answer, source: ragFlow.source, stages: ragFlow.stages });
 
-    // Compare the production literary-analysis and daily-poem UI paths with the
-    // broader smoke coverage used in the experimental repository.
-    await page.locator('#nav-analyze').click();
+    // Văn Trí replaces the former Thi Pháp page. The page must render the
+    // registered modes through Mộc's game facade without assuming a mode has
+    // eligible source data before the user chooses it.
+    await page.locator('#nav-games').click();
     await page.waitForFunction(
-        () => document.querySelector('#view-analyze')?.classList.contains('active'),
+        () => document.querySelector('#view-games')?.classList.contains('active'),
         null,
         { timeout: 7000 }
     );
-    const samplePoem = `Trăm năm trong cõi người ta
-Chữ tài chữ mệnh khéo là ghét nhau`;
-    await page.locator('#analyze-input').fill(samplePoem);
-    await page.locator('#btn-analyze').click();
     await page.waitForFunction(
-        () => document.querySelectorAll('#analyze-result .result-step').length >= 5,
+        () => document.querySelectorAll('#games-mode-list .games-mode-card').length > 0,
         null,
-        { timeout: 20000 }
+        { timeout: 10000 }
     );
-    const analysisText = await page.locator('#analyze-result').innerText();
-    assert.match(analysisText, /THỂ THƠ & VẦN/i);
-    assert.match(analysisText, /Khúc Tán Thưởng/i);
-    assert.match(analysisText, /Lời Gợi Mở/i);
-    assert.match(analysisText, /Trăm năm trong cõi người ta/);
+    assert.ok(await page.locator('#games-group-filters .games-group-button').count() > 0);
+    assert.ok(await page.locator('#games-idle').isVisible());
 
     await page.locator('#nav-home').click();
     await page.locator('#btn-daily-poem').click();
@@ -298,7 +310,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
     // cannot bypass Playwright's network routing for these test fixtures.
     await page.evaluate(async () => {
         localStorage.removeItem('vandao_core_version');
-        await caches.delete('vandao-core-v1.3.1');
+        await caches.delete('vandao-core-v0.0.0');
         window.__offlineFixtureRequests = 0;
         window.__offlineOriginalFetch = window.fetch;
         window.fetch = async (input, options = {}) => {
@@ -346,7 +358,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         await page.locator('#custom-modal-confirm').click();
         await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
         const offlineCancelState = await page.evaluate(async () => {
-            const cache = await caches.open('vandao-core-v1.3.1');
+            const cache = await caches.open('vandao-core-v0.0.0');
             return {
                 requests: window.__offlineFixtureRequests,
                 marker: localStorage.getItem('vandao_core_version'),
@@ -368,14 +380,14 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
             delete window.__offlineOriginalFetch;
             delete window.__offlineFixtureRequests;
             localStorage.removeItem('vandao_core_version');
-            await caches.delete('vandao-core-v1.3.1');
+            await caches.delete('vandao-core-v0.0.0');
         });
     }
 
     // Verify the destructive offline-clear confirmation uses the same custom
     // dialog and that choosing Cancel leaves the user's offline cache untouched.
     await page.evaluate(async () => {
-        const cache = await caches.open('vandao-core-v1.3.1');
+        const cache = await caches.open('vandao-core-v0.0.0');
         await cache.put(
             new URL('./data/offline-ui-confirm-fixture.json', location.href).href,
             new Response('{}', { status: 200 })
@@ -399,20 +411,20 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
     await page.locator('#custom-modal-cancel').click();
     await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
     const preservedOfflineCache = await page.evaluate(async () => {
-        const cache = await caches.open('vandao-core-v1.3.1');
+        const cache = await caches.open('vandao-core-v0.0.0');
         return (await cache.keys()).some(request => request.url.includes('offline-ui-confirm-fixture.json'));
     });
     assert.equal(preservedOfflineCache, true, "Cancelling offline clear must preserve the user's downloaded cache");
     await page.locator('#btn-close-settings').click();
     await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
-    await page.evaluate(() => caches.delete('vandao-core-v1.3.1'));
+    await page.evaluate(() => caches.delete('vandao-core-v0.0.0'));
 
     // Confirm offline-data deletion through the real settings UI. The
     // DictionaryDB transaction must succeed, the downloaded cache/version marker
     // must be removed, and the Service Worker app-shell cache must remain.
     await page.evaluate(async () => {
         localStorage.setItem('vandao_core_version', JSON.stringify({ files: { './data/offline-ui-clear-fixture.json': 'fixture' } }));
-        const cache = await caches.open('vandao-core-v1.3.1');
+        const cache = await caches.open('vandao-core-v0.0.0');
         await cache.put(
             new URL('./data/offline-ui-clear-fixture.json', location.href).href,
             new Response('{}', { status: 200 })
@@ -438,7 +450,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
         const names = await caches.keys();
         return {
             marker: localStorage.getItem('vandao_core_version'),
-            coreCacheExists: names.includes('vandao-core-v1.3.1'),
+            coreCacheExists: names.includes('vandao-core-v0.0.0'),
             staticCacheCount: names.filter(name => name.startsWith('vandao-static-')).length
         };
     });
@@ -589,6 +601,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
             'Offline bootstrap did not restore the local knowledge records: ' + JSON.stringify({ works: offlineRuntime.works, authors: offlineRuntime.authors, indexedRecords: offlineRuntime.indexedRecords }));
         assert.match(offlineRuntime.answer, /Nguyễn Du/i, 'Mộc could not answer a grounded factoid while offline');
         assert.ok(offlineRuntime.source, 'Offline Mộc response is missing its source label');
+        report.answers.push({ stage: 'offline', question: 'Ai viết Truyện Kiều?', answer: offlineRuntime.answer, source: offlineRuntime.source });
     } finally {
         await page.context().setOffline(false);
     }
@@ -605,6 +618,7 @@ Chữ tài chữ mệnh khéo là ghét nhau`;
             historyLength: memoryFlow.historyLength
         },
         ragFlow: { source: ragFlow.source, stages: ragFlow.stages },
+        answers: report.answers,
         cacheVersion: cacheState.version
     }));
 } catch (error) {

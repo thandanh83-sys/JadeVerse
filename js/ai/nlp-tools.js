@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - NLP TOOLS (js/ai/nlp-tools.js)
+ * MỘC AI - NLP TOOLS (js/ai/nlp-tools.js)
  * Vị trí: js/ai/nlp-tools.js
- * Version: 4.0.0 (Omnibox Abbreviation & Typo Correction)
+ * Version: 0.0.0 (Omnibox Abbreviation & Typo Correction)
  * ==========================================================
  * TRIẾT LÝ:
  * - Hiểu cả những gì người dùng "gõ tắt" (tk, pt, nd, tt...).

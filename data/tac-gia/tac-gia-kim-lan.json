@@ -18,5 +18,33 @@
   "era": "THẾ KỶ XX–XXI",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-van-kim-lan-1921-2007/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "lang",
+      "title": "Làng",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/lang.json"
+    },
+    {
+      "id": "vo-nhat",
+      "title": "Vợ Nhặt",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/vo-nhat.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

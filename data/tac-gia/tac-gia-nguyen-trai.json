@@ -19,5 +19,33 @@
   "era": "THẾ KỶ XIV–XV",
   "sourceReferences": [
     "https://baotanglichsu.vn/VI/Articles/3098/18122/nguyen-trai-anh-hung-dan-toc-danh-nhan-van-hoa-1380-1442.html"
-  ]
+  ],
+  "works": [
+    {
+      "id": "binh-ngo-dai-cao",
+      "title": "Bình Ngô Đại Cáo",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-chinh-luan/cao/binh-ngo-dai-cao.json"
+    },
+    {
+      "id": "quoc-am-thi-tap",
+      "title": "Quốc Âm Thi Tập",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-nom/quoc-am-thi-tap.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

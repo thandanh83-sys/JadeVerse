@@ -1,3 +1,0 @@
-# Optional dependency for the native OM-0 training and inference runtime.
-# Install with: python -m pip install -r experiments/om0/requirements.txt
-torch>=2.2

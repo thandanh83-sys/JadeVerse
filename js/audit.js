@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — AUDIT MODULE (Bác sĩ chẩn đoán hệ thống)
+ * MỘC — AUDIT MODULE (Bác sĩ chẩn đoán hệ thống)
  * Vị trí: js/audit.js
- * Version: 6.0.0 (Hybrid Dictionary & Contemplative Edition)
+ * Version: 0.0.0 (Hybrid Dictionary & Contemplative Edition)
  * ==========================================================
  *
  * HƯỚNG DẪN SỬ DỤNG (Mở Console F12, gõ trực tiếp):
@@ -70,6 +70,17 @@ async function checkFile(relativePath) {
     }
 }
 
+function resolveRecordDetailPath(item, expectedDirectory) {
+    const file = typeof item?.file === 'string' ? item.file.trim().replace(/^\.\//, '') : '';
+    if (!file || file.startsWith('/') || file.includes('\\')
+        || file.split('/').some(segment => segment === '..')
+        || !file.startsWith(expectedDirectory + '/')
+        || !file.toLowerCase().endsWith('.json')) {
+        return null;
+    }
+    return 'data/' + file;
+}
+
 async function fetchJson(relativePath) {
     let absoluteUrl;
     try {
@@ -121,13 +132,8 @@ export async function auditStaticFiles() {
         if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
             throw new Error('static-assets.json phải là một object JSON.');
         }
-        const buckets = [
-            'root', 'css', 'js_core', 'js_ai', 'js_capabilities',
-            'js_network', 'json_data', 'json_manifests', 'assets'
-        ];
         const allUrls = [];
-        for (const bucket of buckets) {
-            const entries = manifest[bucket] ?? [];
+        for (const [bucket, entries] of Object.entries(manifest)) {
             if (!Array.isArray(entries)) {
                 throw new Error('Nhóm ' + bucket + ' trong static-assets.json phải là một mảng.');
             }
@@ -215,13 +221,20 @@ export async function auditWorks() {
     const issues = [];
 
     const records = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+    if (!Array.isArray(APP_DATA.WORKS_DATA) || records.length === 0) {
+        issues.push({ id: '', title: '', error: 'Danh mục tác phẩm chưa được nạp hoặc đang rỗng' });
+    }
     for (const item of records) {
         if (!item || typeof item !== 'object' || Array.isArray(item)
             || typeof item.id !== 'string' || !item.id.trim()) {
             issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
             continue;
         }
-        const relPath = `data/tac-pham/${encodeURIComponent(item.id)}.json`;
+        const relPath = resolveRecordDetailPath(item, 'tac-pham');
+        if (!relPath) {
+            issues.push({ id: item.id, title: item.title, error: 'Thiếu đường dẫn file chi tiết hợp lệ trong metadata' });
+            continue;
+        }
         const { data, error } = await fetchJson(relPath);
 
         if (error) {
@@ -254,13 +267,20 @@ export async function auditAuthors() {
     const issues = [];
 
     const records = Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [];
+    if (!Array.isArray(APP_DATA.AUTHOR_DATA) || records.length === 0) {
+        issues.push({ id: '', title: '', error: 'Danh mục tác giả chưa được nạp hoặc đang rỗng' });
+    }
     for (const item of records) {
         if (!item || typeof item !== 'object' || Array.isArray(item)
             || typeof item.id !== 'string' || !item.id.trim()) {
             issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
             continue;
         }
-        const relPath = `data/tac-gia/${encodeURIComponent(item.id)}.json`;
+        const relPath = resolveRecordDetailPath(item, 'tac-gia');
+        if (!relPath) {
+            issues.push({ id: item.id, title: item.title, error: 'Thiếu đường dẫn file chi tiết hợp lệ trong metadata' });
+            continue;
+        }
         const { data, error } = await fetchJson(relPath);
 
         if (error) {
@@ -287,7 +307,7 @@ export async function auditAuthors() {
     return { issues };
 }
 
-// 2.5 Khám Từ Điển IndexedDB (v6.0.0)
+// 2.5 Khám Từ Điển IndexedDB (v0.0.0)
 export async function auditDictionaryDB() {
     logGroup('[BÁC SĨ] KHÁM TỪ ĐIỂN INDEXEDDB (Hán Việt)...');
     const errors = [];
@@ -484,7 +504,7 @@ export function countDiagnosisErrors({
 export async function runFullDiagnosis() {
     console.clear();
     console.log(
-        "%c=== BỆNH VIỆN VĂN ĐẠO - CHẨN ĐOÁN TOÀN DIỆN v6.0.0 ===",
+        "%c=== BỆNH VIỆN MỘC - CHẨN ĐOÁN TOÀN DIỆN v0.0.0 ===",
         "background: linear-gradient(135deg, #2c3e38, #557a6f); color: #d4c4a8; font-size: 16px; font-weight: bold; padding: 10px 20px; border-radius: 8px;"
     );
 
@@ -492,7 +512,7 @@ export async function runFullDiagnosis() {
     const networkResult = await auditNetwork();
     const worksResult = await auditWorks();
     const authorsResult = await auditAuthors();
-    const dictionaryResult = await auditDictionaryDB(); // [MỚI v6.0.0]
+    const dictionaryResult = await auditDictionaryDB(); // [MỚI v0.0.0]
     const aiResult = await auditAIPipeline();
 
     const totalErrors = countDiagnosisErrors({
@@ -518,7 +538,7 @@ export async function runFullDiagnosis() {
     }
 
     console.log(
-        `%c[TRIẾT LÝ VĂN ĐẠO] Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng.`,
+        `%c[TRIẾT LÝ MỘC] Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng.`,
         'color: #c9a96e; font-style: italic; font-weight: bold; padding: 6px 12px;'
     );
 }

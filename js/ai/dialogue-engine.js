@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - DIALOGUE ENGINE (BỘ MÁY ĐỐI THOẠI)
+ * MỘC AI - DIALOGUE ENGINE (BỘ MÁY ĐỐI THOẠI)
  * Vị trí: js/ai/dialogue-engine.js
- * Version: 2.0.0 (Multi-Perspective Conversation)
+ * Version: 0.0.0 (Multi-Perspective Conversation)
  * ==========================================================
  * TRIẾT LÝ:
  * - Không chỉ hiển thị dữ liệu, mà biến nó thành một cuộc đối thoại.
@@ -84,7 +84,7 @@ export const DialogueEngine = {
     },
 
     /**
-     * Tạo lời kết (Outro) mang phong thái Văn Đạo.
+     * Tạo lời kết (Outro) mang phong thái Mộc.
      * 
      * @returns {string} Lời kết
      */

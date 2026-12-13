@@ -1,14 +1,14 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - CHARACTER CAPABILITY (js/ai/capabilities/character.js)
+ * MỘC AI - CHARACTER CAPABILITY (js/ai/capabilities/character.js)
  * Vị trí: js/ai/capabilities/character.js
- * Version: 2.0.0 (Psychological Focus, Safe Prose & Relation Links)
+ * Version: 0.0.0 (Psychological Focus, Safe Prose & Relation Links)
  * ==========================================================
  */
 
 import { APP_DATA } from '../../config.js';
 import { DataHub } from '../../network/data-hub.js';
-import { isRecommendationWork } from '../work-policy.js';
+import { formatWorkAttribution, isRecommendationWork } from '../work-policy.js';
 import { normalizeRouteText } from '../../utils.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
@@ -70,7 +70,7 @@ export const CharacterCapability = {
 
         // Nếu câu hỏi dài ("sao nhân vật Chí Phèo khổ dữ vậy?"), thử dò theo cụm con trong câu
         if (findings.length === 0) {
-            const candidate = this._findCharacterMentionInText(adapted.normText || normalizeRouteText(input), context);
+            const candidate = this._findCharacterMentionInText(adapted.adaptedText || input, context);
             if (candidate) {
                 findings = candidate.findings;
                 displayCharacter = candidate.displayName;
@@ -157,11 +157,16 @@ export const CharacterCapability = {
         const words = normText.split(/\s+/).filter(Boolean);
         for (let len = Math.min(4, words.length); len >= 2; len--) {
             for (let i = 0; i <= words.length - len; i++) {
-                const phrase = words.slice(i, i + len).join(' ');
-                const findings = this._scanWorksForCharacter(phrase, context);
+                const phrase = words.slice(i, i + len).join(' ')
+                    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+                const candidateName = this._cleanCharacterName(phrase);
+                const normalizedPhrase = normalizeRouteText(candidateName);
+                const findings = normalizedPhrase
+                    ? this._scanWorksForCharacter(normalizedPhrase, context)
+                    : [];
                 if (findings.length > 0) {
                     return {
-                        displayName: phrase.replace(/\b\p{L}/gu, c => c.toUpperCase()),
+                        displayName: candidateName,
                         findings
                     };
                 }
@@ -217,16 +222,18 @@ export const CharacterCapability = {
         const mainWork = findings[0].work;
         const otherWorks = findings.slice(1);
         const workTitle = safeRecordTitle(mainWork, 'chưa rõ nhan đề');
-        const author = mainWork.author || 'chưa rõ tác giả';
+        const attribution = mainWork.recordType === 'collection'
+            ? 'Bản ghi tuyển tập/nhóm chủ đề; không xác định tác giả riêng'
+            : formatWorkAttribution(mainWork);
         const moods = normalizeFieldArray(mainWork.cam_xuc);
         const genres = normalizeFieldArray(mainWork.the_loai);
         const workDesc = cleanPlainText(mainWork.desc || mainWork.description || '', 240);
 
         let answer = '';
         if (findings.length === 1) {
-            answer += `Hình tượng nhân vật "${characterName}" gắn liền với tác phẩm "${workTitle}" của ${author}. `;
+            answer += `Hình tượng nhân vật "${characterName}" gắn liền với tác phẩm "${workTitle}" (quy thuộc: ${attribution}). `;
         } else {
-            answer += `Nhân vật "${characterName}" được ghi nhận trong ${findings.length} bản ghi tác phẩm, tiêu biểu là "${workTitle}" của ${author}. `;
+            answer += `Nhân vật "${characterName}" được ghi nhận trong ${findings.length} bản ghi tác phẩm, tiêu biểu là "${workTitle}" (quy thuộc: ${attribution}). `;
         }
 
         if (workDesc) {
@@ -241,7 +248,7 @@ export const CharacterCapability = {
             answer += 'Để quan sát rõ hơn diễn biến nội tâm và bút pháp xây dựng nhân vật, Bạn có thể mở đọc trực tiếp tác phẩm hoặc chuyển sang phân tích chuyên sâu.';
         }
 
-        let detail = `Tác giả: ${mainWork.author || 'Chưa rõ'}. Thời kỳ: ${mainWork.era || 'Không rõ'}.`;
+        let detail = `Quy thuộc tác giả: ${attribution}. Thời kỳ: ${mainWork.era || 'Không rõ'}.`;
         if (otherWorks.length > 0) {
             detail += ` Ngoài ra, tên nhân vật còn xuất hiện trong: ${otherWorks.map(w => w.work.title).join(', ')}.`;
         }
@@ -257,7 +264,7 @@ export const CharacterCapability = {
     _handleNotFound(characterName) {
         return {
             answer: `Kho tàng hiện tại chưa có dữ liệu chi tiết về nhân vật "${characterName}".`,
-            detail: 'Văn Đạo liên tục được cập nhật. Bạn có thể thử tra cứu tên tác phẩm hoặc tác giả liên quan.',
+            detail: 'Mộc liên tục được cập nhật. Bạn có thể thử tra cứu tên tác phẩm hoặc tác giả liên quan.',
             source: 'character',
             meta: []
         };

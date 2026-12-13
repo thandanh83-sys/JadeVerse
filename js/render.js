@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — RENDER MODULE
+ * NGỌC THANH — RENDER MODULE
  * Vị trí: js/render.js
- * Version: 3.2.0 (Structured Record Metadata & Sources)
+ * Version: 0.0.0 (Structured Record Metadata & Sources)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -468,7 +468,7 @@ export async function ensureAccordionContent(details) {
             contentDiv.innerHTML = sanitizeHTML(formatContent(String(data.content)));
             highlightSymbolsInContent(contentDiv);
         } else {
-            contentDiv.innerHTML = `<p style="text-align:center;padding:30px;font-style:italic;">Nội dung đang được Văn Đạo hiệu đính.</p>`;
+            contentDiv.innerHTML = `<p style="text-align:center;padding:30px;font-style:italic;">Nội dung đang được Mộc hiệu đính.</p>`;
         }
         // Keep navigable author/work relationships; profile metadata and
         // source-reference panels are intentionally omitted from the reader.
@@ -629,9 +629,9 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
 
         if (isSearchMode) {
             displayTitle = highlightText(displayTitle, tokens);
-            let bt = group === 'triet-thuyet' ? 'Lý Thuyết' : (group === 'ky-tai' ? 'Tác Giả' : 'Tác Phẩm');
+            let bt = group === 'triet-thuyet' ? 'Mộc Kí' : (group === 'ky-tai' ? 'Kì Tài' : 'Tinh Hoa');
             let bc = group === 'triet-thuyet' ? '#557a6f' : (group === 'ky-tai' ? '#8bb8a8' : '#d4c4a8');
-            if (group === 'the-loai') { bt = 'Thể Loại'; bc = '#b89a64'; }
+            if (group === 'the-loai') { bt = 'Thể loại'; bc = '#b89a64'; }
             badge = `<span style="font-size:0.65em;opacity:0.9;color:#fff;background-color:${bc};padding:2px 6px;border-radius:4px;margin-left:8px;white-space:nowrap;font-family:var(--font-body);">${bt}</span>`;
         }
 

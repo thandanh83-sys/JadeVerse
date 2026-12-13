@@ -18,5 +18,26 @@
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-cong-hoan-1903-1977/",
     "https://www.emiclib.com/Item/ItemDetail/1114862"
-  ]
+  ],
+  "works": [
+    {
+      "id": "buoc-duong-cung",
+      "title": "Bước Đường Cùng",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/tieu-thuyet/buoc-duong-cung.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

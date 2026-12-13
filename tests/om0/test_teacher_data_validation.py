@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-MODEL_DIR = Path(__file__).resolve().parents[2] / "experiments" / "om0" / "model"
+MODEL_DIR = Path(__file__).resolve().parents[2] / "moc" / "native" / "om0" / "model"
 sys.path.insert(0, str(MODEL_DIR))
 
 from om0_model import ByteTokenizer
@@ -22,10 +22,10 @@ def approved_row(**overrides):
         "reviewed_by": "human-reviewer",
         "reviewed_at": "2026-12-07T04:00:00+00:00",
         "provenance": {
-            "source_kind": "openmind-native-checkpoint",
-            "provider": "openmind-native",
-            "teacher_id": "openmind-om0",
-            "model_tag": "openmind-om0",
+            "source_kind": "moc-native-checkpoint",
+            "provider": "moc-native",
+            "teacher_id": "moc-native-model",
+            "model_tag": "moc-native-model",
             "checkpoint_sha256": "a" * 64,
         },
     }

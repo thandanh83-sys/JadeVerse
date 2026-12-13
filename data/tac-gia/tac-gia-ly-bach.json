@@ -17,27 +17,25 @@
     {
       "id": "tinh-da-tu",
       "title": "Tĩnh Dạ Tứ",
-      "type": "Thơ ngũ ngôn tứ tuyệt",
-      "recordStatus": "catalogued"
-    },
-    {
-      "title": "Tương tiến tửu",
-      "type": "Thơ chữ Hán",
-      "recordStatus": "profile-only"
-    },
-    {
-      "title": "Hành lộ nan",
-      "type": "Thơ chữ Hán",
-      "recordStatus": "profile-only"
-    },
-    {
-      "title": "Hoàng Hạc lâu tống Mạnh Hạo Nhiên chi Quảng Lăng",
-      "type": "Thơ chữ Hán",
-      "recordStatus": "profile-only"
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/ngu-ngon-tuyet-cu/tinh-da-tu.json"
     }
   ],
   "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)",
   "sourceReferences": [
     "https://www.poetryfoundation.org/poets/li-po"
-  ]
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

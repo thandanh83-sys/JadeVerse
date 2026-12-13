@@ -1,7 +1,7 @@
 import { normalizeRouteText } from '../utils.js';
 
 /**
- * Văn Hiến — local conversation memory.
+ * Ngọc Thanh — local conversation memory.
  * Storage is best-effort: private browsing, quota limits or disabled storage
  * must never prevent the assistant from answering.
  */

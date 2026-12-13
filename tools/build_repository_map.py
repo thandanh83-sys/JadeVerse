@@ -7,6 +7,7 @@ import argparse
 import ast
 import hashlib
 import json
+import os
 import re
 import subprocess
 from collections import Counter
@@ -15,7 +16,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "docs" / "repository-file-map.json"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 TEXT_SUFFIXES = {".js", ".mjs", ".cjs", ".html", ".htm", ".css", ".md", ".json", ".py", ".yml", ".yaml", ".xml", ".webmanifest"}
 IMPORT_RE = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)["'](\.{1,2}/[^"']+)["']""")
 HTML_ATTR_RE = re.compile(r"""\b(?:src|href|poster|data-src)\s*=\s*["']([^"']+)["']""", re.I)
@@ -23,7 +24,7 @@ CSS_URL_RE = re.compile(r"""url\(\s*["']?([^)'"]+)["']?\s*\)|@import\s+["']([^"'
 MD_LINK_RE = re.compile(r"""!?\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+["'][^"']*["'])?\s*\)""")
 MD_CODE_PATH_RE = re.compile(r"\x60((?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools)/[^\x60\s]*\.(?:js|mjs|cjs|py|json|yml|yaml|md|css|html|png|svg|ico|webp|jpg|woff2|txt|jsonl|toml))\x60")
 ROOT_PREFIXES = {".github", "assets", "css", "data", "docs", "js", "experiments", "tests", "tools", "runtime"}
-JSON_PATH_KEYS = {"runtime", "modelDirectory", "source", "path", "src", "href", "file", "files", "assets", "manifest", "entrypoint", "script", "directory"}
+JSON_PATH_KEYS = {"runtime", "modelDirectory", "source", "localPath", "path", "src", "href", "file", "files", "assets", "manifest", "entrypoint", "script", "directory"}
 ROOT_CODE_PATH_RE = re.compile(
     r"\x60(?P<path>(?:\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[^\x60\s]+)\x60"
 )
@@ -68,11 +69,22 @@ def tracked_paths() -> list[str]:
     return sorted(p for p in paths if not p.startswith(SKIP_PREFIXES))
 
 
+def read_repository_bytes(path: Path) -> tuple[bytes, bool]:
+    """Read tracked regular files; represent symlinks by their link text, never follow them."""
+    if path.is_symlink():
+        return os.readlink(path).encode("utf-8"), True
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    return path.read_bytes(), False
+
+
 def category(path: str) -> str:
     p = PurePosixPath(path)
     first = p.parts[0] if p.parts else ""
     if path == "docs/repository-file-map.json":
         return "generated-repository-map"
+    if path == "moc/native/om0" or path.startswith("moc/native/om0/"):
+        return "native-model-runtime"
     return {
         ".github": "automation",
         "assets": "assets",
@@ -93,10 +105,10 @@ def moc_footprint(path: str) -> dict[str, str]:
         return {"owner": "moc", "role": "central-intelligence", "relation": "single-orchestrator", "runtime": "active"}
     if rel == "js/ai/capabilities/index.js":
         return {"owner": "moc", "role": "capability-registry", "relation": "canonical-capability-entry", "runtime": "active"}
-    if rel.startswith("js/ai/capabilities/"):
-        return {"owner": "moc", "role": "owned-capability", "relation": "invoked-through-moc-registry", "runtime": "active"}
     if rel == "js/ai/capabilities/semantics.js":
         return {"owner": "moc", "role": "shared-capability-semantics", "relation": "reused-by-capabilities-and-request-understanding", "runtime": "active"}
+    if rel.startswith("js/ai/capabilities/"):
+        return {"owner": "moc", "role": "owned-capability", "relation": "invoked-through-moc-registry", "runtime": "active"}
     if rel == "js/network/data-hub.js":
         return {"owner": "moc", "role": "knowledge-access", "relation": "metadata-detail-and-relationship-service", "runtime": "active"}
     if rel == "js/search.js":
@@ -117,8 +129,8 @@ def moc_footprint(path: str) -> dict[str, str]:
         return {"owner": "moc", "role": "application-organ", "relation": "web-interface-or-service-coordinated-by-moc", "runtime": "active"}
     if rel.startswith("data/"):
         return {"owner": "moc", "role": "knowledge-substrate", "relation": "retrieved-and-governed-as-evidence", "runtime": "data"}
-    if rel.startswith("experiments/om0/"):
-        return {"owner": "moc", "role": "model-research", "relation": "isolated-prototype-not-production-runtime", "runtime": "experimental"}
+    if rel == "moc/native/om0" or rel.startswith("moc/native/om0/"):
+        return {"owner": "moc", "role": "native-model-runtime", "relation": "moc-owned-local-om0-inference-and-training", "runtime": "native-host"}
     if rel.startswith("assets/") or rel.startswith("css/") or rel == "index.html" or rel == "manifest.json":
         return {"owner": "moc", "role": "experience-surface", "relation": "presentation-and-brand-surface", "runtime": "presentation"}
     if rel.startswith(".github/"):
@@ -173,7 +185,7 @@ def python_module_path(source: str, module: str, level: int, known: set[str]) ->
     source_dir = PurePosixPath(source).parent
     search_dirs = [source_dir]
     if source.startswith("tests/om0/"):
-        search_dirs.append(PurePosixPath("experiments/om0/model"))
+        search_dirs.append(PurePosixPath("moc/native/om0/model"))
 
     module_path = PurePosixPath(*module.split(".")) if module else PurePosixPath()
     for original_base in search_dirs:
@@ -237,6 +249,13 @@ def json_references(source: str, content: str) -> list[tuple[str, str]]:
         elif isinstance(value, list):
             for item in value:
                 add_value(item)
+        elif isinstance(value, dict):
+            # Version manifests store repository paths as object keys:
+            # {"files": {"./data/file.json": "<git-blob-sha1>"}}.
+            for key, item in value.items():
+                if isinstance(key, str) and key.startswith(("./",) + tuple(prefix + "/" for prefix in ROOT_PREFIXES)):
+                    refs.append((key, "json-path-literal"))
+                add_value(item)
 
     def visit(value: object) -> None:
         if isinstance(value, dict):
@@ -279,7 +298,7 @@ def normalize_target(source: str, raw: str, relation: str) -> tuple[str | None, 
 
     first_part = value.split("/", 1)[0]
     root_relative = relation in {
-        "workflow-path-literal", "command-path", "web-root-path"
+        "workflow-path-literal", "command-path", "web-root-path", "python-import"
     } or (relation == "markdown-code-path" and not value.startswith("../")) or (
         first_part in ROOT_PREFIXES and not value.startswith(("../", "./"))
     )
@@ -375,27 +394,29 @@ def build_map() -> dict:
     files, directories, edges, unresolved, optional = [], set(), [], [], []
     for rel in paths:
         full = ROOT / rel
-        if not full.is_file():
+        if not full.is_file() and not full.is_symlink():
             continue
         for parent in PurePosixPath(rel).parents:
             if str(parent) != ".":
                 directories.add(parent.as_posix())
-        raw = full.read_bytes()
+        raw, is_symlink = read_repository_bytes(full)
         entry = {
             "id": "file:./" + rel,
             "path": "./" + rel,
             "category": category(rel),
             "mocFootprint": moc_footprint(rel),
-            "format": full.suffix.lstrip(".").lower() or "binary",
+            "format": "symlink" if is_symlink else (full.suffix.lstrip(".").lower() or "binary"),
             "bytes": len(raw),
             "sha256": hashlib.sha256(raw).hexdigest(),
         }
+        if is_symlink:
+            entry["linkTarget"] = os.readlink(full)
         if rel == OUTPUT.relative_to(ROOT).as_posix():
             entry["selfReference"] = True
             entry["bytes"] = None
             entry["sha256"] = None
         files.append(entry)
-        if full.suffix.lower() in TEXT_SUFFIXES and rel != OUTPUT.relative_to(ROOT).as_posix():
+        if not is_symlink and full.suffix.lower() in TEXT_SUFFIXES and rel != OUTPUT.relative_to(ROOT).as_posix():
             try:
                 content = raw.decode("utf-8")
             except UnicodeDecodeError:
@@ -423,15 +444,15 @@ def build_map() -> dict:
     counts = Counter(item["category"] for item in files)
     moc_counts = Counter(item["mocFootprint"]["role"] for item in files)
     return {
-        "schemaVersion": 2,
-        "mapVersion": "1.2.0",
+        "schemaVersion": SCHEMA_VERSION,
+        "mapVersion": "0.0.2",
         "description": "Repository-wide inventory, static dependency graph and per-file Mộc ownership/role/relation/runtime footprint. Every tracked file belongs to the Ngọc Thanh system without implying that every file executes AI. The map omits its own hash and size to avoid recursion.",
         "mocSystem": {
             "owner": "moc",
             "singleOrchestrator": "./js/ai/moc-master.js",
             "capabilityRegistry": "./js/ai/capabilities/index.js",
             "fileFootprintPolicy": "Every tracked file has a Mộc role and relation. Static assets, data, documentation and automation are part of the system but do not execute AI.",
-            "localModelPort": "Mộc may call a local Ngọc Thanh model adapter; no active model is asserted by this map.",
+            "localModelPort": "Mộc owns the native model runtime; no active model is asserted until a valid trained checkpoint is installed.",
         },
         "scope": {
             "root": "./",

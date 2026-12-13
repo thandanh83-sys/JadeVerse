@@ -362,7 +362,7 @@ test('3. Suy luận quan hệ đa bước & bảo vệ dữ liệu chưa kiểm 
         assert.equal(OutputAI.validateAnswerForDisplay(unverifiedSummary.answer).valid, true);
 
         const unverifiedFindAuthor = await MocCapabilityMap.literature.findAuthor('Chinh Phụ Khúc Dị Bản');
-        assert.equal(unverifiedFindAuthor.answer, 'Tác giả Nguyễn Du.');
+        assert.equal(unverifiedFindAuthor.answer, 'Quy thuộc tác giả chưa xác minh: Nguyễn Du.');
         assert.equal(OutputAI.validateAnswerForDisplay(unverifiedFindAuthor.answer).valid, true);
 
         const verifiedFindAuthor = await MocCapabilityMap.literature.findAuthor('Truyện Kiều');
@@ -452,6 +452,16 @@ test('general record verification cannot be misreported as verified authorship',
     assert.equal(note, 'Tác giả: Tên tác giả.');
     assert.doesNotMatch(note, /sáng tác theo hồ sơ đã xác minh/);
 
+    const linkedWithoutVerification = buildWorkAttributionNote({
+        id: 'catalog-author-link',
+        title: 'Tác phẩm liên kết trong danh mục',
+        author: 'Tên tác giả',
+        authorId: 'author-a'
+    });
+    assert.match(linkedWithoutVerification, /liên kết dữ liệu/);
+    assert.match(linkedWithoutVerification, /chưa phải xác minh tác quyền độc lập/);
+    assert.doesNotMatch(linkedWithoutVerification, /do Tên tác giả sáng tác/);
+
     const verifiedAttribution = buildWorkAttributionNote({
         title: 'Tác phẩm đã xác minh',
         author: 'Tên tác giả',
@@ -471,6 +481,14 @@ test('general record verification cannot be misreported as verified authorship',
     assert.match(disputedAttribution, /Khuyết danh/);
     assert.match(disputedAttribution, /Lý Thường Kiệt/);
     assert.doesNotMatch(disputedAttribution, /gắn với "Khuyết danh" theo truyền thống/);
+
+    const unverifiedAttribution = buildWorkAttributionNote({
+        title: 'Tuổi thơ thơ',
+        author: 'Tố Hữu',
+        authorshipStatus: 'unverified'
+    });
+    assert.match(unverifiedAttribution, /quy thuộc tác giả chưa được xác minh/i);
+    assert.doesNotMatch(unverifiedAttribution, /Tác giả: Tố Hữu/);
 });
 
 
@@ -532,6 +550,74 @@ test('Literature recommendations apply the shared bibliographic eligibility poli
     } finally {
         APP_DATA.WORKS_DATA = originalWorks;
     }
+});
+
+
+test('Character lookup preserves Vietnamese diacritics from the original question', async () => {
+    const result = MocCapabilityMap.character._findCharacterMentionInText(
+        'sao nhân vật Thị Nở thương Chí Phèo vậy?',
+        {
+            mocServices: {
+                dataHub: {
+                    getAllWorks: () => [{
+                        id: 'character-thi-no',
+                        title: 'Chí Phèo',
+                        recordType: 'work',
+                        authorshipStatus: 'verified',
+                        verificationStatus: 'verified',
+                        desc: 'Nhân vật Thị Nở xuất hiện trong truyện.'
+                    }]
+                }
+            }
+        }
+    );
+    assert.equal(result?.displayName, 'Thị Nở');
+    assert.equal(result?.findings.length, 1);
+});
+
+test('Character summaries preserve disputed and unverified authorship labels', () => {
+    const disputed = MocCapabilityMap.character._synthesizeCharacterInfo('Chí Phèo', [{
+        work: {
+            id: 'character-disputed-attribution',
+            title: 'Chí Phèo dị bản',
+            author: 'Nam Cao',
+            authorshipStatus: 'disputed',
+            recordType: 'work',
+            desc: 'Một bản ghi có quy thuộc còn tranh luận.'
+        },
+        context: 'Nhân vật xuất hiện trong hồ sơ.'
+    }]);
+    assert.match(disputed.answer, /quy thuộc: Theo truyền thống quy thuộc: Nam Cao/);
+    assert.doesNotMatch(disputed.answer, /tác phẩm "Chí Phèo dị bản" của Nam Cao/);
+
+    const unverified = MocCapabilityMap.character._synthesizeCharacterInfo('Chí Phèo', [{
+        work: {
+            id: 'character-unverified-attribution',
+            title: 'Chí Phèo bản ghi chưa xác minh',
+            author: 'Nam Cao',
+            authorshipStatus: 'unverified',
+            recordType: 'work',
+            desc: 'Một bản ghi chưa xác minh.'
+        },
+        context: 'Nhân vật xuất hiện trong hồ sơ.'
+    }]);
+    assert.match(unverified.answer, /quy thuộc: Quy thuộc tác giả chưa xác minh: Nam Cao/);
+    assert.match(unverified.detail, /Quy thuộc tác giả: Quy thuộc tác giả chưa xác minh/);
+
+    const collection = MocCapabilityMap.character._synthesizeCharacterInfo('Nhân vật tập hợp', [{
+        work: {
+            id: 'character-collection-attribution',
+            title: 'Tuyển tập nhân vật',
+            author: 'Nhiều tác giả',
+            recordType: 'collection',
+            authorshipStatus: 'verified',
+            verificationStatus: 'verified',
+            desc: 'Bản ghi tuyển tập có nhiều nhân vật.'
+        },
+        context: 'Bản ghi nhắc đến nhân vật.'
+    }]);
+    assert.match(collection.answer, /không xác định tác giả riêng/);
+    assert.doesNotMatch(collection.answer, /tác phẩm "Tuyển tập nhân vật" của Nhiều tác giả/);
 });
 
 test('Character lookup does not use works with pending or unreviewed bibliographic status', async () => {
@@ -596,4 +682,38 @@ test('Comparison common-thread summaries exclude records without verified biblio
     ]);
     assert.match(summary, /Tất cả tác phẩm đều của cùng tác giả <b>Nguyễn Du<\/b>/);
     assert.doesNotMatch(summary, /Tác giả không được suy ra/);
+});
+
+
+
+test('Comparison common-thread counts each work and metadata value only once', () => {
+    const first = {
+        id: 'comparison-duplicate-a',
+        title: 'Tác phẩm A',
+        authorshipStatus: 'verified',
+        verificationStatus: 'verified',
+        era: 'Thế kỷ XIX',
+        cam_xuc: ['buồn', 'Buồn', 'buồn'],
+        the_loai: ['Thơ', 'thơ', 'Thơ']
+    };
+    const second = {
+        id: 'comparison-duplicate-b',
+        title: 'Tác phẩm B',
+        authorshipStatus: 'verified',
+        verificationStatus: 'verified',
+        era: 'Thế kỷ XIX',
+        cam_xuc: ['buồn'],
+        the_loai: ['Thơ']
+    };
+    const summary = MocCapabilityMap.comparison.findCommonThread([first, first, second]);
+    assert.match(summary, /Tất cả tác phẩm cùng mang cảm xúc <b>buồn<\/b>/);
+    assert.match(summary, /Tất cả tác phẩm cùng thuộc thể loại <b>Thơ<\/b>/);
+    assert.doesNotMatch(summary, /3\/2|2\/2/);
+});
+
+test('Các năng lực văn học dùng chung một hàm chọn phần tử an toàn', async () => {
+    const { pickRandom } = await import('../js/ai/capabilities/semantics.js');
+    assert.equal(pickRandom([]), '');
+    assert.equal(pickRandom(null), '');
+    assert.equal(pickRandom(['only']), 'only');
 });

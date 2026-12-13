@@ -17,5 +17,27 @@
   "sourceReferences": [
     "https://www.goethe.de/lrn/prj/mlg/mad/gri/de8832539.htm",
     "https://www.deutsche-biographie.de/sfz124073.html?language=en"
-  ]
+  ],
+  "works": [],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [
+    {
+      "id": "nang-bach-tuyet",
+      "title": "Nàng Bạch Tuyết",
+      "recordStatus": "catalogued-collective-work",
+      "authorshipStatus": "co-authored",
+      "relation": "collective-or-oral-tradition",
+      "file": "tac-pham/van-hoc-tre-em/truyen-co-tich/nang-bach-tuyet.json"
+    }
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 1
+  }
 }

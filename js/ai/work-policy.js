@@ -33,6 +33,14 @@ const ALLOWED_RECOMMENDATION_STATUSES = new Set([
 // Missing status is retained for older catalogue records, but an explicit
 // non-verified status must not be presented as an established work.
 const ALLOWED_BIBLIOGRAPHIC_STATUSES = new Set(['verified']);
+const COLLECTIVE_ATTRIBUTION_LABELS = new Set(['nhieu tac gia', 'dan gian', 'dan gian e de', 'tap the']);
+const ANONYMOUS_ATTRIBUTION_LABELS = new Set(['khuyet danh', 'vo danh']);
+
+function normalizeAttributionLabel(value) {
+  return typeof value === 'string'
+    ? value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('vi').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim()
+    : '';
+}
 
 /**
  * Normalize a status token without coercing arbitrary objects.
@@ -121,6 +129,26 @@ function hasExplicitAuthorshipStatus(work) {
   return Object.prototype.hasOwnProperty.call(work, 'authorshipStatus');
 }
 
+function isCollectiveOrCollection(work) {
+  if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
+  if (work.recordType === 'collection') return true;
+  if (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim()) return true;
+  const authorValues = [
+    ...(Array.isArray(work.author) ? work.author : [work.author]),
+    ...(Array.isArray(work.authors) ? work.authors : [])
+  ];
+  const namedAuthors = new Set(authorValues
+    .filter(item => typeof item === 'string' && item.trim())
+    .map(item => item.trim().toLocaleLowerCase('vi')));
+  if (namedAuthors.size > 1) return true;
+  const labels = authorValues;
+  return labels.some(item => {
+    const normalized = normalizeAttributionLabel(item);
+    return COLLECTIVE_ATTRIBUTION_LABELS.has(normalized)
+      || ANONYMOUS_ATTRIBUTION_LABELS.has(normalized);
+  });
+}
+
 /**
  * True only when the data explicitly confirms a single-author attribution.
  * Missing status is deliberately not considered a positive verification.
@@ -128,6 +156,7 @@ function hasExplicitAuthorshipStatus(work) {
 export function isVerifiedSingleAuthorAttribution(work) {
   return Boolean(
     work && typeof work === 'object' && !Array.isArray(work)
+    && !isCollectiveOrCollection(work)
     && hasExplicitAuthorshipStatus(work)
     && normalizeStatus(work.authorshipStatus) === AUTHORSHIP_STATUS.VERIFIED
   );
@@ -138,7 +167,7 @@ export function isVerifiedSingleAuthorAttribution(work) {
  * linkable for backwards compatibility, but explicit non-verified values fail.
  */
 export function isSingleAuthorAttributionEligible(work) {
-  if (!work || typeof work !== 'object' || Array.isArray(work)) return false;
+  if (!work || typeof work !== 'object' || Array.isArray(work) || isCollectiveOrCollection(work)) return false;
   if (!hasExplicitAuthorshipStatus(work)) return true;
   return normalizeStatus(work.authorshipStatus) === AUTHORSHIP_STATUS.VERIFIED;
 }
@@ -149,20 +178,46 @@ export function isSingleAuthorAttributionEligible(work) {
  */
 export function formatWorkAttribution(work) {
   if (!work || typeof work !== 'object' || Array.isArray(work)) return 'Khuyết danh';
+  if (work.recordType === 'collection') {
+    return 'Bản ghi nhóm chủ đề hoặc tuyển tập; không xác định tác giả riêng';
+  }
 
   const statusPresent = hasExplicitAuthorshipStatus(work);
   const status = normalizeStatus(work.authorshipStatus);
-  const author = formatAuthorList(work.author) || 'chưa rõ tác giả';
+  const author = formatAuthorList(work.author) || formatAuthorList(work.authors) || 'chưa rõ tác giả';
 
   switch (status) {
-    case AUTHORSHIP_STATUS.VERIFIED:
+    case AUTHORSHIP_STATUS.VERIFIED: {
+      const normalizedAuthor = normalizeAttributionLabel(
+        formatAuthorList(work.author) || formatAuthorList(work.authors)
+      );
+      const listedAuthors = [
+        ...(Array.isArray(work.author) ? work.author : []),
+        ...(Array.isArray(work.authors) ? work.authors : [])
+      ];
+      const uniqueAuthors = [...new Map(
+        listedAuthors
+          .filter(item => typeof item === 'string' && item.trim())
+          .map(item => [item.trim().toLocaleLowerCase('vi'), item.trim()])
+      ).values()];
+      if (uniqueAuthors.length > 1) {
+        return `Đồng tác giả: ${formatAuthorList(uniqueAuthors)}`;
+      }
+      if (ANONYMOUS_ATTRIBUTION_LABELS.has(normalizedAuthor)) return 'Khuyết danh (Vô danh)';
+      if (
+        (typeof work.collectiveAuthorId === 'string' && work.collectiveAuthorId.trim())
+        || COLLECTIVE_ATTRIBUTION_LABELS.has(normalizedAuthor)
+      ) {
+        return `Tập thể/nhóm tác giả: ${author}`;
+      }
       return author;
+    }
     case AUTHORSHIP_STATUS.DISPUTED: {
       const traditional = formatAuthorList(work.traditionalAttribution) || author;
       return `Theo truyền thống quy thuộc: ${traditional} (tác quyền còn tranh luận học thuật)`;
     }
     case AUTHORSHIP_STATUS.UNVERIFIED:
-      return `Chưa thẩm định: ${author}`;
+      return `Quy thuộc tác giả chưa xác minh: ${author}`;
     case AUTHORSHIP_STATUS.ANONYMOUS:
       return 'Khuyết danh (Vô danh)';
     case AUTHORSHIP_STATUS.CO_AUTHORED: {
@@ -171,12 +226,17 @@ export function formatWorkAttribution(work) {
     }
     default:
       if (!statusPresent) {
+        const authorId = typeof work.authorId === 'string' && work.authorId.trim()
+          ? work.authorId.trim()
+          : (typeof work.data?.authorId === 'string' ? work.data.authorId.trim() : '');
+        if (authorId) {
+          return `Liên kết authorId trong danh mục: ${author} (chưa có trạng thái xác minh tác quyền tường minh)`;
+        }
         if (Object.prototype.hasOwnProperty.call(work, 'author') && !formatAuthorList(work.author)) {
           return 'Khuyết danh';
         }
-        // Legacy catalog records often predate the explicit authorship-status
-        // field. Answer the user's direct authorship question with the stored
-        // author name; do not turn missing metadata into a verbose disclaimer.
+        // Older profile records without an authorId remain labelled from
+        // their stored author field; this is not a verification claim.
         return author;
       }
       if (!status) return 'Quy thuộc tác giả chưa thể xác nhận vì trạng thái trong hồ sơ không hợp lệ.';

@@ -1,14 +1,14 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — KHÚC TÁN THƯỞNG CAPABILITY
+ * MỘC — KHÚC TÁN THƯỞNG CAPABILITY
  * Vị trí: js/ai/capabilities/khuc-tan-thuong.js
- * Version: 4.1.0 (Contemplative Praise — No Scoring)
+ * Version: 0.0.0 (Contemplative Praise — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
  *
  * 1. KHÔNG CHẤM ĐIỂM (No Scoring):
- *    Đây là quy tắc vàng thứ 12 của Văn Đạo — "Mỗi bài thơ đều có
+ *    Đây là quy tắc vàng thứ 12 của Mộc — "Mỗi bài thơ đều có
  *    hồn, nét đẹp riêng". Năng lực này KHÔNG cho điểm, KHÔNG xếp hạng.
  *    Nó chỉ "chỉ ra vẻ đẹp" — như người bạn chỉ cho ta thấy một
  *    vì sao trên trời đêm.
@@ -47,6 +47,7 @@
 
 import { LiteraryEngine } from '../literary-engine.js';
 import { escapeHTML } from '../../utils.js';
+import { pickRandom } from './semantics.js';
 
 function normalizeEvidenceText(value) {
     return String(value ?? '')
@@ -194,30 +195,7 @@ export const KhucTanThuongCapability = {
      * @param {Object} work - Object tác phẩm (từ DataHub)
      * @returns {string} Câu nhận xét ngắn, có HTML
      */
-    getQuickComment(work) {
-        // GUARD: Không có work
-        if (!work || typeof work !== 'object') {
-            return 'Một áng văn hữu duyên — cần thêm thời gian để cảm nhận.';
-        }
 
-        // Ưu tiên 1: Dựa trên cảm xúc (cam_xuc)
-        if (Array.isArray(work.cam_xuc) && work.cam_xuc.length > 0) {
-            const mood = escapeHTML(work.cam_xuc[0]);
-            return `Áng văn này mang đậm cảm xúc <b>${mood}</b>. `
-                 + `Đọc lên, ta thấy tâm hồn lắng lại — như có một làn gió nhẹ đi qua.`;
-        }
-
-        // Ưu tiên 2: Dựa trên thể loại (the_loai)
-        if (Array.isArray(work.the_loai) && work.the_loai.length > 0) {
-            const genre = escapeHTML(work.the_loai[0]);
-            return `Một tác phẩm tiêu biểu của thể loại <b>${genre}</b>. `
-                 + `Mỗi lần đọc lại, ta lại thấy một tầng nghĩa mới.`;
-        }
-
-        // Ưu tiên 3: Fallback — không có metadata
-        return 'Nét đẹp của tác phẩm nằm ở sự chân thành và mộc mạc. '
-             + 'Đôi khi, cái giản dị lại là cái ở lại lâu nhất.';
-    },
 
     // =================================================================
     // 3. VALIDATE (Kiểm tra kỷ luật của sự tinh tế)
@@ -351,7 +329,7 @@ export const KhucTanThuongCapability = {
             `Có một khoảnh khắc dừng lại ở câu **"${safeLine}"** — khoảnh khắc của sự nhận ra.`
         ];
 
-        return this._pick(openings);
+        return pickRandom(openings);
     },
 
     /**
@@ -366,7 +344,7 @@ export const KhucTanThuongCapability = {
         const safeLine = escapeHTML(coreLine);
 
         if (prosody.rhythmType === 'gentle') {
-            return this._pick([
+            return pickRandom([
                 `Câu thơ có nhiều thanh Bằng, tạo cảm giác êm đềm như một lời ru. ` +
                 `Ta tự hỏi: cái êm ấy có đang ru cả tâm hồn người đọc?`,
 
@@ -379,7 +357,7 @@ export const KhucTanThuongCapability = {
         }
 
         if (prosody.rhythmType === 'intense') {
-            return this._pick([
+            return pickRandom([
                 `Câu thơ có nhiều thanh Trắc, tạo nên những đợt sóng lòng cuộn xiết. ` +
                 `Đọc lên, ta cảm nhận được cái dồn nén của cảm xúc.`,
 
@@ -391,7 +369,7 @@ export const KhucTanThuongCapability = {
             ]);
         }
 
-        return this._pick([
+        return pickRandom([
             `Sự đan xen Bằng/Trắc ở câu **"${safeLine}"** tạo nên một nhạc điệu uyển chuyển. ` +
             `Đọc lên, ta thấy câu thơ có một nhịp điệu riêng — nhịp của tâm hồn.`,
 
@@ -416,7 +394,7 @@ export const KhucTanThuongCapability = {
         if (hasPrev && hasNext) {
             const safePrev = escapeHTML(context.prevLine);
             const safeNext = escapeHTML(context.nextLine);
-            return this._pick([
+            return pickRandom([
                 `Đặt giữa câu trước **"${safePrev}"** và câu sau **"${safeNext}"**, ` +
                 `câu thơ này như một nhịp cầu nối hoàn hảo.`,
 
@@ -452,7 +430,7 @@ export const KhucTanThuongCapability = {
         const safeLine = escapeHTML(coreLine);
         const safeDetails = escapeHTML(rhyme.details);
 
-        return this._pick([
+        return pickRandom([
             `Đặc biệt, câu thơ **"${safeLine}"** có ${safeDetails}. ` +
             `Sự gieo vần này không chỉ là kỹ thuật — nó làm cho câu thơ ngân vang, ` +
             `như tiếng chuông buông trong đêm tĩnh.`,
@@ -483,7 +461,7 @@ export const KhucTanThuongCapability = {
         const isBalanced = prosody.rhythmType === 'balanced';
 
         if (hasTotal && hasRhyme && isBalanced) {
-            snippets.push(this._pick([
+            snippets.push(pickRandom([
                 `Cấu trúc bài thơ có sự cân bằng giữa nhịp điệu và vần điệu. ` +
                 `Đó là dấu hiệu của một người viết biết mình đang làm gì.`,
 
@@ -521,21 +499,12 @@ export const KhucTanThuongCapability = {
 
             `Bạn có thể thấy khác ta. Đó là điều tốt — vì thơ không có chân lý duy nhất.`
         ];
-        return this._pick(endings);
+        return pickRandom(endings);
     },
 
     // =================================================================
     // 5. CÁC HÀM TIỆN ÍCH (Utilities)
     // =================================================================
-
-    /**
-     * Chọn ngẫu nhiên một phần tử từ mảng.
-     * @private
-     */
-    _pick(arr) {
-        if (!Array.isArray(arr) || arr.length === 0) return '';
-        return arr[Math.floor(Math.random() * arr.length)];
-    },
 
     /**
      * Fallback khi input rỗng.
@@ -602,8 +571,7 @@ KhucTanThuongCapability.capabilityInfo = {
 
     // ---- Năng lực (task → method) ----
     capabilities: {
-        'praise-work': 'analyze',          // "Khen bài thơ này", "Tìm vẻ đẹp"
-        'quick-praise': 'getQuickComment'  // Dùng cho Fortune Modal
+        'praise-work': 'analyze'           // "Khen bài thơ này", "Tìm vẻ đẹp"
     },
 
     // ---- Loại dữ liệu có thể đọc ----

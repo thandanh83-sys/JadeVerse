@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — NETWORK BUS (VDBus) (js/network/bus.js)
+ * NGỌC THANH — NETWORK BUS (VDBus) (js/network/bus.js)
  * Vị trí: js/network/bus.js
- * Version: 2.1.0 (Request Context & Lifecycle Safety)
+ * Version: 0.0.0 (Request Context & Lifecycle Safety)
  * ==========================================================
  * CHỨC NĂNG:
  * - Kết nối các tab/iframe cùng origin.

@@ -21,5 +21,26 @@
   "era": "THẾ KỶ XX–XXI",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-van-nguyen-quang-sang-1932-2014/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "chiec-luoc-nga",
+      "title": "Chiếc Lược Ngà",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/chiec-luoc-nga.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -17,5 +17,26 @@
   "sourceReferences": [
     "https://hongduc.edu.vn/wp-content/uploads/2020/03/Day-thon-vi-da-Han-Mac-Tu.pdf"
   ],
-  "era": "THẾ KỶ XX"
+  "era": "THẾ KỶ XX",
+  "works": [
+    {
+      "id": "day-thon-vi-da",
+      "title": "Đây Thôn Vĩ Dạ",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-moi/day-thon-vi-da.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

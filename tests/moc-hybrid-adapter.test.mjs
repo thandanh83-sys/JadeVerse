@@ -41,7 +41,7 @@ test('legacy adapter trims input and adds metadata without discarding caller opt
         assert.deepEqual(receivedOptions.metadata, {
             requestKind: 'test',
             legacyAdapter: true,
-            adapterVersion: '2.0.0'
+            adapterVersion: '0.0.0'
         });
         assert.equal(result.source, 'moc-test');
     } finally {

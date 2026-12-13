@@ -20,5 +20,26 @@
     "vận dụng thể ngâm khúc để diễn tả tâm trạng",
     "ngôn ngữ Hán văn giàu hình ảnh ước lệ",
     "khai thác nỗi cô đơn, nhớ thương và khát vọng đoàn tụ"
-  ]
+  ],
+  "works": [
+    {
+      "id": "chinh-phu-ngam-khuc",
+      "title": "Chinh Phụ Ngâm",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/ngam-khuc/chinh-phu-ngam-khuc.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

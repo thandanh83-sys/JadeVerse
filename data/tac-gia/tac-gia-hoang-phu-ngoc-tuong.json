@@ -20,5 +20,26 @@
   "era": "THẾ KỶ XX–XXI",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-2-giai-thuong-nha-nuoc/nha-van-hoang-phu-ngoc-tuong/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "ai-da-dat-ten-cho-dong-song",
+      "title": "Ai Đã Đặt Tên Cho Dòng Sông?",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/ky-khao-cuu/but-ky/ai-da-dat-ten-cho-dong-song.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

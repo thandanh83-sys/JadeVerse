@@ -97,14 +97,14 @@ test('author arrays are trimmed, filtered and formatted consistently', () => {
   );
 });
 
-test('anonymous and unverified attribution labels remain distinct', () => {
+test('anonymous attribution stays distinct and unverified author names are explicitly qualified', () => {
   assert.equal(
     formatWorkAttribution({ author: 'Tên đang gắn với hồ sơ', authorshipStatus: 'anonymous' }),
     'Khuyết danh (Vô danh)'
   );
   assert.equal(
     formatWorkAttribution({ author: 'Tố Hữu', authorshipStatus: 'UNVERIFIED' }),
-    'Chưa thẩm định: Tố Hữu'
+    'Quy thuộc tác giả chưa xác minh: Tố Hữu'
   );
 });
 
@@ -137,9 +137,104 @@ test('single-author attribution requires explicit verification for claims but pr
   assert.equal(isSingleAuthorAttributionEligible(malformed), false);
 
   assert.equal(formatWorkAttribution(legacy), 'Tác giả B');
+  assert.equal(
+    formatWorkAttribution({ id: 'legacy-author-link', authorId: 'author-b', author: 'Tác giả B' }),
+    'Liên kết authorId trong danh mục: Tác giả B (chưa có trạng thái xác minh tác quyền tường minh)'
+  );
+  assert.equal(
+    formatWorkAttribution({ id: 'normalized-author-link', data: { authorId: 'author-b' }, author: 'Tác giả B', authorshipStatusPresent: false }),
+    'Liên kết authorId trong danh mục: Tác giả B (chưa có trạng thái xác minh tác quyền tường minh)'
+  );
   assert.equal(formatWorkAttribution(verified), 'Tác giả A');
   assert.match(formatWorkAttribution(coAuthored), /Đồng tác giả/);
   assert.match(formatWorkAttribution({ id: 'unknown', author: 'Tác giả X', authorshipStatus: 'pending-review' }), /chưa thể xác nhận/i);
+});
+
+
+test('collections and collective references are never treated as single-author attributions', () => {
+  const collection = {
+    id: 'collection-verified',
+    recordType: 'collection',
+    author: 'Nhiều tác giả',
+    authorshipStatus: 'verified'
+  };
+  const collective = {
+    id: 'collective-verified',
+    author: 'Nhiều tác giả',
+    collectiveAuthorId: 'tac-gia-nhieu-tac-gia',
+    authorshipStatus: 'verified'
+  };
+  const multiAuthor = {
+    id: 'multi-author-verified',
+    author: 'Tác giả A, Tác giả B',
+    authors: ['Tác giả A', 'Tác giả B'],
+    authorshipStatus: 'verified'
+  };
+
+  for (const work of [collection, collective, multiAuthor]) {
+    assert.equal(isVerifiedSingleAuthorAttribution(work), false);
+    assert.equal(isSingleAuthorAttributionEligible(work), false);
+  }
+  assert.match(formatWorkAttribution(collection), /không xác định tác giả riêng/);
+  assert.equal(formatWorkAttribution(collective), 'Tập thể/nhóm tác giả: Nhiều tác giả');
+  assert.equal(formatWorkAttribution(multiAuthor), 'Đồng tác giả: Tác giả A, Tác giả B');
+});
+
+test('collective and anonymous author labels never become verified single-author claims', () => {
+  for (const label of ['Nhiều tác giả', 'Dân gian', 'Dân gian Ê-đê', 'Tập thể', 'Khuyết danh', 'Vô danh']) {
+    const work = { id: `label-${label}`, author: label, authorshipStatus: 'verified' };
+    assert.equal(isVerifiedSingleAuthorAttribution(work), false, label);
+    assert.equal(isSingleAuthorAttributionEligible(work), false, label);
+  }
+  assert.equal(
+    formatWorkAttribution({ id: 'label-collective', author: 'Nhiều tác giả', authorshipStatus: 'verified' }),
+    'Tập thể/nhóm tác giả: Nhiều tác giả'
+  );
+  assert.equal(
+    formatWorkAttribution({ id: 'label-anonymous', author: 'Khuyết danh', authorshipStatus: 'verified' }),
+    'Khuyết danh (Vô danh)'
+  );
+});
+
+test('verified multi-author arrays stored in author are not single-author claims', () => {
+  const work = {
+    id: 'verified-author-array',
+    author: ['Tác giả A', 'Tác giả B'],
+    authorshipStatus: 'verified'
+  };
+  assert.equal(isVerifiedSingleAuthorAttribution(work), false);
+  assert.equal(isSingleAuthorAttributionEligible(work), false);
+  assert.equal(formatWorkAttribution(work), 'Đồng tác giả: Tác giả A, Tác giả B');
+});
+
+test('conflicting author and authors arrays remain explicitly co-authored', () => {
+  const work = {
+    id: 'mixed-author-arrays',
+    author: ['Tác giả A', 'Tác giả B'],
+    authors: ['Tác giả A'],
+    authorshipStatus: 'verified'
+  };
+  assert.equal(isVerifiedSingleAuthorAttribution(work), false);
+  assert.equal(isSingleAuthorAttributionEligible(work), false);
+  assert.equal(formatWorkAttribution(work), 'Đồng tác giả: Tác giả A, Tác giả B');
+});
+
+test('explicit contributor names take precedence over a collective placeholder label', () => {
+  const work = {
+    id: 'collective-placeholder-with-names',
+    author: 'Nhiều tác giả',
+    authors: ['Tác giả A', 'Tác giả B'],
+    authorshipStatus: 'verified'
+  };
+  assert.equal(isVerifiedSingleAuthorAttribution(work), false);
+  assert.equal(formatWorkAttribution(work), 'Đồng tác giả: Tác giả A, Tác giả B');
+});
+
+test('Vietnamese collective labels normalize đ and punctuation consistently', () => {
+  const work = { id: 'folk-collective', author: 'Dân gian Ê-đê', authorshipStatus: 'verified' };
+  assert.equal(isVerifiedSingleAuthorAttribution(work), false);
+  assert.equal(isSingleAuthorAttributionEligible(work), false);
+  assert.equal(formatWorkAttribution(work), 'Tập thể/nhóm tác giả: Dân gian Ê-đê');
 });
 
 test('normalized records preserve absent bibliographic status separately from explicit empty or pending status', () => {

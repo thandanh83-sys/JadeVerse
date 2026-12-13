@@ -2,12 +2,12 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-tinh-hoa",
   "label": "Máy Con — Tinh Hoa",
-  "description": "Chuyên trách 94 bản ghi tác phẩm văn học. Index là danh sách tra cứu nhẹ; nội dung chi tiết được lưu theo ID và chỉ thêm dữ kiện có nguồn đối chiếu.",
+  "description": "Danh mục nhẹ gồm ID, tên hiển thị, khóa tác giả khi có và đường dẫn hồ sơ chi tiết. Hồ sơ tác phẩm nằm trong data/tac-pham/ theo thể loại.",
   "parent": "mother-00",
   "version": "1.0.1",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
-  "lastUpdate": "2026-12-05",
+  "lastUpdate": "2026-12-11",
   "endpoint": "../data-tac-pham.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
@@ -26,38 +26,21 @@
     "fields": [
       "id",
       "title",
-      "author",
-      "desc",
-      "loai_hinh",
-      "the_loai",
-      "era",
-      "script",
-      "cam_xuc",
-      "tags",
-      "traditionalAttribution",
-      "recordType",
-      "parentWorkId",
-      "aliases",
-      "sourceReferences",
-      "publicationDate",
-      "authorshipStatus",
-      "attributionNote"
+      "file",
+      "authorId"
     ],
     "required": [
       "id",
       "title",
-      "author",
-      "desc",
-      "loai_hinh",
-      "the_loai"
+      "file"
     ],
     "idPattern": "^[a-z0-9-]+$"
   },
   "detailEndpoint": {
-    "basePath": "../tac-pham/",
-    "urlTemplate": "../tac-pham/{id}.json",
+    "basePath": "../",
+    "urlTemplate": "{file}",
     "contentField": "content",
-    "fallbackContent": "Nội dung đang được Văn Đạo hiệu đính."
+    "fallbackContent": "Nội dung đang được Mộc hiệu đính."
   },
   "samples": [
     {
@@ -389,9 +372,29 @@
   "metadata": {
     "language": "vi",
     "totalDetailFiles": 94,
-    "detailFilesDirectory": "../tac-pham/",
+    "detailFilesDirectory": "../tac-pham/{genre}/{subgenre}/",
     "avgContentSize": 4200,
     "lastMaintenanceCheck": "2026-12-05",
     "sourceCoverage": 10
+  },
+  "classificationIndexes": {
+    "authoredWorks": "../tac-pham/phan-loai/tac-pham-co-tac-gia.json",
+    "oralFolkLiterature": "../tac-pham/phan-loai/van-hoc-dan-gian.json",
+    "mythology": "../tac-pham/phan-loai/than-thoai.json",
+    "counts": {
+      "authoredWorks": 69,
+      "oralFolkLiterature": 21,
+      "mythology": 0,
+      "needsManualClassification": 4
+    },
+    "note": "Các chỉ mục phân loại là dữ liệu bổ sung; endpoint và các đường dẫn hồ sơ hiện có được giữ nguyên để tương thích runtime. Hồ sơ chờ xác minh không được tự động coi là tác phẩm đã xác nhận.",
+    "unverifiedWorks": "../tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedCounts": {
+      "total": 20,
+      "duplicateRecords": 1,
+      "dictionaryEntries": 1,
+      "folkloreTitleVariantNeedsReview": 1,
+      "unverifiedRecords": 17
+    }
   }
 }

@@ -20,22 +20,33 @@
     {
       "id": "mat-duong-khat-vong",
       "title": "Mặt Đường Khát Vọng",
-      "type": "Trường ca",
-      "recordStatus": "catalogued"
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/truong-ca/mat-duong-khat-vong.json"
     },
     {
-      "title": "Đất ngoại ô",
-      "type": "Tập thơ",
-      "recordStatus": "profile-only"
-    },
-    {
-      "title": "Ngôi nhà có ngọn lửa ấm",
-      "type": "Tập thơ",
-      "recordStatus": "profile-only"
+      "id": "dat-nuoc",
+      "title": "Đất Nước",
+      "type": "Đoạn trích",
+      "recordStatus": "catalogued-excerpt",
+      "file": "tac-pham/thi-ca/truong-ca/dat-nuoc.json",
+      "sourceWorkId": "mat-duong-khat-vong"
     }
   ],
   "era": "THẾ KỶ XX–XXI",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-tho-nguyen-khoa-diem/"
-  ]
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

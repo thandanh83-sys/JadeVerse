@@ -60,7 +60,7 @@ export { ContemplativeEngine } from './ai/contemplative-engine.js';
 export { InsightValidator } from './ai/validators/insight-validator.js';
 export { DataHub } from './network/data-hub.js';
 
-export const AI_VERSION = '6.0.0';
+export const AI_VERSION = '0.0.0';
 export const AI_ARCHITECTURE = 'Mộc Single-Orchestrator Capability Architecture';
 export const AI_PHILOSOPHY = Object.freeze({
     core: 'Mộc duy trì tính nhất quán của toàn bộ trí tuệ Ngọc Thanh.',

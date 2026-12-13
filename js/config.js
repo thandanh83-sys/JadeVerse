@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — CONFIG MODULE
+ * NGỌC THANH — CONFIG MODULE
  * Vị trí: js/config.js
- * Version: 4.2.0 (Hybrid Dictionary & Contemplative Config)
+ * Version: 0.0.0 (Hybrid Dictionary & Contemplative Config)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -11,12 +11,12 @@
  *    Toàn bộ hằng số, dữ liệu tĩnh, trạng thái động đều ở đây.
  *    Không nơi nào khác được phép tự khai báo biến toàn cục.
  *
- * 2. KIẾN TRÚC TỪ ĐIỂN LAI (Hybrid Dictionary Strategy v4.2.0):
+ * 2. KIẾN TRÚC TỪ ĐIỂN LAI (Hybrid Dictionary Strategy v0.0.0):
  *    - RAM (Đồng bộ): Chỉ chứa Symbols & Điển tích (nhẹ, cần cho render).
  *    - IndexedDB (Bất đồng bộ): Chứa Hán Việt (nặng, giải phóng RAM).
  *    => Tuyệt đối KHÔNG fetch han-viet.json trong lazyLoadDictionary().
  *
- * 3. KHÔNG CHẤM ĐIỂM VĂN CHƯƠNG (v4.0.0):
+ * 3. KHÔNG CHẤM ĐIỂM VĂN CHƯƠNG (v0.0.0):
  *    - KHÔNG có trường `scores`, `rubric`, `weights` trong APP_DATA.
  *    - CHỈ có `CONTEMPLATIVE_PROMPTS` — bộ câu hỏi chiêm nghiệm.
  *
@@ -90,8 +90,9 @@ export const APP_DATA = {
     },
 
     // ---- Nhóm Thể loại ----
-    CATEGORY_NAMES: {},    // 17 nhóm phân loại chính (key-value)
-    THE_LOAI_DATA: [],     // 24 mục từ điển thể loại (có mô tả chi tiết)
+    CATEGORY_NAMES: {},    // Danh mục tên nhóm thể loại
+    GENRE_CATEGORIES: [],  // Hồ sơ chi tiết 17 nhóm thể loại từ các module .js
+    THE_LOAI_DATA: [],     // Hồ sơ chi tiết thể loại con từ các module .js
 
     // ---- Nhóm Vận khí ----
     FORTUNE_CONFIG: {},    // Cấu hình 6 mức vận khí
@@ -304,7 +305,7 @@ export function listContemplativeDimensions() {
 // GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // =====================================================================
 /**
- * SAU KHI DÙNG config.js v4.2.0:
+ * SAU KHI DÙNG config.js v0.0.0:
  *
  * 1. Kiến trúc Từ điển Lai (Hybrid Dictionary):
  *    - Symbols & DienTich → RAM (Tải qua lazyLoadDictionary).
@@ -316,5 +317,5 @@ export function listContemplativeDimensions() {
  *    - 3 helper functions đã sẵn sàng để dùng.
  *
  * 3. KHÔNG thêm trường score/rubric/weight vào APP_DATA.
- *    Đó là tư duy của Prompt Evaluator, không phải Văn Đạo.
+ *    Đó là tư duy của Prompt Evaluator, không phải Mộc.
  */

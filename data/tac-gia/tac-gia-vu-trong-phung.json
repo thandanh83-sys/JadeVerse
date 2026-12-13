@@ -19,5 +19,26 @@
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://www.thuvienhungyen.vn/dat-va-nguoi-hung-yen/nha-van-vu-trong-phung-1912---1939.html"
-  ]
+  ],
+  "works": [
+    {
+      "id": "so-do",
+      "title": "Số Đỏ",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/tieu-thuyet/so-do.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

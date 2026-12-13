@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { DictionaryDB } from '../js/network/dictionary-db.js';
 import {
     cancelDownload,
@@ -30,6 +31,15 @@ function restoreGlobals() {
         else delete globalThis[key];
     }
     originalGlobals.clear();
+}
+
+function gitBlobHash(content) {
+    const bytes = Buffer.from(content, 'utf8');
+    return createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+}
+
+function fixtureManifest(urls) {
+    return Object.fromEntries(urls.map(url => [url, gitBlobHash(JSON.stringify({ url }))]));
 }
 
 function makeStorage(initial = {}) {
@@ -89,13 +99,13 @@ function makeNavigator() {
     return { storage: { estimate: async () => ({ usage: 1024, quota: 1024 * 1024 }) } };
 }
 
-function installDownloadEnvironment({ files, fetchFile, cachePut } = {}) {
+function installDownloadEnvironment({ files, fetchFile, cachePut, hashAlgorithm = 'git-blob-sha1' } = {}) {
     const cache = makeCacheApi();
     const storage = makeStorage();
     const restoreDictionary = stubDictionary();
     const fetchImpl = async url => {
         if (String(url).includes('data-version.json')) {
-            return new Response(JSON.stringify({ version: 'fixture', files }), { status: 200 });
+            return new Response(JSON.stringify({ version: 'fixture', hashAlgorithm, files }), { status: 200 });
         }
         if (fetchFile) return fetchFile(url);
         return new Response(JSON.stringify({ url: String(url) }), { status: 200 });
@@ -120,11 +130,11 @@ function installDownloadEnvironment({ files, fetchFile, cachePut } = {}) {
 
 test('offline clear removes only the downloaded library and preserves app caches and preferences', async () => {
     const cache = makeCacheApi([
-        'vandao-core-v1.3.1',
-        'vandao-static-v1.5.8',
-        'vandao-html-v1.5.8',
-        'vandao-data-v1.5.8',
-        'vandao-runtime-v1.5.8',
+        'vandao-core-v0.0.0',
+        'vandao-static-v0.0.0',
+        'vandao-html-v0.0.0',
+        'vandao-data-v0.0.0',
+        'vandao-runtime-v0.0.0',
         'unrelated-cache'
     ]);
     const storage = makeStorage({
@@ -139,8 +149,8 @@ test('offline clear removes only the downloaded library and preserves app caches
     });
     try {
         assert.equal(await clearOfflineData(), true);
-        assert.deepEqual(cache.deleted, ['vandao-core-v1.3.1']);
-        for (const name of ['vandao-static-v1.5.8', 'vandao-html-v1.5.8', 'vandao-data-v1.5.8', 'vandao-runtime-v1.5.8', 'unrelated-cache']) {
+        assert.deepEqual(cache.deleted, ['vandao-core-v0.0.0']);
+        for (const name of ['vandao-static-v0.0.0', 'vandao-html-v0.0.0', 'vandao-data-v0.0.0', 'vandao-runtime-v0.0.0', 'unrelated-cache']) {
             assert.ok((await cache.api.keys()).includes(name), `Expected preserved cache: ${name}`);
         }
         assert.equal(storage.getItem('vandao_core_version'), null);
@@ -154,7 +164,7 @@ test('offline clear removes only the downloaded library and preserves app caches
 });
 
 test('offline clear fails closed and preserves cache/version marker when IndexedDB clear fails', async () => {
-    const cache = makeCacheApi(['vandao-core-v1.3.1', 'vandao-static-v1.5.8']);
+    const cache = makeCacheApi(['vandao-core-v0.0.0', 'vandao-static-v0.0.0']);
     const storage = makeStorage({ vandao_core_version: '{"files":{}}', theme: 'dark' });
     const restoreDictionary = stubDictionary({
         count: async () => 7,
@@ -167,7 +177,7 @@ test('offline clear fails closed and preserves cache/version marker when Indexed
     try {
         assert.equal(await clearOfflineData(), false);
         assert.deepEqual(cache.deleted, []);
-        assert.ok((await cache.api.keys()).includes('vandao-core-v1.3.1'));
+        assert.ok((await cache.api.keys()).includes('vandao-core-v0.0.0'));
         assert.equal(storage.getItem('vandao_core_version'), '{"files":{}}');
         assert.equal(storage.getItem('theme'), 'dark');
     } finally {
@@ -177,7 +187,8 @@ test('offline clear fails closed and preserves cache/version marker when Indexed
 });
 
 test('offline download cancellation stops before the next batch and does not commit a complete version marker', async () => {
-    const files = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`./data/fixture-${i}.json`, `hash-${i}`]));
+    const urls = Array.from({ length: 8 }, (_, i) => `./data/fixture-${i}.json`);
+    const files = fixtureManifest(urls);
     const { cache, storage, restoreDictionary } = installDownloadEnvironment({ files });
     try {
         const progress = [];
@@ -193,8 +204,80 @@ test('offline download cancellation stops before the next batch and does not com
         assert.equal(progress.length, 1);
         assert.equal(storage.getItem('vandao_core_version'), null);
         assert.equal(isDownloadingNow(), false);
-        assert.equal((await cache.api.keys()).includes('vandao-core-v1.3.1'), true);
-        assert.equal(cache.entries.get('vandao-core-v1.3.1').size, 5);
+        assert.equal((await cache.api.keys()).includes('vandao-core-v0.0.0'), true);
+        assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 5);
+    } finally {
+        restoreGlobals();
+        restoreDictionary();
+    }
+});
+
+test('offline download rejects unsupported hash algorithms and malformed manifest hashes', async () => {
+    const { storage, restoreDictionary } = installDownloadEnvironment({
+        files: { './data/invalid-hash.json': 'not-a-git-blob-sha1' }
+    });
+    try {
+        const result = await downloadAllOffline();
+        assert.equal(result.success, false);
+        assert.equal(result.status, undefined);
+        assert.match(result.message, /Manifest chứa dữ liệu không hợp lệ/);
+        assert.equal(storage.getItem('vandao_core_version'), null);
+    } finally {
+        restoreGlobals();
+        restoreDictionary();
+    }
+});
+
+test('offline download rejects unsupported manifest hash algorithms', async () => {
+    const { storage, restoreDictionary } = installDownloadEnvironment({
+        files: {},
+        hashAlgorithm: 'sha256'
+    });
+    try {
+        const result = await downloadAllOffline();
+        assert.equal(result.success, false);
+        assert.match(result.message, /thuật toán hash không được hỗ trợ/);
+        assert.equal(storage.getItem('vandao_core_version'), null);
+    } finally {
+        restoreGlobals();
+        restoreDictionary();
+    }
+});
+
+test('offline download re-fetches a cached asset whose content hash is wrong', async () => {
+    const url = './data/cached-corrupt.json';
+    const files = fixtureManifest([url]);
+    const { cache, storage, restoreDictionary } = installDownloadEnvironment({ files });
+    try {
+        storage.setItem('vandao_core_version', JSON.stringify({ files }));
+        const coreCache = await cache.api.open('vandao-core-v0.0.0');
+        await coreCache.put(url, new Response(JSON.stringify({ corrupted: true }), { status: 200 }));
+        const result = await downloadAllOffline();
+        assert.equal(result.status, 'completed');
+        assert.equal(result.completed, 1);
+        const cached = await coreCache.match(url);
+        assert.deepEqual(await cached.json(), { url });
+        assert.equal(JSON.parse(storage.getItem('vandao_core_version')).files[url], files[url]);
+    } finally {
+        restoreGlobals();
+        restoreDictionary();
+    }
+});
+
+test('offline download rejects content whose Git blob hash differs from the manifest', async () => {
+    const files = fixtureManifest(['./data/fixture-mismatch.json']);
+    const { cache, storage, restoreDictionary } = installDownloadEnvironment({
+        files,
+        fetchFile: async () => new Response(JSON.stringify({ tampered: true }), { status: 200 })
+    });
+    try {
+        const result = await downloadAllOffline();
+        assert.equal(result.status, 'partial');
+        assert.equal(result.success, false);
+        assert.equal(result.completed, 0);
+        assert.equal(result.failed, 1);
+        assert.equal(storage.getItem('vandao_core_version'), null);
+        assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 0);
     } finally {
         restoreGlobals();
         restoreDictionary();
@@ -202,7 +285,7 @@ test('offline download cancellation stops before the next batch and does not com
 });
 
 test('offline download does not mark a version complete when a cache write fails', async () => {
-    const files = { './data/fixture-a.json': 'hash-a', './data/fixture-b.json': 'hash-b' };
+    const files = fixtureManifest(['./data/fixture-a.json', './data/fixture-b.json']);
     const { cache, storage, restoreDictionary } = installDownloadEnvironment({
         files,
         cachePut: async (url, response, opened) => {
@@ -218,7 +301,7 @@ test('offline download does not mark a version complete when a cache write fails
         assert.equal(result.failed, 1);
         assert.equal(storage.getItem('vandao_core_version'), null);
         assert.equal(isDownloadingNow(), false);
-        assert.equal(cache.entries.get('vandao-core-v1.3.1').size, 1);
+        assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 1);
     } finally {
         restoreGlobals();
         restoreDictionary();

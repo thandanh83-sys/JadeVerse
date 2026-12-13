@@ -26,6 +26,50 @@ def norm(value: object) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
+COLLECTIVE_ATTRIBUTION_LABELS = {
+    norm("Nhiều tác giả"), norm("Dân gian"), norm("Dân gian Ê-đê"),
+    norm("Tập thể"), norm("Khuyết danh"), norm("Vô danh"),
+}
+
+
+def is_collective_or_anonymous_attribution(work: dict) -> bool:
+    if work.get("recordType") == "collection":
+        return True
+    collective_id = work.get("collectiveAuthorId")
+    if isinstance(collective_id, str) and collective_id.strip():
+        return True
+    authors = work.get("authors")
+    if isinstance(authors, list):
+        named_authors = {norm(value) for value in authors if isinstance(value, str) and value.strip()}
+        if len(named_authors) > 1:
+            return True
+    author_value = work.get("author")
+    labels = list(author_value) if isinstance(author_value, list) else [author_value]
+    if isinstance(authors, list):
+        labels.extend(authors)
+    named_author_values = [
+        value for value in labels if isinstance(value, str) and value.strip()
+    ]
+    if len({norm(value) for value in named_author_values}) > 1:
+        return True
+    return any(norm(value) in COLLECTIVE_ATTRIBUTION_LABELS for value in named_author_values)
+
+
+def has_symlink_component(path: Path) -> bool:
+    try:
+        if DATA.is_symlink():
+            return True
+        relative = path.relative_to(DATA)
+        current = DATA
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return True
+    except (OSError, RuntimeError, ValueError):
+        return True
+    return False
+
+
 def load_json(path: Path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -33,8 +77,65 @@ def load_json(path: Path):
         raise ValueError(f"Cannot read {path.relative_to(ROOT)}: {exc}") from exc
 
 
+def resolve_data_module_path(file_value: object) -> Path | None:
+    if not isinstance(file_value, str) or not file_value.strip():
+        return None
+    raw = file_value.strip()
+    if "\\" in raw:
+        return None
+    relative = Path(raw)
+    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".js":
+        return None
+    candidate = DATA / relative
+    try:
+        if DATA.is_symlink():
+            return None
+        current = DATA
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return None
+        data_root = DATA.resolve()
+        expected_root = (DATA / "tac-pham").resolve()
+        expected_root.relative_to(data_root)
+        candidate.resolve().relative_to(expected_root)
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return candidate if candidate.is_file() else None
+
+
+def load_js_record(path: Path):
+    try:
+        source = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ValueError(f"Cannot read {path.relative_to(ROOT)}: {exc}") from exc
+    prefix = "const record = "
+    marker = ";\nexport default Object.freeze(record);"
+    if not source.startswith("// Hồ sơ dữ liệu thể loại") or prefix not in source or marker not in source:
+        raise ValueError(f"Invalid genre data module: {path.relative_to(ROOT)}")
+    payload = source.split(prefix, 1)[1].split(marker, 1)[0]
+    try:
+        value = json.loads(payload)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid genre module payload {path.relative_to(ROOT)}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"Genre module payload must be an object: {path.relative_to(ROOT)}")
+    return value
+
+
+def catalog_detail(row, parsed):
+    file_value = row.get("file") if isinstance(row, dict) else None
+    if not isinstance(file_value, str) or not file_value.strip():
+        return {}
+    relative = file_value if file_value.startswith("data/") else posixpath.join("data", file_value)
+    value = parsed.get(posixpath.normpath(relative), {})
+    return value if isinstance(value, dict) else {}
+
+
 def category_for(path: Path) -> str:
     rel = path.relative_to(DATA).as_posix()
+    if path.name == ".gitkeep":
+        return "directory-placeholder"
     if rel == "manifests/system-map.json":
         return "generated-map"
     if rel.startswith("manifests/"):
@@ -43,8 +144,12 @@ def category_for(path: Path) -> str:
         return "ai-catalog"
     if rel.startswith("tac-gia/"):
         return "author-detail"
+    if rel.startswith("tac-pham/cho-xac-minh/"):
+        return "unverified-archive"
+    if rel.startswith("tac-pham/phan-loai/"):
+        return "classification"
     if rel.startswith("tac-pham/"):
-        return "work-detail"
+        return "genre-detail-module" if path.suffix.lower() == ".js" else "work-detail"
     if rel.startswith("tac-pham-chua-xac-minh/"):
         return "unverified-archive"
     if rel.startswith("tu-dien/"):
@@ -83,12 +188,19 @@ def record_id(kind: str, rid: str) -> str:
 
 
 def build_map() -> dict:
-    paths = sorted(
-        p for p in DATA.rglob("*")
-        if p.is_file() and p != OUTPUT
-        and not p.name.startswith(".")
-        and not p.name.endswith((".tmp", ".bak", ".swp", "~"))
-    )
+    if DATA.is_symlink():
+        raise ValueError(f"Data root must not be a symlink: {DATA}")
+    paths = []
+    for path in DATA.rglob("*"):
+        if has_symlink_component(path):
+            raise ValueError(f"Symlinked data path is not allowed in the system map: {path}")
+        if (
+            path.is_file() and path != OUTPUT
+            and (not path.name.startswith(".") or path.name == ".gitkeep")
+            and not path.name.endswith((".tmp", ".bak", ".swp", "~"))
+        ):
+            paths.append(path)
+    paths.sort()
     files = []
     file_by_path = {}
     parsed = {}
@@ -167,15 +279,30 @@ def build_map() -> dict:
             record_lookup[key] = node
             add_edge(key, file_id(rel), "stored-in", "sourceFile")
 
-    # Pair each active catalogue record with its detail file using its canonical ID.
-    for kind, folder in (("author", "tac-gia"), ("work", "tac-pham")):
-        for node in [r for r in records if r["recordType"] == kind]:
-            rel = f"data/{folder}/{node['recordId']}.json"
+    # Pair each active catalogue record with its explicitly declared detail path.
+    for kind, catalogue_path in (
+        ("author", "data/data-tac-gia.json"),
+        ("work", "data/data-tac-pham.json"),
+    ):
+        catalogue_rows = parsed.get(catalogue_path, [])
+        for row in catalogue_rows if isinstance(catalogue_rows, list) else []:
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+                continue
+            file_value = row.get("file")
+            if not isinstance(file_value, str) or not file_value.strip():
+                unresolved.append({
+                    "type": "missing-detail-file-reference",
+                    "record": record_id(kind, row["id"]),
+                })
+                continue
+            rel = file_value if file_value.startswith("data/") else posixpath.join("data", file_value)
+            rel = posixpath.normpath(rel)
+            target = record_id(kind, row["id"])
             if rel in file_by_path:
-                add_edge(node["id"], file_id(rel), "has-detail", "id")
+                add_edge(target, file_id(rel), "has-detail", "file")
             else:
                 unresolved.append({
-                    "type": "missing-detail-file", "record": node["id"],
+                    "type": "missing-detail-file", "record": target,
                     "expectedPath": "./" + rel
                 })
 
@@ -199,9 +326,38 @@ def build_map() -> dict:
     for row in works if isinstance(works, list) else []:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue
+        detail = catalog_detail(row, parsed)
+        work_record = {**detail, **row}
         source = record_id("work", row["id"])
-        author = row.get("author")
-        authorship_status = row.get("authorshipStatus")
+        for field, relation in (
+            ("authorId", "author-id-reference"),
+            ("traditionalAttributionId", "traditional-attribution"),
+            ("collectiveAuthorId", "collective-attribution"),
+        ):
+            if field not in work_record:
+                continue
+            author_id = work_record.get(field)
+            if not isinstance(author_id, str) or not author_id.strip():
+                unresolved.append({
+                    "type": "invalid-author-reference",
+                    "record": source,
+                    "field": field,
+                    "value": author_id,
+                })
+                continue
+            target = record_id("author", author_id)
+            if target not in record_lookup:
+                unresolved.append({
+                    "type": "missing-author-reference",
+                    "record": source,
+                    "field": field,
+                    "value": author_id,
+                })
+                continue
+            add_edge(source, target, relation, field)
+
+        author = work_record.get("author")
+        authorship_status = work_record.get("authorshipStatus")
         if not (isinstance(authorship_status, str) and authorship_status.strip().lower() == "verified"):
             if isinstance(author, str) and author.strip():
                 unresolved.append({
@@ -212,6 +368,29 @@ def build_map() -> dict:
                     "resolution": "No individual authored-by edge is created unless authorshipStatus is explicitly verified."
                 })
             continue
+
+        # Collective, anonymous and collection records never create an
+        # individual authored-by edge, even if their status says "verified".
+        if is_collective_or_anonymous_attribution(work_record):
+            unresolved.append({
+                "type": "collective-or-anonymous-attribution",
+                "record": source,
+                "value": work_record.get("author") or work_record.get("authors") or work_record.get("collectiveAuthorId"),
+                "resolution": "Collective/anonymous attribution is preserved as a reference, not an individual authorship claim."
+            })
+            continue
+
+        # An explicit verified authorId is authoritative; do not fall back to
+        # a potentially conflicting display-name match.
+        if "authorId" in work_record:
+            author_id = work_record.get("authorId")
+            if not isinstance(author_id, str) or not author_id.strip():
+                continue
+            target = record_id("author", author_id)
+            if target in record_lookup:
+                add_edge(source, target, "authored-by", "verified-authorId")
+            continue
+
         if not isinstance(author, str) or not author.strip():
             continue
         target = author_names.get(norm(author))
@@ -230,9 +409,23 @@ def build_map() -> dict:
                     "value": str(author)
                 })
 
-    # Genre relations are ID-based and must remain explicit.
-    genre_rows = parsed.get("data/data-tu-dien-the-loai.json", [])
-    for row in genre_rows if isinstance(genre_rows, list) else []:
+    # Genre relations are ID-based. Detail fields live in sibling JavaScript modules.
+    genre_catalog = parsed.get("data/data-tu-dien-the-loai.json", [])
+    genre_rows = []
+    for catalogue_row in genre_catalog if isinstance(genre_catalog, list) else []:
+        if not isinstance(catalogue_row, dict):
+            continue
+        file_value = catalogue_row.get("file")
+        if not isinstance(file_value, str) or not file_value.strip():
+            unresolved.append({"type": "genre-missing-detail-module", "id": catalogue_row.get("id")})
+            continue
+        module_path = resolve_data_module_path(file_value)
+        if module_path is None:
+            unresolved.append({"type": "genre-detail-module-invalid-path", "id": catalogue_row.get("id"), "file": file_value})
+            continue
+        detail = load_js_record(module_path)
+        genre_rows.append({**detail, **catalogue_row})
+    for row in genre_rows:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue
         source = record_id("genre", row["id"])
@@ -257,8 +450,15 @@ def build_map() -> dict:
 
     # Genre parent categories and work genre labels.
     category_values = parsed.get("data/data-the-loai.json", {})
-    if isinstance(category_values, dict):
-        category_ids = set(category_values)
+    category_rows = category_values if isinstance(category_values, list) else (
+        [{"id": key, "name": value} for key, value in category_values.items()]
+        if isinstance(category_values, dict) else []
+    )
+    category_ids = {
+        row.get("id") for row in category_rows
+        if isinstance(row, dict) and isinstance(row.get("id"), str) and row.get("id").strip()
+    }
+    if category_ids:
         genre_name_lookup = {}
         for row in genre_rows if isinstance(genre_rows, list) else []:
             if isinstance(row, dict) and isinstance(row.get("id"), str) and row.get("id").strip():
@@ -277,7 +477,8 @@ def build_map() -> dict:
         for row in works if isinstance(works, list) else []:
             if not isinstance(row, dict) or not row.get("id"):
                 continue
-            values = row.get("the_loai", [])
+            work_detail = catalog_detail(row, parsed)
+            values = work_detail.get("the_loai", [])
             if isinstance(values, str):
                 values = [values]
             for value in values if isinstance(values, list) else []:
@@ -370,7 +571,7 @@ def build_map() -> dict:
     record_counts = Counter(item["recordType"] for item in records)
     return {
         "schemaVersion": SCHEMA_VERSION,
-        "mapVersion": "1.0.0",
+        "mapVersion": "0.0.0",
         "generatedOn": date.today().isoformat(),
         "description": "Complete inventory and relationship graph for every file under data/. The generated map excludes itself to avoid a self-referential hash.",
         "scope": {

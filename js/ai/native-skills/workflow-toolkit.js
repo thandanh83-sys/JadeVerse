@@ -474,7 +474,7 @@ export function designAgentSystem({goal,requirements=[],tools=[],optimization="q
 }
 
 const SCHEMA_TYPES=new Set(["string","number","integer","boolean","object","array"]);
-export function buildToolProtocolSchema({name,description,protocol="mcp",parameters=[],strict=false,agentUrl=null,version="1.0.0"}={}) {
+export function buildToolProtocolSchema({name,description,protocol="mcp",parameters=[],strict=false,agentUrl=null,version="0.0.0"}={}) {
     if(!/^[a-z][a-z0-9_]{1,63}$/u.test(text(name)))throw new TypeError("tool name must be snake_case and 2..64 characters");
     if(!text(description)||!Array.isArray(parameters)||parameters.length>100)throw new TypeError("description and bounded parameters are required");
     if(!["mcp","openai","a2a"].includes(protocol))throw new TypeError("unsupported protocol");

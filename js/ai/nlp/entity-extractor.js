@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * VĂN ĐẠO AI - ENTITY EXTRACTOR (js/ai/nlp/entity-extractor.js)
+ * MỘC AI - ENTITY EXTRACTOR (js/ai/nlp/entity-extractor.js)
  * Vị trí: js/ai/nlp/entity-extractor.js
  * ==========================================================
  * MỤC ĐÍCH:

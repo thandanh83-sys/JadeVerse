@@ -35,6 +35,108 @@ test('DataHub RAG search retrieves author records by structured nationality, era
 });
 
 
+
+test('DataHub refuses unsafe or cross-catalogue detail paths before fetch', async () => {
+    const original = {
+        records: STATE.GLOBAL_RECORDS,
+        index: STATE.GLOBAL_INDEX,
+        fetch: globalThis.fetch
+    };
+    const invalidFiles = [
+        '../../index.html',
+        'tac-pham/../../index.html',
+        'data/tac-gia/tac-gia-other.json',
+        'tac-pham/%2e%2e/%2e%2e/index.html',
+        'tac-pham\\outside.json',
+        '/data/tac-pham/outside.json',
+        'https://example.invalid/outside.json'
+    ];
+    const records = invalidFiles.map((file, index) => ({
+        id: 'unsafe-detail-' + index,
+        group: 'tinh-hoa',
+        data: { title: 'Bản ghi đường dẫn không an toàn ' + index, file }
+    }));
+    const index = new Map(records.map(record => [record.id, record]));
+    let fetchCalls = 0;
+    STATE.GLOBAL_RECORDS = records;
+    STATE.GLOBAL_INDEX = index;
+    globalThis.fetch = async () => {
+        fetchCalls += 1;
+        return new Response('{}', { status: 200 });
+    };
+    DataHub.clearCache();
+    try {
+        for (const record of records) {
+            const detail = await DataHub.getDetail(record.id);
+            assert.equal(detail.file, record.data.file);
+        }
+        assert.equal(fetchCalls, 0, 'invalid metadata paths must never be requested');
+    } finally {
+        STATE.GLOBAL_RECORDS = original.records;
+        STATE.GLOBAL_INDEX = original.index;
+        globalThis.fetch = original.fetch;
+        DataHub.clearCache();
+    }
+});
+
+test('DataHub accepts nested work detail paths inside the matching catalogue', async () => {
+    const original = {
+        records: STATE.GLOBAL_RECORDS,
+        index: STATE.GLOBAL_INDEX,
+        fetch: globalThis.fetch
+    };
+    const record = {
+        id: 'safe-nested-work',
+        group: 'tinh-hoa',
+        data: { title: 'Tác phẩm lồng thư mục', file: 'tac-pham/thi-ca/safe-nested-work.json' }
+    };
+    STATE.GLOBAL_RECORDS = [record];
+    STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+    globalThis.fetch = async url => {
+        assert.equal(String(url), './data/tac-pham/thi-ca/safe-nested-work.json');
+        return new Response(JSON.stringify({ content: 'Nội dung chi tiết hợp lệ.' }), { status: 200 });
+    };
+    DataHub.clearCache();
+    try {
+        const detail = await DataHub.getDetail(record.id);
+        assert.equal(detail.content, 'Nội dung chi tiết hợp lệ.');
+    } finally {
+        STATE.GLOBAL_RECORDS = original.records;
+        STATE.GLOBAL_INDEX = original.index;
+        globalThis.fetch = original.fetch;
+        DataHub.clearCache();
+    }
+});
+
+test('DataHub does not resolve duplicate exact titles by catalogue order', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const first = {
+        id: 'duplicate-exact-a',
+        group: 'tinh-hoa',
+        data: { title: 'Truyện trùng nhan đề' }
+    };
+    const second = {
+        id: 'duplicate-exact-b',
+        group: 'tinh-hoa',
+        data: { title: 'Truyện trùng nhan đề', aliases: ['Một tên gọi khác'] }
+    };
+    try {
+        STATE.GLOBAL_RECORDS = [first, second];
+        STATE.GLOBAL_INDEX = new Map([[first.id, first], [second.id, second]]);
+        DataHub.clearCache();
+        assert.equal(DataHub.resolveIdFromQuery('Truyện trùng nhan đề'), null);
+        assert.deepEqual(DataHub.resolveIdFromQuery('Một tên gọi khác'), {
+            id: second.id,
+            group: second.group
+        });
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        DataHub.clearCache();
+    }
+});
+
 test('DataHub delegates production ranking to the request-scoped Mộc Search adapter', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
     const originalIndex = STATE.GLOBAL_INDEX;
@@ -104,6 +206,82 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
     }
 });
 
+
+test('DataHub entity projection ignores inherited object properties', async () => {
+    const original = {
+        records: STATE.GLOBAL_RECORDS,
+        index: STATE.GLOBAL_INDEX,
+        fetch: globalThis.fetch
+    };
+    const record = {
+        id: 'entity-own-fields',
+        group: 'tinh-hoa',
+        data: { title: 'Bản ghi an toàn', file: 'tac-pham/entity-own-fields.json' }
+    };
+    STATE.GLOBAL_RECORDS = [record];
+    STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
+    globalThis.fetch = async () => new Response(JSON.stringify({ desc: 'Chi tiết an toàn.' }), { status: 200 });
+    DataHub.clearCache();
+    try {
+        const result = await DataHub.getEntity(record.id, [
+            'title', 'desc', 'toString', 'valueOf', 'hasOwnProperty', '__proto__', 'constructor'
+        ]);
+        assert.equal(result.title, 'Bản ghi an toàn');
+        assert.equal(result.desc, 'Chi tiết an toàn.');
+        assert.equal(Object.hasOwn(result, 'toString'), false);
+        assert.equal(Object.hasOwn(result, 'valueOf'), false);
+        assert.equal(Object.hasOwn(result, 'hasOwnProperty'), false);
+        assert.equal(Object.hasOwn(result, '__proto__'), false);
+        assert.equal(Object.hasOwn(result, 'constructor'), false);
+    } finally {
+        STATE.GLOBAL_RECORDS = original.records;
+        STATE.GLOBAL_INDEX = original.index;
+        globalThis.fetch = original.fetch;
+        DataHub.clearCache();
+    }
+});
+
+test('DataHub resolves explicit authorId links before author-name matching', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const author = { id: 'tac-gia-id-primary', group: 'ky-tai', data: { title: 'Chân Dung Tác Giả: Tác giả chuẩn' } };
+    const linked = { id: 'work-author-id-primary', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm liên kết bằng ID',
+        author: 'Tên hiển thị khác',
+        authorId: author.id,
+        authorshipStatus: 'verified'
+    } };
+    const wrongNameSameAsAuthor = { id: 'work-author-id-wrong', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm chỉ trùng tên',
+        author: 'Tác giả chuẩn',
+        authorId: 'tac-gia-id-other',
+        authorshipStatus: 'verified'
+    } };
+    const records = [author, linked, wrongNameSameAsAuthor];
+    try {
+        STATE.GLOBAL_RECORDS = records;
+        STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
+        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Chân Dung Tác Giả: Tác giả chuẩn' }];
+        APP_DATA.WORKS_DATA = [
+            { id: linked.id, title: linked.data.title, author: linked.data.author, authorId: author.id, authorshipStatus: 'verified' },
+            { id: wrongNameSameAsAuthor.id, title: wrongNameSameAsAuthor.data.title, author: 'Tác giả chuẩn', authorId: 'tac-gia-id-other', authorshipStatus: 'verified' }
+        ];
+        DataHub.clearCache();
+
+        assert.equal(DataHub.getGraph(linked.id).author.id, author.id);
+        assert.deepEqual(DataHub.getGraph(author.id).works.map(work => work.id), [linked.id]);
+        assert.deepEqual(DataHub.getWorksByAuthor(author.id).map(work => work.id), [linked.id]);
+        assert.deepEqual(DataHub.getWorksByAuthor(linked.id).map(work => work.id), [linked.id]);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});
 
 test('DataHub search normalizes whitespace in returned evidence excerpts', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
@@ -287,6 +465,142 @@ test('DataHub getEntity rejects prototype-sensitive projection keys from metadat
     } finally {
         STATE.GLOBAL_RECORDS = originalRecords;
         STATE.GLOBAL_INDEX = originalIndex;
+        DataHub.clearCache();
+    }
+});
+
+test('DataHub separates confirmed works from disputed, unverified, curated and collective author relations', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const author = {
+        id: 'author-relation-categories',
+        group: 'ky-tai',
+        data: { title: 'Chân Dung Tác Giả: Tác giả phân loại quan hệ' }
+    };
+    const makeWork = (id, extra = {}) => ({
+        id,
+        group: 'tinh-hoa',
+        data: { title: id, author: 'Tác giả phân loại quan hệ', ...extra }
+    });
+    const direct = makeWork('relation-direct', {
+        authorId: author.id,
+        authorshipStatus: 'verified'
+    });
+    const disputed = makeWork('relation-disputed', {
+        author: 'Tác giả phân loại quan hệ',
+        traditionalAttributionId: author.id,
+        authorshipStatus: 'disputed'
+    });
+    const unverified = makeWork('relation-unverified', {
+        author: 'Tác giả phân loại quan hệ',
+        attributionCandidateId: author.id,
+        authorshipStatus: 'unverified'
+    });
+    const collection = makeWork('relation-collection', {
+        author: 'Tuyển chọn tác phẩm của tác giả phân loại quan hệ',
+        authorSubjectId: author.id,
+        recordType: 'collection'
+    });
+    const collective = makeWork('relation-collective', {
+        author: 'Dân gian',
+        collectiveAuthorId: author.id,
+        authorshipStatus: 'anonymous'
+    });
+    const records = [author, direct, disputed, unverified, collection, collective];
+
+    try {
+        STATE.GLOBAL_RECORDS = records;
+        STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
+        APP_DATA.AUTHOR_DATA = [author];
+        APP_DATA.WORKS_DATA = records.slice(1).map(record => ({ ...record.data, id: record.id }));
+        DataHub.clearCache();
+
+        const graph = DataHub.getGraph(author.id);
+        assert.deepEqual(graph.works.map(work => work.id), [direct.id]);
+        assert.deepEqual(graph.attributedWorks.map(work => work.id), [disputed.id]);
+        assert.deepEqual(graph.unverifiedAttributions.map(work => work.id), [unverified.id]);
+        assert.deepEqual(graph.collections.map(work => work.id), [collection.id]);
+        assert.deepEqual(graph.collectiveWorks.map(work => work.id), [collective.id]);
+
+        // The legacy single-author API remains strict: other relation kinds
+        // are available on the graph but are never returned as confirmed works.
+        assert.deepEqual(DataHub.getWorksByAuthor(author.id).map(work => work.id), [direct.id]);
+        assert.deepEqual(DataHub.getWorksByAuthor(disputed.id), []);
+        assert.deepEqual(DataHub.getWorksByAuthor(unverified.id), []);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});
+
+test('DataHub resolves work-side disputed, unverified, collective, collection and excerpt relations distinctly', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const originalWorks = APP_DATA.WORKS_DATA;
+    const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const author = { id: 'author-side-author', group: 'ky-tai', data: { title: 'Chân Dung Tác Giả: Tác giả A' } };
+    const collectiveAuthor = { id: 'author-side-collective', group: 'ky-tai', data: { title: 'Nhiều tác giả' } };
+    const disputedWork = { id: 'work-side-disputed', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm tranh luận', author: 'Tác giả A',
+        traditionalAttributionId: author.id, authorshipStatus: 'disputed'
+    } };
+    const unverifiedWork = { id: 'work-side-unverified', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm chưa xác minh', author: 'Tác giả A',
+        attributionCandidateId: author.id, authorshipStatus: 'unverified'
+    } };
+    const collectiveWork = { id: 'work-side-collective', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm tập thể', author: 'Dân gian',
+        collectiveAuthorId: collectiveAuthor.id, authorshipStatus: 'anonymous'
+    } };
+    const collectionWork = { id: 'work-side-collection', group: 'tinh-hoa', data: {
+        title: 'Tuyển chọn của tác giả A', author: 'Tuyển chọn tác phẩm của Tác giả A',
+        authorSubjectId: author.id, recordType: 'collection'
+    } };
+    const sourceWork = { id: 'work-side-source', group: 'tinh-hoa', data: {
+        title: 'Tác phẩm gốc', author: 'Tác giả A', authorId: author.id,
+        authorshipStatus: 'verified'
+    } };
+    const excerptWork = { id: 'work-side-excerpt', group: 'tinh-hoa', data: {
+        title: 'Đoạn trích', author: 'Tác giả A', authorId: author.id,
+        sourceWorkId: sourceWork.id, authorshipStatus: 'verified'
+    } };
+    const records = [author, collectiveAuthor, disputedWork, unverifiedWork, collectiveWork, collectionWork, sourceWork, excerptWork];
+    const works = records.filter(record => record.group === 'tinh-hoa').map(record => ({ ...record.data, id: record.id }));
+
+    try {
+        STATE.GLOBAL_RECORDS = records;
+        STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
+        APP_DATA.AUTHOR_DATA = [author, collectiveAuthor];
+        APP_DATA.WORKS_DATA = works;
+        DataHub.clearCache();
+
+        const disputedGraph = DataHub.getGraph(disputedWork.id);
+        assert.deepEqual(disputedGraph.attributedAuthors.map(item => item.id), [author.id]);
+        assert.equal(disputedGraph.author, null);
+
+        const unverifiedGraph = DataHub.getGraph(unverifiedWork.id);
+        assert.deepEqual(unverifiedGraph.candidateAuthors.map(item => item.id), [author.id]);
+        assert.equal(unverifiedGraph.author, null);
+
+        const collectiveGraph = DataHub.getGraph(collectiveWork.id);
+        assert.deepEqual(collectiveGraph.collectiveAuthors.map(item => item.id), [collectiveAuthor.id]);
+        assert.equal(collectiveGraph.author, null);
+
+        const collectionGraph = DataHub.getGraph(collectionWork.id);
+        assert.deepEqual(collectionGraph.collectionSubjects.map(item => item.id), [author.id]);
+        assert.equal(collectionGraph.author, null);
+
+        assert.equal(DataHub.getGraph(excerptWork.id).sourceWork.id, sourceWork.id);
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.AUTHOR_DATA = originalAuthors;
         DataHub.clearCache();
     }
 });

@@ -1,6 +1,711 @@
+## Manifest checks, path documentation and answer transcript — 2026-12-11
+
+Repairs committed directly to `main`:
+- `5a9f3d67ec50`: removed the invalid requirement for the nonexistent `js/ai/agents/index.js` from the manifest regression test and workflow. The recursive manifest test continues to compare the complete discovered JavaScript file set and retains checks for existing nested modules.
+- `5a9f3d67ec50`: corrected the README archive path to `data/tac-pham/cho-xac-minh/`.
+- `5a9f3d67ec50`: Browser E2E now records raw answers for public Q&A, contextual follow-up, memory, native RAG and offline questions in `test-results/report.json` and the console summary.
+
+Verification after the commit:
+- Read back all four changed files from `main`; confirmed the nonexistent module is no longer required and the answer transcript fields are present.
+- Actions for commit `5a9f3d67ec50`: Validate Data run `48767771866`, Auto Update Manifests run `48767772036`, native runtime run `48767772035`, Browser E2E run `48767771923`. At checkpoint time, the data/runtime/browser jobs were queued and manifest generation was pending; no passing result is claimed.
+- Full runtime and browser behavior remains unverified until these workflows complete.
+
+## Safe metadata migration and CI queue corrections — 2026-12-11
+
+Findings:
+- The one-time catalogue-to-detail metadata migration embedded in the manifest workflow trusted the catalogue `file` path and author ID. A malformed or symlinked path could make the migration read or write outside its intended detail directory.
+- Repeated commits caused a large backlog of redundant validation runs. The first concurrency-group change also allowed a `workflow_run` validation to cancel a `push` validation for the same ref.
+
+Repairs committed directly to `main`:
+- `1b8f2cf0c0c8`: constrain migration paths to the expected `data/tac-pham` or `data/tac-gia` subtree; reject traversal, absolute paths, symlink components and unresolved paths.
+- `bc4bb6c98110`: stop silently skipping malformed catalogue rows, missing work detail paths and unsafe author IDs during migration.
+- `57abeff3aa00`: reject a symlinked `data` root in the migration.
+- `24ff37b37653`, `e470f1acdde0`: keep only the latest data/runtime validation run for each ref.
+- `06a1b42d4c6b`, `2d51c5953222`: isolate validation concurrency by GitHub event type so a `workflow_run` does not cancel the corresponding `push` run.
+
+Validation:
+- The latest `Validate Data`, `Validate Văn Hiến native runtime`, and `Auto Update Manifests` runs were queued/pending when checked.
+- No passing CI result is claimed. The embedded migration guard has not yet been exercised by a completed workflow run.
+
+## Collective placeholder versus explicit contributor names — 2026-12-11
+
+Finding:
+- A verified record may use a collective placeholder in `author` while listing named contributors in `authors`. Prior formatting could prefer the placeholder and hide the available names.
+
+Repair committed directly to `main`:
+- `d4f0023f285d`: prefer the explicit contributor list when it contains multiple named people, while retaining the collective/anonymous guard against single-author claims.
+- `253cf0485d0b`: add a regression test for a collective placeholder with named contributors.
+
+Validation:
+- Work-policy tests are queued in GitHub Actions; no passing result is claimed.
+
+## Author-array precedence and symlinked data-root guards — 2026-12-11
+
+Findings:
+- When `author` and `authors` both contained contributor names, the display formatter could choose only one field and hide contributors from the other.
+- Data-root symlinks needed an explicit guard before recursive scans; otherwise a scan that returned no entries could silently produce an incomplete graph.
+
+Repairs committed directly to `main`:
+- `d069d6885a8b`: combine and deduplicate both author arrays before formatting co-authorship.
+- `4bcbdabc1639`: test conflicting author arrays.
+- `d4f0023f285d`: prefer explicit contributor names over a collective placeholder such as `Nhiều tác giả`.
+- `253cf0485d0b`: test that named contributors take precedence over the placeholder.
+- `70b448dfa083`: reject a symlinked data root before building the system map.
+- `cbce16966681`: add a regression test for a symlinked data root.
+
+Validation:
+- Tests were added, but the matching GitHub Actions runs remained queued when checked.
+
+## Conflicting legacy author-array fields — 2026-12-11
+
+Finding:
+- A record can carry multiple names in either `author` or `authors`. If both fields exist but differ, formatting from only one array could hide a co-author listed in the other field.
+
+Repair committed directly to `main`:
+- `d069d6885a8b`: merge and deduplicate both author arrays before formatting a verified multi-author attribution.
+- `4bcbdabc1639`: add a regression test for conflicting `author` and `authors` arrays.
+
+Validation:
+- The work-policy test suite must pass before treating the attribution repair as verified.
+
+## Multi-author array and repository-wide data symlink guards — 2026-12-11
+
+Findings:
+- Some legacy records store several contributors in the `author` array instead of the separate `authors` field. The attribution policy and system-map builder did not consistently treat that shape as collective/co-authored, so a verified record could be mistaken for a single-author work.
+- The data-system map and manifest generator could follow symlinked data assets while scanning, even though their detail-path resolvers already rejected unsafe symlink components.
+
+Repairs committed directly to `main`:
+- `78189da2f91f`: detect multi-author arrays stored in `author` and preserve the co-author label.
+- `90a3913616f4`: add a regression test for verified multi-author arrays.
+- `f9a60d1df479`: prevent system-map `authored-by` edges for multi-author arrays.
+- `567118eacee4`: add graph regression coverage for multi-author arrays.
+- `e19ed79e9649`, `06c436145b64`: fail closed when system-map scans encounter symlinked data paths.
+- `f81c8980ef96`, `bd76b66b9ed0`: fail closed when manifest scans or writes encounter symlinked paths.
+- `2ce1a0c7e401`, `88665b57e105`, `41ac9d8432d1`: reject symlink components in catalogue and genre module paths.
+
+Validation:
+- Regression tests cover the new array shape and symlinked scan/write paths.
+- GitHub Actions was still queued/cancelled during the high-volume commit sequence; passing CI is not claimed.
+
+## Collective attribution and symlink-safe manifest scans — 2026-12-11
+
+Findings:
+- Verified records labelled only with collective/anonymous names such as `Nhiều tác giả`, `Dân gian`, `Dân gian Ê-đê`, `Tập thể`, `Khuyết danh` or `Vô danh` could still be interpreted as single-author works when they lacked a structured collective ID.
+- The system-map graph could create an individual `authored-by` edge for a verified collection or collective record with an `authorId`, even though its separate attribution edge correctly represented a group reference.
+- Manifest and system-map file scans followed symlinked files and could hash or include content outside the intended repository data tree.
+
+Repairs committed directly to `main`:
+- `5945e1fd4800`, `93fa9197be3c`: normalize Vietnamese attribution labels correctly, including combining marks, `đ`, and punctuation.
+- `a4f38c11bc51`: preserve the distinction between collective labels and true co-author lists while preventing collective/anonymous labels from becoming single-author claims.
+- `283853eb0db1`: cover Vietnamese collective-label normalization.
+- `fa275979f74d`: prevent collection, collective, multi-author and anonymous records from generating individual `authored-by` edges.
+- `76e3b8dadc07`, `7db7be9af295`: add graph regression coverage for collective and anonymous attribution labels.
+- `e19ed79e9649`, `06c436145b64`: reject symlinked files during system-map scans and test the rejection.
+- `f81c8980ef96`, `bd76b66b9ed0`: reject symlinked paths during manifest scans and writes, with regression tests for asset scans and manifest destinations.
+- `2ce1a0c7e401`, `88665b57e105`, `41ac9d8432d1`: reject symlink components in catalogue and genre module paths, including parent directories.
+- `c9b8d68d782d`, `38720b6128a8`: reject conflicting author IDs between work detail files and catalogue rows.
+- `b6dd4266620a`, `b6e36be915e8`: validate author IDs independently in both detail and catalogue records and test the detail-only references.
+
+Validation:
+- Regression tests were added for collective labels, collection graph edges, symlinked data paths, and conflicting/detail-only author IDs.
+- GitHub Actions runs for Validate Data and native runtime were queued or skipped while the branch was receiving concurrent commits; no passing result is claimed yet.
+
+## Symlinked parent-directory hardening — 2026-12-11
+
+Additional follow-up findings:
+- Checking only the final detail file or resolved destination was insufficient if an intermediate parent directory was a symlink. The path could resolve within a broad root while still aliasing another location, and the error handling needed to fail closed for symlink loops and filesystem resolution errors.
+
+Additional repairs committed directly to `main`:
+- `2ce1a0c7e401`: reject symlink components in catalogue detail paths.
+- `88665b57e105`: reject symlink components in genre module paths.
+- `41ac9d8432d1`: apply the same rule to system-map genre module paths.
+- `a14612c6afd0`: add tests for symlinked parent directories in data paths.
+- `dd8ff9b667f8`: add tests for symlinked genre-module directories in the graph builder.
+
+Validation:
+- Resolvers now walk every path component from the data root and reject symlinks before reading or writing.
+- Filesystem resolution errors and symlink loops are handled as unsafe paths.
+- Python CI pending.
+
+## Author foreign-key validation extended to detail JSON — 2026-12-11
+
+Finding:
+- The initial author-reference validator checked the catalogue rows but did not inspect the corresponding nested work-detail JSON. An invalid `authorId`, `traditionalAttributionId` or `collectiveAuthorId` present only in a detail file could therefore remain undetected.
+
+Repair committed directly to `main`:
+- `b6dd4266620a032140551f90bf36d4c51801b1a7`: validate author-reference fields in both work catalogue rows and their resolved detail JSON; detect mismatches when a field is present in both places.
+- `b6e36be915e8761e43e64a7375be32499d14133b`: update the detail-reference regression test to exercise the resolved detail path.
+
+Validation:
+- The first 12 nested work-detail files were spot-checked; their structured author IDs are carried by the catalogue rather than duplicated in those detail files. The validator now checks both representations without requiring optional fields to be duplicated.
+- Full Python data validation remains pending CI.
+
+## Symlink rejection across data tooling — 2026-12-11
+
+Finding:
+- Resolved-path containment alone still allowed symlinks whose targets remained inside the same catalogue directory. Such links can alias another record's path and bypass lexical path-owner checks; the recursive normalizer already skips symlinks, so validators and splitters needed the same explicit policy.
+
+Repair committed directly to `main`:
+- `60663607b7e8a86bdc9cdffc0773e6754a115e0c`: reject any symlink component in work detail destinations, including internal catalogue symlinks.
+- `2e4089caadff1ab1b343a08e0968eeb3fb0f18cb`: apply the same no-symlink rule to author detail destinations.
+- `8a9b87c315bd21146771c0fc0b9536caa5ebe078`: reject symlinked catalogue detail files and genre modules in the validator.
+- `ba7ef385e11b09ec533eb564fe086fe18d9b6a39`: reject symlinked genre modules in the system-map builder.
+- `7753d3214e93ca42326948cd3f172328a075c9bb`: add regression coverage for symlinked catalogue and genre module inputs.
+- `04511f6628a6d7ec57d74c7d6b0fec86c1efcf17`: qualify the genre resolver through its module namespace in the symlink test.
+
+Validation:
+- Both external and internal symlink paths are rejected before read/write operations.
+- Python CI pending.
+
+## Repository map symlink-safe file inspection — 2026-12-11
+
+Finding:
+- `tools/build_repository_map.py` used `Path.is_file()` followed by `read_bytes()` for every tracked path. For a tracked symlink to a file outside the repository, the map builder followed the link and read the external target's bytes.
+
+Repair committed directly to `main`:
+- `01ede9ee6fa53357ffdcedc351d0e9ed2aadc216`: represent tracked symlinks by their link text and metadata, never read their targets; skip content parsing for symlink entries.
+- `55d4d56cc603ef393872afb16a22ca2c45d23e31`: add a regression test proving that a symlink target's content is not read.
+
+Validation:
+- Regular tracked files retain their existing hashing and reference scanning.
+- Repository-map Python tests pending CI.
+
+## Recursive normalizer symlink handling — 2026-12-11
+
+Finding:
+- After changing `normalize_all.py` to recursively discover nested detail files, its discovery function would also return symlinked JSON files. `inspect_file()` would then follow a symlink and read content outside the catalogue tree.
+
+Repair committed directly to `main`:
+- `16ee7d02370b818285c825e39a4437c77813de35`: exclude symlinked detail files from recursive normalization discovery.
+- `a8d80f60dc999ca5e3dc83040d315c3839085e74`: add a symlink-file regression test.
+
+Validation:
+- Regular nested detail JSON files remain included; archive directories remain excluded.
+- Python CI pending.
+
+## Genre JavaScript module path confinement — 2026-12-11
+
+Finding:
+- Both `tools/validate_data.py` and `tools/build_data_map.py` joined category/genre `file` metadata to `DATA` and read the resulting JavaScript file without verifying that the resolved path stayed inside `data/tac-pham/`. Lexical parent traversal or a symlinked module directory could make these read-only tools inspect files outside the intended data subtree.
+
+Repair committed directly to `main`:
+- `f0df96aab702699231dfeebfd33b67f2b38ba478`: add a confined module-path resolver to the data validator and use it for category and genre modules.
+- `f35f1cf89d1a8c3bcac905d20ce63e757960cf61`: apply the same boundary before the system-map builder reads genre modules.
+- `24f88b14b6637d583140f06eb1d694e8e0b91042`: add tests for valid, absolute, parent-traversal, cross-catalogue and Windows-separator paths.
+- `ded6037d663f4d4af496969b372aeec266090b83`: ensure the regression covers a single backslash separator.
+
+Validation:
+- Current category and genre module paths are rooted under `data/tac-pham/`; the valid-path test checks an existing category module.
+- Python CI pending.
+
+## Split-tool symlink escape protection — 2026-12-11
+
+Finding:
+- The splitter path validators rejected lexical `..` and absolute paths, but writes still used the unresolved destination path. If `data/tac-pham/` or `data/tac-gia/` (or a nested destination parent) were a symlink outside the expected catalogue root, the split tools could write through that symlink.
+
+Repair committed directly to `main`:
+- `cf56fea0deda70f8bd86f836efd6a08c5d3a5eb9`: verify the resolved work destination remains inside the resolved `data/tac-pham/` directory and that this directory itself remains inside `data/`.
+- `fee1d71eeeb93741e71610dbe3d7761c5e89077d`: apply the same resolved-path boundary check to author destinations.
+- `9917dca195d55096f86f279838b105793bfab6a7`: add symlink-escape regression tests for both splitters.
+
+Validation:
+- The checks occur during planning, before any detail or catalogue file is written.
+- Python splitter tests remain pending CI.
+
+## Shared authorship policy — collection and collective-record classification — 2026-12-11
+
+Finding:
+- The shared `isVerifiedSingleAuthorAttribution()` and `isSingleAuthorAttributionEligible()` helpers used only the status token. A collection with `authorshipStatus: verified`, a record with `collectiveAuthorId`, or a record with multiple names in `authors[]` could therefore be treated as a single-author record by downstream author graphs and history/knowledge capabilities.
+- `formatWorkAttribution()` also returned a raw author name for a verified collection record.
+
+Repair committed directly to `main`:
+- `1851fc943a339fbe49c4746ab950d2378d0212e8`: centralize collection/collective detection; exclude these records from single-author eligibility and verified single-author claims; format collection and collective records explicitly.
+- `c19414207692e772835c69fd278b82c5898de665`: add regression tests for verified-looking collections, collective-author IDs and multiple-author arrays.
+
+Impact:
+- DataHub author relations, history, knowledge and any future caller of the shared policy no longer treat collections/collective records as single-author works.
+- Explicit verified single-author records and legacy single-author compatibility remain supported.
+
+Validation:
+- Work-policy Node tests pending CI.
+
+## Character capability collection-attribution guard — 2026-12-11
+
+Finding:
+- The character capability now preserved disputed/unverified author labels, but still passed collection records to `formatWorkAttribution()`. A collection may have a populated or verified catalogue author field for grouping purposes, but it does not establish one individual author for the entire collection.
+
+Repair committed directly to `main`:
+- `284a00ca6e78a8f3732be506e4ab8ef210a98b60`: label collection evidence as a topic/collection record without assigning one author.
+- `8f4f8c15fb8943e7806c77034d1c7393b77c6e14`: add a regression test for a verified-looking multi-author collection record.
+
+Validation:
+- Character attribution tests now cover disputed, unverified and collection records; runtime CI pending.
+
+## Work-detail author foreign-key validation — 2026-12-11
+
+Finding:
+- The author-reference validator checked `authorId`, `traditionalAttributionId` and `collectiveAuthorId` only on lightweight work catalogue rows. The same structured fields can also exist in a work's detail JSON, so an invalid ID stored only in the detail file could escape validation.
+
+Repair committed directly to `main`:
+- `2348fd88dd7083337f499c285aad7dc52a32ca81` (subsequently refreshed as `0100253877c4e2b724275fe3e77e463e2ca9cd60`): merge detail fields with catalogue fields before validating all structured author references; catalogue values retain precedence.
+- `a44419dec81400c2d375cbe3355c5f46f6d7f1df`: add a regression test for a dangling author ID that appears only in the detail JSON.
+- `d1943d6bbe5f8e9dc92b3c31549238324ec84dd0`: isolate the regression test from repository filesystem paths so it tests the validation logic deterministically.
+
+Validation:
+- The Validate Data and native-runtime workflows were queued when checked; their results must be read before declaring the batch passed.
+
+## Split-tool detail-path ownership protection — 2026-12-11
+
+Finding:
+- `split_works.py` and `split_authors.py` rejected duplicate destination paths within the incoming batch, but did not account for paths still owned by catalogue records omitted from the current master snapshot. An update to an existing ID could therefore overwrite another record's detail file and leave the omitted record pointing to the overwritten file.
+
+Repair committed directly to `main`:
+- `ab365326635a254d39b6b7780b38b3423e2c70d5`: detect existing work-detail path owners and reject reuse while the old owner is not included in the incoming batch.
+- `5c17fad3f8ba7d9ea3f8fa989cfd25f64f7a15f4`: add regression coverage proving a conflicting work update leaves both the detail file and catalogue unchanged.
+- `d830de49936e3f72dcf7c42103b4dfdefe0675bd`: apply the same existing-path ownership protection to author detail files.
+- `ba982331570560e598c0c653fbc1667d8289c4ed`: normalize legacy `./data/...` and `data/...` author path spellings before checking existing ownership.
+- `80b821361bb4429efa3443ac72fb57a12ace7c49`: cover a prefixed legacy path in the author collision regression.
+- `de295175b0c9d5784be414ce6d921600ddfd2593`: run the split-tool path ownership tests in Validate Data.
+
+Validation:
+- The protection allows a path to be reused only when its previous owner is also part of the incoming batch (so that the owner can move to a different path) and the incoming batch itself has no duplicate destination.
+- Splitter regression tests remain pending CI.
+
+## Repository map JSON manifest path coverage — 2026-12-11
+
+Finding:
+- `build_repository_map.json_references()` handled path values and arrays, but not dictionary keys. The data version manifest stores its file paths as keys under `files` (path -> Git blob SHA-1), so the repository map omitted those static local dependencies even though `JSON_PATH_KEYS` included `files`.
+
+Repair committed directly to `main`:
+- `69da8df4e861040123fcc36cb2b0c134c3a203b2`: traverse path-bearing JSON dictionaries and collect repository-relative path keys as static references.
+- `15e5c48c11cda5f480fd1725732fa3683d9c08ac`: add a regression test for data-version manifest file keys.
+
+Validation:
+- The new test verifies both nested work-detail and author-detail path keys are discovered.
+- The repository map will be regenerated by Auto Update Manifests after this review batch; no generated map update is claimed yet.
+
+## Repository map Mộc footprint classification — 2026-12-11
+
+Finding:
+- In `tools/build_repository_map.py::moc_footprint()`, the broad `js/ai/capabilities/` prefix check appeared before the exact `js/ai/capabilities/semantics.js` rule. The exact shared-semantics rule was unreachable, so the repository map mislabeled the shared capability semantics module as a normal owned capability.
+
+Repair committed directly to `main`:
+- `8de30739b15adecba83ae5c508811ff6ac8d9915`: evaluate the exact shared-semantics rule before the general capability prefix.
+- `45ebc4466e702d4f970ac504739b414041d82ef1`: add tests for the shared semantics and ordinary capability footprints.
+- `5b8bbbe2a4b662fec023b8208d5b380573a8c7d8`: run the new repository-map footprint test in Validate Data.
+
+Validation:
+- The change affects generated repository-map metadata only; it does not alter runtime routing.
+- The map will be regenerated by Auto Update Manifests after the current main-branch review batch settles.
+
+## System-map structured author-reference graph — 2026-12-11
+
+Finding:
+- `tools/build_data_map.py` only constructed work-to-author `authored-by` edges by normalized display-name matching, and only when `authorshipStatus` was explicitly `verified`. It ignored structured `authorId`, `traditionalAttributionId` and `collectiveAuthorId` fields, so the generated system graph did not represent the catalogue's explicit author-reference relationships. It was correct not to turn unverified links into `authored-by` edges, but it omitted the distinct reference relationships entirely.
+
+Repair committed directly to `main`:
+- `39dddbbad7652a0c4b4e5003d8cdff962bcc645d`: create separate `author-id-reference`, `traditional-attribution` and `collective-attribution` edges without asserting authorship.
+- `419d1a981edf567971deb2a8360633506a46087c`: add regression coverage against the actual author/work catalogues.
+- `c3e746b13395c9abf055029446ab494fb1f74cfb`: when a work is explicitly verified and has `authorId`, use that ID as the authoritative `authored-by` target instead of a potentially conflicting name match.
+- `e846fbdc05dabd3c308857cdd23a08fce59e95f7`: assert that any `authored-by` edge is backed by explicit `authorshipStatus: verified`.
+- `7227820e5aa4dd2e027b3e500c4c2c9f48041c91`: allow additional structured references present in detail records as well as catalogue rows.
+
+Current data:
+- Catalogue contains 64 `authorId`, 3 `traditionalAttributionId` and 23 `collectiveAuthorId` references; all target IDs were previously cross-checked against the author catalogue.
+- Current work catalogue has no explicitly verified authorship statuses; therefore no individual `authored-by` edges are expected from the current data. The new reference edge types preserve links without upgrading authorship certainty.
+
+Validation:
+- `tests/test_build_data_map.py` runs the full read-only map builder and checks the generated edge set.
+- Validate Data CI remains pending.
+
+## Author foreign-key validation coverage — 2026-12-11
+
+Finding:
+- `tools/validate_data.py` checked that `authorId`, when present, was a non-empty string, but did not verify that it existed in the author catalogue. It also did not validate the foreign keys `traditionalAttributionId` and `collectiveAuthorId`. Invalid author references could therefore pass the data validator.
+
+Repair committed directly to `main`:
+- `018f14bcc9607fd06cf7527b57624137396364d3`: validate all three author reference fields against the actual author ID set.
+- `b26f37560cd6812e386b7c0eb162d159a788963d`: add regression tests for missing author IDs and empty reference fields.
+
+Current-data cross-check:
+- `authorId`: 64 present, 0 unresolved.
+- `traditionalAttributionId`: 3 present, 0 unresolved.
+- `collectiveAuthorId`: 23 present, 0 unresolved.
+- The repair strengthens future validation; no current catalogue references were rewritten.
+
+Validation:
+- Python unit tests and Validate Data workflow pending.
+
+## Python catalogue-specific detail path validation — 2026-12-11
+
+Finding:
+- `tools/validate_data.py::resolve_catalog_detail()` checked that a detail path remained inside the repository root, but it did not check that a work catalogue row pointed inside `data/tac-pham/` or that an author row pointed inside `data/tac-gia/`. A cross-catalogue reference to an existing JSON file with matching `id` and `title` could pass this validation even though the record was stored in the wrong catalogue.
+
+Repair committed directly to `main`:
+- `73202873c8d5856e520d1aa45052e617d56baec4`: require the resolved detail path to remain both inside the repository and inside the catalogue-specific detail directory.
+- `4efdac6397b1cf4e984eb33f7da142230862ff4a`: add tests for work-to-author cross-links, author-to-work cross-links and valid nested work files.
+- `4d2fdf2d7969b953c0e89d36ccd38d766439166f`: include the new focused validator test in Validate Data.
+
+Validation:
+- Existing data path conventions remain supported: work records can be nested below `data/tac-pham/`; author records remain below `data/tac-gia/`.
+- Python CI has not completed for this batch yet.
+
+## Offline cache content-integrity verification — 2026-12-11
+
+Findings:
+- `data-version.json` explicitly declares `hashAlgorithm: git-blob-sha1` and supplies Git blob SHA-1 hashes, but the downloader previously trusted HTTP 200 responses and wrote them to Cache Storage without verifying bytes against the manifest. A corrupted/stale response could be cached and then marked complete.
+- Existing cache entries were treated as valid solely because `cache.match()` returned an OK response and the local manifest hash matched; their stored bytes were not rechecked.
+- Invalid/non-string hash values were silently skipped, allowing malformed manifest entries to be omitted from the download queue.
+
+Repairs committed directly to `main`:
+- `3fb78bfc5dd0c40cd4b390d57ba40d7978929a0d`: calculate Git blob SHA-1 from response bytes and verify every downloaded asset before caching it.
+- `9a9aa3ca7a8eb7af9a7db2519b7c330b94487de2`: use the required Git blob NUL delimiter in the hash preimage.
+- `f3e6958bf5f54a74eab6addb0caae528804f5fdb`: reject unsupported hash algorithms and malformed SHA-1 manifest entries rather than silently skipping them.
+- `a20bdf3085b4d4b94d08ee6ae2bc3eb96910bd4d`: test malformed hashes and unsupported algorithms.
+- `6e9ba5f06900424fc7ed7c2d493c84c115e31f36`: align assertions with the offline downloader's explicit error result.
+- `b84a5b59b896d432737fff37179fc10d3a398257`: verify existing cached bytes against the expected Git blob hash before reusing them; queue corrupted entries for re-download.
+- `10b2e136bb3a0556b1ae6c1c62184b322a27ac85`: add a regression test for re-downloading a corrupted cached response.
+
+Validation:
+- The current manifest declares `git-blob-sha1`; sample hashes are 40-character hexadecimal values.
+- Offline lifecycle tests now cover correct Git blob hashes, corrupted network responses, malformed hashes, unsupported algorithms and corrupted existing cache entries.
+- Runtime CI remains pending; do not mark these tests passed until the matching workflow completes.
+
+## DataHub exact-name ambiguity repair — 2026-12-11
+
+Finding:
+- `IDRouter.resolveIdFromQuery()` returned immediately on the first exact title/alias match. If multiple records shared the same normalized exact title, resolution depended on catalogue order instead of returning an ambiguity result. The later partial-match branch already rejected equally specific collisions, but the exact-match branch did not.
+
+Repair committed directly to `main`:
+- `b8477eda1b87b833f9554b9d985b50c58ae4a70f`: collect all exact title/alias matches and resolve only when they point to one unique record ID; return `null` for collisions.
+- `2c91dc1fab8062289e712038e87660113705d559`: add regression tests for duplicate exact titles and a unique alias.
+
+Validation:
+- Existing partial-match ambiguity handling remains unchanged.
+- Runtime Node tests pending.
+
+## DataHub entity projection own-property guard — 2026-12-11
+
+Finding:
+- `SourceManager.getEntity()` blocked `__proto__`, `prototype` and `constructor`, but read requested fields using ordinary property access. A caller requesting inherited names such as `toString`, `valueOf` or `hasOwnProperty` could receive prototype methods from the metadata/detail object's prototype rather than fields actually present in the JSON record.
+
+Repair committed directly to `main`:
+- `6c998064204487953bace3dd25a98e0b6ed1b6ea`: only project fields that are own properties of metadata or detail objects.
+- `cf17052b5b65ac98982fa39bdb952de17fa75400`: add regression coverage for inherited property names and prototype-sensitive fields.
+
+Validation:
+- The explicit blocked-field list remains in place; the new own-property check also prevents inherited values from being treated as record data.
+- Runtime CI pending.
+
+## DataHub detail-path boundary hardening — 2026-12-11
+
+Finding:
+- `IDRouter.getDetailUrl()` previously prefixed a catalogue-provided `file` value and passed it directly to `fetch()`. It did not enforce the expected work/author catalogue directory or reject parent traversal, absolute URLs, encoded traversal, malformed escapes or Windows separators. A malformed metadata path could therefore request an unrelated same-origin resource.
+
+Repair committed directly to `main`:
+- `27d394057382f6b0d26ab5ded68b9313c35eda50`: restrict detail files to `data/tac-pham/**/*.json` for work records and `data/tac-gia/**/*.json` for author records; reject invalid URL schemes, absolute paths, empty/dot/parent segments, encoded traversal and malformed percent escapes.
+- `5ebbb4e7322c71a6f388efcd223a642a78888731`: add tests for unsafe, cross-catalogue and valid nested paths.
+- `6b342a0dd3e0998d0906602434ce01cdb4c07d26`: reject a single Windows backslash separator, not only doubled separators.
+- `8f2097c14e3ce0daae0862444d6ff05efa7d107e`: cover the single-backslash case in regression tests.
+
+Validation:
+- Existing catalogue records use the expected `tac-pham/` and `tac-gia/` relative paths; nested work paths remain supported.
+- DataHub/RAG Node regression tests must pass in Validate Runtime before marking this repair verified.
+
+## Hán–Việt IndexedDB normalization repair — 2026-12-11
+
+Finding:
+- `poetics.js` normalizes Vietnamese queries with `normalizeRouteText()` (for example, “nhân sinh” becomes “nhan sinh”), but `DictionaryDB.importData()` stored the fallback index key using only `toLocaleLowerCase('vi')` (retaining diacritics). `searchPartial()` also compared lowercased stored values directly against accent-stripped queries. The Hán–Việt JSON records do not provide a precomputed `normalized` field, so the fallback path affected the actual imported dictionary.
+- Existing IndexedDB rows created by older code may already contain accent-preserving normalized keys, so changing import alone would not repair existing users' local database.
+
+Repair committed directly to `main`:
+- `ded7e0fc3f3ecffbe73ebdea9bff46ac40ee55d9`: normalize imported keys and search queries with the shared `normalizeRouteText()`; normalize stored values during partial search; add a cursor fallback in exact lookup to support legacy accent-preserving IndexedDB rows.
+- `dc373fc219e757c5d37abc79bf61c247f0c250d6`: add tests for new imports, accent-insensitive exact/partial lookup and legacy IndexedDB values.
+
+Validation:
+- Static data inspection confirmed `data/tu-dien/han-viet.json` stores the terms under `hanViet` without a precomputed `normalized` property.
+- New Node tests use an isolated in-memory IndexedDB-compatible fixture; runtime CI must still complete before marking them passed.
+
+## Native Mộc evidence normalization — preserve authorship and collection metadata — 2026-12-11
+
+Findings:
+- `normalizeRecord()` in `js/runtime/moc-core.js` discarded `authors`, `authorId` and `recordType` while flattening DataHub evidence. Downstream `formatWorkAttribution()` therefore could not reliably distinguish co-authored records, legacy authorId-only links or collection records.
+- `ReasoningEngine.evaluate()` compared all evidence as individual works. A collection with a populated/verified author field could incorrectly participate in same-author, same-era and shared-genre relations.
+
+Repairs committed directly to `main`:
+- `59debf631da236b59e0092ea99e33d1a9b8671af`: preserve `authors`, `authorId` and `recordType` in normalized native evidence; describe collections as topic/collection records rather than a single-author work.
+- `90593c83a84846da0f444e9efb6fd869ae57dfa5`: add tests for co-authored names, legacy authorId caveats and collection labels.
+- `80b84b4142a1653035e37e4ce818944b5d853b95`: exclude collection records from work-level author/era/genre relation claims.
+- `b9ca0624166e1e3572a7db6c65ad3bb122a82d5b`: add regression coverage that a collection cannot establish a shared single-author relationship.
+
+Validation:
+- Source-level trace confirms the normalized fields now reach `formatWorkAttribution()`; collections are excluded from work-level comparison metadata.
+- Native runtime Actions remain pending for this latest batch; no CI pass is claimed.
+
+## Native RAG resolver sync/async compatibility repair — 2026-12-11
+
+Finding:
+- `RagEngine.retrieve()` called `.catch()` directly on the result of `invokeDataHub('resolveIdFromQuery', ...)`. The direct compatibility path calls `DataHub.resolveIdFromQuery()`, which is synchronous and returns an object or `null`, not a Promise. Therefore a normal direct RAG lookup could throw `TypeError: ...catch is not a function` before falling back to DataHub search. The production Mộc gateway may be asynchronous, so both return types must be supported.
+
+Repair committed directly to `main`:
+- `92208cfe393791ecba732731dc7cde81e0824f52`: wrap the resolver call in `try { await ... } catch { ... }`, supporting synchronous values and Promises while retaining the fallback-to-search behavior on resolver errors.
+- `b36402d63ce0095b48dc9f3ee73d499c1cb2a53d`: add a regression test with a synchronous resolver returning `null` and assert that search fallback retrieves the record.
+
+Validation:
+- Confirmed directly from `js/network/data-hub.js` that `resolveIdFromQuery()` is synchronous; `getDetail()` is asynchronous.
+- Runtime tests are pending; no pass is claimed.
+
+## Mộc literary capability attribution and character lookup audit — 2026-12-11
+
+Findings:
+1. `LiteratureCapability.authorshipLabel()` read the raw `author` field and returned `Tác giả <name>` even for explicitly unverified or disputed attributions. The unverified-author test previously encoded that unsafe wording.
+2. `CharacterCapability._synthesizeCharacterInfo()` described every eligible work as a work “của <author>”, despite eligibility allowing disputed/unverified authorship records.
+3. Character mention fallback searched normalized, accent-stripped text and used that normalized phrase as the display name, so Vietnamese names could be returned without diacritics.
+4. Knowledge profile detail wording called every related title a work “của <author>”, although its counted titles include disputed, unverified, collection and collective relations.
+
+Repairs committed directly to `main`:
+- `a077f2f9dae6d09ff2cb0eeb32532757742e366d`: use shared `formatWorkAttribution()` and explicit verified-status checks in literature author lookup; legacy records without explicit verification are labelled as profile metadata rather than confirmed authorship.
+- `069bd033ed9fae82d25fffdcbaad0604761c57a7`: update the unverified-author regression expectation; verified authors retain the concise `Tác giả <name>.` format.
+- `26294b89249d05a84b001e88e2cd064cfce03ff8`: use attribution-policy labels in character answers and details.
+- `cab433f31d90f5c2297a7aea7d06076cdd126a5f`: add disputed/unverified character attribution regression cases.
+- `bbf34f63f438a7a909e9ae05d593f7be8a301198`: preserve original Vietnamese spelling/diacritics during character-name fallback.
+- `64e094ab8a4559f2328edd62006807339290116a`: test character-name diacritic preservation.
+- `de32ae0b26690663bb02d2470f451a8797be60a6`: strip question scaffolding (for example “nhân vật”) from the detected character display name.
+- `06cb05cd09ee76d1aa370994a3c56149ee39b5b2`: describe knowledge-profile titles as related catalogue entries, not as proven works by the profile author.
+
+Validation:
+- Regression tests added/updated in `tests/agent-deepening.test.mjs`.
+- Existing history and comparison paths were inspected: history derives authors from works only when `isVerifiedSingleAuthorAttribution()` is true; comparison synthesis already applies the same policy.
+- Runtime workflow must complete before these changes are marked CI-verified.
+
+## Mộc comparison capability — unique-work counting and wording — 2026-12-11
+
+Findings:
+- `ComparisonCapability.findCommonThread()` counted every result entry and every repeated mood/genre value. Duplicate results or duplicate metadata values could inflate frequencies and produce misleading ratios such as counts exceeding the number of works.
+- The shared-value formatter already prefixes descriptions with “Tất cả tác phẩm cùng”; the genre description also began with “cùng thuộc”, producing the duplicated phrase “cùng cùng thuộc thể loại”.
+
+Repairs committed directly to `main`:
+- `941863f472d1fbba47c6c2dc58308ff9a20c8734`: deduplicate recommendation records by ID and count each normalized mood/genre value at most once per work.
+- `81a7de2476fcb72abb41dd965ac3305119eb782f`: add regression coverage for duplicate work results and repeated metadata values.
+- `27527432032988001e7a439a0fcdd0a37267d300`: remove the duplicate conjunction from the genre summary.
+- `a743dcf5f18215bcec26c4d1962293ae0d82e5df`: assert natural Vietnamese summary wording.
+
+Validation:
+- Static review confirmed `isRecommendationWork()` rejects explicitly invalid bibliographic/authorship statuses before frequency counting.
+- Runtime regression suite has not yet completed for these commits; no pass is claimed.
+
+## Service Worker offline fallback coverage repair — 2026-12-11
+
+Finding:
+- The generated static manifest is the normal source for Service Worker precache, but the hard-coded `FALLBACK_ASSETS` list was stale after Mộc's task-adapter/native-skill modules were added. A comparison against the tracked tree found 33 missing JavaScript modules under `js/ai/`, including `answer-format.js`, all nested task adapters and all three native skills. If the static manifest could not be fetched during install, the fallback cache would omit those modules.
+
+Repair committed directly to `main`:
+- `f1bde12df102ad384ff5f90e8141484f8529a496`: add all 33 missing nested AI modules to the Service Worker fallback asset list.
+- `92be4ea79a30c1e325622d653b0cb497ba5c9453`: add a regression test comparing the fallback list with every tracked AI JavaScript module.
+- `7305c6b349e0a8797c02cdef55b5f805f2856fef`: make the fallback coverage test use portable filesystem path handling.
+- `4a1b77f20d6038507e54a1f10f97e77f5c17376a`: correct the static fallback-array parser regex in the test.
+
+Validation:
+- Static tree comparison before repair: 69 AI JavaScript files, 33 absent from the previous fallback list.
+- The test now enumerates `js/ai/**/*.js` from the checked-out repository and asserts no module is missing from `FALLBACK_ASSETS`.
+- Service Worker/runtime workflows are pending for this batch; no test pass is claimed yet.
+
+## Public UI accessibility audit — navigation and modal semantics — 2026-12-11
+
+Findings:
+- The clickable `.nav-brand` was a `div` with an inline click handler, so it was not natively keyboard-operable or exposed as a button.
+- The main navigation declared `menubar` / `menuitem` roles without implementing the composite-widget keyboard interaction expected for an ARIA menubar. It is ordinary site navigation and should retain native semantics instead.
+- The settings and custom dialogs had visible headings but no explicit accessible-name association; the custom fate modal was a plain `div` without dialog semantics.
+
+Repairs committed directly to `main`:
+- `0c9588d3b1fb2ca0ddc7a64ded0401a909a42eb4`: replace the clickable brand `div` with a native `button`, remove unsupported menubar/menuitem roles.
+- `cabe5ccdaf8c9bd9eee6ee3825c000440f32ba01`: reset native button appearance while preserving the existing brand styling.
+- `6f4ab3185332ff5dfcee4f100b25cbd23d163e5f`: browser regression asserts native button semantics and keyboard focus.
+- `f85ce8c5f9eb480f1b09b30b37e8101aee697d65`: associate settings/custom dialogs with their headings and expose the fate modal as an accessible modal dialog.
+- `eab2c5bb95a1a6d1e25cd9643f8e7e843382e88c`: browser regression asserts dialog naming and modal semantics.
+
+Review:
+- Read `index.html` and all five application CSS files; inspected navigation and responsive rules and the browser smoke test's Axe integration.
+- Existing user-facing content and requested Ngọc Thanh button styling were preserved.
+
+Validation:
+- Browser E2E, runtime, data and deployment workflows were triggered by the UI commits; at checkpoint update time, the latest relevant runs were queued/in progress. No browser accessibility pass is claimed until the matching run completes and its report is inspected.
+
+## OM-0 preflight repository-root correction — 2026-12-11
+
+Finding:
+- `moc/native/om0/model/om0_preflight.py` defaulted `--repo-root` to `Path(__file__).resolve().parents[3]`. Given the module path depth, that resolves to the `moc/` directory, not the repository root. Disk-capacity reporting therefore measured the wrong directory's filesystem mount in environments where `moc/` is mounted separately.
+
+Repair committed directly to `main`:
+- `07c9fee3fc2b97c58d51456de545915bcadb76a2`: define `DEFAULT_REPO_ROOT` using `parents[4]` and use it as the CLI default.
+- `f944ad07733f3808de047316930bfcd8785bbc48`: add a regression assertion that the default resolves to the repository root.
+
+Review notes:
+- Read the complete OM-0 preflight, worker, CLI facade, model and teacher-data pipeline modules, plus the current CLI path-safety and teacher-data validation tests; reviewed the training corpus/checkpoint validation, training/resume, evaluation and model-generation paths.
+- The corpus manifest requires explicit training permission, provenance review, privacy approval, exact file inventory, file sizes and Git-blob hashes. Approved teacher JSONL rows require human review and native-checkpoint provenance. No change was made to those policy gates.
+- The full OM-0 model/training implementation review continues; no claim of a trained/installed checkpoint is made.
+
+Validation:
+- OM-0 path-safety regression test added. The Validate Runtime workflow is queued for the current code; no CI pass is claimed until its test logs finish.
+
+## Python tooling audit — recursive detail coverage and safe metadata paths — 2026-12-11
+
+Findings:
+1. `tools/normalize_all.py` used `directory.glob("*.json")`, which only visits direct children. The live Git tree has 118 active work-detail JSON files under nested genre directories and zero at the root of `data/tac-pham/`; the previous validator therefore inspected none of the work details. The author catalogue's 82 detail files are at the root and were discovered.
+2. `tools/update_manifests.py::build_js_ai()` enumerated only the AI root, NLP, validators and top-level capabilities. A comparison with the tracked tree found 69 JavaScript files under `js/ai/`, with 33 nested modules absent from the generated `js_ai` bucket, including agents, task adapters and native skills. The Service Worker consumes this bucket for precache.
+3. `tools/enrich_metadata.py` followed catalogue-provided `file` paths without checking that the resolved path remained inside the expected author/work detail directory. This was hardened against parent traversal, absolute paths, Windows separators, wrong catalogue directories and symlink escapes.
+
+Repairs committed directly to `main`:
+- `bb9b7a865d31d870573bd291a2f5526edfbadf6c`: recursive active detail discovery; excludes `cho-xac-minh` and `phan-loai` from the structural audit.
+- `c96b20cdd3ed8e9b70e83af0773a1dd3dac25698`: regression tests for nested active details, excluded archives and missing directories.
+- `7caf6cbb8f52b1f0bcadbaf504b07eaca2bac52a`: recursively enumerate all JavaScript modules under `js/ai/` for the Service Worker precache bucket.
+- `e6e7b31095c1634d67f2ff11e9840282edd15890`: regression test verifies full AI-module coverage, including agents, nested task adapters and native skills.
+- `377092b6d7d72a7c151b7186adaa063abc0447d1`: constrain metadata hydration to the expected catalogue subtree and reject unsafe paths.
+- `a3046454de5a53d50c019f599d08a4b2dd348d70`: regression tests for safe relative paths, traversal, absolute paths, wrong catalogue paths, missing files and symlink escape.
+- `2cd32cec3b2ff6d8e0b7b05a9044e56931618b0b`: explicitly reject Windows backslash separators.
+- `58d9738730c3a5324190ac7b29c9ff271a611c5e`: run the focused Python tooling tests in Validate Data.
+- `21281ba95432d394ac75bd92ce3e779d94f25871`: restrict the Validate Data unit-test discovery to the three focused tooling test files, avoiding unrelated OM-0 tests.
+- `108b144224c07c43ccd5f27d59ecfeee84eb20d0`: add manifest workflow regression guards for nested agents, task adapters and native skills.
+
+Validation status:
+- Static Git-tree inspection: 118/118 active work JSON detail files are nested; this confirms why the old top-level-only glob was incomplete.
+- Static AI-module comparison: 69 tracked `js/ai/**/*.js` modules, 33 absent from the previous manifest coverage; the generator now scans recursively.
+- Focused Python tests and CI were triggered on the updated main branch. At checkpoint update time, Validate Data and Validate Runtime were queued, and the Auto Update Manifests run was cancelled/superseded; do not claim test or workflow success yet.
+- The next run must verify generated `static-assets.json` includes every tracked `js/ai/**/*.js` path and that the three Python unit-test files pass.
+
+Remaining Python review:
+- Continue complete review of `tools/build_data_map.py`, `tools/build_repository_map.py`, `tools/split_authors.py`, `tools/split_works.py`, and all OM-0 Python model/training files.
+- Review each workflow's trigger, permissions, concurrency, write operations, and failure handling.
+- Repository-wide audit remains incomplete.
+
+## Project version alignment repair — 2026-12-11
+
+Finding:
+- The repository root `VERSION` and PWA `manifest.json` already declared `0.0.0`, but Mộc's public `AI_VERSION` still declared `6.0.0`; diagnostic labels still showed `v6.0.0`; the knowledge routing manifest declared both `version` and `appVersion` as `1.3.0`; and the manifest tool header declared `3.0.3`.
+
+Repair committed directly to `main`:
+- `67be7ef98ad5c428a47ed6d4ec9e369b905f8496`: align `AI_VERSION` to `0.0.0`.
+- `57be6e93f5e686786cd0d6915e45a3e1aa741ea8`: align diagnostic version labels to `0.0.0`.
+- `3ef9fb690b38bec1d386e69f9277be6306a1283a`: remove the remaining stale `v6.0.0` diagnostic comment.
+- `ab92941c8a64a64a6633844d7d1f663d2f446858`: align knowledge manifest `version` and `appVersion` to `0.0.0`.
+- `6b662aba2ef32749def2e7c926548540b6fe5db7`: align the manifest-generation tool's own version label to `0.0.0`.
+
+Scope:
+- This aligns project/tool release labels only. `schemaVersion` values, external dependency versions, and version numbers used as test fixtures or historical source identifiers are not release labels and were not rewritten.
+
+Validation:
+- Source-level search identified the listed live release-label mismatches; changes were applied directly on `main`.
+- Runtime, data-validation and manifest workflows must complete on the resulting code before this batch is considered CI-verified.
+
+## Service Worker activation resilience repair — 2026-12-11
+
+Finding:
+- The activation handler awaited optional `navigationPreload.enable()` and all legacy cache deletions with rejecting `Promise.all`. A browser-level preload rejection or one cache deletion failure could abort activation before `clients.claim()`, despite both operations being optional/cleanup work.
+
+Repair committed directly to `main`:
+- `cfe771fb4909c52e0b102bfbb3944b5ab3dac095`: catch navigation-preload failures and use `Promise.allSettled` for old-cache deletion, logging failures without blocking activation.
+- `7f3cf9c9b7061d4491dbd810ddf4b16b7fb29c37`: add a regression test that simulates both failures and asserts that `clients.claim()` still runs.
+
+Validation:
+- Service Worker regression test added. Runtime and browser E2E Actions for code commit `cfe771fb4909c52e0b102bfbb3944b5ab3dac095` were queued when checked; results remain pending.
+- This repair does not change cache naming, offline content, or user preferences.
+
+## Empty-catalogue diagnostic repair — 2026-12-11
+
+Finding:
+- The author/work audit loops treated a missing or empty `APP_DATA.AUTHOR_DATA` / `APP_DATA.WORKS_DATA` as a successful audit of zero records. This could falsely report a healthy catalogue after a failed or incomplete data bootstrap.
+
+Repair committed directly to `main`:
+- `b264378f2f07697e22bc59d6b9b1c05da9bfd235`: report a diagnostic issue when either catalogue is not an array or is empty.
+- `5d5961aa96d899ce6e6824c6a763dcbe975c7ad3`: add regression coverage for empty and unloaded catalogues.
+
+Validation:
+- Regression tests added. Runtime and browser E2E Actions for the code commit were queued when checked; results remain unverified.
+- Existing non-empty catalogue validation remains unchanged.
+
+## Static asset manifest audit coverage repair — 2026-12-11
+
+Finding:
+- `data/manifests/static-assets.json` contains 10 array buckets and 230 asset entries. The previous `auditStaticFiles()` hard-coded nine bucket names and silently omitted `data_modules` (41 JavaScript data modules).
+- A normalized path comparison against the current recursive Git tree confirmed all 230 manifest entries point to tracked files; the root directory entry `./` is intentionally not a blob.
+
+Repair committed directly to `main`:
+- `24bb4e196811f62655c17eaef9a665c946ef2f28`: iterate every manifest bucket dynamically and validate its array shape.
+- `cb139c0ee0b9a632a790e26acf18c15f65dbba25`: add a regression test proving `data_modules` entries are checked with HEAD requests.
+
+Validation:
+- Static manifest/tree cross-check: 230/230 asset entries resolve to tracked repository files.
+- Runtime and browser E2E Actions for code commit `24bb4e196811f62655c17eaef9a665c946ef2f28` were queued when checked; do not mark the tests passed until their logs complete.
+- This batch addresses audit coverage only; remaining runtime, UI, offline and data paths still require review.
+
+## Record audit metadata-path repair — 2026-12-11
+
+Finding:
+- `auditWorks()` and `auditAuthors()` constructed flat detail paths from record IDs. The current catalogue stores canonical nested paths in each metadata record's `file` field; all 94 work records and 82 author records have a tracked target at that path.
+- The old audit path therefore did not match the repository's current data layout. Existing tests masked this because their mocked fetch returned the same response for every URL.
+
+Repair committed directly to `main`:
+- `57962d935c1ab3841772f221f272efe615366845`: resolve work/author detail files from the metadata `file` field, require the expected `tac-pham/` or `tac-gia/` directory, reject traversal/absolute/backslash paths, and report invalid metadata without fetching.
+- `7e84736500b36263d8a0692480c490acec6ee7db`: regression tests assert the actual nested fetch paths and verify invalid/missing metadata paths are rejected without network access.
+
+Validation:
+- Static metadata/tree cross-check: 94/94 work detail paths and 82/82 author detail paths resolve to tracked files.
+- Regression tests have been added; GitHub Actions for code commit `57962d935c1ab3841772f221f272efe615366845` were queued when checked. The test commit is `7e84736500b36263d8a0692480c490acec6ee7db`; CI results must be checked before marking this batch validated.
+- No claim is made that all audit, runtime, data or repository files have been reviewed. Continue the file-by-file audit and update this checkpoint after each batch.
+
+## Capability and skill duplicate audit — 2026-12-11
+
+Code commits in this batch (directly on `main`):
+- `d772cdca302da34da3eae9ab348b360399307c63`: moved the identical random-item selector into the shared `pickRandom()` helper in `js/ai/capabilities/semantics.js`.
+- `abe131850262b8fdd027f7761137f37dc5f22052`: removed the duplicate `_pick()` method from `khuc-tan-thuong.js` and reused the shared helper.
+- `04832294e8e15e640100208762cb3f90527bd028`: removed the duplicate `_pick()` method from `goi-mo.js` and reused the shared helper.
+- `1347c3c74e45dfc1e6b7dfc7376c233d1b77c86e`: added regression tests for empty, invalid and single-item picker inputs.
+
+Structural audit findings:
+- The capability registry currently contains 11 canonical capability IDs and the task registry contains 28 canonical tasks.
+- The 81 native skills in `js/ai/skills-engine.js` have distinct handler function instances. The DOCX/PDF/PPTX/XLSX entries intentionally use separate task-specific wrapper functions over a shared document-audit core; they are not duplicate handlers.
+- Native skill aliases already consolidate the known duplicate source entries into 12 canonical groups. The two research mode names share `evidence-research-workbench`; their modes remain distinct.
+- The old quick-comment task names `quick-praise` and `quick-open-depth` resolve to the one canonical `quick-literary-comment` task with different modes.
+- `praise-work` and `open-depth` remain separate tasks: their output goals, validations and commentary differ. Their `analyze()` method names are not evidence of duplicate behavior.
+- The only byte-for-byte duplicate helper found across the 11 capability modules in this pass was `_pick()`; it is now one shared `pickRandom()` helper. Similar helper names such as `_buildOpening`, `_buildEnding` and fallback builders differ in content or purpose and were not merged.
+
+Naming and compatibility policy:
+- Canonical task IDs remain kebab-case and descriptive; old source-path skill names remain compatibility aliases only.
+- Existing capability IDs are used by intent routing, task routes, tests and runtime consumers. Renaming all of them in one sweep without a complete consumer migration would introduce breaking routes. No blind mass rename was performed.
+- This pass is a structural duplicate audit, not certification that every internal helper or every behavior inside every native skill has undergone full semantic review. The remaining behavior-level review must continue file by file.
+- GitHub Actions for commit `1347c3c74e45dfc1e6b7dfc7376c233d1b77c86e` were pending/queued when checked: Auto Update Manifests run `48722682867`, Validate Data run `48722682878`, Validate Văn Hiến native runtime run `48722682918`. No CI pass is claimed.
+
+## Native Skills and OM-0 audit update — 2026-12-11
+
+Code commits in this batch:
+- `be258b40a37eece63f4a4aff890a9ae2e7929332`: added `validateNativeSkillRegistry()` to verify skill IDs, handler presence/uniqueness and alias targets.
+- `dfb95cc180b80607189bafa6c79875448262d0c3`: corrected alias validation so source-path aliases without a mode remain valid.
+- `ebef0da952880807899e678f43cc3b7ad3236a50`: added a regression test for the 81 registered native skills.
+
+Audit findings:
+- The current registry contains **81 native skills**. Each registry entry has its own handler; the DOCX/PDF/PPTX/XLSX handlers are distinct task-specific wrappers around a shared document-audit implementation.
+- Corrected `interview-evidence-synthesis` to call the imported `synthesizeInterviewEvidence` implementation rather than the broader `runResearchSynthesis` handler.
+- OM-0 exposes separate operations for preflight, checkpoint status, training, evaluation, teacher generation, teacher review and teacher summary. Memory search/remember/clear and worker generate/close are also exposed as distinct operations. The assistant factories and conversation-turn loop remain orchestration functions by design.
+- This is an audit and registry-validation pass, not proof that every internal helper in every JavaScript/Python file has been decomposed into one-purpose functions. The Python model/training pipeline and all legacy capability bodies still require deeper file-by-file review.
+- CI for the latest native-skill test commit is still queued/pending; no pass is claimed.
+
+## Mộc single-task gateway update — 2026-12-11
+
+Code commits in this batch:
+- `0a6f63adff76e843e77bbebe79de6a4f16c1eec0`: added explicit `capabilityId` and `methodName` routes for all 29 task modules; registry validation now requires both fields.
+- `64844c5dbfb736a0d22fe6b32877ff86c409a681`: added `MocAI.invokeTask()`. It resolves only registered task adapters and passes arguments through `prepareMocCapabilityInvocation` and `executeMocTaskOnce`, retaining the existing allowlist, request context, cancellation and execution ledger. Registered capability-intent dispatch now calls this gateway.
+- `30fda54a8c82c7f456853d8639cdc7830c63714a`: corrected the task test's expected ID from `search-literature` to the actual registered ID `search`, and added route/gateway contract checks.
+
+Scope and limitations:
+- The 29 task files remain thin adapters over the legacy capability implementation methods. The legacy implementation bodies have not yet all been extracted into physically independent files.
+- The current batch routes registered capability intents through the task gateway; non-task pipeline calls and synchronous service calls continue to use the existing capability gateway.
+- Native Skills and OM-0 functions have not yet undergone a complete single-responsibility audit or decomposition.
+- The new test assertions have been committed, but no test/CI success is claimed until the matching GitHub Actions runs finish and logs are inspected.
+- Repository-wide review and full one-task-per-function decomposition remain in progress; this checkpoint does not certify completion.
+
 # Văn Hiến — Repository Review Checkpoint
 
-Updated: 2026-12-09
+Updated: 2026-12-11
 Branch: `main`
 Repository: https://github.com/thandanh83-sys/van_hien
 
@@ -4490,6 +5195,8 @@ Mốc bắt đầu: `main` tại `abde2e92da8c058b0184fc18bab79ac9339d06b4`.
 ### Phạm vi chưa được tuyên bố hoàn tất
 Đây là batch đầu của quá trình hợp nhất, không phải bằng chứng toàn bộ hệ thống đã được chuyển xong. Các luồng Search, DataHub, RAG, Memory, Output, Router và các điểm gọi trực tiếp còn lại cần được lần lượt đưa qua hợp đồng điều phối chung; chỉ gỡ lớp tương thích cũ sau khi xác minh không còn consumer.
 
+- `moc/native/om0/assistant.mjs`: native CLI hiện gọi `MocAI.dispatch()` thay vì chạy một vòng trả lời độc lập; OM-0 vì vậy đi qua cùng pipeline năng lực, bằng chứng và kiểm chứng của Mộc. Hàm `assistant.processText()` cũ vẫn được giữ để tương thích.
+
 ### Kiểm thử
 - Đã bổ sung regression tests trong `tests/moc-orchestrator-contract.test.mjs`.
 - Chưa có kết quả chạy Node test/CI cho commit này tại thời điểm ghi checkpoint; cần xác nhận workflow sau khi đẩy commit.
@@ -6698,3 +7405,369 @@ Code/test checkpoint:
 - Add a human-reviewed gold-answer set for summaries and analyses; current tests establish routing/evidence/genre integrity, not full literary correctness.
 - Continue reviewing prose analysis coverage for records that do not expose structured “II/III” sections.
 - Keep the report's 100 actual answers synchronized whenever the test matrix or runtime behavior changes.
+
+## Completed batch: canonical author IDs on attributed works — 2026-12-10
+
+### Scope and data changes
+- Added the authorId field to the 62 standalone, named-author works previously inventoried from data/data-tac-pham.json.
+- Every added value points to an existing id in data/data-tac-gia.json; all 62 mappings were resolved by exact author-profile title/name correspondence.
+- Kept each work's existing id, author display name, source references and other metadata unchanged.
+- Did not assign IDs to folk/oral-tradition records, anonymous records, disputed/unverified attributions, collections or excerpts excluded from the requested inventory.
+- Did not create duplicate author profiles. Existing author IDs are reused across all works by the same author.
+
+### Runtime relationship changes
+- js/network/data-hub.js: work-to-author graph resolution now prefers the explicit authorId foreign key; exact author-name matching remains only as a compatibility fallback for legacy works without authorId.
+- Author-to-work graph lookup and getWorksByAuthor() now use authorId when present and retain name-based fallback only for legacy records.
+- An invalid explicit authorId does not silently fall back to a matching display name.
+
+### Regression coverage
+- tests/data-hub-rag-search.test.mjs: added a contract proving explicit authorId takes precedence over display-name matches in both graph directions and author-work lookup.
+
+### Validation status
+- JSON parse and mapping audit: success — 62 works contain authorId; all 62 IDs use existing tac-gia-* author records; no missing author-profile mapping was found.
+- JavaScript regression workflow: pending at this checkpoint. Do not mark this batch test-verified until the workflow result is inspected.
+
+
+
+## Data architecture migration — hierarchical catalog/detail split
+
+Updated: 2026-12-10
+Repository: `thandanh83-sys/van_hien`
+Branch: `main`
+
+### Changes committed
+
+- `bf1efd4db24f3701f3e85d1447c153c99a21c6f2` — split four catalog files from their detailed records and add 41 JavaScript genre modules.
+- `13f81bd9d32ad4e032b316d5059df2c7dad4aea7` — correct catalog detail URL resolution for paths already prefixed with `data/`.
+
+### Current catalog contracts
+
+- `data/data-the-loai.json`: 17 records with `id`, `name`, `file`.
+- `data/data-tu-dien-the-loai.json`: 24 records with `id`, `name`, `parent`, `file`.
+- `data/data-tac-pham.json`: 94 records with `id`, `title`, `file`, and optional `authorId`.
+- `data/data-tac-gia.json`: 82 records with `id`, `title`, `file`.
+
+### Detail layout
+
+- Parent genre modules: `data/tac-pham/{genre}.js` (17 modules).
+- Child genre modules: `data/tac-pham/{parent}/{subgenre}.js` (24 modules).
+- Work details remain in nested JSON files under `data/tac-pham/{parent}/{subgenre}/` (94 files).
+- Author details remain in `data/tac-gia/{author-id}.json` (82 files).
+- Unverified and classification records remain separate under `data/tac-pham/cho-xac-minh/` and `data/tac-pham/phan-loai/`.
+
+### Runtime integration
+
+- `js/main.js` now hydrates work and author catalog entries from their `file` paths.
+- Genre details are loaded from their JavaScript modules; category labels remain available to the UI.
+- `js/network/data-hub.js` resolves detail URLs from each catalogue record's `file` field.
+- `js/config.js` now exposes `GENRE_CATEGORIES`.
+- `tools/build_data_map.py` supports the array-based category catalogue.
+
+### Structural verification
+
+At branch head `13f81bd9d32ad4e032b316d5059df2c7dad4aea7`:
+- 17/17 parent modules exist.
+- 24/24 child modules exist.
+- 94/94 work detail paths exist.
+- 82/82 author detail paths exist.
+- No missing file paths were found in the four catalogues.
+
+### Remaining validation
+
+- The legacy `tools/validate_data.py` schema still expected detailed metadata inside catalogues. This is being migrated to validate the new ID/path catalogues and load detailed JSON/JS records.
+- GitHub Actions for runtime validation, data validation, manifest regeneration and browser E2E were queued/pending at the time of this checkpoint. Do not mark this migration runtime-verified until those workflows complete successfully.
+- Verify that all fields previously stored only in the old work/author catalogues are available from the individual detail files; if a field is absent from a detail file and is still required by Mộc, migrate that field into the detail file before removing it from the catalogue.
+
+
+## Author–work catalogue reconciliation — 2026-12-10
+
+### Canonical inventory on `main`
+- `data/data-tac-pham.json`: **94** work/collection records.
+- `data/data-tac-gia.json`: **82** author/collective profiles.
+- Every catalogue record has exactly one resolvable relationship:
+  - `authorId`: **64** confirmed single-author records.
+  - `collectiveAuthorId`: **23** collective, co-authored or oral-tradition records.
+  - `traditionalAttributionId`: **3** disputed traditional attributions.
+  - `attributionCandidateId`: **1** unverified attribution candidate.
+  - `authorSubjectId`: **3** author-focused collection records.
+- All 94 relationship IDs resolve to an existing profile. No catalogue record is missing a relation or points to an unknown profile.
+
+### Reverse author-profile audit
+- Checked all **58** profiles referenced by at least one of the 94 catalogue records.
+- All 58 profiles' `works`, `collectiveWorks`, `attributedWorks`, `unverifiedAttributions` and `collections` entries match the canonical catalogue exactly; no missing, stale or duplicate catalogue work IDs were found.
+- The remaining **24** author profiles have no direct relationship to a record in the current 94-item work catalogue; their profile records are retained and are not assigned works by guesswork.
+- Preserved bibliography items that exist only in an author profile and are not yet independent catalogue records, including Nguyễn Du's `Thánh Hiền Thi Tập`.
+
+### Authorship safeguards
+- Folk/oral works remain under the collective profile and retain `authorshipStatus: anonymous`.
+- Co-authored/anthology records remain collective, not attributed to one editor or compiler without evidence.
+- `Lưu Hương Ký`, `Nam Quốc Sơn Hà` and `Tây Du Ký` remain disputed traditional attributions, not confirmed author links.
+- `Tuổi thơ thơ` remains an unverified candidate attribution to Tố Hữu, not a confirmed work.
+- Three author-focused collections are linked through `authorSubjectId`; they are not misrepresented as single works authored under those collection titles.
+
+### Regression coverage
+- `tests/author-work-integrity.test.mjs` already validates one relation per work, resolvable author IDs, correct profile arrays and relation counters.
+- Added an exact reverse-index invariant: every author profile's catalogue-derived relationship arrays must equal the canonical catalogue, with no missing, stale or duplicate IDs. Profile-only bibliography remains allowed and preserved.
+- Manual GitHub content audit: **58/58** related author profiles matched exactly.
+- CI for the audited baseline commit was queued/pending at the time of this checkpoint. Do not mark the new regression as CI-passed until the workflow for the follow-up commit completes.
+
+
+## Batch: đối chiếu repository ThuNghiem (2026-12-11)
+
+- Đã đối chiếu `thandanh83-sys/ThuNghiem` tại commit `cc106de8d3e5679214cad570b507f825b549a920` với `van_hien/main`.
+- Nguồn là snapshot/thử nghiệm cùng hệ thống, không phải một mô-đun độc lập cần nhập nguyên repository.
+- OM-0 model, preflight, training, worker, CLI, teacher prompts và test suite đã có trong Văn Hiến dưới `moc/native/om0/` và `tests/om0/`.
+- Bản `moc/native/om0/assistant.mjs` của Văn Hiến mới hơn: tích hợp `MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()`; giữ bản đích, không ghi đè bằng assistant nguồn cũ.
+- `teacher_data_pipeline.py` và `requirements.txt` đã được điều chỉnh đường dẫn theo vị trí mới trong Văn Hiến; không chép đè.
+- Dữ liệu tác phẩm ở nguồn đã được tổ chức lại trong đích; không sao chép các bản ghi gây trùng lặp hoặc làm mất trạng thái xác minh.
+- CI nguồn tại commit trên: Validate Data, Deploy và Browser E2E thành công; Native Runtime thất bại ở bước JavaScript regression tests, các bước native tiếp theo bị bỏ qua. Chưa đủ log để kết luận nguyên nhân.
+- Tạo báo cáo chi tiết tại `docs/THU_NGHIEM_INTEGRATION.md`.
+- Kết luận: không có mã OM-0 mới cần nhập thêm; ưu tiên chạy lại CI trên `main` và xác minh checkpoint mô hình trước khi công nhận runtime sẵn sàng.
+
+ 
+## Batch: rà soát toàn bộ nội dung ThuNghiem và tiếp nhận phần còn thiếu (2026-12-11)
+
+- Phạm vi: inventory toàn bộ 398 tệp nguồn, đối chiếu 400 tệp đích theo đường dẫn/SHA-256; đọc các nhóm AI, capability, DataHub, RAG, OM-0, dữ liệu và test có thay đổi.
+- Kết quả: 395 đường dẫn chung; 378 tệp giống byte-for-byte; 17 tệp khác nội dung; 3 tệp chỉ ở nguồn (package.json, server.js, metadata.json); 5 tệp chỉ ở đích.
+- Các tệp dữ liệu tác giả/tác phẩm/thể loại/từ điển/lý thuyết/danh ngôn/lời bình/prompts trùng nội dung. Hai khác biệt thuộc manifests, không có hồ sơ tác giả/tác phẩm mới từ nguồn cần nhập.
+- Mã Mộc ở Văn Hiến là phiên bản mở rộng ở các tệp lõi đã so sánh; không ghi đè bằng phiên bản snapshot cũ.
+- Giá trị riêng còn thiếu được xác định: pipeline phân tích tác phẩm liên kết tối đa 3 tác phẩm cùng nhãn cam_xuc qua DataHub.getWorksByMood, loại tác phẩm hiện tại và đưa kết quả vào báo cáo/metadata.
+- Đã tiếp nhận có chọn lọc vào js/ai/moc-master.js; thêm kiểm thử hợp đồng vào tests/moc-orchestrator-contract.test.mjs.
+- Chưa kết luận kiểm thử đạt cho tới khi GitHub Actions trên commit mới hoàn tất. Báo cáo chi tiết: docs/THU_NGHIEM_INTEGRATION.md.
+
+- Bổ sung phát hiện sâu: nguồn còn gọi KnowledgeCapability.findRelated (quan hệ theo tác giả đã xác minh, thể loại, cảm xúc, thời kỳ); capability đã tồn tại ở đích nhưng pipeline chưa sử dụng. Đã khôi phục như fallback khi không có kết quả cùng nhãn cảm xúc, chỉ hiển thị khi có metadata liên quan; ghi nguồn quan hệ vào capabilityInsights và bổ sung kiểm thử hợp đồng.
+
+
+## Test-suite consolidation batch — 2026-12-11
+
+### Reviewed scope
+
+- Reviewed the Mộc live-answer suites, the catalog-wide answer suite, the 100,000-input matrix, and the 200+ Tìm kiếm + Hỏi Đạo scenario suite.
+- Compared their stated purposes and core assertions rather than deleting tests based only on similar filenames.
+- The all-catalog suite remains responsible for coverage of every author/work record and exact target evidence.
+- The diverse-live suite remains responsible for broad question categories, repeat-dispatch stability, answer structure, and publication-quality gates.
+- The 100,000-input suite remains responsible for input-integrity/parser stress, dispatch routing, and exact evidence-ID matching.
+- The 200+ scenario suite remains responsible for end-to-end search/Q&A edge cases, including accentless input, typos, out-of-domain, ambiguity, disputed attribution, and multi-turn dialogue.
+
+### Consolidation performed
+
+- Reduced the legacy tests/moc-100-real-answers.test.mjs live dispatch loop from 1,000 repeated dispatches to 100 focused regression dispatches across the first 25 work titles.
+- Preserved the source bank assertion that all 1,000 prompts are distinct, and retained its targeted checks for exact work evidence, work-genre metadata, prose-vs-poetry analysis, Sông Hương summary, Tiểu đội xe không kính routing, and Chí Phèo author resolution.
+- Changed its generated report to MOC-100-REGRESSION-ANSWERS.json.
+- Updated .github/workflows/validate-runtime.yml to upload the new focused regression artifact rather than expecting the removed MOC-1000-REAL-ANSWERS.json output.
+
+### Commits
+
+- ce73c5d943f9c44a468d0905f3ef5bcdcecf3dcb — focused 100-case Mộc regression suite.
+- 7f1d5bdd67582ffda350ab3f492f742728c3311b — CI artifact path/name aligned with the focused regression report.
+- Checkpoint documentation update is recorded in the commit containing this file.
+
+### Validation and remaining review
+
+- The repository runtime workflow executes every *.test.js, *.test.mjs, and *.test.cjs file under tests/; no package-level test script was assumed.
+- CI for this consolidation has not yet been confirmed. Do not mark the batch as passed until the GitHub Actions run completes successfully.
+- No other test file was deleted in this batch: the inspected 1,000-case suites and large scenario suites have distinct coverage responsibilities, while targeted legacy assertions were retained rather than discarded.
+
+
+## Batch: đưa OM-0 thành tầng sinh ngôn ngữ của Mộc — 2026-12-11
+
+### Tích hợp runtime
+- `js/ai/moc-master.js`: khi một native model cục bộ được gắn qua cổng duy nhất `MocAI.attachLocalModelRuntime()`, `MocAI.dispatch()` chuyển câu hỏi, câu trả lời nền và tối đa 5 hồ sơ bằng chứng đã truy xuất cho OM-0 để diễn đạt lại.
+- DataHub/RAG và các capability vẫn chịu trách nhiệm truy xuất, định danh và cung cấp bằng chứng; OM-0 không tự thay thế kho dữ liệu hoặc tự chọn tác phẩm.
+- Không gọi OM-0 cho hội thoại xã giao, câu hỏi ngoài phạm vi, ranh giới sáng tác hoặc phản hồi không có hồ sơ bằng chứng.
+- Nếu mô hình không sẵn sàng, lỗi, trả đầu ra rỗng hoặc vượt giới hạn, Mộc giữ câu trả lời nền của pipeline. Không gọi API AI bên ngoài và không thêm HTTP inference server.
+- Giữ nguyên metadata bằng chứng để cổng kiểm chứng đầu ra tiếp tục kiểm tra liên kết ID.
+
+### Kiểm thử
+- Bổ sung kiểm thử cổng model cục bộ OM-0 qua `MocAI.invokeLocalModel()`.
+- Cần chạy toàn bộ JavaScript regression và native OM-0 test suite trên commit mới; chưa tuyên bố chất lượng câu trả lời của checkpoint khi chưa có checkpoint đã huấn luyện và đánh giá độc lập.
+
+
+## Batch: mở rộng toàn bộ bề mặt năng lực OM-0 cho Mộc — 2026-12-11
+
+- `moc/native/om0/assistant.mjs`: thêm `OM0_CAPABILITIES` và `createOm0CapabilitySuite()`; native runtime cung cấp preflight, checkpoint inspection, training/resume, held-out evaluation, teacher generation, human review và teacher audit qua `runtime.om0`.
+- Các thao tác quản trị chỉ được gọi tường minh từ native host; không tự kích hoạt huấn luyện từ câu chat. Script Python và tập đối số được cố định, không dùng shell, có timeout, giới hạn đầu ra và AbortSignal.
+- Teacher generation tiếp tục tạo mẫu `pending`; review yêu cầu quyết định `approved/rejected` và danh tính người duyệt. Huấn luyện vẫn chịu kiểm tra manifest/provenance và corpus độc lập.
+- `tests/om0/assistant.test.mjs`: kiểm thử danh mục năng lực, preflight exit-code/report, không shell và chặn tham số huấn luyện sai trước khi spawn.
+- Chưa có bằng chứng rằng checkpoint OM-0 đã huấn luyện đạt chất lượng LLM; không được hiển thị “đã huấn luyện/đạt chuẩn” nếu chưa có checkpoint và báo cáo đánh giá độc lập.
+
+
+## Batch: tách task entrypoint của các năng lực Mộc — 2026-12-11
+
+- Tạo `js/ai/capabilities/tasks/` với 29 module task riêng; mỗi module chỉ công bố một `run()` cho đúng một task.
+- Bổ sung `MocTaskRegistry`, `runMocTask()` và `getAllMocTaskIds()`; registry cũ 11 capability được giữ để tương thích trong giai đoạn chuyển đổi.
+- Tách ba intent thi pháp trước đây cùng trỏ `explainSymbol`: `explain-symbol`, `explain-allusion`, `define-term` nay có method riêng và lọc loại mục từ tương ứng.
+- Bổ sung kiểm thử danh mục 29 task, mỗi task có đúng một entrypoint, task không đăng ký bị từ chối và ba method thi pháp có mapping riêng.
+- Giới hạn batch: các module task hiện là entrypoint độc lập gọi logic chuyên môn trong module legacy; chưa di chuyển toàn bộ thân thuật toán khỏi 11 module cũ. Cần tiếp tục tách phần implementation nội bộ và audit 81 native skills/OM-0 để bảo đảm từng hàm nội bộ cũng chỉ làm một nhiệm vụ.
+- Chưa có kết quả chạy test/CI trong batch này; không đánh dấu pass trước khi Actions hoàn tất.
+
+## Batch: sửa hợp đồng đối số của task wrapper — 2026-12-11
+
+- Sửa `praise-work` và `open-depth`: đối số thứ hai từ dispatcher là request context, không còn bị hiểu nhầm thành tiêu đề tác phẩm. Tiêu đề chỉ lấy từ `activeEntity.name`, `workTitle` hoặc `title` trong context.
+- Sửa `extract-symbols`: đối số thứ hai là context; giới hạn kết quả lấy từ `context.limit` và được chặn trong khoảng 1–50, mặc định 5.
+- Bổ sung kiểm thử hợp đồng đối số cho ba wrapper trên.
+- Các thay đổi đã được commit trực tiếp trên `main`: `f6fd6bf`, `9b2a007`, `c45e8aa`, `9ab659b`.
+- Chưa có kết quả chạy test/CI xác nhận sau các commit này. Việc tách thân thuật toán trong 11 capability cũ và phân rã toàn bộ Python OM-0 vẫn chưa hoàn tất.
+
+
+## Capability completion — Batch 1 (2026-12-11)
+
+Repository: `thandanh83-sys/van_hien`; branch: `main`.
+
+Finding:
+- The foundational capability contract listed 12 IDs, while `SHARED_SKILLS` contained only 10 entries.
+- `collaboration` was used where the canonical capability ID is `coordination`.
+- The foundational capabilities `calculation` and `practical-execution` had no dedicated Shared Skill objective records.
+
+Changes:
+- Aligned `SHARED_SKILLS` to all 12 canonical `CAPABILITY_IDS`.
+- Added dedicated calculation objectives: bounded arithmetic, no dynamic code execution, reject invalid/non-finite results.
+- Added dedicated practical-execution objectives: prepare plans only; side effects remain behind host authorization and approval.
+- Renamed the Shared Skill identifier `collaboration` to canonical `coordination`; collaboration behavior remains covered by its objectives.
+- Added a regression test asserting exact set equality, non-empty objectives and complete profile coverage.
+
+Commits:
+- `3db95ddc76adb95932abea477e5e9301d6a74830` — align shared skills.
+- `9a3d7c3a0d6bc3d7c3e601680e32fb9510b98fe8` — add regression coverage.
+
+Validation:
+- Source and test changes are committed.
+- GitHub Actions result is not yet available at checkpoint creation. This batch is not marked fully validated until the workflow completes successfully.
+
+
+## Capability completion — Batch 2 (2026-12-11)
+
+Changes:
+- Added a table-driven regression test that invokes every one of the 12 foundational capability entrypoints through `CapabilityEngine.runCapability()`.
+- Covered domain expertise, synthesis, coordination, information management, communication, question answering, reading comprehension, calculation, presentation, language, evidence calibration and practical execution.
+- Added a negative assertion for an unregistered capability.
+- The tests use bounded in-memory fixtures; practical execution is asserted to prepare a plan only and does not perform side effects.
+
+Commit:
+- `da7d36b4f2153b9844c07146ac36afbb7b475b82` — cover all foundational capability entrypoints.
+
+Validation:
+- Test code is committed. GitHub Actions has not yet completed; this batch remains pending runtime CI.
+
+
+## Capability completion — Batch 3 (2026-12-11)
+
+Finding:
+- The specialist capability registry validated module methods, while the separate task registry validated wrapper shape. Neither validator itself guaranteed that every declared capability method and every task route agreed in both directions.
+
+Changes:
+- Extended `MocCapabilityRegistry.validate()` to cross-check every capability method against its task route.
+- Added reverse validation so no registered task can point to an undeclared or missing capability method.
+- Added explicit `ok`, `totalTasks` and `invalidTasks` validation fields while preserving the existing `totalCapabilities`, `invalid` and `reasons` fields.
+- Added regression coverage for all declared capability-to-task mappings.
+
+Commits:
+- `376f11d57facb31d5d02ad9d4e850a3ea6281f10` — cross-check capability and task routes.
+- `f21652a2741ee2bb92b79602e89061566e44c7d8` — add route-integrity regression test.
+
+Validation:
+- Changes are committed directly to `main`.
+- Runtime CI remains the acceptance gate; no passing result is claimed until the matching GitHub Actions run completes.
+
+
+## Capability completion — Batch 4 (2026-12-11)
+
+Changes:
+- Strengthened `MocTaskRegistry.validate()` to reject invalid task contracts and reused handler functions.
+- The registry now reports the number of unique task handlers.
+- Extended the registry test to require one unique handler for each of the 29 registered tasks.
+
+Commits:
+- `3ce1421da6909361f0830b0bc30f00813bad0c1b` — enforce unique task handlers.
+- `502bcee02d9704b5330074ae0c32f0c6a6a003ae` — test one-handler-per-task invariant.
+
+Validation:
+- Source and test changes committed directly to `main`.
+- GitHub Actions validation remains pending; this batch is not marked accepted until the runtime workflow passes.
+
+
+## Duplicate-task consolidation — Quick literary comment (2026-12-11)
+
+Audit finding:
+- `KhucTanThuongCapability.getQuickComment` and `GoiMoCapability.getQuickComment` both generated short metadata-based literary commentary for Fortune.
+- Their presentation intent differed (praise vs. open-depth), but their task boundary was the same: one short comment from one work record.
+- The previous task registry exposed two independent task IDs and two capability methods for this shared operation.
+
+Consolidation:
+- Added one canonical capability method: `LiteratureCapability.quickComment(work, { mode })`.
+- Added one canonical task: `quick-literary-comment`.
+- Preserved the two presentation modes: `praise` and `open-depth`.
+- Converted `quick-praise` and `quick-open-depth` into compatibility aliases that resolve to the one canonical task.
+- Updated Fortune to invoke the same capability twice with distinct modes and idempotency targets.
+- Removed duplicate `getQuickComment` methods from `khuc-tan-thuong` and `goi-mo`.
+- Removed the two obsolete task wrapper files.
+- Updated capability registry and orchestrator tests, including alias resolution and one-handler invariants.
+
+Canonical task count:
+- Before: 29 registered tasks.
+- After: 28 registered tasks.
+- Legacy names remain callable as aliases; they are not separate registered capabilities or handlers.
+
+Already-consolidated Native Skill alias groups (12):
+1. `dependency-mapping` ← `engineering/agent-workflow-designer`, `project-management/execution/dependency-map`.
+2. `ai-security-audit` ← `engineering/ai-security`, `engineering/skill-security-auditor`.
+3. `design-system-audit` ← `engineering/design-auditor`, `markdown-html/design-system`.
+4. `playwright-report-audit` ← `engineering/playwright-pro`, `engineering/qa-browser-automation`.
+5. `prompt-governance-audit` ← `engineering/prompt-engineer-toolkit`, `engineering/prompt-governance`.
+6. `test-quality-audit` ← `engineering/senior-qa`, `engineering/tdd-guide`.
+7. `skill-package-audit` ← `engineering/skill-tester`, `engineering/write-a-skill`.
+8. `interview-evidence-synthesis` ← `project-management/discovery/interview-synthesis`, `product-team/research-summarizer`.
+9. `roadmap-communication` ← `project-management/execution/roadmap-communication`, `product-team/roadmap-communicator`.
+10. `design-token-system` ← `product-team/design-system-lead`, `product-team/ui-design-system`.
+11. `user-research-design` ← `product-team/product-designer`, `product-team/ux-researcher-designer`.
+12. `evidence-research-workbench` ← `research-dossier`, `literature-review`, `research/dossier`, `research/litreview` (two explicit modes).
+
+Not merged:
+- `changelog-generation` and `release-notes`: different inputs and output contracts (commit-derived changelog vs. audience-specific notes).
+- `agent-transcript-evaluation` and `agent-evaluation`: different evaluation evidence and scoring contracts.
+- `code-review-precheck` and `pr-review-analysis`: static diff-pattern scan vs. dependency/blast-radius analysis.
+These remain separate until a shared contract can preserve both behaviors without duplicating a task.
+
+Commits:
+- Quick-comment consolidation source commits: `bc20d43`, `ecc70e8`, `e10a45a`, `23d435b`, `92c0213`, `a62729e`.
+- Regression tests: `31a38e4`, `61ae0e8`, plus alias assertion follow-up.
+- Obsolete wrappers deleted in commits `e03cc72` and `05b9882`.
+
+Validation:
+- Code, task registry, aliases and tests are committed directly to `main`.
+- Runtime CI must pass before this consolidation is considered fully accepted.
+
+
+Follow-up hardening:
+- Legacy task aliases now return a mode-bound wrapper from `MocTaskRegistry.getTaskInfo()`, so production `MocAI.invokeTask()` preserves the requested mode instead of silently falling back to the default.
+- Alias task IDs remain distinct for request-ledger idempotency, while both resolve to the same canonical handler.
+- Added an orchestrator-gateway regression test for `quick-open-depth`.
+- Follow-up commits: `bdd7c18` (mode-bound alias dispatch), `daf5690` (canonical identity assertions), and the gateway test commit recorded below.
+
+
+## Runtime CI data-trigger coverage — 2026-12-11
+
+Finding:
+- `.github/workflows/validate-runtime.yml` listed only selected data paths under `push.paths` and `pull_request.paths`. JSON data files at the `data/` root or in other data subfolders could change without triggering the native runtime regression suite.
+
+Repair:
+- Replaced the partial data-path allowlist in both event filters with `data/**`, while retaining the explicit JS, tests, tools, assets, service worker and HTML triggers.
+- This ensures every tracked data change can trigger runtime validation; it does not certify the data contents or runtime behavior by itself.
+
+Commit:
+- `98c2cdc302bdff2c09f74cf2a7823674e2643b52` — `ci: validate runtime on every data change`.
+
+Validation status:
+- Workflow YAML and GitHub Actions execution have not yet been confirmed by a completed run for this commit. Do not claim CI success until its run finishes.
+
+
+## Browser E2E queue deduplication — 2026-12-11
+
+Finding:
+- Browser E2E had no concurrency group. Repeated pushes to main could leave redundant browser runs competing for the same hosted-runner capacity.
+
+Repair committed directly to main:
+- `eff03e6b7a76`: add a ref-scoped concurrency group to Browser E2E and cancel superseded runs. The newest main-branch browser test remains the relevant run.
+
+Validation:
+- This is a workflow scheduling change only. It does not prove that GitHub has assigned a runner or that Mộc tests have passed. Check the newly triggered Browser E2E run and its answer-report artifact before claiming actual answers.

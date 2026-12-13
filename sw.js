@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — SERVICE WORKER
+ * JADEVERSE — SERVICE WORKER
  * Vị trí: sw.js
- * Version: 1.3. (Grounded browser-local RAG and token guard)
+ * App version: 0.0.2; static cache revision: v0.0.3.
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -27,7 +27,7 @@
  * 5. KHÔNG CHẤM ĐIỂM:
  *    - Service Worker chỉ quan tâm cache.
  *    - Không có logic chấm điểm, không có xếp hạng.
- *    - Offline HTML mang triết lý Văn Đạo: "Vạn vật đều vô thường, chỉ có tâm là ở lại."
+ *    - Offline HTML mang triết lý JadeVerse: "Vạn vật đều vô thường, chỉ có tâm là ở lại."
  * ==========================================================
  */
 
@@ -36,13 +36,13 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v1.5.8';
+const CACHE_VERSION = 'v0.0.3';
 
-const STATIC_CACHE  = `vandao-static-${CACHE_VERSION}`;
-const HTML_CACHE    = `vandao-html-${CACHE_VERSION}`;
-const DATA_CACHE    = `vandao-data-${CACHE_VERSION}`;
-const RUNTIME_CACHE = `vandao-runtime-${CACHE_VERSION}`;
-const OFFLINE_CACHE = 'vandao-core-v1.3.1';
+const STATIC_CACHE  = `jadeverse-static-${CACHE_VERSION}`;
+const HTML_CACHE    = `jadeverse-html-${CACHE_VERSION}`;
+const DATA_CACHE    = `jadeverse-data-${CACHE_VERSION}`;
+const RUNTIME_CACHE = `jadeverse-runtime-${CACHE_VERSION}`;
+const OFFLINE_CACHE = 'jadeverse-core-v0.0.3';
 
 const NETWORK_TIMEOUT = 4000; // 4 giây
 const MANIFEST_URL = './data/manifests/static-assets.json';
@@ -79,7 +79,7 @@ const OFFLINE_HTML = `
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Văn Đạo — Tĩnh Tại</title>
+    <title>JadeVerse — Tĩnh Tại</title>
     <style>
         body {
             background-color: #f7fcf9;
@@ -143,7 +143,7 @@ const OFFLINE_HTML = `
         <h1>Vạn vật đều vô thường</h1>
         <p>
             Duyên chưa tụ, mạng chưa thông.<br>
-            Nhưng tri thức Văn Đạo vẫn luôn ở đây cùng bạn.<br>
+            Nhưng tri thức JadeVerse vẫn luôn ở đây cùng bạn.<br>
             Hãy kiểm tra kết nối và thử lại.
         </p>
         <button onclick="window.location.reload()">Kết nối lại</button>
@@ -174,6 +174,7 @@ const FALLBACK_ASSETS = [
     './css/components.css',
     './css/layouts.css',
     './css/reader.css',
+    './css/literature-games.css',
 
     // ---- JS Core ----
     './js/config.js',
@@ -194,6 +195,7 @@ const FALLBACK_ASSETS = [
     './js/ai/nlp-tools.js',
     './js/ai/input-ai.js',
     './js/ai/moc-master.js',
+    './js/ai/ai-ecosystem.js',
     './js/ai/moc-hybrid.js',
     './js/ai/moc-style.js',
     './js/ai/input-understanding.js',
@@ -206,6 +208,41 @@ const FALLBACK_ASSETS = [
     './js/ai/identity.js',
     './js/ai/dialogue-engine.js',
     './js/ai/skills-engine.js',
+
+    // ---- Nested task adapters and native skills (offline fallback) ----
+    './js/ai/answer-format.js',
+    './js/ai/capabilities/tasks/analyze-work.js',
+    './js/ai/capabilities/tasks/compare-entities.js',
+    './js/ai/capabilities/tasks/define-genre.js',
+    './js/ai/capabilities/tasks/define-term.js',
+    './js/ai/capabilities/tasks/explain-allusion.js',
+    './js/ai/capabilities/tasks/explain-symbol.js',
+    './js/ai/capabilities/tasks/explore.js',
+    './js/ai/capabilities/tasks/extract-symbols.js',
+    './js/ai/capabilities/tasks/find-author-info.js',
+    './js/ai/capabilities/tasks/find-author-of.js',
+    './js/ai/capabilities/tasks/find-authors-by-era.js',
+    './js/ai/capabilities/tasks/find-authors-by-nationality.js',
+    './js/ai/capabilities/tasks/find-authors-by-style.js',
+    './js/ai/capabilities/tasks/find-common-thread.js',
+    './js/ai/capabilities/tasks/find-related.js',
+    './js/ai/capabilities/tasks/find-works-by-era.js',
+    './js/ai/capabilities/tasks/fortune.js',
+    './js/ai/capabilities/tasks/get-character-info.js',
+    './js/ai/capabilities/tasks/get-historical-context.js',
+    './js/ai/capabilities/tasks/get-work-info.js',
+    './js/ai/capabilities/tasks/index.js',
+    './js/ai/capabilities/tasks/list-author-works.js',
+    './js/ai/capabilities/tasks/open-depth.js',
+    './js/ai/capabilities/tasks/praise-work.js',
+    './js/ai/capabilities/tasks/quick-literary-comment.js',
+    './js/ai/capabilities/tasks/recommend.js',
+    './js/ai/capabilities/tasks/search.js',
+    './js/ai/capabilities/tasks/summarize-work.js',
+    './js/ai/capabilities/tasks/translate-work.js',
+    './js/ai/native-skills/a11y-audit.js',
+    './js/ai/native-skills/progress-reporting.js',
+    './js/ai/native-skills/workflow-toolkit.js',
 
     // ---- Contemplative Engine ----
     './js/ai/contemplative-engine.js',
@@ -230,11 +267,15 @@ const FALLBACK_ASSETS = [
     './js/ai/capabilities/khuc-tan-thuong.js',
     './js/ai/capabilities/knowledge.js',
     './js/ai/capabilities/literature.js',
+    './js/ai/capabilities/literature-games.js',
+    './js/ai/capabilities/literature-game-catalog.js',
+    './js/ai/capabilities/literature-game-utils.js',
     './js/ai/capabilities/poetics.js',
     './js/ai/capabilities/translation.js',
 
     // ---- JS Network ----
     './js/network/data-hub.js',
+    './js/games/literature-games-ui.js',
     './js/network/bus.js',
     './js/network/index.js',
     './js/network/dictionary-db.js',
@@ -267,6 +308,7 @@ async function getDynamicPrecacheAssets() {
             manifest.js_ai,
             manifest.js_network,
             manifest.json_data,
+            manifest.data_modules,
             manifest.json_manifests,
             manifest.assets
         ];
@@ -356,16 +398,22 @@ self.addEventListener('activate', (event) => {
             // 1. Bật Navigation Preload (Giúp tải HTML nhanh hơn trên mobile)
             // -----------------------------------------------------------------
             if ('navigationPreload' in self.registration) {
-                await self.registration.navigationPreload.enable();
+                try {
+                    await self.registration.navigationPreload.enable();
+                } catch (error) {
+                    // Navigation preload is an optimization, not a prerequisite
+                    // for activating the worker or claiming controlled clients.
+                    console.warn('[SW] Không bật được navigation preload:', error?.message || error);
+                }
             }
 
             // -----------------------------------------------------------------
-            // 2. Quét và xóa sạch mọi cache cũ (vandao-*, ngocthanh-*)
+            // 2. Quét và xóa sạch mọi cache cũ (jadeverse-*, ngocthanh-*)
             // -----------------------------------------------------------------
             const cacheNames = await caches.keys();
             const cachesToDelete = cacheNames.filter((name) => {
                 // Nếu là cache của mình nhưng không phải phiên bản hiện tại → XÓA SẠCH
-                if ((name.startsWith('vandao-') || name.startsWith('ngocthanh-')) &&
+                if ((name.startsWith('jadeverse-') || name.startsWith('ngocthanh-') || name.startsWith('vandao-')) &&
                     ![STATIC_CACHE, HTML_CACHE, DATA_CACHE, RUNTIME_CACHE, OFFLINE_CACHE].includes(name)) {
                     return true;
                 }
@@ -373,8 +421,16 @@ self.addEventListener('activate', (event) => {
             });
 
             if (cachesToDelete.length > 0) {
-                await Promise.all(cachesToDelete.map((name) => caches.delete(name)));
-                console.log(`[SW ${CACHE_VERSION}] Đã xóa ${cachesToDelete.length} cache cũ:`, cachesToDelete);
+                const deletionResults = await Promise.allSettled(
+                    cachesToDelete.map(name => caches.delete(name))
+                );
+                const failedDeletes = deletionResults
+                    .map((result, index) => result.status === 'rejected' || result.value === false ? cachesToDelete[index] : null)
+                    .filter(Boolean);
+                console.log(`[SW ${CACHE_VERSION}] Đã xử lý ${cachesToDelete.length} cache cũ.`);
+                if (failedDeletes.length) {
+                    console.warn('[SW] Không xóa được một số cache cũ:', failedDeletes);
+                }
             }
 
             // -----------------------------------------------------------------
@@ -604,9 +660,9 @@ self.addEventListener('message', (event) => {
 // IX. GHI CHÚ CHO NGƯỜI BẢO TRÌ
 // =====================================================================
 /**
- * SAU KHI DÙNG sw.js v1.0.0:
+ * SAU KHI DÙNG sw.js v0.0.0:
  *
- * 1. Cấu trúc đã được reset hoàn toàn về mốc v1.0.0.
+ * 1. Cấu trúc đã được reset hoàn toàn về mốc v0.0.0.
  * 2. Cache Strategy:
  *    - HTML           → Network First (timeout 4s)
  *    - JSON /data/    → Stale-While-Revalidate
@@ -615,7 +671,7 @@ self.addEventListener('message', (event) => {
  *    - Khác           → Stale-While-Revalidate
  *
  * 3. Khi sửa code (bất kỳ file nào):
- *    - Mở sw.js, đổi CACHE_VERSION (VD: v1.0.0 → v1.0.1)
+ *    - Mở sw.js, đổi CACHE_VERSION (VD: v0.0.0 → v0.0.0)
  *    - Hard reload (Ctrl+Shift+R)
  *    - Kiểm tra: F12 → Application → Service Workers
  */

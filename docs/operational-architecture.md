@@ -1,4 +1,4 @@
-# Văn Hiến — Operational Architecture
+# Ngọc Thanh — Operational Architecture
 
 **Status:** architecture note based on the code currently present on `main`. This document distinguishes implemented behavior from experimental claims; it is not a claim that every described route is fully autonomous or model-level language understanding.
 
@@ -169,3 +169,12 @@ The production request path now routes DataHub, Search, Memory, RAG and Output s
 ## Terminology and compatibility
 
 Input understanding now publishes `capabilityTarget` as the canonical route target. The older `agentTarget` field and `selectAgentTarget()` method remain compatibility aliases for existing callers; they do not represent autonomous Agents.
+
+
+## Mộc specialist ecosystem
+
+The application has one root owner: `MocAI`. Eight specialist groups are permission-scoped modules beneath Mộc; AI Điều phối is a Mộc-owned message broker and sequential collaboration runner, not a second root or independent language model. Each group has a Master profile and bounded module allowlist. Mộc chooses the collaboration plan and remains responsible for verification and user-facing output.
+
+The Data Extraction group only reads allowlisted DataHub datasets and ID-addressed details; it returns cloned records and reports missing/duplicate IDs without mutating source data. The Game group wraps the evidence-aware literature game capability and Văn Trí UI. Exact-text and factual modes require eligible source data; creative modes must label new Mộc-generated text as original output rather than source quotation. Inference remains disconnected until Mộc attaches a local adapter; Translation remains limited until a verified translation engine/corpus exists.
+
+See `docs/moc-ai-ecosystem.md`, `docs/ai-collaboration-protocol.md`, and `js/network/README.md`.

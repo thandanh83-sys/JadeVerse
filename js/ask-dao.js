@@ -2,7 +2,7 @@
  * ==========================================================
  * NGỌC THANH - HỎI ĐẠO UI CONTROLLER (js/ask-dao.js)
  * Vị trí: js/ask-dao.js
- * Version: 4.1.0 (Clean UI Controller - Delegates to Mộc)
+ * Version: 0.0.0 (Clean UI Controller - Delegates to Mộc)
  * ==========================================================
  * CHỨC NĂNG:
  * - Chỉ đóng vai trò cầu nối giao diện (UI).

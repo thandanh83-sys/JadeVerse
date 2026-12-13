@@ -1,8 +1,8 @@
 /**
  * ==========================================================
- * VĂN ĐẠO — OUTPUT AI (Bộ hiển thị kết quả AI)
+ * MỘC — OUTPUT AI (Bộ hiển thị kết quả AI)
  * Vị trí: js/ai/output-ai.js
- * Version: 7.0.0 (Contemplative Renderer — No Scoring)
+ * Version: 0.0.0 (Contemplative Renderer — No Scoring)
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -57,6 +57,7 @@ import { escapeHTML } from '../utils.js';
 import { DialogueEngine } from './dialogue-engine.js';
 import { Identity } from './identity.js';
 import { sanitizeHTML } from './html-sanitizer.js';
+import { formatAnswerHtml } from './answer-format.js';
 import { InsightValidator } from './validators/insight-validator.js';
 import { filterStyledOutput } from './moc-style.js';
 import { formatWorkAttribution, isVerifiedSingleAuthorAttribution } from './work-policy.js';
@@ -80,9 +81,9 @@ const SOURCE_LABELS = Object.freeze({
     'agent-guided-search':  'Mộc',
     'factoid':              'Mộc',
     'smart-recommendation': 'Mộc',
-    'moc-rag':              'Mộc · Tra cứu và tổng hợp',
-    'moc-rag-empty':        'Mộc · Kho dữ liệu Văn Hiến',
-    'moc-rag-error':        'Mộc · Trạng thái xử lý',
+    'moc-rag':              'Mộc',
+    'moc-rag-empty':        'Mộc',
+    'moc-rag-error':        'Mộc',
 
     // ---- Mộc-owned capabilities ----
     'analysis':        'Mộc',
@@ -363,17 +364,10 @@ export const OutputAI = {
         // -----------------------------------------------------------------
         // BƯỚC 3: Format nội dung (HTML vs plain text)
         // -----------------------------------------------------------------
-        const answerText = String(answerRaw);
-        const answerIsHtml = /<[a-z][\s\S]*>/i.test(answerText);
-        const formattedAnswer = answerIsHtml
-            ? sanitizeHTML(answerText)
-            : escapeHTML(answerText).replace(/\n/g, '<br>');
+        const formattedAnswer = formatAnswerHtml(String(answerRaw));
 
         const detailRaw = result.detail == null ? '' : String(result.detail);
-        const detailIsHtml = /<[a-z][\s\S]*>/i.test(detailRaw);
-        const formattedDetail = detailRaw
-            ? (detailIsHtml ? sanitizeHTML(detailRaw) : escapeHTML(detailRaw).replace(/\n/g, '<br>'))
-            : '';
+        const formattedDetail = detailRaw ? formatAnswerHtml(detailRaw) : '';
 
         // Dialogue text may contain data derived from user input or retrieved records.
         const safeIntro = sanitizeHTML(dialogue.intro || '');
@@ -710,8 +704,8 @@ export const OutputAI = {
                 </div>
                 <div class="ask-query">Hỏi: "${escapeHTML(query || '')}"</div>
                 <div class="ask-answer" style="color: var(--text-muted); font-style: italic;">
-                    Pháp giới bao la, duyên chưa tụ nên tri thức này hiện chưa hiển lộ.
-                    Mong ${escapeHTML(pronounsUser)} lượng thứ.
+                    Đạo lý rộng sâu, vốn hiểu biết của ${escapeHTML(pronounsSelf)} hiện chưa chạm tới.
+                    Mong ${escapeHTML(pronounsUser)} thứ lỗi.
                 </div>
             </div>
         `;
@@ -730,9 +724,9 @@ export const OutputAI = {
 
         const intros = {
             'dictionary': `Ngôn từ là nhà của hiện hữu. Mời ${pronounsUser} cùng bóc tách:`,
-            'analysis': `Đứng trước cái đẹp, ngôn từ đôi khi trở nên bất lực. Nhưng xin mượn lời:`,
-            'master-pipeline': `Đứng trước một tác phẩm văn học, cái nhìn đơn chiều không bao giờ đủ. ${pronounsSelf} đã triệu tập các chuyên gia để cùng chiêm nghiệm:`,
-            'default': `Càn khôn bao la, ${pronounsSelf} xin góp đôi lời về điều ${pronounsUser} hỏi:`
+            'analysis': `Đứng trước cái đẹp, ngôn từ đôi khi trở nên bất lực.`,
+            'master-pipeline': `Đứng trước một tác phẩm văn học, cái nhìn đơn chiều không bao giờ đủ.`,
+            'default': `Giữa muôn vàn điều cần khám phá, ${pronounsSelf} xin gửi đến ${pronounsUser} đôi lời:`
         };
 
         return intros[source] || intros['default'];
@@ -779,7 +773,7 @@ export const OutputAI = {
  *    - Bấm "Chép tất cả" → toast "Đã chép N mục." xuất hiện.
  *
  * 4. KHÔNG BAO GIỜ thêm hiển thị điểm số vào file này.
- *    Đó là tư duy của Prompt Evaluator, không phải Văn Đạo.
+ *    Đó là tư duy của Prompt Evaluator, không phải Mộc.
  *
  * 5. Triết lý cốt lõi:
  *    - Ta — Bạn

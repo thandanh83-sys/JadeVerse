@@ -20,5 +20,26 @@
   "sourceReferences": [
     "https://hannom.vass.gov.vn/web/tchn/DATA1/9502v.htm",
     "https://scov.gov.vn/dat-nuoc-con-nguoi/con-nguoi-viet-nam/nguyen-gia-thieu-va-khuc-ca-ai-oan-cua-cung-nu.html"
-  ]
+  ],
+  "works": [
+    {
+      "id": "cung-oan-ngam-khuc",
+      "title": "Cung Oán Ngâm Khúc",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/ngam-khuc/cung-oan-ngam-khuc.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

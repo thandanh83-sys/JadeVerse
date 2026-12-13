@@ -1,12 +1,12 @@
-# 🌸 VĂN ĐẠO — ĐẠI BÁCH KHOA TOÀN THƯ
+# 🌸 JADEVERSE — ĐẠI BÁCH KHOA TOÀN THƯ
 
 <div align="center">
-  <img src="assets/web-app-manifest-192x192.png" alt="Văn Đạo Logo" width="120" style="border-radius: 24px; box-shadow: 0 10px 30px rgba(139, 184, 168, 0.3);" />
+  <img src="assets/web-app-manifest-192x192.png" alt="JadeVerse Logo" width="120" style="border-radius: 24px; box-shadow: 0 10px 30px rgba(139, 184, 168, 0.3);" />
   <br/>
   <h3><i>"Không chấm điểm. Mỗi bài thơ đều có hồn, nét đẹp riêng."</i></h3>
   <p>Không gian khám phá văn học, thi pháp và tinh hoa tri thức nhân loại.<br/>Nơi ngôn từ được phân tách, và vẻ đẹp được tôn vinh.</p>
   
-  ![Version](https://img.shields.io/badge/version-1.3.2-8bb8a8?style=for-the-badge)
+  ![Version](https://img.shields.io/badge/version-0.0.2-8bb8a8?style=for-the-badge)
   ![PWA](https://img.shields.io/badge/PWA-Ready-557a6f?style=for-the-badge)
   ![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-No_Framework-d4c4a8?style=for-the-badge)
   ![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub_Pages-2c3e38?style=for-the-badge)
@@ -16,21 +16,44 @@
 
 ## I. TỔNG QUAN (OVERVIEW)
 
-**VĂN ĐẠO** là một hệ thống tri thức tự vận hành, được thiết kế với triết lý **"Bạch Ngọc"** (Tĩnh tại, thanh tao, không phô trương).
+**JADEVERSE** là một hệ thống tri thức tự vận hành, được thiết kế với triết lý **"Bạch Ngọc"** (Tĩnh tại, thanh tao, không phô trương).
 
-Ở phiên bản **v1.3.2**, Văn Đạo tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
+Ở phiên bản **v0.0.2**, JadeVerse tiếp tục phát triển như một **Không gian Chiêm nghiệm Số** với nền tảng dữ liệu, tìm kiếm, Hỏi Đạo và trải nghiệm đọc văn học. Điểm cốt lõi của phiên bản này là triết lý:
 
 > **"Không chấm điểm văn chương. Mỗi bài thơ đều có hồn, nét đẹp riêng."**
 
-Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), Văn Đạo chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi năng lực của Mộc đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
+Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), JadeVerse chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi năng lực của Mộc đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
-Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tải mô hình, không dùng Wllama, GGUF, Hugging Face model download hay API suy luận từ xa. Runtime OM-0 dùng Node.js và Python/PyTorch vẫn là prototype riêng, không phải backend của website.
+Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tự khởi chạy tiến trình mô hình. Mộc là AI duy nhất của Ngọc Thanh. Mộc có native runtime mô hình cục bộ tại `moc/native/om0/`, chạy bằng Node.js và Python/PyTorch qua stdin/stdout, không dùng API suy luận từ xa. Native runtime không phải tiến trình của GitHub Pages.
 
 ---
 
+## KIẾN TRÚC AI MỘC
+
+Mộc là AI trưởng và bộ điều phối duy nhất. Tám nhóm chuyên môn được quản lý dưới Mộc; mỗi nhóm có Master và phạm vi module riêng. AI Điều phối là broker giao tiếp do Mộc sở hữu, không phải AI trưởng thứ hai hay mô hình AI độc lập.
+
+1. AI Văn học
+2. AI Ngữ liệu
+3. AI Học thuật
+4. AI Suy luận
+5. AI Game
+6. AI Kiểm định
+7. AI Ngôn ngữ
+8. AI Trích xuất dữ liệu
+
+Các nhóm trao đổi nhiệm vụ và kết quả qua AI Điều phối; chỉ Mộc được khởi tạo kế hoạch phối hợp, quyết định thứ tự, kiểm định và tổng hợp câu trả lời. Master Trường vẫn là bộ phận audit/quản trị dưới Mộc.
+
+- Kiến trúc và phân quyền: [docs/moc-ai-ecosystem.md](docs/moc-ai-ecosystem.md)
+- Quy tắc phối hợp: [docs/ai-collaboration-protocol.md](docs/ai-collaboration-protocol.md)
+- Tích hợp OpenMind/OM-0 vào Mộc: [docs/openmind-integration.md](docs/openmind-integration.md)
+- API trích xuất: [js/network/README.md](js/network/README.md)
+- Trò chơi Văn Trí: [js/ai/capabilities/literature-games.js](js/ai/capabilities/literature-games.js)
+
+AI Trích xuất dữ liệu chỉ đọc dữ liệu qua DataHub, hỗ trợ lọc, phân trang, lấy hồ sơ theo ID và kiểm tra ID thiếu/trùng; không ghi đè dữ liệu gốc. AI Game dùng dữ liệu hợp lệ cho câu hỏi kiến thức; chế độ sáng tác phải ghi rõ văn bản mới do Mộc tạo, không gán thành trích dẫn nguồn. AI Suy luận chỉ dùng adapter mô hình cục bộ do Mộc quản lý; AI Ngôn ngữ vẫn ở trạng thái giới hạn khi chưa có engine dịch đã kiểm chứng.
+
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
-Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
+JadeVerse v0.0.2 vận hành dựa trên 3 trụ cột:
 
 ### 1. Không Chấm Điểm (No Scoring)
 - Không chấm điểm hoặc xếp hạng chất lượng văn chương. Trường `score` trong mã tìm kiếm chỉ biểu thị độ phù hợp của kết quả truy vấn, không phải điểm đánh giá tác phẩm.
@@ -56,8 +79,8 @@ Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
    - **DataHub:** Trung tâm truy xuất dữ liệu duy nhất (Offline-First).
    - **VDBus:** Giao tiếp thời gian thực (BroadcastChannel).
 5. **Tầng 5 — HTML (Khung xương):** Cấu trúc PWA, Splash Screen, các View.
-6. **Tầng 6 — CSS (Da thịt):** Giao diện Bạch Ngọc, 5 file chuyên biệt.
-7. **Tầng 7 — Trí tuệ thống nhất:** Website dùng Native Mộc Core bằng JavaScript, kết hợp NLP, DataHub và 11 năng lực chuyên môn do Mộc điều phối; runtime OM-0 là prototype độc lập.
+6. **Tầng 6 — CSS (Da thịt):** Giao diện Bạch Ngọc, 6 file chuyên biệt.
+7. **Tầng 7 — Trí tuệ thống nhất:** Mộc là bộ điều phối duy nhất; tám nhóm chuyên môn phối hợp qua broker do Mộc sở hữu. Registry hiện có 11 capability nội bộ, không phải 11 AI độc lập. Website dùng Native Mộc Core bằng JavaScript, kết hợp NLP, DataHub và RAG; native host có thể gọi runtime cục bộ khi có checkpoint hợp lệ.
 8. **Tầng 8 — Service Worker (Bộ nhớ):** Hybrid Caching, quản lý Offline.
 
 ---
@@ -67,7 +90,7 @@ Văn Đạo v1.3.2 vận hành dựa trên 3 trụ cột:
 Sơ đồ dưới đây tóm tắt các nhóm chính. Danh mục đường dẫn đầy đủ được duy trì tự động trong repository map; khi thêm, xóa hoặc di chuyển file, CI sẽ tái tạo map và kiểm tra các tham chiếu tĩnh.
 
 ```text
-van_hien/
+JadeVerse/
 ├── .github/workflows/       # CI, kiểm định, cập nhật manifest và deploy
 ├── assets/                  # Biểu tượng, font, ảnh và tài nguyên giao diện
 ├── css/                     # Design tokens, nền tảng, components, layouts, reader
@@ -76,7 +99,7 @@ van_hien/
 │   ├── manifests/           # Routing, offline revisions, static assets, data map
 │   ├── tac-gia/             # Hồ sơ tác giả
 │   ├── tac-pham/            # Hồ sơ tác phẩm đã xác minh
-│   ├── tac-pham-chua-xac-minh/ # Hồ sơ lưu trữ chờ xác minh
+│   │   └── cho-xac-minh/      # Hồ sơ lưu trữ chờ xác minh
 │   ├── tu-dien/             # Các bộ từ điển
 │   └── *.json               # Danh mục, chỉ mục và dữ liệu dùng chung
 ├── docs/                    # Kiến trúc, kiểm toán, checkpoint và repository file map
@@ -85,10 +108,11 @@ van_hien/
 │   ├── network/             # DataHub, bus, DictionaryDB và facade
 │   ├── runtime/             # Native Mộc Core và RAG cho website
 │   └── *.js                 # Entry points, UI, router, search, offline
-├── experiments/
-│   └── om0/                 # Prototype Node.js/Python tách biệt với website
+├── moc/
+│   └── native/
+│       └── om0/             # Native model runtime của Mộc (Node.js/Python)
 ├── tests/                   # Kiểm thử JavaScript, trình duyệt, Python và hợp đồng hệ thống
-│   └── om0/                 # Kiểm thử prototype OM-0
+│   └── om0/                 # Kiểm thử native model runtime
 ├── tools/                   # Build map, manifests, split, audit và validate
 ├── index.html               # Entry point của website
 ├── manifest.json            # PWA manifest
@@ -118,20 +142,22 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 
 - **Mộc** chạy bằng mã JavaScript nội bộ trong js/runtime/moc-core.js.
 - **RAG** lấy metadata và nội dung chi tiết qua DataHub trước khi tổng hợp.
-- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. Mộc sở hữu và điều phối 11 năng lực chuyên môn; không có Agent độc lập.
+- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. Tám nhóm chuyên môn nằm dưới Mộc; 11 capability trong registry là module nội bộ, không phải các AI/Agent độc lập.
 - Không tải Wllama, WebAssembly inference runtime, GGUF hoặc trọng số từ Hugging Face; không gọi API suy luận AI từ xa.
 - Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
 - Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.
 
 Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 
-### Runtime OM-0 bản địa
+### Mộc Native Runtime
 
-- `experiments/om0/` chứa prototype Python/Node riêng, có worker/model/preflight và CLI.
-- Đây không phải backend mà website GitHub Pages đang sử dụng và không được khởi chạy từ trình duyệt.
-- Checkpoint chưa được huấn luyện/đánh giá không được xem là mô hình sẵn sàng.
+- `moc/native/om0/` là runtime mô hình bản địa thuộc Mộc, được quản lý và phát triển như một bộ phận của hệ thống Mộc trong Ngọc Thanh.
+- Mộc điều phối hội thoại qua `MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()`; adapter native của Mộc chuyển yêu cầu tới worker Python/PyTorch qua stdin/stdout. Không mở HTTP inference server và không gọi API AI bên ngoài.
+- Đây là native host runtime; GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python. Luồng PWA hiện vẫn dùng Native JavaScript Core và RAG.
+- Repository chưa có checkpoint native model đã huấn luyện và đánh giá độc lập. Mã nguồn đã tích hợp không đồng nghĩa mô hình đã sẵn sàng suy luận.
+- Không đưa trọng số, corpus riêng tư hoặc artifact huấn luyện vào Git. Chỉ huấn luyện với corpus có quyền sử dụng và manifest provenance được kiểm tra.
 
-Hướng dẫn prototype OM-0: [experiments/om0/README.md](experiments/om0/README.md).
+Hướng dẫn Mộc Native Runtime: [moc/native/om0/README.md](moc/native/om0/README.md).
 
 Registry prompt/skill tham khảo và provenance được hợp nhất tại [data/ai/capability-catalog.json](data/ai/capability-catalog.json). Các bot còn trạng thái draft chỉ là tài liệu tham khảo, không được tự động kích hoạt.
 
@@ -154,36 +180,23 @@ Các kiểm thử tích hợp hiện hành được quản lý trong thư mục 
 
 Mộc là lớp trí tuệ xuyên suốt Ngọc Thanh: mọi file trong repository được đánh dấu vai trò và quan hệ với Mộc tại [repository-file-map.json](docs/repository-file-map.json). Dấu chân này là metadata kiến trúc, không có nghĩa mọi file tĩnh phải import Mộc. Search có một nguồn xếp hạng; DataHub cung cấp bằng chứng; Router là adapter được Mộc điều phối; `main.js` chỉ bootstrap và kết nối hệ thống.
 
-## VI. REPOSITORY SNAPSHOT VÀ ĐƯỜNG DẪN CHUẨN (2026-12-09)
+## VI. KIỂM SOÁT ĐƯỜNG DẪN VÀ SNAPSHOT REPOSITORY
 
-Snapshot đã đối chiếu trực tiếp với nhánh `main` tại commit `995b693bb1c8e6b266d27978fea081f887ff48d1`.
+Hai bản đồ được duy trì riêng và sinh tự động từ mã nguồn hiện tại:
 
-| Hạng mục | Đường dẫn chuẩn | Vai trò |
-|---|---|---|
-| Website entry | `index.html` | Điểm vào GitHub Pages |
-| Bootstrap/UI | `js/main.js`, `js/render.js`, `js/router.js`, `js/ask-dao.js` | Khởi tạo, hiển thị, điều hướng và Hỏi Đạo |
-| Mộc coordinator | `js/ai/moc-master.js` | Bộ điều phối production duy nhất |
-| Capability registry | `js/ai/capabilities/index.js` | Đăng ký năng lực canonical |
-| Native Mộc Core | `js/runtime/moc-core.js` | Phân tích, suy luận theo quy tắc, tổng hợp và kiểm chứng trên dữ liệu đã truy xuất |
-| RAG | `js/runtime/rag-engine.js` | Truy xuất bằng chứng qua DataHub |
-| DataHub/network | `js/network/data-hub.js`, `js/network/bus.js`, `js/network/dictionary-db.js`, `js/network/index.js` | Dữ liệu, giao tiếp tab và từ điển cục bộ |
-| Search/offline | `js/search.js`, `js/offline.js`, `sw.js` | Tìm kiếm, tải offline và cache |
-| AI catalog/Skills | `data/ai/capability-catalog.json`, `data/ai/claude-skills-index.json`, `js/ai/skills-engine.js`, `js/ai/native-skills/` | Metadata năng lực và các native Skill handlers |
-| Data manifests | `data/manifests/` | Routing, revisions, static assets và data graph |
-| Content data | `data/` | Chỉ mục, hồ sơ tác giả/tác phẩm, từ điển và lý thuyết |
-| OM-0 prototype | `experiments/om0/` | Nghiên cứu Node.js/Python tách biệt; không phải backend website |
-| Tests | `tests/` | Regression, runtime, browser, data contract và OM-0 |
-| Build/validation tools | `tools/` | Tạo map, manifests, chuẩn hóa và kiểm định |
-| Repository map | `docs/repository-file-map.json` | Inventory và đồ thị tham chiếu toàn repo |
-| Data graph | `data/manifests/system-map.json` | Quan hệ bản ghi dữ liệu, không thay thế repository map |
+- [Repository file map](docs/repository-file-map.json): danh sách file Git đang theo dõi, metadata, SHA-256 và đồ thị tham chiếu tĩnh.
+- [Data system map](data/manifests/system-map.json): ID bản ghi, quan hệ dữ liệu và liên kết giữa danh mục với hồ sơ chi tiết.
+- [Repository map guide](docs/repository-map-guide.md): phạm vi, giới hạn và cách kiểm tra bản đồ.
 
-**Kết quả kiểm tra đường dẫn tại snapshot này:**
-- 395 file được Git theo dõi, 28 thư mục.
-- Repository map chứa đủ 395 file; không thiếu file và không có mục file đã bị xóa.
-- 830 cạnh tham chiếu tĩnh; 0 tham chiếu nội bộ chưa phân giải; 2 tham chiếu tùy chọn được ghi nhận riêng.
-- Toàn bộ 395 file có metadata `mocFootprint`; đây là dấu chân kiến trúc, không phải yêu cầu mọi file phải import hoặc thực thi Mộc.
-- Validate Data và GitHub Pages deployment đều thành công trên commit snapshot nêu trên.
+Không ghi cứng số lượng file, số cạnh hoặc commit snapshot vào tài liệu dài hạn. Sau mỗi lần thêm, xóa hoặc di chuyển file, chạy:
 
-**Quy tắc cập nhật đường dẫn:** không tự đổi tên file dữ liệu hoặc ID. Khi thêm, xóa hay di chuyển file, cập nhật tất cả import, HTML/CSS assets, JSON path literals, workflow/CLI, README và tài liệu liên quan; sau đó chạy `python tools/build_repository_map.py --check --strict`, kiểm tra data map và chạy các workflow CI. Repository map phải được sinh lại từ cây Git, không chỉnh tay. Các đường dẫn động ghép lúc chạy vẫn cần regression test riêng vì static scanner không thể chứng minh chúng.
+```bash
+python tools/build_repository_map.py --strict
+python tools/build_repository_map.py --check --strict
+python tools/build_data_map.py --check
+python tools/update_manifests.py
+```
 
-Các đường dẫn chi tiết, SHA-256, kích thước, phân loại và tham chiếu được tra cứu trong [repository file map](docs/repository-file-map.json); hướng dẫn kiểm tra nằm tại [repository map guide](docs/repository-map-guide.md). Phiên bản ứng dụng là `VERSION` (`1.3.2`); phiên bản manifest dữ liệu có chu kỳ riêng và không được tự động đồng nhất với phiên bản ứng dụng.
+CI tự tạo lại các manifest và file map sau thay đổi trên `main`. Bộ quét kiểm tra đường dẫn tĩnh trong import, HTML/CSS, Markdown, JSON, workflow và lệnh CLI; nó không chứng minh được mọi đường dẫn được ghép động lúc chạy, vì vậy các luồng động vẫn cần regression test riêng.
+
+Phiên bản ứng dụng hiện tại được quản lý tại `VERSION` (`0.0.2`). Phiên bản cache Service Worker và revision manifest dữ liệu có chu kỳ riêng; không đồng nhất chúng với phiên bản ứng dụng.

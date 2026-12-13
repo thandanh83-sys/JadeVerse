@@ -18,5 +18,33 @@
   "era": "THẾ KỶ XX",
   "sourceReferences": [
     "https://nvsk.vnanet.vn/print/thach-lam-1910-1942-172960.vna"
-  ]
+  ],
+  "works": [
+    {
+      "id": "gio-lanh-dau-mua",
+      "title": "Gió Lạnh Đầu Mùa",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/gio-lanh-dau-mua.json"
+    },
+    {
+      "id": "duyen-so",
+      "title": "Duyên Số",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/duyen-so.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

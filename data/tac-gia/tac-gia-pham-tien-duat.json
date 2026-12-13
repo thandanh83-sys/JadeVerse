@@ -19,5 +19,26 @@
   "era": "THẾ KỶ XX–XXI",
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/nha-tho-pham-tien-duat-1941-2007/"
-  ]
+  ],
+  "works": [
+    {
+      "id": "tieu-doi-xe-khong-kinh",
+      "title": "Bài Thơ Về Tiểu Đội Xe Không Kính",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/thi-ca/tho-tu-do/tieu-doi-xe-khong-kinh.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -21,5 +21,63 @@
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nam-cao-1917-1951/",
     "https://nvsk.vnanet.vn/nam-cao-6714.vna"
-  ]
+  ],
+  "works": [
+    {
+      "id": "chi-pheo",
+      "title": "Chí Phèo",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/chi-pheo.json"
+    },
+    {
+      "id": "lao-hac",
+      "title": "Lão Hạc",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-xuoi/truyen-ngan/lao-hac.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [
+    {
+      "id": "truyen-ngan-nam-cao",
+      "title": "Truyện Ngắn Nam Cao",
+      "recordStatus": "catalogued-collection",
+      "relation": "collection-of-author-works",
+      "file": "tac-pham/van-xuoi/truyen-ngan/truyen-ngan-nam-cao.json"
+    }
+  ],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 2,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 1,
+    "collectiveWorks": 0
+  },
+  "unverifiedArchiveWorks": [
+    {
+      "id": "an-may",
+      "title": "Ăn Mày",
+      "claimedAuthor": "Nam Cao",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-claim-not-verified",
+      "file": "tac-pham/cho-xac-minh/an-may.json",
+      "auditReason": "Danh mục tác phẩm Nam Cao được tra cứu không ghi nhận nhan đề khớp chính xác này. Chưa có ấn bản hoặc toàn văn để xác nhận.",
+      "sourceReferences": [
+        "https://thuvienthpttraicau.violet.vn/present/same/entry_id/14565126/same/show"
+      ]
+    }
+  ],
+  "archiveRelationCounts": {
+    "scope": "data/tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedArchiveWorks": 1,
+    "archivedCollectiveCandidates": 0,
+    "duplicateArchiveRecords": 0
+  }
 }

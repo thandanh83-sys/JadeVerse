@@ -1,9 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+
+test('Service Worker fallback precache covers every nested Mộc JavaScript module', () => {
+    const match = source.match(/const FALLBACK_ASSETS = \[([\s\S]*?)\n\];/);
+    assert.ok(match, 'fallback asset list must remain statically discoverable');
+    const fallback = new Set([...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]));
+    const walk = directory => readdirSync(directory).flatMap(name => {
+        const path = new URL('../js/ai/' + name, import.meta.url);
+        const localPath = fileURLToPath(path);
+        if (statSync(localPath).isDirectory()) return walk(localPath);
+        return localPath.endsWith('.js') ? [localPath] : [];
+    });
+    const root = fileURLToPath(new URL('../js/ai/', import.meta.url));
+    const expected = walk(root).map(path => './js/ai/' + relative(root, path).split(sep).join('/'));
+    const missing = expected.filter(path => !fallback.has(path));
+    assert.deepEqual(missing, [], 'fallback must include agents, task adapters, native skills and core AI modules');
+});
 
 test('Service Worker keeps stale-while-revalidate alive until the cache write completes', async () => {
     const listeners = new Map();
@@ -67,10 +85,40 @@ test('Service Worker keeps stale-while-revalidate alive until the cache write co
     assert.equal(cacheWriteCompleted, true, 'background cache update must finish before waitUntil resolves');
 });
 
+test('Service Worker activation survives optional navigation-preload and old-cache deletion failures', async () => {
+    const listeners = new Map();
+    const waitUntilPromises = [];
+    let claimed = false;
+    const context = {
+        self: {
+            location: { origin: 'https://example.test', href: 'https://example.test/van_hien/sw.js' },
+            registration: {
+                navigationPreload: {
+                    async enable() { throw new Error('preload-unavailable'); }
+                }
+            },
+            clients: { async claim() { claimed = true; } },
+            addEventListener(name, handler) { listeners.set(name, handler); }
+        },
+        caches: {
+            async keys() { return ['vandao-static-v-old', 'unrelated-cache']; },
+            async delete() { throw new Error('cache-delete-denied'); }
+        },
+        URL, Response, AbortController, setTimeout, clearTimeout, console,
+        Promise, Set, Array, Object, String, RegExp, Map
+    };
+    vm.runInNewContext(source, context, { filename: 'sw.js' });
+    const handler = listeners.get('activate');
+    assert.equal(typeof handler, 'function');
+    handler({ waitUntil(promise) { waitUntilPromises.push(promise); } });
+    await Promise.all(waitUntilPromises);
+    assert.equal(claimed, true, 'optional activation failures must not prevent clients.claim()');
+});
+
 test('Service Worker install bounds manifest and precache requests with a timeout', () => {
     assert.match(source, /fetchWithTimeout\(MANIFEST_URL, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
     assert.match(source, /fetchWithTimeout\(url, NETWORK_TIMEOUT, \{ cache: 'no-store' \}\)/);
-    assert.match(source, /const CACHE_VERSION = 'v1.5.8'/);
+    assert.match(source, /const CACHE_VERSION = 'v0.0.0'/);
 });
 
 test('Service Worker rejects external and traversal manifest paths before fetch', () => {
@@ -114,7 +162,7 @@ test('Service Worker serves the precached app shell when first navigation missed
         },
         caches: {
             async open(name) {
-                return name === 'vandao-html-v1.5.8' ? htmlCache : staticCache;
+                return name === 'vandao-html-v0.0.0' ? htmlCache : staticCache;
             },
             async keys() { return []; },
             async delete() { return true; }
@@ -157,7 +205,7 @@ test('Service Worker ignores a failed navigation preload and still checks the ap
             addEventListener(name, handler) { listeners.set(name, handler); }
         },
         caches: {
-            async open(name) { return name === 'vandao-html-v1.5.8' ? htmlCache : staticCache; },
+            async open(name) { return name === 'vandao-html-v0.0.0' ? htmlCache : staticCache; },
             async keys() { return []; },
             async delete() { return true; }
         },
@@ -201,9 +249,9 @@ test('Service Worker falls back to static precache for JSON data when offline do
         },
         caches: {
             async open(name) {
-                if (name === 'vandao-data-v1.5.8') return dataCache;
-                if (name === 'vandao-core-v1.3.1') return offlineCache;
-                if (name === 'vandao-static-v1.5.8') return staticCache;
+                if (name === 'vandao-data-v0.0.0') return dataCache;
+                if (name === 'vandao-core-v0.0.0') return offlineCache;
+                if (name === 'vandao-static-v0.0.0') return staticCache;
                 throw new Error('Unexpected cache: ' + name);
             },
             async keys() { return []; },

@@ -1,15 +1,15 @@
 /**
  * ==========================================================
- * VĂN ĐẠO - OFFLINE MODULE (js/offline.js)
+ * NGỌC THANH - OFFLINE MODULE (js/offline.js)
  * Vị trí: js/offline.js
- * Version: 5.1.0 (Offline Delta Strategy + Safe Clear)
+ * Version: 0.0.0 (Offline Delta Strategy + Safe Clear)
  * ==========================================================
  * TRIẾT LÝ:
  * - KHÔNG tải toàn bộ hàng ngàn file (tránh đầybộ nhớ).
  * - Chỉ tải "Kho lõi" (Core Data): Index, Từ điển, Lý thuyết.
  * - Áp dụng Delta Update: Chỉ tải file có mã hash thay đổi.
  * - Tự động nạp han-viet.json vào IndexedDB để giải phóng RAM.
- * - [v5.1.0] Hàm clearOfflineData xóa sạch Tủ Sách nhưng GIỮ LẠI
+ * - [v0.0.0] Hàm clearOfflineData xóa sạch Tủ Sách nhưng GIỮ LẠI
  *   cài đặt cá nhân (Theme, Draft).
  * ==========================================================
  */
@@ -23,7 +23,7 @@ import { DictionaryDB } from './network/dictionary-db.js';
 let isDownloading = false;
 let isCancelled = false;
 
-const CACHE_NAME = 'vandao-core-v1.3.1';
+const CACHE_NAME = 'vandao-core-v0.0.0';
 const VERSION_URL = './data/manifests/data-version.json';
 const APP_BASE_URL = new URL('../', import.meta.url);
 
@@ -64,6 +64,19 @@ const CONFIG = Object.freeze({
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+async function calculateGitBlobSha1(response) {
+    if (!globalThis.crypto?.subtle || typeof TextEncoder === 'undefined') {
+        throw new Error('Không thể xác minh SHA-1 của dữ liệu trong môi trường này.');
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const header = new TextEncoder().encode(`blob ${bytes.byteLength}\0`);
+    const payload = new Uint8Array(header.byteLength + bytes.byteLength);
+    payload.set(header, 0);
+    payload.set(bytes, header.byteLength);
+    const digest = await globalThis.crypto.subtle.digest('SHA-1', payload);
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 async function fetchWithRetry(url, attempts = CONFIG.RETRY_PER_FILE, options = {}) {
     for (let i = 0; i <= attempts; i++) {
         let timer = null;
@@ -84,7 +97,7 @@ async function fetchWithRetry(url, attempts = CONFIG.RETRY_PER_FILE, options = {
 }
 
 // ==========================================================
-// PHẦN 2: STORAGE CHECK & CLEAR (SAFE CLEAR - v5.1.0)
+// PHẦN 2: STORAGE CHECK & CLEAR (SAFE CLEAR - v0.0.0)
 // ==========================================================
 export async function checkStorageSize() {
     const storageText = document.getElementById('settings-storage-text');
@@ -158,8 +171,9 @@ async function getFilesToDownload() {
     if (!res) throw new Error('Không thể tải data-version.json sau các lần thử.');
     if (!res.ok) throw new Error('Không thể tải data-version.json');
     const serverManifest = await res.json();
-    if (!serverManifest || !serverManifest.files || typeof serverManifest.files !== 'object' || Array.isArray(serverManifest.files)) {
-        throw new Error('Manifest dữ liệu không hợp lệ.');
+    if (!serverManifest || !serverManifest.files || typeof serverManifest.files !== 'object' || Array.isArray(serverManifest.files)
+        || serverManifest.hashAlgorithm !== 'git-blob-sha1') {
+        throw new Error('Manifest dữ liệu không hợp lệ hoặc dùng thuật toán hash không được hỗ trợ.');
     }
 
     let localManifest = { files: {} };
@@ -175,10 +189,14 @@ async function getFilesToDownload() {
 
     const queue = [];
     const invalidPaths = [];
+    const invalidHashes = [];
     const cache = await caches.open(CACHE_NAME);
 
     for (const [url, hash] of Object.entries(serverManifest.files)) {
-        if (typeof hash !== 'string' || !hash.trim()) continue;
+        if (typeof hash !== 'string' || !/^[a-f0-9]{40}$/i.test(hash)) {
+            invalidHashes.push(String(url).slice(0, 120));
+            continue;
+        }
         const safeUrl = normalizeLocalAssetPath(url);
         if (!safeUrl) {
             invalidPaths.push(String(url).slice(0, 120));
@@ -186,12 +204,23 @@ async function getFilesToDownload() {
         }
         const localHash = localManifest.files[url];
         const cachedResponse = await cache.match(safeUrl);
-        const cacheEntryExists = Boolean(cachedResponse && cachedResponse.ok);
-        if (hash !== localHash || !cacheEntryExists) queue.push({ url: safeUrl, hash });
+        let cacheEntryVerified = false;
+        if (cachedResponse?.ok && hash === localHash) {
+            try {
+                cacheEntryVerified = await calculateGitBlobSha1(cachedResponse.clone()) === hash;
+            } catch {
+                cacheEntryVerified = false;
+            }
+        }
+        if (hash !== localHash || !cacheEntryVerified) queue.push({ url: safeUrl, hash });
     }
 
-    if (invalidPaths.length) {
-        throw new Error(`Manifest chứa đường dẫn không an toàn: ${invalidPaths.join(', ')}`);
+    if (invalidPaths.length || invalidHashes.length) {
+        const details = [
+            ...(invalidPaths.length ? [`đường dẫn: ${invalidPaths.join(', ')}`] : []),
+            ...(invalidHashes.length ? [`hash: ${invalidHashes.join(', ')}`] : [])
+        ];
+        throw new Error(`Manifest chứa dữ liệu không hợp lệ (${details.join('; ')}).`);
     }
     return { queue, serverManifest };
 }
@@ -235,6 +264,10 @@ export async function downloadAllOffline(progressCallback) {
                 batch.map(async (item) => {
                     const res = await fetchWithRetry(item.url, CONFIG.RETRY_PER_FILE);
                     if (!res || !res.ok) throw new Error(`Không tải được ${item.url}`);
+                    const actualHash = await calculateGitBlobSha1(res.clone());
+                    if (actualHash !== item.hash) {
+                        throw new Error(`Sai SHA-1 Git blob cho ${item.url}: mong đợi ${item.hash}, nhận ${actualHash}`);
+                    }
                     await cache.put(item.url, res.clone());
 
                     // XỬ LÝ ĐẶC BIỆT CHO TỪ ĐIỂN HÁN VIỆT

@@ -1,0 +1,21 @@
+{
+  "id": "cay-lua-con-dao",
+  "title": "Cây Lúa Còn Dao",
+  "author": "Chưa xác minh",
+  "desc": "Chưa xác định được văn bản gốc tương ứng với nhan đề này; chưa đủ căn cứ xác nhận tác giả Nguyễn Bính.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Chưa xác minh"
+  ],
+  "era": "Chưa xác minh",
+  "script": "Chưa xác minh",
+  "content": "<h4>I. Tình trạng xác minh</h4><p>Hồ sơ hiện không chứa văn bản thơ gốc, chỉ có phần giới thiệu và nhận định khái quát được viết lại. Vì vậy chưa thể đối chiếu câu chữ, thể thơ hoặc nội dung để xác nhận nhan đề “Cây Lúa Còn Dao”.</p><h4>II. Đối chiếu tác giả</h4><p>Chưa có nguồn thư mục hoặc bản in đáng tin cậy chứng minh tác phẩm mang nhan đề này là của Nguyễn Bính. Không được gán tác giả Nguyễn Bính khi chưa có chứng cứ.</p><h4>III. Hướng xử lý</h4><p>Giữ nhan đề như tên đang chờ xác minh; không tự đổi thành một bài ca dao khác chỉ vì có cụm từ gần giống. Cần có toàn văn hoặc ảnh chụp nguồn xuất bản để tiếp tục đối chiếu.</p>",
+  "cam_xuc": [],
+  "tags": [
+    "chờ xác minh",
+    "thi-ca"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Đã loại bỏ khẳng định chưa có chứng cứ về tác giả Nguyễn Bính và các nhận định nội dung suy diễn. Hồ sơ không có văn bản gốc; nhan đề, tác giả, thể loại và niên đại chưa thể xác minh. Không tự đồng nhất với câu ca dao “Trâu ơi ta bảo trâu này” nếu chưa đối chiếu toàn văn."
+}

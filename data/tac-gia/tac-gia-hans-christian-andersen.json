@@ -17,5 +17,26 @@
     "truyện cổ tích văn học",
     "kết hợp tưởng tượng, hài hước và suy tư nghiêm túc",
     "quan tâm đến thân phận con người và những người yếu thế"
-  ]
+  ],
+  "works": [
+    {
+      "id": "con-co-be-ban-diem",
+      "title": "Cô Bé Bán Diêm",
+      "type": "Tác phẩm trong danh mục",
+      "recordStatus": "catalogued",
+      "file": "tac-pham/van-hoc-tre-em/truyen-co-tich-van-hoc/con-co-be-ban-diem.json"
+    }
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/data-tac-pham.json",
+    "singleAuthor": 1,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

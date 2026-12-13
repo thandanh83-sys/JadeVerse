@@ -35,3 +35,11 @@ test('Wllama client và worker được loại khỏi runtime', () => {
 test('styled system prompt declares Mộc identity once without duplicate instruction', () => {
     assert.equal((buildStyledSystemPrompt().match(/Bạn là Mộc/g) || []).length, 1);
 });
+
+
+test('Mộc style prompt uses Mộc as first person and standardizes author headings', () => {
+    const prompt = buildStyledSystemPrompt();
+    assert.ok(prompt.includes('Tự xưng là \\"Mộc\\"'));
+    assert.ok(prompt.includes('Tác giả [Họ tên]'));
+    assert.ok(prompt.includes('Tuyệt đối không tự xưng là \\"Ta\\"'));
+});

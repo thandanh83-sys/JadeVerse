@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
     CAPABILITY_SKILL_PROFILES, CapabilityEngine, SkillEngine, answerFromEvidence,
     buildExecutionPlan, calculateExpression, calibrateEvidence, comprehendText,
-    synthesizeEvidence, validateLiteraryInsight, reviewEditorialText
+    synthesizeEvidence, validateLiteraryInsight, reviewEditorialText, validateNativeSkillRegistry
 } from "../js/ai/skills-engine.js";
 
 test("OpenMind skills map exactly to the eleven Mộc capabilities", () => {
@@ -14,6 +14,45 @@ test("OpenMind skills map exactly to the eleven Mộc capabilities", () => {
     assert.equal(result.missingProfiles.length, 0);
     assert.equal(result.staleProfiles.length, 0);
     assert.equal(Object.keys(CAPABILITY_SKILL_PROFILES).length, 11);
+});
+
+test("all twelve shared skill contracts match the twelve foundational capability IDs", () => {
+    const capabilityIds = SkillEngine.listCapabilities().sort();
+    const shared = SkillEngine.listSharedSkills();
+    const sharedIds = shared.map(item => item.id).sort();
+    assert.deepEqual(sharedIds, capabilityIds);
+    assert.equal(shared.length, 12);
+    for (const item of shared) {
+        assert.ok(Array.isArray(item.objectives) && item.objectives.length >= 2, item.id);
+        assert.ok(item.objectives.every(value => typeof value === "string" && value.trim()), item.id);
+    }
+    for (const profileId of SkillEngine.listCapabilityIds()) {
+        const profile = SkillEngine.getCapabilitySkillProfile(profileId);
+        assert.deepEqual(profile.sharedSkills.slice().sort(), capabilityIds);
+    }
+});
+
+test("all twelve foundational capabilities have callable, bounded native entrypoints", () => {
+    const cases = [
+        ["domain-expertise", {capabilityId:"literature"}],
+        ["synthesis", {sources:[]}],
+        ["coordination", {tasks:[{id:"task-a",dependsOn:[]}]}],
+        ["information-management", {record:{id:"record-a",sourceId:"source-a",recordedAt:"2026-12-11T00:00:00Z"}}],
+        ["communication", {text:"Bạn có thể giúp tôi?"}],
+        ["question-answering", {question:"Truyện Kiều",evidence:[{id:"work-a",text:"Truyện Kiều là tác phẩm văn học."}]}],
+        ["reading-comprehension", {text:"# Tựa đề\\n\\nMột câu văn."}],
+        ["calculation", {expression:"2 + 2"}],
+        ["presentation", {text:"Phần một.\\n\\nPhần hai.",format:"outline"}],
+        ["language", {text:"Xin chào"}],
+        ["evidence-calibration", {claims:[]}],
+        ["practical-execution", {goal:"Rà soát hồ sơ",tasks:[{id:"read-a",capability:"literature",effect:"read",dependsOn:[]}]}]
+    ];
+    for (const [id,input] of cases) {
+        const result = CapabilityEngine.runCapability(id,input);
+        assert.equal(result.ok,true,id);
+        assert.equal(result.capability,id);
+    }
+    assert.equal(CapabilityEngine.runCapability("not-a-capability",{}).code,"CAPABILITY_NOT_BOUND");
 });
 
 test("language skill preserves names, URLs, IDs and numbers without claiming full language identification", () => {
@@ -161,4 +200,14 @@ test("evidence calibration excludes explicitly retracted sources from supporting
     assert.equal(result.claims[0].retractedSourceCount,1);
     assert.equal(result.claims[0].supportingSourceCount,1);
     assert.equal(result.claims[0].evidence[0].assessment,"excluded-retracted-source");
+});
+
+
+test("Native skill registry contains 81 distinct single-handler skills and valid aliases", () => {
+    const result = validateNativeSkillRegistry();
+    assert.equal(result.totalSkills, 81);
+    assert.ok(result.totalAliases >= 1);
+    assert.equal(result.ok, true, JSON.stringify(result.invalid));
+    assert.deepEqual(result.invalid, []);
+    assert.equal(SkillEngine.validateNativeSkillRegistry().ok, true);
 });

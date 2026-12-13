@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 """
 =====================================================================
-VĂN ĐẠO ENGINE - TOOL: AUTO UPDATE MANIFESTS (FULL AUTOMATION)
+JADEVERSE — MỘC - TOOL: AUTO UPDATE MANIFESTS (FULL AUTOMATION)
 Tên file: tools/update_manifests.py
-Version: 3.0.3 (Synchronize Offline Revision Tokens)
+Version: 0.0.0 (Synchronize Offline Revision Tokens)
 =====================================================================
-Tác giả: Văn Đạo
+Tác giả: Mộc
 
 TRIẾT LÝ THIẾT KẾ:
 1. TỰ ĐỘNG HÓA HOÀN TOÀN (Full Automation):
@@ -64,7 +64,7 @@ PRESERVED_KEYS: Set[str] = set()
 # =====================================================================
 def print_header() -> None:
     print(f"\n{C_TEAL}====================================================================={C_RESET}")
-    print(f"{C_GOLD}  VĂN ĐẠO ENGINE - TỰ ĐỘNG CẬP NHẬT MANIFESTS (v3.0.1){C_RESET}")
+    print(f"{C_GOLD}  JADEVERSE — MỘC - TỰ ĐỘNG CẬP NHẬT MANIFESTS (v0.0.0){C_RESET}")
     print(f"{C_TEAL}====================================================================={C_RESET}")
     print(f"{C_GRAY}  Thư mục làm việc: {ROOT_DIR}{C_RESET}\n")
 
@@ -80,16 +80,33 @@ def print_warn(text: str) -> None:
 def print_info(text: str) -> None:
     print(f"  {C_GRAY}[INFO]{C_RESET} {text}")
 
+def has_symlink_component(path: Path) -> bool:
+    try:
+        relative = path.relative_to(ROOT_DIR)
+        current = ROOT_DIR
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return True
+    except (OSError, RuntimeError, ValueError):
+        return True
+    return False
+
 def ensure_dir(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
 def write_json(path: Path, data: Any) -> None:
+    if has_symlink_component(path):
+        raise ValueError(f"Refusing to write through a symlinked path: {path}")
     ensure_dir(path)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
 def read_json_safe(path: Path) -> Any:
+    if has_symlink_component(path):
+        print_warn(f"Refusing to read a symlinked path: {path}")
+        return None
     if not path.exists():
         return None
     try:
@@ -104,6 +121,8 @@ def read_json_safe(path: Path) -> Any:
 # =====================================================================
 def scan_glob(sub_dir: str, pattern: str, recursive: bool = False) -> List[str]:
     base = ROOT_DIR / sub_dir
+    if has_symlink_component(base):
+        raise ValueError(f"Refusing to scan a symlinked directory: {base}")
     if not base.exists():
         return []
 
@@ -111,6 +130,8 @@ def scan_glob(sub_dir: str, pattern: str, recursive: bool = False) -> List[str]:
     iterator = base.rglob(pattern) if recursive else base.glob(pattern)
 
     for p in iterator:
+        if has_symlink_component(p):
+            raise ValueError(f"Refusing to include a symlinked asset: {p}")
         if not p.is_file():
             continue
         name = p.name
@@ -142,10 +163,10 @@ def build_js_ai() -> List[str]:
     Các năng lực của Mộc chỉ được quản lý trong capabilities/.
     """
     files: Set[str] = set()
-    files.update(scan_glob("js/ai", "*.js"))             # Cấp 1
-    files.update(scan_glob("js/ai/nlp", "*.js"))         # Cấp 2 (nlp)
-    files.update(scan_glob("js/ai/validators", "*.js"))  # Cấp 2 (validators)
-    files.update(scan_glob("js/ai/capabilities", "*.js"))  # Cấp 2 (capabilities)
+    # The Service Worker consumes this bucket as its AI module precache.
+    # Scan recursively so agents, native skills and task adapters are not
+    # silently omitted when new nested modules are added.
+    files.update(scan_glob("js/ai", "*.js", recursive=True))
     return sorted(files)
 
 def build_json_manifests() -> List[str]:
@@ -157,11 +178,12 @@ def build_static_assets() -> Dict[str, List[str]]:
     return {
         "root":           list(ROOT_FILES),
         "css":            scan_glob("css", "*.css"),
-        "js_core":        sorted(set(scan_glob("js", "*.js") + scan_glob("js/runtime", "*.js", recursive=True))),
+        "js_core":        sorted(set(scan_glob("js", "*.js") + scan_glob("js/runtime", "*.js", recursive=True) + scan_glob("js/games", "*.js", recursive=True))),
         "js_ai":          build_js_ai(),              # Đã fix
         "js_capabilities": build_js_capabilities(),
         "js_network":     scan_glob("js/network", "*.js"),
-        "json_data":      sorted(set(scan_glob("data", "data-*.json") + ["./data/contemplative-prompts.json"])),
+        "json_data":      sorted(set(scan_glob("data", "data-*.json") + ["./data/contemplative-prompts.json", "./data/tac-pham-muc-luc.json"] + scan_glob("data/tac-pham/phan-loai", "*.json") + scan_glob("data/tac-gia", "*.json"))),
+        "data_modules":   scan_glob("data/tac-pham", "*.js", recursive=True),
         "json_manifests": build_json_manifests(),
         "assets":         scan_glob("assets", "*", recursive=True),
     }
@@ -204,6 +226,8 @@ def write_data_version_manifest() -> None:
 
     files: Dict[str, str] = {}
     for path in sorted(DATA_DIR.rglob("*")):
+        if has_symlink_component(path):
+            raise ValueError(f"Refusing to hash a symlinked data path: {path}")
         if not path.is_file() or path == DATA_VERSION_MANIFEST:
             continue
         relative = path.relative_to(ROOT_DIR).as_posix()
@@ -216,7 +240,7 @@ def write_data_version_manifest() -> None:
         files[f"./{relative}"] = digest
 
     manifest = dict(old_data)
-    manifest.setdefault("version", "1.0.0")
+    manifest.setdefault("version", "0.0.0")
     manifest["updatedAt"] = date.today().isoformat()
     manifest["hashAlgorithm"] = "git-blob-sha1"
     manifest["description"] = (
@@ -260,7 +284,7 @@ def print_summary(static: Dict[str, List[str]]) -> int:
 # VII. HÀM MAIN
 # =====================================================================
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Văn Đạo - Cập nhật Manifests")
+    parser = argparse.ArgumentParser(description="Ngọc Thanh - Cập nhật Manifests")
     parser.add_argument("--dry-run", action="store_true", help="Chỉ in kết quả, không ghi file.")
     parser.add_argument("--verbose", "-v", action="store_true", help="In chi tiết từng file.")
     args = parser.parse_args()

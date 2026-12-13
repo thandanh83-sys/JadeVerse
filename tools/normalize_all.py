@@ -21,6 +21,16 @@ TARGETS = (
 ARRAY_FIELDS = ("the_loai", "cam_xuc", "tags", "style", "aliases", "sourceReferences", "related")
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
+EXCLUDED_DETAIL_DIRS = {"cho-xac-minh", "phan-loai"}
+
+
+def discover_detail_files(directory: Path) -> list[Path]:
+    """Return every active detail JSON, including nested work-category folders."""
+    return sorted(
+        path for path in directory.rglob("*.json")
+        if not path.is_symlink()
+        and not any(part in EXCLUDED_DETAIL_DIRS for part in path.relative_to(directory).parts)
+    )
 
 
 def inspect_file(filepath: Path, group: str) -> None:
@@ -57,6 +67,7 @@ def inspect_file(filepath: Path, group: str) -> None:
         WARNINGS.append(f"{relative}: missing detail content")
     elif any(marker in content.casefold() for marker in (
         "đang được văn đạo hiệu đính",
+        "đang được mộc hiệu đính",
         "đang được văn hiến hiệu đính",
         "nội dung đang được cập nhật",
     )):
@@ -72,14 +83,14 @@ def inspect_file(filepath: Path, group: str) -> None:
 
 
 def main() -> int:
-    print("Văn Hiến — read-only detail structure audit")
+    print("Ngọc Thanh — read-only detail structure audit")
     total = 0
 
     for directory, group in TARGETS:
         if not directory.is_dir():
             ERRORS.append(f"Missing directory: {directory.relative_to(ROOT_DIR)}")
             continue
-        files = sorted(directory.glob("*.json"))
+        files = discover_detail_files(directory)
         print(f"{directory.relative_to(ROOT_DIR)}: {len(files)} JSON files")
         total += len(files)
         for filepath in files:

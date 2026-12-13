@@ -10,7 +10,7 @@
 
 import { MocAI } from './moc-master.js';
 
-const ADAPTER_VERSION = '2.0.0';
+const ADAPTER_VERSION = '0.0.0';
 let hasWarnedLegacy = false;
 
 /**

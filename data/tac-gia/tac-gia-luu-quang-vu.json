@@ -20,5 +20,25 @@
   "sourceReferences": [
     "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-2/nha-tho-luu-quang-vu-1948-1988/",
     "https://luutru.gov.vn/cong-bo-gioi-thieu-tai-lieu/doi-net-ve-cuoc-doi-va-tac-pham-cua-nha-viet-kich-luu-quang-vu.htm"
-  ]
+  ],
+  "unverifiedArchiveWorks": [
+    {
+      "id": "binh-minh-tren-canh-dong",
+      "title": "Bình Minh Trên Cánh Đồng",
+      "claimedAuthor": "Lưu Quang Vũ",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-claim-not-verified",
+      "file": "tac-pham/cho-xac-minh/binh-minh-tren-canh-dong.json",
+      "auditReason": "Chưa có nguồn xuất bản hoặc thư mục khớp chính xác nhan đề với Lưu Quang Vũ; phần giới thiệu hiện tại chỉ mô tả chủ đề chung.",
+      "sourceReferences": []
+    }
+  ],
+  "archiveRelationCounts": {
+    "scope": "data/tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedArchiveWorks": 1,
+    "archivedCollectiveCandidates": 0,
+    "duplicateArchiveRecords": 0
+  }
 }

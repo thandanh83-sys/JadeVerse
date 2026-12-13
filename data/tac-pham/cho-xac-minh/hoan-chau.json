@@ -1,0 +1,22 @@
+{
+  "id": "hoan-chau",
+  "title": "Hoàn Châu",
+  "author": "Chưa xác minh",
+  "desc": "Nhan đề có khả năng liên quan đến địa danh/tác phẩm địa chí Hoan Châu; chưa có căn cứ xác nhận là thơ chữ Hán của Nguyễn Trãi.",
+  "loai_hinh": "chua-xac-minh",
+  "the_loai": [
+    "Chưa xác minh"
+  ],
+  "era": "Chưa xác minh",
+  "script": "Chưa xác minh",
+  "content": "<h4>I. Tình trạng xác minh</h4><p>Hồ sơ không có nguyên văn chữ Hán, bản phiên âm, bản dịch hoặc thông tin xuất bản. Phần giới thiệu cũ tự khẳng định đây là thơ Nguyễn Trãi nhưng không đưa ra câu thơ hay chứng cứ văn bản; vì vậy không thể dùng phần đó để xác định thể loại và nội dung.</p><h4>II. Đối chiếu nhan đề và tác giả</h4><p>Các tên gần dạng “Hoan Châu ký” và “Hoan Châu phong thổ chí” được ghi nhận trong tư liệu lịch sử, địa chí liên quan vùng Hoan Châu/Nghệ An; chúng không phải bằng chứng cho một bài thơ của Nguyễn Trãi. Chưa xác định được hồ sơ này định nói đến văn bản nào trong số đó.</p><h4>III. Hướng xử lý</h4><p>Không quy thuộc cho Nguyễn Trãi và không xếp là thơ chữ Hán khi chưa có văn bản gốc. Cần có nguyên văn hoặc nguồn dẫn cụ thể để xác định đây là nhan đề độc lập, biến thể tên gọi hay sự nhầm lẫn với một tác phẩm địa chí.</p>",
+  "cam_xuc": [],
+  "tags": [
+    "chờ xác minh",
+    "Hoan Châu",
+    "địa chí"
+  ],
+  "reviewStatus": "needs-source",
+  "activeInCatalogue": false,
+  "auditReason": "Đã gỡ quy thuộc Nguyễn Trãi và phân loại thơ chữ Hán chưa có chứng cứ. Các tên “Hoan Châu ký”/“Hoan Châu phong thổ chí” là hướng đối chiếu tư liệu, chưa đủ dữ kiện để thay nhan đề bản ghi bằng một trong các tên đó."
+}
