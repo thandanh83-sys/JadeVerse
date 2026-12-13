@@ -720,6 +720,34 @@ test('Suite 215+ kịch bản thực tế Tìm kiếm + Hỏi Đạo trên dữ 
         });
 
         recordScenario('S15-MULTI-4', 'multi-turn-rag-followup-work', async () => {
+
+        recordScenario('S15-MULTI-5', 'multi-turn-author-works-from-memory', async () => {
+            MemoryEngine.clear();
+            const first = await ask('Nguyễn Du', { keepMemory: true });
+            assert.ok(
+                Array.isArray(first.meta) && first.meta.some(item => item?.id === 'tac-gia-nguyen-du'),
+                'The first author turn must persist the Nguyễn Du entity ID'
+            );
+            const remembered = MemoryEngine.resolveContext('đã viết nhưng tác phẩm nào');
+            assert.equal(remembered?.targetEntity, 'tac-gia-nguyen-du',
+                'The follow-up must resolve to the author in the previous turn');
+            const second = await ask('đã viết nhưng tác phẩm nào', { keepMemory: true });
+            assert.equal(second.source, 'knowledge');
+            assert.match(second.answer, /Nguyễn Du/i);
+            assert.doesNotMatch(second.answer, /da viet nhung tac pham nao/i,
+                'Internal normalized text must never be displayed as a person/entity');
+            assert.ok(Array.isArray(second.meta) && second.meta.length > 0,
+                'An answer listing works must carry work evidence');
+            assert.equal(MemoryEngine.getData().history.at(-1)?.targetEntity, 'tac-gia-nguyen-du');
+        });
+
+        recordScenario('S15-MULTI-6', 'author-works-without-memory-fallback', async () => {
+            MemoryEngine.clear();
+            const input = 'đã viết nhưng tác phẩm nào';
+            const result = await ask(input);
+            assert.equal(result.source, 'moc-answer-unavailable');
+            assert.equal(result.answer, `Mộc hiện tại chưa thể trả lời “${input}”.`);
+        });
             MemoryEngine.clear();
             const turn1 = await ask('Nguồn nào xác nhận thông tin về Truyện Kiều?', { keepMemory: true });
             assert.match(turn1.answer, /truyện kiều/i);

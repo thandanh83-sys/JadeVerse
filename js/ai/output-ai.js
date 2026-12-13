@@ -88,6 +88,7 @@ const SOURCE_LABELS = Object.freeze({
     'moc-rag':              'Mộc',
     'moc-rag-empty':        'Mộc',
     'moc-rag-error':        'Mộc',
+    'moc-answer-unavailable': 'Mộc',
 
     // ---- Mộc-owned capabilities ----
     'analysis':        'Mộc',
@@ -344,15 +345,17 @@ export const OutputAI = {
         // BƯỚC 1: Xử lý hội thoại qua DialogueEngine (có guard)
         // -----------------------------------------------------------------
         let dialogue = { intro: '', followUp: '', outro: '' };
-        try {
-            dialogue = DialogueEngine.processConversation(query, result, options);
-        } catch (err) {
+        if (result.source !== 'moc-answer-unavailable') {
+            try {
+                dialogue = DialogueEngine.processConversation(query, result, options);
+            } catch (err) {
             console.warn('[OUTPUT-AI] DialogueEngine lỗi, dùng fallback:', err);
-            dialogue = {
-                intro: this._fallbackIntro(result.source),
-                followUp: '',
-                outro: this._fallbackOutro()
-            };
+                dialogue = {
+                    intro: this._fallbackIntro(result.source),
+                    followUp: '',
+                    outro: this._fallbackOutro()
+                };
+            }
         }
 
         if (!dialogue || typeof dialogue !== 'object') {

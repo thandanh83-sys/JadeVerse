@@ -7,6 +7,22 @@ import { InsightValidator } from '../js/ai/validators/insight-validator.js';
 const REJECTION_MESSAGE = 'Mộc chưa thể hiển thị nội dung vừa tạo vì cách diễn đạt chưa đáp ứng nguyên tắc tôn trọng và không phán xét.';
 
 test('OutputAI accepts a neutral, contemplative answer', () => {
+test('OutputAI renders Mộc no-answer fallback without internal routing or decorative boilerplate', () => {
+    const container = {
+        innerHTML: '',
+        querySelector: () => null,
+        querySelectorAll: () => []
+    };
+    const input = 'đã viết nhưng tác phẩm nào';
+    OutputAI.render(container, {
+        answer: `Mộc hiện tại chưa thể trả lời “${input}”.`,
+        source: 'moc-answer-unavailable',
+        meta: []
+    }, input);
+    assert.match(container.innerHTML, /Mộc hiện tại chưa thể trả lời/);
+    assert.doesNotMatch(container.innerHTML, /Tri thức làm nên sự uyên bác|Mời Bạn chiêm nghiệm|da viet nhung tac pham nao/);
+});
+
     const answer = 'Ta tự hỏi, hình ảnh mùa xuân đang mở ra điều gì trong câu thơ?';
     const result = OutputAI.validateAnswerForDisplay(answer);
 
