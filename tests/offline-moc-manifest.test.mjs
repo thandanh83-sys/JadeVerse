@@ -10,7 +10,7 @@ const readRepoFile = relativePath =>
 
 function gitBlobHash(value) {
     const bytes = Buffer.from(value);
-    return createHash('sha1').update(`blob ${bytes.length}\\0`).update(bytes).digest('hex');
+    return createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 }
 
 test('generated static manifest includes the nested Mộc capability registry', () => {

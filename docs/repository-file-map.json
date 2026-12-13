@@ -7210,8 +7210,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 38303,
-      "sha256": "37f91ae67769c5ab87779eaa758717fa243a064821b08fc72c8bfb3dd687c4d7"
+      "bytes": 38302,
+      "sha256": "4f7adff7d2058da476d54b8534630a32690f161535dcd211e05cb13e17dba5ec"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -7854,8 +7854,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13059,
-      "sha256": "5f23cce152a79323e2f937bd28cfd88e117df83c4f406b59ee19a268fedcb9e7"
+      "bytes": 13058,
+      "sha256": "a8c99706b3c6dc87d5e3eac04a3ab7338e3d840f9e5529fc3b4dc5b7db9cbd07"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
