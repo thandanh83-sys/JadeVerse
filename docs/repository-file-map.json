@@ -7840,8 +7840,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6490,
-      "sha256": "e9d7188a03ef85ddd710f3ed8584d52f1dfc3e94f0965a16f87a58fb626c64f6"
+      "bytes": 6494,
+      "sha256": "d37dac2bd622b763058f9b9c53e1c1e8691574d879aa24856f87c91c6bd1dfbb"
     },
     {
       "id": "file:./tests/offline-lifecycle.test.mjs",
