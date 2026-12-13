@@ -241,6 +241,11 @@ test('Bách Khoa opens a dedicated reading dialog with a top-right close button'
     assert.ok(html.includes('id="encyclopedia-detail-content"'));
     assert.ok(html.includes('id="encyclopedia-detail-close"'));
     assert.ok(html.includes('aria-label="Đóng trang chi tiết"'));
+    assert.ok(html.includes('encyclopedia-detail-close-icon'));
+    assert.ok(html.includes('<path d="M6 6L18 18M18 6L6 18"></path>'));
+    assert.ok(css.includes('place-items: center;'));
+    assert.ok(css.includes('transform-origin: 50% 50%;'));
+    assert.ok(css.includes('.encyclopedia-detail-close:hover .encyclopedia-detail-close-icon'));
 
     assert.ok(render.includes('export async function openEncyclopediaDetail(details)'));
     assert.ok(render.includes('summary.ency-card-summary'));
