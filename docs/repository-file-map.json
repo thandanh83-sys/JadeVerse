@@ -5740,8 +5740,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 20851,
-      "sha256": "3ed85ca9ac838e1276b6d1670911d14f402c09f70fd36083bbfb46c698f0d905"
+      "bytes": 21934,
+      "sha256": "2de5597eed1691c228cc64c2a600a93441375834ed913dbed4ff9095d8416c97"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
