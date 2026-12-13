@@ -1091,8 +1091,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 16351,
-      "sha256": "81ce80ee7e1584667736397a4147b31c21c6e6848fee9deaa426158d0a3e382c"
+      "bytes": 16348,
+      "sha256": "57271c44e1e71456f0a35cbbcb30b839baf5ed95856dc38c9602baa7da357f76"
     },
     {
       "id": "file:./.github/workflows/browser-e2e.yml",
@@ -1161,8 +1161,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2627,
-      "sha256": "f6ef4a478eb9bd62aeddcf07d6f3c9d9e31faed88e363c12ced959dbf729d39b"
+      "bytes": 2874,
+      "sha256": "85b70eee2b2c45031a9affdcb3ae84c8ae82d51b280f4d8535c057314e8f13ff"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
@@ -1175,8 +1175,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5074,
-      "sha256": "c66890880c154f8e7af49a6dc63ab8e9ac79e4cc6988d78b00cc6e8973af8f45"
+      "bytes": 4868,
+      "sha256": "d5e48f8e2b3c232c3d81f6ac933b9549a2dd081bf33df6fdab28e272ed145845"
     },
     {
       "id": "file:./.gitignore",
