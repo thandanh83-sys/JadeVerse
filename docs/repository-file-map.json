@@ -5657,7 +5657,7 @@
       },
       "format": "html",
       "bytes": 26243,
-      "sha256": "d68cb63060e97bc1f9e4062b8241ea377ef6919defd8b951f610b60276a57bc5"
+      "sha256": "166a7ff76d70b1fb549db86a4dd78edbf2b78bfb3c68fe3408593eca90360b32"
     },
     {
       "id": "file:./js/ai.js",
@@ -6860,8 +6860,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 68693,
-      "sha256": "dd88faf056b2bdbf2501451038a2aa4cc713384483ebca7c963c856b79d0f364"
+      "bytes": 68671,
+      "sha256": "d4846e0213b2a063805f1ffd0e5be29107b648a819e0f2e515327a485cebecbb"
     },
     {
       "id": "file:./js/router.js",
@@ -13551,7 +13551,7 @@
       "from": "file:./index.html",
       "to": "file:./css/reader.css",
       "relation": "html-resource",
-      "specifier": "css/reader.css?v=0.0.3"
+      "specifier": "css/reader.css?v=0.0.4"
     },
     {
       "from": "file:./index.html",
