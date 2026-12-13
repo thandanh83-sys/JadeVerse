@@ -105,13 +105,13 @@ export function normalizeAnswerText(value) {
 
     // Keep source/record headings distinct from the explanatory body.
     normalized = normalized.replace(
-        /(^|\n)(\s*(?:Bản ghi|Hồ sơ)\s+[“"][^\n”"]+[”"]\s*:\s*)(?=\S)/g,
+        /(^|\n)(\s*(?:Bản ghi|Hồ sơ)\s+[“"][^\n”"]+[”"]\s*:)[ \t]*(?=\S)/g,
         '$1$2\n'
     );
 
     // Notes and source qualifications are visually separated from the main answer.
     normalized = normalized.replace(
-        /\n\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
+        /\n(?!\s*---\s*\n)\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)(?:\s|:|\*))/gi,
         '\n\n---\n\n'
     );
     return normalized;
