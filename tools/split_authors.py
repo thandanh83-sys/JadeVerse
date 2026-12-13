@@ -89,6 +89,23 @@ def main() -> int:
         if not isinstance(title, str) or not title.strip():
             errors.append(f"row {position}: missing title")
             continue
+        previous_file = index_by_id.get(rid, {}).get("file")
+        if isinstance(previous_file, str) and previous_file.strip():
+            normalized_previous = previous_file.strip().replace("\\", "/")
+            if normalized_previous.startswith("./"):
+                normalized_previous = normalized_previous[2:]
+            if normalized_previous.startswith("data/"):
+                normalized_previous = normalized_previous[5:]
+            previous_conflicts = sorted(
+                owner for owner in existing_path_owners.get(normalized_previous, set())
+                if owner != rid and owner not in incoming_ids
+            )
+            if previous_conflicts:
+                errors.append(
+                    f"existing detail path {normalized_previous} for {rid} is shared with "
+                    f"author(s) outside the master: {', '.join(previous_conflicts)}"
+                )
+                continue
         detail_file = f"tac-gia/{rid}.json"
         conflicts = sorted(
             owner for owner in existing_path_owners.get(detail_file, set())
