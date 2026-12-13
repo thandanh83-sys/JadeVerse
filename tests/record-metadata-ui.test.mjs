@@ -196,11 +196,27 @@ test('Bách Khoa author and Mộc Kí cards derive excerpts and metadata from th
         content: '<h4>1.1. Nguyên tắc</h4><p>Không đồng nhất những tác phẩm có hình thức gần nhau.</p><h4>1.2. Phân biệt</h4>'
     });
     assert.equal(theory.category, 'Mộc Kí');
+    assert.equal(theory.title, 'Quyển I');
     assert.equal(theory.byline, 'Tư liệu phương pháp');
-    assert.equal(theory.description, 'Không đồng nhất những tác phẩm có hình thức gần nhau.');
+    assert.equal(theory.description, 'Sáu Nguyên Tắc Học Thuật Cốt Lõi');
     assert.deepEqual(theory.meta, [
-        { value: '2 mục nội dung', icon: 'scroll' },
-        { value: 'Tư liệu dự án', icon: '' }
+        { value: '2 mục nội dung', icon: 'scroll' }
+    ]);
+    assert.doesNotMatch(JSON.stringify(theory.meta), /Tư liệu dự án/);
+
+    const openingVolume = buildEncyclopediaCardModel({
+        id: 'quyen-0',
+        title: 'Quyển 0. Tâm Thư – Tuyên Ngôn Nền Tảng',
+        contentType: 'project-authored-methodology'
+    }, 'triet-thuyet', {
+        contentType: 'project-authored-methodology',
+        content: '<h4>0.1. Tuyên ngôn học tập và sáng tạo</h4><p>Phần nội dung thực tế của quyển.</p>'
+    });
+    assert.equal(openingVolume.title, 'Quyển 0');
+    assert.equal(openingVolume.description, 'Tâm Thư – Tuyên Ngôn Nền Tảng');
+    assert.equal(openingVolume.byline, 'Tư liệu phương pháp');
+    assert.deepEqual(openingVolume.meta, [
+        { value: '1 mục nội dung', icon: 'scroll' }
     ]);
 });
 
