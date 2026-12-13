@@ -203,7 +203,11 @@ async function getFilesToDownload() {
             continue;
         }
         const localHash = localManifest.files[url];
-        const cachedResponse = await cache.match(safeUrl);
+        // Cache API keys must be canonical same-origin URLs. Fetch accepts
+        // relative paths, but normalizing here avoids browser-dependent cache
+        // writes and ensures match()/put() use the identical key.
+        const cacheUrl = new URL(safeUrl, APP_BASE_URL).href;
+        const cachedResponse = await cache.match(cacheUrl);
         let cacheEntryVerified = false;
         if (cachedResponse?.ok && hash === localHash) {
             try {
@@ -212,7 +216,7 @@ async function getFilesToDownload() {
                 cacheEntryVerified = false;
             }
         }
-        if (hash !== localHash || !cacheEntryVerified) queue.push({ url: safeUrl, hash });
+        if (hash !== localHash || !cacheEntryVerified) queue.push({ url: cacheUrl, hash });
     }
 
     if (invalidPaths.length || invalidHashes.length) {
