@@ -169,22 +169,41 @@ test('Bách Khoa renders work cards with the same editorial fields as the refere
 
 test('Bách Khoa author and Mộc Kí cards derive excerpts and metadata from their own records', () => {
     const author = buildEncyclopediaCardModel({
-        id: 'tac-gia-nguyen-du',
-        title: 'Chân Dung Tác Giả: Nguyễn Du'
+        id: 'tac-gia-ho-xuan-huong',
+        title: 'Chân Dung Tác Giả: Hồ Xuân Hương'
     }, 'ky-tai', {
-        title: 'Chân Dung Tác Giả: Nguyễn Du',
-        era: 'Cuối thế kỷ XVIII – đầu thế kỷ XIX',
+        title: 'Chân Dung Tác Giả: Hồ Xuân Hương',
+        era: 'CUỐI THẾ KỶ XVIII – ĐẦU THẾ KỶ XIX (TIỂU SỬ CÒN KHOẢNG TRỐNG)',
         nationality: 'Việt Nam',
-        style: ['Tư tưởng nhân đạo và sự cảm thông sâu sắc với thân phận con người'],
-        content: '<h4>I. Tiểu sử</h4><p>Nguyễn Du (1765–1820), tên chữ Tố Như, hiệu Thanh Hiên.</p>'
+        style: ['kết hợp ngôn ngữ dân gian với lối chơi chữ và nhiều tầng nghĩa'],
+        tags: ['thơ Nôm', 'văn học trung đại', 'trào phúng'],
+        content: '<h4>III. Phong cách</h4><p>Thơ Nôm kết hợp ngôn ngữ dân gian với lối chơi chữ.</p><h4>IV. Vị trí</h4><p>Danh xưng “Bà chúa thơ Nôm” phản ánh sự tôn vinh của hậu thế.</p>'
     });
-    assert.equal(author.title, 'Nguyễn Du');
+    assert.equal(author.title, 'Hồ Xuân Hương');
     assert.equal(author.category, 'Tác giả');
-    assert.equal(author.byline, 'Tư tưởng nhân đạo và sự cảm thông sâu sắc với thân phận con người');
-    assert.equal(author.description, 'Nguyễn Du (1765–1820), tên chữ Tố Như, hiệu Thanh Hiên.');
+    assert.equal(author.byline, 'Truyện thơ Nôm');
+    assert.equal(author.description, 'Bà chúa thơ Nôm');
     assert.deepEqual(author.meta, [
-        { value: 'Cuối thế kỷ XVIII – đầu thế kỷ XIX', icon: 'clock' },
-        { value: 'Việt Nam', icon: '' }
+        { value: 'CUỐI THẾ KỶ XVIII – ĐẦU THẾ KỶ XIX', icon: 'clock' }
+    ]);
+
+    const aesop = buildEncyclopediaCardModel({
+        id: 'tac-gia-aesop',
+        title: 'Chân Dung Tác Giả: Aesop'
+    }, 'ky-tai', {
+        title: 'Chân Dung Tác Giả: Aesop',
+        era: 'HY LẠP CỔ ĐẠI (NIÊN ĐẠI TRUYỀN THỐNG; TIỂU SỬ CHƯA XÁC ĐỊNH)',
+        nationality: 'Hy Lạp',
+        style: ['truyện ngụ ngôn ngắn gọn, thường kết thúc bằng bài học'],
+        tags: ['ngụ ngôn', 'văn học Hy Lạp cổ đại', 'đạo đức'],
+        content: '<h4>I. Tiểu sử</h4><p>Aesop là nhân vật được truyền thống Hy Lạp cổ đại gắn với truyện ngụ ngôn.</p>'
+    });
+    assert.equal(aesop.title, 'Aesop');
+    assert.equal(aesop.category, 'Tác giả');
+    assert.equal(aesop.byline, 'Truyện ngụ ngôn');
+    assert.equal(aesop.description, '');
+    assert.deepEqual(aesop.meta, [
+        { value: 'HY LẠP CỔ ĐẠI', icon: 'clock' }
     ]);
 
     const theory = buildEncyclopediaCardModel({
