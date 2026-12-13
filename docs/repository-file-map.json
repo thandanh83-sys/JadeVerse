@@ -1497,8 +1497,8 @@
         "runtime": "presentation"
       },
       "format": "css",
-      "bytes": 28709,
-      "sha256": "ed676650e303299b0cc9565de648788f2324717ad2cdd184f1954eeb5ccb7541"
+      "bytes": 33289,
+      "sha256": "1305614243740faca0135012facc333a520093cd751252f91498cd1ab3d348af"
     },
     {
       "id": "file:./css/variables.css",
@@ -6860,8 +6860,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 60870,
-      "sha256": "0656d62d86b7cd89d2aa7106b9635e3645dc51a7dccf9ea46811ee059566b505"
+      "bytes": 68447,
+      "sha256": "f9ec92aaa529c77b89937252110bca911b46ff0a6a874ea22d87fa1bda6dd94b"
     },
     {
       "id": "file:./js/router.js",
