@@ -53,12 +53,16 @@ export class RagEngine {
         // Prefer a uniquely resolved catalogue entity embedded in the
         // natural-language question; do not let generic tokens select another work.
         let resolved = null;
-        if (typeof invokeCapability !== 'function') {
-            try {
-                resolved = await invokeDataHub('resolveIdFromQuery', [question], question);
-            } catch {
-                resolved = null;
-            }
+        try {
+            // The production gateway is the canonical path, not a reason to
+            // bypass exact entity resolution. Resolve a named work/author before
+            // broad search so unrelated high-ranking records cannot replace it.
+            resolved = await invokeDataHub('resolveIdFromQuery', [question], question);
+        } catch {
+            resolved = null;
+        }
+        if (signal?.aborted) {
+            throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
         }
         let found = [];
         if (resolved?.id && resolved?.group) {

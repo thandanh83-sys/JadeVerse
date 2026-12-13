@@ -437,7 +437,7 @@ export const ReferenceResolver = {
             );
         }
         textWithoutEntityNames = textWithoutEntityNames.replace(/\s+/g, ' ').trim();
-        const hasPronoun = /(?:^|\s)(?:ong ay|ba ay|co ay|anh ay|chi ay|ong|ba|cu|thi nhan|no|ho|hai nhan vat|hai tac pham|tac pham nay|tac pham do|tac pham ay|tac pham kia|bai tho nay|bai tho do|bai nay|nhan vat nay|nhan vat do|doan van nay|doan tho nay|cau nay|nhan dinh nay|quan diem tren|the tho ay)(?=\s|$)/.test(textWithoutEntityNames);
+        const hasPronoun = /(?:^|\s)(?:ong ay|ba ay|co ay|anh ay|chi ay|ong|ba|cu|thi nhan|no|ho|hai nhan vat|hai tac pham|tac gia nay|tac gia do|tac gia ay|tac pham nay|tac pham do|tac pham ay|tac pham kia|bai tho nay|bai tho do|bai nay|nhan vat nay|nhan vat do|doan van nay|doan tho nay|cau nay|nhan dinh nay|quan diem tren|the tho ay)(?=\s|$)/.test(textWithoutEntityNames);
 
         const isBareElliptical = /^(?:the\s+|con\s+)?(?:tac gia(?:\s+la\s+ai|\s+cua\s+no|\s+nao)?|the loai(?:\s+gi|\s+nao)?|y nghia(?:\s+la\s+gi)?|the bai nay|bai nay|noi dung chinh)$/.test(normText);
         const isMissingSubjectFragment = tokens.length <= 6 && hasAnyPhrase(normText, [
@@ -541,12 +541,44 @@ export const ReferenceResolver = {
             && !hasAnyPhrase(normText, ['tac gia la ai', 'tac gia cua tac pham nay', 'tac pham nay', 'nhan vat', 'y nghia nhan de']);
         const workRefCue = /(?:^|\s)(?:tac pham nay|tac pham do|tac pham ay|bai tho nay|bai nay|the tho cua no|the tho ay|bao nhieu cau|boi canh sang tac|y nghia nhan de|nhan vat chinh|ket thuc cau chuyen|tac gia la ai|tac gia cua tac pham nay|doan cuoi|kho cuoi|tung kho|noi dung chinh)(?=\s|$)/.test(normText);
 
-        let chosenId = memCtx?.targetEntity || null;
+        // Resolve "còn tác giả?" through the verified authorship edge of the last named work.
+        // Do not select an arbitrary author from broad search results.
+        let linkedAuthorId = null;
+        if (authorRefCue) {
+            const dataHub = options?.mocServices?.dataHub;
+            try {
+                const previousTarget = typeof dataHub?.resolveIdFromQuery === 'function'
+                    ? dataHub.resolveIdFromQuery(dialogueState.lastQuery)
+                    : null;
+                const previousWorkId = previousTarget?.group === 'tinh-hoa'
+                    ? previousTarget.id
+                    : (dialogueState.activeWorkIds.length === 1 ? dialogueState.activeWorkIds[0] : null);
+                const graph = previousWorkId && typeof dataHub?.getGraph === 'function'
+                    ? dataHub.getGraph(previousWorkId)
+                    : null;
+                const candidateAuthorId = graph?.author?.id;
+                const authorMeta = typeof candidateAuthorId === 'string'
+                    && isAuthorId(candidateAuthorId)
+                    && typeof dataHub?.getMetadata === 'function'
+                    ? dataHub.getMetadata(candidateAuthorId)
+                    : null;
+                if (authorMeta?.group === 'ky-tai') linkedAuthorId = candidateAuthorId;
+            } catch {
+                linkedAuthorId = null;
+            }
+        }
+        let chosenId = linkedAuthorId || memCtx?.targetEntity || null;
+        // Explicit entity-type language takes precedence over untyped history.
+        // A work question must never inherit an author ID as its referent.
+        if (authorRefCue && chosenId && !isAuthorId(chosenId)) chosenId = null;
+        if (workRefCue && chosenId && isAuthorId(chosenId)) chosenId = null;
         if (!chosenId) {
-            if (authorRefCue && dialogueState.activeAuthorIds.length) {
-                chosenId = dialogueState.activeAuthorIds[0];
-            } else if (workRefCue && dialogueState.activeWorkIds.length) {
-                chosenId = dialogueState.activeWorkIds[0];
+            if (authorRefCue) {
+                chosenId = dialogueState.activeAuthorIds.length === 1
+                    ? dialogueState.activeAuthorIds[0]
+                    : null;
+            } else if (workRefCue) {
+                chosenId = dialogueState.activeWorkIds[0] || null;
             } else if (dialogueState.lastEntities.length) {
                 chosenId = dialogueState.lastEntities[0];
             }

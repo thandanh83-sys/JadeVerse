@@ -6426,8 +6426,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 64821,
-      "sha256": "8d8d6770bfc9b02c4342f49a353b722856ae3bf36e50c16e22a3bffd372d2a33"
+      "bytes": 66618,
+      "sha256": "92cfc487a409e5249874d4c35fe4b0f4d6fde6ff295bdb8c4479890cc0b8f7b1"
     },
     {
       "id": "file:./js/ai/language-adaptation.js",
@@ -6482,8 +6482,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 5403,
-      "sha256": "70173a81d41b414351c4edea30026d0f2ab1ba3681c10d4a7263c4a172bac856"
+      "bytes": 5802,
+      "sha256": "e99247c012f0bfe166d243e3e8dbca6c57ad6cb7d5dfd0f815e777ddca5b2ed8"
     },
     {
       "id": "file:./js/ai/moc-hybrid.js",
@@ -6510,8 +6510,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 143566,
-      "sha256": "e04e647228464cea3934f9996996c9450f384c4ed6a58b0c37a138b96dc968ed"
+      "bytes": 144057,
+      "sha256": "956492fa3d27e1c1e119d2d23dae2978330d4e274e821ba6f27594e867c1b356"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -6916,8 +6916,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8195,
-      "sha256": "a03e97cb783309ca7a488a17313fba3f4c6e4f1e09004b4710c09546935d21b8"
+      "bytes": 8488,
+      "sha256": "793921a6608df5c9579916fd9b113035d20fb6bc9beda80e1e8629dfe2a4c263"
     },
     {
       "id": "file:./js/search.js",
@@ -7224,8 +7224,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 38332,
-      "sha256": "fa500f59eda4c495e3a9001fa8524c2bd18dec133424f6fa45c714404c243835"
+      "bytes": 39198,
+      "sha256": "877a7fc1e56645021072c135a9c6f19a408a209433340b9228db523f680aefa9"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -7350,8 +7350,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7375,
-      "sha256": "ba2eeaeb0affe2466bc97952cb1e0d7dd7d66675c92f17baf4dd845eedc9263f"
+      "bytes": 8945,
+      "sha256": "8ccf99e7711cc5a62d80090f7760bedeb4edeb3edbc052838f6081bcc0d26dd9"
     },
     {
       "id": "file:./tests/knowledge-author-work-relations.test.mjs",
@@ -7378,8 +7378,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 26185,
-      "sha256": "da74b92753e906c41a147cba427e8bc8130f4c8eebd12689f47150ebf256b7e9"
+      "bytes": 26207,
+      "sha256": "936929fa6245d0df4fe290847a7fd621c3373e5a6db48c94f9c24624aafc153e"
     },
     {
       "id": "file:./tests/master-agent-dispatch.test.mjs",
@@ -7420,8 +7420,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5436,
-      "sha256": "110b19b222c48a1554c34e21e4b84533053b46dbab9b9706d3142cb095f8a6d8"
+      "bytes": 6472,
+      "sha256": "18229f749fe87fbc3ce6e300b40ea3e6899aa3d42bdd30926aaa529ff3373299"
     },
     {
       "id": "file:./tests/moc-ai-ecosystem.test.mjs",
@@ -7966,8 +7966,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11761,
-      "sha256": "ea471cf71f2eb8b310c41417470c3ebda3c2bb3d8a5a0b5f83415929a83d5c0a"
+      "bytes": 13695,
+      "sha256": "91768b1d6d2210b88b8fd576b692fe0ffab55ee1454307ae8100ed474f80c787"
     },
     {
       "id": "file:./tests/rag-optional-moc.test.mjs",
@@ -8022,8 +8022,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 37744,
-      "sha256": "b1870a17b1f3de286174a42d39aec2e43c47c5e53218eaf05e748ac38baff26a"
+      "bytes": 38462,
+      "sha256": "0b50be3785ebab773e538b8449bc207e224ec9322fe65625e1c22f8580504439"
     },
     {
       "id": "file:./tests/search-regression-matrix.test.mjs",

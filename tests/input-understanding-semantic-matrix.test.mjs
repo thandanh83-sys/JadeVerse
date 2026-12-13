@@ -161,3 +161,41 @@ test('SmartInputParser uses phrase boundaries for mood signals', () => {
     assert.equal(SmartInputParser.parse('Tôi buồn trong chiều mưa').mood, 'buon');
     assert.equal(SmartInputParser.parse('Buông tay trong chiều mưa').mood, null);
 });
+
+
+test('InputUnderstanding does not resolve a work-typed follow-up to author-only conversation history', () => {
+    withMockStorage(() => {
+        seedTurn('Nguồn nào xác nhận thông tin về Truyện Kiều?', [
+            'tac-gia-aesop',
+            'tac-gia-lao-tu',
+            'tac-gia-nguyen-du'
+        ]);
+        const result = InputUnderstanding.analyze('Tác phẩm này thuộc thể loại nào?');
+        assert.equal(result.reference.resolved, false);
+        assert.equal(result.reference.primaryId, null);
+    });
+});
+
+
+test('InputUnderstanding resolves an author follow-up through the previous work authorship graph', () => {
+    withMockStorage(() => {
+        seedTurn('Tóm tắt Chí Phèo', ['chi-pheo']);
+        const mockDataHub = {
+            resolveIdFromQuery: query => query === 'Tóm tắt Chí Phèo'
+                ? { id: 'chi-pheo', group: 'tinh-hoa' }
+                : null,
+            getGraph: id => id === 'chi-pheo'
+                ? { author: { id: 'tac-gia-nam-cao' } }
+                : null,
+            getMetadata: id => id === 'tac-gia-nam-cao'
+                ? { id, group: 'ky-tai', data: { title: 'Nam Cao' } }
+                : null
+        };
+        const result = InputUnderstanding.analyze('Tác giả này thuộc thời kỳ nào?', {
+            mocServices: { dataHub: mockDataHub }
+        });
+        assert.equal(result.reference.resolved, true);
+        assert.equal(result.reference.primaryId, 'tac-gia-nam-cao');
+        assert.equal(result.reference.referenceType, 'author');
+    });
+});

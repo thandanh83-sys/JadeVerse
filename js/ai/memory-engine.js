@@ -12,6 +12,10 @@ const MAX_GAPS = 100;
 const MAX_TEXT = 20000;
 const emptyData = () => ({ history: [], lessons: [], gaps: [] });
 const asText = (value, limit = MAX_TEXT) => String(value ?? '').slice(0, limit);
+const isAuthorEntityId = value => {
+  const id = String(value ?? '').toLowerCase();
+  return id.startsWith('tac-gia') || id.startsWith('author-') || id === 'author';
+};
 
 export const MemoryEngine = {
   saveTurn(query, result) {
@@ -68,16 +72,24 @@ export const MemoryEngine = {
     if (!isPronounRef && !isEllipticalRef) return null;
     if (!Array.isArray(lastTurn.entities) || !lastTurn.entities.length) return null;
 
-    let selectedEntity = lastTurn.entities[0];
-    if (/(?:^|\s)(?:tac gia|nha tho|nha van|ong ay|ba ay|cu|thi nhan|sinh nam|mat nam|que o dau)(?=\s|$)/.test(query)) {
-      const authorEntity = lastTurn.entities.find(id => String(id).startsWith('tac-gia'));
-      if (authorEntity) selectedEntity = authorEntity;
-    } else if (/(?:^|\s)(?:tac pham|bai tho|thi pham|doan nay|cau nay|y nghia nhan de|hoan canh sang tac)(?=\s|$)/.test(query)) {
-      const workEntity = lastTurn.entities.find(id => !String(id).startsWith('tac-gia'));
-      if (workEntity) selectedEntity = workEntity;
+    const wantsAuthor = /(?:^|\s)(?:tac gia|nha tho|nha van|ong ay|ba ay|cu|thi nhan|sinh nam|mat nam|que o dau)(?=\s|$)/.test(query);
+    const wantsWork = /(?:^|\s)(?:tac pham|bai tho|thi pham|doan nay|cau nay|y nghia nhan de|hoan canh sang tac)(?=\s|$)/.test(query);
+    let selectedEntity = null;
+
+    if (wantsAuthor) {
+      const authors = lastTurn.entities.filter(isAuthorEntityId);
+      selectedEntity = authors.length === 1 ? authors[0] : null;
+    } else if (wantsWork) {
+      const works = lastTurn.entities.filter(id => !isAuthorEntityId(id));
+      selectedEntity = works.length === 1 ? works[0] : null;
+    } else {
+      selectedEntity = lastTurn.entities[0] || null;
     }
 
-    return {
+    // An explicit entity-type reference with no unique matching ID stays unresolved.
+    if (!selectedEntity) return null;
+
+        return {
       targetEntity: selectedEntity,
       previousQuery: lastTurn.query,
       entities: lastTurn.entities,

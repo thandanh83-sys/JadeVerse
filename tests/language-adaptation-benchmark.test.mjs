@@ -421,7 +421,7 @@ test('Bảng chấm điểm 100 điểm cho Lớp hiểu ngôn ngữ & thích �
         }
 
         // 4. Hiểu ngữ cảnh hội thoại (20%)
-        seedTurn('Phân tích bài thơ Tây Tiến', ['tay-tien']);
+        seedTurn('Phân tích bài thơ Tây Tiến', ['tay-tien', 'tac-gia-quang-dung']);
         const c1 = InputUnderstanding.analyze('từng khổ nha');
         const c2 = InputUnderstanding.analyze('phân tích đoạn cuối đi');
         const c3 = InputUnderstanding.analyze('còn tác giả?');

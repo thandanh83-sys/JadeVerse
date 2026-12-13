@@ -37,6 +37,30 @@ test('MemoryEngine resolves author and work follow-ups from saved entity IDs', (
     });
 });
 
+test('MemoryEngine refuses to bind an explicit work follow-up to an author-only turn', () => {
+    withStorage(() => {
+        MemoryEngine.saveTurn('Nguồn nào xác nhận thông tin về Truyện Kiều?', {
+            answer: 'Bản ghi tác giả liên quan.',
+            meta: [
+                { id: 'tac-gia-aesop', title: 'Aesop' },
+                { id: 'tac-gia-lao-tu', title: 'Lão Tử' },
+                { id: 'tac-gia-nguyen-du', title: 'Nguyễn Du' }
+            ]
+        });
+        assert.equal(MemoryEngine.resolveContext('Tác phẩm này thuộc thể loại nào?'), null);
+    });
+});
+
+test('MemoryEngine refuses to bind an explicit author follow-up to a work-only turn', () => {
+    withStorage(() => {
+        MemoryEngine.saveTurn('Phân tích Truyện Kiều', {
+            answer: 'Phân tích tác phẩm.',
+            meta: [{ id: 'truyen-kieu', title: 'Truyện Kiều' }]
+        });
+        assert.equal(MemoryEngine.resolveContext('Tác giả này sinh năm bao nhiêu?'), null);
+    });
+});
+
 test('MemoryEngine and Mộc can clear only local conversation memory', () => {
     withStorage(() => {
         MemoryEngine.saveTurn('Câu hỏi cần xóa', {answer:'Câu trả lời',meta:[{id:'quyen-a'}]});
