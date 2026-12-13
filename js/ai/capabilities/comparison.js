@@ -145,6 +145,27 @@ export const ComparisonCapability = {
 
     _extractTargets(input, adapted, context = {}) {
         // 1. Tách trực tiếp theo từ nối tự nhiên (và / với / vs / cùng / khác gì / giống / dấu phẩy)
+        const hub = getDataHub(context);
+        const normalizedInput = normalizeRouteText(input);
+        const knownWorks = typeof hub?.getAllWorks === 'function' ? hub.getAllWorks() : [];
+        const matchedWorks = knownWorks.filter(work => {
+            const title = typeof work?.title === 'string' ? normalizeRouteText(work.title) : '';
+            return title.length >= 5 && normalizedInput.includes(title);
+        });
+        const explicitComparison = /(?:so sanh|doi chieu|khac gi|giong gi|giong nhau|khac nhau|vs|versus)/.test(normalizedInput);
+        if (matchedWorks.length >= 2 && explicitComparison) {
+            const first = matchedWorks[0];
+            const second = matchedWorks.find(work => work.id !== first.id);
+            if (second) {
+                return {
+                    target1: { id: first.id, group: first._group || 'tinh-hoa' },
+                    target2: { id: second.id, group: second._group || 'tinh-hoa' },
+                    name1: first.title,
+                    name2: second.title
+                };
+            }
+        }
+
         const preCleaned = input
             .replace(/\b(so sánh|so sanh|compare|giữa|giua|đối chiếu|doi chieu|sự khác nhau|su khac nhau|điểm giống và khác|diem giong va khac)\b/gi, ' ')
             .replace(/[?!]+/g, ' ')

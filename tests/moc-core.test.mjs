@@ -15,7 +15,7 @@ test('Native Mộc tổng hợp dữ kiện, giữ trạng thái tác giả và 
     assert.equal(result.source, 'moc-native-grounded');
     assert.equal(result.engine, MOC_CORE_VERSION);
     assert.match(result.answer, /Tác phẩm thử nghiệm \[work-sample-01\]/);
-    assert.match(result.answer, /chưa được xác minh/);
+    assert.match(result.answer, /chưa xác minh/);
     assert.match(result.answer, /Đây là mô tả đã có trong bản ghi/);
     assert.deepEqual(result.evidenceIds, ['work-sample-01']);
     assert.equal(result.meta[0]._group, 'tinh-hoa');

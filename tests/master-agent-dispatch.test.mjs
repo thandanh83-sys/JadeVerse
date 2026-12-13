@@ -396,9 +396,8 @@ test('ask-dao UI controller delegates requests to Mộc only', () => {
     assert.doesNotMatch(askDao, /MasterAI/);
 });
 
-test('main UI delegates poem and work analysis to Mộc instead of calling specialist capabilities directly', () => {
+test('main UI delegates work and fortune analysis to Mộc instead of calling specialist capabilities directly', () => {
     const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
-    assert.match(main, /MocAI\.analyzePoem\(/);
     assert.match(main, /MocAI\.analyzeWork\(/);
     assert.match(main, /MocAI\.calculateFortune\(/);
     assert.match(main, /MocAI\.synthesizeFortune\(/);

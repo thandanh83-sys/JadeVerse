@@ -751,7 +751,23 @@ export const DataHub = {
         // retrieval is visible to the same capability ledger as every other search.
         // Keep the direct engine only for standalone legacy consumers.
         const searchEngine = options?.mocServices?.search || VDSearchEngine;
-        const hits = searchEngine.search(query).slice(0, 3);
+        let hits = searchEngine.search(query).slice(0, 3);
+        const normalizedQuery = normalizeRouteText(query);
+        // Era phrases must surface matching works as well as author profiles.
+        // The work catalogue stores period labels such as "TK 19"; normalize
+        // those aliases here instead of allowing author-only top results to hide works.
+        if (/(?:van hoc trung dai|trung dai)/.test(normalizedQuery)) {
+            const eraWorks = (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [])
+                .filter(work => isRecommendationWork(work) && work.recordType !== 'collection')
+                .filter(work => {
+                    const record = IDRouter.getMetadata(work.id)?.data || work;
+                    const era = normalizeRouteText(record?.era || '');
+                    return era.includes('trung dai') || /\btk\s*19\b/.test(era);
+                })
+                .map(work => ({ id: work.id, group: 'tinh-hoa', score: 100 }));
+            const eraIds = new Set(eraWorks.map(hit => hit.id));
+            hits = [...eraWorks, ...hits.filter(hit => !eraIds.has(hit.id))].slice(0, 3);
+        }
         return hits.map(hit => {
             const metadata = IDRouter.getMetadata(hit.id);
             const fallback = Array.isArray(STATE.GLOBAL_RECORDS)

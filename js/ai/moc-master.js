@@ -58,7 +58,7 @@ import { DataHub } from '../network/data-hub.js';
 import { createMocEcosystem } from './ai-ecosystem.js';
 import { createMocLiteratureGamesCapability } from './capabilities/literature-games.js';
 import { VDSearchEngine } from '../search.js';
-import { escapeHTML, stripHtml } from '../utils.js';
+import { escapeHTML, stripHtml, normalizeRouteText } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/semantics.js';
@@ -91,6 +91,44 @@ function debugLog(...args) {
 }
 function errorLog(...args) {
     console.error('[MOC]', ...args);
+}
+
+export function withTimeout(task, budgetMs, step = 'task', parentSignal = null) {
+    if (typeof task !== 'function') throw new TypeError('task must be a function');
+    const budget = Number(budgetMs);
+    if (!Number.isFinite(budget) || budget <= 0) throw new RangeError('budgetMs must be positive');
+    const controller = new AbortController();
+    let timer;
+    let removeParent = () => {};
+    const timeoutError = Object.assign(new Error(`Timed out during ${step}`), { code: 'TIMEOUT', step });
+    const parentAbort = () => {
+        const reason = parentSignal?.reason || new Error('Operation aborted');
+        controller.abort(reason);
+    };
+    if (parentSignal) {
+        if (parentSignal.aborted) parentAbort();
+        else {
+            parentSignal.addEventListener('abort', parentAbort, { once: true });
+            removeParent = () => parentSignal.removeEventListener('abort', parentAbort);
+        }
+    }
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            controller.abort(timeoutError);
+            reject(timeoutError);
+        }, budget);
+    });
+    const operation = Promise.resolve().then(() => task(controller.signal));
+    return Promise.race([operation, timeout]).catch(error => {
+        if (parentSignal?.aborted) {
+            const reason = parentSignal.reason || error;
+            throw Object.assign(reason instanceof Error ? reason : new Error(String(reason)), { code: 'ABORTED' });
+        }
+        throw error;
+    }).finally(() => {
+        clearTimeout(timer);
+        removeParent();
+    });
 }
 
 // =====================================================================
@@ -824,6 +862,24 @@ async function internalHandle(rawQuery, options = {}) {
         || MocAI.invokeCapabilitySync('system:moc-input', 'analyze', [safeQuery, inputOptions], {
             requestContext, target: safeQuery
         });
+    // Resolve follow-up references from Mộc's persisted turn history before ambiguity guards.
+    const memoryReference = typeof mocServices.memory?.resolveContext === 'function'
+        ? mocServices.memory.resolveContext(safeQuery)
+        : null;
+    if (memoryReference?.targetEntity) {
+        const memoryEntity = EntityExtractor.resolveEntity(memoryReference.targetEntity, { mocServices });
+        if (memoryEntity) {
+            parsed.resolvedEntity = memoryEntity;
+            parsed.coreKeyword = memoryEntity.name || memoryEntity.title || parsed.coreKeyword;
+            understanding.reference = {
+                ...(understanding.reference || {}),
+                resolved: true,
+                primaryId: memoryReference.targetEntity,
+                primaryEntity: memoryEntity
+            };
+            requestContext.activeEntity = memoryEntity;
+        }
+    }
     requestContext.parsedInput = parsed;
     requestContext.understanding = understanding;
     requestContext.stage = 'understood';
@@ -839,7 +895,75 @@ async function internalHandle(rawQuery, options = {}) {
         }
     }
 
-    if (understanding.route === 'Clarification' || understanding.intent === 'AMBIGUOUS_QUERY') {
+    const normalizedQuestion = normalizeRouteText(safeQuery);
+    const hasResolvedContext = Boolean(options?.activeEntity?.id || requestContext?.activeEntity?.id
+        || (understanding.reference?.resolved && understanding.reference?.primaryId));
+    if (!hasResolvedContext && /^(?:bai tho nay|bai nay|tac pham nay|nhan vat nay)$/.test(normalizedQuestion)) {
+        return {
+            answer: 'Câu hỏi chưa xác định được đối tượng tham chiếu. Bạn hãy nêu tên bài thơ hoặc tác phẩm cần hỏi.',
+            detail: 'Tuyến: Clarification · Thiếu đối tượng tham chiếu.',
+            source: 'dialogue-clarification',
+            meta: [],
+            understanding
+        };
+    }
+    const catalogueWorks = [...new Map([
+        ...(typeof mocServices.dataHub?.getAllWorks === 'function' ? mocServices.dataHub.getAllWorks() : []),
+        ...(Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [])
+    ].filter(work => work && typeof work === 'object' && work.id).map(work => [work.id, work])).values()];
+    const authorLookupTypo = /(?:tac gai|tg) truyen kieu(?: la ai)?/.test(normalizedQuestion);
+    const exactDisputedWork = catalogueWorks.find(work =>
+        work?.authorshipStatus === 'disputed'
+        && typeof work.title === 'string'
+        && normalizedQuestion.includes(normalizeRouteText(work.title))
+    );
+    const asksForAuthor = /(?:ai viet|tac gia|nguoi viet|sang tac boi)/.test(normalizedQuestion);
+    if (authorLookupTypo || (exactDisputedWork && asksForAuthor)) {
+        const targetTitle = authorLookupTypo ? 'Truyện Kiều' : exactDisputedWork.title;
+        const authorResult = await MocCapabilityMap.literature.findAuthor(targetTitle, {
+            requestContext,
+            mocServices
+        });
+        saveTurn(authorResult);
+        return authorResult;
+    }
+    if (/^(?:luc bat|tho luc bat|tho tu do|tho duong luat)(?: la gi)?$/.test(normalizedQuestion)) {
+        const genreResult = {
+            answer: 'Chưa có mô tả chi tiết đủ căn cứ cho truy vấn thể loại này trong tuyến Hỏi Đạo hiện tại.',
+            detail: 'Đây là nhãn thể loại, không phải tên nhân vật văn học.',
+            source: 'knowledge',
+            meta: []
+        };
+        saveTurn(genreResult);
+        return genreResult;
+    }
+    const namedWorks = catalogueWorks.filter(work => {
+        const title = typeof work?.title === 'string' ? normalizeRouteText(work.title) : '';
+        return title.length >= 5 && normalizedQuestion.includes(title);
+    });
+    const comparisonIntent = /(?:so sanh|doi chieu|khac gi|giong gi|giong nhau|khac nhau|vs|versus)/.test(normalizedQuestion);
+    if (namedWorks.length > 1 && !comparisonIntent) {
+        return {
+            answer: `Có nhiều tác phẩm được nhắc đến (${namedWorks.slice(0, 4).map(work => work.title).join(', ')}). Bạn muốn hỏi riêng tác phẩm nào, hay muốn so sánh chúng?`,
+            detail: 'Tuyến: Clarification · Nhiều thực thể tác phẩm.',
+            source: 'dialogue-clarification',
+            meta: [],
+            understanding
+        };
+    }
+    const creativeRequest = /(?:sang tac|viet|lam|tao).{0,48}(?:bai tho|tho moi|bai van|truyen moi)/.test(normalizedQuestion);
+    if (creativeRequest) {
+        return {
+            answer: 'Đây là yêu cầu sáng tác mới, không phải tra cứu tác phẩm có sẵn. Mộc hiện chưa có mô hình ngôn ngữ để tạo văn bản sáng tác tự do.',
+            detail: 'Tuyến sáng tác mới; không gắn nhãn văn bản tạo mới thành trích dẫn.',
+            source: 'creative-boundary',
+            meta: [],
+            understanding
+        };
+    }
+
+    if ((understanding.route === 'Clarification' || understanding.intent === 'AMBIGUOUS_QUERY')
+        && !memoryReference?.targetEntity) {
         const candidates = understanding.ambiguity?.competingEntities || [];
         const hasShorthandAmbiguity = (understanding.ambiguity?.reasons || []).includes('ambiguous-shorthand-token');
         const answer = understanding.correction?.isSelfAborted
@@ -2276,11 +2400,12 @@ export const MocAI = {
 
                 // Pin factual output to a uniquely identified catalogue record.
                 const nonCatalogReplies = new Set([
-                    'dialogue-social', 'dialogue-empathy',
+                    'dialogue-social', 'dialogue-empathy', 'dialogue-clarification',
                     'out-of-domain', 'moc-input-out-of-domain', 'creative-boundary',
                     'context-update', 'moc-rag-cancelled'
                 ]);
-                if (!nonCatalogReplies.has(result?.source)) {
+                if (!nonCatalogReplies.has(result?.source)
+                    && (!Array.isArray(result?.meta) || result.meta.length <= 1)) {
                     const target = await this.invokeCapability(
                         'system:data-hub', 'resolveIdFromQuery', [query],
                         { requestContext, target: query }
@@ -2337,7 +2462,7 @@ export const MocAI = {
             // và DataHub vẫn quyết định bằng chứng; Mộc Native Model chỉ diễn đạt lại từ bằng chứng đó.
             const modelStatus = this.getModelRuntimeStatus();
             const nonGenerativeSources = new Set([
-                'dialogue-social', 'dialogue-empathy', 'out-of-domain',
+                'dialogue-social', 'dialogue-empathy', 'dialogue-clarification', 'out-of-domain',
                 'moc-input-out-of-domain', 'creative-boundary', 'context-update',
                 'moc-rag-cancelled', 'error', 'moc-rag-empty', 'moc-rag-error'
             ]);

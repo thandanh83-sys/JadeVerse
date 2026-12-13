@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 520,
+    "fileCount": 521,
     "directoryCount": 95,
-    "referenceEdgeCount": 1373,
+    "referenceEdgeCount": 1372,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -39,7 +39,7 @@
       "automation": 11,
       "build-and-validation-tools": 9,
       "data": 279,
-      "documentation": 14,
+      "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 10,
@@ -48,7 +48,7 @@
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 15,
+      "architectural-memory": 16,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 27,
@@ -69,7 +69,7 @@
       "verification": 75,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 520
+    "filesWithMocFootprint": 521
   },
   "directories": [
     {
@@ -1091,8 +1091,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 16336,
-      "sha256": "9bea8181993befd1e4b3ca42b5820dfbea2db66cb1598a8506e14e3383da9731"
+      "bytes": 16348,
+      "sha256": "57271c44e1e71456f0a35cbbcb30b839baf5ed95856dc38c9602baa7da357f76"
     },
     {
       "id": "file:./.github/workflows/browser-e2e.yml",
@@ -1119,8 +1119,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5025,
-      "sha256": "72c786de78d53d22d081d716e72a44d83741faca34495c0146d86e19ff578939"
+      "bytes": 5090,
+      "sha256": "9ee7b62deb79839fc9bd6952c3f37c5d0ed5cf4db56612192a41ac483a5756a2"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1147,8 +1147,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 4998,
-      "sha256": "407eceb814a27fd4b51bfc0f6f0479a0184ac9c6c9dea91bea4ac0d02afa6597"
+      "bytes": 1295,
+      "sha256": "e20ff36b755c916dbee2b910ab4e64235d5785b521b3a3f279e0ad377b78780f"
     },
     {
       "id": "file:./.github/workflows/validate-data.yml",
@@ -1161,8 +1161,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2624,
-      "sha256": "725172058d1a1a1434e309d3a893521bf71144f4a312eed6d3c3f13082eb50f2"
+      "bytes": 2874,
+      "sha256": "85b70eee2b2c45031a9affdcb3ae84c8ae82d51b280f4d8535c057314e8f13ff"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
@@ -1175,8 +1175,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5176,
-      "sha256": "55e7ed2563dbb4cefb5cba7eaea3ace7a46149bd35ceb3b82b8cf5d45b645147"
+      "bytes": 5134,
+      "sha256": "192ea3e7dcbf41a9ec2db84c77b2b71bca1629dc6d6b9ed1f8991f18badfce60"
     },
     {
       "id": "file:./.gitignore",
@@ -1680,7 +1680,7 @@
       },
       "format": "json",
       "bytes": 27192,
-      "sha256": "3242a52fb8223dbdb8b797e4b36ba49ab5a5d7dd32bc380e2f37b5b6fdcf65d8"
+      "sha256": "7c0d8bd86864960f51f1a892a5caa3c86b05a105c3943db42da533f48dcf4ad2"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1763,8 +1763,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 11842,
-      "sha256": "5f4309b852e56f3aeca41a999922d326100a566f189883bec569f455650bbd52"
+      "bytes": 13359,
+      "sha256": "14f68a9a01d16d17786635dd2a8e1158a9f4bf963302b45a1167b070e9463ed5"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -5533,6 +5533,20 @@
       "sha256": "c0a15f01fac359078589de8b3ad68a8175aa900fb73339d73d0296cac74a4049"
     },
     {
+      "id": "file:./docs/ci-workflow.md",
+      "path": "./docs/ci-workflow.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 1008,
+      "sha256": "fd600691228332e89f4d0e8aca25d890e1085228c588d63ee193e444b50a883e"
+    },
+    {
       "id": "file:./docs/data-audit-2026-12-04.md",
       "path": "./docs/data-audit-2026-12-04.md",
       "category": "documentation",
@@ -5684,8 +5698,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8718,
-      "sha256": "84322529903ab17afb1a5ee6dc542202a4cacb2b51888a9e5fd7f3a6c0b2ce3e"
+      "bytes": 8513,
+      "sha256": "65cfd82cc15133a83bb6c40c87c6eb77406b96abe542e1ebb12e9a99dc23da94"
     },
     {
       "id": "file:./js/ai/capabilities/analysis.js",
@@ -5712,8 +5726,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13676,
-      "sha256": "8523b62954d972b162c8a288bf65d3edcfaae312bc1b9e12bb0a84e4a5bc4086"
+      "bytes": 15782,
+      "sha256": "2a5af06110a2081215b87b899366626e0d5c5efce171d3344d619187e8684624"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -5726,8 +5740,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 20851,
-      "sha256": "3ed85ca9ac838e1276b6d1670911d14f402c09f70fd36083bbfb46c698f0d905"
+      "bytes": 21934,
+      "sha256": "2de5597eed1691c228cc64c2a600a93441375834ed913dbed4ff9095d8416c97"
     },
     {
       "id": "file:./js/ai/capabilities/fortune.js",
@@ -5810,8 +5824,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 32170,
-      "sha256": "f5472b1a5b144e20a53747b1e749fa85baad2c1c4eb0b77061c1b5b0211f80bd"
+      "bytes": 32176,
+      "sha256": "278b89d8387a5910bfc7183ad2654371220112e746e417a202cd24eacd36ee3c"
     },
     {
       "id": "file:./js/ai/capabilities/literature-game-catalog.js",
@@ -6496,8 +6510,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 137120,
-      "sha256": "cb4f7c08d0b7525e5c63489063ed7406339f6be2701280bbc07bc7744c8ccc33"
+      "bytes": 143566,
+      "sha256": "e04e647228464cea3934f9996996c9450f384c4ed6a58b0c37a138b96dc968ed"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -6622,8 +6636,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 32863,
-      "sha256": "cf51874006f670916639a46b3ce72126eeeed30043e2ae20019621f39ce95db6"
+      "bytes": 32969,
+      "sha256": "b4f9dce244e1df3c08f228cc91495785c354255ca6503199e3d6584f92235eef"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -6790,8 +6804,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 40584,
-      "sha256": "aa71b56617b946358b6c75779269f9129c244bfd1ecb98bd15180ae8657f5fc2"
+      "bytes": 41677,
+      "sha256": "60169b8f494d1bdf76a682f98d933fa6ec685febe083fdc7a62193f23f10c7e4"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -6902,8 +6916,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8268,
-      "sha256": "37963530f1850de3a31f97747ce7f7c36e94761ce5831f16c30c180c4fa2c747"
+      "bytes": 8195,
+      "sha256": "a03e97cb783309ca7a488a17313fba3f4c6e4f1e09004b4710c09546935d21b8"
     },
     {
       "id": "file:./js/search.js",
@@ -6916,8 +6930,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 12786,
-      "sha256": "94ce7f5b8f88429cffc57b4473ff100b42344166ea00759382be9f1de4871861"
+      "bytes": 13094,
+      "sha256": "463f7ade2837f41080a447731d2566cce8593a53943e9a3024c975162d3b1f4f"
     },
     {
       "id": "file:./js/utils.js",
@@ -7154,8 +7168,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 36455,
-      "sha256": "7e12ff2c2b762a67eacfd5b8b6aa0e40f0a956fd4d1844e799d407eb5485aa18"
+      "bytes": 36495,
+      "sha256": "c70e79f2bc8ad939fc3a7dccc92586ad55d3e73b94931a48ea99d9bd5ca45fdb"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -7281,7 +7295,7 @@
       },
       "format": "mjs",
       "bytes": 1566,
-      "sha256": "b5f515e169cb73a6af67d86be47afac96174202218656c3d65d5d3e134a14a36"
+      "sha256": "44d5791d945f124ff7be440e2c6a7d783456eac49163a2e450cb2c3b149cc382"
     },
     {
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
@@ -7295,7 +7309,7 @@
       },
       "format": "mjs",
       "bytes": 1493,
-      "sha256": "ad41c27232aee3489a0c77d397f6eb07486a494bc9f6614fca65678a0bfedf74"
+      "sha256": "e9b05353bb2e137aea2f38aebfd83dfb8652a3e9e1fc4a5bbd7aa358bcdb2a8e"
     },
     {
       "id": "file:./tests/history-attribution-status.test.mjs",
@@ -7378,8 +7392,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18453,
-      "sha256": "54a7f58363b983a5ab46ff0c50d79a98cb200ae5f21fca153b1715b4c7777607"
+      "bytes": 18408,
+      "sha256": "8cd1737f6960f9046848f2740b74966c714401baf8ee90bebc0c41ac752b5ac1"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
@@ -7490,8 +7504,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8835,
-      "sha256": "f5c416d265b565e580e6082d058374d38a31f023dddd8db6b004c0765d0136ed"
+      "bytes": 8826,
+      "sha256": "c978c8f7cbf41919bcaf94b990d8672c35292fb91f5338022733baf61ad85979"
     },
     {
       "id": "file:./tests/moc-game-capability.test.mjs",
@@ -7560,8 +7574,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 43409,
-      "sha256": "ec1e47cd538ab2c160573040d012f4ca35bac95f6dc0a40d9a6bc7fffd142124"
+      "bytes": 43370,
+      "sha256": "12dd65f14c1ac34131dbcbda0ce186bcdd700bc73a10a48feff6f0a307ed27ff"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -7574,8 +7588,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 2207,
-      "sha256": "ff9670ef3f0a19dcc940717f3d1f6ef55923661455ca6e3a898e11113b2c0405"
+      "bytes": 2199,
+      "sha256": "77e6aa26f354de4296a24c3548118c4026da8d739db9dd32bb6aec06d295e928"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
@@ -7826,8 +7840,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6492,
-      "sha256": "5c62a97f133bfbf989251eb110cb0d4f2b76facc48f8f25eacca8aacad233d6e"
+      "bytes": 6494,
+      "sha256": "d37dac2bd622b763058f9b9c53e1c1e8691574d879aa24856f87c91c6bd1dfbb"
     },
     {
       "id": "file:./tests/offline-lifecycle.test.mjs",
@@ -7854,8 +7868,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13661,
-      "sha256": "1caf79caeca9b17bd45bcf0fafa691716ca7a2d01b767cec72d28c541024b4f5"
+      "bytes": 13718,
+      "sha256": "9d2081f2b14e2192765a4339c080a4dc2e6b99e2d89f35effdbe32f87bda8283"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
@@ -7938,8 +7952,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7232,
-      "sha256": "9fb788d034296fb1bcb5e66d0d800856390f528eb93fea3d01e8e4ef60a99b5f"
+      "bytes": 7166,
+      "sha256": "6805102e35342690e895f9b75806e58363f74092240c5647140a07b9e0481d4a"
     },
     {
       "id": "file:./tests/rag-context-forwarding.test.mjs",
@@ -7980,8 +7994,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5036,
-      "sha256": "c226ff42df77f438b0a565db8daa44da332d697f7f029c89fb75663154b6fdbc"
+      "bytes": 5055,
+      "sha256": "13e410a685a76c7d4f1a325a2f1fed5fba177c05fac1b800bc35dc56ac405682"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
@@ -8288,8 +8302,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 13151,
-      "sha256": "8d54c01ce1a3b2051857c29e65d19dceb7a07a3f96407fd500f0f2c7a12a26f5"
+      "bytes": 13115,
+      "sha256": "c391f7a02fe7e33fde75ca849854713cdaeef9ec72e87fb7efcd817cdccb7fba"
     },
     {
       "id": "file:./tools/validate_data.py",
@@ -8672,12 +8686,6 @@
       "to": "file:./tools/validate_data.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/validate_data.py"
-    },
-    {
-      "from": "file:./.github/workflows/recover-actions.yml",
-      "to": "file:./.github/workflows/recover-actions.yml",
-      "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/recover-actions.yml"
     },
     {
       "from": "file:./.github/workflows/validate-data.yml",

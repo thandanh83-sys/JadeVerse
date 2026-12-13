@@ -99,21 +99,17 @@ export function normalizeAnswerText(value) {
 
     // Separate source notes even when they are italicized or omit a colon.
     normalized = normalized.replace(
-        /([.!?])\s+(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
+        /([.!?])\s+(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)(?:\s|:|\*))/gi,
         '$1\n\n---\n\n'
     );
 
     // Keep source/record headings distinct from the explanatory body.
     normalized = normalized.replace(
-        /(^|\n)(\s*(?:Bản ghi|Hồ sơ)\s+[“"][^\n”"]+[”"]\s*:\s*)(?=\S)/g,
+        /(^|\n)(\s*(?:Bản ghi|Hồ sơ)\s+[“"][^\n”"]+[”"]\s*:)[ \t]*(?=\S)/g,
         '$1$2\n'
     );
 
-    // Notes and source qualifications are visually separated from the main answer.
-    normalized = normalized.replace(
-        /\n\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
-        '\n\n---\n\n'
-    );
+    // Inline source notes are separated by the punctuation-aware pass above.
     return normalized;
 }
 
@@ -220,5 +216,5 @@ export function formatAnswerHtml(value) {
 
     closeParagraph();
     closeLists();
-    return output.join('\n');
+    return output.join('');
 }

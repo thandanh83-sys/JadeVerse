@@ -64,6 +64,15 @@ export const CharacterCapability = {
         const adapted = adaptCapabilityQuery(input, context);
         const cleanName = this._cleanCharacterName(adapted.adaptedText || input);
         const normalizedQuery = normalizeRouteText(cleanName);
+        const knownGenres = [
+            'lục bát', 'thơ lục bát', 'thơ tự do', 'thơ đường luật', 'truyện thơ nôm', 'thơ mới',
+            ...(Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : []),
+            ...(Array.isArray(APP_DATA.CATEGORY_NAMES) ? APP_DATA.CATEGORY_NAMES : [])
+        ].flatMap(item => [item?.name, item?.title, item?.id]).filter(value => typeof value === 'string')
+            .map(normalizeRouteText);
+        if (normalizedQuery && knownGenres.includes(normalizedQuery)) {
+            return this._handleNotFound(cleanName);
+        }
 
         let findings = normalizedQuery ? this._scanWorksForCharacter(normalizedQuery, context) : [];
         let displayCharacter = cleanName;
@@ -154,6 +163,18 @@ export const CharacterCapability = {
      */
     _findCharacterMentionInText(normText, context = {}) {
         if (!normText) return null;
+        const normalizedInput = normalizeRouteText(normText);
+        for (const [normalizedName, workIds] of Object.entries(CHARACTER_WORK_HINTS)) {
+            if (!(` ${normalizedInput} `).includes(` ${normalizedName} `)) continue;
+            const displayNames = { 'thi no': 'Thị Nở', 'thuy kieu': 'Thúy Kiều', 'thuy van': 'Thúy Vân', 'kim trong': 'Kim Trọng', 'tu hai': 'Từ Hải', 'ba kien': 'Bá Kiến', 'chi dau': 'Chị Dậu', 'anh dau': 'Anh Dậu', 'xuan toc do': 'Xuân Tóc Đỏ', 'huan cao': 'Huấn Cao', 'vien quan nguc': 'Viên quản ngục', 'ton ngo khong': 'Tôn Ngộ Không', 'duong tang': 'Đường Tăng', 'gia cat luong': 'Gia Cát Lượng', 'gia bao ngoc': 'Giả Bảo Ngọc', 'vu nhu to': 'Vũ Như Tô', 'nguyen trang': 'Nguyễn Tràng' };
+            const works = typeof getDataHub(context)?.getAllWorks === 'function'
+                ? getDataHub(context).getAllWorks() : (APP_DATA.WORKS_DATA || []);
+            const findings = works.filter(work => workIds.includes(work?.id)
+                || (typeof work?.desc === 'string' && normalizeRouteText(work.desc).includes(normalizedName)))
+                .filter(work => isRecommendationWork(work) && work.recordType !== 'collection')
+                .map(work => ({ work, context: `Nhân vật được ghi nhận trong hồ sơ tác phẩm "${work.title}".` }));
+            if (findings.length) return { displayName: displayNames[normalizedName] || normalizedName, findings };
+        }
         const words = normText.split(/\s+/).filter(Boolean);
         for (let len = Math.min(4, words.length); len >= 2; len--) {
             for (let i = 0; i <= words.length - len; i++) {
@@ -263,7 +284,7 @@ export const CharacterCapability = {
 
     _handleNotFound(characterName) {
         return {
-            answer: `Kho tàng hiện tại chưa có dữ liệu chi tiết về nhân vật "${characterName}".`,
+            answer: `Chưa có mô tả chi tiết về nhân vật "${characterName}" trong kho dữ liệu hiện tại.`,
             detail: 'Mộc liên tục được cập nhật. Bạn có thể thử tra cứu tên tác phẩm hoặc tác giả liên quan.',
             source: 'character',
             meta: []

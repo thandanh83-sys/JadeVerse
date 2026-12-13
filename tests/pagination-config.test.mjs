@@ -84,10 +84,9 @@ test('Bách Khoa tabs are ordered, centered, and do not expose the all filter', 
     }));
 
     assert.deepEqual(tabs, [
-        { group: 'triet-thuyet', label: 'Triết thuyết' },
-        { group: 'ky-tai', label: 'Tác giả' },
-        { group: 'tinh-hoa', label: 'Tác phẩm' },
-        { group: 'the-loai', label: 'Thể loại' }
+        { group: 'triet-thuyet', label: 'Mộc Kí' },
+        { group: 'ky-tai', label: 'Kì Tài' },
+        { group: 'tinh-hoa', label: 'Tinh Hoa' }
     ]);
     assert.match(buttons[0][1], /class="filter-btn active"/);
     assert.match(buttons[0][1], /aria-pressed="true"/);

@@ -27,7 +27,7 @@ test('generated static manifest includes the nested Mộc capability registry', 
     );
     assert.match(
         updateTool,
-        /scan_glob\(["']js\/ai\/capabilities["'],\s*["']\*\.js["']\)/,
+        /scan_glob\(["']js\/ai\/capabilities["'],\s*["']\*\.js["'](?:,\s*recursive=True)?\)/,
         'manifest generator must scan the capabilities directory'
     );
 });
@@ -87,23 +87,23 @@ test('repository file-map validation waits until manifest generation has complet
         'the post-generation validation event must remain connected to manifest generation');
 });
 
-test('GitHub Pages deploys again after Validate Data approves main', () => {
+test('GitHub Pages deploys only after Native Runtime validates the exact commit', () => {
     const deployWorkflow = readRepoFile('../.github/workflows/deploy.yml');
 
     assert.match(
         deployWorkflow,
-        /workflow_run:\s+workflows:\s+\[\"Validate Data\"\]\s+types:\s+\[completed\]\s+branches:\s+\[main\]/,
-        'deploy workflow must listen for completed Validate Data runs'
+        /workflow_run:\s+workflows:\s+\[\"Validate JadeVerse Mộc native runtime\"\]\s+types:\s+\[completed\]\s+branches:\s+\[main\]/,
+        'deploy workflow must listen for completed runtime validation'
     );
     assert.match(
         deployWorkflow,
         /if:\s*github\.event_name\s*!=\s*'workflow_run'\s*\|\|\s*github\.event\.workflow_run\.conclusion\s*==\s*'success'/,
-        'workflow_run deployment must be gated on successful data validation'
+        'deployment must be gated on successful runtime validation'
     );
     assert.match(
         deployWorkflow,
         /ref:\s*\$\{\{\s*github\.event\.workflow_run\.head_sha\s*\|\|\s*github\.sha\s*\}\}/,
-        'deployment must publish the exact commit that passed Validate Data'
+        'deployment must publish the exact commit that passed runtime validation'
     );
 });
 
