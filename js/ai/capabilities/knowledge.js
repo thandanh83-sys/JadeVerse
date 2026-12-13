@@ -290,7 +290,7 @@ export const KnowledgeCapability = {
         if (relationGroups[0].length) relationNotes.push(`${relationGroups[0].length} mục có quy thuộc truyền thống còn tranh luận`);
         if (relationGroups[1].length) relationNotes.push(`${relationGroups[1].length} mục chờ xác minh quy thuộc`);
         if (relationGroups[2].length) relationNotes.push(`${relationGroups[2].length} mục tuyển chọn/nhóm tác phẩm`);
-        if (relationGroups[3].length) relationNotes.push(`${relationGroups[3].length} mục tập thể hoặc khuyết danh`);
+        if (relationGroups[3].length) relationNotes.push(`${relationGroups[3].length} tác phẩm tập thể hoặc khuyết danh`);
         const relationNote = relationNotes.length
             ? ` Hồ sơ cũng phân loại riêng ${relationNotes.join('; ')}; các nhóm này không được gộp vào liên kết authorId thông thường.`
             : '';
