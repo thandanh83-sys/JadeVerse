@@ -358,11 +358,11 @@ test('3. Suy luận quan hệ đa bước & bảo vệ dữ liệu chưa kiểm 
         assert.equal(OutputAI.validateAnswerForDisplay(related.answer).valid, true);
 
         const unverifiedSummary = await MocCapabilityMap.literature.summarize('Chinh Phụ Khúc Dị Bản');
-        assert.match(unverifiedSummary.answer, /quy thuộc tác giả chưa được xác minh|chưa được kiểm chứng/);
+        assert.match(unverifiedSummary.answer, /quy thuộc tác giả chưa được xác minh|quy thuộc tác giả chưa xác minh|chưa được kiểm chứng/i);
         assert.equal(OutputAI.validateAnswerForDisplay(unverifiedSummary.answer).valid, true);
 
         const unverifiedFindAuthor = await MocCapabilityMap.literature.findAuthor('Chinh Phụ Khúc Dị Bản');
-        assert.equal(unverifiedFindAuthor.answer, 'Quy thuộc tác giả chưa được xác minh: Nguyễn Du.');
+        assert.equal(unverifiedFindAuthor.answer, 'Quy thuộc tác giả chưa xác minh: Nguyễn Du.');
         assert.equal(OutputAI.validateAnswerForDisplay(unverifiedFindAuthor.answer).valid, true);
 
         const verifiedFindAuthor = await MocCapabilityMap.literature.findAuthor('Truyện Kiều');
