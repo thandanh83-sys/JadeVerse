@@ -735,6 +735,115 @@ export async function ensureAccordionContent(details) {
     }
 }
 
+let activeEncyclopediaDetailController = null;
+
+function getEncyclopediaDetailElements() {
+    const dialog = document.getElementById('encyclopedia-detail-dialog');
+    if (!dialog) return null;
+    return {
+        dialog,
+        title: dialog.querySelector('#encyclopedia-detail-title'),
+        category: dialog.querySelector('#encyclopedia-detail-category'),
+        content: dialog.querySelector('#encyclopedia-detail-content'),
+        closeButton: dialog.querySelector('#encyclopedia-detail-close')
+    };
+}
+
+function bindEncyclopediaDetailDialog() {
+    const elements = getEncyclopediaDetailElements();
+    if (!elements || elements.dialog.dataset.eventsBound === 'true') return;
+    const { dialog, closeButton } = elements;
+    dialog.dataset.eventsBound = 'true';
+
+    closeButton?.addEventListener('click', () => {
+        if (dialog.open) dialog.close();
+    });
+
+    dialog.addEventListener('click', event => {
+        const target = event.target;
+        if (target === dialog) {
+            dialog.close();
+            return;
+        }
+        if (target instanceof Element && target.closest('[data-route-encyclopedia="true"]')) {
+            dialog.close();
+        }
+    });
+
+    dialog.addEventListener('close', () => {
+        activeEncyclopediaDetailController?.abort();
+        activeEncyclopediaDetailController = null;
+    });
+}
+
+export async function openEncyclopediaDetail(details) {
+    if (!details || typeof details.dataset?.id !== 'string' || typeof details.dataset?.group !== 'string') {
+        return { ok: false, reason: 'invalid-record-target' };
+    }
+
+    const elements = getEncyclopediaDetailElements();
+    if (!elements) return { ok: false, reason: 'detail-dialog-not-found' };
+
+    const { dialog, title, category, content } = elements;
+    const itemId = details.dataset.id;
+    const group = details.dataset.group;
+    const item = findEncyclopediaItem(itemId, group)
+        || (Array.isArray(STATE.currentEncyDataForRender)
+            ? STATE.currentEncyDataForRender.find(record =>
+                record?.id === itemId && (record._group || STATE.currentEncyGroup) === group
+            )
+            : null);
+
+    if (!item) return { ok: false, reason: 'record-not-found' };
+
+    activeEncyclopediaDetailController?.abort();
+    const controller = new AbortController();
+    activeEncyclopediaDetailController = controller;
+
+    const model = buildEncyclopediaCardModel(item, group, item);
+    if (title) title.textContent = model.title || 'Chi tiết nội dung';
+    if (category) category.textContent = model.category.toLocaleUpperCase('vi');
+    if (content) {
+        content.innerHTML = '<p class="encyclopedia-detail-loading">Đang tải nội dung...</p>';
+    }
+
+    if (!dialog.open) {
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+    }
+
+    try {
+        const data = details.__encyclopediaDetail
+            || await (details.__encyclopediaDetailPromise
+                || ContentManager.load(item, group, controller.signal));
+
+        if (controller.signal.aborted || !dialog.open || activeEncyclopediaDetailController !== controller) {
+            return { ok: false, reason: 'superseded' };
+        }
+        details.__encyclopediaDetail = data;
+
+        const entryLead = buildEncyclopediaEntryLead(item, group, data);
+        const hasContent = typeof data?.content === 'string' && data.content.trim();
+        if (content) {
+            content.innerHTML = entryLead + (hasContent
+                ? sanitizeHTML(formatContent(String(data.content)))
+                : '<p class="encyclopedia-detail-empty">Nội dung chi tiết hiện chưa có trong hồ sơ dữ liệu.</p>');
+            highlightSymbolsInContent(content);
+            appendRelatedSection(content, item, group, data);
+        }
+
+        return { ok: true, id: itemId, group };
+    } catch (error) {
+        if (error?.name === 'AbortError' || controller.signal.aborted) {
+            return { ok: false, reason: 'superseded' };
+        }
+        if (dialog.open && activeEncyclopediaDetailController === controller && content) {
+            content.innerHTML = '<p class="encyclopedia-detail-error">Không thể tải nội dung lúc này. Hãy đóng cửa sổ và thử lại.</p>';
+        }
+        return { ok: false, reason: 'detail-load-failed' };
+    }
+}
+
 export function clearAccordionContent(details) {
     const itemId = details.dataset.id;
     const group = details.dataset.group;
@@ -757,6 +866,18 @@ export function bindEncyclopediaEvents() {
     const container = document.getElementById('encyclopedia-container');
     if (!container || container.dataset.eventBound === 'true') return;
     container.dataset.eventBound = 'true';
+    bindEncyclopediaDetailDialog();
+
+    // Open a dedicated reading dialog instead of expanding content inside the card.
+    container.addEventListener('click', event => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const summary = target.closest('summary.ency-card-summary');
+        if (!summary || !container.contains(summary)) return;
+        event.preventDefault();
+        const details = summary.closest('details[data-id][data-group]');
+        if (details) openEncyclopediaDetail(details);
+    }, true);
 
     container.addEventListener('toggle', (e) => {
         const details = e.target;
