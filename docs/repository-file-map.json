@@ -1161,8 +1161,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2573,
-      "sha256": "7c75c81b18695173d2facf5f6231d100d141841b85a0a70dadc0847bbda34381"
+      "bytes": 2574,
+      "sha256": "9dd5d32bd6a2683e11b8bf5a88ad59e87c8d7244d70cfc9fe62df5ef9f690178"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
