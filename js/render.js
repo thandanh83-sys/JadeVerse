@@ -546,6 +546,100 @@ function shortenEncyclopediaText(value, limit = 210) {
  * Build a compact, source-grounded card model. Missing metadata stays absent;
  * the renderer never substitutes guessed dates, languages or authors.
  */
+function normalizeAuthorTag(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .toLocaleLowerCase('vi')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+}
+
+function formatAuthorLiteraryGenres(record) {
+    const explicit = [
+        record.literaryGenres,
+        record.genres,
+        record.genre,
+        record.the_loai,
+        record.workGenres
+    ];
+    const supplied = explicit.flatMap(value =>
+        Array.isArray(value) ? value : (typeof value === 'string' ? [value] : [])
+    ).filter(value => typeof value === 'string' && value.trim());
+
+    const source = supplied.length
+        ? supplied
+        : (Array.isArray(record.tags) ? record.tags : []);
+
+    const labels = [];
+    const rules = [
+        [/^(?:ngu ngon|truyen ngu ngon)$/, 'Truyện ngụ ngôn'],
+        [/^(?:truyen dan gian|dan gian)$/, 'Truyện dân gian'],
+        [/^(?:truyen co tich|co tich)$/, 'Truyện cổ tích'],
+        [/^(?:truyen tho nom|tho nom)$/, 'Truyện thơ Nôm'],
+        [/^tho chu han$/, 'Thơ chữ Hán'],
+        [/^(?:tho moi|tho tru tinh)$/, 'Thơ trữ tình'],
+        [/^(?:tho duong luat|tho duong)$/, 'Thơ Đường luật'],
+        [/^truyen ngan$/, 'Truyện ngắn'],
+        [/^(?:tieu thuyet|truyen dai)$/, 'Tiểu thuyết'],
+        [/^(?:but ky|but ki)$/, 'Bút ký'],
+        [/^(?:tuy but|tuy ki)$/, 'Tùy bút'],
+        [/^kich$/, 'Kịch'],
+        [/^(?:truong ca|su thi)$/, 'Trường ca / Sử thi'],
+        [/^(?:van chinh luan|chinh luan)$/, 'Văn chính luận'],
+        [/^(?:phe binh van hoc|phe binh)$/, 'Phê bình văn học']
+    ];
+
+    for (const value of source) {
+        const normalized = normalizeAuthorTag(value);
+        const match = rules.find(([pattern]) => pattern.test(normalized));
+        if (match && !labels.includes(match[1])) labels.push(match[1]);
+    }
+
+    return labels.slice(0, 3).join(' · ');
+}
+
+function extractAuthorEpithet(record) {
+    const explicit = [
+        record.epithet,
+        record.honorific,
+        record.sobriquet,
+        record.authorDesignation,
+        record.designation
+    ].find(value => typeof value === 'string' && value.trim());
+    if (explicit) return shortenEncyclopediaText(explicit, 100);
+
+    const content = typeof record.content === 'string' ? record.content : '';
+    const plain = content
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/<\/(?:p|h[1-6]|li)>/gi, ' ')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;|&#160;/gi, ' ')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&amp;/gi, '&')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const patterns = [
+        /(?:được\\s+mệnh\\s+danh\\s+là|mệnh\\s+danh\\s+là|danh\\s+xưng\\s+(?:là\\s+)?|được\\s+tôn\\s+xưng\\s+là|biệt\\s+danh\\s+(?:là\\s+)?)[\\s:]*[“"']([^”"']{2,90})[”"']/i,
+        /(?:được\\s+mệnh\\s+danh\\s+là|mệnh\\s+danh\\s+là)[^“"']{0,35}[“"']([^”"']{2,90})[”"']/i
+    ];
+    for (const pattern of patterns) {
+        const match = plain.match(pattern);
+        if (match?.[1]) return shortenEncyclopediaText(match[1], 100);
+    }
+    return '';
+}
+
+function formatAuthorEra(value) {
+    return String(value ?? '')
+        .replace(/\\s*\\((?=[^)]*(?:NIÊN ĐẠI|TIỂU SỬ|CHƯA XÁC ĐỊNH|KHOẢNG TRỐNG|ƯỚC ĐOÁN))[^)]*\\)/gi, '')
+        .replace(/\\s+/g, ' ')
+        .trim();
+}
+
 export function buildEncyclopediaCardModel(item, group = item?._group || '', detail = {}) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) {
         return { title: '', category: '', byline: '', description: '', meta: [] };
@@ -587,8 +681,7 @@ export function buildEncyclopediaCardModel(item, group = item?._group || '', det
             || (Array.isArray(record.authors) && record.authors.some(value => typeof value === 'string' && value.trim()));
         byline = hasAuthor ? formatWorkAttribution(record) : '';
     } else if (group === 'ky-tai') {
-        const styles = Array.isArray(record.style) ? record.style : [];
-        byline = styles.find(value => typeof value === 'string' && value.trim()) || '';
+        byline = formatAuthorLiteraryGenres(record);
     } else if (group === 'triet-thuyet' && record.contentType === 'project-authored-methodology') {
         byline = 'Tư liệu phương pháp';
     }
@@ -597,7 +690,9 @@ export function buildEncyclopediaCardModel(item, group = item?._group || '', det
     const firstParagraph = content.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] || '';
     const descriptionSource = group === 'triet-thuyet'
         ? (mokiSubtitle || record.desc || record.summary || record.description || firstParagraph || '')
-        : (record.desc || record.summary || record.description || firstParagraph || '');
+        : (group === 'ky-tai'
+            ? extractAuthorEpithet(record)
+            : (record.desc || record.summary || record.description || firstParagraph || ''));
     const description = shortenEncyclopediaText(descriptionSource);
 
     const meta = [];
@@ -612,8 +707,7 @@ export function buildEncyclopediaCardModel(item, group = item?._group || '', det
         addMeta(typeof record.era === 'string' ? record.era : '', 'clock');
         addMeta(typeof record.script === 'string' ? record.script : '', 'scroll');
     } else if (group === 'ky-tai') {
-        addMeta(typeof record.era === 'string' ? record.era : '', 'clock');
-        addMeta(typeof record.nationality === 'string' ? record.nationality : '');
+        addMeta(formatAuthorEra(record.era), 'clock');
     } else if (group === 'triet-thuyet') {
         const sectionCount = (content.match(/<h[1-6]\b/gi) || []).length;
         if (sectionCount) addMeta(sectionCount + ' mục nội dung', 'scroll');
