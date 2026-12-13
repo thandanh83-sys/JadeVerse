@@ -260,10 +260,7 @@
 
 #encyclopedia-container.encyclopedia-grid {
     display: grid;
-    width: min(100%, 880px);
-    margin-inline: auto;
-    grid-template-columns: repeat(3, minmax(0, 280px));
-    justify-content: center;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
     align-items: stretch;
     gap: 20px;
 }
@@ -319,7 +316,7 @@
     font-family: var(--font-body);
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.035em;
+    letter-spacing: 0.01em;
     line-height: 1.2;
     text-transform: uppercase;
 }
@@ -332,7 +329,7 @@
     font-size: clamp(1.45rem, 2vw, 1.72rem) !important;
     font-weight: 700;
     line-height: 1.3 !important;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
     text-wrap: pretty;
 }
 .ency-card-byline {
@@ -345,7 +342,7 @@
     font-size: 0.88rem;
     font-weight: 700;
     font-style: italic;
-    letter-spacing: 0.035em;
+    letter-spacing: 0.01em;
     line-height: 1.45;
     text-transform: uppercase;
 }
@@ -366,6 +363,7 @@
     font-family: var(--font-body);
     font-size: 1.05rem !important;
     font-weight: 400;
+    letter-spacing: 0;
     line-height: 1.7 !important;
     text-align: left !important;
     -webkit-box-orient: vertical;
@@ -390,6 +388,7 @@
     color: var(--text-muted);
     font-family: var(--font-body);
     font-size: 0.82rem;
+    letter-spacing: 0;
 }
 .ency-card-meta:empty { display: none; }
 .ency-card-meta span {
@@ -413,7 +412,7 @@
     font-family: var(--font-body);
     font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.045em;
+    letter-spacing: 0.01em;
     white-space: nowrap;
 }
 .ency-card-action svg {
@@ -561,14 +560,12 @@ dialog.encyclopedia-detail-dialog::backdrop {
 
 @media (max-width: 980px) and (min-width: 641px) {
     #encyclopedia-container.encyclopedia-grid {
-        width: min(100%, 580px);
-        grid-template-columns: repeat(2, minmax(0, 280px));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 20px;
     }
 }
 @media (max-width: 640px) {
     #encyclopedia-container.encyclopedia-grid {
-        width: min(100%, 280px);
         grid-template-columns: minmax(0, 1fr);
         gap: 15px;
     }
