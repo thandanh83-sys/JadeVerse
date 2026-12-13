@@ -138,10 +138,10 @@ function installDownloadEnvironment({ files, fetchFile, cachePut, hashAlgorithm 
 test('offline clear removes only the downloaded library and preserves app caches and preferences', async () => {
     const cache = makeCacheApi([
         'jadeverse-core-v0.0.3',
-        'vandao-static-v0.0.0',
-        'vandao-html-v0.0.0',
-        'vandao-data-v0.0.0',
-        'vandao-runtime-v0.0.0',
+        'jadeverse-static-v0.0.3',
+        'jadeverse-html-v0.0.3',
+        'jadeverse-data-v0.0.3',
+        'jadeverse-runtime-v0.0.3',
         'unrelated-cache'
     ]);
     const storage = makeStorage({
@@ -157,7 +157,7 @@ test('offline clear removes only the downloaded library and preserves app caches
     try {
         assert.equal(await clearOfflineData(), true);
         assert.deepEqual(cache.deleted, ['jadeverse-core-v0.0.3']);
-        for (const name of ['vandao-static-v0.0.0', 'vandao-html-v0.0.0', 'vandao-data-v0.0.0', 'vandao-runtime-v0.0.0', 'unrelated-cache']) {
+        for (const name of ['jadeverse-static-v0.0.3', 'jadeverse-html-v0.0.3', 'jadeverse-data-v0.0.3', 'jadeverse-runtime-v0.0.3', 'unrelated-cache']) {
             assert.ok((await cache.api.keys()).includes(name), `Expected preserved cache: ${name}`);
         }
         assert.equal(storage.getItem('vandao_core_version'), null);
@@ -171,7 +171,7 @@ test('offline clear removes only the downloaded library and preserves app caches
 });
 
 test('offline clear fails closed and preserves cache/version marker when IndexedDB clear fails', async () => {
-    const cache = makeCacheApi(['jadeverse-core-v0.0.3', 'vandao-static-v0.0.0']);
+    const cache = makeCacheApi(['jadeverse-core-v0.0.3', 'jadeverse-static-v0.0.3']);
     const storage = makeStorage({ vandao_core_version: '{"files":{}}', theme: 'dark' });
     const restoreDictionary = stubDictionary({
         count: async () => 7,
