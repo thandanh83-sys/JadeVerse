@@ -862,6 +862,24 @@ async function internalHandle(rawQuery, options = {}) {
         || MocAI.invokeCapabilitySync('system:moc-input', 'analyze', [safeQuery, inputOptions], {
             requestContext, target: safeQuery
         });
+    // Resolve follow-up references from Mộc's persisted turn history before ambiguity guards.
+    const memoryReference = typeof mocServices.memory?.resolveContext === 'function'
+        ? mocServices.memory.resolveContext(safeQuery)
+        : null;
+    if (memoryReference?.targetEntity && !parsed.resolvedEntity?.id) {
+        const memoryEntity = EntityExtractor.resolveEntity(memoryReference.targetEntity, { mocServices });
+        if (memoryEntity) {
+            parsed.resolvedEntity = memoryEntity;
+            parsed.coreKeyword = memoryEntity.name || memoryEntity.title || parsed.coreKeyword;
+            understanding.reference = {
+                ...(understanding.reference || {}),
+                resolved: true,
+                primaryId: memoryReference.targetEntity,
+                primaryEntity: memoryEntity
+            };
+            requestContext.activeEntity = memoryEntity;
+        }
+    }
     requestContext.parsedInput = parsed;
     requestContext.understanding = understanding;
     requestContext.stage = 'understood';
