@@ -87,12 +87,12 @@ test('repository file-map validation waits until manifest generation has complet
         'the post-generation validation event must remain connected to manifest generation');
 });
 
-test('GitHub Pages deploys again after the automatic manifest workflow updates main', () => {
+test('GitHub Pages deploys again after Validate Data approves main', () => {
     const deployWorkflow = readRepoFile('../.github/workflows/deploy.yml');
 
     assert.match(
         deployWorkflow,
-        /workflow_run:\s+workflows:\s+\[\"Auto Update Manifests\"\]\s+types:\s+\[completed\]\s+branches:\s+\[main\]/,
+        /workflow_run:\s+workflows:\s+\[\"Validate Data\"\]\s+types:\s+\[completed\]\s+branches:\s+\[main\]/,
         'deploy workflow must listen for completed Validate Data runs'
     );
     assert.match(
