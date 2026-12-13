@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 521,
     "directoryCount": 95,
-    "referenceEdgeCount": 1373,
+    "referenceEdgeCount": 1372,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1147,8 +1147,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 4998,
-      "sha256": "407eceb814a27fd4b51bfc0f6f0479a0184ac9c6c9dea91bea4ac0d02afa6597"
+      "bytes": 1295,
+      "sha256": "e20ff36b755c916dbee2b910ab4e64235d5785b521b3a3f279e0ad377b78780f"
     },
     {
       "id": "file:./.github/workflows/validate-data.yml",
@@ -8686,12 +8686,6 @@
       "to": "file:./tools/validate_data.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/validate_data.py"
-    },
-    {
-      "from": "file:./.github/workflows/recover-actions.yml",
-      "to": "file:./.github/workflows/recover-actions.yml",
-      "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/recover-actions.yml"
     },
     {
       "from": "file:./.github/workflows/validate-data.yml",
