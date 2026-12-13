@@ -181,7 +181,7 @@ test('Bách Khoa author and Mộc Kí cards derive excerpts and metadata from th
     });
     assert.equal(author.title, 'Hồ Xuân Hương');
     assert.equal(author.category, 'Tác giả');
-    assert.equal(author.byline, 'Truyện thơ Nôm');
+    assert.equal(author.byline, 'Thơ Nôm');
     assert.equal(author.description, 'Bà chúa thơ Nôm');
     assert.deepEqual(author.meta, [
         { value: 'CUỐI THẾ KỶ XVIII – ĐẦU THẾ KỶ XIX', icon: 'clock' }
