@@ -7309,7 +7309,7 @@
       },
       "format": "mjs",
       "bytes": 1493,
-      "sha256": "aada1443ed360b4763094e2766c4c67b5983c01476a45dc61ca62112602110bf"
+      "sha256": "e9b05353bb2e137aea2f38aebfd83dfb8652a3e9e1fc4a5bbd7aa358bcdb2a8e"
     },
     {
       "id": "file:./tests/history-attribution-status.test.mjs",
@@ -7504,8 +7504,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8835,
-      "sha256": "f5c416d265b565e580e6082d058374d38a31f023dddd8db6b004c0765d0136ed"
+      "bytes": 8826,
+      "sha256": "c978c8f7cbf41919bcaf94b990d8672c35292fb91f5338022733baf61ad85979"
     },
     {
       "id": "file:./tests/moc-game-capability.test.mjs",
@@ -7952,8 +7952,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7225,
-      "sha256": "48f220c4c45053b53b92653fffb156a58e0446715b51a14728974f3c875c9acc"
+      "bytes": 7166,
+      "sha256": "6805102e35342690e895f9b75806e58363f74092240c5647140a07b9e0481d4a"
     },
     {
       "id": "file:./tests/rag-context-forwarding.test.mjs",
@@ -8190,8 +8190,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11129,
-      "sha256": "4f7eb3ef14e6baf693a83bed80028c34372bcbd332e958ac28d01ae401a615e4"
+      "bytes": 11120,
+      "sha256": "20a7e88124f5a8c91216b5996203e66e1d7ca84c70b27983ed0dfa2d29c50170"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
