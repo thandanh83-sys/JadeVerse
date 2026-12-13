@@ -7210,8 +7210,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 38326,
-      "sha256": "7819941ac93c6da6d859acf183972bd793c8b20374d03720894d79be298b44cc"
+      "bytes": 38329,
+      "sha256": "4cb75a056925f8879c20686360442815d33f6b0caffc4a368967d4307b51dcdd"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -7938,8 +7938,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7237,
-      "sha256": "57aff8c922b474ed65a72532a1a4a85e8bdb5d1d2260647a7d6e5de48985c96c"
+      "bytes": 7232,
+      "sha256": "9fb788d034296fb1bcb5e66d0d800856390f528eb93fea3d01e8e4ef60a99b5f"
     },
     {
       "id": "file:./tests/rag-context-forwarding.test.mjs",
@@ -8050,8 +8050,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11935,
-      "sha256": "8040b583ee5707ce5295261859be85869aeff575197946a2f78f918f9f6a5a93"
+      "bytes": 11930,
+      "sha256": "8d425285698882de379c736bc2ab29a5d11f7962a397711b5fa73745267aa938"
     },
     {
       "id": "file:./tests/skills-engine.test.mjs",

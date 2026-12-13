@@ -457,7 +457,7 @@ try {
         return {
             marker: localStorage.getItem('vandao_core_version'),
             coreCacheExists: names.includes('jadeverse-core-v0.0.3'),
-            staticCacheCount: names.filter(name => name.startsWith('vandao-static-')).length
+            staticCacheCount: names.filter(name => name.startsWith('jadeverse-static-')).length
         };
     });
     assert.equal(clearedOfflineState.marker, null, 'Confirmed offline clear must remove the offline version marker');
