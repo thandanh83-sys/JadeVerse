@@ -371,7 +371,6 @@ export class NativeMocCore {
                 ['keyword-soup-multiple-entities', 'ambiguous-shorthand-token', 'self-aborted-utterance'].includes(reason)
             );
         const clarificationRequired = inputUnderstanding.route === 'Clarification'
-            && !hasExplicitEntityContext
             && !canResolveFromSingleEvidence;
         if (clarificationRequired) {
             const candidates = inputUnderstanding.ambiguity?.competingEntities || [];
