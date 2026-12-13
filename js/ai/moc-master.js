@@ -58,7 +58,7 @@ import { DataHub } from '../network/data-hub.js';
 import { createMocEcosystem } from './ai-ecosystem.js';
 import { createMocLiteratureGamesCapability } from './capabilities/literature-games.js';
 import { VDSearchEngine } from '../search.js';
-import { escapeHTML, stripHtml } from '../utils.js';
+import { escapeHTML, stripHtml, normalizeRouteText } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/semantics.js';
@@ -875,6 +875,48 @@ async function internalHandle(rawQuery, options = {}) {
             parsed.coreKeyword = refEntity.name || refEntity.title || parsed.coreKeyword;
             parsed.resolvedEntity = refEntity;
         }
+    }
+
+    const normalizedQuestion = normalizeRouteText(safeQuery);
+    const hasResolvedContext = Boolean(
+        parsed.resolvedEntity?.id
+        || (understanding.reference?.resolved && understanding.reference?.primaryId)
+        || options?.activeEntity?.id
+    );
+    if (!hasResolvedContext && /^(?:bai tho nay|bai nay|tac pham nay|nhan vat nay)$/.test(normalizedQuestion)) {
+        return {
+            answer: 'Câu hỏi chưa xác định được đối tượng tham chiếu. Bạn hãy nêu tên bài thơ hoặc tác phẩm cần hỏi.',
+            detail: 'Tuyến: Clarification · Thiếu đối tượng tham chiếu.',
+            source: 'dialogue-clarification',
+            meta: [],
+            understanding
+        };
+    }
+    const catalogueWorks = typeof mocServices.dataHub?.getAllWorks === 'function'
+        ? mocServices.dataHub.getAllWorks() : [];
+    const namedWorks = catalogueWorks.filter(work => {
+        const title = typeof work?.title === 'string' ? normalizeRouteText(work.title) : '';
+        return title.length >= 5 && normalizedQuestion.includes(title);
+    });
+    const comparisonIntent = /(?:so sanh|doi chieu|khac gi|giong gi|giong nhau|khac nhau|vs|versus)/.test(normalizedQuestion);
+    if (namedWorks.length > 1 && !comparisonIntent) {
+        return {
+            answer: `Có nhiều tác phẩm được nhắc đến (${namedWorks.slice(0, 4).map(work => work.title).join(', ')}). Bạn muốn hỏi riêng tác phẩm nào, hay muốn so sánh chúng?`,
+            detail: 'Tuyến: Clarification · Nhiều thực thể tác phẩm.',
+            source: 'dialogue-clarification',
+            meta: [],
+            understanding
+        };
+    }
+    const creativeRequest = /(?:sang tac|viet|lam|tao).{0,48}(?:bai tho|tho moi|bai van|truyen moi)/.test(normalizedQuestion);
+    if (creativeRequest) {
+        return {
+            answer: 'Đây là yêu cầu sáng tác mới, không phải tra cứu tác phẩm có sẵn. Mộc hiện chưa có mô hình ngôn ngữ để tạo văn bản sáng tác tự do.',
+            detail: 'Tuyến sáng tác mới; không gắn nhãn văn bản tạo mới thành trích dẫn.',
+            source: 'creative-boundary',
+            meta: [],
+            understanding
+        };
     }
 
     if (understanding.route === 'Clarification' || understanding.intent === 'AMBIGUOUS_QUERY') {
@@ -2314,11 +2356,12 @@ export const MocAI = {
 
                 // Pin factual output to a uniquely identified catalogue record.
                 const nonCatalogReplies = new Set([
-                    'dialogue-social', 'dialogue-empathy',
+                    'dialogue-social', 'dialogue-empathy', 'dialogue-clarification',
                     'out-of-domain', 'moc-input-out-of-domain', 'creative-boundary',
                     'context-update', 'moc-rag-cancelled'
                 ]);
-                if (!nonCatalogReplies.has(result?.source)) {
+                if (!nonCatalogReplies.has(result?.source)
+                    && (!Array.isArray(result?.meta) || result.meta.length <= 1)) {
                     const target = await this.invokeCapability(
                         'system:data-hub', 'resolveIdFromQuery', [query],
                         { requestContext, target: query }
