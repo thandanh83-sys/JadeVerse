@@ -149,6 +149,6 @@ test('OutputAI labels a bare author-name answer and no longer renders the Tiểu
         }]
     }, 'Ai viết Truyện Kiều?');
 
-    assert.match(container.innerHTML, /Tác giả Nguyễn Du\\./);
+    assert.match(container.innerHTML, /Tác giả Nguyễn Du\./);
     assert.doesNotMatch(container.innerHTML, /Tiểu dẫn|ask-detail-box|Bản ghi:/);
 });
