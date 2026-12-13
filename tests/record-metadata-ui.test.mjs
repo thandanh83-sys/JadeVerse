@@ -100,7 +100,8 @@ test('project-authored quote allowlist matches exact text in its declared reposi
 test('Bách Khoa labels each entry by role and keeps verification notes inline', () => {
     const author = { id: 'tac-gia-nguyen-du', title: 'Chân Dung Tác Giả: Nguyễn Du' };
     assert.equal(formatEncyclopediaDisplayTitle(author, 'ky-tai'), 'Tác giả: Nguyễn Du');
-    assert.match(buildEncyclopediaEntryLead(author, 'ky-tai'), /Tác giả:<\/strong>\s*Nguyễn Du/);
+    assert.equal(buildEncyclopediaEntryLead(author, 'ky-tai'), '',
+        'the author role and name are already shown in the detail dialog header');
 
     const verifiedWork = {
         id: 'truyen-kieu', title: 'Truyện Kiều', author: 'Nguyễn Du',
