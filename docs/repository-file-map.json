@@ -5726,8 +5726,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15170,
-      "sha256": "1c8bfacfa01811c4d662b8cc4fddc4f52efbb96dfc57ed8c2ab8c37158e6350f"
+      "bytes": 15660,
+      "sha256": "f6279174fe147b3d5255e25753cd346cf7642a91e0fddbf4a23608346c812482"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -7392,8 +7392,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18453,
-      "sha256": "54a7f58363b983a5ab46ff0c50d79a98cb200ae5f21fca153b1715b4c7777607"
+      "bytes": 18408,
+      "sha256": "8cd1737f6960f9046848f2740b74966c714401baf8ee90bebc0c41ac752b5ac1"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
@@ -7574,8 +7574,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 43409,
-      "sha256": "ec1e47cd538ab2c160573040d012f4ca35bac95f6dc0a40d9a6bc7fffd142124"
+      "bytes": 43370,
+      "sha256": "12dd65f14c1ac34131dbcbda0ce186bcdd700bc73a10a48feff6f0a307ed27ff"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
