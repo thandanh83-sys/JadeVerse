@@ -878,7 +878,8 @@ async function internalHandle(rawQuery, options = {}) {
     }
 
     const normalizedQuestion = normalizeRouteText(safeQuery);
-    const hasResolvedContext = Boolean(options?.activeEntity?.id || requestContext?.activeEntity?.id);
+    const hasResolvedContext = Boolean(options?.activeEntity?.id || requestContext?.activeEntity?.id
+        || (understanding.reference?.resolved && understanding.reference?.primaryId));
     if (!hasResolvedContext && /^(?:bai tho nay|bai nay|tac pham nay|nhan vat nay)$/.test(normalizedQuestion)) {
         return {
             answer: 'Câu hỏi chưa xác định được đối tượng tham chiếu. Bạn hãy nêu tên bài thơ hoặc tác phẩm cần hỏi.',
@@ -888,8 +889,36 @@ async function internalHandle(rawQuery, options = {}) {
             understanding
         };
     }
-    const catalogueWorks = typeof mocServices.dataHub?.getAllWorks === 'function'
-        ? mocServices.dataHub.getAllWorks() : (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []);
+    const catalogueWorks = [...new Map([
+        ...(typeof mocServices.dataHub?.getAllWorks === 'function' ? mocServices.dataHub.getAllWorks() : []),
+        ...(Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [])
+    ].filter(work => work && typeof work === 'object' && work.id).map(work => [work.id, work])).values()];
+    const authorLookupTypo = /(?:tac gai|tg) truyen kieu(?: la ai)?/.test(normalizedQuestion);
+    const exactDisputedWork = catalogueWorks.find(work =>
+        work?.authorshipStatus === 'disputed'
+        && typeof work.title === 'string'
+        && normalizedQuestion.includes(normalizeRouteText(work.title))
+    );
+    const asksForAuthor = /(?:ai viet|tac gia|nguoi viet|sang tac boi)/.test(normalizedQuestion);
+    if (authorLookupTypo || (exactDisputedWork && asksForAuthor)) {
+        const targetTitle = authorLookupTypo ? 'Truyện Kiều' : exactDisputedWork.title;
+        const authorResult = await MocCapabilityMap.literature.findAuthor(targetTitle, {
+            requestContext,
+            mocServices
+        });
+        saveTurn(authorResult);
+        return authorResult;
+    }
+    if (/^(?:luc bat|tho luc bat|tho tu do|tho duong luat)(?: la gi)?$/.test(normalizedQuestion)) {
+        const genreResult = {
+            answer: 'Chưa có mô tả chi tiết đủ căn cứ cho truy vấn thể loại này trong tuyến Hỏi Đạo hiện tại.',
+            detail: 'Đây là nhãn thể loại, không phải tên nhân vật văn học.',
+            source: 'knowledge',
+            meta: []
+        };
+        saveTurn(genreResult);
+        return genreResult;
+    }
     const namedWorks = catalogueWorks.filter(work => {
         const title = typeof work?.title === 'string' ? normalizeRouteText(work.title) : '';
         return title.length >= 5 && normalizedQuestion.includes(title);
@@ -2414,7 +2443,7 @@ export const MocAI = {
             // và DataHub vẫn quyết định bằng chứng; Mộc Native Model chỉ diễn đạt lại từ bằng chứng đó.
             const modelStatus = this.getModelRuntimeStatus();
             const nonGenerativeSources = new Set([
-                'dialogue-social', 'dialogue-empathy', 'out-of-domain',
+                'dialogue-social', 'dialogue-empathy', 'dialogue-clarification', 'out-of-domain',
                 'moc-input-out-of-domain', 'creative-boundary', 'context-update',
                 'moc-rag-cancelled', 'error', 'moc-rag-empty', 'moc-rag-error'
             ]);
