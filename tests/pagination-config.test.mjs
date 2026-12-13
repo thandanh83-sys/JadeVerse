@@ -28,7 +28,7 @@ test('pagination change requests a fresh Service Worker cache', () => {
     const main = readRepoFile('../js/main.js');
     const worker = readRepoFile('../sw.js');
 
-    const version = worker.match(/const CACHE_VERSION = '(v\\d+\\.\\d+\\.\\d+)';/)?.[1];
+    const version = worker.match(/const CACHE_VERSION = '(v\d+\.\d+\.\d+)';/)?.[1];
     assert.ok(version, 'Service Worker must define its cache version');
     assert.ok(main.includes(`navigator.serviceWorker.register('./sw.js?v=${version.slice(1)}')`));
 });
