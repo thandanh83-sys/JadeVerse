@@ -1497,8 +1497,8 @@
         "runtime": "presentation"
       },
       "format": "css",
-      "bytes": 36835,
-      "sha256": "48ec5b5bbb6d30ec0e7c84ffe618fdc7f02f7fe07ebfd7efd1d26566cd44bc86"
+      "bytes": 37084,
+      "sha256": "9e03bfa39ecbcd545cab6782a9125ed6914c518837ad43fb5f376b01dfd6a023"
     },
     {
       "id": "file:./css/variables.css",
@@ -5657,7 +5657,7 @@
       },
       "format": "html",
       "bytes": 27541,
-      "sha256": "823b6994d6a45975006a6d02e2530dfc4a9364847ca6a7b75f93c4ec060b416f"
+      "sha256": "bc21ec5bce4ba438c5cc8eb8dd15f22221c69d52d0195106e6d4fa4bdad38d1a"
     },
     {
       "id": "file:./js/ai.js",
@@ -7994,8 +7994,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 14430,
-      "sha256": "f23baeb575c9fb6a052dd20e8323ac84df5ed77598288d66fafc4cae98cff963"
+      "bytes": 14591,
+      "sha256": "5b4c3c847670e2b73ef833a3e7f56234972f8c8da29788ce3097eeb1ce9564d8"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
@@ -13551,7 +13551,7 @@
       "from": "file:./index.html",
       "to": "file:./css/reader.css",
       "relation": "html-resource",
-      "specifier": "css/reader.css?v=0.0.7"
+      "specifier": "css/reader.css?v=0.0.8"
     },
     {
       "from": "file:./index.html",
