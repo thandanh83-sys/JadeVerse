@@ -1119,8 +1119,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 4950,
-      "sha256": "10f97389ba4f7030c575bd01da7967b8bf6e17be0a0131e0ea5d79a92c7e86b2"
+      "bytes": 5025,
+      "sha256": "72c786de78d53d22d081d716e72a44d83741faca34495c0146d86e19ff578939"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -7854,8 +7854,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13479,
-      "sha256": "6e6b6ebbff2d04011687a4dd5bad860fbdf6239d7e594321563af4546f50a8b1"
+      "bytes": 13661,
+      "sha256": "1caf79caeca9b17bd45bcf0fafa691716ca7a2d01b767cec72d28c541024b4f5"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
