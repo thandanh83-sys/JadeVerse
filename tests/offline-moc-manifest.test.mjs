@@ -1,11 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { clearOfflineData, isSafeOfflineAssetUrl, downloadAllOffline, cancelDownload, isDownloadingNow } from '../js/offline.js';
 import { DictionaryDB } from '../js/network/dictionary-db.js';
 import { readFileSync } from 'node:fs';
 
 const readRepoFile = relativePath =>
     readFileSync(new URL(relativePath, import.meta.url), 'utf8');
+
+function gitBlobHash(value) {
+    const bytes = Buffer.from(value);
+    return createHash('sha1').update(`blob ${bytes.length}\\0`).update(bytes).digest('hex');
+}
 
 test('generated static manifest includes the nested Mộc capability registry', () => {
     const manifest = JSON.parse(readRepoFile('../data/manifests/static-assets.json'));
@@ -222,8 +228,13 @@ test('offline download cancellation stops before the next batch and does not com
         async keys() { return ['vandao-core-v0.0.0']; },
         async delete() { return true; }
     };
+    const fixtureUrls = Array.from(
+        { length: 8 },
+        (_, index) => './data/cancel-fixture-' + index + '.json'
+    );
+    const fixtureBodies = new Map(fixtureUrls.map(url => [url, JSON.stringify({ asset: url })]));
     const files = Object.fromEntries(
-        Array.from({ length: 8 }, (_, index) => ['./data/cancel-fixture-' + index + '.json', 'hash-' + index])
+        fixtureUrls.map(url => [url, gitBlobHash(fixtureBodies.get(url))])
     );
 
     const replacements = {
@@ -234,9 +245,9 @@ test('offline download cancellation stops before the next batch and does not com
         navigator: { storage: { estimate: async () => ({ usage: 1024, quota: 1024 * 1024 }) } },
         fetch: async url => {
             if (String(url).includes('data-version.json')) {
-                return new Response(JSON.stringify({ version: 'cancel-fixture', files }), { status: 200 });
+                return new Response(JSON.stringify({ version: 'cancel-fixture', hashAlgorithm: 'git-blob-sha1', files }), { status: 200 });
             }
-            return new Response(JSON.stringify({ asset: String(url) }), { status: 200 });
+            return new Response(fixtureBodies.get(String(url)) || JSON.stringify({ asset: String(url) }), { status: 200 });
         }
     };
 

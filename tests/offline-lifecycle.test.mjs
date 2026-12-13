@@ -272,7 +272,7 @@ test('offline download rejects content whose Git blob hash differs from the mani
     });
     try {
         const result = await downloadAllOffline();
-        assert.equal(result.status, 'partial');
+        assert.equal(result.status, 'failed');
         assert.equal(result.success, false);
         assert.equal(result.completed, 0);
         assert.equal(result.failed, 1);
