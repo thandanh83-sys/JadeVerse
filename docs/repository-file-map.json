@@ -7840,8 +7840,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12155,
-      "sha256": "3b50d96e08b35f1e4e1ffe82d884633e774595934bf78c1399339796f3980466"
+      "bytes": 12154,
+      "sha256": "bb30aecc1b900a16c460870c20c8efe87c9a2cb10edeb06c4f4c9bda1880a607"
     },
     {
       "id": "file:./tests/offline-moc-manifest.test.mjs",
@@ -7854,8 +7854,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12594,
-      "sha256": "6e1bd61bd3eca8e6ac6fc0dea301a71ef6c17c1a95a9abf06b7acdd9a383c202"
+      "bytes": 13059,
+      "sha256": "5f23cce152a79323e2f937bd28cfd88e117df83c4f406b59ee19a268fedcb9e7"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
