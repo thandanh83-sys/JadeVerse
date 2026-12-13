@@ -7196,8 +7196,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7636,
-      "sha256": "3ba4338c2dad20e8df2cc7c018f65bb924a40945241d574105f7d5e6f728e45f"
+      "bytes": 7957,
+      "sha256": "12b0e40bb3fbbb9a424168cf324641ba22cdcbfdaa1dfec94e56d8c17064d7fc"
     },
     {
       "id": "file:./tests/browser-smoke.mjs",
@@ -8162,8 +8162,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7226,
-      "sha256": "c04c993586fe1a8bea8b34a1d5304b7b12b812431c259866aff32ac6a11055f8"
+      "bytes": 7261,
+      "sha256": "68020ef38c3205c63b190f4cf624c3937940495fac6b44dbb8b83b7b747b4b63"
     },
     {
       "id": "file:./tests/work-policy.test.mjs",

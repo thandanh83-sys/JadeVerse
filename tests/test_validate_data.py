@@ -148,6 +148,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
             validate_author_references(
                 [{"id": "conflicting-work", "title": "Work", "file": "tac-pham/detail.json", "authorId": "author-b"}],
                 [{"id": "author-a"}, {"id": "author-b"}],
+                DATA / "tac-pham",
             )
         self.assertTrue(any("conflicting authorId between detail and catalogue" in error for error in ERRORS))
 
