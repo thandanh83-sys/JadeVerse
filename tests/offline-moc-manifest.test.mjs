@@ -8,6 +8,10 @@ import { readFileSync } from 'node:fs';
 const readRepoFile = relativePath =>
     readFileSync(new URL(relativePath, import.meta.url), 'utf8');
 
+const OFFLINE_MODULE_URL = new URL('../js/offline.js', import.meta.url);
+const APP_ASSET_BASE_URL = new URL('../', OFFLINE_MODULE_URL);
+const absoluteAssetUrl = url => new URL(url, APP_ASSET_BASE_URL).href;
+
 function gitBlobHash(value) {
     const bytes = Buffer.from(value);
     return createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
@@ -232,9 +236,15 @@ test('offline download cancellation stops before the next batch and does not com
         { length: 8 },
         (_, index) => './data/cancel-fixture-' + index + '.json'
     );
-    const fixtureBodies = new Map(fixtureUrls.map(url => [url, JSON.stringify({ asset: url })]));
+    const fixtureBodies = new Map(fixtureUrls.map(url => {
+        const absoluteUrl = absoluteAssetUrl(url);
+        return [absoluteUrl, JSON.stringify({ asset: absoluteUrl })];
+    }));
     const files = Object.fromEntries(
-        fixtureUrls.map(url => [url, gitBlobHash(fixtureBodies.get(url))])
+        fixtureUrls.map(url => {
+            const absoluteUrl = absoluteAssetUrl(url);
+            return [url, gitBlobHash(fixtureBodies.get(absoluteUrl))];
+        })
     );
 
     const replacements = {

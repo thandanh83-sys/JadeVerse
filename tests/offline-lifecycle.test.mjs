@@ -33,13 +33,20 @@ function restoreGlobals() {
     originalGlobals.clear();
 }
 
+const OFFLINE_MODULE_URL = new URL('../js/offline.js', import.meta.url);
+const APP_ASSET_BASE_URL = new URL('../', OFFLINE_MODULE_URL);
+const absoluteAssetUrl = url => new URL(url, APP_ASSET_BASE_URL).href;
+
 function gitBlobHash(content) {
     const bytes = Buffer.from(content, 'utf8');
     return createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 }
 
 function fixtureManifest(urls) {
-    return Object.fromEntries(urls.map(url => [url, gitBlobHash(JSON.stringify({ url }))]));
+    return Object.fromEntries(urls.map(url => [
+        url,
+        gitBlobHash(JSON.stringify({ url: absoluteAssetUrl(url) }))
+    ]));
 }
 
 function makeStorage(initial = {}) {
@@ -251,12 +258,12 @@ test('offline download re-fetches a cached asset whose content hash is wrong', a
     try {
         storage.setItem('vandao_core_version', JSON.stringify({ files }));
         const coreCache = await cache.api.open('jadeverse-core-v0.0.3');
-        await coreCache.put(url, new Response(JSON.stringify({ corrupted: true }), { status: 200 }));
+        await coreCache.put(absoluteAssetUrl(url), new Response(JSON.stringify({ corrupted: true }), { status: 200 }));
         const result = await downloadAllOffline();
         assert.equal(result.status, 'completed');
         assert.equal(result.completed, 1);
-        const cached = await coreCache.match(url);
-        assert.deepEqual(await cached.json(), { url });
+        const cached = await coreCache.match(absoluteAssetUrl(url));
+        assert.deepEqual(await cached.json(), { url: absoluteAssetUrl(url) });
         assert.equal(JSON.parse(storage.getItem('vandao_core_version')).files[url], files[url]);
     } finally {
         restoreGlobals();
