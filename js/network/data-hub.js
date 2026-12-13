@@ -760,7 +760,8 @@ export const DataHub = {
             const eraWorks = (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [])
                 .filter(work => isRecommendationWork(work) && work.recordType !== 'collection')
                 .filter(work => {
-                    const era = normalizeRouteText(work?.era || '');
+                    const record = IDRouter.getMetadata(work.id)?.data || work;
+                    const era = normalizeRouteText(record?.era || '');
                     return era.includes('trung dai') || /\btk\s*19\b/.test(era);
                 })
                 .map(work => ({ id: work.id, group: 'tinh-hoa', score: 100 }));
