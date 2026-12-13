@@ -6860,8 +6860,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 73383,
-      "sha256": "4a5f8f37a36f7c80abe0d635865913f43e6e8b50c895bfc63f0942a9f219996e"
+      "bytes": 73418,
+      "sha256": "4e74cd170514314eed4e9ca0919c4ed82f33a2e2663ff5aab12675d41d9fe8ed"
     },
     {
       "id": "file:./js/router.js",
@@ -7994,8 +7994,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13113,
-      "sha256": "4aaeecdf8189f44281c8280528136795c61317f57bd6d75731ad6c4debaa6064"
+      "bytes": 13160,
+      "sha256": "1d730e501c2bb34d52ffebcfea515623d84b7cb96a72e0f497eb18bd52af82dc"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
