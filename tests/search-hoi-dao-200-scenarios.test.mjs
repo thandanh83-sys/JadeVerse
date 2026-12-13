@@ -719,6 +719,18 @@ test('Suite 215+ kịch bản thực tế Tìm kiếm + Hỏi Đạo trên dữ 
             assert.equal(correction.source, 'context-update');
         });
 
+        recordScenario('S15-MULTI-4', 'multi-turn-rag-followup-work', async () => {
+            MemoryEngine.clear();
+            const turn1 = await ask('Nguồn nào xác nhận thông tin về Truyện Kiều?', { keepMemory: true });
+            assert.match(turn1.answer, /truyện kiều/i);
+            assert.ok(
+                Array.isArray(turn1.meta) && turn1.meta.some(item => item?.id === 'truyen-kieu'),
+                'RAG must persist the exact Truyện Kiều evidence ID for the next turn'
+            );
+            const turn2 = await ask('Tác phẩm này thuộc thể loại nào?', { keepMemory: true });
+            assert.match(turn2.answer, /truyện thơ nôm|lục bát/i);
+        });
+
         // 15i. Giao tiếp xã hội & ranh giới sáng tác mới
         recordScenario('S15-SOC-1', 'social-greeting', async () => {
             const res = await ask('Xin chào Mộc');

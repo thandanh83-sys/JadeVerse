@@ -542,11 +542,15 @@ export const ReferenceResolver = {
         const workRefCue = /(?:^|\s)(?:tac pham nay|tac pham do|tac pham ay|bai tho nay|bai nay|the tho cua no|the tho ay|bao nhieu cau|boi canh sang tac|y nghia nhan de|nhan vat chinh|ket thuc cau chuyen|tac gia la ai|tac gia cua tac pham nay|doan cuoi|kho cuoi|tung kho|noi dung chinh)(?=\s|$)/.test(normText);
 
         let chosenId = memCtx?.targetEntity || null;
+        // Explicit entity-type language takes precedence over untyped history.
+        // A work question must never inherit an author ID as its referent.
+        if (authorRefCue && chosenId && !isAuthorId(chosenId)) chosenId = null;
+        if (workRefCue && chosenId && isAuthorId(chosenId)) chosenId = null;
         if (!chosenId) {
-            if (authorRefCue && dialogueState.activeAuthorIds.length) {
-                chosenId = dialogueState.activeAuthorIds[0];
-            } else if (workRefCue && dialogueState.activeWorkIds.length) {
-                chosenId = dialogueState.activeWorkIds[0];
+            if (authorRefCue) {
+                chosenId = dialogueState.activeAuthorIds[0] || null;
+            } else if (workRefCue) {
+                chosenId = dialogueState.activeWorkIds[0] || null;
             } else if (dialogueState.lastEntities.length) {
                 chosenId = dialogueState.lastEntities[0];
             }

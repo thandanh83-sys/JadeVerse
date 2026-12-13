@@ -68,14 +68,20 @@ export const MemoryEngine = {
     if (!isPronounRef && !isEllipticalRef) return null;
     if (!Array.isArray(lastTurn.entities) || !lastTurn.entities.length) return null;
 
-    let selectedEntity = lastTurn.entities[0];
-    if (/(?:^|\s)(?:tac gia|nha tho|nha van|ong ay|ba ay|cu|thi nhan|sinh nam|mat nam|que o dau)(?=\s|$)/.test(query)) {
-      const authorEntity = lastTurn.entities.find(id => String(id).startsWith('tac-gia'));
-      if (authorEntity) selectedEntity = authorEntity;
-    } else if (/(?:^|\s)(?:tac pham|bai tho|thi pham|doan nay|cau nay|y nghia nhan de|hoan canh sang tac)(?=\s|$)/.test(query)) {
-      const workEntity = lastTurn.entities.find(id => !String(id).startsWith('tac-gia'));
-      if (workEntity) selectedEntity = workEntity;
+    const wantsAuthor = /(?:^|\s)(?:tac gia|nha tho|nha van|ong ay|ba ay|cu|thi nhan|sinh nam|mat nam|que o dau)(?=\s|$)/.test(query);
+    const wantsWork = /(?:^|\s)(?:tac pham|bai tho|thi pham|doan nay|cau nay|y nghia nhan de|hoan canh sang tac)(?=\s|$)/.test(query);
+    let selectedEntity = null;
+
+    if (wantsAuthor) {
+      selectedEntity = lastTurn.entities.find(id => String(id).startsWith('tac-gia')) || null;
+    } else if (wantsWork) {
+      selectedEntity = lastTurn.entities.find(id => !String(id).startsWith('tac-gia')) || null;
+    } else {
+      selectedEntity = lastTurn.entities[0] || null;
     }
+
+    // Never resolve an explicitly typed reference to an entity of another type.
+    if (!selectedEntity) return null;
 
     return {
       targetEntity: selectedEntity,

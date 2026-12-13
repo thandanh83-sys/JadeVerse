@@ -88,6 +88,7 @@ test('Production RAG delegates search, metadata and detail reads through the M�
     }];
     const invokeCapability = async (capabilityId, methodName, args, options) => {
         calls.push({ capabilityId, methodName, args, options });
+        if (methodName === 'resolveIdFromQuery') return null;
         if (methodName === 'search') return records;
         if (methodName === 'getMetadata') return {
             id: args[0], group: 'tinh-hoa',
@@ -102,13 +103,49 @@ test('Production RAG delegates search, metadata and detail reads through the M�
     assert.equal(result.records.length, 1);
     assert.equal(result.records[0].content, 'Chi tiết đầy đủ.');
     assert.deepEqual(calls.map(call => [call.capabilityId, call.methodName]), [
+        ['system:data-hub', 'resolveIdFromQuery'],
         ['system:data-hub', 'search'],
         ['system:data-hub', 'getMetadata'],
         ['system:data-hub', 'getDetail']
     ]);
     assert.ok(calls.every(call => call.options.requestContext === requestContext));
-    assert.equal(calls[0].args[1].requestContext, requestContext,
+    const searchCall = calls.find(call => call.methodName === 'search');
+    assert.equal(searchCall.args[1].requestContext, requestContext,
         'RAG must forward the request context into DataHub so it can invoke Search through Mộc');
+});
+
+test('Production RAG resolves a named work before broad search', async () => {
+    const requestContext = MocAI.createRequestContext('Nguồn nào xác nhận thông tin về Truyện Kiều?');
+    const calls = [];
+    const engine = new RagEngine();
+    const result = await engine.retrieve('Nguồn nào xác nhận thông tin về Truyện Kiều?', {
+        requestContext,
+        invokeCapability: async (capabilityId, methodName, args, options) => {
+            calls.push({ capabilityId, methodName, args, options });
+            if (methodName === 'resolveIdFromQuery') {
+                return { id: 'truyen-kieu', group: 'tinh-hoa' };
+            }
+            if (methodName === 'getMetadata') {
+                return {
+                    id: 'truyen-kieu',
+                    group: 'tinh-hoa',
+                    data: { title: 'Truyện Kiều', the_loai: ['Truyện thơ Nôm', 'Lục bát'] }
+                };
+            }
+            if (methodName === 'getDetail') return { content: 'Hồ sơ gốc của Truyện Kiều.' };
+            if (methodName === 'search') {
+                return [{ id: 'tac-gia-aesop', title: 'Aesop', type: 'ky-tai' }];
+            }
+            throw new Error('Unexpected DataHub method: ' + methodName);
+        }
+    });
+
+    assert.deepEqual(result.records.map(record => record.id), ['truyen-kieu']);
+    assert.equal(result.records[0].title, 'Truyện Kiều');
+    assert.equal(calls[0].methodName, 'resolveIdFromQuery');
+    assert.equal(calls.some(call => call.methodName === 'search'), false,
+        'A uniquely resolved title must not be displaced by unrelated broad-search results');
+    assert.ok(calls.every(call => call.options.requestContext === requestContext));
 });
 
 test('RAG reports retrieval failures separately from an empty search result', async () => {

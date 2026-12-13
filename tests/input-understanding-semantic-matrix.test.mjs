@@ -161,3 +161,17 @@ test('SmartInputParser uses phrase boundaries for mood signals', () => {
     assert.equal(SmartInputParser.parse('Tôi buồn trong chiều mưa').mood, 'buon');
     assert.equal(SmartInputParser.parse('Buông tay trong chiều mưa').mood, null);
 });
+
+
+test('InputUnderstanding does not resolve a work-typed follow-up to author-only conversation history', () => {
+    withMockStorage(() => {
+        seedTurn('Nguồn nào xác nhận thông tin về Truyện Kiều?', [
+            'tac-gia-aesop',
+            'tac-gia-lao-tu',
+            'tac-gia-nguyen-du'
+        ]);
+        const result = InputUnderstanding.analyze('Tác phẩm này thuộc thể loại nào?');
+        assert.equal(result.reference.resolved, false);
+        assert.equal(result.reference.primaryId, null);
+    });
+});

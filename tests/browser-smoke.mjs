@@ -162,6 +162,10 @@ try {
     assert.ok(ragProgressObservation.text.trim(), 'RAG progress UI did not display a status message');
     const firstUiAnswer = await page.locator('#heritage-grid .ask-result .ask-answer').innerText();
     assert.ok(firstUiAnswer.trim(), 'Public Q&A UI did not render the grounded RAG answer');
+    assert.match(firstUiAnswer, /Truyện Kiều/i,
+        'Public RAG answered from records unrelated to the named work');
+    assert.doesNotMatch(firstUiAnswer, /\bAesop\b|Lão Tử/i,
+        'Public RAG must not substitute unrelated author profiles for Truyện Kiều');
     report.answers.push({ stage: 'public-ui', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: firstUiAnswer });
     assert.equal(await page.locator('#main-filter-bar').evaluate(element => getComputedStyle(element).display), 'none', 'Q&A mode should hide catalogue filters');
 
@@ -174,6 +178,8 @@ try {
     );
     const followUpUiAnswer = await page.locator('#heritage-grid .ask-result .ask-answer').innerText();
     assert.ok(followUpUiAnswer.trim(), 'Public Q&A UI returned an empty contextual follow-up');
+    assert.match(followUpUiAnswer, /Truyện thơ Nôm|Lục bát/i,
+        'Public UI follow-up did not retain the work entity and its recorded genre');
     report.answers.push({ stage: 'public-ui-follow-up', question: 'Tác phẩm này thuộc thể loại nào?', answer: followUpUiAnswer });
 
     // Verify a grounded factoid and a subsequent entity-reference turn.
