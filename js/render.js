@@ -877,10 +877,7 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
     const totalPages = Math.ceil(records.length / ENCY_ITEMS_PER_PAGE);
     if (STATE.currentEncyPage > totalPages) STATE.currentEncyPage = totalPages;
     if (STATE.currentEncyPage < 1) STATE.currentEncyPage = 1;
-    const pagedData = records.slice(
-        (STATE.currentEncyPage - 1) * ENCY_ITEMS_PER_PAGE,
-        STATE.currentEncyPage * ENCY_ITEMS_PER_PAGE
-    );
+    const pagedData = records.slice((STATE.currentEncyPage - 1) * ENCY_ITEMS_PER_PAGE, STATE.currentEncyPage * ENCY_ITEMS_PER_PAGE);
 
     container.innerHTML = pagedData.map(item => {
         const group = item._group || STATE.currentEncyGroup;
