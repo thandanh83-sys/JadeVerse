@@ -109,12 +109,7 @@ export function normalizeAnswerText(value) {
         '$1$2\n'
     );
 
-    // Notes and source qualifications are visually separated from the main answer.
-    normalized = normalized.replace(
-        /\n(?!\s*---\s*\n)\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)(?:\s|:|\*))/gi,
-        '\n\n---\n\n'
-    );
-    normalized = normalized.replace(/\n\n---\n\n(?:---\n\n)+/g, '\n\n---\n\n');
+    // Inline source notes are separated by the punctuation-aware pass above.
     return normalized;
 }
 
