@@ -6749,7 +6749,7 @@
       },
       "format": "js",
       "bytes": 53597,
-      "sha256": "73144d4b29cc6d787e76f8bae21177402b6a20947d5b937be387cc286167b90b"
+      "sha256": "1e137ed82b8492977acde41a77b4910cf53de99852588aea7011d3d4b7fe2255"
     },
     {
       "id": "file:./js/network/README.md",
@@ -7938,8 +7938,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7128,
-      "sha256": "00223b493ab36b547a6a168c1753ff9b880b6534dedf0b3b3dfd83ee5f70049e"
+      "bytes": 7237,
+      "sha256": "57aff8c922b474ed65a72532a1a4a85e8bdb5d1d2260647a7d6e5de48985c96c"
     },
     {
       "id": "file:./tests/rag-context-forwarding.test.mjs",
@@ -8050,8 +8050,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11966,
-      "sha256": "fa09876cfdedffdd9f02bf6a3b8e8c78e3abbae88d052302ea693c55c65d1c0d"
+      "bytes": 11935,
+      "sha256": "8040b583ee5707ce5295261859be85869aeff575197946a2f78f918f9f6a5a93"
     },
     {
       "id": "file:./tests/skills-engine.test.mjs",
