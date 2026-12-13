@@ -7994,8 +7994,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11800,
-      "sha256": "be81022e2bda8953c868276a792f994848b462d5cf8ded7340bcd62c3507641f"
+      "bytes": 11792,
+      "sha256": "5e751593173125fc981038882165396816d63515a2594cf2d533b7e6a5c41627"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
