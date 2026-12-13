@@ -109,10 +109,16 @@ def validate_author_references(works, authors, detail_dir=None):
             continue
         for field in ("authorId", "traditionalAttributionId", "collectiveAuthorId"):
             if field in work and field in detail and work[field] != detail[field]:
-                ERRORS.append(
-                    f"Works {work_id}: catalogue/detail mismatch for {field}: "
-                    f"{work[field]!r} != {detail[field]!r}"
-                )
+                if field == "authorId":
+                    ERRORS.append(
+                        f"Works {work_id}: conflicting authorId between detail and catalogue: "
+                        f"{detail[field]!r} != {work[field]!r}"
+                    )
+                else:
+                    ERRORS.append(
+                        f"Works {work_id}: catalogue/detail mismatch for {field}: "
+                        f"{work[field]!r} != {detail[field]!r}"
+                    )
         check_record_references(detail, work_id, "detail")
 
 
