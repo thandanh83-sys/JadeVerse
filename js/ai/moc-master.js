@@ -1007,6 +1007,16 @@ async function internalHandle(rawQuery, options = {}) {
         }
     }
 
+    if (isAuthorWorksRequest(safeQuery)
+        && (!parsed.resolvedEntity?.id || parsed.resolvedEntity.group !== 'ky-tai')) {
+        requestContext.trace.push({
+            stage: 'answer-reconciliation',
+            status: 'fallback',
+            reason: 'author-reference-not-found-in-input-or-memory'
+        });
+        return makeUnanswerableMocResult(safeQuery);
+    }
+
     const normalizedQuestion = normalizeRouteText(safeQuery);
     const hasResolvedContext = Boolean(options?.activeEntity?.id || requestContext?.activeEntity?.id
         || (understanding.reference?.resolved && understanding.reference?.primaryId));
