@@ -1497,8 +1497,8 @@
         "runtime": "presentation"
       },
       "format": "css",
-      "bytes": 33289,
-      "sha256": "1305614243740faca0135012facc333a520093cd751252f91498cd1ab3d348af"
+      "bytes": 36430,
+      "sha256": "d8475612b09ed085c73f848c7f9ca35b8dac8a46c14cc1c4cdb7efaee6130734"
     },
     {
       "id": "file:./css/variables.css",
@@ -5656,8 +5656,8 @@
         "runtime": "presentation"
       },
       "format": "html",
-      "bytes": 26243,
-      "sha256": "166a7ff76d70b1fb549db86a4dd78edbf2b78bfb3c68fe3408593eca90360b32"
+      "bytes": 27266,
+      "sha256": "c31b80c955eb6410965a67480e2c6fda23dae9f46b6356d73cc127ebdc9e402b"
     },
     {
       "id": "file:./js/ai.js",
