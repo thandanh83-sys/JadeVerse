@@ -866,15 +866,23 @@ async function internalHandle(rawQuery, options = {}) {
     const memoryReference = typeof mocServices.memory?.resolveContext === 'function'
         ? mocServices.memory.resolveContext(safeQuery)
         : null;
-    if (memoryReference?.targetEntity) {
-        const memoryEntity = EntityExtractor.resolveEntity(memoryReference.targetEntity, { mocServices });
+    // A typed, verified reference from InputUnderstanding outranks the generic
+    // memory entity. This prevents "tác giả này" from being overwritten by a
+    // different author that happened to appear first in a broad result list.
+    const understoodTargetId = understanding.reference?.resolved
+        && typeof understanding.reference.primaryId === 'string'
+        ? understanding.reference.primaryId
+        : null;
+    const contextualTargetId = understoodTargetId || memoryReference?.targetEntity || null;
+    if (contextualTargetId) {
+        const memoryEntity = EntityExtractor.resolveEntity(contextualTargetId, { mocServices });
         if (memoryEntity) {
             parsed.resolvedEntity = memoryEntity;
             parsed.coreKeyword = memoryEntity.name || memoryEntity.title || parsed.coreKeyword;
             understanding.reference = {
                 ...(understanding.reference || {}),
                 resolved: true,
-                primaryId: memoryReference.targetEntity,
+                primaryId: contextualTargetId,
                 primaryEntity: memoryEntity
             };
             requestContext.activeEntity = memoryEntity;

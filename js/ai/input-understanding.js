@@ -437,7 +437,7 @@ export const ReferenceResolver = {
             );
         }
         textWithoutEntityNames = textWithoutEntityNames.replace(/\s+/g, ' ').trim();
-        const hasPronoun = /(?:^|\s)(?:ong ay|ba ay|co ay|anh ay|chi ay|ong|ba|cu|thi nhan|no|ho|hai nhan vat|hai tac pham|tac pham nay|tac pham do|tac pham ay|tac pham kia|bai tho nay|bai tho do|bai nay|nhan vat nay|nhan vat do|doan van nay|doan tho nay|cau nay|nhan dinh nay|quan diem tren|the tho ay)(?=\s|$)/.test(textWithoutEntityNames);
+        const hasPronoun = /(?:^|\s)(?:ong ay|ba ay|co ay|anh ay|chi ay|ong|ba|cu|thi nhan|no|ho|hai nhan vat|hai tac pham|tac gia nay|tac gia do|tac gia ay|tac pham nay|tac pham do|tac pham ay|tac pham kia|bai tho nay|bai tho do|bai nay|nhan vat nay|nhan vat do|doan van nay|doan tho nay|cau nay|nhan dinh nay|quan diem tren|the tho ay)(?=\s|$)/.test(textWithoutEntityNames);
 
         const isBareElliptical = /^(?:the\s+|con\s+)?(?:tac gia(?:\s+la\s+ai|\s+cua\s+no|\s+nao)?|the loai(?:\s+gi|\s+nao)?|y nghia(?:\s+la\s+gi)?|the bai nay|bai nay|noi dung chinh)$/.test(normText);
         const isMissingSubjectFragment = tokens.length <= 6 && hasAnyPhrase(normText, [
