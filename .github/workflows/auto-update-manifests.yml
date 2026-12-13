@@ -43,7 +43,7 @@ on:
         options: ['false', 'true']
 
 concurrency:
-  group: git-push-${{ github.run_id }}
+  group: auto-update-manifests-main
   cancel-in-progress: false
 
 permissions:
