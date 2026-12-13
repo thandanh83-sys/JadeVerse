@@ -59,6 +59,24 @@ test('SmartInputParser recognizes History era and historical-context intents', (
 });
 
 test('Common factoid questions bypass Mộc and use the existing literature capability', async () => {
+
+test('Mộc identifies an author-works follow-up as a list-author-works request', () => {
+    const parsed = MasterAI.parseIntent('đã viết nhưng tác phẩm nào');
+    assert.equal(parsed.intent, 'list-author-works');
+    assert.equal(parsed.isFactoid, true);
+});
+
+test('Mộc returns the original input in its no-answer fallback when the author is not in memory', async () => {
+    await withMemoryStorage(async () => {
+        MemoryEngine.clear();
+        const input = 'đã viết nhưng tác phẩm nào';
+        const result = await MocAI.dispatch(input);
+        assert.equal(result.source, 'moc-answer-unavailable');
+        assert.equal(result.answer, `Mộc hiện tại chưa thể trả lời “${input}”.`);
+        assert.doesNotMatch(result.answer, /da viet nhung tac pham nao/);
+    });
+});
+
     const parsed = MasterAI.parseIntent('Ai viết Truyện Kiều?');
     assert.equal(parsed.intent, 'factoid');
     assert.equal(parsed.isFactoid, true);

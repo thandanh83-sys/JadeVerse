@@ -54,7 +54,7 @@ export const DialogueEngine = {
         if (!result || typeof result !== 'object' || Array.isArray(result)) return '';
 
         // Không tạo câu hỏi tiếp nối sau lỗi, kết quả rỗng, hủy hoặc fallback kiểm chứng.
-        if (['error', 'moc-rag-empty', 'moc-rag-error', 'moc-rag-cancelled', 'moc-verification-fallback'].includes(result.source)) return '';
+        if (['error', 'moc-rag-empty', 'moc-rag-error', 'moc-rag-cancelled', 'moc-verification-fallback', 'moc-answer-unavailable'].includes(result.source)) return '';
 
         let contextType = 'default';
         
@@ -125,6 +125,7 @@ export const DialogueEngine = {
         if (safeResult.source === 'error'
             || safeResult.source === 'moc-rag-error'
             || safeResult.source === 'moc-rag-empty'
+            || safeResult.source === 'moc-answer-unavailable'
             || (safeResult.source === 'search-engine' && answer.includes('Không tìm thấy'))
             || (safeResult.source === 'agent-guided-search' && answer.includes('Chưa tìm thấy'))) {
             memory.logKnowledgeGap(safeQuery);
