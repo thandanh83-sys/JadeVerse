@@ -199,3 +199,15 @@ test('InputUnderstanding resolves an author follow-up through the previous work 
         assert.equal(result.reference.referenceType, 'author');
     });
 });
+
+
+test('InputUnderstanding resolves "đã viết những tác phẩm nào" to the remembered author', () => {
+    withMockStorage(() => {
+        seedTurn('Nguyễn Du', ['tac-gia-nguyen-du']);
+        const result = InputUnderstanding.analyze('đã viết nhưng tác phẩm nào');
+        assert.equal(result.reference.resolved, true);
+        assert.equal(result.reference.primaryId, 'tac-gia-nguyen-du');
+        assert.equal(result.reference.referenceType, 'author');
+        assert.equal(result.raw, 'đã viết nhưng tác phẩm nào');
+    });
+});

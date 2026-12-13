@@ -6426,8 +6426,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 66618,
-      "sha256": "92cfc487a409e5249874d4c35fe4b0f4d6fde6ff295bdb8c4479890cc0b8f7b1"
+      "bytes": 66889,
+      "sha256": "5dcd4d086a0ff1422d0656a5d289cfc97d47270aef99074ad961a088936b1014"
     },
     {
       "id": "file:./js/ai/language-adaptation.js",
@@ -6482,8 +6482,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 5802,
-      "sha256": "e99247c012f0bfe166d243e3e8dbca6c57ad6cb7d5dfd0f815e777ddca5b2ed8"
+      "bytes": 6585,
+      "sha256": "b85400be67f4a2a84945e023c3188127788b8115a6eedb99c359b9c4008b4c7f"
     },
     {
       "id": "file:./js/ai/moc-hybrid.js",
@@ -7350,8 +7350,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8945,
-      "sha256": "8ccf99e7711cc5a62d80090f7760bedeb4edeb3edbc052838f6081bcc0d26dd9"
+      "bytes": 9504,
+      "sha256": "b55d4e4d96ad5c5af556aace6c15620be28cec7e41a798af909231147cd60e48"
     },
     {
       "id": "file:./tests/knowledge-author-work-relations.test.mjs",
@@ -7420,8 +7420,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6472,
-      "sha256": "18229f749fe87fbc3ce6e300b40ea3e6899aa3d42bdd30926aaa529ff3373299"
+      "bytes": 7802,
+      "sha256": "bbf3afa552ceb31e0c9ed458abc3230dbab753a2e0084b978f242b16537a0962"
     },
     {
       "id": "file:./tests/moc-ai-ecosystem.test.mjs",

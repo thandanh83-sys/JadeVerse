@@ -451,6 +451,8 @@ export const ReferenceResolver = {
             'y nghia nhan de', 'phan tich ky hon'
         ]));
 
+        const isAuthorWorksFollowUp = /(?:^|\s)(?:(?:da\s+)?(?:viet|sang tac)\s+(?:(?:nhung|cac)\s+)?tac pham\s+(?:nao|gi)|(?:cac|nhung)\s+tac pham\s+(?:nao|gi)|liet ke\s+tac pham)(?=\s|$)/.test(normText);
+
         const isContextualFollowUpCue = hasAnyPhrase(normText, [
             'sinh nam nao', 'mat nam nao', 'que o dau', 'tac pham noi tieng nhat',
             'viet ve dieu gi', 'nhan vat chinh la ai', 'y nghia nhan de',
@@ -477,7 +479,7 @@ export const ReferenceResolver = {
             };
         }
 
-        const needsContext = hasPronoun || isShortElliptical || isContextualFollowUpCue;
+        const needsContext = hasPronoun || isShortElliptical || isContextualFollowUpCue || isAuthorWorksFollowUp;
         const hasExplicitTopic = entities.all.length > 0 || entities.eras.length > 0 || entities.genres.length > 0;
         if (!needsContext || (hasExplicitTopic && !hasPronoun)) {
             return {
@@ -537,7 +539,8 @@ export const ReferenceResolver = {
         }
 
         const memCtx = getMocMemory(options).resolveContext(normText);
-        const authorRefCue = /(?:^|\s)(?:ong ay|ba ay|co ay|ong|ba|cu|thi nhan|tac gia|nha tho|nha van|sinh nam|mat nam|que o dau)(?=\s|$)/.test(normText)
+        const authorRefCue = (isAuthorWorksFollowUp
+            || /(?:^|\s)(?:ong ay|ba ay|co ay|ong|ba|cu|thi nhan|tac gia|nha tho|nha van|sinh nam|mat nam|que o dau)(?=\s|$)/.test(normText))
             && !hasAnyPhrase(normText, ['tac gia la ai', 'tac gia cua tac pham nay', 'tac pham nay', 'nhan vat', 'y nghia nhan de']);
         const workRefCue = /(?:^|\s)(?:tac pham nay|tac pham do|tac pham ay|bai tho nay|bai nay|the tho cua no|the tho ay|bao nhieu cau|boi canh sang tac|y nghia nhan de|nhan vat chinh|ket thuc cau chuyen|tac gia la ai|tac gia cua tac pham nay|doan cuoi|kho cuoi|tung kho|noi dung chinh)(?=\s|$)/.test(normText);
 
