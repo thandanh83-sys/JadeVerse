@@ -66,10 +66,12 @@ test('genre records needing source review retain their caveat in the AI answer d
     const output = readRepoFile('../js/ai/output-ai.js');
     assert.match(knowledge, /detail = typeof genre\.verificationNote === 'string'/,
         'KnowledgeCapability must forward the genre verification note');
-    assert.match(output, /const detailRaw = result\.detail == null \? '' : String\(result\.detail\)/,
-        'OutputAI must preserve the detail supplied by the agent');
-    assert.match(output, /ask-detail-content/,
-        'the answer UI must render the verification detail');
+    assert.match(output, /function appendVerificationCaveat/,
+        'OutputAI must retain verification caveats in the main answer text');
+    assert.doesNotMatch(output, /const detailRaw = result\.detail == null \? '' : String\(result\.detail\)/,
+        'OutputAI must not create a separate detail panel');
+    assert.doesNotMatch(output, /<div class="ask-detail-label">Tiểu dẫn<\/div>/,
+        'the answer UI must not render the Tiểu dẫn card');
 });
 
 
