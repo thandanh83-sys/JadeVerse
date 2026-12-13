@@ -231,7 +231,7 @@ function isAuthorWorksRequest(value) {
 function makeUnanswerableMocResult(rawInput) {
     const original = String(rawInput ?? '').trim();
     return {
-        answer: \`Mộc hiện tại chưa thể trả lời “\${original}”.\`,
+        answer: 'Mộc hiện tại chưa thể trả lời “' + original + '”.',
         detail: '',
         source: 'moc-answer-unavailable',
         meta: []
