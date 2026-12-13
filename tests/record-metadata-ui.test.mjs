@@ -26,9 +26,12 @@ test('reader and Service Worker assets use refreshed cache versions', () => {
     const main = readRepoFile('../js/main.js');
     const worker = readRepoFile('../sw.js');
 
-    assert.match(html, /href="css\/reader\.css\?v=0.0.0"/);
-    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=0\.0\.0'\)/);
-    assert.match(worker, /const CACHE_VERSION = 'v0\.0\.0'/);
+    const cacheVersion = worker.match(/const CACHE_VERSION = '(v\d+\.\d+\.\d+)';/)?.[1];
+    assert.ok(cacheVersion, 'Service Worker must declare a semantic cache version');
+    assert.match(html, /href="css\/reader\.css\?v=\d+\.\d+\.\d+"/,
+        'reader stylesheet must use an explicit cache-busting version');
+    assert.ok(main.includes(`navigator.serviceWorker.register('./sw.js?v=${cacheVersion.slice(1)}')`),
+        'main entrypoint must register the current Service Worker cache version');
 });
 
 
