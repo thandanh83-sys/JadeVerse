@@ -1680,7 +1680,7 @@
       },
       "format": "json",
       "bytes": 27192,
-      "sha256": "3242a52fb8223dbdb8b797e4b36ba49ab5a5d7dd32bc380e2f37b5b6fdcf65d8"
+      "sha256": "7c0d8bd86864960f51f1a892a5caa3c86b05a105c3943db42da533f48dcf4ad2"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1763,8 +1763,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 11842,
-      "sha256": "5f4309b852e56f3aeca41a999922d326100a566f189883bec569f455650bbd52"
+      "bytes": 13359,
+      "sha256": "14f68a9a01d16d17786635dd2a8e1158a9f4bf963302b45a1167b070e9463ed5"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -5698,8 +5698,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8718,
-      "sha256": "84322529903ab17afb1a5ee6dc542202a4cacb2b51888a9e5fd7f3a6c0b2ce3e"
+      "bytes": 8725,
+      "sha256": "f1e2376e0bf4a57fee0fe29e317557a8fd6945c8b1f46cca329d43756f56b0eb"
     },
     {
       "id": "file:./js/ai/capabilities/analysis.js",
@@ -7588,8 +7588,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 2207,
-      "sha256": "ff9670ef3f0a19dcc940717f3d1f6ef55923661455ca6e3a898e11113b2c0405"
+      "bytes": 2199,
+      "sha256": "77e6aa26f354de4296a24c3548118c4026da8d739db9dd32bb6aec06d295e928"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
@@ -8302,8 +8302,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 13151,
-      "sha256": "8d54c01ce1a3b2051857c29e65d19dceb7a07a3f96407fd500f0f2c7a12a26f5"
+      "bytes": 13115,
+      "sha256": "c391f7a02fe7e33fde75ca849854713cdaeef9ec72e87fb7efcd817cdccb7fba"
     },
     {
       "id": "file:./tools/validate_data.py",
