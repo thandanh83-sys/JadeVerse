@@ -1119,8 +1119,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5039,
-      "sha256": "88207a428e9c03116599102c76c235f8cbb696edd4f337e427f6fb5d076bf612"
+      "bytes": 5090,
+      "sha256": "9ee7b62deb79839fc9bd6952c3f37c5d0ed5cf4db56612192a41ac483a5756a2"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6692,8 +6692,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9523,
-      "sha256": "88eefb59d23c9b04827291fecf6c013e74425627b2b8f8b6a9e1d1ba57d89c13"
+      "bytes": 9532,
+      "sha256": "4ea4f73ef17e26975bf0b4ffb74b62ce5c15347aee20d8f218cbc33eececda19"
     },
     {
       "id": "file:./js/ask-dao.js",
