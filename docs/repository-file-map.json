@@ -6370,8 +6370,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 7097,
-      "sha256": "6d1f49017af2bafa8b18ca879bd0e6089f8556ba9599c15aed17422c4ba11db9"
+      "bytes": 7185,
+      "sha256": "113eb2711f14c8310135e1fac3c8c9c578ff2607ae83ade54eaed2a96b4a8e61"
     },
     {
       "id": "file:./js/ai/html-sanitizer.js",
@@ -7392,8 +7392,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18408,
-      "sha256": "8cd1737f6960f9046848f2740b74966c714401baf8ee90bebc0c41ac752b5ac1"
+      "bytes": 19228,
+      "sha256": "5c6ef143340dd9e12f6d2632caa8be0923fa61d2f30e873a6f2ebcb1c34ed5f2"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
@@ -7938,8 +7938,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5025,
-      "sha256": "95c926825a741e26d38f4cf2e798a52b0be1ce7a44da0a981e3cad183d9e9350"
+      "bytes": 5731,
+      "sha256": "799b284648c0e157a7dcbed41da158a50fc52974ced5aba49d80e6e61bc2452c"
     },
     {
       "id": "file:./tests/pagination-config.test.mjs",
@@ -8022,8 +8022,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 38462,
-      "sha256": "0b50be3785ebab773e538b8449bc207e224ec9322fe65625e1c22f8580504439"
+      "bytes": 40188,
+      "sha256": "1ac4203d1bd2b3302f907039af0b718767ae2515ad27e818e405a71d77a7062f"
     },
     {
       "id": "file:./tests/search-regression-matrix.test.mjs",
