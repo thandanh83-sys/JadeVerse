@@ -5670,8 +5670,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 26710,
-      "sha256": "a6c78a3675a1fe13fe5a695f2083aa1417b4699375884d5284cbd2eaf681d22c"
+      "bytes": 26712,
+      "sha256": "6f960ed95a7eb661ccfd0ccbc65f0a41e8149979ca95ed0cb28421ecf1c34262"
     },
     {
       "id": "file:./js/ai/answer-format.js",
