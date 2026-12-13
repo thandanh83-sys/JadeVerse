@@ -5698,8 +5698,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8752,
-      "sha256": "a0bcda1d4eb1955d8417f951d532aed617137c30d2467593cb4dc3ad988710c2"
+      "bytes": 8832,
+      "sha256": "c04b3caf359bf09b96d93e10b7ae74242fa99f4733af38f9f8a212e5efbe49fd"
     },
     {
       "id": "file:./js/ai/capabilities/analysis.js",
@@ -7868,8 +7868,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13661,
-      "sha256": "1caf79caeca9b17bd45bcf0fafa691716ca7a2d01b767cec72d28c541024b4f5"
+      "bytes": 13684,
+      "sha256": "00d16fd81113bc25427566c82a5b7f2fc240bae1c94f00e009c6901ca1c2bb89"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
@@ -8190,8 +8190,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11120,
-      "sha256": "20a7e88124f5a8c91216b5996203e66e1d7ca84c70b27983ed0dfa2d29c50170"
+      "bytes": 11129,
+      "sha256": "4f7eb3ef14e6baf693a83bed80028c34372bcbd332e958ac28d01ae401a615e4"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
