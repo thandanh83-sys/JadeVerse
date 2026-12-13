@@ -105,7 +105,9 @@ const IDRouter = {
                     const paddedName = ` ${name} `;
                     const paddedQuery = ` ${normalizedQuery} `;
                     const fullNameInQuestion = paddedQuery.includes(paddedName);
-                    const fragmentInFullTitle = queryTokens.length >= 3 && paddedName.includes(paddedQuery);
+                    const fragmentInFullTitle = queryTokens.length >= 2
+                        && queryTokens.every(token => token.length >= 3)
+                        && paddedName.includes(paddedQuery);
                     return fullNameInQuestion || fragmentInFullTitle;
                 })
                 .map(name => ({
