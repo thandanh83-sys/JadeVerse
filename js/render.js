@@ -451,8 +451,8 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
         ...(detail && typeof detail === 'object' && !Array.isArray(detail) ? detail : {})
     };
 
-    // Mộc Kí hiển thị trực tiếp nội dung tài liệu; không thêm khối nhãn/ghi chú phía trên.
-    if (group === 'triet-thuyet') return '';
+    // Mộc Kí và hồ sơ tác giả đã có nhận diện ở đầu cửa sổ; không lặp nhãn/tên trong nội dung.
+    if (group === 'triet-thuyet' || group === 'ky-tai') return '';
 
     let label = '';
     let value = '';
