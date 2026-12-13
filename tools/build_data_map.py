@@ -134,6 +134,8 @@ def catalog_detail(row, parsed):
 
 def category_for(path: Path) -> str:
     rel = path.relative_to(DATA).as_posix()
+    if path.name == ".gitkeep":
+        return "directory-placeholder"
     if rel == "manifests/system-map.json":
         return "generated-map"
     if rel.startswith("manifests/"):
@@ -194,7 +196,7 @@ def build_map() -> dict:
             raise ValueError(f"Symlinked data path is not allowed in the system map: {path}")
         if (
             path.is_file() and path != OUTPUT
-            and not path.name.startswith(".")
+            and (not path.name.startswith(".") or path.name == ".gitkeep")
             and not path.name.endswith((".tmp", ".bak", ".swp", "~"))
         ):
             paths.append(path)
