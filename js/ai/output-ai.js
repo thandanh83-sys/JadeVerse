@@ -9,7 +9,7 @@
  *
  * 1. BIỂU ĐẠT, KHÔNG PHÁN XÉT (Express, Not Judge):
  *    - OutputAI không hiển thị điểm số, không xếp hạng.
- *    - Chỉ hiển thị câu trả lời, tiểu dẫn, cơ duyên gặp gỡ,
+ *    - Chỉ hiển thị câu trả lời, cơ duyên gặp gỡ,
  *      câu hỏi gợi mở (Socratic), lời kết.
  *    - "Điểm" duy nhất được phép xuất hiện là trong các câu
  *      trích dẫn văn bản (không phải điểm đánh giá).
@@ -118,6 +118,60 @@ const DOT_SVG = `<span class="ask-source-dot" aria-hidden="true"></span>`;
  * SVG icon cho copy button (bút lông).
  */
 const COPY_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`;
+
+/**
+ * Chuẩn hóa câu trả lời tra cứu tác giả khi capability cũ chỉ trả về tên riêng.
+ * Chỉ thêm nhãn khi câu hỏi thực sự hỏi về tác giả và metadata có đúng một
+ * tên tác giả khớp chính xác với câu trả lời; giữ nguyên trạng thái tranh luận
+ * hoặc chưa xác minh.
+ */
+function normalizeAuthorMatchText(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .toLocaleLowerCase('vi')
+        .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+        .trim();
+}
+
+function normalizeAuthorLookupAnswer(answer, result, query) {
+    const normalizedQuery = normalizeAuthorMatchText(query);
+    const asksForAuthor = /(?:^|\\s)(?:ai viet|ai sang tac|ai la tac gia|tac gia|nguoi viet|do ai sang tac|cua ai)(?=\\s|$)/.test(normalizedQuery);
+    if (!asksForAuthor || !Array.isArray(result?.meta)) return answer;
+
+    const records = result.meta.filter(record => record && typeof record === 'object' && !Array.isArray(record));
+    const candidates = [];
+    for (const record of records) {
+        const data = record.data && typeof record.data === 'object' && !Array.isArray(record.data)
+            ? record.data
+            : record;
+        const values = [
+            ...(typeof data.author === 'string' ? [data.author] : []),
+            ...(Array.isArray(data.authors) ? data.authors : [])
+        ];
+        for (const value of values) {
+            if (typeof value !== 'string' || !value.trim()) continue;
+            const name = value.trim();
+            if (!candidates.some(item => normalizeAuthorMatchText(item.name) === normalizeAuthorMatchText(name))) {
+                candidates.push({ name, record, data });
+            }
+        }
+    }
+
+    if (candidates.length !== 1) return answer;
+    const candidate = candidates[0];
+    if (normalizeAuthorMatchText(answer).replace(/\\s+(?:la|la tac gia)$/, '') !== normalizeAuthorMatchText(candidate.name)) {
+        return answer;
+    }
+
+    const statusPresent = Object.prototype.hasOwnProperty.call(candidate.data, 'authorshipStatus')
+        || candidate.data.authorshipStatusPresent === true;
+    const status = String(candidate.data.authorshipStatus || '').trim().toLowerCase();
+    if (statusPresent && status !== 'verified') return answer;
+
+    return `Tác giả ${candidate.name.replace(/[.!?。]+$/, '')}.`;
+}
 
 /**
  * SVG icon cho toast success / error.
@@ -328,6 +382,9 @@ export const OutputAI = {
             return;
         }
 
+        // Bổ sung nhãn vai trò cho câu hỏi tác giả nếu upstream chỉ trả về tên riêng.
+        answerRaw = normalizeAuthorLookupAnswer(answerRaw, result, query);
+
         // Kiểm định đúng nội dung cuối cùng sẽ hiển thị (kể cả commentary fallback).
         const displayResult = this.validateAnswerForDisplay(
             answerRaw,
@@ -373,9 +430,6 @@ export const OutputAI = {
         // -----------------------------------------------------------------
         const formattedAnswer = formatAnswerHtml(String(answerRaw));
 
-        const detailRaw = result.detail == null ? '' : String(result.detail);
-        const formattedDetail = detailRaw ? formatAnswerHtml(detailRaw) : '';
-
         // Dialogue text may contain data derived from user input or retrieved records.
         const safeIntro = sanitizeHTML(dialogue.intro || '');
         const safeFollowUp = sanitizeHTML(dialogue.followUp || '');
@@ -403,15 +457,6 @@ export const OutputAI = {
                 <div class="ask-answer">
                     ${formattedAnswer}
                 </div>
-
-                ${formattedDetail ? `
-                    <div class="ask-detail-box">
-                        <div class="ask-detail-label">Tiểu dẫn</div>
-                        <div class="ask-detail-content">
-                            ${formattedDetail}
-                        </div>
-                    </div>
-                ` : ''}
 
                 ${metaListHtml}
 
