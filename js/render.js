@@ -556,9 +556,13 @@ export function buildEncyclopediaCardModel(item, group = item?._group || '', det
         ...(detail && typeof detail === 'object' && !Array.isArray(detail) ? detail : {})
     };
     const rawTitle = String(record.title || record.name || 'Không có tiêu đề').trim();
+    const mokiTitleMatch = group === 'triet-thuyet'
+        ? rawTitle.match(/^(Quyển\s+(?:\d+|[IVXLCDM]+))\s*[.．:：–—-]\s*(.+)$/i)
+        : null;
     const title = group === 'ky-tai'
         ? rawTitle.replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
-        : rawTitle;
+        : (mokiTitleMatch ? mokiTitleMatch[1].trim() : rawTitle);
+    const mokiSubtitle = mokiTitleMatch ? mokiTitleMatch[2].trim() : '';
 
     const genres = Array.isArray(record.the_loai)
         ? record.the_loai
@@ -591,8 +595,9 @@ export function buildEncyclopediaCardModel(item, group = item?._group || '', det
 
     const content = typeof record.content === 'string' ? record.content : '';
     const firstParagraph = content.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] || '';
-    const descriptionSource = record.desc || record.summary || record.description
-        || firstParagraph || '';
+    const descriptionSource = group === 'triet-thuyet'
+        ? (mokiSubtitle || record.desc || record.summary || record.description || firstParagraph || '')
+        : (record.desc || record.summary || record.description || firstParagraph || '');
     const description = shortenEncyclopediaText(descriptionSource);
 
     const meta = [];
@@ -612,7 +617,6 @@ export function buildEncyclopediaCardModel(item, group = item?._group || '', det
     } else if (group === 'triet-thuyet') {
         const sectionCount = (content.match(/<h[1-6]\b/gi) || []).length;
         if (sectionCount) addMeta(sectionCount + ' mục nội dung', 'scroll');
-        if (record.contentType === 'project-authored-methodology') addMeta('Tư liệu dự án');
     } else if (group === 'the-loai') {
         addMeta(Array.isArray(record.related) && record.related.length
             ? record.related.length + ' liên kết liên quan'
