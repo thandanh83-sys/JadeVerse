@@ -64,6 +64,14 @@ export const CharacterCapability = {
         const adapted = adaptCapabilityQuery(input, context);
         const cleanName = this._cleanCharacterName(adapted.adaptedText || input);
         const normalizedQuery = normalizeRouteText(cleanName);
+        const knownGenres = [
+            ...(Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : []),
+            ...(Array.isArray(APP_DATA.CATEGORY_NAMES) ? APP_DATA.CATEGORY_NAMES : [])
+        ].flatMap(item => [item?.name, item?.title, item?.id]).filter(value => typeof value === 'string')
+            .map(normalizeRouteText);
+        if (normalizedQuery && knownGenres.includes(normalizedQuery)) {
+            return this._handleNotFound(cleanName);
+        }
 
         let findings = normalizedQuery ? this._scanWorksForCharacter(normalizedQuery, context) : [];
         let displayCharacter = cleanName;
@@ -275,7 +283,7 @@ export const CharacterCapability = {
 
     _handleNotFound(characterName) {
         return {
-            answer: `Kho tàng hiện tại chưa có dữ liệu chi tiết về nhân vật "${characterName}".`,
+            answer: `Chưa có mô tả chi tiết về nhân vật "${characterName}" trong kho dữ liệu hiện tại.`,
             detail: 'Mộc liên tục được cập nhật. Bạn có thể thử tra cứu tên tác phẩm hoặc tác giả liên quan.',
             source: 'character',
             meta: []
