@@ -577,13 +577,14 @@ function formatAuthorLiteraryGenres(record) {
         [/^(?:ngu ngon|truyen ngu ngon)$/, 'Truyện ngụ ngôn'],
         [/^(?:truyen dan gian|dan gian)$/, 'Truyện dân gian'],
         [/^(?:truyen co tich|co tich)$/, 'Truyện cổ tích'],
-        [/^(?:truyen tho nom|tho nom)$/, 'Truyện thơ Nôm'],
+        [/^truyen tho nom$/, 'Truyện thơ Nôm'],
+        [/^tho nom$/, 'Thơ Nôm'],
         [/^tho chu han$/, 'Thơ chữ Hán'],
         [/^(?:tho moi|tho tru tinh)$/, 'Thơ trữ tình'],
         [/^(?:tho duong luat|tho duong)$/, 'Thơ Đường luật'],
         [/^truyen ngan$/, 'Truyện ngắn'],
         [/^(?:tieu thuyet|truyen dai)$/, 'Tiểu thuyết'],
-        [/^(?:but ky|but ki)$/, 'Bút ký'],
+        [/^but ky$/, 'Bút ký'],
         [/^(?:tuy but|tuy ki)$/, 'Tùy bút'],
         [/^kich$/, 'Kịch'],
         [/^(?:truong ca|su thi)$/, 'Trường ca / Sử thi'],
@@ -623,8 +624,8 @@ function extractAuthorEpithet(record) {
         .trim();
 
     const patterns = [
-        /(?:được\\s+mệnh\\s+danh\\s+là|mệnh\\s+danh\\s+là|danh\\s+xưng\\s+(?:là\\s+)?|được\\s+tôn\\s+xưng\\s+là|biệt\\s+danh\\s+(?:là\\s+)?)[\\s:]*[“"']([^”"']{2,90})[”"']/i,
-        /(?:được\\s+mệnh\\s+danh\\s+là|mệnh\\s+danh\\s+là)[^“"']{0,35}[“"']([^”"']{2,90})[”"']/i
+        /(?:được\s+mệnh\s+danh\s+là|mệnh\s+danh\s+là|danh\s+xưng\s+(?:là\s+)?|được\s+tôn\s+xưng\s+là|biệt\s+danh\s+(?:là\s+)?)[\s:]*[“"']([^”"']{2,90})[”"']/i,
+        /(?:được\s+mệnh\s+danh\s+là|mệnh\s+danh\s+là)[^“"']{0,35}[“"']([^”"']{2,90})[”"']/i
     ];
     for (const pattern of patterns) {
         const match = plain.match(pattern);
@@ -635,10 +636,11 @@ function extractAuthorEpithet(record) {
 
 function formatAuthorEra(value) {
     return String(value ?? '')
-        .replace(/\\s*\\((?=[^)]*(?:NIÊN ĐẠI|TIỂU SỬ|CHƯA XÁC ĐỊNH|KHOẢNG TRỐNG|ƯỚC ĐOÁN))[^)]*\\)/gi, '')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s*\((?=[^)]*(?:NIÊN ĐẠI|TIỂU SỬ|CHƯA XÁC ĐỊNH|KHOẢNG TRỐNG|ƯỚC ĐOÁN))[^)]*\)/gi, '')
+        .replace(/\s+/g, ' ')
         .trim();
 }
+
 
 export function buildEncyclopediaCardModel(item, group = item?._group || '', detail = {}) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) {
