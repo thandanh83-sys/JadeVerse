@@ -99,7 +99,7 @@ export function normalizeAnswerText(value) {
 
     // Separate source notes even when they are italicized or omit a colon.
     normalized = normalized.replace(
-        /([.!?])\s+(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)\b)/gi,
+        /([.!?])\s+(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)(?:\s|:|\*))/gi,
         '$1\n\n---\n\n'
     );
 
@@ -220,5 +220,5 @@ export function formatAnswerHtml(value) {
 
     closeParagraph();
     closeLists();
-    return output.join('\n');
+    return output.join('');
 }
