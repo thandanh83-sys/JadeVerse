@@ -5726,8 +5726,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15048,
-      "sha256": "7550cfe6e1796360c065f43d2578236a9ae01426246779700e68f0c19caccf02"
+      "bytes": 15170,
+      "sha256": "1c8bfacfa01811c4d662b8cc4fddc4f52efbb96dfc57ed8c2ab8c37158e6350f"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -6692,8 +6692,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9532,
-      "sha256": "4ea4f73ef17e26975bf0b4ffb74b62ce5c15347aee20d8f218cbc33eececda19"
+      "bytes": 9523,
+      "sha256": "88eefb59d23c9b04827291fecf6c013e74425627b2b8f8b6a9e1d1ba57d89c13"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -7168,8 +7168,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 36464,
-      "sha256": "d370eac88f7b3024734a4dbff3684446a646590fb3b0762ad8532d314c567669"
+      "bytes": 36495,
+      "sha256": "c70e79f2bc8ad939fc3a7dccc92586ad55d3e73b94931a48ea99d9bd5ca45fdb"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -7994,8 +7994,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5036,
-      "sha256": "c226ff42df77f438b0a565db8daa44da332d697f7f029c89fb75663154b6fdbc"
+      "bytes": 5055,
+      "sha256": "13e410a685a76c7d4f1a325a2f1fed5fba177c05fac1b800bc35dc56ac405682"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
