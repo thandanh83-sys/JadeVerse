@@ -28,7 +28,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 520,
+    "fileCount": 521,
     "directoryCount": 95,
     "referenceEdgeCount": 1373,
     "unresolvedStaticReferenceCount": 0,
@@ -39,7 +39,7 @@
       "automation": 11,
       "build-and-validation-tools": 9,
       "data": 279,
-      "documentation": 14,
+      "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 10,
@@ -48,7 +48,7 @@
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 15,
+      "architectural-memory": 16,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 27,
@@ -69,7 +69,7 @@
       "verification": 75,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 520
+    "filesWithMocFootprint": 521
   },
   "directories": [
     {
@@ -5531,6 +5531,20 @@
       "format": "md",
       "bytes": 13749,
       "sha256": "c0a15f01fac359078589de8b3ad68a8175aa900fb73339d73d0296cac74a4049"
+    },
+    {
+      "id": "file:./docs/ci-workflow.md",
+      "path": "./docs/ci-workflow.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 1008,
+      "sha256": "fd600691228332e89f4d0e8aca25d890e1085228c588d63ee193e444b50a883e"
     },
     {
       "id": "file:./docs/data-audit-2026-12-04.md",
