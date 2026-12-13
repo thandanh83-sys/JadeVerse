@@ -269,6 +269,35 @@
 .accordion-item[open] .chevron-icon { transform: rotate(180deg); }
 
 .accordion-content { padding: 0 20px 20px; color: var(--text-main); font-size: var(--read-font-size); border-top: 1px solid var(--border-color); line-height: 1.8; text-align: justify; font-family: var(--font-body); animation: fadeInContent 0.4s ease forwards; }
+
+.encyclopedia-entry-lead {
+    margin: 16px 0 20px;
+    padding: 0 0 12px;
+    border-bottom: 1px dashed rgba(139, 184, 168, 0.3);
+    text-align: left;
+}
+.encyclopedia-entry-role {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 1rem;
+    line-height: 1.55;
+}
+.encyclopedia-entry-role strong {
+    color: var(--accent-text);
+    font-weight: 700;
+}
+.encyclopedia-entry-note {
+    margin: 7px 0 0;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    font-style: italic;
+}
+.encyclopedia-entry-note strong {
+    color: var(--accent-text);
+    font-style: normal;
+}
+
 @keyframes fadeInContent { 0% { opacity: 0; transform: translateY(-5px); } 100% { opacity: 1; transform: translateY(0); } }
 .accordion-content p { margin-bottom: 1em; }
 .accordion-content h4 { font-family: var(--font-body); color: var(--accent-text); margin: 20px 0 10px; font-size: 1rem; font-weight: 700; letter-spacing: 0.5px; border-bottom: 1px solid rgba(139, 184, 168, 0.2); padding-bottom: 5px; text-align: left; text-transform: uppercase; }
