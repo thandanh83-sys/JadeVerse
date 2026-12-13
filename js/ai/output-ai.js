@@ -128,16 +128,16 @@ const COPY_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" st
 function normalizeAuthorMatchText(value) {
     return String(value ?? '')
         .normalize('NFD')
-        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd')
         .toLocaleLowerCase('vi')
-        .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
         .trim();
 }
 
 function normalizeAuthorLookupAnswer(answer, result, query) {
     const normalizedQuery = normalizeAuthorMatchText(query);
-    const asksForAuthor = /(?:^|\\s)(?:ai viet|ai sang tac|ai la tac gia|tac gia|nguoi viet|do ai sang tac|cua ai)(?=\\s|$)/.test(normalizedQuery);
+    const asksForAuthor = /(?:^|\s)(?:ai viet|ai sang tac|ai la tac gia|tac gia|nguoi viet|do ai sang tac|cua ai)(?=\s|$)/.test(normalizedQuery);
     if (!asksForAuthor || !Array.isArray(result?.meta)) return answer;
 
     const records = result.meta.filter(record => record && typeof record === 'object' && !Array.isArray(record));
@@ -161,7 +161,7 @@ function normalizeAuthorLookupAnswer(answer, result, query) {
 
     if (candidates.length !== 1) return answer;
     const candidate = candidates[0];
-    if (normalizeAuthorMatchText(answer).replace(/\\s+(?:la|la tac gia)$/, '') !== normalizeAuthorMatchText(candidate.name)) {
+    if (normalizeAuthorMatchText(answer).replace(/\s+(?:la|la tac gia)$/, '') !== normalizeAuthorMatchText(candidate.name)) {
         return answer;
     }
 
