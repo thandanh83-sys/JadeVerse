@@ -7210,8 +7210,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 38329,
-      "sha256": "4cb75a056925f8879c20686360442815d33f6b0caffc4a368967d4307b51dcdd"
+      "bytes": 38332,
+      "sha256": "fa500f59eda4c495e3a9001fa8524c2bd18dec133424f6fa45c714404c243835"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",

@@ -522,7 +522,7 @@ try {
         const source = await fetch('./sw.js', { cache: 'no-store' }).then(response => response.text());
         const version = source.match(/const CACHE_VERSION = ['"]([^'"]+)['"]/)?.[1];
         if (!version) return { version: null, staticCache: false, appModule: false, masterModule: false };
-        const cache = await caches.open(`vandao-static-${version}`);
+        const cache = await caches.open(`jadeverse-static-${version}`);
         const absolute = path => new URL(path, location.href).href;
         return {
             version,
