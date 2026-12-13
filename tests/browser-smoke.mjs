@@ -311,7 +311,7 @@ try {
     // cannot bypass Playwright's network routing for these test fixtures.
     const offlineFixtureBody = '{}';
     const offlineFixtureHash = createHash('sha1')
-        .update(`blob ${Buffer.byteLength(offlineFixtureBody)}\\0`)
+        .update(`blob ${Buffer.byteLength(offlineFixtureBody)}\0`)
         .update(offlineFixtureBody)
         .digest('hex');
     await page.evaluate(async ({ fixtureBody, fixtureHash }) => {
