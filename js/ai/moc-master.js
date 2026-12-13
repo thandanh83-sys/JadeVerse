@@ -866,7 +866,7 @@ async function internalHandle(rawQuery, options = {}) {
     const memoryReference = typeof mocServices.memory?.resolveContext === 'function'
         ? mocServices.memory.resolveContext(safeQuery)
         : null;
-    if (memoryReference?.targetEntity && !parsed.resolvedEntity?.id) {
+    if (memoryReference?.targetEntity) {
         const memoryEntity = EntityExtractor.resolveEntity(memoryReference.targetEntity, { mocServices });
         if (memoryEntity) {
             parsed.resolvedEntity = memoryEntity;
