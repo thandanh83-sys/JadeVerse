@@ -27,7 +27,7 @@ test('generated static manifest includes the nested Mộc capability registry', 
     );
     assert.match(
         updateTool,
-        /scan_glob\(["']js\/ai\/capabilities["'],\s*["']\*\.js["']\)/,
+        /scan_glob\(["']js\/ai\/capabilities["'],\s*["']\*\.js["'](?:,\s*recursive=True)?\)/,
         'manifest generator must scan the capabilities directory'
     );
 });
