@@ -135,10 +135,10 @@ test('clearOfflineData removes only user-downloaded core caches and preserves ap
     globalThis.window = { caches: true };
     globalThis.caches = {
         keys: async () => [
-            'vandao-static-v0.0.0',
-            'vandao-html-v0.0.0',
-            'vandao-data-v0.0.0',
-            'vandao-runtime-v0.0.0',
+            'jadeverse-static-v0.0.3',
+            'jadeverse-html-v0.0.3',
+            'jadeverse-data-v0.0.3',
+            'jadeverse-runtime-v0.0.3',
             'jadeverse-core-v0.0.3',
             'unrelated-cache'
         ],
@@ -177,7 +177,7 @@ test('clearOfflineData does not delete caches or version marker when IndexedDB c
     const removedKeys = [];
     globalThis.window = { caches: true };
     globalThis.caches = {
-        keys: async () => ['jadeverse-core-v0.0.3', 'vandao-static-v0.0.0'],
+        keys: async () => ['jadeverse-core-v0.0.3', 'jadeverse-static-v0.0.3'],
         delete: async name => { deleted.push(name); return true; }
     };
     globalThis.localStorage = { removeItem: key => removedKeys.push(key) };
