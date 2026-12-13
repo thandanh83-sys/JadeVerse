@@ -53,12 +53,12 @@ export class RagEngine {
         // Prefer a uniquely resolved catalogue entity embedded in the
         // natural-language question; do not let generic tokens select another work.
         let resolved = null;
-        try {
-            // DataHub's compatibility resolver is synchronous, while the
-            // Mộc invocation gateway may return a Promise. Await supports both.
-            resolved = await invokeDataHub('resolveIdFromQuery', [question], question);
-        } catch {
-            resolved = null;
+        if (typeof invokeCapability !== 'function') {
+            try {
+                resolved = await invokeDataHub('resolveIdFromQuery', [question], question);
+            } catch {
+                resolved = null;
+            }
         }
         let found = [];
         if (resolved?.id && resolved?.group) {
