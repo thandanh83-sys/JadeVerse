@@ -45,9 +45,10 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - name: '1. Checkout (Lấy code)'
+      - name: '1. Checkout validated commit'
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 1
 
       - name: '2. Verify environment'

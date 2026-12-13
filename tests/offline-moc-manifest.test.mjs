@@ -93,12 +93,17 @@ test('GitHub Pages deploys again after the automatic manifest workflow updates m
     assert.match(
         deployWorkflow,
         /workflow_run:\s+workflows:\s+\[\"Auto Update Manifests\"\]\s+types:\s+\[completed\]\s+branches:\s+\[main\]/,
-        'deploy workflow must listen for completed Auto Update Manifests runs'
+        'deploy workflow must listen for completed Validate Data runs'
     );
     assert.match(
         deployWorkflow,
         /if:\s*github\.event_name\s*!=\s*'workflow_run'\s*\|\|\s*github\.event\.workflow_run\.conclusion\s*==\s*'success'/,
-        'workflow_run deployment must be gated on successful manifest generation'
+        'workflow_run deployment must be gated on successful data validation'
+    );
+    assert.match(
+        deployWorkflow,
+        /ref:\s*\$\{\{\s*github\.event\.workflow_run\.head_sha\s*\|\|\s*github\.sha\s*\}\}/,
+        'deployment must publish the exact commit that passed Validate Data'
     );
 });
 
