@@ -5657,7 +5657,7 @@
       },
       "format": "html",
       "bytes": 26243,
-      "sha256": "e24fe6fc175a266bc70fa22f7ed20903a391827eca54ccd495000e88fef1e258"
+      "sha256": "d68cb63060e97bc1f9e4062b8241ea377ef6919defd8b951f610b60276a57bc5"
     },
     {
       "id": "file:./js/ai.js",
@@ -6763,7 +6763,7 @@
       },
       "format": "js",
       "bytes": 53597,
-      "sha256": "1e137ed82b8492977acde41a77b4910cf53de99852588aea7011d3d4b7fe2255"
+      "sha256": "33d82eeec67ca346ee1f70efe48e0d04787b0cdb965b5e4f93c3b34e41583857"
     },
     {
       "id": "file:./js/network/README.md",
@@ -7141,7 +7141,7 @@
       },
       "format": "js",
       "bytes": 28206,
-      "sha256": "08dd35a6115e111bfbcc67dba4e0e20932af2dbb60e062267091d1e55afe6095"
+      "sha256": "6e690e8394878667150b8f3140bb619d6bf9b72dc943ea2b04a7304fe2119b97"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -13551,7 +13551,7 @@
       "from": "file:./index.html",
       "to": "file:./css/reader.css",
       "relation": "html-resource",
-      "specifier": "css/reader.css?v=0.0.2"
+      "specifier": "css/reader.css?v=0.0.3"
     },
     {
       "from": "file:./index.html",
@@ -13581,7 +13581,7 @@
       "from": "file:./index.html",
       "to": "file:./js/main.js",
       "relation": "html-resource",
-      "specifier": "js/main.js?v=0.0.2"
+      "specifier": "js/main.js?v=0.0.3"
     },
     {
       "from": "file:./index.html",
