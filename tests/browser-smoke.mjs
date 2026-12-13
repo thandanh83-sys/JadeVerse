@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile, rm, copyFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
@@ -308,7 +309,12 @@ try {
     // Exercise the real settings UI cancellation path with a deterministic
     // eight-file manifest. Stub only window.fetch so the active Service Worker
     // cannot bypass Playwright's network routing for these test fixtures.
-    await page.evaluate(async () => {
+    const offlineFixtureBody = '{}';
+    const offlineFixtureHash = createHash('sha1')
+        .update(`blob ${Buffer.byteLength(offlineFixtureBody)}\\0`)
+        .update(offlineFixtureBody)
+        .digest('hex');
+    await page.evaluate(async ({ fixtureBody, fixtureHash }) => {
         localStorage.removeItem('vandao_core_version');
         await caches.delete('vandao-core-v0.0.0');
         window.__offlineFixtureRequests = 0;
@@ -319,9 +325,9 @@ try {
             if (url.pathname.endsWith('/data/manifests/data-version.json')) {
                 const files = Object.fromEntries(Array.from({ length: 8 }, (_, index) => [
                     `./data/offline-e2e-fixture-${index}.json`,
-                    `fixture-hash-${index}`
+                    fixtureHash
                 ]));
-                return new Response(JSON.stringify({ files }), {
+                return new Response(JSON.stringify({ hashAlgorithm: 'git-blob-sha1', files }), {
                     status: 200,
                     headers: { 'Content-Type': 'application/json' }
                 });
@@ -329,14 +335,14 @@ try {
             if (/\/data\/offline-e2e-fixture-\d+\.json$/.test(url.pathname)) {
                 window.__offlineFixtureRequests += 1;
                 await new Promise(resolve => setTimeout(resolve, 700));
-                return new Response('{}', {
+                return new Response(fixtureBody, {
                     status: 200,
                     headers: { 'Content-Type': 'application/json' }
                 });
             }
             return window.__offlineOriginalFetch(input, options);
         };
-    });
+    }, { fixtureBody: offlineFixtureBody, fixtureHash: offlineFixtureHash });
     try {
         await page.locator('#btn-open-settings').click();
         await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === true);
