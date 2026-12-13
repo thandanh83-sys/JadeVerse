@@ -150,11 +150,8 @@ def scan_glob(sub_dir: str, pattern: str, recursive: bool = False) -> List[str]:
 # V. CÁC HÀM BUILD — MỘT REGISTRY NĂNG LỰC CỦA MỘC
 # =====================================================================
 def build_js_capabilities() -> List[str]:
-    files: Set[str] = set()
-    for path in CAPABILITIES_DIR.glob("*.js"):
-        if path.is_file():
-            files.add(f"./js/ai/capabilities/{path.name}")
-    return sorted(files)
+    """Include every nested capability module in the offline capability bucket."""
+    return scan_glob("js/ai/capabilities", "*.js", recursive=True)
 
 def build_js_ai() -> List[str]:
     """
