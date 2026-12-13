@@ -55,7 +55,7 @@ test('Hybrid tier 1: author-work listing is handled by Mộc Knowledge capabilit
         let received = '';
         const result = await withMethod(MocCapabilityMap.knowledge, 'listAuthorWorks', async query => {
             received = query;
-            return { answer: 'Tác phẩm: Truyện Kiều.', source: 'knowledge', meta: [{ id: 'fixture-work', title: 'Truyện Kiều' }] };
+            return { answer: 'Theo hồ sơ của Nguyễn Du, tác phẩm được ghi nhận trong fixture là Truyện Kiều.', source: 'knowledge', meta: [{ id: 'fixture-work', title: 'Truyện Kiều' }] };
         }, () => MocAI.dispatch('Các tác phẩm của Nguyễn Du'));
         assert.ok(received);
         assert.match(result.answer, /Truyện Kiều/);
