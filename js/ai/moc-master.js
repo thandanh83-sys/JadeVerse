@@ -2757,8 +2757,13 @@ const mocEcosystem = createMocEcosystem({
 
 function unwrapMocSpecialistResult(response) {
     if (response?.ok) return response.result;
-    const error = new Error(response?.error || response?.code || 'SPECIALIST_DELEGATION_FAILED');
-    error.code = response?.code || 'SPECIALIST_DELEGATION_FAILED';
+    const code = response?.code || 'SPECIALIST_DELEGATION_FAILED';
+    const target = [response?.moduleId, response?.method].filter(Boolean).join('.');
+    const message = code === 'METHOD_NOT_REGISTERED'
+        ? 'Năng lực hoặc method chưa được Mộc đăng ký' + (target ? ': ' + target : '.')
+        : (response?.error || code);
+    const error = new Error(message);
+    error.code = code;
     error.status = response?.status || 'failed';
     throw error;
 }
