@@ -298,7 +298,7 @@ def normalize_target(source: str, raw: str, relation: str) -> tuple[str | None, 
 
     first_part = value.split("/", 1)[0]
     root_relative = relation in {
-        "workflow-path-literal", "command-path", "web-root-path"
+        "workflow-path-literal", "command-path", "web-root-path", "python-import"
     } or (relation == "markdown-code-path" and not value.startswith("../")) or (
         first_part in ROOT_PREFIXES and not value.startswith(("../", "./"))
     )
