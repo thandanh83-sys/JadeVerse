@@ -65,7 +65,7 @@ test('a stale accordion request cannot clear or overwrite a newer request', asyn
         await currentRequest;
         assert.equal(content.dataset.loading, undefined);
         assert.equal(content.dataset.contentLoaded, 'true');
-        assert.match(content.innerHTML, /đang được Văn Đạo hiệu đính/);
+        assert.match(content.innerHTML, /đang được Mộc hiệu đính/);
     } finally {
         DataHub.getDetail = original.getDetail;
         DataHub.getMetadata = original.getMetadata;
