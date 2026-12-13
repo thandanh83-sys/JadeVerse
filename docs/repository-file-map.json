@@ -6426,8 +6426,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 65072,
-      "sha256": "5bcee525cd5f79c69c6edc1a5733309012b5a6eb7c6d419d2d43db6c97a44a7e"
+      "bytes": 66584,
+      "sha256": "782d5d115d827a8211610f9b93de13ffec605e1b3e3a06ee443901bee97f8f69"
     },
     {
       "id": "file:./js/ai/language-adaptation.js",
@@ -6482,8 +6482,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 5548,
-      "sha256": "8a141ec90b041577e4eb4ce133c3cfcb93c3035b9a89eac81d4728feec5f5872"
+      "bytes": 5802,
+      "sha256": "e99247c012f0bfe166d243e3e8dbca6c57ad6cb7d5dfd0f815e777ddca5b2ed8"
     },
     {
       "id": "file:./js/ai/moc-hybrid.js",
@@ -7224,8 +7224,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 38764,
-      "sha256": "104e015525e1d782906948fe2e8532d5d11e95c82c36b0c5d2b19664652f8072"
+      "bytes": 39198,
+      "sha256": "877a7fc1e56645021072c135a9c6f19a408a209433340b9228db523f680aefa9"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -7350,8 +7350,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7921,
-      "sha256": "ab0c2d66005ecfce58c53d1933a9b77bc80f87debc66f9e25b5e950f922d7bd2"
+      "bytes": 8945,
+      "sha256": "8ccf99e7711cc5a62d80090f7760bedeb4edeb3edbc052838f6081bcc0d26dd9"
     },
     {
       "id": "file:./tests/knowledge-author-work-relations.test.mjs",
@@ -7378,8 +7378,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 26185,
-      "sha256": "da74b92753e906c41a147cba427e8bc8130f4c8eebd12689f47150ebf256b7e9"
+      "bytes": 26207,
+      "sha256": "936929fa6245d0df4fe290847a7fd621c3373e5a6db48c94f9c24624aafc153e"
     },
     {
       "id": "file:./tests/master-agent-dispatch.test.mjs",
