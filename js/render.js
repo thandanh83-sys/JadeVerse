@@ -643,14 +643,13 @@ function applyEncyclopediaCardModel(details, item, group, data) {
     const model = buildEncyclopediaCardModel(item, group, data);
     const category = details.querySelector('[data-card-category]');
     const byline = details.querySelector('[data-card-byline]');
+    const bylineText = details.querySelector('[data-card-byline-text]');
     const description = details.querySelector('[data-card-description]');
     const meta = details.querySelector('[data-card-meta]');
 
     if (category) category.textContent = model.category.toLocaleUpperCase('vi');
-    if (byline) {
-        byline.textContent = model.byline;
-        byline.hidden = !model.byline;
-    }
+    if (bylineText) bylineText.textContent = model.byline;
+    if (byline) byline.hidden = !model.byline;
     if (description) {
         description.textContent = model.description;
         description.hidden = !model.description;
@@ -896,7 +895,7 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
                     <span class="ency-card-category" data-card-category>${escapeHTML(model.category.toLocaleUpperCase('vi'))}</span>
                     <h3 class="summary-title ency-card-title" data-card-title>${displayTitle}</h3>
                     <div class="ency-card-byline" data-card-byline${model.byline ? '' : ' hidden'}>
-                        ${ICONS.pen} <span>${escapeHTML(model.byline)}</span>
+                        ${ICONS.pen} <span data-card-byline-text>${escapeHTML(model.byline)}</span>
                     </div>
                     <p class="ency-card-description" data-card-description${model.description ? '' : ' hidden'}>${escapeHTML(model.description)}</p>
                     <div class="ency-card-footer">
