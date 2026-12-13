@@ -135,6 +135,17 @@ function normalizeAuthorMatchText(value) {
         .trim();
 }
 
+function appendVerificationCaveat(answer, result) {
+    const detail = typeof result?.detail === 'string' ? result.detail.trim() : '';
+    if (!detail || !/(?:chưa|không đủ|cần|đang|còn|tranh luận|không thể)[\s\S]{0,120}(?:kiểm chứng|xác minh|nguồn|tác quyền|quy thuộc|rà soát)|(?:kiểm chứng|xác minh|nguồn|tác quyền|quy thuộc|rà soát)[\s\S]{0,120}(?:chưa|không đủ|cần|đang|còn|tranh luận|không thể)/i.test(detail)) {
+        return answer;
+    }
+
+    const normalizedAnswer = String(answer ?? '').toLocaleLowerCase('vi');
+    if (normalizedAnswer.includes(detail.toLocaleLowerCase('vi'))) return answer;
+    return String(answer ?? '').trim() + '\n\nLưu ý kiểm chứng: ' + detail;
+}
+
 function normalizeAuthorLookupAnswer(answer, result, query) {
     const normalizedQuery = normalizeAuthorMatchText(query);
     const asksForAuthor = /(?:^|\s)(?:ai viet|ai sang tac|ai la tac gia|tac gia|nguoi viet|do ai sang tac|cua ai)(?=\s|$)/.test(normalizedQuery);
@@ -384,6 +395,9 @@ export const OutputAI = {
 
         // Bổ sung nhãn vai trò cho câu hỏi tác giả nếu upstream chỉ trả về tên riêng.
         answerRaw = normalizeAuthorLookupAnswer(answerRaw, result, query);
+
+        // Đưa cảnh báo kiểm chứng thiết yếu vào câu trả lời, không tạo thẻ Tiểu dẫn riêng.
+        answerRaw = appendVerificationCaveat(answerRaw, result);
 
         // Kiểm định đúng nội dung cuối cùng sẽ hiển thị (kể cả commentary fallback).
         const displayResult = this.validateAnswerForDisplay(
