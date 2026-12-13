@@ -450,6 +450,10 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
         ...item,
         ...(detail && typeof detail === 'object' && !Array.isArray(detail) ? detail : {})
     };
+
+    // Mộc Kí hiển thị trực tiếp nội dung tài liệu; không thêm khối nhãn/ghi chú phía trên.
+    if (group === 'triet-thuyet') return '';
+
     let label = '';
     let value = '';
     const notes = [];
