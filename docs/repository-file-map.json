@@ -6636,8 +6636,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 35202,
-      "sha256": "7d2277c3bb8b800e776953f0941de6cf6e298baeadf6355b8ec49dd761410e5c"
+      "bytes": 35195,
+      "sha256": "4d4665bd65d827f541e8be3c28c10d0de14554fd79ac5cc93dc49bd9564a9230"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -7938,8 +7938,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6476,
-      "sha256": "6f24ae59de608507cd0c7bf432fb03d4e7aaadfc5d9641fe2383b43152b8b6f2"
+      "bytes": 6475,
+      "sha256": "f40b925632c3a843e05d7ef90910bf6ab80905dd72c4ee9b6efedf4485b196d8"
     },
     {
       "id": "file:./tests/pagination-config.test.mjs",
