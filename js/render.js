@@ -490,10 +490,7 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
         if (typeof record.attributionNote === 'string' && record.attributionNote.trim()) {
             notes.push({ label: 'Ghi chú quy thuộc', value: record.attributionNote.trim() });
         }
-    } else if (group === 'triet-thuyet') {
-        label = 'Tài liệu Mộc Kí';
-        value = String(record.title || record.name || '').trim();
-    } else if (group === 'the-loai') {
+    }    } else if (group === 'the-loai') {
         label = 'Thể loại';
         value = String(record.name || record.title || '').trim();
     }
