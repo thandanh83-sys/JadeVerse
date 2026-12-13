@@ -479,12 +479,6 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
             label = 'Tác giả';
         } else if (hasAuthor) {
             label = 'Tác giả ghi trong danh mục';
-            if (!status) {
-                notes.push({
-                    label: 'Lưu ý kiểm chứng',
-                    value: 'Bản ghi chưa có trạng thái xác minh tác quyền tường minh.'
-                });
-            }
         } else {
             label = 'Tác giả';
             value = 'Chưa có dữ liệu tác giả.';
