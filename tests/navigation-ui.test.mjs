@@ -57,7 +57,7 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
     const main = readRepoFile('../js/main.js');
 
     assert.equal((html.match(/<header id="app-header">/g) || []).length, 1);
-    for (const view of ['home', 'heritage', 'encyclopedia', 'analyze']) {
+    for (const view of ['home', 'heritage', 'encyclopedia', 'games']) {
         assert.match(html, new RegExp(`id="nav-${view}"`));
         assert.match(html, new RegExp(`window\\.switchView\\('${view}'\\)`));
         assert.match(html, new RegExp(`id="view-${view}"`));
@@ -68,7 +68,7 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
     assert.match(html, /href="css\/layouts\.css\?v=0.0.0"/);
     assert.ok(main.includes('window.switchView = viewId => MocAI.switchView(viewId);'));
     assert.match(main, /window\.randomPoem\s*=\s*randomPoem/);
-    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=1\.5\.8'\)/);
+    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=0\.0\.2'\)/);
 });
 
 
