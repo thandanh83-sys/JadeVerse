@@ -22,7 +22,7 @@ on:
   # Deploy only after Validate Data has completed successfully.
   # This keeps deployment behind the read-only data and repository audits.
   workflow_run:
-    workflows: ["Validate Data"]
+    workflows: ["Validate JadeVerse Mộc native runtime"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -31,7 +31,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: "gh-pages-deploy"
+  group: "gh-pages-deploy-${{ github.run_id }}"
   cancel-in-progress: false
 
 env:

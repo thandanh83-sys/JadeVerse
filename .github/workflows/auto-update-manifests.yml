@@ -43,7 +43,7 @@ on:
         options: ['false', 'true']
 
 concurrency:
-  group: git-push-group
+  group: git-push-${{ github.run_id }}
   cancel-in-progress: false
 
 permissions:

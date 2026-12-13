@@ -1,23 +1,11 @@
 name: Validate JadeVerse Mộc native runtime
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - "js/**"
-      - "tests/**"
-      - "moc/native/om0/**"
-      - "third_party/**"
-      - "tools/**"
-      - "css/**"
-      - "assets/**"
-      - "sw.js"
-      - "index.html"
-      - "manifest.json"
-      - "data/**"
-      - "js/ai/**"
-      - "js/network/**"
-      - ".github/workflows/validate-runtime.yml"
+  # Run after the data audit, not on every intermediate push.
+  workflow_run:
+    workflows: ["Validate Data"]
+    types: [completed]
+    branches: [main]
   pull_request:
     paths:
       - "js/**"
@@ -39,7 +27,7 @@ on:
 concurrency:
   # One runtime check per branch, regardless of push or manual dispatch.
   # Queue each requested check; do not cancel an in-progress validation.
-  group: "validate-runtime-${{ github.ref }}"
+  group: "validate-runtime-${{ github.run_id }}"
   cancel-in-progress: false
 
 permissions:
@@ -47,6 +35,7 @@ permissions:
 
 jobs:
   runtime-checks:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
