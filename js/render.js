@@ -427,6 +427,95 @@ export const ContentManager = (() => {
 
 const accordionAbortControllers = new Map();
 
+/**
+ * Tạo dòng nhận diện đầu mục Bách Khoa theo đúng vai trò của bản ghi.
+ * Nội dung chính vẫn lấy nguyên từ hồ sơ; ghi chú quy thuộc/kiểm chứng
+ * được đặt cùng mạch nội dung, không tạo một thẻ thông tin riêng.
+ */
+export function formatEncyclopediaDisplayTitle(item, group = item?._group || '') {
+    const rawTitle = String(item?.title || item?.name || 'Không có tiêu đề').trim();
+    if (group !== 'ky-tai') return rawTitle;
+
+    const authorName = rawTitle.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
+    return authorName ? 'Tác giả: ' + authorName : rawTitle;
+}
+
+export function buildEncyclopediaEntryLead(item, group, detail = null) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return '';
+
+    const record = {
+        ...item,
+        ...(detail && typeof detail === 'object' && !Array.isArray(detail) ? detail : {})
+    };
+    let label = '';
+    let value = '';
+    const notes = [];
+
+    if (group === 'ky-tai') {
+        const title = String(record.title || record.name || '').trim();
+        value = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
+        label = 'Tác giả';
+    } else if (group === 'tinh-hoa') {
+        const status = typeof record.authorshipStatus === 'string'
+            ? record.authorshipStatus.trim().toLowerCase()
+            : '';
+        const hasAuthor = (typeof record.author === 'string' && record.author.trim())
+            || (Array.isArray(record.author) && record.author.some(name => typeof name === 'string' && name.trim()))
+            || (Array.isArray(record.authors) && record.authors.some(name => typeof name === 'string' && name.trim()));
+
+        value = formatWorkAttribution(record);
+        if (record.recordType === 'collection') {
+            label = 'Loại bản ghi';
+        } else if (status === 'disputed' || status === 'unverified') {
+            label = 'Thông tin quy thuộc';
+        } else if (status === 'co-authored') {
+            label = 'Đồng tác giả';
+        } else if (status === 'anonymous') {
+            label = 'Tác giả';
+        } else if (isVerifiedSingleAuthorAttribution(record)) {
+            label = 'Tác giả';
+        } else if (hasAuthor) {
+            label = 'Tác giả ghi trong danh mục';
+            if (!status) {
+                notes.push({
+                    label: 'Lưu ý kiểm chứng',
+                    value: 'Bản ghi chưa có trạng thái xác minh tác quyền tường minh.'
+                });
+            }
+        } else {
+            label = 'Tác giả';
+            value = 'Chưa có dữ liệu tác giả.';
+        }
+        if (typeof record.attributionNote === 'string' && record.attributionNote.trim()) {
+            notes.push({ label: 'Ghi chú quy thuộc', value: record.attributionNote.trim() });
+        }
+    } else if (group === 'triet-thuyet') {
+        label = 'Tài liệu Mộc Kí';
+        value = String(record.title || record.name || '').trim();
+    } else if (group === 'the-loai') {
+        label = 'Thể loại';
+        value = String(record.name || record.title || '').trim();
+    }
+
+    if (typeof record.verificationNote === 'string' && record.verificationNote.trim()) {
+        notes.push({ label: 'Lưu ý kiểm chứng', value: record.verificationNote.trim() });
+    }
+
+    if (!label || !value) return '';
+
+    const notesHtml = notes.map(note =>
+        '<p class="encyclopedia-entry-note"><strong>'
+        + escapeHTML(note.label) + ':</strong> '
+        + escapeHTML(note.value) + '</p>'
+    ).join('');
+
+    return '<div class="encyclopedia-entry-lead">'
+        + '<p class="encyclopedia-entry-role"><strong>' + escapeHTML(label)
+        + ':</strong> ' + escapeHTML(value) + '</p>'
+        + notesHtml
+        + '</div>';
+}
+
 export function findEncyclopediaItem(id, group) {
     if (typeof id !== 'string' || !id.trim()) return null;
     const meta = MocAI.getRecordMetadata(id);
@@ -464,11 +553,12 @@ export async function ensureAccordionContent(details) {
         if (accordionAbortControllers.get(cacheKey) !== controller || controller.signal.aborted
             || !details.isConnected || !details.open || details.dataset.id !== itemId) return;
 
+        const entryLead = buildEncyclopediaEntryLead(item, group, data);
         if (data.content && data.content.trim()) {
-            contentDiv.innerHTML = sanitizeHTML(formatContent(String(data.content)));
+            contentDiv.innerHTML = entryLead + sanitizeHTML(formatContent(String(data.content)));
             highlightSymbolsInContent(contentDiv);
         } else {
-            contentDiv.innerHTML = `<p style="text-align:center;padding:30px;font-style:italic;">Nội dung đang được Mộc hiệu đính.</p>`;
+            contentDiv.innerHTML = entryLead + `<p style="text-align:center;padding:30px;font-style:italic;">Nội dung đang được Mộc hiệu đính.</p>`;
         }
         // Keep navigable author/work relationships; profile metadata and
         // source-reference panels are intentionally omitted from the reader.
@@ -624,7 +714,7 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
 
     container.innerHTML = pagedData.map(item => {
         const group = item._group || STATE.currentEncyGroup;
-        let displayTitle = String(item.title || item.name || 'Không có tiêu đề');
+        let displayTitle = formatEncyclopediaDisplayTitle(item, group);
         let badge = '';
 
         if (isSearchMode) {
