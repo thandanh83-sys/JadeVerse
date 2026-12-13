@@ -228,3 +228,27 @@ test('Bách Khoa list uses responsive editorial cards while keeping the details 
     assert.match(css, /\.ency-card-action/);
     assert.match(css, /@media \(max-width: 640px\)/);
 });
+
+
+test('Bách Khoa opens a dedicated reading dialog with a top-right close button', () => {
+    const html = readRepoFile('../index.html');
+    const render = readRepoFile('../js/render.js');
+    const css = readRepoFile('../css/reader.css');
+
+    assert.match(html, /<dialog id="encyclopedia-detail-dialog"/);
+    assert.match(html, /id="encyclopedia-detail-title"/);
+    assert.match(html, /id="encyclopedia-detail-content"/);
+    assert.match(html, /id="encyclopedia-detail-close"[^>]*aria-label="Đóng trang chi tiết"/);
+
+    assert.match(render, /export async function openEncyclopediaDetail\\(details\\)/);
+    assert.match(render, /summary\\.ency-card-summary/);
+    assert.match(render, /event\\.preventDefault\\(\\)/);
+    assert.match(render, /dialog\\.showModal\\(\\)/);
+    assert.match(render, /sanitizeHTML\\(formatContent\\(String\\(data\\.content\\)\\)\\)/);
+    assert.match(render, /dialog\\.addEventListener\\('close'/);
+
+    assert.match(css, /dialog\\.encyclopedia-detail-dialog::backdrop/);
+    assert.match(css, /\\.encyclopedia-detail-close/);
+    assert.match(css, /\\.encyclopedia-detail-content/);
+});
+
