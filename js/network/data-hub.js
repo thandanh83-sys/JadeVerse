@@ -294,7 +294,9 @@ const GraphEngine = {
         if (this.graphCache.has(id)) return this.graphCache.get(id);
 
         const edges = [];
-        const item = meta.data;
+        const item = meta.data && typeof meta.data === 'object' && !Array.isArray(meta.data)
+            ? { ...meta.data, id: meta.id }
+            : { id: meta.id };
         const authors = Array.isArray(APP_DATA.AUTHOR_DATA)
             ? APP_DATA.AUTHOR_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
             : [];
@@ -383,8 +385,8 @@ const GraphEngine = {
         const meta = SourceManager.getMetadata(id);
         if (!meta) return null;
         const item = meta.data && typeof meta.data === 'object' && !Array.isArray(meta.data)
-            ? meta.data
-            : {};
+            ? { ...meta.data, id: meta.id }
+            : { id: meta.id };
 
         const authors = Array.isArray(APP_DATA.AUTHOR_DATA)
             ? APP_DATA.AUTHOR_DATA.filter(record => record && typeof record === 'object' && !Array.isArray(record))
