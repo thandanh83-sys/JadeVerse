@@ -5698,8 +5698,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8725,
-      "sha256": "f1e2376e0bf4a57fee0fe29e317557a8fd6945c8b1f46cca329d43756f56b0eb"
+      "bytes": 8752,
+      "sha256": "a0bcda1d4eb1955d8417f951d532aed617137c30d2467593cb4dc3ad988710c2"
     },
     {
       "id": "file:./js/ai/capabilities/analysis.js",
@@ -6510,8 +6510,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 137120,
-      "sha256": "cb4f7c08d0b7525e5c63489063ed7406339f6be2701280bbc07bc7744c8ccc33"
+      "bytes": 138707,
+      "sha256": "7433523871db933d9049f068d1fca7a4ad8efb0b69e1ef6eeadbb353c5168b52"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -6636,8 +6636,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 32863,
-      "sha256": "cf51874006f670916639a46b3ce72126eeeed30043e2ae20019621f39ce95db6"
+      "bytes": 32969,
+      "sha256": "b4f9dce244e1df3c08f228cc91495785c354255ca6503199e3d6584f92235eef"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
