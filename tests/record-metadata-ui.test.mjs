@@ -131,8 +131,8 @@ test('Bách Khoa labels each entry by role and keeps verification notes inline',
         title: 'Quyển 0. Tâm Thư',
         verificationNote: 'Tài liệu phương pháp do dự án biên soạn.'
     }, 'triet-thuyet');
-    assert.match(theoryLead, /Tài liệu Mộc Kí/);
-    assert.match(theoryLead, /Lưu ý kiểm chứng/);
+    assert.equal(theoryLead, '',
+        'Mộc Kí detail pages must not prepend a title label or verification note before the document body');
 
     const genreLead = buildEncyclopediaEntryLead({ name: 'Thơ Lục Bát' }, 'the-loai');
     assert.match(genreLead, /Thể loại:<\/strong>\s*Thơ Lục Bát/);
