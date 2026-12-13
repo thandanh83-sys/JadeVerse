@@ -57,10 +57,14 @@ import { escapeHTML } from '../utils.js';
 import { DialogueEngine } from './dialogue-engine.js';
 import { Identity } from './identity.js';
 import { sanitizeHTML } from './html-sanitizer.js';
-import { formatAnswerHtml } from './answer-format.js';
+import { formatAnswerHtml, normalizeAnswerText } from './answer-format.js';
 import { InsightValidator } from './validators/insight-validator.js';
 import { filterStyledOutput } from './moc-style.js';
 import { formatWorkAttribution, isVerifiedSingleAuthorAttribution } from './work-policy.js';
+
+export function formatPostProcess(value) {
+    return normalizeAnswerText(value);
+}
 
 const INSIGHT_REJECTION_MESSAGE = 'Mộc chưa thể hiển thị nội dung vừa tạo vì cách diễn đạt chưa đáp ứng nguyên tắc tôn trọng và không phán xét.';
 
