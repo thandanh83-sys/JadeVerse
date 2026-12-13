@@ -154,6 +154,18 @@ export const CharacterCapability = {
      */
     _findCharacterMentionInText(normText, context = {}) {
         if (!normText) return null;
+        const normalizedInput = normalizeRouteText(normText);
+        for (const [normalizedName, workIds] of Object.entries(CHARACTER_WORK_HINTS)) {
+            if (!(` ${normalizedInput} `).includes(` ${normalizedName} `)) continue;
+            const displayNames = { 'thi no': 'Thị Nở', 'thuy kieu': 'Thúy Kiều', 'thuy van': 'Thúy Vân', 'kim trong': 'Kim Trọng', 'tu hai': 'Từ Hải', 'ba kien': 'Bá Kiến', 'chi dau': 'Chị Dậu', 'anh dau': 'Anh Dậu', 'xuan toc do': 'Xuân Tóc Đỏ', 'huan cao': 'Huấn Cao', 'vien quan nguc': 'Viên quản ngục', 'ton ngo khong': 'Tôn Ngộ Không', 'duong tang': 'Đường Tăng', 'gia cat luong': 'Gia Cát Lượng', 'gia bao ngoc': 'Giả Bảo Ngọc', 'vu nhu to': 'Vũ Như Tô', 'nguyen trang': 'Nguyễn Tràng' };
+            const findings = workIds.flatMap(id => {
+                const work = (typeof getDataHub(context)?.getAllWorks === 'function'
+                    ? getDataHub(context).getAllWorks() : APP_DATA.WORKS_DATA || [])
+                    .find(item => item?.id === id);
+                return work && isRecommendationWork(work) ? [{ work, context: `Nhân vật được ghi nhận trong hồ sơ tác phẩm "${work.title}".` }] : [];
+            });
+            if (findings.length) return { displayName: displayNames[normalizedName] || normalizedName, findings };
+        }
         const words = normText.split(/\s+/).filter(Boolean);
         for (let len = Math.min(4, words.length); len >= 2; len--) {
             for (let i = 0; i <= words.length - len; i++) {
