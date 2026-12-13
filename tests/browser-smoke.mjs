@@ -58,6 +58,38 @@ try {
         { timeout: 30000 }
     );
 
+    // Open a Bách Khoa entry in its dedicated reading dialog and close it with the top-right X.
+    const encyclopediaCard = page.locator('#encyclopedia-container summary.ency-card-summary').first();
+    await encyclopediaCard.waitFor({ state: 'visible', timeout: 15000 });
+    const encyclopediaTitle = (await encyclopediaCard.locator('[data-card-title]').innerText()).trim();
+    assert.ok(encyclopediaTitle, 'The first Bách Khoa card must have a title');
+
+    await encyclopediaCard.click();
+    await page.waitForFunction(
+        () => document.querySelector('#encyclopedia-detail-dialog')?.open === true,
+        null,
+        { timeout: 7000 }
+    );
+    await page.waitForFunction(
+        () => {
+            const content = document.querySelector('#encyclopedia-detail-content');
+            return Boolean(content && !content.querySelector('.encyclopedia-detail-loading') && content.textContent?.trim());
+        },
+        null,
+        { timeout: 20000 }
+    );
+    assert.equal(await page.locator('#encyclopedia-detail-title').innerText(), encyclopediaTitle,
+        'The reading dialog must show the selected Bách Khoa title');
+    const encyclopediaDetailText = await page.locator('#encyclopedia-detail-content').innerText();
+    assert.ok(encyclopediaDetailText.trim(), 'The Bách Khoa reading dialog must show detail content');
+
+    await page.locator('#encyclopedia-detail-close').click();
+    await page.waitForFunction(
+        () => document.querySelector('#encyclopedia-detail-dialog')?.open === false,
+        null,
+        { timeout: 5000 }
+    );
+
     const runtime = await page.evaluate(async () => {
         const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
             import('/js/ai.js'),
