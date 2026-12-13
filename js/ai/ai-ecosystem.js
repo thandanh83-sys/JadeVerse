@@ -163,7 +163,7 @@ export function createMocEcosystem({
         return {
             id: moduleId,
             name: info.name || moduleId,
-            methods: Object.freeze(Object.keys(info.methods || {})),
+            methods: Object.freeze(Object.values(info.methods || {})),
             status: info.status || 'available',
             internal: false
         };
