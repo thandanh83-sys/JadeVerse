@@ -152,3 +152,23 @@ test('OutputAI labels a bare author-name answer and no longer renders the Tiểu
     assert.match(container.innerHTML, /Tác giả Nguyễn Du\./);
     assert.doesNotMatch(container.innerHTML, /Tiểu dẫn|ask-detail-box|Bản ghi:/);
 });
+
+
+test('OutputAI keeps verification warnings inline and does not render a Tiểu dẫn card', () => {
+    const container = {
+        innerHTML: '',
+        querySelector: () => null,
+        querySelectorAll: () => []
+    };
+
+    OutputAI.render(container, {
+        answer: 'Thể loại Truyện thơ Nôm được ghi nhận trong danh mục.',
+        detail: 'Nguồn đã được liệt kê nhưng chưa được rà soát.',
+        source: 'knowledge',
+        meta: []
+    }, 'Truyện thơ Nôm là gì?');
+
+    assert.match(container.innerHTML, /Lưu ý kiểm chứng:/);
+    assert.match(container.innerHTML, /Nguồn đã được liệt kê nhưng chưa được rà soát/);
+    assert.doesNotMatch(container.innerHTML, /Tiểu dẫn|ask-detail-label|ask-detail-content/);
+});
