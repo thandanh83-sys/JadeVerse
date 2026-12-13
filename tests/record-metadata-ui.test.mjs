@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import {
+    buildEncyclopediaEntryLead,
+    formatEncyclopediaDisplayTitle
+} from '../js/render.js';
 
 const readRepoFile = relativePath =>
     readFileSync(new URL(relativePath, import.meta.url), 'utf8');
@@ -90,4 +94,45 @@ test('project-authored quote allowlist matches exact text in its declared reposi
         assert.ok(source.content.includes(quote.text),
             `original-in-repository quote must exactly occur in its declared source: ${quote.text}`);
     }
+});
+
+test('Bách Khoa labels each entry by role and keeps verification notes inline', () => {
+    const author = { id: 'tac-gia-nguyen-du', title: 'Chân Dung Tác Giả: Nguyễn Du' };
+    assert.equal(formatEncyclopediaDisplayTitle(author, 'ky-tai'), 'Tác giả: Nguyễn Du');
+    assert.match(buildEncyclopediaEntryLead(author, 'ky-tai'), /Tác giả:<\/strong>\s*Nguyễn Du/);
+
+    const verifiedWork = {
+        id: 'truyen-kieu', title: 'Truyện Kiều', author: 'Nguyễn Du',
+        authorId: 'tac-gia-nguyen-du', authorshipStatus: 'verified'
+    };
+    assert.match(buildEncyclopediaEntryLead(verifiedWork, 'tinh-hoa'), /Tác giả:<\/strong>\s*Nguyễn Du/);
+
+    const disputedWork = {
+        id: 'tay-du-ky', title: 'Tây Du Ký', author: 'Ngô Thừa Ân',
+        authorshipStatus: 'disputed',
+        traditionalAttribution: 'Ngô Thừa Ân',
+        attributionNote: 'Tác quyền vẫn còn tranh luận.'
+    };
+    const disputedLead = buildEncyclopediaEntryLead(disputedWork, 'tinh-hoa');
+    assert.match(disputedLead, /Thông tin quy thuộc/);
+    assert.match(disputedLead, /tác quyền vẫn còn tranh luận/i);
+
+    const legacyWork = {
+        id: 'legacy-work', title: 'Tác phẩm cũ', author: 'Nguyễn Du',
+        authorId: 'tac-gia-nguyen-du'
+    };
+    const legacyLead = buildEncyclopediaEntryLead(legacyWork, 'tinh-hoa');
+    assert.match(legacyLead, /Tác giả ghi trong danh mục/);
+    assert.match(legacyLead, /chưa có trạng thái xác minh tác quyền tường minh/i);
+
+    const theoryLead = buildEncyclopediaEntryLead({
+        title: 'Quyển 0. Tâm Thư',
+        verificationNote: 'Tài liệu phương pháp do dự án biên soạn.'
+    }, 'triet-thuyet');
+    assert.match(theoryLead, /Tài liệu Mộc Kí/);
+    assert.match(theoryLead, /Lưu ý kiểm chứng/);
+
+    const genreLead = buildEncyclopediaEntryLead({ name: 'Thơ Lục Bát' }, 'the-loai');
+    assert.match(genreLead, /Thể loại:<\/strong>\s*Thơ Lục Bát/);
+    assert.doesNotMatch(genreLead, /<script>/i);
 });
