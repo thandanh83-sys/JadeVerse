@@ -91,7 +91,31 @@ try {
     const encyclopediaDetailText = await page.locator('#encyclopedia-detail-content').innerText();
     assert.ok(encyclopediaDetailText.trim(), 'The Bách Khoa reading dialog must show detail content');
 
-    await page.locator('#encyclopedia-detail-close').click();
+    const closeButton = page.locator('#encyclopedia-detail-close');
+    const closeIcon = closeButton.locator('svg');
+    const closeGeometry = await page.evaluate(() => {
+        const button = document.querySelector('#encyclopedia-detail-close');
+        const icon = button?.querySelector('svg');
+        if (!button || !icon) return null;
+        const buttonRect = button.getBoundingClientRect();
+        const iconRect = icon.getBoundingClientRect();
+        return {
+            buttonCenterX: buttonRect.left + buttonRect.width / 2,
+            buttonCenterY: buttonRect.top + buttonRect.height / 2,
+            iconCenterX: iconRect.left + iconRect.width / 2,
+            iconCenterY: iconRect.top + iconRect.height / 2
+        };
+    });
+    assert.ok(closeGeometry, 'The close icon must exist as a centered SVG');
+    assert.ok(Math.abs(closeGeometry.buttonCenterX - closeGeometry.iconCenterX) <= 0.5,
+        'The close X must be horizontally centered');
+    assert.ok(Math.abs(closeGeometry.buttonCenterY - closeGeometry.iconCenterY) <= 0.5,
+        'The close X must be vertically centered');
+    await closeButton.hover();
+    const hoverRotation = await closeIcon.evaluate(element => getComputedStyle(element).transform);
+    assert.notEqual(hoverRotation, 'none', 'The X icon should animate around its own center');
+
+    await closeButton.click();
     await page.waitForFunction(
         () => document.querySelector('#encyclopedia-detail-dialog')?.open === false,
         null,
