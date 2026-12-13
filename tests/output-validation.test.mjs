@@ -128,3 +128,27 @@ test('OutputAI renders structured Markdown paragraphs and lists in the answer su
     assert.match(container.innerHTML, /<ol>[\s\S]*<strong>Hiện thực:<\/strong>/);
     assert.doesNotMatch(container.innerHTML, /&amp;lt;|&lt;br&gt;/i);
 });
+
+
+test('OutputAI labels a bare author-name answer and no longer renders the Tiểu dẫn card', () => {
+    const container = {
+        innerHTML: '',
+        querySelector: () => null,
+        querySelectorAll: () => []
+    };
+
+    OutputAI.render(container, {
+        answer: 'Nguyễn Du.',
+        detail: 'Bản ghi: "Truyện Kiều"',
+        source: 'local-data',
+        meta: [{
+            id: 'truyen-kieu',
+            title: 'Truyện Kiều',
+            author: 'Nguyễn Du',
+            authorId: 'tac-gia-nguyen-du'
+        }]
+    }, 'Ai viết Truyện Kiều?');
+
+    assert.match(container.innerHTML, /Tác giả Nguyễn Du\\./);
+    assert.doesNotMatch(container.innerHTML, /Tiểu dẫn|ask-detail-box|Bản ghi:/);
+});
