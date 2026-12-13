@@ -222,6 +222,71 @@ function normalizeMocQueryText(value) {
         .trim();
 }
 
+function isAuthorWorksRequest(value) {
+    const query = normalizeMocQueryText(value);
+    return /(?:^|\s)(?:(?:da\s+)?(?:viet|sang tac)\s+(?:(?:nhung|cac)\s+)?tac pham\s+(?:nao|gi)|(?:cac|nhung)\s+tac pham\s+(?:nao|gi)|liet ke\s+(?:cac\s+)?tac pham(?:\s+cua)?|tac pham\s+nao\s+cua)(?=\s|$)/.test(query)
+        || /(?:^|\s)(?:cac tac pham cua|nhung tac pham cua|sang tac nhung tac pham nao|viet nhung tac pham nao)(?=\s|$)/.test(query);
+}
+
+function makeUnanswerableMocResult(rawInput) {
+    const original = String(rawInput ?? '').trim();
+    return {
+        answer: \`Mộc hiện tại chưa thể trả lời “\${original}”.\`,
+        detail: '',
+        source: 'moc-answer-unavailable',
+        meta: []
+    };
+}
+
+function verifyMocAnswerAgainstRequest(result, rawInput, requestContext = {}) {
+    if (!result || typeof result.answer !== 'string' || !result.answer.trim()) {
+        return { ok: false, reason: 'answer-empty' };
+    }
+    const answer = normalizeMocQueryText(result.answer);
+    const query = normalizeMocQueryText(rawInput);
+    const activeEntity = requestContext.activeEntity || null;
+    const memoryReference = requestContext.understanding?.reference || null;
+
+    const unresolvedAuthorPhrase = result.answer.match(/(?:Không tìm thấy|Chưa tìm thấy)\s+(?:thông tin )?tác giả\s+[“"]([^”"]+)[”"]/i);
+    if (unresolvedAuthorPhrase && normalizeMocQueryText(unresolvedAuthorPhrase[1]) === query) {
+        return { ok: false, reason: 'normalized-input-leaked-as-author-name' };
+    }
+
+    if (isAuthorWorksRequest(rawInput)) {
+        if (!activeEntity?.id || activeEntity.group !== 'ky-tai') {
+            return { ok: false, reason: 'author-reference-not-resolved-from-input-or-memory' };
+        }
+        const expectedAuthor = normalizeMocQueryText(activeEntity.name || activeEntity.title || '');
+        if (!expectedAuthor || !answer.includes(expectedAuthor)) {
+            return { ok: false, reason: 'answer-does-not-match-remembered-author' };
+        }
+        if (/khong tim thay tac gia|chua tim thay tac gia/.test(answer)) {
+            return { ok: false, reason: 'author-lookup-failed' };
+        }
+        const records = Array.isArray(result.meta) ? result.meta : [];
+        const hasWorkEvidence = records.some(item =>
+            item && typeof item === 'object' && !Array.isArray(item)
+            && typeof (item.title || item.name) === 'string'
+            && String(item.title || item.name).trim()
+        );
+        if (!hasWorkEvidence) {
+            return { ok: false, reason: 'no-work-evidence-for-author-query' };
+        }
+    }
+
+    if (memoryReference?.resolved && activeEntity?.id) {
+        const evidenceContainsTarget = (Array.isArray(result.meta) ? result.meta : [])
+            .some(item => item?.id === activeEntity.id);
+        const answerMentionsTarget = Boolean(
+            activeEntity.name && answer.includes(normalizeMocQueryText(activeEntity.name))
+        );
+        if (!evidenceContainsTarget && !answerMentionsTarget) {
+            return { ok: false, reason: 'answer-does-not-match-memory-referent' };
+        }
+    }
+    return { ok: true, reason: null };
+}
+
 function buildCatalogGroundedAnswer(record) {
     const data = record && typeof record === 'object' ? record : {};
     const title = String(data.title || data.name || '').replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
@@ -318,6 +383,7 @@ const NON_PERSISTABLE_SOURCES = new Set([
     'moc-rag-cancelled',
     'moc-rag-error',
     'moc-verification-fallback',
+    'moc-answer-unavailable',
     'empty'
 ]);
 
@@ -755,13 +821,18 @@ async function dispatchRegisteredCapabilityIntent(parsedInput, dispatchContext =
         };
     }
 
-    const resolvedName = parsedInput.resolvedEntity?.name
+    const resolvedName = dispatchContext.activeEntity?.name
+        || dispatchContext.activeEntity?.title
+        || parsedInput.resolvedEntity?.name
         || parsedInput.resolvedEntity?.title
         || '';
-    const query = resolvedName
-        && ['get-historical-context', 'translate-work', 'get-character-info'].includes(task)
-        ? resolvedName
-        : (parsedInput.facetQuery || parsedInput.coreKeyword || parsedInput.raw || '');
+    const query = task === 'list-author-works'
+        && dispatchContext.activeEntity?.group === 'ky-tai'
+        ? dispatchContext.activeEntity.id
+        : (resolvedName
+            && ['get-historical-context', 'translate-work', 'get-character-info'].includes(task)
+            ? resolvedName
+            : (parsedInput.facetQuery || parsedInput.coreKeyword || parsedInput.raw || ''));
 
     try {
         const rawResult = await MocAI.invokeTask(task, [query, dispatchContext], {
@@ -828,7 +899,11 @@ async function internalHandle(rawQuery, options = {}) {
             source: requestContext.output.source,
             evidenceCount: evidenceIds.length
         });
-        return options.deferMemoryWrite === true ? true : createMocServiceContext(requestContext).memory.saveTurn(safeQuery, result);
+        return options.deferMemoryWrite === true ? true : createMocServiceContext(requestContext).memory.saveTurn(
+            safeQuery,
+            result,
+            requestContext.activeEntity?.id ? { targetEntity: requestContext.activeEntity } : {}
+        );
     };
     if (!safeQuery) {
         return {
@@ -879,6 +954,12 @@ async function internalHandle(rawQuery, options = {}) {
         if (memoryEntity) {
             parsed.resolvedEntity = memoryEntity;
             parsed.coreKeyword = memoryEntity.name || memoryEntity.title || parsed.coreKeyword;
+            if (isAuthorWorksRequest(safeQuery) && memoryEntity.group === 'ky-tai') {
+                parsed.intent = 'list-author-works';
+                parsed.isFactoid = true;
+                parsed.isDeepQuery = false;
+                parsed.facetQuery = memoryEntity.name || memoryEntity.title;
+            }
             understanding.reference = {
                 ...(understanding.reference || {}),
                 resolved: true,
@@ -889,6 +970,29 @@ async function internalHandle(rawQuery, options = {}) {
         }
     }
     requestContext.parsedInput = parsed;
+
+    const explicitAuthors = Array.isArray(understanding.entities?.authors)
+        ? understanding.entities.authors
+        : [];
+    if (!parsed.resolvedEntity && explicitAuthors.length === 1) {
+        const explicitAuthor = explicitAuthors[0];
+        if (typeof explicitAuthor?.id === 'string' && explicitAuthor.id.trim()) {
+            parsed.resolvedEntity = {
+                ...explicitAuthor,
+                id: explicitAuthor.id,
+                group: explicitAuthor.group || 'ky-tai',
+                name: explicitAuthor.name || explicitAuthor.title || explicitAuthor.id
+            };
+            if (isAuthorWorksRequest(safeQuery)) {
+                parsed.intent = 'list-author-works';
+                parsed.isFactoid = true;
+                parsed.isDeepQuery = false;
+                parsed.coreKeyword = parsed.resolvedEntity.name;
+                parsed.facetQuery = parsed.resolvedEntity.name;
+            }
+        }
+    }
+
     requestContext.understanding = understanding;
     requestContext.stage = 'understood';
     requestContext.trace.push({ stage: 'understanding', status: 'completed', intent: understanding.intent || parsed.intent || null });
@@ -1067,6 +1171,24 @@ async function internalHandle(rawQuery, options = {}) {
         requestContext,
         signal: options?.signal || requestContext.signal || null
     };
+    if (dispatchContext.activeEntity?.id) {
+        requestContext.activeEntity = dispatchContext.activeEntity;
+    }
+    if (isAuthorWorksRequest(safeQuery)) {
+        if (dispatchContext.activeEntity?.group !== 'ky-tai') {
+            requestContext.trace.push({
+                stage: 'answer-reconciliation',
+                status: 'fallback',
+                reason: 'author-reference-unresolved'
+            });
+            return makeUnanswerableMocResult(safeQuery);
+        }
+        parsed.intent = 'list-author-works';
+        parsed.isFactoid = true;
+        parsed.isDeepQuery = false;
+        parsed.coreKeyword = dispatchContext.activeEntity.name || dispatchContext.activeEntity.title;
+        parsed.facetQuery = parsed.coreKeyword;
+    }
     requestContext.stage = 'planning';
     requestContext.executionPlan = [{
         owner: 'moc',
@@ -2410,7 +2532,7 @@ export const MocAI = {
                 const nonCatalogReplies = new Set([
                     'dialogue-social', 'dialogue-empathy', 'dialogue-clarification',
                     'out-of-domain', 'moc-input-out-of-domain', 'creative-boundary',
-                    'context-update', 'moc-rag-cancelled'
+                    'context-update', 'moc-rag-cancelled', 'moc-answer-unavailable'
                 ]);
                 if (!nonCatalogReplies.has(result?.source)
                     && (!Array.isArray(result?.meta) || result.meta.length <= 1)) {
@@ -2472,7 +2594,7 @@ export const MocAI = {
             const nonGenerativeSources = new Set([
                 'dialogue-social', 'dialogue-empathy', 'dialogue-clarification', 'out-of-domain',
                 'moc-input-out-of-domain', 'creative-boundary', 'context-update',
-                'moc-rag-cancelled', 'error', 'moc-rag-empty', 'moc-rag-error'
+                'moc-rag-cancelled', 'moc-answer-unavailable', 'error', 'moc-rag-empty', 'moc-rag-error'
             ]);
             if (modelStatus.connected && Array.isArray(result?.meta) && result.meta.length
                 && !nonGenerativeSources.has(result.source)
@@ -2572,6 +2694,15 @@ export const MocAI = {
                 return { answer: '', source: 'moc-rag-cancelled', meta: [] };
             }
 
+            const answerConsistency = verifyMocAnswerAgainstRequest(result, query, requestContext);
+            requestContext.outputValidation = answerConsistency;
+            requestContext.trace.push({
+                stage: 'answer-reconciliation',
+                status: answerConsistency.ok ? 'passed' : 'fallback',
+                reason: answerConsistency.reason
+            });
+            if (!answerConsistency.ok) result = makeUnanswerableMocResult(query);
+
             verification = verifyMocResult(result);
             requestContext.verification = verification;
             requestContext.trace.push({
@@ -2586,7 +2717,11 @@ export const MocAI = {
             if (verification.ok) {
                 requestContext.stage = 'verified';
                 if (query.trim() && !NON_PERSISTABLE_SOURCES.has(result.source)) {
-                    const persisted = await this.invokeCapability('system:moc-memory', 'saveTurn', [query, result], {
+                    const persisted = await this.invokeCapability('system:moc-memory', 'saveTurn', [
+                        query,
+                        result,
+                        requestContext.activeEntity?.id ? { targetEntity: requestContext.activeEntity } : {}
+                    ], {
                         requestContext, target: query
                     });
                     requestContext.trace.push({
