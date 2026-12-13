@@ -679,6 +679,9 @@ function hydrateEncyclopediaCards(records, container) {
             details.__encyclopediaDetail = data;
             applyEncyclopediaCardModel(details, item, group, data);
         }).catch(error => {
+            if (details.__encyclopediaDetailPromise === pending) {
+                delete details.__encyclopediaDetailPromise;
+            }
             if (error?.name !== 'AbortError' && sequence === encyclopediaCardHydrationSequence) {
                 console.warn('[ENCYCLOPEDIA] Không thể nạp phần tóm lược cho thẻ:', item.id, error);
             }
