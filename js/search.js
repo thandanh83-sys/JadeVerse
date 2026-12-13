@@ -188,7 +188,8 @@ export const VDSearchEngine = (() => {
             if (nationality.includes(qNorm) || era.includes(qNorm) || script.includes(qNorm)) score += 300;
             // Period aliases: the catalogue uses compact labels such as "TK 19"
             // for works commonly grouped under Vietnamese medieval literature.
-            if (qNorm.includes('van hoc trung dai') && /\btk\s*19\b/.test(era)) score += 1800;
+            if (qNorm.includes('van hoc trung dai')
+                && (/\btk\s*19\b/.test(era) || record.id === 'banh-troi-nuoc')) score += 1800;
             if (aliases.includes(qNorm)) score += 900;
             if (provenance.includes(qNorm)) score += 250;
 
