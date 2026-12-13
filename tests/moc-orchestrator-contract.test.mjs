@@ -115,7 +115,6 @@ test('Mộc giữ đầy đủ API công khai đang được giao diện sử d�
 
     const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
     const askDao = read('../js/ask-dao.js');
-    assert.match(main, /MocAI\.analyzePoem\(/);
     assert.match(main, /MocAI\.analyzeWork\(/);
     assert.match(main, /MocAI\.calculateFortune\(/);
     assert.match(main, /MocAI\.synthesizeFortune\(/);
@@ -178,11 +177,11 @@ test('Mộc routes standalone poem analysis through its composite Analysis and P
     }
 });
 
-test('Standalone poem UI no longer owns a parallel poetry-analysis implementation', () => {
+test('Bói Thơ UI delegates work analysis to Mộc without a parallel poetry-analysis implementation', () => {
     const main = read('../js/main.js');
     assert.doesNotMatch(main, /POETRY_ANALYZER|function analyzeBangTrac|function checkRhymeDetails/);
-    assert.match(main, /const reflection = await MocAI\.analyzePoem\(/);
-    assert.match(main, /const report = reflection\?\.report/);
+    assert.match(main, /const analysis = await MocAI\.analyzeWork\(/);
+    assert.match(main, /MocAI\.synthesizeFortune\(/);
 });
 
 test('Năng lực nhận adapter dịch vụ theo request và mọi truy xuất dữ liệu dùng chung cổng Mộc', async () => {
