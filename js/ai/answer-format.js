@@ -114,6 +114,7 @@ export function normalizeAnswerText(value) {
         /\n(?!\s*---\s*\n)\s*(?=\*{0,2}(?:Ghi chú|Lưu ý|Nguồn tham khảo|Phần nội dung trên được|Thông tin được tổng hợp từ)(?:\s|:|\*))/gi,
         '\n\n---\n\n'
     );
+    normalized = normalized.replace(/\n\n---\n\n(?:---\n\n)+/g, '\n\n---\n\n');
     return normalized;
 }
 
