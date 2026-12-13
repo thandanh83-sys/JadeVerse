@@ -104,7 +104,7 @@ test('anonymous attribution stays distinct and unverified author names are expli
   );
   assert.equal(
     formatWorkAttribution({ author: 'Tố Hữu', authorshipStatus: 'UNVERIFIED' }),
-    'Quy thuộc tác giả chưa xác minh: Tố Hữu'
+    'Quy thuộc tác giả chưa được xác minh: Tố Hữu'
   );
 });
 
