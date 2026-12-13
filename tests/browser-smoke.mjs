@@ -58,6 +58,14 @@ try {
         { timeout: 30000 }
     );
 
+    // Open Bách Khoa first so its cards are visible and keyboard/click activation is realistic.
+    await page.locator('#nav-encyclopedia').click();
+    await page.waitForFunction(
+        () => document.querySelector('#view-encyclopedia')?.classList.contains('active'),
+        null,
+        { timeout: 7000 }
+    );
+
     // Open a Bách Khoa entry in its dedicated reading dialog and close it with the top-right X.
     const encyclopediaCard = page.locator('#encyclopedia-container summary.ency-card-summary').first();
     await encyclopediaCard.waitFor({ state: 'visible', timeout: 15000 });
