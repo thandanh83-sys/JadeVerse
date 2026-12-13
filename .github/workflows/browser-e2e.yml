@@ -16,7 +16,7 @@ on:
 
 concurrency:
   group: browser-e2e-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -46,11 +46,10 @@ jobs:
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright @axe-core/playwright
-          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+          # The npm package is installed without a lockfile, so its browser
+          # revision can change while the restored cache still contains an
+          # older Chromium build. Always ensure the matching browser exists.
+          npx playwright install --with-deps chromium
 
       - name: Start static site
         run: |

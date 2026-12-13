@@ -10,9 +10,8 @@
 #    Publish nội dung hiện có trong PUBLISH_DIR; không chạy bước nén JSON.
 # 2. TRIỂN KHAI GITHUB PAGES:
 #    Dùng peaceiris/actions-gh-pages@v4 để publish lên nhánh gh-pages.
-# 3. XẾP HÀNG + HỦY THÔNG MINH:
-#    Dùng group "gh-pages-deploy" với cancel-in-progress: true để
-#    luôn deploy bản mới nhất, không bị kẹt hàng đợi.
+# 3. XẾP HÀNG AN TOÀN:
+#    Giữ các lượt deploy trong hàng đợi; không hủy lượt đang chạy.
 # 4. PRE-FLIGHT CHECK:
 #    Verify các file tối thiểu (index.html, sw.js...) trước khi deploy.
 # =====================================================================
@@ -33,7 +32,7 @@ permissions:
 
 concurrency:
   group: "gh-pages-deploy"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   PUBLISH_BRANCH: 'gh-pages'

@@ -8,13 +8,13 @@
 
 ## Kết luận
 
-`ThuNghiem` là snapshot/thử nghiệm của cùng hệ thống Văn Đạo, không phải một mô-đun độc lập cần nhập nguyên repository. Cây nguồn có 426 mục (398 file được Git theo dõi); cây Văn Hiến tại thời điểm đối chiếu có 560 mục (468 file). Sau khi ánh xạ `experiments/om0/` sang `moc/native/om0/`, phần lõi OM-0 đã hiện diện trong Văn Hiến. Không sao chép đè toàn bộ dự án và không tạo bản sao thứ hai của dữ liệu.
+`ThuNghiem` là snapshot/thử nghiệm của cùng hệ thống Văn Đạo, không phải một mô-đun độc lập cần nhập nguyên repository. Cây nguồn có 426 mục (398 file được Git theo dõi); cây Văn Hiến tại thời điểm đối chiếu có 560 mục (468 file). Sau khi ánh xạ `moc/native/om0/` sang `moc/native/om0/`, phần lõi OM-0 đã hiện diện trong Văn Hiến. Không sao chép đè toàn bộ dự án và không tạo bản sao thứ hai của dữ liệu.
 
 ## Thành phần đã đối chiếu
 
 | Thành phần nguồn | Trạng thái trong Văn Hiến | Kết luận |
 |---|---|---|
-| `experiments/om0/model/om0_model.py` | `moc/native/om0/model/om0_model.py` cùng blob SHA | Đã có nguyên trạng |
+| `om0_model.py` | `moc/native/om0/model/om0_model.py` cùng blob SHA | Đã có nguyên trạng |
 | `om0_preflight.py` | Cùng đường dẫn tương ứng dưới `moc/native/om0/model/`, cùng blob SHA | Đã có |
 | `om0_training.py` | Cùng blob SHA | Đã có |
 | `om0_worker.py` | Cùng blob SHA | Đã có |

@@ -68,4 +68,4 @@ Validation chỉ kiểm tra contract và provenance; không tự tải dữ li�
 
 Một lần huấn luyện chỉ được công nhận khi có mã nguồn và commit, model config, tokenizer ID, dataset manifest, license/provenance review, seed, hardware, optimizer/schedule, token count, training logs, validation metrics, checkpoint SHA-256, safety evaluation và hướng dẫn tái lập.
 
-Xem [Mộc Native Rebuild Policy](OPENMIND_NATIVE_REBUILD_POLICY.md) và [Local-only Offline Acceptance](LOCAL_ONLY_OFFLINE_ACCEPTANCE.md).
+Các điều kiện nghiệm thu ở trên là tiêu chuẩn áp dụng cho pipeline huấn luyện Mộc.

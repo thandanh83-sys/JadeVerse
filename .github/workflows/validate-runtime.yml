@@ -38,9 +38,9 @@ on:
 
 concurrency:
   # One runtime check per branch, regardless of push or manual dispatch.
-  # New commits cancel obsolete checks rather than reserving runner slots.
+  # Queue each requested check; do not cancel an in-progress validation.
   group: "validate-runtime-${{ github.ref }}"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
