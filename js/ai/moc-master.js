@@ -93,6 +93,44 @@ function errorLog(...args) {
     console.error('[MOC]', ...args);
 }
 
+export function withTimeout(task, budgetMs, step = 'task', parentSignal = null) {
+    if (typeof task !== 'function') throw new TypeError('task must be a function');
+    const budget = Number(budgetMs);
+    if (!Number.isFinite(budget) || budget <= 0) throw new RangeError('budgetMs must be positive');
+    const controller = new AbortController();
+    let timer;
+    let removeParent = () => {};
+    const timeoutError = Object.assign(new Error(`Timed out during ${step}`), { code: 'TIMEOUT', step });
+    const parentAbort = () => {
+        const reason = parentSignal?.reason || new Error('Operation aborted');
+        controller.abort(reason);
+    };
+    if (parentSignal) {
+        if (parentSignal.aborted) parentAbort();
+        else {
+            parentSignal.addEventListener('abort', parentAbort, { once: true });
+            removeParent = () => parentSignal.removeEventListener('abort', parentAbort);
+        }
+    }
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            controller.abort(timeoutError);
+            reject(timeoutError);
+        }, budget);
+    });
+    const operation = Promise.resolve().then(() => task(controller.signal));
+    return Promise.race([operation, timeout]).catch(error => {
+        if (parentSignal?.aborted) {
+            const reason = parentSignal.reason || error;
+            throw Object.assign(reason instanceof Error ? reason : new Error(String(reason)), { code: 'ABORTED' });
+        }
+        throw error;
+    }).finally(() => {
+        clearTimeout(timer);
+        removeParent();
+    });
+}
+
 // =====================================================================
 // PHẦN 3: HÀM ADAPTER — CHUẨN HÓA KẾT QUẢ
 // =====================================================================
