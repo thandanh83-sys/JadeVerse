@@ -260,9 +260,9 @@
 
 #encyclopedia-container.encyclopedia-grid {
     display: grid;
-    width: min(100%, 1160px);
+    width: min(100%, 880px);
     margin-inline: auto;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 350px));
+    grid-template-columns: repeat(3, minmax(0, 280px));
     justify-content: center;
     align-items: stretch;
     gap: 20px;
@@ -559,8 +559,19 @@ dialog.encyclopedia-detail-dialog::backdrop {
     .encyclopedia-detail-content { padding: 18px 18px 28px; }
 }
 
+@media (max-width: 980px) and (min-width: 641px) {
+    #encyclopedia-container.encyclopedia-grid {
+        width: min(100%, 580px);
+        grid-template-columns: repeat(2, minmax(0, 280px));
+        gap: 20px;
+    }
+}
 @media (max-width: 640px) {
-    #encyclopedia-container.encyclopedia-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+    #encyclopedia-container.encyclopedia-grid {
+        width: min(100%, 280px);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
     .ency-card-summary { min-height: 320px; padding: 24px 23px 21px !important; }
     .ency-card-title { font-size: 1.45rem !important; }
     .ency-card-description { font-size: 1rem !important; }
