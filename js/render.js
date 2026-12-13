@@ -458,11 +458,7 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
     let value = '';
     const notes = [];
 
-    if (group === 'ky-tai') {
-        const title = String(record.title || record.name || '').trim();
-        value = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-        label = 'Tác giả';
-    } else if (group === 'tinh-hoa') {
+    if (group === 'tinh-hoa') {
         const status = typeof record.authorshipStatus === 'string'
             ? record.authorshipStatus.trim().toLowerCase()
             : '';
