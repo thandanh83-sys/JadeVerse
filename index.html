@@ -359,6 +359,24 @@
 
     </main>
 
+    <!-- BÁCH KHOA DETAIL READER -->
+    <dialog id="encyclopedia-detail-dialog" class="encyclopedia-detail-dialog"
+            aria-labelledby="encyclopedia-detail-title">
+        <div class="encyclopedia-detail-shell">
+            <header class="encyclopedia-detail-header">
+                <div class="encyclopedia-detail-heading">
+                    <p id="encyclopedia-detail-category" class="encyclopedia-detail-category">BÁCH KHOA</p>
+                    <h2 id="encyclopedia-detail-title">Chi tiết nội dung</h2>
+                </div>
+                <button id="encyclopedia-detail-close" class="encyclopedia-detail-close"
+                        type="button" aria-label="Đóng trang chi tiết">×</button>
+            </header>
+            <div id="encyclopedia-detail-content" class="encyclopedia-detail-content" aria-live="polite">
+                <p class="encyclopedia-detail-loading">Chọn một mục trong Bách Khoa để đọc nội dung.</p>
+            </div>
+        </div>
+    </dialog>
+
     <!-- SETTINGS MODAL -->
     <dialog id="settings-modal" aria-labelledby="settings-modal-title">
         <button id="btn-close-settings" aria-label="Đóng">×</button>
