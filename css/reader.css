@@ -257,6 +257,184 @@
 /* =====================================================================
    5. ĐẠI BÁCH KHOA (ACCORDION & RELATED CONTENT)
    ===================================================================== */
+
+#encyclopedia-container.encyclopedia-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+    align-items: stretch;
+    gap: 20px;
+}
+.encyclopedia-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+.encyclopedia-card.accordion-item {
+    min-width: 0;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(46, 139, 87, 0.52);
+    border-radius: 30px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(26, 82, 50, 0.045);
+    overflow: hidden;
+}
+.encyclopedia-card details {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.ency-card-summary {
+    display: flex !important;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    min-height: 350px;
+    padding: 28px 30px 24px !important;
+    color: var(--text-main);
+    cursor: pointer;
+    list-style: none;
+    text-align: left;
+    border-radius: inherit;
+}
+.ency-card-summary::-webkit-details-marker { display: none; }
+.ency-card-summary:hover { background: rgba(139, 184, 168, 0.035) !important; }
+.ency-card-category {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 0 22px;
+    padding: 5px 11px;
+    border: 1px solid var(--accent);
+    border-radius: 11px;
+    color: var(--accent-text);
+    background: rgba(139, 184, 168, 0.035);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+.ency-card-title {
+    display: block;
+    margin: 0 0 12px !important;
+    padding: 0 !important;
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: clamp(1.45rem, 2vw, 1.72rem) !important;
+    font-weight: 700;
+    line-height: 1.3 !important;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+}
+.ency-card-byline {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 15px;
+    color: var(--accent-text);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.035em;
+    line-height: 1.45;
+    text-transform: uppercase;
+}
+.ency-card-byline svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+}
+.ency-card-byline[hidden],
+.ency-card-description[hidden] { display: none !important; }
+.ency-card-description {
+    display: -webkit-box !important;
+    flex: 1;
+    margin: 0 0 20px !important;
+    padding: 0 !important;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 1.05rem !important;
+    font-weight: 400;
+    line-height: 1.7 !important;
+    text-align: left !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+.ency-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 17px;
+    border-top: 1px solid rgba(0, 0, 0, 0.055);
+}
+.ency-card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    min-width: 0;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+}
+.ency-card-meta:empty { display: none; }
+.ency-card-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.ency-card-meta svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+}
+.ency-card-action {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    margin-left: auto;
+    color: var(--accent-text);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    white-space: nowrap;
+}
+.ency-card-action svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.2s ease;
+}
+.encyclopedia-card details[open] > .ency-card-summary .ency-card-action svg {
+    transform: rotate(90deg);
+}
+.encyclopedia-card .accordion-content {
+    margin: 0 28px;
+    padding: 18px 0 24px;
+    border-top: 1px solid rgba(139, 184, 168, 0.22);
+}
+@media (max-width: 640px) {
+    #encyclopedia-container.encyclopedia-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+    .ency-card-summary { min-height: 320px; padding: 24px 23px 21px !important; }
+    .ency-card-title { font-size: 1.45rem !important; }
+    .ency-card-description { font-size: 1rem !important; }
+    .ency-card-footer { align-items: flex-end; }
+}
+
+
 .accordion-item { content-visibility: auto; contain-intrinsic-size: auto 100px; background: var(--card-bg-solid); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 0; overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow); scroll-margin-top: 120px; opacity: 0; transform: translateY(20px); transition: opacity 0.4s ease, transform 0.4s ease, border-color 0.4s ease, outline 0.4s ease, background-color 0.4s ease; outline: 2px solid transparent; outline-offset: 4px; }
 .accordion-item.is-visible { opacity: 1; transform: translateY(0); }
 .accordion-item.highlight-target { border-color: var(--accent) !important; background-color: rgba(139, 184, 168, 0.15) !important; animation: glowPulse 2.5s ease-out forwards; }
