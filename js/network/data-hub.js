@@ -761,7 +761,7 @@ export const DataHub = {
                 .filter(work => isRecommendationWork(work) && work.recordType !== 'collection')
                 .filter(work => {
                     const era = normalizeRouteText(work?.era || '');
-                    return era.includes('trung dai') || /\\btk\\s*19\\b/.test(era);
+                    return era.includes('trung dai') || /\btk\s*19\b/.test(era);
                 })
                 .map(work => ({ id: work.id, group: 'tinh-hoa', score: 100 }));
             const eraIds = new Set(eraWorks.map(hit => hit.id));
