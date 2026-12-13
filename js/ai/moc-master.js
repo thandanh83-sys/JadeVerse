@@ -971,9 +971,17 @@ async function internalHandle(rawQuery, options = {}) {
     }
     requestContext.parsedInput = parsed;
 
+    const semanticEntities = Array.isArray(understanding.entities)
+        ? understanding.entities
+        : (Array.isArray(understanding.semanticAxis?.entities) ? understanding.semanticAxis.entities : []);
     const explicitAuthors = Array.isArray(understanding.entities?.authors)
         ? understanding.entities.authors
-        : [];
+        : semanticEntities.filter(entity =>
+            entity && typeof entity === 'object'
+            && (entity.type === 'author' || entity.group === 'ky-tai'
+                || String(entity.id || '').startsWith('tac-gia')
+                || String(entity.id || '').startsWith('author-'))
+        );
     if (!parsed.resolvedEntity && explicitAuthors.length === 1) {
         const explicitAuthor = explicitAuthors[0];
         if (typeof explicitAuthor?.id === 'string' && explicitAuthor.id.trim()) {

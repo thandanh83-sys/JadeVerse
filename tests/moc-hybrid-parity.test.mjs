@@ -46,7 +46,12 @@ test('Hybrid tier 1: author lookup is handled by Mộc Knowledge capability', as
 
 test('Hybrid tier 1: author-work listing is handled by Mộc Knowledge capability', async () => {
     await withMemory(async () => {
-        assert.equal(SmartInputParser.parse('Các tác phẩm của Nguyễn Du').intent, 'list-author-works');
+        const parsed = SmartInputParser.parse('Các tác phẩm của Nguyễn Du');
+        assert.equal(parsed.intent, 'list-author-works');
+        assert.ok(
+            parsed.understanding.semanticAxis.entities.some(entity => entity.id === 'tac-gia-nguyen-du'),
+            'The named author must be available in the semantic entity list before routing'
+        );
         let received = '';
         const result = await withMethod(MocCapabilityMap.knowledge, 'listAuthorWorks', async query => {
             received = query;
