@@ -6832,8 +6832,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14626,
-      "sha256": "646545c6ac75da61b4e242831839a6d4443d995f6fe87c6bd027f924d487228c"
+      "bytes": 14635,
+      "sha256": "8c997744dc10f80e97ee1230eb835ee185f1197181354d0c627a35ac87499c82"
     },
     {
       "id": "file:./js/render.js",
@@ -7210,8 +7210,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 38302,
-      "sha256": "4f7adff7d2058da476d54b8534630a32690f161535dcd211e05cb13e17dba5ec"
+      "bytes": 38326,
+      "sha256": "7819941ac93c6da6d859acf183972bd793c8b20374d03720894d79be298b44cc"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -7840,8 +7840,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12154,
-      "sha256": "bb30aecc1b900a16c460870c20c8efe87c9a2cb10edeb06c4f4c9bda1880a607"
+      "bytes": 12181,
+      "sha256": "200dc1410bd3f38a3ad8c710ef171ebb3fbcd9312b35cfd799f22d5377247d6d"
     },
     {
       "id": "file:./tests/offline-moc-manifest.test.mjs",
@@ -7854,8 +7854,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13058,
-      "sha256": "a8c99706b3c6dc87d5e3eac04a3ab7338e3d840f9e5529fc3b4dc5b7db9cbd07"
+      "bytes": 13070,
+      "sha256": "4511ffe2445c57a9e79e64c6f1e2f3453b268c383888df22799284ca379bdc87"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",

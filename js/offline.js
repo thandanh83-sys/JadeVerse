@@ -23,7 +23,7 @@ import { DictionaryDB } from './network/dictionary-db.js';
 let isDownloading = false;
 let isCancelled = false;
 
-const CACHE_NAME = 'vandao-core-v0.0.0';
+const CACHE_NAME = 'jadeverse-core-v0.0.3';
 const VERSION_URL = './data/manifests/data-version.json';
 const APP_BASE_URL = new URL('../', import.meta.url);
 
@@ -124,7 +124,7 @@ export async function checkStorageSize() {
 /**
  * XÓA TỦ SÁCH OFFLINE (Safe Clear)
  *
- * Chỉ xóa kho dữ liệu do người dùng tải về (vandao-core-*), từ điển
+ * Chỉ xóa kho dữ liệu do người dùng tải về (jadeverse-core-*), từ điển
  * IndexedDB và dấu phiên bản. Giữ cache static/html/data/runtime của
  * Service Worker để ứng dụng vẫn có thể mở và vận hành khi mất mạng.
  *
@@ -145,7 +145,7 @@ export async function clearOfflineData() {
 
         // Chỉ xóa cache dữ liệu người dùng tải về; giữ cache ứng dụng của SW.
         const cacheNames = await caches.keys();
-        const offlineCaches = cacheNames.filter(name => name.startsWith('vandao-core-'));
+        const offlineCaches = cacheNames.filter(name => name.startsWith('jadeverse-core-'));
         if (offlineCaches.length > 0) {
             await Promise.all(offlineCaches.map(name => caches.delete(name)));
             console.log(`[OFFLINE] Đã xóa ${offlineCaches.length} cache dữ liệu:`, offlineCaches);

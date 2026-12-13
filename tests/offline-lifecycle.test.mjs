@@ -130,7 +130,7 @@ function installDownloadEnvironment({ files, fetchFile, cachePut, hashAlgorithm 
 
 test('offline clear removes only the downloaded library and preserves app caches and preferences', async () => {
     const cache = makeCacheApi([
-        'vandao-core-v0.0.0',
+        'jadeverse-core-v0.0.3',
         'vandao-static-v0.0.0',
         'vandao-html-v0.0.0',
         'vandao-data-v0.0.0',
@@ -149,7 +149,7 @@ test('offline clear removes only the downloaded library and preserves app caches
     });
     try {
         assert.equal(await clearOfflineData(), true);
-        assert.deepEqual(cache.deleted, ['vandao-core-v0.0.0']);
+        assert.deepEqual(cache.deleted, ['jadeverse-core-v0.0.3']);
         for (const name of ['vandao-static-v0.0.0', 'vandao-html-v0.0.0', 'vandao-data-v0.0.0', 'vandao-runtime-v0.0.0', 'unrelated-cache']) {
             assert.ok((await cache.api.keys()).includes(name), `Expected preserved cache: ${name}`);
         }
@@ -164,7 +164,7 @@ test('offline clear removes only the downloaded library and preserves app caches
 });
 
 test('offline clear fails closed and preserves cache/version marker when IndexedDB clear fails', async () => {
-    const cache = makeCacheApi(['vandao-core-v0.0.0', 'vandao-static-v0.0.0']);
+    const cache = makeCacheApi(['jadeverse-core-v0.0.3', 'vandao-static-v0.0.0']);
     const storage = makeStorage({ vandao_core_version: '{"files":{}}', theme: 'dark' });
     const restoreDictionary = stubDictionary({
         count: async () => 7,
@@ -177,7 +177,7 @@ test('offline clear fails closed and preserves cache/version marker when Indexed
     try {
         assert.equal(await clearOfflineData(), false);
         assert.deepEqual(cache.deleted, []);
-        assert.ok((await cache.api.keys()).includes('vandao-core-v0.0.0'));
+        assert.ok((await cache.api.keys()).includes('jadeverse-core-v0.0.3'));
         assert.equal(storage.getItem('vandao_core_version'), '{"files":{}}');
         assert.equal(storage.getItem('theme'), 'dark');
     } finally {
@@ -204,8 +204,8 @@ test('offline download cancellation stops before the next batch and does not com
         assert.equal(progress.length, 1);
         assert.equal(storage.getItem('vandao_core_version'), null);
         assert.equal(isDownloadingNow(), false);
-        assert.equal((await cache.api.keys()).includes('vandao-core-v0.0.0'), true);
-        assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 5);
+        assert.equal((await cache.api.keys()).includes('jadeverse-core-v0.0.3'), true);
+        assert.equal(cache.entries.get('jadeverse-core-v0.0.3').size, 5);
     } finally {
         restoreGlobals();
         restoreDictionary();
@@ -250,7 +250,7 @@ test('offline download re-fetches a cached asset whose content hash is wrong', a
     const { cache, storage, restoreDictionary } = installDownloadEnvironment({ files });
     try {
         storage.setItem('vandao_core_version', JSON.stringify({ files }));
-        const coreCache = await cache.api.open('vandao-core-v0.0.0');
+        const coreCache = await cache.api.open('jadeverse-core-v0.0.3');
         await coreCache.put(url, new Response(JSON.stringify({ corrupted: true }), { status: 200 }));
         const result = await downloadAllOffline();
         assert.equal(result.status, 'completed');
@@ -277,7 +277,7 @@ test('offline download rejects content whose Git blob hash differs from the mani
         assert.equal(result.completed, 0);
         assert.equal(result.failed, 1);
         assert.equal(storage.getItem('vandao_core_version'), null);
-        assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 0);
+        assert.equal(cache.entries.get('jadeverse-core-v0.0.3').size, 0);
     } finally {
         restoreGlobals();
         restoreDictionary();
@@ -301,7 +301,7 @@ test('offline download does not mark a version complete when a cache write fails
         assert.equal(result.failed, 1);
         assert.equal(storage.getItem('vandao_core_version'), null);
         assert.equal(isDownloadingNow(), false);
-        assert.equal(cache.entries.get('vandao-core-v0.0.0').size, 1);
+        assert.equal(cache.entries.get('jadeverse-core-v0.0.3').size, 1);
     } finally {
         restoreGlobals();
         restoreDictionary();
