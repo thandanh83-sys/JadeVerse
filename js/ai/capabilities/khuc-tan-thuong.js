@@ -47,6 +47,7 @@
 
 import { LiteraryEngine } from '../literary-engine.js';
 import { escapeHTML } from '../../utils.js';
+import { pickRandom } from './semantics.js';
 
 function normalizeEvidenceText(value) {
     return String(value ?? '')
