@@ -135,7 +135,7 @@ test('clearOfflineData removes only user-downloaded core caches and preserves ap
             'vandao-html-v0.0.0',
             'vandao-data-v0.0.0',
             'vandao-runtime-v0.0.0',
-            'vandao-core-v0.0.0',
+            'jadeverse-core-v0.0.3',
             'unrelated-cache'
         ],
         delete: async name => { deleted.push(name); events.push('cache-delete'); return true; }
@@ -146,7 +146,7 @@ test('clearOfflineData removes only user-downloaded core caches and preserves ap
     DictionaryDB.clear = async () => { events.push('dictionary-clear'); };
     try {
         assert.equal(await clearOfflineData(), true);
-        assert.deepEqual(deleted, ['vandao-core-v0.0.0']);
+        assert.deepEqual(deleted, ['jadeverse-core-v0.0.3']);
         assert.deepEqual(removedKeys, ['vandao_core_version']);
         assert.ok(events.indexOf('dictionary-clear') < events.indexOf('cache-delete'));
         assert.ok(events.indexOf('cache-delete') < events.indexOf('version-remove'));
@@ -173,7 +173,7 @@ test('clearOfflineData does not delete caches or version marker when IndexedDB c
     const removedKeys = [];
     globalThis.window = { caches: true };
     globalThis.caches = {
-        keys: async () => ['vandao-core-v0.0.0', 'vandao-static-v0.0.0'],
+        keys: async () => ['jadeverse-core-v0.0.3', 'vandao-static-v0.0.0'],
         delete: async name => { deleted.push(name); return true; }
     };
     globalThis.localStorage = { removeItem: key => removedKeys.push(key) };
@@ -225,7 +225,7 @@ test('offline download cancellation stops before the next batch and does not com
     };
     const cacheApi = {
         async open() { return cache; },
-        async keys() { return ['vandao-core-v0.0.0']; },
+        async keys() { return ['jadeverse-core-v0.0.3']; },
         async delete() { return true; }
     };
     const fixtureUrls = Array.from(

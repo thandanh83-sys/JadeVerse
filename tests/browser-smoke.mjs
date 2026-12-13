@@ -316,7 +316,7 @@ try {
         .digest('hex');
     await page.evaluate(async ({ fixtureBody, fixtureHash }) => {
         localStorage.removeItem('vandao_core_version');
-        await caches.delete('vandao-core-v0.0.0');
+        await caches.delete('jadeverse-core-v0.0.3');
         window.__offlineFixtureRequests = 0;
         window.__offlineOriginalFetch = window.fetch;
         window.fetch = async (input, options = {}) => {
@@ -364,7 +364,7 @@ try {
         await page.locator('#custom-modal-confirm').click();
         await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
         const offlineCancelState = await page.evaluate(async () => {
-            const cache = await caches.open('vandao-core-v0.0.0');
+            const cache = await caches.open('jadeverse-core-v0.0.3');
             return {
                 requests: window.__offlineFixtureRequests,
                 marker: localStorage.getItem('vandao_core_version'),
@@ -386,14 +386,14 @@ try {
             delete window.__offlineOriginalFetch;
             delete window.__offlineFixtureRequests;
             localStorage.removeItem('vandao_core_version');
-            await caches.delete('vandao-core-v0.0.0');
+            await caches.delete('jadeverse-core-v0.0.3');
         });
     }
 
     // Verify the destructive offline-clear confirmation uses the same custom
     // dialog and that choosing Cancel leaves the user's offline cache untouched.
     await page.evaluate(async () => {
-        const cache = await caches.open('vandao-core-v0.0.0');
+        const cache = await caches.open('jadeverse-core-v0.0.3');
         await cache.put(
             new URL('./data/offline-ui-confirm-fixture.json', location.href).href,
             new Response('{}', { status: 200 })
@@ -417,20 +417,20 @@ try {
     await page.locator('#custom-modal-cancel').click();
     await page.waitForFunction(() => document.querySelector('#custom-modal')?.open === false);
     const preservedOfflineCache = await page.evaluate(async () => {
-        const cache = await caches.open('vandao-core-v0.0.0');
+        const cache = await caches.open('jadeverse-core-v0.0.3');
         return (await cache.keys()).some(request => request.url.includes('offline-ui-confirm-fixture.json'));
     });
     assert.equal(preservedOfflineCache, true, "Cancelling offline clear must preserve the user's downloaded cache");
     await page.locator('#btn-close-settings').click();
     await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
-    await page.evaluate(() => caches.delete('vandao-core-v0.0.0'));
+    await page.evaluate(() => caches.delete('jadeverse-core-v0.0.3'));
 
     // Confirm offline-data deletion through the real settings UI. The
     // DictionaryDB transaction must succeed, the downloaded cache/version marker
     // must be removed, and the Service Worker app-shell cache must remain.
     await page.evaluate(async () => {
         localStorage.setItem('vandao_core_version', JSON.stringify({ files: { './data/offline-ui-clear-fixture.json': 'fixture' } }));
-        const cache = await caches.open('vandao-core-v0.0.0');
+        const cache = await caches.open('jadeverse-core-v0.0.3');
         await cache.put(
             new URL('./data/offline-ui-clear-fixture.json', location.href).href,
             new Response('{}', { status: 200 })
@@ -456,7 +456,7 @@ try {
         const names = await caches.keys();
         return {
             marker: localStorage.getItem('vandao_core_version'),
-            coreCacheExists: names.includes('vandao-core-v0.0.0'),
+            coreCacheExists: names.includes('jadeverse-core-v0.0.3'),
             staticCacheCount: names.filter(name => name.startsWith('vandao-static-')).length
         };
     });
