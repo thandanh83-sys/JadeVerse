@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+    buildEncyclopediaCardModel,
     buildEncyclopediaEntryLead,
     formatEncyclopediaDisplayTitle
 } from '../js/render.js';
@@ -135,4 +136,94 @@ test('Bách Khoa labels each entry by role and keeps verification notes inline',
     const genreLead = buildEncyclopediaEntryLead({ name: 'Thơ Lục Bát' }, 'the-loai');
     assert.match(genreLead, /Thể loại:<\/strong>\s*Thơ Lục Bát/);
     assert.doesNotMatch(genreLead, /<script>/i);
+});
+
+
+test('Bách Khoa renders work cards with the same editorial fields as the reference layout', () => {
+    const item = {
+        id: 'ai-da-dat-ten-cho-dong-song',
+        title: 'Ai Đã Đặt Tên Cho Dòng Sông?',
+        author: 'Hoàng Phủ Ngọc Tường'
+    };
+    const detail = {
+        title: 'Ai Đã Đặt Tên Cho Dòng Sông?',
+        author: 'Hoàng Phủ Ngọc Tường',
+        desc: 'Thể kí giàu chất trữ tình, tôn vinh vẻ đẹp sông Hương và xứ Huế.',
+        the_loai: ['Bút ký'],
+        era: '1981',
+        script: 'Quốc ngữ'
+    };
+    const model = buildEncyclopediaCardModel(item, 'tinh-hoa', detail);
+
+    assert.equal(model.category, 'Bút ký');
+    assert.equal(model.title, 'Ai Đã Đặt Tên Cho Dòng Sông?');
+    assert.equal(model.byline, 'Hoàng Phủ Ngọc Tường');
+    assert.equal(model.description, 'Thể kí giàu chất trữ tình, tôn vinh vẻ đẹp sông Hương và xứ Huế.');
+    assert.deepEqual(model.meta, [
+        { value: '1981', icon: 'clock' },
+        { value: 'Quốc ngữ', icon: 'scroll' }
+    ]);
+});
+
+test('Bách Khoa author and Mộc Kí cards derive excerpts and metadata from their own records', () => {
+    const author = buildEncyclopediaCardModel({
+        id: 'tac-gia-nguyen-du',
+        title: 'Chân Dung Tác Giả: Nguyễn Du'
+    }, 'ky-tai', {
+        title: 'Chân Dung Tác Giả: Nguyễn Du',
+        era: 'Cuối thế kỷ XVIII – đầu thế kỷ XIX',
+        nationality: 'Việt Nam',
+        style: ['Tư tưởng nhân đạo và sự cảm thông sâu sắc với thân phận con người'],
+        content: '<h4>I. Tiểu sử</h4><p>Nguyễn Du (1765–1820), tên chữ Tố Như, hiệu Thanh Hiên.</p>'
+    });
+    assert.equal(author.title, 'Nguyễn Du');
+    assert.equal(author.category, 'Tác giả');
+    assert.equal(author.byline, 'Tư tưởng nhân đạo và sự cảm thông sâu sắc với thân phận con người');
+    assert.equal(author.description, 'Nguyễn Du (1765–1820), tên chữ Tố Như, hiệu Thanh Hiên.');
+    assert.deepEqual(author.meta, [
+        { value: 'Cuối thế kỷ XVIII – đầu thế kỷ XIX', icon: 'clock' },
+        { value: 'Việt Nam', icon: '' }
+    ]);
+
+    const theory = buildEncyclopediaCardModel({
+        id: 'quyen-i',
+        title: 'Quyển I. Sáu Nguyên Tắc Học Thuật Cốt Lõi',
+        contentType: 'project-authored-methodology'
+    }, 'triet-thuyet', {
+        contentType: 'project-authored-methodology',
+        content: '<h4>1.1. Nguyên tắc</h4><p>Không đồng nhất những tác phẩm có hình thức gần nhau.</p><h4>1.2. Phân biệt</h4>'
+    });
+    assert.equal(theory.category, 'Mộc Kí');
+    assert.equal(theory.byline, 'Tư liệu phương pháp');
+    assert.equal(theory.description, 'Không đồng nhất những tác phẩm có hình thức gần nhau.');
+    assert.deepEqual(theory.meta, [
+        { value: '2 mục nội dung', icon: 'scroll' },
+        { value: 'Tư liệu dự án', icon: '' }
+    ]);
+});
+
+test('Bách Khoa leaves absent card metadata blank instead of inventing a date or language', () => {
+    const model = buildEncyclopediaCardModel({
+        id: 'work-with-limited-metadata',
+        title: 'Tác phẩm chưa đủ hồ sơ'
+    }, 'tinh-hoa', {
+        title: 'Tác phẩm chưa đủ hồ sơ',
+        desc: 'Mô tả có trong bản ghi.'
+    });
+    assert.equal(model.description, 'Mô tả có trong bản ghi.');
+    assert.deepEqual(model.meta, []);
+});
+
+test('Bách Khoa list uses responsive editorial cards while keeping the details accordion and Mộc routing contract', () => {
+    const render = readRepoFile('../js/render.js');
+    const css = readRepoFile('../css/reader.css');
+    assert.match(render, /class="accordion-item encyclopedia-card"/);
+    assert.match(render, /class="ency-card-summary"/);
+    assert.match(render, /class="ency-card-category"/);
+    assert.match(render, /class="ency-card-footer"/);
+    assert.match(render, /hydrateEncyclopediaCards\\(pagedData, container\\)/);
+    assert.match(render, /details\\.__encyclopediaDetailPromise \\|\\| ContentManager\\.load/);
+    assert.match(css, /#encyclopedia-container\\.encyclopedia-grid/);
+    assert.match(css, /\\.ency-card-action/);
+    assert.match(css, /@media \\(max-width: 640px\\)/);
 });
