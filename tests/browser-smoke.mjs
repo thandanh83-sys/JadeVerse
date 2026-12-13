@@ -24,12 +24,12 @@ try {
     assert.ok(response?.ok(), `Homepage returned HTTP ${response?.status()}`);
     await page.waitForSelector('#view-home');
 
-    const homeBrand = page.locator('.nav-brand');
-    assert.equal(await homeBrand.evaluate(element => element.tagName), 'BUTTON',
-        'The clickable home brand must be keyboard-operable native button semantics');
-    await homeBrand.focus();
-    assert.equal(await homeBrand.evaluate(element => document.activeElement === element), true,
-        'The home brand must be reachable by keyboard focus');
+    const homeNavigation = page.locator('#nav-home');
+    assert.equal(await homeNavigation.evaluate(element => element.tagName), 'BUTTON',
+        'The home navigation control must use native button semantics');
+    await homeNavigation.focus();
+    assert.equal(await homeNavigation.evaluate(element => document.activeElement === element), true,
+        'The home navigation control must be reachable by keyboard focus');
     assert.equal(await page.locator('#settings-modal').getAttribute('aria-labelledby'), 'settings-modal-title');
     assert.equal(await page.locator('#custom-modal').getAttribute('aria-labelledby'), 'custom-modal-title');
     assert.equal(await page.locator('#fate-modal').getAttribute('role'), 'dialog');
