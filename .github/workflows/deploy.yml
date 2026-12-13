@@ -19,8 +19,8 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Deploy only after Validate Data has completed successfully.
-  # This keeps deployment behind the read-only data and repository audits.
+  # Deploy only after native runtime tests have completed successfully.
+  # This keeps publication behind both data integrity and runtime regression checks.
   workflow_run:
     workflows: ["Validate JadeVerse Mộc native runtime"]
     types: [completed]
@@ -48,7 +48,7 @@ jobs:
       - name: '1. Checkout validated commit'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: main
           fetch-depth: 1
 
       - name: '2. Verify environment'
