@@ -18,17 +18,22 @@ const isAuthorEntityId = value => {
 };
 
 export const MemoryEngine = {
-  saveTurn(query, result) {
+  saveTurn(query, result, context = {}) {
     if (!result || typeof result !== 'object') return false;
     const data = this._loadData();
-    const entities = Array.isArray(result.meta)
+    const targetEntityId = typeof context?.targetEntity?.id === 'string'
+      ? context.targetEntity.id.trim()
+      : (typeof result.contextEntityId === 'string' ? result.contextEntityId.trim() : '');
+    const evidenceEntities = Array.isArray(result.meta)
       ? result.meta.filter(item => item && item.id != null).slice(0, 30).map(item => asText(item.id, 200))
       : [];
+    const entities = [...new Set([targetEntityId, ...evidenceEntities].filter(Boolean))];
 
     data.history.push({
       query: asText(query, 5000),
       answer: asText(result.answer ?? result.commentary ?? '', MAX_TEXT),
       entities,
+      targetEntity: targetEntityId || null,
       timestamp: Date.now()
     });
     if (data.history.length > MAX_HISTORY) data.history.splice(0, data.history.length - MAX_HISTORY);
@@ -67,23 +72,26 @@ export const MemoryEngine = {
 
     const isPronounRef = /(^|\s)(no|ong ay|ba ay|co ay|anh ay|chi ay|cu|thi nhan|tac pham (?:nay|do|ay|vua neu|noi tren|tren)|tac gia (?:nay|do|ay|vua neu|noi tren|tren)|bai tho (?:nay|do|ay|vua neu|noi tren|tren)|thi pham (?:nay|do|ay|vua neu|noi tren|tren)|noi dung (?:nay|do|ay|vua neu|noi tren)|van ban (?:nay|do|ay)|nhan vat (?:nay|do|ay)|nguoi (?:nay|do|ay)|doan (?:nay|do|ay|vua roi)|cau (?:nay|do|ay|vua roi))(?=\s|$)/.test(query);
 
+    const asksWorksByRememberedAuthor = /(?:^|\s)(?:(?:da\s+)?(?:viet|sang tac)\s+(?:(?:nhung|cac)\s+)?tac pham\s+(?:nao|gi)|(?:cac|nhung)\s+tac pham\s+(?:nao|gi)|liet ke\s+tac pham)(?=\s|$)/.test(query);
     const isEllipticalRef = /(^|\s)(viet (?:vao|nam|thoi|khi nao|bao gio|nam bao nhieu)|thuoc (?:thoi ky|thoi dai|the loai|phong trao)|co (?:nhung|cac) tac pham (?:nao|gi) (?:khac|nua)|con (?:ai|tac pham|bai tho) (?:nao|gi) (?:khac|cung thoi|nua)|but phap (?:chinh|la gi|the nao)|y nghia (?:nhan de|la gi|the nao)|hoan canh (?:sang tac|ra doi)|sinh nam bao nhieu|mat nam bao nhieu|que o dau|noi niem (?:gi|nhu the nao)|hinh tuong (?:trong do|trong bai)|so sanh voi)(?=\s|$)/.test(query);
 
-    if (!isPronounRef && !isEllipticalRef) return null;
+    if (!isPronounRef && !isEllipticalRef && !asksWorksByRememberedAuthor) return null;
     if (!Array.isArray(lastTurn.entities) || !lastTurn.entities.length) return null;
 
-    const wantsAuthor = /(?:^|\s)(?:tac gia|nha tho|nha van|ong ay|ba ay|cu|thi nhan|sinh nam|mat nam|que o dau)(?=\s|$)/.test(query);
+    const wantsAuthor = /(?:^|\s)(?:tac gia|nha tho|nha van|ong ay|ba ay|cu|thi nhan|sinh nam|mat nam|que o dau)(?=\s|$)/.test(query)
+      || asksWorksByRememberedAuthor;
     const wantsWork = /(?:^|\s)(?:tac pham|bai tho|thi pham|doan nay|cau nay|y nghia nhan de|hoan canh sang tac)(?=\s|$)/.test(query);
     let selectedEntity = null;
 
     if (wantsAuthor) {
+      const rememberedAuthor = isAuthorEntityId(lastTurn.targetEntity) ? lastTurn.targetEntity : null;
       const authors = lastTurn.entities.filter(isAuthorEntityId);
-      selectedEntity = authors.length === 1 ? authors[0] : null;
+      selectedEntity = rememberedAuthor || (authors.length === 1 ? authors[0] : null);
     } else if (wantsWork) {
       const works = lastTurn.entities.filter(id => !isAuthorEntityId(id));
       selectedEntity = works.length === 1 ? works[0] : null;
     } else {
-      selectedEntity = lastTurn.entities[0] || null;
+      selectedEntity = lastTurn.targetEntity || lastTurn.entities[0] || null;
     }
 
     // An explicit entity-type reference with no unique matching ID stays unresolved.

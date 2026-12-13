@@ -23,6 +23,33 @@ function withStorage(run) {
     }
 }
 
+test('MemoryEngine resolves author-work follow-ups from the remembered author', () => {
+    withStorage(() => {
+        MemoryEngine.saveTurn('Nguyễn Du', {
+            answer: 'Hồ sơ tác giả Nguyễn Du.',
+            meta: [{ id: 'tac-gia-nguyen-du', title: 'Nguyễn Du' }]
+        });
+        const context = MemoryEngine.resolveContext('đã viết nhưng tác phẩm nào');
+        assert.equal(context?.targetEntity, 'tac-gia-nguyen-du');
+        assert.equal(context?.isFollowUp, true);
+    });
+});
+
+test('MemoryEngine keeps the focal author when response evidence contains works', () => {
+    withStorage(() => {
+        MemoryEngine.saveTurn('đã viết nhưng tác phẩm nào', {
+            answer: 'Theo hồ sơ hiện có, các mục liên quan đến Nguyễn Du gồm Truyện Kiều.',
+            meta: [{ id: 'truyen-kieu', title: 'Truyện Kiều' }]
+        }, {
+            targetEntity: { id: 'tac-gia-nguyen-du', group: 'ky-tai', name: 'Nguyễn Du' }
+        });
+        const data = MemoryEngine.getData();
+        assert.equal(data.history[0].targetEntity, 'tac-gia-nguyen-du');
+        assert.equal(data.history[0].entities[0], 'tac-gia-nguyen-du');
+        assert.equal(MemoryEngine.resolveContext('Tác giả này sinh năm bao nhiêu?')?.targetEntity, 'tac-gia-nguyen-du');
+    });
+});
+
 test('MemoryEngine resolves author and work follow-ups from saved entity IDs', () => {
     withStorage(() => {
         MemoryEngine.saveTurn('Tác phẩm này của ai?', {answer:'Thông tin', meta:[
