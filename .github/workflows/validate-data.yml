@@ -20,7 +20,8 @@ permissions:
 
 jobs:
   validate:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Always run the read-only audit after manifest generation, even if
+    # the generator failed; the audit must report stale or broken outputs.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -19,10 +19,10 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Deploy once after manifest generation completes successfully.
-  # A direct push trigger here would duplicate the workflow_run deployment.
+  # Deploy only after Validate Data has completed successfully.
+  # This keeps deployment behind the read-only data and repository audits.
   workflow_run:
-    workflows: ["Auto Update Manifests"]
+    workflows: ["Validate Data"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
