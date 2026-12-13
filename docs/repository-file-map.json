@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 521,
     "directoryCount": 95,
-    "referenceEdgeCount": 1372,
+    "referenceEdgeCount": 1373,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1497,8 +1497,8 @@
         "runtime": "presentation"
       },
       "format": "css",
-      "bytes": 28104,
-      "sha256": "fec66ba0e97f6ae6f5e5cfeb564b617851eda68dbd6c74fa4d8a82c6e11b5ae4"
+      "bytes": 28709,
+      "sha256": "ed676650e303299b0cc9565de648788f2324717ad2cdd184f1954eeb5ccb7541"
     },
     {
       "id": "file:./css/variables.css",
@@ -6860,8 +6860,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 56963,
-      "sha256": "d8aeb3ace19ffee22451007957181019a60f6b6e4029fcef973193a571becc5c"
+      "bytes": 60870,
+      "sha256": "0656d62d86b7cd89d2aa7106b9635e3645dc51a7dccf9ea46811ee059566b505"
     },
     {
       "id": "file:./js/router.js",
@@ -7994,8 +7994,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5235,
-      "sha256": "f4571409d363a81bae5466ee953173507457aa9698cbb21000efc4509d430d8c"
+      "bytes": 7391,
+      "sha256": "05160cbe375bd21bb24e2abc7d26bbc1af2fcc1f87565a8816dff85649c8e696"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
@@ -16390,6 +16390,12 @@
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "module-import",
       "specifier": "../js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./tests/record-metadata-ui.test.mjs",
+      "to": "file:./js/render.js",
+      "relation": "module-import",
+      "specifier": "../js/render.js"
     },
     {
       "from": "file:./tests/search-hoi-dao-200-scenarios.test.mjs",
