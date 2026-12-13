@@ -541,14 +541,42 @@ export const ReferenceResolver = {
             && !hasAnyPhrase(normText, ['tac gia la ai', 'tac gia cua tac pham nay', 'tac pham nay', 'nhan vat', 'y nghia nhan de']);
         const workRefCue = /(?:^|\s)(?:tac pham nay|tac pham do|tac pham ay|bai tho nay|bai nay|the tho cua no|the tho ay|bao nhieu cau|boi canh sang tac|y nghia nhan de|nhan vat chinh|ket thuc cau chuyen|tac gia la ai|tac gia cua tac pham nay|doan cuoi|kho cuoi|tung kho|noi dung chinh)(?=\s|$)/.test(normText);
 
-        let chosenId = memCtx?.targetEntity || null;
+        // Resolve "còn tác giả?" through the verified authorship edge of the last named work.
+        // Do not select an arbitrary author from broad search results.
+        let linkedAuthorId = null;
+        if (authorRefCue) {
+            const dataHub = options?.mocServices?.dataHub;
+            try {
+                const previousTarget = typeof dataHub?.resolveIdFromQuery === 'function'
+                    ? dataHub.resolveIdFromQuery(dialogueState.lastQuery)
+                    : null;
+                const previousWorkId = previousTarget?.group === 'tinh-hoa'
+                    ? previousTarget.id
+                    : (dialogueState.activeWorkIds.length === 1 ? dialogueState.activeWorkIds[0] : null);
+                const graph = previousWorkId && typeof dataHub?.getGraph === 'function'
+                    ? dataHub.getGraph(previousWorkId)
+                    : null;
+                const candidateAuthorId = graph?.author?.id;
+                const authorMeta = typeof candidateAuthorId === 'string'
+                    && isAuthorId(candidateAuthorId)
+                    && typeof dataHub?.getMetadata === 'function'
+                    ? dataHub.getMetadata(candidateAuthorId)
+                    : null;
+                if (authorMeta?.group === 'ky-tai') linkedAuthorId = candidateAuthorId;
+            } catch {
+                linkedAuthorId = null;
+            }
+        }
+        let chosenId = linkedAuthorId || memCtx?.targetEntity || null;
         // Explicit entity-type language takes precedence over untyped history.
         // A work question must never inherit an author ID as its referent.
         if (authorRefCue && chosenId && !isAuthorId(chosenId)) chosenId = null;
         if (workRefCue && chosenId && isAuthorId(chosenId)) chosenId = null;
         if (!chosenId) {
             if (authorRefCue) {
-                chosenId = dialogueState.activeAuthorIds[0] || null;
+                chosenId = dialogueState.activeAuthorIds.length === 1
+                    ? dialogueState.activeAuthorIds[0]
+                    : null;
             } else if (workRefCue) {
                 chosenId = dialogueState.activeWorkIds[0] || null;
             } else if (dialogueState.lastEntities.length) {

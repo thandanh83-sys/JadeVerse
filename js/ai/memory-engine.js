@@ -12,6 +12,10 @@ const MAX_GAPS = 100;
 const MAX_TEXT = 20000;
 const emptyData = () => ({ history: [], lessons: [], gaps: [] });
 const asText = (value, limit = MAX_TEXT) => String(value ?? '').slice(0, limit);
+const isAuthorEntityId = value => {
+  const id = String(value ?? '').toLowerCase();
+  return id.startsWith('tac-gia') || id.startsWith('author-') || id === 'author';
+};
 
 export const MemoryEngine = {
   saveTurn(query, result) {
@@ -73,17 +77,19 @@ export const MemoryEngine = {
     let selectedEntity = null;
 
     if (wantsAuthor) {
-      selectedEntity = lastTurn.entities.find(id => String(id).startsWith('tac-gia')) || null;
+      const authors = lastTurn.entities.filter(isAuthorEntityId);
+      selectedEntity = authors.length === 1 ? authors[0] : null;
     } else if (wantsWork) {
-      selectedEntity = lastTurn.entities.find(id => !String(id).startsWith('tac-gia')) || null;
+      const works = lastTurn.entities.filter(id => !isAuthorEntityId(id));
+      selectedEntity = works.length === 1 ? works[0] : null;
     } else {
       selectedEntity = lastTurn.entities[0] || null;
     }
 
-    // Never resolve an explicitly typed reference to an entity of another type.
+    // An explicit entity-type reference with no unique matching ID stays unresolved.
     if (!selectedEntity) return null;
 
-    return {
+        return {
       targetEntity: selectedEntity,
       previousQuery: lastTurn.query,
       entities: lastTurn.entities,

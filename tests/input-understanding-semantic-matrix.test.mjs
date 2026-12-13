@@ -175,3 +175,27 @@ test('InputUnderstanding does not resolve a work-typed follow-up to author-only 
         assert.equal(result.reference.primaryId, null);
     });
 });
+
+
+test('InputUnderstanding resolves an author follow-up through the previous work authorship graph', () => {
+    withMockStorage(() => {
+        seedTurn('Tóm tắt Chí Phèo', ['chi-pheo']);
+        const mockDataHub = {
+            resolveIdFromQuery: query => query === 'Tóm tắt Chí Phèo'
+                ? { id: 'chi-pheo', group: 'tinh-hoa' }
+                : null,
+            getGraph: id => id === 'chi-pheo'
+                ? { author: { id: 'tac-gia-nam-cao' } }
+                : null,
+            getMetadata: id => id === 'tac-gia-nam-cao'
+                ? { id, group: 'ky-tai', data: { title: 'Nam Cao' } }
+                : null
+        };
+        const result = InputUnderstanding.analyze('Tác giả này thuộc thời kỳ nào?', {
+            mocServices: { dataHub: mockDataHub }
+        });
+        assert.equal(result.reference.resolved, true);
+        assert.equal(result.reference.primaryId, 'tac-gia-nam-cao');
+        assert.equal(result.reference.referenceType, 'author');
+    });
+});

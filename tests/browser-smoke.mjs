@@ -12,8 +12,18 @@ const context = await browser.newContext({ viewport: { width: 1365, height: 900 
 const page = await context.newPage();
 const pageErrors = [];
 const consoleErrors = [];
-const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, accessibility: null, answers: [], error: null };
-page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+const offlineCacheMisses = [];
+let offlineFallbackActive = false;
+const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, offlineCacheMisses, accessibility: null, answers: [], error: null };
+page.on('console', message => {
+    if (message.type() !== 'error') return;
+    const text = message.text();
+    if (offlineFallbackActive && /Failed to load resource: the server responded with a status of 503/i.test(text)) {
+        offlineCacheMisses.push(text);
+        return;
+    }
+    consoleErrors.push(text);
+});
 await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
 let failed = false;
 let videoPath = null;
@@ -554,6 +564,7 @@ try {
     }, null, { timeout: 20000 });
 
     // Offline reload must still open the app shell and load the local Mộc facade.
+    offlineFallbackActive = true;
     await page.context().setOffline(true);
     try {
         const offlineResponse = await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
@@ -616,6 +627,7 @@ try {
         report.answers.push({ stage: 'offline', question: 'Ai viết Truyện Kiều?', answer: offlineRuntime.answer, source: offlineRuntime.source });
     } finally {
         await page.context().setOffline(false);
+        offlineFallbackActive = false;
     }
 
     assert.deepEqual(pageErrors, [], `Uncaught browser errors: ${pageErrors.join('; ')}`);
@@ -631,7 +643,8 @@ try {
         },
         ragFlow: { source: ragFlow.source, stages: ragFlow.stages },
         answers: report.answers,
-        cacheVersion: cacheState.version
+        cacheVersion: cacheState.version,
+        offlineCacheMissCount: offlineCacheMisses.length
     }));
 } catch (error) {
     failed = true;
