@@ -6496,8 +6496,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 136879,
-      "sha256": "da70e70ef5a45644e8297a496e014dd63a9da713f3d5da16dc65511ef51faca9"
+      "bytes": 137120,
+      "sha256": "cb4f7c08d0b7525e5c63489063ed7406339f6be2701280bbc07bc7744c8ccc33"
     },
     {
       "id": "file:./js/ai/moc-style.js",
