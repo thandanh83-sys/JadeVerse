@@ -242,11 +242,10 @@ test('Bách Khoa list uses responsive editorial cards while keeping the details 
     assert.match(render, /hydrateEncyclopediaCards\(pagedData, container\)/);
     assert.match(render, /details\.__encyclopediaDetailPromise \|\| ContentManager\.load/);
     assert.match(css, /#encyclopedia-container\.encyclopedia-grid/);
-    assert.match(css, /width: min\(100%, 880px\)/);
-    assert.match(css, /grid-template-columns: repeat\(3, minmax\(0, 280px\)\)/);
-    assert.match(css, /grid-template-columns: repeat\(2, minmax\(0, 280px\)\)/);
-    assert.match(css, /width: min\(100%, 280px\)/);
-    assert.match(css, /justify-content: center/);
+    assert.match(css, /repeat\(auto-fill, minmax\(min\(100%, 310px\), 1fr\)\)/);
+    assert.match(css, /letter-spacing: 0\.01em/);
+    assert.match(css, /letter-spacing: 0;/);
+    assert.match(css, /letter-spacing: -0\.025em/);
     assert.match(css, /\.ency-card-action/);
     assert.match(css, /@media \(max-width: 640px\)/);
 });
