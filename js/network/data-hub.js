@@ -634,14 +634,17 @@ export const DataHub = {
             authorId = target.id;
         } else if (target.group === 'tinh-hoa') {
             const workMeta = SourceManager.getMetadata(target.id);
+            const workData = workMeta?.data && typeof workMeta.data === 'object' && !Array.isArray(workMeta.data)
+                ? { ...workMeta.data, id: workMeta.id }
+                : null;
             // A work can seed a single-author lookup only when its attribution
             // is verified, or the record is genuinely legacy with no status.
             // Anonymous/co-authored works remain discoverable but are not
             // a valid source for a single-author relation.
-            if (!isRecommendationWork(workMeta?.data)
-                || !isSingleAuthorAttributionEligible(workMeta?.data)) return [];
-            authorName = typeof workMeta?.data?.author === 'string' ? workMeta.data.author.trim() : '';
-            authorId = typeof workMeta?.data?.authorId === 'string' ? workMeta.data.authorId.trim() : '';
+            if (!isRecommendationWork(workData)
+                || !isSingleAuthorAttributionEligible(workData)) return [];
+            authorName = typeof workData.author === 'string' ? workData.author.trim() : '';
+            authorId = typeof workData.authorId === 'string' ? workData.authorId.trim() : '';
         } else {
             return [];
         }
