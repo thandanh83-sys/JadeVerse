@@ -878,11 +878,7 @@ async function internalHandle(rawQuery, options = {}) {
     }
 
     const normalizedQuestion = normalizeRouteText(safeQuery);
-    const hasResolvedContext = Boolean(
-        parsed.resolvedEntity?.id
-        || (understanding.reference?.resolved && understanding.reference?.primaryId)
-        || options?.activeEntity?.id
-    );
+    const hasResolvedContext = Boolean(options?.activeEntity?.id || requestContext?.activeEntity?.id);
     if (!hasResolvedContext && /^(?:bai tho nay|bai nay|tac pham nay|nhan vat nay)$/.test(normalizedQuestion)) {
         return {
             answer: 'Câu hỏi chưa xác định được đối tượng tham chiếu. Bạn hãy nêu tên bài thơ hoặc tác phẩm cần hỏi.',
@@ -893,7 +889,7 @@ async function internalHandle(rawQuery, options = {}) {
         };
     }
     const catalogueWorks = typeof mocServices.dataHub?.getAllWorks === 'function'
-        ? mocServices.dataHub.getAllWorks() : [];
+        ? mocServices.dataHub.getAllWorks() : (Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : []);
     const namedWorks = catalogueWorks.filter(work => {
         const title = typeof work?.title === 'string' ? normalizeRouteText(work.title) : '';
         return title.length >= 5 && normalizedQuestion.includes(title);
