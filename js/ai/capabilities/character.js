@@ -65,6 +65,7 @@ export const CharacterCapability = {
         const cleanName = this._cleanCharacterName(adapted.adaptedText || input);
         const normalizedQuery = normalizeRouteText(cleanName);
         const knownGenres = [
+            'lục bát', 'thơ lục bát', 'thơ tự do', 'thơ đường luật', 'truyện thơ nôm', 'thơ mới',
             ...(Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : []),
             ...(Array.isArray(APP_DATA.CATEGORY_NAMES) ? APP_DATA.CATEGORY_NAMES : [])
         ].flatMap(item => [item?.name, item?.title, item?.id]).filter(value => typeof value === 'string')
