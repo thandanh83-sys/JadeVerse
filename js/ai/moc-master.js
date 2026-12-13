@@ -962,7 +962,8 @@ async function internalHandle(rawQuery, options = {}) {
         };
     }
 
-    if (understanding.route === 'Clarification' || understanding.intent === 'AMBIGUOUS_QUERY') {
+    if ((understanding.route === 'Clarification' || understanding.intent === 'AMBIGUOUS_QUERY')
+        && !memoryReference?.targetEntity) {
         const candidates = understanding.ambiguity?.competingEntities || [];
         const hasShorthandAmbiguity = (understanding.ambiguity?.reasons || []).includes('ambiguous-shorthand-token');
         const answer = understanding.correction?.isSelfAborted
