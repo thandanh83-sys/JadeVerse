@@ -124,7 +124,8 @@ test('Bách Khoa labels each entry by role and keeps verification notes inline',
     };
     const legacyLead = buildEncyclopediaEntryLead(legacyWork, 'tinh-hoa');
     assert.match(legacyLead, /Tác giả ghi trong danh mục/);
-    assert.match(legacyLead, /chưa có trạng thái xác minh tác quyền tường minh/i);
+    assert.doesNotMatch(legacyLead, /Lưu ý kiểm chứng|chưa có trạng thái xác minh tác quyền tường minh/i,
+        'do not repeat the implicit missing-status caveat as a separate line');
 
     const theoryLead = buildEncyclopediaEntryLead({
         title: 'Quyển 0. Tâm Thư',
