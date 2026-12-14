@@ -2755,8 +2755,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2432,
-      "sha256": "20cf1b392275f105b9facc43ff9f240298eb0226bcc8e991d17b105d126fafd7"
+      "bytes": 2124,
+      "sha256": "6295316f1f0ebce2e057e66cb8c6b9761ae881bf2552b6aa36b727e29a22a903"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/van-te-nghia-si-can-giuoc.json",
@@ -2952,7 +2952,7 @@
       },
       "format": "json",
       "bytes": 26265,
-      "sha256": "19a6734370d83545a47b4b3fdfa5523229d2b6745a20e2e1360921a9ffc53469"
+      "sha256": "07bd36a0b29544e15be781f5fff606a63bcf2bdedb2c2b6e9075eb9d3fe77da2"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -3049,8 +3049,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 471499,
-      "sha256": "06dee9c6baf62c680b8cbb11cf587ea742dbf1435801f82eff413348ed2fa437"
+      "bytes": 471480,
+      "sha256": "85811e7a636db8e460832d422ffb63a6172c0a871395895218ef5a038d30eb3d"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",

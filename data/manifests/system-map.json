@@ -3026,8 +3026,8 @@
       "path": "./data/danh-gia-tac-pham/tuoi-tho-tho.json",
       "category": "work-detail",
       "format": "json",
-      "bytes": 2432,
-      "sha256": "20cf1b392275f105b9facc43ff9f240298eb0226bcc8e991d17b105d126fafd7",
+      "bytes": 2124,
+      "sha256": "6295316f1f0ebce2e057e66cb8c6b9761ae881bf2552b6aa36b727e29a22a903",
       "rootType": "dict",
       "topLevelKeys": [
         "attributionNote",
@@ -3043,7 +3043,6 @@
         "tags",
         "the_loai",
         "title",
-        "van_ban",
         "verificationNote",
         "verificationStatus"
       ],
