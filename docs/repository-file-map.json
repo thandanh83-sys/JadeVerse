@@ -8212,8 +8212,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 27176,
-      "sha256": "9e0caa8cb8183439a2993c9711e180cfe23e80166fc98b960a1e258cb2e599b1"
+      "bytes": 27201,
+      "sha256": "7786d81970aed407c087afd3251b58d383abe602283d5341aa60b94ae45407f1"
     },
     {
       "id": "file:./tests/dictionary-db.test.mjs",
@@ -9094,8 +9094,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7970,
-      "sha256": "b03c2a90d6d2ce5f86fd14d6a425819a34ddb0f8ddefe210d5002879d2332ba4"
+      "bytes": 8126,
+      "sha256": "e2a8a575738546f6e0cd15e3cc8adb8cc2814d0e1304bd2615083b4cae8a4434"
     },
     {
       "id": "file:./tests/test_update_manifests.py",
