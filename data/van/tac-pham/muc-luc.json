@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "description": "Mục lục phân loại các tác phẩm có hồ sơ đánh giá; đường dẫn chi tiết được đồng bộ từ data/data-danh-gia-tac-pham.json.",
-  "generatedFrom": "data/data-danh-gia-tac-pham.json",
+  "description": "Mục lục phân loại các tác phẩm có hồ sơ đánh giá; đường dẫn chi tiết được đồng bộ từ data/van/tac-pham/danh-gia/danh-muc.json.",
+  "generatedFrom": "data/van/tac-pham/danh-gia/danh-muc.json",
   "totalRecords": 94,
   "organization": "loai_hinh > the_loai",
   "groups": [
