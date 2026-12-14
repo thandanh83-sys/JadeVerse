@@ -91,7 +91,7 @@ test('Security: XSS sanitization, HTML escaping, URL allowlist và chống Path 
     ]) {
         assert.equal(isSafeOfflineAssetUrl(unsafeUrl), false, `Expected unsafe URL rejected: ${unsafeUrl}`);
     }
-    assert.equal(isSafeOfflineAssetUrl('./data/data-danh-gia-tac-pham.json'), true);
+    assert.equal(isSafeOfflineAssetUrl('./data/van/tac-pham/danh-muc.json'), true);
 });
 
 test('Resilience: xử lý an toàn đầu vào null/undefined/array/JSON dị dạng và siêu dài', async () => {
@@ -133,7 +133,7 @@ test('UI & PWA Contracts: Light Jade theme, equal hero buttons, pagination=5, no
     const mainJs = readRepoFile('../js/main.js');
     const swJs = readRepoFile('../sw.js');
     const staticAssets = JSON.parse(readRepoFile('../data/manifests/static-assets.json'));
-    const quotes = JSON.parse(readRepoFile('../data/data-danh-ngon.json'));
+    const quotes = JSON.parse(readRepoFile('../data/van/tu-lieu/danh-ngon.json'));
 
     // 1. Light Ngọc Thanh palette
     assert.match(variablesCss, /--bg-base:\s*#f7fcf9/i);
