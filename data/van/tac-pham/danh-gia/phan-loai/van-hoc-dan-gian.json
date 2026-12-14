@@ -3,7 +3,7 @@
   "classificationVersion": "1.0.1",
   "group": "oral-folk-literature",
   "description": "Tác phẩm/nhóm tác phẩm thuộc truyền thống dân gian, truyền miệng; gồm ca dao, cổ tích, ngụ ngôn, sử thi và truyền thuyết.",
-  "sourceCatalog": "../data-danh-gia-tac-pham.json",
+  "sourceCatalog": "../../../../data-danh-gia-tac-pham.json",
   "recordCount": 21,
   "classificationBasis": "Đối chiếu metadata hiện có, sourceReferences và hồ sơ tác giả trong kho; đây là phân loại thư mục, không thay thế việc xác minh từng dị bản/ấn bản.",
   "records": [

@@ -30,7 +30,7 @@ def normalize_detail_path(value: object, record_id: str | None = None, group_id:
         return None
     if not isinstance(group_id, str) or not ID_PATTERN.fullmatch(group_id):
         if isinstance(value, str):
-            match = re.fullmatch(r"(?:\\./)?van/tac-pham/danh-gia/([a-z0-9-]+)/" + re.escape(record_id) + r"\\.json", value)
+            match = re.fullmatch(r"(?:\./)?van/tac-pham/danh-gia/([a-z0-9-]+)/" + re.escape(record_id) + r"\.json", value)
             group_id = match.group(1) if match else None
     if not isinstance(group_id, str) or not ID_PATTERN.fullmatch(group_id):
         return None

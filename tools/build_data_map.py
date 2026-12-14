@@ -148,7 +148,7 @@ def category_for(path: Path) -> str:
         return "unverified-archive"
     if rel.startswith("van/tac-pham/danh-gia/phan-loai/"):
         return "classification"
-    if rel.startsWith("van/tac-pham/danh-gia/"):
+    if rel.startswith("van/tac-pham/danh-gia/"):
         return "work-detail"
     if rel.startswith("the-loai/"):
         return "genre-detail-module"
