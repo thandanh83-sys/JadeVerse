@@ -206,6 +206,31 @@ test('Bách Khoa author and Mộc Kí cards derive excerpts and metadata from th
         { value: 'HY LẠP CỔ ĐẠI', icon: 'clock' }
     ]);
 
+    const camus = buildEncyclopediaCardModel({
+        id: 'tac-gia-albert-camus',
+        title: 'Chân Dung Tác Giả: Albert Camus'
+    }, 'ky-tai', {
+        era: 'THẾ KỶ XX',
+        tags: ['triết học', 'chủ nghĩa phi lý', 'tự do', 'đạo đức', 'văn học Pháp'],
+        content: '<h4>I. Tiểu sử</h4><p>Albert Camus là nhà văn.</p><h4>II. Sự nghiệp</h4><p>Các tác phẩm tiêu biểu gồm tiểu thuyết Người xa lạ, tiểu luận triết học Huyền thoại Sisyphus và vở kịch Caligula.</p>'
+    });
+    assert.equal(camus.byline, 'Tiểu thuyết · Tiểu luận · Kịch',
+        'when tags do not identify genres, derive them from the documented career section');
+    assert.deepEqual(camus.meta, [
+        { value: 'THẾ KỶ XX', icon: 'clock' }
+    ]);
+
+    const pushkin = buildEncyclopediaCardModel({
+        id: 'tac-gia-alexander-pushkin',
+        title: 'Chân Dung Tác Giả: Alexander Pushkin'
+    }, 'ky-tai', {
+        era: 'THẾ KỶ XVIII–XIX',
+        tags: ['gia đình', 'cổ tích'],
+        content: '<h4>I. Tiểu sử</h4><p>Alexander Pushkin được mệnh danh là "Mặt trời của thi ca Nga".</p><h4>II. Sự nghiệp</h4><p>Truyện cổ tích về ngư ông và con cá vàng.</p>'
+    });
+    assert.equal(pushkin.byline, 'Truyện cổ tích');
+    assert.equal(pushkin.description, 'Mặt trời của thi ca Nga');
+
     const theory = buildEncyclopediaCardModel({
         id: 'quyen-i',
         title: 'Quyển I. Sáu Nguyên Tắc Học Thuật Cốt Lõi',
