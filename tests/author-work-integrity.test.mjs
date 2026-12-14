@@ -180,3 +180,18 @@ test('work detail files mirror catalogue identity and attribution labels', () =>
         );
     }
 });
+
+
+test('author archive scopes point to the assessment classification archive', () => {
+    const expectedScope = 'data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json';
+    assert.ok(readFileSync(resolve(ROOT, expectedScope), 'utf8').length > 0);
+
+    for (const profile of authorProfiles.values()) {
+        if (!profile.archiveRelationCounts) continue;
+        assert.equal(
+            profile.archiveRelationCounts.scope,
+            expectedScope,
+            `${profile.id} has a stale archive relation scope`
+        );
+    }
+});
