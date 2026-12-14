@@ -79,7 +79,7 @@ test('DataHub refuses unsafe or cross-catalogue detail paths before fetch', asyn
     }
 });
 
-test('DataHub accepts nested work detail paths inside the matching catalogue', async () => {
+test('DataHub accepts flat assessment detail paths inside the matching catalogue', async () => {
     const original = {
         records: STATE.GLOBAL_RECORDS,
         index: STATE.GLOBAL_INDEX,
@@ -88,12 +88,12 @@ test('DataHub accepts nested work detail paths inside the matching catalogue', a
     const record = {
         id: 'safe-nested-work',
         group: 'tinh-hoa',
-        data: { title: 'Tác phẩm lồng thư mục', file: 'the-loai/thi-ca/safe-nested-work.json' }
+        data: { title: 'Tác phẩm lồng thư mục', file: 'danh-gia-tac-pham/safe-nested-work.json' }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
     globalThis.fetch = async url => {
-        assert.equal(String(url), './data/the-loai/thi-ca/safe-nested-work.json');
+        assert.equal(String(url), './data/danh-gia-tac-pham/safe-nested-work.json');
         return new Response(JSON.stringify({ content: 'Nội dung chi tiết hợp lệ.' }), { status: 200 });
     };
     DataHub.clearCache();
@@ -216,7 +216,7 @@ test('DataHub entity projection ignores inherited object properties', async () =
     const record = {
         id: 'entity-own-fields',
         group: 'tinh-hoa',
-        data: { title: 'Bản ghi an toàn', file: 'the-loai/entity-own-fields.json' }
+        data: { title: 'Bản ghi an toàn', file: 'danh-gia-tac-pham/entity-own-fields.json' }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
