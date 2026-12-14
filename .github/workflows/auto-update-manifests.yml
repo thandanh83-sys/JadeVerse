@@ -347,16 +347,16 @@ jobs:
           PY
 
             python - <<'PY'
-            from pathlib import Path
-            for author_file in Path("data/van/tac-gia").glob("*.json"):
-                source = author_file.read_text(encoding="utf-8")
-                updated = source.replace(
-                    "data/data-danh-gia-tac-pham.json",
-                    "data/van/tac-pham/danh-muc.json",
-                )
-                if updated != source:
-                    author_file.write_text(updated, encoding="utf-8")
-            PY
+          from pathlib import Path
+          for author_file in Path("data/van/tac-gia").glob("*.json"):
+              source = author_file.read_text(encoding="utf-8")
+              updated = source.replace(
+                  "data/data-danh-gia-tac-pham.json",
+                  "data/van/tac-pham/danh-muc.json",
+              )
+              if updated != source:
+                  author_file.write_text(updated, encoding="utf-8")
+          PY
 
             python "${{ env.SCRIPT_PATH }}" --verbose
             python tools/build_data_map.py
