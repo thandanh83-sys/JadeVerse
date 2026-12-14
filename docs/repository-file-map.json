@@ -9094,8 +9094,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8126,
-      "sha256": "e2a8a575738546f6e0cd15e3cc8adb8cc2814d0e1304bd2615083b4cae8a4434"
+      "bytes": 8227,
+      "sha256": "a5c9100fc523351698ab36984ae091676a2fba94280858dddb770af0a54d3b1b"
     },
     {
       "id": "file:./tests/test_update_manifests.py",
