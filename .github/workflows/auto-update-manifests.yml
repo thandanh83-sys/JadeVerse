@@ -346,6 +346,18 @@ jobs:
           print(f"Restored detail metadata: {migrated_works} works, {migrated_authors} authors.")
           PY
 
+            python - <<'PY'
+            from pathlib import Path
+            for author_file in Path("data/van/tac-gia").glob("*.json"):
+                source = author_file.read_text(encoding="utf-8")
+                updated = source.replace(
+                    "data/data-danh-gia-tac-pham.json",
+                    "data/van/tac-pham/danh-muc.json",
+                )
+                if updated != source:
+                    author_file.write_text(updated, encoding="utf-8")
+            PY
+
             python "${{ env.SCRIPT_PATH }}" --verbose
             python tools/build_data_map.py
             python "${{ env.SCRIPT_PATH }}" --verbose
@@ -353,7 +365,7 @@ jobs:
             python tools/build_repository_map.py --strict
             python tools/build_repository_map.py --check --strict
             python tools/validate_data.py
-            git add data/van/tac-pham/danh-gia data/van/the-loai data/van/tac-gia data/van/the-loai data/van/tu-dien data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
+            git add data/van data/ai/prompts/contemplative-prompts.json data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
             if git diff --cached --quiet; then
               echo "Manifests are already up to date on latest main."
               exit 0
