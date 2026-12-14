@@ -21,5 +21,11 @@
   "sourceReferences": [
     "https://vsl.ussh.vnu.edu.vn/vi/nghien-cuu-khoa-hoc/cong-trinh-bai-bao/du-bao-thoi-tiet-qua-ca-dao-tuc-ngu-cua-nguoi-viet-dong-bang-bac-bo-16197.html",
     "https://jol.vn/index.php/ngonngu/vi/article/view/888?articlesBySimilarityPage=1"
-  ]
+  ],
+  "van_ban": {
+    "trang_thai": "nhom_van_ban_dan_gian_can_tuyen_chon",
+    "noi_dung": null,
+    "ly_do": "Đây là nhóm tục ngữ theo chủ đề, không phải một tác phẩm có một văn bản liên tục.",
+    "huong_xu_ly": "Bổ sung từng câu tục ngữ kèm nguồn sưu tầm và ghi chú dị bản."
+  }
 }
