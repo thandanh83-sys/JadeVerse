@@ -2952,7 +2952,7 @@
       },
       "format": "json",
       "bytes": 29471,
-      "sha256": "b7c47021d257d896d0fe1ad68b122f4ce4285251a888b0c4ebf33075fa57b114"
+      "sha256": "781698ac1ea3af5d3b9a02ace09deb9600963375443c86ada4a4f87de6187706"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -3050,7 +3050,7 @@
       },
       "format": "json",
       "bytes": 497794,
-      "sha256": "6a88f56cbde577ab86402a6ac0290b7794e566af8e535624b8d355a82ca06c18"
+      "sha256": "66539974cdad72c996e48dec96be941fc8e6a678d5f324b83287f6e3d953b666"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -4211,8 +4211,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 66016,
-      "sha256": "fb0d3b827681538d7227b565007e139296e3657eee2960865033e080c692f56c"
+      "bytes": 69563,
+      "sha256": "e2c80503bc3d9d1099fc7b9a6c7816be2f3b023effeefcbfd807585db6fde9e6"
     },
     {
       "id": "file:./data/the-loai/am-nhac-mua.js",
