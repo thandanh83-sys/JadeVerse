@@ -20,11 +20,5 @@
   "sourceReferences": [
     "https://www.nxbctqg.org.vn/nhat-ky-trong-tu.html"
   ],
-  "authorId": "tac-gia-ho-chi-minh",
-  "van_ban": {
-    "trang_thai": "tap_tho_cong_khai_can_nhap_theo_tung_bai",
-    "noi_dung": null,
-    "ly_do": "Đây là tập thơ gồm nhiều bài; cần đối chiếu bản ấn hành và nhập từng bài, không coi tên tập là một bài thơ đơn.",
-    "huong_xu_ly": "Bổ sung từng bài thơ kèm số thứ tự và nguồn văn bản."
-  }
+  "authorId": "tac-gia-ho-chi-minh"
 }
