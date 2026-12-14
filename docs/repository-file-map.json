@@ -1229,8 +1229,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2080,
-      "sha256": "bd459e68cbee27315012a90fe9be2897fa646daac281184013fd9fdeae3400fb"
+      "bytes": 2578,
+      "sha256": "8bd5063fdc91cdb0daac2fe37eea0f83d6130e06d79090beb06752b5b95d71c7"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/ben-que.json",
@@ -2952,7 +2952,7 @@
       },
       "format": "json",
       "bytes": 26265,
-      "sha256": "4f2bf263ea59e094f7f1a6f0dfb5f2d67c0da2bf8a4bfc6193cd9d31fb7b26bc"
+      "sha256": "92e2fe0b486735dad36744d35991d2a43b89b21d4158e0567361874c1d82736c"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -3049,8 +3049,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 471480,
-      "sha256": "78a971c633d5da4f97fdaa5ee711e3cf07549cdee107e9102f58a8f4324d8190"
+      "bytes": 471499,
+      "sha256": "53a673fca0f75922b62799c582f05aa2b3a355e76d11a90c477729deb28fde27"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",

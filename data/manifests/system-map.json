@@ -214,8 +214,8 @@
       "path": "./data/danh-gia-tac-pham/banh-troi-nuoc.json",
       "category": "work-detail",
       "format": "json",
-      "bytes": 2080,
-      "sha256": "bd459e68cbee27315012a90fe9be2897fa646daac281184013fd9fdeae3400fb",
+      "bytes": 2578,
+      "sha256": "8bd5063fdc91cdb0daac2fe37eea0f83d6130e06d79090beb06752b5b95d71c7",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -230,7 +230,8 @@
         "sourceReferences",
         "tags",
         "the_loai",
-        "title"
+        "title",
+        "van_ban"
       ],
       "recordCount": 0,
       "recordIds": []
