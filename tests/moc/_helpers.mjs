@@ -45,14 +45,14 @@ let bootPromise;
 async function bootMoc() {
   if (bootPromise) return bootPromise;
   bootPromise = (async () => {
-    const works = readJson('data/data-danh-gia-tac-pham.json');
-    const authors = readJson('data/data-tac-gia.json');
-    const theory = readJson('data/data-ly-thuyet.json');
-    const genres = readJson('data/data-tu-dien-the-loai.json');
-    const categories = readJson('data/data-the-loai.json');
-    const quotes = readJson('data/data-danh-ngon.json');
-    const prompts = readJson('data/contemplative-prompts.json');
-    const fortune = readJson('data/data-van-khi.json');
+    const works = readJson('data/van/tac-pham/danh-gia/danh-muc.json');
+    const authors = readJson('data/van/tac-gia/danh-muc.json');
+    const theory = readJson('data/van/tu-lieu/ly-thuyet.json');
+    const genres = readJson('data/van/the-loai/tu-dien-the-loai.json');
+    const categories = readJson('data/van/the-loai/danh-muc.json');
+    const quotes = readJson('data/van/tu-lieu/danh-ngon.json');
+    const prompts = readJson('data/ai/prompts/contemplative-prompts.json');
+    const fortune = readJson('data/van/tu-lieu/van-khi.json');
 
     Object.assign(APP_DATA, {
       WORKS_DATA: works, AUTHOR_DATA: authors, THEORY_DATA: theory,
