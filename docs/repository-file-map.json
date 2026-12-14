@@ -1803,8 +1803,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2262,
-      "sha256": "fc0b697e10ac7625e769869aafe2b0f59fee049c9c720c3de78632456604ca66"
+      "bytes": 3190,
+      "sha256": "868f7397c4517d1245b4b9308899a8715edaeb833ac5ae37d6048f5f1f7e413f"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/de-men-phieu-luu-ky.json",
@@ -1999,8 +1999,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2257,
-      "sha256": "469e7e30aeb756c9efc19aa4990370836da4ea1a87eee6e5ed86da38f3875cdf"
+      "bytes": 2767,
+      "sha256": "8dfbb6198eb1925669e0bbc6b104c2ea78ad2a35725e17d44e7057fc089fc7f4"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/luu-huong-ky.json",
@@ -2293,8 +2293,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2075,
-      "sha256": "e5ee8d38c67f63186fb33562e48f367b8f1e97607fa1ba9d159034ce6c79bb5a"
+      "bytes": 2562,
+      "sha256": "ec9b6032b64018d8f1aa38c2f160d6a202dfcd082960732a1e7394862b269fd0"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/sang-thu.json",
@@ -2671,8 +2671,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2591,
-      "sha256": "06b347e6969bf2596997642b6f6b616937f723a7cded13dc4643a267f24ef643"
+      "bytes": 2991,
+      "sha256": "5960a10133cd628e20531d3132b066199b2c99b0ff681ff744c7ec74caa3067a"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/truyen-ngan-nam-cao.json",
@@ -2952,7 +2952,7 @@
       },
       "format": "json",
       "bytes": 26265,
-      "sha256": "dde0b14413c5ebe0a944a2ad78450b38dcadc39660e76594fb549b576de730df"
+      "sha256": "e2b9d72c90d0a9361d25ff74a44ef2cf42d0e6c61ad71f54e346d10ae1f190d3"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -3049,8 +3049,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 471613,
-      "sha256": "e75758468f1170e224599dc1891d0dcd4480b5b60d5a8cf22514fb358f3e1b89"
+      "bytes": 471689,
+      "sha256": "8535f90f76cf083ab366787dd13089925e8fbe1e515feb622d23041d071e872f"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
