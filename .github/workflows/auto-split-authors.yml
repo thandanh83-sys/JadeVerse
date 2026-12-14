@@ -131,7 +131,7 @@ jobs:
           # Tin nhắn commit. ĐÃ XÓA [skip ci] để bot deploy.yml có thể chạy ngay lập tức
           # giúp đẩy các tác giả mới lên web cho người dùng đọc.
           message: "chore: auto-split authors data and update index"
-          add: "data/van/tac-gia data/data-tac-gia.json"
+          add: "data/van/tac-gia data/van/tac-gia/danh-muc.json"
           
           # Tự động thử lại 5 lần nếu việc Push bị lỗi do xung đột mạng hoặc Git lag.
           # GitHub Pages đôi khi bị chậm, việc retry giúp tăng tỷ lệ thành công lên 99.9%.
