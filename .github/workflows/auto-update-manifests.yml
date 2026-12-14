@@ -17,7 +17,7 @@ on:
       - 'data/van/tac-pham/danh-gia/**'
       - 'data/van/the-loai/**'
       - 'data/van/tu-dien/**'
-      - 'data/contemplative-prompts.json'
+      - 'data/ai/prompts/contemplative-prompts.json'
       - 'data/manifests/index.json'
       - 'data/manifests/node-*.json'
       - 'tools/update_manifests.py'
@@ -186,7 +186,7 @@ jobs:
           ]:
               if required_module not in static_data["js_ai"]:
                   sys.exit(f"❌ REGRESSION: js_ai thiếu module lồng: {required_module}")
-          if "./data/contemplative-prompts.json" not in static_data["json_data"]:
+          if "./data/ai/prompts/contemplative-prompts.json" not in static_data["json_data"]:
               sys.exit("❌ REGRESSION: json_data KHÔNG chứa contemplative-prompts.json.")
 
           if version_data.get("hashAlgorithm") != "git-blob-sha1" or not version_data.get("files"):
@@ -306,7 +306,7 @@ jobs:
                   )
               return changed
 
-          index_data = json.loads(Path("data/tac-pham-muc-luc.json").read_text(encoding="utf-8"))
+          index_data = json.loads(Path("data/van/tac-pham/muc-luc.json").read_text(encoding="utf-8"))
           work_groups = {}
           for group in index_data.get("groups", []):
               group_id = group.get("id")
@@ -328,7 +328,7 @@ jobs:
                   migrated_works += 1
 
           migrated_authors = 0
-          for row in old_catalog("data/data-tac-gia.json"):
+          for row in old_catalog("data/van/tac-gia/danh-muc.json"):
               if not isinstance(row, dict):
                   raise SystemExit("Invalid author catalogue row during metadata migration.")
               rid = row.get("id")
@@ -353,7 +353,7 @@ jobs:
             python tools/build_repository_map.py --strict
             python tools/build_repository_map.py --check --strict
             python tools/validate_data.py
-            git add data/van/tac-pham/danh-gia data/the-loai data/van/tac-gia data/van/the-loai data/van/tu-dien data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
+            git add data/van/tac-pham/danh-gia data/van/the-loai data/van/tac-gia data/van/the-loai data/van/tu-dien data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
             if git diff --cached --quiet; then
               echo "Manifests are already up to date on latest main."
               exit 0
