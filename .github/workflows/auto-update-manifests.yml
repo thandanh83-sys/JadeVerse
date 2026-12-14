@@ -316,7 +316,7 @@ jobs:
                           work_groups.setdefault(work["id"], group_id)
 
           migrated_works = 0
-          for row in old_catalog("data/" + "data-tac-pham.json"):
+          for row in old_catalog("data/van/tac-pham/danh-gia/danh-muc.json"):
               if not isinstance(row, dict):
                   raise SystemExit("Invalid work catalogue row during metadata migration.")
               rid = row.get("id")
