@@ -1100,7 +1100,7 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
         const safeGroup = escapeHTML(group);
 
         return `
-        <div class="accordion-item encyclopedia-card" id="${escapeHTML(safeDomId)}"
+        <div class="accordion-item encyclopedia-card${group === 'ky-tai' ? ' encyclopedia-card-author' : ''}" id="${escapeHTML(safeDomId)}"
              data-id="${safeId}" data-item-id="${safeId}" data-group="${safeGroup}">
             <details data-id="${safeId}" data-item-id="${safeId}" data-group="${safeGroup}">
                 <summary class="ency-card-summary">
