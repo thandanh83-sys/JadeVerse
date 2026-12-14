@@ -21,20 +21,5 @@
   "sourceReferences": [
     "https://hannom.vass.gov.vn/nghien-cuu-van-ban/tu-lieu-chu-nom-ve-tho-nom-nguyen-khuyen-tap-chi-han-nom-so-3-94-2009-tr-46-57-506366"
   ],
-  "authorId": "tac-gia-nguyen-khuyen",
-  "van_ban": {
-    "ngon_ngu": "Quốc ngữ",
-    "loai": "Nguyên văn bài thơ",
-    "noi_dung": [
-      "Ao thu lạnh lẽo nước trong veo,",
-      "Một chiếc thuyền câu bé tẻo teo.",
-      "Sóng biếc theo làn hơi gợn tí,",
-      "Lá vàng trước gió khẽ đưa vèo.",
-      "Tầng mây lơ lửng trời xanh ngắt,",
-      "Ngõ trúc quanh co khách vắng teo.",
-      "Tựa gối, buông cần lâu chẳng được,",
-      "Cá đâu đớp động dưới chân bèo."
-    ],
-    "ghi_chu": "Văn bản được bổ sung vào hồ sơ tác phẩm hiện có; giữ nguyên các trường dữ liệu và nội dung đánh giá."
-  }
+  "authorId": "tac-gia-nguyen-khuyen"
 }
