@@ -25,5 +25,20 @@
     "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWkI1930&e=-------vi-20--1--txt-txIN%7CtxME------",
     "https://vjol.info.vn/khxhvn/vi/article/view/83476/"
   ],
-  "recordType": "collection"
+  "recordType": "collection",
+  "van_ban": {
+    "ngon_ngu": "Quốc ngữ",
+    "loai": "Nguyên văn bài thơ",
+    "noi_dung": [
+      "Đêm khuya văng vẳng trống canh dồn,",
+      "Trơ cái hồng nhan với nước non.",
+      "Chén rượu hương đưa say lại tỉnh,",
+      "Vầng trăng bóng xế khuyết chưa tròn.",
+      "Xiên ngang mặt đất, rêu từng đám,",
+      "Đâm toạc chân mây, đá mấy hòn.",
+      "Ngán nỗi xuân đi xuân lại lại,",
+      "Mảnh tình san sẻ tí con con."
+    ],
+    "ghi_chu": "Bản Tự tình II; cần giữ đúng nhãn bài và đối chiếu dị bản theo ấn bản được dẫn."
+  }
 }
