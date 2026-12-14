@@ -177,11 +177,11 @@ def file_id(path: str) -> str:
 
 def record_type_for(path: str) -> str:
     return {
-        "data/data-tac-gia.json": "author",
-        "data/data-danh-gia-tac-pham.json": "work",
-        "data/data-ly-thuyet.json": "theory",
-        "data/data-tu-dien-the-loai.json": "genre",
-        "data/data-the-loai.json": "genre-category",
+        "data/data/van/tac-gia/danh-muc.json": "author",
+        "data/data/van/tac-pham/danh-gia/danh-muc.json": "work",
+        "data/data/van/tu-lieu/ly-thuyet.json": "theory",
+        "data/data/van/the-loai/tu-dien-the-loai.json": "genre",
+        "data/data/van/the-loai/danh-muc.json": "genre-category",
     }.get(path, Path(path).parent.name or "data-record")
 
 
@@ -241,7 +241,7 @@ def build_map() -> dict:
             entry["rootType"] = "array" if isinstance(value, list) else type(value).__name__
             entry["topLevelKeys"] = sorted(value.keys()) if isinstance(value, dict) else []
             rows = value if isinstance(value, list) else []
-            if isinstance(value, dict) and rel == "data/data-the-loai.json":
+            if isinstance(value, dict) and rel == "data/data/van/the-loai/danh-muc.json":
                 rows = [{"id": key, "label": val} for key, val in value.items()]
             entry["recordCount"] = sum(isinstance(row, dict) for row in rows)
             ids = [row.get("id") for row in rows if isinstance(row, dict) and isinstance(row.get("id"), str) and row.get("id").strip()]
@@ -252,7 +252,7 @@ def build_map() -> dict:
     # Create record nodes for every top-level identified row in catalogues and archives.
     for rel, value in parsed.items():
         rows = value if isinstance(value, list) else []
-        if isinstance(value, dict) and rel == "data/data-the-loai.json":
+        if isinstance(value, dict) and rel == "data/data/van/the-loai/danh-muc.json":
             rows = [{"id": key, "label": val} for key, val in value.items()]
         kind = record_type_for(rel)
         for index, row in enumerate(rows):
@@ -283,8 +283,8 @@ def build_map() -> dict:
 
     # Pair each active catalogue record with its explicitly declared detail path.
     for kind, catalogue_path in (
-        ("author", "data/data-tac-gia.json"),
-        ("work", "data/data-danh-gia-tac-pham.json"),
+        ("author", "data/data/van/tac-gia/danh-muc.json"),
+        ("work", "data/data/van/tac-pham/danh-gia/danh-muc.json"),
     ):
         catalogue_rows = parsed.get(catalogue_path, [])
         for row in catalogue_rows if isinstance(catalogue_rows, list) else []:
@@ -311,7 +311,7 @@ def build_map() -> dict:
     # Build normalized author-name lookup for work -> author edges.
     author_names = {}
     for rel, value in parsed.items():
-        if rel != "data/data-tac-gia.json" or not isinstance(value, list):
+        if rel != "data/data/van/tac-gia/danh-muc.json" or not isinstance(value, list):
             continue
         for row in value:
             if not isinstance(row, dict):
@@ -324,7 +324,7 @@ def build_map() -> dict:
             if name:
                 author_names[norm(name)] = record_id("author", author_id)
 
-    works = parsed.get("data/data-danh-gia-tac-pham.json", [])
+    works = parsed.get("data/data/van/tac-pham/danh-gia/danh-muc.json", [])
     for row in works if isinstance(works, list) else []:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue
@@ -412,7 +412,7 @@ def build_map() -> dict:
                 })
 
     # Genre relations are ID-based. Detail fields live in sibling JavaScript modules.
-    genre_catalog = parsed.get("data/data-tu-dien-the-loai.json", [])
+    genre_catalog = parsed.get("data/data/van/the-loai/tu-dien-the-loai.json", [])
     genre_rows = []
     for catalogue_row in genre_catalog if isinstance(genre_catalog, list) else []:
         if not isinstance(catalogue_row, dict):
@@ -451,7 +451,7 @@ def build_map() -> dict:
                     })
 
     # Genre parent categories and work genre labels.
-    category_values = parsed.get("data/data-the-loai.json", {})
+    category_values = parsed.get("data/data/van/the-loai/danh-muc.json", {})
     category_rows = category_values if isinstance(category_values, list) else (
         [{"id": key, "name": value} for key, value in category_values.items()]
         if isinstance(category_values, dict) else []
