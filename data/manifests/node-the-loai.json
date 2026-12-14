@@ -8,7 +8,7 @@
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
   "lastUpdate": "2026-12-05",
-  "endpoint": "../data-tu-dien-the-loai.json",
+  "endpoint": "../van/the-loai/tu-dien-the-loai.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
   "capabilities": [
@@ -184,7 +184,7 @@
   "fallbackTo": "mother-00",
   "fallbackStrategy": "local-app-data",
   "health": {
-    "endpointCheck": "../data-tu-dien-the-loai.json",
+    "endpointCheck": "../van/the-loai/tu-dien-the-loai.json",
     "expectedMinSize": 2000,
     "checkDetailFiles": false
   },
