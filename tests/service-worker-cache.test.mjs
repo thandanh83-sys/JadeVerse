@@ -161,7 +161,7 @@ test('Service Worker serves the precached app shell when first navigation missed
         },
         caches: {
             async open(name) {
-                return name === 'jadeverse-html-v0.0.3' ? htmlCache : staticCache;
+                return name === 'jadeverse-html-v0.0.4' ? htmlCache : staticCache;
             },
             async keys() { return []; },
             async delete() { return true; }
@@ -204,7 +204,7 @@ test('Service Worker ignores a failed navigation preload and still checks the ap
             addEventListener(name, handler) { listeners.set(name, handler); }
         },
         caches: {
-            async open(name) { return name === 'jadeverse-html-v0.0.3' ? htmlCache : staticCache; },
+            async open(name) { return name === 'jadeverse-html-v0.0.4' ? htmlCache : staticCache; },
             async keys() { return []; },
             async delete() { return true; }
         },
@@ -248,9 +248,9 @@ test('Service Worker falls back to static precache for JSON data when offline do
         },
         caches: {
             async open(name) {
-                if (name === 'jadeverse-data-v0.0.3') return dataCache;
+                if (name === 'jadeverse-data-v0.0.4') return dataCache;
                 if (name === 'jadeverse-core-v0.0.3') return offlineCache;
-                if (name === 'jadeverse-static-v0.0.3') return staticCache;
+                if (name === 'jadeverse-static-v0.0.4') return staticCache;
                 throw new Error('Unexpected cache: ' + name);
             },
             async keys() { return []; },
