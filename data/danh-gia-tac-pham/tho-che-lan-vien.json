@@ -28,5 +28,11 @@
     "https://tracuuthuvien.angiang.gov.vn/Item/ItemDetail/108058",
     "https://opac.hnue.edu.vn/Results.aspx?f=tacgia&v=Ch%E1%BA%BF+Lan+Vi%C3%AAn",
     "https://dev.tailieu.vn/doc/ve-tap-tho-dieu-tan-cua-che-lan-vien-500788.html"
-  ]
+  ],
+  "van_ban": {
+    "trang_thai": "chua_nhap_toan_van",
+    "noi_dung": null,
+    "ly_do": "Tác phẩm hiện đại hoặc tuyển tập có thể còn được bảo hộ bản quyền; không sao chép toàn văn khi chưa có quyền sử dụng.",
+    "huong_xu_ly": "Chỉ bổ sung văn bản khi có giấy phép/quyền sử dụng hoặc nguồn cấp phép rõ ràng."
+  }
 }
