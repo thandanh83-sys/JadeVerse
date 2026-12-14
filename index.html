@@ -53,7 +53,7 @@
     <link rel="stylesheet" href="css/base.css?v=0.0.2">
     <link rel="stylesheet" href="css/components.css?v=0.0.2">
     <link rel="stylesheet" href="css/layouts.css?v=0.0.2">
-    <link rel="stylesheet" href="css/reader.css?v=0.0.3">
+    <link rel="stylesheet" href="css/reader.css?v=0.0.11">
     <link rel="stylesheet" href="css/literature-games.css?v=0.0.2">
 
     <!-- ============================================================
@@ -358,6 +358,29 @@
         </section>section>
 
     </main>
+
+    <!-- BÁCH KHOA DETAIL READER -->
+    <dialog id="encyclopedia-detail-dialog" class="encyclopedia-detail-dialog"
+            aria-labelledby="encyclopedia-detail-title">
+        <div class="encyclopedia-detail-shell">
+            <header class="encyclopedia-detail-header">
+                <div class="encyclopedia-detail-heading">
+                    <p id="encyclopedia-detail-category" class="encyclopedia-detail-category">BÁCH KHOA</p>
+                    <h2 id="encyclopedia-detail-title">Chi tiết nội dung</h2>
+                </div>
+                <button id="encyclopedia-detail-close" class="encyclopedia-detail-close"
+                        type="button" aria-label="Đóng trang chi tiết">
+                    <svg class="encyclopedia-detail-close-icon" viewBox="0 0 24 24"
+                         width="18" height="18" aria-hidden="true" focusable="false">
+                        <path d="M6 6L18 18M18 6L6 18"></path>
+                    </svg>
+                </button>
+            </header>
+            <div id="encyclopedia-detail-content" class="encyclopedia-detail-content" aria-live="polite">
+                <p class="encyclopedia-detail-loading">Chọn một mục trong Bách Khoa để đọc nội dung.</p>
+            </div>
+        </div>
+    </dialog>
 
     <!-- SETTINGS MODAL -->
     <dialog id="settings-modal" aria-labelledby="settings-modal-title">

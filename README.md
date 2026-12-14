@@ -98,8 +98,11 @@ JadeVerse/
 │   ├── ai/                  # Capability catalog
 │   ├── manifests/           # Routing, offline revisions, static assets, data map
 │   ├── tac-gia/             # Hồ sơ tác giả
-│   ├── tac-pham/            # Hồ sơ tác phẩm đã xác minh
-│   │   └── cho-xac-minh/      # Hồ sơ lưu trữ chờ xác minh
+│   ├── danh-gia-tac-pham/   # Hồ sơ phân tích/đánh giá, một JSON cho mỗi ID
+│   │   ├── cho-xac-minh/     # Hồ sơ chờ xác minh, tách khỏi danh mục chính
+│   │   └── phan-loai/        # Chỉ mục phân loại bổ trợ
+│   ├── the-loai/            # Mô-đun định nghĩa thể loại và thể loại con
+│   ├── van-ban-tac-pham/    # Kho riêng dành cho văn bản nguyên tác khi được bổ sung
 │   ├── tu-dien/             # Các bộ từ điển
 │   └── *.json               # Danh mục, chỉ mục và dữ liệu dùng chung
 ├── docs/                    # Kiến trúc, kiểm toán, checkpoint và repository file map
@@ -163,7 +166,7 @@ Registry prompt/skill tham khảo và provenance được hợp nhất tại [da
 
 ## Kiểm toán dữ liệu và provenance
 
-Danh mục hiện tại có 82 tác giả, 94 tác phẩm, 24 mục từ điển thể loại và 18 quyển lý thuyết. Dữ liệu được kiểm tra cấu trúc/ID/index-detail bằng `tools/validate_data.py` cùng các regression test liên quan trong thư mục `tests/`.
+Danh mục hiện tại có 82 tác giả, 94 hồ sơ đánh giá tác phẩm, 24 mục từ điển thể loại và 18 quyển lý thuyết. Hồ sơ đánh giá không đồng nghĩa với văn bản nguyên tác. Dữ liệu được kiểm tra cấu trúc/ID/index-detail bằng `tools/validate_data.py` cùng các regression test liên quan trong thư mục `tests/`.
 
 Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền không được tự động suy ra từ từ khóa. Công cụ `tools/enrich_metadata.py` và `tools/auto_fill_content.py` chỉ báo cáo những trường còn thiếu; chúng không sửa dữ liệu. Xem [báo cáo kiểm toán dữ liệu](docs/data-audit-2026-12-04.md) để biết nguồn, khoảng trống và giới hạn xác minh.
 
@@ -172,7 +175,7 @@ Các trường thời đại, phong cách, cảm xúc, thẻ và tác quyền kh
 - **Tìm kiếm:** lập chỉ mục tên, bí danh/nhan đề khác, tác giả, mô tả, thể loại, thời đại, chữ viết, quốc tịch, phong cách, cảm xúc, thẻ và ghi chú quy thuộc/kiểm chứng.
 - **Hồ sơ chi tiết:** DataHub lấy các trường bổ sung từ file detail; giao diện hiển thị thời đại, quốc tịch, phong cách, thể loại, sắc thái, nhan đề khác, trạng thái quy thuộc/kiểm chứng và liên kết nguồn. Danh ngôn đủ điều kiện hiển thị cũng kèm nguồn và ghi chú provenance.
 - **Truy vấn AI:** Năng lực tri thức hỗ trợ lọc tác giả theo quốc tịch và phong cách; năng lực lịch sử dùng ID thật trong danh mục khi trả kết quả tác giả theo thời đại.
-- **Import/offline:** `tools/update_manifests.py` tạo lại static-assets và đồng bộ Git blob SHA-1 trong `data/manifests/data-version.json`. Bộ tải offline chỉ tải các file có revision token thay đổi; file detail tác giả/tác phẩm cũng nằm trong manifest này.
+- **Import/offline:** `tools/update_manifests.py` tạo lại static-assets và đồng bộ Git blob SHA-1 trong `data/manifests/data-version.json`. Bộ tải offline chỉ tải các file có revision token thay đổi; file detail tác giả và hồ sơ đánh giá tác phẩm cũng nằm trong manifest này.
 - **Service Worker:** cache version được tăng khi có thay đổi cần cài lại worker, tránh giữ module cũ trong cache.
 
 Các kiểm thử tích hợp hiện hành được quản lý trong thư mục `tests/`; tên file và đường dẫn chính xác được đồng bộ tự động trong [bản đồ toàn repo](docs/repository-file-map.json).

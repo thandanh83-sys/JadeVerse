@@ -24,7 +24,7 @@
       "title": "Tắt Đèn",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/tieu-thuyet/tat-den.json"
+      "file": "danh-gia-tac-pham/tat-den.json"
     }
   ],
   "attributedWorks": [],
@@ -32,7 +32,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

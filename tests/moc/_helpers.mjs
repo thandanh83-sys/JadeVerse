@@ -45,7 +45,7 @@ let bootPromise;
 async function bootMoc() {
   if (bootPromise) return bootPromise;
   bootPromise = (async () => {
-    const works = readJson('data/data-tac-pham.json');
+    const works = readJson('data/data-danh-gia-tac-pham.json');
     const authors = readJson('data/data-tac-gia.json');
     const theory = readJson('data/data-ly-thuyet.json');
     const genres = readJson('data/data-tu-dien-the-loai.json');

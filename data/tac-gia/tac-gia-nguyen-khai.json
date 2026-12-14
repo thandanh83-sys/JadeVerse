@@ -24,7 +24,7 @@
       "title": "Một Người Hà Nội",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/truyen-ngan/mot-nguoi-ha-noi.json"
+      "file": "danh-gia-tac-pham/mot-nguoi-ha-noi.json"
     }
   ],
   "attributedWorks": [],
@@ -32,7 +32,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

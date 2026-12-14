@@ -149,7 +149,7 @@ const IDRouter = {
             if (segments.some(segment => !segment || segment === '.' || segment === '..')
                 || decoded.includes('\\')) return null;
             const expectedDirectory = group === 'tinh-hoa'
-                ? 'tac-pham'
+                ? 'danh-gia-tac-pham'
                 : (group === 'ky-tai' ? 'tac-gia' : null);
             if (!expectedDirectory || segments[0] !== expectedDirectory || !decoded.toLowerCase().endsWith('.json')) {
                 return null;

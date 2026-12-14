@@ -2,7 +2,7 @@
  * ==========================================================
  * JADEVERSE — SERVICE WORKER
  * Vị trí: sw.js
- * App version: 0.0.2; static cache revision: v0.0.3.
+ * App version: 0.0.2; static cache revision: v0.0.4.
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):

@@ -24,7 +24,7 @@
       "title": "Những Người Khốn Khổ",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/tieu-thuyet/nhung-nguoi-khon-kho.json"
+      "file": "danh-gia-tac-pham/nhung-nguoi-khon-kho.json"
     }
   ],
   "attributedWorks": [],
@@ -32,7 +32,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

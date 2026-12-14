@@ -25,14 +25,14 @@
       "title": "Làng",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/truyen-ngan/lang.json"
+      "file": "danh-gia-tac-pham/lang.json"
     },
     {
       "id": "vo-nhat",
       "title": "Vợ Nhặt",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/truyen-ngan/vo-nhat.json"
+      "file": "danh-gia-tac-pham/vo-nhat.json"
     }
   ],
   "attributedWorks": [],
@@ -40,7 +40,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

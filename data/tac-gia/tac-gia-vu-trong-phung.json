@@ -26,7 +26,7 @@
       "title": "Số Đỏ",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/tieu-thuyet/so-do.json"
+      "file": "danh-gia-tac-pham/so-do.json"
     }
   ],
   "attributedWorks": [],
@@ -34,7 +34,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

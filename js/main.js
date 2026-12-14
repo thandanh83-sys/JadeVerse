@@ -400,7 +400,7 @@ async function loadAllData() {
     try {
         const [quotes, workCatalog] = await Promise.all([
             safeFetch('./data/data-danh-ngon.json', []),
-            safeFetch('./data/data-tac-pham.json', [])
+            safeFetch('./data/data-danh-gia-tac-pham.json', [])
         ]);
 
         APP_DATA.QUOTES_DATA = Array.isArray(quotes) ? quotes : [];

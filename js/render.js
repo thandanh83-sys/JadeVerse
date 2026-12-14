@@ -426,6 +426,9 @@ export const ContentManager = (() => {
 })();
 
 const accordionAbortControllers = new Map();
+let encyclopediaCardHydrationController = null;
+let encyclopediaCardHydrationSequence = 0;
+
 
 /**
  * Tạo dòng nhận diện đầu mục Bách Khoa theo đúng vai trò của bản ghi.
@@ -447,15 +450,15 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
         ...item,
         ...(detail && typeof detail === 'object' && !Array.isArray(detail) ? detail : {})
     };
+
+    // Mộc Kí và hồ sơ tác giả đã có nhận diện ở đầu cửa sổ; không lặp nhãn/tên trong nội dung.
+    if (group === 'triet-thuyet' || group === 'ky-tai') return '';
+
     let label = '';
     let value = '';
     const notes = [];
 
-    if (group === 'ky-tai') {
-        const title = String(record.title || record.name || '').trim();
-        value = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-        label = 'Tác giả';
-    } else if (group === 'tinh-hoa') {
+    if (group === 'tinh-hoa') {
         const status = typeof record.authorshipStatus === 'string'
             ? record.authorshipStatus.trim().toLowerCase()
             : '';
@@ -476,12 +479,6 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
             label = 'Tác giả';
         } else if (hasAuthor) {
             label = 'Tác giả ghi trong danh mục';
-            if (!status) {
-                notes.push({
-                    label: 'Lưu ý kiểm chứng',
-                    value: 'Bản ghi chưa có trạng thái xác minh tác quyền tường minh.'
-                });
-            }
         } else {
             label = 'Tác giả';
             value = 'Chưa có dữ liệu tác giả.';
@@ -489,9 +486,6 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
         if (typeof record.attributionNote === 'string' && record.attributionNote.trim()) {
             notes.push({ label: 'Ghi chú quy thuộc', value: record.attributionNote.trim() });
         }
-    } else if (group === 'triet-thuyet') {
-        label = 'Tài liệu Mộc Kí';
-        value = String(record.title || record.name || '').trim();
     } else if (group === 'the-loai') {
         label = 'Thể loại';
         value = String(record.name || record.title || '').trim();
@@ -526,6 +520,299 @@ export function findEncyclopediaItem(id, group) {
 }
 
 
+function encyclopediaPlainText(value) {
+    return String(value ?? '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/<\/(?:p|h[1-6]|li)>/gi, ' ')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;|&#160;/gi, ' ')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function shortenEncyclopediaText(value, limit = 210) {
+    const text = encyclopediaPlainText(value);
+    if (text.length <= limit) return text;
+    const boundary = text.lastIndexOf(' ', limit - 1);
+    return text.slice(0, boundary > limit * 0.65 ? boundary : limit).trimEnd() + '…';
+}
+
+/**
+ * Build a compact, source-grounded card model. Missing metadata stays absent;
+ * the renderer never substitutes guessed dates, languages or authors.
+ */
+function normalizeAuthorTag(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .toLocaleLowerCase('vi')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+}
+
+function formatAuthorLiteraryGenres(record) {
+    const explicit = [
+        record.literaryGenres,
+        record.genres,
+        record.genre,
+        record.the_loai,
+        record.workGenres
+    ];
+    const supplied = explicit.flatMap(value =>
+        Array.isArray(value) ? value : (typeof value === 'string' ? [value] : [])
+    ).filter(value => typeof value === 'string' && value.trim());
+
+    const source = supplied.length
+        ? supplied
+        : (Array.isArray(record.tags) ? record.tags : []);
+
+    const labels = [];
+    const rules = [
+        [/^(?:ngu ngon|truyen ngu ngon)$/, 'Truyện ngụ ngôn'],
+        [/^(?:truyen dan gian|dan gian)$/, 'Truyện dân gian'],
+        [/^(?:truyen co tich|co tich)$/, 'Truyện cổ tích'],
+        [/^truyen tho nom$/, 'Truyện thơ Nôm'],
+        [/^tho nom$/, 'Thơ Nôm'],
+        [/^tho chu han$/, 'Thơ chữ Hán'],
+        [/^(?:tho moi|tho tru tinh)$/, 'Thơ trữ tình'],
+        [/^(?:tho duong luat|tho duong)$/, 'Thơ Đường luật'],
+        [/^truyen ngan$/, 'Truyện ngắn'],
+        [/^(?:tieu thuyet|truyen dai)$/, 'Tiểu thuyết'],
+        [/^but ky$/, 'Bút ký'],
+        [/^(?:tuy but|tuy ki)$/, 'Tùy bút'],
+        [/^kich$/, 'Kịch'],
+        [/^(?:truong ca|su thi)$/, 'Trường ca / Sử thi'],
+        [/^(?:van chinh luan|chinh luan)$/, 'Văn chính luận'],
+        [/^(?:phe binh van hoc|phe binh)$/, 'Phê bình văn học']
+    ];
+
+    for (const value of source) {
+        const normalized = normalizeAuthorTag(value);
+        const match = rules.find(([pattern]) => pattern.test(normalized));
+        if (match && !labels.includes(match[1])) labels.push(match[1]);
+    }
+
+    // If tags do not carry a literary genre, read only the author's documented
+    // career/works section. This keeps the byline grounded in the profile.
+    if (!labels.length && typeof record.content === 'string') {
+        const sections = [...record.content.matchAll(
+            /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>\s*([\s\S]*?)(?=<h[1-6]\b|$)/gi
+        )];
+        const careerSection = sections.find(match =>
+            /sự nghiệp|sang tac|tác phẩm/i.test(
+                String(match[1] || '').replace(/<[^>]*>/g, ' ')
+            )
+        );
+        const workText = normalizeAuthorTag(
+            String(careerSection?.[2] || '')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/&nbsp;|&#160;/gi, ' ')
+        );
+        const workRules = [
+            [/\bngu ngon\b/, 'Truyện ngụ ngôn'],
+            [/\btruyen dan gian\b/, 'Truyện dân gian'],
+            [/\btruyen co tich\b/, 'Truyện cổ tích'],
+            [/\btruyen ngan\b/, 'Truyện ngắn'],
+            [/\btieu thuyet\b/, 'Tiểu thuyết'],
+            [/\btieu luan\b/, 'Tiểu luận'],
+            [/\bkich\b/, 'Kịch'],
+            [/\bbut ky\b/, 'Bút ký'],
+            [/\btuy but\b/, 'Tùy bút'],
+            [/\btho\b/, 'Thơ']
+        ];
+        for (const [pattern, label] of workRules) {
+            if (pattern.test(workText) && !labels.includes(label)) labels.push(label);
+        }
+    }
+
+    return labels.slice(0, 3).join(' · ');
+}
+
+function extractAuthorEpithet(record) {
+    const explicit = [
+        record.epithet,
+        record.honorific,
+        record.sobriquet,
+        record.authorDesignation,
+        record.designation
+    ].find(value => typeof value === 'string' && value.trim());
+    if (explicit) return shortenEncyclopediaText(explicit, 100);
+
+    const content = typeof record.content === 'string' ? record.content : '';
+    const plain = content
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/<\/(?:p|h[1-6]|li)>/gi, ' ')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;|&#160;/gi, ' ')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&amp;/gi, '&')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const patterns = [
+        /(?:được\s+mệnh\s+danh\s+là|mệnh\s+danh\s+là|danh\s+xưng\s+(?:là\s+)?|được\s+tôn\s+xưng\s+là|biệt\s+danh\s+(?:là\s+)?)[\s:]*[“"']([^”"']{2,90})[”"']/i,
+        /(?:được\s+mệnh\s+danh\s+là|mệnh\s+danh\s+là)[^“"']{0,35}[“"']([^”"']{2,90})[”"']/i
+    ];
+    for (const pattern of patterns) {
+        const match = plain.match(pattern);
+        if (match?.[1]) return shortenEncyclopediaText(match[1], 100);
+    }
+    return '';
+}
+
+function formatAuthorEra(value) {
+    return String(value ?? '')
+        .replace(/\s*\((?=[^)]*(?:NIÊN ĐẠI|TIỂU SỬ|CHƯA XÁC ĐỊNH|KHOẢNG TRỐNG|ƯỚC ĐOÁN))[^)]*\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+
+export function buildEncyclopediaCardModel(item, group = item?._group || '', detail = {}) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        return { title: '', category: '', byline: '', description: '', meta: [] };
+    }
+
+    const record = {
+        ...item,
+        ...(detail && typeof detail === 'object' && !Array.isArray(detail) ? detail : {})
+    };
+    const rawTitle = String(record.title || record.name || 'Không có tiêu đề').trim();
+    const mokiTitleMatch = group === 'triet-thuyet'
+        ? rawTitle.match(/^(Quyển\s+(?:\d+|[IVXLCDM]+))\s*[.．:：–—-]\s*(.+)$/i)
+        : null;
+    const title = group === 'ky-tai'
+        ? rawTitle.replace(/^Chân Dung Tác Giả:\s*/i, '').trim()
+        : (mokiTitleMatch ? mokiTitleMatch[1].trim() : rawTitle);
+    const mokiSubtitle = mokiTitleMatch ? mokiTitleMatch[2].trim() : '';
+
+    const genres = Array.isArray(record.the_loai)
+        ? record.the_loai
+        : (Array.isArray(record.genres) ? record.genres : []);
+    let category = '';
+    if (group === 'tinh-hoa') {
+        category = genres.find(value => typeof value === 'string' && value.trim()) || 'Tác phẩm';
+    } else if (group === 'ky-tai') {
+        category = 'Tác giả';
+    } else if (group === 'triet-thuyet') {
+        category = 'Mộc Kí';
+    } else if (group === 'the-loai') {
+        category = 'Thể loại';
+    } else {
+        category = 'Tri thức';
+    }
+
+    let byline = '';
+    if (group === 'tinh-hoa') {
+        const hasAuthor = (typeof record.author === 'string' && record.author.trim())
+            || (Array.isArray(record.author) && record.author.some(value => typeof value === 'string' && value.trim()))
+            || (Array.isArray(record.authors) && record.authors.some(value => typeof value === 'string' && value.trim()));
+        byline = hasAuthor ? formatWorkAttribution(record) : '';
+    } else if (group === 'ky-tai') {
+        byline = formatAuthorLiteraryGenres(record);
+    } else if (group === 'triet-thuyet' && record.contentType === 'project-authored-methodology') {
+        byline = 'Tư liệu phương pháp';
+    }
+
+    const content = typeof record.content === 'string' ? record.content : '';
+    const firstParagraph = content.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] || '';
+    const descriptionSource = group === 'triet-thuyet'
+        ? (mokiSubtitle || record.desc || record.summary || record.description || firstParagraph || '')
+        : (group === 'ky-tai'
+            ? extractAuthorEpithet(record)
+            : (record.desc || record.summary || record.description || firstParagraph || ''));
+    const description = shortenEncyclopediaText(descriptionSource);
+
+    const meta = [];
+    const addMeta = (value, icon = '') => {
+        if (typeof value !== 'string' || !value.trim()) return;
+        if (!meta.some(entry => entry.value === value.trim())) {
+            meta.push({ value: value.trim(), icon });
+        }
+    };
+
+    if (group === 'tinh-hoa') {
+        addMeta(typeof record.era === 'string' ? record.era : '', 'clock');
+        addMeta(typeof record.script === 'string' ? record.script : '', 'scroll');
+    } else if (group === 'ky-tai') {
+        addMeta(formatAuthorEra(record.era), 'clock');
+    } else if (group === 'triet-thuyet') {
+        const sectionCount = (content.match(/<h[1-6]\b/gi) || []).length;
+        if (sectionCount) addMeta(sectionCount + ' mục nội dung', 'scroll');
+    } else if (group === 'the-loai') {
+        addMeta(Array.isArray(record.related) && record.related.length
+            ? record.related.length + ' liên kết liên quan'
+            : '');
+    }
+
+    return { title, category, byline, description, meta };
+}
+
+function renderEncyclopediaCardMeta(meta = []) {
+    return meta.map(item => {
+        const icon = item.icon && ICONS[item.icon] ? ICONS[item.icon] : '';
+        return '<span>' + icon + escapeHTML(item.value) + '</span>';
+    }).join('');
+}
+
+function applyEncyclopediaCardModel(details, item, group, data) {
+    if (!details || !details.isConnected) return;
+    const model = buildEncyclopediaCardModel(item, group, data);
+    const category = details.querySelector('[data-card-category]');
+    const byline = details.querySelector('[data-card-byline]');
+    const bylineText = details.querySelector('[data-card-byline-text]');
+    const description = details.querySelector('[data-card-description]');
+    const meta = details.querySelector('[data-card-meta]');
+
+    if (category) category.textContent = model.category.toLocaleUpperCase('vi');
+    if (bylineText) bylineText.textContent = model.byline;
+    if (byline) byline.hidden = !model.byline;
+    if (description) {
+        description.textContent = model.description;
+        description.hidden = !model.description;
+    }
+    if (meta) meta.innerHTML = renderEncyclopediaCardMeta(model.meta);
+}
+
+function hydrateEncyclopediaCards(records, container) {
+    if (encyclopediaCardHydrationController) {
+        encyclopediaCardHydrationController.abort();
+    }
+    const controller = new AbortController();
+    encyclopediaCardHydrationController = controller;
+    const sequence = ++encyclopediaCardHydrationSequence;
+
+    for (const item of records) {
+        const group = item._group || STATE.currentEncyGroup;
+        const details = Array.from(container.querySelectorAll('details[data-id][data-group]'))
+            .find(element => element.dataset.id === item.id && element.dataset.group === group);
+        if (!details) continue;
+
+        const pending = ContentManager.load(item, group, controller.signal);
+        details.__encyclopediaDetailPromise = pending;
+        pending.then(data => {
+            if (controller.signal.aborted || sequence !== encyclopediaCardHydrationSequence
+                || !details.isConnected || details.dataset.id !== item.id) return;
+            details.__encyclopediaDetail = data;
+            applyEncyclopediaCardModel(details, item, group, data);
+        }).catch(error => {
+            if (details.__encyclopediaDetailPromise === pending) {
+                delete details.__encyclopediaDetailPromise;
+            }
+            if (error?.name !== 'AbortError' && sequence === encyclopediaCardHydrationSequence) {
+                console.warn('[ENCYCLOPEDIA] Không thể nạp phần tóm lược cho thẻ:', item.id, error);
+            }
+        });
+    }
+}
+
 export async function ensureAccordionContent(details) {
     if (!details || !details.open) return;
     const itemId = details.dataset.id;
@@ -548,7 +835,9 @@ export async function ensureAccordionContent(details) {
     contentDiv.innerHTML = `<p style="opacity:.5;font-style:italic;padding:10px;">${ICONS.clock} Đang tải nội dung...</p>`;
 
     try {
-        const data = await ContentManager.load(item, group, controller.signal);
+        const data = details.__encyclopediaDetail
+            || await (details.__encyclopediaDetailPromise || ContentManager.load(item, group, controller.signal));
+        details.__encyclopediaDetail = data;
 
         if (accordionAbortControllers.get(cacheKey) !== controller || controller.signal.aborted
             || !details.isConnected || !details.open || details.dataset.id !== itemId) return;
@@ -576,6 +865,115 @@ export async function ensureAccordionContent(details) {
     }
 }
 
+let activeEncyclopediaDetailController = null;
+
+function getEncyclopediaDetailElements() {
+    const dialog = document.getElementById('encyclopedia-detail-dialog');
+    if (!dialog) return null;
+    return {
+        dialog,
+        title: dialog.querySelector('#encyclopedia-detail-title'),
+        category: dialog.querySelector('#encyclopedia-detail-category'),
+        content: dialog.querySelector('#encyclopedia-detail-content'),
+        closeButton: dialog.querySelector('#encyclopedia-detail-close')
+    };
+}
+
+function bindEncyclopediaDetailDialog() {
+    const elements = getEncyclopediaDetailElements();
+    if (!elements || elements.dialog.dataset.eventsBound === 'true') return;
+    const { dialog, closeButton } = elements;
+    dialog.dataset.eventsBound = 'true';
+
+    closeButton?.addEventListener('click', () => {
+        if (dialog.open) dialog.close();
+    });
+
+    dialog.addEventListener('click', event => {
+        const target = event.target;
+        if (target === dialog) {
+            dialog.close();
+            return;
+        }
+        if (target instanceof Element && target.closest('[data-route-encyclopedia="true"]')) {
+            dialog.close();
+        }
+    });
+
+    dialog.addEventListener('close', () => {
+        activeEncyclopediaDetailController?.abort();
+        activeEncyclopediaDetailController = null;
+    });
+}
+
+export async function openEncyclopediaDetail(details) {
+    if (!details || typeof details.dataset?.id !== 'string' || typeof details.dataset?.group !== 'string') {
+        return { ok: false, reason: 'invalid-record-target' };
+    }
+
+    const elements = getEncyclopediaDetailElements();
+    if (!elements) return { ok: false, reason: 'detail-dialog-not-found' };
+
+    const { dialog, title, category, content } = elements;
+    const itemId = details.dataset.id;
+    const group = details.dataset.group;
+    const item = findEncyclopediaItem(itemId, group)
+        || (Array.isArray(STATE.currentEncyDataForRender)
+            ? STATE.currentEncyDataForRender.find(record =>
+                record?.id === itemId && (record._group || STATE.currentEncyGroup) === group
+            )
+            : null);
+
+    if (!item) return { ok: false, reason: 'record-not-found' };
+
+    activeEncyclopediaDetailController?.abort();
+    const controller = new AbortController();
+    activeEncyclopediaDetailController = controller;
+
+    const model = buildEncyclopediaCardModel(item, group, item);
+    if (title) title.textContent = model.title || 'Chi tiết nội dung';
+    if (category) category.textContent = model.category.toLocaleUpperCase('vi');
+    if (content) {
+        content.innerHTML = '<p class="encyclopedia-detail-loading">Đang tải nội dung...</p>';
+    }
+
+    if (!dialog.open) {
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+    }
+
+    try {
+        const data = details.__encyclopediaDetail
+            || await (details.__encyclopediaDetailPromise
+                || ContentManager.load(item, group, controller.signal));
+
+        if (controller.signal.aborted || !dialog.open || activeEncyclopediaDetailController !== controller) {
+            return { ok: false, reason: 'superseded' };
+        }
+        details.__encyclopediaDetail = data;
+
+        const entryLead = buildEncyclopediaEntryLead(item, group, data);
+        const hasContent = typeof data?.content === 'string' && data.content.trim();
+        if (content) {
+            content.innerHTML = entryLead + (hasContent
+                ? sanitizeHTML(formatContent(String(data.content)))
+                : '<p class="encyclopedia-detail-empty">Nội dung chi tiết hiện chưa có trong hồ sơ dữ liệu.</p>');
+            highlightSymbolsInContent(content);
+            appendRelatedSection(content, item, group, data);
+        }
+
+        return { ok: true, id: itemId, group };
+    } catch (error) {
+        if (error?.name === 'AbortError' || controller.signal.aborted) {
+            return { ok: false, reason: 'superseded' };
+        }
+        if (dialog.open && activeEncyclopediaDetailController === controller && content) {
+            content.innerHTML = '<p class="encyclopedia-detail-error">Không thể tải nội dung lúc này. Hãy đóng cửa sổ và thử lại.</p>';
+        }
+        return { ok: false, reason: 'detail-load-failed' };
+    }
+}
+
 export function clearAccordionContent(details) {
     const itemId = details.dataset.id;
     const group = details.dataset.group;
@@ -598,6 +996,18 @@ export function bindEncyclopediaEvents() {
     const container = document.getElementById('encyclopedia-container');
     if (!container || container.dataset.eventBound === 'true') return;
     container.dataset.eventBound = 'true';
+    bindEncyclopediaDetailDialog();
+
+    // Open a dedicated reading dialog instead of expanding content inside the card.
+    container.addEventListener('click', event => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const summary = target.closest('summary.ency-card-summary');
+        if (!summary || !container.contains(summary)) return;
+        event.preventDefault();
+        const details = summary.closest('details[data-id][data-group]');
+        if (details) openEncyclopediaDetail(details);
+    }, true);
 
     container.addEventListener('toggle', (e) => {
         const details = e.target;
@@ -698,9 +1108,11 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
         : [];
     STATE.currentEncyDataForRender = records;
     container.dataset.searchMode = isSearchMode ? 'true' : 'false';
+    container.classList.toggle('encyclopedia-grid', records.length > 0);
 
     if (!records.length) {
-        container.innerHTML = `<p style="text-align:center;padding:40px;color:var(--text-muted);">Không có dữ liệu.</p>`;
+        if (encyclopediaCardHydrationController) encyclopediaCardHydrationController.abort();
+        container.innerHTML = '<p class="encyclopedia-empty">Không có dữ liệu.</p>';
         document.getElementById('encyclopedia-pagination')?.replaceChildren();
         container.dataset.renderedGroup = STATE.currentEncyGroup;
         bindEncyclopediaEvents();
@@ -714,23 +1126,28 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
 
     container.innerHTML = pagedData.map(item => {
         const group = item._group || STATE.currentEncyGroup;
-        let displayTitle = formatEncyclopediaDisplayTitle(item, group);
-        let badge = '';
+        const model = buildEncyclopediaCardModel(item, group, item);
+        const displayTitle = isSearchMode ? highlightText(model.title, tokens) : escapeHTML(model.title);
+        const safeDomId = 'ency-' + group + '-' + normalizeRouteId(item.id).replace(/[^a-z0-9_-]/g, '-');
+        const safeId = escapeHTML(item.id);
+        const safeGroup = escapeHTML(group);
 
-        if (isSearchMode) {
-            displayTitle = highlightText(displayTitle, tokens);
-            let bt = group === 'triet-thuyet' ? 'Mộc Kí' : (group === 'ky-tai' ? 'Kì Tài' : 'Tinh Hoa');
-            let bc = group === 'triet-thuyet' ? '#557a6f' : (group === 'ky-tai' ? '#8bb8a8' : '#d4c4a8');
-            if (group === 'the-loai') { bt = 'Thể loại'; bc = '#b89a64'; }
-            badge = `<span style="font-size:0.65em;opacity:0.9;color:#fff;background-color:${bc};padding:2px 6px;border-radius:4px;margin-left:8px;white-space:nowrap;font-family:var(--font-body);">${bt}</span>`;
-        }
-
-        const safeDomId = `ency-${group}-${normalizeRouteId(item.id).replace(/[^a-z0-9_-]/g, '-')}`;
-        const safeTitleHtml = isSearchMode ? displayTitle : escapeHTML(displayTitle);
         return `
-        <div class="accordion-item" id="${escapeHTML(safeDomId)}" data-id="${escapeHTML(item.id)}" data-item-id="${escapeHTML(item.id)}" data-group="${escapeHTML(group)}">
-            <details data-id="${escapeHTML(item.id)}" data-item-id="${escapeHTML(item.id)}" data-group="${escapeHTML(group)}">
-                <summary><span class="summary-title">${safeTitleHtml} ${badge}</span>${ICONS.chevron}</summary>
+        <div class="accordion-item encyclopedia-card${group === 'ky-tai' ? ' encyclopedia-card-author' : ''}" id="${escapeHTML(safeDomId)}"
+             data-id="${safeId}" data-item-id="${safeId}" data-group="${safeGroup}">
+            <details data-id="${safeId}" data-item-id="${safeId}" data-group="${safeGroup}">
+                <summary class="ency-card-summary">
+                    <span class="ency-card-category" data-card-category>${escapeHTML(model.category.toLocaleUpperCase('vi'))}</span>
+                    <h3 class="summary-title ency-card-title" data-card-title>${displayTitle}</h3>
+                    <div class="ency-card-byline" data-card-byline${model.byline ? '' : ' hidden'}>
+                        ${ICONS.pen} <span data-card-byline-text>${escapeHTML(model.byline)}</span>
+                    </div>
+                    <p class="ency-card-description" data-card-description${model.description ? '' : ' hidden'}>${escapeHTML(model.description)}</p>
+                    <div class="ency-card-footer">
+                        <div class="ency-card-meta" data-card-meta>${renderEncyclopediaCardMeta(model.meta)}</div>
+                        <span class="ency-card-action">CHI TIẾT ${ICONS.arrowRight}</span>
+                    </div>
+                </summary>
                 <div class="accordion-content"></div>
             </details>
         </div>`;
@@ -741,6 +1158,7 @@ export function renderEncyclopediaList(dataToRender, isSearchMode = false, token
     container.dataset.rendered = 'true';
     bindEncyclopediaEvents();
     PerformanceEngine.observe('.accordion-item');
+    hydrateEncyclopediaCards(pagedData, container);
 }
 
 export function renderEncyclopedia() {

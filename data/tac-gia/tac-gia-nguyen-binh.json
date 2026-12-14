@@ -29,12 +29,12 @@
       "title": "Thơ Nguyễn Bính về quê hương (mục tuyển chọn theo chủ đề)",
       "recordStatus": "catalogued-collection",
       "relation": "collection-of-author-works",
-      "file": "tac-pham/thi-ca/tho-moi/tho-nguyen-binh-ve-que-huong.json"
+      "file": "danh-gia-tac-pham/tho-nguyen-binh-ve-que-huong.json"
     }
   ],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 0,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,
@@ -50,13 +50,13 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-claim-not-verified",
-      "file": "tac-pham/cho-xac-minh/dong-song-xanh.json",
+      "file": "danh-gia-tac-pham/cho-xac-minh/dong-song-xanh.json",
       "auditReason": "Chưa có bản thơ hoặc mục lục thư mục xác nhận bài thơ mang nhan đề này của Nguyễn Bính.",
       "sourceReferences": []
     }
   ],
   "archiveRelationCounts": {
-    "scope": "data/tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "scope": "data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedArchiveWorks": 1,
     "archivedCollectiveCandidates": 0,
     "duplicateArchiveRecords": 0

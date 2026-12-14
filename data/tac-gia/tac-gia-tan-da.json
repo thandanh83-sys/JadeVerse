@@ -27,13 +27,13 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-claim-not-verified",
-      "file": "tac-pham/cho-xac-minh/giot-sau.json",
+      "file": "danh-gia-tac-pham/cho-xac-minh/giot-sau.json",
       "auditReason": "Chưa có bản in hoặc mục lục thơ Tản Đà được dẫn ra để xác nhận nhan đề và văn bản.",
       "sourceReferences": []
     }
   ],
   "archiveRelationCounts": {
-    "scope": "data/tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "scope": "data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedArchiveWorks": 1,
     "archivedCollectiveCandidates": 0,
     "duplicateArchiveRecords": 0

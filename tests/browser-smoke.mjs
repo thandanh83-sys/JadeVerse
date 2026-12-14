@@ -58,6 +58,70 @@ try {
         { timeout: 30000 }
     );
 
+    // Open Bách Khoa first so its cards are visible and keyboard/click activation is realistic.
+    await page.locator('#nav-encyclopedia').click();
+    await page.waitForFunction(
+        () => document.querySelector('#view-encyclopedia')?.classList.contains('active'),
+        null,
+        { timeout: 7000 }
+    );
+
+    // Open a Bách Khoa entry in its dedicated reading dialog and close it with the top-right X.
+    const encyclopediaCard = page.locator('#encyclopedia-container summary.ency-card-summary').first();
+    await encyclopediaCard.waitFor({ state: 'visible', timeout: 15000 });
+    const encyclopediaTitle = (await encyclopediaCard.locator('[data-card-title]').innerText()).trim();
+    assert.ok(encyclopediaTitle, 'The first Bách Khoa card must have a title');
+
+    await encyclopediaCard.click();
+    await page.waitForFunction(
+        () => document.querySelector('#encyclopedia-detail-dialog')?.open === true,
+        null,
+        { timeout: 7000 }
+    );
+    await page.waitForFunction(
+        () => {
+            const content = document.querySelector('#encyclopedia-detail-content');
+            return Boolean(content && !content.querySelector('.encyclopedia-detail-loading') && content.textContent?.trim());
+        },
+        null,
+        { timeout: 20000 }
+    );
+    assert.equal(await page.locator('#encyclopedia-detail-title').innerText(), encyclopediaTitle,
+        'The reading dialog must show the selected Bách Khoa title');
+    const encyclopediaDetailText = await page.locator('#encyclopedia-detail-content').innerText();
+    assert.ok(encyclopediaDetailText.trim(), 'The Bách Khoa reading dialog must show detail content');
+
+    const closeButton = page.locator('#encyclopedia-detail-close');
+    const closeIcon = closeButton.locator('svg');
+    const closeGeometry = await page.evaluate(() => {
+        const button = document.querySelector('#encyclopedia-detail-close');
+        const icon = button?.querySelector('svg');
+        if (!button || !icon) return null;
+        const buttonRect = button.getBoundingClientRect();
+        const iconRect = icon.getBoundingClientRect();
+        return {
+            buttonCenterX: buttonRect.left + buttonRect.width / 2,
+            buttonCenterY: buttonRect.top + buttonRect.height / 2,
+            iconCenterX: iconRect.left + iconRect.width / 2,
+            iconCenterY: iconRect.top + iconRect.height / 2
+        };
+    });
+    assert.ok(closeGeometry, 'The close icon must exist as a centered SVG');
+    assert.ok(Math.abs(closeGeometry.buttonCenterX - closeGeometry.iconCenterX) <= 0.5,
+        'The close X must be horizontally centered');
+    assert.ok(Math.abs(closeGeometry.buttonCenterY - closeGeometry.iconCenterY) <= 0.5,
+        'The close X must be vertically centered');
+    await closeButton.hover();
+    const hoverRotation = await closeIcon.evaluate(element => getComputedStyle(element).transform);
+    assert.notEqual(hoverRotation, 'none', 'The X icon should animate around its own center');
+
+    await closeButton.click();
+    await page.waitForFunction(
+        () => document.querySelector('#encyclopedia-detail-dialog')?.open === false,
+        null,
+        { timeout: 5000 }
+    );
+
     const runtime = await page.evaluate(async () => {
         const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
             import('/js/ai.js'),

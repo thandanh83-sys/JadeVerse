@@ -26,12 +26,12 @@
       "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
       "recordStatus": "catalogued-collection",
       "relation": "collection-of-author-works",
-      "file": "tac-pham/thi-ca/tho-hien-dai/tho-che-lan-vien.json"
+      "file": "danh-gia-tac-pham/tho-che-lan-vien.json"
     }
   ],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 0,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

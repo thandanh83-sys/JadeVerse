@@ -119,9 +119,10 @@ test('auto-split workflows detect new files and stage only generated data', () =
     const works = readRepoFile('../.github/workflows/auto-split-works.yml');
     for (const workflow of [authors, works]) {
         assert.match(workflow, /git status --porcelain --untracked-files=all/);
-        assert.match(workflow, /add: "data\/tac-(?:gia|pham) data\/data-tac-(?:gia|pham)\.json"/);
         assert.match(workflow, /Master source is preserved/);
     }
+    assert.ok(authors.includes('add: "data/tac-gia data/data-tac-gia.json"'));
+    assert.ok(works.includes('add: "data/danh-gia-tac-pham data/data-danh-gia-tac-pham.json data/the-loai"'));
 });
 
 

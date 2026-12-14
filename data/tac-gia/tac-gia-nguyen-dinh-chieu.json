@@ -25,14 +25,14 @@
       "title": "Lục Vân Tiên",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/thi-ca/truyen-tho-nom/luc-van-tien.json"
+      "file": "danh-gia-tac-pham/luc-van-tien.json"
     },
     {
       "id": "van-te-nghia-si-can-giuoc",
       "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/mo-rong/van-te/van-te-nghia-si-can-giuoc.json"
+      "file": "danh-gia-tac-pham/van-te-nghia-si-can-giuoc.json"
     }
   ],
   "attributedWorks": [],
@@ -40,7 +40,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

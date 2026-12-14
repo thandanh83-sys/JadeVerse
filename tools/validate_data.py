@@ -228,7 +228,7 @@ def resolve_data_module_path(file_value):
             if current.is_symlink():
                 return None
         data_root = DATA.resolve()
-        expected_root = (DATA / "tac-pham").resolve()
+        expected_root = (DATA / "the-loai").resolve()
         expected_root.relative_to(data_root)
         candidate.resolve().relative_to(expected_root)
     except (OSError, RuntimeError, ValueError):
@@ -443,7 +443,7 @@ def validate_manifests(authors, works, genres, theory):
         data_modules = []
     expected_modules = {
         "./" + path.relative_to(ROOT).as_posix()
-        for path in (DATA / "tac-pham").rglob("*.js")
+        for path in (DATA / "the-loai").rglob("*.js")
     }
     if set(data_modules) != expected_modules:
         missing = sorted(expected_modules - set(data_modules))
@@ -516,10 +516,10 @@ def validate_auxiliary():
                 ERRORS.append(f"Quote row {i} has missing/unknown verificationStatus")
             if verification_status == "original-in-repository" and q.get("author") != "Văn Đạo":
                 ERRORS.append(f"Quote row {i}: original-in-repository is reserved for Văn Đạo original text")
-    archive = DATA / "tac-pham" / "cho-xac-minh"
-    active_rows = load(DATA / "data-tac-pham.json")
+    archive = DATA / "danh-gia-tac-pham" / "cho-xac-minh"
+    active_rows = load(DATA / "data-danh-gia-tac-pham.json")
     if not isinstance(active_rows, list):
-        ERRORS.append("data-tac-pham.json must be an array")
+        ERRORS.append("data-danh-gia-tac-pham.json must be an array")
         active_rows = []
     active = {
         row.get("id") for row in active_rows
@@ -560,9 +560,9 @@ def validate_auxiliary():
 
 def main():
     print("Ngọc Thanh — data integrity validation (read-only)")
-    works, work_ids = catalog("Works", DATA / "data-tac-pham.json", DATA / "tac-pham", ("id", "title", "file"))
+    works, work_ids = catalog("Works", DATA / "data-danh-gia-tac-pham.json", DATA / "danh-gia-tac-pham", ("id", "title", "file"))
     authors, author_ids = catalog("Authors", DATA / "data-tac-gia.json", DATA / "tac-gia", ("id", "title", "file"))
-    validate_author_references(works, authors, DATA / "tac-pham")
+    validate_author_references(works, authors, DATA / "danh-gia-tac-pham")
     theory = load(DATA / "data-ly-thuyet.json")
     if not isinstance(theory, list): ERRORS.append("data-ly-thuyet.json must be an array"); theory = []
     for i, row in enumerate(theory):

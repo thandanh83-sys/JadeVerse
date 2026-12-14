@@ -22,13 +22,13 @@ class CatalogueDetailPathTests(unittest.TestCase):
             {"file": authors[0]["file"]},
             "Works",
             "fixture-work",
-            DATA / "tac-pham",
+            DATA / "danh-gia-tac-pham",
         )
         self.assertIsNone(result)
         self.assertTrue(any("must remain inside" in error for error in ERRORS))
 
     def test_author_catalogue_rejects_existing_work_detail_file(self):
-        works = json.loads((DATA / "data-tac-pham.json").read_text(encoding="utf-8"))
+        works = json.loads((DATA / "data-danh-gia-tac-pham.json").read_text(encoding="utf-8"))
         ERRORS.clear()
         result = resolve_catalog_detail(
             {"file": works[0]["file"]},
@@ -42,12 +42,12 @@ class CatalogueDetailPathTests(unittest.TestCase):
     def test_genre_module_paths_are_confined_to_tac_pham(self):
         from validate_data import resolve_data_module_path
 
-        valid = resolve_data_module_path("tac-pham/thi-ca.js")
+        valid = resolve_data_module_path("the-loai/thi-ca.js")
         self.assertIsNotNone(valid)
         self.assertIsNone(resolve_data_module_path("../README.md"))
         self.assertIsNone(resolve_data_module_path("tac-gia/tac-gia-nguyen-du.json"))
-        self.assertIsNone(resolve_data_module_path("tac-pham/../../README.md"))
-        self.assertIsNone(resolve_data_module_path(r"tac-pham\outside.js"))
+        self.assertIsNone(resolve_data_module_path("the-loai/../../README.md"))
+        self.assertIsNone(resolve_data_module_path(r"the-loai\outside.js"))
 
     def test_catalogue_and_genre_module_resolvers_reject_symlinks(self):
         import validate_data
@@ -55,7 +55,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             data = root / "data"
-            work_dir = data / "tac-pham"
+            work_dir = data / "danh-gia-tac-pham"
             work_dir.mkdir(parents=True)
             outside = root / "outside.json"
             outside.write_text('{"id": "outside"}', encoding="utf-8")
@@ -77,20 +77,20 @@ class CatalogueDetailPathTests(unittest.TestCase):
             try:
                 ERRORS.clear()
                 self.assertIsNone(resolve_catalog_detail(
-                    {"file": "tac-pham/linked.json"},
+                    {"file": "danh-gia-tac-pham/linked.json"},
                     "Works",
                     "symlinked-work",
                     work_dir,
                 ))
                 self.assertTrue(any("must not be a symlink" in error for error in ERRORS))
-                self.assertIsNone(validate_data.resolve_data_module_path("tac-pham/linked.js"))
+                self.assertIsNone(validate_data.resolve_data_module_path("the-loai/linked.js"))
                 self.assertIsNone(resolve_catalog_detail(
-                    {"file": "tac-pham/linked-dir/safe.json"},
+                    {"file": "danh-gia-tac-pham/linked-dir/safe.json"},
                     "Works",
                     "symlinked-directory-work",
                     work_dir,
                 ))
-                self.assertIsNone(validate_data.resolve_data_module_path("tac-pham/linked-dir/safe.js"))
+                self.assertIsNone(validate_data.resolve_data_module_path("the-loai/linked-dir/safe.js"))
             finally:
                 validate_data.ROOT, validate_data.DATA = old_root, old_data
 
@@ -130,9 +130,9 @@ class CatalogueDetailPathTests(unittest.TestCase):
             },
         ):
             validate_author_references(
-                [{"id": "detail-work", "title": "Work", "file": "tac-pham/detail.json"}],
+                [{"id": "detail-work", "title": "Work", "file": "danh-gia-tac-pham/detail.json"}],
                 [{"id": "author-a"}],
-                DATA / "tac-pham",
+                DATA / "danh-gia-tac-pham",
             )
         self.assertTrue(any("authorId references unknown" in error for error in ERRORS))
 
@@ -146,23 +146,23 @@ class CatalogueDetailPathTests(unittest.TestCase):
             return_value={"authorId": "author-a"},
         ):
             validate_author_references(
-                [{"id": "conflicting-work", "title": "Work", "file": "tac-pham/detail.json", "authorId": "author-b"}],
+                [{"id": "conflicting-work", "title": "Work", "file": "danh-gia-tac-pham/detail.json", "authorId": "author-b"}],
                 [{"id": "author-a"}, {"id": "author-b"}],
-                DATA / "tac-pham",
+                DATA / "danh-gia-tac-pham",
             )
         self.assertTrue(any("conflicting authorId between detail and catalogue" in error for error in ERRORS))
 
     def test_work_catalogue_accepts_nested_work_detail_file(self):
-        works = json.loads((DATA / "data-tac-pham.json").read_text(encoding="utf-8"))
+        works = json.loads((DATA / "data-danh-gia-tac-pham.json").read_text(encoding="utf-8"))
         ERRORS.clear()
         result = resolve_catalog_detail(
             works[0],
             "Works",
             works[0]["id"],
-            DATA / "tac-pham",
+            DATA / "danh-gia-tac-pham",
         )
         self.assertIsNotNone(result)
-        self.assertTrue(result.resolve().is_relative_to((DATA / "tac-pham").resolve()))
+        self.assertTrue(result.resolve().is_relative_to((DATA / "danh-gia-tac-pham").resolve()))
 
 
 if __name__ == "__main__":

@@ -25,5 +25,5 @@ test('fortune reflection uses the same jade-accent card system as other B√≥i Th∆
     assert.match(css, /\.fortune-reflection-badge\s*\{[^}]*color:\s*var\(--accent-text\)/s);
 
     assert.match(index, /components\.css\?v=0.0.2/);
-    assert.match(sw, /CACHE_VERSION = 'v0\.0\.3'/);
+        assert.match(sw, /CACHE_VERSION = 'v0\.0\.4'/);
 });

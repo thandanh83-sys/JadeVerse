@@ -3,7 +3,7 @@
   "classificationVersion": "1.0.1",
   "group": "mythology",
   "description": "Danh mục riêng cho tác phẩm thần thoại độc lập đã được phân biệt với truyền thuyết, cổ tích và tiểu thuyết có yếu tố thần thoại.",
-  "sourceCatalog": "../data-tac-pham.json",
+  "sourceCatalog": "../data-danh-gia-tac-pham.json",
   "recordCount": 0,
   "classificationBasis": "Đối chiếu metadata hiện có, sourceReferences và hồ sơ tác giả trong kho; đây là phân loại thư mục, không thay thế việc xác minh từng dị bản/ấn bản.",
   "records": [],

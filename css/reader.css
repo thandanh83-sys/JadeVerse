@@ -257,6 +257,332 @@
 /* =====================================================================
    5. ĐẠI BÁCH KHOA (ACCORDION & RELATED CONTENT)
    ===================================================================== */
+
+#encyclopedia-container.encyclopedia-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+    align-items: stretch;
+    gap: 20px;
+}
+.encyclopedia-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+.encyclopedia-card.accordion-item {
+    min-width: 0;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(46, 139, 87, 0.52);
+    border-radius: 30px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(26, 82, 50, 0.045);
+    overflow: hidden;
+}
+.encyclopedia-card details {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.ency-card-summary {
+    display: flex !important;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    min-height: 350px;
+    padding: 28px 30px 24px !important;
+    color: var(--text-main);
+    cursor: pointer;
+    list-style: none;
+    text-align: left;
+    border-radius: inherit;
+}
+.ency-card-summary::-webkit-details-marker { display: none; }
+.ency-card-summary:hover { background: rgba(139, 184, 168, 0.035) !important; }
+
+/* Kì Tài: không để .summary-title flex-grow đẩy phần thể loại xuống thấp. */
+.encyclopedia-card-author .ency-card-summary {
+    min-height: 290px;
+}
+.ency-card-category {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 0 22px;
+    padding: 5px 11px;
+    border: 1px solid var(--accent);
+    border-radius: 11px;
+    color: var(--accent-text);
+    background: rgba(139, 184, 168, 0.035);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+.ency-card-title {
+    display: block;
+    flex: 0 0 auto;
+    margin: 0 0 12px !important;
+    padding: 0 !important;
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: clamp(1.45rem, 2vw, 1.72rem) !important;
+    font-weight: 700;
+    line-height: 1.3 !important;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+}
+.ency-card-byline {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 15px;
+    color: var(--accent-text);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.01em;
+    line-height: 1.45;
+    text-transform: uppercase;
+}
+.ency-card-byline svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+}
+.ency-card-byline[hidden],
+.ency-card-description[hidden] { display: none !important; }
+.ency-card-description {
+    display: -webkit-box !important;
+    flex: 1;
+    margin: 0 0 20px !important;
+    padding: 0 !important;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 1.05rem !important;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.7 !important;
+    text-align: left !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+.ency-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 17px;
+    border-top: 1px solid rgba(0, 0, 0, 0.055);
+}
+.ency-card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    min-width: 0;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    letter-spacing: 0;
+}
+.ency-card-meta:empty { display: none; }
+.ency-card-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.ency-card-meta svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+}
+.ency-card-action {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    margin-left: auto;
+    color: var(--accent-text);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+.ency-card-action svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.2s ease;
+}
+.encyclopedia-card details[open] > .ency-card-summary .ency-card-action svg {
+    transform: rotate(90deg);
+}
+.encyclopedia-card .accordion-content {
+    margin: 0 28px;
+    padding: 18px 0 24px;
+    border-top: 1px solid rgba(139, 184, 168, 0.22);
+}
+/* BÁCH KHOA — dedicated detail reader dialog */
+dialog.encyclopedia-detail-dialog {
+    width: min(960px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(90dvh, 920px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(46, 139, 87, 0.28);
+    border-radius: 24px;
+    background: #fff;
+    color: var(--text-main);
+    box-shadow: 0 24px 90px rgba(15, 43, 31, 0.28);
+}
+dialog.encyclopedia-detail-dialog::backdrop {
+    background: rgba(15, 35, 27, 0.48);
+    backdrop-filter: blur(3px);
+}
+.encyclopedia-detail-shell {
+    display: flex;
+    flex-direction: column;
+    max-height: min(90dvh, 920px);
+    min-height: 240px;
+}
+.encyclopedia-detail-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 26px 18px;
+    border-bottom: 1px solid rgba(139, 184, 168, 0.28);
+    background: rgba(255, 255, 255, 0.97);
+}
+.encyclopedia-detail-heading {
+    min-width: 0;
+}
+.encyclopedia-detail-category {
+    margin: 0 0 8px;
+    color: var(--accent-text);
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+.encyclopedia-detail-header h2 {
+    margin: 0;
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: clamp(1.35rem, 3vw, 1.85rem);
+    line-height: 1.3;
+}
+.encyclopedia-detail-close {
+    display: grid;
+    flex: 0 0 42px;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid rgba(46, 139, 87, 0.2);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--accent-text);
+    cursor: pointer;
+    transform: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+.encyclopedia-detail-close-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    overflow: visible;
+    transform: rotate(0deg);
+    transform-origin: 50% 50%;
+    transition: transform 0.2s ease;
+}
+.encyclopedia-detail-close-icon path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.encyclopedia-detail-close:hover {
+    background: rgba(139, 184, 168, 0.1);
+    border-color: var(--accent);
+}
+.encyclopedia-detail-close:hover .encyclopedia-detail-close-icon {
+    transform: rotate(90deg);
+}
+.encyclopedia-detail-content {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 22px 30px 38px;
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: var(--read-font-size);
+    line-height: 1.85;
+}
+.encyclopedia-detail-content .encyclopedia-entry-lead {
+    margin-top: 0;
+}
+.encyclopedia-detail-loading,
+.encyclopedia-detail-empty,
+.encyclopedia-detail-error {
+    margin: 12px 0;
+    padding: 28px 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    text-align: center;
+}
+.encyclopedia-detail-error {
+    color: var(--color-error, #a33b32);
+}
+@media (max-width: 640px) {
+    dialog.encyclopedia-detail-dialog {
+        width: calc(100vw - 16px);
+        max-height: 94dvh;
+        border-radius: 19px;
+    }
+    .encyclopedia-detail-shell { max-height: 94dvh; }
+    .encyclopedia-detail-header { padding: 17px 17px 14px; gap: 12px; }
+    .encyclopedia-detail-close { flex-basis: 38px; width: 38px; height: 38px; font-size: 27px; }
+    .encyclopedia-detail-content { padding: 18px 18px 28px; }
+}
+
+@media (max-width: 980px) and (min-width: 641px) {
+    #encyclopedia-container.encyclopedia-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+@media (max-width: 640px) {
+    #encyclopedia-container.encyclopedia-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+    .ency-card-summary { min-height: 320px; padding: 24px 23px 21px !important; }
+    .encyclopedia-card-author .ency-card-summary { min-height: 260px; }
+    .ency-card-title { font-size: 1.45rem !important; }
+    .ency-card-description { font-size: 1rem !important; }
+    .ency-card-footer { align-items: flex-end; }
+}
+
+
 .accordion-item { content-visibility: auto; contain-intrinsic-size: auto 100px; background: var(--card-bg-solid); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 0; overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow); scroll-margin-top: 120px; opacity: 0; transform: translateY(20px); transition: opacity 0.4s ease, transform 0.4s ease, border-color 0.4s ease, outline 0.4s ease, background-color 0.4s ease; outline: 2px solid transparent; outline-offset: 4px; }
 .accordion-item.is-visible { opacity: 1; transform: translateY(0); }
 .accordion-item.highlight-target { border-color: var(--accent) !important; background-color: rgba(139, 184, 168, 0.15) !important; animation: glowPulse 2.5s ease-out forwards; }
@@ -265,6 +591,13 @@
 .accordion-item summary:hover { background: rgba(139, 184, 168, 0.05); }
 .accordion-item summary::-webkit-details-marker { display: none; }
 .summary-title { flex: 1; padding-right: 15px; line-height: 1.3; }
+
+/* Override the later global .summary-title flex rule on Kì Tài cards. */
+.encyclopedia-card-author .ency-card-summary > .summary-title {
+    flex: 0 0 auto !important;
+    align-self: stretch;
+    margin-bottom: 12px !important;
+}
 .chevron-icon { color: var(--accent); transition: transform 0.3s ease; flex-shrink: 0; }
 .accordion-item[open] .chevron-icon { transform: rotate(180deg); }
 

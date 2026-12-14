@@ -26,14 +26,14 @@
       "title": "Bạn Đến Chơi Nhà",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/thi-ca/tho-duong-luat/ban-den-choi-nha.json"
+      "file": "danh-gia-tac-pham/ban-den-choi-nha.json"
     },
     {
       "id": "thu-dieu",
       "title": "Thu Điếu",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/thi-ca/tho-duong-luat/thu-dieu.json"
+      "file": "danh-gia-tac-pham/thu-dieu.json"
     }
   ],
   "attributedWorks": [],
@@ -41,7 +41,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

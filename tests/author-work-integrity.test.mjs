@@ -8,7 +8,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = path => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'));
 
 const authorCatalog = readJson('data/data-tac-gia.json');
-const workCatalog = readJson('data/data-tac-pham.json');
+const workCatalog = readJson('data/data-danh-gia-tac-pham.json');
 const authorsById = new Map(authorCatalog.map(author => [author.id, author]));
 const authorProfiles = new Map(
     authorCatalog.map(author => [
@@ -177,6 +177,21 @@ test('work detail files mirror catalogue identity and attribution labels', () =>
             detail.author,
             work.author,
             `${work.id} detail attribution label differs from the canonical catalogue`
+        );
+    }
+});
+
+
+test('author archive scopes point to the assessment classification archive', () => {
+    const expectedScope = 'data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json';
+    assert.ok(readFileSync(resolve(ROOT, expectedScope), 'utf8').length > 0);
+
+    for (const profile of authorProfiles.values()) {
+        if (!profile.archiveRelationCounts) continue;
+        assert.equal(
+            profile.archiveRelationCounts.scope,
+            expectedScope,
+            `${profile.id} has a stale archive relation scope`
         );
     }
 });
