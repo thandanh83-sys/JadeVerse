@@ -142,7 +142,7 @@ def category_for(path: Path) -> str:
         return "manifest"
     if rel.startswith("ai/"):
         return "ai-catalog"
-    if rel.startswith("tac-gia/"):
+    if rel.startswith("van/tac-gia/"):
         return "author-detail"
     if rel.startswith("van/tac-pham/danh-gia/cho-xac-minh/"):
         return "unverified-archive"
@@ -150,11 +150,11 @@ def category_for(path: Path) -> str:
         return "classification"
     if rel.startswith("van/tac-pham/danh-gia/"):
         return "work-detail"
-    if rel.startswith("the-loai/"):
+    if rel.startswith("van/the-loai/"):
         return "genre-detail-module"
     if rel.startswith("tac-pham-chua-xac-minh/"):
         return "unverified-archive"
-    if rel.startswith("tu-dien/"):
+    if rel.startswith("van/tu-dien/"):
         return "dictionary"
     if rel.startswith("data-"):
         stem = path.stem
