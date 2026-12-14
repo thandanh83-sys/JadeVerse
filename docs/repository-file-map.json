@@ -6929,7 +6929,7 @@
       },
       "format": "mjs",
       "bytes": 1577,
-      "sha256": "6af9504a0482f0f623792b2d777c1df986fd2094903713ec81982158b8681f8a"
+      "sha256": "77573ef879d0451fb40eb3f0724af0ba9640e0bbc010e1a31b5fd35a57e8ad66"
     },
     {
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
@@ -7475,7 +7475,7 @@
       },
       "format": "mjs",
       "bytes": 6498,
-      "sha256": "9f851336d10de3fb5d17b66c44bbc6787fba179c725601c0a378f5a4bc2ea92a"
+      "sha256": "ca3c28c13179fb231a8bb84469380d99a2d2a8722cd3e51c97164ffae5aabf21"
     },
     {
       "id": "file:./tests/offline-lifecycle.test.mjs",
