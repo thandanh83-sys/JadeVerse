@@ -237,7 +237,7 @@ test('Service Worker falls back to static precache for JSON data when offline do
     const offlineCache = { async match() { return null; }, async put() {} };
     const staticCache = {
         async match(request) {
-            return request.url.endsWith('/data/data-danh-gia-tac-pham.json') ? dataResponse : null;
+            return request.url.endsWith('/data/van/tac-pham/danh-muc.json') ? dataResponse : null;
         }
     };
     const context = {
@@ -266,7 +266,7 @@ test('Service Worker falls back to static precache for JSON data when offline do
     listeners.get('fetch')({
         request: {
             method: 'GET',
-            url: 'https://example.test/van_hien/data/data-danh-gia-tac-pham.json',
+            url: 'https://example.test/van_hien/data/van/tac-pham/danh-muc.json',
             mode: 'cors',
             headers: { get: () => 'application/json' }
         },
