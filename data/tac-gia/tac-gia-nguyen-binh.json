@@ -50,13 +50,13 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-claim-not-verified",
-      "file": "danh-gia-tac-pham/cho-xac-minh/dong-song-xanh.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/dong-song-xanh.json",
       "auditReason": "Chưa có bản thơ hoặc mục lục thư mục xác nhận bài thơ mang nhan đề này của Nguyễn Bính.",
       "sourceReferences": []
     }
   ],
   "archiveRelationCounts": {
-    "scope": "data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "scope": "data/van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedArchiveWorks": 1,
     "archivedCollectiveCandidates": 0,
     "duplicateArchiveRecords": 0

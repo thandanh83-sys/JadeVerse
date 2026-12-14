@@ -50,7 +50,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-author-claim-only",
-      "file": "danh-gia-tac-pham/cho-xac-minh/trai-tim-dung-cam.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/trai-tim-dung-cam.json",
       "auditReason": "Không xác định được nhan đề gốc hoặc bản dịch tương ứng. Nội dung hồ sơ tự trộn tham chiếu đến In Our Time và The Undefeated, nên không đủ căn cứ gắn nội dung hiện tại với một tác phẩm cụ thể.",
       "sourceReferences": []
     }
@@ -58,7 +58,7 @@
   "archivedCollectiveCandidates": [],
   "duplicateArchiveRecords": [],
   "archiveRelationCounts": {
-    "scope": "data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "scope": "data/van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedArchiveWorks": 1,
     "archivedCollectiveCandidates": 0,
     "duplicateArchiveRecords": 0

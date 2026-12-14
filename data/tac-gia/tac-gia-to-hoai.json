@@ -47,7 +47,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-author-claim-only",
-      "file": "danh-gia-tac-pham/cho-xac-minh/hoa-tren-dat.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/hoa-tren-dat.json",
       "auditReason": "Danh mục tác phẩm Tô Hoài do Bảo tàng Văn học Việt Nam giới thiệu không ghi nhận nhan đề khớp chính xác. Đây là kết quả đối chiếu danh mục, không phải bằng chứng tuyệt đối rằng tác phẩm không tồn tại.",
       "sourceReferences": [
         "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-to-hoai-1920-2014/",
@@ -62,7 +62,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-author-claim-only",
-      "file": "danh-gia-tac-pham/cho-xac-minh/muoi-cua-nghe.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/muoi-cua-nghe.json",
       "auditReason": "Danh mục tác phẩm Tô Hoài được đối chiếu không ghi nhận nhan đề khớp chính xác; chưa có ấn bản hoặc văn bản để xác nhận.",
       "sourceReferences": [
         "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-to-hoai-1920-2014/"
@@ -76,7 +76,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-author-claim-only",
-      "file": "danh-gia-tac-pham/cho-xac-minh/to-lam.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/to-lam.json",
       "auditReason": "Danh mục tác phẩm Tô Hoài được đối chiếu không ghi nhận nhan đề khớp; chưa có ấn bản hoặc nguồn xuất bản xác nhận.",
       "sourceReferences": [
         "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-to-hoai-1920-2014/",
@@ -91,7 +91,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-author-claim-only",
-      "file": "danh-gia-tac-pham/cho-xac-minh/truyen-mua.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/truyen-mua.json",
       "auditReason": "Danh mục tác phẩm Tô Hoài được đối chiếu không ghi nhận nhan đề khớp; mô tả hiện tại chung chung và không có văn bản dẫn chứng.",
       "sourceReferences": [
         "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-to-hoai-1920-2014/"
@@ -101,7 +101,7 @@
   "archivedCollectiveCandidates": [],
   "duplicateArchiveRecords": [],
   "archiveRelationCounts": {
-    "scope": "data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "scope": "data/van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedArchiveWorks": 4,
     "archivedCollectiveCandidates": 0,
     "duplicateArchiveRecords": 0

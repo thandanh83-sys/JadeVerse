@@ -65,7 +65,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-author-claim-only",
-      "file": "danh-gia-tac-pham/cho-xac-minh/long-thuong-tuong.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/long-thuong-tuong.json",
       "auditReason": "Chưa có văn bản hoặc biểu ghi thư mục xác nhận nhan đề này thuộc Nguyễn Tuân; danh mục tác phẩm được đối chiếu không ghi nhận nhan đề khớp.",
       "sourceReferences": [
         "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-tuan-1910-1987/"
@@ -79,7 +79,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-author-claim-only",
-      "file": "danh-gia-tac-pham/cho-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
       "auditReason": "Chưa có biểu ghi thư viện, ấn bản hoặc văn bản gốc xác nhận nhan đề và tác quyền; nhan đề có dấu hiệu sai chép hoặc không đầy đủ.",
       "sourceReferences": [
         "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-tuan-1910-1987/"
@@ -96,7 +96,7 @@
       "reviewStatus": "duplicate-record",
       "activeInCatalogue": false,
       "relation": "duplicate-of-catalogued-work",
-      "file": "danh-gia-tac-pham/cho-xac-minh/nguoi-tu-tu.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/nguoi-tu-tu.json",
       "auditReason": "Hồ sơ tự xác định đây là tên gọi khác của Chữ Người Tử Tù; hồ sơ chính đã có alias Người tử tù. Nguồn đối chiếu xác nhận truyện Nguyễn Tuân ban đầu mang tên Giòng/Dòng chữ cuối cùng rồi được in với tên Chữ người tử tù.",
       "sourceReferences": [
         "https://vnexpress.net/van-de-van-ban-cua-truyen-ngan-chu-nguoi-tu-tu-1972309.html",
@@ -107,7 +107,7 @@
     }
   ],
   "archiveRelationCounts": {
-    "scope": "data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "scope": "data/van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedArchiveWorks": 2,
     "archivedCollectiveCandidates": 0,
     "duplicateArchiveRecords": 1
