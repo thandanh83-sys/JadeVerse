@@ -61,7 +61,7 @@ test('daily and splash quote displays share a fail-closed verification allowlist
 });
 
 test('genre records needing source review retain their caveat in the AI answer detail', () => {
-    const genres = JSON.parse(readRepoFile('../data/data-tu-dien-the-loai.json'));
+    const genres = JSON.parse(readRepoFile('../data/van/the-loai/tu-dien-the-loai.json'));
     const flagged = genres.filter(item => ['needs-source', 'source-listed-unreviewed'].includes(item.verificationStatus));
     // The current catalogue may contain no flagged genre definitions; any flagged row must carry a caveat.
     assert.ok(flagged.every(item => typeof item.verificationNote === 'string' && item.verificationNote.trim()),
@@ -81,8 +81,8 @@ test('genre records needing source review retain their caveat in the AI answer d
 
 
 test('project-authored quote allowlist matches exact text in its declared repository source', () => {
-    const quotes = JSON.parse(readRepoFile('../data/data-danh-ngon.json'));
-    const volumes = JSON.parse(readRepoFile('../data/data-ly-thuyet.json'));
+    const quotes = JSON.parse(readRepoFile('../data/van/tu-lieu/danh-ngon.json'));
+    const volumes = JSON.parse(readRepoFile('../data/van/tu-lieu/ly-thuyet.json'));
     const originals = quotes.filter(item => item.verificationStatus === 'original-in-repository');
     assert.ok(originals.length > 0, 'project-authored quote allowlist must be explicit');
 
