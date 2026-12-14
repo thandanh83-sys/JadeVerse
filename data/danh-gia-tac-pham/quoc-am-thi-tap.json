@@ -25,10 +25,5 @@
     "https://hannom.vass.gov.vn/web/tchn/data/0406v.htm",
     "https://www.digitizingvietnam.com/vi/our-collections/quoc-am-thi-tap/nguyen-trai-quoc-am-thi-tap"
   ],
-  "authorId": "tac-gia-nguyen-trai",
-  "van_ban": {
-    "trang_thai": "tap_tho_cong_khai_co_nhieu_bai_va_di_ban",
-    "nguon_toan_van": "https://www.digitizingvietnam.com/vi/our-collections/quoc-am-thi-tap/nguyen-trai-quoc-am-thi-tap",
-    "ghi_chu": "Tập thơ gồm nhiều bài; cần nhập theo từng bài, giữ nguyên cấu trúc và phiên âm của nguồn, không gộp thành một văn bản đơn."
-  }
+  "authorId": "tac-gia-nguyen-trai"
 }

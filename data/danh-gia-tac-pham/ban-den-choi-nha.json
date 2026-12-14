@@ -19,20 +19,5 @@
     "tình cảm bạn bè",
     "tình bạn chân thành"
   ],
-  "authorId": "tac-gia-nguyen-khuyen",
-  "van_ban": {
-    "ngon_ngu": "Quốc ngữ",
-    "loai": "Nguyên văn bài thơ",
-    "noi_dung": [
-      "Đã bấy lâu nay bác tới nhà,",
-      "Trẻ thời đi vắng, chợ thời xa.",
-      "Ao sâu nước cả, khôn chài cá,",
-      "Vườn rộng rào thưa, khó đuổi gà.",
-      "Cải chửa ra cây, cà mới nụ,",
-      "Bầu vừa rụng rốn, mướp đương hoa.",
-      "Đầu trò tiếp khách, trầu không có,",
-      "Bác đến chơi đây, ta với ta."
-    ],
-    "ghi_chu": "Văn bản được bổ sung vào hồ sơ tác phẩm hiện có; giữ nguyên các trường dữ liệu và nội dung đánh giá."
-  }
+  "authorId": "tac-gia-nguyen-khuyen"
 }

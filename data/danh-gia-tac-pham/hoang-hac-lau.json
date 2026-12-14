@@ -22,16 +22,5 @@
     "https://vi.wikisource.org/wiki/Ho%C3%A0ng_H%E1%BA%A1c_l%C3%A2u_%28Th%C3%B4i_Hi%E1%BB%87u%2C_T%E1%BA%A3n_%C4%90%C3%A0_d%E1%BB%8Bch%29"
   ],
   "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)",
-  "authorId": "tac-gia-thoi-hieu",
-  "van_ban": {
-    "ngon_ngu": "Chữ Hán",
-    "loai": "Nguyên tác",
-    "noi_dung": [
-      "昔人已乘黃鶴去，此地空餘黃鶴樓。",
-      "黃鶴一去不復返，白雲千載空悠悠。",
-      "晴川歷歷漢陽樹，芳草萋萋鸚鵡洲。",
-      "日暮鄉關何處是？煙波江上使人愁。"
-    ],
-    "ghi_chu": "Bổ sung nguyên tác chữ Hán của Thôi Hiệu; không tự gắn một bản dịch tiếng Việt khi chưa xác định rõ dịch giả và ấn bản."
-  }
+  "authorId": "tac-gia-thoi-hieu"
 }
