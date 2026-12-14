@@ -98,11 +98,11 @@ JadeVerse/
 │   ├── ai/                  # Capability catalog
 │   ├── manifests/           # Routing, offline revisions, static assets, data map
 │   ├── tac-gia/             # Hồ sơ tác giả
-│   ├── danh-gia-tac-pham/   # Hồ sơ phân tích/đánh giá, một JSON cho mỗi ID
+│   ├── van/tac-pham/danh-gia/   # Hồ sơ phân tích/đánh giá, một JSON cho mỗi ID
 │   │   ├── cho-xac-minh/     # Hồ sơ chờ xác minh, tách khỏi danh mục chính
 │   │   └── phan-loai/        # Chỉ mục phân loại bổ trợ
 │   ├── the-loai/            # Mô-đun định nghĩa thể loại và thể loại con
-│   ├── van-ban-tac-pham/    # Kho riêng dành cho văn bản nguyên tác khi được bổ sung
+│   ├── van/tac-pham/van-ban/    # Kho riêng dành cho văn bản nguyên tác khi được bổ sung
 │   ├── tu-dien/             # Các bộ từ điển
 │   └── *.json               # Danh mục, chỉ mục và dữ liệu dùng chung
 ├── docs/                    # Kiến trúc, kiểm toán, checkpoint và repository file map

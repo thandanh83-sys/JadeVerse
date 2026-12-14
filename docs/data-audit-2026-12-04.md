@@ -30,7 +30,7 @@ Nguồn tham khảo cho các sửa đổi có tác động đến thuộc tính:
 
 ## 3. Hồ sơ ngoài danh mục hoạt động
 
-Tại thời điểm lập báo cáo, thư mục `data/danh-gia-tac-pham/cho-xac-minh/` có **20 hồ sơ** theo cấu trúc hiện tại:
+Tại thời điểm lập báo cáo, thư mục `data/van/tac-pham/danh-gia/cho-xac-minh/` có **20 hồ sơ** theo cấu trúc hiện tại:
 - 18 hồ sơ `needs-source`: chưa có ấn bản, biểu ghi thư viện hoặc văn bản đủ để xác nhận; giữ ngoài danh mục hoạt động.
 - 1 hồ sơ `duplicate-record`: “Người tử tù” trùng bản ghi canonical “Chữ người tử tù”.
 - 1 hồ sơ `reclassified-as-dictionary-entry`: “Tái ông thất mã” là điển tích, liên kết tới `data/tu-dien/dien-tich.json`, không phải tác phẩm độc lập.

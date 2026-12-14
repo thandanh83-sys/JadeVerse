@@ -30,21 +30,21 @@ class ResolveDetailPathTests(unittest.TestCase):
     def test_accepts_expected_relative_path_conventions(self):
         expected = self.work / "record.json"
         self.assertEqual(
-            resolve_detail_path("danh-gia-tac-pham/record.json", "danh-gia-tac-pham", self.root, self.data),
+            resolve_detail_path("van/tac-pham/danh-gia/record.json", "danh-gia-tac-pham", self.root, self.data),
             expected,
         )
         self.assertEqual(
-            resolve_detail_path("data/danh-gia-tac-pham/record.json", "danh-gia-tac-pham", self.root, self.data),
+            resolve_detail_path("data/van/tac-pham/danh-gia/record.json", "danh-gia-tac-pham", self.root, self.data),
             expected,
         )
 
     def test_rejects_parent_traversal_absolute_and_wrong_catalogue_paths(self):
         invalid = (
             "../outside.json",
-            "danh-gia-tac-pham/../../outside.json",
+            "van/tac-pham/danh-gia/../../outside.json",
             str(self.root / "outside.json"),
             "tac-gia/record.json",
-            "danh-gia-tac-pham/missing.json",
+            "van/tac-pham/danh-gia/missing.json",
             r"danh-gia-tac-pham\record.json",
         )
         for value in invalid:
@@ -61,7 +61,7 @@ class ResolveDetailPathTests(unittest.TestCase):
         except (OSError, NotImplementedError):
             self.skipTest("Symlinks are unavailable in this environment")
         with self.assertRaises(ValueError):
-            resolve_detail_path("danh-gia-tac-pham/linked.json", "danh-gia-tac-pham", self.root, self.data)
+            resolve_detail_path("van/tac-pham/danh-gia/linked.json", "danh-gia-tac-pham", self.root, self.data)
 
 
 if __name__ == "__main__":

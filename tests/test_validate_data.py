@@ -77,7 +77,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
             try:
                 ERRORS.clear()
                 self.assertIsNone(resolve_catalog_detail(
-                    {"file": "danh-gia-tac-pham/linked.json"},
+                    {"file": "van/tac-pham/danh-gia/linked.json"},
                     "Works",
                     "symlinked-work",
                     work_dir,
@@ -85,7 +85,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
                 self.assertTrue(any("must not be a symlink" in error for error in ERRORS))
                 self.assertIsNone(validate_data.resolve_data_module_path("the-loai/linked.js"))
                 self.assertIsNone(resolve_catalog_detail(
-                    {"file": "danh-gia-tac-pham/linked-dir/safe.json"},
+                    {"file": "van/tac-pham/danh-gia/linked-dir/safe.json"},
                     "Works",
                     "symlinked-directory-work",
                     work_dir,
@@ -130,7 +130,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
             },
         ):
             validate_author_references(
-                [{"id": "detail-work", "title": "Work", "file": "danh-gia-tac-pham/detail.json"}],
+                [{"id": "detail-work", "title": "Work", "file": "van/tac-pham/danh-gia/detail.json"}],
                 [{"id": "author-a"}],
                 DATA / "danh-gia-tac-pham",
             )
@@ -146,7 +146,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
             return_value={"authorId": "author-a"},
         ):
             validate_author_references(
-                [{"id": "conflicting-work", "title": "Work", "file": "danh-gia-tac-pham/detail.json", "authorId": "author-b"}],
+                [{"id": "conflicting-work", "title": "Work", "file": "van/tac-pham/danh-gia/detail.json", "authorId": "author-b"}],
                 [{"id": "author-a"}, {"id": "author-b"}],
                 DATA / "danh-gia-tac-pham",
             )

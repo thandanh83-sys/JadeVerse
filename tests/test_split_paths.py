@@ -30,15 +30,15 @@ class SplitPathOwnershipTests(unittest.TestCase):
             work_b.write_text(json.dumps(original_b), encoding="utf-8")
             index_path = data / "data-danh-gia-tac-pham.json"
             original_index = [
-                {"id": "work-a", "title": "Tác phẩm A", "file": "danh-gia-tac-pham/work-a.json"},
-                {"id": "work-b", "title": "Tác phẩm B", "file": "danh-gia-tac-pham/work-b.json"},
+                {"id": "work-a", "title": "Tác phẩm A", "file": "van/tac-pham/danh-gia/work-a.json"},
+                {"id": "work-b", "title": "Tác phẩm B", "file": "van/tac-pham/danh-gia/work-b.json"},
             ]
             index_path.write_text(json.dumps(original_index), encoding="utf-8")
             master_path = data / "data-tac-pham-master.json"
             master_path.write_text(json.dumps([{
                 "id": "work-b",
                 "title": "Tác phẩm B cập nhật",
-                "file": "danh-gia-tac-pham/work-a.json",
+                "file": "van/tac-pham/danh-gia/work-a.json",
                 "author": "Tác giả B",
                 "desc": "Mô tả.",
                 "loai_hinh": "Thơ",
@@ -54,7 +54,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
                 updated_b = json.loads(work_b.read_text(encoding="utf-8"))
                 self.assertEqual(updated_b["title"], "Tác phẩm B cập nhật")
                 updated_index = json.loads(index_path.read_text(encoding="utf-8"))
-                self.assertEqual(updated_index[1]["file"], "danh-gia-tac-pham/work-b.json")
+                self.assertEqual(updated_index[1]["file"], "van/tac-pham/danh-gia/work-b.json")
             finally:
                 split_works.ROOT, split_works.DATA, split_works.MASTER_FILE, split_works.INDEX_FILE = old
 
@@ -75,7 +75,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
             master_path.write_text(json.dumps([{
                 "id": "work-symlink",
                 "title": "Tác phẩm symlink",
-                "file": "danh-gia-tac-pham/work-symlink.json",
+                "file": "van/tac-pham/danh-gia/work-symlink.json",
                 "author": "Tác giả",
                 "desc": "Mô tả.",
                 "loai_hinh": "Thơ",

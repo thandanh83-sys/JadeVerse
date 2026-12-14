@@ -14,7 +14,7 @@ on:
       - 'assets/**'
       - 'data/**'
       - 'data/tac-gia/**'
-      - 'data/danh-gia-tac-pham/**'
+      - 'data/van/tac-pham/danh-gia/**'
       - 'data/the-loai/**'
       - 'data/tu-dien/**'
       - 'data/contemplative-prompts.json'
@@ -310,7 +310,7 @@ jobs:
           for row in old_catalog("data/" + "data-tac-pham.json"):
               if not isinstance(row, dict):
                   raise SystemExit("Invalid work catalogue row during metadata migration.")
-              path = f"data/danh-gia-tac-pham/{row['id']}.json"
+              path = f"data/van/tac-pham/danh-gia/{row['id']}.json"
               if not isinstance(path, str) or not path.strip():
                   raise SystemExit(f"Work {row.get('id', '<no-id>')} has no detail path.")
               if merge_detail(path, row, "danh-gia-tac-pham"):
