@@ -228,7 +228,7 @@ def resolve_data_module_path(file_value):
             if current.is_symlink():
                 return None
         data_root = DATA.resolve()
-        expected_root = (DATA / "the-loai").resolve()
+        expected_root = (DATA / "van" / "the-loai").resolve()
         expected_root.relative_to(data_root)
         candidate.resolve().relative_to(expected_root)
     except (OSError, RuntimeError, ValueError):
@@ -443,7 +443,7 @@ def validate_manifests(authors, works, genres, theory):
         data_modules = []
     expected_modules = {
         "./" + path.relative_to(ROOT).as_posix()
-        for path in (DATA / "the-loai").rglob("*.js")
+        for path in (DATA / "van" / "the-loai").rglob("*.js")
     }
     if set(data_modules) != expected_modules:
         missing = sorted(expected_modules - set(data_modules))
@@ -561,7 +561,7 @@ def validate_auxiliary():
 def main():
     print("Ngọc Thanh — data integrity validation (read-only)")
     works, work_ids = catalog("Works", DATA / "van/tac-pham/danh-gia/danh-muc.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
-    authors, author_ids = catalog("Authors", DATA / "van/tac-gia/danh-muc.json", DATA / "tac-gia", ("id", "title", "file"))
+    authors, author_ids = catalog("Authors", DATA / "van/tac-gia/danh-muc.json", DATA / "van" / "tac-gia", ("id", "title", "file"))
     validate_author_references(works, authors, DATA / "van" / "tac-pham" / "danh-gia")
     theory = load(DATA / "van/tu-lieu/ly-thuyet.json")
     if not isinstance(theory, list): ERRORS.append("data/van/tu-lieu/ly-thuyet.json must be an array"); theory = []
