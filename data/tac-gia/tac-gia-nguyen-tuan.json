@@ -23,21 +23,21 @@
       "title": "Cô Tô",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/co-to.json"
+      "file": "van/tac-pham/danh-gia/ky-khao-cuu/co-to.json"
     },
     {
       "id": "nguoi-lai-do-song-da",
       "title": "Người Lái Đò Sông Đà",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/nguoi-lai-do-song-da.json"
+      "file": "van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json"
     },
     {
       "id": "chu-nguoi-tu-tu",
       "title": "Chữ Người Tử Tù",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/chu-nguoi-tu-tu.json"
+      "file": "van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json"
     }
   ],
   "era": "THẾ KỶ XX",
@@ -102,7 +102,7 @@
         "https://vnexpress.net/van-de-van-ban-cua-truyen-ngan-chu-nguoi-tu-tu-1972309.html",
         "https://khcb.tnus.edu.vn/chi-tiet/1409-CHU-NGUOI-TU-TU---NGUYEN-TUAN"
       ],
-      "canonicalRecord": "danh-gia-tac-pham/chu-nguoi-tu-tu.json",
+      "canonicalRecord": "van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json",
       "canonicalWorkId": "chu-nguoi-tu-tu"
     }
   ],
