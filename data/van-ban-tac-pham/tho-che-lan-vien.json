@@ -1,0 +1,15 @@
+{
+  "id": "tho-che-lan-vien",
+  "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
+  "author": "Tuyển chọn tác phẩm của Chế Lan Viên",
+  "language": "chưa xác định đầy đủ",
+  "edition": null,
+  "sourceReferences": [
+    "https://tracuuthuvien.angiang.gov.vn/Item/ItemDetail/108058",
+    "https://opac.hnue.edu.vn/Results.aspx?f=tacgia&v=Ch%E1%BA%BF+Lan+Vi%C3%AAn",
+    "https://dev.tailieu.vn/doc/ve-tap-tho-dieu-tan-cua-che-lan-vien-500788.html"
+  ],
+  "verificationStatus": "metadata_only_pending_text_verification",
+  "content": null,
+  "notes": "Tệp nội dung riêng. Chưa nhập toàn văn vì cần xác định bản nền, ấn bản, dị bản hoặc quyền sử dụng."
+}

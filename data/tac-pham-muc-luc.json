@@ -138,7 +138,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/nhat-ky-trong-tu.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/nhat-ky-trong-tu.json"
             }
           ]
         },
@@ -157,7 +158,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/nhat-ky-trong-tu.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/nhat-ky-trong-tu.json"
             }
           ]
         },
@@ -278,7 +280,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/quoc-am-thi-tap.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/quoc-am-thi-tap.json"
             }
           ]
         },
@@ -297,7 +300,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/luc-van-tien.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/luc-van-tien.json"
             },
             {
               "id": "truyen-kieu",
@@ -310,7 +314,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/truyen-kieu.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/truyen-kieu.json"
             }
           ]
         },
@@ -329,7 +334,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/chinh-phu-ngam-khuc.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/chinh-phu-ngam-khuc.json"
             },
             {
               "id": "cung-oan-ngam-khuc",
@@ -342,7 +348,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/cung-oan-ngam-khuc.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/cung-oan-ngam-khuc.json"
             }
           ]
         },
@@ -379,7 +386,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/chinh-phu-ngam-khuc.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/chinh-phu-ngam-khuc.json"
             },
             {
               "id": "cung-oan-ngam-khuc",
@@ -392,7 +400,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/cung-oan-ngam-khuc.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/cung-oan-ngam-khuc.json"
             }
           ]
         },
@@ -411,7 +420,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/ban-den-choi-nha.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/ban-den-choi-nha.json"
             },
             {
               "id": "hoang-hac-lau",
@@ -424,7 +434,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/hoang-hac-lau.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/hoang-hac-lau.json"
             },
             {
               "id": "qua-deo-ngang",
@@ -437,7 +448,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/qua-deo-ngang.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/qua-deo-ngang.json"
             },
             {
               "id": "thu-dieu",
@@ -450,7 +462,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/thu-dieu.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/thu-dieu.json"
             },
             {
               "id": "tu-tinh",
@@ -463,7 +476,8 @@
               ],
               "recordType": "collection",
               "path": "./danh-gia-tac-pham/tu-tinh.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/tu-tinh.json"
             }
           ]
         },
@@ -482,7 +496,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/banh-troi-nuoc.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/banh-troi-nuoc.json"
             },
             {
               "id": "nam-quoc-son-ha",
@@ -495,7 +510,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/nam-quoc-son-ha.json",
-              "verificationStatus": "disputed"
+              "verificationStatus": "disputed",
+              "textPath": "./van-ban-tac-pham/nam-quoc-son-ha.json"
             }
           ]
         },
@@ -514,7 +530,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/nho-rung.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/nho-rung.json"
             },
             {
               "id": "vieng-lang-bac",
@@ -527,7 +544,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/vieng-lang-bac.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/vieng-lang-bac.json"
             }
           ]
         },
@@ -546,7 +564,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/day-thon-vi-da.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/day-thon-vi-da.json"
             }
           ]
         },
@@ -564,7 +583,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/luu-huong-ky.json",
-              "verificationStatus": "disputed"
+              "verificationStatus": "disputed",
+              "textPath": "./van-ban-tac-pham/luu-huong-ky.json"
             },
             {
               "id": "nam-quoc-son-ha",
@@ -577,7 +597,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/nam-quoc-son-ha.json",
-              "verificationStatus": "disputed"
+              "verificationStatus": "disputed",
+              "textPath": "./van-ban-tac-pham/nam-quoc-son-ha.json"
             }
           ]
         },
@@ -596,7 +617,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/banh-troi-nuoc.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/banh-troi-nuoc.json"
             },
             {
               "id": "ban-den-choi-nha",
@@ -609,7 +631,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/ban-den-choi-nha.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/ban-den-choi-nha.json"
             },
             {
               "id": "hoang-hac-lau",
@@ -622,7 +645,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/hoang-hac-lau.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/hoang-hac-lau.json"
             },
             {
               "id": "qua-deo-ngang",
@@ -635,7 +659,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/qua-deo-ngang.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/qua-deo-ngang.json"
             },
             {
               "id": "thu-dieu",
@@ -648,7 +673,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/thu-dieu.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/thu-dieu.json"
             },
             {
               "id": "tu-tinh",
@@ -661,7 +687,8 @@
               ],
               "recordType": "collection",
               "path": "./danh-gia-tac-pham/tu-tinh.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/tu-tinh.json"
             }
           ]
         },
@@ -679,7 +706,8 @@
               ],
               "recordType": "collection",
               "path": "./danh-gia-tac-pham/tho-che-lan-vien.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/tho-che-lan-vien.json"
             }
           ]
         },
@@ -698,7 +726,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/nho-rung.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/nho-rung.json"
             },
             {
               "id": "tho-moi-tuyen-tap",
@@ -710,7 +739,8 @@
               ],
               "recordType": "collection",
               "path": "./danh-gia-tac-pham/tho-moi-tuyen-tap.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/tho-moi-tuyen-tap.json"
             },
             {
               "id": "tho-nguyen-binh-ve-que-huong",
@@ -722,7 +752,8 @@
               ],
               "recordType": "collection",
               "path": "./danh-gia-tac-pham/tho-nguyen-binh-ve-que-huong.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/tho-nguyen-binh-ve-que-huong.json"
             },
             {
               "id": "voi-vang",
@@ -735,7 +766,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/voi-vang.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/voi-vang.json"
             },
             {
               "id": "day-thon-vi-da",
@@ -748,7 +780,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/day-thon-vi-da.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/day-thon-vi-da.json"
             }
           ]
         },
@@ -767,7 +800,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/song.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/song.json"
             }
           ]
         },
@@ -786,7 +820,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/quoc-am-thi-tap.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/quoc-am-thi-tap.json"
             }
           ]
         },
@@ -804,7 +839,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/nho-dong.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/nho-dong.json"
             },
             {
               "id": "song",
@@ -817,7 +853,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/song.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/song.json"
             },
             {
               "id": "vieng-lang-bac",
@@ -830,7 +867,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/vieng-lang-bac.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/vieng-lang-bac.json"
             }
           ]
         },
@@ -848,7 +886,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/tieu-doi-xe-khong-kinh.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/tieu-doi-xe-khong-kinh.json"
             },
             {
               "id": "mua-xuan-nho-nho",
@@ -860,7 +899,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/mua-xuan-nho-nho.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/mua-xuan-nho-nho.json"
             },
             {
               "id": "noi-voi-con",
@@ -872,7 +912,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/noi-voi-con.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/noi-voi-con.json"
             },
             {
               "id": "sang-thu",
@@ -884,7 +925,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/sang-thu.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/sang-thu.json"
             },
             {
               "id": "tay-tien",
@@ -896,7 +938,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/tay-tien.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/tay-tien.json"
             },
             {
               "id": "voi-vang",
@@ -909,7 +952,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/voi-vang.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/voi-vang.json"
             },
             {
               "id": "dat-nuoc",
@@ -922,7 +966,8 @@
               ],
               "recordType": "excerpt",
               "path": "./danh-gia-tac-pham/dat-nuoc.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/dat-nuoc.json"
             },
             {
               "id": "dong-chi",
@@ -934,7 +979,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/dong-chi.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/dong-chi.json"
             }
           ]
         },
@@ -953,7 +999,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/luc-van-tien.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/luc-van-tien.json"
             },
             {
               "id": "truyen-kieu",
@@ -966,7 +1013,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/truyen-kieu.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/truyen-kieu.json"
             }
           ]
         },
@@ -997,7 +1045,8 @@
               ],
               "recordType": "excerpt",
               "path": "./danh-gia-tac-pham/dat-nuoc.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/dat-nuoc.json"
             }
           ]
         }
@@ -1150,7 +1199,8 @@
               ],
               "recordType": "collection",
               "path": "./danh-gia-tac-pham/ca-dao-than-than.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/ca-dao-than-than.json"
             },
             {
               "id": "ca-dao-tinh-yeu",
@@ -1162,7 +1212,8 @@
               ],
               "recordType": "collection",
               "path": "./danh-gia-tac-pham/ca-dao-tinh-yeu.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/ca-dao-tinh-yeu.json"
             }
           ]
         },
@@ -1409,7 +1460,8 @@
               ],
               "recordType": "collection",
               "path": "./danh-gia-tac-pham/tuc-ngu-ve-thien-nhien.json",
-              "verificationStatus": "not-assessed"
+              "verificationStatus": "not-assessed",
+              "textPath": "./van-ban-tac-pham/tuc-ngu-ve-thien-nhien.json"
             }
           ]
         }
@@ -1453,7 +1505,8 @@
               ],
               "recordType": "work",
               "path": "./danh-gia-tac-pham/tuoi-tho-tho.json",
-              "verificationStatus": "needs-source"
+              "verificationStatus": "needs-source",
+              "textPath": "./van-ban-tac-pham/tuoi-tho-tho.json"
             }
           ]
         },
