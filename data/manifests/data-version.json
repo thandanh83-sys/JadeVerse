@@ -5,7 +5,7 @@
   "description": "Git blob SHA-1 revision tokens for offline delta updates. Covers every non-AI file under data/ except this self-referential manifest.",
   "files": {
     "./data/ai/prompts/contemplative-prompts.json": "c89f86a3adef17770feef43944611f384aea0e1f",
-    "./data/van/tac-pham/danh-gia/danh-muc.json": "83f4ee91160df2ae9fcb3b64f680afc6bd4d8048",
+    "./data/van/tac-pham/danh-muc.json": "83f4ee91160df2ae9fcb3b64f680afc6bd4d8048",
     "./data/van/tu-lieu/danh-ngon.json": "01ecf006d1e67c728386d6d6cd1f5b9f5afe049f",
     "./data/van/tu-lieu/loi-binh.json": "2084a0701172055048b11888cb1e0047fbc8a114",
     "./data/van/tu-lieu/ly-thuyet.json": "c6dbbf78373de943a35acaed4ca12cc8047533a2",
