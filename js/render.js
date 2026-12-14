@@ -602,7 +602,7 @@ function formatAuthorLiteraryGenres(record) {
     // career/works section. This keeps the byline grounded in the profile.
     if (!labels.length && typeof record.content === 'string') {
         const sections = [...record.content.matchAll(
-            /<h[1-6]\\b[^>]*>([\\s\\S]*?)<\\/h[1-6]>\\s*([\\s\\S]*?)(?=<h[1-6]\\b|$)/gi
+            /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>\s*([\s\S]*?)(?=<h[1-6]\b|$)/gi
         )];
         const careerSection = sections.find(match =>
             /sự nghiệp|sang tac|tác phẩm/i.test(
@@ -615,16 +615,16 @@ function formatAuthorLiteraryGenres(record) {
                 .replace(/&nbsp;|&#160;/gi, ' ')
         );
         const workRules = [
-            [/\\bngu ngon\\b/, 'Truyện ngụ ngôn'],
-            [/\\btruyen dan gian\\b/, 'Truyện dân gian'],
-            [/\\btruyen co tich\\b/, 'Truyện cổ tích'],
-            [/\\btruyen ngan\\b/, 'Truyện ngắn'],
-            [/\\btieu thuyet\\b/, 'Tiểu thuyết'],
-            [/\\btieu luan\\b/, 'Tiểu luận'],
-            [/\\bkich\\b/, 'Kịch'],
-            [/\\bbut ky\\b/, 'Bút ký'],
-            [/\\btuy but\\b/, 'Tùy bút'],
-            [/\\btho\\b/, 'Thơ']
+            [/\bngu ngon\b/, 'Truyện ngụ ngôn'],
+            [/\btruyen dan gian\b/, 'Truyện dân gian'],
+            [/\btruyen co tich\b/, 'Truyện cổ tích'],
+            [/\btruyen ngan\b/, 'Truyện ngắn'],
+            [/\btieu thuyet\b/, 'Tiểu thuyết'],
+            [/\btieu luan\b/, 'Tiểu luận'],
+            [/\bkich\b/, 'Kịch'],
+            [/\bbut ky\b/, 'Bút ký'],
+            [/\btuy but\b/, 'Tùy bút'],
+            [/\btho\b/, 'Thơ']
         ];
         for (const [pattern, label] of workRules) {
             if (pattern.test(workText) && !labels.includes(label)) labels.push(label);
