@@ -302,6 +302,11 @@
 }
 .ency-card-summary::-webkit-details-marker { display: none; }
 .ency-card-summary:hover { background: rgba(139, 184, 168, 0.035) !important; }
+
+/* Kì Tài: không để .summary-title flex-grow đẩy phần thể loại xuống thấp. */
+.encyclopedia-card-author .ency-card-summary {
+    min-height: 290px;
+}
 .ency-card-category {
     display: inline-flex;
     align-self: flex-start;
@@ -322,6 +327,7 @@
 }
 .ency-card-title {
     display: block;
+    flex: 0 0 auto;
     margin: 0 0 12px !important;
     padding: 0 !important;
     color: var(--text-main);
@@ -570,6 +576,7 @@ dialog.encyclopedia-detail-dialog::backdrop {
         gap: 15px;
     }
     .ency-card-summary { min-height: 320px; padding: 24px 23px 21px !important; }
+    .encyclopedia-card-author .ency-card-summary { min-height: 260px; }
     .ency-card-title { font-size: 1.45rem !important; }
     .ency-card-description { font-size: 1rem !important; }
     .ency-card-footer { align-items: flex-end; }
