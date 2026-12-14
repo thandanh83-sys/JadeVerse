@@ -101,10 +101,10 @@ class SplitPathOwnershipTests(unittest.TestCase):
             outside.mkdir()
             data.mkdir()
             try:
-                (data / "tac-gia").symlink_to(outside, target_is_directory=True)
+                (data / "van" / "tac-gia").symlink_to(outside, target_is_directory=True)
             except (OSError, NotImplementedError):
                 self.skipTest("Directory symlinks are unavailable")
-            index_path = data / "data-tac-gia.json"
+            index_path = data / "van" / "tac-gia" / "danh-muc.json"
             index_path.write_text("[]", encoding="utf-8")
             master_path = data / "data-tac-gia-master.json"
             master_path.write_text(json.dumps([{
@@ -127,12 +127,12 @@ class SplitPathOwnershipTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             data = root / "data"
-            detail_dir = data / "tac-gia"
+            detail_dir = data / "van" / "tac-gia"
             detail_dir.mkdir(parents=True)
             shared = detail_dir / "tac-gia-author-b.json"
             original_detail = {"id": "author-a", "title": "Tác giả A"}
             shared.write_text(json.dumps(original_detail), encoding="utf-8")
-            index_path = data / "data-tac-gia.json"
+            index_path = data / "van" / "tac-gia" / "danh-muc.json"
             original_index = [
                 {"id": "author-a", "title": "Tác giả A", "file": "./data/van/tac-gia/tac-gia-author-b.json"},
                 {"id": "author-b", "title": "Tác giả B", "file": "van/tac-gia/tac-gia-author-b.json"},
