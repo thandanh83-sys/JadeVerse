@@ -79,7 +79,7 @@ test('DataHub refuses unsafe or cross-catalogue detail paths before fetch', asyn
     }
 });
 
-test('DataHub accepts flat assessment detail paths inside the matching catalogue', async () => {
+test('DataHub accepts category-scoped assessment detail paths inside the matching catalogue', async () => {
     const original = {
         records: STATE.GLOBAL_RECORDS,
         index: STATE.GLOBAL_INDEX,
@@ -88,12 +88,12 @@ test('DataHub accepts flat assessment detail paths inside the matching catalogue
     const record = {
         id: 'safe-nested-work',
         group: 'tinh-hoa',
-        data: { title: 'Tác phẩm lồng thư mục', file: 'van/tac-pham/danh-gia/safe-nested-work.json' }
+        data: { title: 'Tác phẩm lồng thư mục', file: 'van/tac-pham/danh-gia/thi-ca/safe-nested-work.json' }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
     globalThis.fetch = async url => {
-        assert.equal(String(url), './data/van/tac-pham/danh-gia/safe-nested-work.json');
+        assert.equal(String(url), './data/van/tac-pham/danh-gia/thi-ca/safe-nested-work.json');
         return new Response(JSON.stringify({ content: 'Nội dung chi tiết hợp lệ.' }), { status: 200 });
     };
     DataHub.clearCache();

@@ -16,11 +16,11 @@ import split_works  # noqa: E402
 
 
 class SplitPathOwnershipTests(unittest.TestCase):
-    def test_work_splitter_uses_flat_id_paths_and_ignores_legacy_destination(self):
+    def test_work_splitter_uses_category_scoped_id_paths_and_ignores_legacy_destination(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             data = root / "data"
-            detail_dir = data / "danh-gia-tac-pham"
+            detail_dir = data / "van" / "tac-pham" / "danh-gia" / "thi-ca"
             detail_dir.mkdir(parents=True)
             work_a = detail_dir / "work-a.json"
             work_b = detail_dir / "work-b.json"
@@ -30,18 +30,18 @@ class SplitPathOwnershipTests(unittest.TestCase):
             work_b.write_text(json.dumps(original_b), encoding="utf-8")
             index_path = data / "data-danh-gia-tac-pham.json"
             original_index = [
-                {"id": "work-a", "title": "Tác phẩm A", "file": "van/tac-pham/danh-gia/work-a.json"},
-                {"id": "work-b", "title": "Tác phẩm B", "file": "van/tac-pham/danh-gia/work-b.json"},
+                {"id": "work-a", "title": "Tác phẩm A", "file": "van/tac-pham/danh-gia/thi-ca/work-a.json", "loai_hinh": "thi-ca"},
+                {"id": "work-b", "title": "Tác phẩm B", "file": "van/tac-pham/danh-gia/thi-ca/work-b.json", "loai_hinh": "thi-ca"},
             ]
             index_path.write_text(json.dumps(original_index), encoding="utf-8")
             master_path = data / "data-tac-pham-master.json"
             master_path.write_text(json.dumps([{
                 "id": "work-b",
                 "title": "Tác phẩm B cập nhật",
-                "file": "van/tac-pham/danh-gia/work-a.json",
+                "file": "van/tac-pham/danh-gia/thi-ca/work-a.json", "loai_hinh": "thi-ca",
                 "author": "Tác giả B",
                 "desc": "Mô tả.",
-                "loai_hinh": "Thơ",
+                "loai_hinh": "thi-ca",
                 "the_loai": ["Thơ"],
             }]), encoding="utf-8")
 
@@ -66,7 +66,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
             outside.mkdir()
             data.mkdir()
             try:
-                (data / "danh-gia-tac-pham").symlink_to(outside, target_is_directory=True)
+                (data / "van" / "tac-pham" / "danh-gia" / "thi-ca").symlink_to(outside, target_is_directory=True)
             except (OSError, NotImplementedError):
                 self.skipTest("Directory symlinks are unavailable")
             index_path = data / "data-danh-gia-tac-pham.json"
@@ -75,7 +75,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
             master_path.write_text(json.dumps([{
                 "id": "work-symlink",
                 "title": "Tác phẩm symlink",
-                "file": "van/tac-pham/danh-gia/work-symlink.json",
+                "file": "van/tac-pham/danh-gia/thi-ca/work-symlink.json",
                 "author": "Tác giả",
                 "desc": "Mô tả.",
                 "loai_hinh": "Thơ",
