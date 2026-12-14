@@ -15,7 +15,7 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 TARGETS = (
-    (DATA_DIR / "danh-gia-tac-pham", "tac-pham"),
+    (DATA_DIR / "van" / "tac-pham" / "danh-gia", "tac-pham"),
     (DATA_DIR / "tac-gia", "tac-gia"),
 )
 ARRAY_FIELDS = ("the_loai", "cam_xuc", "tags", "style", "aliases", "sourceReferences", "related")

@@ -144,11 +144,11 @@ def category_for(path: Path) -> str:
         return "ai-catalog"
     if rel.startswith("tac-gia/"):
         return "author-detail"
-    if rel.startswith("danh-gia-tac-pham/cho-xac-minh/"):
+    if rel.startswith("van/tac-pham/danh-gia/cho-xac-minh/"):
         return "unverified-archive"
-    if rel.startswith("danh-gia-tac-pham/phan-loai/"):
+    if rel.startswith("van/tac-pham/danh-gia/phan-loai/"):
         return "classification"
-    if rel.startswith("danh-gia-tac-pham/"):
+    if rel.startsWith("van/tac-pham/danh-gia/"):
         return "work-detail"
     if rel.startswith("the-loai/"):
         return "genre-detail-module"

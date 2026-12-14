@@ -4,63 +4,72 @@
     "title": "Ai Đã Đặt Tên Cho Dòng Sông?",
     "file": "van/tac-pham/danh-gia/ky-khao-cuu/ai-da-dat-ten-cho-dong-song.json",
     "authorId": "tac-gia-hoang-phu-ngoc-tuong",
-    "author": "Hoàng Phủ Ngọc Tường"
+    "author": "Hoàng Phủ Ngọc Tường",
+    "loai_hinh": "ky-khao-cuu"
   },
   {
     "id": "ba-nguoi-linh-ngu",
     "title": "Ba Người Lính Ngự Lâm",
     "file": "van/tac-pham/danh-gia/van-xuoi/ba-nguoi-linh-ngu.json",
     "authorId": "tac-gia-alexandre-dumas",
-    "author": "Alexandre Dumas"
+    "author": "Alexandre Dumas",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "tieu-doi-xe-khong-kinh",
     "title": "Bài Thơ Về Tiểu Đội Xe Không Kính",
     "file": "van/tac-pham/danh-gia/thi-ca/tieu-doi-xe-khong-kinh.json",
     "authorId": "tac-gia-pham-tien-duat",
-    "author": "Phạm Tiến Duật"
+    "author": "Phạm Tiến Duật",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "banh-troi-nuoc",
     "title": "Bánh Trôi Nước",
     "file": "van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json",
     "authorId": "tac-gia-ho-xuan-huong",
-    "author": "Hồ Xuân Hương"
+    "author": "Hồ Xuân Hương",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "binh-ngo-dai-cao",
     "title": "Bình Ngô Đại Cáo",
     "file": "van/tac-pham/danh-gia/van-chinh-luan/binh-ngo-dai-cao.json",
     "authorId": "tac-gia-nguyen-trai",
-    "author": "Nguyễn Trãi"
+    "author": "Nguyễn Trãi",
+    "loai_hinh": "van-chinh-luan"
   },
   {
     "id": "buoc-duong-cung",
     "title": "Bước Đường Cùng",
     "file": "van/tac-pham/danh-gia/van-xuoi/buoc-duong-cung.json",
     "authorId": "tac-gia-nguyen-cong-hoan",
-    "author": "Nguyễn Công Hoan"
+    "author": "Nguyễn Công Hoan",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "ban-den-choi-nha",
     "title": "Bạn Đến Chơi Nhà",
     "file": "van/tac-pham/danh-gia/thi-ca/ban-den-choi-nha.json",
     "authorId": "tac-gia-nguyen-khuyen",
-    "author": "Nguyễn Khuyến"
+    "author": "Nguyễn Khuyến",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "ben-que",
     "title": "Bến Quê",
     "file": "van/tac-pham/danh-gia/van-xuoi/ben-que.json",
     "authorId": "tac-gia-nguyen-minh-chau",
-    "author": "Nguyễn Minh Châu"
+    "author": "Nguyễn Minh Châu",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "bi-vo",
     "title": "Bỉ Vỏ",
     "file": "van/tac-pham/danh-gia/van-xuoi/bi-vo.json",
     "authorId": "tac-gia-nguyen-hong",
-    "author": "Nguyên Hồng"
+    "author": "Nguyên Hồng",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "ca-dao-than-than",
@@ -68,7 +77,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-than-than.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "ca-dao-tinh-yeu",
@@ -76,56 +86,64 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-tinh-yeu.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "chinh-phu-ngam-khuc",
     "title": "Chinh Phụ Ngâm",
     "file": "van/tac-pham/danh-gia/thi-ca/chinh-phu-ngam-khuc.json",
     "authorId": "tac-gia-dang-tran-con",
-    "author": "Đặng Trần Côn"
+    "author": "Đặng Trần Côn",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "chiec-luoc-nga",
     "title": "Chiếc Lược Ngà",
     "file": "van/tac-pham/danh-gia/van-xuoi/chiec-luoc-nga.json",
     "authorId": "tac-gia-nguyen-quang-sang",
-    "author": "Nguyễn Quang Sáng"
+    "author": "Nguyễn Quang Sáng",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "chiec-thuyen-ngoai-xa",
     "title": "Chiếc Thuyền Ngoài Xa",
     "file": "van/tac-pham/danh-gia/van-xuoi/chiec-thuyen-ngoai-xa.json",
     "authorId": "tac-gia-nguyen-minh-chau",
-    "author": "Nguyễn Minh Châu"
+    "author": "Nguyễn Minh Châu",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "chien-tranh-va-hoa-binh",
     "title": "Chiến Tranh Và Hòa Bình",
     "file": "van/tac-pham/danh-gia/van-xuoi/chien-tranh-va-hoa-binh.json",
     "authorId": "tac-gia-leo-tolstoy",
-    "author": "Leo Tolstoy"
+    "author": "Leo Tolstoy",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "chieu-doi-do",
     "title": "Chiếu Dời Đô",
     "file": "van/tac-pham/danh-gia/van-chinh-luan/chieu-doi-do.json",
     "authorId": "tac-gia-ly-cong-uan",
-    "author": "Lý Công Uẩn"
+    "author": "Lý Công Uẩn",
+    "loai_hinh": "van-chinh-luan"
   },
   {
     "id": "chi-pheo",
     "title": "Chí Phèo",
     "file": "van/tac-pham/danh-gia/van-xuoi/chi-pheo.json",
     "authorId": "tac-gia-nam-cao",
-    "author": "Nam Cao"
+    "author": "Nam Cao",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "chu-nguoi-tu-tu",
     "title": "Chữ Người Tử Tù",
     "file": "van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json",
     "authorId": "tac-gia-nguyen-tuan",
-    "author": "Nguyễn Tuân"
+    "author": "Nguyễn Tuân",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "con-rong-chau-tien",
@@ -133,14 +151,16 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/con-rong-chau-tien.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "cung-oan-ngam-khuc",
     "title": "Cung Oán Ngâm Khúc",
     "file": "van/tac-pham/danh-gia/thi-ca/cung-oan-ngam-khuc.json",
     "authorId": "tac-gia-nguyen-gia-thieu",
-    "author": "Nguyễn Gia Thiều"
+    "author": "Nguyễn Gia Thiều",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "cay-tre-tram-dot",
@@ -148,56 +168,64 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/cay-tre-tram-dot.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "con-co-be-ban-diem",
     "title": "Cô Bé Bán Diêm",
     "file": "van/tac-pham/danh-gia/van-hoc-tre-em/con-co-be-ban-diem.json",
     "authorId": "tac-gia-hans-christian-andersen",
-    "author": "Hans Christian Andersen"
+    "author": "Hans Christian Andersen",
+    "loai_hinh": "van-hoc-tre-em"
   },
   {
     "id": "co-to",
     "title": "Cô Tô",
     "file": "van/tac-pham/danh-gia/ky-khao-cuu/co-to.json",
     "authorId": "tac-gia-nguyen-tuan",
-    "author": "Nguyễn Tuân"
+    "author": "Nguyễn Tuân",
+    "loai_hinh": "ky-khao-cuu"
   },
   {
     "id": "de-men-phieu-luu-ky",
     "title": "Dế Mèn Phiêu Lưu Ký",
     "file": "van/tac-pham/danh-gia/van-hoc-tre-em/de-men-phieu-luu-ky.json",
     "authorId": "tac-gia-to-hoai",
-    "author": "Tô Hoài"
+    "author": "Tô Hoài",
+    "loai_hinh": "van-hoc-tre-em"
   },
   {
     "id": "gio-lanh-dau-mua",
     "title": "Gió Lạnh Đầu Mùa",
     "file": "van/tac-pham/danh-gia/van-xuoi/gio-lanh-dau-mua.json",
     "authorId": "tac-gia-thach-lam",
-    "author": "Thạch Lam"
+    "author": "Thạch Lam",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "hamlet",
     "title": "Hamlet",
     "file": "van/tac-pham/danh-gia/kich-san-khau/hamlet.json",
     "authorId": "tac-gia-william-shakespeare",
-    "author": "William Shakespeare"
+    "author": "William Shakespeare",
+    "loai_hinh": "kich-san-khau"
   },
   {
     "id": "hoang-hac-lau",
     "title": "Hoàng Hạc Lâu",
     "file": "van/tac-pham/danh-gia/thi-ca/hoang-hac-lau.json",
     "authorId": "tac-gia-thoi-hieu",
-    "author": "Thôi Hiệu"
+    "author": "Thôi Hiệu",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "hoang-tu-be",
     "title": "Hoàng Tử Bé",
     "file": "van/tac-pham/danh-gia/van-xuoi/hoang-tu-be.json",
     "authorId": "tac-gia-antoine-de-saint-exupery",
-    "author": "Antoine de Saint-Exupéry"
+    "author": "Antoine de Saint-Exupéry",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "huyen-thoai-thoi-hung-vuong",
@@ -205,42 +233,48 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/huyen-thoai-thoi-hung-vuong.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "hich-tuong-si",
     "title": "Dụ chư tì tướng hịch văn (thường gọi Hịch tướng sĩ)",
     "file": "van/tac-pham/danh-gia/van-chinh-luan/hich-tuong-si.json",
     "authorId": "tac-gia-tran-quoc-tuan",
-    "author": "Trần Quốc Tuấn"
+    "author": "Trần Quốc Tuấn",
+    "loai_hinh": "van-chinh-luan"
   },
   {
     "id": "hong-lau",
     "title": "Hồng Lâu Mộng",
     "file": "van/tac-pham/danh-gia/van-xuoi/hong-lau.json",
     "authorId": "tac-gia-tao-tuyet-can",
-    "author": "Tào Tuyết Cần"
+    "author": "Tào Tuyết Cần",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "duyen-so",
     "title": "Duyên Số",
     "file": "van/tac-pham/danh-gia/van-xuoi/duyen-so.json",
     "authorId": "tac-gia-thach-lam",
-    "author": "Thạch Lam"
+    "author": "Thạch Lam",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "lang",
     "title": "Làng",
     "file": "van/tac-pham/danh-gia/van-xuoi/lang.json",
     "authorId": "tac-gia-kim-lan",
-    "author": "Kim Lân"
+    "author": "Kim Lân",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "lao-hac",
     "title": "Lão Hạc",
     "file": "van/tac-pham/danh-gia/van-xuoi/lao-hac.json",
     "authorId": "tac-gia-nam-cao",
-    "author": "Nam Cao"
+    "author": "Nam Cao",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "luu-huong-ky",
@@ -248,35 +282,40 @@
     "file": "van/tac-pham/danh-gia/thi-ca/luu-huong-ky.json",
     "traditionalAttributionId": "tac-gia-ho-xuan-huong",
     "author": "Hồ Xuân Hương",
-    "authorshipStatus": "disputed"
+    "authorshipStatus": "disputed",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "luc-van-tien",
     "title": "Lục Vân Tiên",
     "file": "van/tac-pham/danh-gia/thi-ca/luc-van-tien.json",
     "authorId": "tac-gia-nguyen-dinh-chieu",
-    "author": "Nguyễn Đình Chiểu"
+    "author": "Nguyễn Đình Chiểu",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "mua-xuan-nho-nho",
     "title": "Mùa Xuân Nho Nhỏ",
     "file": "van/tac-pham/danh-gia/thi-ca/mua-xuan-nho-nho.json",
     "authorId": "tac-gia-thanh-hai",
-    "author": "Thanh Hải"
+    "author": "Thanh Hải",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "mat-duong-khat-vong",
     "title": "Mặt Đường Khát Vọng",
     "file": "van/tac-pham/danh-gia/thi-ca/mat-duong-khat-vong.json",
     "authorId": "tac-gia-nguyen-khoa-diem",
-    "author": "Nguyễn Khoa Điềm"
+    "author": "Nguyễn Khoa Điềm",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "mot-nguoi-ha-noi",
     "title": "Một Người Hà Nội",
     "file": "van/tac-pham/danh-gia/van-xuoi/mot-nguoi-ha-noi.json",
     "authorId": "tac-gia-nguyen-khai",
-    "author": "Nguyễn Khải"
+    "author": "Nguyễn Khải",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "nam-quoc-son-ha",
@@ -284,56 +323,64 @@
     "file": "van/tac-pham/danh-gia/thi-ca/nam-quoc-son-ha.json",
     "traditionalAttributionId": "tac-gia-ly-thuong-kiet",
     "author": "Khuyết danh",
-    "authorshipStatus": "disputed"
+    "authorshipStatus": "disputed",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "nguoi-lai-do-song-da",
     "title": "Người Lái Đò Sông Đà",
     "file": "van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json",
     "authorId": "tac-gia-nguyen-tuan",
-    "author": "Nguyễn Tuân"
+    "author": "Nguyễn Tuân",
+    "loai_hinh": "ky-khao-cuu"
   },
   {
     "id": "nhat-ky-trong-tu",
     "title": "Nhật Ký Trong Tù",
     "file": "van/tac-pham/danh-gia/ky-khao-cuu/nhat-ky-trong-tu.json",
     "authorId": "tac-gia-ho-chi-minh",
-    "author": "Hồ Chí Minh"
+    "author": "Hồ Chí Minh",
+    "loai_hinh": "ky-khao-cuu"
   },
   {
     "id": "nho-rung",
     "title": "Nhớ Rừng",
     "file": "van/tac-pham/danh-gia/thi-ca/nho-rung.json",
     "authorId": "tac-gia-the-lu",
-    "author": "Thế Lữ"
+    "author": "Thế Lữ",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "nho-dong",
     "title": "Nhớ Đồng",
     "file": "van/tac-pham/danh-gia/thi-ca/nho-dong.json",
     "authorId": "tac-gia-to-huu",
-    "author": "Tố Hữu"
+    "author": "Tố Hữu",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "nhung-ngay-tho-au",
     "title": "Những Ngày Thơ Ấu",
     "file": "van/tac-pham/danh-gia/ky-khao-cuu/nhung-ngay-tho-au.json",
     "authorId": "tac-gia-nguyen-hong",
-    "author": "Nguyên Hồng"
+    "author": "Nguyên Hồng",
+    "loai_hinh": "ky-khao-cuu"
   },
   {
     "id": "nhung-ngoi-sao-xa-xoi",
     "title": "Những Ngôi Sao Xa Xôi",
     "file": "van/tac-pham/danh-gia/van-xuoi/nhung-ngoi-sao-xa-xoi.json",
     "authorId": "tac-gia-le-minh-khue",
-    "author": "Lê Minh Khuê"
+    "author": "Lê Minh Khuê",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "nhung-nguoi-khon-kho",
     "title": "Những Người Khốn Khổ",
     "file": "van/tac-pham/danh-gia/van-xuoi/nhung-nguoi-khon-kho.json",
     "authorId": "tac-gia-victor-hugo",
-    "author": "Victor Hugo"
+    "author": "Victor Hugo",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "nang-bach-tuyet",
@@ -341,42 +388,48 @@
     "file": "van/tac-pham/danh-gia/van-hoc-tre-em/nang-bach-tuyet.json",
     "collectiveAuthorId": "tac-gia-anh-em-grimm",
     "authorshipStatus": "co-authored",
-    "author": "Anh em Grimm"
+    "author": "Anh em Grimm",
+    "loai_hinh": "van-hoc-tre-em"
   },
   {
     "id": "noi-voi-con",
     "title": "Nói Với Con",
     "file": "van/tac-pham/danh-gia/thi-ca/noi-voi-con.json",
     "authorId": "tac-gia-y-phuong",
-    "author": "Y Phương"
+    "author": "Y Phương",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "qua-deo-ngang",
     "title": "Qua Đèo Ngang",
     "file": "van/tac-pham/danh-gia/thi-ca/qua-deo-ngang.json",
     "authorId": "tac-gia-ba-huyen-thanh-quan",
-    "author": "Bà Huyện Thanh Quan"
+    "author": "Bà Huyện Thanh Quan",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "quoc-am-thi-tap",
     "title": "Quốc Âm Thi Tập",
     "file": "van/tac-pham/danh-gia/thi-ca/quoc-am-thi-tap.json",
     "authorId": "tac-gia-nguyen-trai",
-    "author": "Nguyễn Trãi"
+    "author": "Nguyễn Trãi",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "sang-thu",
     "title": "Sang Thu",
     "file": "van/tac-pham/danh-gia/thi-ca/sang-thu.json",
     "authorId": "tac-gia-huu-thinh",
-    "author": "Hữu Thỉnh"
+    "author": "Hữu Thỉnh",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "song",
     "title": "Sóng",
     "file": "van/tac-pham/danh-gia/thi-ca/song.json",
     "authorId": "tac-gia-xuan-quynh",
-    "author": "Xuân Quỳnh"
+    "author": "Xuân Quỳnh",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "son-tinh-thuy-tinh",
@@ -384,14 +437,16 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "so-do",
     "title": "Số Đỏ",
     "file": "van/tac-pham/danh-gia/van-xuoi/so-do.json",
     "authorId": "tac-gia-vu-trong-phung",
-    "author": "Vũ Trọng Phụng"
+    "author": "Vũ Trọng Phụng",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "su-tich-banh-chung-banh-giay",
@@ -399,7 +454,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "su-tich-ca-voi",
@@ -407,7 +463,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-ca-voi.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "su-tich-dua-hau",
@@ -415,7 +472,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-dua-hau.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "su-tich-trau-cau",
@@ -423,21 +481,24 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-trau-cau.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "tam-quoc-dien-nghia",
     "title": "Tam Quốc Diễn Nghĩa",
     "file": "van/tac-pham/danh-gia/van-xuoi/tam-quoc-dien-nghia.json",
     "authorId": "tac-gia-la-quan-trung",
-    "author": "La Quán Trung"
+    "author": "La Quán Trung",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "thu-dieu",
     "title": "Thu Điếu",
     "file": "van/tac-pham/danh-gia/thi-ca/thu-dieu.json",
     "authorId": "tac-gia-nguyen-khuyen",
-    "author": "Nguyễn Khuyến"
+    "author": "Nguyễn Khuyến",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "thanh-giong",
@@ -445,7 +506,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thanh-giong.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "tho-che-lan-vien",
@@ -453,7 +515,8 @@
     "file": "van/tac-pham/danh-gia/thi-ca/tho-che-lan-vien.json",
     "authorSubjectId": "tac-gia-che-lan-vien",
     "author": "Tuyển chọn tác phẩm của Chế Lan Viên",
-    "recordType": "collection"
+    "recordType": "collection",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "tho-moi-tuyen-tap",
@@ -461,7 +524,8 @@
     "file": "van/tac-pham/danh-gia/thi-ca/tho-moi-tuyen-tap.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "co-authored",
-    "author": "Nhiều tác giả"
+    "author": "Nhiều tác giả",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "tho-nguyen-binh-ve-que-huong",
@@ -469,7 +533,8 @@
     "file": "van/tac-pham/danh-gia/thi-ca/tho-nguyen-binh-ve-que-huong.json",
     "authorSubjectId": "tac-gia-nguyen-binh",
     "author": "Tuyển chọn tác phẩm của Nguyễn Bính",
-    "recordType": "collection"
+    "recordType": "collection",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "thach-sanh",
@@ -477,7 +542,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thach-sanh.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "thay-boi-xem-voi",
@@ -485,7 +551,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thay-boi-xem-voi.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "truyen-thuyet-den-hung",
@@ -493,7 +560,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-thuyet-den-hung.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "truyen-cay-khe",
@@ -501,14 +569,16 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-cay-khe.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "truyen-kieu",
     "title": "Truyện Kiều",
     "file": "van/tac-pham/danh-gia/thi-ca/truyen-kieu.json",
     "authorId": "tac-gia-nguyen-du",
-    "author": "Nguyễn Du"
+    "author": "Nguyễn Du",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "truyen-ngan-nam-cao",
@@ -516,7 +586,8 @@
     "file": "van/tac-pham/danh-gia/van-xuoi/truyen-ngan-nam-cao.json",
     "authorSubjectId": "tac-gia-nam-cao",
     "author": "Tuyển chọn tác phẩm của Nam Cao",
-    "recordType": "collection"
+    "recordType": "collection",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "truyen-ngu-ngon-viet-nam",
@@ -524,7 +595,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-ngu-ngon-viet-nam.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "tuoi-tho-tho",
@@ -532,7 +604,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-tre-em/tuoi-tho-tho.json",
     "attributionCandidateId": "tac-gia-to-huu",
     "author": "Tố Hữu",
-    "authorshipStatus": "unverified"
+    "authorshipStatus": "unverified",
+    "loai_hinh": "van-hoc-tre-em"
   },
   {
     "id": "tay-du-ky",
@@ -540,14 +613,16 @@
     "file": "van/tac-pham/danh-gia/van-xuoi/tay-du-ky.json",
     "traditionalAttributionId": "tac-gia-ngo-thua-an",
     "author": "Ngô Thừa Ân",
-    "authorshipStatus": "disputed"
+    "authorshipStatus": "disputed",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "tay-tien",
     "title": "Tây Tiến",
     "file": "van/tac-pham/danh-gia/thi-ca/tay-tien.json",
     "authorId": "tac-gia-quang-dung",
-    "author": "Quang Dũng"
+    "author": "Quang Dũng",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "tinh-nghia-thay-tro",
@@ -555,21 +630,24 @@
     "file": "van/tac-pham/danh-gia/van-xuoi/tinh-nghia-thay-tro.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "co-authored",
-    "author": "Nhiều tác giả"
+    "author": "Nhiều tác giả",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "toi-di-hoc",
     "title": "Tôi Đi Học",
     "file": "van/tac-pham/danh-gia/van-xuoi/toi-di-hoc.json",
     "authorId": "tac-gia-thanh-tinh",
-    "author": "Thanh Tịnh"
+    "author": "Thanh Tịnh",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "tinh-da-tu",
     "title": "Tĩnh Dạ Tứ",
     "file": "van/tac-pham/danh-gia/thi-ca/tinh-da-tu.json",
     "authorId": "tac-gia-ly-bach",
-    "author": "Lý Bạch"
+    "author": "Lý Bạch",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "tam-cam",
@@ -577,21 +655,24 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/tam-cam.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "tat-den",
     "title": "Tắt Đèn",
     "file": "van/tac-pham/danh-gia/van-xuoi/tat-den.json",
     "authorId": "tac-gia-ngo-tat-to",
-    "author": "Ngô Tất Tố"
+    "author": "Ngô Tất Tố",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "toi-ac-va-hinh-phat",
     "title": "Tội Ác Và Hình Phạt",
     "file": "van/tac-pham/danh-gia/van-xuoi/toi-ac-va-hinh-phat.json",
     "authorId": "tac-gia-fyodor-dostoevsky",
-    "author": "Fyodor Dostoevsky"
+    "author": "Fyodor Dostoevsky",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "tuc-ngu-ve-thien-nhien",
@@ -599,63 +680,72 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "tu-tinh",
     "title": "Tự Tình",
     "file": "van/tac-pham/danh-gia/thi-ca/tu-tinh.json",
     "authorId": "tac-gia-ho-xuan-huong",
-    "author": "Hồ Xuân Hương"
+    "author": "Hồ Xuân Hương",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "vieng-lang-bac",
     "title": "Viếng Lăng Bác",
     "file": "van/tac-pham/danh-gia/thi-ca/vieng-lang-bac.json",
     "authorId": "tac-gia-vien-phuong",
-    "author": "Viễn Phương"
+    "author": "Viễn Phương",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "van-te-nghia-si-can-giuoc",
     "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
     "file": "van/tac-pham/danh-gia/mo-rong/van-te-nghia-si-can-giuoc.json",
     "authorId": "tac-gia-nguyen-dinh-chieu",
-    "author": "Nguyễn Đình Chiểu"
+    "author": "Nguyễn Đình Chiểu",
+    "loai_hinh": "mo-rong"
   },
   {
     "id": "vu-nhu-to",
     "title": "Vũ Như Tô",
     "file": "van/tac-pham/danh-gia/kich-san-khau/vu-nhu-to.json",
     "authorId": "tac-gia-nguyen-huy-tuong",
-    "author": "Nguyễn Huy Tưởng"
+    "author": "Nguyễn Huy Tưởng",
+    "loai_hinh": "kich-san-khau"
   },
   {
     "id": "voi-vang",
     "title": "Vội Vàng",
     "file": "van/tac-pham/danh-gia/thi-ca/voi-vang.json",
     "authorId": "tac-gia-xuan-dieu",
-    "author": "Xuân Diệu"
+    "author": "Xuân Diệu",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "vo-nhat",
     "title": "Vợ Nhặt",
     "file": "van/tac-pham/danh-gia/van-xuoi/vo-nhat.json",
     "authorId": "tac-gia-kim-lan",
-    "author": "Kim Lân"
+    "author": "Kim Lân",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "ong-gia-va-bien-ca",
     "title": "Ông Già Và Biển Cả",
     "file": "van/tac-pham/danh-gia/van-xuoi/ong-gia-va-bien-ca.json",
     "authorId": "tac-gia-ernest-hemingway",
-    "author": "Ernest Hemingway"
+    "author": "Ernest Hemingway",
+    "loai_hinh": "van-xuoi"
   },
   {
     "id": "day-thon-vi-da",
     "title": "Đây Thôn Vĩ Dạ",
     "file": "van/tac-pham/danh-gia/thi-ca/day-thon-vi-da.json",
     "authorId": "tac-gia-han-mac-tu",
-    "author": "Hàn Mặc Tử"
+    "author": "Hàn Mặc Tử",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "dam-san",
@@ -663,7 +753,8 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/dam-san.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian Ê-đê"
+    "author": "Dân gian Ê-đê",
+    "loai_hinh": "van-hoc-dan-gian"
   },
   {
     "id": "dat-nuoc",
@@ -671,14 +762,16 @@
     "file": "van/tac-pham/danh-gia/thi-ca/dat-nuoc.json",
     "authorId": "tac-gia-nguyen-khoa-diem",
     "author": "Nguyễn Khoa Điềm",
-    "sourceWorkId": "mat-duong-khat-vong"
+    "sourceWorkId": "mat-duong-khat-vong",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "dong-chi",
     "title": "Đồng Chí",
     "file": "van/tac-pham/danh-gia/thi-ca/dong-chi.json",
     "authorId": "tac-gia-chinh-huu",
-    "author": "Chính Hữu"
+    "author": "Chính Hữu",
+    "loai_hinh": "thi-ca"
   },
   {
     "id": "ech-ngoi-day-gieng",
@@ -686,6 +779,7 @@
     "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
     "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
     "authorshipStatus": "anonymous",
-    "author": "Dân gian"
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian"
   }
 ]

@@ -148,10 +148,20 @@ const IDRouter = {
             const segments = decoded.split('/');
             if (segments.some(segment => !segment || segment === '.' || segment === '..')
                 || decoded.includes('\\')) return null;
-            const expectedDirectory = group === 'tinh-hoa'
-                ? 'danh-gia-tac-pham'
-                : (group === 'ky-tai' ? 'tac-gia' : null);
-            if (!expectedDirectory || segments[0] !== expectedDirectory || !decoded.toLowerCase().endsWith('.json')) {
+            const validWorkCategories = new Set([
+                'van-hoc-dan-gian', 'thi-ca', 'van-xuoi', 'ky-khao-cuu', 'kich-san-khau',
+                'am-nhac-mua', 'my-thuat', 'van-hoc-ton-giao', 'van-hoc-triet-hoc',
+                'van-hoc-tre-em', 'dien-anh-truyen-hinh', 'nghe-thuat-trinh-dien',
+                'nghe-thuat-thi-giac', 'van-hoc-duong-dai', 'mo-rong',
+                'van-chinh-luan', 'van-ban-chuc-nang'
+            ]);
+            const validWorkPath = group === 'tinh-hoa'
+                && segments.length === 5 && segments[0] === 'van'
+                && segments[1] === 'tac-pham' && segments[2] === 'danh-gia'
+                && validWorkCategories.has(segments[3]);
+            const validAuthorPath = group === 'ky-tai'
+                && segments.length === 2 && segments[0] === 'tac-gia';
+            if ((!validWorkPath && !validAuthorPath) || !decoded.toLowerCase().endsWith('.json')) {
                 return null;
             }
             return `./data/${relative}`;

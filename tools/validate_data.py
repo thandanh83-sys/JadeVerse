@@ -516,7 +516,7 @@ def validate_auxiliary():
                 ERRORS.append(f"Quote row {i} has missing/unknown verificationStatus")
             if verification_status == "original-in-repository" and q.get("author") != "Văn Đạo":
                 ERRORS.append(f"Quote row {i}: original-in-repository is reserved for Văn Đạo original text")
-    archive = DATA / "danh-gia-tac-pham" / "cho-xac-minh"
+    archive = DATA / "van" / "tac-pham" / "danh-gia" / "cho-xac-minh"
     active_rows = load(DATA / "data-danh-gia-tac-pham.json")
     if not isinstance(active_rows, list):
         ERRORS.append("data-danh-gia-tac-pham.json must be an array")

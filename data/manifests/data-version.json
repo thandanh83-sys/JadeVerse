@@ -280,7 +280,7 @@
     "./data/tu-dien/dien-tich.json": "70bc4a91ea99068e2465a951cfd9f6bbcc31c425",
     "./data/tu-dien/han-viet.json": "68df7ccc7b134ea10d19f3f7298085ef40c5eefb",
     "./data/tu-dien/symbols.json": "b7be15faf75cad744a71acc905a38be4eb19491c",
-    "./data/van-ban-tac-pham/README.md": "9fc245621c873c0c07e1cdeb465685697e38a745",
+    "./data/van/tac-pham/van-ban/README.md": "9fc245621c873c0c07e1cdeb465685697e38a745",
     "./data/van-ban-tac-pham/ban-den-choi-nha.json": "3e199dcc56b966822bb19a5a7cdd49f863cd849d",
     "./data/van-ban-tac-pham/banh-troi-nuoc.json": "25bc236ddfa906299b68761d64b190d39b938a94",
     "./data/van-ban-tac-pham/ca-dao-than-than.json": "50719fe47edca21fd4d14e8614772da27b377f33",
