@@ -1,0 +1,16 @@
+{
+  "id": "truyen-kieu",
+  "title": "Truyện Kiều",
+  "author": "Nguyễn Du",
+  "language": "chưa xác định đầy đủ",
+  "edition": null,
+  "sourceReferences": [
+    "https://hannom.vass.gov.vn/web/tchn/DATA1/0003v.htm",
+    "https://vienvanhoc.vass.gov.vn/tu-lieu/thu-muc-tai-lieu-nguyen-du-507997",
+    "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn",
+    "https://taichikb.github.io/vi/books/truyen_kieu_vi.html"
+  ],
+  "verificationStatus": "metadata_only_pending_text_verification",
+  "content": null,
+  "notes": "Tệp nội dung riêng. Cần chọn bản nền/ấn bản được xác minh trước khi nhập toàn văn."
+}
