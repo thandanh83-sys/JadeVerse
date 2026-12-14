@@ -1215,8 +1215,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1846,
-      "sha256": "a93e31da0482f3a9fdcb765b61280a87ef43dd6db752766e1fb3716231eb6a0d"
+      "bytes": 2519,
+      "sha256": "d3b50553a3c099be3500ef61d57f913121ad7903589a301827b26685ce395781"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/banh-troi-nuoc.json",
@@ -2279,8 +2279,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1912,
-      "sha256": "35c4d2ac5795266967d7db9f127f6cbd7bbb684113cb632f92854c0de7a6ee44"
+      "bytes": 2590,
+      "sha256": "48a8c470b44382b0c612a01154610e7d36bb9ae73f24567f278ec96d7a21e4c3"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/quoc-am-thi-tap.json",
@@ -2573,8 +2573,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1786,
-      "sha256": "5ffbe85c10e7858df423fbcb1ea0db7d22dc95d9e855abac5fd42251b2f93f7a"
+      "bytes": 2465,
+      "sha256": "2fd4a777d538201972bf5db6b598c66f56bb3609da0e58f4e9dbc5e58d5385b6"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/tieu-doi-xe-khong-kinh.json",
@@ -2952,7 +2952,7 @@
       },
       "format": "json",
       "bytes": 26265,
-      "sha256": "92e2fe0b486735dad36744d35991d2a43b89b21d4158e0567361874c1d82736c"
+      "sha256": "1ec56af2749ee742512eded2bcd28777dcebff9c27dfad36b8c4dee06811bb9b"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -3049,8 +3049,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 471499,
-      "sha256": "53a673fca0f75922b62799c582f05aa2b3a355e76d11a90c477729deb28fde27"
+      "bytes": 471556,
+      "sha256": "f66467abf930082f372f2cfcd667a53fef362d7c724cbbd2d0bac5229eacfc91"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",

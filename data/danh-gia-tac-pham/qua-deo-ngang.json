@@ -23,5 +23,20 @@
     "https://vi.wikisource.org/wiki/Qua_%C4%91%C3%A8o_Ngang_%28B%C3%A0_Huy%E1%BB%87n_Thanh_Quan%29",
     "https://vi.wikisource.org/wiki/Trang%3AQuoc_van_trich_diem_1930.pdf/36"
   ],
-  "authorId": "tac-gia-ba-huyen-thanh-quan"
+  "authorId": "tac-gia-ba-huyen-thanh-quan",
+  "van_ban": {
+    "ngon_ngu": "Quốc ngữ",
+    "loai": "Nguyên văn bài thơ",
+    "noi_dung": [
+      "Bước tới Đèo Ngang, bóng xế tà,",
+      "Cỏ cây chen đá, lá chen hoa.",
+      "Lom khom dưới núi, tiều vài chú,",
+      "Lác đác bên sông, chợ mấy nhà.",
+      "Nhớ nước đau lòng, con quốc quốc,",
+      "Thương nhà mỏi miệng, cái gia gia.",
+      "Dừng chân đứng lại, trời, non, nước,",
+      "Một mảnh tình riêng, ta với ta."
+    ],
+    "ghi_chu": "Văn bản được bổ sung vào hồ sơ tác phẩm hiện có; giữ nguyên các trường dữ liệu và nội dung đánh giá."
+  }
 }
