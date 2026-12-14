@@ -260,7 +260,7 @@ def load_js_record(path, label, rid):
 
 
 def validate_genres(categories, works, authors, theory):
-    rows = load(DATA / "data/van/the-loai/tu-dien-the-loai.json")
+    rows = load(DATA / "van/the-loai/tu-dien-the-loai.json")
     if not isinstance(categories, list):
         ERRORS.append("data/van/the-loai/danh-muc.json must be an array")
         categories = []
@@ -434,7 +434,7 @@ def validate_manifests(authors, works, genres, theory):
     if not isinstance(json_data, list):
         ERRORS.append("static-assets.json json_data must be an array")
         json_data = []
-    if "./data/data/ai/prompts/contemplative-prompts.json" not in json_data:
+    if "./data/ai/prompts/contemplative-prompts.json" not in json_data:
         ERRORS.append("static-assets.json omits data/ai/prompts/contemplative-prompts.json")
 
     data_modules = static.get("data_modules", [])
@@ -481,7 +481,7 @@ def validate_offline_versions():
             ERRORS.append(f"Stale offline revision token: {rel}")
 
 def validate_auxiliary():
-    prompts = load(DATA / "data/ai/prompts/contemplative-prompts.json")
+    prompts = load(DATA / "ai/prompts/contemplative-prompts.json")
     if not isinstance(prompts, dict): ERRORS.append("data/ai/prompts/contemplative-prompts.json must be an object")
     else:
         for key, value in prompts.items():
@@ -493,7 +493,7 @@ def validate_auxiliary():
                 or any(not isinstance(question, str) or not question.strip() for question in questions)
             ):
                 ERRORS.append(f"Prompt dimension {key} must contain exactly 3 non-empty string questions")
-    fortune = load(DATA / "data/van/tu-lieu/van-khi.json")
+    fortune = load(DATA / "van/tu-lieu/van-khi.json")
     if not isinstance(fortune, dict):
         ERRORS.append("data/van/tu-lieu/van-khi.json must be an object")
     else:
@@ -503,7 +503,7 @@ def validate_auxiliary():
             ERRORS.append("Vận khí config and advice must be objects")
         elif set(config) != set(advice):
             ERRORS.append("Vận khí config/advice keys are inconsistent")
-    quotes = load(DATA / "data/van/tu-lieu/danh-ngon.json")
+    quotes = load(DATA / "van/tu-lieu/danh-ngon.json")
     if not isinstance(quotes, list): ERRORS.append("data/van/tu-lieu/danh-ngon.json must be an array")
     else:
         quote_states = {"needs-source", "translated-paraphrase", "original-in-repository", "verified"}
@@ -517,7 +517,7 @@ def validate_auxiliary():
             if verification_status == "original-in-repository" and q.get("author") != "Văn Đạo":
                 ERRORS.append(f"Quote row {i}: original-in-repository is reserved for Văn Đạo original text")
     archive = DATA / "van" / "tac-pham" / "danh-gia" / "cho-xac-minh"
-    active_rows = load(DATA / "data/van/tac-pham/danh-gia/danh-muc.json")
+    active_rows = load(DATA / "van/tac-pham/danh-gia/danh-muc.json")
     if not isinstance(active_rows, list):
         ERRORS.append("data/van/tac-pham/danh-gia/danh-muc.json must be an array")
         active_rows = []
@@ -560,10 +560,10 @@ def validate_auxiliary():
 
 def main():
     print("Ngọc Thanh — data integrity validation (read-only)")
-    works, work_ids = catalog("Works", DATA / "data/van/tac-pham/danh-gia/danh-muc.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
-    authors, author_ids = catalog("Authors", DATA / "data/van/tac-gia/danh-muc.json", DATA / "tac-gia", ("id", "title", "file"))
+    works, work_ids = catalog("Works", DATA / "van/tac-pham/danh-gia/danh-muc.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
+    authors, author_ids = catalog("Authors", DATA / "van/tac-gia/danh-muc.json", DATA / "tac-gia", ("id", "title", "file"))
     validate_author_references(works, authors, DATA / "van" / "tac-pham" / "danh-gia")
-    theory = load(DATA / "data/van/tu-lieu/ly-thuyet.json")
+    theory = load(DATA / "van/tu-lieu/ly-thuyet.json")
     if not isinstance(theory, list): ERRORS.append("data/van/tu-lieu/ly-thuyet.json must be an array"); theory = []
     for i, row in enumerate(theory):
         if (
@@ -573,7 +573,7 @@ def main():
             or not isinstance(row.get("content"), str) or not row["content"].strip()
         ):
             ERRORS.append(f"Theory row {i} needs non-empty string id/title/content")
-    categories = load(DATA / "data/van/the-loai/danh-muc.json")
+    categories = load(DATA / "van/the-loai/danh-muc.json")
     genres = validate_genres(categories, work_ids, author_ids, theory)
     validate_manifests(authors, works, genres, theory)
     validate_offline_versions()
