@@ -157,7 +157,7 @@
   ],
   "json_data": [
     "./data/ai/prompts/contemplative-prompts.json",
-    "./data/van/tac-pham/danh-gia/danh-muc.json",
+    "./data/van/tac-pham/danh-muc.json",
     "./data/van/tu-lieu/danh-ngon.json",
     "./data/van/tu-lieu/loi-binh.json",
     "./data/van/tu-lieu/ly-thuyet.json",
