@@ -24,7 +24,13 @@
   ],
   "sourceReferences": [
     "https://hannom.vass.gov.vn/nghien-cuu-van-ban/may-nhan-xet-ve-cac-ban-nom-luc-van-tien-truyen-tap-chi-han-nom-so-1-74-2006-tr-14-20-504982",
-    "https://nomproject2.cloud.ibiblio.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai_Sources/Tu-Dien-Chu-Nom-Dan_Giai_Sources?uiLang=vn"
+    "https://nomproject2.cloud.ibiblio.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai_Sources/Tu-Dien-Chu-Nom-Dan_Giai_Sources?uiLang=vn",
+    "https://vi.wikisource.org/wiki/L%E1%BB%A5c_V%C3%A2n_Ti%C3%AAn_(b%E1%BA%A3n_Qu%E1%BB%91c_ng%E1%BB%AF_2082_c%C3%A2u)"
   ],
-  "authorId": "tac-gia-nguyen-dinh-chieu"
+  "authorId": "tac-gia-nguyen-dinh-chieu",
+  "van_ban": {
+    "trang_thai": "toan_van_cong_khai_dang_luu_tru_ngoai_repo",
+    "nguon_toan_van": "https://vi.wikisource.org/wiki/L%E1%BB%A5c_V%C3%A2n_Ti%C3%AAn_(b%E1%BA%A3n_Qu%E1%BB%91c_ng%E1%BB%AF_2082_c%C3%A2u)",
+    "ghi_chu": "Truyện thơ dài; chưa nhúng toàn văn vào hồ sơ JSON để tránh sao chép sai phiên bản. Nguồn có bản Quốc ngữ 2.082 câu."
+  }
 }
