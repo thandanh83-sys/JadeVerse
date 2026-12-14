@@ -28,7 +28,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
             original_b = {"id": "work-b", "title": "Tác phẩm B"}
             work_a.write_text(json.dumps(original_a), encoding="utf-8")
             work_b.write_text(json.dumps(original_b), encoding="utf-8")
-            index_path = data / "data-danh-gia-tac-pham.json"
+            index_path = data / "van" / "tac-pham" / "danh-gia" / "danh-muc.json"
             original_index = [
                 {"id": "work-a", "title": "Tác phẩm A", "file": "van/tac-pham/danh-gia/thi-ca/work-a.json", "loai_hinh": "thi-ca"},
                 {"id": "work-b", "title": "Tác phẩm B", "file": "van/tac-pham/danh-gia/thi-ca/work-b.json", "loai_hinh": "thi-ca"},
@@ -71,7 +71,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
                 (category_parent / "thi-ca").symlink_to(outside, target_is_directory=True)
             except (OSError, NotImplementedError):
                 self.skipTest("Directory symlinks are unavailable")
-            index_path = data / "data-danh-gia-tac-pham.json"
+            index_path = data / "van" / "tac-pham" / "danh-gia" / "danh-muc.json"
             index_path.write_text("[]", encoding="utf-8")
             master_path = data / "data-tac-pham-master.json"
             master_path.write_text(json.dumps([{
@@ -106,7 +106,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
                 self.skipTest("Directory symlinks are unavailable")
             index_path = data / "van" / "tac-gia" / "danh-muc.json"
             index_path.write_text("[]", encoding="utf-8")
-            master_path = data / "data-tac-gia-master.json"
+            master_path = data / "van" / "tac-gia" / "data-tac-gia-master.json"
             master_path.write_text(json.dumps([{
                 "id": "author-symlink",
                 "title": "Tác giả symlink",
@@ -138,7 +138,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
                 {"id": "author-b", "title": "Tác giả B", "file": "van/tac-gia/tac-gia-author-b.json"},
             ]
             index_path.write_text(json.dumps(original_index), encoding="utf-8")
-            master_path = data / "data-tac-gia-master.json"
+            master_path = data / "van" / "tac-gia" / "data-tac-gia-master.json"
             master_path.write_text(json.dumps([{
                 "id": "author-b",
                 "title": "Tác giả B cập nhật",
