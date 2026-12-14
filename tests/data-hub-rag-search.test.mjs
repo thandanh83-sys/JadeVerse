@@ -216,7 +216,7 @@ test('DataHub entity projection ignores inherited object properties', async () =
     const record = {
         id: 'entity-own-fields',
         group: 'tinh-hoa',
-        data: { title: 'Bản ghi an toàn', file: 'van/tac-pham/danh-gia/entity-own-fields.json' }
+        data: { title: 'Bản ghi an toàn', file: 'van/tac-pham/danh-gia/thi-ca/entity-own-fields.json' }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
