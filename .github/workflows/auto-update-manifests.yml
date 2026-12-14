@@ -316,7 +316,7 @@ jobs:
                           work_groups.setdefault(work["id"], group_id)
 
           migrated_works = 0
-          for row in old_catalog("data/van/tac-pham/" + "danh-gia/danh-muc.json"):
+          for row in old_catalog("data/" + "data-danh-gia-tac-pham.json"):
               if not isinstance(row, dict):
                   raise SystemExit("Invalid work catalogue row during metadata migration.")
               rid = row.get("id")
@@ -328,7 +328,7 @@ jobs:
                   migrated_works += 1
 
           migrated_authors = 0
-          for row in old_catalog("data/van/tac-gia/danh-muc.json"):
+          for row in old_catalog("data/" + "data-tac-gia.json"):
               if not isinstance(row, dict):
                   raise SystemExit("Invalid author catalogue row during metadata migration.")
               rid = row.get("id")
