@@ -8,7 +8,7 @@
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
   "lastUpdate": "2026-12-11",
-  "endpoint": "../data-ly-thuyet.json",
+  "endpoint": "../van/tu-lieu/ly-thuyet.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
   "capabilities": [
@@ -152,7 +152,7 @@
   "fallbackTo": "mother-00",
   "fallbackStrategy": "local-app-data",
   "health": {
-    "endpointCheck": "../data-ly-thuyet.json",
+    "endpointCheck": "../van/tu-lieu/ly-thuyet.json",
     "expectedMinSize": 10000
   },
   "metadata": {
