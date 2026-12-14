@@ -7,7 +7,7 @@ const root = process.cwd();
 const readJson = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
 
 test('every work catalogue path resolves to an existing detail file', () => {
-    const catalog = readJson('data/data-danh-gia-tac-pham.json');
+    const catalog = readJson('data/van/tac-pham/danh-gia/danh-muc.json');
     assert.equal(catalog.length, 94);
     const byId = new Map(catalog.map(row => [row.id, row]));
     for (const row of catalog) {
@@ -15,7 +15,7 @@ test('every work catalogue path resolves to an existing detail file', () => {
         assert.ok(existsSync(resolve(root, 'data', row.file)), `Missing work detail: ${row.file}`);
     }
 
-    const index = readJson('data/tac-pham-muc-luc.json');
+    const index = readJson('data/van/tac-pham/muc-luc.json');
     const seen = new Set();
     const visit = value => {
         if (Array.isArray(value)) return value.forEach(visit);
@@ -35,8 +35,8 @@ test('every work catalogue path resolves to an existing detail file', () => {
 
 test('all genre catalogue module paths resolve', () => {
     for (const [catalogPath, base] of [
-        ['data/data-the-loai.json', 'data/van'],
-        ['data/data-tu-dien-the-loai.json', 'data/van']
+        ['data/van/the-loai/danh-muc.json', 'data/van'],
+        ['data/van/the-loai/tu-dien-the-loai.json', 'data/van']
     ]) {
         for (const row of readJson(catalogPath)) {
             assert.ok(row.id && row.file, `Missing id/file in ${catalogPath}`);
