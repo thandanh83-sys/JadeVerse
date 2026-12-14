@@ -137,7 +137,7 @@
     "./data/manifests/node-tinh-hoa.json": "923876976d7a1de29228120acb45154e3e136c86",
     "./data/manifests/node-triet-thuyet.json": "f82f87efaa6c82e82107fb3587dfec57ac29651f",
     "./data/manifests/static-assets.json": "e6c40e2040c63bf0c4a3fe5d002d3f2b78208428",
-    "./data/manifests/system-map.json": "e8e887387f8b85b8fb4caecc9f27df9ac6ff09c3",
+    "./data/manifests/system-map.json": "717c429fa1312cf1450091d96c83647881d10afa",
     "./data/tac-gia/tac-gia-aesop.json": "99ac2fd8c739b7190be7834b77f324b66709f90f",
     "./data/tac-gia/tac-gia-albert-camus.json": "118562c78a3d348d970658efa317b2dd7786b459",
     "./data/tac-gia/tac-gia-alexander-pushkin.json": "f98aba181f505fb13003a566dbb6dd6bc9a1d14d",
@@ -288,14 +288,22 @@
     "./data/van-ban-tac-pham/day-thon-vi-da.json": "875df90f3ac5d0e738a2a23617fbb4feb4033c82",
     "./data/van-ban-tac-pham/hoang-hac-lau.json": "708aefb39e5c2043d65576451e0997e644574bc2",
     "./data/van-ban-tac-pham/luu-huong-ky.json": "9b5769530a533b0ed2a61ba55d28af0be30b5670",
+    "./data/van-ban-tac-pham/mua-xuan-nho-nho.json": "4d35a20cee2deb9c4e2e3b41a96b71ea34deb5a9",
     "./data/van-ban-tac-pham/nam-quoc-son-ha.json": "924f7e83746d281bd6946f95bcc3cb58d5fb796f",
     "./data/van-ban-tac-pham/nhat-ky-trong-tu.json": "f87b578da7dbc6d8ad65cb104b5a865c541b4d98",
+    "./data/van-ban-tac-pham/nho-dong.json": "847735662c3d933fd7113cda5593c3d10e7aafa8",
     "./data/van-ban-tac-pham/nho-rung.json": "ed957d00533162971631dcdcfade067e2980ffd6",
+    "./data/van-ban-tac-pham/noi-voi-con.json": "da8469eb702a6c6cc4b226ec956f9c02e79a38af",
     "./data/van-ban-tac-pham/qua-deo-ngang.json": "2bc95668d9d225e96b6e9cb6d5a72f5fe3ac8204",
+    "./data/van-ban-tac-pham/quoc-am-thi-tap.json": "fae514cff697df9a168e8098a3fbb2ac34a6e3ca",
+    "./data/van-ban-tac-pham/song.json": "e5464eed24b66f63139576ebece595eed82301d4",
     "./data/van-ban-tac-pham/tho-che-lan-vien.json": "0598d2e7707d93b1f3abf0b38e0e5c5421d3ea91",
     "./data/van-ban-tac-pham/tho-moi-tuyen-tap.json": "23cfdb0373ebe957b8fad68d407afeb81a4b53a7",
+    "./data/van-ban-tac-pham/tho-nguyen-binh-ve-que-huong.json": "955e267b8d1e86872ed491a33afe901c2ee6a1fc",
     "./data/van-ban-tac-pham/thu-dieu.json": "41c0f38404b168ec5322946d203b6bd63962fa0f",
+    "./data/van-ban-tac-pham/tieu-doi-xe-khong-kinh.json": "f337f961d6df8bb78a73baeef8d35d332711d15d",
     "./data/van-ban-tac-pham/tu-tinh.json": "8513e95166dc53e9a68ae8d70c84041aea4a2be2",
-    "./data/van-ban-tac-pham/vieng-lang-bac.json": "e9821c1ebdc25719ee7c3f10eab077893667d264"
+    "./data/van-ban-tac-pham/vieng-lang-bac.json": "e9821c1ebdc25719ee7c3f10eab077893667d264",
+    "./data/van-ban-tac-pham/voi-vang.json": "dc115a0748e17bfcda69c7dbc514a73c1eeb2ab0"
   }
 }

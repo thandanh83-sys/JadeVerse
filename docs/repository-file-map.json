@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 538,
+    "fileCount": 546,
     "directoryCount": 57,
-    "referenceEdgeCount": 1413,
+    "referenceEdgeCount": 1429,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -38,7 +38,7 @@
       "assets": 12,
       "automation": 11,
       "build-and-validation-tools": 9,
-      "data": 296,
+      "data": 304,
       "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
@@ -55,7 +55,7 @@
       "experience-surface": 20,
       "knowledge-access": 1,
       "knowledge-network": 4,
-      "knowledge-substrate": 296,
+      "knowledge-substrate": 304,
       "lifecycle-governance": 11,
       "native-model-runtime": 11,
       "native-runtime-engine": 3,
@@ -69,7 +69,7 @@
       "verification": 75,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 538
+    "filesWithMocFootprint": 546
   },
   "directories": [
     {
@@ -2951,8 +2951,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 27781,
-      "sha256": "18c9c238989b11bad80a9c7b88f4b974e836110685cc4133a8ec41272e47bab0"
+      "bytes": 28541,
+      "sha256": "8d975b38dc0323f7c1713941da32dc834224757efbe2a843bc1532700f6e8ea1"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -3049,8 +3049,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 483814,
-      "sha256": "1d625f6200e0fd0534a596bc40ddf432d979fb74210439ad99b33703f1a27d95"
+      "bytes": 490054,
+      "sha256": "f563c5c8f4d9f2489bea1f3fb908934e6b48f3b45b5f6d19b3774816fe38171e"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -5153,6 +5153,20 @@
       "sha256": "b624f246d1b4076d9cbb2934fb895e4a76e21ce87f0537eb28d64d4fbce933ca"
     },
     {
+      "id": "file:./data/van-ban-tac-pham/mua-xuan-nho-nho.json",
+      "path": "./data/van-ban-tac-pham/mua-xuan-nho-nho.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 574,
+      "sha256": "b6471da8df210bd19e7fc34b6a0df1c93d776314bf910699b44057ddd7467e1f"
+    },
+    {
       "id": "file:./data/van-ban-tac-pham/nam-quoc-son-ha.json",
       "path": "./data/van-ban-tac-pham/nam-quoc-son-ha.json",
       "category": "data",
@@ -5181,6 +5195,20 @@
       "sha256": "58b3900b8721f8c5a9ac796d8966305f800d778e1468f79a4399151cf5f3f736"
     },
     {
+      "id": "file:./data/van-ban-tac-pham/nho-dong.json",
+      "path": "./data/van-ban-tac-pham/nho-dong.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 662,
+      "sha256": "80c2284ad39cacb67c9f47908b0aba4e4182a19c590a5bcae72d513e13bfe0fc"
+    },
+    {
       "id": "file:./data/van-ban-tac-pham/nho-rung.json",
       "path": "./data/van-ban-tac-pham/nho-rung.json",
       "category": "data",
@@ -5195,6 +5223,20 @@
       "sha256": "446d51cc178ba858f48971d034155331c4f1869c36f52f4cb2c8376143a5b275"
     },
     {
+      "id": "file:./data/van-ban-tac-pham/noi-voi-con.json",
+      "path": "./data/van-ban-tac-pham/noi-voi-con.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 569,
+      "sha256": "2ba2f8020d0877e828ef843c63fe70e8b478ce5c57c5e977dc270ce808dff419"
+    },
+    {
       "id": "file:./data/van-ban-tac-pham/qua-deo-ngang.json",
       "path": "./data/van-ban-tac-pham/qua-deo-ngang.json",
       "category": "data",
@@ -5207,6 +5249,34 @@
       "format": "json",
       "bytes": 779,
       "sha256": "b1173368e15d94fc314de1ff77ff9616920847b9304b6daddab02211965acfe0"
+    },
+    {
+      "id": "file:./data/van-ban-tac-pham/quoc-am-thi-tap.json",
+      "path": "./data/van-ban-tac-pham/quoc-am-thi-tap.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 871,
+      "sha256": "eb18fd739bd068f6c41ec12b9edd1163121c39a7a6c612d0d71e6030d2b343c4"
+    },
+    {
+      "id": "file:./data/van-ban-tac-pham/song.json",
+      "path": "./data/van-ban-tac-pham/song.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 719,
+      "sha256": "cfeabdad123a0cdd924e1a920c93e85b840897b2ab84a721a72c4e9d93d0398d"
     },
     {
       "id": "file:./data/van-ban-tac-pham/tho-che-lan-vien.json",
@@ -5237,6 +5307,20 @@
       "sha256": "749115f564a97b38d4beade80933e29a5925f434c9141136fc08b65946d070af"
     },
     {
+      "id": "file:./data/van-ban-tac-pham/tho-nguyen-binh-ve-que-huong.json",
+      "path": "./data/van-ban-tac-pham/tho-nguyen-binh-ve-que-huong.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 714,
+      "sha256": "f326a37dfa89e3a660f214368af89d2516a9bfca544a20e67c4598c2c5f2ecec"
+    },
+    {
       "id": "file:./data/van-ban-tac-pham/thu-dieu.json",
       "path": "./data/van-ban-tac-pham/thu-dieu.json",
       "category": "data",
@@ -5249,6 +5333,20 @@
       "format": "json",
       "bytes": 758,
       "sha256": "226cdf422787e34e92c38aebbd4c510819b01816e16b91caf1d688126388b2a2"
+    },
+    {
+      "id": "file:./data/van-ban-tac-pham/tieu-doi-xe-khong-kinh.json",
+      "path": "./data/van-ban-tac-pham/tieu-doi-xe-khong-kinh.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 791,
+      "sha256": "ac6e69a9357e72aacef067add5cb7693cbe71207a7c3aba419d1b027db58c320"
     },
     {
       "id": "file:./data/van-ban-tac-pham/tu-tinh.json",
@@ -5277,6 +5375,20 @@
       "format": "json",
       "bytes": 603,
       "sha256": "78f8923bf91080c2fd38adba3aab2e1245e0a86a6309d416efd7103f1abb75c4"
+    },
+    {
+      "id": "file:./data/van-ban-tac-pham/voi-vang.json",
+      "path": "./data/van-ban-tac-pham/voi-vang.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 500,
+      "sha256": "e1ac094b70613987d7a9b98639c8f992cb42cb40dcad0907332c80927df62be5"
     },
     {
       "id": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
@@ -10695,6 +10807,12 @@
     },
     {
       "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van-ban-tac-pham/mua-xuan-nho-nho.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/mua-xuan-nho-nho.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van-ban-tac-pham/nam-quoc-son-ha.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/nam-quoc-son-ha.json"
@@ -10707,15 +10825,39 @@
     },
     {
       "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van-ban-tac-pham/nho-dong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/nho-dong.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van-ban-tac-pham/nho-rung.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/nho-rung.json"
     },
     {
       "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van-ban-tac-pham/noi-voi-con.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/noi-voi-con.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van-ban-tac-pham/qua-deo-ngang.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/qua-deo-ngang.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van-ban-tac-pham/quoc-am-thi-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van-ban-tac-pham/song.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/song.json"
     },
     {
       "from": "file:./data/manifests/data-version.json",
@@ -10731,9 +10873,21 @@
     },
     {
       "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van-ban-tac-pham/tho-nguyen-binh-ve-que-huong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/tho-nguyen-binh-ve-que-huong.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van-ban-tac-pham/thu-dieu.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/thu-dieu.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van-ban-tac-pham/tieu-doi-xe-khong-kinh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/tieu-doi-xe-khong-kinh.json"
     },
     {
       "from": "file:./data/manifests/data-version.json",
@@ -10746,6 +10900,12 @@
       "to": "file:./data/van-ban-tac-pham/vieng-lang-bac.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/vieng-lang-bac.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van-ban-tac-pham/voi-vang.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/voi-vang.json"
     },
     {
       "from": "file:./data/manifests/index.json",
@@ -12567,6 +12727,12 @@
     },
     {
       "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van-ban-tac-pham/mua-xuan-nho-nho.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/mua-xuan-nho-nho.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
       "to": "file:./data/van-ban-tac-pham/nam-quoc-son-ha.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/nam-quoc-son-ha.json"
@@ -12579,15 +12745,39 @@
     },
     {
       "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van-ban-tac-pham/nho-dong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/nho-dong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
       "to": "file:./data/van-ban-tac-pham/nho-rung.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/nho-rung.json"
     },
     {
       "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van-ban-tac-pham/noi-voi-con.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/noi-voi-con.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
       "to": "file:./data/van-ban-tac-pham/qua-deo-ngang.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/qua-deo-ngang.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van-ban-tac-pham/quoc-am-thi-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van-ban-tac-pham/song.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/song.json"
     },
     {
       "from": "file:./data/manifests/system-map.json",
@@ -12603,9 +12793,21 @@
     },
     {
       "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van-ban-tac-pham/tho-nguyen-binh-ve-que-huong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/tho-nguyen-binh-ve-que-huong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
       "to": "file:./data/van-ban-tac-pham/thu-dieu.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/thu-dieu.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van-ban-tac-pham/tieu-doi-xe-khong-kinh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/tieu-doi-xe-khong-kinh.json"
     },
     {
       "from": "file:./data/manifests/system-map.json",
@@ -12618,6 +12820,12 @@
       "to": "file:./data/van-ban-tac-pham/vieng-lang-bac.json",
       "relation": "json-path-literal",
       "specifier": "./data/van-ban-tac-pham/vieng-lang-bac.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van-ban-tac-pham/voi-vang.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van-ban-tac-pham/voi-vang.json"
     },
     {
       "from": "file:./data/tac-pham-muc-luc.json",
