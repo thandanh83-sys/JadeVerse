@@ -25,7 +25,13 @@
   "sourceReferences": [
     "https://hannom.vass.gov.vn/web/tchn/DATA1/0003v.htm",
     "https://vienvanhoc.vass.gov.vn/tu-lieu/thu-muc-tai-lieu-nguyen-du-507997",
-    "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn"
+    "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn",
+    "https://taichikb.github.io/vi/books/truyen_kieu_vi.html"
   ],
-  "authorId": "tac-gia-nguyen-du"
+  "authorId": "tac-gia-nguyen-du",
+  "van_ban": {
+    "trang_thai": "toan_van_cong_khai_dang_luu_tru_ngoai_repo",
+    "nguon_toan_van": "https://taichikb.github.io/vi/books/truyen_kieu_vi.html",
+    "ghi_chu": "Truyện thơ dài 3.254 câu; hồ sơ lưu liên kết tới bản văn toàn vẹn thay vì chép lại bản phiên âm chưa xác định ấn bản."
+  }
 }
