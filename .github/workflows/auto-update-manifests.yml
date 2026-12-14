@@ -306,14 +306,25 @@ jobs:
                   )
               return changed
 
+          index_data = json.loads(Path("data/tac-pham-muc-luc.json").read_text(encoding="utf-8"))
+          work_groups = {}
+          for group in index_data.get("groups", []):
+              group_id = group.get("id")
+              for subgroup in group.get("subgroups", []):
+                  for work in subgroup.get("works", []):
+                      if isinstance(work, dict) and isinstance(work.get("id"), str):
+                          work_groups.setdefault(work["id"], group_id)
+
           migrated_works = 0
           for row in old_catalog("data/" + "data-tac-pham.json"):
               if not isinstance(row, dict):
                   raise SystemExit("Invalid work catalogue row during metadata migration.")
-              path = f"data/van/tac-pham/danh-gia/{row['id']}.json"
-              if not isinstance(path, str) or not path.strip():
-                  raise SystemExit(f"Work {row.get('id', '<no-id>')} has no detail path.")
-              if merge_detail(path, row, "danh-gia-tac-pham"):
+              rid = row.get("id")
+              group_id = work_groups.get(rid)
+              if not isinstance(rid, str) or not isinstance(group_id, str):
+                  raise SystemExit(f"Work {rid!r} has no confirmed category in tac-pham-muc-luc.json.")
+              path = f"data/van/tac-pham/danh-gia/{group_id}/{rid}.json"
+              if merge_detail(path, row, "van"):
                   migrated_works += 1
 
           migrated_authors = 0
