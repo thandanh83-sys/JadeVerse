@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 MASTER_FILE = DATA / "data-tac-gia-master.json"
-INDEX_FILE = DATA / "data-tac-gia.json"
+INDEX_FILE = DATA / "van" / "tac-gia" / "danh-muc.json"
 ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
