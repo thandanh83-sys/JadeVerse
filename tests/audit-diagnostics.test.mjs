@@ -55,7 +55,7 @@ test('auditWorks reports missing IDs and malformed content without crashing', as
 test('auditAuthors reports malformed detail JSON and missing IDs without crashing', async () => {
     await withAuditFixtures(async fetchedPaths => {
         const result = await auditAuthors();
-        assert.ok(fetchedPaths.some(path => path.endsWith('/data/tac-gia/tac-gia-fixture-author.json')));
+        assert.ok(fetchedPaths.some(path => path.endsWith('/data/van/tac-gia/tac-gia-fixture-author.json')));
         assert.equal(result.issues.length, 2);
         assert.match(result.issues[0].error, /content dạng văn bản/);
         assert.match(result.issues[1].error, /thiếu ID/i);
