@@ -154,7 +154,7 @@
 # Vấn đề: Nếu thêm chiều kích chiêm nghiệm mới vào `contemplative-prompts.json`,
 # phải cập nhật `ContemplativeEngine` và `InsightValidator` để chúng hiểu.
 # Cách làm:
-# - Thêm dimension mới vào `data/contemplative-prompts.json`.
+# - Thêm dimension mới vào `data/ai/prompts/contemplative-prompts.json`.
 # - Nếu dimension cần xử lý đặc biệt (VD: cần quote), sửa `ContemplativeEngine._generateFromStructure()`.
 # - Nếu thêm quy tắc validation mới (VD: "không dùng từ 'xấu'"), sửa `InsightValidator.validateTone()`.
 # - Chạy các lệnh kiểm thử Node.js được khai báo trong `.github/workflows/validate-runtime.yml` (dùng `node --test` hoặc `node --experimental-default-type=module --test` theo từng file). Repository không khai báo `package.json`, vì vậy không dùng lệnh `npm test`.
