@@ -25,5 +25,11 @@
   "sourceReferences": [
     "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=129"
   ],
-  "authorId": "tac-gia-chinh-huu"
+  "authorId": "tac-gia-chinh-huu",
+  "van_ban": {
+    "trang_thai": "chua_nhap_toan_van",
+    "noi_dung": null,
+    "ly_do": "Tác phẩm hiện đại hoặc tuyển tập có thể còn được bảo hộ bản quyền; không sao chép toàn văn khi chưa có quyền sử dụng.",
+    "huong_xu_ly": "Chỉ bổ sung văn bản khi có giấy phép/quyền sử dụng hoặc nguồn cấp phép rõ ràng."
+  }
 }

@@ -22,5 +22,11 @@
   "sourceReferences": [
     "https://thanhdiavietnamhoc.com/day-hoc-ca-dao-trong-moi-quan-he-voi-van-hoa-dan-gian/",
     "https://vjol.info.vn/otn/vi/article/view/118728/"
-  ]
+  ],
+  "van_ban": {
+    "trang_thai": "nhom_van_ban_dan_gian_can_tuyen_chon",
+    "noi_dung": null,
+    "ly_do": "Đây là hồ sơ nhóm chủ đề, không phải một bài thơ đơn lẻ.",
+    "huong_xu_ly": "Bổ sung từng câu/bài ca dao có nguồn sưu tầm, địa phương và dị bản nếu có."
+  }
 }
