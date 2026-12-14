@@ -2,86 +2,86 @@
   {
     "id": "van-hoc-dan-gian",
     "name": "Văn học Dân gian",
-    "file": "tac-pham/van-hoc-dan-gian.js"
+    "file": "the-loai/van-hoc-dan-gian.js"
   },
   {
     "id": "thi-ca",
     "name": "Thi ca",
-    "file": "tac-pham/thi-ca.js"
+    "file": "the-loai/thi-ca.js"
   },
   {
     "id": "van-xuoi",
     "name": "Văn xuôi",
-    "file": "tac-pham/van-xuoi.js"
+    "file": "the-loai/van-xuoi.js"
   },
   {
     "id": "ky-khao-cuu",
     "name": "Ký & Khảo cứu",
-    "file": "tac-pham/ky-khao-cuu.js"
+    "file": "the-loai/ky-khao-cuu.js"
   },
   {
     "id": "kich-san-khau",
     "name": "Kịch & Sân khấu",
-    "file": "tac-pham/kich-san-khau.js"
+    "file": "the-loai/kich-san-khau.js"
   },
   {
     "id": "am-nhac-mua",
     "name": "Âm nhạc & Múa",
-    "file": "tac-pham/am-nhac-mua.js"
+    "file": "the-loai/am-nhac-mua.js"
   },
   {
     "id": "my-thuat",
     "name": "Mỹ thuật",
-    "file": "tac-pham/my-thuat.js"
+    "file": "the-loai/my-thuat.js"
   },
   {
     "id": "van-hoc-ton-giao",
     "name": "Tôn giáo & Tâm linh",
-    "file": "tac-pham/van-hoc-ton-giao.js"
+    "file": "the-loai/van-hoc-ton-giao.js"
   },
   {
     "id": "van-hoc-triet-hoc",
     "name": "Triết học & Tư tưởng",
-    "file": "tac-pham/van-hoc-triet-hoc.js"
+    "file": "the-loai/van-hoc-triet-hoc.js"
   },
   {
     "id": "van-hoc-tre-em",
     "name": "Thiếu nhi & Đồng thoại",
-    "file": "tac-pham/van-hoc-tre-em.js"
+    "file": "the-loai/van-hoc-tre-em.js"
   },
   {
     "id": "dien-anh-truyen-hinh",
     "name": "Điện ảnh & Truyền hình",
-    "file": "tac-pham/dien-anh-truyen-hinh.js"
+    "file": "the-loai/dien-anh-truyen-hinh.js"
   },
   {
     "id": "nghe-thuat-trinh-dien",
     "name": "Nghệ thuật Trình diễn",
-    "file": "tac-pham/nghe-thuat-trinh-dien.js"
+    "file": "the-loai/nghe-thuat-trinh-dien.js"
   },
   {
     "id": "nghe-thuat-thi-giac",
     "name": "Thị giác & Nhiếp ảnh",
-    "file": "tac-pham/nghe-thuat-thi-giac.js"
+    "file": "the-loai/nghe-thuat-thi-giac.js"
   },
   {
     "id": "van-hoc-duong-dai",
     "name": "Văn học Đương đại",
-    "file": "tac-pham/van-hoc-duong-dai.js"
+    "file": "the-loai/van-hoc-duong-dai.js"
   },
   {
     "id": "mo-rong",
     "name": "Sáng tạo Mở rộng",
-    "file": "tac-pham/mo-rong.js"
+    "file": "the-loai/mo-rong.js"
   },
   {
     "id": "van-chinh-luan",
     "name": "Văn chính luận",
-    "file": "tac-pham/van-chinh-luan.js"
+    "file": "the-loai/van-chinh-luan.js"
   },
   {
     "id": "van-ban-chuc-nang",
     "name": "Văn bản chức năng (hành chính và nghi lễ)",
-    "file": "tac-pham/van-ban-chuc-nang.js"
+    "file": "the-loai/van-ban-chuc-nang.js"
   }
 ]

@@ -2,13 +2,13 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-tinh-hoa",
   "label": "Máy Con — Tinh Hoa",
-  "description": "Danh mục nhẹ gồm ID, tên hiển thị, khóa tác giả khi có và đường dẫn hồ sơ chi tiết. Hồ sơ tác phẩm nằm trong data/tac-pham/ theo thể loại.",
+  "description": "Danh mục gọn gồm ID, tên, khóa tác giả khi có và đường dẫn tới hồ sơ đánh giá riêng của từng tác phẩm. Hồ sơ đánh giá nằm phẳng trong data/danh-gia-tac-pham/{id}.json; văn bản nguyên tác được quản lý trong kho riêng khi được bổ sung.",
   "parent": "mother-00",
   "version": "1.0.1",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
   "lastUpdate": "2026-12-11",
-  "endpoint": "../data-tac-pham.json",
+  "endpoint": "../data-danh-gia-tac-pham.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
   "capabilities": [
@@ -40,7 +40,7 @@
     "basePath": "../",
     "urlTemplate": "{file}",
     "contentField": "content",
-    "fallbackContent": "Nội dung đang được Mộc hiệu đính."
+    "fallbackContent": "Chưa có hồ sơ đánh giá được xác minh."
   },
   "samples": [
     {
@@ -365,30 +365,30 @@
   "fallbackTo": "mother-00",
   "fallbackStrategy": "local-app-data",
   "health": {
-    "endpointCheck": "../data-tac-pham.json",
+    "endpointCheck": "../data-danh-gia-tac-pham.json",
     "expectedMinSize": 8000,
     "checkDetailFiles": false
   },
   "metadata": {
     "language": "vi",
     "totalDetailFiles": 94,
-    "detailFilesDirectory": "../tac-pham/{genre}/{subgenre}/",
+    "detailFilesDirectory": "../danh-gia-tac-pham/",
     "avgContentSize": 4200,
     "lastMaintenanceCheck": "2026-12-05",
     "sourceCoverage": 10
   },
   "classificationIndexes": {
-    "authoredWorks": "../tac-pham/phan-loai/tac-pham-co-tac-gia.json",
-    "oralFolkLiterature": "../tac-pham/phan-loai/van-hoc-dan-gian.json",
-    "mythology": "../tac-pham/phan-loai/than-thoai.json",
+    "authoredWorks": "../danh-gia-tac-pham/phan-loai/tac-pham-co-tac-gia.json",
+    "oralFolkLiterature": "../danh-gia-tac-pham/phan-loai/van-hoc-dan-gian.json",
+    "mythology": "../danh-gia-tac-pham/phan-loai/than-thoai.json",
     "counts": {
       "authoredWorks": 69,
       "oralFolkLiterature": 21,
       "mythology": 0,
       "needsManualClassification": 4
     },
-    "note": "Các chỉ mục phân loại là dữ liệu bổ sung; endpoint và các đường dẫn hồ sơ hiện có được giữ nguyên để tương thích runtime. Hồ sơ chờ xác minh không được tự động coi là tác phẩm đã xác nhận.",
-    "unverifiedWorks": "../tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "note": "Các chỉ mục phân loại là dữ liệu bổ sung; hồ sơ đánh giá chính thức nằm tại data/danh-gia-tac-pham/{id}.json. Hồ sơ chờ xác minh luôn được tách riêng và không tự động coi là tác phẩm đã xác nhận.",
+    "unverifiedWorks": "../danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedCounts": {
       "total": 20,
       "duplicateRecords": 1,

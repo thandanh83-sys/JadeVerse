@@ -89,7 +89,7 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             data = root / "data"
-            detail_dir = data / "tac-pham"
+            detail_dir = data / "the-loai"
             inside = detail_dir / "inside"
             inside.mkdir(parents=True)
             (inside / "module.js").write_text("module", encoding="utf-8")
@@ -100,7 +100,7 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
             old_data = build_data_map.DATA
             build_data_map.DATA = data
             try:
-                self.assertIsNone(build_data_map.resolve_data_module_path("tac-pham/linked-dir/module.js"))
+                self.assertIsNone(build_data_map.resolve_data_module_path("the-loai/linked-dir/module.js"))
             finally:
                 build_data_map.DATA = old_data
 
@@ -108,7 +108,7 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
         result = build_map()
         edges = result["edges"]
         work_catalogue = json.loads(
-            (ROOT / "data" / "data-tac-pham.json").read_text(encoding="utf-8")
+            (ROOT / "data" / "data-danh-gia-tac-pham.json").read_text(encoding="utf-8")
         )
         expected = []
         for row in work_catalogue:

@@ -29,11 +29,11 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "co-authored",
       "relation": "collective-or-oral-tradition",
-      "file": "tac-pham/van-hoc-tre-em/truyen-co-tich/nang-bach-tuyet.json"
+      "file": "danh-gia-tac-pham/nang-bach-tuyet.json"
     }
   ],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 0,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

@@ -26,14 +26,14 @@
       "title": "Bình Ngô Đại Cáo",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-chinh-luan/cao/binh-ngo-dai-cao.json"
+      "file": "danh-gia-tac-pham/binh-ngo-dai-cao.json"
     },
     {
       "id": "quoc-am-thi-tap",
       "title": "Quốc Âm Thi Tập",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/thi-ca/tho-nom/quoc-am-thi-tap.json"
+      "file": "danh-gia-tac-pham/quoc-am-thi-tap.json"
     }
   ],
   "attributedWorks": [],
@@ -41,7 +41,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

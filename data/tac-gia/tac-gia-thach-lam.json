@@ -25,14 +25,14 @@
       "title": "Gió Lạnh Đầu Mùa",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/truyen-ngan/gio-lanh-dau-mua.json"
+      "file": "danh-gia-tac-pham/gio-lanh-dau-mua.json"
     },
     {
       "id": "duyen-so",
       "title": "Duyên Số",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/truyen-ngan/duyen-so.json"
+      "file": "danh-gia-tac-pham/duyen-so.json"
     }
   ],
   "attributedWorks": [],
@@ -40,7 +40,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

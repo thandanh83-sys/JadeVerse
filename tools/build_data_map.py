@@ -96,7 +96,7 @@ def resolve_data_module_path(file_value: object) -> Path | None:
             if current.is_symlink():
                 return None
         data_root = DATA.resolve()
-        expected_root = (DATA / "tac-pham").resolve()
+        expected_root = (DATA / "the-loai").resolve()
         expected_root.relative_to(data_root)
         candidate.resolve().relative_to(expected_root)
     except (OSError, RuntimeError, ValueError):
@@ -144,12 +144,14 @@ def category_for(path: Path) -> str:
         return "ai-catalog"
     if rel.startswith("tac-gia/"):
         return "author-detail"
-    if rel.startswith("tac-pham/cho-xac-minh/"):
+    if rel.startswith("danh-gia-tac-pham/cho-xac-minh/"):
         return "unverified-archive"
-    if rel.startswith("tac-pham/phan-loai/"):
+    if rel.startswith("danh-gia-tac-pham/phan-loai/"):
         return "classification"
-    if rel.startswith("tac-pham/"):
-        return "genre-detail-module" if path.suffix.lower() == ".js" else "work-detail"
+    if rel.startswith("danh-gia-tac-pham/"):
+        return "work-detail"
+    if rel.startswith("the-loai/"):
+        return "genre-detail-module"
     if rel.startswith("tac-pham-chua-xac-minh/"):
         return "unverified-archive"
     if rel.startswith("tu-dien/"):
@@ -158,7 +160,7 @@ def category_for(path: Path) -> str:
         stem = path.stem
         return {
             "data-tac-gia": "author-catalog",
-            "data-tac-pham": "work-catalog",
+            "data-danh-gia-tac-pham": "work-assessment-catalog",
             "data-ly-thuyet": "theory-catalog",
             "data-the-loai": "genre-category-catalog",
             "data-tu-dien-the-loai": "genre-dictionary",
@@ -176,7 +178,7 @@ def file_id(path: str) -> str:
 def record_type_for(path: str) -> str:
     return {
         "data/data-tac-gia.json": "author",
-        "data/data-tac-pham.json": "work",
+        "data/data-danh-gia-tac-pham.json": "work",
         "data/data-ly-thuyet.json": "theory",
         "data/data-tu-dien-the-loai.json": "genre",
         "data/data-the-loai.json": "genre-category",
@@ -282,7 +284,7 @@ def build_map() -> dict:
     # Pair each active catalogue record with its explicitly declared detail path.
     for kind, catalogue_path in (
         ("author", "data/data-tac-gia.json"),
-        ("work", "data/data-tac-pham.json"),
+        ("work", "data/data-danh-gia-tac-pham.json"),
     ):
         catalogue_rows = parsed.get(catalogue_path, [])
         for row in catalogue_rows if isinstance(catalogue_rows, list) else []:
@@ -322,7 +324,7 @@ def build_map() -> dict:
             if name:
                 author_names[norm(name)] = record_id("author", author_id)
 
-    works = parsed.get("data/data-tac-pham.json", [])
+    works = parsed.get("data/data-danh-gia-tac-pham.json", [])
     for row in works if isinstance(works, list) else []:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue

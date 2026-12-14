@@ -28,7 +28,7 @@
       "title": "Nhật Ký Trong Tù",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/ky-khao-cuu/nhat-ky/nhat-ky-trong-tu.json"
+      "file": "danh-gia-tac-pham/nhat-ky-trong-tu.json"
     }
   ],
   "attributedWorks": [],
@@ -36,7 +36,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

@@ -26,14 +26,14 @@
       "recordStatus": "disputed-attribution",
       "authorshipStatus": "disputed",
       "relation": "traditional-attribution",
-      "file": "tac-pham/thi-ca/tho-chu-han/nam-quoc-son-ha.json"
+      "file": "danh-gia-tac-pham/nam-quoc-son-ha.json"
     }
   ],
   "unverifiedAttributions": [],
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 0,
     "disputedAttributions": 1,
     "unverifiedAttributions": 0,

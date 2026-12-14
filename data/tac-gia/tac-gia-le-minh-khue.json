@@ -27,7 +27,7 @@
       "title": "Những Ngôi Sao Xa Xôi",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/truyen-ngan/nhung-ngoi-sao-xa-xoi.json"
+      "file": "danh-gia-tac-pham/nhung-ngoi-sao-xa-xoi.json"
     }
   ],
   "attributedWorks": [],
@@ -35,7 +35,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

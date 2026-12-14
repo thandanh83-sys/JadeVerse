@@ -18,7 +18,7 @@ class ResolveDetailPathTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
         self.data = self.root / "data"
-        self.work = self.data / "tac-pham"
+        self.work = self.data / "danh-gia-tac-pham"
         self.author = self.data / "tac-gia"
         self.work.mkdir(parents=True)
         self.author.mkdir(parents=True)
@@ -30,27 +30,27 @@ class ResolveDetailPathTests(unittest.TestCase):
     def test_accepts_expected_relative_path_conventions(self):
         expected = self.work / "record.json"
         self.assertEqual(
-            resolve_detail_path("tac-pham/record.json", "tac-pham", self.root, self.data),
+            resolve_detail_path("danh-gia-tac-pham/record.json", "danh-gia-tac-pham", self.root, self.data),
             expected,
         )
         self.assertEqual(
-            resolve_detail_path("data/tac-pham/record.json", "tac-pham", self.root, self.data),
+            resolve_detail_path("data/danh-gia-tac-pham/record.json", "danh-gia-tac-pham", self.root, self.data),
             expected,
         )
 
     def test_rejects_parent_traversal_absolute_and_wrong_catalogue_paths(self):
         invalid = (
             "../outside.json",
-            "tac-pham/../../outside.json",
+            "danh-gia-tac-pham/../../outside.json",
             str(self.root / "outside.json"),
             "tac-gia/record.json",
-            "tac-pham/missing.json",
-            r"tac-pham\record.json",
+            "danh-gia-tac-pham/missing.json",
+            r"danh-gia-tac-pham\record.json",
         )
         for value in invalid:
             with self.subTest(value=value):
                 with self.assertRaises(ValueError):
-                    resolve_detail_path(value, "tac-pham", self.root, self.data)
+                    resolve_detail_path(value, "danh-gia-tac-pham", self.root, self.data)
 
     def test_rejects_symlink_that_escapes_expected_catalogue(self):
         outside = self.root / "outside.json"
@@ -61,7 +61,7 @@ class ResolveDetailPathTests(unittest.TestCase):
         except (OSError, NotImplementedError):
             self.skipTest("Symlinks are unavailable in this environment")
         with self.assertRaises(ValueError):
-            resolve_detail_path("tac-pham/linked.json", "tac-pham", self.root, self.data)
+            resolve_detail_path("danh-gia-tac-pham/linked.json", "danh-gia-tac-pham", self.root, self.data)
 
 
 if __name__ == "__main__":

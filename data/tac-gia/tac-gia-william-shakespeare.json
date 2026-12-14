@@ -28,7 +28,7 @@
       "title": "Hamlet",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/kich-san-khau/bi-kich/hamlet.json"
+      "file": "danh-gia-tac-pham/hamlet.json"
     }
   ],
   "attributedWorks": [],
@@ -36,7 +36,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

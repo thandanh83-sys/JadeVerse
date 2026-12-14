@@ -9,7 +9,7 @@ import { normalizeRouteText } from '../js/utils.js';
 const datasets = [
     ['data-ly-thuyet.json', 'triet-thuyet'],
     ['data-tac-gia.json', 'ky-tai'],
-    ['data-tac-pham.json', 'tinh-hoa'],
+    ['data-danh-gia-tac-pham.json', 'tinh-hoa'],
     ['data-tu-dien-the-loai.json', 'the-loai']
 ];
 

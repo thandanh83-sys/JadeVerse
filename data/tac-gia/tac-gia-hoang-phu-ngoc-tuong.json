@@ -27,7 +27,7 @@
       "title": "Ai Đã Đặt Tên Cho Dòng Sông?",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/ky-khao-cuu/but-ky/ai-da-dat-ten-cho-dong-song.json"
+      "file": "danh-gia-tac-pham/ai-da-dat-ten-cho-dong-song.json"
     }
   ],
   "attributedWorks": [],
@@ -35,7 +35,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

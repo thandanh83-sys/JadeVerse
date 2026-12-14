@@ -8,7 +8,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = path => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'));
 
 const authorCatalog = readJson('data/data-tac-gia.json');
-const workCatalog = readJson('data/data-tac-pham.json');
+const workCatalog = readJson('data/data-danh-gia-tac-pham.json');
 const authorsById = new Map(authorCatalog.map(author => [author.id, author]));
 const authorProfiles = new Map(
     authorCatalog.map(author => [

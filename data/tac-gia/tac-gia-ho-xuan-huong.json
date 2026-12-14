@@ -27,14 +27,14 @@
       "title": "Bánh Trôi Nước",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/thi-ca/tho-duong-luat/banh-troi-nuoc.json"
+      "file": "danh-gia-tac-pham/banh-troi-nuoc.json"
     },
     {
       "id": "tu-tinh",
       "title": "Tự Tình",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/thi-ca/tho-duong-luat/tu-tinh.json"
+      "file": "danh-gia-tac-pham/tu-tinh.json"
     }
   ],
   "attributedWorks": [
@@ -44,14 +44,14 @@
       "recordStatus": "disputed-attribution",
       "authorshipStatus": "disputed",
       "relation": "traditional-attribution",
-      "file": "tac-pham/thi-ca/tho-chu-han/luu-huong-ky.json"
+      "file": "danh-gia-tac-pham/luu-huong-ky.json"
     }
   ],
   "unverifiedAttributions": [],
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 2,
     "disputedAttributions": 1,
     "unverifiedAttributions": 0,

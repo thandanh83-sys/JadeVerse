@@ -18,7 +18,7 @@
         "path": "../cho-xac-minh/nguoi-tu-tu.json",
         "claimedAuthor": "Nguyễn Tuân",
         "status": "duplicate-record",
-        "canonicalRecord": "../tac-pham/chu-nguoi-tu-tu.json",
+        "canonicalRecord": "../danh-gia-tac-pham/chu-nguoi-tu-tu.json",
         "rationale": "Hồ sơ tự xác định đây là tên gọi khác của Chữ Người Tử Tù; hồ sơ chính đã có alias Người tử tù. Nguồn đối chiếu xác nhận truyện Nguyễn Tuân ban đầu mang tên Giòng/Dòng chữ cuối cùng rồi được in với tên Chữ người tử tù.",
         "sourceReferences": [
           "https://vnexpress.net/van-de-van-ban-cua-truyen-ngan-chu-nguoi-tu-tu-1972309.html",

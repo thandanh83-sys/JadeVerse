@@ -28,14 +28,14 @@
       "recordStatus": "disputed-attribution",
       "authorshipStatus": "disputed",
       "relation": "traditional-attribution",
-      "file": "tac-pham/van-xuoi/truyen-chuong-hoi/tay-du-ky.json"
+      "file": "danh-gia-tac-pham/tay-du-ky.json"
     }
   ],
   "unverifiedAttributions": [],
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 0,
     "disputedAttributions": 1,
     "unverifiedAttributions": 0,

@@ -19,7 +19,7 @@
       "title": "Chiếu Dời Đô",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-chinh-luan/chieu/chieu-doi-do.json"
+      "file": "danh-gia-tac-pham/chieu-doi-do.json"
     }
   ],
   "nationality": "Việt Nam",
@@ -33,7 +33,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

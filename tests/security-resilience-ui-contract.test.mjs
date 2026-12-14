@@ -91,7 +91,7 @@ test('Security: XSS sanitization, HTML escaping, URL allowlist và chống Path 
     ]) {
         assert.equal(isSafeOfflineAssetUrl(unsafeUrl), false, `Expected unsafe URL rejected: ${unsafeUrl}`);
     }
-    assert.equal(isSafeOfflineAssetUrl('./data/data-tac-pham.json'), true);
+    assert.equal(isSafeOfflineAssetUrl('./data/data-danh-gia-tac-pham.json'), true);
 });
 
 test('Resilience: xử lý an toàn đầu vào null/undefined/array/JSON dị dạng và siêu dài', async () => {

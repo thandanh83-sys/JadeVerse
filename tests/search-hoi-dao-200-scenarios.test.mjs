@@ -123,7 +123,7 @@ async function setupCorpus() {
         const detail = loadJson(detailPath);
         return { ...detail, ...entry };
     });
-    const works = hydrateCatalog('data/data-tac-pham.json');
+    const works = hydrateCatalog('data/data-danh-gia-tac-pham.json');
     const authors = hydrateCatalog('data/data-tac-gia.json');
     const theory = loadJson('data/data-ly-thuyet.json');
     const theLoai = loadJson('data/data-tu-dien-the-loai.json');

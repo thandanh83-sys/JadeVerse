@@ -51,7 +51,7 @@ Không có đủ bằng chứng trong kết quả đã truy xuất để kết l
 
 - Không chép `assistant.mjs` nguồn vì bản đích đã có adapter Mộc và điều phối qua gateway thống nhất.
 - Không chép lại các model/training files trùng blob.
-- Không chép dữ liệu tác phẩm nguồn vào thư mục mới: nhiều hồ sơ đã được Văn Hiến tổ chức lại dưới `data/tac-pham/` và `data/tac-pham/cho-xac-minh/`; cần giữ cấu trúc và trạng thái xác minh của đích.
+- Không chép dữ liệu tác phẩm nguồn vào thư mục mới: nhiều hồ sơ đã được Văn Hiến tổ chức lại dưới `data/danh-gia-tac-pham/` và `data/danh-gia-tac-pham/cho-xac-minh/`; cần giữ cấu trúc và trạng thái xác minh của đích.
 - Không nhập `package.json`, `server.js` hoặc `metadata.json` của snapshot nguồn vào website Vanilla JS hiện tại khi chưa có nhu cầu kiến trúc đã xác minh.
 - Không nhập toàn bộ workflow nguồn vì workflow đích đã dùng đường dẫn `moc/native/om0/` và còn có các bước kiểm thử/benchmark bổ sung.
 

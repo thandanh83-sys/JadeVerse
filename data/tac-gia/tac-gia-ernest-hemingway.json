@@ -26,7 +26,7 @@
       "title": "Ông Già Và Biển Cả",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "tac-pham/van-xuoi/truyen-vua/ong-gia-va-bien-ca.json"
+      "file": "danh-gia-tac-pham/ong-gia-va-bien-ca.json"
     }
   ],
   "attributedWorks": [],
@@ -34,7 +34,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-tac-pham.json",
+    "scope": "data/data-danh-gia-tac-pham.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,
@@ -50,7 +50,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-author-claim-only",
-      "file": "tac-pham/cho-xac-minh/trai-tim-dung-cam.json",
+      "file": "danh-gia-tac-pham/cho-xac-minh/trai-tim-dung-cam.json",
       "auditReason": "Không xác định được nhan đề gốc hoặc bản dịch tương ứng. Nội dung hồ sơ tự trộn tham chiếu đến In Our Time và The Undefeated, nên không đủ căn cứ gắn nội dung hiện tại với một tác phẩm cụ thể.",
       "sourceReferences": []
     }

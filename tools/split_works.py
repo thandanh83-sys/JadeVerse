@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 MASTER_FILE = DATA / "data-tac-pham-master.json"
-INDEX_FILE = DATA / "data-tac-pham.json"
+INDEX_FILE = DATA / "data-danh-gia-tac-pham.json"
 ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
@@ -24,23 +24,16 @@ def read_json(path: Path, expected_type):
     return value
 
 
-def normalize_detail_path(value: object) -> str | None:
-    if not isinstance(value, str) or not value.strip():
+def normalize_detail_path(value: object, record_id: str | None = None) -> str | None:
+    """Return the canonical flat assessment path for a validated work ID.
+
+    Master files may still contain legacy hierarchical paths. They are not
+    trusted as destinations: each record is always written as
+    danh-gia-tac-pham/{id}.json.
+    """
+    if not isinstance(record_id, str) or not ID_PATTERN.fullmatch(record_id):
         return None
-    value = value.strip().replace("\\", "/")
-    if value.startswith("data/"):
-        value = value[5:]
-    path = Path(value)
-    if (
-        path.is_absolute()
-        or ".." in path.parts
-        or not path.parts
-        or path.parts[0] != "tac-pham"
-        or path.suffix.lower() != ".json"
-        or any(part in {"cho-xac-minh", "phan-loai"} for part in path.parts)
-    ):
-        return None
-    return path.as_posix()
+    return f"danh-gia-tac-pham/{record_id}.json"
 
 
 def is_safe_detail_destination(destination: Path) -> bool:
@@ -52,7 +45,7 @@ def is_safe_detail_destination(destination: Path) -> bool:
             current = current / part
             if current.is_symlink():
                 return False
-        expected_root = (DATA / "tac-pham").resolve()
+        expected_root = (DATA / "danh-gia-tac-pham").resolve()
         expected_root.relative_to(data_root)
         destination.resolve().relative_to(expected_root)
     except (OSError, RuntimeError, ValueError):
@@ -77,7 +70,7 @@ def main() -> int:
 
     existing_path_owners: dict[str, set[str]] = {}
     for old_id, old_row in index_by_id.items():
-        old_path = normalize_detail_path(old_row.get("file"))
+        old_path = normalize_detail_path(old_row.get("file"), old_id)
         if old_path:
             existing_path_owners.setdefault(old_path, set()).add(old_id)
     incoming_ids = {
@@ -105,9 +98,9 @@ def main() -> int:
             errors.append(f"row {position}: missing title")
             continue
         old = index_by_id.get(rid, {})
-        detail_file = normalize_detail_path(row.get("file") or old.get("file"))
+        detail_file = normalize_detail_path(row.get("file") or old.get("file"), rid)
         if not detail_file:
-            errors.append(f"work {rid}: explicit hierarchical file path is required")
+            errors.append(f"work {rid}: canonical assessment path could not be generated from the work ID")
             continue
         if detail_file in reserved_paths:
             errors.append(f"duplicate detail path: {detail_file}")
@@ -122,7 +115,7 @@ def main() -> int:
             continue
         destination = DATA / detail_file
         if not is_safe_detail_destination(destination):
-            errors.append(f"detail destination escapes data/tac-pham through a symlink: {detail_file}")
+            errors.append(f"detail destination escapes data/danh-gia-tac-pham through a symlink: {detail_file}")
             continue
         if rid not in index_by_id and destination.exists():
             errors.append(f"detail path already exists for an unindexed work: {detail_file}")

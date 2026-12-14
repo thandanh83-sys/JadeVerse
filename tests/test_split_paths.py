@@ -16,28 +16,29 @@ import split_works  # noqa: E402
 
 
 class SplitPathOwnershipTests(unittest.TestCase):
-    def test_work_splitter_rejects_path_owned_by_an_existing_work_not_in_master(self):
+    def test_work_splitter_uses_flat_id_paths_and_ignores_legacy_destination(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             data = root / "data"
-            detail_dir = data / "tac-pham" / "thi-ca"
+            detail_dir = data / "danh-gia-tac-pham"
             detail_dir.mkdir(parents=True)
-            shared = detail_dir / "shared.json"
-            other = detail_dir / "other.json"
-            original_detail = {"id": "work-a", "title": "Tác phẩm A"}
-            shared.write_text(json.dumps(original_detail), encoding="utf-8")
-            other.write_text(json.dumps({"id": "work-b", "title": "Tác phẩm B"}), encoding="utf-8")
-            index_path = data / "data-tac-pham.json"
+            work_a = detail_dir / "work-a.json"
+            work_b = detail_dir / "work-b.json"
+            original_a = {"id": "work-a", "title": "Tác phẩm A"}
+            original_b = {"id": "work-b", "title": "Tác phẩm B"}
+            work_a.write_text(json.dumps(original_a), encoding="utf-8")
+            work_b.write_text(json.dumps(original_b), encoding="utf-8")
+            index_path = data / "data-danh-gia-tac-pham.json"
             original_index = [
-                {"id": "work-a", "title": "Tác phẩm A", "file": "tac-pham/thi-ca/shared.json"},
-                {"id": "work-b", "title": "Tác phẩm B", "file": "tac-pham/thi-ca/other.json"},
+                {"id": "work-a", "title": "Tác phẩm A", "file": "danh-gia-tac-pham/work-a.json"},
+                {"id": "work-b", "title": "Tác phẩm B", "file": "danh-gia-tac-pham/work-b.json"},
             ]
             index_path.write_text(json.dumps(original_index), encoding="utf-8")
             master_path = data / "data-tac-pham-master.json"
             master_path.write_text(json.dumps([{
                 "id": "work-b",
                 "title": "Tác phẩm B cập nhật",
-                "file": "tac-pham/thi-ca/shared.json",
+                "file": "danh-gia-tac-pham/work-a.json",
                 "author": "Tác giả B",
                 "desc": "Mô tả.",
                 "loai_hinh": "Thơ",
@@ -48,10 +49,12 @@ class SplitPathOwnershipTests(unittest.TestCase):
             split_works.ROOT, split_works.DATA = root, data
             split_works.MASTER_FILE, split_works.INDEX_FILE = master_path, index_path
             try:
-                with self.assertRaises(SystemExit):
-                    split_works.main()
-                self.assertEqual(json.loads(shared.read_text(encoding="utf-8")), original_detail)
-                self.assertEqual(json.loads(index_path.read_text(encoding="utf-8")), original_index)
+                self.assertEqual(split_works.main(), 0)
+                self.assertEqual(json.loads(work_a.read_text(encoding="utf-8")), original_a)
+                updated_b = json.loads(work_b.read_text(encoding="utf-8"))
+                self.assertEqual(updated_b["title"], "Tác phẩm B cập nhật")
+                updated_index = json.loads(index_path.read_text(encoding="utf-8"))
+                self.assertEqual(updated_index[1]["file"], "danh-gia-tac-pham/work-b.json")
             finally:
                 split_works.ROOT, split_works.DATA, split_works.MASTER_FILE, split_works.INDEX_FILE = old
 
@@ -63,16 +66,16 @@ class SplitPathOwnershipTests(unittest.TestCase):
             outside.mkdir()
             data.mkdir()
             try:
-                (data / "tac-pham").symlink_to(outside, target_is_directory=True)
+                (data / "danh-gia-tac-pham").symlink_to(outside, target_is_directory=True)
             except (OSError, NotImplementedError):
                 self.skipTest("Directory symlinks are unavailable")
-            index_path = data / "data-tac-pham.json"
+            index_path = data / "data-danh-gia-tac-pham.json"
             index_path.write_text("[]", encoding="utf-8")
             master_path = data / "data-tac-pham-master.json"
             master_path.write_text(json.dumps([{
                 "id": "work-symlink",
                 "title": "Tác phẩm symlink",
-                "file": "tac-pham/escape.json",
+                "file": "danh-gia-tac-pham/work-symlink.json",
                 "author": "Tác giả",
                 "desc": "Mô tả.",
                 "loai_hinh": "Thơ",

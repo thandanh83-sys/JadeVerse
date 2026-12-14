@@ -7,7 +7,7 @@ const root = process.cwd();
 const readJson = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
 
 test('every work catalogue path resolves to an existing detail file', () => {
-    const catalog = readJson('data/data-tac-pham.json');
+    const catalog = readJson('data/data-danh-gia-tac-pham.json');
     assert.equal(catalog.length, 94);
     const byId = new Map(catalog.map(row => [row.id, row]));
     for (const row of catalog) {
