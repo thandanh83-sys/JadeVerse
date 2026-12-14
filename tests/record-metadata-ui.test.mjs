@@ -283,6 +283,7 @@ test('Bách Khoa list uses responsive editorial cards while keeping the details 
     assert.match(render, /encyclopedia-card-author/);
     assert.match(render, /class="ency-card-summary"/);
     assert.match(css, /\.ency-card-title\s*\{[^}]*flex: 0 0 auto/s);
+    assert.match(css, /\.encyclopedia-card-author \.ency-card-summary > \.summary-title\s*\{\s*flex: 0 0 auto !important/s);
     assert.match(css, /\.encyclopedia-card-author \.ency-card-summary\s*\{\s*min-height: 290px/s);
     assert.match(render, /class="ency-card-category"/);
     assert.match(render, /class="ency-card-footer"/);
