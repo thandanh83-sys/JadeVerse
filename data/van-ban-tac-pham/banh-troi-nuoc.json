@@ -1,0 +1,18 @@
+{
+  "id": "banh-troi-nuoc",
+  "title": "Bánh Trôi Nước",
+  "author": "Hồ Xuân Hương",
+  "language": "Quốc ngữ (phiên âm)",
+  "edition": "Bản phiên âm Quốc ngữ thông dụng; cần đối chiếu văn bản Nôm",
+  "sourceReferences": [
+    "https://hannom.nlv.gov.vn/",
+    "https://vjol.info.vn/khxhvn/"
+  ],
+  "verificationStatus": "needs_source_edition_review",
+  "content": [
+    "Thân em vừa trắng lại vừa tròn,",
+    "Bảy nổi ba chìm với nước non.",
+    "Rắn nát mặc dầu tay kẻ nặn,",
+    "Mà em vẫn giữ tấm lòng son."
+  ]
+}
