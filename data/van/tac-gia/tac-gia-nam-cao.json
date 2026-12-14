@@ -51,7 +51,7 @@
   ],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,
