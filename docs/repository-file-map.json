@@ -1215,8 +1215,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2519,
-      "sha256": "d3b50553a3c099be3500ef61d57f913121ad7903589a301827b26685ce395781"
+      "bytes": 1846,
+      "sha256": "a93e31da0482f3a9fdcb765b61280a87ef43dd6db752766e1fb3716231eb6a0d"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/banh-troi-nuoc.json",
@@ -1915,8 +1915,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1965,
-      "sha256": "8f299147b468de6412e742843c17c2657180c61e2bb2439f54a519eb93886da7"
+      "bytes": 1452,
+      "sha256": "a6111696eb121ee39acc9ae285c12151fa081fe33a36f751abb624ab7b234987"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/hoang-tu-be.json",
@@ -2279,8 +2279,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2590,
-      "sha256": "48a8c470b44382b0c612a01154610e7d36bb9ae73f24567f278ec96d7a21e4c3"
+      "bytes": 1912,
+      "sha256": "35c4d2ac5795266967d7db9f127f6cbd7bbb684113cb632f92854c0de7a6ee44"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/quoc-am-thi-tap.json",
@@ -2531,8 +2531,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2976,
-      "sha256": "a7715cf934b30099cd696f68ae1f62f32a3b77777ad1c01493a1b7d0f4b2415b"
+      "bytes": 2591,
+      "sha256": "2bc4e23d07098bda0d38a437edbc34ab20b5f0315a9d63f5b8318e75d1a610e3"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/tho-moi-tuyen-tap.json",
@@ -2545,8 +2545,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2696,
-      "sha256": "59903f804da8274b8c2fe79f3a875f8f963df860bc0cc9153a53273ece947b4d"
+      "bytes": 2311,
+      "sha256": "f0e329085896fc0cf43c83e335f86a35b389b29054ad483dad02d8b4ed4908ea"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/tho-nguyen-binh-ve-que-huong.json",
@@ -2573,8 +2573,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2465,
-      "sha256": "2fd4a777d538201972bf5db6b598c66f56bb3609da0e58f4e9dbc5e58d5385b6"
+      "bytes": 1786,
+      "sha256": "5ffbe85c10e7858df423fbcb1ea0db7d22dc95d9e855abac5fd42251b2f93f7a"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/tieu-doi-xe-khong-kinh.json",
@@ -2727,8 +2727,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2620,
-      "sha256": "a77d5978091a029b9c7b2241d47c76c76df9b39a9d76fd704a74f4f8173afe0b"
+      "bytes": 1962,
+      "sha256": "9d478de5d8f0bdcdec57d334cdfbfeebfae9e15b8888c4453e100702de9a2654"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/tuc-ngu-ve-thien-nhien.json",
@@ -2952,7 +2952,7 @@
       },
       "format": "json",
       "bytes": 26265,
-      "sha256": "b19ac69cdbdccc95fb7210c1f84bbdda3db0f94f5db1fe175d81a1f26f573b9d"
+      "sha256": "bce76611907df19c85ff9d67383c1fac1349fe9114134837f6334b846653221f"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -3049,8 +3049,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 471955,
-      "sha256": "ddb2bd2d71d5508a277e6628a228d353593acdfd03d308cbbdd5bbb998dfbddb"
+      "bytes": 471822,
+      "sha256": "65c2049b6374bb8c3fa527564dd68cc5920bf174368156bc5c1157071acb71b1"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
