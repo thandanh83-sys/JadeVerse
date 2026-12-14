@@ -6438,8 +6438,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 41677,
-      "sha256": "60169b8f494d1bdf76a682f98d933fa6ec685febe083fdc7a62193f23f10c7e4"
+      "bytes": 41686,
+      "sha256": "be5d6a53a1c6f37691a7409b4c356829b1c3796896ee143b63e0ee54bdc9543b"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -6900,8 +6900,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 27139,
-      "sha256": "c4faf5af8a301b08e02a0246eee2fc89b1a266d1b814bea9f3583d9f795f2c35"
+      "bytes": 27156,
+      "sha256": "8e012fb8d87c3f9706af93a1d370326ecc46d879e2a163b8c2bdec94ad550b81"
     },
     {
       "id": "file:./tests/dictionary-db.test.mjs",
@@ -7502,8 +7502,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13718,
-      "sha256": "9d2081f2b14e2192765a4339c080a4dc2e6b99e2d89f35effdbe32f87bda8283"
+      "bytes": 13809,
+      "sha256": "2768cf8354799f2fc795838b8b5b6bd179414a44ecab32e298376a4d4b743691"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
