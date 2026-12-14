@@ -45,10 +45,10 @@ test('DataHub refuses unsafe or cross-catalogue detail paths before fetch', asyn
     const invalidFiles = [
         '../../index.html',
         'van/tac-pham/danh-gia/../../index.html',
-        'data/tac-gia/tac-gia-other.json',
+        'data/van/tac-gia/tac-gia-other.json',
         'van/tac-pham/danh-gia/%2e%2e/%2e%2e/index.html',
         'tac-pham\\outside.json',
-        '/data/the-loai/outside.json',
+        '/data/van/the-loai/outside.json',
         'https://example.invalid/outside.json'
     ];
     const records = invalidFiles.map((file, index) => ({
