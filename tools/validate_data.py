@@ -260,12 +260,12 @@ def load_js_record(path, label, rid):
 
 
 def validate_genres(categories, works, authors, theory):
-    rows = load(DATA / "data-tu-dien-the-loai.json")
+    rows = load(DATA / "data/van/the-loai/tu-dien-the-loai.json")
     if not isinstance(categories, list):
-        ERRORS.append("data-the-loai.json must be an array")
+        ERRORS.append("data/van/the-loai/danh-muc.json must be an array")
         categories = []
     if not isinstance(rows, list):
-        ERRORS.append("data-tu-dien-the-loai.json must be an array")
+        ERRORS.append("data/van/the-loai/tu-dien-the-loai.json must be an array")
         return []
 
     category_ids, category_names = set(), {}
@@ -434,8 +434,8 @@ def validate_manifests(authors, works, genres, theory):
     if not isinstance(json_data, list):
         ERRORS.append("static-assets.json json_data must be an array")
         json_data = []
-    if "./data/contemplative-prompts.json" not in json_data:
-        ERRORS.append("static-assets.json omits contemplative-prompts.json")
+    if "./data/data/ai/prompts/contemplative-prompts.json" not in json_data:
+        ERRORS.append("static-assets.json omits data/ai/prompts/contemplative-prompts.json")
 
     data_modules = static.get("data_modules", [])
     if not isinstance(data_modules, list):
@@ -481,8 +481,8 @@ def validate_offline_versions():
             ERRORS.append(f"Stale offline revision token: {rel}")
 
 def validate_auxiliary():
-    prompts = load(DATA / "contemplative-prompts.json")
-    if not isinstance(prompts, dict): ERRORS.append("contemplative-prompts.json must be an object")
+    prompts = load(DATA / "data/ai/prompts/contemplative-prompts.json")
+    if not isinstance(prompts, dict): ERRORS.append("data/ai/prompts/contemplative-prompts.json must be an object")
     else:
         for key, value in prompts.items():
             if key.startswith("_"): continue
@@ -493,9 +493,9 @@ def validate_auxiliary():
                 or any(not isinstance(question, str) or not question.strip() for question in questions)
             ):
                 ERRORS.append(f"Prompt dimension {key} must contain exactly 3 non-empty string questions")
-    fortune = load(DATA / "data-van-khi.json")
+    fortune = load(DATA / "data/van/tu-lieu/van-khi.json")
     if not isinstance(fortune, dict):
-        ERRORS.append("data-van-khi.json must be an object")
+        ERRORS.append("data/van/tu-lieu/van-khi.json must be an object")
     else:
         config = fortune.get("config")
         advice = fortune.get("advice")
@@ -503,8 +503,8 @@ def validate_auxiliary():
             ERRORS.append("Vận khí config and advice must be objects")
         elif set(config) != set(advice):
             ERRORS.append("Vận khí config/advice keys are inconsistent")
-    quotes = load(DATA / "data-danh-ngon.json")
-    if not isinstance(quotes, list): ERRORS.append("data-danh-ngon.json must be an array")
+    quotes = load(DATA / "data/van/tu-lieu/danh-ngon.json")
+    if not isinstance(quotes, list): ERRORS.append("data/van/tu-lieu/danh-ngon.json must be an array")
     else:
         quote_states = {"needs-source", "translated-paraphrase", "original-in-repository", "verified"}
         for i, q in enumerate(quotes):
@@ -517,9 +517,9 @@ def validate_auxiliary():
             if verification_status == "original-in-repository" and q.get("author") != "Văn Đạo":
                 ERRORS.append(f"Quote row {i}: original-in-repository is reserved for Văn Đạo original text")
     archive = DATA / "van" / "tac-pham" / "danh-gia" / "cho-xac-minh"
-    active_rows = load(DATA / "data-danh-gia-tac-pham.json")
+    active_rows = load(DATA / "data/van/tac-pham/danh-gia/danh-muc.json")
     if not isinstance(active_rows, list):
-        ERRORS.append("data-danh-gia-tac-pham.json must be an array")
+        ERRORS.append("data/van/tac-pham/danh-gia/danh-muc.json must be an array")
         active_rows = []
     active = {
         row.get("id") for row in active_rows
@@ -560,11 +560,11 @@ def validate_auxiliary():
 
 def main():
     print("Ngọc Thanh — data integrity validation (read-only)")
-    works, work_ids = catalog("Works", DATA / "data-danh-gia-tac-pham.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
-    authors, author_ids = catalog("Authors", DATA / "data-tac-gia.json", DATA / "tac-gia", ("id", "title", "file"))
+    works, work_ids = catalog("Works", DATA / "data/van/tac-pham/danh-gia/danh-muc.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
+    authors, author_ids = catalog("Authors", DATA / "data/van/tac-gia/danh-muc.json", DATA / "tac-gia", ("id", "title", "file"))
     validate_author_references(works, authors, DATA / "van" / "tac-pham" / "danh-gia")
-    theory = load(DATA / "data-ly-thuyet.json")
-    if not isinstance(theory, list): ERRORS.append("data-ly-thuyet.json must be an array"); theory = []
+    theory = load(DATA / "data/van/tu-lieu/ly-thuyet.json")
+    if not isinstance(theory, list): ERRORS.append("data/van/tu-lieu/ly-thuyet.json must be an array"); theory = []
     for i, row in enumerate(theory):
         if (
             not isinstance(row, dict)
@@ -573,7 +573,7 @@ def main():
             or not isinstance(row.get("content"), str) or not row["content"].strip()
         ):
             ERRORS.append(f"Theory row {i} needs non-empty string id/title/content")
-    categories = load(DATA / "data-the-loai.json")
+    categories = load(DATA / "data/van/the-loai/danh-muc.json")
     genres = validate_genres(categories, work_ids, author_ids, theory)
     validate_manifests(authors, works, genres, theory)
     validate_offline_versions()
