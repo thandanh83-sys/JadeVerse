@@ -2,7 +2,7 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-the-loai",
   "label": "Máy Con — Thể Loại",
-  "description": "Danh mục nhẹ gồm ID, tên, nhóm cha và đường dẫn mô-đun định nghĩa thể loại; các mô-đun nằm trong data/the-loai/ theo cấu trúc phân cấp.",
+  "description": "Danh mục nhẹ gồm ID, tên, nhóm cha và đường dẫn mô-đun định nghĩa thể loại; các mô-đun nằm trong data/van/the-loai/ theo cấu trúc phân cấp.",
   "parent": "mother-00",
   "version": "1.0.2",
   "schemaVersion": 1,
