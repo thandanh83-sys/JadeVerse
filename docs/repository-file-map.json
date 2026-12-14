@@ -6860,8 +6860,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 78374,
-      "sha256": "f74ad58ada431274a4764c1bd60024239d709db4e923351e4d139effcf7a3d1c"
+      "bytes": 78346,
+      "sha256": "24c198b81630ed4b2b7be141660f52039729285db5e12cd69827f801343f826a"
     },
     {
       "id": "file:./js/router.js",
