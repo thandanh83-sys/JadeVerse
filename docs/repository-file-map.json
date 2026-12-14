@@ -1229,8 +1229,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2578,
-      "sha256": "8bd5063fdc91cdb0daac2fe37eea0f83d6130e06d79090beb06752b5b95d71c7"
+      "bytes": 2080,
+      "sha256": "bd459e68cbee27315012a90fe9be2897fa646daac281184013fd9fdeae3400fb"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/ben-que.json",
@@ -1411,8 +1411,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2787,
-      "sha256": "bf11dd4dc90fe97c9f1e0727c40da50ebde47f88b86e64af92da1c11dc712192"
+      "bytes": 2338,
+      "sha256": "732e1340a3f3b1e67a7f143af08b22944befe192ed1d08533c8738eb46242831"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/cho-xac-minh/an-may.json",
@@ -1761,8 +1761,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2494,
-      "sha256": "9f56953d9c85a6cb67a6fa02965715435135d1101a0e569e53c658cfdc0da19e"
+      "bytes": 2114,
+      "sha256": "ab939687e0a3f0942b25bd3faeb036adec7c8cb8b26d5acf04ed80bbcee383bd"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/dam-san.json",
@@ -1803,8 +1803,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3190,
-      "sha256": "868f7397c4517d1245b4b9308899a8715edaeb833ac5ae37d6048f5f1f7e413f"
+      "bytes": 2308,
+      "sha256": "e2b1342582537aa5723793ab99e03f2c7a0a379fa1b669e777ec9faff9f17191"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/de-men-phieu-luu-ky.json",
@@ -2013,8 +2013,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3385,
-      "sha256": "946645ef01ecf25084edb0f1612b0dc3700eec642936b1016400142b843ee9b2"
+      "bytes": 3008,
+      "sha256": "a4042b97cccb2530cc23accc6bef61ddecd4c8bbfc0f81c1a39d15c9497f0308"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/mat-duong-khat-vong.json",
@@ -2069,8 +2069,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3421,
-      "sha256": "1d55b5c6c416759622301a35bc2f4f273d7ae61c85df50a885fa1866eec35c95"
+      "bytes": 2693,
+      "sha256": "4fb9c49b81f99969dd83a7c85c23863f0a2874d2b9b64d51f16aa8b1237bacf5"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/nang-bach-tuyet.json",
@@ -2111,8 +2111,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2065,
-      "sha256": "4943f88ea7be8ab2f7229954db896d7c35b365e7f71c37e2f7aeb8def5e2c364"
+      "bytes": 1700,
+      "sha256": "c2bdb69fc94fa8d82cce4f74e1cce61a8f740d9532fc11753094d47c86309544"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/nho-dong.json",
@@ -2139,8 +2139,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2248,
-      "sha256": "1413e6619edef3c1e505dc9e80fe3749c930933a64566f0c8195d46aebb3004f"
+      "bytes": 1802,
+      "sha256": "5150e19078b54f51cdaeb13bf0a907c6b66b705e8d4f36b2c4a96fcd820b0d84"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/nhung-ngay-tho-au.json",
@@ -2783,8 +2783,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2227,
-      "sha256": "c755daf6e781bb40b88a1e5966dd043aef821e26437762a0106f4f93bd6134bf"
+      "bytes": 1781,
+      "sha256": "9892f642f6f0692444a5a9867025777a1ccd07c9ffdb18e0ca49ac23fe26686e"
     },
     {
       "id": "file:./data/danh-gia-tac-pham/vo-nhat.json",
@@ -2952,7 +2952,7 @@
       },
       "format": "json",
       "bytes": 26265,
-      "sha256": "6173c8946576d6d3d4e9b70bf368ffc0e431d24b301b80a952752e6b68266b36"
+      "sha256": "b19ac69cdbdccc95fb7210c1f84bbdda3db0f94f5db1fe175d81a1f26f573b9d"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -3049,8 +3049,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 472126,
-      "sha256": "92352162c733c9d598bafc229422f21bd9d86c248677e79b232bf38c96743a52"
+      "bytes": 471955,
+      "sha256": "ddb2bd2d71d5508a277e6628a228d353593acdfd03d308cbbdd5bbb998dfbddb"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
