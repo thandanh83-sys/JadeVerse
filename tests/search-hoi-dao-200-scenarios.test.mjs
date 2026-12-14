@@ -123,14 +123,14 @@ async function setupCorpus() {
         const detail = loadJson(detailPath);
         return { ...detail, ...entry };
     });
-    const works = hydrateCatalog('data/data-danh-gia-tac-pham.json');
-    const authors = hydrateCatalog('data/data-tac-gia.json');
-    const theory = loadJson('data/data-ly-thuyet.json');
-    const theLoai = loadJson('data/data-tu-dien-the-loai.json');
-    const categories = loadJson('data/data-the-loai.json');
-    const quotes = loadJson('data/data-danh-ngon.json');
-    const prompts = loadJson('data/contemplative-prompts.json');
-    const fortune = loadJson('data/data-van-khi.json');
+    const works = hydrateCatalog('data/van/tac-pham/danh-gia/danh-muc.json');
+    const authors = hydrateCatalog('data/van/tac-gia/danh-muc.json');
+    const theory = loadJson('data/van/tu-lieu/ly-thuyet.json');
+    const theLoai = loadJson('data/van/the-loai/tu-dien-the-loai.json');
+    const categories = loadJson('data/van/the-loai/danh-muc.json');
+    const quotes = loadJson('data/van/tu-lieu/danh-ngon.json');
+    const prompts = loadJson('data/ai/prompts/contemplative-prompts.json');
+    const fortune = loadJson('data/van/tu-lieu/van-khi.json');
 
     APP_DATA.WORKS_DATA = works;
     APP_DATA.AUTHOR_DATA = authors;
