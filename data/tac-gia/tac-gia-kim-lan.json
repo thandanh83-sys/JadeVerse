@@ -25,14 +25,14 @@
       "title": "Làng",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/lang.json"
+      "file": "van/tac-pham/danh-gia/van-xuoi/lang.json"
     },
     {
       "id": "vo-nhat",
       "title": "Vợ Nhặt",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/vo-nhat.json"
+      "file": "van/tac-pham/danh-gia/van-xuoi/vo-nhat.json"
     }
   ],
   "attributedWorks": [],

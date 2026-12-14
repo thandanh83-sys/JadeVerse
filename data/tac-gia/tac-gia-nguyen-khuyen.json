@@ -26,14 +26,14 @@
       "title": "Bạn Đến Chơi Nhà",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/ban-den-choi-nha.json"
+      "file": "van/tac-pham/danh-gia/thi-ca/ban-den-choi-nha.json"
     },
     {
       "id": "thu-dieu",
       "title": "Thu Điếu",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/thu-dieu.json"
+      "file": "van/tac-pham/danh-gia/thi-ca/thu-dieu.json"
     }
   ],
   "attributedWorks": [],

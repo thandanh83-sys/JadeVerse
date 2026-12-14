@@ -27,7 +27,7 @@
       "title": "Nhớ Đồng",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/nho-dong.json"
+      "file": "van/tac-pham/danh-gia/thi-ca/nho-dong.json"
     }
   ],
   "attributedWorks": [],
@@ -38,7 +38,7 @@
       "recordStatus": "unverified-attribution",
       "authorshipStatus": "unverified",
       "relation": "candidate-attribution",
-      "file": "danh-gia-tac-pham/tuoi-tho-tho.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-tre-em/tuoi-tho-tho.json"
     }
   ],
   "collections": [],

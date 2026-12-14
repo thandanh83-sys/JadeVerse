@@ -516,7 +516,7 @@ def validate_auxiliary():
                 ERRORS.append(f"Quote row {i} has missing/unknown verificationStatus")
             if verification_status == "original-in-repository" and q.get("author") != "Văn Đạo":
                 ERRORS.append(f"Quote row {i}: original-in-repository is reserved for Văn Đạo original text")
-    archive = DATA / "danh-gia-tac-pham" / "cho-xac-minh"
+    archive = DATA / "van" / "tac-pham" / "danh-gia" / "cho-xac-minh"
     active_rows = load(DATA / "data-danh-gia-tac-pham.json")
     if not isinstance(active_rows, list):
         ERRORS.append("data-danh-gia-tac-pham.json must be an array")
@@ -560,9 +560,9 @@ def validate_auxiliary():
 
 def main():
     print("Ngọc Thanh — data integrity validation (read-only)")
-    works, work_ids = catalog("Works", DATA / "data-danh-gia-tac-pham.json", DATA / "danh-gia-tac-pham", ("id", "title", "file"))
+    works, work_ids = catalog("Works", DATA / "data-danh-gia-tac-pham.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
     authors, author_ids = catalog("Authors", DATA / "data-tac-gia.json", DATA / "tac-gia", ("id", "title", "file"))
-    validate_author_references(works, authors, DATA / "danh-gia-tac-pham")
+    validate_author_references(works, authors, DATA / "van" / "tac-pham" / "danh-gia")
     theory = load(DATA / "data-ly-thuyet.json")
     if not isinstance(theory, list): ERRORS.append("data-ly-thuyet.json must be an array"); theory = []
     for i, row in enumerate(theory):

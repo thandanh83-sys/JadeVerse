@@ -26,14 +26,14 @@
       "title": "Bỉ Vỏ",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/bi-vo.json"
+      "file": "van/tac-pham/danh-gia/van-xuoi/bi-vo.json"
     },
     {
       "id": "nhung-ngay-tho-au",
       "title": "Những Ngày Thơ Ấu",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/nhung-ngay-tho-au.json"
+      "file": "van/tac-pham/danh-gia/ky-khao-cuu/nhung-ngay-tho-au.json"
     }
   ],
   "attributedWorks": [],

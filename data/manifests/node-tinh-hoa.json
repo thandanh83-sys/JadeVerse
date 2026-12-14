@@ -2,7 +2,7 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-tinh-hoa",
   "label": "Máy Con — Tinh Hoa",
-  "description": "Danh mục gọn gồm ID, tên, khóa tác giả khi có và đường dẫn tới hồ sơ đánh giá riêng của từng tác phẩm. Hồ sơ đánh giá nằm phẳng trong data/danh-gia-tac-pham/{id}.json; văn bản nguyên tác được quản lý trong kho riêng khi được bổ sung.",
+  "description": "Danh mục gọn gồm ID, tên, khóa tác giả khi có và đường dẫn tới hồ sơ đánh giá riêng của từng tác phẩm. Hồ sơ đánh giá nằm phẳng trong data/van/tac-pham/danh-gia/{id}.json; văn bản nguyên tác được quản lý trong kho riêng khi được bổ sung.",
   "parent": "mother-00",
   "version": "1.0.1",
   "schemaVersion": 1,
@@ -372,23 +372,23 @@
   "metadata": {
     "language": "vi",
     "totalDetailFiles": 94,
-    "detailFilesDirectory": "../danh-gia-tac-pham/",
+    "detailFilesDirectory": "../van/tac-pham/danh-gia/",
     "avgContentSize": 4200,
     "lastMaintenanceCheck": "2026-12-05",
     "sourceCoverage": 10
   },
   "classificationIndexes": {
-    "authoredWorks": "../danh-gia-tac-pham/phan-loai/tac-pham-co-tac-gia.json",
-    "oralFolkLiterature": "../danh-gia-tac-pham/phan-loai/van-hoc-dan-gian.json",
-    "mythology": "../danh-gia-tac-pham/phan-loai/than-thoai.json",
+    "authoredWorks": "../van/tac-pham/danh-gia/phan-loai/tac-pham-co-tac-gia.json",
+    "oralFolkLiterature": "../van/tac-pham/danh-gia/phan-loai/van-hoc-dan-gian.json",
+    "mythology": "../van/tac-pham/danh-gia/phan-loai/than-thoai.json",
     "counts": {
       "authoredWorks": 69,
       "oralFolkLiterature": 21,
       "mythology": 0,
       "needsManualClassification": 4
     },
-    "note": "Các chỉ mục phân loại là dữ liệu bổ sung; hồ sơ đánh giá chính thức nằm tại data/danh-gia-tac-pham/{id}.json. Hồ sơ chờ xác minh luôn được tách riêng và không tự động coi là tác phẩm đã xác nhận.",
-    "unverifiedWorks": "../danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "note": "Các chỉ mục phân loại là dữ liệu bổ sung; hồ sơ đánh giá chính thức nằm tại data/van/tac-pham/danh-gia/{id}.json. Hồ sơ chờ xác minh luôn được tách riêng và không tự động coi là tác phẩm đã xác nhận.",
+    "unverifiedWorks": "../van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedCounts": {
       "total": 20,
       "duplicateRecords": 1,

@@ -22,14 +22,14 @@
       "title": "Mặt Đường Khát Vọng",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/mat-duong-khat-vong.json"
+      "file": "van/tac-pham/danh-gia/thi-ca/mat-duong-khat-vong.json"
     },
     {
       "id": "dat-nuoc",
       "title": "Đất Nước",
       "type": "Đoạn trích",
       "recordStatus": "catalogued-excerpt",
-      "file": "danh-gia-tac-pham/dat-nuoc.json",
+      "file": "van/tac-pham/danh-gia/thi-ca/dat-nuoc.json",
       "sourceWorkId": "mat-duong-khat-vong"
     }
   ],

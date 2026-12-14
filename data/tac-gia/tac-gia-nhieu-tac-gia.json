@@ -28,7 +28,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/ca-dao-than-than.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-than-than.json"
     },
     {
       "id": "ca-dao-tinh-yeu",
@@ -36,7 +36,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/ca-dao-tinh-yeu.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
     },
     {
       "id": "con-rong-chau-tien",
@@ -44,7 +44,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/con-rong-chau-tien.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/con-rong-chau-tien.json"
     },
     {
       "id": "cay-tre-tram-dot",
@@ -52,7 +52,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/cay-tre-tram-dot.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/cay-tre-tram-dot.json"
     },
     {
       "id": "huyen-thoai-thoi-hung-vuong",
@@ -60,7 +60,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/huyen-thoai-thoi-hung-vuong.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/huyen-thoai-thoi-hung-vuong.json"
     },
     {
       "id": "son-tinh-thuy-tinh",
@@ -68,7 +68,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/son-tinh-thuy-tinh.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/son-tinh-thuy-tinh.json"
     },
     {
       "id": "su-tich-banh-chung-banh-giay",
@@ -76,7 +76,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/su-tich-banh-chung-banh-giay.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json"
     },
     {
       "id": "su-tich-ca-voi",
@@ -84,7 +84,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/su-tich-ca-voi.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-ca-voi.json"
     },
     {
       "id": "su-tich-dua-hau",
@@ -92,7 +92,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/su-tich-dua-hau.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-dua-hau.json"
     },
     {
       "id": "su-tich-trau-cau",
@@ -100,7 +100,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/su-tich-trau-cau.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-trau-cau.json"
     },
     {
       "id": "thanh-giong",
@@ -108,7 +108,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/thanh-giong.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thanh-giong.json"
     },
     {
       "id": "tho-moi-tuyen-tap",
@@ -116,7 +116,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "co-authored",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/tho-moi-tuyen-tap.json"
+      "file": "van/tac-pham/danh-gia/thi-ca/tho-moi-tuyen-tap.json"
     },
     {
       "id": "thach-sanh",
@@ -124,7 +124,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/thach-sanh.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thach-sanh.json"
     },
     {
       "id": "thay-boi-xem-voi",
@@ -132,7 +132,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/thay-boi-xem-voi.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thay-boi-xem-voi.json"
     },
     {
       "id": "truyen-thuyet-den-hung",
@@ -140,7 +140,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/truyen-thuyet-den-hung.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-thuyet-den-hung.json"
     },
     {
       "id": "truyen-cay-khe",
@@ -148,7 +148,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/truyen-cay-khe.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-cay-khe.json"
     },
     {
       "id": "truyen-ngu-ngon-viet-nam",
@@ -156,7 +156,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/truyen-ngu-ngon-viet-nam.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-ngu-ngon-viet-nam.json"
     },
     {
       "id": "tinh-nghia-thay-tro",
@@ -164,7 +164,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "co-authored",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/tinh-nghia-thay-tro.json"
+      "file": "van/tac-pham/danh-gia/van-xuoi/tinh-nghia-thay-tro.json"
     },
     {
       "id": "tam-cam",
@@ -172,7 +172,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/tam-cam.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/tam-cam.json"
     },
     {
       "id": "tuc-ngu-ve-thien-nhien",
@@ -180,7 +180,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/tuc-ngu-ve-thien-nhien.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
     },
     {
       "id": "dam-san",
@@ -188,7 +188,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/dam-san.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/dam-san.json"
     },
     {
       "id": "ech-ngoi-day-gieng",
@@ -196,7 +196,7 @@
       "recordStatus": "catalogued-collective-work",
       "authorshipStatus": "anonymous",
       "relation": "collective-or-oral-tradition",
-      "file": "danh-gia-tac-pham/ech-ngoi-day-gieng.json"
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
     }
   ],
   "catalogRelationCounts": {
@@ -216,7 +216,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "collective-archive-claim-only",
-      "file": "danh-gia-tac-pham/cho-xac-minh/kiep-lieu.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/kiep-lieu.json",
       "auditReason": "Hồ sơ hiện mô tả mô-típ thân phận người phụ nữ và hình ảnh liễu trong ca dao, không trích được một văn bản cụ thể có nhan đề 'Kiếp Liễu'.",
       "sourceReferences": []
     },
@@ -228,7 +228,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "collective-archive-claim-only",
-      "file": "danh-gia-tac-pham/cho-xac-minh/thoi-xa.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/thoi-xa.json",
       "auditReason": "Không xác định được văn bản truyện, dị bản, địa phương lưu truyền hoặc nguồn sưu tầm khớp nhan đề; không tự sửa thành một nhan đề khác.",
       "sourceReferences": []
     }
@@ -242,7 +242,7 @@
       "reviewStatus": "title-attested-content-mismatch",
       "activeInCatalogue": false,
       "relation": "collective-title-content-mismatch",
-      "file": "danh-gia-tac-pham/cho-xac-minh/su-tich-chuon-chuon.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/su-tich-chuon-chuon.json",
       "auditReason": "Có các bản kể mang tên Sự tích con Chuồn Chuồn trên nguồn giáo dục/truyện kể, nhưng những bản tìm thấy kể về chuồn chuồn trông coi thời tiết hoặc một cậu bé hóa thành chuồn chuồn. Nội dung hồ sơ hiện tại kể chuyện người mẹ và người con hóa chuồn chuồn, không trùng các bản đối chiếu. Chưa đủ căn cứ xác định đây là dị bản truyền miệng hay cùng một truyện.",
       "sourceReferences": [
         "https://mnhoamoclan.hanoi.edu.vn/truyen-ke-be-nghe/truyen-su-tich-con-chuon-chuon/ctfull/15227/662534",
@@ -252,7 +252,7 @@
   ],
   "duplicateArchiveRecords": [],
   "archiveRelationCounts": {
-    "scope": "data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "scope": "data/van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedArchiveWorks": 2,
     "archivedCollectiveCandidates": 1,
     "duplicateArchiveRecords": 0

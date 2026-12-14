@@ -1,6 +1,6 @@
 # Kho văn bản tác phẩm
 
-Thư mục này dành riêng cho **văn bản tác phẩm gốc hoặc bản dịch/bản chuyển ngữ đã xác định rõ ấn bản và quyền sử dụng**. Nó được tách khỏi `data/danh-gia-tac-pham/`, nơi lưu hồ sơ phân tích và đánh giá từng tác phẩm.
+Thư mục này dành riêng cho **văn bản tác phẩm gốc hoặc bản dịch/bản chuyển ngữ đã xác định rõ ấn bản và quyền sử dụng**. Nó được tách khỏi `data/van/tac-pham/danh-gia/`, nơi lưu hồ sơ phân tích và đánh giá từng tác phẩm.
 
 ## Quy tắc lưu trữ
 

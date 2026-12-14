@@ -24,16 +24,17 @@ def read_json(path: Path, expected_type):
     return value
 
 
-def normalize_detail_path(value: object, record_id: str | None = None) -> str | None:
-    """Return the canonical flat assessment path for a validated work ID.
-
-    Master files may still contain legacy hierarchical paths. They are not
-    trusted as destinations: each record is always written as
-    danh-gia-tac-pham/{id}.json.
-    """
+def normalize_detail_path(value: object, record_id: str | None = None, group_id: str | None = None) -> str | None:
+    """Return the canonical assessment path under the confirmed top-level genre ID."""
     if not isinstance(record_id, str) or not ID_PATTERN.fullmatch(record_id):
         return None
-    return f"danh-gia-tac-pham/{record_id}.json"
+    if not isinstance(group_id, str) or not ID_PATTERN.fullmatch(group_id):
+        if isinstance(value, str):
+            match = re.fullmatch(r"(?:\./)?van/tac-pham/danh-gia/([a-z0-9-]+)/" + re.escape(record_id) + r"\.json", value)
+            group_id = match.group(1) if match else None
+    if not isinstance(group_id, str) or not ID_PATTERN.fullmatch(group_id):
+        return None
+    return f"van/tac-pham/danh-gia/{group_id}/{record_id}.json"
 
 
 def is_safe_detail_destination(destination: Path) -> bool:
@@ -45,7 +46,7 @@ def is_safe_detail_destination(destination: Path) -> bool:
             current = current / part
             if current.is_symlink():
                 return False
-        expected_root = (DATA / "danh-gia-tac-pham").resolve()
+        expected_root = (DATA / "van" / "tac-pham" / "danh-gia").resolve()
         expected_root.relative_to(data_root)
         destination.resolve().relative_to(expected_root)
     except (OSError, RuntimeError, ValueError):
@@ -70,7 +71,7 @@ def main() -> int:
 
     existing_path_owners: dict[str, set[str]] = {}
     for old_id, old_row in index_by_id.items():
-        old_path = normalize_detail_path(old_row.get("file"), old_id)
+        old_path = normalize_detail_path(old_row.get("file"), old_id, old_row.get("loai_hinh"))
         if old_path:
             existing_path_owners.setdefault(old_path, set()).add(old_id)
     incoming_ids = {
@@ -98,7 +99,7 @@ def main() -> int:
             errors.append(f"row {position}: missing title")
             continue
         old = index_by_id.get(rid, {})
-        detail_file = normalize_detail_path(row.get("file") or old.get("file"), rid)
+        detail_file = normalize_detail_path(row.get("file") or old.get("file"), rid, row.get("loai_hinh") or old.get("loai_hinh"))
         if not detail_file:
             errors.append(f"work {rid}: canonical assessment path could not be generated from the work ID")
             continue
@@ -115,7 +116,7 @@ def main() -> int:
             continue
         destination = DATA / detail_file
         if not is_safe_detail_destination(destination):
-            errors.append(f"detail destination escapes data/danh-gia-tac-pham through a symlink: {detail_file}")
+            errors.append(f"detail destination escapes data/van/tac-pham/danh-gia through a symlink: {detail_file}")
             continue
         if rid not in index_by_id and destination.exists():
             errors.append(f"detail path already exists for an unindexed work: {detail_file}")
@@ -134,7 +135,7 @@ def main() -> int:
         temp.replace(destination)
 
         author_id = row.get("authorId", old.get("authorId"))
-        catalogue_row = {"id": row["id"], "title": row["title"], "file": detail_file}
+        catalogue_row = {"id": row["id"], "title": row["title"], "file": detail_file, "loai_hinh": row.get("loai_hinh", old.get("loai_hinh"))}
         if isinstance(author_id, str) and author_id.strip():
             catalogue_row["authorId"] = author_id
         next_index[row["id"]] = catalogue_row

@@ -28,14 +28,14 @@
       "title": "Chí Phèo",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/chi-pheo.json"
+      "file": "van/tac-pham/danh-gia/van-xuoi/chi-pheo.json"
     },
     {
       "id": "lao-hac",
       "title": "Lão Hạc",
       "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "danh-gia-tac-pham/lao-hac.json"
+      "file": "van/tac-pham/danh-gia/van-xuoi/lao-hac.json"
     }
   ],
   "attributedWorks": [],
@@ -46,7 +46,7 @@
       "title": "Truyện Ngắn Nam Cao",
       "recordStatus": "catalogued-collection",
       "relation": "collection-of-author-works",
-      "file": "danh-gia-tac-pham/truyen-ngan-nam-cao.json"
+      "file": "van/tac-pham/danh-gia/van-xuoi/truyen-ngan-nam-cao.json"
     }
   ],
   "collectiveWorks": [],
@@ -67,7 +67,7 @@
       "reviewStatus": "needs-source",
       "activeInCatalogue": false,
       "relation": "archive-claim-not-verified",
-      "file": "danh-gia-tac-pham/cho-xac-minh/an-may.json",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/an-may.json",
       "auditReason": "Danh mục tác phẩm Nam Cao được tra cứu không ghi nhận nhan đề khớp chính xác này. Chưa có ấn bản hoặc toàn văn để xác nhận.",
       "sourceReferences": [
         "https://thuvienthpttraicau.violet.vn/present/same/entry_id/14565126/same/show"
@@ -75,7 +75,7 @@
     }
   ],
   "archiveRelationCounts": {
-    "scope": "data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
+    "scope": "data/van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
     "unverifiedArchiveWorks": 1,
     "archivedCollectiveCandidates": 0,
     "duplicateArchiveRecords": 0

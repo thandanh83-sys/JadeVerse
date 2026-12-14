@@ -157,10 +157,6 @@
   ],
   "json_data": [
     "./data/contemplative-prompts.json",
-    "./data/danh-gia-tac-pham/phan-loai/ho-so-cho-xac-minh.json",
-    "./data/danh-gia-tac-pham/phan-loai/tac-pham-co-tac-gia.json",
-    "./data/danh-gia-tac-pham/phan-loai/than-thoai.json",
-    "./data/danh-gia-tac-pham/phan-loai/van-hoc-dan-gian.json",
     "./data/data-danh-gia-tac-pham.json",
     "./data/data-danh-ngon.json",
     "./data/data-loi-binh.json",
@@ -251,7 +247,11 @@
     "./data/tac-gia/tac-gia-xuan-dieu.json",
     "./data/tac-gia/tac-gia-xuan-quynh.json",
     "./data/tac-gia/tac-gia-y-phuong.json",
-    "./data/tac-pham-muc-luc.json"
+    "./data/tac-pham-muc-luc.json",
+    "./data/van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
+    "./data/van/tac-pham/danh-gia/phan-loai/tac-pham-co-tac-gia.json",
+    "./data/van/tac-pham/danh-gia/phan-loai/than-thoai.json",
+    "./data/van/tac-pham/danh-gia/phan-loai/van-hoc-dan-gian.json"
   ],
   "data_modules": [
     "./data/the-loai/am-nhac-mua.js",
