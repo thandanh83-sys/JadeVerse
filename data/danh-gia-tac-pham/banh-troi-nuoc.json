@@ -24,5 +24,16 @@
     "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWkI1930&e=-------vi-20--1--txt-txIN%7CtxME------",
     "https://vjol.info.vn/khxhvn/vi/article/view/83476/"
   ],
-  "authorId": "tac-gia-ho-xuan-huong"
+  "authorId": "tac-gia-ho-xuan-huong",
+  "van_ban": {
+    "ngon_ngu": "Quốc ngữ (phiên âm chữ Nôm)",
+    "loai": "Nguyên văn bài thơ",
+    "noi_dung": [
+      "Thân em vừa trắng lại vừa tròn,",
+      "Bảy nổi ba chìm với nước non.",
+      "Rắn nát mặc dầu tay kẻ nặn,",
+      "Mà em vẫn giữ tấm lòng son."
+    ],
+    "ghi_chu": "Bản phiên âm Quốc ngữ; văn bản chữ Nôm và dị bản cần đối chiếu theo bản tư liệu được dẫn trong sourceReferences."
+  }
 }
