@@ -342,7 +342,7 @@ jobs:
             python tools/build_repository_map.py --strict
             python tools/build_repository_map.py --check --strict
             python tools/validate_data.py
-            git add data/danh-gia-tac-pham data/the-loai data/tac-gia data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
+            git add data/van/tac-pham/danh-gia data/the-loai data/tac-gia data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
             if git diff --cached --quiet; then
               echo "Manifests are already up to date on latest main."
               exit 0
