@@ -28,7 +28,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
         self.assertTrue(any("must remain inside" in error for error in ERRORS))
 
     def test_author_catalogue_rejects_existing_work_detail_file(self):
-        works = json.loads((DATA / "van" / "tac-pham" / "danh-gia" / "danh-muc.json").read_text(encoding="utf-8"))
+        works = json.loads((DATA / "van" / "tac-pham" / "danh-muc.json").read_text(encoding="utf-8"))
         ERRORS.clear()
         result = resolve_catalog_detail(
             {"file": works[0]["file"]},
@@ -153,7 +153,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
         self.assertTrue(any("conflicting authorId between detail and catalogue" in error for error in ERRORS))
 
     def test_work_catalogue_accepts_nested_work_detail_file(self):
-        works = json.loads((DATA / "van" / "tac-pham" / "danh-gia" / "danh-muc.json").read_text(encoding="utf-8"))
+        works = json.loads((DATA / "van" / "tac-pham" / "danh-muc.json").read_text(encoding="utf-8"))
         ERRORS.clear()
         result = resolve_catalog_detail(
             works[0],
