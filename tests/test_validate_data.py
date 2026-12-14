@@ -22,7 +22,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
             {"file": authors[0]["file"]},
             "Works",
             "fixture-work",
-            DATA / "danh-gia-tac-pham",
+            DATA / "van" / "tac-pham" / "danh-gia",
         )
         self.assertIsNone(result)
         self.assertTrue(any("must remain inside" in error for error in ERRORS))
@@ -55,17 +55,17 @@ class CatalogueDetailPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             data = root / "data"
-            work_dir = data / "danh-gia-tac-pham"
-            work_dir.mkdir(parents=True)
+            work_dir = data / "van" / "tac-pham" / "danh-gia"
+            (work_dir / "thi-ca").mkdir(parents=True)
             outside = root / "outside.json"
             outside.write_text('{"id": "outside"}', encoding="utf-8")
-            detail_link = work_dir / "linked.json"
-            module_link = work_dir / "linked.js"
-            inside_dir = work_dir / "inside"
+            detail_link = work_dir / "thi-ca" / "linked.json"
+            module_link = work_dir / "thi-ca" / "linked.js"
+            inside_dir = work_dir / "thi-ca" / "inside"
             inside_dir.mkdir()
             (inside_dir / "safe.json").write_text('{"id": "safe"}', encoding="utf-8")
             (inside_dir / "safe.js").write_text("module", encoding="utf-8")
-            linked_dir = work_dir / "linked-dir"
+            linked_dir = work_dir / "thi-ca" / "linked-dir"
             try:
                 detail_link.symlink_to(outside)
                 module_link.symlink_to(outside)
@@ -77,7 +77,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
             try:
                 ERRORS.clear()
                 self.assertIsNone(resolve_catalog_detail(
-                    {"file": "van/tac-pham/danh-gia/linked.json"},
+                    {"file": "van/tac-pham/danh-gia/thi-ca/linked.json"},
                     "Works",
                     "symlinked-work",
                     work_dir,
@@ -85,7 +85,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
                 self.assertTrue(any("must not be a symlink" in error for error in ERRORS))
                 self.assertIsNone(validate_data.resolve_data_module_path("the-loai/linked.js"))
                 self.assertIsNone(resolve_catalog_detail(
-                    {"file": "van/tac-pham/danh-gia/linked-dir/safe.json"},
+                    {"file": "van/tac-pham/danh-gia/thi-ca/linked-dir/safe.json"},
                     "Works",
                     "symlinked-directory-work",
                     work_dir,
@@ -130,9 +130,9 @@ class CatalogueDetailPathTests(unittest.TestCase):
             },
         ):
             validate_author_references(
-                [{"id": "detail-work", "title": "Work", "file": "van/tac-pham/danh-gia/detail.json"}],
+                [{"id": "detail-work", "title": "Work", "file": "van/tac-pham/danh-gia/thi-ca/detail.json"}],
                 [{"id": "author-a"}],
-                DATA / "danh-gia-tac-pham",
+                DATA / "van" / "tac-pham" / "danh-gia",
             )
         self.assertTrue(any("authorId references unknown" in error for error in ERRORS))
 
@@ -148,7 +148,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
             validate_author_references(
                 [{"id": "conflicting-work", "title": "Work", "file": "van/tac-pham/danh-gia/detail.json", "authorId": "author-b"}],
                 [{"id": "author-a"}, {"id": "author-b"}],
-                DATA / "danh-gia-tac-pham",
+                DATA / "van" / "tac-pham" / "danh-gia",
             )
         self.assertTrue(any("conflicting authorId between detail and catalogue" in error for error in ERRORS))
 
@@ -159,10 +159,10 @@ class CatalogueDetailPathTests(unittest.TestCase):
             works[0],
             "Works",
             works[0]["id"],
-            DATA / "danh-gia-tac-pham",
+            DATA / "van" / "tac-pham" / "danh-gia",
         )
         self.assertIsNotNone(result)
-        self.assertTrue(result.resolve().is_relative_to((DATA / "danh-gia-tac-pham").resolve()))
+        self.assertTrue(result.resolve().is_relative_to((DATA / "van" / "tac-pham" / "danh-gia").resolve()))
 
 
 if __name__ == "__main__":

@@ -560,9 +560,9 @@ def validate_auxiliary():
 
 def main():
     print("Ngọc Thanh — data integrity validation (read-only)")
-    works, work_ids = catalog("Works", DATA / "data-danh-gia-tac-pham.json", DATA / "danh-gia-tac-pham", ("id", "title", "file"))
+    works, work_ids = catalog("Works", DATA / "data-danh-gia-tac-pham.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
     authors, author_ids = catalog("Authors", DATA / "data-tac-gia.json", DATA / "tac-gia", ("id", "title", "file"))
-    validate_author_references(works, authors, DATA / "danh-gia-tac-pham")
+    validate_author_references(works, authors, DATA / "van" / "tac-pham" / "danh-gia")
     theory = load(DATA / "data-ly-thuyet.json")
     if not isinstance(theory, list): ERRORS.append("data-ly-thuyet.json must be an array"); theory = []
     for i, row in enumerate(theory):
