@@ -13,10 +13,10 @@ on:
       - 'css/**'
       - 'assets/**'
       - 'data/**'
-      - 'data/tac-gia/**'
+      - 'data/van/tac-gia/**'
       - 'data/van/tac-pham/danh-gia/**'
-      - 'data/the-loai/**'
-      - 'data/tu-dien/**'
+      - 'data/van/the-loai/**'
+      - 'data/van/tu-dien/**'
       - 'data/contemplative-prompts.json'
       - 'data/manifests/index.json'
       - 'data/manifests/node-*.json'
@@ -340,7 +340,7 @@ jobs:
                   or "\\" in rid
               ):
                   raise SystemExit(f"Unsafe author ID during metadata migration: {rid!r}")
-              if merge_detail(f"data/tac-gia/{rid}.json", row, "tac-gia"):
+              if merge_detail(f"data/van/tac-gia/{rid}.json", row, "tac-gia"):
                   migrated_authors += 1
 
           print(f"Restored detail metadata: {migrated_works} works, {migrated_authors} authors.")
@@ -353,7 +353,7 @@ jobs:
             python tools/build_repository_map.py --strict
             python tools/build_repository_map.py --check --strict
             python tools/validate_data.py
-            git add data/van/tac-pham/danh-gia data/the-loai data/tac-gia data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
+            git add data/van/tac-pham/danh-gia data/the-loai data/van/tac-gia data/van/the-loai data/van/tu-dien data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
             if git diff --cached --quiet; then
               echo "Manifests are already up to date on latest main."
               exit 0
