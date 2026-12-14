@@ -137,7 +137,7 @@
     "./data/manifests/node-tinh-hoa.json": "923876976d7a1de29228120acb45154e3e136c86",
     "./data/manifests/node-triet-thuyet.json": "f82f87efaa6c82e82107fb3587dfec57ac29651f",
     "./data/manifests/static-assets.json": "e6c40e2040c63bf0c4a3fe5d002d3f2b78208428",
-    "./data/manifests/system-map.json": "97ee3a52c23f70d780af340379f934da10173c08",
+    "./data/manifests/system-map.json": "772fe804b38b6dac7b2dad40784fc10155d43836",
     "./data/tac-gia/tac-gia-aesop.json": "99ac2fd8c739b7190be7834b77f324b66709f90f",
     "./data/tac-gia/tac-gia-albert-camus.json": "118562c78a3d348d970658efa317b2dd7786b459",
     "./data/tac-gia/tac-gia-alexander-pushkin.json": "f98aba181f505fb13003a566dbb6dd6bc9a1d14d",
@@ -280,6 +280,14 @@
     "./data/tu-dien/dien-tich.json": "70bc4a91ea99068e2465a951cfd9f6bbcc31c425",
     "./data/tu-dien/han-viet.json": "68df7ccc7b134ea10d19f3f7298085ef40c5eefb",
     "./data/tu-dien/symbols.json": "b7be15faf75cad744a71acc905a38be4eb19491c",
-    "./data/van-ban-tac-pham/README.md": "9fc245621c873c0c07e1cdeb465685697e38a745"
+    "./data/van-ban-tac-pham/README.md": "9fc245621c873c0c07e1cdeb465685697e38a745",
+    "./data/van-ban-tac-pham/ban-den-choi-nha.json": "3e199dcc56b966822bb19a5a7cdd49f863cd849d",
+    "./data/van-ban-tac-pham/banh-troi-nuoc.json": "25bc236ddfa906299b68761d64b190d39b938a94",
+    "./data/van-ban-tac-pham/day-thon-vi-da.json": "875df90f3ac5d0e738a2a23617fbb4feb4033c82",
+    "./data/van-ban-tac-pham/hoang-hac-lau.json": "708aefb39e5c2043d65576451e0997e644574bc2",
+    "./data/van-ban-tac-pham/nam-quoc-son-ha.json": "924f7e83746d281bd6946f95bcc3cb58d5fb796f",
+    "./data/van-ban-tac-pham/qua-deo-ngang.json": "2bc95668d9d225e96b6e9cb6d5a72f5fe3ac8204",
+    "./data/van-ban-tac-pham/thu-dieu.json": "41c0f38404b168ec5322946d203b6bd63962fa0f",
+    "./data/van-ban-tac-pham/tu-tinh.json": "8513e95166dc53e9a68ae8d70c84041aea4a2be2"
   }
 }
