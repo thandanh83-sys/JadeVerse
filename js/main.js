@@ -399,8 +399,8 @@ function buildGlobalIndex() {
 async function loadAllData() {
     try {
         const [quotes, workCatalog] = await Promise.all([
-            safeFetch('./data/data/van/tu-lieu/danh-ngon.json', []),
-            safeFetch('./data/data/van/tac-pham/danh-gia/danh-muc.json', [])
+            safeFetch('./data/van/tu-lieu/danh-ngon.json', []),
+            safeFetch('./data/van/tac-pham/danh-gia/danh-muc.json', [])
         ]);
 
         APP_DATA.QUOTES_DATA = Array.isArray(quotes) ? quotes : [];
@@ -426,13 +426,13 @@ async function loadAllData() {
                 try {
                     console.log("[SYSTEM] Bắt đầu tải dữ liệu tầng 2 (Background)...");
                     const results = await Promise.all([
-                        safeFetch('./data/data/van/tu-lieu/ly-thuyet.json', []),
-                        safeFetch('./data/data/van/tac-gia/danh-muc.json', []),
-                        safeFetch('./data/data/van/tu-lieu/loi-binh.json', {}),
-                        safeFetch('./data/data/van/the-loai/danh-muc.json', {}),
-                        safeFetch('./data/data/van/tu-lieu/van-khi.json', { config: {}, advice: {} }),
-                        safeFetch('./data/data/van/the-loai/tu-dien-the-loai.json', []),
-                        safeFetch('./data/data/ai/prompts/contemplative-prompts.json', {})
+                        safeFetch('./data/van/tu-lieu/ly-thuyet.json', []),
+                        safeFetch('./data/van/tac-gia/danh-muc.json', []),
+                        safeFetch('./data/van/tu-lieu/loi-binh.json', {}),
+                        safeFetch('./data/van/the-loai/danh-muc.json', {}),
+                        safeFetch('./data/van/tu-lieu/van-khi.json', { config: {}, advice: {} }),
+                        safeFetch('./data/van/the-loai/tu-dien-the-loai.json', []),
+                        safeFetch('./data/ai/prompts/contemplative-prompts.json', {})
                     ]);
 
                     const asArray = value => Array.isArray(value) ? value : [];
