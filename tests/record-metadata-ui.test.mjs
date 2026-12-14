@@ -254,8 +254,11 @@ test('Bách Khoa leaves absent card metadata blank instead of inventing a date o
 test('Bách Khoa list uses responsive editorial cards while keeping the details accordion and Mộc routing contract', () => {
     const render = readRepoFile('../js/render.js');
     const css = readRepoFile('../css/reader.css');
-    assert.match(render, /class="accordion-item encyclopedia-card"/);
+    assert.match(render, /class="accordion-item encyclopedia-card/);
+    assert.match(render, /encyclopedia-card-author/);
     assert.match(render, /class="ency-card-summary"/);
+    assert.match(css, /\.ency-card-title\s*\{[^}]*flex: 0 0 auto/s);
+    assert.match(css, /\.encyclopedia-card-author \.ency-card-summary\s*\{\s*min-height: 290px/s);
     assert.match(render, /class="ency-card-category"/);
     assert.match(render, /class="ency-card-footer"/);
     assert.match(render, /hydrateEncyclopediaCards\(pagedData, container\)/);
