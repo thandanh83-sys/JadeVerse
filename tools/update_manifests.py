@@ -179,7 +179,7 @@ def build_static_assets() -> Dict[str, List[str]]:
         "js_ai":          build_js_ai(),              # Đã fix
         "js_capabilities": build_js_capabilities(),
         "js_network":     scan_glob("js/network", "*.js"),
-        "json_data":      sorted(set(scan_glob("data", "data-*.json") + ["./data/contemplative-prompts.json", "./data/tac-pham-muc-luc.json"] + scan_glob("data/van/tac-pham/danh-gia/phan-loai", "*.json") + scan_glob("data/van/tac-gia", "*.json"))),
+        "json_data":      sorted(set(scan_glob("data", "data-*.json") + ["./data/ai/prompts/contemplative-prompts.json", "./data/van/tac-pham/muc-luc.json"] + scan_glob("data/van/tac-pham/danh-gia/phan-loai", "*.json") + scan_glob("data/van/tac-gia", "*.json"))),
         "data_modules":   scan_glob("data/van/the-loai", "*.js", recursive=True),
         "json_manifests": build_json_manifests(),
         "assets":         scan_glob("assets", "*", recursive=True),
