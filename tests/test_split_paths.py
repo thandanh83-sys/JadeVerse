@@ -54,7 +54,7 @@ class SplitPathOwnershipTests(unittest.TestCase):
                 updated_b = json.loads(work_b.read_text(encoding="utf-8"))
                 self.assertEqual(updated_b["title"], "Tác phẩm B cập nhật")
                 updated_index = json.loads(index_path.read_text(encoding="utf-8"))
-                self.assertEqual(updated_index[1]["file"], "van/tac-pham/danh-gia/work-b.json")
+                self.assertEqual(updated_index[1]["file"], "van/tac-pham/danh-gia/thi-ca/work-b.json")
             finally:
                 split_works.ROOT, split_works.DATA, split_works.MASTER_FILE, split_works.INDEX_FILE = old
 
@@ -65,8 +65,10 @@ class SplitPathOwnershipTests(unittest.TestCase):
             outside = root / "outside"
             outside.mkdir()
             data.mkdir()
+            category_parent = data / "van" / "tac-pham" / "danh-gia"
+            category_parent.mkdir(parents=True)
             try:
-                (data / "van" / "tac-pham" / "danh-gia" / "thi-ca").symlink_to(outside, target_is_directory=True)
+                (category_parent / "thi-ca").symlink_to(outside, target_is_directory=True)
             except (OSError, NotImplementedError):
                 self.skipTest("Directory symlinks are unavailable")
             index_path = data / "data-danh-gia-tac-pham.json"
