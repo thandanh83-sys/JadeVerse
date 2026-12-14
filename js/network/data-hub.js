@@ -160,13 +160,13 @@ const IDRouter = {
                 && segments[1] === 'tac-pham' && segments[2] === 'danh-gia'
                 && validWorkCategories.has(segments[3]);
             const validAuthorPath = group === 'ky-tai'
-                && segments.length === 2 && segments[0] === 'tac-gia';
+                && segments.length === 3 && segments[0] === 'van' && segments[1] === 'tac-gia';
             if ((!validWorkPath && !validAuthorPath) || !decoded.toLowerCase().endsWith('.json')) {
                 return null;
             }
             return `./data/${relative}`;
         }
-        if (group === 'ky-tai') return `./data/tac-gia/${encodeURIComponent(id)}.json`;
+        if (group === 'ky-tai') return `./data/van/tac-gia/${encodeURIComponent(id)}.json`;
         return null;
     }
 };
