@@ -15,7 +15,7 @@
  * 2. KẾT HỢP HAI NGUỒN (Dual Source):
  *    - Nguồn 1: LiteraryEngine (phân tích cấu trúc — nhịp, vần).
  *      Sinh câu hỏi dựa trên dữ liệu THẬT của bài thơ.
- *    - Nguồn 2: Bộ câu hỏi trong data/contemplative-prompts.json.
+ *    - Nguồn 2: Bộ câu hỏi trong data/ai/prompts/contemplative-prompts.json.
  *      Sinh câu hỏi dựa trên các CHIỀU KÍCH phổ quát.
  *    Kết hợp cả hai để câu hỏi vừa cụ thể, vừa phong phú.
  *
