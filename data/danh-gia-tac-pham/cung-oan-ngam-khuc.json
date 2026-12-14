@@ -27,11 +27,5 @@
     "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWdr1866&e=-------vi-20--1--txt-txIN%7CtxME-1%2F1%3D-----",
     "https://baotangvanhoc.vn/hien-vat-hinh-anh/hien-vat-len-tieng/cuon-cung-oan-ngam-khuc-chu-giai-cua-nguyen-gia-thieu/"
   ],
-  "authorId": "tac-gia-nguyen-gia-thieu",
-  "van_ban": {
-    "trang_thai": "tac_pham_co_dien_can_chon_ban_van",
-    "noi_dung": null,
-    "nguon_tham_chieu": "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWdr1866&e=-------vi-20--1--txt-txIN%7CtxME-1%2F1%3D-----",
-    "ly_do": "Cần đối chiếu bản Nôm, phiên âm và chú giải theo tư liệu thư viện trước khi nhập toàn văn."
-  }
+  "authorId": "tac-gia-nguyen-gia-thieu"
 }
