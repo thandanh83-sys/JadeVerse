@@ -96,7 +96,7 @@ def resolve_data_module_path(file_value: object) -> Path | None:
             if current.is_symlink():
                 return None
         data_root = DATA.resolve()
-        expected_root = (DATA / "the-loai").resolve()
+        expected_root = (DATA / "van" / "the-loai").resolve()
         expected_root.relative_to(data_root)
         candidate.resolve().relative_to(expected_root)
     except (OSError, RuntimeError, ValueError):
