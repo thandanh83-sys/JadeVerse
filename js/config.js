@@ -177,13 +177,13 @@ export async function lazyLoadDictionary() {
     dictionaryLoadPromise = (async () => {
         const [symbolsResult, dienTichResult] = await Promise.allSettled([
             needsSymbols
-                ? fetch('./data/tu-dien/symbols.json').then(response => {
+                ? fetch('./data/van/tu-dien/symbols.json').then(response => {
                     if (!response.ok) throw new Error(`HTTP ${response.status} khi tải symbols.json`);
                     return response.json();
                 })
                 : Promise.resolve(null),
             needsDienTich
-                ? fetch('./data/tu-dien/dien-tich.json').then(response => {
+                ? fetch('./data/van/tu-dien/dien-tich.json').then(response => {
                     if (!response.ok) throw new Error(`HTTP ${response.status} khi tải dien-tich.json`);
                     return response.json();
                 })
