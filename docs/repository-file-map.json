@@ -1660,7 +1660,7 @@
       },
       "format": "json",
       "bytes": 34887,
-      "sha256": "e8fb492fb7f2409dc378de0809d03c70a518a37a10a6c860487f933094aa0d28"
+      "sha256": "da07ed6232dd0b4d848773853a43088561ca2b9e4ca826806bbb02f99c010cb6"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1758,7 +1758,7 @@
       },
       "format": "json",
       "bytes": 524898,
-      "sha256": "14c180c498c2702bacb8afcf4d40bd5bee1834efb70666ccc22d8f79ecde8554"
+      "sha256": "4024cd9c0fdabcdeef2671b729c87e93e63fcaea0305044c6bea8be87dee9b2e"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -1967,8 +1967,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3316,
-      "sha256": "7efb82a65ef4a7a65f4f720695ca5fdce59d8a2125160e2c9555aa31cea2346d"
+      "bytes": 3324,
+      "sha256": "6fc8b5a285c039d05c63ef9248cfa525fd8f416d8402227d42776af8562686ce"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-franz-kafka.json",
@@ -2261,8 +2261,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2524,
-      "sha256": "7da7f9befeda5b0067ed4293c57e995df5643a7c6606e3c329e3bda1764db230"
+      "bytes": 2532,
+      "sha256": "640db0e0aa6aacda1f74e61874fe5ef442bcc585ca1b0c7da4d67690112c6d34"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-ly-bach.json",
@@ -2331,8 +2331,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3869,
-      "sha256": "c1cd18d0583d5a3cdff3018f0cb4d09bb41b8661162fdabe995603b9b9973945"
+      "bytes": 3877,
+      "sha256": "b28a523fc9806f41743015833d77aecb3e29526c556bcc7bf969d077e9d16825"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-ngo-tat-to.json",
@@ -2387,8 +2387,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3106,
-      "sha256": "3943a73198f10ad6639dbe0950bc07380910c1aaa1bce2c11576f54b92eb0ca0"
+      "bytes": 3114,
+      "sha256": "b756572b2f8a4a48beb77aa2ec8bb2e6b03d7f2c55099e9ca85b4b230d1d9508"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-nguyen-cong-hoan.json",
@@ -2597,8 +2597,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 5295,
-      "sha256": "2ee83f3fd70dc6e85878a9ca441d1b1dc299d0b9d8c0de84cf27234c5326efcd"
+      "bytes": 5311,
+      "sha256": "76bc129a8d5e5c4f53f26714575f2e0bfdcfd4532a0eb4f4c0d4c65c89e43a8f"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-nhieu-tac-gia.json",
@@ -2611,8 +2611,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 10704,
-      "sha256": "dfa1518a98d8567555002aea35be2161041862f21a834d87ab68579343c60d82"
+      "bytes": 10720,
+      "sha256": "71f5c9cc19566c2b346f9e38935a189017ce8a7ea073dadcc1d77d2dd4fe3289"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-pham-tien-duat.json",
@@ -2667,8 +2667,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1988,
-      "sha256": "cf54062b2a7bf682d4642ebbd2ad1d757075c7f5bc419bfd96d1b7ef3f45fa92"
+      "bytes": 1996,
+      "sha256": "bd092fd9b640a64c02df985c4e3a3edf516f494bd81f7fce19c5b0328a3e88ad"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-tao-tuyet-can.json",
@@ -2765,8 +2765,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 5351,
-      "sha256": "f857384f5d0219da595c0ad3592ebbdcce7b31a9c6237f5b40f8b6bcc22c892c"
+      "bytes": 5371,
+      "sha256": "5481edbf8338aff76f3d84b78b4d0725babb4f445d3d0f9aee22bfc901188bff"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-to-huu.json",
