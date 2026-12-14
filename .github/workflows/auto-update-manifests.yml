@@ -307,7 +307,7 @@ jobs:
               return changed
 
           migrated_works = 0
-          for row in old_catalog("data/data-tac-pham.json"):
+          for row in old_catalog("data/" + "data-tac-pham.json"):
               if not isinstance(row, dict):
                   raise SystemExit("Invalid work catalogue row during metadata migration.")
               path = f"data/danh-gia-tac-pham/{row['id']}.json"
