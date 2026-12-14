@@ -1497,8 +1497,8 @@
         "runtime": "presentation"
       },
       "format": "css",
-      "bytes": 36997,
-      "sha256": "fcddd5e9545de4e07f40033d6404fb9da9cc13486a4d77abd74e7dfbe1483e2b"
+      "bytes": 37259,
+      "sha256": "5ccdd141a12bde63516e92457b205e9e99a5f13f8a102bc4fa10855a8c3db3f4"
     },
     {
       "id": "file:./css/variables.css",
@@ -1680,7 +1680,7 @@
       },
       "format": "json",
       "bytes": 27192,
-      "sha256": "7c0d8bd86864960f51f1a892a5caa3c86b05a105c3943db42da533f48dcf4ad2"
+      "sha256": "f95a7acbbb6141b61f6e010a4f186c708284e28f04c0b4804cdc8ea83e630c3c"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1778,7 +1778,7 @@
       },
       "format": "json",
       "bytes": 473523,
-      "sha256": "f7357e8b6bc3040ff7b93a1f52d35aaac2348e88e55c3c62de03852525fae6c8"
+      "sha256": "5699f3fd4b7e6aa64e4d2b4de97cc2b2d76779bb7935ee6c840169532811dbeb"
     },
     {
       "id": "file:./data/tac-gia/tac-gia-aesop.json",
@@ -5656,8 +5656,8 @@
         "runtime": "presentation"
       },
       "format": "html",
-      "bytes": 27541,
-      "sha256": "38019cf5f33a32f3515f6cd4e9a8e0259b34ce63b1cc3fb576aec343c09084e3"
+      "bytes": 27542,
+      "sha256": "12960db431d5f60b908a0dc6aa028bd4f6050ea52bf8bb666a0e1fc1f03435b8"
     },
     {
       "id": "file:./js/ai.js",
@@ -6860,8 +6860,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 76865,
-      "sha256": "aab76d98f0f768aaab66b6b39e07413f722274166f85c1fba7e7f4822e447626"
+      "bytes": 76921,
+      "sha256": "7b52834a715716b6091b8e6fd34d8cc95d8d7210f99e2ef14b3a02e6da69d883"
     },
     {
       "id": "file:./js/router.js",
@@ -7994,8 +7994,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 15515,
-      "sha256": "3a49631f46e6683d5b0b2a1a0d5883bd61ba554a0e3e30e4030ae304ff793ddc"
+      "bytes": 15736,
+      "sha256": "48af223d74db1991cf28ffb95715bb952ce08f1e32bb8f1781c6da1add88b46d"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
@@ -13551,7 +13551,7 @@
       "from": "file:./index.html",
       "to": "file:./css/reader.css",
       "relation": "html-resource",
-      "specifier": "css/reader.css?v=0.0.9"
+      "specifier": "css/reader.css?v=0.0.10"
     },
     {
       "from": "file:./index.html",
