@@ -756,8 +756,8 @@ function detectRegisteredCapabilityTask(parsedInput, dispatchContext = {}) {
         ? parsedInput.normalized
         : (typeof parsedInput?.raw === 'string' ? parsedInput.raw : '');
     if (!text) return null;
-    const normalized = normalizeMocQueryText(text).replace(/[\\s?!.,;:]+$/g, '').trim();
-    if (/\\bthe loai\\b/.test(normalized) && /\\bla gi$/.test(normalized)
+    const normalized = normalizeMocQueryText(text).replace(/[\s?!.,;:]+$/g, '').trim();
+    if (/\bthe loai\b/.test(normalized) && /\bla gi$/.test(normalized)
         && MocCapabilityRegistry.getMethodName('literature', 'define-genre')) {
         return { capabilityId: 'literature', task: 'define-genre' };
     }
