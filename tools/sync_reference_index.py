@@ -74,7 +74,10 @@ def main():
   detail=read(detail_path)
   if detail.get("id")!=wid or detail.get("title")!=work.get("title"): raise ValueError(f"Assessment ID/title mismatch {wid}")
   category=work.get("loai_hinh")
-  conflict=category not in cat_ids or category!=detail.get("loai_hinh")
+  assessment_path_parts=work["file"].split("/")
+  path_conflict=(len(assessment_path_parts)!=5 or assessment_path_parts[0:3]!=["van","tac-pham","danh-gia"] or assessment_path_parts[3]!=category or assessment_path_parts[4]!=wid+".json")
+  category_conflict=category not in cat_ids or category!=detail.get("loai_hinh")
+  conflict=category_conflict or path_conflict
   if conflict:
    blocked.append(wid)
    category=None
@@ -113,7 +116,8 @@ def main():
   work["categoryId"]=category
   work["genreIds"]=genre_ids
   work["referenceStatus"]="blocked" if conflict else "verified"
-  if conflict: work["referenceIssues"]=["category-id-conflict"]
+  if conflict:
+   work["referenceIssues"]=([ "category-id-conflict" ] if category_conflict else []) + ([ "assessment-file-path-conflict" ] if path_conflict else [])
   else: work.pop("referenceIssues",None)
   work["contentReferenceStatus"]=content_status
   if text_record_file: work["textRecordFile"]=text_record_file
@@ -123,7 +127,7 @@ def main():
   detail["categoryId"]=category
   detail["genreIds"]=genre_ids
   detail["referenceStatus"]=work["referenceStatus"]
-  if conflict: detail["referenceIssues"]=["category-id-conflict"]
+  if conflict: detail["referenceIssues"]=work["referenceIssues"]
   else: detail.pop("referenceIssues",None)
   write(detail_path,detail)
   for field,(section,status) in REL.items():
@@ -138,7 +142,7 @@ def main():
   aid=author["id"]
   profile_path=resolve(author.get("file"),"van/tac-gia/")
   profile=read(profile_path)
-  if profile.get("id")!=aid: raise ValueError(f"Author profile ID mismatch {aid}")
+  if profile.get("id")!=aid or profile_path.stem!=aid: raise ValueError(f"Author profile ID/path mismatch {aid}")
   changed=False
   for section,items in expected[aid].items():
    old=profile.get(section,[])
