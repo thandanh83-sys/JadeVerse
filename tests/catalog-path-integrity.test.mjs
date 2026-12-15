@@ -23,7 +23,7 @@ test('every work catalogue path resolves to an existing detail file', () => {
         if (typeof value.id === 'string' && typeof value.path === 'string') {
             const row = byId.get(value.id);
             if (row) {
-                assert.equal(value.path, `./${row.file}`, `Stale index path for ${value.id}`);
+                assert.equal(resolve(root, 'data/van/tac-pham', value.path), resolve(root, 'data', row.file), `Stale index path for ${value.id}`);
                 seen.add(value.id);
             }
         }
