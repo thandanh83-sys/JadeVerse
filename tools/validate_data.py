@@ -369,7 +369,7 @@ def validate_manifests(authors, works, genres, theory):
         },
         "node-tinh-hoa": {
             "required": {"id", "title", "file", "genreIds"},
-            "declared_fields": {"file", "categoryId", "genreIds", "contentFile"},
+            "declared_fields": {"file", "categoryId", "genreIds", "textRecordFile", "contentFile", "contentReferenceStatus", "referenceStatus", "referenceIssues"},
         },
         "node-the-loai": {
             "required": {"id", "name", "parent", "file"},
@@ -646,6 +646,8 @@ def validate_precise_cross_references(works, authors, categories, genres):
                     ERRORS.append(f"Author {aid}.{section}.{wid}: wrong catalogue path")
                 if link.get("textRecordFile") != work.get("textRecordFile"):
                     ERRORS.append(f"Author {aid}.{section}.{wid}: text-record path mismatch")
+                if link.get("contentReferenceStatus") != work.get("contentReferenceStatus"):
+                    ERRORS.append(f"Author {aid}.{section}.{wid}: content-reference status mismatch")
                 if link.get("contentFile") != work.get("contentFile"):
                     ERRORS.append(f"Author {aid}.{section}.{wid}: original-text path mismatch")
 
