@@ -35,8 +35,8 @@ test('every work catalogue path resolves to an existing detail file', () => {
 
 test('all genre catalogue module paths resolve', () => {
     for (const [catalogPath, base] of [
-        ['data/van/the-loai/danh-muc.json', 'data/van'],
-        ['data/van/the-loai/tu-dien-the-loai.json', 'data/van']
+        ['data/van/the-loai/danh-muc.json', 'data'],
+        ['data/van/the-loai/tu-dien-the-loai.json', 'data']
     ]) {
         for (const row of readJson(catalogPath)) {
             assert.ok(row.id && row.file, `Missing id/file in ${catalogPath}`);
