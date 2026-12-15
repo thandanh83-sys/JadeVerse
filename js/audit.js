@@ -221,6 +221,14 @@ export async function auditWorks() {
     const issues = [];
 
     const records = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+    const blockedRecords = Array.isArray(APP_DATA.BLOCKED_WORKS_DATA) ? APP_DATA.BLOCKED_WORKS_DATA : [];
+    for (const blocked of blockedRecords) {
+        issues.push({
+            id: blocked?.id || '',
+            title: blocked?.title || '',
+            error: 'Bị cách ly khỏi tra cứu vì xung đột ID thể loại/vị trí phân loại: ' + (blocked?.referenceIssues || []).join(', ')
+        });
+    }
     if (!Array.isArray(APP_DATA.WORKS_DATA) || records.length === 0) {
         issues.push({ id: '', title: '', error: 'Danh mục tác phẩm chưa được nạp hoặc đang rỗng' });
     }
