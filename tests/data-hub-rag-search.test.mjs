@@ -202,6 +202,7 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
         STATE.GLOBAL_INDEX = originalIndex;
         APP_DATA.WORKS_DATA = originalWorks;
         APP_DATA.AUTHOR_DATA = originalAuthors;
+        APP_DATA.THE_LOAI_DATA = originalGenres;
         DataHub.clearCache();
     }
 });
@@ -359,6 +360,8 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
     const originalIndex = STATE.GLOBAL_INDEX;
     const originalWorks = APP_DATA.WORKS_DATA;
     const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const originalGenres = APP_DATA.THE_LOAI_DATA;
+    APP_DATA.THE_LOAI_DATA = [{ id: 'tho-luc-bat', name: 'Thơ Lục Bát' }];
     const author = { id: 'author-policy-gate', group: 'ky-tai', data: { title: 'Tác giả kiểm thử' } };
     const makeWork = (id, extra = {}) => ({
         id,
