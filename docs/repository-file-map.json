@@ -1568,7 +1568,7 @@
       },
       "format": "json",
       "bytes": 35421,
-      "sha256": "f2064537b87e8f993dd4e1b7ba9d3f93d9450bff982aebcd5dca97f118d9b9f7"
+      "sha256": "becfa97a2135eab0bc36a29e0d93a8e6ed3b7cbf89a0aab02800e7a7c88cdd49"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1623,8 +1623,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 7645,
-      "sha256": "a6479e87389709ff84fde48f1046c9b8319a67a8a64dce6f97fe555f1d052695"
+      "bytes": 7751,
+      "sha256": "753d0a8d97df482e117d1f9910aaa4d469f62d10c7fdd5a1fec6addcd224cad5"
     },
     {
       "id": "file:./data/manifests/node-triet-thuyet.json",
@@ -1665,8 +1665,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 602085,
-      "sha256": "14e4281a8e524fc98694400117141ba4de4c7914bb9f5849bfbecdd886911c35"
+      "bytes": 602104,
+      "sha256": "ddf342f17d9632b7dbcb6cb1138f5a37836e88e12828e4fb19c380af0e7597da"
     },
     {
       "id": "file:./data/van/tac-gia/danh-muc.json",
@@ -4745,8 +4745,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 69662,
-      "sha256": "3cfee5e05cf5bd7fa076d9c3b106a4161f1f2ebfa4b1ccc7f224f79c57dfe45f"
+      "bytes": 69617,
+      "sha256": "b445f245c99506d55e9728e754d3a13f085de21d14c61ce048e41575ad11e23f"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/README.md",
@@ -5907,8 +5907,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3399,
-      "sha256": "3d486da98a1c8c9dc324e0e5b07cbe7f0a2ac3d04189757daf7ff951ec40add9"
+      "bytes": 3442,
+      "sha256": "2f849d3d7fe3dad8710799519bc78c1d51230b4de717317307df2f0693f76750"
     },
     {
       "id": "file:./data/van/the-loai/van-ban-chuc-nang.js",
@@ -6846,8 +6846,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 20207,
-      "sha256": "14527332e422c7568ab4f48353d83295182694ed5a5e4cb493e01367eb64656b"
+      "bytes": 20769,
+      "sha256": "6a7ac4c088aa0cff661accb5b473addd7e3deb97f8f550d2d7f7fa08c6bd4c51"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -7770,8 +7770,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 42981,
-      "sha256": "911a39f41eb871742b13e8b4e7ab9c3a67161e85f4737fef3b0c6469e140f5fb"
+      "bytes": 43091,
+      "sha256": "a7bc58a706e2997328c2045b2408fcf71e4c3b460538009b51d18e9767bce970"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -8204,8 +8204,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 1916,
-      "sha256": "29a1737634c0a65b710d79d9e84717402a7848255bcee42d7c45f6144b22d668"
+      "bytes": 1968,
+      "sha256": "5ca32308d0a25cb97e3e49cd029213a3008a2b6da69b6eaf712aaa1ada07fff1"
     },
     {
       "id": "file:./tests/data-extraction.test.mjs",
@@ -9282,8 +9282,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7808,
-      "sha256": "807418b1368421ed893fed6cf9fbb7167026d849291c9208c56768005c11fcf2"
+      "bytes": 8577,
+      "sha256": "25ef9a1051a3635a6f40465a39a7a0bb509aa3b6c14ba97596320af5d842d92d"
     },
     {
       "id": "file:./tools/update_manifests.py",
@@ -9310,8 +9310,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 34780,
-      "sha256": "6d2b94ebd010921991c2a85a3ee83ecc3840b8d03fa12e4f1598c486fe971348"
+      "bytes": 35057,
+      "sha256": "93d4f60948ad0e1209e3a6a68fd9768307a6a480e8188adc2771914e6ae71c4c"
     }
   ],
   "references": [
