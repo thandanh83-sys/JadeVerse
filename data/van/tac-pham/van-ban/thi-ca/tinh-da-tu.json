@@ -1,0 +1,19 @@
+{
+  "id": "tinh-da-tu",
+  "title": "Tĩnh Dạ Tứ",
+  "author": "Lý Bạch",
+  "language": "Hán văn (bản chữ giản thể)",
+  "edition": "Bản thông dụng được ghi trong tài liệu học thuật/giáo dục; cần phân biệt với dị bản cổ dùng 看月光 và 望山月.",
+  "sourceReferences": [
+    "https://www.moe.gov.cn/srcsite/A06/s3331/201612/W020161213303084709835.pdf",
+    "https://www.gdwx.fudan.edu.cn/22/fe/c23469a205566/page.htm"
+  ],
+  "verificationStatus": "verified",
+  "content": [
+    "床前明月光，",
+    "疑是地上霜。",
+    "举头望明月，",
+    "低头思故乡。"
+  ],
+  "notes": "Đây là bản thông dụng trong tài liệu giáo dục. Nghiên cứu văn bản học của Đại học Phúc Đán ghi nhận các bản cổ có dị văn: “床前看月光” và “举头望山月”. Không ghép các dị bản vào cùng một văn bản."
+}
