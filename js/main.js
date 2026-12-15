@@ -324,7 +324,7 @@ const safeFetch = async (url, fallback = []) => {
     }
 };
 
-async function hydrateCatalogRecords(catalog) {
+async function hydrateCatalogRecords(catalog, kind) {
     if (!Array.isArray(catalog)) return [];
     const hydrated = new Array(catalog.length);
     let nextIndex = 0;
@@ -337,13 +337,26 @@ async function hydrateCatalogRecords(catalog) {
                 hydrated[index] = entry;
                 continue;
             }
-            const detailUrl = entry.file.startsWith('data/')
-                ? `./${entry.file}`
-                : `./data/${entry.file}`;
+            const relative = entry.file.replace(/^\.\//, '').replace(/^data\//, '');
+            const parts = relative.split('/');
+            const id = entry.id;
+            const categoryId = entry.categoryId || entry.loai_hinh;
+            const validPath = kind === 'work'
+                ? parts.length === 5 && parts[0] === 'van' && parts[1] === 'tac-pham'
+                    && parts[2] === 'danh-gia' && parts[3] === categoryId && parts[4] === id + '.json'
+                : kind === 'author'
+                    ? parts.length === 3 && parts[0] === 'van' && parts[1] === 'tac-gia' && parts[2] === id + '.json'
+                    : false;
+            if (!validPath || entry.referenceStatus === 'blocked') {
+                hydrated[index] = { ...entry, referenceStatus: 'blocked', referenceIssues: [...(entry.referenceIssues || []), 'detail-file-path-mismatch'] };
+                continue;
+            }
+            const detailUrl = `./data/${relative}`;
             const detail = await safeFetch(detailUrl, null);
-            if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
-                console.warn(`[DATA] Không tải được hồ sơ chi tiết: ${entry.id}`);
-                hydrated[index] = entry;
+            if (!detail || typeof detail !== 'object' || Array.isArray(detail)
+                || detail.id !== id || detail.title !== entry.title) {
+                console.warn(`[DATA] ID/tên file chi tiết không khớp danh mục: ${entry.id}`);
+                hydrated[index] = { ...entry, referenceStatus: 'blocked', referenceIssues: [...(entry.referenceIssues || []), 'detail-file-identity-mismatch'] };
                 continue;
             }
             hydrated[index] = { ...detail, ...entry };
@@ -355,17 +368,26 @@ async function hydrateCatalogRecords(catalog) {
 async function loadModuleCatalog(catalog) {
     if (!Array.isArray(catalog)) return [];
     return Promise.all(catalog.map(async entry => {
-        if (!entry || typeof entry.file !== 'string') return entry;
+        if (!entry || typeof entry.id !== 'string' || typeof entry.file !== 'string') return null;
         try {
-            const moduleUrl = new URL(`../data/${entry.file}`, import.meta.url);
+            const relative = entry.file.replace(/^\.\//, '').replace(/^data\//, '');
+            const parts = relative.split('/');
+            const validCategoryModule = !entry.parent && parts.length === 3
+                && parts[0] === 'van' && parts[1] === 'the-loai' && parts[2] === entry.id + '.js';
+            const validGenreModule = typeof entry.parent === 'string' && parts.length === 4
+                && parts[0] === 'van' && parts[1] === 'the-loai'
+                && parts[2] === entry.parent && parts[3] === entry.id + '.js';
+            if (!validCategoryModule && !validGenreModule) return null;
+            const moduleUrl = new URL(`../data/${relative}`, import.meta.url);
             const loaded = await import(moduleUrl.href);
             const detail = loaded?.default;
-            return detail && typeof detail === 'object' && !Array.isArray(detail)
-                ? { ...detail, ...entry }
-                : entry;
+            if (!detail || typeof detail !== 'object' || Array.isArray(detail)
+                || detail.id !== entry.id || detail.name !== entry.name
+                || (entry.parent && detail.parent !== entry.parent)) return null;
+            return { ...detail, ...entry };
         } catch (error) {
             console.warn(`[DATA] Không tải được mô-đun danh mục: ${entry.id}`, error);
-            return entry;
+            return null;
         }
     }));
 }
@@ -406,7 +428,7 @@ async function loadAllData() {
         ]);
 
         APP_DATA.QUOTES_DATA = Array.isArray(quotes) ? quotes : [];
-        const hydratedWorks = await hydrateCatalogRecords(workCatalog);
+        const hydratedWorks = await hydrateCatalogRecords(workCatalog, 'work');
         APP_DATA.BLOCKED_WORKS_DATA = hydratedWorks.filter(work => work?.referenceStatus === 'blocked');
         APP_DATA.WORKS_DATA = hydratedWorks.filter(work => work?.referenceStatus !== 'blocked');
         if (APP_DATA.BLOCKED_WORKS_DATA.length) console.warn('[DATA] Quarantined conflicting work records: ' + APP_DATA.BLOCKED_WORKS_DATA.length);
@@ -446,17 +468,20 @@ async function loadAllData() {
                     const fortuneData = asObject(results[4]);
 
                     APP_DATA.THEORY_DATA = asArray(results[0]);
-                    APP_DATA.AUTHOR_DATA = await hydrateCatalogRecords(asArray(results[1]));
+                    const hydratedAuthors = await hydrateCatalogRecords(asArray(results[1]), 'author');
+                    APP_DATA.BLOCKED_AUTHORS_DATA = hydratedAuthors.filter(author => author?.referenceStatus === 'blocked');
+                    APP_DATA.AUTHOR_DATA = hydratedAuthors.filter(author => author?.referenceStatus !== 'blocked');
                     APP_DATA.COMMENTARY_DATA = asObject(results[2]);
                     const categoryCatalog = asArray(results[3]);
                     APP_DATA.CATEGORY_NAMES = Object.fromEntries(
                         categoryCatalog.filter(item => item && typeof item.id === 'string')
                             .map(item => [item.id, item.name || item.id])
                     );
-                    APP_DATA.GENRE_CATEGORIES = await loadModuleCatalog(categoryCatalog);
+                    APP_DATA.GENRE_CATEGORIES = (await loadModuleCatalog(categoryCatalog)).filter(Boolean);
+                    APP_DATA.CATEGORY_NAMES = Object.fromEntries(APP_DATA.GENRE_CATEGORIES.map(item => [item.id, item.name || item.id]));
                     APP_DATA.FORTUNE_CONFIG = asObject(fortuneData.config);
                     APP_DATA.FORTUNE_ADVICE = asObject(fortuneData.advice);
-                    APP_DATA.THE_LOAI_DATA = await loadModuleCatalog(asArray(results[5]));
+                    APP_DATA.THE_LOAI_DATA = (await loadModuleCatalog(asArray(results[5]))).filter(Boolean);
                     APP_DATA.CONTEMPLATIVE_PROMPTS = asObject(results[6]);
 
                     initMainFilters();
