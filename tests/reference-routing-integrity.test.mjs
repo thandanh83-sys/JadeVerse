@@ -96,10 +96,17 @@ test('author catalog paths and reverse links resolve to one exact author/work re
    const seenWorks=new Set();
    for(const link of links){
     assert.ok(link&&typeof link==='object');
+    assert.ok(typeof link.id==='string'&&link.id.trim(),row.id+'.'+section+' missing work ID');
     assert.ok(!seenWorks.has(link.id),row.id+'.'+section+' duplicate '+link.id);
     seenWorks.add(link.id);
+    // Profile-only bibliography mentions are not routable catalogue links.
+    if(link.recordStatus==='profile-only'){
+     assert.equal(link.file,undefined,row.id+'.'+section+' profile-only mention must not claim a file');
+     assert.equal(link.relationField,undefined,row.id+'.'+section+' profile-only mention must not claim a relation');
+     continue;
+    }
     const work=workById.get(link.id);
-    assert.ok(work,row.id+'.'+section+' dangling work ID '+link.id);
+    assert.ok(work,row.id+'.'+section+' dangling catalogued work ID '+link.id);
     assert.equal(work[field],row.id,row.id+'.'+section+' foreign-key mismatch '+link.id);
     assert.equal(link.file,work.file);
     assert.equal(link.relationField,field);
