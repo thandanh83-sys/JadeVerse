@@ -7700,8 +7700,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 24789,
-      "sha256": "6d9b0e88b985e7d63613688c74a30b6e58bfc9f569ca7f087fc85c54cd5e599e"
+      "bytes": 25553,
+      "sha256": "ea60e03da4ea9fbdb0f1f5f5cf83f5c0f45735d1112d07d4386c1571c14a16d4"
     },
     {
       "id": "file:./js/config.js",
@@ -7714,8 +7714,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14731,
-      "sha256": "9ba244ff62d7cd3fccc3de7b3066f9b2ec6bdde3a6f9581fd1db669a36068fbc"
+      "bytes": 14872,
+      "sha256": "0a234e05bf8dc67ed9afb2a900dab4ae39033c6ade06135a892d77c31430b74b"
     },
     {
       "id": "file:./js/games/literature-games-ui.js",
