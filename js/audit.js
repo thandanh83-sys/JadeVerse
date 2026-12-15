@@ -230,7 +230,7 @@ export async function auditWorks() {
             issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
             continue;
         }
-        const relPath = resolveRecordDetailPath(item, 'tac-pham');
+        const relPath = resolveRecordDetailPath(item, 'van/tac-pham/danh-gia');
         if (!relPath) {
             issues.push({ id: item.id, title: item.title, error: 'Thiếu đường dẫn file chi tiết hợp lệ trong metadata' });
             continue;
@@ -276,7 +276,7 @@ export async function auditAuthors() {
             issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
             continue;
         }
-        const relPath = resolveRecordDetailPath(item, 'tac-gia');
+        const relPath = resolveRecordDetailPath(item, 'van/tac-gia');
         if (!relPath) {
             issues.push({ id: item.id, title: item.title, error: 'Thiếu đường dẫn file chi tiết hợp lệ trong metadata' });
             continue;
