@@ -158,10 +158,12 @@ def main():
   elif isinstance(node,dict):
    wid=node.get("id")
    if isinstance(wid,str) and wid in by_id and isinstance(node.get("path"),str):
-    node["path"]="./"+by_id[wid]["file"]
+    node["path"]="./"+Path(by_id[wid]["file"]).relative_to("van/tac-pham").as_posix()
    for child in node.values(): sync_toc(child)
  sync_toc(toc)
- if isinstance(toc,dict): toc["generatedFrom"]="./van/tac-pham/danh-muc.json"
+ if isinstance(toc,dict):
+  toc["generatedFrom"]="./danh-muc.json"
+  toc["description"]="Mục lục phân loại tác phẩm; mọi đường dẫn được đồng bộ từ ./danh-muc.json theo ID."
  write(toc_path,toc)
  write(W,works)
  print(f"Synced exact references: {len(works)} works, {len(authors)} authors; quarantined {len(blocked)} category conflicts: {', '.join(blocked)}")
