@@ -30,7 +30,7 @@
   "summary": {
     "fileCount": 593,
     "directoryCount": 95,
-    "referenceEdgeCount": 1520,
+    "referenceEdgeCount": 1521,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8540,8 +8540,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 17188,
-      "sha256": "bb6e6912f79920a9ebff9601f1fd82fba09ab4ff4180a73aeebe96388140f74d"
+      "bytes": 18060,
+      "sha256": "1cdc8d43e5967310a7dd47d5a8c0ef49249ccd34f62f22b413322dca1b9da8a1"
     },
     {
       "id": "file:./tests/moc-orchestrator-contract.test.mjs",
@@ -8960,8 +8960,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7851,
-      "sha256": "edbaa21f393a2e36dff48b54e9bb23c5315149034920e5f3bc4ed0e3ac373769"
+      "bytes": 8033,
+      "sha256": "52c9f95227a9a689cf9d2bd08e7182652ea07e4f3c990b3a4146c3b03ecfd236"
     },
     {
       "id": "file:./tests/record-metadata-ui.test.mjs",
@@ -8988,8 +8988,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5688,
-      "sha256": "65d334032b7229469174a5c256c97405623f0f46448d2c0c0bb258be6677e25a"
+      "bytes": 6159,
+      "sha256": "d370175a64e18abd518ac8e07f746f6311c29ba90558dc74da73f43b585f08bf"
     },
     {
       "id": "file:./tests/release-version-contract.test.mjs",
@@ -17722,6 +17722,12 @@
       "to": "file:./js/ai/smart-input-parser.js",
       "relation": "module-import",
       "specifier": "../js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "to": "file:./js/config.js",
+      "relation": "module-import",
+      "specifier": "../js/config.js"
     },
     {
       "from": "file:./tests/moc-ledger-and-cancellation.test.mjs",
