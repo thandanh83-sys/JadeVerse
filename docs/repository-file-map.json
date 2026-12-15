@@ -9226,8 +9226,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4927,
-      "sha256": "e5c090ed9cc9f524fbf6a34d328eea571b1f51e8db2ec5b33444fa65bc3a2a44"
+      "bytes": 4931,
+      "sha256": "3679deb40cbf45c6f0a15d48e06904f9618fe1d31ec7e1d53a04e60a9ce98614"
     },
     {
       "id": "file:./tools/normalize_all.py",
