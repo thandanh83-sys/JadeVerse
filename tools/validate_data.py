@@ -559,6 +559,7 @@ def validate_auxiliary():
                             ERRORS.append(f"Reclassified target does not exist: {path.name} -> {target}")
 
 
+# All cross-domain joins use canonical IDs and exact file identities; display-name matching is never accepted as a relationship.
 def validate_precise_cross_references(works, authors, categories, genres):
     author_rows = {row.get("id"): row for row in authors if isinstance(row, dict)}
     category_ids = {row.get("id") for row in categories if isinstance(row, dict)}
