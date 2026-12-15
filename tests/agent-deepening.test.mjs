@@ -690,6 +690,8 @@ test('Comparison common-thread summaries exclude records without verified biblio
 
 
 test('Comparison common-thread counts each work and metadata value only once', () => {
+    const originalGenres = APP_DATA.THE_LOAI_DATA;
+    APP_DATA.THE_LOAI_DATA = [{ id: 'tho-luc-bat', name: 'Thơ Lục Bát' }];
     const first = {
         id: 'comparison-duplicate-a',
         title: 'Tác phẩm A',
@@ -697,7 +699,8 @@ test('Comparison common-thread counts each work and metadata value only once', (
         verificationStatus: 'verified',
         era: 'Thế kỷ XIX',
         cam_xuc: ['buồn', 'Buồn', 'buồn'],
-        the_loai: ['Thơ', 'thơ', 'Thơ']
+        the_loai: ['Thơ Lục Bát'],
+        genreIds: ['tho-luc-bat']
     };
     const second = {
         id: 'comparison-duplicate-b',
@@ -712,6 +715,7 @@ test('Comparison common-thread counts each work and metadata value only once', (
     assert.match(summary, /Tất cả tác phẩm cùng mang cảm xúc <b>buồn<\/b>/);
     assert.match(summary, /Tất cả tác phẩm cùng thuộc thể loại <b>Thơ Lục Bát<\/b>/);
     assert.doesNotMatch(summary, /3\/2|2\/2/);
+    APP_DATA.THE_LOAI_DATA = originalGenres;
 });
 
 test('Các năng lực văn học dùng chung một hàm chọn phần tử an toàn', async () => {
