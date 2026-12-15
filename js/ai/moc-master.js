@@ -750,15 +750,18 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
 // =====================================================================
 
 function detectRegisteredCapabilityTask(parsedInput, dispatchContext = {}) {
-    // Special detectors refine lookup-style requests only; deep analysis,
-    // recommendation and RAG retain their existing Mộc planning route.
-    if (!parsedInput?.isFactoid && !['factoid', 'search'].includes(parsedInput?.intent)) return null;
+    // Genre-definition questions must be routed before generic entity lookup,
+    // even when the parser classifies them as a general question.
     const text = typeof parsedInput?.normalized === 'string' && parsedInput.normalized.trim()
         ? parsedInput.normalized
         : (typeof parsedInput?.raw === 'string' ? parsedInput.raw : '');
     if (!text) return null;
-
     const normalized = normalizeMocQueryText(text);
+    if (normalized.includes('the loai') && normalized.endsWith(' la gi')
+        && MocCapabilityRegistry.getMethodName('literature', 'define-genre')) {
+        return { capabilityId: 'literature', task: 'define-genre' };
+    }
+    if (!parsedInput?.isFactoid && !['factoid', 'search'].includes(parsedInput?.intent)) return null;
     if (normalized.endsWith(' la ai')) {
         const characterInfo = MocCapabilityRegistry.getCapabilityInfo('character');
         const characterTask = typeof characterInfo?.specialDetector === 'function'
