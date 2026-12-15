@@ -28,9 +28,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 592,
+    "fileCount": 593,
     "directoryCount": 95,
-    "referenceEdgeCount": 1510,
+    "referenceEdgeCount": 1520,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -38,7 +38,7 @@
       "assets": 12,
       "automation": 11,
       "build-and-validation-tools": 10,
-      "data": 348,
+      "data": 349,
       "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
@@ -55,7 +55,7 @@
       "experience-surface": 20,
       "knowledge-access": 1,
       "knowledge-network": 4,
-      "knowledge-substrate": 348,
+      "knowledge-substrate": 349,
       "lifecycle-governance": 11,
       "native-model-runtime": 11,
       "native-runtime-engine": 3,
@@ -69,7 +69,7 @@
       "verification": 76,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 592
+    "filesWithMocFootprint": 593
   },
   "directories": [
     {
@@ -1567,8 +1567,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 35421,
-      "sha256": "11549163fc69f30b73cc8019107a14cd619696065838f77a78ee720fa1066fd4"
+      "bytes": 35493,
+      "sha256": "fd116392e46e8aafdd71ebf641e5fb34b9b2d3f121a00accc7f1b0755ccc956b"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1665,8 +1665,22 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 602415,
-      "sha256": "546b37113dc592b311a5d5820fc7f1556fcbc42467dd37b7f9332331d2994d97"
+      "bytes": 602838,
+      "sha256": "9baa7639e359dabe024f3ac296729b8bc9f2a893461980ec0aa02be063949eae"
+    },
+    {
+      "id": "file:./data/van/README.md",
+      "path": "./data/van/README.md",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "md",
+      "bytes": 2518,
+      "sha256": "0d8277fcd258b96d75a7cd868a8dcffe4590483e93283792b4e035af76be2736"
     },
     {
       "id": "file:./data/van/tac-gia/danh-muc.json",
@@ -10127,6 +10141,12 @@
     },
     {
       "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/README.md",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/README.md"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "json-path-literal",
       "specifier": "./data/van/tac-gia/danh-muc.json"
@@ -12311,6 +12331,12 @@
     },
     {
       "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/README.md",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/README.md"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "json-path-literal",
       "specifier": "./data/van/tac-gia/danh-muc.json"
@@ -14330,6 +14356,54 @@
       "to": "file:./data/van/tu-lieu/van-khi.json",
       "relation": "json-path-literal",
       "specifier": "./data/van/tu-lieu/van-khi.json"
+    },
+    {
+      "from": "file:./data/van/README.md",
+      "to": "file:./data/van/tac-gia/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-gia/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/README.md",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/README.md",
+      "to": "file:./data/van/the-loai/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/the-loai/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/README.md",
+      "to": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/the-loai/tu-dien-the-loai.json"
+    },
+    {
+      "from": "file:./data/van/README.md",
+      "to": "file:./tests/reference-routing-integrity.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/reference-routing-integrity.test.mjs"
+    },
+    {
+      "from": "file:./data/van/README.md",
+      "to": "file:./tools/build_data_map.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/build_data_map.py"
+    },
+    {
+      "from": "file:./data/van/README.md",
+      "to": "file:./tools/sync_reference_index.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/sync_reference_index.py"
+    },
+    {
+      "from": "file:./data/van/README.md",
+      "to": "file:./tools/validate_data.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/validate_data.py"
     },
     {
       "from": "file:./data/van/tac-pham/muc-luc.json",

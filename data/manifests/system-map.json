@@ -10,16 +10,16 @@
     "recordNodes": "All top-level JSON records with canonical IDs, including archived records and category keys."
   },
   "summary": {
-    "fileCount": 347,
+    "fileCount": 348,
     "recordCount": 235,
-    "edgeCount": 1436,
+    "edgeCount": 1437,
     "directoryCount": 1,
     "unresolvedReferenceCount": 97,
     "filesByCategory": {
       "ai-catalog": 3,
       "author-catalog": 1,
       "author-detail": 82,
-      "auxiliary": 40,
+      "auxiliary": 41,
       "classification": 4,
       "dictionary": 3,
       "directory-placeholder": 49,
@@ -347,6 +347,14 @@
       ],
       "recordCount": 0,
       "recordIds": []
+    },
+    {
+      "id": "file:./data/van/README.md",
+      "path": "./data/van/README.md",
+      "category": "auxiliary",
+      "format": "md",
+      "bytes": 2518,
+      "sha256": "0d8277fcd258b96d75a7cd868a8dcffe4590483e93283792b4e035af76be2736"
     },
     {
       "id": "file:./data/van/tac-gia/danh-muc.json",
@@ -11335,6 +11343,12 @@
     {
       "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/manifests/static-assets.json",
+      "relation": "tracks-revision-of",
+      "field": "files"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/README.md",
       "relation": "tracks-revision-of",
       "field": "files"
     },
