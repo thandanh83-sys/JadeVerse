@@ -72,7 +72,8 @@ export const ENCY_ITEMS_PER_PAGE = 5;
 export const APP_DATA = {
     // ---- Nhóm Lý thuyết & Tác giả ----
     THEORY_DATA: [],       // 18 quyển lý thuyết (Quyển 0 → XVII)
-    AUTHOR_DATA: [],       // 82 tác giả (Kỳ Tài)
+    AUTHOR_DATA: [],       // Chỉ gồm hồ sơ tác giả đã xác minh đường dẫn/ID
+    BLOCKED_AUTHORS_DATA: [], // Hồ sơ tác giả bị cách ly do xung đột ID/đường dẫn
 
     // ---- Nhóm Tác phẩm ----
     WORKS_DATA: [],        // Chỉ gồm hồ sơ có liên kết ID/đường dẫn đã xác minh
