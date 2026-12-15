@@ -10,16 +10,16 @@
     "recordNodes": "All top-level JSON records with canonical IDs, including archived records and category keys."
   },
   "summary": {
-    "fileCount": 348,
+    "fileCount": 349,
     "recordCount": 235,
-    "edgeCount": 1527,
+    "edgeCount": 1530,
     "directoryCount": 1,
     "unresolvedReferenceCount": 97,
     "filesByCategory": {
       "ai-catalog": 3,
       "author-catalog": 1,
       "author-detail": 82,
-      "auxiliary": 41,
+      "auxiliary": 42,
       "classification": 4,
       "dictionary": 3,
       "directory-placeholder": 49,
@@ -1349,8 +1349,8 @@
       "path": "./data/van/tac-gia/tac-gia-ly-bach.json",
       "category": "author-detail",
       "format": "json",
-      "bytes": 2106,
-      "sha256": "516c8d0d55bedd4bb4f4fd60778ec8e8ac87d71bd2e70db551f08af3ad0722b1",
+      "bytes": 2205,
+      "sha256": "2b9f25f00b9bf0d0c5d25d83372c877199ebb94f931823286409ab5aa5fead5c",
       "rootType": "dict",
       "topLevelKeys": [
         "attributedWorks",
@@ -6043,8 +6043,8 @@
       "path": "./data/van/tac-pham/danh-muc.json",
       "category": "work-catalog",
       "format": "json",
-      "bytes": 42300,
-      "sha256": "6d05397634a5982b338041a730db588ee5522da916ed64d2fce0d09a9d45f6b2",
+      "bytes": 42397,
+      "sha256": "229e00a12bc1d0be79d4094e9f4ff78a1a9d2564319d09eea11cf263b89bd7c8",
       "rootType": "array",
       "topLevelKeys": [],
       "recordCount": 94,
@@ -6795,6 +6795,28 @@
       "format": "json",
       "bytes": 791,
       "sha256": "ac6e69a9357e72aacef067add5cb7693cbe71207a7c3aba419d1b027db58c320",
+      "rootType": "dict",
+      "topLevelKeys": [
+        "author",
+        "content",
+        "edition",
+        "id",
+        "language",
+        "notes",
+        "sourceReferences",
+        "title",
+        "verificationStatus"
+      ],
+      "recordCount": 0,
+      "recordIds": []
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/thi-ca/tinh-da-tu.json",
+      "path": "./data/van/tac-pham/van-ban/thi-ca/tinh-da-tu.json",
+      "category": "auxiliary",
+      "format": "json",
+      "bytes": 922,
+      "sha256": "7b36c1b625c66494e65e9a7c49b88fda6d17d771b34713a128adf1fccb9290d3",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -10989,6 +11011,7 @@
         "id",
         "loai_hinh",
         "referenceStatus",
+        "textRecordFile",
         "title"
       ]
     },
@@ -12885,6 +12908,12 @@
     {
       "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json",
+      "relation": "tracks-revision-of",
+      "field": "files"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tinh-da-tu.json",
       "relation": "tracks-revision-of",
       "field": "files"
     },
@@ -14853,6 +14882,12 @@
     {
       "from": "file:./data/manifests/static-assets.json",
       "to": "file:./data/van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json",
+      "relation": "includes-data-asset",
+      "field": "json_data"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tinh-da-tu.json",
       "relation": "includes-data-asset",
       "field": "json_data"
     },
@@ -19991,6 +20026,12 @@
       "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tinh-da-tu.json",
       "relation": "has-detail",
       "field": "file"
+    },
+    {
+      "from": "record:work:tinh-da-tu",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tinh-da-tu.json",
+      "relation": "has-text-record",
+      "field": "textRecordFile"
     },
     {
       "from": "record:work:tinh-da-tu",
