@@ -8134,8 +8134,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 37266,
-      "sha256": "ec936465e5a1cbd31d9f82304658656d60b81141af596d43cb8e6ec4821cbc0b"
+      "bytes": 37471,
+      "sha256": "5a8d1bcd58f4870f071ccdae11e9f05ecd1471259f8ac5fadd50e9d2400acc9e"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
