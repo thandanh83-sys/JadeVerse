@@ -38,10 +38,15 @@ function authorshipLabel(work) {
     const hasExplicitStatus = Object.prototype.hasOwnProperty.call(work || {}, 'authorshipStatus')
         || work?.authorshipStatusPresent === true;
     const hasAuthorLink = typeof work?.authorId === 'string' && work.authorId.trim();
-    if (!hasExplicitStatus && !hasAuthorLink && attribution && attribution !== 'Khuyết danh') {
-        return `Tên tác giả ghi trong hồ sơ: ${attribution} (chưa có trạng thái xác minh tác quyền tường minh).`;
+    if (!hasAuthorLink && attribution && attribution !== 'Khuyết danh') {
+        return `Tên tác giả ghi trong hồ sơ: ${attribution}; chưa có liên kết ID tác giả đủ điều kiện xác nhận.`;
     }
-
+    if (hasAuthorLink && !hasExplicitStatus) {
+        return `Hồ sơ liên kết ID tác giả ${attribution}, nhưng chưa có trạng thái xác minh tác quyền tường minh.`;
+    }
+    if (hasExplicitStatus && !hasAuthorLink && attribution && attribution !== 'Khuyết danh') {
+        return `Hồ sơ ghi tên ${attribution} nhưng thiếu authorId; không thể xác nhận liên kết tác giả.`;
+    }
     return `${attribution}.`;
 }
 
