@@ -276,10 +276,14 @@ export const LiteratureCapability = {
         if (normalizedGenre) {
             const genreCatalog = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
             const genre = genreCatalog.find(item =>
-                item && (item.id === rawFilter || normalizeRouteText(item.name || '') === normalizedGenre)
+                item && (item.id === rawFilter || normalizeRouteText(item.name || '') === normalizedGenre || (Array.isArray(item.aliases) && item.aliases.some(alias => normalizeRouteText(alias) === normalizedGenre)))
             );
-            if (!genre) works = [];
-            else works = works.filter(work => Array.isArray(work.genreIds) && work.genreIds.includes(genre.id));
+            if (genre) {
+                works = works.filter(work => Array.isArray(work.genreIds) && work.genreIds.includes(genre.id));
+            } else {
+                works = works.filter(work => normalizeFieldArray(work.cam_xuc)
+                    .some(mood => normalizeRouteText(mood) === normalizedGenre));
+            }
         }
 
         for (let i = works.length - 1; i > 0; i--) {
@@ -351,7 +355,7 @@ export const LiteratureCapability = {
         }
 
         const genres = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
-        const genre = genres.find(g => g && (g.id === input.trim() || normalizeRouteText(g.name || '') === query));
+        const genre = genres.find(g => g && (g.id === input.trim() || normalizeRouteText(g.name || '') === query || (Array.isArray(g.aliases) && g.aliases.some(alias => normalizeRouteText(alias) === query))));
 
         if (genre) {
             const caveat = verificationCaveat(genre);
