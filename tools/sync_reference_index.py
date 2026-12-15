@@ -101,8 +101,8 @@ def main():
    content_status="unresolved-id-title-mismatch"
   elif exact and conflict:
    content_status="unresolved-category-conflict"
-  elif exact and exact[0][0].split("/")[3]!=category:
-   content_status="unresolved-category-path-mismatch"
+  elif exact and (exact[0][0].split("/")[3]!=category or Path(exact[0][0]).stem!=wid):
+   content_status="unresolved-file-path-mismatch"
   elif exact:
    text_record_file=exact[0][0]
    record=exact[0][1]
