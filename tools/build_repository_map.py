@@ -24,7 +24,13 @@ CSS_URL_RE = re.compile(r"""url\(\s*["']?([^)'"]+)["']?\s*\)|@import\s+["']([^"'
 MD_LINK_RE = re.compile(r"""!?\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+["'][^"']*["'])?\s*\)""")
 MD_CODE_PATH_RE = re.compile(r"\x60((?:\./|\.\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools)/[^\x60\s]*\.(?:js|mjs|cjs|py|json|yml|yaml|md|css|html|png|svg|ico|webp|jpg|woff2|txt|jsonl|toml))\x60")
 ROOT_PREFIXES = {".github", "assets", "css", "data", "docs", "js", "experiments", "tests", "tools", "runtime"}
-JSON_PATH_KEYS = {"runtime", "modelDirectory", "source", "localPath", "path", "src", "href", "file", "files", "assets", "manifest", "entrypoint", "script", "directory"}
+JSON_PATH_KEYS = {
+    "runtime", "modelDirectory", "source", "localPath", "path", "src", "href",
+    "file", "files", "assets", "manifest", "entrypoint", "script", "directory",
+    "catalogFile", "textRecordFile", "contentFile", "sourceFile", "detailFile",
+    "assessmentFile", "profileFile", "moduleFile", "indexFile", "dataFile",
+    "manifestFile", "referenceFile",
+}
 ROOT_CODE_PATH_RE = re.compile(
     r"\x60(?P<path>(?:\./)?(?:\.github|assets|css|data|docs|js|experiments|tests|tools|runtime)/[^\x60\s]+)\x60"
 )
@@ -244,7 +250,13 @@ def json_references(source: str, content: str) -> list[tuple[str, str]]:
 
     def add_value(value: object) -> None:
         if isinstance(value, str):
-            if value.startswith(("./",) + tuple(prefix + "/" for prefix in ROOT_PREFIXES)):
+            # Literature data records store paths relative to the data/ root
+            # (for example van/tac-pham/van-ban/...). Normalize them to an
+            # explicit repository-root path so the dependency graph can verify
+            # the target file instead of silently omitting the relationship.
+            if value.startswith("van/"):
+                refs.append(("data/" + value, "json-path-literal"))
+            elif value.startswith(("./",) + tuple(prefix + "/" for prefix in ROOT_PREFIXES)):
                 refs.append((value, "json-path-literal"))
         elif isinstance(value, list):
             for item in value:
@@ -253,7 +265,9 @@ def json_references(source: str, content: str) -> list[tuple[str, str]]:
             # Version manifests store repository paths as object keys:
             # {"files": {"./data/file.json": "<git-blob-sha1>"}}.
             for key, item in value.items():
-                if isinstance(key, str) and key.startswith(("./",) + tuple(prefix + "/" for prefix in ROOT_PREFIXES)):
+                if isinstance(key, str) and key.startswith("van/"):
+                    refs.append(("data/" + key, "json-path-literal"))
+                elif isinstance(key, str) and key.startswith(("./",) + tuple(prefix + "/" for prefix in ROOT_PREFIXES)):
                     refs.append((key, "json-path-literal"))
                 add_value(item)
 
@@ -469,6 +483,7 @@ def build_map() -> dict:
             "htmlAndCssResources": True,
             "markdownLinksAndCodePaths": True,
             "jsonPathLiterals": True,
+            "dataRootRelativeJsonPaths": True,
             "workflowPathPatternsAndCliCommands": True,
             "dynamicRuntimePathConstruction": False,
         },
