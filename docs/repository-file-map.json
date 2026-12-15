@@ -8218,8 +8218,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3355,
-      "sha256": "4ee7c7c480434f4a811d8f4f2fa2da168981345e12e183f296ccb0a4101c9d3d"
+      "bytes": 2741,
+      "sha256": "feec0c350d18372334a38a926058d0a7c1db0c41e2837dcd07f6fddf7fe40e70"
     },
     {
       "id": "file:./tests/data-extraction.test.mjs",
