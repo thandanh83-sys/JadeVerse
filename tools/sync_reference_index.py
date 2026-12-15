@@ -62,15 +62,25 @@ def main():
      genre_ids.append(genre["id"])
   candidates=originals.get(wid,[])
   exact=[(path,record) for path,record in candidates if record.get("title")==work.get("title")]
-  if len(exact)>1 or (candidates and not exact): raise ValueError(f"Original-text ID/title mismatch {wid}")
   content_file=None
-  if exact and not conflict and exact[0][0].split("/")[3]==category:
+  content_status="not-present"
+  if len(exact)>1:
+   content_status="unresolved-ambiguous"
+  elif candidates and not exact:
+   content_status="unresolved-id-title-mismatch"
+  elif exact and conflict:
+   content_status="unresolved-category-conflict"
+  elif exact and exact[0][0].split("/")[3]!=category:
+   content_status="unresolved-category-path-mismatch"
+  elif exact:
    content_file=exact[0][0]
+   content_status="verified"
   work["categoryId"]=category
   work["genreIds"]=genre_ids
   work["referenceStatus"]="blocked" if conflict else "verified"
   if conflict: work["referenceIssues"]=["category-id-conflict"]
   else: work.pop("referenceIssues",None)
+  work["contentReferenceStatus"]=content_status
   if content_file: work["contentFile"]=content_file
   else: work.pop("contentFile",None)
   detail["categoryId"]=category
@@ -83,7 +93,7 @@ def main():
    aid=work.get(field)
    if aid is None: continue
    if aid not in author_ids: raise ValueError(f"{wid}.{field} unknown author ID {aid!r}")
-   link={"id":wid,"title":work["title"],"recordStatus":status,"relationField":field,"file":work["file"],"catalogFile":"van/tac-pham/danh-muc.json","categoryId":category,"genreIds":genre_ids,"referenceStatus":work["referenceStatus"]}
+   link={"id":wid,"title":work["title"],"recordStatus":status,"relationField":field,"file":work["file"],"catalogFile":"van/tac-pham/danh-muc.json","categoryId":category,"genreIds":genre_ids,"referenceStatus":work["referenceStatus"],"contentReferenceStatus":content_status}
    if content_file: link["contentFile"]=content_file
    expected[aid][section].append(link)
  for author in authors:
