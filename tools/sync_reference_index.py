@@ -147,6 +147,22 @@ def main():
   counts={"scope":"data/van/tac-pham/danh-muc.json","singleAuthor":sum(x.get("authorId")==aid for x in works),"disputedAttributions":sum(x.get("traditionalAttributionId")==aid for x in works),"unverifiedAttributions":sum(x.get("attributionCandidateId")==aid for x in works),"authorCollections":sum(x.get("authorSubjectId")==aid for x in works),"collectiveWorks":sum(x.get("collectiveAuthorId")==aid for x in works)}
   if profile.get("catalogRelationCounts")!=counts: profile["catalogRelationCounts"]=counts; changed=True
   if changed: write(profile_path,profile)
+
+ # Synchronize the table-of-contents path from the canonical work ID map.
+ toc_path=DATA/"van/tac-pham/muc-luc.json"
+ toc=read(toc_path)
+ by_id={row["id"]:row for row in works}
+ def sync_toc(node):
+  if isinstance(node,list):
+   for child in node: sync_toc(child)
+  elif isinstance(node,dict):
+   wid=node.get("id")
+   if isinstance(wid,str) and wid in by_id and isinstance(node.get("path"),str):
+    node["path"]="./"+by_id[wid]["file"]
+   for child in node.values(): sync_toc(child)
+ sync_toc(toc)
+ if isinstance(toc,dict): toc["generatedFrom"]="./van/tac-pham/danh-muc.json"
+ write(toc_path,toc)
  write(W,works)
  print(f"Synced exact references: {len(works)} works, {len(authors)} authors; quarantined {len(blocked)} category conflicts: {', '.join(blocked)}")
 if __name__=="__main__": main()
