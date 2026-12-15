@@ -35,3 +35,31 @@ test('author reverse links point to exact work IDs and file paths',()=>{
   assert.equal(link.contentFile||null,work.contentFile||null);
  }
 });
+
+
+test('text metadata is never mistaken for verified original content',()=>{
+ const works=read('data/van/tac-pham/danh-muc.json');
+ for(const work of works){
+  if(work.textRecordFile){
+   const textRecord=read('data/'+work.textRecordFile);
+   assert.equal(textRecord.id,work.id);
+   assert.equal(textRecord.title,work.title);
+   assert.equal(work.textRecordFile.split('/')[3],work.categoryId);
+  }
+  if(work.contentFile){
+   const original=read('data/'+work.contentFile);
+   assert.equal(work.contentReferenceStatus,'verified');
+   assert.equal(typeof original.content,'string');
+   assert.ok(original.content.trim().length>0);
+   assert.ok(['verified','original-in-repository'].includes(original.verificationStatus));
+  }else if(work.textRecordFile){
+   assert.notEqual(work.contentReferenceStatus,'verified');
+  }
+  if(work.referenceStatus==='blocked'){
+   assert.equal(work.categoryId,null);
+   assert.deepEqual(work.genreIds,[]);
+   assert.equal(work.textRecordFile,undefined);
+   assert.equal(work.contentFile,undefined);
+  }
+ }
+});
