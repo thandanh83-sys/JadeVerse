@@ -29,7 +29,7 @@ test('author reverse links point to exact work IDs and file paths',()=>{
   const link=profiles.get(aid)?.[section]?.find(x=>x.id===work.id);
   assert.ok(link,aid+'.'+section+' missing '+work.id);
   assert.equal(link.file,work.file);
-  assert.equal(link.catalogFile,'van/tac-pham/danh-muc.json');
+  assert.equal(link.catalogFile,'data/van/tac-pham/danh-muc.json');
   assert.equal(link.contentFile||null,work.contentFile||null);
  }
 });

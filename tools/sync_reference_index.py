@@ -93,7 +93,7 @@ def main():
    aid=work.get(field)
    if aid is None: continue
    if aid not in author_ids: raise ValueError(f"{wid}.{field} unknown author ID {aid!r}")
-   link={"id":wid,"title":work["title"],"recordStatus":status,"relationField":field,"file":work["file"],"catalogFile":"van/tac-pham/danh-muc.json","categoryId":category,"genreIds":genre_ids,"referenceStatus":work["referenceStatus"],"contentReferenceStatus":content_status}
+   link={"id":wid,"title":work["title"],"recordStatus":status,"relationField":field,"file":work["file"],"catalogFile":"data/van/tac-pham/danh-muc.json","categoryId":category,"genreIds":genre_ids,"referenceStatus":work["referenceStatus"],"contentReferenceStatus":content_status}
    if content_file: link["contentFile"]=content_file
    expected[aid][section].append(link)
  for author in authors:

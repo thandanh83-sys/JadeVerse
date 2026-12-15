@@ -202,7 +202,7 @@ def catalog(label, index_path, detail_dir, required):
     else:
         excluded = {"cho-xac-minh", "phan-loai"}
         for path in detail_dir.rglob("*.json"):
-            if any(part in excluded for part in path.relative_to(detail_dir).parts):
+            if path.name == "danh-muc.json" or any(part in excluded for part in path.relative_to(detail_dir).parts):
                 continue
             if path.resolve() not in referenced_files:
                 WARNINGS.append(f"{label} detail file is not indexed: {path.relative_to(detail_dir)}")
@@ -368,8 +368,8 @@ def validate_manifests(authors, works, genres, theory):
             "declared_fields": {"file"},
         },
         "node-tinh-hoa": {
-            "required": {"id", "title", "file"},
-            "declared_fields": {"file"},
+            "required": {"id", "title", "file", "genreIds"},
+            "declared_fields": {"file", "categoryId", "genreIds", "contentFile"},
         },
         "node-the-loai": {
             "required": {"id", "name", "parent", "file"},
@@ -636,7 +636,7 @@ def validate_precise_cross_references(works, authors, categories, genres):
                     continue
                 if link.get("file") != work.get("file"):
                     ERRORS.append(f"Author {aid}.{section}.{wid}: wrong assessment path")
-                if link.get("catalogFile") != "van/tac-pham/danh-muc.json":
+                if link.get("catalogFile") != "data/van/tac-pham/danh-muc.json":
                     ERRORS.append(f"Author {aid}.{section}.{wid}: wrong catalogue path")
                 if link.get("contentFile") != work.get("contentFile"):
                     ERRORS.append(f"Author {aid}.{section}.{wid}: original-text path mismatch")
