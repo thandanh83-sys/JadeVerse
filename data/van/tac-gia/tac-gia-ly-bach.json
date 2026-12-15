@@ -24,7 +24,8 @@
       "categoryId": "thi-ca",
       "genreIds": [],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "not-present"
+      "contentReferenceStatus": "verified",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/tinh-da-tu.json"
     }
   ],
   "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)",
