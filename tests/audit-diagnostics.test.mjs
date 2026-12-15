@@ -20,7 +20,7 @@ async function withAuditFixtures(run) {
         table: console.table
     };
     APP_DATA.WORKS_DATA = [
-        { id: 'fixture-work', title: 'Tác phẩm thử', file: 'van/tac-pham/danh-gia/thi-ca/fixture-work.json' },
+        { id: 'fixture-work', title: 'Tác phẩm thử', categoryId: 'thi-ca', file: 'van/tac-pham/danh-gia/thi-ca/fixture-work.json' },
         { title: 'Thiếu ID' }
     ];
     APP_DATA.AUTHOR_DATA = [
@@ -29,8 +29,11 @@ async function withAuditFixtures(run) {
     ];
     const fetchedPaths = [];
     globalThis.fetch = async url => {
-        fetchedPaths.push(new URL(String(url)).pathname);
-        return { ok: true, json: async () => ({ content: { unsafe: true } }) };
+        const pathname = new URL(String(url)).pathname;
+        fetchedPaths.push(pathname);
+        const id = pathname.split('/').pop().replace(/\.json$/i, '');
+        const title = id === 'fixture-work' ? 'Tác phẩm thử' : 'Tác giả thử';
+        return { ok: true, json: async () => ({ id, title, content: { unsafe: true } }) };
     };
     console.group = console.groupEnd = console.error = console.log = console.table = () => {};
     try { await run(fetchedPaths); }
