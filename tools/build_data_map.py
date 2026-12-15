@@ -471,6 +471,14 @@ def build_map() -> dict:
                     add_edge(source, target, "classified-as", "genreIds")
                 else:
                     unresolved.append({"type": "dangling-work-genre-id", "record": source, "genreId": genre_id})
+            text_record_file = row.get("textRecordFile")
+            if text_record_file:
+                relative = text_record_file if str(text_record_file).startswith("data/") else posixpath.join("data", str(text_record_file))
+                relative = posixpath.normpath(relative)
+                if relative in file_by_path:
+                    add_edge(source, file_id(relative), "has-text-record", "textRecordFile")
+                else:
+                    unresolved.append({"type": "missing-text-record-file", "record": source, "expectedPath": "./" + relative})
             content_file = row.get("contentFile")
             if content_file:
                 relative = content_file if str(content_file).startswith("data/") else posixpath.join("data", str(content_file))

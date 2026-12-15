@@ -87,6 +87,7 @@ def main():
      genre_ids.append(genre["id"])
   candidates=originals.get(wid,[])
   exact=[(path,record) for path,record in candidates if record.get("title")==work.get("title")]
+  text_record_file=None
   content_file=None
   content_status="not-present"
   if len(exact)>1:
@@ -98,14 +99,23 @@ def main():
   elif exact and exact[0][0].split("/")[3]!=category:
    content_status="unresolved-category-path-mismatch"
   elif exact:
-   content_file=exact[0][0]
-   content_status="verified"
+   text_record_file=exact[0][0]
+   record=exact[0][1]
+   if isinstance(record.get("content"),str) and record["content"].strip() and record.get("verificationStatus") in ("verified","original-in-repository"):
+    content_file=text_record_file
+    content_status="verified"
+   elif isinstance(record.get("content"),str) and record["content"].strip():
+    content_status="content-present-unverified"
+   else:
+    content_status="metadata-only-pending-text-verification"
   work["categoryId"]=category
   work["genreIds"]=genre_ids
   work["referenceStatus"]="blocked" if conflict else "verified"
   if conflict: work["referenceIssues"]=["category-id-conflict"]
   else: work.pop("referenceIssues",None)
   work["contentReferenceStatus"]=content_status
+  if text_record_file: work["textRecordFile"]=text_record_file
+  else: work.pop("textRecordFile",None)
   if content_file: work["contentFile"]=content_file
   else: work.pop("contentFile",None)
   detail["categoryId"]=category
@@ -119,6 +129,7 @@ def main():
    if aid is None: continue
    if aid not in author_ids: raise ValueError(f"{wid}.{field} unknown author ID {aid!r}")
    link={"id":wid,"title":work["title"],"recordStatus":status,"relationField":field,"file":work["file"],"catalogFile":"data/van/tac-pham/danh-muc.json","categoryId":category,"genreIds":genre_ids,"referenceStatus":work["referenceStatus"],"contentReferenceStatus":content_status}
+   if text_record_file: link["textRecordFile"]=text_record_file
    if content_file: link["contentFile"]=content_file
    expected[aid][section].append(link)
  for author in authors:

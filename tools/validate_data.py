@@ -607,12 +607,18 @@ def validate_precise_cross_references(works, authors, categories, genres):
         detail = load(assessment) if assessment else None
         if isinstance(detail, dict) and (detail.get("categoryId") != category_id or detail.get("genreIds") != genre_ids):
             ERRORS.append(f"Work {wid}: assessment file category/genre ID mismatch")
+        text_record_file = work.get("textRecordFile")
+        if text_record_file:
+            text_path = resolve_catalog_detail({"file": text_record_file}, "Text metadata", wid, DATA / "van" / "tac-pham" / "van-ban")
+            text_record = load(text_path) if text_path else None
+            if not isinstance(text_record, dict) or text_record.get("id") != wid or text_record.get("title") != work.get("title"):
+                ERRORS.append(f"Work {wid}: text-record ID/title mismatch")
         content_file = work.get("contentFile")
         if content_file:
             text_path = resolve_catalog_detail({"file": content_file}, "Original text", wid, DATA / "van" / "tac-pham" / "van-ban")
             original = load(text_path) if text_path else None
-            if not isinstance(original, dict) or original.get("id") != wid or original.get("title") != work.get("title"):
-                ERRORS.append(f"Work {wid}: original-text ID/title mismatch")
+            if not isinstance(original, dict) or original.get("id") != wid or original.get("title") != work.get("title") or not isinstance(original.get("content"), str) or not original.get("content", "").strip() or original.get("verificationStatus") not in ("verified", "original-in-repository"):
+                ERRORS.append(f"Work {wid}: original-text ID/title/content verification mismatch")
         for field, section in relations.items():
             aid = work.get(field)
             if aid is None:
@@ -638,6 +644,8 @@ def validate_precise_cross_references(works, authors, categories, genres):
                     ERRORS.append(f"Author {aid}.{section}.{wid}: wrong assessment path")
                 if link.get("catalogFile") != "data/van/tac-pham/danh-muc.json":
                     ERRORS.append(f"Author {aid}.{section}.{wid}: wrong catalogue path")
+                if link.get("textRecordFile") != work.get("textRecordFile"):
+                    ERRORS.append(f"Author {aid}.{section}.{wid}: text-record path mismatch")
                 if link.get("contentFile") != work.get("contentFile"):
                     ERRORS.append(f"Author {aid}.{section}.{wid}: original-text path mismatch")
 
