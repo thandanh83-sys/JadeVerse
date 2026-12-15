@@ -269,6 +269,61 @@ test('DataHub entity projection ignores inherited object properties', async () =
     }
 });
 
+test('DataHub resolves verified original text through the exact textRecordFile ID path', async () => {
+    const original = {
+        records: STATE.GLOBAL_RECORDS,
+        index: STATE.GLOBAL_INDEX,
+        fetch: globalThis.fetch
+    };
+    const id = 'work-content-reference-fixture';
+    const textRecordFile = `van/tac-pham/van-ban/thi-ca/${id}.json`;
+    const record = {
+        id,
+        group: 'tinh-hoa',
+        data: {
+            id,
+            title: 'Tác phẩm có văn bản gốc',
+            categoryId: 'thi-ca',
+            loai_hinh: 'thi-ca',
+            referenceStatus: 'verified',
+            contentReferenceStatus: 'verified',
+            textRecordFile
+        }
+    };
+    STATE.GLOBAL_RECORDS = [record];
+    STATE.GLOBAL_INDEX = new Map([[id, record]]);
+    globalThis.fetch = async url => {
+        assert.equal(url, `./data/${textRecordFile}`);
+        return new Response(JSON.stringify({
+            id,
+            title: record.data.title,
+            content: 'Văn bản gốc đã xác minh.',
+            verificationStatus: 'verified'
+        }), { status: 200 });
+    };
+    DataHub.clearCache();
+    try {
+        const result = await DataHub.getWorkContent(id);
+        assert.equal(result.id, id);
+        assert.equal(result.sourceFile, textRecordFile);
+        assert.equal(result.sourceType, 'original-text');
+        assert.equal(result.content, 'Văn bản gốc đã xác minh.');
+
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            id: 'wrong-work-id',
+            title: record.data.title,
+            content: 'Văn bản không khớp ID.',
+            verificationStatus: 'verified'
+        }), { status: 200 });
+        assert.equal(await DataHub.getWorkContent(id), null);
+    } finally {
+        STATE.GLOBAL_RECORDS = original.records;
+        STATE.GLOBAL_INDEX = original.index;
+        globalThis.fetch = original.fetch;
+        DataHub.clearCache();
+    }
+});
+
 test('DataHub resolves explicit authorId links before author-name matching', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
     const originalIndex = STATE.GLOBAL_INDEX;
