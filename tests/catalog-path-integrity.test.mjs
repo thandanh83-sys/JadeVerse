@@ -13,6 +13,32 @@ test('every work catalogue path resolves to an existing detail file', () => {
     for (const row of catalog) {
         assert.ok(row.id && row.file, `Missing id/file: ${JSON.stringify(row)}`);
         assert.ok(existsSync(resolve(root, 'data', row.file)), `Missing work detail: ${row.file}`);
+        const textPath = row.textRecordFile || row.contentFile;
+        if (textPath) {
+            assert.match(textPath, new RegExp(`^van/tac-pham/van-ban/${row.categoryId || row.loai_hinh}/${row.id.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\        assert.ok(existsSync(resolve(root, 'data', row.file)), `Missing work detail: ${row.file}`);
+    }
+
+    const index')}\\.jsonimport test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const root = process.cwd();
+const readJson = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
+
+test('every work catalogue path resolves to an existing detail file', () => {
+    const catalog = readJson('data/van/tac-pham/danh-muc.json');
+    assert.equal(catalog.length, 94);
+    const byId = new Map(catalog.map(row => [row.id, row]));
+    for (const row of catalog) {
+        assert.ok(row.id && row.file, `Missing id/file: ${JSON.stringify(row)}`);
+), `Non-canonical original-text path for ${row.id}`);
+            const absoluteTextPath = resolve(root, 'data', textPath);
+            assert.ok(existsSync(absoluteTextPath), `Missing original-text record: ${textPath}`);
+            const textRecord = readJson(`data/${textPath}`);
+            assert.equal(textRecord.id, row.id, `Original-text ID mismatch: ${row.id}`);
+            assert.equal(textRecord.title, row.title, `Original-text title mismatch: ${row.id}`);
+        }
     }
 
     const index = readJson('data/van/tac-pham/muc-luc.json');
