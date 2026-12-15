@@ -350,7 +350,7 @@ export const KnowledgeCapability = {
         }
 
         const graph = hub.getGraph(authorId) || {};
-        const profileWorks = Array.isArray(detail?.works) ? detail.works : [];
+        const profileWorks = (Array.isArray(detail?.works) ? detail.works : []).filter(item => !item || typeof item !== 'object' || item.referenceStatus !== 'blocked');
         const linkedById = new Map(linkedWorks.filter(work => typeof work.id === 'string').map(work => [work.id, work]));
         const profileOnly = [];
         const profileOnlySeen = new Set();
