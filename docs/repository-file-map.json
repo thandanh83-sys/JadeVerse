@@ -8176,8 +8176,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12993,
-      "sha256": "4e6035b3ba1953d6add68761d70327b9088cead2decca939e77663d0dc0b6dab"
+      "bytes": 13219,
+      "sha256": "4764808e1f3e0dbc73cd9c8e7f2278c374c9e58cb92b131120e279ada82f4d3b"
     },
     {
       "id": "file:./tests/author-work-integrity.test.mjs",
