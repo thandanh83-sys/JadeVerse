@@ -6790,8 +6790,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 32220,
-      "sha256": "0d6113c2ba24aacedbfbcfe01ea6a1611c717096768030e2e4704eac73cdc2c0"
+      "bytes": 32310,
+      "sha256": "f370ea16e9eaeff5c3c566b82c976b7067f732728516aee7c120b2d91d93342d"
     },
     {
       "id": "file:./js/ai/capabilities/literature-game-catalog.js",
