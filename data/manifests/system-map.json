@@ -12,7 +12,7 @@
   "summary": {
     "fileCount": 347,
     "recordCount": 235,
-    "edgeCount": 1434,
+    "edgeCount": 1436,
     "directoryCount": 1,
     "unresolvedReferenceCount": 97,
     "filesByCategory": {
@@ -1627,8 +1627,8 @@
       "path": "./data/van/tac-gia/tac-gia-nguyen-dinh-chieu.json",
       "category": "author-detail",
       "format": "json",
-      "bytes": 3231,
-      "sha256": "2db917bf1aed881d2f8b1c9bea471332b91e721134433946fab0554d0a176d2f",
+      "bytes": 3254,
+      "sha256": "89846ce6207eb6a291cbbfa8785a16f8860321d8de6a22a29ec87dde3338eb46",
       "rootType": "dict",
       "topLevelKeys": [
         "attributedWorks",
@@ -1654,8 +1654,8 @@
       "path": "./data/van/tac-gia/tac-gia-nguyen-du.json",
       "category": "author-detail",
       "format": "json",
-      "bytes": 4567,
-      "sha256": "556e84af3f7bf9babd3a8603ed9dc4febf13940c391f2d57bf72ac6f23160e2c",
+      "bytes": 4590,
+      "sha256": "d720b2b4d0d9ef3799462b86eb1f06cbcbcd356dd511cd4cac40016a3e9a0eac",
       "rootType": "dict",
       "topLevelKeys": [
         "attributedWorks",
@@ -3726,8 +3726,8 @@
       "path": "./data/van/tac-pham/danh-gia/thi-ca/luc-van-tien.json",
       "category": "work-detail",
       "format": "json",
-      "bytes": 2480,
-      "sha256": "942ca5565477a15a11044c323851dd76e243415d194383d37dd336ed61f88953",
+      "bytes": 2499,
+      "sha256": "a771f9519a7c190c1455161e0940c8f3b6213197cb3bb1543460b5f2cf851f7e",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -4281,8 +4281,8 @@
       "path": "./data/van/tac-pham/danh-gia/thi-ca/truyen-kieu.json",
       "category": "work-detail",
       "format": "json",
-      "bytes": 2755,
-      "sha256": "6e8525100cf8c1da45ea0d06002b58a646c87fcba6822eb537505024295b1151",
+      "bytes": 2774,
+      "sha256": "4aed9e5dfbba53289074bb9d47a21171930c0ab6fc515ef12e8d3f9619ff7723",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -6035,8 +6035,8 @@
       "path": "./data/van/tac-pham/danh-muc.json",
       "category": "work-catalog",
       "format": "json",
-      "bytes": 42258,
-      "sha256": "e0c22cbf7de147fbbbd4ed666f586a69c1a8884c99a090d9a47ee41ba23929cd",
+      "bytes": 42300,
+      "sha256": "6d05397634a5982b338041a730db588ee5522da916ed64d2fce0d09a9d45f6b2",
       "rootType": "array",
       "topLevelKeys": [],
       "recordCount": 94,
@@ -18216,6 +18216,12 @@
     },
     {
       "from": "record:work:luc-van-tien",
+      "to": "record:genre:tho-luc-bat",
+      "relation": "classified-as",
+      "field": "genreIds"
+    },
+    {
+      "from": "record:work:luc-van-tien",
       "to": "record:genre:truyen-tho-nom",
       "relation": "classified-as",
       "field": "genreIds"
@@ -19551,6 +19557,12 @@
       "to": "record:author:tac-gia-nguyen-du",
       "relation": "author-id-reference",
       "field": "authorId"
+    },
+    {
+      "from": "record:work:truyen-kieu",
+      "to": "record:genre:tho-luc-bat",
+      "relation": "classified-as",
+      "field": "genreIds"
     },
     {
       "from": "record:work:truyen-kieu",

@@ -52,7 +52,8 @@
       "catalogFile": "data/van/tac-pham/danh-muc.json",
       "categoryId": "thi-ca",
       "genreIds": [
-        "truyen-tho-nom"
+        "truyen-tho-nom",
+        "tho-luc-bat"
       ],
       "referenceStatus": "verified",
       "contentReferenceStatus": "metadata-only-pending-text-verification",

@@ -1568,7 +1568,7 @@
       },
       "format": "json",
       "bytes": 35421,
-      "sha256": "becfa97a2135eab0bc36a29e0d93a8e6ed3b7cbf89a0aab02800e7a7c88cdd49"
+      "sha256": "11549163fc69f30b73cc8019107a14cd619696065838f77a78ee720fa1066fd4"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1665,8 +1665,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 602104,
-      "sha256": "ddf342f17d9632b7dbcb6cb1138f5a37836e88e12828e4fb19c380af0e7597da"
+      "bytes": 602415,
+      "sha256": "546b37113dc592b311a5d5820fc7f1556fcbc42467dd37b7f9332331d2994d97"
     },
     {
       "id": "file:./data/van/tac-gia/danh-muc.json",
@@ -2351,8 +2351,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 3231,
-      "sha256": "2db917bf1aed881d2f8b1c9bea471332b91e721134433946fab0554d0a176d2f"
+      "bytes": 3254,
+      "sha256": "89846ce6207eb6a291cbbfa8785a16f8860321d8de6a22a29ec87dde3338eb46"
     },
     {
       "id": "file:./data/van/tac-gia/tac-gia-nguyen-du.json",
@@ -2365,8 +2365,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 4567,
-      "sha256": "556e84af3f7bf9babd3a8603ed9dc4febf13940c391f2d57bf72ac6f23160e2c"
+      "bytes": 4590,
+      "sha256": "d720b2b4d0d9ef3799462b86eb1f06cbcbcd356dd511cd4cac40016a3e9a0eac"
     },
     {
       "id": "file:./data/van/tac-gia/tac-gia-nguyen-duy.json",
@@ -3527,8 +3527,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2480,
-      "sha256": "942ca5565477a15a11044c323851dd76e243415d194383d37dd336ed61f88953"
+      "bytes": 2499,
+      "sha256": "a771f9519a7c190c1455161e0940c8f3b6213197cb3bb1543460b5f2cf851f7e"
     },
     {
       "id": "file:./data/van/tac-pham/danh-gia/thi-ca/luu-huong-ky.json",
@@ -3793,8 +3793,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2755,
-      "sha256": "6e8525100cf8c1da45ea0d06002b58a646c87fcba6822eb537505024295b1151"
+      "bytes": 2774,
+      "sha256": "4aed9e5dfbba53289074bb9d47a21171930c0ab6fc515ef12e8d3f9619ff7723"
     },
     {
       "id": "file:./data/van/tac-pham/danh-gia/thi-ca/tu-tinh.json",
@@ -4731,8 +4731,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 42258,
-      "sha256": "e0c22cbf7de147fbbbd4ed666f586a69c1a8884c99a090d9a47ee41ba23929cd"
+      "bytes": 42300,
+      "sha256": "6d05397634a5982b338041a730db588ee5522da916ed64d2fce0d09a9d45f6b2"
     },
     {
       "id": "file:./data/van/tac-pham/muc-luc.json",
@@ -9016,8 +9016,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3202,
-      "sha256": "81b7c195e949e5d0dd6b3941f89b7c369cf3c757b8421465619910118ba41a62"
+      "bytes": 3240,
+      "sha256": "7e54b31f178beedec1237abfa04e868abc3c9fb3dfaaeff63db8c9fc94a9ef06"
     },
     {
       "id": "file:./tests/security-resilience-ui-contract.test.mjs",
@@ -9282,8 +9282,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8577,
-      "sha256": "25ef9a1051a3635a6f40465a39a7a0bb509aa3b6c14ba97596320af5d842d92d"
+      "bytes": 8720,
+      "sha256": "f486f1326fce2f4223a28c32932ac20479a8718e1c1285b25415178216068588"
     },
     {
       "id": "file:./tools/update_manifests.py",

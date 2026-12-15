@@ -30,7 +30,8 @@
   "authorId": "tac-gia-nguyen-dinh-chieu",
   "categoryId": "thi-ca",
   "genreIds": [
-    "truyen-tho-nom"
+    "truyen-tho-nom",
+    "tho-luc-bat"
   ],
   "referenceStatus": "verified"
 }
