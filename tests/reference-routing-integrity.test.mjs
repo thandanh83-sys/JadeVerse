@@ -9,6 +9,9 @@ test('work catalogue routes only through exact IDs and verified paths',()=>{
  for(const work of works){
   assert.ok(work.id&&!ids.has(work.id), 'duplicate work ID '+work.id); ids.add(work.id);
   assert.ok(Array.isArray(work.genreIds));
+  if(work.referenceStatus!=='blocked'){
+   assert.equal(work.file, `van/tac-pham/danh-gia/${work.categoryId}/${work.id}.json`);
+  }
   if(work.referenceStatus==='blocked'){
    assert.equal(work.categoryId,null); assert.deepEqual(work.genreIds,[]); assert.equal(work.contentFile,undefined);
   }else{
@@ -30,7 +33,10 @@ test('author reverse links point to exact work IDs and file paths',()=>{
   const link=profiles.get(aid)?.[section]?.find(x=>x.id===work.id);
   assert.ok(link,aid+'.'+section+' missing '+work.id);
   assert.equal(link.file,work.file);
+  assert.equal(link.relationField,field);
   assert.equal(link.catalogFile,'data/van/tac-pham/danh-muc.json');
+  assert.equal(link.categoryId??null,work.categoryId??null);
+  assert.deepEqual(link.genreIds||[],work.genreIds||[]);
   assert.equal(link.textRecordFile||null,work.textRecordFile||null);
   assert.equal(link.contentFile||null,work.contentFile||null);
  }
@@ -62,4 +68,56 @@ test('text metadata is never mistaken for verified original content',()=>{
    assert.equal(work.contentFile,undefined);
   }
  }
+});
+
+
+test('author catalog paths and reverse links resolve to one exact author/work record',()=>{
+ const works=read('data/van/tac-pham/danh-muc.json');
+ const authors=read('data/van/tac-gia/danh-muc.json');
+ const workById=new Map(works.map(work=>[work.id,work]));
+ const sections={
+  authorId:'works',
+  traditionalAttributionId:'attributedWorks',
+  attributionCandidateId:'unverifiedAttributions',
+  authorSubjectId:'collections',
+  collectiveAuthorId:'collectiveWorks'
+ };
+ const seenAuthors=new Set();
+ for(const row of authors){
+  assert.ok(row.id&&!seenAuthors.has(row.id),'duplicate author ID '+row.id);
+  seenAuthors.add(row.id);
+  assert.equal(row.file,`van/tac-gia/${row.id}.json`);
+  const profile=read('data/'+row.file);
+  assert.equal(profile.id,row.id);
+  assert.equal(profile.title,row.title);
+  for(const [field,section] of Object.entries(sections)){
+   const links=profile[section]||[];
+   assert.ok(Array.isArray(links),row.id+'.'+section+' must be an array');
+   const seenWorks=new Set();
+   for(const link of links){
+    assert.ok(link&&typeof link==='object');
+    assert.ok(!seenWorks.has(link.id),row.id+'.'+section+' duplicate '+link.id);
+    seenWorks.add(link.id);
+    const work=workById.get(link.id);
+    assert.ok(work,row.id+'.'+section+' dangling work ID '+link.id);
+    assert.equal(work[field],row.id,row.id+'.'+section+' foreign-key mismatch '+link.id);
+    assert.equal(link.file,work.file);
+    assert.equal(link.relationField,field);
+    assert.equal(link.catalogFile,'data/van/tac-pham/danh-muc.json');
+    assert.equal(link.categoryId??null,work.categoryId??null);
+    assert.deepEqual(link.genreIds||[],work.genreIds||[]);
+    assert.equal(link.textRecordFile||null,work.textRecordFile||null);
+    assert.equal(link.contentFile||null,work.contentFile||null);
+   }
+  }
+ }
+});
+
+test('runtime refuses metadata fallbacks and unverified original text',()=>{
+ const source=readFileSync(resolve(process.cwd(),'js/network/data-hub.js'),'utf8');
+ assert.match(source,/Không thể xác minh tệp chi tiết/);
+ assert.match(source,/return null;/);
+ assert.doesNotMatch(source,/meta\.data \|\| fallback\?\.data/);
+ assert.match(source,/contentReferenceStatus !== 'verified'/);
+ assert.match(source,/hasExactAuthorReverseLink/);
 });
