@@ -8134,8 +8134,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 36495,
-      "sha256": "c70e79f2bc8ad939fc3a7dccc92586ad55d3e73b94931a48ea99d9bd5ca45fdb"
+      "bytes": 37076,
+      "sha256": "2a633ee3013be94b064773d365de10b89ff028e2796372f27e74f57312cb2a43"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -8218,8 +8218,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3894,
-      "sha256": "976176a6b455b6d246c7a6023a7efe0a6b6d70cba680226308d7f1fa697d499b"
+      "bytes": 4020,
+      "sha256": "17cdb13e7a87cc73c01fcd10516a58b3b6196017bd506f5304708753a847869c"
     },
     {
       "id": "file:./tests/data-hub-rag-search.test.mjs",
@@ -8232,8 +8232,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 27216,
-      "sha256": "cb7fdcddca8218b3fcb78b4eba7bf1fecf6deb15a6ec0d67e27ebec0c232d6cc"
+      "bytes": 27427,
+      "sha256": "9c437bcbb66ee0a1c666fb082c1a971d43af1940eb457f9646469be7d6e0bf4c"
     },
     {
       "id": "file:./tests/dictionary-db.test.mjs",
