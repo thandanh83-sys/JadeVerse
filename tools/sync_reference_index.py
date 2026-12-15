@@ -52,9 +52,11 @@ def main():
  cat_ids={x["id"] for x in cats}
  genre_by={}
  for g in genres:
-  key=norm(g["name"])
-  if key in genre_by: raise ValueError("Duplicate normalized genre name "+g["name"])
-  genre_by[key]=g
+  labels=[g["name"]]+(g.get("aliases",[]) if isinstance(g.get("aliases",[]),list) else [])
+  for label in labels:
+   key=norm(label)
+   if key in genre_by and genre_by[key]["id"]!=g["id"]: raise ValueError("Duplicate normalized genre alias "+label)
+   genre_by[key]=g
  originals={}
  for p in (DATA/"van/tac-pham/van-ban").rglob("*.json"):
   if p.is_symlink(): raise ValueError(f"Symlink {p}")
