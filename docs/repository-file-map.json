@@ -1568,7 +1568,7 @@
       },
       "format": "json",
       "bytes": 35493,
-      "sha256": "fd116392e46e8aafdd71ebf641e5fb34b9b2d3f121a00accc7f1b0755ccc956b"
+      "sha256": "6a852e938de2b5680c54da293aa5e37f4ea71946caa8bf6a88ecc0ae3a90f82a"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1665,8 +1665,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 602838,
-      "sha256": "9baa7639e359dabe024f3ac296729b8bc9f2a893461980ec0aa02be063949eae"
+      "bytes": 619258,
+      "sha256": "5b6e77585c91a44f54655bc868bc7f60415486ae9191e2ef555fdeee3b2f1568"
     },
     {
       "id": "file:./data/van/README.md",
@@ -9212,8 +9212,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 28486,
-      "sha256": "f0002e7fec7fb0053149624adb86d9962a1802cb70a046f86209def1c6ad5728"
+      "bytes": 28628,
+      "sha256": "43e4c48207703cb657cf1b6f9441efb79d5dbf178ebbdda5094ffacaa8f69389"
     },
     {
       "id": "file:./tools/build_repository_map.py",

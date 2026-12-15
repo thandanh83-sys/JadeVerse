@@ -12,7 +12,7 @@
   "summary": {
     "fileCount": 348,
     "recordCount": 235,
-    "edgeCount": 1437,
+    "edgeCount": 1527,
     "directoryCount": 1,
     "unresolvedReferenceCount": 97,
     "filesByCategory": {
@@ -15242,6 +15242,12 @@
     },
     {
       "from": "record:author:tac-gia-alexandre-dumas",
+      "to": "record:work:ba-nguoi-linh-ngu",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-alexandre-dumas",
       "to": "file:./data/van/tac-gia/tac-gia-alexandre-dumas.json",
       "relation": "has-detail",
       "field": "file"
@@ -15254,6 +15260,12 @@
     },
     {
       "from": "record:author:tac-gia-anh-em-grimm",
+      "to": "record:work:nang-bach-tuyet",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-anh-em-grimm",
       "to": "file:./data/van/tac-gia/tac-gia-anh-em-grimm.json",
       "relation": "has-detail",
       "field": "file"
@@ -15263,6 +15275,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-antoine-de-saint-exupery",
+      "to": "record:work:hoang-tu-be",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-antoine-de-saint-exupery",
@@ -15287,6 +15305,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-ba-huyen-thanh-quan",
+      "to": "record:work:qua-deo-ngang",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-ba-huyen-thanh-quan",
@@ -15326,6 +15350,12 @@
     },
     {
       "from": "record:author:tac-gia-chinh-huu",
+      "to": "record:work:dong-chi",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-chinh-huu",
       "to": "file:./data/van/tac-gia/tac-gia-chinh-huu.json",
       "relation": "has-detail",
       "field": "file"
@@ -15335,6 +15365,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-dang-tran-con",
+      "to": "record:work:chinh-phu-ngam-khuc",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-dang-tran-con",
@@ -15374,6 +15410,12 @@
     },
     {
       "from": "record:author:tac-gia-ernest-hemingway",
+      "to": "record:work:ong-gia-va-bien-ca",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-ernest-hemingway",
       "to": "file:./data/van/tac-gia/tac-gia-ernest-hemingway.json",
       "relation": "has-detail",
       "field": "file"
@@ -15395,6 +15437,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-fyodor-dostoevsky",
+      "to": "record:work:toi-ac-va-hinh-phat",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-fyodor-dostoevsky",
@@ -15422,6 +15470,12 @@
     },
     {
       "from": "record:author:tac-gia-han-mac-tu",
+      "to": "record:work:day-thon-vi-da",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-han-mac-tu",
       "to": "file:./data/van/tac-gia/tac-gia-han-mac-tu.json",
       "relation": "has-detail",
       "field": "file"
@@ -15431,6 +15485,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-hans-christian-andersen",
+      "to": "record:work:con-co-be-ban-diem",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-hans-christian-andersen",
@@ -15446,6 +15506,12 @@
     },
     {
       "from": "record:author:tac-gia-ho-chi-minh",
+      "to": "record:work:nhat-ky-trong-tu",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-ho-chi-minh",
       "to": "file:./data/van/tac-gia/tac-gia-ho-chi-minh.json",
       "relation": "has-detail",
       "field": "file"
@@ -15458,9 +15524,27 @@
     },
     {
       "from": "record:author:tac-gia-ho-xuan-huong",
+      "to": "record:work:banh-troi-nuoc",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-ho-xuan-huong",
+      "to": "record:work:tu-tinh",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-ho-xuan-huong",
       "to": "file:./data/van/tac-gia/tac-gia-ho-xuan-huong.json",
       "relation": "has-detail",
       "field": "file"
+    },
+    {
+      "from": "record:author:tac-gia-ho-xuan-huong",
+      "to": "record:work:luu-huong-ky",
+      "relation": "has-traditional-attribution",
+      "field": "traditionalAttributionId"
     },
     {
       "from": "record:author:tac-gia-ho-xuan-huong",
@@ -15479,6 +15563,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-hoang-phu-ngoc-tuong",
+      "to": "record:work:ai-da-dat-ten-cho-dong-song",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-hoang-phu-ngoc-tuong",
@@ -15503,6 +15593,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-huu-thinh",
+      "to": "record:work:sang-thu",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-huu-thinh",
@@ -15554,6 +15650,18 @@
     },
     {
       "from": "record:author:tac-gia-kim-lan",
+      "to": "record:work:lang",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-kim-lan",
+      "to": "record:work:vo-nhat",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-kim-lan",
       "to": "file:./data/van/tac-gia/tac-gia-kim-lan.json",
       "relation": "has-detail",
       "field": "file"
@@ -15563,6 +15671,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-la-quan-trung",
+      "to": "record:work:tam-quoc-dien-nghia",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-la-quan-trung",
@@ -15602,6 +15716,12 @@
     },
     {
       "from": "record:author:tac-gia-le-minh-khue",
+      "to": "record:work:nhung-ngoi-sao-xa-xoi",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-le-minh-khue",
       "to": "file:./data/van/tac-gia/tac-gia-le-minh-khue.json",
       "relation": "has-detail",
       "field": "file"
@@ -15611,6 +15731,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-leo-tolstoy",
+      "to": "record:work:chien-tranh-va-hoa-binh",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-leo-tolstoy",
@@ -15638,6 +15764,12 @@
     },
     {
       "from": "record:author:tac-gia-ly-bach",
+      "to": "record:work:tinh-da-tu",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-ly-bach",
       "to": "file:./data/van/tac-gia/tac-gia-ly-bach.json",
       "relation": "has-detail",
       "field": "file"
@@ -15647,6 +15779,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-ly-cong-uan",
+      "to": "record:work:chieu-doi-do",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-ly-cong-uan",
@@ -15668,6 +15806,12 @@
     },
     {
       "from": "record:author:tac-gia-ly-thuong-kiet",
+      "to": "record:work:nam-quoc-son-ha",
+      "relation": "has-traditional-attribution",
+      "field": "traditionalAttributionId"
+    },
+    {
+      "from": "record:author:tac-gia-ly-thuong-kiet",
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
@@ -15686,6 +15830,18 @@
     },
     {
       "from": "record:author:tac-gia-nam-cao",
+      "to": "record:work:chi-pheo",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nam-cao",
+      "to": "record:work:lao-hac",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nam-cao",
       "to": "file:./data/van/tac-gia/tac-gia-nam-cao.json",
       "relation": "has-detail",
       "field": "file"
@@ -15695,6 +15851,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-ngo-tat-to",
+      "to": "record:work:tat-den",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-ngo-tat-to",
@@ -15713,6 +15875,12 @@
       "to": "file:./data/van/tac-gia/tac-gia-ngo-thua-an.json",
       "relation": "has-detail",
       "field": "file"
+    },
+    {
+      "from": "record:author:tac-gia-ngo-thua-an",
+      "to": "record:work:tay-du-ky",
+      "relation": "has-traditional-attribution",
+      "field": "traditionalAttributionId"
     },
     {
       "from": "record:author:tac-gia-ngo-thua-an",
@@ -15746,6 +15914,12 @@
     },
     {
       "from": "record:author:tac-gia-nguyen-cong-hoan",
+      "to": "record:work:buoc-duong-cung",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-cong-hoan",
       "to": "file:./data/van/tac-gia/tac-gia-nguyen-cong-hoan.json",
       "relation": "has-detail",
       "field": "file"
@@ -15770,6 +15944,18 @@
     },
     {
       "from": "record:author:tac-gia-nguyen-dinh-chieu",
+      "to": "record:work:luc-van-tien",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-dinh-chieu",
+      "to": "record:work:van-te-nghia-si-can-giuoc",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-dinh-chieu",
       "to": "file:./data/van/tac-gia/tac-gia-nguyen-dinh-chieu.json",
       "relation": "has-detail",
       "field": "file"
@@ -15779,6 +15965,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-du",
+      "to": "record:work:truyen-kieu",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-nguyen-du",
@@ -15806,6 +15998,12 @@
     },
     {
       "from": "record:author:tac-gia-nguyen-gia-thieu",
+      "to": "record:work:cung-oan-ngam-khuc",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-gia-thieu",
       "to": "file:./data/van/tac-gia/tac-gia-nguyen-gia-thieu.json",
       "relation": "has-detail",
       "field": "file"
@@ -15815,6 +16013,18 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-hong",
+      "to": "record:work:bi-vo",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-hong",
+      "to": "record:work:nhung-ngay-tho-au",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-nguyen-hong",
@@ -15830,6 +16040,12 @@
     },
     {
       "from": "record:author:tac-gia-nguyen-huy-tuong",
+      "to": "record:work:vu-nhu-to",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-huy-tuong",
       "to": "file:./data/van/tac-gia/tac-gia-nguyen-huy-tuong.json",
       "relation": "has-detail",
       "field": "file"
@@ -15839,6 +16055,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-khai",
+      "to": "record:work:mot-nguoi-ha-noi",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-nguyen-khai",
@@ -15854,6 +16076,18 @@
     },
     {
       "from": "record:author:tac-gia-nguyen-khoa-diem",
+      "to": "record:work:dat-nuoc",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-khoa-diem",
+      "to": "record:work:mat-duong-khat-vong",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-khoa-diem",
       "to": "file:./data/van/tac-gia/tac-gia-nguyen-khoa-diem.json",
       "relation": "has-detail",
       "field": "file"
@@ -15863,6 +16097,18 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-khuyen",
+      "to": "record:work:ban-den-choi-nha",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-khuyen",
+      "to": "record:work:thu-dieu",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-nguyen-khuyen",
@@ -15878,6 +16124,18 @@
     },
     {
       "from": "record:author:tac-gia-nguyen-minh-chau",
+      "to": "record:work:ben-que",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-minh-chau",
+      "to": "record:work:chiec-thuyen-ngoai-xa",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-minh-chau",
       "to": "file:./data/van/tac-gia/tac-gia-nguyen-minh-chau.json",
       "relation": "has-detail",
       "field": "file"
@@ -15887,6 +16145,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-quang-sang",
+      "to": "record:work:chiec-luoc-nga",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-nguyen-quang-sang",
@@ -15902,6 +16166,18 @@
     },
     {
       "from": "record:author:tac-gia-nguyen-trai",
+      "to": "record:work:binh-ngo-dai-cao",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-trai",
+      "to": "record:work:quoc-am-thi-tap",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-trai",
       "to": "file:./data/van/tac-gia/tac-gia-nguyen-trai.json",
       "relation": "has-detail",
       "field": "file"
@@ -15911,6 +16187,24 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-tuan",
+      "to": "record:work:chu-nguoi-tu-tu",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-tuan",
+      "to": "record:work:co-to",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-nguyen-tuan",
+      "to": "record:work:nguoi-lai-do-song-da",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-nguyen-tuan",
@@ -15926,6 +16220,138 @@
     },
     {
       "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:ca-dao-than-than",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:ca-dao-tinh-yeu",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:cay-tre-tram-dot",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:con-rong-chau-tien",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:dam-san",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:ech-ngoi-day-gieng",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:huyen-thoai-thoi-hung-vuong",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:son-tinh-thuy-tinh",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:su-tich-banh-chung-banh-giay",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:su-tich-ca-voi",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:su-tich-dua-hau",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:su-tich-trau-cau",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:tam-cam",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:thach-sanh",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:thanh-giong",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:thay-boi-xem-voi",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:tho-moi-tuyen-tap",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:tinh-nghia-thay-tro",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:truyen-cay-khe",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:truyen-ngu-ngon-viet-nam",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:truyen-thuyet-den-hung",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
+      "to": "record:work:tuc-ngu-ve-thien-nhien",
+      "relation": "has-collective-attribution",
+      "field": "collectiveAuthorId"
+    },
+    {
+      "from": "record:author:tac-gia-nhieu-tac-gia",
       "to": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
       "relation": "has-detail",
       "field": "file"
@@ -15938,6 +16364,12 @@
     },
     {
       "from": "record:author:tac-gia-pham-tien-duat",
+      "to": "record:work:tieu-doi-xe-khong-kinh",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-pham-tien-duat",
       "to": "file:./data/van/tac-gia/tac-gia-pham-tien-duat.json",
       "relation": "has-detail",
       "field": "file"
@@ -15947,6 +16379,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-quang-dung",
+      "to": "record:work:tay-tien",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-quang-dung",
@@ -15986,6 +16424,12 @@
     },
     {
       "from": "record:author:tac-gia-tao-tuyet-can",
+      "to": "record:work:hong-lau",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-tao-tuyet-can",
       "to": "file:./data/van/tac-gia/tac-gia-tao-tuyet-can.json",
       "relation": "has-detail",
       "field": "file"
@@ -15995,6 +16439,18 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-thach-lam",
+      "to": "record:work:duyen-so",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-thach-lam",
+      "to": "record:work:gio-lanh-dau-mua",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-thach-lam",
@@ -16010,6 +16466,12 @@
     },
     {
       "from": "record:author:tac-gia-thanh-hai",
+      "to": "record:work:mua-xuan-nho-nho",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-thanh-hai",
       "to": "file:./data/van/tac-gia/tac-gia-thanh-hai.json",
       "relation": "has-detail",
       "field": "file"
@@ -16019,6 +16481,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-thanh-tinh",
+      "to": "record:work:toi-di-hoc",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-thanh-tinh",
@@ -16034,6 +16502,12 @@
     },
     {
       "from": "record:author:tac-gia-the-lu",
+      "to": "record:work:nho-rung",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-the-lu",
       "to": "file:./data/van/tac-gia/tac-gia-the-lu.json",
       "relation": "has-detail",
       "field": "file"
@@ -16043,6 +16517,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-thoi-hieu",
+      "to": "record:work:hoang-hac-lau",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-thoi-hieu",
@@ -16058,6 +16538,12 @@
     },
     {
       "from": "record:author:tac-gia-to-hoai",
+      "to": "record:work:de-men-phieu-luu-ky",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-to-hoai",
       "to": "file:./data/van/tac-gia/tac-gia-to-hoai.json",
       "relation": "has-detail",
       "field": "file"
@@ -16067,6 +16553,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-to-huu",
+      "to": "record:work:nho-dong",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-to-huu",
@@ -16094,6 +16586,12 @@
     },
     {
       "from": "record:author:tac-gia-tran-quoc-tuan",
+      "to": "record:work:hich-tuong-si",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-tran-quoc-tuan",
       "to": "file:./data/van/tac-gia/tac-gia-tran-quoc-tuan.json",
       "relation": "has-detail",
       "field": "file"
@@ -16103,6 +16601,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-victor-hugo",
+      "to": "record:work:nhung-nguoi-khon-kho",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-victor-hugo",
@@ -16118,6 +16622,12 @@
     },
     {
       "from": "record:author:tac-gia-vien-phuong",
+      "to": "record:work:vieng-lang-bac",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-vien-phuong",
       "to": "file:./data/van/tac-gia/tac-gia-vien-phuong.json",
       "relation": "has-detail",
       "field": "file"
@@ -16127,6 +16637,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-vu-trong-phung",
+      "to": "record:work:so-do",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-vu-trong-phung",
@@ -16142,6 +16658,12 @@
     },
     {
       "from": "record:author:tac-gia-william-shakespeare",
+      "to": "record:work:hamlet",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-william-shakespeare",
       "to": "file:./data/van/tac-gia/tac-gia-william-shakespeare.json",
       "relation": "has-detail",
       "field": "file"
@@ -16151,6 +16673,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-xuan-dieu",
+      "to": "record:work:voi-vang",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-xuan-dieu",
@@ -16166,6 +16694,12 @@
     },
     {
       "from": "record:author:tac-gia-xuan-quynh",
+      "to": "record:work:song",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
+    },
+    {
+      "from": "record:author:tac-gia-xuan-quynh",
       "to": "file:./data/van/tac-gia/tac-gia-xuan-quynh.json",
       "relation": "has-detail",
       "field": "file"
@@ -16175,6 +16709,12 @@
       "to": "file:./data/van/tac-gia/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
+    },
+    {
+      "from": "record:author:tac-gia-y-phuong",
+      "to": "record:work:noi-voi-con",
+      "relation": "has-author-id-reference",
+      "field": "authorId"
     },
     {
       "from": "record:author:tac-gia-y-phuong",
