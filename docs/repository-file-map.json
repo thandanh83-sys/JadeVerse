@@ -8218,8 +8218,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 1968,
-      "sha256": "5ca32308d0a25cb97e3e49cd029213a3008a2b6da69b6eaf712aaa1ada07fff1"
+      "bytes": 3447,
+      "sha256": "30a8cc12efae50c69648f41ca274d9be5a8511b3b74c7138042a57ac421d494a"
     },
     {
       "id": "file:./tests/data-extraction.test.mjs",
@@ -9016,8 +9016,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 40252,
-      "sha256": "7b6e1888de2c2c78f9a1c064a9d7c2df230819eb3264ba7bf95bda5e6c3dfefd"
+      "bytes": 40274,
+      "sha256": "4ac3d21f3b9c3fb1434dbcdb976337c4b62957cdf8971a232500eff4800ac4f0"
     },
     {
       "id": "file:./tests/search-regression-matrix.test.mjs",
