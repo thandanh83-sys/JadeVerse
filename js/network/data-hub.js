@@ -236,7 +236,8 @@ const SourceManager = {
             if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
                 throw new Error('Dữ liệu chi tiết không hợp lệ');
             }
-            if (detail.id !== id || (meta.data.title && detail.title !== meta.data.title)) return null;
+            if (detail.id !== id || typeof meta.data.title !== 'string'
+                || !meta.data.title.trim() || detail.title !== meta.data.title) return null;
             this.detailCache.set(id, detail);
             return detail;
         } catch (err) {
@@ -246,8 +247,8 @@ const SourceManager = {
                 abortError.name = 'AbortError';
                 throw abortError;
             }
-            console.warn(`[SOURCE] Không tải được "${id}". Dùng metadata cùng ID; lần sau sẽ thử lại.`, err?.message || err);
-            return { ...meta.data, content: '', detailUnavailable: true };
+            console.warn(`[SOURCE] Không thể xác minh tệp chi tiết "${id}"; chặn dữ liệu chi tiết.`, err?.message || err);
+            return null;
         } finally {
             if (timer !== null) clearTimeout(timer);
             if (signal && abortFromCaller) signal.removeEventListener('abort', abortFromCaller);
@@ -319,7 +320,9 @@ const GraphEngine = {
 
         if (meta.group === 'tinh-hoa') {
             const linkedAuthorId = typeof item.authorId === 'string' ? item.authorId.trim() : '';
-            if (linkedAuthorId && isAuthorLinkEligibleWork(item) && authors.some(record => record.id === linkedAuthorId)) {
+            const linkedAuthor = authors.find(record => record.id === linkedAuthorId);
+            if (linkedAuthorId && linkedAuthor && isAuthorLinkEligibleWork(item)
+                && hasExactAuthorReverseLink(linkedAuthor, item, 'authorId')) {
                 edges.push({ from: 'work:' + id, relation: 'written_by', to: 'author:' + linkedAuthorId, source: 'local-data', confidence: 1.0 });
             }
             const genreIds = Array.isArray(item.genreIds) ? item.genreIds.filter(value => typeof value === 'string' && value.trim()) : [];
@@ -344,35 +347,21 @@ const GraphEngine = {
                 if (normalized) edges.push({ from: `work:${id}`, relation: 'has_tag', to: `tag:${normalized}`, source: 'local-data', confidence: 1.0 });
             });
         } else if (meta.group === 'ky-tai') {
-            const title = typeof item.title === 'string' ? item.title : '';
-            const authorName = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-            if (authorName) {
-                const worksByAuthor = works.filter(work =>
-                    isAuthorLinkEligibleWork(work)
-                    && typeof work.id === 'string' && work.id.trim()
-                    && typeof work.authorId === 'string' && work.authorId.trim() === id
-                );
-                worksByAuthor.forEach(work => {
-                    edges.push({ from: `author:${id}`, relation: 'wrote', to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
-                });
-            }
-
-            // Non-single-author relationships must remain separate from "wrote".
-            // These explicit foreign keys preserve disputed, unverified, collective
-            // and collection links without turning them into confirmed authorship.
-            const relatedRelations = [
+            const relationEdges = [
+                ['authorId', 'wrote'],
                 ['traditionalAttributionId', 'traditionally_attributed_to'],
                 ['attributionCandidateId', 'possible_attribution_to'],
                 ['authorSubjectId', 'has_author_work_collection'],
                 ['collectiveAuthorId', 'associated_with_collective_authorship']
             ];
-            relatedRelations.forEach(([field, relation]) => {
-                works.filter(work =>
-                    typeof work.id === 'string' && work.id.trim()
-                    && work[field] === id
-                ).forEach(work => {
-                    edges.push({ from: `author:${id}`, relation, to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
-                });
+            relationEdges.forEach(([field, relation]) => {
+                works.filter(work => work && work[field] === id
+                    && typeof work.id === 'string' && work.id.trim()
+                    && hasExactAuthorReverseLink(item, work, field)
+                    && (field !== 'authorId' || isAuthorLinkEligibleWork(work)))
+                    .forEach(work => {
+                        edges.push({ from: `author:${id}`, relation, to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
+                    });
             });
         }
 
@@ -468,8 +457,35 @@ const Validator = {
     }
 };
 
+const AUTHOR_RELATION_SECTIONS = Object.freeze({
+    authorId: 'works',
+    traditionalAttributionId: 'attributedWorks',
+    attributionCandidateId: 'unverifiedAttributions',
+    authorSubjectId: 'collections',
+    collectiveAuthorId: 'collectiveWorks'
+});
+
+function hasExactAuthorReverseLink(author, work, relationField) {
+    if (!author || !work || work.referenceStatus === 'blocked'
+        || typeof author.id !== 'string' || typeof work.id !== 'string'
+        || !AUTHOR_RELATION_SECTIONS[relationField]
+        || typeof work.file !== 'string' || !work.file.trim()) return false;
+    const section = author[AUTHOR_RELATION_SECTIONS[relationField]];
+    if (!Array.isArray(section)) return false;
+    return section.filter(link => link && typeof link === 'object' && link.id === work.id).length === 1
+        && section.some(link => link.id === work.id
+            && link.file === work.file
+            && link.relationField === relationField
+            && link.catalogFile === 'data/van/tac-pham/danh-muc.json'
+            && (link.categoryId ?? null) === (work.categoryId ?? work.loai_hinh ?? null)
+            && JSON.stringify(link.genreIds || []) === JSON.stringify(work.genreIds || [])
+            && (link.textRecordFile ?? null) === (work.textRecordFile ?? null)
+            && (link.contentFile ?? null) === (work.contentFile ?? null));
+}
+
 function isAuthorLinkEligibleWork(work) {
-    return isRecommendationWork(work) && isSingleAuthorAttributionEligible(work);
+    return work?.referenceStatus !== 'blocked'
+        && isRecommendationWork(work) && isSingleAuthorAttributionEligible(work);
 }
 
 // =====================================================================
@@ -678,8 +694,12 @@ export const DataHub = {
 
         if (!authorId) return [];
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+        const author = APP_DATA.AUTHOR_DATA.find(record => record && record.id === authorId);
+        if (!author) return [];
         return works.filter(work => work && typeof work === 'object' && !Array.isArray(work)
-            && isAuthorLinkEligibleWork(work) && typeof work.authorId === 'string' && work.authorId.trim() === authorId);
+            && isAuthorLinkEligibleWork(work)
+            && typeof work.authorId === 'string' && work.authorId.trim() === authorId
+            && hasExactAuthorReverseLink(author, work, 'authorId'));
     },
 
     getWorksByMood: (mood) => {
@@ -783,18 +803,12 @@ export const DataHub = {
         }
         return hits.map(hit => {
             const metadata = IDRouter.getMetadata(hit.id);
-            const fallback = Array.isArray(STATE.GLOBAL_RECORDS)
-                ? STATE.GLOBAL_RECORDS.find(record =>
-                    record && record.id === hit.id
-                    && (!hit.group || record.group === hit.group)
-                    && record.data && typeof record.data === 'object'
-                    && !Array.isArray(record.data)
-                )
-                : null;
-            const data = metadata?.data || fallback?.data || {};
+            if (!metadata || (hit.group && metadata.group !== hit.group)
+                || (metadata.group === 'tinh-hoa' && metadata.data.referenceStatus === 'blocked')) return null;
+            const data = metadata.data;
             const title = typeof data.title === 'string' && data.title.trim()
                 ? data.title.trim()
-                : (typeof data.name === 'string' && data.name.trim() ? data.name.trim() : 'Không tên');
+                : (typeof data.name === 'string' && data.name.trim() ? data.name.trim() : '');
             const author = typeof data.author === 'string' && data.author.trim()
                 ? data.author.trim()
                 : 'Khuyết danh';
@@ -804,15 +818,16 @@ export const DataHub = {
                 .replace(/<[^>]*>?/gm, ' ')
                 .replace(/\s+/g, ' ')
                 .trim();
+            if (!title) return null;
             return {
-                id: hit.id,
+                id: metadata.id,
                 title,
                 author,
-                type: metadata?.group || hit.group || '',
+                type: metadata.group,
                 content: content.substring(0, 800) + (content.length > 800 ? '...' : ''),
                 score: Number.isFinite(hit.score) ? hit.score : 0
             };
-        }).filter(record => record.id);
+        }).filter(record => record && record.id);
     },
 
     clearCache: () => {
