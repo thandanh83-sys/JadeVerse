@@ -7686,8 +7686,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 24351,
-      "sha256": "63747b86f1492b1b663427d2cadadb80397ee9fcfd07ae9b54425086606b181f"
+      "bytes": 24368,
+      "sha256": "cfaabbc0609fce92701ba32f07e77e3df26cbe58612c40dcaabf93cf39ec291d"
     },
     {
       "id": "file:./js/config.js",
@@ -8162,8 +8162,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12963,
-      "sha256": "1c6e9e7097a00a1c96a28a6a72e8de5e922fa60ed52249898a67af5541f45096"
+      "bytes": 12993,
+      "sha256": "4e6035b3ba1953d6add68761d70327b9088cead2decca939e77663d0dc0b6dab"
     },
     {
       "id": "file:./tests/author-work-integrity.test.mjs",
@@ -8204,8 +8204,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 1924,
-      "sha256": "d95f4b221c1ea3ddd7142afa36482d2568abe166a25d55dc7cecda237d08987f"
+      "bytes": 1916,
+      "sha256": "29a1737634c0a65b710d79d9e84717402a7848255bcee42d7c45f6144b22d668"
     },
     {
       "id": "file:./tests/data-extraction.test.mjs",
@@ -8834,8 +8834,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13811,
-      "sha256": "47f9acc9542baf200af16c839f7c1129c9d8f30780387edb8b6e39fd20c19f0e"
+      "bytes": 13828,
+      "sha256": "8fa7e396284dafe7b070d1f744f29f8e2c34423e793bf2a156c30f57a759145d"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
@@ -9016,8 +9016,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3180,
-      "sha256": "a844f3542fcbef9d2604a7fdc826947c4e549e701e142ecc5f5ce8a146ed3a4c"
+      "bytes": 3202,
+      "sha256": "81b7c195e949e5d0dd6b3941f89b7c369cf3c757b8421465619910118ba41a62"
     },
     {
       "id": "file:./tests/security-resilience-ui-contract.test.mjs",
