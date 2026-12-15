@@ -108,7 +108,7 @@ class SystemMapAuthorReferenceTests(unittest.TestCase):
         result = build_map()
         edges = result["edges"]
         work_catalogue = json.loads(
-            (ROOT / "data" / "van" / "tac-pham" / "danh-gia" / "danh-muc.json").read_text(encoding="utf-8")
+            (ROOT / "data" / "van" / "tac-pham" / "danh-muc.json").read_text(encoding="utf-8")
         )
         expected = []
         for row in work_catalogue:

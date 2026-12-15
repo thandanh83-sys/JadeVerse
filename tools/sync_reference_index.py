@@ -43,11 +43,11 @@ def main():
   for label in labels:
    g=genre_by.get(norm(label))
    if g:
-    if g.get("parent")!=category: raise ValueError(f"Genre parent mismatch {wid}/{g['id']}")
-    if g["id"] not in gids: gids.append(g["id"])
+    if g.get("parent")==category and g["id"] not in gids: gids.append(g["id"])
   candidates=originals.get(wid,[]); exact=[(p,x) for p,x in candidates if x.get("title")==w.get("title")]
   if len(exact)>1 or (candidates and not exact): raise ValueError(f"Original-text ID/title mismatch {wid}")
-  content=exact[0][0] if exact else None
+  if exact and exact[0][0].split("/")[3]!=category: raise ValueError(f"Original-text category path mismatch {wid}")
+  content=exact[0][0] if exact and exact[0][0].split('/')[3]==category else None
   w["categoryId"]=category; w["genreIds"]=gids
   if content: w["contentFile"]=content
   else: w.pop("contentFile",None)
