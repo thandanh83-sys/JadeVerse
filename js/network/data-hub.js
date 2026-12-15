@@ -354,10 +354,11 @@ const GraphEngine = {
                 ['authorSubjectId', 'has_author_work_collection'],
                 ['collectiveAuthorId', 'associated_with_collective_authorship']
             ];
+            const authorProfile = authors.find(record => record && record.id === id);
             relationEdges.forEach(([field, relation]) => {
                 works.filter(work => work && work[field] === id
                     && typeof work.id === 'string' && work.id.trim()
-                    && hasExactAuthorReverseLink(item, work, field)
+                    && hasExactAuthorReverseLink(authorProfile, work, field)
                     && (field !== 'authorId' || isAuthorLinkEligibleWork(work)))
                     .forEach(work => {
                         edges.push({ from: `author:${id}`, relation, to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
