@@ -202,7 +202,6 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
         STATE.GLOBAL_INDEX = originalIndex;
         APP_DATA.WORKS_DATA = originalWorks;
         APP_DATA.AUTHOR_DATA = originalAuthors;
-        APP_DATA.THE_LOAI_DATA = originalGenres;
         DataHub.clearCache();
     }
 });
@@ -444,6 +443,7 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
         STATE.GLOBAL_INDEX = originalIndex;
         APP_DATA.WORKS_DATA = originalWorks;
         APP_DATA.AUTHOR_DATA = originalAuthors;
+        APP_DATA.THE_LOAI_DATA = originalGenres;
         DataHub.clearCache();
     }
 });
