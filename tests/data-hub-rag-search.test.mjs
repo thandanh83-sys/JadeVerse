@@ -68,7 +68,7 @@ test('DataHub refuses unsafe or cross-catalogue detail paths before fetch', asyn
     try {
         for (const record of records) {
             const detail = await DataHub.getDetail(record.id);
-            assert.equal(detail.file, record.data.file);
+            assert.equal(detail, null);
         }
         assert.equal(fetchCalls, 0, 'invalid metadata paths must never be requested');
     } finally {
@@ -94,7 +94,7 @@ test('DataHub accepts category-scoped assessment detail paths inside the matchin
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
     globalThis.fetch = async url => {
         assert.equal(String(url), './data/van/tac-pham/danh-gia/thi-ca/safe-nested-work.json');
-        return new Response(JSON.stringify({ content: 'Nội dung chi tiết hợp lệ.' }), { status: 200 });
+        return new Response(JSON.stringify({ id: record.id, title: record.data.title, content: 'Nội dung chi tiết hợp lệ.' }), { status: 200 });
     };
     DataHub.clearCache();
     try {
@@ -177,7 +177,7 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
     const originalWorks = APP_DATA.WORKS_DATA;
     const originalAuthors = APP_DATA.AUTHOR_DATA;
     const author = { id: 'author-relation-a', group: 'ky-tai', data: { title: 'Tác giả A' } };
-    const confirmed = { id: 'work-relation-confirmed', group: 'tinh-hoa', data: { title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorshipStatus: 'verified' } };
+    const confirmed = { id: 'work-relation-confirmed', group: 'tinh-hoa', data: { title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorId: 'author-relation-a', authorshipStatus: 'verified' } };
     const disputed = { id: 'work-relation-disputed', group: 'tinh-hoa', data: { title: 'Tác phẩm tranh luận', author: 'Tác giả A', authorshipStatus: 'disputed' } };
     const unverified = { id: 'work-relation-unverified', group: 'tinh-hoa', data: { title: 'Tác phẩm chưa xác minh', author: 'Tác giả A', authorshipStatus: 'unverified' } };
     const records = [author, confirmed, disputed, unverified];
@@ -186,7 +186,7 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
         STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
         APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Tác giả A' }];
         APP_DATA.WORKS_DATA = [
-            { id: confirmed.id, title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorshipStatus: 'verified' },
+            { id: confirmed.id, title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorId: author.id, authorshipStatus: 'verified' },
             { id: disputed.id, title: 'Tác phẩm tranh luận', author: 'Tác giả A', authorshipStatus: 'disputed' },
             { id: unverified.id, title: 'Tác phẩm chưa xác minh', author: 'Tác giả A', authorshipStatus: 'unverified' }
         ];
@@ -220,7 +220,7 @@ test('DataHub entity projection ignores inherited object properties', async () =
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
-    globalThis.fetch = async () => new Response(JSON.stringify({ desc: 'Chi tiết an toàn.' }), { status: 200 });
+    globalThis.fetch = async () => new Response(JSON.stringify({ id: record.id, title: record.data.title, desc: 'Chi tiết an toàn.' }), { status: 200 });
     DataHub.clearCache();
     try {
         const result = await DataHub.getEntity(record.id, [
@@ -366,8 +366,10 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
         data: {
             title: id,
             author: 'Tác giả kiểm thử',
+            authorId: author.id,
             authorshipStatus: 'verified',
-            the_loai: ['Thơ'],
+            the_loai: ['Thơ Lục Bát'],
+            genreIds: ['tho-luc-bat'],
             cam_xuc: ['trầm lắng'],
             tags: ['thiên nhiên'],
             ...extra
@@ -406,7 +408,7 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
             expectedDiscoverable
         );
         assert.deepEqual(
-            DataHub.getWorksByGenre('Thơ').map(work => work.id),
+            DataHub.getWorksByGenre('Thơ Lục Bát').map(work => work.id),
             expectedDiscoverable
         );
 
