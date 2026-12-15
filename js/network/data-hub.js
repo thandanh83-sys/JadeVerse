@@ -740,7 +740,7 @@ export const DataHub = {
         if (!normalizedGenre) return [];
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
         const genre = (Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [])
-            .find(item => item && (item.id === genreName.trim() || normalizeRouteText(item.name || '') === normalizedGenre));
+            .find(item => item && (item.id === genreName.trim() || normalizeRouteText(item.name || '') === normalizedGenre || (Array.isArray(item.aliases) && item.aliases.some(alias => normalizeRouteText(alias) === normalizedGenre))));
         if (!genre) return [];
         return works.filter(work => isRecommendationWork(work)
             && Array.isArray(work.genreIds) && work.genreIds.includes(genre.id));
