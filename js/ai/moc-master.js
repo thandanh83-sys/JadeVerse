@@ -1531,7 +1531,7 @@ function resolveBuiltinSystemCapability(moduleId) {
         },
         'data-hub': {
             instance: DataHub,
-            methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'getExtractionDatasetSummary', 'extractRecords', 'extractRecordById', 'extractDetailById', 'validateExtractedRecords', 'search', 'clearCache']
+            methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getWorkContent', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'getExtractionDatasetSummary', 'extractRecords', 'extractRecordById', 'extractDetailById', 'validateExtractedRecords', 'search', 'clearCache']
         },
         search: {
             instance: VDSearchEngine,
@@ -1615,6 +1615,7 @@ function createMocServiceContext(requestContext) {
         resolveIdFromQuery: (...args) => invokeSync('data-hub', 'resolveIdFromQuery', args),
         getMetadata: (...args) => invokeSync('data-hub', 'getMetadata', args),
         getDetail: (...args) => invoke('data-hub', 'getDetail', args),
+        getWorkContent: (id, options = {}) => invoke('data-hub', 'getWorkContent', [id, options], id),
         getEntity: (id, fields = [], options = {}) => invoke('data-hub', 'getEntity', [
             id,
             fields,
