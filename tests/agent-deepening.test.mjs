@@ -534,6 +534,8 @@ test('Mộc chỉ chạy một lần từng năng lực nằm trong phân tích 
 
 test('Literature recommendations apply the shared bibliographic eligibility policy', async () => {
     const originalWorks = APP_DATA.WORKS_DATA;
+    const originalGenres = APP_DATA.THE_LOAI_DATA;
+    APP_DATA.THE_LOAI_DATA = [{ id: 'tho-luc-bat', name: 'Thơ Lục Bát' }];
     APP_DATA.WORKS_DATA = [
         { id: 'recommend-verified', title: 'Tác phẩm đã xác minh', recordType: 'work', author: 'Tác giả A', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
         { id: 'recommend-disputed', title: 'Tác phẩm quy thuộc tranh luận', recordType: 'work', author: 'Khuyết danh', authorshipStatus: 'disputed', verificationStatus: 'verified', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
@@ -549,6 +551,7 @@ test('Literature recommendations apply the shared bibliographic eligibility poli
         assert.deepEqual(ids, ['recommend-disputed', 'recommend-legacy', 'recommend-verified'].sort());
     } finally {
         APP_DATA.WORKS_DATA = originalWorks;
+        APP_DATA.THE_LOAI_DATA = originalGenres;
     }
 });
 
@@ -707,7 +710,7 @@ test('Comparison common-thread counts each work and metadata value only once', (
     };
     const summary = MocCapabilityMap.comparison.findCommonThread([first, first, second]);
     assert.match(summary, /Tất cả tác phẩm cùng mang cảm xúc <b>buồn<\/b>/);
-    assert.match(summary, /Tất cả tác phẩm cùng thuộc thể loại <b>Thơ<\/b>/);
+    assert.match(summary, /Tất cả tác phẩm cùng thuộc thể loại <b>Thơ Lục Bát<\/b>/);
     assert.doesNotMatch(summary, /3\/2|2\/2/);
 });
 
