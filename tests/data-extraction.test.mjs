@@ -47,13 +47,12 @@ test('DataHub extracts catalogue records by ID and does not invent missing recor
 
 test('DataHub extracts detail by ID and reports fields that are absent', async () => {
     const previous = STATE.GLOBAL_INDEX;
+    const previousRecords = STATE.GLOBAL_RECORDS;
     const id = 'extraction-detail-fixture';
     try {
-        STATE.GLOBAL_INDEX = new Map([[id, {
-            id,
-            group: 'triet-thuyet',
-            data: { id, title: 'Chi tiết', content: 'Nội dung fixture.' }
-        }]]);
+        const record = { id, group: 'triet-thuyet', data: { id, title: 'Chi tiết', content: 'Nội dung fixture.' } };
+        STATE.GLOBAL_RECORDS = [record];
+        STATE.GLOBAL_INDEX = new Map([[id, record]]);
         const full = await DataHub.extractDetailById(id);
         assert.equal(full.ok, true);
         assert.equal(full.record.content, 'Nội dung fixture.');
@@ -63,6 +62,7 @@ test('DataHub extracts detail by ID and reports fields that are absent', async (
         assert.equal((await DataHub.extractDetailById('unknown')).code, 'RECORD_NOT_FOUND');
     } finally {
         STATE.GLOBAL_INDEX = previous;
+        STATE.GLOBAL_RECORDS = previousRecords;
     }
 });
 
