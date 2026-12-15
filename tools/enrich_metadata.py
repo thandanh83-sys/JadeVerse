@@ -113,7 +113,7 @@ def main() -> int:
     print("Ngọc Thanh — read-only metadata completeness audit")
 
     report("Works", hydrate(read_array(DATA / "van/tac-pham/danh-muc.json"), "van/tac-pham/danh-gia"), CHECKS["works"])
-    report("Authors", hydrate(read_array(DATA / "van/tac-gia/danh-muc.json"), "tac-gia"), CHECKS["authors"])
+    report("Authors", hydrate(read_array(DATA / "van/tac-gia/danh-muc.json"), "van/tac-gia"), CHECKS["authors"])
     print("\nNo metadata was inferred or written. Add values only with a traceable source.")
     return 0
 
