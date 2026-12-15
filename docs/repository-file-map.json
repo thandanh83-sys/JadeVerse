@@ -7770,8 +7770,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 43091,
-      "sha256": "a7bc58a706e2997328c2045b2408fcf71e4c3b460538009b51d18e9767bce970"
+      "bytes": 43301,
+      "sha256": "bfbe3a4ae4f9aa321ab2bce21abf75135634d05501a25fc1d55a118a1680933b"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -9282,8 +9282,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8720,
-      "sha256": "f486f1326fce2f4223a28c32932ac20479a8718e1c1285b25415178216068588"
+      "bytes": 9142,
+      "sha256": "cec23c814f2f2469ad01b27008ae149c6a4d0cbef33f75d582ad84816bf513f6"
     },
     {
       "id": "file:./tools/update_manifests.py",
