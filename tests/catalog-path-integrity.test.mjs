@@ -15,7 +15,7 @@ test('every work catalogue path resolves to an existing detail file', () => {
         assert.ok(existsSync(resolve(root, 'data', row.file)), `Missing work detail: ${row.file}`);
         const textPath = row.textRecordFile || row.contentFile;
         if (textPath) {
-            assert.match(textPath, new RegExp(`^van/tac-pham/van-ban/${row.categoryId || row.loai_hinh}/${row.id.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\        assert.ok(existsSync(resolve(root, 'data', row.file)), `Missing work detail: ${row.file}`);
+            assert.equal(textPath, `van/tac-pham/van-ban/${row.categoryId || row.loai_hinh}/${row.id}.json`, `Non-canonical original-text path for ${row.id}`);
     }
 
     const index')}\\.jsonimport test from 'node:test';
