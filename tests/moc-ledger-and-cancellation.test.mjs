@@ -8,6 +8,7 @@ import { resolveAndFetch } from '../js/ai/core.js';
 import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 import { DialogueEngine } from '../js/ai/dialogue-engine.js';
 import { DataHub } from '../js/network/data-hub.js';
+import { STATE } from '../js/config.js';
 import { MemoryEngine } from '../js/ai/memory-engine.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 
@@ -221,7 +222,26 @@ test('Batch 2: RagEngine.retrieve và DataHub.search đi qua system:search trên
     const originalSearch = VDSearchEngine.search;
     const originalGetMetadata = DataHub.getMetadata;
     const originalGetDetail = DataHub.getDetail;
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
     const searchCalls = [];
+    const indexedWork = {
+        id: 'work-unify-1',
+        group: 'tinh-hoa',
+        data: {
+            id: 'work-unify-1',
+            title: 'Bình Ngô đại cáo',
+            author: 'Nguyễn Trãi',
+            desc: 'Áng thiên cổ hùng văn.',
+            file: 'van/tac-pham/danh-gia/van-chinh-luan/work-unify-1.json',
+            categoryId: 'van-chinh-luan',
+            loai_hinh: 'van-chinh-luan',
+            genreIds: [],
+            referenceStatus: 'verified'
+        }
+    };
+    STATE.GLOBAL_RECORDS = [indexedWork];
+    STATE.GLOBAL_INDEX = new Map([[indexedWork.id, indexedWork]]);
 
     VDSearchEngine.search = query => {
         searchCalls.push(query);
@@ -271,6 +291,9 @@ test('Batch 2: RagEngine.retrieve và DataHub.search đi qua system:search trên
         VDSearchEngine.search = originalSearch;
         DataHub.getMetadata = originalGetMetadata;
         DataHub.getDetail = originalGetDetail;
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        DataHub.clearCache();
     }
 });
 
