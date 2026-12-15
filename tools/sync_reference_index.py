@@ -21,8 +21,33 @@ def resolve(value,prefix):
  if not p.is_file() or p.is_symlink(): raise ValueError(f"Missing/symlink file {value}")
  p.resolve().relative_to(DATA.resolve())
  return p
+
+def replace_legacy_paths(value):
+ if isinstance(value,dict):
+  return {key:replace_legacy_paths(item) for key,item in value.items()}
+ if isinstance(value,list):
+  return [replace_legacy_paths(item) for item in value]
+ if isinstance(value,str):
+  replacements={
+   "data/data-danh-gia-tac-pham.json":"data/van/tac-pham/danh-muc.json",
+   "data/data-tac-gia.json":"data/van/tac-gia/danh-muc.json",
+   "data/data-the-loai.json":"data/van/the-loai/danh-muc.json",
+   "data/data-tu-dien-the-loai.json":"data/van/the-loai/tu-dien-the-loai.json",
+   "data/tac-pham-muc-luc.json":"data/van/tac-pham/muc-luc.json",
+   "data/tac-gia/":"data/van/tac-gia/",
+   "data/the-loai/":"data/van/the-loai/",
+   "data/tu-dien/":"data/van/tu-dien/",
+  }
+  for old,new in replacements.items(): value=value.replace(old,new)
+ return value
+
 def main():
  works,authors,cats,genres=map(read,(W,A,C,G))
+ # Normalize legacy source-path strings throughout the literature data tree.
+ for json_path in (DATA/"van").rglob("*.json"):
+  if json_path.is_symlink(): raise ValueError(f"Symlink {json_path}")
+  raw=read(json_path); updated=replace_legacy_paths(raw)
+  if updated!=raw: write(json_path,updated)
  author_ids={x["id"] for x in authors}
  cat_ids={x["id"] for x in cats}
  genre_by={}
