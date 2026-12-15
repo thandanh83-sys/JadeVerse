@@ -33,11 +33,12 @@ const IDRouter = {
         if (typeof id !== 'string' || !id.trim()) return null;
         const index = STATE.GLOBAL_INDEX instanceof Map ? STATE.GLOBAL_INDEX : null;
         if (!index) return null;
+        if (Array.isArray(STATE.GLOBAL_RECORDS) && STATE.GLOBAL_RECORDS.filter(item => item && item.id === id).length !== 1) return null;
 
         const record = index.get(id);
         if (!record || typeof record !== 'object' || Array.isArray(record)
             || typeof record.id !== 'string' || !record.id.trim()
-            || !['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai'].includes(record.group)
+            || !['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai', 'the-loai-danh-muc'].includes(record.group)
             || !record.data || typeof record.data !== 'object' || Array.isArray(record.data)) {
             return null;
         }
@@ -60,7 +61,7 @@ const IDRouter = {
         const validEntries = STATE.GLOBAL_RECORDS.filter(entry =>
             entry && typeof entry === 'object' && !Array.isArray(entry)
             && typeof entry.id === 'string' && entry.id.trim()
-            && ['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai'].includes(entry.group)
+            && ['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai', 'the-loai-danh-muc'].includes(entry.group)
             && entry.data && typeof entry.data === 'object' && !Array.isArray(entry.data)
         );
 
@@ -198,13 +199,13 @@ const SourceManager = {
 
         if (this.detailCache.has(id)) return this.detailCache.get(id);
 
-        if (meta.group === 'triet-thuyet' || meta.group === 'the-loai') {
+        if (meta.group === 'triet-thuyet' || meta.group === 'the-loai' || meta.group === 'the-loai-danh-muc') {
             this.detailCache.set(id, meta.data);
             return meta.data;
         }
 
         const url = IDRouter.getDetailUrl(id, meta.group);
-        if (!url) return meta.data;
+        if (!url) return null;
 
         let timer = null;
         let abortFromCaller = null;
@@ -233,6 +234,7 @@ const SourceManager = {
             if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
                 throw new Error('Dữ liệu chi tiết không hợp lệ');
             }
+            if (detail.id !== id || (meta.data.title && detail.title !== meta.data.title)) return null;
             this.detailCache.set(id, detail);
             return detail;
         } catch (err) {
@@ -242,11 +244,8 @@ const SourceManager = {
                 abortError.name = 'AbortError';
                 throw abortError;
             }
-            console.warn(`[SOURCE] Không tải được "${id}". Dùng metadata tạm thời; lần sau sẽ thử lại.`, err?.message || err);
-            return {
-                ...meta.data,
-                content: meta.data.desc || meta.data.description || 'Nội dung đang được cập nhật (Offline).'
-            };
+            console.warn(`[SOURCE] Không tải được "${id}". Dùng metadata cùng ID; lần sau sẽ thử lại.`, err?.message || err);
+            return { ...meta.data, content: '', detailUnavailable: true };
         } finally {
             if (timer !== null) clearTimeout(timer);
             if (signal && abortFromCaller) signal.removeEventListener('abort', abortFromCaller);
@@ -317,30 +316,20 @@ const GraphEngine = {
             : [];
 
         if (meta.group === 'tinh-hoa') {
-            const authorName = typeof item.author === 'string' ? item.author.trim() : '';
             const linkedAuthorId = typeof item.authorId === 'string' ? item.authorId.trim() : '';
-            if ((linkedAuthorId || authorName) && isAuthorLinkEligibleWork(item)) {
-                // Prefer the explicit foreign key. Name matching is retained only
-                // for legacy records that do not yet carry authorId.
-                const authorRecord = linkedAuthorId
-                    ? authors.find(record => record.id === linkedAuthorId)
-                    : authors.find(record => {
-                        const title = typeof record.title === 'string' ? record.title : '';
-                        const cleanTitle = title.replace(/^Chân Dung Tác Giả:\s*/i, '').trim();
-                        return cleanTitle && normalizeRouteText(cleanTitle) === normalizeRouteText(authorName);
-                    });
-                if (authorRecord && typeof authorRecord.id === 'string' && authorRecord.id.trim()) {
-                    edges.push({ from: `work:${id}`, relation: 'written_by', to: `author:${authorRecord.id}`, source: 'local-data', confidence: 1.0 });
-                }
+            if (linkedAuthorId && isAuthorLinkEligibleWork(item) && authors.some(record => record.id === linkedAuthorId)) {
+                edges.push({ from: 'work:' + id, relation: 'written_by', to: 'author:' + linkedAuthorId, source: 'local-data', confidence: 1.0 });
             }
-
-            const genres = Array.isArray(item.the_loai)
-                ? item.the_loai.filter(value => typeof value === 'string' && value.trim())
-                : (typeof item.the_loai === 'string' && item.the_loai.trim() ? [item.the_loai.trim()] : []);
-            genres.forEach(genre => {
-                const normalized = normalizeRouteText(genre);
-                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_genre', to: `genre:${normalized}`, source: 'local-data', confidence: 1.0 });
+            const genreIds = Array.isArray(item.genreIds) ? item.genreIds.filter(value => typeof value === 'string' && value.trim()) : [];
+            genreIds.forEach(genreId => {
+                if (APP_DATA.THE_LOAI_DATA.some(genre => genre && genre.id === genreId)) {
+                    edges.push({ from: 'work:' + id, relation: 'has_genre', to: 'genre:' + genreId, source: 'local-data', confidence: 1.0 });
+                }
             });
+            const categoryId = typeof item.categoryId === 'string' ? item.categoryId.trim() : '';
+            if (categoryId && APP_DATA.GENRE_CATEGORIES.some(category => category && category.id === categoryId)) {
+                edges.push({ from: 'work:' + id, relation: 'has_category', to: 'genre-category:' + categoryId, source: 'local-data', confidence: 1.0 });
+            }
 
             const moods = Array.isArray(item.cam_xuc) ? item.cam_xuc : [];
             moods.filter(value => typeof value === 'string' && value.trim()).forEach(mood => {
@@ -359,10 +348,7 @@ const GraphEngine = {
                 const worksByAuthor = works.filter(work =>
                     isAuthorLinkEligibleWork(work)
                     && typeof work.id === 'string' && work.id.trim()
-                    && (typeof work.authorId === 'string' && work.authorId.trim()
-                        ? work.authorId.trim() === id
-                        : typeof work.author === 'string'
-                            && normalizeRouteText(work.author) === normalizeRouteText(authorName))
+                    && typeof work.authorId === 'string' && work.authorId.trim() === id
                 );
                 worksByAuthor.forEach(work => {
                     edges.push({ from: `author:${id}`, relation: 'wrote', to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
@@ -416,7 +402,11 @@ const GraphEngine = {
                     const author = authors.find(record => record.id === authorId);
                     if (author) graph.author = author;
                 }
-                if (edge.relation === 'has_genre') graph.genres.push(edge.to.replace('genre:', ''));
+                if (edge.relation === 'has_genre') {
+                    const genreId = edge.to.replace('genre:', '');
+                    const genre = APP_DATA.THE_LOAI_DATA.find(record => record && record.id === genreId);
+                    if (genre && genre.name) graph.genres.push(genre.name);
+                }
             });
 
             // Resolve non-exclusive attribution and collection links as their
@@ -439,10 +429,9 @@ const GraphEngine = {
             if (graph.genres.length > 0) {
                 graph.relatedWorks = works.filter(work => {
                     if (work.id === id || !isRecommendationWork(work)) return false;
-                    const genres = Array.isArray(work.the_loai)
-                        ? work.the_loai.filter(value => typeof value === 'string')
-                        : (typeof work.the_loai === 'string' && work.the_loai.trim() ? [work.the_loai] : []);
-                    return genres.some(genre => graph.genres.includes(normalizeRouteText(genre)));
+                    const workGenreIds = Array.isArray(work.genreIds) ? work.genreIds : [];
+                    const selectedGenreIds = edges.filter(edge => edge.relation === 'has_genre').map(edge => edge.to.replace('genre:', ''));
+                    return workGenreIds.some(genreId => selectedGenreIds.includes(genreId));
                 }).slice(0, 5);
             }
         } else if (meta.group === 'ky-tai') {
@@ -473,7 +462,7 @@ const Validator = {
         return typeof id === 'string' && id.trim().length > 0;
     },
     isValidGroup(group) {
-        return ['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai'].includes(group);
+        return ['tinh-hoa', 'ky-tai', 'triet-thuyet', 'the-loai', 'the-loai-danh-muc'].includes(group);
     }
 };
 
@@ -611,8 +600,31 @@ export const DataHub = {
     },
     
     getDetail: async (id, options = {}) => {
-        if (!Validator.isValidId(id)) return { content: 'ID không hợp lệ.' };
+        if (!Validator.isValidId(id)) return null;
         return await SourceManager.getDetail(id, options);
+    },
+
+    getWorkContent: async (id, options = {}) => {
+        if (!Validator.isValidId(id)) return null;
+        const meta = SourceManager.getMetadata(id);
+        if (!meta || meta.group !== 'tinh-hoa') return null;
+        const relative = meta.data.contentFile;
+        const categoryId = meta.data.categoryId || meta.data.loai_hinh;
+        if (typeof relative !== 'string' || !relative.startsWith('van/tac-pham/van-ban/')) return null;
+        const parts = relative.split('/');
+        if (parts.length !== 5 || parts[0] !== 'van' || parts[1] !== 'tac-pham'
+            || parts[2] !== 'van-ban' || parts[3] !== categoryId || parts[4] !== id + '.json') return null;
+        try {
+            const response = await fetch('./data/' + relative, options.signal ? { signal: options.signal } : {});
+            if (!response.ok) return null;
+            const record = await response.json();
+            if (!record || typeof record !== 'object' || Array.isArray(record)
+                || record.id !== id || record.title !== meta.data.title) return null;
+            return { ...record, sourceFile: relative, sourceType: 'original-text' };
+        } catch (error) {
+            if (options.signal?.aborted || error?.name === 'AbortError') throw error;
+            return null;
+        }
     },
 
     getEntity: async (id, fields = [], options = {}) => {
@@ -655,24 +667,15 @@ export const DataHub = {
             // a valid source for a single-author relation.
             if (!isRecommendationWork(workData)
                 || !isSingleAuthorAttributionEligible(workData)) return [];
-            authorName = typeof workData.author === 'string' ? workData.author.trim() : '';
             authorId = typeof workData.authorId === 'string' ? workData.authorId.trim() : '';
         } else {
             return [];
         }
 
-        if (!authorId && !authorName) return [];
-        const normalizedAuthor = normalizeRouteText(authorName);
+        if (!authorId) return [];
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
-        return works.filter(work =>
-            work && typeof work === 'object' && !Array.isArray(work)
-            && isAuthorLinkEligibleWork(work)
-            && (authorId
-                ? (typeof work.authorId === 'string' && work.authorId.trim()
-                    ? work.authorId.trim() === authorId
-                    : typeof work.author === 'string' && normalizeRouteText(work.author) === normalizedAuthor)
-                : typeof work.author === 'string' && normalizeRouteText(work.author) === normalizedAuthor)
-        );
+        return works.filter(work => work && typeof work === 'object' && !Array.isArray(work)
+            && isAuthorLinkEligibleWork(work) && typeof work.authorId === 'string' && work.authorId.trim() === authorId);
     },
 
     getWorksByMood: (mood) => {
