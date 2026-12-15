@@ -3,7 +3,10 @@
     "id": "tho-luc-bat",
     "name": "Thơ Lục Bát",
     "parent": "thi-ca",
-    "file": "van/the-loai/thi-ca/tho-luc-bat.js"
+    "file": "van/the-loai/thi-ca/tho-luc-bat.js",
+    "aliases": [
+      "Lục bát"
+    ]
   },
   {
     "id": "tho-duong-luat",
