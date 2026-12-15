@@ -21,7 +21,7 @@ function loadSearchCorpus() {
         ));
         assert.ok(Array.isArray(records), filename + ' must contain a JSON array');
         return records
-            .filter(item => item && typeof item === 'object' && !Array.isArray(item)
+            .filter(item => item && item.referenceStatus !== 'blocked' && typeof item === 'object' && !Array.isArray(item)
                 && typeof item.id === 'string' && item.id.trim()
                 && (typeof item.title === 'string' && item.title.trim()
                     || typeof item.name === 'string' && item.name.trim()))
