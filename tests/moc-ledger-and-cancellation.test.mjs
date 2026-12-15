@@ -275,6 +275,7 @@ test('Batch 2: RagEngine.retrieve và DataHub.search đi qua system:search trên
 
         assert.equal(retrieved.records.length, 1);
         assert.equal(retrieved.records[0].id, 'work-unify-1');
+        console.log('[ledger-debug] RAG retrieval keys:', [...ctx1.capabilityLedger.keys()]);
         assert.ok(ctx1.capabilityLedger.has('system:moc-rag:retrieve:Tìm tác phẩm chính luận'));
         assert.ok(ctx1.capabilityLedger.has('system:data-hub:search:Tìm tác phẩm chính luận'));
         assert.ok(ctx1.capabilityLedger.has('system:search:search:Tìm tác phẩm chính luận'));
