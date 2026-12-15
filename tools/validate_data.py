@@ -165,8 +165,29 @@ def catalog(label, index_path, detail_dir, required):
         ):
             ERRORS.append(f"Works {rid}: authorId must be a non-empty string when present")
 
+        file_value = row.get("file")
+        if label == "Authors":
+            expected_file = f"van/tac-gia/{rid}.json"
+        elif label == "Works":
+            category = row.get("loai_hinh")
+            expected_file = f"van/tac-pham/danh-gia/{category}/{rid}.json" if isinstance(category, str) and category.strip() else None
+        else:
+            expected_file = None
+        if expected_file is None or file_value != expected_file:
+            ERRORS.append(f"{label} {rid}: file path must exactly match canonical ID/category path; expected {expected_file!r}, got {file_value!r}")
+            continue
+
         path = resolve_catalog_detail(row, label, rid, detail_dir)
         if path is None:
+            continue
+        if path.stem != rid:
+            ERRORS.append(f"{label} {rid}: detail filename stem does not match entity ID")
+            continue
+        if label == "Authors" and path.parent != detail_dir:
+            ERRORS.append(f"Author {rid}: profile must be directly inside {detail_dir.relative_to(ROOT)}")
+            continue
+        if label == "Works" and (path.parent.parent != detail_dir or path.parent.name != row.get("loai_hinh")):
+            ERRORS.append(f"Work {rid}: assessment must be inside its exact loai_hinh category folder")
             continue
         referenced_files.add(path.resolve())
         detail = load(path)
