@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "ai-da-dat-ten-cho-dong-song",
+    "title": "Ai Đã Đặt Tên Cho Dòng Sông?",
+    "file": "van/tac-pham/danh-gia/ky-khao-cuu/ai-da-dat-ten-cho-dong-song.json",
+    "authorId": "tac-gia-hoang-phu-ngoc-tuong",
+    "author": "Hoàng Phủ Ngọc Tường",
+    "loai_hinh": "ky-khao-cuu",
+    "categoryId": "ky-khao-cuu",
+    "genreIds": [
+      "but-ky"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "ba-nguoi-linh-ngu",
+    "title": "Ba Người Lính Ngự Lâm",
+    "file": "van/tac-pham/danh-gia/van-xuoi/ba-nguoi-linh-ngu.json",
+    "authorId": "tac-gia-alexandre-dumas",
+    "author": "Alexandre Dumas",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "tieu-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "tieu-doi-xe-khong-kinh",
+    "title": "Bài Thơ Về Tiểu Đội Xe Không Kính",
+    "file": "van/tac-pham/danh-gia/thi-ca/tieu-doi-xe-khong-kinh.json",
+    "authorId": "tac-gia-pham-tien-duat",
+    "author": "Phạm Tiến Duật",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-tu-do"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json"
+  },
+  {
+    "id": "banh-troi-nuoc",
+    "title": "Bánh Trôi Nước",
+    "file": "van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json",
+    "authorId": "tac-gia-ho-xuan-huong",
+    "author": "Hồ Xuân Hương",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-duong-luat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json"
+  },
+  {
+    "id": "binh-ngo-dai-cao",
+    "title": "Bình Ngô Đại Cáo",
+    "file": "van/tac-pham/danh-gia/van-chinh-luan/binh-ngo-dai-cao.json",
+    "authorId": "tac-gia-nguyen-trai",
+    "author": "Nguyễn Trãi",
+    "loai_hinh": "van-chinh-luan",
+    "categoryId": "van-chinh-luan",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "buoc-duong-cung",
+    "title": "Bước Đường Cùng",
+    "file": "van/tac-pham/danh-gia/van-xuoi/buoc-duong-cung.json",
+    "authorId": "tac-gia-nguyen-cong-hoan",
+    "author": "Nguyễn Công Hoan",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "tieu-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "ban-den-choi-nha",
+    "title": "Bạn Đến Chơi Nhà",
+    "file": "van/tac-pham/danh-gia/thi-ca/ban-den-choi-nha.json",
+    "authorId": "tac-gia-nguyen-khuyen",
+    "author": "Nguyễn Khuyến",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-duong-luat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json"
+  },
+  {
+    "id": "ben-que",
+    "title": "Bến Quê",
+    "file": "van/tac-pham/danh-gia/van-xuoi/ben-que.json",
+    "authorId": "tac-gia-nguyen-minh-chau",
+    "author": "Nguyễn Minh Châu",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "bi-vo",
+    "title": "Bỉ Vỏ",
+    "file": "van/tac-pham/danh-gia/van-xuoi/bi-vo.json",
+    "authorId": "tac-gia-nguyen-hong",
+    "author": "Nguyên Hồng",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "tieu-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "ca-dao-than-than",
+    "title": "Ca dao than thân (nhóm chủ đề)",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-than-than.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json"
+  },
+  {
+    "id": "ca-dao-tinh-yeu",
+    "title": "Ca Dao Tình Yêu",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-tinh-yeu.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
+  },
+  {
+    "id": "chinh-phu-ngam-khuc",
+    "title": "Chinh Phụ Ngâm",
+    "file": "van/tac-pham/danh-gia/thi-ca/chinh-phu-ngam-khuc.json",
+    "authorId": "tac-gia-dang-tran-con",
+    "author": "Đặng Trần Côn",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "ngam-khuc"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json"
+  },
+  {
+    "id": "chiec-luoc-nga",
+    "title": "Chiếc Lược Ngà",
+    "file": "van/tac-pham/danh-gia/van-xuoi/chiec-luoc-nga.json",
+    "authorId": "tac-gia-nguyen-quang-sang",
+    "author": "Nguyễn Quang Sáng",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "chiec-thuyen-ngoai-xa",
+    "title": "Chiếc Thuyền Ngoài Xa",
+    "file": "van/tac-pham/danh-gia/van-xuoi/chiec-thuyen-ngoai-xa.json",
+    "authorId": "tac-gia-nguyen-minh-chau",
+    "author": "Nguyễn Minh Châu",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "chien-tranh-va-hoa-binh",
+    "title": "Chiến Tranh Và Hòa Bình",
+    "file": "van/tac-pham/danh-gia/van-xuoi/chien-tranh-va-hoa-binh.json",
+    "authorId": "tac-gia-leo-tolstoy",
+    "author": "Leo Tolstoy",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "tieu-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "chieu-doi-do",
+    "title": "Chiếu Dời Đô",
+    "file": "van/tac-pham/danh-gia/van-chinh-luan/chieu-doi-do.json",
+    "authorId": "tac-gia-ly-cong-uan",
+    "author": "Lý Công Uẩn",
+    "loai_hinh": "van-chinh-luan",
+    "categoryId": "van-chinh-luan",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "chi-pheo",
+    "title": "Chí Phèo",
+    "file": "van/tac-pham/danh-gia/van-xuoi/chi-pheo.json",
+    "authorId": "tac-gia-nam-cao",
+    "author": "Nam Cao",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "chu-nguoi-tu-tu",
+    "title": "Chữ Người Tử Tù",
+    "file": "van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json",
+    "authorId": "tac-gia-nguyen-tuan",
+    "author": "Nguyễn Tuân",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "con-rong-chau-tien",
+    "title": "Con Rồng Cháu Tiên",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/con-rong-chau-tien.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "truyen-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "cung-oan-ngam-khuc",
+    "title": "Cung Oán Ngâm Khúc",
+    "file": "van/tac-pham/danh-gia/thi-ca/cung-oan-ngam-khuc.json",
+    "authorId": "tac-gia-nguyen-gia-thieu",
+    "author": "Nguyễn Gia Thiều",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "ngam-khuc"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json"
+  },
+  {
+    "id": "cay-tre-tram-dot",
+    "title": "Cây Tre Trăm Đốt",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/cay-tre-tram-dot.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "co-tich"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "con-co-be-ban-diem",
+    "title": "Cô Bé Bán Diêm",
+    "file": "van/tac-pham/danh-gia/van-hoc-tre-em/con-co-be-ban-diem.json",
+    "authorId": "tac-gia-hans-christian-andersen",
+    "author": "Hans Christian Andersen",
+    "loai_hinh": "van-hoc-tre-em",
+    "categoryId": null,
+    "genreIds": [],
+    "referenceStatus": "blocked",
+    "referenceIssues": [
+      "category-id-conflict"
+    ],
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "co-to",
+    "title": "Cô Tô",
+    "file": "van/tac-pham/danh-gia/ky-khao-cuu/co-to.json",
+    "authorId": "tac-gia-nguyen-tuan",
+    "author": "Nguyễn Tuân",
+    "loai_hinh": "ky-khao-cuu",
+    "categoryId": "ky-khao-cuu",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "de-men-phieu-luu-ky",
+    "title": "Dế Mèn Phiêu Lưu Ký",
+    "file": "van/tac-pham/danh-gia/van-hoc-tre-em/de-men-phieu-luu-ky.json",
+    "authorId": "tac-gia-to-hoai",
+    "author": "Tô Hoài",
+    "loai_hinh": "van-hoc-tre-em",
+    "categoryId": null,
+    "genreIds": [],
+    "referenceStatus": "blocked",
+    "referenceIssues": [
+      "category-id-conflict"
+    ],
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "gio-lanh-dau-mua",
+    "title": "Gió Lạnh Đầu Mùa",
+    "file": "van/tac-pham/danh-gia/van-xuoi/gio-lanh-dau-mua.json",
+    "authorId": "tac-gia-thach-lam",
+    "author": "Thạch Lam",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "hamlet",
+    "title": "Hamlet",
+    "file": "van/tac-pham/danh-gia/kich-san-khau/hamlet.json",
+    "authorId": "tac-gia-william-shakespeare",
+    "author": "William Shakespeare",
+    "loai_hinh": "kich-san-khau",
+    "categoryId": "kich-san-khau",
+    "genreIds": [
+      "bi-kich"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "hoang-hac-lau",
+    "title": "Hoàng Hạc Lâu",
+    "file": "van/tac-pham/danh-gia/thi-ca/hoang-hac-lau.json",
+    "authorId": "tac-gia-thoi-hieu",
+    "author": "Thôi Hiệu",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-duong-luat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json"
+  },
+  {
+    "id": "hoang-tu-be",
+    "title": "Hoàng Tử Bé",
+    "file": "van/tac-pham/danh-gia/van-xuoi/hoang-tu-be.json",
+    "authorId": "tac-gia-antoine-de-saint-exupery",
+    "author": "Antoine de Saint-Exupéry",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "huyen-thoai-thoi-hung-vuong",
+    "title": "Huyền Thoại Thời Hùng Vương",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/huyen-thoai-thoi-hung-vuong.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "truyen-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "hich-tuong-si",
+    "title": "Dụ chư tì tướng hịch văn (thường gọi Hịch tướng sĩ)",
+    "file": "van/tac-pham/danh-gia/van-chinh-luan/hich-tuong-si.json",
+    "authorId": "tac-gia-tran-quoc-tuan",
+    "author": "Trần Quốc Tuấn",
+    "loai_hinh": "van-chinh-luan",
+    "categoryId": "van-chinh-luan",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "hong-lau",
+    "title": "Hồng Lâu Mộng",
+    "file": "van/tac-pham/danh-gia/van-xuoi/hong-lau.json",
+    "authorId": "tac-gia-tao-tuyet-can",
+    "author": "Tào Tuyết Cần",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-chuong-hoi"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "duyen-so",
+    "title": "Duyên Số",
+    "file": "van/tac-pham/danh-gia/van-xuoi/duyen-so.json",
+    "authorId": "tac-gia-thach-lam",
+    "author": "Thạch Lam",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "lang",
+    "title": "Làng",
+    "file": "van/tac-pham/danh-gia/van-xuoi/lang.json",
+    "authorId": "tac-gia-kim-lan",
+    "author": "Kim Lân",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "lao-hac",
+    "title": "Lão Hạc",
+    "file": "van/tac-pham/danh-gia/van-xuoi/lao-hac.json",
+    "authorId": "tac-gia-nam-cao",
+    "author": "Nam Cao",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "luu-huong-ky",
+    "title": "Lưu Hương Ký",
+    "file": "van/tac-pham/danh-gia/thi-ca/luu-huong-ky.json",
+    "traditionalAttributionId": "tac-gia-ho-xuan-huong",
+    "author": "Hồ Xuân Hương",
+    "authorshipStatus": "disputed",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
+  },
+  {
+    "id": "luc-van-tien",
+    "title": "Lục Vân Tiên",
+    "file": "van/tac-pham/danh-gia/thi-ca/luc-van-tien.json",
+    "authorId": "tac-gia-nguyen-dinh-chieu",
+    "author": "Nguyễn Đình Chiểu",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "truyen-tho-nom",
+      "tho-luc-bat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/luc-van-tien.json"
+  },
+  {
+    "id": "mua-xuan-nho-nho",
+    "title": "Mùa Xuân Nho Nhỏ",
+    "file": "van/tac-pham/danh-gia/thi-ca/mua-xuan-nho-nho.json",
+    "authorId": "tac-gia-thanh-hai",
+    "author": "Thanh Hải",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-tu-do"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json"
+  },
+  {
+    "id": "mat-duong-khat-vong",
+    "title": "Mặt Đường Khát Vọng",
+    "file": "van/tac-pham/danh-gia/thi-ca/mat-duong-khat-vong.json",
+    "authorId": "tac-gia-nguyen-khoa-diem",
+    "author": "Nguyễn Khoa Điềm",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "truong-ca"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "mot-nguoi-ha-noi",
+    "title": "Một Người Hà Nội",
+    "file": "van/tac-pham/danh-gia/van-xuoi/mot-nguoi-ha-noi.json",
+    "authorId": "tac-gia-nguyen-khai",
+    "author": "Nguyễn Khải",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "nam-quoc-son-ha",
+    "title": "Nam Quốc Sơn Hà",
+    "file": "van/tac-pham/danh-gia/thi-ca/nam-quoc-son-ha.json",
+    "traditionalAttributionId": "tac-gia-ly-thuong-kiet",
+    "author": "Khuyết danh",
+    "authorshipStatus": "disputed",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json"
+  },
+  {
+    "id": "nguoi-lai-do-song-da",
+    "title": "Người Lái Đò Sông Đà",
+    "file": "van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json",
+    "authorId": "tac-gia-nguyen-tuan",
+    "author": "Nguyễn Tuân",
+    "loai_hinh": "ky-khao-cuu",
+    "categoryId": "ky-khao-cuu",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "nhat-ky-trong-tu",
+    "title": "Nhật Ký Trong Tù",
+    "file": "van/tac-pham/danh-gia/ky-khao-cuu/nhat-ky-trong-tu.json",
+    "authorId": "tac-gia-ho-chi-minh",
+    "author": "Hồ Chí Minh",
+    "loai_hinh": "ky-khao-cuu",
+    "categoryId": "ky-khao-cuu",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/ky-khao-cuu/nhat-ky-trong-tu.json"
+  },
+  {
+    "id": "nho-rung",
+    "title": "Nhớ Rừng",
+    "file": "van/tac-pham/danh-gia/thi-ca/nho-rung.json",
+    "authorId": "tac-gia-the-lu",
+    "author": "Thế Lữ",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-moi"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-rung.json"
+  },
+  {
+    "id": "nho-dong",
+    "title": "Nhớ Đồng",
+    "file": "van/tac-pham/danh-gia/thi-ca/nho-dong.json",
+    "authorId": "tac-gia-to-huu",
+    "author": "Tố Hữu",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-dong.json"
+  },
+  {
+    "id": "nhung-ngay-tho-au",
+    "title": "Những Ngày Thơ Ấu",
+    "file": "van/tac-pham/danh-gia/ky-khao-cuu/nhung-ngay-tho-au.json",
+    "authorId": "tac-gia-nguyen-hong",
+    "author": "Nguyên Hồng",
+    "loai_hinh": "ky-khao-cuu",
+    "categoryId": "ky-khao-cuu",
+    "genreIds": [
+      "hoi-ky"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "nhung-ngoi-sao-xa-xoi",
+    "title": "Những Ngôi Sao Xa Xôi",
+    "file": "van/tac-pham/danh-gia/van-xuoi/nhung-ngoi-sao-xa-xoi.json",
+    "authorId": "tac-gia-le-minh-khue",
+    "author": "Lê Minh Khuê",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "nhung-nguoi-khon-kho",
+    "title": "Những Người Khốn Khổ",
+    "file": "van/tac-pham/danh-gia/van-xuoi/nhung-nguoi-khon-kho.json",
+    "authorId": "tac-gia-victor-hugo",
+    "author": "Victor Hugo",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "tieu-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "nang-bach-tuyet",
+    "title": "Nàng Bạch Tuyết",
+    "file": "van/tac-pham/danh-gia/van-hoc-tre-em/nang-bach-tuyet.json",
+    "collectiveAuthorId": "tac-gia-anh-em-grimm",
+    "authorshipStatus": "co-authored",
+    "author": "Anh em Grimm",
+    "loai_hinh": "van-hoc-tre-em",
+    "categoryId": null,
+    "genreIds": [],
+    "referenceStatus": "blocked",
+    "referenceIssues": [
+      "category-id-conflict"
+    ],
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "noi-voi-con",
+    "title": "Nói Với Con",
+    "file": "van/tac-pham/danh-gia/thi-ca/noi-voi-con.json",
+    "authorId": "tac-gia-y-phuong",
+    "author": "Y Phương",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-tu-do"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/noi-voi-con.json"
+  },
+  {
+    "id": "qua-deo-ngang",
+    "title": "Qua Đèo Ngang",
+    "file": "van/tac-pham/danh-gia/thi-ca/qua-deo-ngang.json",
+    "authorId": "tac-gia-ba-huyen-thanh-quan",
+    "author": "Bà Huyện Thanh Quan",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-duong-luat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json"
+  },
+  {
+    "id": "quoc-am-thi-tap",
+    "title": "Quốc Âm Thi Tập",
+    "file": "van/tac-pham/danh-gia/thi-ca/quoc-am-thi-tap.json",
+    "authorId": "tac-gia-nguyen-trai",
+    "author": "Nguyễn Trãi",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
+  },
+  {
+    "id": "sang-thu",
+    "title": "Sang Thu",
+    "file": "van/tac-pham/danh-gia/thi-ca/sang-thu.json",
+    "authorId": "tac-gia-huu-thinh",
+    "author": "Hữu Thỉnh",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-tu-do"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/sang-thu.json"
+  },
+  {
+    "id": "song",
+    "title": "Sóng",
+    "file": "van/tac-pham/danh-gia/thi-ca/song.json",
+    "authorId": "tac-gia-xuan-quynh",
+    "author": "Xuân Quỳnh",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/song.json"
+  },
+  {
+    "id": "son-tinh-thuy-tinh",
+    "title": "Sơn Tinh Thủy Tinh",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "truyen-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "so-do",
+    "title": "Số Đỏ",
+    "file": "van/tac-pham/danh-gia/van-xuoi/so-do.json",
+    "authorId": "tac-gia-vu-trong-phung",
+    "author": "Vũ Trọng Phụng",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "tieu-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "su-tich-banh-chung-banh-giay",
+    "title": "Sự Tích Bánh Chưng Bánh Giầy",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "truyen-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "su-tich-ca-voi",
+    "title": "Sự Tích Cá Voi",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-ca-voi.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "truyen-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "su-tich-dua-hau",
+    "title": "Sự Tích Dưa Hấu",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-dua-hau.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "truyen-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "su-tich-trau-cau",
+    "title": "Sự Tích Trầu Cau",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-trau-cau.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "co-tich"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "tam-quoc-dien-nghia",
+    "title": "Tam Quốc Diễn Nghĩa",
+    "file": "van/tac-pham/danh-gia/van-xuoi/tam-quoc-dien-nghia.json",
+    "authorId": "tac-gia-la-quan-trung",
+    "author": "La Quán Trung",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-chuong-hoi"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "thu-dieu",
+    "title": "Thu Điếu",
+    "file": "van/tac-pham/danh-gia/thi-ca/thu-dieu.json",
+    "authorId": "tac-gia-nguyen-khuyen",
+    "author": "Nguyễn Khuyến",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-duong-luat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/thu-dieu.json"
+  },
+  {
+    "id": "thanh-giong",
+    "title": "Thánh Gióng",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thanh-giong.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "truyen-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "tho-che-lan-vien",
+    "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
+    "file": "van/tac-pham/danh-gia/thi-ca/tho-che-lan-vien.json",
+    "authorSubjectId": "tac-gia-che-lan-vien",
+    "author": "Tuyển chọn tác phẩm của Chế Lan Viên",
+    "recordType": "collection",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json"
+  },
+  {
+    "id": "tho-moi-tuyen-tap",
+    "title": "Thơ Mới Tuyển Tập",
+    "file": "van/tac-pham/danh-gia/thi-ca/tho-moi-tuyen-tap.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "co-authored",
+    "author": "Nhiều tác giả",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-moi"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json"
+  },
+  {
+    "id": "tho-nguyen-binh-ve-que-huong",
+    "title": "Thơ Nguyễn Bính về quê hương (mục tuyển chọn theo chủ đề)",
+    "file": "van/tac-pham/danh-gia/thi-ca/tho-nguyen-binh-ve-que-huong.json",
+    "authorSubjectId": "tac-gia-nguyen-binh",
+    "author": "Tuyển chọn tác phẩm của Nguyễn Bính",
+    "recordType": "collection",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-moi"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json"
+  },
+  {
+    "id": "thach-sanh",
+    "title": "Thạch Sanh",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thach-sanh.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "co-tich"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "thay-boi-xem-voi",
+    "title": "Thầy Bói Xem Voi",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thay-boi-xem-voi.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "ngu-ngon"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "truyen-thuyet-den-hung",
+    "title": "Truyền Thuyết Đền Hùng",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-thuyet-den-hung.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "truyen-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "truyen-cay-khe",
+    "title": "Truyện Cây Khế",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-cay-khe.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "co-tich"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "truyen-kieu",
+    "title": "Truyện Kiều",
+    "file": "van/tac-pham/danh-gia/thi-ca/truyen-kieu.json",
+    "authorId": "tac-gia-nguyen-du",
+    "author": "Nguyễn Du",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "truyen-tho-nom",
+      "tho-luc-bat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/truyen-kieu.json"
+  },
+  {
+    "id": "truyen-ngan-nam-cao",
+    "title": "Truyện Ngắn Nam Cao",
+    "file": "van/tac-pham/danh-gia/van-xuoi/truyen-ngan-nam-cao.json",
+    "authorSubjectId": "tac-gia-nam-cao",
+    "author": "Tuyển chọn tác phẩm của Nam Cao",
+    "recordType": "collection",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "truyen-ngu-ngon-viet-nam",
+    "title": "Truyện Ngụ Ngôn Việt Nam",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-ngu-ngon-viet-nam.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "ngu-ngon"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "tuoi-tho-tho",
+    "title": "Tuổi thơ thơ (tên gọi chưa xác minh)",
+    "file": "van/tac-pham/danh-gia/van-hoc-tre-em/tuoi-tho-tho.json",
+    "attributionCandidateId": "tac-gia-to-huu",
+    "author": "Tố Hữu",
+    "authorshipStatus": "unverified",
+    "loai_hinh": "van-hoc-tre-em",
+    "categoryId": "van-hoc-tre-em",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-tre-em/tuoi-tho-tho.json"
+  },
+  {
+    "id": "tay-du-ky",
+    "title": "Tây Du Ký",
+    "file": "van/tac-pham/danh-gia/van-xuoi/tay-du-ky.json",
+    "traditionalAttributionId": "tac-gia-ngo-thua-an",
+    "author": "Ngô Thừa Ân",
+    "authorshipStatus": "disputed",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-chuong-hoi"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "tay-tien",
+    "title": "Tây Tiến",
+    "file": "van/tac-pham/danh-gia/thi-ca/tay-tien.json",
+    "authorId": "tac-gia-quang-dung",
+    "author": "Quang Dũng",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-tu-do"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tay-tien.json"
+  },
+  {
+    "id": "tinh-nghia-thay-tro",
+    "title": "Tình Nghĩa Thầy Trò",
+    "file": "van/tac-pham/danh-gia/van-xuoi/tinh-nghia-thay-tro.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "co-authored",
+    "author": "Nhiều tác giả",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "toi-di-hoc",
+    "title": "Tôi Đi Học",
+    "file": "van/tac-pham/danh-gia/van-xuoi/toi-di-hoc.json",
+    "authorId": "tac-gia-thanh-tinh",
+    "author": "Thanh Tịnh",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "tinh-da-tu",
+    "title": "Tĩnh Dạ Tứ",
+    "file": "van/tac-pham/danh-gia/thi-ca/tinh-da-tu.json",
+    "authorId": "tac-gia-ly-bach",
+    "author": "Lý Bạch",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "tam-cam",
+    "title": "Tấm Cám",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/tam-cam.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "co-tich"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "tat-den",
+    "title": "Tắt Đèn",
+    "file": "van/tac-pham/danh-gia/van-xuoi/tat-den.json",
+    "authorId": "tac-gia-ngo-tat-to",
+    "author": "Ngô Tất Tố",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "tieu-thuyet"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "toi-ac-va-hinh-phat",
+    "title": "Tội Ác Và Hình Phạt",
+    "file": "van/tac-pham/danh-gia/van-xuoi/toi-ac-va-hinh-phat.json",
+    "authorId": "tac-gia-fyodor-dostoevsky",
+    "author": "Fyodor Dostoevsky",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "tuc-ngu-ve-thien-nhien",
+    "title": "Tục ngữ về thiên nhiên (nhóm chủ đề)",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
+  },
+  {
+    "id": "tu-tinh",
+    "title": "Tự Tình",
+    "file": "van/tac-pham/danh-gia/thi-ca/tu-tinh.json",
+    "authorId": "tac-gia-ho-xuan-huong",
+    "author": "Hồ Xuân Hương",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-duong-luat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "unresolved-id-title-mismatch"
+  },
+  {
+    "id": "vieng-lang-bac",
+    "title": "Viếng Lăng Bác",
+    "file": "van/tac-pham/danh-gia/thi-ca/vieng-lang-bac.json",
+    "authorId": "tac-gia-vien-phuong",
+    "author": "Viễn Phương",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json"
+  },
+  {
+    "id": "van-te-nghia-si-can-giuoc",
+    "title": "Văn Tế Nghĩa Sĩ Cần Giuộc",
+    "file": "van/tac-pham/danh-gia/mo-rong/van-te-nghia-si-can-giuoc.json",
+    "authorId": "tac-gia-nguyen-dinh-chieu",
+    "author": "Nguyễn Đình Chiểu",
+    "loai_hinh": "mo-rong",
+    "categoryId": "mo-rong",
+    "genreIds": [],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "vu-nhu-to",
+    "title": "Vũ Như Tô",
+    "file": "van/tac-pham/danh-gia/kich-san-khau/vu-nhu-to.json",
+    "authorId": "tac-gia-nguyen-huy-tuong",
+    "author": "Nguyễn Huy Tưởng",
+    "loai_hinh": "kich-san-khau",
+    "categoryId": "kich-san-khau",
+    "genreIds": [
+      "bi-kich"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "voi-vang",
+    "title": "Vội Vàng",
+    "file": "van/tac-pham/danh-gia/thi-ca/voi-vang.json",
+    "authorId": "tac-gia-xuan-dieu",
+    "author": "Xuân Diệu",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-tu-do",
+      "tho-moi"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/voi-vang.json"
+  },
+  {
+    "id": "vo-nhat",
+    "title": "Vợ Nhặt",
+    "file": "van/tac-pham/danh-gia/van-xuoi/vo-nhat.json",
+    "authorId": "tac-gia-kim-lan",
+    "author": "Kim Lân",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-ngan"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "ong-gia-va-bien-ca",
+    "title": "Ông Già Và Biển Cả",
+    "file": "van/tac-pham/danh-gia/van-xuoi/ong-gia-va-bien-ca.json",
+    "authorId": "tac-gia-ernest-hemingway",
+    "author": "Ernest Hemingway",
+    "loai_hinh": "van-xuoi",
+    "categoryId": "van-xuoi",
+    "genreIds": [
+      "truyen-vua"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "day-thon-vi-da",
+    "title": "Đây Thôn Vĩ Dạ",
+    "file": "van/tac-pham/danh-gia/thi-ca/day-thon-vi-da.json",
+    "authorId": "tac-gia-han-mac-tu",
+    "author": "Hàn Mặc Tử",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-moi"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json"
+  },
+  {
+    "id": "dam-san",
+    "title": "Đăm Săn",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/dam-san.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian Ê-đê",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "su-thi"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "dat-nuoc",
+    "title": "Đất Nước",
+    "file": "van/tac-pham/danh-gia/thi-ca/dat-nuoc.json",
+    "authorId": "tac-gia-nguyen-khoa-diem",
+    "author": "Nguyễn Khoa Điềm",
+    "sourceWorkId": "mat-duong-khat-vong",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "truong-ca"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/dat-nuoc.json"
+  },
+  {
+    "id": "dong-chi",
+    "title": "Đồng Chí",
+    "file": "van/tac-pham/danh-gia/thi-ca/dong-chi.json",
+    "authorId": "tac-gia-chinh-huu",
+    "author": "Chính Hữu",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-tu-do"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/dong-chi.json"
+  },
+  {
+    "id": "ech-ngoi-day-gieng",
+    "title": "Ếch Ngồi Đáy Giếng",
+    "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+    "collectiveAuthorId": "tac-gia-nhieu-tac-gia",
+    "authorshipStatus": "anonymous",
+    "author": "Dân gian",
+    "loai_hinh": "van-hoc-dan-gian",
+    "categoryId": "van-hoc-dan-gian",
+    "genreIds": [
+      "ngu-ngon"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "not-present"
+  }
+]

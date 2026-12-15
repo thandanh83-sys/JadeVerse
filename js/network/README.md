@@ -63,7 +63,7 @@ API công khai:
 
 Các thao tác bất đồng bộ sẽ reject khi giao dịch thất bại; đầu vào tìm kiếm rỗng trả về kết quả rỗng thay vì mở cơ sở dữ liệu không cần thiết.
 
-Dữ liệu Hán Việt được tải bởi luồng offline trong `js/offline.js` từ `data/tu-dien/han-viet.json`, sau đó nhập vào IndexedDB. Từ điển biểu tượng và điển tích được nạp riêng vào RAM bởi `lazyLoadDictionary()` trong `js/config.js`.
+Dữ liệu Hán Việt được tải bởi luồng offline trong `js/offline.js` từ `data/van/tu-dien/han-viet.json`, sau đó nhập vào IndexedDB. Từ điển biểu tượng và điển tích được nạp riêng vào RAM bởi `lazyLoadDictionary()` trong `js/config.js`.
 
 ## 4. Facade — NetworkLayer
 

@@ -26,5 +26,10 @@
     "https://libol.hnue.edu.vn/EDetail.aspx?id=26673",
     "https://vnexpress.net/nguyen-huy-tuong-song-trong-lich-su-va-viet-ve-lich-su-2135029.html"
   ],
-  "authorId": "tac-gia-nguyen-huy-tuong"
+  "authorId": "tac-gia-nguyen-huy-tuong",
+  "categoryId": "kich-san-khau",
+  "genreIds": [
+    "bi-kich"
+  ],
+  "referenceStatus": "verified"
 }

@@ -1,0 +1,388 @@
+{
+  "id": "tac-gia-nhieu-tac-gia",
+  "title": "Nhiều tác giả (mục từ tập thể)",
+  "content": "<h4>Giới thiệu</h4><p>Mục từ tập thể dùng cho tuyển tập, hợp tuyển, ca dao, tục ngữ hoặc tác phẩm có nhiều người tham gia, không đại diện cho một cá nhân cụ thể. Khi lập hồ sơ cho từng tuyển tập, cần ghi rõ tên tuyển tập, người biên soạn/chủ biên, nhà xuất bản và năm xuất bản nếu có.</p>",
+  "nationality": "Nhiều quốc gia",
+  "sourceReferences": [
+    "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid",
+    "https://thanhdiavietnamhoc.com/day-hoc-ca-dao-trong-moi-quan-he-voi-van-hoa-dan-gian/"
+  ],
+  "era": "Không áp dụng – mục từ tập thể",
+  "style": [
+    "Không áp dụng – mục từ tập thể, không đại diện cho một tác giả cá nhân"
+  ],
+  "tags": [
+    "nhiều tác giả",
+    "tuyển tập",
+    "hợp tuyển",
+    "văn học dân gian"
+  ],
+  "works": [],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [
+    {
+      "id": "ca-dao-than-than",
+      "title": "Ca dao than thân (nhóm chủ đề)",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-than-than.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json"
+    },
+    {
+      "id": "ca-dao-tinh-yeu",
+      "title": "Ca Dao Tình Yêu",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-tinh-yeu.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
+    },
+    {
+      "id": "cay-tre-tram-dot",
+      "title": "Cây Tre Trăm Đốt",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "co-tich"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "con-rong-chau-tien",
+      "title": "Con Rồng Cháu Tiên",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "truyen-thuyet"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "dam-san",
+      "title": "Đăm Săn",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/dam-san.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "su-thi"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "ech-ngoi-day-gieng",
+      "title": "Ếch Ngồi Đáy Giếng",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "ngu-ngon"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "huyen-thoai-thoi-hung-vuong",
+      "title": "Huyền Thoại Thời Hùng Vương",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/huyen-thoai-thoi-hung-vuong.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "truyen-thuyet"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "son-tinh-thuy-tinh",
+      "title": "Sơn Tinh Thủy Tinh",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "truyen-thuyet"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "su-tich-banh-chung-banh-giay",
+      "title": "Sự Tích Bánh Chưng Bánh Giầy",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "truyen-thuyet"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "su-tich-ca-voi",
+      "title": "Sự Tích Cá Voi",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-ca-voi.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "truyen-thuyet"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "su-tich-dua-hau",
+      "title": "Sự Tích Dưa Hấu",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-dua-hau.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "truyen-thuyet"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "su-tich-trau-cau",
+      "title": "Sự Tích Trầu Cau",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "co-tich"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "tam-cam",
+      "title": "Tấm Cám",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/tam-cam.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "co-tich"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "thach-sanh",
+      "title": "Thạch Sanh",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thach-sanh.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "co-tich"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "thanh-giong",
+      "title": "Thánh Gióng",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thanh-giong.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "truyen-thuyet"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "thay-boi-xem-voi",
+      "title": "Thầy Bói Xem Voi",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "ngu-ngon"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "tho-moi-tuyen-tap",
+      "title": "Thơ Mới Tuyển Tập",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/thi-ca/tho-moi-tuyen-tap.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [
+        "tho-moi"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json"
+    },
+    {
+      "id": "tinh-nghia-thay-tro",
+      "title": "Tình Nghĩa Thầy Trò",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/tinh-nghia-thay-tro.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "truyen-cay-khe",
+      "title": "Truyện Cây Khế",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-cay-khe.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "co-tich"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "truyen-ngu-ngon-viet-nam",
+      "title": "Truyện Ngụ Ngôn Việt Nam",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-ngu-ngon-viet-nam.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "ngu-ngon"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "truyen-thuyet-den-hung",
+      "title": "Truyền Thuyết Đền Hùng",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-thuyet-den-hung.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [
+        "truyen-thuyet"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "tuc-ngu-ve-thien-nhien",
+      "title": "Tục ngữ về thiên nhiên (nhóm chủ đề)",
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-hoc-dan-gian",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
+    }
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 22
+  },
+  "unverifiedArchiveWorks": [
+    {
+      "id": "kiep-lieu",
+      "title": "Kiếp Liễu",
+      "claimedAuthor": "Dân gian",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "collective-archive-claim-only",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/kiep-lieu.json",
+      "auditReason": "Hồ sơ hiện mô tả mô-típ thân phận người phụ nữ và hình ảnh liễu trong ca dao, không trích được một văn bản cụ thể có nhan đề 'Kiếp Liễu'.",
+      "sourceReferences": []
+    },
+    {
+      "id": "thoi-xa",
+      "title": "Thỏi Xà",
+      "claimedAuthor": "Dân gian",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "collective-archive-claim-only",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/thoi-xa.json",
+      "auditReason": "Không xác định được văn bản truyện, dị bản, địa phương lưu truyền hoặc nguồn sưu tầm khớp nhan đề; không tự sửa thành một nhan đề khác.",
+      "sourceReferences": []
+    }
+  ],
+  "archivedCollectiveCandidates": [
+    {
+      "id": "su-tich-chuon-chuon",
+      "title": "Sự Tích Chuồn Chuồn",
+      "claimedAuthor": "Dân gian",
+      "recordStatus": "archived-collective-candidate",
+      "reviewStatus": "title-attested-content-mismatch",
+      "activeInCatalogue": false,
+      "relation": "collective-title-content-mismatch",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/su-tich-chuon-chuon.json",
+      "auditReason": "Có các bản kể mang tên Sự tích con Chuồn Chuồn trên nguồn giáo dục/truyện kể, nhưng những bản tìm thấy kể về chuồn chuồn trông coi thời tiết hoặc một cậu bé hóa thành chuồn chuồn. Nội dung hồ sơ hiện tại kể chuyện người mẹ và người con hóa chuồn chuồn, không trùng các bản đối chiếu. Chưa đủ căn cứ xác định đây là dị bản truyền miệng hay cùng một truyện.",
+      "sourceReferences": [
+        "https://mnhoamoclan.hanoi.edu.vn/truyen-ke-be-nghe/truyen-su-tich-con-chuon-chuon/ctfull/15227/662534",
+        "https://truyencotich.com.vn/video-su-tich-con-chuon-chuon"
+      ]
+    }
+  ],
+  "duplicateArchiveRecords": [],
+  "archiveRelationCounts": {
+    "scope": "data/van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedArchiveWorks": 2,
+    "archivedCollectiveCandidates": 1,
+    "duplicateArchiveRecords": 0
+  }
+}

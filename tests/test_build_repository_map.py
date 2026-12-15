@@ -49,13 +49,13 @@ class MocFootprintTests(unittest.TestCase):
         document = {
             "hashAlgorithm": "git-blob-sha1",
             "files": {
-                "./data/the-loai/thi-ca/example.json": "0" * 40,
-                "./data/tac-gia/example.json": "1" * 40,
+                "./data/van/the-loai/thi-ca/example.json": "0" * 40,
+                "./data/van/tac-gia/example.json": "1" * 40,
             },
         }
         references = json_references("data/manifests/data-version.json", json.dumps(document))
-        self.assertIn(("./data/the-loai/thi-ca/example.json", "json-path-literal"), references)
-        self.assertIn(("./data/tac-gia/example.json", "json-path-literal"), references)
+        self.assertIn(("./data/van/the-loai/thi-ca/example.json", "json-path-literal"), references)
+        self.assertIn(("./data/van/tac-gia/example.json", "json-path-literal"), references)
 
     def test_json_source_path_references_are_discovered(self):
         document = {

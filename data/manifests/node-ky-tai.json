@@ -2,13 +2,13 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-ky-tai",
   "label": "Máy Con — Kì Tài",
-  "description": "Danh mục nhẹ gồm ID, tên hiển thị và đường dẫn hồ sơ tác giả; nội dung chi tiết nằm trong data/tac-gia/.",
+  "description": "Danh mục nhẹ gồm ID, tên hiển thị và đường dẫn hồ sơ tác giả; nội dung chi tiết nằm trong data/van/tac-gia/.",
   "parent": "mother-00",
   "version": "1.0.1",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
   "lastUpdate": "2026-12-11",
-  "endpoint": "../data-tac-gia.json",
+  "endpoint": "../van/tac-gia/danh-muc.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
   "capabilities": [
@@ -304,7 +304,7 @@
   "fallbackTo": "mother-00",
   "fallbackStrategy": "local-app-data",
   "health": {
-    "endpointCheck": "../data-tac-gia.json",
+    "endpointCheck": "../van/tac-gia/danh-muc.json",
     "expectedMinSize": 5000,
     "checkDetailFiles": false
   },

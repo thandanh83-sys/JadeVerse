@@ -750,15 +750,19 @@ async function handleFactoid(parsedInput, dispatchContext = {}) {
 // =====================================================================
 
 function detectRegisteredCapabilityTask(parsedInput, dispatchContext = {}) {
-    // Special detectors refine lookup-style requests only; deep analysis,
-    // recommendation and RAG retain their existing Mộc planning route.
-    if (!parsedInput?.isFactoid && !['factoid', 'search'].includes(parsedInput?.intent)) return null;
+    // Genre-definition questions must be routed before generic entity lookup,
+    // even when the parser classifies them as a general question.
     const text = typeof parsedInput?.normalized === 'string' && parsedInput.normalized.trim()
         ? parsedInput.normalized
         : (typeof parsedInput?.raw === 'string' ? parsedInput.raw : '');
     if (!text) return null;
-
-    const normalized = normalizeMocQueryText(text);
+    const candidates = [text, parsedInput?.raw].filter(value => typeof value === 'string' && value.trim());
+    const normalizedCandidates = candidates.map(value => normalizeMocQueryText(value).replace(/[\s?!.,;:]+$/g, '').trim());
+    const normalized = normalizedCandidates[0] || normalizeMocQueryText(text);
+    if (normalizedCandidates.some(value => /\bthe loai\b/.test(value) && /\bla gi\b/.test(value))) {
+        return { capabilityId: 'literature', task: 'define-genre' };
+    }
+    if (!parsedInput?.isFactoid && !['factoid', 'search'].includes(parsedInput?.intent)) return null;
     if (normalized.endsWith(' la ai')) {
         const characterInfo = MocCapabilityRegistry.getCapabilityInfo('character');
         const characterTask = typeof characterInfo?.specialDetector === 'function'
@@ -1528,7 +1532,7 @@ function resolveBuiltinSystemCapability(moduleId) {
         },
         'data-hub': {
             instance: DataHub,
-            methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'getExtractionDatasetSummary', 'extractRecords', 'extractRecordById', 'extractDetailById', 'validateExtractedRecords', 'search', 'clearCache']
+            methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getWorkContent', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'getExtractionDatasetSummary', 'extractRecords', 'extractRecordById', 'extractDetailById', 'validateExtractedRecords', 'search', 'clearCache']
         },
         search: {
             instance: VDSearchEngine,
@@ -1612,6 +1616,7 @@ function createMocServiceContext(requestContext) {
         resolveIdFromQuery: (...args) => invokeSync('data-hub', 'resolveIdFromQuery', args),
         getMetadata: (...args) => invokeSync('data-hub', 'getMetadata', args),
         getDetail: (...args) => invoke('data-hub', 'getDetail', args),
+        getWorkContent: (id, options = {}) => invoke('data-hub', 'getWorkContent', [id, options], id),
         getEntity: (id, fields = [], options = {}) => invoke('data-hub', 'getEntity', [
             id,
             fields,

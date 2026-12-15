@@ -21,5 +21,11 @@
   "sourceReferences": [
     "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/788859",
     "https://www.emiclib.com/Item/ItemDetail/881736"
+  ],
+  "categoryId": null,
+  "genreIds": [],
+  "referenceStatus": "blocked",
+  "referenceIssues": [
+    "category-id-conflict"
   ]
 }

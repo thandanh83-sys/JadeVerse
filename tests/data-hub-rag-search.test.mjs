@@ -4,6 +4,31 @@ import { APP_DATA, STATE } from '../js/config.js';
 import { DataHub } from '../js/network/data-hub.js';
 import { VDSearchEngine } from '../js/search.js';
 
+function addExactWorkPath(record, categoryId = 'thi-ca') {
+    Object.assign(record.data, {
+        categoryId,
+        loai_hinh: categoryId,
+        file: `van/tac-pham/danh-gia/${categoryId}/${record.id}.json`,
+        genreIds: Array.isArray(record.data.genreIds) ? record.data.genreIds : [],
+        referenceStatus: record.data.referenceStatus || 'verified'
+    });
+    return { ...record.data, id: record.id };
+}
+
+function exactAuthorReverseLink(record, relationField = 'authorId') {
+    const work = record.data || record;
+    return {
+        id: record.id,
+        file: work.file,
+        relationField,
+        catalogFile: 'data/van/tac-pham/danh-muc.json',
+        categoryId: work.categoryId ?? work.loai_hinh ?? null,
+        genreIds: work.genreIds || [],
+        textRecordFile: work.textRecordFile || null,
+        contentFile: work.contentFile || null
+    };
+}
+
 test('DataHub RAG search retrieves author records by structured nationality, era and style metadata', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
     const originalIndex = STATE.GLOBAL_INDEX;
@@ -45,10 +70,10 @@ test('DataHub refuses unsafe or cross-catalogue detail paths before fetch', asyn
     const invalidFiles = [
         '../../index.html',
         'van/tac-pham/danh-gia/../../index.html',
-        'data/tac-gia/tac-gia-other.json',
+        'data/van/tac-gia/tac-gia-other.json',
         'van/tac-pham/danh-gia/%2e%2e/%2e%2e/index.html',
         'tac-pham\\outside.json',
-        '/data/the-loai/outside.json',
+        '/data/van/the-loai/outside.json',
         'https://example.invalid/outside.json'
     ];
     const records = invalidFiles.map((file, index) => ({
@@ -68,7 +93,7 @@ test('DataHub refuses unsafe or cross-catalogue detail paths before fetch', asyn
     try {
         for (const record of records) {
             const detail = await DataHub.getDetail(record.id);
-            assert.equal(detail.file, record.data.file);
+            assert.equal(detail, null);
         }
         assert.equal(fetchCalls, 0, 'invalid metadata paths must never be requested');
     } finally {
@@ -88,13 +113,13 @@ test('DataHub accepts category-scoped assessment detail paths inside the matchin
     const record = {
         id: 'safe-nested-work',
         group: 'tinh-hoa',
-        data: { title: 'Tác phẩm lồng thư mục', file: 'van/tac-pham/danh-gia/thi-ca/safe-nested-work.json' }
+        data: { title: 'Tác phẩm lồng thư mục', categoryId: 'thi-ca', file: 'van/tac-pham/danh-gia/thi-ca/safe-nested-work.json' }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
     globalThis.fetch = async url => {
         assert.equal(String(url), './data/van/tac-pham/danh-gia/thi-ca/safe-nested-work.json');
-        return new Response(JSON.stringify({ content: 'Nội dung chi tiết hợp lệ.' }), { status: 200 });
+        return new Response(JSON.stringify({ id: record.id, title: record.data.title, content: 'Nội dung chi tiết hợp lệ.' }), { status: 200 });
     };
     DataHub.clearCache();
     try {
@@ -177,18 +202,21 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
     const originalWorks = APP_DATA.WORKS_DATA;
     const originalAuthors = APP_DATA.AUTHOR_DATA;
     const author = { id: 'author-relation-a', group: 'ky-tai', data: { title: 'Tác giả A' } };
-    const confirmed = { id: 'work-relation-confirmed', group: 'tinh-hoa', data: { title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorshipStatus: 'verified' } };
+    const confirmed = { id: 'work-relation-confirmed', group: 'tinh-hoa', data: { title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorId: 'author-relation-a', authorshipStatus: 'verified' } };
     const disputed = { id: 'work-relation-disputed', group: 'tinh-hoa', data: { title: 'Tác phẩm tranh luận', author: 'Tác giả A', authorshipStatus: 'disputed' } };
     const unverified = { id: 'work-relation-unverified', group: 'tinh-hoa', data: { title: 'Tác phẩm chưa xác minh', author: 'Tác giả A', authorshipStatus: 'unverified' } };
+    const confirmedRow = addExactWorkPath(confirmed);
+    addExactWorkPath(disputed);
+    addExactWorkPath(unverified);
     const records = [author, confirmed, disputed, unverified];
     try {
         STATE.GLOBAL_RECORDS = records;
         STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
-        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Tác giả A' }];
+        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Tác giả A', works: [exactAuthorReverseLink(confirmed)] }];
         APP_DATA.WORKS_DATA = [
-            { id: confirmed.id, title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorshipStatus: 'verified' },
-            { id: disputed.id, title: 'Tác phẩm tranh luận', author: 'Tác giả A', authorshipStatus: 'disputed' },
-            { id: unverified.id, title: 'Tác phẩm chưa xác minh', author: 'Tác giả A', authorshipStatus: 'unverified' }
+            confirmedRow,
+            { ...disputed.data, id: disputed.id },
+            { ...unverified.data, id: unverified.id }
         ];
         DataHub.clearCache();
         assert.deepEqual(DataHub.getWorksByAuthor('Tác giả A').map(item => item.id), [confirmed.id]);
@@ -216,11 +244,11 @@ test('DataHub entity projection ignores inherited object properties', async () =
     const record = {
         id: 'entity-own-fields',
         group: 'tinh-hoa',
-        data: { title: 'Bản ghi an toàn', file: 'van/tac-pham/danh-gia/thi-ca/entity-own-fields.json' }
+        data: { title: 'Bản ghi an toàn', categoryId: 'thi-ca', file: 'van/tac-pham/danh-gia/thi-ca/entity-own-fields.json' }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
-    globalThis.fetch = async () => new Response(JSON.stringify({ desc: 'Chi tiết an toàn.' }), { status: 200 });
+    globalThis.fetch = async () => new Response(JSON.stringify({ id: record.id, title: record.data.title, desc: 'Chi tiết an toàn.' }), { status: 200 });
     DataHub.clearCache();
     try {
         const result = await DataHub.getEntity(record.id, [
@@ -233,6 +261,61 @@ test('DataHub entity projection ignores inherited object properties', async () =
         assert.equal(Object.hasOwn(result, 'hasOwnProperty'), false);
         assert.equal(Object.hasOwn(result, '__proto__'), false);
         assert.equal(Object.hasOwn(result, 'constructor'), false);
+    } finally {
+        STATE.GLOBAL_RECORDS = original.records;
+        STATE.GLOBAL_INDEX = original.index;
+        globalThis.fetch = original.fetch;
+        DataHub.clearCache();
+    }
+});
+
+test('DataHub resolves verified original text through the exact textRecordFile ID path', async () => {
+    const original = {
+        records: STATE.GLOBAL_RECORDS,
+        index: STATE.GLOBAL_INDEX,
+        fetch: globalThis.fetch
+    };
+    const id = 'work-content-reference-fixture';
+    const textRecordFile = `van/tac-pham/van-ban/thi-ca/${id}.json`;
+    const record = {
+        id,
+        group: 'tinh-hoa',
+        data: {
+            id,
+            title: 'Tác phẩm có văn bản gốc',
+            categoryId: 'thi-ca',
+            loai_hinh: 'thi-ca',
+            referenceStatus: 'verified',
+            contentReferenceStatus: 'verified',
+            textRecordFile
+        }
+    };
+    STATE.GLOBAL_RECORDS = [record];
+    STATE.GLOBAL_INDEX = new Map([[id, record]]);
+    globalThis.fetch = async url => {
+        assert.equal(url, `./data/${textRecordFile}`);
+        return new Response(JSON.stringify({
+            id,
+            title: record.data.title,
+            content: 'Văn bản gốc đã xác minh.',
+            verificationStatus: 'verified'
+        }), { status: 200 });
+    };
+    DataHub.clearCache();
+    try {
+        const result = await DataHub.getWorkContent(id);
+        assert.equal(result.id, id);
+        assert.equal(result.sourceFile, textRecordFile);
+        assert.equal(result.sourceType, 'original-text');
+        assert.equal(result.content, 'Văn bản gốc đã xác minh.');
+
+        globalThis.fetch = async () => new Response(JSON.stringify({
+            id: 'wrong-work-id',
+            title: record.data.title,
+            content: 'Văn bản không khớp ID.',
+            verificationStatus: 'verified'
+        }), { status: 200 });
+        assert.equal(await DataHub.getWorkContent(id), null);
     } finally {
         STATE.GLOBAL_RECORDS = original.records;
         STATE.GLOBAL_INDEX = original.index;
@@ -259,15 +342,14 @@ test('DataHub resolves explicit authorId links before author-name matching', () 
         authorId: 'tac-gia-id-other',
         authorshipStatus: 'verified'
     } };
+    const linkedRow = addExactWorkPath(linked);
+    const wrongRow = addExactWorkPath(wrongNameSameAsAuthor);
     const records = [author, linked, wrongNameSameAsAuthor];
     try {
         STATE.GLOBAL_RECORDS = records;
         STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
-        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Chân Dung Tác Giả: Tác giả chuẩn' }];
-        APP_DATA.WORKS_DATA = [
-            { id: linked.id, title: linked.data.title, author: linked.data.author, authorId: author.id, authorshipStatus: 'verified' },
-            { id: wrongNameSameAsAuthor.id, title: wrongNameSameAsAuthor.data.title, author: 'Tác giả chuẩn', authorId: 'tac-gia-id-other', authorshipStatus: 'verified' }
-        ];
+        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Chân Dung Tác Giả: Tác giả chuẩn', works: [exactAuthorReverseLink(linked)] }];
+        APP_DATA.WORKS_DATA = [linkedRow, wrongRow];
         DataHub.clearCache();
 
         assert.equal(DataHub.getGraph(linked.id).author.id, author.id);
@@ -359,20 +441,28 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
     const originalIndex = STATE.GLOBAL_INDEX;
     const originalWorks = APP_DATA.WORKS_DATA;
     const originalAuthors = APP_DATA.AUTHOR_DATA;
+    const originalGenres = APP_DATA.THE_LOAI_DATA;
+    APP_DATA.THE_LOAI_DATA = [{ id: 'tho-luc-bat', name: 'Thơ Lục Bát' }];
     const author = { id: 'author-policy-gate', group: 'ky-tai', data: { title: 'Tác giả kiểm thử' } };
-    const makeWork = (id, extra = {}) => ({
-        id,
-        group: 'tinh-hoa',
-        data: {
-            title: id,
-            author: 'Tác giả kiểm thử',
-            authorshipStatus: 'verified',
-            the_loai: ['Thơ'],
-            cam_xuc: ['trầm lắng'],
-            tags: ['thiên nhiên'],
-            ...extra
-        }
-    });
+    const makeWork = (id, extra = {}) => {
+        const record = {
+            id,
+            group: 'tinh-hoa',
+            data: {
+                title: id,
+                author: 'Tác giả kiểm thử',
+                authorId: author.id,
+                authorshipStatus: 'verified',
+                the_loai: ['Thơ Lục Bát'],
+                genreIds: ['tho-luc-bat'],
+                cam_xuc: ['trầm lắng'],
+                tags: ['thiên nhiên'],
+                ...extra
+            }
+        };
+        addExactWorkPath(record);
+        return record;
+    };
     const verified = makeWork('work-policy-verified', { verificationStatus: 'verified' });
     const disputed = makeWork('work-policy-disputed', {
         authorshipStatus: 'disputed',
@@ -392,7 +482,11 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
     try {
         STATE.GLOBAL_RECORDS = records;
         STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
-        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Tác giả kiểm thử' }];
+        APP_DATA.AUTHOR_DATA = [{
+            id: author.id,
+            title: 'Tác giả kiểm thử',
+            works: [exactAuthorReverseLink(verified), exactAuthorReverseLink(legacy)]
+        }];
         APP_DATA.WORKS_DATA = records.slice(1).map(record => ({ ...record.data, id: record.id }));
         DataHub.clearCache();
 
@@ -406,7 +500,7 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
             expectedDiscoverable
         );
         assert.deepEqual(
-            DataHub.getWorksByGenre('Thơ').map(work => work.id),
+            DataHub.getWorksByGenre('Thơ Lục Bát').map(work => work.id),
             expectedDiscoverable
         );
 
@@ -439,6 +533,7 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
         STATE.GLOBAL_INDEX = originalIndex;
         APP_DATA.WORKS_DATA = originalWorks;
         APP_DATA.AUTHOR_DATA = originalAuthors;
+        APP_DATA.THE_LOAI_DATA = originalGenres;
         DataHub.clearCache();
     }
 });
@@ -479,11 +574,15 @@ test('DataHub separates confirmed works from disputed, unverified, curated and c
         group: 'ky-tai',
         data: { title: 'Chân Dung Tác Giả: Tác giả phân loại quan hệ' }
     };
-    const makeWork = (id, extra = {}) => ({
-        id,
-        group: 'tinh-hoa',
-        data: { title: id, author: 'Tác giả phân loại quan hệ', ...extra }
-    });
+    const makeWork = (id, extra = {}) => {
+        const record = {
+            id,
+            group: 'tinh-hoa',
+            data: { title: id, author: 'Tác giả phân loại quan hệ', ...extra }
+        };
+        addExactWorkPath(record);
+        return record;
+    };
     const direct = makeWork('relation-direct', {
         authorId: author.id,
         authorshipStatus: 'verified'
@@ -513,7 +612,14 @@ test('DataHub separates confirmed works from disputed, unverified, curated and c
     try {
         STATE.GLOBAL_RECORDS = records;
         STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
-        APP_DATA.AUTHOR_DATA = [author];
+        APP_DATA.AUTHOR_DATA = [{
+            ...author,
+            works: [exactAuthorReverseLink(direct)],
+            attributedWorks: [exactAuthorReverseLink(disputed, 'traditionalAttributionId')],
+            unverifiedAttributions: [exactAuthorReverseLink(unverified, 'attributionCandidateId')],
+            collections: [exactAuthorReverseLink(collection, 'authorSubjectId')],
+            collectiveWorks: [exactAuthorReverseLink(collective, 'collectiveAuthorId')]
+        }];
         APP_DATA.WORKS_DATA = records.slice(1).map(record => ({ ...record.data, id: record.id }));
         DataHub.clearCache();
 

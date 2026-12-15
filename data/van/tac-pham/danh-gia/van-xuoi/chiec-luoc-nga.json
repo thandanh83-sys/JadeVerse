@@ -22,5 +22,10 @@
     "https://vanhoadoc.hcmue.edu.vn/component/content/article?Itemid=101&id=358",
     "https://baotangvanhoc.vn/tac-pham/truyen/chiec-luoc-nga/"
   ],
-  "authorId": "tac-gia-nguyen-quang-sang"
+  "authorId": "tac-gia-nguyen-quang-sang",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-ngan"
+  ],
+  "referenceStatus": "verified"
 }

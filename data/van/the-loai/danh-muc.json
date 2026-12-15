@@ -1,0 +1,87 @@
+[
+  {
+    "id": "van-hoc-dan-gian",
+    "name": "Văn học Dân gian",
+    "file": "van/the-loai/van-hoc-dan-gian.js"
+  },
+  {
+    "id": "thi-ca",
+    "name": "Thi ca",
+    "file": "van/the-loai/thi-ca.js"
+  },
+  {
+    "id": "van-xuoi",
+    "name": "Văn xuôi",
+    "file": "van/the-loai/van-xuoi.js"
+  },
+  {
+    "id": "ky-khao-cuu",
+    "name": "Ký & Khảo cứu",
+    "file": "van/the-loai/ky-khao-cuu.js"
+  },
+  {
+    "id": "kich-san-khau",
+    "name": "Kịch & Sân khấu",
+    "file": "van/the-loai/kich-san-khau.js"
+  },
+  {
+    "id": "am-nhac-mua",
+    "name": "Âm nhạc & Múa",
+    "file": "van/the-loai/am-nhac-mua.js"
+  },
+  {
+    "id": "my-thuat",
+    "name": "Mỹ thuật",
+    "file": "van/the-loai/my-thuat.js"
+  },
+  {
+    "id": "van-hoc-ton-giao",
+    "name": "Tôn giáo & Tâm linh",
+    "file": "van/the-loai/van-hoc-ton-giao.js"
+  },
+  {
+    "id": "van-hoc-triet-hoc",
+    "name": "Triết học & Tư tưởng",
+    "file": "van/the-loai/van-hoc-triet-hoc.js"
+  },
+  {
+    "id": "van-hoc-tre-em",
+    "name": "Thiếu nhi & Đồng thoại",
+    "file": "van/the-loai/van-hoc-tre-em.js"
+  },
+  {
+    "id": "dien-anh-truyen-hinh",
+    "name": "Điện ảnh & Truyền hình",
+    "file": "van/the-loai/dien-anh-truyen-hinh.js"
+  },
+  {
+    "id": "nghe-thuat-trinh-dien",
+    "name": "Nghệ thuật Trình diễn",
+    "file": "van/the-loai/nghe-thuat-trinh-dien.js"
+  },
+  {
+    "id": "nghe-thuat-thi-giac",
+    "name": "Thị giác & Nhiếp ảnh",
+    "file": "van/the-loai/nghe-thuat-thi-giac.js"
+  },
+  {
+    "id": "van-hoc-duong-dai",
+    "name": "Văn học Đương đại",
+    "file": "van/the-loai/van-hoc-duong-dai.js"
+  },
+  {
+    "id": "mo-rong",
+    "name": "Sáng tạo Mở rộng",
+    "file": "van/the-loai/mo-rong.js"
+  },
+  {
+    "id": "van-chinh-luan",
+    "name": "Văn chính luận",
+    "file": "van/the-loai/van-chinh-luan.js"
+  },
+  {
+    "id": "van-ban-chuc-nang",
+    "name": "Văn bản chức năng (hành chính và nghi lễ)",
+    "file": "van/the-loai/van-ban-chuc-nang.js"
+  }
+]

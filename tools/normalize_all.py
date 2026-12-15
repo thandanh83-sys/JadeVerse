@@ -16,7 +16,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 TARGETS = (
     (DATA_DIR / "van" / "tac-pham" / "danh-gia", "tac-pham"),
-    (DATA_DIR / "tac-gia", "tac-gia"),
+    (DATA_DIR / "van" / "tac-gia", "tac-gia"),
 )
 ARRAY_FIELDS = ("the_loai", "cam_xuc", "tags", "style", "aliases", "sourceReferences", "related")
 ERRORS: list[str] = []
@@ -29,6 +29,7 @@ def discover_detail_files(directory: Path) -> list[Path]:
     return sorted(
         path for path in directory.rglob("*.json")
         if not path.is_symlink()
+        and path.name != "danh-muc.json"
         and not any(part in EXCLUDED_DETAIL_DIRS for part in path.relative_to(directory).parts)
     )
 

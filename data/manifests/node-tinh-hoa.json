@@ -2,13 +2,13 @@
   "$schema": "https://vandao.app/schemas/manifest-node/v1.json",
   "nodeId": "node-tinh-hoa",
   "label": "Máy Con — Tinh Hoa",
-  "description": "Danh mục gọn gồm ID, tên, khóa tác giả khi có và đường dẫn tới hồ sơ đánh giá riêng của từng tác phẩm. Hồ sơ đánh giá nằm phẳng trong data/van/tac-pham/danh-gia/{id}.json; văn bản nguyên tác được quản lý trong kho riêng khi được bổ sung.",
+  "description": "Danh mục tác phẩm theo ID, kèm ID tác giả, ID thể loại, đường dẫn hồ sơ đánh giá và đường dẫn văn bản gốc đã đối chiếu.",
   "parent": "mother-00",
   "version": "1.0.1",
   "schemaVersion": 1,
   "createdAt": "2026-11-21T00:00:00Z",
   "lastUpdate": "2026-12-11",
-  "endpoint": "../data-danh-gia-tac-pham.json",
+  "endpoint": "../van/tac-pham/danh-muc.json",
   "endpointType": "json-array",
   "encoding": "utf-8",
   "capabilities": [
@@ -27,12 +27,20 @@
       "id",
       "title",
       "file",
-      "authorId"
+      "authorId",
+      "categoryId",
+      "genreIds",
+      "textRecordFile",
+      "contentFile",
+      "contentReferenceStatus",
+      "referenceStatus",
+      "referenceIssues"
     ],
     "required": [
       "id",
       "title",
-      "file"
+      "file",
+      "genreIds"
     ],
     "idPattern": "^[a-z0-9-]+$"
   },

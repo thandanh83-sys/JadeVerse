@@ -1,0 +1,149 @@
+[
+  {
+    "id": "tho-luc-bat",
+    "name": "Thơ Lục Bát",
+    "parent": "thi-ca",
+    "file": "van/the-loai/thi-ca/tho-luc-bat.js",
+    "aliases": [
+      "Lục bát"
+    ]
+  },
+  {
+    "id": "tho-duong-luat",
+    "name": "Thơ Đường Luật",
+    "parent": "thi-ca",
+    "file": "van/the-loai/thi-ca/tho-duong-luat.js"
+  },
+  {
+    "id": "tho-tu-do",
+    "name": "Thơ Tự Do",
+    "parent": "thi-ca",
+    "file": "van/the-loai/thi-ca/tho-tu-do.js"
+  },
+  {
+    "id": "tho-moi",
+    "name": "Thơ Mới",
+    "parent": "thi-ca",
+    "file": "van/the-loai/thi-ca/tho-moi.js"
+  },
+  {
+    "id": "truyen-tho-nom",
+    "name": "Truyện Thơ Nôm",
+    "parent": "thi-ca",
+    "file": "van/the-loai/thi-ca/truyen-tho-nom.js"
+  },
+  {
+    "id": "ngam-khuc",
+    "name": "Ngâm Khúc",
+    "parent": "thi-ca",
+    "file": "van/the-loai/thi-ca/ngam-khuc.js"
+  },
+  {
+    "id": "truyen-ngan",
+    "name": "Truyện ngắn",
+    "parent": "van-xuoi",
+    "file": "van/the-loai/van-xuoi/truyen-ngan.js"
+  },
+  {
+    "id": "tieu-thuyet",
+    "name": "Tiểu thuyết",
+    "parent": "van-xuoi",
+    "file": "van/the-loai/van-xuoi/tieu-thuyet.js"
+  },
+  {
+    "id": "truyen-chuong-hoi",
+    "name": "Truyện Chương Hồi",
+    "parent": "van-xuoi",
+    "file": "van/the-loai/van-xuoi/truyen-chuong-hoi.js"
+  },
+  {
+    "id": "cao-hich",
+    "name": "Cáo - Hịch",
+    "parent": "van-chinh-luan",
+    "file": "van/the-loai/van-chinh-luan/cao-hich.js"
+  },
+  {
+    "id": "but-ky",
+    "name": "Bút Ký",
+    "parent": "ky-khao-cuu",
+    "file": "van/the-loai/ky-khao-cuu/but-ky.js"
+  },
+  {
+    "id": "hoi-ky",
+    "name": "Hồi Ký",
+    "parent": "ky-khao-cuu",
+    "file": "van/the-loai/ky-khao-cuu/hoi-ky.js"
+  },
+  {
+    "id": "truyen-thuyet",
+    "name": "Truyền Thuyết",
+    "parent": "van-hoc-dan-gian",
+    "file": "van/the-loai/van-hoc-dan-gian/truyen-thuyet.js"
+  },
+  {
+    "id": "co-tich",
+    "name": "Cổ Tích",
+    "parent": "van-hoc-dan-gian",
+    "file": "van/the-loai/van-hoc-dan-gian/co-tich.js"
+  },
+  {
+    "id": "ngu-ngon",
+    "name": "Ngụ Ngôn",
+    "parent": "van-hoc-dan-gian",
+    "file": "van/the-loai/van-hoc-dan-gian/ngu-ngon.js"
+  },
+  {
+    "id": "ca-dao-tuc-ngu",
+    "name": "Ca Dao - Tục Ngữ",
+    "parent": "van-hoc-dan-gian",
+    "file": "van/the-loai/van-hoc-dan-gian/ca-dao-tuc-ngu.js"
+  },
+  {
+    "id": "bi-kich",
+    "name": "Bi Kịch",
+    "parent": "kich-san-khau",
+    "file": "van/the-loai/kich-san-khau/bi-kich.js"
+  },
+  {
+    "id": "tho-sonnet",
+    "name": "Thơ Sonnet",
+    "parent": "thi-ca",
+    "file": "van/the-loai/thi-ca/tho-sonnet.js"
+  },
+  {
+    "id": "tho-haiku",
+    "name": "Thơ Haiku",
+    "parent": "thi-ca",
+    "file": "van/the-loai/thi-ca/tho-haiku.js"
+  },
+  {
+    "id": "truyen-vua",
+    "name": "Truyện vừa",
+    "parent": "van-xuoi",
+    "file": "van/the-loai/van-xuoi/truyen-vua.js"
+  },
+  {
+    "id": "chieu",
+    "name": "Chiếu",
+    "parent": "van-ban-chuc-nang",
+    "file": "van/the-loai/van-ban-chuc-nang/chieu.js"
+  },
+  {
+    "id": "su-thi",
+    "name": "Sử thi",
+    "parent": "van-hoc-dan-gian",
+    "file": "van/the-loai/van-hoc-dan-gian/su-thi.js"
+  },
+  {
+    "id": "truong-ca",
+    "name": "Trường ca",
+    "parent": "thi-ca",
+    "file": "van/the-loai/thi-ca/truong-ca.js"
+  },
+  {
+    "id": "van-te",
+    "name": "Văn tế",
+    "parent": "van-ban-chuc-nang",
+    "file": "van/the-loai/van-ban-chuc-nang/van-te.js"
+  }
+]

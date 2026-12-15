@@ -21,5 +21,10 @@
   "sourceReferences": [
     "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/603351",
     "https://lib.qnu.edu.vn/TraCuuTaiLieuTruyenThong2KetQuaTimKiem.aspx?KeyWord=Ng%E1%BB%A5+ng%C3%B4n"
-  ]
+  ],
+  "categoryId": "van-hoc-dan-gian",
+  "genreIds": [
+    "ngu-ngon"
+  ],
+  "referenceStatus": "verified"
 }

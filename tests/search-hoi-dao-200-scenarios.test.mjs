@@ -123,14 +123,14 @@ async function setupCorpus() {
         const detail = loadJson(detailPath);
         return { ...detail, ...entry };
     });
-    const works = hydrateCatalog('data/data-danh-gia-tac-pham.json');
-    const authors = hydrateCatalog('data/data-tac-gia.json');
-    const theory = loadJson('data/data-ly-thuyet.json');
-    const theLoai = loadJson('data/data-tu-dien-the-loai.json');
-    const categories = loadJson('data/data-the-loai.json');
-    const quotes = loadJson('data/data-danh-ngon.json');
-    const prompts = loadJson('data/contemplative-prompts.json');
-    const fortune = loadJson('data/data-van-khi.json');
+    const works = hydrateCatalog('data/van/tac-pham/danh-muc.json');
+    const authors = hydrateCatalog('data/van/tac-gia/danh-muc.json');
+    const theory = loadJson('data/van/tu-lieu/ly-thuyet.json');
+    const theLoai = loadJson('data/van/the-loai/tu-dien-the-loai.json');
+    const categories = loadJson('data/van/the-loai/danh-muc.json');
+    const quotes = loadJson('data/van/tu-lieu/danh-ngon.json');
+    const prompts = loadJson('data/ai/prompts/contemplative-prompts.json');
+    const fortune = loadJson('data/van/tu-lieu/van-khi.json');
 
     APP_DATA.WORKS_DATA = works;
     APP_DATA.AUTHOR_DATA = authors;
@@ -539,7 +539,7 @@ test('Suite 215+ kịch bản thực tế Tìm kiếm + Hỏi Đạo trên dữ 
             ['phan tich song xuan quynh', /sóng|xuân quỳnh/i],
             ['tom tat tat den', /sưu thuế|nông dân/i],
             ['nhan vat chi dau', /chị dậu|tắt đèn/i],
-            ['luc bat la gi', /chưa có mô tả chi tiết/i]
+            ['luc bat la gi', /chưa đủ thông tin để kết luận sâu hơn/i]
         ];
         unaccentedAskCases.forEach(([query, expectedRegex], idx) => {
             recordScenario(`S12-${idx + 10}`, 'unaccented-hoi-dao', async () => {

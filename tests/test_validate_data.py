@@ -16,7 +16,7 @@ from validate_data import DATA, ERRORS, resolve_catalog_detail  # noqa: E402
 
 class CatalogueDetailPathTests(unittest.TestCase):
     def test_work_catalogue_rejects_existing_author_detail_file(self):
-        authors = json.loads((DATA / "data-tac-gia.json").read_text(encoding="utf-8"))
+        authors = json.loads((DATA / "van" / "tac-gia" / "danh-muc.json").read_text(encoding="utf-8"))
         ERRORS.clear()
         result = resolve_catalog_detail(
             {"file": authors[0]["file"]},
@@ -28,13 +28,13 @@ class CatalogueDetailPathTests(unittest.TestCase):
         self.assertTrue(any("must remain inside" in error for error in ERRORS))
 
     def test_author_catalogue_rejects_existing_work_detail_file(self):
-        works = json.loads((DATA / "data-danh-gia-tac-pham.json").read_text(encoding="utf-8"))
+        works = json.loads((DATA / "van" / "tac-pham" / "danh-muc.json").read_text(encoding="utf-8"))
         ERRORS.clear()
         result = resolve_catalog_detail(
             {"file": works[0]["file"]},
             "Authors",
             "fixture-author",
-            DATA / "tac-gia",
+            DATA / "van" / "tac-gia",
         )
         self.assertIsNone(result)
         self.assertTrue(any("must remain inside" in error for error in ERRORS))
@@ -42,12 +42,12 @@ class CatalogueDetailPathTests(unittest.TestCase):
     def test_genre_module_paths_are_confined_to_tac_pham(self):
         from validate_data import resolve_data_module_path
 
-        valid = resolve_data_module_path("the-loai/thi-ca.js")
+        valid = resolve_data_module_path("van/the-loai/thi-ca.js")
         self.assertIsNotNone(valid)
         self.assertIsNone(resolve_data_module_path("../README.md"))
         self.assertIsNone(resolve_data_module_path("tac-gia/tac-gia-nguyen-du.json"))
-        self.assertIsNone(resolve_data_module_path("the-loai/../../README.md"))
-        self.assertIsNone(resolve_data_module_path(r"the-loai\outside.js"))
+        self.assertIsNone(resolve_data_module_path("van/the-loai/../../README.md"))
+        self.assertIsNone(resolve_data_module_path(r"van\the-loai\outside.js"))
 
     def test_catalogue_and_genre_module_resolvers_reject_symlinks(self):
         import validate_data
@@ -83,14 +83,14 @@ class CatalogueDetailPathTests(unittest.TestCase):
                     work_dir,
                 ))
                 self.assertTrue(any("must not be a symlink" in error for error in ERRORS))
-                self.assertIsNone(validate_data.resolve_data_module_path("the-loai/linked.js"))
+                self.assertIsNone(validate_data.resolve_data_module_path("van/the-loai/linked.js"))
                 self.assertIsNone(resolve_catalog_detail(
                     {"file": "van/tac-pham/danh-gia/thi-ca/linked-dir/safe.json"},
                     "Works",
                     "symlinked-directory-work",
                     work_dir,
                 ))
-                self.assertIsNone(validate_data.resolve_data_module_path("the-loai/linked-dir/safe.js"))
+                self.assertIsNone(validate_data.resolve_data_module_path("van/the-loai/linked-dir/safe.js"))
             finally:
                 validate_data.ROOT, validate_data.DATA = old_root, old_data
 
@@ -153,7 +153,7 @@ class CatalogueDetailPathTests(unittest.TestCase):
         self.assertTrue(any("conflicting authorId between detail and catalogue" in error for error in ERRORS))
 
     def test_work_catalogue_accepts_nested_work_detail_file(self):
-        works = json.loads((DATA / "data-danh-gia-tac-pham.json").read_text(encoding="utf-8"))
+        works = json.loads((DATA / "van" / "tac-pham" / "danh-muc.json").read_text(encoding="utf-8"))
         ERRORS.clear()
         result = resolve_catalog_detail(
             works[0],

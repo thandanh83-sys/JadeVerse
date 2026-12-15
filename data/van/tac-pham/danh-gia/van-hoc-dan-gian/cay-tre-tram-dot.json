@@ -20,5 +20,10 @@
   "sourceReferences": [
     "https://tuoitre.vn/phat-hanh-bo-tem-truyen-co-tich-viet-nam-cay-tre-tram-dot-20240601100000099.htm",
     "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-966462.html"
-  ]
+  ],
+  "categoryId": "van-hoc-dan-gian",
+  "genreIds": [
+    "co-tich"
+  ],
+  "referenceStatus": "verified"
 }

@@ -25,5 +25,10 @@
     "https://catalogue.bnf.fr/ark:/12148/cb357523280",
     "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/711260"
   ],
-  "authorId": "tac-gia-alexandre-dumas"
+  "authorId": "tac-gia-alexandre-dumas",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "tieu-thuyet"
+  ],
+  "referenceStatus": "verified"
 }

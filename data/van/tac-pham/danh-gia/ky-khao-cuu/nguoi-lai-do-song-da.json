@@ -23,5 +23,8 @@
   "sourceReferences": [
     "https://tailieuhoctap.edu.vn/chinh-ta/gioi-thieu-tac-gia-tac-pham-nguoi-lai-do-song-da/"
   ],
-  "authorId": "tac-gia-nguyen-tuan"
+  "authorId": "tac-gia-nguyen-tuan",
+  "categoryId": "ky-khao-cuu",
+  "genreIds": [],
+  "referenceStatus": "verified"
 }

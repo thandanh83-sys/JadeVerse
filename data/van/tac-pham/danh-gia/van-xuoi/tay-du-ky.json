@@ -27,5 +27,10 @@
     "https://journeytothewestresearch.com/wp-content/uploads/2021/10/the-journey-to-the-west-wu-chengen_-anthony-c.-yu-the-journey-to-the-west-volume-1-university-of-chicago-press-2013.pdf#page=41"
   ],
   "authorshipStatus": "disputed",
-  "attributionNote": "Tác phẩm thường được quy thuộc cho Ngô Thừa Ân, nhưng chứng cứ văn bản học về tác giả chưa được xem là hoàn toàn dứt khoát. Nên trình bày Ngô Thừa Ân là tác giả theo truyền thống quy thuộc, đồng thời ghi nhận tranh luận học thuật."
+  "attributionNote": "Tác phẩm thường được quy thuộc cho Ngô Thừa Ân, nhưng chứng cứ văn bản học về tác giả chưa được xem là hoàn toàn dứt khoát. Nên trình bày Ngô Thừa Ân là tác giả theo truyền thống quy thuộc, đồng thời ghi nhận tranh luận học thuật.",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-chuong-hoi"
+  ],
+  "referenceStatus": "verified"
 }

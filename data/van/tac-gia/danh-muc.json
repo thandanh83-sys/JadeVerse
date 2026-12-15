@@ -1,0 +1,412 @@
+[
+  {
+    "id": "tac-gia-aesop",
+    "title": "Chân Dung Tác Giả: Aesop",
+    "file": "van/tac-gia/tac-gia-aesop.json"
+  },
+  {
+    "id": "tac-gia-albert-camus",
+    "title": "Chân Dung Tác Giả: Albert Camus",
+    "file": "van/tac-gia/tac-gia-albert-camus.json"
+  },
+  {
+    "id": "tac-gia-alexander-pushkin",
+    "title": "Chân Dung Tác Giả: Alexander Pushkin",
+    "file": "van/tac-gia/tac-gia-alexander-pushkin.json"
+  },
+  {
+    "id": "tac-gia-alexandre-dumas",
+    "title": "Chân Dung Tác Giả: Alexandre Dumas",
+    "file": "van/tac-gia/tac-gia-alexandre-dumas.json"
+  },
+  {
+    "id": "tac-gia-anh-em-grimm",
+    "title": "Chân Dung Tác Giả: Anh em Grimm",
+    "file": "van/tac-gia/tac-gia-anh-em-grimm.json"
+  },
+  {
+    "id": "tac-gia-antoine-de-saint-exupery",
+    "title": "Chân Dung Tác Giả: Antoine de Saint-Exupéry",
+    "file": "van/tac-gia/tac-gia-antoine-de-saint-exupery.json"
+  },
+  {
+    "id": "tac-gia-anton-chekhov",
+    "title": "Chân Dung Tác Giả: Anton Chekhov",
+    "file": "van/tac-gia/tac-gia-anton-chekhov.json"
+  },
+  {
+    "id": "tac-gia-ba-huyen-thanh-quan",
+    "title": "Chân Dung Tác Giả: Bà Huyện Thanh Quan",
+    "file": "van/tac-gia/tac-gia-ba-huyen-thanh-quan.json"
+  },
+  {
+    "id": "tac-gia-cao-van-lau",
+    "title": "Chân Dung Tác Giả: Cao Văn Lầu",
+    "file": "van/tac-gia/tac-gia-cao-van-lau.json"
+  },
+  {
+    "id": "tac-gia-che-lan-vien",
+    "title": "Chân Dung Tác Giả: Chế Lan Viên",
+    "file": "van/tac-gia/tac-gia-che-lan-vien.json"
+  },
+  {
+    "id": "tac-gia-chinh-huu",
+    "title": "Chân Dung Tác Giả: Chính Hữu",
+    "file": "van/tac-gia/tac-gia-chinh-huu.json"
+  },
+  {
+    "id": "tac-gia-dang-tran-con",
+    "title": "Chân Dung Tác Giả: Đặng Trần Côn",
+    "file": "van/tac-gia/tac-gia-dang-tran-con.json"
+  },
+  {
+    "id": "tac-gia-dante-alighieri",
+    "title": "Chân Dung Tác Giả: Dante Alighieri",
+    "file": "van/tac-gia/tac-gia-dante-alighieri.json"
+  },
+  {
+    "id": "tac-gia-do-phu",
+    "title": "Chân Dung Tác Giả: Đỗ Phủ",
+    "file": "van/tac-gia/tac-gia-do-phu.json"
+  },
+  {
+    "id": "tac-gia-ernest-hemingway",
+    "title": "Chân Dung Tác Giả: Ernest Hemingway",
+    "file": "van/tac-gia/tac-gia-ernest-hemingway.json"
+  },
+  {
+    "id": "tac-gia-franz-kafka",
+    "title": "Chân Dung Tác Giả: Franz Kafka",
+    "file": "van/tac-gia/tac-gia-franz-kafka.json"
+  },
+  {
+    "id": "tac-gia-fyodor-dostoevsky",
+    "title": "Chân Dung Tác Giả: Fyodor Dostoevsky",
+    "file": "van/tac-gia/tac-gia-fyodor-dostoevsky.json"
+  },
+  {
+    "id": "tac-gia-gabriel-garcia-marquez",
+    "title": "Chân Dung Tác Giả: Gabriel García Márquez",
+    "file": "van/tac-gia/tac-gia-gabriel-garcia-marquez.json"
+  },
+  {
+    "id": "tac-gia-han-mac-tu",
+    "title": "Chân Dung Tác Giả: Hàn Mặc Tử",
+    "file": "van/tac-gia/tac-gia-han-mac-tu.json"
+  },
+  {
+    "id": "tac-gia-hans-christian-andersen",
+    "title": "Chân Dung Tác Giả: Hans Christian Andersen",
+    "file": "van/tac-gia/tac-gia-hans-christian-andersen.json"
+  },
+  {
+    "id": "tac-gia-ho-chi-minh",
+    "title": "Chân Dung Tác Giả: Hồ Chí Minh",
+    "file": "van/tac-gia/tac-gia-ho-chi-minh.json"
+  },
+  {
+    "id": "tac-gia-ho-xuan-huong",
+    "title": "Chân Dung Tác Giả: Hồ Xuân Hương",
+    "file": "van/tac-gia/tac-gia-ho-xuan-huong.json"
+  },
+  {
+    "id": "tac-gia-hoai-nam-tu",
+    "title": "Chân Dung Tác Giả: Lưu An (Hoài Nam Vương)",
+    "file": "van/tac-gia/tac-gia-hoai-nam-tu.json"
+  },
+  {
+    "id": "tac-gia-hoang-phu-ngoc-tuong",
+    "title": "Chân Dung Tác Giả: Hoàng Phủ Ngọc Tường",
+    "file": "van/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json"
+  },
+  {
+    "id": "tac-gia-homer",
+    "title": "Chân Dung Tác Giả: Homer",
+    "file": "van/tac-gia/tac-gia-homer.json"
+  },
+  {
+    "id": "tac-gia-huu-thinh",
+    "title": "Chân Dung Tác Giả: Hữu Thỉnh",
+    "file": "van/tac-gia/tac-gia-huu-thinh.json"
+  },
+  {
+    "id": "tac-gia-johann-wolfgang-von-goethe",
+    "title": "Chân Dung Tác Giả: Johann Wolfgang von Goethe",
+    "file": "van/tac-gia/tac-gia-johann-wolfgang-von-goethe.json"
+  },
+  {
+    "id": "tac-gia-khong-tu",
+    "title": "Chân Dung Tác Giả: Khổng Tử",
+    "file": "van/tac-gia/tac-gia-khong-tu.json"
+  },
+  {
+    "id": "tac-gia-khuat-nguyen",
+    "title": "Chân Dung Tác Giả: Khuất Nguyên",
+    "file": "van/tac-gia/tac-gia-khuat-nguyen.json"
+  },
+  {
+    "id": "tac-gia-kim-lan",
+    "title": "Chân Dung Tác Giả: Kim Lân",
+    "file": "van/tac-gia/tac-gia-kim-lan.json"
+  },
+  {
+    "id": "tac-gia-la-quan-trung",
+    "title": "Chân Dung Tác Giả: La Quán Trung",
+    "file": "van/tac-gia/tac-gia-la-quan-trung.json"
+  },
+  {
+    "id": "tac-gia-lao-tu",
+    "title": "Chân Dung Tác Giả: Lão Tử",
+    "file": "van/tac-gia/tac-gia-lao-tu.json"
+  },
+  {
+    "id": "tac-gia-le-huu-trac",
+    "title": "Chân Dung Tác Giả: Lê Hữu Trác",
+    "file": "van/tac-gia/tac-gia-le-huu-trac.json"
+  },
+  {
+    "id": "tac-gia-le-minh-khue",
+    "title": "Chân Dung Tác Giả: Lê Minh Khuê",
+    "file": "van/tac-gia/tac-gia-le-minh-khue.json"
+  },
+  {
+    "id": "tac-gia-leo-tolstoy",
+    "title": "Chân Dung Tác Giả: Leo Tolstoy",
+    "file": "van/tac-gia/tac-gia-leo-tolstoy.json"
+  },
+  {
+    "id": "tac-gia-luu-quang-vu",
+    "title": "Chân Dung Tác Giả: Lưu Quang Vũ",
+    "file": "van/tac-gia/tac-gia-luu-quang-vu.json"
+  },
+  {
+    "id": "tac-gia-ly-bach",
+    "title": "Chân Dung Tác Giả: Lý Bạch",
+    "file": "van/tac-gia/tac-gia-ly-bach.json"
+  },
+  {
+    "id": "tac-gia-ly-cong-uan",
+    "title": "Chân Dung Tác Giả: Lý Công Uẩn",
+    "file": "van/tac-gia/tac-gia-ly-cong-uan.json"
+  },
+  {
+    "id": "tac-gia-ly-thuong-kiet",
+    "title": "Chân Dung Tác Giả: Lý Thường Kiệt",
+    "file": "van/tac-gia/tac-gia-ly-thuong-kiet.json"
+  },
+  {
+    "id": "tac-gia-matsuo-basho",
+    "title": "Chân Dung Tác Giả: Matsuo Basho",
+    "file": "van/tac-gia/tac-gia-matsuo-basho.json"
+  },
+  {
+    "id": "tac-gia-nam-cao",
+    "title": "Chân Dung Tác Giả: Nam Cao",
+    "file": "van/tac-gia/tac-gia-nam-cao.json"
+  },
+  {
+    "id": "tac-gia-ngo-tat-to",
+    "title": "Chân Dung Tác Giả: Ngô Tất Tố",
+    "file": "van/tac-gia/tac-gia-ngo-tat-to.json"
+  },
+  {
+    "id": "tac-gia-ngo-thua-an",
+    "title": "Chân Dung Tác Giả: Ngô Thừa Ân",
+    "file": "van/tac-gia/tac-gia-ngo-thua-an.json"
+  },
+  {
+    "id": "tac-gia-nguyen-binh",
+    "title": "Chân Dung Tác Giả: Nguyễn Bính",
+    "file": "van/tac-gia/tac-gia-nguyen-binh.json"
+  },
+  {
+    "id": "tac-gia-nguyen-binh-khiem",
+    "title": "Chân Dung Tác Giả: Nguyễn Bỉnh Khiêm",
+    "file": "van/tac-gia/tac-gia-nguyen-binh-khiem.json"
+  },
+  {
+    "id": "tac-gia-nguyen-cong-hoan",
+    "title": "Chân Dung Tác Giả: Nguyễn Công Hoan",
+    "file": "van/tac-gia/tac-gia-nguyen-cong-hoan.json"
+  },
+  {
+    "id": "tac-gia-nguyen-cong-tru",
+    "title": "Chân Dung Tác Giả: Nguyễn Công Trứ",
+    "file": "van/tac-gia/tac-gia-nguyen-cong-tru.json"
+  },
+  {
+    "id": "tac-gia-nguyen-dinh-chieu",
+    "title": "Chân Dung Tác Giả: Nguyễn Đình Chiểu",
+    "file": "van/tac-gia/tac-gia-nguyen-dinh-chieu.json"
+  },
+  {
+    "id": "tac-gia-nguyen-du",
+    "title": "Chân Dung Tác Giả: Nguyễn Du",
+    "file": "van/tac-gia/tac-gia-nguyen-du.json"
+  },
+  {
+    "id": "tac-gia-nguyen-duy",
+    "title": "Chân Dung Tác Giả: Nguyễn Duy",
+    "file": "van/tac-gia/tac-gia-nguyen-duy.json"
+  },
+  {
+    "id": "tac-gia-nguyen-gia-thieu",
+    "title": "Chân Dung Tác Giả: Nguyễn Gia Thiều",
+    "file": "van/tac-gia/tac-gia-nguyen-gia-thieu.json"
+  },
+  {
+    "id": "tac-gia-nguyen-hong",
+    "title": "Chân Dung Tác Giả: Nguyên Hồng",
+    "file": "van/tac-gia/tac-gia-nguyen-hong.json"
+  },
+  {
+    "id": "tac-gia-nguyen-huy-tuong",
+    "title": "Chân Dung Tác Giả: Nguyễn Huy Tưởng",
+    "file": "van/tac-gia/tac-gia-nguyen-huy-tuong.json"
+  },
+  {
+    "id": "tac-gia-nguyen-khai",
+    "title": "Chân Dung Tác Giả: Nguyễn Khải",
+    "file": "van/tac-gia/tac-gia-nguyen-khai.json"
+  },
+  {
+    "id": "tac-gia-nguyen-khoa-diem",
+    "title": "Chân Dung Tác Giả: Nguyễn Khoa Điềm",
+    "file": "van/tac-gia/tac-gia-nguyen-khoa-diem.json"
+  },
+  {
+    "id": "tac-gia-nguyen-khuyen",
+    "title": "Chân Dung Tác Giả: Nguyễn Khuyến",
+    "file": "van/tac-gia/tac-gia-nguyen-khuyen.json"
+  },
+  {
+    "id": "tac-gia-nguyen-minh-chau",
+    "title": "Chân Dung Tác Giả: Nguyễn Minh Châu",
+    "file": "van/tac-gia/tac-gia-nguyen-minh-chau.json"
+  },
+  {
+    "id": "tac-gia-nguyen-quang-sang",
+    "title": "Chân Dung Tác Giả: Nguyễn Quang Sáng",
+    "file": "van/tac-gia/tac-gia-nguyen-quang-sang.json"
+  },
+  {
+    "id": "tac-gia-nguyen-trai",
+    "title": "Chân Dung Tác Giả: Nguyễn Trãi",
+    "file": "van/tac-gia/tac-gia-nguyen-trai.json"
+  },
+  {
+    "id": "tac-gia-nguyen-tuan",
+    "title": "Chân Dung Tác Giả: Nguyễn Tuân",
+    "file": "van/tac-gia/tac-gia-nguyen-tuan.json"
+  },
+  {
+    "id": "tac-gia-nhieu-tac-gia",
+    "title": "Nhiều tác giả (mục từ tập thể)",
+    "file": "van/tac-gia/tac-gia-nhieu-tac-gia.json"
+  },
+  {
+    "id": "tac-gia-pham-tien-duat",
+    "title": "Chân Dung Tác Giả: Phạm Tiến Duật",
+    "file": "van/tac-gia/tac-gia-pham-tien-duat.json"
+  },
+  {
+    "id": "tac-gia-quang-dung",
+    "title": "Chân Dung Tác Giả: Quang Dũng",
+    "file": "van/tac-gia/tac-gia-quang-dung.json"
+  },
+  {
+    "id": "tac-gia-rabindranath-tagore",
+    "title": "Chân Dung Tác Giả: Rabindranath Tagore",
+    "file": "van/tac-gia/tac-gia-rabindranath-tagore.json"
+  },
+  {
+    "id": "tac-gia-tan-da",
+    "title": "Chân Dung Tác Giả: Tản Đà",
+    "file": "van/tac-gia/tac-gia-tan-da.json"
+  },
+  {
+    "id": "tac-gia-tao-tuyet-can",
+    "title": "Chân Dung Tác Giả: Tào Tuyết Cần",
+    "file": "van/tac-gia/tac-gia-tao-tuyet-can.json"
+  },
+  {
+    "id": "tac-gia-thach-lam",
+    "title": "Chân Dung Tác Giả: Thạch Lam",
+    "file": "van/tac-gia/tac-gia-thach-lam.json"
+  },
+  {
+    "id": "tac-gia-thanh-hai",
+    "title": "Chân Dung Tác Giả: Thanh Hải",
+    "file": "van/tac-gia/tac-gia-thanh-hai.json"
+  },
+  {
+    "id": "tac-gia-thanh-tinh",
+    "title": "Chân Dung Tác Giả: Thanh Tịnh",
+    "file": "van/tac-gia/tac-gia-thanh-tinh.json"
+  },
+  {
+    "id": "tac-gia-the-lu",
+    "title": "Chân Dung Tác Giả: Thế Lữ",
+    "file": "van/tac-gia/tac-gia-the-lu.json"
+  },
+  {
+    "id": "tac-gia-thoi-hieu",
+    "title": "Chân Dung Tác Giả: Thôi Hiệu",
+    "file": "van/tac-gia/tac-gia-thoi-hieu.json"
+  },
+  {
+    "id": "tac-gia-to-hoai",
+    "title": "Chân Dung Tác Giả: Tô Hoài",
+    "file": "van/tac-gia/tac-gia-to-hoai.json"
+  },
+  {
+    "id": "tac-gia-to-huu",
+    "title": "Chân Dung Tác Giả: Tố Hữu",
+    "file": "van/tac-gia/tac-gia-to-huu.json"
+  },
+  {
+    "id": "tac-gia-to-thuc",
+    "title": "Chân Dung Tác Giả: Tô Thức",
+    "file": "van/tac-gia/tac-gia-to-thuc.json"
+  },
+  {
+    "id": "tac-gia-tran-quoc-tuan",
+    "title": "Chân Dung Tác Giả: Trần Quốc Tuấn",
+    "file": "van/tac-gia/tac-gia-tran-quoc-tuan.json"
+  },
+  {
+    "id": "tac-gia-victor-hugo",
+    "title": "Chân Dung Tác Giả: Victor Hugo",
+    "file": "van/tac-gia/tac-gia-victor-hugo.json"
+  },
+  {
+    "id": "tac-gia-vien-phuong",
+    "title": "Chân Dung Tác Giả: Viễn Phương",
+    "file": "van/tac-gia/tac-gia-vien-phuong.json"
+  },
+  {
+    "id": "tac-gia-vu-trong-phung",
+    "title": "Chân Dung Tác Giả: Vũ Trọng Phụng",
+    "file": "van/tac-gia/tac-gia-vu-trong-phung.json"
+  },
+  {
+    "id": "tac-gia-william-shakespeare",
+    "title": "Chân Dung Tác Giả: William Shakespeare",
+    "file": "van/tac-gia/tac-gia-william-shakespeare.json"
+  },
+  {
+    "id": "tac-gia-xuan-dieu",
+    "title": "Chân Dung Tác Giả: Xuân Diệu",
+    "file": "van/tac-gia/tac-gia-xuan-dieu.json"
+  },
+  {
+    "id": "tac-gia-xuan-quynh",
+    "title": "Chân Dung Tác Giả: Xuân Quỳnh",
+    "file": "van/tac-gia/tac-gia-xuan-quynh.json"
+  },
+  {
+    "id": "tac-gia-y-phuong",
+    "title": "Chân Dung Tác Giả: Y Phương",
+    "file": "van/tac-gia/tac-gia-y-phuong.json"
+  }
+]

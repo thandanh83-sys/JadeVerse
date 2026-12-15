@@ -28,5 +28,10 @@
     "https://thuvien.angiang.gov.vn/gioi-thieu-sach-hoang-tu-be",
     "https://nxbkimdong.com.vn/hoang-tu-be-2026"
   ],
-  "authorId": "tac-gia-antoine-de-saint-exupery"
+  "authorId": "tac-gia-antoine-de-saint-exupery",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-ngan"
+  ],
+  "referenceStatus": "verified"
 }

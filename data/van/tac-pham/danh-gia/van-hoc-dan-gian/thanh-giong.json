@@ -23,5 +23,10 @@
   "sourceReferences": [
     "https://library.fpt.edu.vn/SearchBook/Detail?detail_id=19123",
     "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/798917?siteid=2"
-  ]
+  ],
+  "categoryId": "van-hoc-dan-gian",
+  "genreIds": [
+    "truyen-thuyet"
+  ],
+  "referenceStatus": "verified"
 }

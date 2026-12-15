@@ -7,10 +7,10 @@ import { DataHub } from '../js/network/data-hub.js';
 import { normalizeRouteText } from '../js/utils.js';
 
 const datasets = [
-    ['data-ly-thuyet.json', 'triet-thuyet'],
-    ['data-tac-gia.json', 'ky-tai'],
-    ['data-danh-gia-tac-pham.json', 'tinh-hoa'],
-    ['data-tu-dien-the-loai.json', 'the-loai']
+    ['van/tu-lieu/ly-thuyet.json', 'triet-thuyet'],
+    ['van/tac-gia/danh-muc.json', 'ky-tai'],
+    ['van/tac-pham/danh-muc.json', 'tinh-hoa'],
+    ['van/the-loai/tu-dien-the-loai.json', 'the-loai']
 ];
 
 function loadSearchCorpus() {
@@ -21,7 +21,7 @@ function loadSearchCorpus() {
         ));
         assert.ok(Array.isArray(records), filename + ' must contain a JSON array');
         return records
-            .filter(item => item && typeof item === 'object' && !Array.isArray(item)
+            .filter(item => item && item.referenceStatus !== 'blocked' && typeof item === 'object' && !Array.isArray(item)
                 && typeof item.id === 'string' && item.id.trim()
                 && (typeof item.title === 'string' && item.title.trim()
                     || typeof item.name === 'string' && item.name.trim()))

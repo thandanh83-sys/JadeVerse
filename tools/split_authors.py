@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 MASTER_FILE = DATA / "data-tac-gia-master.json"
-INDEX_FILE = DATA / "data-tac-gia.json"
+INDEX_FILE = DATA / "van" / "tac-gia" / "danh-muc.json"
 ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
@@ -33,7 +33,7 @@ def is_safe_detail_destination(destination: Path) -> bool:
             current = current / part
             if current.is_symlink():
                 return False
-        expected_root = (DATA / "tac-gia").resolve()
+        expected_root = (DATA / "van" / "tac-gia").resolve()
         expected_root.relative_to(data_root)
         destination.resolve().relative_to(expected_root)
     except (OSError, RuntimeError, ValueError):
@@ -106,7 +106,7 @@ def main() -> int:
                     f"author(s) outside the master: {', '.join(previous_conflicts)}"
                 )
                 continue
-        detail_file = f"tac-gia/{rid}.json"
+        detail_file = f"van/tac-gia/{rid}.json"
         conflicts = sorted(
             owner for owner in existing_path_owners.get(detail_file, set())
             if owner != rid and owner not in incoming_ids
@@ -116,7 +116,7 @@ def main() -> int:
             continue
         destination = DATA / detail_file
         if not is_safe_detail_destination(destination):
-            errors.append(f"detail destination escapes data/tac-gia through a symlink: {detail_file}")
+            errors.append(f"detail destination escapes data/van/tac-gia through a symlink: {detail_file}")
             continue
         if rid not in index_by_id and destination.exists():
             errors.append(f"detail path already exists for an unindexed author: {detail_file}")

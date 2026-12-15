@@ -23,5 +23,10 @@
   "sourceReferences": [
     "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/Tuyen-Tap-Truyen-Ngan-Thach-Lam---Thach-Lam-b8168d5e-a405-4d21-840b-df0fe76c1315.pdf"
   ],
-  "authorId": "tac-gia-thach-lam"
+  "authorId": "tac-gia-thach-lam",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-ngan"
+  ],
+  "referenceStatus": "verified"
 }

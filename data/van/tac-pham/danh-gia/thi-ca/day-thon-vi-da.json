@@ -27,5 +27,10 @@
     "https://thuviengiaoan.vn/giao-an/tim-hieu-bao-tho-day-thon-vi-da-cua-han-mac-tu-2143/",
     "https://cdt.gov.vn/data/day-thon-vi-da"
   ],
-  "authorId": "tac-gia-han-mac-tu"
+  "authorId": "tac-gia-han-mac-tu",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-moi"
+  ],
+  "referenceStatus": "verified"
 }

@@ -6,16 +6,27 @@ import { resolve } from 'node:path';
 const root = process.cwd();
 const readJson = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
 
-test('every work catalogue path resolves to an existing detail file', () => {
-    const catalog = readJson('data/data-danh-gia-tac-pham.json');
+test('every work catalogue path resolves to an exact detail and original-text record', () => {
+    const catalog = readJson('data/van/tac-pham/danh-muc.json');
     assert.equal(catalog.length, 94);
     const byId = new Map(catalog.map(row => [row.id, row]));
     for (const row of catalog) {
         assert.ok(row.id && row.file, `Missing id/file: ${JSON.stringify(row)}`);
+        assert.equal(row.file, `van/tac-pham/danh-gia/${row.categoryId || row.loai_hinh}/${row.id}.json`);
         assert.ok(existsSync(resolve(root, 'data', row.file)), `Missing work detail: ${row.file}`);
+
+        const textPath = row.textRecordFile || row.contentFile;
+        if (textPath) {
+            assert.equal(textPath, `van/tac-pham/van-ban/${row.categoryId || row.loai_hinh}/${row.id}.json`, `Non-canonical original-text path for ${row.id}`);
+            const absoluteTextPath = resolve(root, 'data', textPath);
+            assert.ok(existsSync(absoluteTextPath), `Missing original-text record: ${textPath}`);
+            const textRecord = readJson(`data/${textPath}`);
+            assert.equal(textRecord.id, row.id, `Original-text ID mismatch: ${row.id}`);
+            assert.equal(textRecord.title, row.title, `Original-text title mismatch: ${row.id}`);
+        }
     }
 
-    const index = readJson('data/tac-pham-muc-luc.json');
+    const index = readJson('data/van/tac-pham/muc-luc.json');
     const seen = new Set();
     const visit = value => {
         if (Array.isArray(value)) return value.forEach(visit);
@@ -23,7 +34,7 @@ test('every work catalogue path resolves to an existing detail file', () => {
         if (typeof value.id === 'string' && typeof value.path === 'string') {
             const row = byId.get(value.id);
             if (row) {
-                assert.equal(value.path, `./${row.file}`, `Stale index path for ${value.id}`);
+                assert.equal(resolve(root, 'data/van/tac-pham', value.path), resolve(root, 'data', row.file), `Stale index path for ${value.id}`);
                 seen.add(value.id);
             }
         }
@@ -34,13 +45,13 @@ test('every work catalogue path resolves to an existing detail file', () => {
 });
 
 test('all genre catalogue module paths resolve', () => {
-    for (const [catalogPath, base] of [
-        ['data/data-the-loai.json', 'data'],
-        ['data/data-tu-dien-the-loai.json', 'data']
+    for (const catalogPath of [
+        'data/van/the-loai/danh-muc.json',
+        'data/van/the-loai/tu-dien-the-loai.json'
     ]) {
         for (const row of readJson(catalogPath)) {
             assert.ok(row.id && row.file, `Missing id/file in ${catalogPath}`);
-            assert.ok(existsSync(resolve(root, base, row.file)), `Missing genre module: ${row.file}`);
+            assert.ok(existsSync(resolve(root, 'data', row.file)), `Missing genre module: ${row.file}`);
         }
     }
 });

@@ -25,5 +25,8 @@
     "https://hannom.vass.gov.vn/web/tchn/data/0406v.htm",
     "https://www.digitizingvietnam.com/vi/our-collections/quoc-am-thi-tap/nguyen-trai-quoc-am-thi-tap"
   ],
-  "authorId": "tac-gia-nguyen-trai"
+  "authorId": "tac-gia-nguyen-trai",
+  "categoryId": "thi-ca",
+  "genreIds": [],
+  "referenceStatus": "verified"
 }

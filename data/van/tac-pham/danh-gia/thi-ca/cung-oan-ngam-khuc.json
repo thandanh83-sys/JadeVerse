@@ -27,5 +27,10 @@
     "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWdr1866&e=-------vi-20--1--txt-txIN%7CtxME-1%2F1%3D-----",
     "https://baotangvanhoc.vn/hien-vat-hinh-anh/hien-vat-len-tieng/cuon-cung-oan-ngam-khuc-chu-giai-cua-nguyen-gia-thieu/"
   ],
-  "authorId": "tac-gia-nguyen-gia-thieu"
+  "authorId": "tac-gia-nguyen-gia-thieu",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "ngam-khuc"
+  ],
+  "referenceStatus": "verified"
 }

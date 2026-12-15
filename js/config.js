@@ -72,10 +72,12 @@ export const ENCY_ITEMS_PER_PAGE = 5;
 export const APP_DATA = {
     // ---- Nhóm Lý thuyết & Tác giả ----
     THEORY_DATA: [],       // 18 quyển lý thuyết (Quyển 0 → XVII)
-    AUTHOR_DATA: [],       // 82 tác giả (Kỳ Tài)
+    AUTHOR_DATA: [],       // Chỉ gồm hồ sơ tác giả đã xác minh đường dẫn/ID
+    BLOCKED_AUTHORS_DATA: [], // Hồ sơ tác giả bị cách ly do xung đột ID/đường dẫn
 
     // ---- Nhóm Tác phẩm ----
-    WORKS_DATA: [],        // 94 tác phẩm (Tinh Hoa)
+    WORKS_DATA: [],        // Chỉ gồm hồ sơ có liên kết ID/đường dẫn đã xác minh
+    BLOCKED_WORKS_DATA: [], // Hồ sơ bị cách ly do xung đột ID hoặc đường dẫn
 
     // ---- Nhóm Danh ngôn & Lời bình ----
     QUOTES_DATA: [],       // 75 danh ngôn văn học (có trạng thái xác minh)
@@ -177,13 +179,13 @@ export async function lazyLoadDictionary() {
     dictionaryLoadPromise = (async () => {
         const [symbolsResult, dienTichResult] = await Promise.allSettled([
             needsSymbols
-                ? fetch('./data/tu-dien/symbols.json').then(response => {
+                ? fetch('./data/van/tu-dien/symbols.json').then(response => {
                     if (!response.ok) throw new Error(`HTTP ${response.status} khi tải symbols.json`);
                     return response.json();
                 })
                 : Promise.resolve(null),
             needsDienTich
-                ? fetch('./data/tu-dien/dien-tich.json').then(response => {
+                ? fetch('./data/van/tu-dien/dien-tich.json').then(response => {
                     if (!response.ok) throw new Error(`HTTP ${response.status} khi tải dien-tich.json`);
                     return response.json();
                 })

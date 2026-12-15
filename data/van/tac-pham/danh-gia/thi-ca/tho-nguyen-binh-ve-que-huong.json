@@ -24,5 +24,10 @@
   "sourceReferences": [
     "https://journal.hcmue.edu.vn/index.php/hcmuejos/article/download/90/82/91#page=1",
     "https://www.emiclib.com/Item/SearchAdvanced?AuthorIds=9210&ItemTypeIds=1&KeywordIds=1154"
-  ]
+  ],
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-moi"
+  ],
+  "referenceStatus": "verified"
 }

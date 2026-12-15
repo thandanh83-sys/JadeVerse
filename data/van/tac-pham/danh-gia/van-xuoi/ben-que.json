@@ -24,5 +24,10 @@
     "https://thuvienso.tcdktcnsl.edu.vn/files/products/ben_que_nguyen_minh_chau_lQE.pdf#page=1",
     "https://khoavanhue.husc.edu.vn/van-hoc-viet-nam-1975-1991-nhin-lai-cac-buoc-di-lang-nghe-cac-tieng-noi/"
   ],
-  "authorId": "tac-gia-nguyen-minh-chau"
+  "authorId": "tac-gia-nguyen-minh-chau",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-ngan"
+  ],
+  "referenceStatus": "verified"
 }

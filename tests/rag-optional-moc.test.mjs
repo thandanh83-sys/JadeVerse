@@ -21,18 +21,16 @@ function mockDataHub(replacements) {
 
 test('DataHub RAG search ignores malformed records and non-string text fields', () => {
     const previousRecords = STATE.GLOBAL_RECORDS;
+    const previousIndex = STATE.GLOBAL_INDEX;
+    const validRecord = { id: 'valid-record', group: 'tinh-hoa', data: { id: 'valid-record', title: 'Truyện thử nghiệm', author: 42, desc: { unsafe: true }, tags: ['văn học', null, 7] } };
     STATE.GLOBAL_RECORDS = [
         null,
         { id: 'missing-data', group: 'tinh-hoa', data: null },
         { id: 'array-data', group: 'tinh-hoa', data: [] },
-        { id: 'valid-record', group: 'tinh-hoa', data: {
-            id: 'valid-record',
-            title: 'Truyện thử nghiệm',
-            author: 42,
-            desc: { unsafe: true },
-            tags: ['văn học', null, 7]
-        } }
+        validRecord
     ];
+    STATE.GLOBAL_INDEX = new Map([[validRecord.id, validRecord]]);
+    DataHub.clearCache();
     try {
         const results = DataHub.search('Truyện thử nghiệm');
         assert.equal(results.length, 1);
@@ -43,6 +41,8 @@ test('DataHub RAG search ignores malformed records and non-string text fields', 
         assert.deepEqual(DataHub.search(''), []);
     } finally {
         STATE.GLOBAL_RECORDS = previousRecords;
+        STATE.GLOBAL_INDEX = previousIndex;
+        DataHub.clearCache();
     }
 });
 

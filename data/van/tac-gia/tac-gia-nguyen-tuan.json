@@ -1,0 +1,132 @@
+{
+  "id": "tac-gia-nguyen-tuan",
+  "title": "Chân Dung Tác Giả: Nguyễn Tuân",
+  "content": "<h4>I. Tiểu sử</h4><p>Nguyễn Tuân (1910-1987), quê ở Hà Nội. Ông là nhà văn nổi tiếng với phong cách độc đáo, tài hoa và uyên bác. Trước cách mạng, ông nổi tiếng với tập truyện \"Vang bóng một thời\".</p><h4>II. Sự nghiệp</h4><p>Tác phẩm tiêu biểu: <i>Vang bóng một thời</i>, <i>Người lái đò Sông Đà</i>, <i>Tùy bút kháng chiến</i>, <i>Cô Tô</i>, <i>Chữ người tử tù</i>.</p><h4>III. Phong cách</h4><p>Ngòi bút tài hoa, luôn khám phá con người ở phương diện tài năng và nghệ sĩ. Ngôn ngữ phong phú, giàu chất tạo hình. Ông là bậc thầy của thể loại tùy bút.</p><h4>IV. Vị trí</h4><p>Nhà văn lớn của văn học hiện đại Việt Nam, người đã đưa thể loại tùy bút lên tầm cao mới.</p>",
+  "nationality": "Việt Nam",
+  "style": [
+    "ngòi bút tài hoa",
+    "luôn khám phá con người ở phương diện tài năng và nghệ sĩ",
+    "ngôn ngữ phong phú",
+    "giàu chất tạo hình",
+    "ông là bậc thầy của thể loại tùy bút"
+  ],
+  "tags": [
+    "gia đình",
+    "chiến tranh",
+    "thiên nhiên",
+    "cách mạng",
+    "nông thôn"
+  ],
+  "works": [
+    {
+      "id": "chu-nguoi-tu-tu",
+      "title": "Chữ Người Tử Tù",
+      "recordStatus": "catalogued",
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "truyen-ngan"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "co-to",
+      "title": "Cô Tô",
+      "recordStatus": "catalogued",
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/ky-khao-cuu/co-to.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "ky-khao-cuu",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "nguoi-lai-do-song-da",
+      "title": "Người Lái Đò Sông Đà",
+      "recordStatus": "catalogued",
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "ky-khao-cuu",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    }
+  ],
+  "era": "THẾ KỶ XX",
+  "sourceReferences": [
+    "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-tuan-1910-1987/"
+  ],
+  "attributedWorks": [],
+  "unverifiedAttributions": [],
+  "collections": [],
+  "collectiveWorks": [],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 3,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  },
+  "unverifiedArchiveWorks": [
+    {
+      "id": "long-thuong-tuong",
+      "title": "Lòng Thương Tưởng",
+      "claimedAuthor": "Nguyễn Tuân",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-author-claim-only",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/long-thuong-tuong.json",
+      "auditReason": "Chưa có văn bản hoặc biểu ghi thư mục xác nhận nhan đề này thuộc Nguyễn Tuân; danh mục tác phẩm được đối chiếu không ghi nhận nhan đề khớp.",
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-tuan-1910-1987/"
+      ]
+    },
+    {
+      "id": "sieu-nhan-va-nhung-nguoi-kho",
+      "title": "Siêu Nhân Và Những Người Khó",
+      "claimedAuthor": "Nguyễn Tuân",
+      "recordStatus": "archived-unverified",
+      "reviewStatus": "needs-source",
+      "activeInCatalogue": false,
+      "relation": "archive-author-claim-only",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
+      "auditReason": "Chưa có biểu ghi thư viện, ấn bản hoặc văn bản gốc xác nhận nhan đề và tác quyền; nhan đề có dấu hiệu sai chép hoặc không đầy đủ.",
+      "sourceReferences": [
+        "https://baotangvanhoc.vn/giai-thuong-ho-chi-minh/dot-1/nha-van-nguyen-tuan-1910-1987/"
+      ]
+    }
+  ],
+  "archivedCollectiveCandidates": [],
+  "duplicateArchiveRecords": [
+    {
+      "id": "nguoi-tu-tu",
+      "title": "Người Tử Tù",
+      "claimedAuthor": "Nguyễn Tuân",
+      "recordStatus": "duplicate-record",
+      "reviewStatus": "duplicate-record",
+      "activeInCatalogue": false,
+      "relation": "duplicate-of-catalogued-work",
+      "file": "van/tac-pham/danh-gia/cho-xac-minh/nguoi-tu-tu.json",
+      "auditReason": "Hồ sơ tự xác định đây là tên gọi khác của Chữ Người Tử Tù; hồ sơ chính đã có alias Người tử tù. Nguồn đối chiếu xác nhận truyện Nguyễn Tuân ban đầu mang tên Giòng/Dòng chữ cuối cùng rồi được in với tên Chữ người tử tù.",
+      "sourceReferences": [
+        "https://vnexpress.net/van-de-van-ban-cua-truyen-ngan-chu-nguoi-tu-tu-1972309.html",
+        "https://khcb.tnus.edu.vn/chi-tiet/1409-CHU-NGUOI-TU-TU---NGUYEN-TUAN"
+      ],
+      "canonicalRecord": "van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json",
+      "canonicalWorkId": "chu-nguoi-tu-tu"
+    }
+  ],
+  "archiveRelationCounts": {
+    "scope": "data/van/tac-pham/danh-gia/phan-loai/ho-so-cho-xac-minh.json",
+    "unverifiedArchiveWorks": 2,
+    "archivedCollectiveCandidates": 0,
+    "duplicateArchiveRecords": 1
+  }
+}

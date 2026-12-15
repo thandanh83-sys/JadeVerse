@@ -72,10 +72,17 @@ async function checkFile(relativePath) {
 
 function resolveRecordDetailPath(item, expectedDirectory) {
     const file = typeof item?.file === 'string' ? item.file.trim().replace(/^\.\//, '') : '';
+    const parts = file.split('/');
+    const validWorkPath = expectedDirectory === 'van/tac-pham/danh-gia'
+        && parts.length === 5 && parts[0] === 'van' && parts[1] === 'tac-pham'
+        && parts[2] === 'danh-gia' && parts[3] === (item.categoryId || item.loai_hinh)
+        && parts[4] === item.id + '.json';
+    const validAuthorPath = expectedDirectory === 'van/tac-gia'
+        && parts.length === 3 && parts[0] === 'van' && parts[1] === 'tac-gia'
+        && parts[2] === item.id + '.json';
     if (!file || file.startsWith('/') || file.includes('\\')
-        || file.split('/').some(segment => segment === '..')
-        || !file.startsWith(expectedDirectory + '/')
-        || !file.toLowerCase().endsWith('.json')) {
+        || parts.some(segment => segment === '..')
+        || (!validWorkPath && !validAuthorPath)) {
         return null;
     }
     return 'data/' + file;
@@ -221,6 +228,14 @@ export async function auditWorks() {
     const issues = [];
 
     const records = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
+    const blockedRecords = Array.isArray(APP_DATA.BLOCKED_WORKS_DATA) ? APP_DATA.BLOCKED_WORKS_DATA : [];
+    for (const blocked of blockedRecords) {
+        issues.push({
+            id: blocked?.id || '',
+            title: blocked?.title || '',
+            error: 'Bị cách ly khỏi tra cứu vì xung đột ID thể loại/vị trí phân loại: ' + (blocked?.referenceIssues || []).join(', ')
+        });
+    }
     if (!Array.isArray(APP_DATA.WORKS_DATA) || records.length === 0) {
         issues.push({ id: '', title: '', error: 'Danh mục tác phẩm chưa được nạp hoặc đang rỗng' });
     }
@@ -230,7 +245,7 @@ export async function auditWorks() {
             issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
             continue;
         }
-        const relPath = resolveRecordDetailPath(item, 'tac-pham');
+        const relPath = resolveRecordDetailPath(item, 'van/tac-pham/danh-gia');
         if (!relPath) {
             issues.push({ id: item.id, title: item.title, error: 'Thiếu đường dẫn file chi tiết hợp lệ trong metadata' });
             continue;
@@ -241,6 +256,10 @@ export async function auditWorks() {
             issues.push({ id: item.id, title: item.title, error });
         } else if (!data || typeof data !== 'object' || Array.isArray(data)) {
             issues.push({ id: item.id, title: item.title, error: 'JSON chi tiết không phải object hợp lệ' });
+        } else if (data.id !== item.id || data.title !== item.title) {
+            issues.push({ id: item.id, title: item.title, error: 'ID/tên file chi tiết không khớp danh mục' });
+        } else if (data.id !== item.id || data.title !== item.title) {
+            issues.push({ id: item.id, title: item.title, error: 'ID/tên hồ sơ không khớp danh mục tác giả' });
         } else {
             const rawContent = typeof data.content === 'string' ? data.content : '';
             const cleanText = rawContent.replace(/<[^>]*>/g, '').trim();
@@ -267,6 +286,10 @@ export async function auditAuthors() {
     const issues = [];
 
     const records = Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [];
+    const blockedRecords = Array.isArray(APP_DATA.BLOCKED_AUTHORS_DATA) ? APP_DATA.BLOCKED_AUTHORS_DATA : [];
+    for (const blocked of blockedRecords) {
+        issues.push({ id: blocked?.id || '', title: blocked?.title || '', error: 'Hồ sơ tác giả bị cách ly do ID/đường dẫn file không khớp' });
+    }
     if (!Array.isArray(APP_DATA.AUTHOR_DATA) || records.length === 0) {
         issues.push({ id: '', title: '', error: 'Danh mục tác giả chưa được nạp hoặc đang rỗng' });
     }
@@ -276,7 +299,7 @@ export async function auditAuthors() {
             issues.push({ id: item?.id || '', title: item?.title || '', error: 'Bản ghi thiếu ID hợp lệ' });
             continue;
         }
-        const relPath = resolveRecordDetailPath(item, 'tac-gia');
+        const relPath = resolveRecordDetailPath(item, 'van/tac-gia');
         if (!relPath) {
             issues.push({ id: item.id, title: item.title, error: 'Thiếu đường dẫn file chi tiết hợp lệ trong metadata' });
             continue;

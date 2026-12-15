@@ -179,8 +179,8 @@ def build_static_assets() -> Dict[str, List[str]]:
         "js_ai":          build_js_ai(),              # Đã fix
         "js_capabilities": build_js_capabilities(),
         "js_network":     scan_glob("js/network", "*.js"),
-        "json_data":      sorted(set(scan_glob("data", "data-*.json") + ["./data/contemplative-prompts.json", "./data/tac-pham-muc-luc.json"] + scan_glob("data/van/tac-pham/danh-gia/phan-loai", "*.json") + scan_glob("data/tac-gia", "*.json"))),
-        "data_modules":   scan_glob("data/the-loai", "*.js", recursive=True),
+        "json_data":      sorted(set(scan_glob("data/van", "*.json", recursive=True) + ["./data/ai/prompts/contemplative-prompts.json", "./data/van/tac-pham/muc-luc.json", "./data/van/tac-pham/danh-muc.json", "./data/van/tac-gia/danh-muc.json", "./data/van/the-loai/danh-muc.json", "./data/van/the-loai/tu-dien-the-loai.json", "./data/van/tu-lieu/danh-ngon.json", "./data/van/tu-lieu/loi-binh.json", "./data/van/tu-lieu/ly-thuyet.json", "./data/van/tu-lieu/van-khi.json"] + scan_glob("data/van/tac-pham/danh-gia/phan-loai", "*.json") + scan_glob("data/van/tac-gia", "*.json"))),
+        "data_modules":   scan_glob("data/van/the-loai", "*.js", recursive=True),
         "json_manifests": build_json_manifests(),
         "assets":         scan_glob("assets", "*", recursive=True),
     }

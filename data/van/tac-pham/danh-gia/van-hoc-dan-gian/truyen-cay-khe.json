@@ -19,5 +19,10 @@
   "sourceReferences": [
     "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-923682.html",
     "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/822302?siteid=16"
-  ]
+  ],
+  "categoryId": "van-hoc-dan-gian",
+  "genreIds": [
+    "co-tich"
+  ],
+  "referenceStatus": "verified"
 }

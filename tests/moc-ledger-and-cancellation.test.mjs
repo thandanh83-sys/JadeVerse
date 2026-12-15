@@ -8,6 +8,7 @@ import { resolveAndFetch } from '../js/ai/core.js';
 import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 import { DialogueEngine } from '../js/ai/dialogue-engine.js';
 import { DataHub } from '../js/network/data-hub.js';
+import { STATE } from '../js/config.js';
 import { MemoryEngine } from '../js/ai/memory-engine.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 
@@ -221,7 +222,26 @@ test('Batch 2: RagEngine.retrieve và DataHub.search đi qua system:search trên
     const originalSearch = VDSearchEngine.search;
     const originalGetMetadata = DataHub.getMetadata;
     const originalGetDetail = DataHub.getDetail;
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
     const searchCalls = [];
+    const indexedWork = {
+        id: 'work-unify-1',
+        group: 'tinh-hoa',
+        data: {
+            id: 'work-unify-1',
+            title: 'Bình Ngô đại cáo',
+            author: 'Nguyễn Trãi',
+            desc: 'Áng thiên cổ hùng văn.',
+            file: 'van/tac-pham/danh-gia/van-chinh-luan/work-unify-1.json',
+            categoryId: 'van-chinh-luan',
+            loai_hinh: 'van-chinh-luan',
+            genreIds: [],
+            referenceStatus: 'verified'
+        }
+    };
+    STATE.GLOBAL_RECORDS = [indexedWork];
+    STATE.GLOBAL_INDEX = new Map([[indexedWork.id, indexedWork]]);
 
     VDSearchEngine.search = query => {
         searchCalls.push(query);
@@ -239,25 +259,25 @@ test('Batch 2: RagEngine.retrieve và DataHub.search đi qua system:search trên
         : originalGetDetail.call(DataHub, id);
 
     try {
-        const ctx1 = MocAI.createRequestContext('Tìm Bình Ngô đại cáo');
+        const ctx1 = MocAI.createRequestContext('Tìm tác phẩm chính luận');
         const retrieved = await MocAI.invokeCapability(
             'system:moc-rag',
             'retrieve',
             [
-                'Bình Ngô đại cáo',
+                'Tìm tác phẩm chính luận',
                 {
                     requestContext: ctx1,
                     invokeCapability: (id, method, args, opts) => MocAI.invokeCapability(id, method, args, { ...opts, requestContext: ctx1 })
                 }
             ],
-            { requestContext: ctx1, target: 'Bình Ngô đại cáo' }
+            { requestContext: ctx1, target: 'Tìm tác phẩm chính luận' }
         );
 
         assert.equal(retrieved.records.length, 1);
         assert.equal(retrieved.records[0].id, 'work-unify-1');
-        assert.ok(ctx1.capabilityLedger.has('system:moc-rag:retrieve:Bình Ngô đại cáo'));
-        assert.ok(ctx1.capabilityLedger.has('system:data-hub:search:Bình Ngô đại cáo'));
-        assert.ok(ctx1.capabilityLedger.has('system:search:search:Bình Ngô đại cáo'));
+        assert.ok(ctx1.capabilityLedger.has('system:moc-rag:retrieve:Tìm tác phẩm chính luận'));
+        assert.ok(ctx1.capabilityLedger.has('system:data-hub:search:Tìm tác phẩm chính luận'));
+        assert.ok(ctx1.capabilityLedger.has('system:search:search:Tìm tác phẩm chính luận'));
         assert.ok(ctx1.capabilityLedger.has('system:data-hub:getMetadata:work-unify-1'));
         assert.ok(ctx1.capabilityLedger.has('system:data-hub:getDetail:work-unify-1'));
 
@@ -266,11 +286,14 @@ test('Batch 2: RagEngine.retrieve và DataHub.search đi qua system:search trên
         assert.equal(directHits.length, 1);
         assert.ok(ctx2.capabilityLedger.has('system:data-hub:search:Nguyễn Trãi'));
         assert.ok(ctx2.capabilityLedger.has('system:search:search:Nguyễn Trãi'));
-        assert.deepEqual(searchCalls, ['Bình Ngô đại cáo', 'Nguyễn Trãi']);
+        assert.deepEqual(searchCalls, ['Tìm tác phẩm chính luận', 'Nguyễn Trãi']);
     } finally {
         VDSearchEngine.search = originalSearch;
         DataHub.getMetadata = originalGetMetadata;
         DataHub.getDetail = originalGetDetail;
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        DataHub.clearCache();
     }
 });
 

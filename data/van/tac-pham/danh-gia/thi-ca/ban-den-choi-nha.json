@@ -19,5 +19,10 @@
     "tình cảm bạn bè",
     "tình bạn chân thành"
   ],
-  "authorId": "tac-gia-nguyen-khuyen"
+  "authorId": "tac-gia-nguyen-khuyen",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-duong-luat"
+  ],
+  "referenceStatus": "verified"
 }

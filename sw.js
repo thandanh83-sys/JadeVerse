@@ -286,7 +286,7 @@ const FALLBACK_ASSETS = [
 
     // ---- Data ----
     './data/manifests/data-version.json',
-    './data/contemplative-prompts.json'
+    './data/ai/prompts/contemplative-prompts.json'
 ];
 
 // =====================================================================
