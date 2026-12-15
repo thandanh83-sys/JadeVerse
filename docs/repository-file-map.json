@@ -6860,8 +6860,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 21172,
-      "sha256": "9cf658b2968689c90ab70988efd25b6d0c38b7a8e2bfb6f6e4009c5618169ddb"
+      "bytes": 21271,
+      "sha256": "3350d2ef5f266238ce0770703975c763d0b017a0745620089fd27622835d84d3"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -7490,8 +7490,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 151615,
-      "sha256": "3bb78f145a3732b2e35c74c62fbd8f3db0a59cba3c6d23a5c823df1e69c10e05"
+      "bytes": 151788,
+      "sha256": "c9ddb75cf12b311ce00d570e47afdc103a75c27cf5442f1cc6c7815a54d496f2"
     },
     {
       "id": "file:./js/ai/moc-style.js",
