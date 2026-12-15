@@ -237,6 +237,7 @@ jobs:
 
 
 
+            python tools/sync_reference_index.py
             python "${{ env.SCRIPT_PATH }}" --verbose
             python tools/build_data_map.py
             python "${{ env.SCRIPT_PATH }}" --verbose
