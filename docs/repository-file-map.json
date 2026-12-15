@@ -24,13 +24,14 @@
     "htmlAndCssResources": true,
     "markdownLinksAndCodePaths": true,
     "jsonPathLiterals": true,
+    "dataRootRelativeJsonPaths": true,
     "workflowPathPatternsAndCliCommands": true,
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
     "fileCount": 593,
     "directoryCount": 95,
-    "referenceEdgeCount": 1521,
+    "referenceEdgeCount": 1971,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -9226,8 +9227,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 25529,
-      "sha256": "afdaff9ccf8d694e019bc091bb27d0746b870154ae98a9f02cf5bb8d7fda616e"
+      "bytes": 26339,
+      "sha256": "01e0bdeeaa70aff3dd02e0abf11d1c80472d986e3e6a1235a9b3dfd4724587e9"
     },
     {
       "id": "file:./tools/enrich_metadata.py",
@@ -14406,6 +14407,2460 @@
       "specifier": "tools/validate_data.py"
     },
     {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-aesop.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-aesop.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-albert-camus.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-albert-camus.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-alexander-pushkin.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-alexander-pushkin.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-alexandre-dumas.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-alexandre-dumas.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-anh-em-grimm.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-anh-em-grimm.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-antoine-de-saint-exupery.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-antoine-de-saint-exupery.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-anton-chekhov.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-anton-chekhov.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-ba-huyen-thanh-quan.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-ba-huyen-thanh-quan.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-cao-van-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-cao-van-lau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-che-lan-vien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-che-lan-vien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-chinh-huu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-chinh-huu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-dang-tran-con.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-dang-tran-con.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-dante-alighieri.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-dante-alighieri.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-do-phu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-do-phu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-ernest-hemingway.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-ernest-hemingway.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-franz-kafka.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-franz-kafka.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-fyodor-dostoevsky.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-fyodor-dostoevsky.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-gabriel-garcia-marquez.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-gabriel-garcia-marquez.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-han-mac-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-han-mac-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-hans-christian-andersen.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-hans-christian-andersen.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-ho-chi-minh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-ho-chi-minh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-ho-xuan-huong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-ho-xuan-huong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-hoai-nam-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-hoai-nam-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-homer.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-homer.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-huu-thinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-huu-thinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-johann-wolfgang-von-goethe.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-johann-wolfgang-von-goethe.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-khong-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-khong-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-khuat-nguyen.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-khuat-nguyen.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-kim-lan.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-kim-lan.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-la-quan-trung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-la-quan-trung.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-lao-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-lao-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-le-huu-trac.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-le-huu-trac.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-le-minh-khue.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-le-minh-khue.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-leo-tolstoy.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-leo-tolstoy.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-luu-quang-vu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-luu-quang-vu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-ly-bach.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-ly-bach.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-ly-cong-uan.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-ly-cong-uan.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-ly-thuong-kiet.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-ly-thuong-kiet.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-matsuo-basho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-matsuo-basho.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nam-cao.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nam-cao.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-ngo-tat-to.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-ngo-tat-to.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-ngo-thua-an.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-ngo-thua-an.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-binh-khiem.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-binh-khiem.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-binh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-binh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-cong-hoan.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-cong-hoan.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-cong-tru.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-cong-tru.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-dinh-chieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-dinh-chieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-du.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-du.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-duy.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-duy.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-gia-thieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-gia-thieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-hong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-hong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-huy-tuong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-huy-tuong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-khai.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-khai.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-khoa-diem.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-khoa-diem.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-khuyen.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-khuyen.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-minh-chau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-minh-chau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-quang-sang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-quang-sang.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-trai.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-trai.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nguyen-tuan.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nguyen-tuan.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-nhieu-tac-gia.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-pham-tien-duat.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-pham-tien-duat.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-quang-dung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-quang-dung.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-rabindranath-tagore.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-rabindranath-tagore.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-tan-da.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-tan-da.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-tao-tuyet-can.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-tao-tuyet-can.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-thach-lam.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-thach-lam.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-thanh-hai.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-thanh-hai.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-thanh-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-thanh-tinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-the-lu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-the-lu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-thoi-hieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-thoi-hieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-to-hoai.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-to-hoai.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-to-huu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-to-huu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-to-thuc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-to-thuc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-tran-quoc-tuan.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-tran-quoc-tuan.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-victor-hugo.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-victor-hugo.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-vien-phuong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-vien-phuong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-vu-trong-phung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-vu-trong-phung.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-william-shakespeare.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-william-shakespeare.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-xuan-dieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-xuan-dieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-xuan-quynh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-xuan-quynh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/danh-muc.json",
+      "to": "file:./data/van/tac-gia/tac-gia-y-phuong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-gia/tac-gia-y-phuong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-alexandre-dumas.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/ba-nguoi-linh-ngu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/ba-nguoi-linh-ngu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-alexandre-dumas.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-anh-em-grimm.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-tre-em/nang-bach-tuyet.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-tre-em/nang-bach-tuyet.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-anh-em-grimm.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-antoine-de-saint-exupery.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/hoang-tu-be.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/hoang-tu-be.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-antoine-de-saint-exupery.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ba-huyen-thanh-quan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/qua-deo-ngang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/qua-deo-ngang.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ba-huyen-thanh-quan.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ba-huyen-thanh-quan.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-che-lan-vien.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tho-che-lan-vien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tho-che-lan-vien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-che-lan-vien.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-che-lan-vien.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-chinh-huu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/dong-chi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/dong-chi.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-chinh-huu.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-chinh-huu.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/dong-chi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/dong-chi.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-dang-tran-con.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/chinh-phu-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/chinh-phu-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-dang-tran-con.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-dang-tran-con.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ernest-hemingway.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/trai-tim-dung-cam.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/trai-tim-dung-cam.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ernest-hemingway.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/ong-gia-va-bien-ca.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/ong-gia-va-bien-ca.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ernest-hemingway.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-fyodor-dostoevsky.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/toi-ac-va-hinh-phat.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/toi-ac-va-hinh-phat.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-fyodor-dostoevsky.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-han-mac-tu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/day-thon-vi-da.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/day-thon-vi-da.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-han-mac-tu.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-han-mac-tu.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-hans-christian-andersen.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-tre-em/con-co-be-ban-diem.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-tre-em/con-co-be-ban-diem.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-hans-christian-andersen.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-chi-minh.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/nhat-ky-trong-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/nhat-ky-trong-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-chi-minh.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-chi-minh.json",
+      "to": "file:./data/van/tac-pham/van-ban/ky-khao-cuu/nhat-ky-trong-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/ky-khao-cuu/nhat-ky-trong-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-xuan-huong.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-xuan-huong.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/luu-huong-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/luu-huong-ky.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-xuan-huong.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tu-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tu-tinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-xuan-huong.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-xuan-huong.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-xuan-huong.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/ai-da-dat-ten-cho-dong-song.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/ai-da-dat-ten-cho-dong-song.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-huu-thinh.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/sang-thu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/sang-thu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-huu-thinh.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-huu-thinh.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/sang-thu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/sang-thu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-kim-lan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/lang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/lang.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-kim-lan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/vo-nhat.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/vo-nhat.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-kim-lan.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-la-quan-trung.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/tam-quoc-dien-nghia.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/tam-quoc-dien-nghia.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-la-quan-trung.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-le-minh-khue.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/nhung-ngoi-sao-xa-xoi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/nhung-ngoi-sao-xa-xoi.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-le-minh-khue.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-leo-tolstoy.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chien-tranh-va-hoa-binh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chien-tranh-va-hoa-binh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-leo-tolstoy.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-luu-quang-vu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/binh-minh-tren-canh-dong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/binh-minh-tren-canh-dong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ly-bach.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tinh-da-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tinh-da-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ly-bach.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ly-cong-uan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-chinh-luan/chieu-doi-do.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-chinh-luan/chieu-doi-do.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ly-cong-uan.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ly-thuong-kiet.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/nam-quoc-son-ha.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/nam-quoc-son-ha.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ly-thuong-kiet.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ly-thuong-kiet.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nam-cao.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/an-may.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/an-may.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nam-cao.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chi-pheo.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chi-pheo.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nam-cao.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/lao-hac.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/lao-hac.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nam-cao.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/truyen-ngan-nam-cao.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/truyen-ngan-nam-cao.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nam-cao.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ngo-tat-to.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/tat-den.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/tat-den.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ngo-tat-to.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ngo-thua-an.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/tay-du-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/tay-du-ky.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-ngo-thua-an.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-binh.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/dong-song-xanh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/dong-song-xanh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-binh.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tho-nguyen-binh-ve-que-huong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tho-nguyen-binh-ve-que-huong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-binh.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-binh.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-cong-hoan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/buoc-duong-cung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/buoc-duong-cung.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-cong-hoan.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-dinh-chieu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/mo-rong/van-te-nghia-si-can-giuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/mo-rong/van-te-nghia-si-can-giuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-dinh-chieu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/luc-van-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/luc-van-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-dinh-chieu.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-dinh-chieu.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/luc-van-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/luc-van-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-du.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/truyen-kieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/truyen-kieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-du.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-du.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-gia-thieu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/cung-oan-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/cung-oan-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-gia-thieu.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-gia-thieu.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-hong.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/nhung-ngay-tho-au.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/nhung-ngay-tho-au.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-hong.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/bi-vo.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/bi-vo.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-hong.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-huy-tuong.json",
+      "to": "file:./data/van/tac-pham/danh-gia/kich-san-khau/vu-nhu-to.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/kich-san-khau/vu-nhu-to.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-huy-tuong.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khai.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/mot-nguoi-ha-noi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/mot-nguoi-ha-noi.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khai.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khoa-diem.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/dat-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/dat-nuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khoa-diem.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/mat-duong-khat-vong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/mat-duong-khat-vong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khoa-diem.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khoa-diem.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/dat-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/dat-nuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khuyen.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/ban-den-choi-nha.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/ban-den-choi-nha.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khuyen.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/thu-dieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/thu-dieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khuyen.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khuyen.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khuyen.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/thu-dieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/thu-dieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-minh-chau.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/ben-que.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/ben-que.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-minh-chau.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chiec-thuyen-ngoai-xa.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chiec-thuyen-ngoai-xa.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-minh-chau.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-quang-sang.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chiec-luoc-nga.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chiec-luoc-nga.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-quang-sang.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-trai.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/quoc-am-thi-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-trai.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-chinh-luan/binh-ngo-dai-cao.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-chinh-luan/binh-ngo-dai-cao.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-trai.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-trai.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-tuan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/long-thuong-tuong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/long-thuong-tuong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-tuan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/nguoi-tu-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/nguoi-tu-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-tuan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/sieu-nhan-va-nhung-nguoi-kho.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-tuan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/co-to.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/co-to.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-tuan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-tuan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-tuan.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/kiep-lieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/kiep-lieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/su-tich-chuon-chuon.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/su-tich-chuon-chuon.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/thoi-xa.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/thoi-xa.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tho-moi-tuyen-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tho-moi-tuyen-tap.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-than-than.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-than-than.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-tinh-yeu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/cay-tre-tram-dot.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/con-rong-chau-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/dam-san.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/dam-san.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/huyen-thoai-thoi-hung-vuong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/huyen-thoai-thoi-hung-vuong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/son-tinh-thuy-tinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-ca-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-ca-voi.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-dua-hau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-dua-hau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-trau-cau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/tam-cam.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/tam-cam.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/thach-sanh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/thach-sanh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/thanh-giong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/thanh-giong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/thay-boi-xem-voi.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-cay-khe.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-cay-khe.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-ngu-ngon-viet-nam.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-ngu-ngon-viet-nam.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-thuyet-den-hung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-thuyet-den-hung.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/tinh-nghia-thay-tro.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/tinh-nghia-thay-tro.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-pham-tien-duat.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tieu-doi-xe-khong-kinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tieu-doi-xe-khong-kinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-pham-tien-duat.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-pham-tien-duat.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-quang-dung.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tay-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tay-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-quang-dung.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-quang-dung.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tay-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tay-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-tan-da.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/giot-sau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/giot-sau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-tao-tuyet-can.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/hong-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/hong-lau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-tao-tuyet-can.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thach-lam.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/duyen-so.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/duyen-so.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thach-lam.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/gio-lanh-dau-mua.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/gio-lanh-dau-mua.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thach-lam.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thanh-hai.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/mua-xuan-nho-nho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/mua-xuan-nho-nho.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thanh-hai.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thanh-hai.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thanh-tinh.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/toi-di-hoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/toi-di-hoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thanh-tinh.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-the-lu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/nho-rung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/nho-rung.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-the-lu.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-the-lu.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/nho-rung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/nho-rung.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thoi-hieu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/hoang-hac-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/hoang-hac-lau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thoi-hieu.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-thoi-hieu.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-hoai.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/hoa-tren-dat.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/hoa-tren-dat.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-hoai.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/muoi-cua-nghe.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/muoi-cua-nghe.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-hoai.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/to-lam.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/to-lam.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-hoai.json",
+      "to": "file:./data/van/tac-pham/danh-gia/cho-xac-minh/truyen-mua.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/cho-xac-minh/truyen-mua.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-hoai.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-tre-em/de-men-phieu-luu-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-tre-em/de-men-phieu-luu-ky.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-hoai.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-huu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/nho-dong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/nho-dong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-huu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-tre-em/tuoi-tho-tho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-tre-em/tuoi-tho-tho.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-huu.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-huu.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/nho-dong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/nho-dong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-to-huu.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-tre-em/tuoi-tho-tho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-tre-em/tuoi-tho-tho.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-tran-quoc-tuan.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-chinh-luan/hich-tuong-si.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-chinh-luan/hich-tuong-si.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-tran-quoc-tuan.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-victor-hugo.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/nhung-nguoi-khon-kho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/nhung-nguoi-khon-kho.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-victor-hugo.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-vien-phuong.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/vieng-lang-bac.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/vieng-lang-bac.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-vien-phuong.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-vien-phuong.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-vu-trong-phung.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/so-do.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/so-do.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-vu-trong-phung.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-william-shakespeare.json",
+      "to": "file:./data/van/tac-pham/danh-gia/kich-san-khau/hamlet.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/kich-san-khau/hamlet.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-william-shakespeare.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-xuan-dieu.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/voi-vang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/voi-vang.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-xuan-dieu.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-xuan-dieu.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/voi-vang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/voi-vang.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-xuan-quynh.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/song.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/song.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-xuan-quynh.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-xuan-quynh.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/song.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/song.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-y-phuong.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/noi-voi-con.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/noi-voi-con.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-y-phuong.json",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-y-phuong.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/noi-voi-con.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/noi-voi-con.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/kich-san-khau/hamlet.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/kich-san-khau/hamlet.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/kich-san-khau/vu-nhu-to.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/kich-san-khau/vu-nhu-to.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/ai-da-dat-ten-cho-dong-song.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/ai-da-dat-ten-cho-dong-song.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/co-to.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/co-to.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/nhat-ky-trong-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/nhat-ky-trong-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/nhung-ngay-tho-au.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/ky-khao-cuu/nhung-ngay-tho-au.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/mo-rong/van-te-nghia-si-can-giuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/mo-rong/van-te-nghia-si-can-giuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/ban-den-choi-nha.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/ban-den-choi-nha.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/chinh-phu-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/chinh-phu-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/cung-oan-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/cung-oan-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/dat-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/dat-nuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/day-thon-vi-da.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/day-thon-vi-da.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/dong-chi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/dong-chi.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/hoang-hac-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/hoang-hac-lau.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/luc-van-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/luc-van-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/luu-huong-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/luu-huong-ky.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/mat-duong-khat-vong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/mat-duong-khat-vong.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/mua-xuan-nho-nho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/mua-xuan-nho-nho.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/nam-quoc-son-ha.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/nam-quoc-son-ha.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/nho-dong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/nho-dong.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/nho-rung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/nho-rung.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/noi-voi-con.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/noi-voi-con.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/qua-deo-ngang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/qua-deo-ngang.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/quoc-am-thi-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/sang-thu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/sang-thu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/song.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/song.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tay-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tay-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tho-che-lan-vien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tho-che-lan-vien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tho-moi-tuyen-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tho-moi-tuyen-tap.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tho-nguyen-binh-ve-que-huong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tho-nguyen-binh-ve-que-huong.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/thu-dieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/thu-dieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tieu-doi-xe-khong-kinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tieu-doi-xe-khong-kinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tinh-da-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tinh-da-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/truyen-kieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/truyen-kieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/tu-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/tu-tinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/vieng-lang-bac.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/vieng-lang-bac.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/thi-ca/voi-vang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/thi-ca/voi-vang.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-chinh-luan/binh-ngo-dai-cao.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-chinh-luan/binh-ngo-dai-cao.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-chinh-luan/chieu-doi-do.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-chinh-luan/chieu-doi-do.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-chinh-luan/hich-tuong-si.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-chinh-luan/hich-tuong-si.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-than-than.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-than-than.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-tinh-yeu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/cay-tre-tram-dot.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/con-rong-chau-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/dam-san.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/dam-san.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/huyen-thoai-thoi-hung-vuong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/huyen-thoai-thoi-hung-vuong.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/son-tinh-thuy-tinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-ca-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-ca-voi.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-dua-hau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-dua-hau.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/su-tich-trau-cau.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/tam-cam.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/tam-cam.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/thach-sanh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/thach-sanh.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/thanh-giong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/thanh-giong.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/thay-boi-xem-voi.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-cay-khe.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-cay-khe.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-ngu-ngon-viet-nam.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-ngu-ngon-viet-nam.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-thuyet-den-hung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/truyen-thuyet-den-hung.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-tre-em/con-co-be-ban-diem.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-tre-em/con-co-be-ban-diem.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-tre-em/de-men-phieu-luu-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-tre-em/de-men-phieu-luu-ky.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-tre-em/nang-bach-tuyet.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-tre-em/nang-bach-tuyet.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-hoc-tre-em/tuoi-tho-tho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-hoc-tre-em/tuoi-tho-tho.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/ba-nguoi-linh-ngu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/ba-nguoi-linh-ngu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/ben-que.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/ben-que.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/bi-vo.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/bi-vo.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/buoc-duong-cung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/buoc-duong-cung.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chi-pheo.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chi-pheo.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chiec-luoc-nga.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chiec-luoc-nga.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chiec-thuyen-ngoai-xa.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chiec-thuyen-ngoai-xa.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chien-tranh-va-hoa-binh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chien-tranh-va-hoa-binh.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/duyen-so.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/duyen-so.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/gio-lanh-dau-mua.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/gio-lanh-dau-mua.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/hoang-tu-be.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/hoang-tu-be.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/hong-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/hong-lau.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/lang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/lang.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/lao-hac.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/lao-hac.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/mot-nguoi-ha-noi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/mot-nguoi-ha-noi.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/nhung-ngoi-sao-xa-xoi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/nhung-ngoi-sao-xa-xoi.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/nhung-nguoi-khon-kho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/nhung-nguoi-khon-kho.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/ong-gia-va-bien-ca.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/ong-gia-va-bien-ca.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/so-do.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/so-do.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/tam-quoc-dien-nghia.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/tam-quoc-dien-nghia.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/tat-den.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/tat-den.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/tay-du-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/tay-du-ky.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/tinh-nghia-thay-tro.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/tinh-nghia-thay-tro.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/toi-ac-va-hinh-phat.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/toi-ac-va-hinh-phat.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/toi-di-hoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/toi-di-hoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/truyen-ngan-nam-cao.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/truyen-ngan-nam-cao.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/danh-gia/van-xuoi/vo-nhat.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/danh-gia/van-xuoi/vo-nhat.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/ky-khao-cuu/nhat-ky-trong-tu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/ky-khao-cuu/nhat-ky-trong-tu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/dat-nuoc.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/dat-nuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/dong-chi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/dong-chi.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/luc-van-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/luc-van-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/nho-dong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/nho-dong.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/nho-rung.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/nho-rung.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/noi-voi-con.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/noi-voi-con.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/sang-thu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/sang-thu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/song.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/song.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tay-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tay-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/thu-dieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/thu-dieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/voi-vang.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/voi-vang.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-tre-em/tuoi-tho-tho.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-tre-em/tuoi-tho-tho.json"
+    },
+    {
       "from": "file:./data/van/tac-pham/muc-luc.json",
       "to": "file:./data/van/tac-pham/danh-gia/kich-san-khau/hamlet.json",
       "relation": "json-path-literal",
@@ -14980,6 +17435,252 @@
       "to": "file:./data/van/tac-pham/danh-muc.json",
       "relation": "markdown-code-path",
       "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/am-nhac-mua.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/am-nhac-mua.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/dien-anh-truyen-hinh.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/dien-anh-truyen-hinh.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/kich-san-khau.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/kich-san-khau.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/ky-khao-cuu.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/ky-khao-cuu.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/mo-rong.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/mo-rong.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/my-thuat.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/my-thuat.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/nghe-thuat-thi-giac.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/nghe-thuat-thi-giac.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/nghe-thuat-trinh-dien.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/nghe-thuat-trinh-dien.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/thi-ca.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/van-ban-chuc-nang.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-ban-chuc-nang.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/van-chinh-luan.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-chinh-luan.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/van-hoc-dan-gian.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-dan-gian.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/van-hoc-duong-dai.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-duong-dai.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/van-hoc-ton-giao.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-ton-giao.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/van-hoc-tre-em.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-tre-em.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/van-hoc-triet-hoc.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-triet-hoc.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/danh-muc.json",
+      "to": "file:./data/van/the-loai/van-xuoi.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-xuoi.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/kich-san-khau/bi-kich.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/kich-san-khau/bi-kich.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/ky-khao-cuu/but-ky.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/ky-khao-cuu/but-ky.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/ky-khao-cuu/hoi-ky.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/ky-khao-cuu/hoi-ky.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/thi-ca/ngam-khuc.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca/ngam-khuc.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/thi-ca/tho-duong-luat.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca/tho-duong-luat.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/thi-ca/tho-haiku.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca/tho-haiku.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/thi-ca/tho-luc-bat.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca/tho-luc-bat.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/thi-ca/tho-moi.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca/tho-moi.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/thi-ca/tho-sonnet.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca/tho-sonnet.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/thi-ca/tho-tu-do.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca/tho-tu-do.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/thi-ca/truong-ca.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca/truong-ca.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/thi-ca/truyen-tho-nom.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/thi-ca/truyen-tho-nom.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-ban-chuc-nang/chieu.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-ban-chuc-nang/chieu.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-ban-chuc-nang/van-te.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-ban-chuc-nang/van-te.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-chinh-luan/cao-hich.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-chinh-luan/cao-hich.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-hoc-dan-gian/ca-dao-tuc-ngu.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-dan-gian/ca-dao-tuc-ngu.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-hoc-dan-gian/co-tich.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-dan-gian/co-tich.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-hoc-dan-gian/ngu-ngon.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-dan-gian/ngu-ngon.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-hoc-dan-gian/su-thi.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-dan-gian/su-thi.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-hoc-dan-gian/truyen-thuyet.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-hoc-dan-gian/truyen-thuyet.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-xuoi/tieu-thuyet.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-xuoi/tieu-thuyet.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-xuoi/truyen-chuong-hoi.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-xuoi/truyen-chuong-hoi.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-xuoi/truyen-ngan.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-xuoi/truyen-ngan.js"
+    },
+    {
+      "from": "file:./data/van/the-loai/tu-dien-the-loai.json",
+      "to": "file:./data/van/the-loai/van-xuoi/truyen-vua.js",
+      "relation": "json-path-literal",
+      "specifier": "data/van/the-loai/van-xuoi/truyen-vua.js"
     },
     {
       "from": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
