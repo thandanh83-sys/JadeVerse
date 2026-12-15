@@ -88,7 +88,7 @@ test('DataHub accepts category-scoped assessment detail paths inside the matchin
     const record = {
         id: 'safe-nested-work',
         group: 'tinh-hoa',
-        data: { title: 'Tác phẩm lồng thư mục', file: 'van/tac-pham/danh-gia/thi-ca/safe-nested-work.json' }
+        data: { title: 'Tác phẩm lồng thư mục', categoryId: 'thi-ca', file: 'van/tac-pham/danh-gia/thi-ca/safe-nested-work.json' }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
@@ -216,7 +216,7 @@ test('DataHub entity projection ignores inherited object properties', async () =
     const record = {
         id: 'entity-own-fields',
         group: 'tinh-hoa',
-        data: { title: 'Bản ghi an toàn', file: 'van/tac-pham/danh-gia/thi-ca/entity-own-fields.json' }
+        data: { title: 'Bản ghi an toàn', categoryId: 'thi-ca', file: 'van/tac-pham/danh-gia/thi-ca/entity-own-fields.json' }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[record.id, record]]);
