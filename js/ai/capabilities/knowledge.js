@@ -252,7 +252,7 @@ export const KnowledgeCapability = {
 
         const hub = getDataHub(context);
         const linkedWorks = hub.getWorksByAuthor(authorId);
-        const profileWorks = Array.isArray(detail?.works) ? detail.works : [];
+        const profileWorks = (Array.isArray(detail?.works) ? detail.works : []).filter(item => !item || typeof item !== 'object' || item.referenceStatus !== 'blocked');
         const relationGraph = hub.getGraph(authorId) || {};
         const relationGroups = [
             relationGraph.attributedWorks || detail?.attributedWorks || [],
