@@ -142,6 +142,10 @@ def category_for(path: Path) -> str:
         return "manifest"
     if rel.startswith("ai/"):
         return "ai-catalog"
+    if rel == "van/tac-gia/danh-muc.json":
+        return "author-catalog"
+    if rel == "van/tac-pham/danh-muc.json":
+        return "work-catalog"
     if rel.startswith("van/tac-gia/"):
         return "author-detail"
     if rel.startswith("van/tac-pham/danh-gia/cho-xac-minh/"):
@@ -178,7 +182,7 @@ def file_id(path: str) -> str:
 def record_type_for(path: str) -> str:
     return {
         "data/van/tac-gia/danh-muc.json": "author",
-        "data/van/tac-pham/danh-gia/danh-muc.json": "work",
+        "data/van/tac-pham/danh-muc.json": "work",
         "data/van/tu-lieu/ly-thuyet.json": "theory",
         "data/van/the-loai/tu-dien-the-loai.json": "genre",
         "data/van/the-loai/danh-muc.json": "genre-category",
@@ -284,7 +288,7 @@ def build_map() -> dict:
     # Pair each active catalogue record with its explicitly declared detail path.
     for kind, catalogue_path in (
         ("author", "data/van/tac-gia/danh-muc.json"),
-        ("work", "data/van/tac-pham/danh-gia/danh-muc.json"),
+        ("work", "data/van/tac-pham/danh-muc.json"),
     ):
         catalogue_rows = parsed.get(catalogue_path, [])
         for row in catalogue_rows if isinstance(catalogue_rows, list) else []:
@@ -308,23 +312,7 @@ def build_map() -> dict:
                     "expectedPath": "./" + rel
                 })
 
-    # Build normalized author-name lookup for work -> author edges.
-    author_names = {}
-    for rel, value in parsed.items():
-        if rel != "data/van/tac-gia/danh-muc.json" or not isinstance(value, list):
-            continue
-        for row in value:
-            if not isinstance(row, dict):
-                continue
-            author_id = row.get("id")
-            if not isinstance(author_id, str) or not author_id.strip():
-                continue
-            name = str(row.get("title") or "")
-            name = re.sub(r"^Chân Dung Tác Giả:\s*", "", name, flags=re.I).strip()
-            if name:
-                author_names[norm(name)] = record_id("author", author_id)
-
-    works = parsed.get("data/van/tac-pham/danh-gia/danh-muc.json", [])
+    works = parsed.get("data/van/tac-pham/danh-muc.json", [])
     for row in works if isinstance(works, list) else []:
         if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row.get("id").strip():
             continue
@@ -393,23 +381,8 @@ def build_map() -> dict:
                 add_edge(source, target, "authored-by", "verified-authorId")
             continue
 
-        if not isinstance(author, str) or not author.strip():
-            continue
-        target = author_names.get(norm(author))
-        if target:
-            add_edge(source, target, "authored-by", "verified-authorship")
-        else:
-            attribution = norm(author)
-            if attribution in {norm("Dân gian"), norm("Dân gian Ê-đê"), norm("Khuyết danh"), norm("Nhiều tác giả")}:
-                unresolved.append({
-                    "type": "collective-or-anonymous-attribution", "record": source,
-                    "value": str(author), "resolution": "Intentional non-individual attribution; no individual author edge is created."
-                })
-            else:
-                unresolved.append({
-                    "type": "unresolved-author-name", "record": source,
-                    "value": str(author)
-                })
+        if not isinstance(work_record.get("authorId"), str) or not work_record["authorId"].strip():
+            unresolved.append({"type": "verified-author-missing-author-id", "record": source, "value": work_record.get("author")})
 
     # Genre relations are ID-based. Detail fields live in sibling JavaScript modules.
     genre_catalog = parsed.get("data/van/the-loai/tu-dien-the-loai.json", [])
@@ -477,16 +450,32 @@ def build_map() -> dict:
                     "value": parent
                 })
         for row in works if isinstance(works, list) else []:
-            if not isinstance(row, dict) or not row.get("id"):
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str):
                 continue
-            work_detail = catalog_detail(row, parsed)
-            values = work_detail.get("the_loai", [])
-            if isinstance(values, str):
-                values = [values]
-            for value in values if isinstance(values, list) else []:
-                target = genre_name_lookup.get(norm(value))
-                if target:
-                    add_edge(record_id("work", row["id"]), target, "classified-as", "the_loai")
+            source = record_id("work", row["id"])
+            category_id = row.get("categoryId")
+            if isinstance(category_id, str) and category_id in category_ids:
+                add_edge(source, record_id("genre-category", category_id), "classified-in", "categoryId")
+            elif category_id is not None:
+                unresolved.append({"type": "unknown-work-category", "record": source, "value": category_id})
+            genre_ids = row.get("genreIds", [])
+            if not isinstance(genre_ids, list):
+                unresolved.append({"type": "invalid-work-genre-ids", "record": source})
+                continue
+            for genre_id in genre_ids:
+                target = record_id("genre", str(genre_id))
+                if target in record_lookup:
+                    add_edge(source, target, "classified-as", "genreIds")
+                else:
+                    unresolved.append({"type": "dangling-work-genre-id", "record": source, "genreId": genre_id})
+            content_file = row.get("contentFile")
+            if content_file:
+                relative = content_file if str(content_file).startswith("data/") else posixpath.join("data", str(content_file))
+                relative = posixpath.normpath(relative)
+                if relative in file_by_path:
+                    add_edge(source, file_id(relative), "has-original-text", "contentFile")
+                else:
+                    unresolved.append({"type": "missing-original-text-file", "record": source, "expectedPath": "./" + relative})
 
     # Resolve file references declared by the system manifests.
     manifest_index = parsed.get("data/manifests/index.json")

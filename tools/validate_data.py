@@ -81,7 +81,7 @@ def validate_author_references(works, authors, detail_dir=None):
     def check_record_references(record, work_id, source_label):
         if not isinstance(record, dict):
             return
-        for field in ("authorId", "traditionalAttributionId", "collectiveAuthorId"):
+        for field in ("authorId", "traditionalAttributionId", "attributionCandidateId", "authorSubjectId", "collectiveAuthorId"):
             if field not in record:
                 continue
             value = record[field]
@@ -107,7 +107,7 @@ def validate_author_references(works, authors, detail_dir=None):
         detail = load(detail_path)
         if not isinstance(detail, dict):
             continue
-        for field in ("authorId", "traditionalAttributionId", "collectiveAuthorId"):
+        for field in ("authorId", "traditionalAttributionId", "attributionCandidateId", "authorSubjectId", "collectiveAuthorId"):
             if field in work and field in detail and work[field] != detail[field]:
                 if field == "authorId":
                     ERRORS.append(
@@ -517,9 +517,9 @@ def validate_auxiliary():
             if verification_status == "original-in-repository" and q.get("author") != "Văn Đạo":
                 ERRORS.append(f"Quote row {i}: original-in-repository is reserved for Văn Đạo original text")
     archive = DATA / "van" / "tac-pham" / "danh-gia" / "cho-xac-minh"
-    active_rows = load(DATA / "van/tac-pham/danh-gia/danh-muc.json")
+    active_rows = load(DATA / "van/tac-pham/danh-muc.json")
     if not isinstance(active_rows, list):
-        ERRORS.append("data/van/tac-pham/danh-gia/danh-muc.json must be an array")
+        ERRORS.append("data/van/tac-pham/danh-muc.json must be an array")
         active_rows = []
     active = {
         row.get("id") for row in active_rows
@@ -558,9 +558,89 @@ def validate_auxiliary():
                         if not target_path.is_relative_to(ROOT.resolve()) or not target_path.is_file():
                             ERRORS.append(f"Reclassified target does not exist: {path.name} -> {target}")
 
+
+def validate_precise_cross_references(works, authors, categories, genres):
+    author_rows = {row.get("id"): row for row in authors if isinstance(row, dict)}
+    category_ids = {row.get("id") for row in categories if isinstance(row, dict)}
+    genre_rows = {row.get("id"): row for row in genres if isinstance(row, dict)}
+    relations = {
+        "authorId": "works",
+        "traditionalAttributionId": "attributedWorks",
+        "attributionCandidateId": "unverifiedAttributions",
+        "authorSubjectId": "collections",
+        "collectiveAuthorId": "collectiveWorks",
+    }
+    ids = {}
+    for label, rows in (("author", authors), ("work", works), ("category", categories), ("genre", genres)):
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+                continue
+            rid = row["id"]
+            if rid in ids:
+                ERRORS.append(f"Duplicate cross-domain ID {rid!r}: {ids[rid]} / {label}")
+            ids[rid] = label
+    expected = {aid: {section: {} for section in relations.values()} for aid in author_rows}
+    for work in works:
+        if not isinstance(work, dict):
+            continue
+        wid = work.get("id", "<no-id>")
+        category_id = work.get("categoryId")
+        if category_id not in category_ids or category_id != work.get("loai_hinh"):
+            ERRORS.append(f"Work {wid}: categoryId must be an existing ID equal to loai_hinh")
+        genre_ids = work.get("genreIds")
+        if not isinstance(genre_ids, list) or any(not isinstance(gid, str) for gid in genre_ids):
+            ERRORS.append(f"Work {wid}: genreIds must be an array of IDs")
+            genre_ids = []
+        if len(set(genre_ids)) != len(genre_ids):
+            ERRORS.append(f"Work {wid}: duplicate genreIds")
+        for gid in genre_ids:
+            genre = genre_rows.get(gid)
+            if not genre:
+                ERRORS.append(f"Work {wid}: unknown genre ID {gid!r}")
+            elif genre.get("parent") != category_id:
+                ERRORS.append(f"Work {wid}: genre {gid} parent differs from categoryId")
+        assessment = resolve_catalog_detail(work, "Works", wid, DATA / "van" / "tac-pham" / "danh-gia")
+        detail = load(assessment) if assessment else None
+        if isinstance(detail, dict) and (detail.get("categoryId") != category_id or detail.get("genreIds") != genre_ids):
+            ERRORS.append(f"Work {wid}: assessment file category/genre ID mismatch")
+        content_file = work.get("contentFile")
+        if content_file:
+            text_path = resolve_catalog_detail({"file": content_file}, "Original text", wid, DATA / "van" / "tac-pham" / "van-ban")
+            original = load(text_path) if text_path else None
+            if not isinstance(original, dict) or original.get("id") != wid or original.get("title") != work.get("title"):
+                ERRORS.append(f"Work {wid}: original-text ID/title mismatch")
+        for field, section in relations.items():
+            aid = work.get(field)
+            if aid is None:
+                continue
+            if aid not in author_rows:
+                ERRORS.append(f"Work {wid}: {field} points to unknown author ID {aid!r}")
+            else:
+                expected[aid][section][wid] = work
+    for aid, row in author_rows.items():
+        profile_path = resolve_catalog_detail(row, "Authors", aid, DATA / "van" / "tac-gia")
+        profile = load(profile_path) if profile_path else None
+        if not isinstance(profile, dict) or profile.get("id") != aid:
+            ERRORS.append(f"Author {aid}: profile ID/path mismatch")
+            continue
+        for section, work_rows in expected[aid].items():
+            actual = {item.get("id"): item for item in profile.get(section, []) if isinstance(item, dict) and isinstance(item.get("id"), str)}
+            for wid, work in work_rows.items():
+                link = actual.get(wid)
+                if not link:
+                    ERRORS.append(f"Author {aid}.{section}: missing exact work ID {wid}")
+                    continue
+                if link.get("file") != work.get("file"):
+                    ERRORS.append(f"Author {aid}.{section}.{wid}: wrong assessment path")
+                if link.get("catalogFile") != "van/tac-pham/danh-muc.json":
+                    ERRORS.append(f"Author {aid}.{section}.{wid}: wrong catalogue path")
+                if link.get("contentFile") != work.get("contentFile"):
+                    ERRORS.append(f"Author {aid}.{section}.{wid}: original-text path mismatch")
+
+
 def main():
     print("Ngọc Thanh — data integrity validation (read-only)")
-    works, work_ids = catalog("Works", DATA / "van/tac-pham/danh-gia/danh-muc.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
+    works, work_ids = catalog("Works", DATA / "van/tac-pham/danh-muc.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
     authors, author_ids = catalog("Authors", DATA / "van/tac-gia/danh-muc.json", DATA / "van" / "tac-gia", ("id", "title", "file"))
     validate_author_references(works, authors, DATA / "van" / "tac-pham" / "danh-gia")
     theory = load(DATA / "van/tu-lieu/ly-thuyet.json")
@@ -575,6 +655,7 @@ def main():
             ERRORS.append(f"Theory row {i} needs non-empty string id/title/content")
     categories = load(DATA / "van/the-loai/danh-muc.json")
     genres = validate_genres(categories, work_ids, author_ids, theory)
+    validate_precise_cross_references(works, authors, categories, genres)
     validate_manifests(authors, works, genres, theory)
     validate_offline_versions()
     validate_auxiliary()

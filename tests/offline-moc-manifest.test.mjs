@@ -122,7 +122,7 @@ test('auto-split workflows detect new files and stage only generated data', () =
         assert.match(workflow, /Master source is preserved/);
     }
     assert.ok(authors.includes('add: "data/van/tac-gia/danh-muc.json"'));
-    assert.ok(works.includes('add: "data/van/tac-pham/danh-gia/danh-muc.json data/van/the-loai"'));
+    assert.ok(works.includes('add: "data/van/tac-pham/danh-gia data/van/tac-pham/danh-muc.json data/van/the-loai"'));
 });
 
 

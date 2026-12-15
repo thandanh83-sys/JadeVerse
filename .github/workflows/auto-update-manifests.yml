@@ -92,6 +92,7 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then
             python "${{ env.SCRIPT_PATH }}" --dry-run --verbose
           else
+            python tools/sync_reference_index.py
             python "${{ env.SCRIPT_PATH }}" --verbose
           fi
 
@@ -306,57 +307,9 @@ jobs:
                   )
               return changed
 
-          index_data = json.loads(Path("data/van/tac-pham/muc-luc.json").read_text(encoding="utf-8"))
-          work_groups = {}
-          for group in index_data.get("groups", []):
-              group_id = group.get("id")
-              for subgroup in group.get("subgroups", []):
-                  for work in subgroup.get("works", []):
-                      if isinstance(work, dict) and isinstance(work.get("id"), str):
-                          work_groups.setdefault(work["id"], group_id)
-
-          migrated_works = 0
-          for row in old_catalog("data/" + "data-danh-gia-tac-pham.json"):
-              if not isinstance(row, dict):
-                  raise SystemExit("Invalid work catalogue row during metadata migration.")
-              rid = row.get("id")
-              group_id = work_groups.get(rid)
-              if not isinstance(rid, str) or not isinstance(group_id, str):
-                  raise SystemExit(f"Work {rid!r} has no confirmed category in tac-pham-muc-luc.json.")
-              path = f"data/van/tac-pham/danh-gia/{group_id}/{rid}.json"
-              if merge_detail(path, row, "van"):
-                  migrated_works += 1
-
-          migrated_authors = 0
-          for row in old_catalog("data/" + "data-tac-gia.json"):
-              if not isinstance(row, dict):
-                  raise SystemExit("Invalid author catalogue row during metadata migration.")
-              rid = row.get("id")
-              if (
-                  not isinstance(rid, str)
-                  or rid in ("", ".", "..")
-                  or Path(rid).name != rid
-                  or "/" in rid
-                  or "\\" in rid
-              ):
-                  raise SystemExit(f"Unsafe author ID during metadata migration: {rid!r}")
-              if merge_detail(f"data/van/tac-gia/{rid}.json", row, "tac-gia"):
-                  migrated_authors += 1
-
-          print(f"Restored detail metadata: {migrated_works} works, {migrated_authors} authors.")
           PY
 
-            python - <<'PY'
-          from pathlib import Path
-          for author_file in Path("data/van/tac-gia").glob("*.json"):
-              source = author_file.read_text(encoding="utf-8")
-              updated = source.replace(
-                  "data/van/tac-pham/danh-muc.json",
-                  "data/van/tac-pham/danh-muc.json",
-              )
-              if updated != source:
-                  author_file.write_text(updated, encoding="utf-8")
-          PY
+
 
             python "${{ env.SCRIPT_PATH }}" --verbose
             python tools/build_data_map.py

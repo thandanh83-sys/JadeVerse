@@ -394,13 +394,14 @@ function buildGlobalIndex() {
     addToIndex(APP_DATA.AUTHOR_DATA, 'ky-tai');
     addToIndex(APP_DATA.WORKS_DATA, 'tinh-hoa');
     addToIndex(APP_DATA.THE_LOAI_DATA, 'the-loai');
+    addToIndex(APP_DATA.GENRE_CATEGORIES, 'the-loai-danh-muc');
 }
 
 async function loadAllData() {
     try {
         const [quotes, workCatalog] = await Promise.all([
             safeFetch('./data/van/tu-lieu/danh-ngon.json', []),
-            safeFetch('./data/van/tac-pham/danh-gia/danh-muc.json', [])
+            safeFetch('./data/van/tac-pham/danh-muc.json', [])
         ]);
 
         APP_DATA.QUOTES_DATA = Array.isArray(quotes) ? quotes : [];
