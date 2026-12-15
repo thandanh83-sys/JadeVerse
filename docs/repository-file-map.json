@@ -8541,8 +8541,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18060,
-      "sha256": "1cdc8d43e5967310a7dd47d5a8c0ef49249ccd34f62f22b413322dca1b9da8a1"
+      "bytes": 18111,
+      "sha256": "285ce5b023e08205587e6bed072159c27cd53d5bd50482201ef1eb3f773c0e68"
     },
     {
       "id": "file:./tests/moc-orchestrator-contract.test.mjs",
