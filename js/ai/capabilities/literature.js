@@ -39,6 +39,7 @@ function authorshipLabel(work) {
         || work?.authorshipStatusPresent === true;
     const hasAuthorLink = typeof work?.authorId === 'string' && work.authorId.trim();
     if (!hasAuthorLink && attribution && attribution !== 'Khuyết danh') {
+        if (/chưa xác minh|tranh cãi|quy thuộc/i.test(attribution)) return `${attribution}.`;
         return `Tên tác giả ghi trong hồ sơ: ${attribution}; chưa có liên kết ID tác giả đủ điều kiện xác nhận.`;
     }
     if (hasAuthorLink && !hasExplicitStatus) {
