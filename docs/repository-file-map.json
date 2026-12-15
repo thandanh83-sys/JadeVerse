@@ -9282,8 +9282,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 9142,
-      "sha256": "cec23c814f2f2469ad01b27008ae149c6a4d0cbef33f75d582ad84816bf513f6"
+      "bytes": 9171,
+      "sha256": "61379b7df03a8453b6f3a60284357bd248a9c0b2de82834d16e1080dadcb126f"
     },
     {
       "id": "file:./tools/update_manifests.py",
@@ -9310,8 +9310,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 35186,
-      "sha256": "84f17bfc94962a3beaf1cfbedda19ad7e87597b7edd2f8e3d5b9b11b40b5b4d8"
+      "bytes": 36443,
+      "sha256": "4ed251bba8d5194c66cc19be70671ac1d6047cf2d8c92e3afa17116a922b5eba"
     }
   ],
   "references": [
