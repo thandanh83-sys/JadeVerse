@@ -4,6 +4,31 @@ import { APP_DATA, STATE } from '../js/config.js';
 import { DataHub } from '../js/network/data-hub.js';
 import { VDSearchEngine } from '../js/search.js';
 
+function addExactWorkPath(record, categoryId = 'thi-ca') {
+    Object.assign(record.data, {
+        categoryId,
+        loai_hinh: categoryId,
+        file: `van/tac-pham/danh-gia/${categoryId}/${record.id}.json`,
+        genreIds: Array.isArray(record.data.genreIds) ? record.data.genreIds : [],
+        referenceStatus: record.data.referenceStatus || 'verified'
+    });
+    return { ...record.data, id: record.id };
+}
+
+function exactAuthorReverseLink(record, relationField = 'authorId') {
+    const work = record.data || record;
+    return {
+        id: record.id,
+        file: work.file,
+        relationField,
+        catalogFile: 'data/van/tac-pham/danh-muc.json',
+        categoryId: work.categoryId ?? work.loai_hinh ?? null,
+        genreIds: work.genreIds || [],
+        textRecordFile: work.textRecordFile || null,
+        contentFile: work.contentFile || null
+    };
+}
+
 test('DataHub RAG search retrieves author records by structured nationality, era and style metadata', () => {
     const originalRecords = STATE.GLOBAL_RECORDS;
     const originalIndex = STATE.GLOBAL_INDEX;
@@ -180,15 +205,18 @@ test('DataHub author relations exclude disputed and unverified attributions', ()
     const confirmed = { id: 'work-relation-confirmed', group: 'tinh-hoa', data: { title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorId: 'author-relation-a', authorshipStatus: 'verified' } };
     const disputed = { id: 'work-relation-disputed', group: 'tinh-hoa', data: { title: 'Tác phẩm tranh luận', author: 'Tác giả A', authorshipStatus: 'disputed' } };
     const unverified = { id: 'work-relation-unverified', group: 'tinh-hoa', data: { title: 'Tác phẩm chưa xác minh', author: 'Tác giả A', authorshipStatus: 'unverified' } };
+    const confirmedRow = addExactWorkPath(confirmed);
+    addExactWorkPath(disputed);
+    addExactWorkPath(unverified);
     const records = [author, confirmed, disputed, unverified];
     try {
         STATE.GLOBAL_RECORDS = records;
         STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
-        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Tác giả A' }];
+        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Tác giả A', works: [exactAuthorReverseLink(confirmed)] }];
         APP_DATA.WORKS_DATA = [
-            { id: confirmed.id, title: 'Tác phẩm đã xác nhận', author: 'Tác giả A', authorId: author.id, authorshipStatus: 'verified' },
-            { id: disputed.id, title: 'Tác phẩm tranh luận', author: 'Tác giả A', authorshipStatus: 'disputed' },
-            { id: unverified.id, title: 'Tác phẩm chưa xác minh', author: 'Tác giả A', authorshipStatus: 'unverified' }
+            confirmedRow,
+            { ...disputed.data, id: disputed.id },
+            { ...unverified.data, id: unverified.id }
         ];
         DataHub.clearCache();
         assert.deepEqual(DataHub.getWorksByAuthor('Tác giả A').map(item => item.id), [confirmed.id]);
@@ -259,15 +287,14 @@ test('DataHub resolves explicit authorId links before author-name matching', () 
         authorId: 'tac-gia-id-other',
         authorshipStatus: 'verified'
     } };
+    const linkedRow = addExactWorkPath(linked);
+    const wrongRow = addExactWorkPath(wrongNameSameAsAuthor);
     const records = [author, linked, wrongNameSameAsAuthor];
     try {
         STATE.GLOBAL_RECORDS = records;
         STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
-        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Chân Dung Tác Giả: Tác giả chuẩn' }];
-        APP_DATA.WORKS_DATA = [
-            { id: linked.id, title: linked.data.title, author: linked.data.author, authorId: author.id, authorshipStatus: 'verified' },
-            { id: wrongNameSameAsAuthor.id, title: wrongNameSameAsAuthor.data.title, author: 'Tác giả chuẩn', authorId: 'tac-gia-id-other', authorshipStatus: 'verified' }
-        ];
+        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Chân Dung Tác Giả: Tác giả chuẩn', works: [exactAuthorReverseLink(linked)] }];
+        APP_DATA.WORKS_DATA = [linkedRow, wrongRow];
         DataHub.clearCache();
 
         assert.equal(DataHub.getGraph(linked.id).author.id, author.id);
@@ -362,21 +389,25 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
     const originalGenres = APP_DATA.THE_LOAI_DATA;
     APP_DATA.THE_LOAI_DATA = [{ id: 'tho-luc-bat', name: 'Thơ Lục Bát' }];
     const author = { id: 'author-policy-gate', group: 'ky-tai', data: { title: 'Tác giả kiểm thử' } };
-    const makeWork = (id, extra = {}) => ({
-        id,
-        group: 'tinh-hoa',
-        data: {
-            title: id,
-            author: 'Tác giả kiểm thử',
-            authorId: author.id,
-            authorshipStatus: 'verified',
-            the_loai: ['Thơ Lục Bát'],
-            genreIds: ['tho-luc-bat'],
-            cam_xuc: ['trầm lắng'],
-            tags: ['thiên nhiên'],
-            ...extra
-        }
-    });
+    const makeWork = (id, extra = {}) => {
+        const record = {
+            id,
+            group: 'tinh-hoa',
+            data: {
+                title: id,
+                author: 'Tác giả kiểm thử',
+                authorId: author.id,
+                authorshipStatus: 'verified',
+                the_loai: ['Thơ Lục Bát'],
+                genreIds: ['tho-luc-bat'],
+                cam_xuc: ['trầm lắng'],
+                tags: ['thiên nhiên'],
+                ...extra
+            }
+        };
+        addExactWorkPath(record);
+        return record;
+    };
     const verified = makeWork('work-policy-verified', { verificationStatus: 'verified' });
     const disputed = makeWork('work-policy-disputed', {
         authorshipStatus: 'disputed',
@@ -396,7 +427,11 @@ test('DataHub recommendation and relationship reads share authorship and bibliog
     try {
         STATE.GLOBAL_RECORDS = records;
         STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
-        APP_DATA.AUTHOR_DATA = [{ id: author.id, title: 'Tác giả kiểm thử' }];
+        APP_DATA.AUTHOR_DATA = [{
+            id: author.id,
+            title: 'Tác giả kiểm thử',
+            works: [exactAuthorReverseLink(verified), exactAuthorReverseLink(legacy)]
+        }];
         APP_DATA.WORKS_DATA = records.slice(1).map(record => ({ ...record.data, id: record.id }));
         DataHub.clearCache();
 
@@ -484,11 +519,15 @@ test('DataHub separates confirmed works from disputed, unverified, curated and c
         group: 'ky-tai',
         data: { title: 'Chân Dung Tác Giả: Tác giả phân loại quan hệ' }
     };
-    const makeWork = (id, extra = {}) => ({
-        id,
-        group: 'tinh-hoa',
-        data: { title: id, author: 'Tác giả phân loại quan hệ', ...extra }
-    });
+    const makeWork = (id, extra = {}) => {
+        const record = {
+            id,
+            group: 'tinh-hoa',
+            data: { title: id, author: 'Tác giả phân loại quan hệ', ...extra }
+        };
+        addExactWorkPath(record);
+        return record;
+    };
     const direct = makeWork('relation-direct', {
         authorId: author.id,
         authorshipStatus: 'verified'
@@ -518,7 +557,14 @@ test('DataHub separates confirmed works from disputed, unverified, curated and c
     try {
         STATE.GLOBAL_RECORDS = records;
         STATE.GLOBAL_INDEX = new Map(records.map(record => [record.id, record]));
-        APP_DATA.AUTHOR_DATA = [author];
+        APP_DATA.AUTHOR_DATA = [{
+            ...author,
+            works: [exactAuthorReverseLink(direct)],
+            attributedWorks: [exactAuthorReverseLink(disputed, 'traditionalAttributionId')],
+            unverifiedAttributions: [exactAuthorReverseLink(unverified, 'attributionCandidateId')],
+            collections: [exactAuthorReverseLink(collection, 'authorSubjectId')],
+            collectiveWorks: [exactAuthorReverseLink(collective, 'collectiveAuthorId')]
+        }];
         APP_DATA.WORKS_DATA = records.slice(1).map(record => ({ ...record.data, id: record.id }));
         DataHub.clearCache();
 
