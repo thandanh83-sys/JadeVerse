@@ -75,7 +75,8 @@ export const APP_DATA = {
     AUTHOR_DATA: [],       // 82 tác giả (Kỳ Tài)
 
     // ---- Nhóm Tác phẩm ----
-    WORKS_DATA: [],        // 94 tác phẩm (Tinh Hoa)
+    WORKS_DATA: [],        // Chỉ gồm hồ sơ có liên kết ID/đường dẫn đã xác minh
+    BLOCKED_WORKS_DATA: [], // Hồ sơ bị cách ly do xung đột ID hoặc đường dẫn
 
     // ---- Nhóm Danh ngôn & Lời bình ----
     QUOTES_DATA: [],       // 75 danh ngôn văn học (có trạng thái xác minh)
