@@ -170,7 +170,6 @@ const IDRouter = {
             }
             return `./data/${relative}`;
         }
-        if (group === 'ky-tai') return `./data/van/tac-gia/${encodeURIComponent(id)}.json`;
         return null;
     }
 };
