@@ -8247,8 +8247,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 29087,
-      "sha256": "0968fff1e05822310e7e52fd320fb2e2390a0f7c043a1c8134a87f579d530818"
+      "bytes": 31049,
+      "sha256": "82de848c7ed2d8acf9c059832dabf62b2e0f75a3b882ba93c7683ca37a1a952f"
     },
     {
       "id": "file:./tests/dictionary-db.test.mjs",
