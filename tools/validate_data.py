@@ -585,6 +585,10 @@ def validate_precise_cross_references(works, authors, categories, genres):
             continue
         wid = work.get("id", "<no-id>")
         category_id = work.get("categoryId")
+        if work.get("referenceStatus") == "blocked":
+            if not work.get("referenceIssues") or category_id is not None or work.get("genreIds") != [] or work.get("contentFile"):
+                ERRORS.append(f"Work {wid}: blocked record must not expose unverified category/genre/content links")
+            continue
         if category_id not in category_ids or category_id != work.get("loai_hinh"):
             ERRORS.append(f"Work {wid}: categoryId must be an existing ID equal to loai_hinh")
         genre_ids = work.get("genreIds")

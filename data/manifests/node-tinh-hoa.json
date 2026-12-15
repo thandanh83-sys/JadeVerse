@@ -36,7 +36,6 @@
       "id",
       "title",
       "file",
-      "categoryId",
       "genreIds"
     ],
     "idPattern": "^[a-z0-9-]+$"

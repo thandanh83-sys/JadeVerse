@@ -453,6 +453,9 @@ def build_map() -> dict:
             if not isinstance(row, dict) or not isinstance(row.get("id"), str):
                 continue
             source = record_id("work", row["id"])
+            if row.get("referenceStatus") == "blocked":
+                unresolved.append({"type": "blocked-work-reference", "record": source, "issues": row.get("referenceIssues", [])})
+                continue
             category_id = row.get("categoryId")
             if isinstance(category_id, str) and category_id in category_ids:
                 add_edge(source, record_id("genre-category", category_id), "classified-in", "categoryId")

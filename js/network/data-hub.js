@@ -607,7 +607,7 @@ export const DataHub = {
     getWorkContent: async (id, options = {}) => {
         if (!Validator.isValidId(id)) return null;
         const meta = SourceManager.getMetadata(id);
-        if (!meta || meta.group !== 'tinh-hoa') return null;
+        if (!meta || meta.group !== 'tinh-hoa' || meta.data?.referenceStatus === 'blocked') return null;
         const relative = meta.data.contentFile;
         const categoryId = meta.data.categoryId || meta.data.loai_hinh;
         if (typeof relative !== 'string' || !relative.startsWith('van/tac-pham/van-ban/')) return null;

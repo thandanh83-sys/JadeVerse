@@ -379,6 +379,7 @@ function buildGlobalIndex() {
         if (!Array.isArray(arr)) return;
         arr.forEach(item => {
             if (!item?.id) return;
+            if (item?.referenceStatus === 'blocked') return;
             if (!item?.title && !item?.name) return;
 
             const key = `${group}:${item.id}`;
@@ -405,7 +406,10 @@ async function loadAllData() {
         ]);
 
         APP_DATA.QUOTES_DATA = Array.isArray(quotes) ? quotes : [];
-        APP_DATA.WORKS_DATA = await hydrateCatalogRecords(workCatalog);
+        const hydratedWorks = await hydrateCatalogRecords(workCatalog);
+        APP_DATA.BLOCKED_WORKS_DATA = hydratedWorks.filter(work => work?.referenceStatus === 'blocked');
+        APP_DATA.WORKS_DATA = hydratedWorks.filter(work => work?.referenceStatus !== 'blocked');
+        if (APP_DATA.BLOCKED_WORKS_DATA.length) console.warn('[DATA] Quarantined conflicting work records: ' + APP_DATA.BLOCKED_WORKS_DATA.length);
 
         initMainFilters();
         if (APP_DATA.QUOTES_DATA.length > 0) {
