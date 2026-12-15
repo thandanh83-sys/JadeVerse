@@ -254,11 +254,13 @@ export const KnowledgeCapability = {
         const linkedWorks = hub.getWorksByAuthor(authorId);
         const profileWorks = (Array.isArray(detail?.works) ? detail.works : []).filter(item => !item || typeof item !== 'object' || item.referenceStatus !== 'blocked');
         const relationGraph = hub.getGraph(authorId) || {};
+        const withoutBlocked = items => (Array.isArray(items) ? items : [])
+            .filter(item => !item || typeof item !== 'object' || item.referenceStatus !== 'blocked');
         const relationGroups = [
-            relationGraph.attributedWorks || detail?.attributedWorks || [],
-            relationGraph.unverifiedAttributions || detail?.unverifiedAttributions || [],
-            relationGraph.collections || detail?.collections || [],
-            relationGraph.collectiveWorks || detail?.collectiveWorks || []
+            withoutBlocked(relationGraph.attributedWorks || detail?.attributedWorks),
+            withoutBlocked(relationGraph.unverifiedAttributions || detail?.unverifiedAttributions),
+            withoutBlocked(relationGraph.collections || detail?.collections),
+            withoutBlocked(relationGraph.collectiveWorks || detail?.collectiveWorks)
         ];
         const knownTitles = new Set();
 
@@ -368,7 +370,7 @@ export const KnowledgeCapability = {
             const values = [...(Array.isArray(graphItems) ? graphItems : []), ...(Array.isArray(profileItems) ? profileItems : [])];
             const result = new Map();
             values.forEach(item => {
-                if (!item || typeof item !== 'object' || typeof item.title !== 'string' || !item.title.trim()) return;
+                if (!item || typeof item !== 'object' || item.referenceStatus === 'blocked' || typeof item.title !== 'string' || !item.title.trim()) return;
                 const key = typeof item.id === 'string' && item.id.trim()
                     ? item.id
                     : normalizeRouteText(item.title);
