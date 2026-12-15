@@ -72,11 +72,17 @@ async function checkFile(relativePath) {
 
 function resolveRecordDetailPath(item, expectedDirectory) {
     const file = typeof item?.file === 'string' ? item.file.trim().replace(/^\.\//, '') : '';
+    const parts = file.split('/');
+    const validWorkPath = expectedDirectory === 'van/tac-pham/danh-gia'
+        && parts.length === 5 && parts[0] === 'van' && parts[1] === 'tac-pham'
+        && parts[2] === 'danh-gia' && parts[3] === (item.categoryId || item.loai_hinh)
+        && parts[4] === item.id + '.json';
+    const validAuthorPath = expectedDirectory === 'van/tac-gia'
+        && parts.length === 3 && parts[0] === 'van' && parts[1] === 'tac-gia'
+        && parts[2] === item.id + '.json';
     if (!file || file.startsWith('/') || file.includes('\\')
-        || file.split('/').some(segment => segment === '..')
-        || !file.startsWith(expectedDirectory + '/')
-        || !file.toLowerCase().endsWith('.json')
-        || file.split('/').at(-1) !== item.id + '.json') {
+        || parts.some(segment => segment === '..')
+        || (!validWorkPath && !validAuthorPath)) {
         return null;
     }
     return 'data/' + file;
