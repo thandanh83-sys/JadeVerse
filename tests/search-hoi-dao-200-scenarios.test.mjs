@@ -539,7 +539,7 @@ test('Suite 215+ kịch bản thực tế Tìm kiếm + Hỏi Đạo trên dữ 
             ['phan tich song xuan quynh', /sóng|xuân quỳnh/i],
             ['tom tat tat den', /sưu thuế|nông dân/i],
             ['nhan vat chi dau', /chị dậu|tắt đèn/i],
-            ['luc bat la gi', /chưa có mô tả chi tiết/i]
+            ['luc bat la gi', /chưa đủ thông tin để kết luận sâu hơn/i]
         ];
         unaccentedAskCases.forEach(([query, expectedRegex], idx) => {
             recordScenario(`S12-${idx + 10}`, 'unaccented-hoi-dao', async () => {
