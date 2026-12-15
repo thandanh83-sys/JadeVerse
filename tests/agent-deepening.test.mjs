@@ -535,16 +535,16 @@ test('Mộc chỉ chạy một lần từng năng lực nằm trong phân tích 
 test('Literature recommendations apply the shared bibliographic eligibility policy', async () => {
     const originalWorks = APP_DATA.WORKS_DATA;
     APP_DATA.WORKS_DATA = [
-        { id: 'recommend-verified', title: 'Tác phẩm đã xác minh', recordType: 'work', author: 'Tác giả A', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ'] },
-        { id: 'recommend-disputed', title: 'Tác phẩm quy thuộc tranh luận', recordType: 'work', author: 'Khuyết danh', authorshipStatus: 'disputed', verificationStatus: 'verified', the_loai: ['Thơ'] },
-        { id: 'recommend-legacy', title: 'Tác phẩm hồ sơ cũ', recordType: 'work', author: 'Tác giả B', authorshipStatus: 'verified', the_loai: ['Thơ'] },
-        { id: 'recommend-needs-source', title: 'Tác phẩm thiếu nguồn', recordType: 'work', author: 'Tác giả C', authorshipStatus: 'verified', verificationStatus: 'needs-source', the_loai: ['Thơ'] },
-        { id: 'recommend-unreviewed', title: 'Tác phẩm nguồn chưa rà soát', recordType: 'work', author: 'Tác giả D', authorshipStatus: 'verified', verificationStatus: 'source-listed-unreviewed', the_loai: ['Thơ'] },
-        { id: 'recommend-unknown', title: 'Tác phẩm trạng thái lạ', recordType: 'work', author: 'Tác giả E', authorshipStatus: 'verified', verificationStatus: 'pending-review', the_loai: ['Thơ'] },
-        { id: 'recommend-collection', title: 'Tuyển tập', recordType: 'collection', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ'] }
+        { id: 'recommend-verified', title: 'Tác phẩm đã xác minh', recordType: 'work', author: 'Tác giả A', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
+        { id: 'recommend-disputed', title: 'Tác phẩm quy thuộc tranh luận', recordType: 'work', author: 'Khuyết danh', authorshipStatus: 'disputed', verificationStatus: 'verified', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
+        { id: 'recommend-legacy', title: 'Tác phẩm hồ sơ cũ', recordType: 'work', author: 'Tác giả B', authorshipStatus: 'verified', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
+        { id: 'recommend-needs-source', title: 'Tác phẩm thiếu nguồn', recordType: 'work', author: 'Tác giả C', authorshipStatus: 'verified', verificationStatus: 'needs-source', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
+        { id: 'recommend-unreviewed', title: 'Tác phẩm nguồn chưa rà soát', recordType: 'work', author: 'Tác giả D', authorshipStatus: 'verified', verificationStatus: 'source-listed-unreviewed', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
+        { id: 'recommend-unknown', title: 'Tác phẩm trạng thái lạ', recordType: 'work', author: 'Tác giả E', authorshipStatus: 'verified', verificationStatus: 'pending-review', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
+        { id: 'recommend-collection', title: 'Tuyển tập', recordType: 'collection', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] }
     ];
     try {
-        const result = await MocCapabilityMap.literature.recommend('Thơ');
+        const result = await MocCapabilityMap.literature.recommend('Thơ Lục Bát');
         const ids = result.meta.map(work => work.id).sort();
         assert.deepEqual(ids, ['recommend-disputed', 'recommend-legacy', 'recommend-verified'].sort());
     } finally {
@@ -653,10 +653,10 @@ test('Character lookup does not use works with pending or unreviewed bibliograph
 });
 
 test('Knowledge related-work suggestions use DataHub eligibility for both root and candidate works', async () => {
-    const root = { id: 'knowledge-root', title: 'Tác phẩm gốc', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
-    const verified = { id: 'knowledge-verified', title: 'Tác phẩm đủ nguồn', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
-    const disputed = { id: 'knowledge-disputed', title: 'Tác phẩm quy thuộc tranh luận', authorshipStatus: 'disputed', verificationStatus: 'verified', the_loai: ['Thơ'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
-    const pending = { id: 'knowledge-pending', title: 'Tác phẩm thiếu nguồn', authorshipStatus: 'verified', verificationStatus: 'needs-source', the_loai: ['Thơ'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
+    const root = { id: 'knowledge-root', title: 'Tác phẩm gốc', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
+    const verified = { id: 'knowledge-verified', title: 'Tác phẩm đủ nguồn', authorshipStatus: 'verified', verificationStatus: 'verified', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
+    const disputed = { id: 'knowledge-disputed', title: 'Tác phẩm quy thuộc tranh luận', authorshipStatus: 'disputed', verificationStatus: 'verified', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
+    const pending = { id: 'knowledge-pending', title: 'Tác phẩm thiếu nguồn', authorshipStatus: 'verified', verificationStatus: 'needs-source', the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'], cam_xuc: ['trầm lắng'], era: 'Thế kỷ XIX' };
     const records = new Map([root, verified, disputed, pending].map(work => [work.id, work]));
     const hub = {
         resolveIdFromQuery: () => ({ id: root.id, group: 'tinh-hoa' }),
@@ -676,9 +676,9 @@ test('Knowledge related-work suggestions use DataHub eligibility for both root a
 
 test('Comparison common-thread summaries exclude records without verified bibliographic status', () => {
     const summary = MocCapabilityMap.comparison.findCommonThread([
-        { id: 'comparison-a', title: 'Tác phẩm A', author: 'Nguyễn Du', authorshipStatus: 'verified', verificationStatus: 'verified', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ'] },
-        { id: 'comparison-b', title: 'Tác phẩm B', author: 'Nguyễn Du', authorshipStatus: 'verified', verificationStatus: 'verified', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ'] },
-        { id: 'comparison-pending', title: 'Tác phẩm thiếu nguồn', author: 'Tác giả không được suy ra', authorshipStatus: 'verified', verificationStatus: 'needs-source', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ'] }
+        { id: 'comparison-a', title: 'Tác phẩm A', author: 'Nguyễn Du', authorshipStatus: 'verified', verificationStatus: 'verified', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
+        { id: 'comparison-b', title: 'Tác phẩm B', author: 'Nguyễn Du', authorshipStatus: 'verified', verificationStatus: 'verified', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] },
+        { id: 'comparison-pending', title: 'Tác phẩm thiếu nguồn', author: 'Tác giả không được suy ra', authorshipStatus: 'verified', verificationStatus: 'needs-source', era: 'Thế kỷ XIX', cam_xuc: ['buồn'], the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat'] }
     ]);
     assert.match(summary, /Tất cả tác phẩm đều của cùng tác giả <b>Nguyễn Du<\/b>/);
     assert.doesNotMatch(summary, /Tác giả không được suy ra/);
@@ -703,7 +703,7 @@ test('Comparison common-thread counts each work and metadata value only once', (
         verificationStatus: 'verified',
         era: 'Thế kỷ XIX',
         cam_xuc: ['buồn'],
-        the_loai: ['Thơ']
+        the_loai: ['Thơ Lục Bát'], genreIds: ['tho-luc-bat']
     };
     const summary = MocCapabilityMap.comparison.findCommonThread([first, first, second]);
     assert.match(summary, /Tất cả tác phẩm cùng mang cảm xúc <b>buồn<\/b>/);
