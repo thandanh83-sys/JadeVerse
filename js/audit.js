@@ -75,7 +75,8 @@ function resolveRecordDetailPath(item, expectedDirectory) {
     if (!file || file.startsWith('/') || file.includes('\\')
         || file.split('/').some(segment => segment === '..')
         || !file.startsWith(expectedDirectory + '/')
-        || !file.toLowerCase().endsWith('.json')) {
+        || !file.toLowerCase().endsWith('.json')
+        || file.split('/').at(-1) !== item.id + '.json') {
         return null;
     }
     return 'data/' + file;
@@ -249,6 +250,10 @@ export async function auditWorks() {
             issues.push({ id: item.id, title: item.title, error });
         } else if (!data || typeof data !== 'object' || Array.isArray(data)) {
             issues.push({ id: item.id, title: item.title, error: 'JSON chi tiết không phải object hợp lệ' });
+        } else if (data.id !== item.id || data.title !== item.title) {
+            issues.push({ id: item.id, title: item.title, error: 'ID/tên file chi tiết không khớp danh mục' });
+        } else if (data.id !== item.id || data.title !== item.title) {
+            issues.push({ id: item.id, title: item.title, error: 'ID/tên hồ sơ không khớp danh mục tác giả' });
         } else {
             const rawContent = typeof data.content === 'string' ? data.content : '';
             const cleanText = rawContent.replace(/<[^>]*>/g, '').trim();
@@ -275,6 +280,10 @@ export async function auditAuthors() {
     const issues = [];
 
     const records = Array.isArray(APP_DATA.AUTHOR_DATA) ? APP_DATA.AUTHOR_DATA : [];
+    const blockedRecords = Array.isArray(APP_DATA.BLOCKED_AUTHORS_DATA) ? APP_DATA.BLOCKED_AUTHORS_DATA : [];
+    for (const blocked of blockedRecords) {
+        issues.push({ id: blocked?.id || '', title: blocked?.title || '', error: 'Hồ sơ tác giả bị cách ly do ID/đường dẫn file không khớp' });
+    }
     if (!Array.isArray(APP_DATA.AUTHOR_DATA) || records.length === 0) {
         issues.push({ id: '', title: '', error: 'Danh mục tác giả chưa được nạp hoặc đang rỗng' });
     }
