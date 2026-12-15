@@ -230,7 +230,7 @@ test('Batch 2: RagEngine.retrieve và DataHub.search đi qua system:search trên
         group: 'tinh-hoa',
         data: {
             id: 'work-unify-1',
-            title: 'Tìm tác phẩm chính luận',
+            title: 'Bình Ngô đại cáo',
             author: 'Nguyễn Trãi',
             desc: 'Áng thiên cổ hùng văn.',
             file: 'van/tac-pham/danh-gia/van-chinh-luan/work-unify-1.json',
@@ -251,7 +251,7 @@ test('Batch 2: RagEngine.retrieve và DataHub.search đi qua system:search trên
         ? {
             id: 'work-unify-1',
             group: 'tinh-hoa',
-            data: { id: 'work-unify-1', title: 'Tìm tác phẩm chính luận', author: 'Nguyễn Trãi', desc: 'Áng thiên cổ hùng văn.' }
+            data: { id: 'work-unify-1', title: 'Bình Ngô đại cáo', author: 'Nguyễn Trãi', desc: 'Áng thiên cổ hùng văn.' }
         }
         : originalGetMetadata.call(DataHub, id);
     DataHub.getDetail = async id => id === 'work-unify-1'
