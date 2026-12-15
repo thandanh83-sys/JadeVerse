@@ -24,7 +24,7 @@
       "categoryId": "thi-ca",
       "genreIds": [],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
       "textRecordFile": "van/tac-pham/van-ban/thi-ca/tinh-da-tu.json"
     }
   ],
