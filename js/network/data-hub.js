@@ -156,12 +156,15 @@ const IDRouter = {
                 'nghe-thuat-thi-giac', 'van-hoc-duong-dai', 'mo-rong',
                 'van-chinh-luan', 'van-ban-chuc-nang'
             ]);
+            const categoryId = record?.data?.categoryId || record?.data?.loai_hinh;
             const validWorkPath = group === 'tinh-hoa'
                 && segments.length === 5 && segments[0] === 'van'
                 && segments[1] === 'tac-pham' && segments[2] === 'danh-gia'
-                && validWorkCategories.has(segments[3]);
+                && validWorkCategories.has(segments[3])
+                && segments[3] === categoryId && segments[4] === id + '.json';
             const validAuthorPath = group === 'ky-tai'
-                && segments.length === 3 && segments[0] === 'van' && segments[1] === 'tac-gia';
+                && segments.length === 3 && segments[0] === 'van' && segments[1] === 'tac-gia'
+                && segments[2] === id + '.json';
             if ((!validWorkPath && !validAuthorPath) || !decoded.toLowerCase().endsWith('.json')) {
                 return null;
             }
