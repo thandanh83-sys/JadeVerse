@@ -7700,8 +7700,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 25553,
-      "sha256": "ea60e03da4ea9fbdb0f1f5f5cf83f5c0f45735d1112d07d4386c1571c14a16d4"
+      "bytes": 25934,
+      "sha256": "7d10c88e8a6e803c13fc45d930fc44daae8ea822a35ff069b4fd2f836174e5bc"
     },
     {
       "id": "file:./js/config.js",
