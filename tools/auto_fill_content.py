@@ -34,7 +34,7 @@ def inspect_directory(directory: Path) -> tuple[int, int]:
     placeholders = 0
     excluded = {"cho-xac-minh", "phan-loai"}
     for path in sorted(directory.rglob("*.json")):
-        if any(part in excluded for part in path.relative_to(directory).parts):
+        if path.name == "danh-muc.json" or any(part in excluded for part in path.relative_to(directory).parts):
             continue
         try:
             item = json.loads(path.read_text(encoding="utf-8"))
@@ -66,8 +66,8 @@ def inspect_directory(directory: Path) -> tuple[int, int]:
 
 def main() -> int:
     print("Ngọc Thanh — read-only content completeness audit")
-    inspect_directory(DATA / "tac-pham")
-    inspect_directory(DATA / "tac-gia")
+    inspect_directory(DATA / "van" / "tac-pham" / "danh-gia")
+    inspect_directory(DATA / "van" / "tac-gia")
     print("No files were changed. Add content only after editorial/source review.")
     return 0
 

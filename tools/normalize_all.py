@@ -29,6 +29,7 @@ def discover_detail_files(directory: Path) -> list[Path]:
     return sorted(
         path for path in directory.rglob("*.json")
         if not path.is_symlink()
+        and path.name != "danh-muc.json"
         and not any(part in EXCLUDED_DETAIL_DIRS for part in path.relative_to(directory).parts)
     )
 
