@@ -587,7 +587,7 @@ def validate_precise_cross_references(works, authors, categories, genres):
         wid = work.get("id", "<no-id>")
         category_id = work.get("categoryId")
         if work.get("referenceStatus") == "blocked":
-            if not work.get("referenceIssues") or category_id is not None or work.get("genreIds") != [] or work.get("contentFile"):
+            if not work.get("referenceIssues") or category_id is not None or work.get("genreIds") != [] or work.get("textRecordFile") or work.get("contentFile"):
                 ERRORS.append(f"Work {wid}: blocked record must not expose unverified category/genre/content links")
             continue
         if category_id not in category_ids or category_id != work.get("loai_hinh"):
@@ -604,18 +604,27 @@ def validate_precise_cross_references(works, authors, categories, genres):
                 ERRORS.append(f"Work {wid}: unknown genre ID {gid!r}")
             elif genre.get("parent") != category_id:
                 ERRORS.append(f"Work {wid}: genre {gid} parent differs from categoryId")
+        work_file_parts = Path(work.get("file", "")).parts
+        if len(work_file_parts) != 5 or work_file_parts[:3] != ("van", "tac-pham", "danh-gia") or work_file_parts[3] != category_id or work_file_parts[4] != wid + ".json":
+            ERRORS.append(f"Work {wid}: assessment path must match category ID and work ID filename")
         assessment = resolve_catalog_detail(work, "Works", wid, DATA / "van" / "tac-pham" / "danh-gia")
         detail = load(assessment) if assessment else None
         if isinstance(detail, dict) and (detail.get("categoryId") != category_id or detail.get("genreIds") != genre_ids):
             ERRORS.append(f"Work {wid}: assessment file category/genre ID mismatch")
         text_record_file = work.get("textRecordFile")
         if text_record_file:
+            text_parts = Path(text_record_file).parts
+            if len(text_parts) != 5 or text_parts[:3] != ("van", "tac-pham", "van-ban") or text_parts[3] != category_id or text_parts[4] != wid + ".json":
+                ERRORS.append(f"Work {wid}: text-record path must match category ID and work ID filename")
             text_path = resolve_catalog_detail({"file": text_record_file}, "Text metadata", wid, DATA / "van" / "tac-pham" / "van-ban")
             text_record = load(text_path) if text_path else None
             if not isinstance(text_record, dict) or text_record.get("id") != wid or text_record.get("title") != work.get("title"):
                 ERRORS.append(f"Work {wid}: text-record ID/title mismatch")
         content_file = work.get("contentFile")
         if content_file:
+            content_parts = Path(content_file).parts
+            if len(content_parts) != 5 or content_parts[:3] != ("van", "tac-pham", "van-ban") or content_parts[3] != category_id or content_parts[4] != wid + ".json":
+                ERRORS.append(f"Work {wid}: content path must match category ID and work ID filename")
             text_path = resolve_catalog_detail({"file": content_file}, "Original text", wid, DATA / "van" / "tac-pham" / "van-ban")
             original = load(text_path) if text_path else None
             if not isinstance(original, dict) or original.get("id") != wid or original.get("title") != work.get("title") or not isinstance(original.get("content"), str) or not original.get("content", "").strip() or original.get("verificationStatus") not in ("verified", "original-in-repository"):
@@ -629,6 +638,9 @@ def validate_precise_cross_references(works, authors, categories, genres):
             else:
                 expected[aid][section][wid] = work
     for aid, row in author_rows.items():
+        author_parts = Path(row.get("file", "")).parts
+        if len(author_parts) != 3 or author_parts[:2] != ("van", "tac-gia") or author_parts[2] != aid + ".json":
+            ERRORS.append(f"Author {aid}: profile path must match author ID filename")
         profile_path = resolve_catalog_detail(row, "Authors", aid, DATA / "van" / "tac-gia")
         profile = load(profile_path) if profile_path else None
         if not isinstance(profile, dict) or profile.get("id") != aid:
