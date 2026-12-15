@@ -30,7 +30,11 @@
       "authorId",
       "categoryId",
       "genreIds",
-      "contentFile"
+      "textRecordFile",
+      "contentFile",
+      "contentReferenceStatus",
+      "referenceStatus",
+      "referenceIssues"
     ],
     "required": [
       "id",
