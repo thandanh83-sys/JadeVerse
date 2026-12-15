@@ -32,8 +32,8 @@
       "categoryId": "thi-ca",
       "genreIds": [],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/nho-dong.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-dong.json"
     }
   ],
   "attributedWorks": [],
@@ -48,8 +48,8 @@
       "categoryId": "van-hoc-tre-em",
       "genreIds": [],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/van-hoc-tre-em/tuoi-tho-tho.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-tre-em/tuoi-tho-tho.json"
     }
   ],
   "collections": [],

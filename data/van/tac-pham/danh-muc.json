@@ -39,8 +39,8 @@
       "tho-tu-do"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json"
   },
   {
     "id": "banh-troi-nuoc",
@@ -54,8 +54,8 @@
       "tho-duong-luat"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json"
   },
   {
     "id": "binh-ngo-dai-cao",
@@ -95,8 +95,8 @@
       "tho-duong-luat"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json"
   },
   {
     "id": "ben-que",
@@ -137,8 +137,8 @@
     "categoryId": "van-hoc-dan-gian",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json"
   },
   {
     "id": "ca-dao-tinh-yeu",
@@ -151,8 +151,8 @@
     "categoryId": "van-hoc-dan-gian",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
   },
   {
     "id": "chinh-phu-ngam-khuc",
@@ -166,8 +166,8 @@
       "ngam-khuc"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json"
   },
   {
     "id": "chiec-luoc-nga",
@@ -278,8 +278,8 @@
       "ngam-khuc"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json"
   },
   {
     "id": "cay-tre-tram-dot",
@@ -378,8 +378,8 @@
       "tho-duong-luat"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json"
   },
   {
     "id": "hoang-tu-be",
@@ -489,8 +489,8 @@
     "categoryId": "thi-ca",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
   },
   {
     "id": "luc-van-tien",
@@ -504,8 +504,8 @@
       "truyen-tho-nom"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/luc-van-tien.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/luc-van-tien.json"
   },
   {
     "id": "mua-xuan-nho-nho",
@@ -519,8 +519,8 @@
       "tho-tu-do"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json"
   },
   {
     "id": "mat-duong-khat-vong",
@@ -561,8 +561,8 @@
     "categoryId": "thi-ca",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json"
   },
   {
     "id": "nguoi-lai-do-song-da",
@@ -586,8 +586,8 @@
     "categoryId": "ky-khao-cuu",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/ky-khao-cuu/nhat-ky-trong-tu.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/ky-khao-cuu/nhat-ky-trong-tu.json"
   },
   {
     "id": "nho-rung",
@@ -601,8 +601,8 @@
       "tho-moi"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/nho-rung.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-rung.json"
   },
   {
     "id": "nho-dong",
@@ -614,8 +614,8 @@
     "categoryId": "thi-ca",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/nho-dong.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-dong.json"
   },
   {
     "id": "nhung-ngay-tho-au",
@@ -687,8 +687,8 @@
       "tho-tu-do"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/noi-voi-con.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/noi-voi-con.json"
   },
   {
     "id": "qua-deo-ngang",
@@ -702,8 +702,8 @@
       "tho-duong-luat"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json"
   },
   {
     "id": "quoc-am-thi-tap",
@@ -715,8 +715,8 @@
     "categoryId": "thi-ca",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
   },
   {
     "id": "sang-thu",
@@ -730,8 +730,8 @@
       "tho-tu-do"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/sang-thu.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/sang-thu.json"
   },
   {
     "id": "song",
@@ -743,8 +743,8 @@
     "categoryId": "thi-ca",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/song.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/song.json"
   },
   {
     "id": "son-tinh-thuy-tinh",
@@ -861,8 +861,8 @@
       "tho-duong-luat"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/thu-dieu.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/thu-dieu.json"
   },
   {
     "id": "thanh-giong",
@@ -890,8 +890,8 @@
     "categoryId": "thi-ca",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json"
   },
   {
     "id": "tho-moi-tuyen-tap",
@@ -906,8 +906,8 @@
       "tho-moi"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json"
   },
   {
     "id": "tho-nguyen-binh-ve-que-huong",
@@ -922,8 +922,8 @@
       "tho-moi"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json"
   },
   {
     "id": "thach-sanh",
@@ -997,8 +997,8 @@
       "truyen-tho-nom"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/truyen-kieu.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/truyen-kieu.json"
   },
   {
     "id": "truyen-ngan-nam-cao",
@@ -1041,8 +1041,8 @@
     "categoryId": "van-hoc-tre-em",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/van-hoc-tre-em/tuoi-tho-tho.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-tre-em/tuoi-tho-tho.json"
   },
   {
     "id": "tay-du-ky",
@@ -1071,8 +1071,8 @@
       "tho-tu-do"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/tay-tien.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tay-tien.json"
   },
   {
     "id": "tinh-nghia-thay-tro",
@@ -1165,8 +1165,8 @@
     "categoryId": "van-hoc-dan-gian",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
   },
   {
     "id": "tu-tinh",
@@ -1192,8 +1192,8 @@
     "categoryId": "thi-ca",
     "genreIds": [],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json"
   },
   {
     "id": "van-te-nghia-si-can-giuoc",
@@ -1234,8 +1234,8 @@
       "tho-moi"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/voi-vang.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/voi-vang.json"
   },
   {
     "id": "vo-nhat",
@@ -1277,8 +1277,8 @@
       "tho-moi"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json"
   },
   {
     "id": "dam-san",
@@ -1308,8 +1308,8 @@
       "truong-ca"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/dat-nuoc.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/dat-nuoc.json"
   },
   {
     "id": "dong-chi",
@@ -1323,8 +1323,8 @@
       "tho-tu-do"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "verified",
-    "contentFile": "van/tac-pham/van-ban/thi-ca/dong-chi.json"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/dong-chi.json"
   },
   {
     "id": "ech-ngoi-day-gieng",

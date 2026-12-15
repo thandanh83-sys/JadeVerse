@@ -33,8 +33,8 @@
         "tho-duong-luat"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json"
     }
   ],
   "attributedWorks": [],

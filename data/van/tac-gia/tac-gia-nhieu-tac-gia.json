@@ -32,8 +32,8 @@
       "categoryId": "van-hoc-dan-gian",
       "genreIds": [],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-than-than.json"
     },
     {
       "id": "ca-dao-tinh-yeu",
@@ -45,8 +45,8 @@
       "categoryId": "van-hoc-dan-gian",
       "genreIds": [],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
     },
     {
       "id": "cay-tre-tram-dot",
@@ -256,8 +256,8 @@
         "tho-moi"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json"
     },
     {
       "id": "tinh-nghia-thay-tro",
@@ -323,8 +323,8 @@
       "categoryId": "van-hoc-dan-gian",
       "genreIds": [],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
     }
   ],
   "catalogRelationCounts": {

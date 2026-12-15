@@ -33,8 +33,8 @@
       "categoryId": "thi-ca",
       "genreIds": [],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json"
     }
   ],
   "attributedWorks": [],

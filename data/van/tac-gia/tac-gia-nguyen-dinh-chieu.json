@@ -32,8 +32,8 @@
         "truyen-tho-nom"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/luc-van-tien.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/luc-van-tien.json"
     },
     {
       "id": "van-te-nghia-si-can-giuoc",

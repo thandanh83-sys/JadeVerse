@@ -29,8 +29,8 @@
         "tho-moi"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/nho-rung.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-rung.json"
     }
   ],
   "attributedWorks": [],

@@ -33,8 +33,8 @@
         "tho-tu-do"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json"
     }
   ],
   "attributedWorks": [],

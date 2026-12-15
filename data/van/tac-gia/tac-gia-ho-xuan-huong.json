@@ -34,8 +34,8 @@
         "tho-duong-luat"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json"
     },
     {
       "id": "tu-tinh",
@@ -63,8 +63,8 @@
       "categoryId": "thi-ca",
       "genreIds": [],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
     }
   ],
   "unverifiedAttributions": [],

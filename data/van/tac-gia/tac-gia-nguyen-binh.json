@@ -36,8 +36,8 @@
         "tho-moi"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json"
     }
   ],
   "collectiveWorks": [],

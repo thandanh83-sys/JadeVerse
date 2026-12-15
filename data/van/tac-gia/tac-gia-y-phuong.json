@@ -34,8 +34,8 @@
         "tho-tu-do"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "verified",
-      "contentFile": "van/tac-pham/van-ban/thi-ca/noi-voi-con.json"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/noi-voi-con.json"
     }
   ],
   "attributedWorks": [],
