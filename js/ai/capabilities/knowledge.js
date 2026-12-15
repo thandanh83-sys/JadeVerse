@@ -136,11 +136,11 @@ export const KnowledgeCapability = {
 
         const workTitle = safeRecordTitle(work, input);
         const allWorks = typeof hub.getAllWorks === 'function' ? hub.getAllWorks() : [];
-        const workGenres = normalizeFieldArray(work.the_loai).map(normalizeRouteText);
+        const workGenreIds = Array.isArray(work.genreIds) ? work.genreIds.filter(id => typeof id === 'string') : [];
         const workMoods = normalizeFieldArray(work.cam_xuc).map(normalizeRouteText);
         const workEra = typeof work.era === 'string' ? normalizeRouteText(work.era) : '';
-        const workAuthorNorm = isVerifiedSingleAuthorAttribution(work) && typeof work.author === 'string'
-            ? normalizeRouteText(work.author)
+        const workAuthorId = isVerifiedSingleAuthorAttribution(work) && typeof work.authorId === 'string'
+            ? work.authorId
             : '';
 
         const scored = [];
@@ -152,17 +152,18 @@ export const KnowledgeCapability = {
             const reasons = [];
             let score = 0;
 
-            if (workAuthorNorm && isVerifiedSingleAuthorAttribution(cand)
-                && typeof cand.author === 'string' && normalizeRouteText(cand.author) === workAuthorNorm) {
+            if (workAuthorId && isVerifiedSingleAuthorAttribution(cand)
+                && typeof cand.authorId === 'string' && cand.authorId === workAuthorId) {
                 score += 4;
                 reasons.push('cùng tác giả');
             }
 
-            const candGenres = normalizeFieldArray(cand.the_loai);
-            const sharedGenres = candGenres.filter(g => workGenres.includes(normalizeRouteText(g)));
-            if (sharedGenres.length > 0) {
+            const candGenreIds = Array.isArray(cand.genreIds) ? cand.genreIds : [];
+            const sharedGenreIds = candGenreIds.filter(id => workGenreIds.includes(id));
+            if (sharedGenreIds.length > 0) {
                 score += 3;
-                reasons.push(`cùng thể loại ${sharedGenres[0]}`);
+                const genreName = APP_DATA.THE_LOAI_DATA.find(item => item?.id === sharedGenreIds[0])?.name || sharedGenreIds[0];
+                reasons.push(`cùng thể loại ${genreName}`);
             }
 
             const candMoods = normalizeFieldArray(cand.cam_xuc);
@@ -326,8 +327,7 @@ export const KnowledgeCapability = {
                     meta: [work]
                 };
             }
-            const authorTarget = work?.author ? getDataHub(context).resolveIdFromQuery(work.author) : null;
-            authorId = authorTarget?.group === 'ky-tai' ? authorTarget.id : null;
+            authorId = typeof work?.authorId === 'string' ? work.authorId : null;
         }
 
         const meta = getDataHub(context).getMetadata(authorId);
@@ -356,13 +356,7 @@ export const KnowledgeCapability = {
         for (const item of profileWorks) {
             const entry = typeof item === 'string' ? { title: item } : item;
             if (!entry || typeof entry.title !== 'string' || !entry.title.trim()) continue;
-            const linked = (entry.id && linkedById.get(entry.id))
-                || linkedWorks.find(work =>
-                    normalizeRouteText(work.title) === normalizeRouteText(entry.title)
-                    || (Array.isArray(entry.aliases) && entry.aliases.some(alias =>
-                        normalizeRouteText(alias) === normalizeRouteText(work.title)
-                    ))
-                );
+            const linked = typeof entry.id === 'string' ? linkedById.get(entry.id) : null;
             if (linked) continue;
             const key = normalizeRouteText(entry.title);
             if (!key || profileOnlySeen.has(key)) continue;

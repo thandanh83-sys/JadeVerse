@@ -619,7 +619,9 @@ export const DataHub = {
             if (!response.ok) return null;
             const record = await response.json();
             if (!record || typeof record !== 'object' || Array.isArray(record)
-                || record.id !== id || record.title !== meta.data.title) return null;
+                || record.id !== id || record.title !== meta.data.title
+                || typeof record.content !== 'string' || !record.content.trim()
+                || !['verified', 'original-in-repository'].includes(record.verificationStatus)) return null;
             return { ...record, sourceFile: relative, sourceType: 'original-text' };
         } catch (error) {
             if (options.signal?.aborted || error?.name === 'AbortError') throw error;
@@ -737,15 +739,11 @@ export const DataHub = {
         const normalizedGenre = normalizeRouteText(genreName);
         if (!normalizedGenre) return [];
         const works = Array.isArray(APP_DATA.WORKS_DATA) ? APP_DATA.WORKS_DATA : [];
-        return works.filter(work => {
-            if (!isRecommendationWork(work)) return false;
-            const genres = Array.isArray(work.the_loai)
-                ? work.the_loai
-                : (typeof work.the_loai === 'string' && work.the_loai.trim() ? [work.the_loai] : []);
-            return genres.some(genre =>
-                typeof genre === 'string' && normalizeRouteText(genre) === normalizedGenre
-            );
-        });
+        const genre = (Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [])
+            .find(item => item && (item.id === genreName.trim() || normalizeRouteText(item.name || '') === normalizedGenre));
+        if (!genre) return [];
+        return works.filter(work => isRecommendationWork(work)
+            && Array.isArray(work.genreIds) && work.genreIds.includes(genre.id));
     },
 
     // =================================================================

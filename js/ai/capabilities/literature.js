@@ -103,17 +103,32 @@ export const LiteratureCapability = {
     async getWorkInfo(input, context = {}) {
         if (typeof input !== 'string' || !input.trim()) return { ok: false };
 
-        let resolved = await resolveAndFetch(input, { dataHub: getDataHub(context), signal: getSignal(context) });
+        const hub = getDataHub(context);
+        const signal = getSignal(context);
+        const attachOriginalText = async result => {
+            if (!result || result.group !== 'tinh-hoa') return null;
+            const id = result.record?.id;
+            const originalText = typeof hub.getWorkContent === 'function'
+                ? await hub.getWorkContent(id, signal ? { signal } : {})
+                : null;
+            return {
+                ok: true,
+                record: result.record,
+                detail: result.detail,
+                originalText: originalText && typeof originalText.content === 'string' && originalText.content.trim()
+                    ? originalText
+                    : null
+            };
+        };
+        let resolved = await resolveAndFetch(input, { dataHub: hub, signal });
         if (resolved && resolved.group === 'tinh-hoa') {
-            return { ok: true, record: resolved.record, detail: resolved.detail };
+            return await attachOriginalText(resolved);
         }
 
         const target = getDataHub(context).resolveIdFromQuery(input);
         if (target && target.group === 'tinh-hoa') {
-            resolved = await resolveAndFetch(target.id, { dataHub: getDataHub(context), signal: getSignal(context) });
-            if (resolved) {
-                return { ok: true, record: resolved.record, detail: resolved.detail };
-            }
+            resolved = await resolveAndFetch(target.id, { dataHub: hub, signal });
+            if (resolved) return await attachOriginalText(resolved);
         }
 
         // Trích xuất tên tác phẩm nằm trong câu hỏi tiếng Việt tự nhiên / thiếu dấu / teencode
@@ -121,20 +136,16 @@ export const LiteratureCapability = {
         const matches = extractMatchedTargets(adapted.adaptedText || input, q => getDataHub(context).resolveIdFromQuery(q));
         const workMatch = matches.find(m => m.group === 'tinh-hoa');
         if (workMatch) {
-            resolved = await resolveAndFetch(workMatch.id, { dataHub: getDataHub(context), signal: getSignal(context) });
-            if (resolved && resolved.group === 'tinh-hoa') {
-                return { ok: true, record: resolved.record, detail: resolved.detail };
-            }
+            resolved = await resolveAndFetch(workMatch.id, { dataHub: hub, signal });
+            if (resolved && resolved.group === 'tinh-hoa') return await attachOriginalText(resolved);
         }
 
         // Không tự nhận kết quả tìm kiếm gần đúng làm tác phẩm đích.
         // Chỉ dùng tên/alias đã resolve rõ ràng hoặc thực thể hội thoại hợp lệ.
 
         if (context?.activeEntity?.id) {
-            const activeResolved = await resolveAndFetch(context.activeEntity.id, { dataHub: getDataHub(context), signal: getSignal(context) });
-            if (activeResolved && activeResolved.group === 'tinh-hoa') {
-                return { ok: true, record: activeResolved.record, detail: activeResolved.detail };
-            }
+            const activeResolved = await resolveAndFetch(context.activeEntity.id, { dataHub: hub, signal });
+            if (activeResolved && activeResolved.group === 'tinh-hoa') return await attachOriginalText(activeResolved);
         }
 
         return { ok: false };
@@ -170,10 +181,10 @@ export const LiteratureCapability = {
             const genres = normalizeFieldArray(work.the_loai);
             const moods = normalizeFieldArray(work.cam_xuc);
 
-            let summaryText = cleanPlainText(work.desc || work.description || '') || 'Tác phẩm này chưa có tóm tắt.';
+            let summaryText = cleanPlainText(work.desc || work.description || '') || 'Chưa có bản tóm tắt hoặc văn bản gốc đã xác minh trong dữ liệu.';
 
-            if (workInfo.detail && typeof workInfo.detail.content === 'string') {
-                const detailContent = String(workInfo.detail.content);
+            if (workInfo.originalText && typeof workInfo.originalText.content === 'string') {
+                const detailContent = String(workInfo.originalText.content);
                 const plainText = cleanPlainText(detailContent);
                 const isStructuredStudyContent = /<h[1-6]\b[^>]*>\s*(?:I|II|III|IV)\s*\./i.test(detailContent);
                 if (plainText.length > 50 && !isStructuredStudyContent) {
@@ -185,7 +196,7 @@ export const LiteratureCapability = {
                         summaryText = `${cleanPlainText(work.desc || work.description)} — Trích đoạn mở đầu: "${plainText.substring(0, 180).trimEnd()}${plainText.length > 180 ? '...' : ''}"`;
                     }
                 } else if (isStructuredStudyContent && !work.desc && !work.description) {
-                    summaryText = 'Hồ sơ hiện chứa ghi chú học tập có cấu trúc, chưa có phần tóm tắt riêng hoặc văn bản gốc để trích đoạn.';
+                    summaryText = 'Hồ sơ hiện không có văn bản gốc đã xác minh để trích đoạn.';
                 }
             }
 
@@ -263,26 +274,12 @@ export const LiteratureCapability = {
         }
 
         if (normalizedGenre) {
-            const byGenre = works.filter(work => {
-                const genres = normalizeFieldArray(work.the_loai);
-                return genres.some(value => normalizeRouteText(value).includes(normalizedGenre));
-            });
-
-            if (byGenre.length > 0) {
-                works = byGenre;
-            } else {
-                // Thử lọc theo cảm xúc nếu người dùng nhập mô tả tâm trạng (buồn, hào hùng, yêu nước...)
-                const normText = adapted.normText || normalizedGenre;
-                const byMood = works.filter(work => {
-                    const moods = normalizeFieldArray(work.cam_xuc);
-                    return moods.some(m => {
-                        const nm = normalizeRouteText(m);
-                        return nm && (normText.includes(nm) || nm.includes(normText));
-                    });
-                });
-                if (byMood.length > 0) works = byMood;
-                else works = [];
-            }
+            const genreCatalog = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
+            const genre = genreCatalog.find(item =>
+                item && (item.id === rawFilter || normalizeRouteText(item.name || '') === normalizedGenre)
+            );
+            if (!genre) works = [];
+            else works = works.filter(work => Array.isArray(work.genreIds) && work.genreIds.includes(genre.id));
         }
 
         for (let i = works.length - 1; i > 0; i--) {
@@ -315,12 +312,11 @@ export const LiteratureCapability = {
         const workInfo = await this.getWorkInfo(input, context);
         if (workInfo.ok && workInfo.record) {
             const work = workInfo.record;
-            const workGenres = normalizeFieldArray(work.the_loai);
+            const dictionary = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
+            const linkedGenres = (Array.isArray(work.genreIds) ? work.genreIds : [])
+                .map(id => dictionary.find(item => item?.id === id)).filter(Boolean);
+            const workGenres = linkedGenres.map(item => item.name).filter(Boolean);
             if (workGenres.length) {
-                const dictionary = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
-                const linkedGenres = workGenres.map(name => dictionary.find(item =>
-                    normalizeRouteText(item?.name || '') === normalizeRouteText(name)
-                )).filter(Boolean);
                 return {
                     answer: `Tác phẩm "${safeRecordTitle(work)}" thuộc thể loại: ${formatVietnameseList(workGenres)}.`,
                     detail: `Thể loại được lấy từ hồ sơ tác phẩm "${safeRecordTitle(work)}".`,
@@ -355,11 +351,7 @@ export const LiteratureCapability = {
         }
 
         const genres = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
-        const genre = genres.find(g => {
-            if (typeof g?.name !== 'string') return false;
-            const gNorm = normalizeRouteText(g.name);
-            return gNorm === query || gNorm.includes(query) || rawNorm.includes(gNorm);
-        });
+        const genre = genres.find(g => g && (g.id === input.trim() || normalizeRouteText(g.name || '') === query));
 
         if (genre) {
             const caveat = verificationCaveat(genre);
