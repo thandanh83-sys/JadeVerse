@@ -7,6 +7,7 @@
  */
 
 import { DataHub } from '../../network/data-hub.js';
+import { APP_DATA } from '../../config.js';
 import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from '../work-policy.js';
 
 const getDataHub = context => context?.mocServices?.dataHub || DataHub;
@@ -415,7 +416,11 @@ export const ComparisonCapability = {
             addFrequency(eraCount, work.era);
 
             addUniqueFrequencies(moodCount, normalizeFieldArray(work.cam_xuc));
-            addUniqueFrequencies(genreCount, normalizeFieldArray(work.the_loai));
+            const genreCatalog = Array.isArray(APP_DATA.THE_LOAI_DATA) ? APP_DATA.THE_LOAI_DATA : [];
+            const genreLabels = (Array.isArray(work.genreIds) ? work.genreIds : [])
+                .map(id => genreCatalog.find(item => item?.id === id)?.name)
+                .filter(name => typeof name === 'string' && name.trim());
+            addUniqueFrequencies(genreCount, genreLabels);
         });
 
         const total = validResults.length;
