@@ -345,6 +345,7 @@ def build_map() -> dict:
                 })
                 continue
             add_edge(source, target, relation, field)
+            add_edge(target, source, "has-" + relation, field)
 
         author = work_record.get("author")
         authorship_status = work_record.get("authorshipStatus")
@@ -379,6 +380,7 @@ def build_map() -> dict:
             target = record_id("author", author_id)
             if target in record_lookup:
                 add_edge(source, target, "authored-by", "verified-authorId")
+                add_edge(target, source, "authored-work", "verified-authorId")
             continue
 
         if not isinstance(work_record.get("authorId"), str) or not work_record["authorId"].strip():
