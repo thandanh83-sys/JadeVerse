@@ -26,5 +26,10 @@
     "https://libol.hnue.edu.vn/Results.aspx?f=tacgia&v=Kim+L%C3%A2n+",
     "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-van-kim-lan-1921-2007/"
   ],
-  "authorId": "tac-gia-kim-lan"
+  "authorId": "tac-gia-kim-lan",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-ngan"
+  ],
+  "referenceStatus": "verified"
 }

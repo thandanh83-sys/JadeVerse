@@ -25,5 +25,10 @@
     "https://nxbkimdong.com.vn/nhung-ngay-tho-au",
     "https://library.fpt.edu.vn/SearchBook/Detail?detail_id=16468"
   ],
-  "authorId": "tac-gia-nguyen-hong"
+  "authorId": "tac-gia-nguyen-hong",
+  "categoryId": "ky-khao-cuu",
+  "genreIds": [
+    "hoi-ky"
+  ],
+  "referenceStatus": "verified"
 }

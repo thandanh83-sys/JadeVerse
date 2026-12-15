@@ -24,16 +24,30 @@
     {
       "id": "ben-que",
       "title": "Bến Quê",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-xuoi/ben-que.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/ben-que.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "truyen-ngan"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     },
     {
       "id": "chiec-thuyen-ngoai-xa",
       "title": "Chiếc Thuyền Ngoài Xa",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-xuoi/chiec-thuyen-ngoai-xa.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/chiec-thuyen-ngoai-xa.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "truyen-ngan"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "attributedWorks": [],
@@ -41,7 +55,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

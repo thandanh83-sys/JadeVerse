@@ -20,5 +20,13 @@
   "sourceReferences": [
     "https://www.cervantes.es/bibliotecas_documentacion_espanol/creadores/garcia_marquez_gabriel.htm",
     "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/131470"
-  ]
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

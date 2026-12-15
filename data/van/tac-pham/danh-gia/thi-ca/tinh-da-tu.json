@@ -22,5 +22,8 @@
     "https://vi.wikisource.org/wiki/T%C4%A9nh_d%E1%BA%A1_t%E1%BB%A9"
   ],
   "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)",
-  "authorId": "tac-gia-ly-bach"
+  "authorId": "tac-gia-ly-bach",
+  "categoryId": "thi-ca",
+  "genreIds": [],
+  "referenceStatus": "verified"
 }

@@ -25,9 +25,17 @@
     {
       "id": "chinh-phu-ngam-khuc",
       "title": "Chinh Phụ Ngâm",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/thi-ca/chinh-phu-ngam-khuc.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/thi-ca/chinh-phu-ngam-khuc.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [
+        "ngam-khuc"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "verified",
+      "contentFile": "van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json"
     }
   ],
   "attributedWorks": [],
@@ -35,7 +43,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

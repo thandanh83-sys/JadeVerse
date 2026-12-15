@@ -23,5 +23,10 @@
   "sourceReferences": [
     "https://libol.hnue.edu.vn/Detail.aspx?f=tacgia&id=39945&v=Nam+Cao",
     "https://opac.nlv.gov.vn/pages/opac/wpid-detailbib-id-139611.html"
-  ]
+  ],
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-ngan"
+  ],
+  "referenceStatus": "verified"
 }

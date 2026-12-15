@@ -24,16 +24,30 @@
     {
       "id": "bi-vo",
       "title": "Bỉ Vỏ",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-xuoi/bi-vo.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/bi-vo.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "tieu-thuyet"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     },
     {
       "id": "nhung-ngay-tho-au",
       "title": "Những Ngày Thơ Ấu",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/ky-khao-cuu/nhung-ngay-tho-au.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/ky-khao-cuu/nhung-ngay-tho-au.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "ky-khao-cuu",
+      "genreIds": [
+        "hoi-ky"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "attributedWorks": [],
@@ -41,7 +55,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

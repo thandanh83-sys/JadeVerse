@@ -16,5 +16,13 @@
   "sourceReferences": [
     "https://artsandculture.google.com/entity/qu-yuan/m02xgl8?hl=en"
   ],
-  "era": "CHIẾN QUỐC (THẾ KỶ IV–III TCN)"
+  "era": "CHIẾN QUỐC (THẾ KỶ IV–III TCN)",
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -22,5 +22,10 @@
   "sourceReferences": [
     "https://baotangvanhoc.vn/cau-chuyen-nha-van/nha-van-nguyen-hong-va-hanh-trinh-ra-doi-tieu-thuyet-bi-vo/"
   ],
-  "authorId": "tac-gia-nguyen-hong"
+  "authorId": "tac-gia-nguyen-hong",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "tieu-thuyet"
+  ],
+  "referenceStatus": "verified"
 }

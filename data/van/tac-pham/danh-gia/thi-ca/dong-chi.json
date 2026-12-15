@@ -25,5 +25,10 @@
   "sourceReferences": [
     "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=129"
   ],
-  "authorId": "tac-gia-chinh-huu"
+  "authorId": "tac-gia-chinh-huu",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-tu-do"
+  ],
+  "referenceStatus": "verified"
 }

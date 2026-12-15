@@ -19,25 +19,42 @@
   ],
   "works": [
     {
+      "id": "chu-nguoi-tu-tu",
+      "title": "Chữ Người Tử Tù",
+      "recordStatus": "catalogued",
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "truyen-ngan"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
       "id": "co-to",
       "title": "Cô Tô",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/ky-khao-cuu/co-to.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/ky-khao-cuu/co-to.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "ky-khao-cuu",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     },
     {
       "id": "nguoi-lai-do-song-da",
       "title": "Người Lái Đò Sông Đà",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json"
-    },
-    {
-      "id": "chu-nguoi-tu-tu",
-      "title": "Chữ Người Tử Tù",
-      "type": "Tác phẩm trong danh mục",
-      "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-xuoi/chu-nguoi-tu-tu.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/ky-khao-cuu/nguoi-lai-do-song-da.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "ky-khao-cuu",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "era": "THẾ KỶ XX",
@@ -49,7 +66,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 3,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

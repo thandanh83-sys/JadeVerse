@@ -19,5 +19,13 @@
   "sourceReferences": [
     "https://academic.oup.com/reference/62365/reference-article-abstract/554615572",
     "https://www.cambridge.org/core/books/abs/cambridge-companion-to-homer/homeric-question/EBCC00C36D9FB778900190C7B8D7BA2E"
-  ]
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

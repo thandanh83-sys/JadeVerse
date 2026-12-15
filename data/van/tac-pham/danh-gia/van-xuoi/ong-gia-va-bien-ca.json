@@ -23,5 +23,10 @@
     "https://nxbhcm.com.vn/7/ong-gia-va-bien-ca-3821",
     "https://www.gieobooks.vn/ong-gia-va-bien-ca"
   ],
-  "authorId": "tac-gia-ernest-hemingway"
+  "authorId": "tac-gia-ernest-hemingway",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-vua"
+  ],
+  "referenceStatus": "verified"
 }

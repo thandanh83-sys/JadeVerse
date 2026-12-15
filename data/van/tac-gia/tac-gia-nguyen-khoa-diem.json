@@ -18,19 +18,33 @@
   ],
   "works": [
     {
-      "id": "mat-duong-khat-vong",
-      "title": "Mặt Đường Khát Vọng",
-      "type": "Tác phẩm trong danh mục",
-      "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/thi-ca/mat-duong-khat-vong.json"
-    },
-    {
       "id": "dat-nuoc",
       "title": "Đất Nước",
-      "type": "Đoạn trích",
-      "recordStatus": "catalogued-excerpt",
+      "recordStatus": "catalogued",
+      "relationField": "authorId",
       "file": "van/tac-pham/danh-gia/thi-ca/dat-nuoc.json",
-      "sourceWorkId": "mat-duong-khat-vong"
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [
+        "truong-ca"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "verified",
+      "contentFile": "van/tac-pham/van-ban/thi-ca/dat-nuoc.json"
+    },
+    {
+      "id": "mat-duong-khat-vong",
+      "title": "Mặt Đường Khát Vọng",
+      "recordStatus": "catalogued",
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/thi-ca/mat-duong-khat-vong.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [
+        "truong-ca"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "era": "THẾ KỶ XX–XXI",
@@ -42,7 +56,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

@@ -27,5 +27,10 @@
     "https://nomproject2.cloud.ibiblio.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai_Sources/Tu-Dien-Chu-Nom-Dan_Giai_Sources?uiLang=vn",
     "https://vi.wikisource.org/wiki/L%E1%BB%A5c_V%C3%A2n_Ti%C3%AAn_(b%E1%BA%A3n_Qu%E1%BB%91c_ng%E1%BB%AF_2082_c%C3%A2u)"
   ],
-  "authorId": "tac-gia-nguyen-dinh-chieu"
+  "authorId": "tac-gia-nguyen-dinh-chieu",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "truyen-tho-nom"
+  ],
+  "referenceStatus": "verified"
 }

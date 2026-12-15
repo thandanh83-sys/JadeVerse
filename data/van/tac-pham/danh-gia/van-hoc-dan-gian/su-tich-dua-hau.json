@@ -22,5 +22,10 @@
   "sourceReferences": [
     "https://scov.gov.vn/que-huong/goc-thieu-nhi/su-tich-dua-hau.html",
     "https://vi.wikisource.org/wiki/S%E1%BB%B1_t%C3%ADch_tr%C3%A1i_d%C6%B0a_h%E1%BA%A5u"
-  ]
+  ],
+  "categoryId": "van-hoc-dan-gian",
+  "genreIds": [
+    "truyen-thuyet"
+  ],
+  "referenceStatus": "verified"
 }

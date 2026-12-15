@@ -24,5 +24,10 @@
   "sourceReferences": [
     "https://images.tuyensinh247.com/protected/learning/lesson/2022/0907/TS247_BG_mua_xuan_nho_nho_76986_1662523137.pdf"
   ],
-  "authorId": "tac-gia-thanh-hai"
+  "authorId": "tac-gia-thanh-hai",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-tu-do"
+  ],
+  "referenceStatus": "verified"
 }

@@ -16,5 +16,13 @@
   "sourceReferences": [
     "https://hannom.vass.gov.vn/web/tchn/DATA1/0101v.htm",
     "https://nomfoundation.org/Conf2006/PHChau_NgBinhKhiem.pdf"
-  ]
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

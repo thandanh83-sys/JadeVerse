@@ -19,5 +19,10 @@
   "sourceReferences": [
     "https://vjol.info.vn/rsr/vi/article/view/85512/",
     "https://artstudio.vicast.org.vn/pages/detail/12149/Van-hoa-dan-gian-lang-ven-bien-Thua-Thien-Hue-nhin-tu-tin-nguong--tho-cung-ca-Ong.html"
-  ]
+  ],
+  "categoryId": "van-hoc-dan-gian",
+  "genreIds": [
+    "truyen-thuyet"
+  ],
+  "referenceStatus": "verified"
 }

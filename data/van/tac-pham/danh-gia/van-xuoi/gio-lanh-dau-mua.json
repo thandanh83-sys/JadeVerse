@@ -24,5 +24,10 @@
     "https://phucvu.thuvientphcm.gov.vn/Item/ItemDetail/631014",
     "https://sytu.vn/images/bookfile/sach-giao-khoa-sgk-chuyen-de-hoc-tap-ngu-van-1-lop-0-canh-dieu-217.pdf#page=63"
   ],
-  "authorId": "tac-gia-thach-lam"
+  "authorId": "tac-gia-thach-lam",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-ngan"
+  ],
+  "referenceStatus": "verified"
 }

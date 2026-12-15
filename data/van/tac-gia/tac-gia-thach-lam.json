@@ -21,18 +21,32 @@
   ],
   "works": [
     {
-      "id": "gio-lanh-dau-mua",
-      "title": "Gió Lạnh Đầu Mùa",
-      "type": "Tác phẩm trong danh mục",
-      "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-xuoi/gio-lanh-dau-mua.json"
-    },
-    {
       "id": "duyen-so",
       "title": "Duyên Số",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-xuoi/duyen-so.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/duyen-so.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "truyen-ngan"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
+    },
+    {
+      "id": "gio-lanh-dau-mua",
+      "title": "Gió Lạnh Đầu Mùa",
+      "recordStatus": "catalogued",
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/gio-lanh-dau-mua.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "truyen-ngan"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "attributedWorks": [],
@@ -40,7 +54,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 2,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

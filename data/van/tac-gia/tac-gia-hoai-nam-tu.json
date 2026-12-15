@@ -17,5 +17,13 @@
     "Hoài Nam Tử",
     "triết học Trung Quốc",
     "lịch sử tư tưởng"
-  ]
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

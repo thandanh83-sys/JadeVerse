@@ -16,5 +16,13 @@
   "era": "THẾ KỶ XIX–XX",
   "sourceReferences": [
     "https://www.britannica.com/biography/Anton-Chekhov"
-  ]
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

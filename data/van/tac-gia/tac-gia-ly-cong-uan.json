@@ -17,9 +17,14 @@
     {
       "id": "chieu-doi-do",
       "title": "Chiếu Dời Đô",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-chinh-luan/chieu-doi-do.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-chinh-luan/chieu-doi-do.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-chinh-luan",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "nationality": "Việt Nam",
@@ -33,7 +38,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

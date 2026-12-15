@@ -23,9 +23,16 @@
     {
       "id": "vu-nhu-to",
       "title": "Vũ Như Tô",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/kich-san-khau/vu-nhu-to.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/kich-san-khau/vu-nhu-to.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "kich-san-khau",
+      "genreIds": [
+        "bi-kich"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "attributedWorks": [],
@@ -33,7 +40,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

@@ -23,5 +23,10 @@
   "sourceReferences": [
     "https://open.lib.umn.edu/redchamber/chapter/authorship/"
   ],
-  "authorId": "tac-gia-tao-tuyet-can"
+  "authorId": "tac-gia-tao-tuyet-can",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-chuong-hoi"
+  ],
+  "referenceStatus": "verified"
 }

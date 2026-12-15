@@ -38,21 +38,25 @@
       "recordStatus": "profile-only"
     },
     {
-      "id": "truyen-kieu",
-      "title": "Truyện Kiều",
-      "aliases": [
-        "Truyện Kiều",
-        "Đoạn trường tân thanh"
-      ],
-      "type": "Tác phẩm trong danh mục",
-      "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/thi-ca/truyen-kieu.json"
-    },
-    {
       "id": "van-chieu-hon",
       "title": "Văn chiêu hồn",
       "type": "Tác phẩm chữ Nôm",
       "recordStatus": "profile-only"
+    },
+    {
+      "id": "truyen-kieu",
+      "title": "Truyện Kiều",
+      "recordStatus": "catalogued",
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/thi-ca/truyen-kieu.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [
+        "truyen-tho-nom"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "verified",
+      "contentFile": "van/tac-pham/van-ban/thi-ca/truyen-kieu.json"
     }
   ],
   "sourceReferences": [

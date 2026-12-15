@@ -24,5 +24,10 @@
   "sourceReferences": [
     "https://www.emiclib.com/Item/ItemDetail/134391"
   ],
-  "authorId": "tac-gia-nguyen-khai"
+  "authorId": "tac-gia-nguyen-khai",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-ngan"
+  ],
+  "referenceStatus": "verified"
 }

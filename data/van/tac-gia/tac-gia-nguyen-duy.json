@@ -21,5 +21,13 @@
     "https://vanvn.vn/nha-tho-nguyen-duy-toi-viet-bang-cai-tinh-cai-hon-cua-dan/",
     "https://www.thivien.net/Nguy%E1%BB%85n-Duy/author-LcnJKYyCSQXVWOfCdaW6uA"
   ],
-  "era": "THẾ KỶ XX–XXI"
+  "era": "THẾ KỶ XX–XXI",
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -24,14 +24,20 @@
     {
       "id": "tho-che-lan-vien",
       "title": "Thơ Chế Lan Viên (mục tuyển chọn theo tác giả)",
-      "recordStatus": "catalogued-collection",
-      "relation": "collection-of-author-works",
-      "file": "van/tac-pham/danh-gia/thi-ca/tho-che-lan-vien.json"
+      "recordStatus": "collection",
+      "relationField": "authorSubjectId",
+      "file": "van/tac-pham/danh-gia/thi-ca/tho-che-lan-vien.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "verified",
+      "contentFile": "van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json"
     }
   ],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 0,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

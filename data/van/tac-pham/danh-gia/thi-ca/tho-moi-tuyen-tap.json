@@ -25,5 +25,10 @@
     "https://vjol.info.vn/khxhvn/vi/article/view/75835/",
     "https://js.vhu.edu.vn/index.php/vhujsvn/article/view/355",
     "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid"
-  ]
+  ],
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-moi"
+  ],
+  "referenceStatus": "verified"
 }

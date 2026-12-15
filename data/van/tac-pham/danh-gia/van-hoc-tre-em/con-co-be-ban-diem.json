@@ -22,5 +22,11 @@
     "https://www.kb.dk/en/inspiration/hans-christian-andersens-manuscripts-and-letters/life-hans-christian-andersen",
     "https://www.degruyterbrill.com/document/doi/10.1515/9780822386995-015/html"
   ],
-  "authorId": "tac-gia-hans-christian-andersen"
+  "authorId": "tac-gia-hans-christian-andersen",
+  "categoryId": null,
+  "genreIds": [],
+  "referenceStatus": "blocked",
+  "referenceIssues": [
+    "category-id-conflict"
+  ]
 }

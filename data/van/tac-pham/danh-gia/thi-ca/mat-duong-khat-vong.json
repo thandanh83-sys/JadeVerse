@@ -24,5 +24,10 @@
     "https://www.vietnamplus.vn/doc-truong-ca-mat-duong-khat-vong-cua-nha-tho-nguyen-khoa-diem/690328.vnp"
   ],
   "publicationDate": "1974-01",
-  "authorId": "tac-gia-nguyen-khoa-diem"
+  "authorId": "tac-gia-nguyen-khoa-diem",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "truong-ca"
+  ],
+  "referenceStatus": "verified"
 }

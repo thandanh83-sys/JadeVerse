@@ -26,5 +26,10 @@
     "https://www.emiclib.com/Item/ItemDetail/1834630",
     "https://www.emiclib.com/Item/ItemDetail/1834574"
   ],
-  "authorId": "tac-gia-leo-tolstoy"
+  "authorId": "tac-gia-leo-tolstoy",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "tieu-thuyet"
+  ],
+  "referenceStatus": "verified"
 }

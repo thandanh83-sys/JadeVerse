@@ -19,5 +19,13 @@
     "https://www.nobelprize.org/prizes/literature/1913/tagore/biographical/",
     "https://tagoreprize.com/rabindranath-tagore-bio/"
   ],
-  "era": "THẾ KỶ XIX–XX"
+  "era": "THẾ KỶ XIX–XX",
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

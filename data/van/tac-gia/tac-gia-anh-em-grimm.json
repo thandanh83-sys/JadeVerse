@@ -26,14 +26,18 @@
     {
       "id": "nang-bach-tuyet",
       "title": "Nàng Bạch Tuyết",
-      "recordStatus": "catalogued-collective-work",
-      "authorshipStatus": "co-authored",
-      "relation": "collective-or-oral-tradition",
-      "file": "van/tac-pham/danh-gia/van-hoc-tre-em/nang-bach-tuyet.json"
+      "recordStatus": "collective",
+      "relationField": "collectiveAuthorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-tre-em/nang-bach-tuyet.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": null,
+      "genreIds": [],
+      "referenceStatus": "blocked",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 0,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

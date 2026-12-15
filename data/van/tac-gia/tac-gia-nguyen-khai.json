@@ -22,9 +22,16 @@
     {
       "id": "mot-nguoi-ha-noi",
       "title": "Một Người Hà Nội",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-xuoi/mot-nguoi-ha-noi.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/mot-nguoi-ha-noi.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "truyen-ngan"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "attributedWorks": [],
@@ -32,7 +39,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

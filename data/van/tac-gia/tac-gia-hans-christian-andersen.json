@@ -22,9 +22,14 @@
     {
       "id": "con-co-be-ban-diem",
       "title": "Cô Bé Bán Diêm",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-hoc-tre-em/con-co-be-ban-diem.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-hoc-tre-em/con-co-be-ban-diem.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": null,
+      "genreIds": [],
+      "referenceStatus": "blocked",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "attributedWorks": [],
@@ -32,7 +37,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

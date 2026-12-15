@@ -23,9 +23,16 @@
     {
       "id": "tam-quoc-dien-nghia",
       "title": "Tam Quốc Diễn Nghĩa",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-xuoi/tam-quoc-dien-nghia.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/tam-quoc-dien-nghia.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "truyen-chuong-hoi"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "attributedWorks": [],
@@ -33,7 +40,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

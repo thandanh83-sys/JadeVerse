@@ -17,9 +17,14 @@
     {
       "id": "tinh-da-tu",
       "title": "Tĩnh Dạ Tứ",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/thi-ca/tinh-da-tu.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/thi-ca/tinh-da-tu.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "era": "NHÀ ĐƯỜNG (THẾ KỶ VIII)",
@@ -31,7 +36,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

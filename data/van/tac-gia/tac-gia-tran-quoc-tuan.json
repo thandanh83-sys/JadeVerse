@@ -23,9 +23,14 @@
     {
       "id": "hich-tuong-si",
       "title": "Dụ chư tì tướng hịch văn (thường gọi Hịch tướng sĩ)",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/van-chinh-luan/hich-tuong-si.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/van-chinh-luan/hich-tuong-si.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-chinh-luan",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "attributedWorks": [],
@@ -33,7 +38,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

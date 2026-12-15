@@ -23,5 +23,10 @@
     "https://www.folger.edu/explore/shakespeares-works/hamlet/",
     "https://www.folger.edu/explore/shakespeares-works/Hamlet/read/"
   ],
-  "authorId": "tac-gia-william-shakespeare"
+  "authorId": "tac-gia-william-shakespeare",
+  "categoryId": "kich-san-khau",
+  "genreIds": [
+    "bi-kich"
+  ],
+  "referenceStatus": "verified"
 }

@@ -25,17 +25,23 @@
     {
       "id": "tay-du-ky",
       "title": "Tây Du Ký",
-      "recordStatus": "disputed-attribution",
-      "authorshipStatus": "disputed",
-      "relation": "traditional-attribution",
-      "file": "van/tac-pham/danh-gia/van-xuoi/tay-du-ky.json"
+      "recordStatus": "disputed",
+      "relationField": "traditionalAttributionId",
+      "file": "van/tac-pham/danh-gia/van-xuoi/tay-du-ky.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "van-xuoi",
+      "genreIds": [
+        "truyen-chuong-hoi"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "not-present"
     }
   ],
   "unverifiedAttributions": [],
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 0,
     "disputedAttributions": 1,
     "unverifiedAttributions": 0,

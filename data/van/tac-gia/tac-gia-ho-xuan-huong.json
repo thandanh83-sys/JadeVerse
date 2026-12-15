@@ -25,33 +25,53 @@
     {
       "id": "banh-troi-nuoc",
       "title": "Bánh Trôi Nước",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [
+        "tho-duong-luat"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "verified",
+      "contentFile": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json"
     },
     {
       "id": "tu-tinh",
       "title": "Tự Tình",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/thi-ca/tu-tinh.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/thi-ca/tu-tinh.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [
+        "tho-duong-luat"
+      ],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "unresolved-id-title-mismatch"
     }
   ],
   "attributedWorks": [
     {
       "id": "luu-huong-ky",
       "title": "Lưu Hương Ký",
-      "recordStatus": "disputed-attribution",
-      "authorshipStatus": "disputed",
-      "relation": "traditional-attribution",
-      "file": "van/tac-pham/danh-gia/thi-ca/luu-huong-ky.json"
+      "recordStatus": "disputed",
+      "relationField": "traditionalAttributionId",
+      "file": "van/tac-pham/danh-gia/thi-ca/luu-huong-ky.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "thi-ca",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "verified",
+      "contentFile": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
     }
   ],
   "unverifiedAttributions": [],
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 2,
     "disputedAttributions": 1,
     "unverifiedAttributions": 0,

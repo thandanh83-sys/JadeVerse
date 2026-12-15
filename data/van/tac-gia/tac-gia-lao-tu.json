@@ -16,5 +16,13 @@
   ],
   "style": [
     "Không áp dụng: hồ sơ thuộc nhân vật tư tưởng hoặc mục từ tập thể, không có phong cách sáng tác cá nhân để xác định."
-  ]
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

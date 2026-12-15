@@ -18,5 +18,13 @@
   "sourceReferences": [
     "https://www.ussh.vnu.edu.vn/vi/news/tin-hoat-dong/danh-nhan-nguyen-cong-tru-cuoc-doi-va-su-nghiep-5527.html",
     "https://www.thuvienlamdong.org.vn/Files/Books/52985.pdf"
-  ]
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

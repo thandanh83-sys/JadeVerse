@@ -26,9 +26,15 @@
     {
       "id": "nhat-ky-trong-tu",
       "title": "Nhật Ký Trong Tù",
-      "type": "Tác phẩm trong danh mục",
       "recordStatus": "catalogued",
-      "file": "van/tac-pham/danh-gia/ky-khao-cuu/nhat-ky-trong-tu.json"
+      "relationField": "authorId",
+      "file": "van/tac-pham/danh-gia/ky-khao-cuu/nhat-ky-trong-tu.json",
+      "catalogFile": "data/van/tac-pham/danh-muc.json",
+      "categoryId": "ky-khao-cuu",
+      "genreIds": [],
+      "referenceStatus": "verified",
+      "contentReferenceStatus": "verified",
+      "contentFile": "van/tac-pham/van-ban/ky-khao-cuu/nhat-ky-trong-tu.json"
     }
   ],
   "attributedWorks": [],
@@ -36,7 +42,7 @@
   "collections": [],
   "collectiveWorks": [],
   "catalogRelationCounts": {
-    "scope": "data/data-danh-gia-tac-pham.json",
+    "scope": "data/van/tac-pham/danh-muc.json",
     "singleAuthor": 1,
     "disputedAttributions": 0,
     "unverifiedAttributions": 0,

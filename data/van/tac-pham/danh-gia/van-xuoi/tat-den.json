@@ -21,5 +21,10 @@
     "https://vi.wikisource.org/wiki/M%E1%BB%A5c_l%E1%BB%A5c%3ATat_den.pdf",
     "https://lib.hpu.edu.vn/items/f2e1ba60-6c5a-4e2c-9a16-96ee4e86b169"
   ],
-  "authorId": "tac-gia-ngo-tat-to"
+  "authorId": "tac-gia-ngo-tat-to",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "tieu-thuyet"
+  ],
+  "referenceStatus": "verified"
 }

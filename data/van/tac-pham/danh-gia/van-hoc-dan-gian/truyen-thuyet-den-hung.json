@@ -21,5 +21,10 @@
   "sourceReferences": [
     "https://www.emiclib.com/Item/ItemDetail/1844535",
     "https://www.emiclib.com/Item/ItemDetail/1844536"
-  ]
+  ],
+  "categoryId": "van-hoc-dan-gian",
+  "genreIds": [
+    "truyen-thuyet"
+  ],
+  "referenceStatus": "verified"
 }

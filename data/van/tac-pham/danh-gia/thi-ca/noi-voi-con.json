@@ -21,5 +21,10 @@
   "sourceReferences": [
     "https://sgkvn.com/lop-7-10/ket-noi-tri-thuc-voi-cuoc-song-3/bai-8-trai-nghiem-de-truong-thanh-1980/doc-trang-55-7263.html"
   ],
-  "authorId": "tac-gia-y-phuong"
+  "authorId": "tac-gia-y-phuong",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-tu-do"
+  ],
+  "referenceStatus": "verified"
 }

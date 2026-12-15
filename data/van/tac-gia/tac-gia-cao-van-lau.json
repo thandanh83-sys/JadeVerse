@@ -19,5 +19,13 @@
     "https://cailuongmuseum.com/nghe-si-vo-dien/cao-van-lau",
     "https://camau.nssc.gov.vn/khu-luu-niem-nhac-si-cao-van-lau/",
     "https://thanhnien.vn/nhieu-hoat-dong-ky-niem-90-nam-da-co-hoai-lang-185152282.htm"
-  ]
+  ],
+  "catalogRelationCounts": {
+    "scope": "data/van/tac-pham/danh-muc.json",
+    "singleAuthor": 0,
+    "disputedAttributions": 0,
+    "unverifiedAttributions": 0,
+    "authorCollections": 0,
+    "collectiveWorks": 0
+  }
 }

@@ -24,5 +24,10 @@
     "https://opac.hnue.edu.vn/Detail.aspx?f=tacgia&id=355&pIdx=1&v=Kim+L%C3%A2n&vt=grid"
   ],
   "publicationDate": "1962",
-  "authorId": "tac-gia-kim-lan"
+  "authorId": "tac-gia-kim-lan",
+  "categoryId": "van-xuoi",
+  "genreIds": [
+    "truyen-ngan"
+  ],
+  "referenceStatus": "verified"
 }
