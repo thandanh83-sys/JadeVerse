@@ -282,7 +282,10 @@ export const LiteratureCapability = {
                 works = works.filter(work => Array.isArray(work.genreIds) && work.genreIds.includes(genre.id));
             } else {
                 works = works.filter(work => normalizeFieldArray(work.cam_xuc)
-                    .some(mood => normalizeRouteText(mood) === normalizedGenre));
+                    .some(mood => {
+                        const normalizedMood = normalizeRouteText(mood);
+                        return normalizedMood === normalizedGenre || normalizedMood.split(' ').includes(normalizedGenre);
+                    }));
             }
         }
 
