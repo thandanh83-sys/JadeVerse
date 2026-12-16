@@ -9,7 +9,9 @@
     "https://giaoan.edu.vn/giao-an-ngu-van-9-tuan-26-tiet-121-van-ban-sang-thu-huu-thinh-3079/",
     "https://baotangvanhoc.vn/giai-thuong-nha-nuoc/dot-1-giai-thuong-nha-nuoc/nha-tho-huu-thinh-2/"
   ],
-  "verificationStatus": "metadata_only_pending_text_verification",
+  "verificationStatus": "external_reading_reference",
   "content": null,
-  "notes": "Tệp nội dung riêng. Chưa nhập toàn văn vì tác phẩm hiện đại có thể còn bản quyền; cần quyền sử dụng hoặc nguồn cấp phép."
+  "notes": "Nguồn học liệu tham khảo; tác phẩm hiện đại, chỉ liên kết đọc, không sao chép toàn văn.",
+  "externalTextUrl": "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/Chinh-phuc--Kien-Thuc-Ngu-Van-9-314a3dc8-7bff-4e45-8e99-3f313ade4c3d.pdf#page=49",
+  "externalTextStatus": "reading_reference_only_copyright_restricted"
 }
