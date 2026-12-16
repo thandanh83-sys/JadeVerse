@@ -1174,7 +1174,7 @@
   },
   {
     "id": "tu-tinh",
-    "title": "Tự Tình",
+    "title": "Tự Tình (bài II)",
     "file": "van/tac-pham/danh-gia/thi-ca/tu-tinh.json",
     "authorId": "tac-gia-ho-xuan-huong",
     "author": "Hồ Xuân Hương",
@@ -1184,7 +1184,8 @@
       "tho-duong-luat"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "unresolved-id-title-mismatch"
+    "contentReferenceStatus": "needs_source_edition_review",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tu-tinh.json"
   },
   {
     "id": "vieng-lang-bac",
