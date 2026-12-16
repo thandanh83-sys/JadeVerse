@@ -1569,7 +1569,7 @@
       },
       "format": "json",
       "bytes": 35595,
-      "sha256": "80fb6bb457a3321d6a376db0ceb25673277bbcf9322fa9b1f7ac0bd1405e69d9"
+      "sha256": "b45901f7294291b84148865557524cd8b7b5a5abb38af15b015801d83e1325d3"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1666,8 +1666,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 620488,
-      "sha256": "cb2cef2c3061066f40ae44c0aa000aa8886b885a988973ca29e37b1d55ec7d39"
+      "bytes": 620662,
+      "sha256": "855b7b9e3253e940eff39d04263dc6e3309eeddbce1eb2ffbb068a13499fa5a8"
     },
     {
       "id": "file:./data/van/README.md",
@@ -4956,8 +4956,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 638,
-      "sha256": "cab550965eebe6e627b578ca1b54c4ac8d5d98de13b5d790fa9cb97281048df4"
+      "bytes": 1219,
+      "sha256": "d6da4a9c09e8307895c3ff728b6e0c95982dc65795a67f4215f0f1342992189d"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json",
@@ -5040,8 +5040,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 804,
-      "sha256": "767819c4feab8e6e0dbf2c8a1ecaf5159fd3bd0119b75282fa602216918d28ac"
+      "bytes": 1053,
+      "sha256": "b0c4263fd5736943abf2d60e2c1043b5ca9d13b14a4f187b312525568f6e057e"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json",
@@ -5152,8 +5152,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 871,
-      "sha256": "eb18fd739bd068f6c41ec12b9edd1163121c39a7a6c612d0d71e6030d2b343c4"
+      "bytes": 1236,
+      "sha256": "5779a85e12939edaa0fb5cf4fe3612e44b5bdb2497e3c49595156ea38e1c75fe"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/sang-thu.json",
