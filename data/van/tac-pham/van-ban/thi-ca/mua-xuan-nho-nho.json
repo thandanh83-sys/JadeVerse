@@ -7,7 +7,10 @@
   "sourceReferences": [
     "https://images.tuyensinh247.com/protected/learning/lesson/2022/0907/TS247_BG_mua_xuan_nho_nho_76986_1662523137.pdf"
   ],
-  "verificationStatus": "metadata_only_pending_text_verification",
+  "verificationStatus": "external_reading_reference",
   "content": null,
-  "notes": "Tệp nội dung riêng. Chưa nhập toàn văn vì tác phẩm hiện đại có thể còn bản quyền; cần quyền sử dụng hoặc nguồn cấp phép."
+  "notes": "Nguồn học liệu tham khảo; cần xác nhận bản in/quyền sử dụng trước khi lưu toàn văn.",
+  "externalTextUrl": "https://images.tuyensinh247.com/protected/learning/lesson/2022/0907/TS247_BG_mua_xuan_nho_nho_76986_1662523137.pdf",
+  "externalTextStatus": "reading_reference_only_copyright_restricted",
+  "rightsStatus": "full_text_not_mirrored_without_permission"
 }
