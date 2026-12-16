@@ -2,15 +2,16 @@
   "id": "truyen-kieu",
   "title": "Truyện Kiều",
   "author": "Nguyễn Du",
-  "language": "chưa xác định đầy đủ",
-  "edition": null,
+  "language": "Chữ Nôm; bản Quốc ngữ",
+  "edition": "Bản Chiêm Vân Thị dưới tựa Thúy Kiều Truyện tường chú trên Wikisource; không coi là bản phê bình văn bản duy nhất",
   "sourceReferences": [
+    "https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u",
     "https://hannom.vass.gov.vn/web/tchn/DATA1/0003v.htm",
-    "https://vienvanhoc.vass.gov.vn/tu-lieu/thu-muc-tai-lieu-nguyen-du-507997",
-    "https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%E7%9A%AE&radicalNum=107&strokeCt=0&uiLang=vn",
-    "https://taichikb.github.io/vi/books/truyen_kieu_vi.html"
+    "https://vienvanhoc.vass.gov.vn/tu-lieu/thu-muc-tai-lieu-nguyen-du-507997"
   ],
-  "verificationStatus": "metadata_only_pending_text_verification",
+  "externalTextUrl": "https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u",
+  "externalTextStatus": "full_text_available_at_source",
+  "verificationStatus": "external_full_text_available",
   "content": null,
-  "notes": "Tệp nội dung riêng. Cần chọn bản nền/ấn bản được xác minh trước khi nhập toàn văn."
+  "notes": "Nguồn Wikisource cung cấp toàn văn bản Quốc ngữ. Cần ghi rõ ấn bản Chiêm Vân Thị và đối chiếu với bản Nôm/ấn bản nghiên cứu trước khi nhập bản văn vào kho nội bộ."
 }
