@@ -1569,7 +1569,7 @@
       },
       "format": "json",
       "bytes": 35595,
-      "sha256": "8bbd5ebdf9d046525b6ff98160e4b3527959d2cf976e1a4259b4f3a7a2d2e405"
+      "sha256": "b09abb4b18a831f54f96351a7cf9cdf775a64bb2837e1f3151efb6646da47bc2"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1666,8 +1666,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 621240,
-      "sha256": "489ca31ec06d108402e5c217927e3145d51d51dcabb010572d8259dcf383d801"
+      "bytes": 621525,
+      "sha256": "7226317068fa790ef10a8989bd722fe4ad682b3339b06eda6892b4068644d0ee"
     },
     {
       "id": "file:./data/van/README.md",
@@ -5166,8 +5166,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 787,
-      "sha256": "18a714967c1249b7a66205c5bd42ed1570fab6ff25c0d1acbf31cfd915b751ba"
+      "bytes": 970,
+      "sha256": "91702daaa4a7f21026fd68f0389d701c87cc192f9a826a8b5c01329c6395be64"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/song.json",
@@ -5180,8 +5180,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 719,
-      "sha256": "cfeabdad123a0cdd924e1a920c93e85b840897b2ab84a721a72c4e9d93d0398d"
+      "bytes": 874,
+      "sha256": "e6d0fd84f8e601c31e9b57969f64019fefaff0ce1f5c3e82e17eb3e2682b975a"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/tay-tien.json",
@@ -5208,8 +5208,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 733,
-      "sha256": "576b7bb9241e3a5e562a30db13166f59f058ca226db1b6588d5d3d43f5f13450"
+      "bytes": 900,
+      "sha256": "bd138b74b7587f6e3bf326a154811f824622c96370199fcdebfff2a0c396f343"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json",
@@ -5222,8 +5222,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 646,
-      "sha256": "749115f564a97b38d4beade80933e29a5925f434c9141136fc08b65946d070af"
+      "bytes": 826,
+      "sha256": "2deaf15d6d249544ca66cbba33e9477e7f4f1b18c9db92fbaa68b545cc0093a7"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json",
@@ -5236,8 +5236,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 714,
-      "sha256": "f326a37dfa89e3a660f214368af89d2516a9bfca544a20e67c4598c2c5f2ecec"
+      "bytes": 900,
+      "sha256": "0f9409b3b4c3d210835a70276d0835fbb6150efff8f222ee1ea9dd75c3107679"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/thu-dieu.json",
