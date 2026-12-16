@@ -1,14 +1,16 @@
 {
   "id": "chinh-phu-ngam-khuc",
   "title": "Chinh Phụ Ngâm",
-  "author": "Đặng Trần Côn",
-  "language": "chưa xác định đầy đủ",
-  "edition": null,
+  "author": "Đặng Trần Côn; bản dịch Nôm truyền thống thường gắn với Đoàn Thị Điểm, vấn đề dịch giả còn được nghiên cứu",
+  "language": "Chữ Hán; bản dịch Nôm",
+  "edition": "Bản dịch Nôm truyền thống trên Wikisource; không đồng nhất bản dịch với nguyên tác chữ Hán",
   "sourceReferences": [
-    "https://www.sggp.org.vn/ba-doan-thi-diem-la-dich-gia-cua-chinh-phu-ngam-post127908.html",
+    "https://vi.wikisource.org/wiki/Chinh_ph%E1%BB%A5_ng%C3%A2m_%28%C4%90o%C3%A0n_Th%E1%BB%8B_%C4%90i%E1%BB%83m_d%E1%BB%8Bch%29",
     "https://hannom.vass.gov.vn/tong-muc-luc/21-so-luoc-gioi-thieu-chinh-phu-ngam-tap-chu-tbhnh-2012-507069"
   ],
-  "verificationStatus": "metadata_only_pending_text_verification",
+  "externalTextUrl": "https://vi.wikisource.org/wiki/Chinh_ph%E1%BB%A5_ng%C3%A2m_%28%C4%90o%C3%A0n_Th%E1%BB%8B_%C4%90i%E1%BB%83m_d%E1%BB%8Bch%29",
+  "externalTextStatus": "full_text_available_at_source",
+  "verificationStatus": "external_full_text_available",
   "content": null,
-  "notes": "Tệp nội dung riêng. Chưa nhập toàn văn vì cần xác định bản nền, ấn bản, dị bản hoặc quyền sử dụng."
+  "notes": "Toàn văn bản dịch Nôm có thể đọc tại nguồn liên kết. Chưa sao chép vào repo vì cần cố định bản nền và rà soát dị bản; ghi rõ dịch giả theo truyền thống, không khẳng định tuyệt đối."
 }
