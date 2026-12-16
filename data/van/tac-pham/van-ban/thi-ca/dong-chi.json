@@ -7,7 +7,10 @@
   "sourceReferences": [
     "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=129"
   ],
-  "verificationStatus": "metadata_only_pending_text_verification",
+  "verificationStatus": "external_reading_reference",
   "content": null,
-  "notes": "Tệp nội dung riêng. Chưa nhập toàn văn vì tác phẩm hiện đại có thể còn bản quyền; cần quyền sử dụng hoặc nguồn cấp phép."
+  "notes": "Nguồn sách giáo khoa tham khảo; chỉ liên kết đọc, không sao chép toàn văn tác phẩm hiện đại.",
+  "externalTextUrl": "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=129",
+  "externalTextStatus": "reading_reference_only_copyright_restricted",
+  "rightsStatus": "full_text_not_mirrored_without_permission"
 }
