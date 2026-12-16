@@ -29,7 +29,7 @@
         "truong-ca"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "external_reading_reference",
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
       "textRecordFile": "van/tac-pham/van-ban/thi-ca/dat-nuoc.json"
     },
     {
@@ -44,7 +44,7 @@
         "truong-ca"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "external_reading_reference",
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
       "textRecordFile": "van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json"
     }
   ],
