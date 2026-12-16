@@ -8,7 +8,10 @@
     "https://www.thivien.net/Ph%E1%BA%A1m-Ti%E1%BA%BFn-Du%E1%BA%ADt/B%C3%A0i-th%C6%A1-v%E1%BB%81-ti%E1%BB%83u-%C4%91%E1%BB%99i-xe-kh%C3%B4ng-k%C3%ADnh/poem-2ZBCmv-1-OtKQTAwZYF7Kw",
     "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=132"
   ],
-  "verificationStatus": "metadata_only_pending_text_verification",
+  "verificationStatus": "external_reading_reference",
   "content": null,
-  "notes": "Tệp nội dung riêng. Chưa nhập toàn văn vì tác phẩm hiện đại có thể còn bản quyền; cần quyền sử dụng hoặc nguồn cấp phép."
+  "notes": "Nguồn sách giáo khoa và trang tra cứu; tác phẩm hiện đại, không sao chép toàn văn vào repo.",
+  "externalTextUrl": "https://sachgiaokhoavn.com/images/sach_giao_khoa/lop_9/lop_9_nha_xuat_ban_giao_duc/ngu_van_tap_1_9.pdf#page=132",
+  "externalTextStatus": "reading_reference_only_copyright_restricted",
+  "rightsStatus": "full_text_not_mirrored_without_permission"
 }

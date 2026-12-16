@@ -1,15 +1,17 @@
 {
   "id": "luu-huong-ky",
   "title": "Lưu Hương Ký",
-  "author": "Hồ Xuân Hương",
-  "language": "chưa xác định đầy đủ",
-  "edition": null,
+  "author": "Tác giả được quy thuộc Hồ Xuân Hương; tác quyền còn tranh luận",
+  "language": "Chữ Hán và chữ Nôm; có các bản phiên âm/dịch",
+  "edition": "Chưa chốt ấn bản phiên âm và bản Nôm nền",
   "sourceReferences": [
     "https://hannom.vass.gov.vn/tong-muc-luc/8-vai-y-kien-ve-viec-phien-am-luu-huong-ky-tbhnh-2011-506881",
     "https://khoavanhoc-ngonngu.edu.vn/home/index.php?Itemid=153&catid=65%3Ahan-nom&id=4638&lang=en&option=com_content&view=article",
     "https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/2016/UserFiles/KhoSachOnline.Com-ho-xuan-huong-tho-va-doi-pdf-3e2a55a6-c877-4f8f-bb26-456f9cc25cce.pdf#page=38"
   ],
-  "verificationStatus": "metadata_only_pending_text_verification",
+  "externalTextUrl": null,
+  "externalTextStatus": "research_sources_only_authorship_disputed",
+  "verificationStatus": "research_source_only",
   "content": null,
-  "notes": "Tệp nội dung riêng. Chưa nhập toàn văn vì cần xác định bản nền, ấn bản, dị bản hoặc quyền sử dụng."
+  "notes": "Không xác nhận Hồ Xuân Hương là tác giả duy nhất. Các nguồn hiện có hỗ trợ nghiên cứu và tham khảo văn bản nhưng chưa đủ căn cứ chốt một bản toàn văn/phiên âm để nhập. Không gán nội dung chưa đối chiếu vào tác phẩm."
 }

@@ -2,13 +2,16 @@
   "id": "cung-oan-ngam-khuc",
   "title": "Cung Oán Ngâm Khúc",
   "author": "Nguyễn Gia Thiều",
-  "language": "chưa xác định đầy đủ",
-  "edition": null,
+  "language": "Chữ Nôm; bản phiên âm Quốc ngữ",
+  "edition": "Bản Cung oán ngâm khúc dẫn giải do Nguyễn Gia Thiều đứng tên, Đinh Xuân Hội biên soạn; bản số hóa năm 1931 tại Thư viện Quốc gia Việt Nam",
   "sourceReferences": [
+    "https://sach.nlv.gov.vn/sach/cgi-bin/sach?a=d&d=BVpNcDsdo1931&e=-------vi-20--1--img-txIN-------",
     "https://hannom.nlv.gov.vn/hannom/cgi-bin/hannom?a=d&d=BNTwEHieafWdr1866&e=-------vi-20--1--txt-txIN%7CtxME-1%2F1%3D-----",
     "https://baotangvanhoc.vn/hien-vat-hinh-anh/hien-vat-len-tieng/cuon-cung-oan-ngam-khuc-chu-giai-cua-nguyen-gia-thieu/"
   ],
-  "verificationStatus": "metadata_only_pending_text_verification",
+  "externalTextUrl": "https://sach.nlv.gov.vn/sach/cgi-bin/sach?a=d&d=BVpNcDsdo1931&e=-------vi-20--1--img-txIN-------",
+  "externalTextStatus": "digitized_full_text_public_domain_edition",
+  "verificationStatus": "external_full_text_available",
   "content": null,
-  "notes": "Tệp nội dung riêng. Chưa nhập toàn văn vì cần xác định bản nền, ấn bản, dị bản hoặc quyền sử dụng."
+  "notes": "Thư viện Quốc gia Việt Nam số hóa bản năm 1931, ghi phạm vi công cộng. Dùng đúng bản số hóa này làm nguồn đọc; chưa chép vào repo vì nội dung hiện được cung cấp dưới dạng ảnh trang, cần phiên âm/OCR và hiệu đính từng câu."
 }

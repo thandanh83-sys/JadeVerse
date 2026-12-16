@@ -9,7 +9,9 @@
     "https://js.vhu.edu.vn/index.php/vhujsvn/article/view/355",
     "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid"
   ],
-  "verificationStatus": "metadata_only_pending_text_verification",
+  "verificationStatus": "external_reading_reference",
   "content": null,
-  "notes": "Tệp nội dung riêng. Chưa nhập toàn văn vì cần xác định bản nền, ấn bản, dị bản hoặc quyền sử dụng."
+  "notes": "Tuyển tập nhiều tác giả; quyền sử dụng phải xác định theo từng bài và ấn bản. Không thể gộp thành một văn bản duy nhất.",
+  "externalTextUrl": "https://libol.hnue.edu.vn/Detail.aspx?f=ddc&id=5678&pIdx=1&v=895.922132&vt=grid",
+  "externalTextStatus": "catalog_reference_only_mixed_rights"
 }
