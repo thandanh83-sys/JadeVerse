@@ -25,8 +25,8 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GEMINI_MODEL: gemini-4-hydrogen
       GROQ_MODEL: openai/gpt-oss-120b
-      MOC_AGENT_TIMEOUT: "120"
-      MOC_MAX_CONTEXT_CHARS: "45000"
+      MOC_AGENT_TIMEOUT: "240"
+      MOC_MAX_CONTEXT_CHARS: "12000"
     steps:
       - name: Checkout working branch
         uses: actions/checkout@v4
@@ -49,9 +49,9 @@ jobs:
       - name: Run live Gemini + Groq collaboration
         run: |
           python -m moc.coordinator.main \
-            --task "Thực hiện kiểm tra tích hợp ban đầu của Mộc: phân tích cấu trúc coordinator, kiểm tra ranh giới bảo mật, xác định lỗi và đề xuất các bước hoàn thiện. Chỉ phân tích và phản biện; tuyệt đối không sửa repository." \
+            --task "Kiểm tra coordinator Mộc và các điểm tích hợp cốt lõi. Tập trung vào lỗi có bằng chứng trong context, rủi ro bảo mật và 5 ưu tiên sửa tiếp theo. Phân tích ngắn gọn, không sửa repository." \
             --repo-root . \
-            --max-files 50 \
+            --max-files 18 \
             --report artifacts/moc-agent-handoff.md
 
       - name: Upload collaboration handoff
