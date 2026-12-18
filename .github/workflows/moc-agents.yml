@@ -2,6 +2,12 @@ name: Mộc Gemini-Groq Collaboration Test
 
 on:
   workflow_dispatch:
+    inputs:
+      task:
+        description: "Nhiệm vụ audit/phát triển để Gemini và Groq cùng phân tích"
+        required: false
+        type: string
+        default: "Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI và kiểm thử. Chỉ nêu phát hiện có bằng chứng, file liên quan, rủi ro và thứ tự ưu tiên; không sửa repository."
   push:
     branches:
       - feature/moc-gemini-groq-coordinator
@@ -27,6 +33,7 @@ jobs:
       GROQ_MODEL: openai/gpt-oss-120b
       MOC_AGENT_TIMEOUT: "90"
       MOC_MAX_CONTEXT_CHARS: "12000"
+      MOC_TASK: ${{ inputs.task || 'Audit coordinator Mộc và các điểm tích hợp cốt lõi; không sửa repository.' }}
     steps:
       - name: Checkout working branch
         uses: actions/checkout@v4
@@ -49,10 +56,11 @@ jobs:
       - name: Run live Gemini + Groq collaboration
         run: |
           python -m moc.coordinator.main \
-            --task "Kiểm tra coordinator Mộc và các điểm tích hợp cốt lõi. Tập trung vào lỗi có bằng chứng trong context, rủi ro bảo mật và 5 ưu tiên sửa tiếp theo. Phân tích ngắn gọn, không sửa repository." \
+            --task "$MOC_TASK" \
             --repo-root . \
             --max-files 18 \
-            --report artifacts/moc-agent-handoff.md
+            --report artifacts/moc-agent-handoff.md \
+            --require-both-providers
 
       - name: Upload collaboration handoff
         if: always()
