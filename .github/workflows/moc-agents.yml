@@ -33,7 +33,7 @@ jobs:
       GROQ_MODEL: openai/gpt-oss-120b
       MOC_AGENT_TIMEOUT: "90"
       MOC_MAX_CONTEXT_CHARS: "40000"
-      MOC_TASK: ${{ inputs.task || 'Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI, dữ liệu và kiểm thử. Chỉ nêu phát hiện có bằng chứng, đường dẫn file, rủi ro, phụ thuộc, thiếu sót và thứ tự ưu tiên; không sửa repository.' }}
+      MOC_TASK: "${{ inputs.task || 'Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI, dữ liệu và kiểm thử. Chỉ nêu phát hiện có bằng chứng, đường dẫn file, rủi ro, phụ thuộc, thiếu sót và thứ tự ưu tiên; không sửa repository.' }}"
     steps:
       - name: Checkout working branch
         uses: actions/checkout@v4
