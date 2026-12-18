@@ -12,8 +12,10 @@ from .providers import GeminiAgent, GroqAgent
 SKIP_DIRS = {
     ".git", ".venv", "venv", "node_modules", "__pycache__", "artifacts",
     "training-data", ".mypy_cache", ".pytest_cache", "dist", "build",
+    ".ssh", ".aws", ".azure", ".gnupg", "secrets", "credentials", "private",
 }
-SKIP_NAMES = {".env", ".env.local", "secrets.json", "credentials.json"}
+SKIP_NAMES = {".env", ".npmrc", ".pypirc", ".netrc", "secrets.json", "credentials.json", "token.json", "id_rsa", "id_ed25519"}
+SENSITIVE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".secret"}
 TEXT_SUFFIXES = {
     ".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".json", ".yml",
     ".yaml", ".toml", ".md", ".txt", ".html", ".css", ".sh", ".ps1",
@@ -43,7 +45,8 @@ def collect_context(root: Path, max_files: int = 30, max_chars: int = 60000) -> 
         )
         for name in names:
             path = Path(current) / name
-            if name in SKIP_NAMES or name.startswith(".env") or path.is_symlink():
+            if (name.lower() in SKIP_NAMES or name.lower().startswith(".env")
+                    or path.suffix.lower() in SENSITIVE_SUFFIXES or path.is_symlink()):
                 continue
             if path.suffix.lower() not in TEXT_SUFFIXES:
                 continue
