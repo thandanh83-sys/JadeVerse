@@ -155,3 +155,32 @@ Working branch: `feature/moc-gemini-groq-coordinator`. Main has not been modifie
 - The workflow committed only generated indexes/maps in commit `494aca8b` on the working branch.
 - Runtime validation at commit `e864dd1465c0ae18197bfb3f2bfe1811c53f22b5` passed: 979/979 JavaScript tests, Python compilation, native path-safety tests, native CLI and capability catalog checks.
 - Live Gemini/Groq run `50268532957` is still running after the retry implementation; no successful two-agent handoff is verified yet. A newer queued run contains the expanded retry and context-priority tests.
+
+## 11. Implementation update — 2026-12-18 (continued)
+
+Working branch remains `feature/moc-gemini-groq-coordinator`; no merge or deployment to main was performed.
+
+### Changes committed
+- Improved Gemini response parsing: handles missing/blocked candidates and finish reasons with specific diagnostics; extracts text from multiple parts and excludes parts marked as internal thoughts.
+- Gemini system instructions now use the API's dedicated `systemInstruction` field instead of being concatenated into the user prompt.
+- Updated the coordinator's Gemini model default and GitHub Actions configuration to `gemini-3.8-flash`; Groq remains `openai/gpt-oss-120b`.
+- Cross-review prompts now include the original task and repository context, so each agent can challenge the other against the same source snapshot.
+- Expanded context exclusions for credential stores and sensitive files/directories (including `.npmrc`, `.ssh`, PEM/key material and common credential directories).
+- Added a `--doctor` CLI mode to check Gemini and Groq connectivity independently without scanning repository files. Documented the command in the coordinator README.
+- Changed feature-branch manifest publishing to fetch the latest branch tip, regenerate indexes, validate and retry push up to five times instead of failing immediately on a non-fast-forward race.
+
+### Verification state
+- Previous offline suite: 8/8 tests passed before the latest additions.
+- Latest offline suite includes tests for Gemini response parts, system-instruction payload, provider doctor outcomes, shared-context cross-review and credential exclusion. It has **not yet been verified by a completed Actions run**.
+- Feature-branch manifest regeneration and validation completed successfully in run `50272225063` after the retry-safe workflow change.
+- The latest agent workflow is queued/pending after the final code commits. The older live run was cancelled before producing a completed handoff; no successful live Gemini+Groq collaboration report is confirmed yet.
+- The current Gemini model selection `gemini-3.8-flash` is based on Google's current model documentation. The Groq model `openai/gpt-oss-120b` is listed as a supported production model in Groq's current model documentation.
+- No API key values were read, printed or changed.
+
+### Next verification and implementation steps
+1. Let the latest coordinator Actions run finish; inspect all offline test results and the live Gemini/Groq request.
+2. If the live call fails, use its provider-specific error to distinguish model access, quota, transient service or response parsing issues.
+3. Retrieve and inspect the collaboration artifact if produced; use its findings only after checking them against current source.
+4. Continue the file-by-file audit of Mộc Native Runtime, memory, capability gateway, Chatboard and website integration.
+5. Keep external Gemini/Groq calls isolated to the coordinator; do not silently route production user conversations to external APIs or imply the locally initialized native model is trained/ready without a valid checkpoint.
+6. Re-run data and runtime validation on the final working-branch head. Do not merge or deploy without explicit authorization.
