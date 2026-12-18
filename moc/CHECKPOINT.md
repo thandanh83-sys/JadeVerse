@@ -184,3 +184,40 @@ Working branch remains `feature/moc-gemini-groq-coordinator`; no merge or deploy
 4. Continue the file-by-file audit of Mộc Native Runtime, memory, capability gateway, Chatboard and website integration.
 5. Keep external Gemini/Groq calls isolated to the coordinator; do not silently route production user conversations to external APIs or imply the locally initialized native model is trained/ready without a valid checkpoint.
 6. Re-run data and runtime validation on the final working-branch head. Do not merge or deploy without explicit authorization.
+
+## 9. Verified progress — 2026-12-18
+
+Latest working-branch commits:
+- `78441c555be9459ad0296a4e2961ff5c4de6cb09` — add strict collaboration exit status for CI.
+- `337be64ae088974704198c2b3d31c10c7066bf1b` — test partial and complete collaboration exit status.
+- `e8313ecb365f12ca385e0880f0b391669f8e12ea` — add configurable audit task and require both agents in CI.
+- `16c5d8336cad8e31f4b5f48c6ebd66cbc1200cb0` — expand audit context to 40,000 characters and 40 files.
+- `0426660a446c4f37b9acf4f88e338ca5e189a604` — quote the workflow task expression so the YAML is valid.
+- `6d01aa79e7b6dd89fdf3f040c280479f1c808d35` — add a regression guard that prevents Gemini/Groq development API references from entering the native runtime.
+
+Evidence:
+- The prior live collaboration workflow confirmed both repository secrets are configured and all 14 then-existing offline tests passed.
+- The same live run returned Groq HTTP 403, Cloudflare error 1010, for both Groq analysis and Groq review. The run was marked successful only because partial results were previously allowed.
+- The strict CI gate now returns failure if any provider analysis or cross-review step fails; normal local partial handoff remains available.
+- The offline test step in the strict-gate workflow completed successfully. The live provider step was still running when this checkpoint was updated.
+- A YAML validation failure occurred after adding the configurable task; the task expression was then quoted and a new run was queued.
+- The native runtime boundary regression test has been added; its full JavaScript Actions run is not yet verified.
+
+Initial architecture observations from source inspection (not a complete audit):
+- `js/runtime/moc-core.js` and `js/runtime/rag-engine.js` implement a deterministic native JavaScript RAG path without external model APIs.
+- `js/ai/memory-engine.js` persists conversation state through browser localStorage on a best-effort basis; this is not yet evidence of a standalone durable memory service.
+- The specialist ecosystem and capability registry are modules in the existing JadeVerse JavaScript application, not independent model processes.
+- `moc/native/om0` is a separate native-model prototype; its integration with the website runtime must not be assumed.
+- The current UI/bootstrap remains part of the JadeVerse web application. A separately packaged Mộc product boundary has not yet been demonstrated.
+- A dedicated standalone Tool Gateway and independently deployed Mộc UI/service boundary have not yet been confirmed by the audit.
+
+## 10. Next implementation sequence
+
+1. Finish the live full-system Gemini/Groq audit and read the uploaded handoff artifact.
+2. Diagnose Groq HTTP 403 / Cloudflare 1010 separately from API-key presence; do not rotate or expose credentials without evidence.
+3. Run the full JavaScript/native runtime validation and fix failures based on logs.
+4. Map Core Engine, Runtime, Memory, Knowledge, Agent Registry, Tool Gateway, Security and UI to concrete files and public contracts.
+5. Separate the Mộc product packaging/runtime from JadeVerse website integration without duplicating or deleting existing capabilities.
+6. Add durable Memory/Knowledge and explicit Tool Gateway contracts only after data ownership, persistence and permission boundaries are audited.
+7. Require offline operation tests that prove no dependency on ChatGPT, Gemini or Groq.
+8. Keep all changes on this working branch; do not merge or deploy until regression tests and architecture acceptance checks pass.
