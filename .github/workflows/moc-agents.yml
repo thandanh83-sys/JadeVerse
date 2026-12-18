@@ -50,9 +50,6 @@ jobs:
       - name: Run offline coordinator tests
         run: python -m unittest -v moc.coordinator.test_coordinator
 
-      - name: Verify real Gemini API connectivity
-        run: python -m moc.coordinator.main --doctor
-
       - name: Run Gemini audit and self-review
         run: |
           python -m moc.coordinator.main \
