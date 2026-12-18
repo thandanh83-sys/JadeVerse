@@ -125,7 +125,10 @@ class CoordinatorTests(unittest.TestCase):
         result = MocCoordinator(gemini, groq).run("Audit", "source context")
         self.assertTrue(result.gemini_analysis)
         self.assertFalse(result.groq_analysis)
-        self.assertTrue(result.gemini_review)
+        # Cross-review requires the peer's analysis; do not ask Gemini to review
+        # a missing Groq response or pretend a self-review is independent.
+        self.assertFalse(result.gemini_review)
+        self.assertEqual(len(gemini.calls), 1)
         self.assertIn("Groq analysis", result.errors)
         report = result.to_handoff_markdown("Audit")
         self.assertIn("MỘT PHẦN", report)
