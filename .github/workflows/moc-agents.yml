@@ -25,14 +25,14 @@ concurrency:
 jobs:
   offline-and-live-agents:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GEMINI_MODEL: gemini-3.8-flash
       GROQ_MODEL: openai/gpt-oss-120b
-      MOC_AGENT_TIMEOUT: "90"
-      MOC_MAX_CONTEXT_CHARS: "40000"
+      MOC_AGENT_TIMEOUT: "240"
+      MOC_MAX_CONTEXT_CHARS: "100000"
       MOC_TASK: "${{ inputs.task || 'Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI, dữ liệu và kiểm thử. Chỉ nêu phát hiện có bằng chứng, đường dẫn file, rủi ro, phụ thuộc, thiếu sót và thứ tự ưu tiên; không sửa repository.' }}"
     steps:
       - name: Checkout working branch
@@ -58,7 +58,7 @@ jobs:
           python -m moc.coordinator.main \
             --task "$MOC_TASK" \
             --repo-root . \
-            --max-files 40 \
+            --max-files 100 \
             --report artifacts/moc-agent-handoff.md \
             --require-both-providers
 
