@@ -29,11 +29,18 @@ class CoordinatorTests(unittest.TestCase):
             root = Path(temp)
             (root / "app.py").write_text("print('ok')", encoding="utf-8")
             (root / ".env").write_text("GEMINI_API_KEY=secret", encoding="utf-8")
+            (root / ".npmrc").write_text("//registry.example/:_authToken=secret", encoding="utf-8")
+            (root / "token.pem").write_text("private-key-material", encoding="utf-8")
+            (root / ".ssh").mkdir()
+            (root / ".ssh" / "known_hosts").write_text("private host data", encoding="utf-8")
             (root / ".venv").mkdir()
             (root / ".venv" / "hidden.py").write_text("secret", encoding="utf-8")
             result = collect_context(root)
             self.assertIn("app.py", result)
             self.assertNotIn("GEMINI_API_KEY", result)
+            self.assertNotIn("_authToken", result)
+            self.assertNotIn("private-key-material", result)
+            self.assertNotIn("private host data", result)
             self.assertNotIn("hidden.py", result)
 
     def test_context_respects_character_limit_including_headers(self):
