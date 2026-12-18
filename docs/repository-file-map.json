@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 607,
+    "fileCount": 608,
     "directoryCount": 96,
     "referenceEdgeCount": 1999,
     "unresolvedStaticReferenceCount": 0,
@@ -43,7 +43,7 @@
       "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 20,
+      "root-or-configuration": 21,
       "styles": 6,
       "tests": 77
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 18,
+      "system-configuration": 19,
       "system-maintenance": 10,
       "verification": 77,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 607
+    "filesWithMocFootprint": 608
   },
   "directories": [
     {
@@ -8035,6 +8035,20 @@
       "format": "example",
       "bytes": 279,
       "sha256": "737fddce098e4ef7db5217cbf8dd286b365dbe4395ce80aaeb7cdc3abc78aad0"
+    },
+    {
+      "id": "file:./moc/coordinator/AGENT_AUDIT_REQUEST.md",
+      "path": "./moc/coordinator/AGENT_AUDIT_REQUEST.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 873,
+      "sha256": "6cd0700c87ff660a5b723722035e868202b1a43254f172a6ecbb78841247f841"
     },
     {
       "id": "file:./moc/coordinator/README.md",
