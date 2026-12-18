@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from .main import check_providers, collect_context
+from .main import check_providers, collect_context, collaboration_exit_code
 from .config import Settings
 from .orchestrator import MocCoordinator
 from .providers import ProviderError, _gemini_text, _post_json
@@ -199,6 +199,26 @@ class CoordinatorTests(unittest.TestCase):
                 _post_json("https://provider.invalid", {}, {}, 1,
                            secret="test-secret", provider="Groq")
         self.assertEqual(request.call_count, 1)
+
+
+    def test_strict_ci_fails_when_any_agent_or_review_fails(self):
+        from .orchestrator import CollaborationResult
+        partial = CollaborationResult(
+            gemini_analysis="Gemini result",
+            errors={"Groq analysis": "HTTP 403"},
+        )
+        self.assertEqual(collaboration_exit_code(partial), 0)
+        self.assertEqual(collaboration_exit_code(partial, require_both_providers=True), 1)
+
+    def test_strict_ci_passes_only_for_complete_collaboration(self):
+        from .orchestrator import CollaborationResult
+        complete = CollaborationResult(
+            gemini_analysis="Gemini result",
+            groq_analysis="Groq result",
+        )
+        failed = CollaborationResult()
+        self.assertEqual(collaboration_exit_code(complete, require_both_providers=True), 0)
+        self.assertEqual(collaboration_exit_code(failed, require_both_providers=True), 1)
 
 
 if __name__ == "__main__":
