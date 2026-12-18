@@ -114,7 +114,7 @@ class CoordinatorTests(unittest.TestCase):
 
     def test_gemini_extracts_text_from_multiple_parts(self):
         result = {"candidates": [{"content": {"parts": [
-            {"text": "Phân tích "}, {"thought": True}, {"text": "hoàn tất"}
+            {"text": "Phân tích "}, {"text": "nội dung suy nghĩ riêng", "thought": True}, {"text": "hoàn tất"}
         ]}}]}
         self.assertEqual(_gemini_text(result), "Phân tích \nhoàn tất")
 
