@@ -58,6 +58,8 @@ env:
 
 jobs:
   update-manifests:
+    # This workflow writes generated manifests to main; never run that write path on feature branches.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
