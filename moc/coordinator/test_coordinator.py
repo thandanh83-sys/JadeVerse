@@ -1,5 +1,8 @@
 """Offline tests for context safety, configuration and multi-agent handoff."""
+import io
 import os
+import urllib.error
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +10,7 @@ from pathlib import Path
 from .main import collect_context
 from .config import Settings
 from .orchestrator import MocCoordinator
+from .providers import ProviderError, _post_json
 
 
 class FakeAgent:
@@ -77,6 +81,45 @@ class CoordinatorTests(unittest.TestCase):
         self.assertIn("Gemini response 1", report)
         self.assertIn("Groq response 1", report)
         self.assertIn("chưa phải quyết định cuối", report)
+
+
+    def test_provider_retries_transient_http_errors(self):
+        failure = urllib.error.HTTPError(
+            "https://provider.invalid", 503, "Unavailable", {},
+            io.BytesIO(b'{"message":"temporary outage"}'),
+        )
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"ok":true}'
+
+        with patch("moc.coordinator.providers.urllib.request.urlopen", side_effect=[failure, Response()]) as request:
+            with patch("moc.coordinator.providers.time.sleep"):
+                result = _post_json(
+                    "https://provider.invalid", {}, {}, 1,
+                    secret="test-secret", provider="Gemini",
+                )
+        self.assertEqual(result, {"ok": True})
+        self.assertEqual(request.call_count, 2)
+
+    def test_provider_does_not_retry_permanent_http_errors(self):
+        failure = urllib.error.HTTPError(
+            "https://provider.invalid", 401, "Unauthorized", {},
+            io.BytesIO(b'{"message":"invalid test-secret"}'),
+        )
+        with patch("moc.coordinator.providers.urllib.request.urlopen", side_effect=failure) as request:
+            with self.assertRaisesRegex(ProviderError, "Groq HTTP 401"):
+                _post_json(
+                    "https://provider.invalid", {}, {}, 1,
+                    secret="test-secret", provider="Groq",
+                )
+        self.assertEqual(request.call_count, 1)
 
 
 if __name__ == "__main__":
