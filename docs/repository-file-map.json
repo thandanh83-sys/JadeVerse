@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 605,
     "directoryCount": 96,
-    "referenceEdgeCount": 1995,
+    "referenceEdgeCount": 1996,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8005,8 +8005,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 11072,
-      "sha256": "6a2311f302865ff634b013d8f3de276581cc4e23e82b6f5cc5393fa4e7a219d5"
+      "bytes": 11999,
+      "sha256": "8e4e6df0e07c751c2c242b2240ce560c9e1fa031dbde88a1ca0ae45605c752e9"
     },
     {
       "id": "file:./moc/coordinator/.env.example",
@@ -20121,6 +20121,12 @@
       "to": "file:./data/manifests/system-map.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tools/validate_data.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/validate_data.py"
     },
     {
       "from": "file:./moc/coordinator/main.py",
