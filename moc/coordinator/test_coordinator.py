@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from .main import collect_context
+from .main import check_providers, collect_context
 from .config import Settings
 from .orchestrator import MocCoordinator
 from .providers import ProviderError, _gemini_text, _post_json
@@ -71,6 +71,24 @@ class CoordinatorTests(unittest.TestCase):
             result = collect_context(root)
             self.assertIn(".github/workflows/ci.yml", result)
             self.assertNotIn(".git/config", result)
+
+    def test_provider_doctor_reports_each_provider_without_model_output(self):
+        gemini = FakeAgent("Gemini")
+        groq = FakeAgent("Groq")
+        result = check_providers(gemini, groq)
+        self.assertTrue(result["Gemini"]["ok"])
+        self.assertTrue(result["Groq"]["ok"])
+        self.assertEqual(len(gemini.calls), 1)
+        self.assertEqual(len(groq.calls), 1)
+
+        class BrokenAgent:
+            def generate(self, prompt, system=""):
+                raise ProviderError("provider unavailable")
+
+        failed = check_providers(BrokenAgent(), groq)
+        self.assertFalse(failed["Gemini"]["ok"])
+        self.assertEqual(failed["Gemini"]["detail"], "provider unavailable")
+        self.assertTrue(failed["Groq"]["ok"])
 
     def test_missing_keys_are_reported(self):
         old_gemini = os.environ.pop("GEMINI_API_KEY", None)
