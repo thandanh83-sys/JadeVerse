@@ -21,36 +21,63 @@ TEXT_SUFFIXES = {
 
 
 def collect_context(root: Path, max_files: int = 30, max_chars: int = 60000) -> str:
-    """Read a bounded, text-only, read-only snapshot; never read secret files."""
+    """Read a bounded, prioritized, symlink-safe text snapshot of the repository."""
     root = root.resolve()
     chunks: list[str] = []
-    used = 0
-    count = 0
-    for current, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and d not in {".vscode", ".idea"})
-        for name in sorted(names):
+    candidates: list[tuple[int, str, Path]] = []
+    priority_prefixes = (
+        "moc/",
+        "js/ai/",
+        "js/runtime/",
+        "tests/",
+        ".github/workflows/",
+        "docs/openmind-integration.md",
+    )
+
+    for current, dirs, names in os.walk(root, followlinks=False):
+        dirs[:] = sorted(
+            d for d in dirs
+            if d not in SKIP_DIRS
+            and d not in {".vscode", ".idea"}
+            and not (Path(current) / d).is_symlink()
+        )
+        for name in names:
             path = Path(current) / name
-            if name in SKIP_NAMES or name.startswith(".env"):
+            if name in SKIP_NAMES or name.startswith(".env") or path.is_symlink():
                 continue
             if path.suffix.lower() not in TEXT_SUFFIXES:
                 continue
             try:
                 relative = path.relative_to(root).as_posix()
-                content = path.read_text(encoding="utf-8")
-            except (OSError, UnicodeError, ValueError):
+                resolved = path.resolve(strict=True)
+                resolved.relative_to(root)
+            except (OSError, RuntimeError, ValueError):
                 continue
-            prefix = f"\n===== FILE: {relative} =====\n"
-            suffix = "\n"
-            remaining = max_chars - used - len(prefix) - len(suffix)
-            if remaining <= 0 or count >= max_files:
-                break
-            content = content[:min(12000, remaining)]
-            block = prefix + content + suffix
-            chunks.append(block)
-            used += len(block)
-            count += 1
-        if used >= max_chars or count >= max_files:
+            priority = next(
+                (index for index, prefix in enumerate(priority_prefixes)
+                 if relative == prefix or relative.startswith(prefix)),
+                len(priority_prefixes),
+            )
+            candidates.append((priority, relative, path))
+
+    used = 0
+    for _, relative, path in sorted(candidates, key=lambda item: (item[0], item[1])):
+        if len(chunks) >= max_files:
             break
+        try:
+            content = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError, ValueError):
+            continue
+        prefix = f"\n===== FILE: {relative} =====\n"
+        suffix = "\n"
+        remaining = max_chars - used - len(prefix) - len(suffix)
+        if remaining <= 0:
+            break
+        content = content[:min(6000, remaining)]
+        block = prefix + content + suffix
+        chunks.append(block)
+        used += len(block)
+
     return "".join(chunks) or "(Không tìm thấy file văn bản phù hợp.)"
 
 
