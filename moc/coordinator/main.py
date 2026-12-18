@@ -1,4 +1,4 @@
-"""CLI entry point for the Mộc Gemini + Groq coordinator."""
+"""CLI entry point for Mộc's Gemini/Groq collaboration and ChatGPT handoff."""
 from __future__ import annotations
 
 import argparse
@@ -53,11 +53,15 @@ def collect_context(root: Path, max_files: int = 30, max_chars: int = 60000) -> 
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Mộc Coordinator: Gemini + Groq")
-    parser.add_argument("--task", required=True, help="Nhiệm vụ cần hai Agent phối hợp")
+    parser = argparse.ArgumentParser(description="Mộc: Gemini + Groq -> ChatGPT Web")
+    parser.add_argument("--task", required=True, help="Nhiệm vụ cần hai Agent cùng phân tích")
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--max-files", type=int, default=30)
+    parser.add_argument(
+        "--report", type=Path, default=Path("moc/coordinator/reports/latest-handoff.md"),
+        help="Đường dẫn lưu báo cáo chuyển cho ChatGPT Web",
+    )
     args = parser.parse_args()
 
     try:
@@ -71,6 +75,10 @@ def main() -> int:
             GroqAgent(settings.groq_api_key, settings.groq_model, settings.timeout_seconds),
         )
         result = coordinator.run(args.task, context)
+        report = result.to_handoff_markdown(args.task)
+        report_path = args.report if args.report.is_absolute() else args.repo_root / args.report
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(report, encoding="utf-8")
     except (ValueError, OSError, RuntimeError) as exc:
         print(f"[MOC ERROR] {exc}")
         return 1
@@ -83,9 +91,10 @@ def main() -> int:
     print(result.gemini_review)
     print("\n========== GROQ: PHẢN BIỆN GEMINI ==========\n")
     print(result.groq_review)
-    print("\n========== GROQ: TỔNG HỢP CUỐI ==========\n")
-    print(result.final)
-    print("\n[LƯU Ý] Phiên bản đầu chỉ đọc repository và xuất phương án; chưa tự ghi file/commit.")
+    print("\n========== BÀN GIAO CHO CHATGPT WEB ==========\n")
+    print(f"[REPORT] {report_path}")
+    print("[NEXT] ChatGPT Web đối chiếu repository, quyết định và sửa code qua GitHub.")
+    print("[BOUNDARY] Gemini/Groq không tự ghi file, commit, push hoặc deploy.")
     return 0
 
 
