@@ -10,7 +10,7 @@ from pathlib import Path
 from .main import collect_context
 from .config import Settings
 from .orchestrator import MocCoordinator
-from .providers import ProviderError, _post_json
+from .providers import ProviderError, _gemini_text, _post_json
 
 
 class FakeAgent:
@@ -93,6 +93,18 @@ class CoordinatorTests(unittest.TestCase):
         self.assertIn("Groq response 1", report)
         self.assertIn("chưa phải quyết định cuối", report)
 
+
+    def test_gemini_extracts_text_from_multiple_parts(self):
+        result = {"candidates": [{"content": {"parts": [
+            {"text": "Phân tích "}, {"thought": True}, {"text": "hoàn tất"}
+        ]}}]}
+        self.assertEqual(_gemini_text(result), "Phân tích \nhoàn tất")
+
+    def test_gemini_reports_blocked_or_empty_candidate_reason(self):
+        with self.assertRaisesRegex(ProviderError, "prompt block reason: SAFETY"):
+            _gemini_text({"promptFeedback": {"blockReason": "SAFETY"}})
+        with self.assertRaisesRegex(ProviderError, "finishReason=MAX_TOKENS"):
+            _gemini_text({"candidates": [{"finishReason": "MAX_TOKENS"}]})
 
     def test_provider_retries_transient_http_errors(self):
         failure = urllib.error.HTTPError(
