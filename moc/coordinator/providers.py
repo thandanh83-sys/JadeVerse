@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import time
 
 
 class ProviderError(RuntimeError):
@@ -45,7 +45,6 @@ def _post_json(
             if attempt + 1 < max_attempts:
                 time.sleep(min(8, 2 ** attempt))
                 continue
-            # Do not include request URLs: Gemini credentials must never appear in logs.
             reason = getattr(exc, "reason", None)
             safe_reason = str(reason or type(exc).__name__)
             if secret:
@@ -54,6 +53,38 @@ def _post_json(
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise ProviderError(f"{provider} trả về JSON/UTF-8 không hợp lệ: {type(exc).__name__}") from None
     raise ProviderError(f"{provider}: hết số lần thử.")
+
+
+def _gemini_text(result: dict) -> str:
+    """Extract candidate text and explain blocked/empty responses without leaking data."""
+    candidates = result.get("candidates")
+    if not isinstance(candidates, list) or not candidates:
+        feedback = result.get("promptFeedback")
+        reason = feedback.get("blockReason") if isinstance(feedback, dict) else None
+        suffix = f"; prompt block reason: {reason}" if reason else "; response has no candidates"
+        raise ProviderError("Gemini không trả về candidate văn bản" + suffix)
+
+    candidate = candidates[0]
+    if not isinstance(candidate, dict):
+        raise ProviderError("Gemini trả về candidate không hợp lệ.")
+    content = candidate.get("content")
+    parts = content.get("parts") if isinstance(content, dict) else None
+    if isinstance(parts, list):
+        chunks = [
+            part["text"] for part in parts
+            if isinstance(part, dict) and isinstance(part.get("text"), str)
+            and part.get("text").strip()
+        ]
+        text = "\n".join(chunks).strip()
+        if text:
+            return text
+
+    finish = candidate.get("finishReason")
+    if isinstance(finish, str):
+        raise ProviderError(
+            "Gemini không tạo nội dung văn bản; finishReason=" + finish
+        )
+    raise ProviderError("Gemini trả về candidate nhưng không có phần văn bản hợp lệ.")
 
 
 class GeminiAgent:
@@ -74,16 +105,7 @@ class GeminiAgent:
              "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048}},
             {"x-goog-api-key": self.api_key}, self.timeout, self.api_key, "Gemini",
         )
-        try:
-            text = "".join(
-                part.get("text", "")
-                for part in result["candidates"][0]["content"]["parts"]
-            ).strip()
-            if not text:
-                raise ValueError("empty response")
-            return text
-        except (KeyError, IndexError, TypeError, ValueError) as exc:
-            raise ProviderError("Gemini trả về cấu trúc hoặc nội dung không hợp lệ.") from None
+        return _gemini_text(result)
 
 
 class GroqAgent:
