@@ -1144,8 +1144,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2569,
-      "sha256": "9d1b3c4c13f38e642c33c275976388081429d03dce6f4a1ba5337c9b89e5da28"
+      "bytes": 2465,
+      "sha256": "0235fee3610017beecd8e07c9b16673d5ad87781c7c15b9935f45773d558a2ce"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8131,8 +8131,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6096,
-      "sha256": "6110ab943c9776157678c49efc8338807116fe71c59a5633289f07e4a60a981c"
+      "bytes": 6287,
+      "sha256": "4c8180892035c32215a23081d8f08682ce488b45744691dad7e132decd691e64"
     },
     {
       "id": "file:./moc/coordinator/test_coordinator.py",
@@ -8145,8 +8145,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7094,
-      "sha256": "e1014a2db7d0bf2be8f39689db9814881665ffbb496b057ad745c8c96948175d"
+      "bytes": 7788,
+      "sha256": "97639006b87d26945378d2ae1db20a6daba0030a6eeaf02d84b74ba1ea6c28f8"
     },
     {
       "id": "file:./moc/native/om0/README.md",
