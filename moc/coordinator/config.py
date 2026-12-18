@@ -43,7 +43,7 @@ class Settings:
         return cls(
             gemini_api_key=os.environ["GEMINI_API_KEY"],
             groq_api_key=os.environ["GROQ_API_KEY"],
-            gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
             groq_model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
             timeout_seconds=max(10, int(os.getenv("MOC_AGENT_TIMEOUT", "90"))),
             max_context_chars=max(1000, int(os.getenv("MOC_MAX_CONTEXT_CHARS", "60000"))),
