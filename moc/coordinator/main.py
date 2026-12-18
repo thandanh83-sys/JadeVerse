@@ -114,10 +114,6 @@ def main() -> int:
 
     try:
         settings = Settings.from_env(args.env_file)
-        context = collect_context(
-            args.repo_root, max_files=max(1, min(args.max_files, 100)),
-            max_chars=settings.max_context_chars,
-        )
         gemini = GeminiAgent(settings.gemini_api_key, settings.gemini_model, settings.timeout_seconds)
         groq = GroqAgent(settings.groq_api_key, settings.groq_model, settings.timeout_seconds)
         if args.doctor:
@@ -128,6 +124,10 @@ def main() -> int:
             return 0 if all(check["ok"] for check in checks.values()) else 1
         if not args.task:
             parser.error("Cần --task hoặc --doctor.")
+        context = collect_context(
+            args.repo_root, max_files=max(1, min(args.max_files, 100)),
+            max_chars=settings.max_context_chars,
+        )
         coordinator = MocCoordinator(gemini, groq)
         result = coordinator.run(args.task, context)
         report = result.to_handoff_markdown(args.task)
