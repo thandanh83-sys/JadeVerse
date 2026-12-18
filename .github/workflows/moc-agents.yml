@@ -32,8 +32,8 @@ jobs:
       GEMINI_MODEL: gemini-3.8-flash
       GROQ_MODEL: openai/gpt-oss-120b
       MOC_AGENT_TIMEOUT: "90"
-      MOC_MAX_CONTEXT_CHARS: "12000"
-      MOC_TASK: ${{ inputs.task || 'Audit coordinator Mộc và các điểm tích hợp cốt lõi; không sửa repository.' }}
+      MOC_MAX_CONTEXT_CHARS: "40000"
+      MOC_TASK: ${{ inputs.task || 'Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI, dữ liệu và kiểm thử. Chỉ nêu phát hiện có bằng chứng, đường dẫn file, rủi ro, phụ thuộc, thiếu sót và thứ tự ưu tiên; không sửa repository.' }}
     steps:
       - name: Checkout working branch
         uses: actions/checkout@v4
@@ -58,7 +58,7 @@ jobs:
           python -m moc.coordinator.main \
             --task "$MOC_TASK" \
             --repo-root . \
-            --max-files 18 \
+            --max-files 40 \
             --report artifacts/moc-agent-handoff.md \
             --require-both-providers
 
