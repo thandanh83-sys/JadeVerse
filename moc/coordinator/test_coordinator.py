@@ -94,6 +94,24 @@ class CoordinatorTests(unittest.TestCase):
         self.assertIn("chưa phải quyết định cuối", report)
 
 
+    def test_gemini_uses_dedicated_system_instruction_field(self):
+        from .providers import GeminiAgent
+
+        captured = {}
+        def fake_post(url, payload, headers, timeout, secret, provider):
+            captured.update(payload)
+            return {"candidates": [{"content": {"parts": [{"text": "ready"}]}}]}
+
+        with patch("moc.coordinator.providers._post_json", side_effect=fake_post):
+            result = GeminiAgent("not-a-real-key", "gemini-3.8-flash").generate(
+                "Analyze this task", "You are an independent reviewer."
+            )
+        self.assertEqual(result, "ready")
+        self.assertEqual(captured["systemInstruction"]["parts"][0]["text"],
+                         "You are an independent reviewer.")
+        self.assertEqual(captured["contents"][0]["parts"][0]["text"],
+                         "Analyze this task")
+
     def test_gemini_extracts_text_from_multiple_parts(self):
         result = {"candidates": [{"content": {"parts": [
             {"text": "Phân tích "}, {"thought": True}, {"text": "hoàn tất"}
