@@ -291,27 +291,40 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Rebuild derived manifests and repository maps
-        shell: bash
-        run: |
-          set -euo pipefail
-          python tools/build_data_map.py
-          python tools/update_manifests.py --verbose
-          python tools/build_data_map.py --check
-          python tools/build_repository_map.py --strict
-          python tools/build_repository_map.py --check --strict
-          python tools/validate_data.py
-
-      - name: Commit generated indexes to working branch
+      - name: Rebuild, validate and publish derived indexes safely
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
-          if git diff --cached --quiet; then
-            echo "Generated indexes are already current."
-            exit 0
-          fi
-          git commit -m "chore: refresh derived data and repository indexes"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+          # API/editor commits may land while Actions is generating indexes.
+          # Rebase is avoided: always rebuild derived files from the latest branch tip.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+
+            python tools/build_data_map.py
+            python tools/update_manifests.py --verbose
+            python tools/build_data_map.py --check
+            python tools/build_repository_map.py --strict
+            python tools/build_repository_map.py --check --strict
+            python tools/validate_data.py
+
+            git add data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
+            if git diff --cached --quiet; then
+              echo "Generated indexes are already current."
+              exit 0
+            fi
+
+            git commit -m "chore: refresh derived data and repository indexes"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Derived indexes published to ${GITHUB_REF_NAME}."
+              exit 0
+            fi
+            echo "Branch advanced during push attempt ${attempt}; rebuilding from latest tip."
+            sleep $((attempt * 2))
+          done
+
+          echo "Unable to publish derived indexes after five attempts."
+          exit 1
