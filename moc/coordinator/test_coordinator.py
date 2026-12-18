@@ -87,6 +87,8 @@ class CoordinatorTests(unittest.TestCase):
         self.assertEqual(len(groq.calls), 2)
         self.assertIn("Groq response 1", gemini.calls[1][0])
         self.assertIn("Gemini response 1", groq.calls[1][0])
+        self.assertIn("module.py: pass", gemini.calls[1][0])
+        self.assertIn("module.py: pass", groq.calls[1][0])
         report = result.to_handoff_markdown("Audit a module")
         self.assertIn("ChatGPT Web", report)
         self.assertIn("Gemini response 1", report)
