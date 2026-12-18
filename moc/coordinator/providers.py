@@ -32,7 +32,10 @@ def _post_json(
             detail = exc.read().decode("utf-8", errors="replace")[:2000]
             if secret:
                 detail = detail.replace(secret, "[REDACTED]")
-            if exc.code in transient_statuses and attempt + 1 < max_attempts:
+            quota_exhausted = exc.code == 429 and (
+                "RESOURCE_EXHAUSTED" in detail or "quota" in detail.lower()
+            )
+            if exc.code in transient_statuses and not quota_exhausted and attempt + 1 < max_attempts:
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None
                 try:
                     delay = min(15, max(1, int(retry_after))) if retry_after else min(8, 2 ** attempt)
@@ -69,7 +72,7 @@ def _gemini_text(result: dict) -> str:
         raise ProviderError("Gemini trả về candidate không hợp lệ.")
     finish = candidate.get("finishReason")
     if finish == "MAX_TOKENS":
-        raise ProviderError("Gemini đã chạm giới hạn maxOutputTokens; nội dung bị cắt và không được chấp nhận là báo cáo hoàn chỉnh.")
+        raise ProviderError("Gemini finishReason=MAX_TOKENS: đã chạm giới hạn maxOutputTokens; nội dung bị cắt và không được chấp nhận là báo cáo hoàn chỉnh.")
 
     content = candidate.get("content")
     parts = content.get("parts") if isinstance(content, dict) else None
