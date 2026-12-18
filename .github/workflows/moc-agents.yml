@@ -1,13 +1,13 @@
-name: Mộc Gemini-Groq Collaboration Test
+name: Mộc Gemini Audit
 
 on:
   workflow_dispatch:
     inputs:
       task:
-        description: "Nhiệm vụ audit/phát triển để Gemini và Groq cùng phân tích"
+        description: "Nhiệm vụ audit Mộc bằng Gemini"
         required: false
         type: string
-        default: "Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI và kiểm thử. Chỉ nêu phát hiện có bằng chứng, file liên quan, rủi ro và thứ tự ưu tiên; không sửa repository."
+        default: "Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI, dữ liệu và kiểm thử. Nêu phát hiện có bằng chứng, file/symbol, rủi ro, thiếu sót, test và thứ tự ưu tiên. Chỉ đọc, không sửa repository."
   push:
     branches:
       - feature/moc-gemini-groq-coordinator
@@ -19,21 +19,19 @@ permissions:
   contents: read
 
 concurrency:
-  group: moc-agents-${{ github.ref }}
+  group: moc-gemini-audit-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  offline-and-live-agents:
+  gemini-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GEMINI_MODEL: gemini-3.8-flash
-      GROQ_MODEL: openai/gpt-oss-120b
       MOC_AGENT_TIMEOUT: "240"
       MOC_MAX_CONTEXT_CHARS: "100000"
-      MOC_TASK: "${{ inputs.task || 'Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI, dữ liệu và kiểm thử. Chỉ nêu phát hiện có bằng chứng, đường dẫn file, rủi ro, phụ thuộc, thiếu sót và thứ tự ưu tiên; không sửa repository.' }}"
+      MOC_TASK: "${{ inputs.task || 'Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI, dữ liệu và kiểm thử. Nêu phát hiện có bằng chứng, file/symbol, rủi ro, thiếu sót, test và thứ tự ưu tiên. Chỉ đọc, không sửa repository.' }}"
     steps:
       - name: Checkout working branch
         uses: actions/checkout@v4
@@ -43,30 +41,32 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify required secrets are configured
+      - name: Verify Gemini secret is configured
         shell: bash
         run: |
           test -n "$GEMINI_API_KEY" || { echo "::error::Missing GEMINI_API_KEY repository secret"; exit 1; }
-          test -n "$GROQ_API_KEY" || { echo "::error::Missing GROQ_API_KEY repository secret"; exit 1; }
-          echo "Both provider secrets are present (values are not displayed)."
+          echo "Gemini secret is present (value is not displayed)."
 
       - name: Run offline coordinator tests
         run: python -m unittest -v moc.coordinator.test_coordinator
 
-      - name: Run live Gemini + Groq collaboration
+      - name: Verify real Gemini API connectivity
+        run: python -m moc.coordinator.main --doctor
+
+      - name: Run Gemini audit and self-review
         run: |
           python -m moc.coordinator.main \
             --task "$MOC_TASK" \
             --repo-root . \
             --max-files 100 \
-            --report artifacts/moc-agent-handoff.md \
-            --require-both-providers
+            --report artifacts/moc-gemini-handoff.md \
+            --require-complete
 
-      - name: Upload collaboration handoff
+      - name: Upload Gemini audit handoff
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: moc-agent-handoff-${{ github.run_id }}
-          path: artifacts/moc-agent-handoff.md
+          name: moc-gemini-audit-${{ github.run_id }}
+          path: artifacts/moc-gemini-handoff.md
           if-no-files-found: warn
           retention-days: 14
