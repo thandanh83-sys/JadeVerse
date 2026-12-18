@@ -81,10 +81,20 @@ def check_providers(gemini, groq) -> dict[str, dict[str, str | bool]]:
     return results
 
 
+def collaboration_exit_code(result, require_both_providers: bool = False) -> int:
+    """Return non-zero when no analysis exists or strict collaboration is incomplete."""
+    if not result.has_analysis:
+        return 1
+    if require_both_providers and result.errors:
+        return 1
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Mộc: Gemini + Groq -> ChatGPT Web")
     parser.add_argument("--task", help="Nhiệm vụ cần hai Agent cùng phân tích")
     parser.add_argument("--doctor", action="store_true", help="Kiểm tra kết nối Gemini và Groq")
+    parser.add_argument("--require-both-providers", action="store_true", help="Thất bại nếu bất kỳ Agent hoặc lượt phản biện nào lỗi")
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--max-files", type=int, default=30)
@@ -122,7 +132,7 @@ def main() -> int:
     for name, detail in result.errors.items():
         print(f"[PROVIDER ERROR] {name}: {detail}")
     print("[BOUNDARY] Gemini/Groq do not write files, execute generated code, commit, push or deploy.")
-    return 0 if result.has_analysis else 1
+    return collaboration_exit_code(result, args.require_both_providers)
 
 
 if __name__ == "__main__":
