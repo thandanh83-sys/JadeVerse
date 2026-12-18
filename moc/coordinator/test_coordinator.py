@@ -128,6 +128,8 @@ class GeminiOnlyTests(unittest.TestCase):
         self.assertEqual(_gemini_text(payload), "one\ntwo")
         with self.assertRaisesRegex(ProviderError, "SAFETY"):
             _gemini_text({"promptFeedback": {"blockReason": "SAFETY"}})
+        with self.assertRaisesRegex(ProviderError, "MAX_TOKENS"):
+            _gemini_text({"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": "truncated"}]}}]})
 
     def test_provider_retries_transient_errors(self):
         failure = urllib.error.HTTPError("https://example.invalid", 503, "Unavailable", {}, io.BytesIO(b"{}"))
