@@ -8103,8 +8103,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 4845,
-      "sha256": "c609a8e80fec82bbda5096a73656955efd4917d338c1b53c3e30b8b9c53f46e0"
+      "bytes": 4890,
+      "sha256": "53f7fecafc10c62928a261864084f6d535ead60e8c5d5f84926eb3b41a82ddf8"
     },
     {
       "id": "file:./moc/coordinator/test_coordinator.py",
