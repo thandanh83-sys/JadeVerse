@@ -75,11 +75,15 @@ def main() -> int:
         print(f"[MOC ERROR] {exc}")
         return 1
 
-    print("\n========== GEMINI: ĐỀ XUẤT ==========")
-    print(result.proposal)
-    print("\n========== GROQ: PHẢN BIỆN ==========")
-    print(result.review)
-    print("\n========== MỘC: TỔNG HỢP ==========")
+    print("\n========== GEMINI: PHÂN TÍCH ĐỘC LẬP ==========\n")
+    print(result.gemini_analysis)
+    print("\n========== GROQ: PHÂN TÍCH ĐỘC LẬP ==========\n")
+    print(result.groq_analysis)
+    print("\n========== GEMINI: PHẢN BIỆN GROQ ==========\n")
+    print(result.gemini_review)
+    print("\n========== GROQ: PHẢN BIỆN GEMINI ==========\n")
+    print(result.groq_review)
+    print("\n========== GROQ: TỔNG HỢP CUỐI ==========\n")
     print(result.final)
     print("\n[LƯU Ý] Phiên bản đầu chỉ đọc repository và xuất phương án; chưa tự ghi file/commit.")
     return 0
