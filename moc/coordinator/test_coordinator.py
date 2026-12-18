@@ -1,4 +1,4 @@
-"""Offline tests for context safety, configuration and multi-agent handoff."""
+"""Offline tests for context safety, configuration and resilient multi-agent handoff."""
 import io
 import os
 import urllib.error
@@ -14,12 +14,15 @@ from .providers import ProviderError, _gemini_text, _post_json
 
 
 class FakeAgent:
-    def __init__(self, name):
+    def __init__(self, name, fail_on=None):
         self.name = name
         self.calls = []
+        self.fail_on = fail_on
 
     def generate(self, prompt, system=""):
         self.calls.append((prompt, system))
+        if self.fail_on and len(self.calls) == self.fail_on:
+            raise ProviderError(f"{self.name} simulated failure")
         return f"{self.name} response {len(self.calls)}"
 
 
@@ -73,8 +76,7 @@ class CoordinatorTests(unittest.TestCase):
             self.assertNotIn(".git/config", result)
 
     def test_provider_doctor_reports_each_provider_without_model_output(self):
-        gemini = FakeAgent("Gemini")
-        groq = FakeAgent("Groq")
+        gemini, groq = FakeAgent("Gemini"), FakeAgent("Groq")
         result = check_providers(gemini, groq)
         self.assertTrue(result["Gemini"]["ok"])
         self.assertTrue(result["Groq"]["ok"])
@@ -104,10 +106,8 @@ class CoordinatorTests(unittest.TestCase):
                 os.environ["GROQ_API_KEY"] = old_groq
 
     def test_two_agents_analyze_and_cross_review_then_handoff(self):
-        gemini = FakeAgent("Gemini")
-        groq = FakeAgent("Groq")
-        coordinator = MocCoordinator(gemini, groq)
-        result = coordinator.run("Audit a module", "module.py: pass")
+        gemini, groq = FakeAgent("Gemini"), FakeAgent("Groq")
+        result = MocCoordinator(gemini, groq).run("Audit a module", "module.py: pass")
         self.assertEqual(len(gemini.calls), 2)
         self.assertEqual(len(groq.calls), 2)
         self.assertIn("Groq response 1", gemini.calls[1][0])
@@ -120,28 +120,46 @@ class CoordinatorTests(unittest.TestCase):
         self.assertIn("Groq response 1", report)
         self.assertIn("chưa phải quyết định cuối", report)
 
+    def test_one_provider_failure_preserves_other_analysis_and_writes_status(self):
+        gemini, groq = FakeAgent("Gemini"), FakeAgent("Groq", fail_on=1)
+        result = MocCoordinator(gemini, groq).run("Audit", "source context")
+        self.assertTrue(result.gemini_analysis)
+        self.assertFalse(result.groq_analysis)
+        self.assertTrue(result.gemini_review)
+        self.assertIn("Groq analysis", result.errors)
+        report = result.to_handoff_markdown("Audit")
+        self.assertIn("MỘT PHẦN", report)
+        self.assertIn("Groq simulated failure", report)
+        self.assertIn("Gemini response 1", report)
+
+    def test_both_provider_failures_still_produce_failure_handoff(self):
+        gemini, groq = FakeAgent("Gemini", fail_on=1), FakeAgent("Groq", fail_on=1)
+        result = MocCoordinator(gemini, groq).run("Audit", "source context")
+        self.assertFalse(result.has_analysis)
+        report = result.to_handoff_markdown("Audit")
+        self.assertIn("THẤT BẠI", report)
+        self.assertIn("Gemini simulated failure", report)
+        self.assertIn("Groq simulated failure", report)
 
     def test_gemini_uses_dedicated_system_instruction_field(self):
         from .providers import GeminiAgent
-
         captured = {}
+
         def fake_post(url, payload, headers, timeout, secret, provider):
             captured.update(payload)
             return {"candidates": [{"content": {"parts": [{"text": "ready"}]}}]}
 
         with patch("moc.coordinator.providers._post_json", side_effect=fake_post):
             result = GeminiAgent("not-a-real-key", "gemini-3.8-flash").generate(
-                "Analyze this task", "You are an independent reviewer."
-            )
+                "Analyze this task", "You are an independent reviewer.")
         self.assertEqual(result, "ready")
         self.assertEqual(captured["systemInstruction"]["parts"][0]["text"],
                          "You are an independent reviewer.")
-        self.assertEqual(captured["contents"][0]["parts"][0]["text"],
-                         "Analyze this task")
+        self.assertEqual(captured["contents"][0]["parts"][0]["text"], "Analyze this task")
 
     def test_gemini_extracts_text_from_multiple_parts(self):
         result = {"candidates": [{"content": {"parts": [
-            {"text": "Phân tích "}, {"text": "nội dung suy nghĩ riêng", "thought": True}, {"text": "hoàn tất"}
+            {"text": "Phân tích "}, {"text": "private thoughts", "thought": True}, {"text": "hoàn tất"}
         ]}}]}
         self.assertEqual(_gemini_text(result), "Phân tích \nhoàn tất")
 
@@ -154,39 +172,29 @@ class CoordinatorTests(unittest.TestCase):
     def test_provider_retries_transient_http_errors(self):
         failure = urllib.error.HTTPError(
             "https://provider.invalid", 503, "Unavailable", {},
-            io.BytesIO(b'{"message":"temporary outage"}'),
-        )
+            io.BytesIO(b'{"message":"temporary outage"}'))
 
         class Response:
-            def __enter__(self):
-                return self
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return b'{"ok":true}'
 
-            def __exit__(self, *args):
-                return False
-
-            def read(self):
-                return b'{"ok":true}'
-
-        with patch("moc.coordinator.providers.urllib.request.urlopen", side_effect=[failure, Response()]) as request:
+        with patch("moc.coordinator.providers.urllib.request.urlopen",
+                   side_effect=[failure, Response()]) as request:
             with patch("moc.coordinator.providers.time.sleep"):
-                result = _post_json(
-                    "https://provider.invalid", {}, {}, 1,
-                    secret="test-secret", provider="Gemini",
-                )
+                result = _post_json("https://provider.invalid", {}, {}, 1,
+                                    secret="test-secret", provider="Gemini")
         self.assertEqual(result, {"ok": True})
         self.assertEqual(request.call_count, 2)
 
     def test_provider_does_not_retry_permanent_http_errors(self):
         failure = urllib.error.HTTPError(
             "https://provider.invalid", 401, "Unauthorized", {},
-            io.BytesIO(b'{"message":"invalid test-secret"}'),
-        )
+            io.BytesIO(b'{"message":"invalid test-secret"}'))
         with patch("moc.coordinator.providers.urllib.request.urlopen", side_effect=failure) as request:
             with self.assertRaisesRegex(ProviderError, "Groq HTTP 401"):
-                _post_json(
-                    "https://provider.invalid", {}, {}, 1,
-                    secret="test-secret", provider="Groq",
-                )
+                _post_json("https://provider.invalid", {}, {}, 1,
+                           secret="test-secret", provider="Groq")
         self.assertEqual(request.call_count, 1)
 
 
