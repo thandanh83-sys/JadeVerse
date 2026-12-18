@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 608,
     "directoryCount": 96,
-    "referenceEdgeCount": 1999,
+    "referenceEdgeCount": 1998,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1144,8 +1144,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2711,
-      "sha256": "1cee3eb18c909d42de0d2cfb4c51d6f7695cf9e7d7ee1d5f2c53196e1ebdd682"
+      "bytes": 2569,
+      "sha256": "9d1b3c4c13f38e642c33c275976388081429d03dce6f4a1ba5337c9b89e5da28"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8089,8 +8089,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 1836,
-      "sha256": "06d30933736f32241c965696d5c9c7511e3b9d5fd8ccb8bbe1450deccbc76432"
+      "bytes": 1405,
+      "sha256": "7a4e4ff14aba82bdba476d8bf89f30b2e734d141a2c9c8b55e9ef9c60123ec7a"
     },
     {
       "id": "file:./moc/coordinator/main.py",
@@ -8103,8 +8103,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6534,
-      "sha256": "0e994c26fd5d4043e384d39bb19a74845b09463a086a89f78dc0df49039510a7"
+      "bytes": 5468,
+      "sha256": "de0c4322da5a12d83c0ed485e3c4afdda446c3f7afa9123ed96f97d12cc43743"
     },
     {
       "id": "file:./moc/coordinator/orchestrator.py",
@@ -8117,8 +8117,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6116,
-      "sha256": "ae73ee949b595e9ed80355f585f90c84ea888190551d07c2560f507168cdddf1"
+      "bytes": 3912,
+      "sha256": "5371efe1ac1a07ebab52a0407fcea92b9bf76e6c43a991e18e78fcb86a07dba3"
     },
     {
       "id": "file:./moc/coordinator/providers.py",
@@ -8145,8 +8145,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 10876,
-      "sha256": "f2cff81e201e8e6b48dadc0560a9ec42867d1a83e6be1699d1ff0d6ba5c741b8"
+      "bytes": 6906,
+      "sha256": "51f48dcd1f8eecaba99aa337c2ced75bd8f91565216d20cc49f386c9f003693c"
     },
     {
       "id": "file:./moc/native/om0/README.md",
@@ -20235,12 +20235,6 @@
       "to": "file:./moc/coordinator/providers.py",
       "relation": "python-import",
       "specifier": "moc/coordinator/providers.py"
-    },
-    {
-      "from": "file:./moc/coordinator/test_coordinator.py",
-      "to": "file:./moc/coordinator/README.md",
-      "relation": "python-sibling-path",
-      "specifier": "README.md"
     },
     {
       "from": "file:./moc/native/om0/README.md",
