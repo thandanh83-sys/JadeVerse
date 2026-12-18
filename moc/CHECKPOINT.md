@@ -144,3 +144,14 @@ Working branch: `feature/moc-gemini-groq-coordinator`. Main has not been modifie
 - `106210f48954e0c5f37f82a4190ea5aa8f059f50` — test context prioritization.
 - `e864dd1465c0ae18197bfb3f2bfe1811c53f22b5` — correct Git-blob revision tokens.
 - `afdc0a3157e3fcabc33e7e1d40c035efc643a405` — add safe derived-map refresh for the working branch.
+
+
+## 10. Latest verification update
+
+- Feature-branch derived-map job completed successfully in run `50268865604`.
+- `tools/build_data_map.py --check`: passed; generated data map reports 350 files, 235 records and 1,534 edges.
+- `tools/build_repository_map.py --check --strict`: passed; 605 tracked files, 1,995 references and 0 unresolved static references.
+- `tools/validate_data.py`: passed with 0 errors and 0 warnings.
+- The workflow committed only generated indexes/maps in commit `494aca8b` on the working branch.
+- Runtime validation at commit `e864dd1465c0ae18197bfb3f2bfe1811c53f22b5` passed: 979/979 JavaScript tests, Python compilation, native path-safety tests, native CLI and capability catalog checks.
+- Live Gemini/Groq run `50268532957` is still running after the retry implementation; no successful two-agent handoff is verified yet. A newer queued run contains the expanded retry and context-priority tests.
