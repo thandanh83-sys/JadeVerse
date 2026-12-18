@@ -71,7 +71,7 @@ class GeminiAgent:
         result = _post_json(
             url,
             {"contents": [{"role": "user", "parts": parts}],
-             "generationConfig": {"temperature": 0.2}},
+             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048}},
             {"x-goog-api-key": self.api_key}, self.timeout, self.api_key, "Gemini",
         )
         try:
@@ -99,7 +99,7 @@ class GroqAgent:
         messages.append({"role": "user", "content": prompt})
         result = _post_json(
             "https://api.groq.com/openai/v1/chat/completions",
-            {"model": self.model, "messages": messages, "temperature": 0.2},
+            {"model": self.model, "messages": messages, "temperature": 0.2, "max_tokens": 2048},
             {"Authorization": "Bearer " + self.api_key}, self.timeout, self.api_key, "Groq",
         )
         try:
