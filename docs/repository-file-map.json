@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 606,
+    "fileCount": 607,
     "directoryCount": 96,
     "referenceEdgeCount": 1999,
     "unresolvedStaticReferenceCount": 0,
@@ -43,7 +43,7 @@
       "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 19,
+      "root-or-configuration": 20,
       "styles": 6,
       "tests": 77
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 17,
+      "system-configuration": 18,
       "system-maintenance": 10,
       "verification": 77,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 606
+    "filesWithMocFootprint": 607
   },
   "directories": [
     {
@@ -8007,6 +8007,20 @@
       "format": "md",
       "bytes": 19420,
       "sha256": "26aa2aeba10973cab2c09f239150f72eaf54f573fd2a737b0d828b459b7946c1"
+    },
+    {
+      "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
+      "path": "./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 4286,
+      "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
     },
     {
       "id": "file:./moc/coordinator/.env.example",
