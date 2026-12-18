@@ -6,10 +6,10 @@ root agents.
 
 ## Collaboration flow
 
-1. Gemini drafts an implementation plan.
-2. Groq independently reviews it for defects, assumptions and security risks.
-3. Gemini responds to the review and produces a consolidated implementation plan.
-4. The CLI prints all three stages for human review.
+1. Gemini and Groq independently analyze the same task in parallel.
+2. Gemini reviews Groq's analysis; Groq reviews Gemini's analysis.
+3. Groq synthesizes both analyses and cross-reviews, recording agreements, disagreements and unknowns.
+4. The CLI prints all five stages for human review.
 
 Version 0.1 is intentionally **read-only**: it gathers a bounded text snapshot of the
 repository, excluding secrets, virtual environments, dependencies and model artifacts.
