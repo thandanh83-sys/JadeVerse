@@ -8131,8 +8131,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5899,
-      "sha256": "7720678550a52b4750603fc57bc32aab80c830fffc63b970b390cf4dab2c6a1e"
+      "bytes": 6096,
+      "sha256": "6110ab943c9776157678c49efc8338807116fe71c59a5633289f07e4a60a981c"
     },
     {
       "id": "file:./moc/coordinator/test_coordinator.py",
@@ -8145,8 +8145,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6906,
-      "sha256": "51f48dcd1f8eecaba99aa337c2ced75bd8f91565216d20cc49f386c9f003693c"
+      "bytes": 7094,
+      "sha256": "e1014a2db7d0bf2be8f39689db9814881665ffbb496b057ad745c8c96948175d"
     },
     {
       "id": "file:./moc/native/om0/README.md",
