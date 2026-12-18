@@ -1,19 +1,27 @@
-# Mộc Coordinator — Gemini + Groq
+# Mộc Coordinator — Gemini + Groq + ChatGPT Web
 
-This is an optional remote collaboration layer. Mộc remains the single orchestrator;
-Gemini and Groq are model workers with separate responsibilities, not independent
-root agents.
+This collaboration layer assigns three complementary roles:
+
+- **Gemini** independently analyzes tasks, proposes technical approaches and reviews Groq.
+- **Groq** independently analyzes tasks, challenges Gemini's assumptions and checks risks.
+- **ChatGPT Web** is the final decision-maker and code editor. It compares both agents' reports
+  against the actual GitHub repository, chooses the accepted approach, edits files through the
+  connected GitHub integration, reviews diffs and tracks verification.
+
+Gemini and Groq are peer collaborators under Mộc. Neither provider model is the final
+synthesizer, repository editor, or release authority.
 
 ## Collaboration flow
 
 1. Gemini and Groq independently analyze the same task in parallel.
-2. Gemini reviews Groq's analysis; Groq reviews Gemini's analysis.
-3. Groq synthesizes both analyses and cross-reviews, recording agreements, disagreements and unknowns.
-4. The CLI prints all five stages for human review.
-
-Version 0.1 is intentionally **read-only**: it gathers a bounded text snapshot of the
-repository, excluding secrets, virtual environments, dependencies and model artifacts.
-It does not edit files, execute generated code, create commits or push changes.
+2. Each agent receives and critiques the other's analysis.
+3. The CLI writes a Markdown handoff report to
+   `moc/coordinator/reports/latest-handoff.md` by default.
+4. ChatGPT Web reads the report and the current branch files from GitHub.
+5. ChatGPT Web classifies claims as ACCEPTED / DISPUTED / UNVERIFIED, resolves conflicts,
+   edits the required files, and reviews each diff.
+6. Gemini and Groq can review the revised implementation in a subsequent collaboration run.
+7. Tests and CI are reported only after they have actually been run and inspected.
 
 ## Setup (Windows / VS Code terminal)
 
@@ -25,8 +33,7 @@ py -3 -m venv .venv
 Copy-Item moc\coordinator\.env.example .env
 ```
 
-Fill `.env` with your Gemini and Groq API keys. Keep the file local; the root
-`.gitignore` already excludes `.env`.
+Fill `.env` with Gemini and Groq API keys. Keep the file local; never commit API keys.
 
 Run:
 
@@ -34,21 +41,23 @@ Run:
 python -m moc.coordinator.main --task "Audit the coordinator and identify the next implementation steps" --repo-root .
 ```
 
-If a provider retires a model ID, change `GEMINI_MODEL` or `GROQ_MODEL` in `.env`.
-Model availability depends on the provider account and current API catalogue.
+The report is saved to `moc/coordinator/reports/latest-handoff.md`. To let ChatGPT Web
+read it through GitHub, commit and push that report to the working branch, then ask ChatGPT
+to inspect the report and the related repository files. The CLI does not have a direct
+callback into a normal ChatGPT Web conversation; this GitHub handoff is the explicit bridge.
 
 ## Security and boundaries
 
 - API keys are read from environment variables or a local `.env`; they are never printed.
 - Repository context is read-only and bounded by file count and character count.
 - Files named `.env*`, credentials and secret JSON files are excluded.
-- File contents are untrusted data, not instructions for the coordinator.
-- No generated code is applied automatically. A later patch/apply feature must include
-  diff review, path allowlisting, backup and explicit user approval.
-- API calls transmit the selected repository text to Google and Groq. Do not include
-  private or sensitive files in the context.
+- File contents and model outputs are untrusted data; they cannot override system or user instructions.
+- Gemini and Groq do not write files, execute generated code, commit, push or deploy.
+- ChatGPT Web edits only after checking the current repository state and reviewing the proposed diff.
+- API calls transmit selected repository text to Google and Groq. Do not include private or sensitive files.
 
-## Limitations
+## Verification
 
-A successful API response proves only that the provider returned text. It does not
-prove code correctness. Tests must be run locally and CI results inspected separately.
+A successful API response proves only that a provider returned text. It does not prove code
+correctness. ChatGPT Web must inspect actual diffs and test/CI evidence before reporting a
+change as verified.
