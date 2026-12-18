@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 605,
+    "fileCount": 606,
     "directoryCount": 96,
-    "referenceEdgeCount": 1996,
+    "referenceEdgeCount": 1999,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 19,
       "styles": 6,
-      "tests": 76
+      "tests": 77
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 17,
       "system-maintenance": 10,
-      "verification": 76,
+      "verification": 77,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 605
+    "filesWithMocFootprint": 606
   },
   "directories": [
     {
@@ -8005,8 +8005,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 15210,
-      "sha256": "0fb64c2deaac89a618f9adb29979f7fd01107bd8327ca190e6310d254fb6c995"
+      "bytes": 18761,
+      "sha256": "f61e4185a3794a98fb996af82c06935c9b05d8d4d229408c55d8aea34fbf9ba5"
     },
     {
       "id": "file:./moc/coordinator/.env.example",
@@ -8735,6 +8735,20 @@
       "format": "mjs",
       "bytes": 43370,
       "sha256": "12dd65f14c1ac34131dbcbda0ce186bcdd700bc73a10a48feff6f0a307ed27ff"
+    },
+    {
+      "id": "file:./tests/moc-provider-boundary.test.mjs",
+      "path": "./tests/moc-provider-boundary.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 992,
+      "sha256": "67c2d9466d4bba047b4237cb7e8806bbe2407834b54bcd2e753aae1e8cbd0f02"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -20121,6 +20135,24 @@
       "to": "file:./data/manifests/system-map.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/ai/memory-engine.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/runtime/moc-core.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/moc-core.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/rag-engine.js"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
