@@ -1144,8 +1144,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2119,
-      "sha256": "91569840a4811fcb50cdf0187a771f004359945fbb3506c7f5b7264d3e96110d"
+      "bytes": 2118,
+      "sha256": "ff13fbd2a05700dc26a07685e033a3bde6ba512e4a5f2c000e404a2ea7729679"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8005,8 +8005,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 11999,
-      "sha256": "8e4e6df0e07c751c2c242b2240ce560c9e1fa031dbde88a1ca0ae45605c752e9"
+      "bytes": 15210,
+      "sha256": "0fb64c2deaac89a618f9adb29979f7fd01107bd8327ca190e6310d254fb6c995"
     },
     {
       "id": "file:./moc/coordinator/.env.example",
