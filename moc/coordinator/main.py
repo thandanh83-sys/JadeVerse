@@ -39,11 +39,13 @@ def collect_context(root: Path, max_files: int = 30, max_chars: int = 60000) -> 
                 content = path.read_text(encoding="utf-8")
             except (OSError, UnicodeError, ValueError):
                 continue
-            remaining = max_chars - used
+            prefix = f"\n===== FILE: {relative} =====\n"
+            suffix = "\n"
+            remaining = max_chars - used - len(prefix) - len(suffix)
             if remaining <= 0 or count >= max_files:
                 break
             content = content[:min(12000, remaining)]
-            block = f"\n===== FILE: {relative} =====\n{content}\n"
+            block = prefix + content + suffix
             chunks.append(block)
             used += len(block)
             count += 1
