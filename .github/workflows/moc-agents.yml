@@ -1,0 +1,65 @@
+name: Mộc Gemini-Groq Collaboration Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/moc-gemini-groq-coordinator
+    paths:
+      - "moc/coordinator/**"
+      - ".github/workflows/moc-agents.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moc-agents-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-and-live-agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_MODEL: gemini-4-hydrogen
+      GROQ_MODEL: openai/gpt-oss-120b
+      MOC_AGENT_TIMEOUT: "120"
+      MOC_MAX_CONTEXT_CHARS: "45000"
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: false
+
+      - name: Verify required secrets are configured
+        shell: bash
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "::error::Missing GEMINI_API_KEY repository secret"; exit 1; }
+          test -n "$GROQ_API_KEY" || { echo "::error::Missing GROQ_API_KEY repository secret"; exit 1; }
+          echo "Both provider secrets are present (values are not displayed)."
+
+      - name: Run offline coordinator tests
+        run: python -m unittest -v moc.coordinator.test_coordinator
+
+      - name: Run live Gemini + Groq collaboration
+        run: |
+          python -m moc.coordinator.main \
+            --task "Thực hiện kiểm tra tích hợp ban đầu của Mộc: phân tích cấu trúc coordinator, kiểm tra ranh giới bảo mật, xác định lỗi và đề xuất các bước hoàn thiện. Chỉ phân tích và phản biện; tuyệt đối không sửa repository." \
+            --repo-root . \
+            --max-files 50 \
+            --report artifacts/moc-agent-handoff.md
+
+      - name: Upload collaboration handoff
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moc-agent-handoff-${{ github.run_id }}
+          path: artifacts/moc-agent-handoff.md
+          if-no-files-found: warn
+          retention-days: 14
