@@ -98,11 +98,15 @@ class GeminiAgent:
             "https://generativelanguage.googleapis.com/v1beta/models/"
             + urllib.parse.quote(self.model, safe="") + ":generateContent"
         )
-        parts = ([{"text": system + "\n\n"}] if system else []) + [{"text": prompt}]
+        payload = {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048},
+        }
+        if system:
+            payload["systemInstruction"] = {"parts": [{"text": system}]}
         result = _post_json(
             url,
-            {"contents": [{"role": "user", "parts": parts}],
-             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048}},
+            payload,
             {"x-goog-api-key": self.api_key}, self.timeout, self.api_key, "Gemini",
         )
         return _gemini_text(result)
