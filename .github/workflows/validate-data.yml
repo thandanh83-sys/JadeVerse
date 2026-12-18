@@ -9,6 +9,7 @@ on:
       - ".github/workflows/validate-data.yml"
   # Run once after manifest generation, not on every intermediate push.
   # This prevents the duplicate push + workflow_run validation queue.
+  # Feature-branch push checks run against the latest generated maps.
   pull_request:
     branches: [ main, master ]
   workflow_run:
