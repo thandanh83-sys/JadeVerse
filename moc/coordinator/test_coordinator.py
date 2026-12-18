@@ -43,6 +43,17 @@ class CoordinatorTests(unittest.TestCase):
             result = collect_context(root, max_chars=1200)
             self.assertLessEqual(len(result), 1200)
 
+    def test_context_prioritizes_moc_architecture_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "assets").mkdir()
+            (root / "assets" / "first.js").write_text("asset", encoding="utf-8")
+            (root / "moc" / "native").mkdir(parents=True)
+            (root / "moc" / "native" / "README.md").write_text("native runtime", encoding="utf-8")
+            result = collect_context(root, max_files=1)
+            self.assertIn("moc/native/README.md", result)
+            self.assertNotIn("assets/first.js", result)
+
     def test_context_skips_git_metadata_but_includes_github_workflows(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
