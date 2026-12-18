@@ -84,9 +84,25 @@ def collect_context(root: Path, max_files: int = 30, max_chars: int = 60000) -> 
     return "".join(chunks) or "(Không tìm thấy file văn bản phù hợp.)"
 
 
+def check_providers(gemini, groq) -> dict[str, dict[str, str | bool]]:
+    """Check provider reachability without printing credentials or model output."""
+    results: dict[str, dict[str, str | bool]] = {}
+    for name, agent in (("Gemini", gemini), ("Groq", groq)):
+        try:
+            response = agent.generate(
+                "Reply with the single word OK.",
+                "Mộc connectivity diagnostic. Return only OK.",
+            )
+            results[name] = {"ok": bool(response and response.strip()), "detail": ""}
+        except Exception as exc:
+            results[name] = {"ok": False, "detail": str(exc)}
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Mộc: Gemini + Groq -> ChatGPT Web")
-    parser.add_argument("--task", required=True, help="Nhiệm vụ cần hai Agent cùng phân tích")
+    parser.add_argument("--task", help="Nhiệm vụ cần hai Agent cùng phân tích")
+    parser.add_argument("--doctor", action="store_true", help="Kiểm tra kết nối Gemini và Groq")
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--max-files", type=int, default=30)
@@ -102,10 +118,17 @@ def main() -> int:
             args.repo_root, max_files=max(1, min(args.max_files, 100)),
             max_chars=settings.max_context_chars,
         )
-        coordinator = MocCoordinator(
-            GeminiAgent(settings.gemini_api_key, settings.gemini_model, settings.timeout_seconds),
-            GroqAgent(settings.groq_api_key, settings.groq_model, settings.timeout_seconds),
-        )
+        gemini = GeminiAgent(settings.gemini_api_key, settings.gemini_model, settings.timeout_seconds)
+        groq = GroqAgent(settings.groq_api_key, settings.groq_model, settings.timeout_seconds)
+        if args.doctor:
+            checks = check_providers(gemini, groq)
+            for name, check in checks.items():
+                status = "OK" if check["ok"] else "FAILED"
+                print(f"[{status}] {name}" + (f": {check['detail']}" if check["detail"] else ""))
+            return 0 if all(check["ok"] for check in checks.values()) else 1
+        if not args.task:
+            parser.error("Cần --task hoặc --doctor.")
+        coordinator = MocCoordinator(gemini, groq)
         result = coordinator.run(args.task, context)
         report = result.to_handoff_markdown(args.task)
         report_path = args.report if args.report.is_absolute() else args.repo_root / args.report
