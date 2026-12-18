@@ -131,6 +131,16 @@ class GeminiOnlyTests(unittest.TestCase):
         with self.assertRaisesRegex(ProviderError, "MAX_TOKENS"):
             _gemini_text({"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": "truncated"}]}}]})
 
+    def test_provider_does_not_retry_daily_quota_exhaustion(self):
+        body = b'{"error":{"status":"RESOURCE_EXHAUSTED","message":"quota exceeded"}}'
+        failure = urllib.error.HTTPError("https://example.invalid", 429, "Too Many Requests", {}, io.BytesIO(body))
+        with patch("moc.coordinator.providers.urllib.request.urlopen", side_effect=failure) as call:
+            with patch("moc.coordinator.providers.time.sleep") as sleep:
+                with self.assertRaisesRegex(ProviderError, "RESOURCE_EXHAUSTED"):
+                    _post_json("https://example.invalid", {}, {}, 1, provider="Gemini")
+        self.assertEqual(call.call_count, 1)
+        sleep.assert_not_called()
+
     def test_provider_retries_transient_errors(self):
         failure = urllib.error.HTTPError("https://example.invalid", 503, "Unavailable", {}, io.BytesIO(b"{}"))
         class Response:
