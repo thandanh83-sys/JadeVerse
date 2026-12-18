@@ -67,6 +67,10 @@ def _gemini_text(result: dict) -> str:
     candidate = candidates[0]
     if not isinstance(candidate, dict):
         raise ProviderError("Gemini trả về candidate không hợp lệ.")
+    finish = candidate.get("finishReason")
+    if finish == "MAX_TOKENS":
+        raise ProviderError("Gemini đã chạm giới hạn maxOutputTokens; nội dung bị cắt và không được chấp nhận là báo cáo hoàn chỉnh.")
+
     content = candidate.get("content")
     parts = content.get("parts") if isinstance(content, dict) else None
     if isinstance(parts, list):
@@ -79,7 +83,6 @@ def _gemini_text(result: dict) -> str:
         if text:
             return text
 
-    finish = candidate.get("finishReason")
     if isinstance(finish, str):
         raise ProviderError(
             "Gemini không tạo nội dung văn bản; finishReason=" + finish
@@ -100,7 +103,7 @@ class GeminiAgent:
         )
         payload = {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048},
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 8192},
         }
         if system:
             payload["systemInstruction"] = {"parts": [{"text": system}]}
