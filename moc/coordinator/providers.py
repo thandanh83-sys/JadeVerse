@@ -5,6 +5,7 @@ import json
 import urllib.error
 import urllib.parse
 import urllib.request
+import time
 
 
 class ProviderError(RuntimeError):
@@ -13,29 +14,46 @@ class ProviderError(RuntimeError):
 
 def _post_json(
     url: str, payload: dict, headers: dict[str, str], timeout: int,
-    secret: str = "",
+    secret: str = "", provider: str = "AI provider", max_attempts: int = 3,
 ) -> dict:
+    """POST JSON with bounded retries for transient provider/network failures."""
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
         url, data=data, headers={**headers, "Content-Type": "application/json"},
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read().decode("utf-8")
-            return json.loads(raw)
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:2000]
-        if secret:
-            detail = detail.replace(secret, "[REDACTED]")
-        raise ProviderError(f"HTTP {exc.code}: {detail}") from None
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError) as exc:
-        # Do not include request URLs: Gemini credentials must never appear in logs.
-        reason = getattr(exc, "reason", None)
-        safe_reason = str(reason or type(exc).__name__)
-        if secret:
-            safe_reason = safe_reason.replace(secret, "[REDACTED]")
-        raise ProviderError(f"Không thể gọi nhà cung cấp AI: {safe_reason}") from None
+    transient_statuses = {408, 409, 425, 429, 500, 502, 503, 504}
+    for attempt in range(max(1, max_attempts)):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                raw = response.read().decode("utf-8")
+                return json.loads(raw)
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:2000]
+            if secret:
+                detail = detail.replace(secret, "[REDACTED]")
+            if exc.code in transient_statuses and attempt + 1 < max_attempts:
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                try:
+                    delay = min(15, max(1, int(retry_after))) if retry_after else min(8, 2 ** attempt)
+                except (TypeError, ValueError):
+                    delay = min(8, 2 ** attempt)
+                time.sleep(delay)
+                continue
+            raise ProviderError(f"{provider} HTTP {exc.code}: {detail}") from None
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if attempt + 1 < max_attempts:
+                time.sleep(min(8, 2 ** attempt))
+                continue
+            # Do not include request URLs: Gemini credentials must never appear in logs.
+            reason = getattr(exc, "reason", None)
+            safe_reason = str(reason or type(exc).__name__)
+            if secret:
+                safe_reason = safe_reason.replace(secret, "[REDACTED]")
+            raise ProviderError(f"Không thể gọi {provider}: {safe_reason}") from None
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise ProviderError(f"{provider} trả về JSON/UTF-8 không hợp lệ: {type(exc).__name__}") from None
+    raise ProviderError(f"{provider}: hết số lần thử.")
 
 
 class GeminiAgent:
@@ -54,7 +72,7 @@ class GeminiAgent:
             url,
             {"contents": [{"role": "user", "parts": parts}],
              "generationConfig": {"temperature": 0.2}},
-            {"x-goog-api-key": self.api_key}, self.timeout, self.api_key,
+            {"x-goog-api-key": self.api_key}, self.timeout, self.api_key, "Gemini",
         )
         try:
             text = "".join(
@@ -82,7 +100,7 @@ class GroqAgent:
         result = _post_json(
             "https://api.groq.com/openai/v1/chat/completions",
             {"model": self.model, "messages": messages, "temperature": 0.2},
-            {"Authorization": "Bearer " + self.api_key}, self.timeout, self.api_key,
+            {"Authorization": "Bearer " + self.api_key}, self.timeout, self.api_key, "Groq",
         )
         try:
             content = result["choices"][0]["message"]["content"]
