@@ -72,8 +72,8 @@ def _gemini_text(result: dict) -> str:
     if isinstance(parts, list):
         chunks = [
             part["text"] for part in parts
-            if isinstance(part, dict) and isinstance(part.get("text"), str)
-            and part.get("text").strip()
+            if isinstance(part, dict) and part.get("thought") is not True
+            and isinstance(part.get("text"), str) and part.get("text").strip()
         ]
         text = "\n".join(chunks).strip()
         if text:
