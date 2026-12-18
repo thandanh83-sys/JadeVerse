@@ -71,16 +71,18 @@ class MocCoordinator:
         with ThreadPoolExecutor(max_workers=2) as pool:
             gr = pool.submit(
                 self.gemini.generate,
-                "Đọc phân tích của Groq dưới đây và phản biện: điểm đúng, thiếu căn cứ, "
-                "rủi ro, phương án cải thiện. Sau đó đề xuất câu hỏi cần hai bên làm rõ.\n\n"
-                + groq_analysis,
+                "Đọc phân tích của Groq dưới đây và phản biện dựa trên nhiệm vụ cùng "
+                "ngữ cảnh repository gốc: điểm đúng, thiếu căn cứ, rủi ro, phương án cải thiện. "
+                "Sau đó đề xuất câu hỏi cần hai bên làm rõ.\n\n"
+                + shared + "\n\nPHÂN TÍCH CỦA GROQ:\n" + groq_analysis,
                 "Bạn là Gemini. Đánh giá công bằng, không bảo vệ kết luận của mình.",
             )
             rr = pool.submit(
                 self.groq.generate,
-                "Đọc phân tích của Gemini dưới đây và phản biện: điểm đúng, thiếu căn cứ, "
-                "rủi ro, phương án cải thiện. Sau đó đề xuất câu hỏi cần hai bên làm rõ.\n\n"
-                + gemini_analysis,
+                "Đọc phân tích của Gemini dưới đây và phản biện dựa trên nhiệm vụ cùng "
+                "ngữ cảnh repository gốc: điểm đúng, thiếu căn cứ, rủi ro, phương án cải thiện. "
+                "Sau đó đề xuất câu hỏi cần hai bên làm rõ.\n\n"
+                + shared + "\n\nPHÂN TÍCH CỦA GEMINI:\n" + gemini_analysis,
                 "Bạn là Groq. Đánh giá công bằng, không mặc định đồng ý với Gemini.",
             )
             gemini_review = gr.result()
