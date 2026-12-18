@@ -8005,8 +8005,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 18761,
-      "sha256": "f61e4185a3794a98fb996af82c06935c9b05d8d4d229408c55d8aea34fbf9ba5"
+      "bytes": 19420,
+      "sha256": "26aa2aeba10973cab2c09f239150f72eaf54f573fd2a737b0d828b459b7946c1"
     },
     {
       "id": "file:./moc/coordinator/.env.example",
