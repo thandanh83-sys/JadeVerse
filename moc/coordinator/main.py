@@ -27,7 +27,7 @@ def collect_context(root: Path, max_files: int = 30, max_chars: int = 60000) -> 
     used = 0
     count = 0
     for current, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and d not in {".vscode", ".idea"})
         for name in sorted(names):
             path = Path(current) / name
             if name in SKIP_NAMES or name.startswith(".env"):
