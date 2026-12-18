@@ -28,41 +28,28 @@ def collect_context(root: Path, max_files: int = 30, max_chars: int = 60000) -> 
     chunks: list[str] = []
     candidates: list[tuple[int, str, Path]] = []
     priority_prefixes = (
-        "moc/",
-        "js/ai/",
-        "js/runtime/",
-        "tests/",
-        ".github/workflows/",
+        "moc/", "js/ai/", "js/runtime/", "tests/", ".github/workflows/",
         "docs/openmind-integration.md",
     )
-
     for current, dirs, names in os.walk(root, followlinks=False):
-        dirs[:] = sorted(
-            d for d in dirs
-            if d not in SKIP_DIRS
-            and d not in {".vscode", ".idea"}
-            and not (Path(current) / d).is_symlink()
-        )
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS
+                         and d not in {".vscode", ".idea"}
+                         and not (Path(current) / d).is_symlink())
         for name in names:
             path = Path(current) / name
             if (name.lower() in SKIP_NAMES or name.lower().startswith(".env")
-                    or path.suffix.lower() in SENSITIVE_SUFFIXES or path.is_symlink()):
-                continue
-            if path.suffix.lower() not in TEXT_SUFFIXES:
+                    or path.suffix.lower() in SENSITIVE_SUFFIXES or path.is_symlink()
+                    or path.suffix.lower() not in TEXT_SUFFIXES):
                 continue
             try:
                 relative = path.relative_to(root).as_posix()
-                resolved = path.resolve(strict=True)
-                resolved.relative_to(root)
+                path.resolve(strict=True).relative_to(root)
             except (OSError, RuntimeError, ValueError):
                 continue
-            priority = next(
-                (index for index, prefix in enumerate(priority_prefixes)
-                 if relative == prefix or relative.startswith(prefix)),
-                len(priority_prefixes),
-            )
+            priority = next((i for i, prefix in enumerate(priority_prefixes)
+                             if relative == prefix or relative.startswith(prefix)),
+                            len(priority_prefixes))
             candidates.append((priority, relative, path))
-
     used = 0
     for _, relative, path in sorted(candidates, key=lambda item: (item[0], item[1])):
         if len(chunks) >= max_files:
@@ -71,16 +58,13 @@ def collect_context(root: Path, max_files: int = 30, max_chars: int = 60000) -> 
             content = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError, ValueError):
             continue
-        prefix = f"\n===== FILE: {relative} =====\n"
-        suffix = "\n"
+        prefix, suffix = f"\n===== FILE: {relative} =====\n", "\n"
         remaining = max_chars - used - len(prefix) - len(suffix)
         if remaining <= 0:
             break
-        content = content[:min(6000, remaining)]
-        block = prefix + content + suffix
+        block = prefix + content[:min(6000, remaining)] + suffix
         chunks.append(block)
         used += len(block)
-
     return "".join(chunks) or "(Không tìm thấy file văn bản phù hợp.)"
 
 
@@ -89,10 +73,8 @@ def check_providers(gemini, groq) -> dict[str, dict[str, str | bool]]:
     results: dict[str, dict[str, str | bool]] = {}
     for name, agent in (("Gemini", gemini), ("Groq", groq)):
         try:
-            response = agent.generate(
-                "Reply with the single word OK.",
-                "Mộc connectivity diagnostic. Return only OK.",
-            )
+            response = agent.generate("Reply with the single word OK.",
+                                      "Mộc connectivity diagnostic. Return only OK.")
             results[name] = {"ok": bool(response and response.strip()), "detail": ""}
         except Exception as exc:
             results[name] = {"ok": False, "detail": str(exc)}
@@ -106,10 +88,7 @@ def main() -> int:
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--max-files", type=int, default=30)
-    parser.add_argument(
-        "--report", type=Path, default=Path("moc/coordinator/reports/latest-handoff.md"),
-        help="Đường dẫn lưu báo cáo chuyển cho ChatGPT Web",
-    )
+    parser.add_argument("--report", type=Path, default=Path("moc/coordinator/reports/latest-handoff.md"))
     args = parser.parse_args()
 
     try:
@@ -124,12 +103,12 @@ def main() -> int:
             return 0 if all(check["ok"] for check in checks.values()) else 1
         if not args.task:
             parser.error("Cần --task hoặc --doctor.")
+
         context = collect_context(
             args.repo_root, max_files=max(1, min(args.max_files, 100)),
             max_chars=settings.max_context_chars,
         )
-        coordinator = MocCoordinator(gemini, groq)
-        result = coordinator.run(args.task, context)
+        result = MocCoordinator(gemini, groq).run(args.task, context)
         report = result.to_handoff_markdown(args.task)
         report_path = args.report if args.report.is_absolute() else args.repo_root / args.report
         report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -138,19 +117,12 @@ def main() -> int:
         print(f"[MOC ERROR] {exc}")
         return 1
 
-    print("\n========== GEMINI: PHÂN TÍCH ĐỘC LẬP ==========\n")
-    print(result.gemini_analysis)
-    print("\n========== GROQ: PHÂN TÍCH ĐỘC LẬP ==========\n")
-    print(result.groq_analysis)
-    print("\n========== GEMINI: PHẢN BIỆN GROQ ==========\n")
-    print(result.gemini_review)
-    print("\n========== GROQ: PHẢN BIỆN GEMINI ==========\n")
-    print(result.groq_review)
-    print("\n========== BÀN GIAO CHO CHATGPT WEB ==========\n")
     print(f"[REPORT] {report_path}")
-    print("[NEXT] ChatGPT Web đối chiếu repository, quyết định và sửa code qua GitHub.")
-    print("[BOUNDARY] Gemini/Groq không tự ghi file, commit, push hoặc deploy.")
-    return 0
+    print(f"[STATUS] {'PARTIAL' if result.errors else 'COMPLETE'}")
+    for name, detail in result.errors.items():
+        print(f"[PROVIDER ERROR] {name}: {detail}")
+    print("[BOUNDARY] Gemini/Groq do not write files, execute generated code, commit, push or deploy.")
+    return 0 if result.has_analysis else 1
 
 
 if __name__ == "__main__":
