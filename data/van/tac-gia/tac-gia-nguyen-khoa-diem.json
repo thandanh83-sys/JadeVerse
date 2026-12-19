@@ -44,7 +44,8 @@
         "truong-ca"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "not-present"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json"
     }
   ],
   "era": "THẾ KỶ XX–XXI",

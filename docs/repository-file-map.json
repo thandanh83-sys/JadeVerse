@@ -29,23 +29,23 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 594,
-    "directoryCount": 95,
-    "referenceEdgeCount": 1975,
+    "fileCount": 609,
+    "directoryCount": 96,
+    "referenceEdgeCount": 2000,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
       "application-code": 92,
       "assets": 12,
-      "automation": 11,
+      "automation": 12,
       "build-and-validation-tools": 10,
-      "data": 350,
+      "data": 351,
       "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 10,
+      "root-or-configuration": 22,
       "styles": 6,
-      "tests": 76
+      "tests": 77
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -56,8 +56,8 @@
       "experience-surface": 20,
       "knowledge-access": 1,
       "knowledge-network": 4,
-      "knowledge-substrate": 350,
-      "lifecycle-governance": 11,
+      "knowledge-substrate": 351,
+      "lifecycle-governance": 12,
       "native-model-runtime": 11,
       "native-runtime-engine": 3,
       "navigation-adapter": 1,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 8,
+      "system-configuration": 20,
       "system-maintenance": 10,
-      "verification": 76,
+      "verification": 77,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 594
+    "filesWithMocFootprint": 609
   },
   "directories": [
     {
@@ -954,6 +954,16 @@
       }
     },
     {
+      "id": "dir:./moc/coordinator",
+      "path": "./moc/coordinator/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
       "id": "dir:./moc/native",
       "path": "./moc/native/",
       "mocFootprint": {
@@ -1092,8 +1102,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 11709,
-      "sha256": "98f7a65db21caa7aa91eabeddb0e43165549ad72a6a2ad205d71e04d22a2ba32"
+      "bytes": 14050,
+      "sha256": "309c0376fd55cd58b1fdffd28fe5dba6b98fe92d3bd498ee80dd3e6ae29b7651"
     },
     {
       "id": "file:./.github/workflows/browser-e2e.yml",
@@ -1122,6 +1132,20 @@
       "format": "yml",
       "bytes": 5090,
       "sha256": "9ee7b62deb79839fc9bd6952c3f37c5d0ed5cf4db56612192a41ac483a5756a2"
+    },
+    {
+      "id": "file:./.github/workflows/moc-agents.yml",
+      "path": "./.github/workflows/moc-agents.yml",
+      "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
+      "format": "yml",
+      "bytes": 1983,
+      "sha256": "91aa9aea469f293122801b3d7b18a1cab453c91a9b4b544fa8fad883773720ef"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1162,8 +1186,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2874,
-      "sha256": "85b70eee2b2c45031a9affdcb3ae84c8ae82d51b280f4d8535c057314e8f13ff"
+      "bytes": 3133,
+      "sha256": "520410aab13da6a8452c1f11b211e7c326530dbc70e272074071b95cc9781553"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
@@ -1176,8 +1200,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5134,
-      "sha256": "192ea3e7dcbf41a9ec2db84c77b2b71bca1629dc6d6b9ed1f8991f18badfce60"
+      "bytes": 5512,
+      "sha256": "2e8a23c59adaa3b8c207ac1aa7e084ae0f2c69ddd69b16fd7c12e292ecb27d29"
     },
     {
       "id": "file:./.gitignore",
@@ -1568,8 +1592,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 35595,
-      "sha256": "b09abb4b18a831f54f96351a7cf9cdf775a64bb2837e1f3151efb6646da47bc2"
+      "bytes": 35706,
+      "sha256": "bbc304d5d614dc25ecb9371cd4946458becedba3f3c2001f029d913efc664507"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1652,8 +1676,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 23933,
-      "sha256": "dd006bd6d9af345e8e65d9fff242d1ecbd0221ff9c5f1adfd575a07242094aba"
+      "bytes": 24000,
+      "sha256": "61a9e0fe14e70d7ad03d932cfb14e2083a7a3ed82720af1f27325c77f8116622"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -1666,8 +1690,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 621525,
-      "sha256": "7226317068fa790ef10a8989bd722fe4ad682b3339b06eda6892b4068644d0ee"
+      "bytes": 623519,
+      "sha256": "119d0de66f5e9069e05acaca68bd288538c216ca8f4449090cbd5d18798a26db"
     },
     {
       "id": "file:./data/van/README.md",
@@ -2002,8 +2026,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 4675,
-      "sha256": "c7c05bb46a4834c14c730a37d195ecebecfe08857908a50e3875ce76eaade9ac"
+      "bytes": 4764,
+      "sha256": "d658145d23fab021bd0093bfb95fddb272a6525557734bd93136e4da70c5c96b"
     },
     {
       "id": "file:./data/van/tac-gia/tac-gia-hoai-nam-tu.json",
@@ -2464,8 +2488,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2820,
-      "sha256": "de47371a236a2d4406a47a82b59f2febd51505d9396b4aca5c311ecba39cdc73"
+      "bytes": 2928,
+      "sha256": "7f84bdc7347e5a5688bd222eb8ce017760f7bbd528e17edf5e6559e5fcbb09e8"
     },
     {
       "id": "file:./data/van/tac-gia/tac-gia-nguyen-khuyen.json",
@@ -3822,8 +3846,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 2063,
-      "sha256": "e95ebfff709144f41bbc8cc50154578a0233c1d9269771f0726de1f22b7b8af9"
+      "bytes": 2073,
+      "sha256": "bf93cc987d1d1333f48bc2858c9d6b05fef5cbb95a72795368eb44dde01e0509"
     },
     {
       "id": "file:./data/van/tac-pham/danh-gia/thi-ca/vieng-lang-bac.json",
@@ -4746,8 +4770,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 42397,
-      "sha256": "229e00a12bc1d0be79d4094e9f4ff78a1a9d2564319d09eea11cf263b89bd7c8"
+      "bytes": 42590,
+      "sha256": "8a19bbb80338b4ff998d4d67410f5dad986d351ca9d924fab3aa1825bebe30f7"
     },
     {
       "id": "file:./data/van/tac-pham/muc-luc.json",
@@ -4984,8 +5008,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 833,
-      "sha256": "8652a30ade68cd561eae75e8ba3c2d7c9702d0a99c21829f125604ef7c1280f4"
+      "bytes": 1102,
+      "sha256": "4bde3e0e6ac779c6e5ecf04f7f779bf75a563540d9c58a1d60f3e0e0b8408314"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json",
@@ -5012,8 +5036,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 556,
-      "sha256": "fa163f513d663d7919e8f29977ee08d6dcf9b914317b2363a53ef3023b2a1928"
+      "bytes": 769,
+      "sha256": "c00297c9016de2ef01877a4e0311f1012cd3009c7d2cdd32b08150fc28130d02"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json",
@@ -5056,6 +5080,20 @@
       "format": "json",
       "bytes": 1209,
       "sha256": "7223706f4d241e3fd11b213cdd48879075fa7e4155e5b382210b3d273ecb9164"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json",
+      "path": "./data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 976,
+      "sha256": "4496594298abd1509c85da5ccedb0842231cde9e823485419c189b1ee7df231a"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json",
@@ -5194,8 +5232,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 612,
-      "sha256": "7a6e9fc870a1650579363ed3b98bc866181c8eb364dfd297dbbc0d0a86eb4f18"
+      "bytes": 826,
+      "sha256": "7d73224850bc08c10027f702dc6bc26469ffb654663c97b0e5ccd089a4c6ac6c"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json",
@@ -5320,8 +5358,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 603,
-      "sha256": "78f8923bf91080c2fd38adba3aab2e1245e0a86a6309d416efd7103f1abb75c4"
+      "bytes": 821,
+      "sha256": "2e85a669e91452ef64daa412fd5d8f6f7cc079d16651aef97618cb8f14b03ae7"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/voi-vang.json",
@@ -5334,8 +5372,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 500,
-      "sha256": "e1ac094b70613987d7a9b98639c8f992cb42cb40dcad0907332c80927df62be5"
+      "bytes": 710,
+      "sha256": "a76d85081c20922c406a39f7a1a7f172efb4c87711209a2cd07261585aec8442"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/van-ban-chuc-nang/.gitkeep",
@@ -7957,6 +7995,174 @@
       "sha256": "91487c9783e36e38cd584c9a270228fca7dd69fbe6146986af816462e94c51f1"
     },
     {
+      "id": "file:./moc/CHECKPOINT.md",
+      "path": "./moc/CHECKPOINT.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 19420,
+      "sha256": "26aa2aeba10973cab2c09f239150f72eaf54f573fd2a737b0d828b459b7946c1"
+    },
+    {
+      "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
+      "path": "./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 4286,
+      "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
+    },
+    {
+      "id": "file:./moc/coordinator/.env.example",
+      "path": "./moc/coordinator/.env.example",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "example",
+      "bytes": 279,
+      "sha256": "737fddce098e4ef7db5217cbf8dd286b365dbe4395ce80aaeb7cdc3abc78aad0"
+    },
+    {
+      "id": "file:./moc/coordinator/AGENT_AUDIT_REQUEST.md",
+      "path": "./moc/coordinator/AGENT_AUDIT_REQUEST.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 873,
+      "sha256": "6cd0700c87ff660a5b723722035e868202b1a43254f172a6ecbb78841247f841"
+    },
+    {
+      "id": "file:./moc/coordinator/README.md",
+      "path": "./moc/coordinator/README.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 3176,
+      "sha256": "08751ddbbf2875b054de58c9fd8601e4dadbdc3aba2bd3eb7306d05efd95bf82"
+    },
+    {
+      "id": "file:./moc/coordinator/__init__.py",
+      "path": "./moc/coordinator/__init__.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 87,
+      "sha256": "0ba565a4e98594416d2648db73035a53e96e698b07f5faa49ad86c311e498e73"
+    },
+    {
+      "id": "file:./moc/coordinator/config.py",
+      "path": "./moc/coordinator/config.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 1405,
+      "sha256": "7a4e4ff14aba82bdba476d8bf89f30b2e734d141a2c9c8b55e9ef9c60123ec7a"
+    },
+    {
+      "id": "file:./moc/coordinator/full_audit.py",
+      "path": "./moc/coordinator/full_audit.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 7863,
+      "sha256": "a7d6ba79b00da60cfafec31d462a99b9c139a1a88330c291ad7029f9626a739f"
+    },
+    {
+      "id": "file:./moc/coordinator/main.py",
+      "path": "./moc/coordinator/main.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 5468,
+      "sha256": "de0c4322da5a12d83c0ed485e3c4afdda446c3f7afa9123ed96f97d12cc43743"
+    },
+    {
+      "id": "file:./moc/coordinator/orchestrator.py",
+      "path": "./moc/coordinator/orchestrator.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 3912,
+      "sha256": "5371efe1ac1a07ebab52a0407fcea92b9bf76e6c43a991e18e78fcb86a07dba3"
+    },
+    {
+      "id": "file:./moc/coordinator/providers.py",
+      "path": "./moc/coordinator/providers.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 6287,
+      "sha256": "4c8180892035c32215a23081d8f08682ce488b45744691dad7e132decd691e64"
+    },
+    {
+      "id": "file:./moc/coordinator/test_coordinator.py",
+      "path": "./moc/coordinator/test_coordinator.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 7788,
+      "sha256": "97639006b87d26945378d2ae1db20a6daba0030a6eeaf02d84b74ba1ea6c28f8"
+    },
+    {
       "id": "file:./moc/native/om0/README.md",
       "path": "./moc/native/om0/README.md",
       "category": "native-model-runtime",
@@ -8571,6 +8777,20 @@
       "format": "mjs",
       "bytes": 43370,
       "sha256": "12dd65f14c1ac34131dbcbda0ce186bcdd700bc73a10a48feff6f0a307ed27ff"
+    },
+    {
+      "id": "file:./tests/moc-provider-boundary.test.mjs",
+      "path": "./tests/moc-provider-boundary.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 992,
+      "sha256": "67c2d9466d4bba047b4237cb7e8806bbe2407834b54bcd2e753aae1e8cbd0f02"
     },
     {
       "id": "file:./tests/moc-style-prompt.test.mjs",
@@ -9681,6 +9901,12 @@
       "specifier": "data/manifests/static-assets.json"
     },
     {
+      "from": "file:./.github/workflows/moc-agents.yml",
+      "to": "file:./.github/workflows/moc-agents.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/moc-agents.yml"
+    },
+    {
       "from": "file:./.github/workflows/normalize-data.yml",
       "to": "file:./tools/normalize_all.py",
       "relation": "workflow-path-literal",
@@ -9694,9 +9920,27 @@
     },
     {
       "from": "file:./.github/workflows/validate-data.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "dir:./tools",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
       "to": "dir:./tools",
       "relation": "workflow-path-literal",
       "specifier": "tools/*.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./.github/workflows/validate-data.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-data.yml"
     },
     {
       "from": "file:./.github/workflows/validate-data.yml",
@@ -11605,6 +11849,12 @@
       "to": "file:./data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json",
       "relation": "json-path-literal",
       "specifier": "./data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json"
     },
     {
       "from": "file:./data/manifests/data-version.json",
@@ -13804,6 +14054,12 @@
     },
     {
       "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
       "to": "file:./data/van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json",
       "relation": "json-path-literal",
       "specifier": "./data/van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json"
@@ -15147,6 +15403,12 @@
       "specifier": "data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
     },
     {
+      "from": "file:./data/van/tac-gia/tac-gia-ho-xuan-huong.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tu-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tu-tinh.json"
+    },
+    {
       "from": "file:./data/van/tac-gia/tac-gia-hoang-phu-ngoc-tuong.json",
       "to": "file:./data/van/tac-pham/danh-gia/ky-khao-cuu/ai-da-dat-ten-cho-dong-song.json",
       "relation": "json-path-literal",
@@ -15499,6 +15761,12 @@
       "to": "file:./data/van/tac-pham/van-ban/thi-ca/dat-nuoc.json",
       "relation": "json-path-literal",
       "specifier": "data/van/tac-pham/van-ban/thi-ca/dat-nuoc.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nguyen-khoa-diem.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json"
     },
     {
       "from": "file:./data/van/tac-gia/tac-gia-nguyen-khuyen.json",
@@ -16762,6 +17030,12 @@
     },
     {
       "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
       "to": "file:./data/van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json",
       "relation": "json-path-literal",
       "specifier": "data/van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json"
@@ -16861,6 +17135,12 @@
       "to": "file:./data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json",
       "relation": "json-path-literal",
       "specifier": "data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/tu-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/tu-tinh.json"
     },
     {
       "from": "file:./data/van/tac-pham/danh-muc.json",
@@ -19891,6 +20171,96 @@
       "to": "file:./assets/web-app-manifest-512x512.png",
       "relation": "json-path-literal",
       "specifier": "assets/web-app-manifest-512x512.png"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./data/manifests/system-map.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/ai/memory-engine.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/runtime/moc-core.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/moc-core.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tools/validate_data.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/coordinator/full_audit.py",
+      "to": "file:./moc/coordinator/config.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/config.py"
+    },
+    {
+      "from": "file:./moc/coordinator/full_audit.py",
+      "to": "file:./moc/coordinator/providers.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/providers.py"
+    },
+    {
+      "from": "file:./moc/coordinator/main.py",
+      "to": "file:./moc/coordinator/config.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/config.py"
+    },
+    {
+      "from": "file:./moc/coordinator/main.py",
+      "to": "file:./moc/coordinator/orchestrator.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/orchestrator.py"
+    },
+    {
+      "from": "file:./moc/coordinator/main.py",
+      "to": "file:./moc/coordinator/providers.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/providers.py"
+    },
+    {
+      "from": "file:./moc/coordinator/orchestrator.py",
+      "to": "file:./moc/coordinator/providers.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/providers.py"
+    },
+    {
+      "from": "file:./moc/coordinator/test_coordinator.py",
+      "to": "file:./moc/coordinator/config.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/config.py"
+    },
+    {
+      "from": "file:./moc/coordinator/test_coordinator.py",
+      "to": "file:./moc/coordinator/main.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/main.py"
+    },
+    {
+      "from": "file:./moc/coordinator/test_coordinator.py",
+      "to": "file:./moc/coordinator/orchestrator.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/orchestrator.py"
+    },
+    {
+      "from": "file:./moc/coordinator/test_coordinator.py",
+      "to": "file:./moc/coordinator/providers.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/providers.py"
     },
     {
       "from": "file:./moc/native/om0/README.md",
