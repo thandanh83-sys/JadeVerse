@@ -1,13 +1,13 @@
-name: Mộc Gemini Audit
+name: Mộc Gemini Full Repository Audit
 
 on:
   workflow_dispatch:
     inputs:
-      task:
-        description: "Nhiệm vụ audit Mộc bằng Gemini"
+      pause_seconds:
+        description: "Pause between Gemini batches to reduce request pressure"
         required: false
-        type: string
-        default: "Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI, dữ liệu và kiểm thử. Nêu phát hiện có bằng chứng, file/symbol, rủi ro, thiếu sót, test và thứ tự ưu tiên. Chỉ đọc, không sửa repository."
+        type: number
+        default: 8
   push:
     branches:
       - feature/moc-gemini-groq-coordinator
@@ -19,19 +19,19 @@ permissions:
   contents: read
 
 concurrency:
-  group: moc-gemini-audit-${{ github.ref }}
+  group: moc-gemini-full-audit-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  gemini-audit:
+  gemini-full-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: gemini-3.8-flash
       MOC_AGENT_TIMEOUT: "240"
       MOC_MAX_CONTEXT_CHARS: "100000"
-      MOC_TASK: "${{ inputs.task || 'Audit toàn bộ hệ thống Mộc: Core Engine, Runtime, Memory, Knowledge, Agent, Tool Gateway, Security, UI, dữ liệu và kiểm thử. Nêu phát hiện có bằng chứng, file/symbol, rủi ro, thiếu sót, test và thứ tự ưu tiên. Chỉ đọc, không sửa repository.' }}"
+      MOC_PAUSE_SECONDS: ${{ inputs.pause_seconds || 8 }}
     steps:
       - name: Checkout working branch
         uses: actions/checkout@v4
@@ -50,20 +50,19 @@ jobs:
       - name: Run offline coordinator tests
         run: python -m unittest -v moc.coordinator.test_coordinator
 
-      - name: Run Gemini audit and self-review
+      - name: Inventory and audit every eligible text file in batches
         run: |
-          python -m moc.coordinator.main \
-            --task "$MOC_TASK" \
+          python -m moc.coordinator.full_audit \
             --repo-root . \
-            --max-files 100 \
-            --report artifacts/moc-gemini-handoff.md \
-            --require-complete
+            --report-dir artifacts/gemini-full-audit \
+            --max-context-chars 60000 \
+            --pause-seconds "$MOC_PAUSE_SECONDS"
 
-      - name: Upload Gemini audit handoff
+      - name: Upload full audit evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: moc-gemini-audit-${{ github.run_id }}
-          path: artifacts/moc-gemini-handoff.md
-          if-no-files-found: warn
-          retention-days: 14
+          name: moc-gemini-full-audit-${{ github.run_id }}
+          path: artifacts/gemini-full-audit/
+          if-no-files-found: error
+          retention-days: 30
