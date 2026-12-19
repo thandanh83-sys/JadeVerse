@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 608,
+    "fileCount": 609,
     "directoryCount": 96,
-    "referenceEdgeCount": 1998,
+    "referenceEdgeCount": 2000,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 21,
+      "root-or-configuration": 22,
       "styles": 6,
       "tests": 77
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 19,
+      "system-configuration": 20,
       "system-maintenance": 10,
       "verification": 77,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 608
+    "filesWithMocFootprint": 609
   },
   "directories": [
     {
@@ -1144,8 +1144,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2465,
-      "sha256": "0235fee3610017beecd8e07c9b16673d5ad87781c7c15b9935f45773d558a2ce"
+      "bytes": 1983,
+      "sha256": "91aa9aea469f293122801b3d7b18a1cab453c91a9b4b544fa8fad883773720ef"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1593,7 +1593,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "6440edb7970f9002ef37933ceaec598528047bd97dbff295e294f45f53304bfa"
+      "sha256": "962c4c8b0ec6a13a5b359404f3411a3e9bf3f4125812a3a209ecb448f410fe92"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1691,7 +1691,7 @@
       },
       "format": "json",
       "bytes": 623519,
-      "sha256": "3b58b11fd30412ba2020ca5a2d43a7208ada397f59015039f7f72f8028fb333b"
+      "sha256": "7a9513ad578499bb36203be612d3164abaa122a47e6eaca157b09dbf1c38d6f6"
     },
     {
       "id": "file:./data/van/README.md",
@@ -8091,6 +8091,20 @@
       "format": "py",
       "bytes": 1405,
       "sha256": "7a4e4ff14aba82bdba476d8bf89f30b2e734d141a2c9c8b55e9ef9c60123ec7a"
+    },
+    {
+      "id": "file:./moc/coordinator/full_audit.py",
+      "path": "./moc/coordinator/full_audit.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 7863,
+      "sha256": "a7d6ba79b00da60cfafec31d462a99b9c139a1a88330c291ad7029f9626a739f"
     },
     {
       "id": "file:./moc/coordinator/main.py",
@@ -20187,6 +20201,18 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/coordinator/full_audit.py",
+      "to": "file:./moc/coordinator/config.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/config.py"
+    },
+    {
+      "from": "file:./moc/coordinator/full_audit.py",
+      "to": "file:./moc/coordinator/providers.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/providers.py"
     },
     {
       "from": "file:./moc/coordinator/main.py",
