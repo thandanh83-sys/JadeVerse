@@ -49,7 +49,7 @@
         "tho-duong-luat"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "needs_source_edition_review",
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
       "textRecordFile": "van/tac-pham/van-ban/thi-ca/tu-tinh.json"
     }
   ],

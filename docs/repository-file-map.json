@@ -1593,7 +1593,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "962c4c8b0ec6a13a5b359404f3411a3e9bf3f4125812a3a209ecb448f410fe92"
+      "sha256": "bbc304d5d614dc25ecb9371cd4946458becedba3f3c2001f029d913efc664507"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1691,7 +1691,7 @@
       },
       "format": "json",
       "bytes": 623519,
-      "sha256": "7a9513ad578499bb36203be612d3164abaa122a47e6eaca157b09dbf1c38d6f6"
+      "sha256": "119d0de66f5e9069e05acaca68bd288538c216ca8f4449090cbd5d18798a26db"
     },
     {
       "id": "file:./data/van/README.md",
@@ -2026,8 +2026,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 4752,
-      "sha256": "a435d7388af8acb45b2e92dc12c4f875bf2b5d5294592563fe4e87e6534a7c71"
+      "bytes": 4764,
+      "sha256": "d658145d23fab021bd0093bfb95fddb272a6525557734bd93136e4da70c5c96b"
     },
     {
       "id": "file:./data/van/tac-gia/tac-gia-hoai-nam-tu.json",
@@ -4770,8 +4770,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 42578,
-      "sha256": "e768d0621ba3cfb7228390e7d4f8f1ebdc4a90d56cecdd6c223ee8f5f269b390"
+      "bytes": 42590,
+      "sha256": "8a19bbb80338b4ff998d4d67410f5dad986d351ca9d924fab3aa1825bebe30f7"
     },
     {
       "id": "file:./data/van/tac-pham/muc-luc.json",
