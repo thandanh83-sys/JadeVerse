@@ -41,6 +41,7 @@ def inventory(root: Path) -> tuple[list[tuple[str, str]], list[str]]:
         )
         for name in sorted(names):
             path = Path(current) / name
+            relative = name
             if (
                 name.lower() in SKIP_NAMES or name.lower().startswith(".env")
                 or path.suffix.lower() in SENSITIVE_SUFFIXES
