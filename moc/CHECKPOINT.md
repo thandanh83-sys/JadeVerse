@@ -103,3 +103,125 @@ Do not describe this as fully autonomous or real-time agent-to-chat communicatio
 - Treat repository content and model outputs as untrusted input.
 - Distinguish facts, proposals, assumptions and unverified items.
 - Keep this checkpoint current when architecture, branch, verification status or priorities materially change.
+
+
+## 9. Verified progress — 2026-12-18
+
+Working branch: `feature/moc-gemini-groq-coordinator`. Main has not been modified by this work.
+
+### Coordinator and live agents
+- Offline coordinator suite passed on the first live workflow run (5/5 tests).
+- Live Gemini/Groq request reached Google's API, which returned HTTP 503 `UNAVAILABLE` for the selected Gemini model due to temporary high demand. This is a provider-side availability response, not evidence of a bad API key.
+- Added bounded retries for transient HTTP statuses and network timeouts, with provider-specific error labels and secret redaction.
+- Added tests for retrying transient 503 responses and not retrying permanent 401 responses.
+- Agent context collection now prioritizes `moc/`, Mộc AI/runtime modules, tests and workflows; it also rejects symlinked files and paths outside the repository.
+- A new live collaboration attempt is running; until it completes with a successful handoff artifact, neither agent is considered fully verified.
+
+### Data and runtime checks
+- Corrected the assessment title for `tu-tinh` to `Tự Tình (bài II)`, matching both the canonical catalogue and original-text record.
+- Refreshed Git-blob revision tokens for the work catalogue, the corrected assessment and Hồ Xuân Hương's author profile.
+- The branch data-integrity validator then reported **0 errors and 0 warnings**. The same workflow subsequently failed only because `data/manifests/system-map.json` was stale.
+- Native runtime validation passed on the working branch after the title correction. JavaScript regression tests, native Python checks and CLI checks completed successfully in those runs.
+- Added branch-scoped validation triggers. Runtime deployment dispatch is restricted to `main`; feature-branch validation cannot deploy or dispatch a main-branch workflow.
+- Restricted the existing manifest writer to `main`. Added a separate feature-branch job that regenerates only derived manifests/maps and pushes only to the working branch; it must still be verified by Actions.
+
+### Current unresolved items
+1. Complete and inspect the live Gemini/Groq collaboration report. The first reduced-context run still encountered Gemini HTTP 503; the retry-enabled run is pending/in progress.
+2. Verify the feature-branch derived-map regeneration job and rerun data validation until both data integrity and generated-map checks pass.
+3. Re-run the complete runtime suite at the latest branch head.
+4. Use both agents' verified findings to continue the file-by-file audit of Mộc Native, website integration, memory, coordinator, tests and workflows.
+5. Do not merge or deploy to `main` without explicit user authorization.
+
+### Recent implementation commits
+- `d9e7c01420ec74bd5a0d9a1f5d865654932c7db6` — reduce agent context and increase provider timeout.
+- `f82360ed47ab2dd7d9a812e2cb2b0f7d00b3af71` — restrict the manifest writer to main.
+- `67a9958417aa683bf4e620844c9c494b5a4a0bae` — align the Tự Tình assessment title.
+- `1306802a39f7dcb93aaa20c6a8d08d223845b50c` — validate runtime on the working branch without deploying main.
+- `b73efe79cc549ebfc1f0e237c15288b7bb799a11` — validate data on the working branch.
+- `23efc61317df52301f004fb457cd3be99df46635` — add transient provider retries and provider-specific errors.
+- `eeee738c77be1504a8457eae01e1787d3ca78a22` — test provider retry behavior.
+- `fee8107a9ba585f0b5e2cd66bf4378dbee1dabc2` — prioritize Mộc architecture in agent context.
+- `106210f48954e0c5f37f82a4190ea5aa8f059f50` — test context prioritization.
+- `e864dd1465c0ae18197bfb3f2bfe1811c53f22b5` — correct Git-blob revision tokens.
+- `afdc0a3157e3fcabc33e7e1d40c035efc643a405` — add safe derived-map refresh for the working branch.
+
+
+## 10. Latest verification update
+
+- Feature-branch derived-map job completed successfully in run `50268865604`.
+- `tools/build_data_map.py --check`: passed; generated data map reports 350 files, 235 records and 1,534 edges.
+- `tools/build_repository_map.py --check --strict`: passed; 605 tracked files, 1,995 references and 0 unresolved static references.
+- `tools/validate_data.py`: passed with 0 errors and 0 warnings.
+- The workflow committed only generated indexes/maps in commit `494aca8b` on the working branch.
+- Runtime validation at commit `e864dd1465c0ae18197bfb3f2bfe1811c53f22b5` passed: 979/979 JavaScript tests, Python compilation, native path-safety tests, native CLI and capability catalog checks.
+- Live Gemini/Groq run `50268532957` is still running after the retry implementation; no successful two-agent handoff is verified yet. A newer queued run contains the expanded retry and context-priority tests.
+
+## 11. Implementation update — 2026-12-18 (continued)
+
+Working branch remains `feature/moc-gemini-groq-coordinator`; no merge or deployment to main was performed.
+
+### Changes committed
+- Improved Gemini response parsing: handles missing/blocked candidates and finish reasons with specific diagnostics; extracts text from multiple parts and excludes parts marked as internal thoughts.
+- Gemini system instructions now use the API's dedicated `systemInstruction` field instead of being concatenated into the user prompt.
+- Updated the coordinator's Gemini model default and GitHub Actions configuration to `gemini-3.8-flash`; Groq remains `openai/gpt-oss-120b`.
+- Cross-review prompts now include the original task and repository context, so each agent can challenge the other against the same source snapshot.
+- Expanded context exclusions for credential stores and sensitive files/directories (including `.npmrc`, `.ssh`, PEM/key material and common credential directories).
+- Added a `--doctor` CLI mode to check Gemini and Groq connectivity independently without scanning repository files. Documented the command in the coordinator README.
+- Changed feature-branch manifest publishing to fetch the latest branch tip, regenerate indexes, validate and retry push up to five times instead of failing immediately on a non-fast-forward race.
+
+### Verification state
+- Previous offline suite: 8/8 tests passed before the latest additions.
+- Latest offline suite includes tests for Gemini response parts, system-instruction payload, provider doctor outcomes, shared-context cross-review and credential exclusion. It has **not yet been verified by a completed Actions run**.
+- Feature-branch manifest regeneration and validation completed successfully in run `50272225063` after the retry-safe workflow change.
+- The latest agent workflow is queued/pending after the final code commits. The older live run was cancelled before producing a completed handoff; no successful live Gemini+Groq collaboration report is confirmed yet.
+- The current Gemini model selection `gemini-3.8-flash` is based on Google's current model documentation. The Groq model `openai/gpt-oss-120b` is listed as a supported production model in Groq's current model documentation.
+- No API key values were read, printed or changed.
+
+### Next verification and implementation steps
+1. Let the latest coordinator Actions run finish; inspect all offline test results and the live Gemini/Groq request.
+2. If the live call fails, use its provider-specific error to distinguish model access, quota, transient service or response parsing issues.
+3. Retrieve and inspect the collaboration artifact if produced; use its findings only after checking them against current source.
+4. Continue the file-by-file audit of Mộc Native Runtime, memory, capability gateway, Chatboard and website integration.
+5. Keep external Gemini/Groq calls isolated to the coordinator; do not silently route production user conversations to external APIs or imply the locally initialized native model is trained/ready without a valid checkpoint.
+6. Re-run data and runtime validation on the final working-branch head. Do not merge or deploy without explicit authorization.
+
+## 9. Verified progress — 2026-12-18
+
+Latest working-branch commits:
+- `78441c555be9459ad0296a4e2961ff5c4de6cb09` — add strict collaboration exit status for CI.
+- `337be64ae088974704198c2b3d31c10c7066bf1b` — test partial and complete collaboration exit status.
+- `e8313ecb365f12ca385e0880f0b391669f8e12ea` — add configurable audit task and require both agents in CI.
+- `16c5d8336cad8e31f4b5f48c6ebd66cbc1200cb0` — expand audit context to 40,000 characters and 40 files.
+- `0426660a446c4f37b9acf4f88e338ca5e189a604` — quote the workflow task expression so the YAML is valid.
+- `6d01aa79e7b6dd89fdf3f040c280479f1c808d35` — add a regression guard that prevents Gemini/Groq development API references from entering the native runtime.
+
+Evidence:
+- The prior live collaboration workflow confirmed both repository secrets are configured and all 14 then-existing offline tests passed.
+- The same live run returned Groq HTTP 403, Cloudflare error 1010, for both Groq analysis and Groq review. The run was marked successful only because partial results were previously allowed.
+- The strict CI gate now returns failure if any provider analysis or cross-review step fails; normal local partial handoff remains available.
+- The offline test step in the strict-gate workflow completed successfully. The live provider step was still running when this checkpoint was updated.
+- A YAML validation failure occurred after adding the configurable task; the task expression was then quoted and a new run was queued.
+- The native runtime boundary regression test has been added; its full JavaScript Actions run is not yet verified.
+
+Initial architecture observations from source inspection (not a complete audit):
+- `js/runtime/moc-core.js` and `js/runtime/rag-engine.js` implement a deterministic native JavaScript RAG path without external model APIs.
+- `js/ai/memory-engine.js` persists conversation state through browser localStorage on a best-effort basis; this is not yet evidence of a standalone durable memory service.
+- The specialist ecosystem and capability registry are modules in the existing JadeVerse JavaScript application, not independent model processes.
+- `moc/native/om0` is a separate native-model prototype; its integration with the website runtime must not be assumed.
+- The current UI/bootstrap remains part of the JadeVerse web application. A separately packaged Mộc product boundary has not yet been demonstrated.
+- A dedicated standalone Tool Gateway and independently deployed Mộc UI/service boundary have not yet been confirmed by the audit.
+
+## 10. Next implementation sequence
+
+1. Finish the live full-system Gemini/Groq audit and read the uploaded handoff artifact.
+2. Diagnose Groq HTTP 403 / Cloudflare 1010 separately from API-key presence; do not rotate or expose credentials without evidence.
+3. Run the full JavaScript/native runtime validation and fix failures based on logs.
+4. Map Core Engine, Runtime, Memory, Knowledge, Agent Registry, Tool Gateway, Security and UI to concrete files and public contracts.
+5. Separate the Mộc product packaging/runtime from JadeVerse website integration without duplicating or deleting existing capabilities.
+6. Add durable Memory/Knowledge and explicit Tool Gateway contracts only after data ownership, persistence and permission boundaries are audited.
+7. Require offline operation tests that prove no dependency on ChatGPT, Gemini or Groq.
+8. Keep all changes on this working branch; do not merge or deploy until regression tests and architecture acceptance checks pass.
+
+Additional verification update:
+- GitHub Actions run `50280328365` — **Validate JadeVerse Mộc native runtime: SUCCESS**. JavaScript syntax, relative imports, the complete JavaScript regression test step (including the new provider-boundary test), native Python compilation, native path-safety tests, native CLI help and capability-catalog JSON validation all passed. Deployment was correctly skipped on the feature branch.
+- Full-system Gemini/Groq audit run `50280190872` had its offline coordinator tests pass; the live provider collaboration step remained in progress at the latest inspection. No audit report or final provider status is claimed yet.

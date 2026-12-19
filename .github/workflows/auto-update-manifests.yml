@@ -58,6 +58,8 @@ env:
 
 jobs:
   update-manifests:
+    # This workflow writes generated manifests to main; never run that write path on feature branches.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -272,3 +274,57 @@ jobs:
             echo "| Có thay đổi | \`${{ steps.git-check.outputs.changes || 'false' }}\` |"
             echo "| Dry-run | \`${{ github.event.inputs.dry_run || 'false' }}\` |"
           } >> $GITHUB_STEP_SUMMARY
+
+  update-feature-branch-maps:
+    # Regenerate only derived indexes on the working branch. Never reset or push main here.
+    if: github.ref == 'refs/heads/feature/moc-gemini-groq-coordinator' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Rebuild, validate and publish derived indexes safely
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # API/editor commits may land while Actions is generating indexes.
+          # Rebase is avoided: always rebuild derived files from the latest branch tip.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+
+            python tools/build_data_map.py
+            python tools/update_manifests.py --verbose
+            python tools/build_data_map.py --check
+            python tools/build_repository_map.py --strict
+            python tools/build_repository_map.py --check --strict
+            python tools/validate_data.py
+
+            git add data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
+            if git diff --cached --quiet; then
+              echo "Generated indexes are already current."
+              exit 0
+            fi
+
+            git commit -m "chore: refresh derived data and repository indexes"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Derived indexes published to ${GITHUB_REF_NAME}."
+              exit 0
+            fi
+            echo "Branch advanced during push attempt ${attempt}; rebuilding from latest tip."
+            sleep $((attempt * 2))
+          done
+
+          echo "Unable to publish derived indexes after five attempts."
+          exit 1

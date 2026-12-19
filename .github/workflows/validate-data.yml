@@ -1,8 +1,15 @@
 name: Validate Data
 
 on:
+  push:
+    branches: [feature/moc-gemini-groq-coordinator]
+    paths:
+      - "data/**"
+      - "tools/**"
+      - ".github/workflows/validate-data.yml"
   # Run once after manifest generation, not on every intermediate push.
   # This prevents the duplicate push + workflow_run validation queue.
+  # Feature-branch push checks run against the latest generated maps.
   pull_request:
     branches: [ main, master ]
   workflow_run:
@@ -74,7 +81,7 @@ jobs:
         run: python tools/build_repository_map.py --check --strict
 
       - name: Dispatch Runtime tests after successful data validation
-        if: success() && github.event_name != 'pull_request'
+        if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run validate-runtime.yml --ref main

@@ -35,7 +35,13 @@ Copy-Item moc\coordinator\.env.example .env
 
 Fill `.env` with Gemini and Groq API keys. Keep the file local; never commit API keys.
 
-Run:
+Check provider connectivity without scanning the repository:
+
+```powershell
+python -m moc.coordinator.main --doctor
+```
+
+Run a full two-agent analysis and cross-review:
 
 ```powershell
 python -m moc.coordinator.main --task "Audit the coordinator and identify the next implementation steps" --repo-root .
