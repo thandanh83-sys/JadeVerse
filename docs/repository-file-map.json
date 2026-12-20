@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 609,
+    "fileCount": 610,
     "directoryCount": 96,
     "referenceEdgeCount": 2000,
     "unresolvedStaticReferenceCount": 0,
@@ -43,7 +43,7 @@
       "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 22,
+      "root-or-configuration": 23,
       "styles": 6,
       "tests": 77
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 20,
+      "system-configuration": 21,
       "system-maintenance": 10,
       "verification": 77,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 609
+    "filesWithMocFootprint": 610
   },
   "directories": [
     {
@@ -1274,6 +1274,20 @@
       "sha256": "bf05b1f4b8c3a9df542925171f34ec01c167aa3f8aa32ce6d0f3145e79ac5342"
     },
     {
+      "id": "file:./Start-Moc.ps1",
+      "path": "./Start-Moc.ps1",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "ps1",
+      "bytes": 7461,
+      "sha256": "1f1b3e077a0cea46ee147e5040dfe1531234ef4daa44cf503366faa16b8003d6"
+    },
+    {
       "id": "file:./VERSION",
       "path": "./VERSION",
       "category": "root-or-configuration",
@@ -1593,7 +1607,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "bbc304d5d614dc25ecb9371cd4946458becedba3f3c2001f029d913efc664507"
+      "sha256": "6b6ebcd060f213b31533d0fb7e0e2cb0e9961193c1e5a936d13fc6c553ffced9"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1691,7 +1705,7 @@
       },
       "format": "json",
       "bytes": 623519,
-      "sha256": "119d0de66f5e9069e05acaca68bd288538c216ca8f4449090cbd5d18798a26db"
+      "sha256": "17b51e385400e747ceb733fdef3a1df9f1756c1218e8ba74b414ddf71eb3441b"
     },
     {
       "id": "file:./data/van/README.md",
