@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 610,
+    "fileCount": 611,
     "directoryCount": 96,
-    "referenceEdgeCount": 2000,
+    "referenceEdgeCount": 2002,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 23,
+      "root-or-configuration": 24,
       "styles": 6,
       "tests": 77
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 21,
+      "system-configuration": 22,
       "system-maintenance": 10,
       "verification": 77,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 610
+    "filesWithMocFootprint": 611
   },
   "directories": [
     {
@@ -1200,8 +1200,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5799,
-      "sha256": "23f1e6ef1afb43b1d32dd6cc11a893c52987b8b263412f0679b323947bf3c6e3"
+      "bytes": 5831,
+      "sha256": "b5706b77033e29b54cd6b1ca8d775a7868201575cf34048af42ba8b70071b2cc"
     },
     {
       "id": "file:./.gitignore",
@@ -8117,8 +8117,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7863,
-      "sha256": "a7d6ba79b00da60cfafec31d462a99b9c139a1a88330c291ad7029f9626a739f"
+      "bytes": 8249,
+      "sha256": "c8e76f2f6c3ed9a816eb6f12f69b6920665a13a561b136006f288e920bb452ae"
     },
     {
       "id": "file:./moc/coordinator/main.py",
@@ -8175,6 +8175,20 @@
       "format": "py",
       "bytes": 7788,
       "sha256": "97639006b87d26945378d2ae1db20a6daba0030a6eeaf02d84b74ba1ea6c28f8"
+    },
+    {
+      "id": "file:./moc/coordinator/test_full_audit.py",
+      "path": "./moc/coordinator/test_full_audit.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 2068,
+      "sha256": "f8b0ada82d3e30b7191f98558a4863afbdf19f5c4c41d07a969b0ca72f9c152c"
     },
     {
       "id": "file:./moc/native/om0/README.md",
@@ -20275,6 +20289,18 @@
       "to": "file:./moc/coordinator/providers.py",
       "relation": "python-import",
       "specifier": "moc/coordinator/providers.py"
+    },
+    {
+      "from": "file:./moc/coordinator/test_full_audit.py",
+      "to": "file:./moc/coordinator/full_audit.py",
+      "relation": "python-import",
+      "specifier": "moc/coordinator/full_audit.py"
+    },
+    {
+      "from": "file:./moc/coordinator/test_full_audit.py",
+      "to": "file:./moc/coordinator/README.md",
+      "relation": "python-sibling-path",
+      "specifier": "README.md"
     },
     {
       "from": "file:./moc/native/om0/README.md",
