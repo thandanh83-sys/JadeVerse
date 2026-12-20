@@ -264,7 +264,7 @@ jobs:
           exit 1
 
       - name: '11. Dispatch read-only data validation after manifest generation'
-        if: success() && github.ref == 'refs/heads/main' && github.event.inputs.dry_run != 'true'
+        if: success() && github.ref == 'refs/heads/main' && github.event.inputs.dry_run != 'true' && (github.event_name == 'workflow_dispatch' || steps.git-check.outputs.changes == 'true')
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run validate-data.yml --ref main
