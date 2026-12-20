@@ -13,8 +13,9 @@ const page = await context.newPage();
 const pageErrors = [];
 const consoleErrors = [];
 const offlineCacheMisses = [];
+const resourceFailures = [];
 let offlineFallbackActive = false;
-const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, offlineCacheMisses, accessibility: null, answers: [], error: null };
+const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, resourceFailures, offlineCacheMisses, accessibility: null, answers: [], error: null };
 page.on('console', message => {
     if (message.type() !== 'error') return;
     const text = message.text();
@@ -28,6 +29,16 @@ await context.tracing.start({ screenshots: true, snapshots: true, sources: true 
 let failed = false;
 let videoPath = null;
 page.on('pageerror', error => pageErrors.push(error.message));
+page.on('response', response => {
+    const request = response.request();
+    const resourceType = request.resourceType();
+    let sameOrigin = false;
+    try { sameOrigin = new URL(response.url()).origin === new URL(baseURL).origin; } catch {}
+    if (sameOrigin && response.status() >= 400
+        && ['script', 'stylesheet', 'font', 'image'].includes(resourceType)) {
+        resourceFailures.push({ status: response.status(), resourceType, url: response.url() });
+    }
+});
 
 try {
     const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
@@ -124,8 +135,8 @@ try {
 
     const runtime = await page.evaluate(async () => {
         const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
-            import('/js/ai.js'),
-            import('/js/config.js')
+            import(new URL('./js/ai.js', location.href).href),
+            import(new URL('./js/config.js', location.href).href)
         ]);
         const validation = MocAI.validate();
         return {
@@ -150,7 +161,7 @@ try {
 
     // Exercise the browser-only DOMParser allowlist branch of the production sanitizer.
     const sanitizerResult = await page.evaluate(async () => {
-        const { sanitizeHTML } = await import('/js/ai/html-sanitizer.js');
+        const { sanitizeHTML } = await import(new URL('./js/ai/html-sanitizer.js', location.href).href);
         window.__sanitizerExecutedPayload = false;
         const sanitized = sanitizeHTML(
             '<p onclick="window.__sanitizerExecutedPayload=true">Giữ <strong>định dạng</strong></p>'
@@ -259,8 +270,8 @@ try {
     // Verify a grounded factoid and a subsequent entity-reference turn.
     const memoryFlow = await page.evaluate(async () => {
         const [{ MocAI }, { MemoryEngine }] = await Promise.all([
-            import('/js/ai.js'),
-            import('/js/ai/memory-engine.js')
+            import(new URL('./js/ai.js', location.href).href),
+            import(new URL('./js/ai/memory-engine.js', location.href).href)
         ]);
         MocAI.clearConversationMemory();
         const first = await MocAI.dispatch('Ai viết Truyện Kiều?');
@@ -286,8 +297,8 @@ try {
     // Verify that Mộc owns the RAG route and emits retrieval progress.
     const ragFlow = await page.evaluate(async () => {
         const [{ MocAI }, { RagEngine }] = await Promise.all([
-            import('/js/ai.js'),
-            import('/js/runtime/rag-engine.js')
+            import(new URL('./js/ai.js', location.href).href),
+            import(new URL('./js/runtime/rag-engine.js', location.href).href)
         ]);
         const question = 'Nguồn nào xác nhận thông tin về Truyện Kiều?';
         const parsed = MocAI.parseIntent(question);
@@ -621,7 +632,7 @@ try {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#view-home');
     await page.waitForFunction(async () => {
-        const { APP_DATA, STATE } = await import('/js/config.js');
+        const { APP_DATA, STATE } = await import(new URL('./js/config.js', location.href).href);
         return APP_DATA.WORKS_DATA.length > 0
             && APP_DATA.AUTHOR_DATA.length > 0
             && STATE.GLOBAL_RECORDS.length > 0;
@@ -657,7 +668,7 @@ try {
             { timeout: 30000 }
         );
         await page.waitForFunction(async () => {
-            const { APP_DATA, STATE } = await import('/js/config.js');
+            const { APP_DATA, STATE } = await import(new URL('./js/config.js', location.href).href);
             return APP_DATA.WORKS_DATA.length > 0
                 && APP_DATA.AUTHOR_DATA.length > 0
                 && STATE.GLOBAL_RECORDS.length > 0;
@@ -665,8 +676,8 @@ try {
 
         const offlineRuntime = await page.evaluate(async () => {
             const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
-                import('/js/ai.js'),
-                import('/js/config.js')
+                import(new URL('./js/ai.js', location.href).href),
+                import(new URL('./js/config.js', location.href).href)
             ]);
             const validation = MocAI.validate();
             const answer = await MocAI.dispatch('Ai viết Truyện Kiều?');
@@ -696,6 +707,7 @@ try {
 
     assert.deepEqual(pageErrors, [], `Uncaught browser errors: ${pageErrors.join('; ')}`);
     assert.deepEqual(consoleErrors, [], `Browser console errors: ${consoleErrors.join('; ')}`);
+    assert.deepEqual(resourceFailures, [], `First-party asset requests failed: ${JSON.stringify(resourceFailures)}`);
     console.log(JSON.stringify({
         status: 'passed',
         runtime,
