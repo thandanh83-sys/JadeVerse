@@ -86,7 +86,7 @@ test('getWorkContent never treats textRecordFile metadata as original text', asy
             categoryId: 'thi-ca',
             loai_hinh: 'thi-ca',
             referenceStatus: 'verified',
-            contentReferenceStatus: 'metadata-only-pending-text-verification',
+            contentReferenceStatus: 'verified',
             textRecordFile
         }
     };
