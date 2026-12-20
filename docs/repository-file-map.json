@@ -29,15 +29,15 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 612,
+    "fileCount": 613,
     "directoryCount": 96,
-    "referenceEdgeCount": 2004,
+    "referenceEdgeCount": 2007,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
       "application-code": 92,
       "assets": 12,
-      "automation": 12,
+      "automation": 13,
       "build-and-validation-tools": 10,
       "data": 351,
       "documentation": 15,
@@ -57,7 +57,7 @@
       "knowledge-access": 1,
       "knowledge-network": 4,
       "knowledge-substrate": 351,
-      "lifecycle-governance": 12,
+      "lifecycle-governance": 13,
       "native-model-runtime": 11,
       "native-runtime-engine": 3,
       "navigation-adapter": 1,
@@ -70,7 +70,7 @@
       "verification": 78,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 612
+    "filesWithMocFootprint": 613
   },
   "directories": [
     {
@@ -1132,6 +1132,20 @@
       "format": "yml",
       "bytes": 5090,
       "sha256": "9ee7b62deb79839fc9bd6952c3f37c5d0ed5cf4db56612192a41ac483a5756a2"
+    },
+    {
+      "id": "file:./.github/workflows/live-browser-e2e.yml",
+      "path": "./.github/workflows/live-browser-e2e.yml",
+      "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
+      "format": "yml",
+      "bytes": 3176,
+      "sha256": "10ac7b355d7065cd0c82dcc1667c6322990b7c7b3b1ffaa547bf5930487fd819"
     },
     {
       "id": "file:./.github/workflows/moc-agents.yml",
@@ -8453,8 +8467,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 42400,
-      "sha256": "03dadbb429fb19d6941c6489dc35cda29cfcd243571ffb0c8341243def5aae07"
+      "bytes": 43373,
+      "sha256": "51cb928baeef373c9d701ad30f3a751c1e4e497d90241457c6e1f81eb50c9734"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -9941,6 +9955,24 @@
       "to": "file:./data/manifests/static-assets.json",
       "relation": "workflow-path-literal",
       "specifier": "data/manifests/static-assets.json"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./js/main.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/main.js"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./js/main.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/main.js?live-e2e"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./tests/browser-smoke.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/browser-smoke.mjs"
     },
     {
       "from": "file:./.github/workflows/moc-agents.yml",
