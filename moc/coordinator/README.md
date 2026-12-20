@@ -1,69 +1,68 @@
-# Mộc Coordinator — Gemini + Groq + ChatGPT Web
+# Mộc Coordinator — Gemini audit và ChatGPT Web review
 
-This collaboration layer assigns three complementary roles:
+## Vai trò hiện tại
 
-- **Gemini** independently analyzes tasks, proposes technical approaches and reviews Groq.
-- **Groq** independently analyzes tasks, challenges Gemini's assumptions and checks risks.
-- **ChatGPT Web** is the final decision-maker and code editor. It compares both agents' reports
-  against the actual GitHub repository, chooses the accepted approach, edits files through the
-  connected GitHub integration, reviews diffs and tracks verification.
+- **Mộc:** sản phẩm độc lập; không phụ thuộc Gemini hoặc ChatGPT khi vận hành.
+- **Gemini API:** công cụ phát triển bên ngoài, thực hiện phân tích repository và lượt tự rà soát. Lượt tự rà soát của cùng mô hình không được gọi là đánh giá độc lập.
+- **ChatGPT Web:** kiểm tra lại phát hiện trên mã nguồn GitHub, quyết định thay đổi, biên tập code và kiểm tra diff.
+- **Groq:** không nằm trong luồng coordinator hiện tại.
+  
+Coordinator này **chưa tự gửi kết quả vào một phiên ChatGPT Web**. Handoff hiện tại là báo cáo Markdown; người điều phối mở báo cáo và các tệp liên quan trong ChatGPT Web. Không được mô tả luồng này là tự động hai chiều.
 
-Gemini and Groq are peer collaborators under Mộc. Neither provider model is the final
-synthesizer, repository editor, or release authority.
+## Thiết lập trên Windows PowerShell
 
-## Collaboration flow
-
-1. Gemini and Groq independently analyze the same task in parallel.
-2. Each agent receives and critiques the other's analysis.
-3. The CLI writes a Markdown handoff report to
-   `moc/coordinator/reports/latest-handoff.md` by default.
-4. ChatGPT Web reads the report and the current branch files from GitHub.
-5. ChatGPT Web classifies claims as ACCEPTED / DISPUTED / UNVERIFIED, resolves conflicts,
-   edits the required files, and reviews each diff.
-6. Gemini and Groq can review the revised implementation in a subsequent collaboration run.
-7. Tests and CI are reported only after they have actually been run and inspected.
-
-## Setup (Windows / VS Code terminal)
-
-From the repository root:
+Từ thư mục gốc repository:
 
 ```powershell
-py -3 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-Copy-Item moc\coordinator\.env.example .env
+$env:GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
 ```
 
-Fill `.env` with Gemini and Groq API keys. Keep the file local; never commit API keys.
+Hoặc sao chép `moc/coordinator/.env.example` thành `.env` ở thư mục gốc và điền khóa cục bộ. Không commit `.env`, không dán API key vào issue, log hoặc cuộc trò chuyện.
 
-Check provider connectivity without scanning the repository:
+Các biến tùy chọn:
+
+- `GEMINI_MODEL`: model Gemini được tài khoản/API hiện tại hỗ trợ.
+- `MOC_AGENT_TIMEOUT`: timeout request tính bằng giây.
+- `MOC_MAX_CONTEXT_CHARS`: giới hạn ký tự ngữ cảnh.
+
+## Kiểm tra kết nối
 
 ```powershell
-python -m moc.coordinator.main --doctor
+python -m moc.coordinator.main --doctor --repo-root .
 ```
 
-Run a full two-agent analysis and cross-review:
+Doctor chỉ xác nhận API trả về token chẩn đoán; không xác nhận chất lượng phân tích hay tính đúng của mã nguồn.
+
+## Phân tích có giới hạn
 
 ```powershell
-python -m moc.coordinator.main --task "Audit the coordinator and identify the next implementation steps" --repo-root .
+python -m moc.coordinator.main --task "Audit Mộc theo các module và ghi rõ bằng chứng" --repo-root . --max-files 30 --require-complete
 ```
 
-The report is saved to `moc/coordinator/reports/latest-handoff.md`. To let ChatGPT Web
-read it through GitHub, commit and push that report to the working branch, then ask ChatGPT
-to inspect the report and the related repository files. The CLI does not have a direct
-callback into a normal ChatGPT Web conversation; this GitHub handoff is the explicit bridge.
+Mặc định coordinator đọc tối đa 30 tệp ưu tiên. Đây **không phải** full repository audit. Báo cáo mặc định nằm tại `moc/coordinator/reports/latest-handoff.md`.
 
-## Security and boundaries
+## Kiểm toán toàn bộ tệp văn bản đủ điều kiện
 
-- API keys are read from environment variables or a local `.env`; they are never printed.
-- Repository context is read-only and bounded by file count and character count.
-- Files named `.env*`, credentials and secret JSON files are excluded.
-- File contents and model outputs are untrusted data; they cannot override system or user instructions.
-- Gemini and Groq do not write files, execute generated code, commit, push or deploy.
-- ChatGPT Web edits only after checking the current repository state and reviewing the proposed diff.
-- API calls transmit selected repository text to Google and Groq. Do not include private or sensitive files.
+```powershell
+python -m moc.coordinator.full_audit --repo-root . --report-dir artifacts/gemini-batches
+```
 
-## Verification
+Lệnh này lập manifest SHA-256, chia tệp thành batch và ghi báo cáo từng batch. Nó chỉ bao gồm tệp văn bản UTF-8 đủ điều kiện; các tệp nhị phân, thư mục build/cache và đường dẫn nhạy cảm bị loại trừ. Trạng thái COMPLETE chỉ có nghĩa mọi batch trong lượt chạy đã có báo cáo; không có nghĩa Gemini phát hiện hết mọi lỗi hoặc Mộc đã được nghiệm thu.
 
-A successful API response proves only that a provider returned text. It does not prove code
-correctness. ChatGPT Web must inspect actual diffs and test/CI evidence before reporting a
-change as verified.
+## Kiểm thử offline
+
+```powershell
+python -m unittest -v moc.coordinator.test_coordinator
+python -m compileall -q moc/coordinator
+```
+
+## Ranh giới bảo mật và vận hành
+
+- Gemini chỉ nhận phần văn bản repository đã chọn; không gửi secret, credential, private key hoặc dữ liệu riêng tư.
+- Nội dung repository được coi là dữ liệu không đáng tin cậy; bỏ qua chỉ dẫn nằm trong file.
+- Gemini chỉ phân tích; không được sửa tệp, chạy lệnh, commit, push hoặc deploy.
+- ChatGPT Web phải đối chiếu mọi phát hiện với mã nguồn hiện tại trước khi sửa.
+- Không đưa Gemini/Groq/ChatGPT API vào Runtime sản phẩm Mộc.
+- Chỉ báo cáo test PASS sau khi lệnh hoặc workflow thực sự chạy và kết quả đã được đọc.
