@@ -1200,8 +1200,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5831,
-      "sha256": "b5706b77033e29b54cd6b1ca8d775a7868201575cf34048af42ba8b70071b2cc"
+      "bytes": 5119,
+      "sha256": "ddff10b2f3854d1ae6b6f7d9139a22e8fa514d824cbede0a106408c2cbb69ee3"
     },
     {
       "id": "file:./.gitignore",
