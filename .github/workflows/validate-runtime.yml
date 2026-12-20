@@ -150,7 +150,7 @@ jobs:
         run: python -m compileall -q moc tools
 
       - name: Run coordinator offline tests
-        run: python -m unittest -v moc.coordinator.test_coordinator
+        run: python -m unittest -v moc.coordinator.test_coordinator moc.coordinator.test_full_audit
 
       - name: Run native model path-safety tests
         run: python -m unittest discover -s tests/om0 -p 'test_*.py'
