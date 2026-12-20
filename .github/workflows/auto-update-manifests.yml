@@ -26,7 +26,6 @@ on:
       # Exclude generated outputs so the bot commit does not retrigger itself.
       # Workflow maintenance and recovery pushes are restarted explicitly by
       # recover-actions.yml to avoid a duplicate auto-update run.
-      - '!.github/workflows/auto-update-manifests.yml'
       - '!.github/workflows/deploy.yml'
       - '!.github/workflows/recover-actions.yml'
       # Exclude generated outputs so the bot commit does not retrigger itself.
@@ -59,7 +58,7 @@ env:
 jobs:
   update-manifests:
     # This workflow writes generated manifests to main; never run that write path on feature branches.
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
