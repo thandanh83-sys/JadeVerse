@@ -269,14 +269,14 @@ test('DataHub entity projection ignores inherited object properties', async () =
     }
 });
 
-test('DataHub resolves verified original text through the exact textRecordFile ID path', async () => {
+test('DataHub resolves verified original text only through the exact contentFile ID path', async () => {
     const original = {
         records: STATE.GLOBAL_RECORDS,
         index: STATE.GLOBAL_INDEX,
         fetch: globalThis.fetch
     };
     const id = 'work-content-reference-fixture';
-    const textRecordFile = `van/tac-pham/van-ban/thi-ca/${id}.json`;
+    const contentFile = `van/tac-pham/van-ban/thi-ca/${id}.json`;
     const record = {
         id,
         group: 'tinh-hoa',
@@ -287,13 +287,13 @@ test('DataHub resolves verified original text through the exact textRecordFile I
             loai_hinh: 'thi-ca',
             referenceStatus: 'verified',
             contentReferenceStatus: 'verified',
-            textRecordFile
+            contentFile
         }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[id, record]]);
     globalThis.fetch = async url => {
-        assert.equal(url, `./data/${textRecordFile}`);
+        assert.equal(url, `./data/${contentFile}`);
         return new Response(JSON.stringify({
             id,
             title: record.data.title,
@@ -305,7 +305,7 @@ test('DataHub resolves verified original text through the exact textRecordFile I
     try {
         const result = await DataHub.getWorkContent(id);
         assert.equal(result.id, id);
-        assert.equal(result.sourceFile, textRecordFile);
+        assert.equal(result.sourceFile, contentFile);
         assert.equal(result.sourceType, 'original-text');
         assert.equal(result.content, 'Văn bản gốc đã xác minh.');
 
