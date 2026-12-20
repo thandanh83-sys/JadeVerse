@@ -222,6 +222,7 @@ jobs:
           git diff "${{ env.STATIC_MANIFEST }}" | head -n 80
 
       - name: '10. Commit and Push'
+        id: commit-push
         if: |
           github.event.inputs.dry_run != 'true' &&
           steps.git-check.outputs.changes == 'true'
@@ -249,11 +250,13 @@ jobs:
             python tools/validate_data.py
             git add data/van data/ai/prompts/contemplative-prompts.json data/manifests/static-assets.json data/manifests/data-version.json data/manifests/system-map.json docs/repository-file-map.json
             if git diff --cached --quiet; then
+              echo "updated=false" >> "$GITHUB_OUTPUT"
               echo "Manifests are already up to date on latest main."
               exit 0
             fi
             git commit -m "chore: auto-update Mộc capability and repository manifests"
             if git push origin HEAD:main; then
+              echo "updated=true" >> "$GITHUB_OUTPUT"
               echo "Manifest update pushed to main."
               exit 0
             fi
@@ -264,7 +267,7 @@ jobs:
           exit 1
 
       - name: '11. Dispatch read-only data validation after manifest generation'
-        if: success() && github.ref == 'refs/heads/main' && github.event.inputs.dry_run != 'true' && (github.event_name == 'workflow_dispatch' || steps.git-check.outputs.changes == 'true')
+        if: success() && github.ref == 'refs/heads/main' && github.event.inputs.dry_run != 'true' && (github.event_name == 'workflow_dispatch' || steps.commit-push.outputs.updated == 'true')
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run validate-data.yml --ref main
