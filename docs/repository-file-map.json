@@ -1102,8 +1102,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 14437,
-      "sha256": "41af816e00317b2997ef9d0e9423d6dd10f61eb01f35f664972fc2110081ba2c"
+      "bytes": 14572,
+      "sha256": "a967ce55ea6efeaddce9df57f053376da43e7b46c4a7288088a0dbcaeeee1727"
     },
     {
       "id": "file:./.github/workflows/browser-e2e.yml",
@@ -9111,8 +9111,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 14454,
-      "sha256": "db99197450095493883c6bf51194664190a9dac76427d2eaa0119e1333b682f3"
+      "bytes": 14934,
+      "sha256": "5c31b8a530d0c9b4ffb35499155d2a7784e258b1364d22b0c299dd23c3e7c07b"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
