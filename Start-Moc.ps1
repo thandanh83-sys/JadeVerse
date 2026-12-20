@@ -102,7 +102,7 @@ if ($LASTEXITCODE -ne 0) { throw "Python virtual environment không hoạt độ
 Step "4/7 — Kiểm thử offline coordinator"
 Push-Location $Repo
 try {
-    & $PythonExe -m unittest -v moc.coordinator.test_coordinator
+    & $PythonExe -m unittest -v moc.coordinator.test_coordinator moc.coordinator.test_full_audit
     if ($LASTEXITCODE -ne 0) { throw "Offline coordinator tests thất bại. Dừng trước khi gọi Gemini." }
 } finally {
     Pop-Location
