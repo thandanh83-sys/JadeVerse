@@ -143,8 +143,3 @@ jobs:
       - name: Validate imported capability catalog
         run: python -c "import json; json.load(open('data/ai/capability-catalog.json', encoding='utf-8'))"
 
-      - name: Dispatch GitHub Pages deployment after successful runtime validation
-        if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --ref main
