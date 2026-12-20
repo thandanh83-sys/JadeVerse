@@ -9447,8 +9447,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 2042,
-      "sha256": "897fa46e2e1d33f6dcdadc476e466ef0e1ea221ffae1ba04747a5c5938aacd15"
+      "bytes": 3320,
+      "sha256": "1fe859634e19affeef179706e8d4ad8aa5a28683368f0b33a58c51a0e579c8eb"
     },
     {
       "id": "file:./tests/work-policy.test.mjs",
