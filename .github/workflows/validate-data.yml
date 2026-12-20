@@ -7,15 +7,11 @@ on:
       - "data/**"
       - "tools/**"
       - ".github/workflows/validate-data.yml"
-  # Run once after manifest generation, not on every intermediate push.
-  # This prevents the duplicate push + workflow_run validation queue.
-  # Feature-branch push checks run against the latest generated maps.
+  # Main-branch validation is dispatched by Auto Update Manifests only
+  # after its generated indexes have been written and pushed successfully.
+  # Feature-branch push and pull-request validation remain independent.
   pull_request:
     branches: [ main, master ]
-  workflow_run:
-    workflows: ["Auto Update Manifests"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -71,11 +67,10 @@ jobs:
         run: python tools/build_data_map.py --check
 
       - name: Verify repository-wide file and path map is current
-        # A push also starts Auto Update Manifests. Check the generated map only
-        # after that workflow has completed, avoiding a race against its commit.
+        # Main validation is dispatched after the manifest workflow has
+        # finished generating and pushing the repository map.
         if: |
-          (github.event_name == 'workflow_run' ||
-           github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'workflow_dispatch' ||
            github.event_name == 'pull_request') &&
           hashFiles('docs/repository-file-map.json') != ''
         run: python tools/build_repository_map.py --check --strict
