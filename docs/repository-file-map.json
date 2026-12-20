@@ -1102,8 +1102,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 14050,
-      "sha256": "309c0376fd55cd58b1fdffd28fe5dba6b98fe92d3bd498ee80dd3e6ae29b7651"
+      "bytes": 14038,
+      "sha256": "208af3bc2f99a3a0be9323f8148d3c9b458d3150aed8a6d248deb47ee852702b"
     },
     {
       "id": "file:./.github/workflows/browser-e2e.yml",
@@ -1200,8 +1200,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5512,
-      "sha256": "2e8a23c59adaa3b8c207ac1aa7e084ae0f2c69ddd69b16fd7c12e292ecb27d29"
+      "bytes": 5799,
+      "sha256": "23f1e6ef1afb43b1d32dd6cc11a893c52987b8b263412f0679b323947bf3c6e3"
     },
     {
       "id": "file:./.gitignore",
@@ -8047,8 +8047,8 @@
         "runtime": "configuration"
       },
       "format": "example",
-      "bytes": 279,
-      "sha256": "737fddce098e4ef7db5217cbf8dd286b365dbe4395ce80aaeb7cdc3abc78aad0"
+      "bytes": 235,
+      "sha256": "8e52c5a4a5325a91d0d3908b91f48ee007e91cf346169309dd70b57ae857599d"
     },
     {
       "id": "file:./moc/coordinator/AGENT_AUDIT_REQUEST.md",
@@ -8061,8 +8061,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 873,
-      "sha256": "6cd0700c87ff660a5b723722035e868202b1a43254f172a6ecbb78841247f841"
+      "bytes": 1168,
+      "sha256": "8c639f6511880d6aac0ac86363d99ef00dec78b714c846d680cb11c83cd1bf82"
     },
     {
       "id": "file:./moc/coordinator/README.md",
@@ -8075,8 +8075,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 3176,
-      "sha256": "08751ddbbf2875b054de58c9fd8601e4dadbdc3aba2bd3eb7306d05efd95bf82"
+      "bytes": 3607,
+      "sha256": "d1eb186fa4475a5a6cc988a91439ac52dacf49ea53226701ee1d0ce2b9190856"
     },
     {
       "id": "file:./moc/coordinator/__init__.py",
