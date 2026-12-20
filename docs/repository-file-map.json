@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 611,
+    "fileCount": 612,
     "directoryCount": 96,
-    "referenceEdgeCount": 2002,
+    "referenceEdgeCount": 2004,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 24,
       "styles": 6,
-      "tests": 77
+      "tests": 78
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 22,
       "system-maintenance": 10,
-      "verification": 77,
+      "verification": 78,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 611
+    "filesWithMocFootprint": 612
   },
   "directories": [
     {
@@ -7851,8 +7851,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 44160,
-      "sha256": "a2512b382f60498fa6aaf4f3e692f9b60d1ef608851bed6fbb29474c3707c1e5"
+      "bytes": 44217,
+      "sha256": "25ff708a366c4df2ef0a43ac90f5df8c26a71cc294d4f0105a7c2c0229b34992"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -9435,6 +9435,20 @@
       "format": "py",
       "bytes": 7593,
       "sha256": "f5dd0f6c7caab214b00f717a139a0772db433312502fe303fdeebcbbdf60048c"
+    },
+    {
+      "id": "file:./tests/work-content-routing.test.mjs",
+      "path": "./tests/work-content-routing.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 2593,
+      "sha256": "dc5c30df56f7274da8faf018cb259159309fb6fe77f4ecaa73b05bad15238df2"
     },
     {
       "id": "file:./tests/work-policy.test.mjs",
@@ -21597,6 +21611,18 @@
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./tests/work-content-routing.test.mjs",
+      "to": "file:./js/config.js",
+      "relation": "module-import",
+      "specifier": "../js/config.js"
+    },
+    {
+      "from": "file:./tests/work-content-routing.test.mjs",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "../js/network/data-hub.js"
     },
     {
       "from": "file:./tests/work-policy.test.mjs",
