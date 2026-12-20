@@ -29,8 +29,20 @@ TEXT_SUFFIXES = {
 }
 
 
-def inventory(root: Path) -> tuple[list[tuple[str, str]], list[str]]:
+def inventory(
+    root: Path, excluded_paths: tuple[Path, ...] = ()
+) -> tuple[list[tuple[str, str]], list[str]]:
     root = root.resolve()
+    excluded_dirs = set()
+    for excluded in excluded_paths:
+        resolved = excluded.resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError:
+            continue
+        if resolved != root:
+            excluded_dirs.add(resolved)
+
     files: list[tuple[str, str]] = []
     skipped: list[str] = []
     for current, dirs, names in os.walk(root, followlinks=False):
@@ -38,6 +50,7 @@ def inventory(root: Path) -> tuple[list[tuple[str, str]], list[str]]:
             d for d in dirs
             if d not in SKIP_DIRS and d not in {".vscode", ".idea"}
             and not (Path(current) / d).is_symlink()
+            and (Path(current) / d).resolve() not in excluded_dirs
         )
         for name in sorted(names):
             path = Path(current) / name
@@ -96,7 +109,7 @@ def main() -> int:
     settings = Settings.from_env(root / ".env")
     agent = GeminiAgent(settings.gemini_api_key, settings.gemini_model, settings.timeout_seconds)
 
-    files, skipped = inventory(root)
+    files, skipped = inventory(root, excluded_paths=(report_dir,))
     batches = make_batches(files, max(10000, min(args.max_context_chars, settings.max_context_chars)))
     if not files:
         raise SystemExit("No eligible text files found; refusing to label an empty scan complete.")
@@ -110,6 +123,7 @@ def main() -> int:
     (report_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     failures: list[str] = []
+    completed = 0
     for number, batch in enumerate(batches, 1):
         prompt = (
             "Đây là một lô trong kiểm toán toàn bộ repository JadeVerse/Mộc. "
@@ -132,6 +146,7 @@ def main() -> int:
                 f"# Gemini audit — batch {number}/{len(batches)}\n\n{answer}\n",
                 encoding="utf-8",
             )
+            completed += 1
             print(f"[OK] Gemini batch {number}/{len(batches)}")
         except Exception as exc:
             failures.append(f"batch {number}: {type(exc).__name__}: {exc}")
@@ -141,7 +156,6 @@ def main() -> int:
         if number < len(batches) and args.pause_seconds > 0:
             time.sleep(args.pause_seconds)
 
-    completed = len(list(report_dir.glob("batch-[0-9][0-9][0-9].md")))
     summary = [
         "# Mộc — Gemini full repository audit",
         "",
