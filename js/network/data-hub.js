@@ -629,7 +629,8 @@ export const DataHub = {
         if (!meta || meta.group !== 'tinh-hoa'
             || meta.data?.referenceStatus !== 'verified'
             || meta.data?.contentReferenceStatus !== 'verified') return null;
-        const relative = meta.data.textRecordFile || meta.data.contentFile;
+        // textRecordFile is metadata only; contentFile is the verified source text.
+        const relative = meta.data.contentFile || meta.data.textRecordFile;
         const categoryId = meta.data.categoryId || meta.data.loai_hinh;
         if (typeof relative !== 'string' || !relative.startsWith('van/tac-pham/van-ban/')) return null;
         const parts = relative.split('/');
