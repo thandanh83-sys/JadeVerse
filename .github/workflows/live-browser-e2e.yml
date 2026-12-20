@@ -1,0 +1,93 @@
+name: Live Browser E2E — GitHub Pages
+
+on:
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-browser-e2e-main
+  cancel-in-progress: false
+
+jobs:
+  live-browser-smoke:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      BASE_URL: https://thandanh83-sys.github.io/JadeVerse/
+    steps:
+      - name: Checkout the exact deployed source commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-v1
+          restore-keys: |
+            ${{ runner.os }}-playwright-chromium-
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright @axe-core/playwright
+          npx playwright install --with-deps chromium
+
+      - name: Verify Pages is serving the exact checked-out commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_index="$(git hash-object index.html)"
+          expected_main="$(git hash-object js/main.js)"
+          echo "Expected index.html Git blob: $expected_index"
+          echo "Expected js/main.js Git blob: $expected_main"
+
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error "$BASE_URL" -o /tmp/live-index.html \
+              && curl --fail --silent --show-error "${BASE_URL}js/main.js?live-e2e=$attempt" -o /tmp/live-main.js; then
+              actual_index="$(git hash-object /tmp/live-index.html)"
+              actual_main="$(git hash-object /tmp/live-main.js)"
+              echo "Attempt $attempt: index=$actual_index main=$actual_main"
+              if [ "$actual_index" = "$expected_index" ] && [ "$actual_main" = "$expected_main" ]; then
+                echo "GitHub Pages is serving the exact deployed source commit."
+                exit 0
+              fi
+            else
+              echo "Attempt $attempt: Pages is not ready yet."
+            fi
+            sleep 10
+          done
+
+          echo "GitHub Pages did not serve the exact deployed commit within the verification window."
+          exit 1
+
+      - name: Run real Chromium user journeys against GitHub Pages
+        run: node tests/browser-smoke.mjs
+
+      - name: Upload live browser report and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-browser-e2e-report
+          path: |
+            test-results/report.json
+            test-results/report.html
+            test-results/screenshots/
+            test-results/videos/
+            test-results/trace.zip
+          if-no-files-found: warn
+          retention-days: 14
