@@ -91,8 +91,14 @@ test('repository file-map validation is dispatched only after manifest generatio
         'the data validation dispatch must follow manifest generation and commit/push');
     assert.match(manifestWorkflow, /gh workflow run validate-data\.yml --ref main/,
         'manifest workflow must dispatch data validation against finalized main');
-    assert.match(manifestWorkflow, /steps\.git-check\.outputs\.changes == 'true'/,
-        'push-triggered duplicate runs must not dispatch validation when manifests are unchanged');
+    assert.match(manifestWorkflow, /id: commit-push/,
+        'manifest publication must expose whether this run actually pushed a new commit');
+    assert.match(manifestWorkflow, /echo "updated=false" >> "\$GITHUB_OUTPUT"/,
+        'a no-op regeneration must explicitly report that no manifest was published');
+    assert.match(manifestWorkflow, /echo "updated=true" >> "\$GITHUB_OUTPUT"/,
+        'a successful manifest push must report that the generated map was published');
+    assert.match(manifestWorkflow, /steps\.commit-push\.outputs\.updated == 'true'/,
+        'push-triggered validation must run only after this run publishes a new manifest commit');
 });
 
 test('GitHub Pages deploys only after Native Runtime validates the exact commit', () => {
