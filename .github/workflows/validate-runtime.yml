@@ -1,24 +1,6 @@
 name: Validate JadeVerse Mộc native runtime
 
 on:
-  push:
-    branches: [main, feature/moc-gemini-groq-coordinator]
-    paths:
-      - "js/**"
-      - "tests/**"
-      - "moc/native/om0/**"
-      - "moc/coordinator/**"
-      - "requirements.txt"
-      - "Start-Moc.ps1"
-      - "third_party/**"
-      - "tools/**"
-      - "css/**"
-      - "assets/**"
-      - "sw.js"
-      - "index.html"
-      - "manifest.json"
-      - "data/**"
-      - ".github/workflows/validate-runtime.yml"
   # Run after the data audit, not on every intermediate push.
   pull_request:
     paths:
