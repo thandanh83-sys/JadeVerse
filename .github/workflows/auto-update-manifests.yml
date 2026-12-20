@@ -276,8 +276,8 @@ jobs:
           } >> $GITHUB_STEP_SUMMARY
 
   update-feature-branch-maps:
-    # Regenerate only derived indexes on the working branch. Never reset or push main here.
-    if: github.ref == 'refs/heads/feature/moc-gemini-groq-coordinator' && github.actor != 'github-actions[bot]'
+    # Regenerate derived indexes on non-main working branches. Never reset or push main here.
+    if: github.event_name == 'push' && github.ref != 'refs/heads/main' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
