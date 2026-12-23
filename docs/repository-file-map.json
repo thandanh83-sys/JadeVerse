@@ -6941,8 +6941,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 21271,
-      "sha256": "3350d2ef5f266238ce0770703975c763d0b017a0745620089fd27622835d84d3"
+      "bytes": 21662,
+      "sha256": "46ac6471a163f3161eee4716a02aba202ce074312045fcf202350a4bd59cd5a7"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -7697,8 +7697,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 36128,
-      "sha256": "04106099001acf4d3ac98e476a2ca8bc509af695d507c56b9753fb31cf4aff22"
+      "bytes": 36482,
+      "sha256": "8df1b3a1f4539fe3dedc250fa112b17aea834556e99abbc3f6480aafd0660634"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -7963,8 +7963,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 27520,
-      "sha256": "2c60241c3a9e3c46142b3f0fa8e0ab4969da8bacc2d54a484ffa1f8e8b2c6781"
+      "bytes": 28373,
+      "sha256": "86c1eb7aa7c8ac22f8df574d5f98e9373426f3e28d6fff69257a893417983dd0"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
