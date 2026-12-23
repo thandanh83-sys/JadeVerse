@@ -1270,8 +1270,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 17790,
-      "sha256": "ea27580a03b71bf042ce77b153e1c8e860179ee50480123608cc8f0ed64a8f0a"
+      "bytes": 17784,
+      "sha256": "8002d89fbdb01dbae692b5f46d154068945cada23fc728f4a254242b33ecfbe0"
     },
     {
       "id": "file:./SECURITY.md",
@@ -1621,7 +1621,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "6b6ebcd060f213b31533d0fb7e0e2cb0e9961193c1e5a936d13fc6c553ffced9"
+      "sha256": "70e52ee130c7b9522dd0e6d75ed02a6fa35ecb0b835daf9b279c03f1519c5be8"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1719,7 +1719,7 @@
       },
       "format": "json",
       "bytes": 623519,
-      "sha256": "17b51e385400e747ceb733fdef3a1df9f1756c1218e8ba74b414ddf71eb3441b"
+      "sha256": "e3306466476fa9e849568b3831cc672f3bfb157e3fd29a89d9bcc32a3a6fd350"
     },
     {
       "id": "file:./data/van/README.md",
