@@ -7697,8 +7697,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 36482,
-      "sha256": "8df1b3a1f4539fe3dedc250fa112b17aea834556e99abbc3f6480aafd0660634"
+      "bytes": 36476,
+      "sha256": "e37aa7ca83bbe1553b8f7b235a83bcf74dc6646cfcaeae96bc93bc32d4271799"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -7963,8 +7963,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 28373,
-      "sha256": "86c1eb7aa7c8ac22f8df574d5f98e9373426f3e28d6fff69257a893417983dd0"
+      "bytes": 28787,
+      "sha256": "28bef6e4d32e1bfe7315d037d9f5a4b506f46fa5655a7c3e68a1d60056a3bb51"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
