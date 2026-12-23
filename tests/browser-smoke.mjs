@@ -249,6 +249,8 @@ try {
     assert.ok(firstUiAnswer.trim(), 'Public Q&A UI did not render the grounded RAG answer');
     assert.match(firstUiAnswer, /Truyện Kiều/i,
         'Public RAG answered from records unrelated to the named work');
+    assert.match(firstUiAnswer, /hannom\.vass\.gov\.vn|vienvanhoc\.vass\.gov\.vn|nomfoundation\.org/i,
+        'Public RAG omitted the source references recorded for Truyện Kiều');
     assert.doesNotMatch(firstUiAnswer, /\bAesop\b|Lão Tử/i,
         'Public RAG must not substitute unrelated author profiles for Truyện Kiều');
     report.answers.push({ stage: 'public-ui', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: firstUiAnswer });
@@ -286,6 +288,10 @@ try {
         };
     });
     assert.match(memoryFlow.firstAnswer, /Nguyễn Du/i, 'Mộc did not identify the recorded author');
+    assert.doesNotMatch(memoryFlow.firstAnswer, /Liên kết authorId|Hồ sơ liên kết ID tác giả/i,
+        'Mộc exposed an internal catalogue implementation label in the author answer');
+    assert.ok((memoryFlow.firstAnswer.match(/chưa[^.]{0,100}(?:xác minh|xác nhận|tác quyền)/gi) || []).length <= 1,
+        'Mộc repeated the same authorship verification caveat');
     assert.ok(memoryFlow.context?.isFollowUp, 'Conversation memory did not resolve the work reference');
     assert.ok(memoryFlow.followUpAnswer.trim(), 'Mộc returned an empty follow-up answer');
     assert.ok(memoryFlow.historyLength >= 2, 'Conversation turns were not persisted locally');
@@ -319,6 +325,8 @@ try {
     assert.ok(ragFlow.stages.includes('retrieval'), 'RAG did not emit retrieval progress');
     assert.equal(ragFlow.source, 'moc-native-grounded', `Expected the native grounded RAG result, got ${ragFlow.source}`);
     assert.ok(ragFlow.answer.trim(), 'RAG returned an empty answer');
+    assert.match(ragFlow.answer, /hannom\.vass\.gov\.vn|vienvanhoc\.vass\.gov\.vn|nomfoundation\.org/i,
+        'Native RAG omitted the work source references');
     report.answers.push({ stage: 'rag', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: ragFlow.answer, source: ragFlow.source, stages: ragFlow.stages });
 
     // Văn Trí replaces the former Thi Pháp page. The page must render the
