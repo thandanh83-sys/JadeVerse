@@ -1144,8 +1144,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3176,
-      "sha256": "10ac7b355d7065cd0c82dcc1667c6322990b7c7b3b1ffaa547bf5930487fd819"
+      "bytes": 3180,
+      "sha256": "01b82849f5b112b10eccc6af112003be8a49b0293f89c40ee75fc86ce12de534"
     },
     {
       "id": "file:./.github/workflows/moc-agents.yml",
