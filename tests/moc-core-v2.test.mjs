@@ -67,6 +67,20 @@ test('Evidence selection matches whole normalized tokens, not substrings inside 
 });
 
 
+test('Native Mộc includes recorded HTTPS source references in grounded answers without accepting unsafe URLs', () => {
+    const result = new NativeMocCore().answer('Nguồn nào xác nhận thông tin về Truyện A?', [
+        sample('work-a', 'Truyện A', {
+            sourceReferences: ['https://example.org/source', 'javascript:alert(1)', 'http://insecure.example/source'],
+            referenceStatus: 'verified'
+        })
+    ]);
+    assert.equal(result.source, 'moc-native-grounded');
+    assert.match(result.answer, /Nguồn tham khảo được ghi trong hồ sơ/);
+    assert.match(result.answer, /https:\/\/example\.org\/source/);
+    assert.match(result.answer, /trạng thái ghi trong hồ sơ: verified/);
+    assert.doesNotMatch(result.answer, /javascript:|http:\/\/insecure\.example/);
+});
+
 test('Mộc does not claim a shared era when one compared record has no era metadata', () => {
     const result = new NativeMocCore().answer('So sánh Truyện A và Truyện B', [
         sample('work-a', 'Truyện A', { era: 'Thế kỷ XIX' }),
