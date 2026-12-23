@@ -2,7 +2,7 @@ name: Live Browser E2E — GitHub Pages
 
 on:
   workflow_run:
-    workflows: ["Deploy to GitHub Pages"]
+    workflows: ["pages build and deployment"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
