@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 613,
     "directoryCount": 96,
-    "referenceEdgeCount": 2007,
+    "referenceEdgeCount": 2012,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1144,8 +1144,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3180,
-      "sha256": "01b82849f5b112b10eccc6af112003be8a49b0293f89c40ee75fc86ce12de534"
+      "bytes": 3305,
+      "sha256": "16a812d669e2403980a2e568c3ae86368ef813b1ac5b2497f89cc38f30d65447"
     },
     {
       "id": "file:./.github/workflows/moc-agents.yml",
@@ -9955,6 +9955,36 @@
       "to": "file:./data/manifests/static-assets.json",
       "relation": "workflow-path-literal",
       "specifier": "data/manifests/static-assets.json"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "dir:./assets",
+      "relation": "workflow-path-literal",
+      "specifier": "assets/**"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "dir:./css",
+      "relation": "workflow-path-literal",
+      "specifier": "css/**"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data/**"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/**"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./.github/workflows/live-browser-e2e.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/live-browser-e2e.yml"
     },
     {
       "from": "file:./.github/workflows/live-browser-e2e.yml",
