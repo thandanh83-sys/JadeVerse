@@ -1,4 +1,4 @@
-# 🌸 JADEVERSE — ĐẠI BÁCH KHOA TOÀN THƯ
+# 🌸 JADEVERSE —  BÁCH KHOA TOÀN THƯ
 
 <div align="center">
   <img src="assets/web-app-manifest-192x192.png" alt="JadeVerse Logo" width="120" style="border-radius: 24px; box-shadow: 0 10px 30px rgba(139, 184, 168, 0.3);" />
