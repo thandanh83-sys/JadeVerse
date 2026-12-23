@@ -431,7 +431,8 @@ test('Suite 215+ kịch bản thực tế Tìm kiếm + Hỏi Đạo trên dữ 
             const result = await ask('Ai là tác giả của tác phẩm Truyện Kiều?');
             assert.equal(result.source, 'local-data');
             assert.match(String(result.answer || ''), /Nguyễn Du/);
-            assert.match(String(result.answer || ''), /chưa có trạng thái xác minh tác quyền tường minh/);
+            assert.match(String(result.answer || ''), /trạng thái xác minh tác quyền chưa được nêu rõ/);
+            assert.doesNotMatch(String(result.answer || ''), /Liên kết authorId|Hồ sơ liên kết ID tác giả/);
             assert.ok(Array.isArray(result.meta) && result.meta.some(item => item?.id === 'truyen-kieu'));
         });
 
