@@ -9293,8 +9293,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 40274,
-      "sha256": "4ac3d21f3b9c3fb1434dbcdb976337c4b62957cdf8971a232500eff4800ac4f0"
+      "bytes": 40395,
+      "sha256": "7fa1784636c7c3f295d453a6b4ad2e0f4a1c06038457ef2aea7a570587e267ea"
     },
     {
       "id": "file:./tests/search-regression-matrix.test.mjs",
