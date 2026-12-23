@@ -43,7 +43,11 @@ function authorshipLabel(work) {
         return `Tên tác giả ghi trong hồ sơ: ${attribution}; chưa có liên kết ID tác giả đủ điều kiện xác nhận.`;
     }
     if (hasAuthorLink && !hasExplicitStatus) {
-        return `Hồ sơ liên kết ID tác giả ${attribution}, nhưng chưa có trạng thái xác minh tác quyền tường minh.`;
+        const authorNames = Array.isArray(work?.author)
+            ? work.author.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim())
+            : (typeof work?.author === 'string' && work.author.trim() ? [work.author.trim()] : []);
+        const displayAuthor = authorNames.length ? authorNames.join(', ') : attribution;
+        return `Hồ sơ ghi ${displayAuthor} là tác giả và có liên kết tới hồ sơ tác giả; trạng thái xác minh tác quyền chưa được nêu rõ.`;
     }
     if (hasExplicitStatus && !hasAuthorLink && attribution && attribution !== 'Khuyết danh') {
         return `Hồ sơ ghi tên ${attribution} nhưng thiếu authorId; không thể xác nhận liên kết tác giả.`;
