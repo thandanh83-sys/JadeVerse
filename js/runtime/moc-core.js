@@ -247,7 +247,12 @@ function describe(record) {
         if (record.recordType === 'collection') {
             parts.push('Bản ghi nhóm chủ đề hoặc tuyển tập; không xác định một tác giả riêng cho toàn bộ bản ghi.');
         } else {
-            parts.push(formatWorkAttribution(record) + '.');
+            const hasAuthorLink = typeof record.authorId === 'string' && record.authorId.trim();
+            if (hasAuthorLink && !record.authorshipStatusPresent && record.author) {
+                parts.push(`Hồ sơ ghi ${record.author} là tác giả; hồ sơ tác giả đã được liên kết, nhưng trạng thái xác minh tác quyền chưa được nêu rõ.`);
+            } else {
+                parts.push(formatWorkAttribution(record) + '.');
+            }
         }
         if (record.authorshipStatus === 'disputed') {
             parts.push('Tác quyền của bản ghi còn tranh luận.');
