@@ -31,6 +31,15 @@ function list(value) {
     return [...new Set(values.map(item => clean(item, 120)).filter(Boolean))].slice(0, 20);
 }
 
+function sourceReferences(value) {
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value
+        .filter(item => typeof item === 'string')
+        .map(item => item.trim())
+        .filter(item => /^https:\/\/[^\s<>"']+$/i.test(item)))]
+        .slice(0, 10);
+}
+
 function normalizeRecord(record) {
     if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
     const data = record.data && typeof record.data === 'object' && !Array.isArray(record.data) ? record.data : {};
@@ -67,6 +76,8 @@ function normalizeRecord(record) {
         attributionNote: field(data, ['attributionNote'], 700) || field(record, ['attributionNote'], 700),
         ...(hasVerificationStatus ? { verificationStatus: clean(verificationStatus, 80) } : {}),
         verificationNote: field(data, ['verificationNote'], 300),
+        sourceReferences: sourceReferences(data.sourceReferences || record.sourceReferences),
+        referenceStatus: field(data, ['referenceStatus'], 80) || field(record, ['referenceStatus'], 80),
         data
     };
 }
@@ -259,6 +270,12 @@ function describe(record) {
         parts.push(record.verificationNote || 'Bản ghi đang cần bổ sung nguồn kiểm chứng.');
     } else if (record.verificationStatus === 'source-listed-unreviewed') {
         parts.push(record.verificationNote || 'Nguồn đã được liệt kê nhưng chưa được rà soát.');
+    }
+    if (record.sourceReferences.length) {
+        const status = record.referenceStatus
+            ? ` (trạng thái ghi trong hồ sơ: ${record.referenceStatus})`
+            : ' (hồ sơ chưa ghi trạng thái rà soát nguồn)';
+        parts.push('Nguồn tham khảo được ghi trong hồ sơ' + status + ': ' + record.sourceReferences.join('; ') + '.');
     }
     if (!parts.length) parts.push('Bản ghi hiện chỉ có thông tin nhận diện, chưa đủ dữ liệu để kết luận sâu hơn.');
     return parts.join(' ');
