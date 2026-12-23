@@ -141,9 +141,10 @@ function appendVerificationCaveat(answer, result) {
         return answer;
     }
 
-    const normalizedAnswer = String(answer ?? '').toLocaleLowerCase('vi');
-    if (normalizedAnswer.includes(detail.toLocaleLowerCase('vi'))) return answer;
-    return String(answer ?? '').trim() + '\n\nLưu ý kiểm chứng: ' + detail;
+    const answerText = String(answer ?? '').trim();
+    const alreadyQualified = /(?:chưa|không đủ|cần|đang|còn|tranh luận|không thể)[\\s\\S]{0,120}(?:kiểm chứng|xác minh|nguồn|tác quyền|quy thuộc|rà soát)|(?:kiểm chứng|xác minh|nguồn|tác quyền|quy thuộc|rà soát)[\\s\\S]{0,120}(?:chưa|không đủ|cần|đang|còn|tranh luận|không thể)/i.test(answerText);
+    if (alreadyQualified || answerText.toLocaleLowerCase('vi').includes(detail.toLocaleLowerCase('vi'))) return answer;
+    return answerText + '\\n\\nLưu ý kiểm chứng: ' + detail;
 }
 
 function normalizeAuthorLookupAnswer(answer, result, query) {
