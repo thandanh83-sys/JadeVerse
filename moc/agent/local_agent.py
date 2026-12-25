@@ -162,7 +162,8 @@ class LocalStore:
         """Inspect every file; ingest supported data and report empty placeholders."""
         base = Path(root).expanduser()
         if not base.is_dir():
-            raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {base}")        files = sorted(path for path in base.rglob("*") if path.is_file())
+            raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {base}")
+        files = sorted(path for path in base.rglob("*") if path.is_file())
         records_read = 0
         files_read = 0
         empty_placeholders = 0
@@ -321,7 +322,8 @@ class LocalStore:
         self.db.commit()
 
     def set_preference(self, key: str, value: str) -> None:
-        self.db.execute("""INSERT INTO preferences(key,value) VALUES(?,?)            ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP""",
+        self.db.execute("""INSERT INTO preferences(key,value) VALUES(?,?)
+            ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP""",
             (key[:100], value[:1000]))
         self.db.commit()
 
