@@ -1178,8 +1178,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 1190,
-      "sha256": "685f92ac7802ad7f201aac39d1d93e0c3acd327260ddebbd3363b25d3e42672f"
+      "bytes": 1268,
+      "sha256": "0c4ab336f3d05e1a0207fe524b73b347cdf43e320836917af7f0e0db43b0393a"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8165,8 +8165,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 24589,
-      "sha256": "b1da3938e6428db70964d56359ec098824356f7c61c62ee70c043e9223054ee9"
+      "bytes": 24263,
+      "sha256": "4a42af628f4bd228b67ea97361e7f3f1ce2fbff931939b3456225de3dd26586f"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9425,8 +9425,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8834,
-      "sha256": "32c36da474ed5cfbf48ae28830260da140bea129f1dc5c24291ff7b40a758a0c"
+      "bytes": 9160,
+      "sha256": "000c6f77e9d408457828cf11af80bed5b341a1448612c02c0743058cd7fd3ce8"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
