@@ -1,6 +1,7 @@
 """Bounded lexical and graph retrieval for Mộc; Python standard library only."""
 from __future__ import annotations
 
+import json
 import math
 import re
 import sqlite3
