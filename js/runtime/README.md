@@ -31,6 +31,7 @@ Các giới hạn trên nhằm tránh truy xuất tràn lan, lặp truy vấn v�
 - Mộc chỉ gọi `MocAI.invokeLocalModel()` sau khi có câu trả lời nền và evidence.
 - Một `RequestContext` chỉ được phép claim **một lần sinh**; retry kiểm chứng không gọi model lần thứ hai.
 - Prompt chứa input gốc, intent, đối tượng trọng tâm, câu trả lời nền và evidence JSON đã lọc theo allowlist.
+- Native worker công bố context window của checkpoint; Mộc bỏ qua suy luận nếu cửa sổ nhỏ hơn 2.048 byte-token và nén evidence để prompt vừa cửa sổ khi đủ lớn.
 - Giới hạn đầu ra theo loại yêu cầu; nhiệt độ mặc định thấp để ưu tiên tính ổn định.
 - Kết quả phải giữ nguyên các citation ID có trong câu trả lời nền và vượt qua kiểm tra nhất quán với input. Nếu model lỗi, rỗng, làm mất citation hoặc lệch đối tượng, Mộc giữ câu trả lời nền.
 - Không có evidence hoặc không có adapter thì không gọi model.
