@@ -35,6 +35,14 @@ INTERNAL_TERMS = (
     "database schema", "sqlite schema", "github token", "mat khau",
     "private key", "khoa bi mat", "file he thong", "thu muc moc/",
     "moc/agent", ".github/workflows", "ham noi bo", "class noi bo",
+    "cach moc hoat dong", "moc duoc lap trinh", "moc duoc xay dung",
+    "ma python", "ma javascript", "doan code", "viet code", "sua code",
+    "debug", "bien moi truong", "tep cau hinh", "cau hinh he thong",
+    "cau truc thu muc", "cau truc du an", "noi dung repository",
+    "noi dung github", "lich su commit", "quy trinh ci", "workflow",
+    "ham xu ly", "lop xu ly", "co so du lieu noi bo", "bang sqlite",
+    "system prompt", "developer prompt", "system instruction",
+    "source file", "internal implementation", "implementation detail",
 )
 
 
@@ -66,6 +74,8 @@ class LiteraryOnlyPolicy:
     def allows_query(query: str) -> bool:
         normalized = LiteraryOnlyPolicy._normalize(query)
         padded = f" {normalized} "
+        # Reject mixed requests too: a literary keyword must never authorize
+        # disclosure of implementation details in the same prompt.
         if any(f" {term} " in padded for term in INTERNAL_TERMS):
             return False
         return any(f" {term} " in padded for term in LITERARY_TERMS)
