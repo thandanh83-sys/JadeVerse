@@ -1597,7 +1597,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "e8a9711751950d69059abeed95ca3594acc7eeb2d698729184d4c7fdc0fa58ff"
+      "sha256": "bd2d526353cc97750dc021b8b497c66033a7d55a33b8840040c2ec0bec56aad6"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1694,8 +1694,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 623519,
-      "sha256": "75716270a270088e6d10eba90d1a6d455cf3f0a6f7c997db98a563e62094b5a4"
+      "bytes": 623520,
+      "sha256": "bddd5820d445ad55f35d7586037c0ab36b1307e6800f16109771910e551df29d"
     },
     {
       "id": "file:./data/van/README.md",
@@ -4984,8 +4984,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1219,
-      "sha256": "d6da4a9c09e8307895c3ff728b6e0c95982dc65795a67f4215f0f1342992189d"
+      "bytes": 21963,
+      "sha256": "ea3edec8b76eb784ac6a6099c795d48c6d112c656574fac84fc9eac4dfb40454"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json",
