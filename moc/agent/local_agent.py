@@ -280,6 +280,16 @@ class LocalStore:
         self.db.commit()
         return int(cursor.lastrowid)
 
+    def has_directory_ingestion(self) -> bool:
+        for row in self.db.execute("SELECT raw_json FROM knowledge"):
+            try:
+                item = json.loads(row["raw_json"])
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if isinstance(item, dict) and item.get("_moc_source_path"):
+                return True
+        return False
+
     def latest_turn_id(self) -> int | None:
         row = self.db.execute("SELECT id FROM turns ORDER BY id DESC LIMIT 1").fetchone()
         return int(row["id"]) if row else None
