@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 640,
     "directoryCount": 105,
-    "referenceEdgeCount": 2073,
+    "referenceEdgeCount": 2074,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8361,8 +8361,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 9430,
-      "sha256": "6f7c5fd2df3fdec363df5d98b8392d20d30ec2565ca83041c51604bc119923f2"
+      "bytes": 10101,
+      "sha256": "9aa80dd970d86daeba91b3e277a923c92dcd3c15ec9cf72a6ef19cc39344c098"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -8403,8 +8403,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 46462,
-      "sha256": "27ad71bdad63fd10734a9c8c448fb3ae640668f046e92ef3c4f34549c195d0e6"
+      "bytes": 46518,
+      "sha256": "9f21129c4e8dd59750b340d370e436398784e514603a8dc315af7c9dfae50602"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8417,8 +8417,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3771,
-      "sha256": "f094b6d683b1260a6dccdf2ee003751c0bb6d1fe0854a95399bebc3af8c1fb2b"
+      "bytes": 3984,
+      "sha256": "c8b68ad81c6f495295062c549ba8310b90c845ac616e35d6be2a5112b10fd23e"
     },
     {
       "id": "file:./moc/agent/reasoning.py",
@@ -8445,8 +8445,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 14672,
-      "sha256": "d499b190a8b9bcc81abb240e0ab81e543b3c8869999bbbc494ff474924156ff4"
+      "bytes": 14588,
+      "sha256": "c536abc1fc168e9e525e6449d1eb4de7c1a82250abdf69261c4b6b85358ba313"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -9859,8 +9859,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7147,
-      "sha256": "c1df33d137c4488233df3fb65975fee61f8a7269e901a44e5238432cb8c69e99"
+      "bytes": 7380,
+      "sha256": "a3da8a4611a0b50c8da01e9d2b84de4b7f2a1a669dd9d46ea881fdd775d69512"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -21187,6 +21187,12 @@
       "to": "file:./moc/agent/security.py",
       "relation": "python-import",
       "specifier": "moc/agent/security.py"
+    },
+    {
+      "from": "file:./moc/agent/retrieval.py",
+      "to": "file:./moc/agent/ranking.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/ranking.py"
     },
     {
       "from": "file:./moc/knowledge/README.md",
