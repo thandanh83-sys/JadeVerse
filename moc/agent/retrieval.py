@@ -9,8 +9,11 @@ import json
 import math
 import re
 import sqlite3
-import unicodedata
 from collections import Counter, deque
+from .language import (
+    STOPWORDS, expand_bilingual_tokens, levenshtein_similarity,
+    normalize_text, tokenize_text,
+)
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
@@ -20,26 +23,14 @@ from .ranking import (
     GRAPH_MAX_HOPS, GRAPH_MAX_RELATED, GRAPH_MAX_SEEDS,
 )
 
-STOPWORDS = frozenset({
-    "va", "la", "cua", "cho", "trong", "mot", "nhung", "cac",
-    "toi", "ban", "gi", "nao", "hay", "ve", "voi", "tu", "duoc",
-    "den", "nay", "do", "co", "khong",
-})
-
-
 def normalize_vi(text: str) -> str:
-    """Normalize Vietnamese for matching without modifying stored source text."""
-    value = str(text or "").replace("đ", "d").replace("Đ", "D")
-    value = unicodedata.normalize("NFD", value).lower()
-    value = "".join(ch for ch in value if unicodedata.category(ch) != "Mn")
-    return re.sub(r"[^a-z0-9\s]+", " ", value).strip()
+    """Compatibility alias for deterministic Vietnamese-English ASCII folding."""
+    return normalize_text(text)
 
 
 def tokenize_vi(text: str) -> list[str]:
-    return [
-        token for token in normalize_vi(text).split()
-        if len(token) > 1 and token not in STOPWORDS
-    ]
+    """Tokenize corpus text without concept expansion."""
+    return tokenize_text(text)
 
 
 def jaccard_similarity(left: Iterable[str], right: Iterable[str]) -> float:
@@ -278,10 +269,23 @@ class MocKnowledgeIndex:
 
     def search_bm25(self, query: str, limit: int = 8,
                     exact_boost: float = 50.0) -> list[RetrievalHit]:
-        q_norm, q_tokens = normalize_vi(query), tokenize_vi(query)
+        q_norm = normalize_vi(query)
+        q_tokens = expand_bilingual_tokens(query)
         if not q_norm or limit <= 0:
             return []
-        exact_rows = self.conn.execute("SELECT id,title FROM knowledge").fetchall()
+        exact_rows = self.conn.execute(
+            "SELECT id,title,author,raw_json FROM knowledge"
+        ).fetchall()
+        prefix_matches = [
+            row for row in exact_rows
+            if len(q_norm) >= 3
+            and normalize_vi(row["id"].replace("-", " ")).startswith(q_norm)
+            and normalize_vi(row["id"].replace("-", " ")) != q_norm
+        ]
+        if prefix_matches:
+            prefix_matches.sort(key=lambda row: row["id"])
+            return [RetrievalHit(row["id"], exact_boost * 0.9, "slug-prefix")
+                    for row in prefix_matches[:limit]]
         exact = [
             row for row in exact_rows
             if q_norm in {
@@ -291,10 +295,8 @@ class MocKnowledgeIndex:
         ]
         if exact:
             exact.sort(key=lambda row: row["id"])
-            return [
-                RetrievalHit(row["id"], exact_boost, "exact-match")
-                for row in exact[:limit]
-            ]
+            return [RetrievalHit(row["id"], exact_boost, "exact-match")
+                    for row in exact[:limit]]
         phrase_matches = [
             row for row in exact_rows
             if normalize_vi(row["title"])
@@ -304,13 +306,10 @@ class MocKnowledgeIndex:
             phrase_matches.sort(
                 key=lambda row: (-len(normalize_vi(row["title"])), row["id"])
             )
-            return [
-                RetrievalHit(row["id"], exact_boost * 0.8, "title-phrase")
-                for row in phrase_matches[:limit]
-            ]
+            return [RetrievalHit(row["id"], exact_boost * 0.8, "title-phrase")
+                    for row in phrase_matches[:limit]]
         if not q_tokens:
             return []
-
         candidate_ids: set[str] | None = None
         method = "python-bm25"
         if self.fts5_enabled:
@@ -322,9 +321,47 @@ class MocKnowledgeIndex:
                 ).fetchall()
                 candidate_ids = {row["id"] for row in rows}
                 method = "fts5-candidate+python-bm25"
-        return self._search_python(
+        hits = self._search_python(
             q_tokens, limit, candidate_ids=candidate_ids, method=method
         )
+        return hits if hits else self._search_fuzzy_metadata(query, exact_rows, limit)
+
+    def _search_fuzzy_metadata(
+        self, query: str, rows: list[sqlite3.Row], limit: int,
+        threshold: float = 0.80, exact_boost: float = 50.0,
+    ) -> list[RetrievalHit]:
+        """Typo fallback on ID/title/author/aliases only, never body text."""
+        needle = normalize_vi(query)
+        if not needle or len(needle) > 80:
+            return []
+        matches: list[tuple[float, str]] = []
+        for row in rows:
+            fields = [
+                normalize_vi(row["id"].replace("-", " ")),
+                normalize_vi(row["title"]),
+                normalize_vi(row["author"] or ""),
+            ]
+            try:
+                metadata = json.loads(row["raw_json"] or "{}")
+            except (TypeError, ValueError):
+                metadata = {}
+            if isinstance(metadata, dict):
+                aliases = metadata.get("aliases", metadata.get("alias", []))
+                if isinstance(aliases, str):
+                    aliases = [aliases]
+                if isinstance(aliases, list):
+                    fields.extend(normalize_vi(value) for value in aliases
+                                  if isinstance(value, str))
+            similarity = max(
+                (levenshtein_similarity(needle, value)
+                 for value in fields if value and len(value) <= 256),
+                default=0.0,
+            )
+            if similarity >= threshold:
+                matches.append((similarity, row["id"]))
+        matches.sort(key=lambda item: (-item[0], item[1]))
+        return [RetrievalHit(record_id, round(exact_boost * similarity, 6), "fuzzy-match")
+                for similarity, record_id in matches[:limit]]
 
     def _search_python(self, q_tokens: list[str], limit: int,
                        k1: float = BM25_K1, b: float = BM25_B,

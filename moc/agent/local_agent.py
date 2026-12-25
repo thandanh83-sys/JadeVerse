@@ -131,6 +131,14 @@ class LocalStore:
                 rating TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
+            CREATE TABLE IF NOT EXISTS feedback_targets (
+                turn_id INTEGER NOT NULL, record_id TEXT NOT NULL,
+                rating TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(turn_id, record_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_feedback_targets_record
+                ON feedback_targets(record_id, rating);
             CREATE TABLE IF NOT EXISTS preferences (
                 key TEXT PRIMARY KEY, value TEXT NOT NULL,
                 updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -153,6 +161,7 @@ class LocalStore:
             self.db.execute(
                 "ALTER TABLE knowledge ADD COLUMN record_kind TEXT NOT NULL DEFAULT 'literary_work'"
             )
+        self._migrate_feedback_targets()
         self.db.commit()
         from .retrieval import MocKnowledgeIndex
         self.index = MocKnowledgeIndex(self.db)
@@ -511,22 +520,37 @@ class LocalStore:
         relation_edges = self.index.rebuild_relations_from_corpus()
         return {"fts_records": fts_records, "relation_edges": relation_edges}
 
-    def _feedback_counts(self, record_id: str) -> tuple[int, int]:
-        good = bad = 0
+    def _migrate_feedback_targets(self) -> None:
+        """Backfill per-record targets from the legacy turn-level feedback audit."""
         rows = self.db.execute(
-            """SELECT t.evidence_ids, f.rating
+            """SELECT f.turn_id,f.rating,f.note,f.created_at,t.evidence_ids
                FROM feedback f JOIN turns t ON t.id=f.turn_id
-               WHERE f.rating IN ('good','bad')"""
+               WHERE f.turn_id IS NOT NULL ORDER BY f.id"""
         ).fetchall()
         for row in rows:
             try:
                 ids = json.loads(row["evidence_ids"] or "[]")
             except (TypeError, json.JSONDecodeError):
                 continue
-            if record_id in ids:
-                good += row["rating"] == "good"
-                bad += row["rating"] == "bad"
-        return good, bad
+            if not isinstance(ids, list):
+                continue
+            for record_id in dict.fromkeys(str(value) for value in ids if value):
+                self.db.execute(
+                    """INSERT INTO feedback_targets(turn_id,record_id,rating,note,created_at)
+                       VALUES(?,?,?,?,?)
+                       ON CONFLICT(turn_id,record_id) DO UPDATE SET
+                         rating=excluded.rating,note=excluded.note,created_at=excluded.created_at""",
+                    (row["turn_id"], record_id, row["rating"], row["note"], row["created_at"]),
+                )
+
+    def _feedback_counts(self, record_id: str) -> tuple[int, int]:
+        rows = self.db.execute(
+            """SELECT rating,COUNT(*) AS total FROM feedback_targets
+               WHERE record_id=? AND rating IN ('good','bad') GROUP BY rating""",
+            (record_id,),
+        ).fetchall()
+        counts = {row["rating"]: int(row["total"]) for row in rows}
+        return counts.get("good", 0), counts.get("bad", 0)
 
     def get_preference(self, key: str, default: str = "") -> str:
         row = self.db.execute("SELECT value FROM preferences WHERE key=?", (key,)).fetchone()
@@ -566,9 +590,9 @@ class LocalStore:
             primary_hit = primary_by_id.get(record_id)
             graph_hit = related_by_id.get(record_id)
             # Exact/complete-title identity is a separate signal, never squared as BM25.
-            exact_signal = EXACT_MATCH_BOOST if primary_hit and primary_hit.method in {
-                "exact-match", "title-phrase"
-            } else 0.0
+            exact_signal = (primary_hit.score if primary_hit and primary_hit.method in {
+                "exact-match", "title-phrase", "slug-prefix", "fuzzy-match"
+            } else 0.0)
             bm25_signal = (primary_hit.score if primary_hit and exact_signal == 0.0
                            else 0.0)
             graph_signal = graph_hit.score if graph_hit else 0.0
@@ -634,10 +658,12 @@ class LocalStore:
         return int(row["id"]) if row else None
 
     def reset_feedback(self, since: str | None = None) -> int:
-        """Delete feedback globally, or roll back entries at/after an ISO timestamp."""
+        """Delete audit votes and per-record effects globally or from an ISO timestamp."""
         if since:
+            self.db.execute("DELETE FROM feedback_targets WHERE created_at >= ?", (since,))
             cursor = self.db.execute("DELETE FROM feedback WHERE created_at >= ?", (since,))
         else:
+            self.db.execute("DELETE FROM feedback_targets")
             cursor = self.db.execute("DELETE FROM feedback")
         self.db.commit()
         return int(cursor.rowcount)
@@ -645,12 +671,32 @@ class LocalStore:
     def add_feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
         if rating not in {"good", "bad", "neutral"}:
             raise ValueError("rating phải là good, bad hoặc neutral")
+        evidence_ids: list[str] = []
         if turn_id is not None:
-            exists = self.db.execute("SELECT 1 FROM turns WHERE id=?", (turn_id,)).fetchone()
-            if not exists:
+            turn = self.db.execute(
+                "SELECT evidence_ids FROM turns WHERE id=?", (turn_id,)
+            ).fetchone()
+            if not turn:
                 raise ValueError(f"Không tìm thấy lượt hội thoại: {turn_id}")
+            try:
+                parsed = json.loads(turn["evidence_ids"] or "[]")
+                evidence_ids = list(dict.fromkeys(
+                    str(value) for value in parsed if value
+                )) if isinstance(parsed, list) else []
+            except (TypeError, json.JSONDecodeError):
+                evidence_ids = []
         self.db.execute("INSERT INTO feedback(turn_id,rating,note) VALUES(?,?,?)",
                         (turn_id, rating, note[:1000]))
+        if turn_id is not None:
+            for record_id in evidence_ids:
+                self.db.execute(
+                    """INSERT INTO feedback_targets(turn_id,record_id,rating,note)
+                       VALUES(?,?,?,?)
+                       ON CONFLICT(turn_id,record_id) DO UPDATE SET
+                         rating=excluded.rating,note=excluded.note,
+                         created_at=CURRENT_TIMESTAMP""",
+                    (turn_id, record_id, rating, note[:1000]),
+                )
         self.db.commit()
 
     def set_preference(self, key: str, value: str) -> None:

@@ -12,8 +12,8 @@
 ## Thành phần đã triển khai
 
 - `moc/agent/local_agent.py`: LocalStore, ingest, controller, intent, text composer, bảo mật và tương thích API `MocLocalAgent` / `AgentResult`.
-- `moc/agent/retrieval.py`: FTS5 candidate generation, Python BM25+ scoring, SQLite relations, verified graph traversal và shortest path.
-- `moc/agent/ranking.py`: IDF, BM25+, verification weights, dynamic energy score, bounded feedback và các tiện ích xếp hạng có kiểm soát.
+- `moc/agent/retrieval.py`: FTS5 candidate generation, single Python Okapi BM25 scoring, bilingual query expansion and metadata-only Levenshtein fallback, SQLite relations, verified graph traversal và shortest path.
+- `moc/agent/ranking.py`: IDF, Okapi BM25, stable softmax evidence budgeting, verification weights, dynamic energy score, bounded feedback và các tiện ích xếp hạng có kiểm soát.
 - `moc/agent/reasoning.py`: ReasoningTrace gồm bước xử lý, ID bằng chứng, đường đi đồ thị và phân rã điểm.
 - `moc/agent/security.py`: quét prompt injection, cách ly bản ghi, redaction, OutputAttestor và deny-by-default tool policy.
 - `moc/agent/__main__.py`: CLI, feedback và preference.
@@ -22,19 +22,23 @@
 
 - Phân biệt `poetry_collection` (tập thơ) với `poem` (tác phẩm thơ/bài thơ độc lập). Mỗi bài giữ ID riêng; `collectionId` liên kết về tập. Nút tập thơ chỉ là metadata trong SQLite, không tạo thêm mục tác phẩm trong catalogue.
 - Quốc Âm Thi Tập có 254 bản ghi bài thơ; một nút metadata tập thơ được lưu riêng. Nút tập thơ bị loại khỏi tập tài liệu BM25 nên (N=254), không phải 255.
-- FTS5 chỉ tạo tập ứng viên. BM25+ được tính bằng cùng một công thức Python cho cả đường FTS5 và fallback.
+- FTS5 chỉ tạo tập ứng viên. BM25 được tính bằng cùng một công thức Python cho cả đường FTS5 và fallback.
 - Đồ thị chỉ theo cạnh có `verified=1`. Cạnh `shared_terms` được ghi rõ là tương đồng từ vựng, không phải bằng chứng về ảnh hưởng, tác giả, niên đại hoặc thể loại.
 - Giới hạn: 8 bằng chứng chính, 5 graph seeds, 6 bản ghi liên quan, 2 hops cho graph expansion và tối đa 3 hops cho shortest-path lookup.
 
 ## Công thức khóa hiện tại
 
 - (IDF(n)=\ln(1+(N-n+0.5)/(n+0.5))).
-- (BM25^+=IDF(n)\cdot(\frac{tf(k_1+1)}{tf+k_1(1-b+b\cdot dl/avgdl)}+\delta)), với (k_1=1.5,b=0.75,\delta=1.0).
+- (BM25=IDF(n)\cdot\frac{tf(k_1+1)}{tf+k_1(1-b+b\cdot dl/avgdl)}), với (k_1=1.5,b=0.75,\delta_{bm25}=0.0).
 - (m=1+0.5\cdot graph+0.25\cdot verification).
 - (E=m\cdot(w_e\cdot exact+w_b\cdot BM25^+)^2).
 - (S=E+2\cdot graph+0.25\cdot verification+\Delta_{fb}).
 - (Delta_{fb}=clip(0.5\cdot(good-bad),-3,+3)), được cộng ngoài bình phương.
-- Verification: complete/cross-checked = 1.0; incomplete/pending/needs-review = 0.3; unknown = 0.0. Nếu exact=BM25=graph=0 thì S=0.
+- Verification: complete/cross-checked = 1.0; incomplete/pending/needs-review = 0.3; unknown = 0.0. Trạng thái `unverified` không được nhận nhầm thành verified.
+- Feedback có bảng audit và bảng `feedback_targets` UNIQUE `(turn_id, record_id)`; vote lặp cùng lượt thay thế target cũ.
+- Từ điển Việt–Anh chỉ mở rộng query; Levenshtein chỉ chạy sau khi BM25 rỗng, trên ID/title/author/aliases (ngưỡng 0.80).
+- Stable softmax chỉ phân bổ ngân sách EvidencePack; half-life 30 ngày chỉ áp dụng cho memory/feedback mutable.
+- Đặc tả chi tiết: `moc/agent/MATHEMATICAL_SPEC.md`. Nếu exact=BM25=graph=0 thì S=0.
 - Ví dụ khóa: exact=0, BM25=3, graph=0.7, verification=1, feedback=0 ⇒ m=1.6, E=14.4, S=16.05.
 - Đây là độ liên quan truy xuất, không phải điểm đánh giá hay xếp hạng chất lượng tác phẩm.
 

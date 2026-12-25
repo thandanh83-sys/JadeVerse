@@ -8,7 +8,7 @@ DEFAULT_CORPUS_SIZE = 254
 EXACT_MATCH_BOOST = 50.0
 BM25_K1 = 1.5
 BM25_B = 0.75
-BM25_DELTA = 1.0  # Explicit BM25+ lower-bound lift; not inferred from other weights.
+BM25_DELTA = 0.0  # Locked spec: Okapi BM25; BM25+ lower-bound lift disabled.
 FIELD_TITLE_WEIGHT = 3
 FIELD_AUTHOR_WEIGHT = 2
 FIELD_BODY_WEIGHT = 1
@@ -50,7 +50,7 @@ def bm25_term_score(
     average_doc_length: float, k1: float = BM25_K1,
     b: float = BM25_B, delta: float = BM25_DELTA,
 ) -> float:
-    """One-term Okapi BM25+ contribution using positive smoothed IDF."""
+    """One-term Okapi BM25 contribution; delta=0 preserves the locked score scale."""
     freq = max(0, int(tf))
     if freq == 0 or n_docs <= 0:
         return 0.0
@@ -67,7 +67,7 @@ def bm25_term_score(
 def bm25_saturation_ceiling(
     idf: float, k1: float = BM25_K1, delta: float = BM25_DELTA
 ) -> float:
-    """Limit of BM25+ term contribution as tf approaches infinity."""
+    """Limit of the BM25 term contribution as tf approaches infinity."""
     return max(0.0, float(idf)) * (k1 + 1.0 + max(0.0, float(delta)))
 
 
@@ -76,7 +76,8 @@ def verification_weight(text_status: str | None) -> float:
     if (
         status in {"complete", "verified", "verified-original"}
         or status.startswith("complete_")
-        or "verified" in status
+        or status.startswith("verified_")
+        or status.startswith("verified-")
         or "cross_checked" in status
     ):
         return 1.0
@@ -115,17 +116,65 @@ def tanh_feedback(raw_signal: float, delta_max: float = FEEDBACK_DELTA_MAX) -> f
     return clip(math.tanh(float(raw_signal)) * delta_max, -delta_max, delta_max)
 
 
-def minmax_normalize(values: list[float], epsilon: float = 1e-12) -> list[float]:
-    """Normalize finite values to [0, 1], returning zeros for a flat range."""
+def minmax_normalize(values: list[float], epsilon: float = 1e-9) -> list[float]:
+    """Normalize finite values to [0, 1]; flat ranges map safely to zeros."""
     if not values:
         return []
     finite = [float(v) for v in values]
+    if not all(math.isfinite(value) for value in finite):
+        raise ValueError("min-max inputs must be finite")
     low, high = min(finite), max(finite)
     span = high - low
     if span <= max(0.0, epsilon):
         return [0.0] * len(finite)
-    return [clip((value - low) / (span + max(0.0, epsilon)), 0.0, 1.0)
+    return [clip((value - low) / max(span, epsilon), 0.0, 1.0)
             for value in finite]
+
+
+def stable_softmax(scores: list[float], temperature: float = 1.0) -> list[float]:
+    """Stable softmax for bounded evidence sets; subtract max before exp."""
+    if temperature <= 0 or not math.isfinite(temperature):
+        raise ValueError("temperature must be finite and > 0")
+    if not scores:
+        return []
+    values = [float(value) for value in scores]
+    finite = [value for value in values if math.isfinite(value)]
+    if not finite:
+        return [1.0 / len(values)] * len(values)
+    maximum = max(finite)
+    exponents = [math.exp((value - maximum) / temperature)
+                 if math.isfinite(value) else 0.0 for value in values]
+    total = sum(exponents)
+    if total <= 0 or not math.isfinite(total):
+        return [1.0 / len(values)] * len(values)
+    return [value / total for value in exponents]
+
+
+def allocate_evidence_budget(scores: list[float], total_chars: int,
+                             min_chars: int = 0) -> list[int]:
+    """Allocate character budget by softmax probability and largest remainders."""
+    total, floor = max(0, int(total_chars)), max(0, int(min_chars))
+    if not scores:
+        return []
+    if floor * len(scores) > total:
+        raise ValueError("minimum evidence allocation exceeds total budget")
+    probs = stable_softmax(scores)
+    remaining = total - floor * len(scores)
+    raw = [p * remaining for p in probs]
+    allocations = [floor + int(value) for value in raw]
+    left = total - sum(allocations)
+    order = sorted(range(len(raw)), key=lambda i: (-(raw[i] - int(raw[i])), i))
+    for index in order[:left]:
+        allocations[index] += 1
+    return allocations
+
+
+def half_life_decay(elapsed_days: float, half_life_days: float = 30.0) -> float:
+    """Decay mutable memory/feedback only; never age canonical literary facts."""
+    elapsed, half_life = float(elapsed_days), float(half_life_days)
+    if elapsed < 0 or half_life <= 0 or not math.isfinite(elapsed + half_life):
+        raise ValueError("elapsed_days >= 0 and half_life_days > 0 are required")
+    return math.pow(0.5, elapsed / half_life)
 
 
 def reciprocal_rank_fusion(rankings: list[list[str]], k: int = RRF_K) -> dict[str, float]:

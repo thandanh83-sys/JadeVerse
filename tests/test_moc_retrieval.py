@@ -120,7 +120,7 @@ class RetrievalTests(unittest.TestCase):
                                        bm25_saturation_ceiling, verification_weight)
         idf = inverse_document_frequency(254, 10)
         self.assertAlmostEqual(idf, 3.19, places=2)
-        self.assertAlmostEqual(bm25_term_score(1, 10, 254, 100, 100), idf * 2.0, places=6)
+        self.assertAlmostEqual(bm25_term_score(1, 10, 254, 100, 100), idf * 1.0, places=6)
         self.assertAlmostEqual(bm25_term_score(3, 10, 254, 100, 100), 8.51, places=2)
         self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 3.5, places=6)
         # The tf -> infinity ceiling is independent of document length.
