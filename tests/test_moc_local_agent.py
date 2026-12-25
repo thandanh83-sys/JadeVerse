@@ -58,7 +58,13 @@ class MocLocalAgentTests(unittest.TestCase):
         stats = self.agent.ingest(corpus)
         self.assertEqual(stats["records_read"], 254)
         self.assertEqual(stats["unique_ids"], 254)
-        self.assertEqual(stats["records_in_store"], 254)
+        # 254 individual poems plus one metadata-only poetry-collection node.
+        self.assertEqual(stats["records_in_store"], 255)
+        collection = self.agent.store.db.execute(
+            "SELECT record_kind, text_status FROM knowledge WHERE id='quoc-am-thi-tap'"
+        ).fetchone()
+        self.assertEqual(collection["record_kind"], "poetry_collection")
+        self.assertEqual(collection["text_status"], "collection-metadata-only")
 
     def test_repository_files_are_indexed_separately_and_secrets_are_redacted(self):
         repo_root = self.root / "repo"
