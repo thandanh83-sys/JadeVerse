@@ -6,6 +6,7 @@ from pathlib import Path
 
 from moc.agent.local_agent import MocLocalAgent
 from moc.agent.retrieval import MocKnowledgeIndex, normalize_vi
+from moc.agent.ranking import verification_weight
 
 
 class RetrievalTests(unittest.TestCase):
