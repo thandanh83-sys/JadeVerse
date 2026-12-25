@@ -129,7 +129,7 @@ class MocLocalAgentTests(unittest.TestCase):
         (genres / "tho-duong-luat.js").write_text(
             '// Static data record\nconst record = { "id": "tho-duong-luat", "name": "Thơ Đường Luật", "description": "Niêm luật và đối." };\nexport default Object.freeze(record);\n',
             encoding="utf-8")
-        (data_root / "README.md").write_text("# Hướng dẫn kho dữ liệu\\nĐây là tài liệu mô tả cấu trúc kho.", encoding="utf-8")
+        (data_root / "README.md").write_text("# Hướng dẫn kho dữ liệu" + chr(10) + "Đây là tài liệu mô tả cấu trúc kho.", encoding="utf-8")
 
         self.agent.ingest(self.corpus)
         self.assertFalse(self.agent.store.has_directory_ingestion())
