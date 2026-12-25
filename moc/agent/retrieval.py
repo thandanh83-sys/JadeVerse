@@ -117,7 +117,14 @@ class MocKnowledgeIndex:
         if not self.fts5_enabled:
             return 0
         self.conn.execute("DELETE FROM knowledge_fts")
-        rows = self.conn.execute("SELECT id,title,author,body FROM knowledge").fetchall()
+        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(knowledge)")}
+        if "record_kind" in columns:
+            rows = self.conn.execute(
+                "SELECT id,title,author,body FROM knowledge "
+                "WHERE record_kind != 'poetry_collection'"
+            ).fetchall()
+        else:
+            rows = self.conn.execute("SELECT id,title,author,body FROM knowledge").fetchall()
         self.conn.executemany(
             "INSERT INTO knowledge_fts(id,title_norm,author_norm,body_norm) VALUES(?,?,?,?)",
             [(r["id"], normalize_vi(r["title"]), normalize_vi(r["author"]),
@@ -323,9 +330,16 @@ class MocKnowledgeIndex:
                        k1: float = BM25_K1, b: float = BM25_B,
                        candidate_ids: set[str] | None = None,
                        method: str = "python-bm25") -> list[RetrievalHit]:
-        rows = self.conn.execute(
-            "SELECT id,title,author,body FROM knowledge"
-        ).fetchall()
+        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(knowledge)")}
+        if "record_kind" in columns:
+            rows = self.conn.execute(
+                "SELECT id,title,author,body FROM knowledge "
+                "WHERE record_kind != 'poetry_collection'"
+            ).fetchall()
+        else:
+            rows = self.conn.execute(
+                "SELECT id,title,author,body FROM knowledge"
+            ).fetchall()
         if not rows:
             return []
         docs: list[tuple[sqlite3.Row, Counter[str], int]] = []
