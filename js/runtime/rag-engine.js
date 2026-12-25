@@ -5,6 +5,7 @@
 import { DataHub } from '../network/data-hub.js';
 import { SmartInputParser } from '../ai/smart-input-parser.js';
 import { getNativeMocCore } from './moc-core.js';
+import { AgenticRagPlanner } from './agentic-rag.js';
 import { stripHtml } from '../utils.js';
 
 export class RagEngine {
@@ -35,7 +36,7 @@ export class RagEngine {
         return stripHtml(typeof value === 'string' ? value : '');
     }
 
-    async retrieve(question, { signal, invokeCapability, requestContext, queryVariants = [] } = {}) {
+    async retrieve(question, { signal, invokeCapability, requestContext, queryVariants = [], plan = null } = {}) {
         if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
 
         // Production calls are delegated back to Mộc's one invocation gateway.
@@ -97,7 +98,7 @@ export class RagEngine {
             const searchQueries = [...new Set([question, ...variants]
                 .filter(value => typeof value === 'string')
                 .map(value => value.trim())
-                .filter(Boolean))].slice(0, 3);
+                .filter(Boolean))].slice(0, plan?.limits?.maxSearchQueries || 3);
             const byId = new Map();
             for (const searchQuery of searchQueries) {
                 if (signal?.aborted) {
@@ -118,7 +119,7 @@ export class RagEngine {
         const candidates = found.filter(record =>
             record && typeof record === 'object' && !Array.isArray(record)
             && typeof record.id === 'string' && record.id.trim()
-        ).slice(0, 8);
+        ).slice(0, plan?.limits?.maxPrimaryRecords || 8);
 
         const hydrateRecord = async (record, knownMetadata = null) => {
             const metadata = knownMetadata || await invokeDataHub('getMetadata', [record.id], record.id);
@@ -151,7 +152,10 @@ export class RagEngine {
         const records = await Promise.all(candidates.map(record => hydrateRecord(record)));
         // Expand only the explicit relationship fields supplied by DataHub's
         // structured graph. Never infer links from matching author/title text.
-        const graphSeeds = records.filter(record => ['tinh-hoa', 'ky-tai'].includes(record.type)).slice(0, 5);
+        const graphSeeds = plan?.graphExpansion === false
+            ? []
+            : records.filter(record => ['tinh-hoa', 'ky-tai'].includes(record.type))
+                .slice(0, plan?.limits?.maxGraphSeeds || 5);
         const primaryIds = new Set(records.map(record => record.id));
         const relatedById = new Map();
         for (const seed of graphSeeds) {
@@ -185,9 +189,9 @@ export class RagEngine {
                         if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id.trim()
                             || primaryIds.has(item.id)) continue;
                         if (!relatedById.has(item.id)) relatedById.set(item.id, { id: item.id, relation });
-                        if (relatedById.size >= 6) break;
+                        if (relatedById.size >= (plan?.limits?.maxRelatedRecords || 6)) break;
                     }
-                    if (relatedById.size >= 6) break;
+                    if (relatedById.size >= (plan?.limits?.maxRelatedRecords || 6)) break;
                 }
             } catch (error) {
                 if (signal?.aborted || error?.name === 'AbortError') throw error;
@@ -210,7 +214,11 @@ export class RagEngine {
             }, metadata);
             return related.title ? related : null;
         }));
-        return { records: [...records, ...relatedRecords.filter(Boolean)] };
+        const allRecords = [...records, ...relatedRecords.filter(Boolean)];
+        return {
+            records: allRecords,
+            assessment: plan ? AgenticRagPlanner.assess(plan, allRecords) : null
+        };
     }
 
     async ask(question, { onProgress, onToken, resolveConversationContext, signal, invokeCapability, requestContext } = {}) {
@@ -219,17 +227,32 @@ export class RagEngine {
         try {
             const context = typeof resolveConversationContext === 'function' ? await resolveConversationContext() : {};
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
-            const retrievalQuery = typeof context?.retrievalQuery === 'string' && context.retrievalQuery.trim()
-                ? context.retrievalQuery.trim()
-                : text;
+            const plan = AgenticRagPlanner.plan(text, context);
+            const retrievalQuery = plan.retrievalQuery;
+            requestContext?.trace?.push?.({
+                stage: 'agentic-rag-planning',
+                status: 'completed',
+                owner: 'moc',
+                strategy: plan.strategy,
+                intent: plan.intent,
+                searchQueryCount: Math.min(plan.queryVariants.length + 1, plan.limits.maxSearchQueries),
+                graphExpansion: plan.graphExpansion
+            });
+            onProgress?.({ stage: 'planning', message: 'Mộc đang lập kế hoạch truy xuất theo yêu cầu...' });
             onProgress?.({ stage: 'retrieval', message: 'Đang tra cứu kho tri thức Ngọc Thanh...' });
-            const queryVariants = [
-                text,
-                context?.targetEntity?.name,
-                context?.targetEntity?.title
-            ];
             const retrieved = await this.retrieve(retrievalQuery, {
-                signal, invokeCapability, requestContext, queryVariants
+                signal,
+                invokeCapability,
+                requestContext,
+                queryVariants: plan.queryVariants,
+                plan
+            });
+            requestContext?.trace?.push?.({
+                stage: 'agentic-rag-assessment',
+                status: retrieved.assessment?.decision || 'completed',
+                recordCount: retrieved.assessment?.recordCount || 0,
+                usefulRecordCount: retrieved.assessment?.usefulRecordCount || 0,
+                targetFound: retrieved.assessment?.targetFound ?? null
             });
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             if (!retrieved.records.length) {
@@ -239,7 +262,11 @@ export class RagEngine {
                 };
             }
             onProgress?.({ stage: 'reasoning', message: 'Mộc đang đối chiếu dữ kiện và trạng thái kiểm chứng...' });
-            const result = this.moc.answer(text, retrieved.records, context);
+            const result = this.moc.answer(text, retrieved.records, {
+                ...context,
+                agenticPlan: plan,
+                agenticAssessment: retrieved.assessment
+            });
             if (!result?.answer) {
                 return { answer: 'Các bản ghi tìm được chưa cung cấp đủ căn cứ để trả lời câu hỏi này.', source: 'moc-rag-empty', meta: [] };
             }
