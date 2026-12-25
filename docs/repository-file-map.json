@@ -1597,7 +1597,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "ce31a7dfedfa958b657ba91147302976fa40862e3dacac28e68badb523230016"
+      "sha256": "697adc1e733552d62b3c7870e02d5ebe1207c96e68cdafbacdb08c79bbcb69be"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1695,7 +1695,7 @@
       },
       "format": "json",
       "bytes": 623656,
-      "sha256": "b76e9fd1232e363e79cf76e6f1594a5ae255cb0f51a880e67aa29d5336bb6738"
+      "sha256": "df31dd16420c7c4b7268eec2280a220b76cd1fe6da6eb5e035d063a04ed72858"
     },
     {
       "id": "file:./data/van/README.md",
@@ -5194,8 +5194,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 281795,
-      "sha256": "da4c6f5a98b9d94168f2b6326279522406885d4bc094b77445ac61a35ef9b484"
+      "bytes": 281808,
+      "sha256": "e1c1b202eece7c574dbe01c18516daa76542cfdd2608c1ad65be99702e2fd659"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/sang-thu.json",
