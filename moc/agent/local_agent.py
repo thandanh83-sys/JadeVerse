@@ -18,7 +18,8 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
-from .security import LiteraryOnlyPolicy, OutputAttestor
+from .security import (LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
+                       ToolInvocationPolicy, UntrustedContentScanner)
 
 
 def normalize(text: str) -> str:
@@ -115,6 +116,12 @@ class LocalStore:
             CREATE TABLE IF NOT EXISTS preferences (
                 key TEXT PRIMARY KEY, value TEXT NOT NULL,
                 updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS security_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, event_type TEXT NOT NULL,
+                source_ref TEXT NOT NULL, content_digest TEXT NOT NULL,
+                decision TEXT NOT NULL, indicators TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
         """)
         self.db.commit()
@@ -296,6 +303,16 @@ class LocalStore:
         self.db.commit()
         return int(cursor.lastrowid)
 
+    def record_security_event(self, event_type: str, source_ref: str,
+                              content_digest: str, decision: str,
+                              indicators: str = "") -> None:
+        self.db.execute(
+            "INSERT INTO security_events(event_type,source_ref,content_digest,decision,indicators) VALUES(?,?,?,?,?)",
+            (event_type[:80], source_ref[:500], content_digest[:64],
+             decision[:40], indicators[:500]),
+        )
+        self.db.commit()
+
     def has_directory_ingestion(self) -> bool:
         for row in self.db.execute("SELECT raw_json FROM knowledge"):
             try:
@@ -333,6 +350,7 @@ class LocalStore:
             "conversation_turns": self.db.execute("SELECT COUNT(*) FROM turns").fetchone()[0],
             "feedback_records": self.db.execute("SELECT COUNT(*) FROM feedback").fetchone()[0],
             "preferences": self.db.execute("SELECT COUNT(*) FROM preferences").fetchone()[0],
+            "security_events": self.db.execute("SELECT COUNT(*) FROM security_events").fetchone()[0],
         }
 
     def close(self) -> None:
@@ -452,6 +470,10 @@ class MocLocalAgent:
         self.store = LocalStore(db_path or os.environ.get("MOC_AGENT_DB", default_db))
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
+        self.security_skill_registry = SecuritySkillRegistry()
+        self.security_skills = self.security_skill_registry.load_all()
+        self.untrusted_content_scanner = UntrustedContentScanner()
+        self.tool_invocation_policy = ToolInvocationPolicy()
 
     def ingest(self, corpus_path: str | Path) -> dict[str, int]:
         return self.store.ingest_jsonl(corpus_path)
@@ -463,7 +485,20 @@ class MocLocalAgent:
         query = str(query or "").strip()
         if not query:
             raise ValueError("Câu hỏi không được để trống")
-        if not self.security_policy.allows_query(query):
+        query_inspection = self.untrusted_content_scanner.inspect(query)
+        if query_inspection.suspicious:
+            self.store.record_security_event(
+                "suspicious_user_input", "user-query", query_inspection.digest,
+                "blocked", ",".join(query_inspection.indicators),
+            )
+            result = AgentResult(
+                answer=LiteraryOnlyPolicy.REFUSAL,
+                intent="blocked",
+                evidence_ids=[],
+                source_urls=[],
+                confidence=0.0,
+            )
+        elif not self.security_policy.allows_query(query):
             result = AgentResult(
                 answer=LiteraryOnlyPolicy.REFUSAL,
                 intent="blocked",
@@ -473,8 +508,29 @@ class MocLocalAgent:
             )
         else:
             intent = IntentEngine.classify(query)
-            records = self.store.search(query, limit=5)
+            retrieved = self.store.search(query, limit=5)
+            records = []
+            quarantined = 0
+            for record in retrieved:
+                inspection = self.untrusted_content_scanner.inspect(
+                    (record["body"] or "") + "\n" + (record["raw_json"] or "")
+                )
+                if inspection.suspicious:
+                    quarantined += 1
+                    self.store.record_security_event(
+                        "quarantined_knowledge_record", record["id"],
+                        inspection.digest, "quarantined",
+                        ",".join(inspection.indicators),
+                    )
+                else:
+                    records.append(record)
             result = TextComposer.compose(query, intent, records)
+            if quarantined and not records:
+                result.answer = (
+                    "Tôi là Mộc. Tôi chưa thể xác nhận nội dung văn bản từ nguồn dữ liệu hiện có."
+                )
+                result.intent = "source_quarantined"
+                result.confidence = 0.0
 
         if not self.security_policy.output_is_safe(result.answer):
             result.answer = LiteraryOnlyPolicy.REFUSAL
@@ -484,7 +540,8 @@ class MocLocalAgent:
             result.confidence = 0.0
 
         attestation = self.output_attestor.issue_and_verify(
-            result.answer, request_id=secrets.token_urlsafe(12)
+            result.answer, request_id=secrets.token_urlsafe(12),
+            evidence_ids=result.evidence_ids,
         )
         result.verification_code = attestation.code
         result.verified = True
