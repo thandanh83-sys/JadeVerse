@@ -203,6 +203,31 @@ class TextComposer:
             lines = [f"- {r['poem_number'] + '. ' if r['poem_number'] else ''}{r['title']} (ID: {r['id']})"
                      for r in records]
             answer = "Các bản ghi phù hợp trong kho tri thức:\n" + "\n".join(lines)
+        elif intent == "comparison":
+            if len(records) < 2:
+                answer = (f"Mộc tìm thấy {best['title']}, nhưng chỉ có một bản ghi phù hợp. "
+                          "Chưa đủ hai đối tượng có bằng chứng để thực hiện so sánh.")
+            else:
+                left, right = records[0], records[1]
+                fields = (
+                    ("Tác giả/quy thuộc", "author"),
+                    ("Số thứ tự", "poem_number"),
+                    ("Trạng thái văn bản", "text_status"),
+                )
+                lines = [f"So sánh hai bản ghi trong kho tri thức:",
+                         f"1. {left['title']} (ID: {left['id']})",
+                         f"2. {right['title']} (ID: {right['id']})"]
+                for label, field in fields:
+                    a = left[field] or "Chưa ghi"
+                    b = right[field] or "Chưa ghi"
+                    lines.append(f"- {label}: {a} | {b}")
+                lines.append(
+                    "- Toàn văn: "
+                    + ("Có" if left["body"] else "Chưa có")
+                    + " | "
+                    + ("Có" if right["body"] else "Chưa có")
+                )
+                answer = "\\n".join(lines)
         elif intent == "analysis":
             answer = (f"Mộc tìm thấy tác phẩm **{best['title']}**. "
                       "Kho hiện cung cấp văn bản và metadata nguồn, nhưng chưa có đủ dữ liệu phân tích "
