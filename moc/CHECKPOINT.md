@@ -241,3 +241,31 @@ Initial architecture observations from source inspection (not a complete audit):
 Additional verification update:
 - GitHub Actions run `50280328365` — **Validate JadeVerse Mộc native runtime: SUCCESS**. JavaScript syntax, relative imports, the complete JavaScript regression test step (including the new provider-boundary test), native Python compilation, native path-safety tests, native CLI help and capability-catalog JSON validation all passed. Deployment was correctly skipped on the feature branch.
 - Full-system Gemini/Groq audit run `50280190872` had its offline coordinator tests pass; the live provider collaboration step remained in progress at the latest inspection. No audit report or final provider status is claimed yet.
+
+
+## 2026-12-25 — RAG retrieval improvement started
+
+Target: `main`, repository `thandanh83-sys/JadeVerse`.
+
+### Verified source findings
+- The canonical RAG path already exists in `js/runtime/rag-engine.js` and passes retrieved records to `NativeMocCore`; do not create a parallel engine.
+- `DataHub.search(query, options)` delegates ranking to the single `VDSearchEngine` and hydrates catalogue metadata. It currently returns at most three search hits per query.
+- DataHub exposes structured author/work graph relations through `getGraph(id)`, and the Mộc capability gateway explicitly allows this method.
+- Native Mộc Core performs a second evidence-selection pass and requires source IDs in its final answer.
+
+### Changes committed directly to main
+- `js/runtime/rag-engine.js` now accepts up to three grounded retrieval queries: the main retrieval query, the original user wording, and an explicitly resolved entity name/title. It merges duplicate hits by exact record ID and keeps the original query first.
+- Candidate hydration capacity increased from five to eight records so multiple query passes are not immediately discarded.
+- Request context and cancellation signal continue to be forwarded to each DataHub search call.
+- Added a regression test in `tests/rag-context-forwarding.test.mjs` for multi-query retrieval, exact-ID deduplication and request-context forwarding.
+
+### Verification status
+- Source edits were committed to `main`.
+- The focused workflow `.github/workflows/validate-runtime.yml` remains manual (`workflow_dispatch`); no completed test run has yet verified these latest changes.
+- Graph expansion, broader evidence packing, and answer-composer improvements are not yet implemented. Do not claim semantic/vector retrieval exists; the current verified search backend is `VDSearchEngine`.
+
+### Next steps
+1. Run the focused RAG/DataHub regression workflow and inspect its actual result.
+2. Add bounded graph expansion through the existing DataHub `getGraph` contract, preserving authorship relation types and exact IDs.
+3. Review evidence selection and citation validation against tests before changing answer synthesis.
+4. Keep external AI API calls out of runtime and preserve the current Native Mộc Core/DataHub ownership boundaries.
