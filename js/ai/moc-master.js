@@ -2617,12 +2617,15 @@ export const MocAI = {
             // Local LLM chỉ diễn đạt bằng chứng đã có. Một RequestContext chỉ được
             // cấp đúng một lượt suy luận, kể cả khi dispatch phải chạy lại bước kiểm chứng.
             const modelStatus = this.getModelRuntimeStatus();
+            const contextWindowReady = !Number.isInteger(modelStatus.contextWindow)
+                || modelStatus.contextWindow >= 1024;
             const nonGenerativeSources = new Set([
                 'dialogue-social', 'dialogue-empathy', 'dialogue-clarification', 'out-of-domain',
                 'moc-input-out-of-domain', 'creative-boundary', 'context-update',
                 'moc-rag-cancelled', 'moc-answer-unavailable', 'error', 'moc-rag-empty', 'moc-rag-error'
             ]);
-            if (modelStatus.connected && Array.isArray(result?.meta) && result.meta.length
+            if (modelStatus.connected && contextWindowReady
+                && Array.isArray(result?.meta) && result.meta.length
                 && !nonGenerativeSources.has(result.source)
                 && !options?.signal?.aborted) {
                 if (!claimSingleGeneration(requestContext)) {
@@ -2638,7 +2641,8 @@ export const MocAI = {
                             query,
                             result,
                             requestContext,
-                            plan: requestContext.agenticPlan
+                            plan: requestContext.agenticPlan,
+                            contextWindow: modelStatus.contextWindow
                         });
                         const generated = await this.invokeLocalModel(
                             'moc-response',
@@ -2707,6 +2711,16 @@ export const MocAI = {
                         });
                     }
                 }
+            } else if (modelStatus.connected && Number.isInteger(modelStatus.contextWindow)
+                && modelStatus.contextWindow < 1024
+                && Array.isArray(result?.meta) && result.meta.length) {
+                requestContext.trace.push({
+                    stage: 'om0-generation',
+                    status: 'skipped',
+                    reason: 'context-window-too-small-for-grounded-prompt',
+                    contextWindow: modelStatus.contextWindow,
+                    minimumContextWindow: 1024
+                });
             }
 
             if (options?.signal?.aborted
