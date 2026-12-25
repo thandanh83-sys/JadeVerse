@@ -269,3 +269,12 @@ Target: `main`, repository `thandanh83-sys/JadeVerse`.
 2. Add bounded graph expansion through the existing DataHub `getGraph` contract, preserving authorship relation types and exact IDs.
 3. Review evidence selection and citation validation against tests before changing answer synthesis.
 4. Keep external AI API calls out of runtime and preserve the current Native Mộc Core/DataHub ownership boundaries.
+
+
+### RAG graph-expansion implementation — 2026-12-25
+- `RagEngine.retrieve()` now expands up to five primary work/author candidates through the existing DataHub `getGraph(id)` contract.
+- It follows only explicit graph fields: confirmed works, traditional attributions, unverified candidates, collections, collective-authorship links, source works, related works and author links.
+- Graph expansion is bounded to six related IDs per request, deduplicated by exact ID, and every linked record must resolve through `DataHub.getMetadata(id)` before it is admitted as evidence.
+- Detail loading and request-scoped capability invocation remain in the existing RAG path. Abort signals are checked during graph traversal and linked-record hydration.
+- Added regression coverage for author graph expansion and preservation of verified, disputed and unverified authorship metadata. Updated gateway tests to account for graph reads.
+- **Not yet verified by execution:** the manual focused RAG/DataHub workflow has not been run after these commits. No passing test result is claimed.
