@@ -71,6 +71,21 @@ class MocLocalAgentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.agent.feedback(None, "excellent", "invalid rating")
 
+    def test_comparison_reports_two_records_and_metadata(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("So sánh Bài thơ A và Bài thơ B")
+        self.assertEqual(result.intent, "comparison")
+        self.assertIn("Bài thơ A", result.answer)
+        self.assertIn("Bài thơ B", result.answer)
+        self.assertIn("Trạng thái văn bản", result.answer)
+        self.assertIn("bai-tho-a", result.evidence_ids)
+        self.assertIn("bai-tho-b", result.evidence_ids)
+
+    def test_comparison_refuses_when_only_one_record_matches(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("So sánh Bài thơ A")
+        self.assertIn("Chưa đủ hai đối tượng", result.answer)
+
     def test_duplicate_id_is_rejected(self):
         row = {"id": "same", "title": "A", "text": []}
         self.corpus.write_text(
