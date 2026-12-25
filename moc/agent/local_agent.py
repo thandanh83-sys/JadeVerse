@@ -41,10 +41,10 @@ def _plain_text(value: Any) -> str:
         text = re.sub(r"<[^>]+>", " ", text)
         return re.sub(r"\s+", " ", unescape(text)).strip()
     if isinstance(value, list):
-        return " ".join(part for item in value if (part := _plain_text(item)))
+        return "\n".join(part for item in value if (part := _plain_text(item)))
     if isinstance(value, dict):
-        return " ".join(
-            part for key, item in value.items()
+        return "\n".join(
+            f"{key}: {part}" for key, item in value.items()
             if not str(key).startswith("_") and (part := _plain_text(item))
         )
     return ""
@@ -59,21 +59,15 @@ def _pick(item: dict[str, Any], *keys: str) -> str:
 
 
 def _record_body(item: dict[str, Any]) -> str:
-    preferred = ("content", "text", "body", "desc", "description", "summary",
-                 "meaning", "mean", "style", "tags", "questions", "works",
-                 "attributedWorks", "unverifiedAttributions", "sourceReferences")
+    """Index every non-internal field, including nested metadata and text."""
     parts = []
-    for key in preferred:
-        if key in item:
-            value = _plain_text(item[key])
-            if value:
-                parts.append(f"{key}: {value}")
-    if not parts:
-        parts = [f"{key}: {value}" for key, raw in item.items()
-                 if key not in {"id", "title", "author", "name", "label"}
-                 and (value := _plain_text(raw))]
+    for key, raw in item.items():
+        if str(key).startswith("_"):
+            continue
+        value = _plain_text(raw)
+        if value:
+            parts.append(f"{key}: {value}")
     return "\n".join(parts)
-
 
 @dataclass
 class AgentResult:
