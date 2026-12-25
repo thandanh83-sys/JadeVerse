@@ -144,11 +144,12 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 ### Website GitHub Pages
 
 - **Mộc** chạy bằng mã JavaScript nội bộ trong js/runtime/moc-core.js.
-- **RAG** lấy metadata và nội dung chi tiết qua DataHub trước khi tổng hợp.
-- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. Tám nhóm chuyên môn nằm dưới Mộc; 11 capability trong registry là module nội bộ, không phải các AI/Agent độc lập.
-- Không tải Wllama, WebAssembly inference runtime, GGUF hoặc trọng số từ Hugging Face; không gọi API suy luận AI từ xa.
-- Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
-- Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.
+- **Agentic RAG** do Mộc sở hữu lập kế hoạch truy xuất có giới hạn: tối đa 3 truy vấn DataHub, 5 graph seeds và 6 bản ghi liên quan; đánh giá độ phủ evidence trước khi tổng hợp.
+- **RAG** lấy metadata và nội dung chi tiết qua DataHub; NativeMocCore tạo câu trả lời nền và giữ ID/provenance.
+- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. Agentic RAG là planner nội bộ, không phải một agent độc lập hoặc vòng lặp tự trị không giới hạn.
+- **Local LLM** chỉ là adapter tùy chọn trong native host. Một RequestContext chỉ được gọi sinh tối đa một lần; đầu ra phải giữ citation ID và không được trích dẫn ID ngoài evidence. Nếu adapter không sẵn sàng hoặc đầu ra không đạt kiểm tra, Mộc giữ câu trả lời nền.
+- Website GitHub Pages không tự khởi chạy Python/Node.js worker. Repository hiện chưa có checkpoint OM-0 đã huấn luyện và đánh giá độc lập; do đó chưa thể xác nhận model local đã sẵn sàng sinh văn bản production.
+- Không gọi API suy luận AI từ xa. Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
 
 Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 
