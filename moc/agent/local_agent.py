@@ -738,7 +738,7 @@ class LocalStore:
         row = self.db.execute("SELECT value FROM preferences WHERE key=?", (key,)).fetchone()
         return str(row["value"]) if row else default
 
-    def hybrid_search(self, query: str, limit: int = 5):
+    def hybrid_search(self, query: str, limit: int = 8):
         from datetime import datetime, timezone
         from .retrieval import GraphHit, RetrievalHit
 
@@ -803,7 +803,7 @@ class LocalStore:
         })
         return primary, related
 
-    def search(self, query: str, limit: int = 5) -> list[sqlite3.Row]:
+    def search(self, query: str, limit: int = 8) -> list[sqlite3.Row]:
         self.hybrid_search(query, limit)
         ids = self.last_top_ids[:max(0, min(limit, self.index.MAX_PRIMARY_RECORDS))]
         if not ids:
@@ -1108,7 +1108,7 @@ class MocLocalAgent:
             )
         else:
             intent = IntentEngine.classify(query)
-            retrieved = self.store.search(query, limit=5)
+            retrieved = self.store.search(query, limit=8)
             records = []
             quarantined = 0
             for record in retrieved:

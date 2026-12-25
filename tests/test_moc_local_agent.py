@@ -133,6 +133,19 @@ class MocLocalAgentTests(unittest.TestCase):
         ).fetchall()
         self.assertEqual([row["id"] for row in matches], ["bai-tho-a"])
 
+    def test_v12_agent_requests_eight_primary_records(self):
+        self.agent.ingest(self.corpus)
+        original_search = self.agent.store.search
+        captured = {}
+
+        def observed_search(query, limit=5):
+            captured["limit"] = limit
+            return original_search(query, limit=limit)
+
+        self.agent.store.search = observed_search
+        self.agent.ask("Bài thơ A")
+        self.assertEqual(captured["limit"], 8)
+
     def test_incomplete_source_is_not_reconstructed(self):
         self.agent.ingest(self.corpus)
         result = self.agent.ask("Bài thơ B")
