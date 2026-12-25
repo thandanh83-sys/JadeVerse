@@ -1,60 +1,68 @@
-# Mộc — Native JavaScript Runtime
+# Mộc — Native Runtime, Agentic RAG và Local Model
 
-Mộc được triển khai bằng các module JavaScript nội bộ, không dùng mô hình trọng số, runtime suy luận bên thứ ba, API AI hoặc máy chủ suy luận.
+Mộc là bộ điều phối duy nhất của Ngọc Thanh. Website vẫn có thể chạy bằng Native JavaScript Core và DataHub mà không cần model, API AI bên ngoài hoặc máy chủ suy luận. Native local LLM là adapter tùy chọn chạy trong host cục bộ; không được giả định model đã sẵn sàng nếu chưa có checkpoint hợp lệ.
 
 ## Request flow
 
-main.js / ask-dao.js → MocAI → SmartInputParser / InputUnderstanding → MocCapabilityRegistry / Search / DataHub / Native RAG → OutputAI và Router adapter
+`main.js / ask-dao.js → MocAI → Input Understanding → bounded Agentic RAG → DataHub / Graph → Evidence Pack → NativeMocCore → optional one-shot local LLM → verification → Memory / Output`
 
 - MocAI giữ quyền điều phối request duy nhất; MasterAI và AIDispatcher là bí danh tương thích của cùng object.
-- Mộc sở hữu và điều phối 11 năng lực chuyên môn đã đăng ký trong MocCapabilityRegistry; không có Agent độc lập.
-- DataHub là nguồn dữ liệu nội bộ của nhánh RAG.
-- NativeMocCore phân tích câu hỏi, chuẩn hóa bằng chứng, sắp xếp bản ghi, tổng hợp câu trả lời theo trường dữ liệu và kiểm tra ID trích dẫn.
-- Năng lực phân tích tổng hợp tự gọi phần cấu trúc, Khúc Tán Thưởng và Lời Gợi Mở trong cùng một lượt; pipeline Mộc không gọi lặp các năng lực này.
-- Khi không có căn cứ phù hợp, Mộc trả về trạng thái thiếu dữ liệu; không chuyển sang một bộ điều phối độc lập khác.
+- Agentic RAG là planner nội bộ do Mộc sở hữu, không phải một agent độc lập và không tạo vòng lặp tự trị không giới hạn.
+- DataHub là nguồn dữ liệu nội bộ duy nhất của nhánh RAG.
+- NativeMocCore tạo câu trả lời nền có cấu trúc và liên kết bằng chứng.
+- Local LLM chỉ diễn đạt lại câu trả lời nền từ evidence đã chọn; model không được tự gọi công cụ hoặc tự mở rộng nguồn.
+- Khi không có căn cứ phù hợp, Mộc trả về trạng thái thiếu dữ liệu.
 
-## Internal processing stages
+## Bounded Agentic RAG
 
-1. LanguageEngine: chuẩn hóa tiếng Việt và nhận diện dạng yêu cầu ở mức quy tắc.
-2. EvidenceEngine: nhận bản ghi từ DataHub, loại bản ghi lỗi/trùng và sắp xếp theo mức khớp từ khóa.
-3. ReasoningEngine: kiểm tra có bằng chứng hay không và nhận diện giới hạn thông tin.
-4. SynthesisEngine: tạo câu trả lời từ metadata, mô tả, nội dung, thể loại và các trường đã lưu.
-5. VerificationEngine: mọi ID trích dẫn phải thuộc tập bản ghi thực tế được truy xuất.
+Mỗi request đi qua một kế hoạch có giới hạn:
 
-Đây là hệ xử lý xác định dựa trên dữ liệu và quy tắc. Nó không có khả năng suy luận mở rộng như một LLM ở mọi câu hỏi; khi dữ liệu hoặc quy tắc chưa bao phủ yêu cầu, kết quả phải nêu rõ giới hạn thay vì tạo thông tin mới.
+1. Phân loại mục đích input: tra cứu, tóm tắt, phân tích, so sánh, nguồn/kiểm chứng hoặc bối cảnh lịch sử.
+2. Tạo tối đa 3 truy vấn DataHub từ input gốc, truy vấn đã resolve và đối tượng trọng tâm đã định danh.
+3. Hydrate metadata và nội dung chi tiết theo ID.
+4. Mở rộng graph có điều kiện, tối đa 5 graph seeds và 6 bản ghi liên quan; chỉ dùng quan hệ ID do DataHub cung cấp.
+5. Đánh giá độ phủ evidence, số bản ghi duy nhất và việc có tìm thấy đối tượng trọng tâm hay không.
+6. Chuyển evidence cho NativeMocCore tổng hợp; không có bằng chứng thì dừng ở fallback thiếu dữ liệu.
 
-## Runtime and offline behavior
+Các giới hạn trên nhằm tránh truy xuất tràn lan, lặp truy vấn và làm tăng độ trễ không cần thiết. Agentic RAG không tự tạo thực thể, ID, đường dẫn hoặc quan hệ mới.
 
-- Không tạo Web Worker để suy luận.
-- Không tải Wllama, runtime mô hình WebAssembly hoặc file GGUF.
-- Không tải trọng số từ Hugging Face và không dùng URL suy luận từ xa.
-- Các module xử lý được tải như JavaScript của website; DataHub vẫn cần dữ liệu tại chỗ/cache hoặc quyền truy xuất tệp dữ liệu cần thiết.
-- Hiệu năng phụ thuộc số bản ghi và thiết bị; mục tiêu dưới một giây phải được xác nhận bằng benchmark trên trình duyệt thực tế.
+## One-shot local generation
+
+- Mộc chỉ gọi `MocAI.invokeLocalModel()` sau khi có câu trả lời nền và evidence.
+- Một `RequestContext` chỉ được phép claim **một lần sinh**; retry kiểm chứng không gọi model lần thứ hai.
+- Prompt chứa input gốc, intent, đối tượng trọng tâm, câu trả lời nền và evidence JSON đã lọc theo allowlist.
+- Giới hạn đầu ra theo loại yêu cầu; nhiệt độ mặc định thấp để ưu tiên tính ổn định.
+- Kết quả phải giữ nguyên các citation ID có trong câu trả lời nền và vượt qua kiểm tra nhất quán với input. Nếu model lỗi, rỗng, làm mất citation hoặc lệch đối tượng, Mộc giữ câu trả lời nền.
+- Không có evidence hoặc không có adapter thì không gọi model.
+
+## Local model boundary
+
+`MocAI.attachLocalModelRuntime()` chỉ chấp nhận adapter có `kind: "local"`, `product: "ngoc-thanh"`, `modelId` và `infer()`. Mộc là chủ thể duy nhất gọi adapter. Không chấp nhận URL suy luận từ xa hoặc API key nhà cung cấp.
+
+OM-0 trong `moc/native/om0/` là kiến trúc Transformer byte-level do dự án tự triển khai, có worker Python/PyTorch qua stdin/stdout. Repository hiện chưa có checkpoint đã huấn luyện và đánh giá độc lập; vì vậy **chưa thể xác nhận OM-0 đang là một LLM đủ năng lực để sinh câu trả lời production**. Không được hiển thị trạng thái model sẵn sàng khi chưa nạp checkpoint hợp lệ.
+
+GitHub Pages không thể tự khởi chạy tiến trình Python/Node.js trên thiết bị người dùng. Website tiếp tục dùng NativeMocCore và RAG; local model chỉ hoạt động trong native host đã được người dùng khởi chạy.
 
 ## Public interfaces
 
-NativeMocCore.answer(question, records) trả về answer, detail, source, meta, evidenceIds và engine.
-
-RagEngine.ask(question, callbacks) giữ giao diện bất đồng bộ cho Mộc. Callback onToken, nếu được truyền, nhận toàn bộ câu trả lời sau khi tổng hợp thay vì luồng token từ mô hình.
-
+- `NativeMocCore.answer(question, records, context)` trả về answer, detail, source, meta, evidenceIds và engine.
+- `RagEngine.ask(question, callbacks)` giữ giao diện bất đồng bộ cho Mộc.
+- `AgenticRagPlanner.plan(question, context)` tạo kế hoạch truy xuất có giới hạn.
+- `AgenticRagPlanner.assess(plan, records)` đánh giá độ phủ evidence.
+- `MocAI.attachLocalModelRuntime(adapter)` gắn hoặc tháo local model adapter.
+- `MocAI.invokeLocalModel(task, input, options)` là cổng suy luận local duy nhất.
 
 ## Mộc là cổng của website
 
-- `main.js` kết nối Router bằng adapter `MocAI.connectWorkspace()`; Mộc không import Router ngược nên không tạo vòng phụ thuộc.
-- Điều hướng view, điều hướng bản ghi và hủy tìm kiếm điều hướng đều đi qua `MocAI.invokeCapability()` / `invokeCapabilitySync()` dưới namespace `system:ui-router`; API `MocAI.switchView()` và `MocAI.navigateToRecord()` vẫn giữ vai trò facade.
+- `main.js` kết nối Router bằng adapter `MocAI.connectWorkspace()`; Mộc không import Router ngược.
+- Điều hướng view, điều hướng bản ghi và hủy tìm kiếm đều đi qua `MocAI.invokeCapability()` / `invokeCapabilitySync()` dưới namespace hệ thống.
 - Tải nội dung chi tiết, chuẩn bị chỉ mục tìm kiếm và truy vấn catalog có cổng Mộc tương ứng.
-- VDSearchEngine là bộ xếp hạng duy nhất. DataHub chỉ hydrate kết quả từ index, không chạy thuật toán search thứ hai.
-
-## Model adapter riêng cho Ngọc Thanh
-
-`MocAI.attachLocalModelRuntime()` là cổng gắn một runtime local có `kind: "local"`, `product: "ngoc-thanh"`, `modelId` và `infer()`. Mộc duy nhất có quyền gọi adapter. Mặc định không có adapter, vì vậy hệ thống không giả định model đã được cài đặt. OM-0 vẫn là prototype độc lập, không phải runtime website.
-
+- VDSearchEngine là bộ xếp hạng tìm kiếm duy nhất; DataHub hydrate kết quả từ index, không chạy thuật toán search thứ hai.
 
 ## Passive background lifecycle
 
-`MocAI.startBackgroundSupport()` is the single Mộc-owned browser lifecycle monitor. It observes online/offline, visibility, pagehide and pageshow events, exposes a read-only status snapshot, and supports explicit listener cleanup. It performs no continuous inference and does not claim to remain active after the browser suspends or closes the page. This keeps background support compatible with static GitHub Pages and browser lifecycle constraints.
+`MocAI.startBackgroundSupport()` là lifecycle monitor duy nhất do Mộc sở hữu. Nó theo dõi online/offline, visibility, pagehide và pageshow; không chạy inference liên tục và không tuyên bố tiếp tục hoạt động sau khi trình duyệt tạm dừng hoặc đóng trang.
 
+## Request-scoped service adapters
 
-### Request-scoped service adapters
-
-Mỗi lần Mộc gọi một capability có context, gateway gắn `context.mocServices` với adapter theo Request Context hiện tại. Adapter cung cấp DataHub, Search và Memory; mọi thao tác được chuyển tiếp bằng `invokeCapability()` hoặc `invokeCapabilitySync()` dưới namespace hệ thống. Vì vậy, các capability có thể chuyển khỏi import trực tiếp mà vẫn giữ nguyên chữ ký công khai. Các adapter dùng chung ledger nên một lần đọc trùng service/method/target trong cùng request được chia sẻ Promise hoặc kết quả.
+Mỗi lần Mộc gọi capability có context, gateway gắn `context.mocServices` với adapter theo Request Context hiện tại. Adapter cung cấp DataHub, Search và Memory; mọi thao tác được chuyển tiếp bằng `invokeCapability()` hoặc `invokeCapabilitySync()` dưới namespace hệ thống. Các adapter dùng chung ledger nên một lần đọc trùng service/method/target trong cùng request được chia sẻ Promise hoặc kết quả.
