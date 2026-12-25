@@ -34,6 +34,11 @@ test('Agentic RAG does not invent a target entity or unrelated search terms', ()
     assert.equal(plan.graphExpansion, false);
 });
 
+test('Agentic RAG plans graph expansion for author and authorship questions', () => {
+    assert.equal(AgenticRagPlanner.plan('Ai viết Truyện Kiều?').graphExpansion, true);
+    assert.equal(AgenticRagPlanner.plan('Nhà thơ Nguyễn Du có phong cách gì?').graphExpansion, true);
+});
+
 test('Agentic RAG assesses evidence without treating empty retrieval as success', () => {
     const plan = AgenticRagPlanner.plan('So sánh hai tác phẩm');
     const empty = AgenticRagPlanner.assess(plan, []);
