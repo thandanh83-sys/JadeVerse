@@ -1,0 +1,47 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from .local_agent import MocLocalAgent
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Mộc — native local agent, không LLM/API/trọng số")
+    parser.add_argument("--db", help="Đường dẫn SQLite memory")
+    parser.add_argument("--corpus", default="moc/knowledge/corpora/quoc-am-thi-tap.jsonl",
+                        help="Đường dẫn corpus JSONL")
+    parser.add_argument("--ingest", action="store_true", help="Nạp/cập nhật corpus vào SQLite")
+    parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
+    parser.add_argument("--once", help="Xử lý một câu hỏi rồi thoát")
+    args = parser.parse_args()
+
+    agent = MocLocalAgent(args.db)
+    try:
+        if args.ingest:
+            print(json.dumps(agent.ingest(args.corpus), ensure_ascii=False, indent=2))
+        if args.stats:
+            print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
+        if args.once is not None:
+            print(json.dumps(agent.ask(args.once).to_dict(), ensure_ascii=False, indent=2))
+            return 0
+        if not args.ingest and not args.stats:
+            print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
+            for line in sys.stdin:
+                query = line.strip()
+                if query.lower() in {"/exit", "/quit"}:
+                    break
+                if not query:
+                    continue
+                try:
+                    print(json.dumps(agent.ask(query).to_dict(), ensure_ascii=False))
+                except Exception as exc:
+                    print(json.dumps({"error": str(exc)}, ensure_ascii=False))
+        return 0
+    finally:
+        agent.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
