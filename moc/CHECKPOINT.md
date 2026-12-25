@@ -37,6 +37,7 @@ Working branch: `main`.
 - `4901dabf9a609887719ed113bc7d62c57c790d09` / `dda0f6ef13c71a071820e1aaca27376472d8f80e` — fit the one-shot prompt to the model context window.
 - `9b730f309f3fa6f61983eeb7f2aaa06f7c98eded` / `0ab088fa1ee0cc09e7aa191dca2ced43e2230ed4` — test prompt bounds and preserve adapter status contract.
 - `0bf777f269a544d0ad1059e99ec84162f33eb2f1` / `cb618ca8849fd425bd4fb3799b5067c19e910472` — extend local runtime validation and document context-window guard.
+- `db151974ebd6c4a8f98b580b927136912e36a480` / `a75854ea11264e9a1ffd0996fa5c66b6babc2ab1` — cover OM-0 checkpoint context metadata and preserve test isolation.
 
 
 > Nhánh làm việc: `cleanup/moc-rag-datahub-focus`.
