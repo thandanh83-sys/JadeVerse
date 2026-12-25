@@ -8123,8 +8123,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 3751,
-      "sha256": "d01bb804e6a00999174845a4456bf4c560858cb5d7127e4dddd23723967229ad"
+      "bytes": 3816,
+      "sha256": "04fdbbc3ecfabe4b1cb4aac3ba27d3d8b788b765e52eea2fc3c6c267849c367c"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -8151,8 +8151,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3578,
-      "sha256": "143087178db8a96287a03d9b298e1bc2ad6550eda4063fe4befb731eef804f38"
+      "bytes": 3571,
+      "sha256": "aaea29aa954f92d5e38d798f23c2bd4bb51f61834da3fe3eb03a5d69ebbe54d2"
     },
     {
       "id": "file:./moc/agent/local_agent.py",
