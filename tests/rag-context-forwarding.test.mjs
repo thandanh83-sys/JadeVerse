@@ -146,6 +146,8 @@ test('Production RAG resolves a named work before broad search', async () => {
     assert.deepEqual(result.records.map(record => record.id), ['truyen-kieu']);
     assert.equal(result.records[0].title, 'Truyện Kiều');
     assert.equal(calls[0].methodName, 'resolveIdFromQuery');
+    assert.equal(requestContext.activeEntity?.id, 'truyen-kieu',
+        'A uniquely resolved title must become the focal entity for conversation memory');
     assert.equal(calls.some(call => call.methodName === 'search'), false,
         'A uniquely resolved title must not be displaced by unrelated broad-search results');
     assert.ok(calls.every(call => call.options.requestContext === requestContext));
