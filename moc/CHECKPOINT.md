@@ -14,6 +14,8 @@ Working branch: `main`.
 - Added `tests/agentic-rag.test.mjs` and included it in the manual RAG/DataHub validation workflow.
 - Updated runtime and repository documentation.
 
+- OM-0 worker now reports the checkpoint context window. Mộc skips local inference below 2,048 byte-tokens and bounds the prompt/evidence pack to the reported window.
+
 ### Local model readiness — important limitation
 - The repository already contains the OM-0 byte-level Transformer and native Python worker, plus `MocAI.attachLocalModelRuntime()` / `invokeLocalModel()` adapter integration.
 - The repository documentation states that no independently trained and evaluated OM-0 checkpoint is present. Therefore this change wires and constrains the one-shot local generation path, but does **not** create trained weights or prove that OM-0 can yet produce production-quality language. GitHub Pages also cannot launch the native Python worker.
@@ -29,6 +31,13 @@ Working branch: `main`.
 - `9754d7ec2c6df73cd8b824d2c8cefccf1c82598e` — enforce one local generation claim per request.
 - `f36901a9834b78056c41766f55c44388e80cc026` — add Agentic RAG and single-generation tests.
 - `476e09ae6cfd2802c983d1432cb786a6b418ce23` — include new tests and syntax checks in manual validation.
+- `cd725225f9863039c055e14e1c3d6a220e8e48e3` / `dca5a4be28d3f3405906f7086898ffd428722738` — graph planning for authorship and exact entity resolution.
+- `e5dd22139a76adc16b7559ff9cc6a3769f4d0995` / `73f7a3a2cec43abf6dfa47cd8eca726b9981b418` — expose OM-0 checkpoint context window through the native adapter.
+- `840558abfff7ef40a7248ed4f6d83d6f6ec818f9` / `3a5714ddc4674656d523278013e4a608562d90b7` — validate context metadata and skip too-small local context.
+- `4901dabf9a609887719ed113bc7d62c57c790d09` / `dda0f6ef13c71a071820e1aaca27376472d8f80e` — fit the one-shot prompt to the model context window.
+- `9b730f309f3fa6f61983eeb7f2aaa06f7c98eded` / `0ab088fa1ee0cc09e7aa191dca2ced43e2230ed4` — test prompt bounds and preserve adapter status contract.
+- `0bf777f269a544d0ad1059e99ec84162f33eb2f1` / `cb618ca8849fd425bd4fb3799b5067c19e910472` — extend local runtime validation and document context-window guard.
+
 
 > Nhánh làm việc: `cleanup/moc-rag-datahub-focus`.
 > 
