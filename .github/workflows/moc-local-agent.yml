@@ -1,0 +1,28 @@
+name: Mộc Local Agent
+
+on:
+  push:
+    paths:
+      - "moc/agent/**"
+      - "tests/test_moc_local_agent.py"
+      - ".github/workflows/moc-local-agent.yml"
+  pull_request:
+    paths:
+      - "moc/agent/**"
+      - "tests/test_moc_local_agent.py"
+      - ".github/workflows/moc-local-agent.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-local-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test Mộc local agent
+        run: python -m unittest discover -s tests -p "test_moc_local_agent.py" -v
