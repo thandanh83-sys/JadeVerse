@@ -1,4 +1,5 @@
 import json
+import math
 import sqlite3
 import tempfile
 import unittest
@@ -259,6 +260,30 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(jaccard_similarity(set(), set()), 0.0)
         self.assertEqual(jaccard_similarity({"a", "b"}, {"a", "b"}), 1.0)
         self.assertAlmostEqual(jaccard_similarity({"a", "b"}, {"b", "c"}), 1 / 3)
+
+    def test_ten_thousand_record_corpus_search_is_finite(self):
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.execute("""CREATE TABLE knowledge(
+            id TEXT PRIMARY KEY,title TEXT NOT NULL,author TEXT,body TEXT,raw_json TEXT)""")
+        rows = [
+            (f"work-{i:05d}", f"Tac pham {i}", "Tac gia chung",
+             "van ban pho bien" + (" tu khoa dac biet" if i == 9999 else ""), "{}")
+            for i in range(10000)
+        ]
+        conn.executemany("INSERT INTO knowledge VALUES(?,?,?,?,?)", rows)
+        index = MocKnowledgeIndex(conn)
+        index.rebuild_fts_index()
+        fts_hits = index.search_bm25("đặc biệt", limit=5)
+        index.fts5_enabled = False
+        fallback_hits = index.search_bm25("đặc biệt", limit=5)
+        self.assertEqual([h.record_id for h in fts_hits], ["work-09999"])
+        self.assertEqual(
+            [(h.record_id, h.score) for h in fts_hits],
+            [(h.record_id, h.score) for h in fallback_hits],
+        )
+        self.assertTrue(all(h.score > 0 and math.isfinite(h.score) for h in fts_hits))
+        conn.close()
 
 
 if __name__ == "__main__":
