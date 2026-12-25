@@ -95,6 +95,7 @@ test('Production RAG delegates search, metadata and detail reads through the M�
             data: { title: 'Tác phẩm qua cổng Mộc', content: 'Toàn văn đối chiếu.' }
         };
         if (methodName === 'getDetail') return { content: 'Chi tiết đầy đủ.' };
+        if (methodName === 'getGraph') return null;
         throw new Error('Unexpected capability method: ' + methodName);
     };
     const result = await engine.retrieve('Tác phẩm qua cổng Mộc', {
@@ -106,7 +107,8 @@ test('Production RAG delegates search, metadata and detail reads through the M�
         ['system:data-hub', 'resolveIdFromQuery'],
         ['system:data-hub', 'search'],
         ['system:data-hub', 'getMetadata'],
-        ['system:data-hub', 'getDetail']
+        ['system:data-hub', 'getDetail'],
+        ['system:data-hub', 'getGraph']
     ]);
     assert.ok(calls.every(call => call.options.requestContext === requestContext));
     const searchCall = calls.find(call => call.methodName === 'search');
@@ -133,6 +135,7 @@ test('Production RAG resolves a named work before broad search', async () => {
                 };
             }
             if (methodName === 'getDetail') return { content: 'Hồ sơ gốc của Truyện Kiều.' };
+            if (methodName === 'getGraph') return null;
             if (methodName === 'search') {
                 return [{ id: 'tac-gia-aesop', title: 'Aesop', type: 'ky-tai' }];
             }
@@ -349,6 +352,7 @@ test('RAG merges grounded query variants without duplicating DataHub records', a
             };
         }
         if (methodName === 'getDetail') return {};
+        if (methodName === 'getGraph') return null;
         throw new Error('Unexpected DataHub method: ' + methodName);
     };
 
@@ -367,4 +371,49 @@ test('RAG merges grounded query variants without duplicating DataHub records', a
     ]);
     assert.ok(searches.every(call => call.options.requestContext === requestContext));
     assert.ok(searches.every(call => call.args[1].requestContext === requestContext));
+});
+
+
+test('RAG expands explicit author graph relations through DataHub metadata', async () => {
+    const requestContext = MocAI.createRequestContext('Liệt kê tác phẩm của tác giả A');
+    const calls = [];
+    const engine = new RagEngine();
+    const metadata = {
+        'author-a': { group: 'ky-tai', data: { title: 'Tác giả A', name: 'Tác giả A' } },
+        'work-confirmed': { group: 'tinh-hoa', data: { title: 'Tác phẩm đã xác nhận', authorId: 'author-a', authorshipStatus: 'verified' } },
+        'work-attributed': { group: 'tinh-hoa', data: { title: 'Tác phẩm quy thuộc truyền thống', traditionalAttributionId: 'author-a', authorshipStatus: 'disputed' } },
+        'work-candidate': { group: 'tinh-hoa', data: { title: 'Tác phẩm ứng viên', attributionCandidateId: 'author-a', authorshipStatus: 'unverified' } }
+    };
+    const invokeCapability = async (capabilityId, methodName, args, options) => {
+        calls.push({ capabilityId, methodName, args, options });
+        if (methodName === 'resolveIdFromQuery') return { id: 'author-a', group: 'ky-tai' };
+        if (methodName === 'getMetadata') {
+            const item = metadata[args[0]];
+            return item ? { id: args[0], ...item } : null;
+        }
+        if (methodName === 'getDetail') return { content: `Nội dung hồ sơ ${args[0]}.` };
+        if (methodName === 'getGraph') {
+            assert.equal(args[0], 'author-a');
+            return {
+                works: [{ id: 'work-confirmed' }],
+                attributedWorks: [{ id: 'work-attributed' }],
+                unverifiedAttributions: [{ id: 'work-candidate' }]
+            };
+        }
+        throw new Error('Unexpected DataHub method: ' + methodName);
+    };
+
+    const result = await engine.retrieve('Liệt kê tác phẩm của tác giả A', {
+        requestContext,
+        invokeCapability
+    });
+
+    assert.deepEqual(result.records.map(record => record.id), [
+        'author-a', 'work-confirmed', 'work-attributed', 'work-candidate'
+    ]);
+    assert.equal(result.records[1].data.authorshipStatus, 'verified');
+    assert.equal(result.records[2].data.authorshipStatus, 'disputed');
+    assert.equal(result.records[3].data.authorshipStatus, 'unverified');
+    assert.ok(calls.some(call => call.methodName === 'getGraph'));
+    assert.ok(calls.every(call => call.options.requestContext === requestContext));
 });
