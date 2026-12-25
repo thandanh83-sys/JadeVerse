@@ -39,6 +39,8 @@ test('Mộc carries prior entity context into its internal interpretation withou
         sample('work-a','Truyện A')
     ],{targetEntity:{id:'work-a',name:'Truyện A'},conversationContext:'Câu hỏi tiếp nối.'});
     assert.equal(result.internalContext.contextEntityId,'work-a');
+    assert.equal(result.contextEntityId,'work-a');
+    assert.equal(result.contextEntityGroup,'tinh-hoa');
     assert.equal(result.internalContext.hasConversationContext,true);
     assert.deepEqual(result.evidenceIds,['work-a']);
     assert.equal(result.engine,MOC_CORE_VERSION);
