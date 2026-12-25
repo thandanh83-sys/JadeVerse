@@ -467,6 +467,10 @@ export class NativeMocCore {
                 record.content, record.summary, record.attributionNote, record.traditionalAttribution
             ].filter(Boolean).join('\n')).filter(Boolean).join('\n\n'),
             evidenceIds: validation.citedIds,
+            // Expose the resolved focal entity separately from the complete
+            // evidence pack so Memory can preserve follow-up focus safely.
+            contextEntityId: language.contextEntityId || null,
+            contextEntityGroup: evidence.find(record => record.id === language.contextEntityId)?.type || null,
             engine: MOC_CORE_VERSION,
             internalContext: {
                 intent: language.intent,
