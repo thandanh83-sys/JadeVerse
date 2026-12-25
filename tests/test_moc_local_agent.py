@@ -36,6 +36,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIn("Câu thứ nhất", result.answer)
         self.assertEqual(result.evidence_ids[0], "bai-tho-a")
         self.assertEqual(result.source_urls, ["https://example.org/a"])
+        self.assertIsNotNone(result.turn_id)
 
     def test_incomplete_source_is_not_reconstructed(self):
         self.agent.ingest(self.corpus)
@@ -66,6 +67,28 @@ class MocLocalAgentTests(unittest.TestCase):
         stats = self.agent.stats()
         self.assertEqual(stats["feedback_records"], 1)
         self.assertEqual(stats["preferences"], 1)
+
+    def test_feedback_latest_attaches_to_latest_turn(self):
+        self.agent.ingest(self.corpus)
+        first = self.agent.ask("Bài thơ A")
+        second = self.agent.ask("Bài thơ B")
+        linked_id = self.agent.feedback_latest("good", "Tra cứu đúng")
+        self.assertEqual(linked_id, second.turn_id)
+        row = self.agent.store.db.execute(
+            "SELECT turn_id, rating, note FROM feedback ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        self.assertEqual(row["turn_id"], second.turn_id)
+        self.assertEqual(row["rating"], "good")
+        self.assertEqual(row["note"], "Tra cứu đúng")
+        self.assertNotEqual(first.turn_id, second.turn_id)
+
+    def test_feedback_rejects_unknown_turn(self):
+        with self.assertRaises(ValueError):
+            self.agent.feedback(999, "good", "unknown turn")
+
+    def test_feedback_latest_requires_a_conversation_turn(self):
+        with self.assertRaises(ValueError):
+            self.agent.feedback_latest("good")
 
     def test_invalid_feedback_rating_is_rejected(self):
         with self.assertRaises(ValueError):
