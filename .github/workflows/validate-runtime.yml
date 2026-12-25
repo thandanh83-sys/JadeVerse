@@ -28,7 +28,9 @@ jobs:
           node --experimental-default-type=module --check js/runtime/agentic-rag.js
           node --experimental-default-type=module --check js/runtime/rag-engine.js
           node --experimental-default-type=module --check js/ai/moc-master.js
+          node --experimental-default-type=module --check moc/native/om0/assistant.mjs
           node --experimental-default-type=module --check js/network/data-hub.js
+          python -m py_compile moc/native/om0/model/om0_worker.py
 
       - name: Run focused RAG and DataHub regression checks
         run: |
@@ -36,4 +38,5 @@ jobs:
             tests/agentic-rag.test.mjs \
             tests/data-hub-rag-search.test.mjs \
             tests/rag-context-forwarding.test.mjs \
-            tests/rag-optional-moc.test.mjs
+            tests/rag-optional-moc.test.mjs \
+            tests/om0/assistant.test.mjs
