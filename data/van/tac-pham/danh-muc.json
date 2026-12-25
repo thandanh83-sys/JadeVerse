@@ -1360,5 +1360,35 @@
     "referenceStatus": "verified",
     "contentReferenceStatus": "verified-public-domain-text",
     "textRecordFile": "van/tac-pham/van-ban/thi-ca/canh-khuya.json"
+  },
+  {
+    "id": "hoai-co",
+    "title": "Hoài Cổ",
+    "file": "van/tac-pham/danh-gia/thi-ca/hoai-co.json",
+    "authorId": "tac-gia-ba-huyen-thanh-quan",
+    "author": "Bà Huyện Thanh Quan",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-duong-luat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "verified-public-domain-text",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/hoai-co.json"
+  },
+  {
+    "id": "canh-rung-viet-bac",
+    "title": "Cảnh Rừng Việt Bắc",
+    "file": "van/tac-pham/danh-gia/thi-ca/canh-rung-viet-bac.json",
+    "authorId": "tac-gia-ho-chi-minh",
+    "author": "Hồ Chí Minh",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-duong-luat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "verified-public-domain-text",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/canh-rung-viet-bac.json"
   }
 ]
