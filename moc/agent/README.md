@@ -7,7 +7,7 @@
 ## Thành phần
 
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.
-- Knowledge Store: nạp JSONL hoặc quét đệ quy toàn bộ JSON/JSONL trong `data/`; mỗi bản ghi giữ ID nguồn, đường dẫn tệp, văn bản, trạng thái, URL, ấn bản và ghi chú quyền trong `raw_json`.
+- Knowledge Store: nạp JSONL hoặc quét đệ quy JSON/JSONL và hồ sơ JavaScript tĩnh `const record = {...}` trong `data/`; mỗi bản ghi giữ ID nguồn, đường dẫn tệp, văn bản, trạng thái, URL, ấn bản và ghi chú quyền trong `raw_json`.
 - Retrieval: tìm kiếm từ vựng cục bộ, ưu tiên khớp ID/nhan đề, sau đó chấm điểm giao nhau giữa từ khóa.
 - Reasoning/Text Composer: xác định ý định, truy xuất bản ghi, kiểm tra mức độ đủ bằng chứng, trích dấu hiệu từ vựng và đoạn văn làm căn cứ; phân biệt dữ kiện với nhận định. Giọng Mộc nhất quán, xưng “tôi là Mộc”, không giả vờ có cảm xúc.
 - Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
