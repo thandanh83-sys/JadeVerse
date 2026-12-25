@@ -29,21 +29,21 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 613,
-    "directoryCount": 96,
-    "referenceEdgeCount": 2012,
+    "fileCount": 601,
+    "directoryCount": 95,
+    "referenceEdgeCount": 1992,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
       "application-code": 92,
       "assets": 12,
-      "automation": 13,
+      "automation": 12,
       "build-and-validation-tools": 10,
       "data": 351,
       "documentation": 15,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 24,
+      "root-or-configuration": 13,
       "styles": 6,
       "tests": 78
     },
@@ -57,7 +57,7 @@
       "knowledge-access": 1,
       "knowledge-network": 4,
       "knowledge-substrate": 351,
-      "lifecycle-governance": 13,
+      "lifecycle-governance": 12,
       "native-model-runtime": 11,
       "native-runtime-engine": 3,
       "navigation-adapter": 1,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 22,
+      "system-configuration": 11,
       "system-maintenance": 10,
       "verification": 78,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 613
+    "filesWithMocFootprint": 601
   },
   "directories": [
     {
@@ -954,16 +954,6 @@
       }
     },
     {
-      "id": "dir:./moc/coordinator",
-      "path": "./moc/coordinator/",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      }
-    },
-    {
       "id": "dir:./moc/native",
       "path": "./moc/native/",
       "mocFootprint": {
@@ -1148,20 +1138,6 @@
       "sha256": "16a812d669e2403980a2e568c3ae86368ef813b1ac5b2497f89cc38f30d65447"
     },
     {
-      "id": "file:./.github/workflows/moc-agents.yml",
-      "path": "./.github/workflows/moc-agents.yml",
-      "category": "automation",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "lifecycle-governance",
-        "relation": "build-validation-and-deployment",
-        "runtime": "automation"
-      },
-      "format": "yml",
-      "bytes": 1983,
-      "sha256": "91aa9aea469f293122801b3d7b18a1cab453c91a9b4b544fa8fad883773720ef"
-    },
-    {
       "id": "file:./.github/workflows/normalize-data.yml",
       "path": "./.github/workflows/normalize-data.yml",
       "category": "automation",
@@ -1214,8 +1190,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5119,
-      "sha256": "ddff10b2f3854d1ae6b6f7d9139a22e8fa514d824cbede0a106408c2cbb69ee3"
+      "bytes": 949,
+      "sha256": "1ff9b4529d440600df59e78680842029dbec80bec1a9169a07d4e6c051a93dd5"
     },
     {
       "id": "file:./.gitignore",
@@ -1270,8 +1246,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 17784,
-      "sha256": "8002d89fbdb01dbae692b5f46d154068945cada23fc728f4a254242b33ecfbe0"
+      "bytes": 18049,
+      "sha256": "df3d202a86c28751e4e742d75730ebbf7d6509f9e51ab6e39eddae309ba53f5d"
     },
     {
       "id": "file:./SECURITY.md",
@@ -1298,8 +1274,8 @@
         "runtime": "configuration"
       },
       "format": "ps1",
-      "bytes": 7493,
-      "sha256": "6a18453ff9f42ae65fb85ced75d3622da1359db3508b36936a49ea2cbb42713b"
+      "bytes": 3661,
+      "sha256": "b8e3bcae955aff4a65ffaa82170a5952adeb0cb12046591eefbfc617a510dabb"
     },
     {
       "id": "file:./VERSION",
@@ -1621,7 +1597,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "70e52ee130c7b9522dd0e6d75ed02a6fa35ecb0b835daf9b279c03f1519c5be8"
+      "sha256": "4b45d18b86e5b8b3f844757db2aad4b8a912a51af4f4ae467cf2f4d2a0eaf81c"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1719,7 +1695,7 @@
       },
       "format": "json",
       "bytes": 623519,
-      "sha256": "e3306466476fa9e849568b3831cc672f3bfb157e3fd29a89d9bcc32a3a6fd350"
+      "sha256": "75716270a270088e6d10eba90d1a6d455cf3f0a6f7c997db98a563e62094b5a4"
     },
     {
       "id": "file:./data/van/README.md",
@@ -8033,8 +8009,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 19420,
-      "sha256": "26aa2aeba10973cab2c09f239150f72eaf54f573fd2a737b0d828b459b7946c1"
+      "bytes": 20797,
+      "sha256": "d7967dffb7f00c329f3982e1412f9c97da19f640bbac917ea553b9281f882a5b"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8049,160 +8025,6 @@
       "format": "md",
       "bytes": 4286,
       "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
-    },
-    {
-      "id": "file:./moc/coordinator/.env.example",
-      "path": "./moc/coordinator/.env.example",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "example",
-      "bytes": 235,
-      "sha256": "8e52c5a4a5325a91d0d3908b91f48ee007e91cf346169309dd70b57ae857599d"
-    },
-    {
-      "id": "file:./moc/coordinator/AGENT_AUDIT_REQUEST.md",
-      "path": "./moc/coordinator/AGENT_AUDIT_REQUEST.md",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "md",
-      "bytes": 1168,
-      "sha256": "8c639f6511880d6aac0ac86363d99ef00dec78b714c846d680cb11c83cd1bf82"
-    },
-    {
-      "id": "file:./moc/coordinator/README.md",
-      "path": "./moc/coordinator/README.md",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "md",
-      "bytes": 3607,
-      "sha256": "d1eb186fa4475a5a6cc988a91439ac52dacf49ea53226701ee1d0ce2b9190856"
-    },
-    {
-      "id": "file:./moc/coordinator/__init__.py",
-      "path": "./moc/coordinator/__init__.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 87,
-      "sha256": "0ba565a4e98594416d2648db73035a53e96e698b07f5faa49ad86c311e498e73"
-    },
-    {
-      "id": "file:./moc/coordinator/config.py",
-      "path": "./moc/coordinator/config.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 1405,
-      "sha256": "7a4e4ff14aba82bdba476d8bf89f30b2e734d141a2c9c8b55e9ef9c60123ec7a"
-    },
-    {
-      "id": "file:./moc/coordinator/full_audit.py",
-      "path": "./moc/coordinator/full_audit.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 8249,
-      "sha256": "c8e76f2f6c3ed9a816eb6f12f69b6920665a13a561b136006f288e920bb452ae"
-    },
-    {
-      "id": "file:./moc/coordinator/main.py",
-      "path": "./moc/coordinator/main.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 5468,
-      "sha256": "de0c4322da5a12d83c0ed485e3c4afdda446c3f7afa9123ed96f97d12cc43743"
-    },
-    {
-      "id": "file:./moc/coordinator/orchestrator.py",
-      "path": "./moc/coordinator/orchestrator.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 3912,
-      "sha256": "5371efe1ac1a07ebab52a0407fcea92b9bf76e6c43a991e18e78fcb86a07dba3"
-    },
-    {
-      "id": "file:./moc/coordinator/providers.py",
-      "path": "./moc/coordinator/providers.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 6287,
-      "sha256": "4c8180892035c32215a23081d8f08682ce488b45744691dad7e132decd691e64"
-    },
-    {
-      "id": "file:./moc/coordinator/test_coordinator.py",
-      "path": "./moc/coordinator/test_coordinator.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 7788,
-      "sha256": "97639006b87d26945378d2ae1db20a6daba0030a6eeaf02d84b74ba1ea6c28f8"
-    },
-    {
-      "id": "file:./moc/coordinator/test_full_audit.py",
-      "path": "./moc/coordinator/test_full_audit.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 2068,
-      "sha256": "f8b0ada82d3e30b7191f98558a4863afbdf19f5c4c41d07a969b0ca72f9c152c"
     },
     {
       "id": "file:./moc/native/om0/README.md",
@@ -10005,12 +9827,6 @@
       "specifier": "tests/browser-smoke.mjs"
     },
     {
-      "from": "file:./.github/workflows/moc-agents.yml",
-      "to": "file:./.github/workflows/moc-agents.yml",
-      "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/moc-agents.yml"
-    },
-    {
       "from": "file:./.github/workflows/normalize-data.yml",
       "to": "file:./tools/normalize_all.py",
       "relation": "workflow-path-literal",
@@ -10096,105 +9912,57 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./assets",
+      "to": "file:./js/network/data-hub.js",
       "relation": "workflow-path-literal",
-      "specifier": "assets/**"
+      "specifier": "js/network/data-hub.js"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./css",
+      "to": "file:./js/runtime/rag-engine.js",
       "relation": "workflow-path-literal",
-      "specifier": "css/**"
+      "specifier": "js/runtime/rag-engine.js"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./data",
+      "to": "file:./tests/data-hub-rag-search.test.mjs",
       "relation": "workflow-path-literal",
-      "specifier": "data"
+      "specifier": "tests/data-hub-rag-search.test.mjs"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./data",
+      "to": "file:./tests/rag-context-forwarding.test.mjs",
       "relation": "workflow-path-literal",
-      "specifier": "data/**"
+      "specifier": "tests/rag-context-forwarding.test.mjs"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./js",
+      "to": "file:./tests/rag-optional-moc.test.mjs",
       "relation": "workflow-path-literal",
-      "specifier": "js"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/."
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests/om0",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/om0"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tools",
-      "relation": "workflow-path-literal",
-      "specifier": "tools/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./.github/workflows/validate-runtime.yml",
-      "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/validate-runtime.yml"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./data/ai/capability-catalog.json",
-      "relation": "workflow-path-literal",
-      "specifier": "data/ai/capability-catalog.json"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./js/ai.js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/ai/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./js/network/index.js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/network/**"
-    },
-    {
-      "from": "file:./README.md",
-      "to": "file:./.github/workflows/validate-runtime.yml",
-      "relation": "markdown-code-path",
-      "specifier": ".github/workflows/validate-runtime.yml"
+      "specifier": "tests/rag-optional-moc.test.mjs"
     },
     {
       "from": "file:./README.md",
       "to": "file:./data/manifests/data-version.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tests/data-hub-rag-search.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/data-hub-rag-search.test.mjs"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tests/rag-context-forwarding.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/rag-context-forwarding.test.mjs"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tests/rag-optional-moc.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/rag-optional-moc.test.mjs"
     },
     {
       "from": "file:./README.md",
@@ -20290,6 +20058,12 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/data-hub.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./js/runtime/moc-core.js",
       "relation": "markdown-code-path",
       "specifier": "js/runtime/moc-core.js"
@@ -20305,78 +20079,6 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
-    },
-    {
-      "from": "file:./moc/coordinator/full_audit.py",
-      "to": "file:./moc/coordinator/config.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/config.py"
-    },
-    {
-      "from": "file:./moc/coordinator/full_audit.py",
-      "to": "file:./moc/coordinator/providers.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/providers.py"
-    },
-    {
-      "from": "file:./moc/coordinator/main.py",
-      "to": "file:./moc/coordinator/config.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/config.py"
-    },
-    {
-      "from": "file:./moc/coordinator/main.py",
-      "to": "file:./moc/coordinator/orchestrator.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/orchestrator.py"
-    },
-    {
-      "from": "file:./moc/coordinator/main.py",
-      "to": "file:./moc/coordinator/providers.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/providers.py"
-    },
-    {
-      "from": "file:./moc/coordinator/orchestrator.py",
-      "to": "file:./moc/coordinator/providers.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/providers.py"
-    },
-    {
-      "from": "file:./moc/coordinator/test_coordinator.py",
-      "to": "file:./moc/coordinator/config.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/config.py"
-    },
-    {
-      "from": "file:./moc/coordinator/test_coordinator.py",
-      "to": "file:./moc/coordinator/main.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/main.py"
-    },
-    {
-      "from": "file:./moc/coordinator/test_coordinator.py",
-      "to": "file:./moc/coordinator/orchestrator.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/orchestrator.py"
-    },
-    {
-      "from": "file:./moc/coordinator/test_coordinator.py",
-      "to": "file:./moc/coordinator/providers.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/providers.py"
-    },
-    {
-      "from": "file:./moc/coordinator/test_full_audit.py",
-      "to": "file:./moc/coordinator/full_audit.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/full_audit.py"
-    },
-    {
-      "from": "file:./moc/coordinator/test_full_audit.py",
-      "to": "file:./moc/coordinator/README.md",
-      "relation": "python-sibling-path",
-      "specifier": "README.md"
     },
     {
       "from": "file:./moc/native/om0/README.md",
