@@ -16,12 +16,12 @@ from dataclasses import dataclass
 
 LITERARY_TERMS = (
     "van hoc", "tho", "bai tho", "tho ca", "thi ca", "tac pham", "tac gia",
-    "the loai", "van ban", "truyen", "tieu thuyet", "kich", "van xuoi",
+    "the loai", "van ban tho", "van ban van hoc", "truyen", "tieu thuyet", "kich", "van xuoi",
     "ca dao", "tuc ngu", "thanh ngu", "biện phap tu tu", "bien phap tu tu",
-    "an du", "hoan du", "nhan hoa", "so sanh", "an du", "nhan vat",
+    "an du", "hoan du", "nhan hoa", "nhan vat",
     "cot truyen", "chu de", "gia tri nghe thuat", "phong cach nghe thuat",
     "hinh tuong", "thi phap", "niem luat", "van ban tho", "cau tho",
-    "phan tich", "binh giang", "cam nhan", "tom tat", "noi dung", "y nghia",
+    "bai van", "doan trich", "nghi luan van hoc", "tac pham van hoc",
     "nguyen trai", "quoc am thi tap", "bao kinh canh gioi", "thuat hung",
     "truyen kieu", "nguyen du", "nam quoc son ha", "binh ngo dai cao",
 )
