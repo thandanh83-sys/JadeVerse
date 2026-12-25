@@ -1,5 +1,21 @@
 # CHECKPOINT — Mộc tập trung RAG và DataHub
 
+> **Trạng thái cập nhật — 2026-12-25 (đính chính sau CI 4b02bf1)**
+
+## Trạng thái hiện hành của main
+
+- Branch: `main`; tài liệu vận hành được đồng bộ tại commit `f44a5f1b38630e8f6ebcb3b19c3f73c85d8f3d7a`.
+- CI **Mộc Local Agent** cho commit kiểm thử `4b02bf142b7ebe53cf4d267c0f81892809486d6f`: SUCCESS; 31 bài kiểm thử đạt; smoke test nạp dữ liệu văn học đạt; kiểm kê repository báo 625 mục được lập chỉ mục, 0 file không đọc được và 0 file bị bỏ qua (theo kết quả GitHub được xác nhận ngày 2026-12-25).
+- CI chạy sau đó trên main cũng có workflow **Mộc Local Agent** và **Auto Update Manifests** hoàn tất với conclusion `success` tại thời điểm kiểm tra.
+- `moc/agent/local_agent.py` đã có bộ lập chỉ mục repository: Git-tracked files được lưu trong SQLite `internal_files`, độc lập với kho văn học `knowledge`; không giới hạn kích thước; file nhị phân được ghi metadata/hash và chuỗi có thể trích xuất; file nhạy cảm được che; lỗi đọc được ghi marker, không âm thầm bỏ qua.
+- Ranh giới phạm vi: trong Git repository, manifest lấy từ `git ls-files`; file untracked không thuộc phạm vi. `.git` bị loại khỏi manifest; submodule chỉ được ghi nhận gitlink/commit, không tự đọc nội dung repository con. File nhạy cảm không được lưu plaintext. Vì vậy “đọc toàn bộ file” có nghĩa là kiểm kê/lập chỉ mục mọi mục được Git theo dõi theo chính sách an toàn, không có nghĩa lưu nguyên văn bí mật hoặc giải mã toàn bộ định dạng nhị phân.
+- `moc/agent/README.md` đã được sửa để mô tả đúng hành vi hiện hành và phân biệt hai launcher: `Start-Moc.ps1` mở website tĩnh; `Start-Moc-Agent.ps1` chạy Python Local Agent. Khởi chạy CLI mặc định đồng bộ `data/` và lập chỉ mục repository trước phiên hỏi đáp.
+- Kho `internal_files` chỉ phục vụ kiểm tra/bảo trì nội bộ; tuyệt đối không nối vào truy xuất hoặc câu trả lời văn học công khai.
+- Các giới hạn về reasoning tổng quát, feedback tác động xếp hạng, tự cải thiện và học trọng số vẫn phải được đánh giá riêng; không suy diễn từ việc lập chỉ mục repository.
+
+---
+
+
 > **Trạng thái mới nhất — 2026-12-25**
 
 ## Current project state — 2026-12-25
