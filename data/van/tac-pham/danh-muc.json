@@ -988,7 +988,8 @@
       "ngu-ngon"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json"
   },
   {
     "id": "truyen-thuyet-den-hung",
@@ -1167,7 +1168,8 @@
       "co-tich"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json"
   },
   {
     "id": "tat-den",
@@ -1387,6 +1389,7 @@
       "ngu-ngon"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
   }
 ]
