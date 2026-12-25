@@ -348,6 +348,7 @@ test('RAG merges grounded query variants without duplicating DataHub records', a
                 data: { title: id === 'author-a' ? 'Nguyễn Du' : `Hồ sơ ${id}` }
             };
         }
+        if (methodName === 'getDetail') return {};
         throw new Error('Unexpected DataHub method: ' + methodName);
     };
 
