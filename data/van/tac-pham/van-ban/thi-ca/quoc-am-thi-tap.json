@@ -11,9 +11,9 @@
   ],
   "externalTextUrl": "https://www.digitizingvietnam.com/vi/our-collections/quoc-am-thi-tap/nguyen-trai-quoc-am-thi-tap",
   "externalTextStatus": "digitized_collection_available_educational_research_access",
-  "verificationStatus": "partial_collection_six_complete_poems_saved_full_collection_not_imported",
+  "verificationStatus": "partial_collection_24_complete_poems_saved_full_collection_not_imported",
   "content": null,
-  "notes": "Nguồn số hóa cung cấp bộ sưu tập và giao diện tra cứu; điều kiện truy cập ghi rõ phục vụ giáo dục/nghiên cứu, không dùng thương mại. Không chép toàn bộ nội dung khi chưa xác định quyền tái sử dụng từng lớp phiên âm/chú giải. Đã lưu 3 bài hoàn chỉnh đầu tiên thuộc mục Bảo kính cảnh giới theo các trang Wikisource I–III. Đây chưa phải toàn bộ Quốc Âm Thi Tập (danh mục tác giả liệt kê nhiều nhóm/bài khác); giữ content=null để không đánh dấu nhầm toàn tập đã đầy đủ. Văn bản giữ cách viết theo bản Wikisource; cần tiếp tục đối chiếu dị bản Nôm và phiên âm. Bổ sung tiếp Bảo kính cảnh giới IV–VI theo các trang Wikisource tương ứng; mỗi bài gồm 8 câu theo bản phiên âm hiển thị tại nguồn. Tổng hiện lưu 6 bài hoàn chỉnh, không đại diện toàn bộ Quốc Âm Thi Tập.",
+  "notes": "Nguồn số hóa cung cấp bộ sưu tập và giao diện tra cứu; điều kiện truy cập ghi rõ phục vụ giáo dục/nghiên cứu, không dùng thương mại. Không chép toàn bộ nội dung khi chưa xác định quyền tái sử dụng từng lớp phiên âm/chú giải. Đã lưu 3 bài hoàn chỉnh đầu tiên thuộc mục Bảo kính cảnh giới theo các trang Wikisource I–III. Đây chưa phải toàn bộ Quốc Âm Thi Tập (danh mục tác giả liệt kê nhiều nhóm/bài khác); giữ content=null để không đánh dấu nhầm toàn tập đã đầy đủ. Văn bản giữ cách viết theo bản Wikisource; cần tiếp tục đối chiếu dị bản Nôm và phiên âm. Bổ sung tiếp Bảo kính cảnh giới IV–VI theo các trang Wikisource tương ứng; mỗi bài gồm 8 câu theo bản phiên âm hiển thị tại nguồn. Tổng hiện lưu 6 bài hoàn chỉnh, không đại diện toàn bộ Quốc Âm Thi Tập. Bổ sung theo lô các bài Bảo kính cảnh giới VII–XVIII (trừ XIX), XX–XXIV và LVII từ bản Wikisource; tổng số bài hoàn chỉnh đã lưu hiện là 24. Các trang nguồn hiển thị giấy phép CC BY-SA; giữ đường dẫn nguồn riêng cho từng bài. Không coi đây là toàn bộ Quốc Âm Thi Tập; còn nhiều bài chưa được thu thập/đối chiếu.",
   "selectedPoems": [
     {
       "id": "bao-kinh-canh-gioi-1",
@@ -110,6 +110,294 @@
         "Qua ngày qua tháng được an nhàn."
       ],
       "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/VI"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-7",
+      "title": "Bảo kính cảnh giới (VII)",
+      "number": "VII",
+      "text": [
+        "Cắp nắp làm chi hỡi thế gian.",
+        "Có thì ăn mặc chớ lo toan.",
+        "Đông hiềm giá lạnh chằm mền kép;",
+        "Hạ lệ mồ hôi kết áo đơn.",
+        "Nằm có chiếu chăn, cho ấm áp;",
+        "Ăn thì canh cá, chớ khô khan.",
+        "Phúc dầu hay đến trăm tuổi,",
+        "Mình thác thì nên mọi của tan."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/VII"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-8",
+      "title": "Bảo kính cảnh giới (VIII)",
+      "number": "VIII",
+      "text": [
+        "Vinh hoa nhiều thấy khách đăm chiêu.",
+        "Bần tiện ai là kẻ trọng yêu.",
+        "Của đến nước xa nên quý giá;",
+        "Người lìa quê cũ lấy làm xiêu.",
+        "Nuôi con mới biết lòng cha mẹ;",
+        "Thấy loạn thì hay đời Thuấn Nghiêu.",
+        "Phúc gặp ngần nào ấy mệnh.",
+        "Làm chi đua nhọc tốn công nhiều."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/VIII"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-9",
+      "title": "Bảo kính cảnh giới (IX)",
+      "number": "IX",
+      "text": [
+        "Trần trần mựa cậy những ta lành.",
+        "Phúc họa tình cờ xẩy chửa đành.",
+        "Miệng thế nhọn hơn chông mác nhọn;",
+        "Lòng người quanh nữa nước non quanh.",
+        "Chẳng ngừa nhỏ âu nên lớn;",
+        "Nếu có sâu thì bỏ canh.",
+        "Ở thế an nhàn chăng có sự.",
+        "Ngàn muôn tốn nhượng chớ đua tranh."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/IX"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-10",
+      "title": "Bảo kính cảnh giới (X)",
+      "number": "X",
+      "text": [
+        "Muốn ăn trái dưỡng nên cây.",
+        "Ai học thì hay mựa lệ chầy.",
+        "Nhợ dứt khôn cầm bà ngựa dữ;",
+        "Quan cao nào đến dáng người ngây.",
+        "Trị dân sơ lập lòng cho chính;",
+        "Có nước thường in nguyệt khá rây.",
+        "Có chẳng có tài dùng chẳng đến.",
+        "Mựa rằng thánh đức có nơi khuây."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/X"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-11",
+      "title": "Bảo kính cảnh giới (XI)",
+      "number": "XI",
+      "text": [
+        "Cưu một lòng ngay khác chúng ngươi.",
+        "Ở chưng trần thế mấy phen cười.",
+        "Phúc nhiều sơ bởi nơi ta tích;",
+        "Xuân đến tự nhiên mọi vật tươi.",
+        "Có của bo bo bằng chực của;",
+        "Oán người nơm nớp những âu người.",
+        "Làm chi pháo phúc lòng nhau bấy!",
+        "Lắm nhân sinh bẩy tám mươi."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XI"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-12",
+      "title": "Bảo kính cảnh giới (XII)",
+      "number": "XII",
+      "text": [
+        "Giàu người họp, khó người tan.",
+        "Hai ấy hằng lề sự thế gian.",
+        "Những kẻ ân cần khi phú quí;",
+        "Hòa ai bạo bặc thuở gian nan.",
+        "Lều không con cái hằng tình phụ;",
+        "Bếp lạnh anh tam biếng hỏi han.",
+        "Lòng thế bạc đen dầu nó biến,",
+        "Ta gìn nhân nghĩa chớ loàn đan."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XII"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-13",
+      "title": "Bảo kính cảnh giới (XIII)",
+      "number": "XIII",
+      "text": [
+        "Phú quý thì nhiều kẻ đến chen.",
+        "Uốn đòi thế thái tính chưa quen.",
+        "Cơm ăn miễn có, dầu xoa bạc;",
+        "Áo mặc âu chi, quản cũ đen.",
+        "Khó ngặt hãy bền lòng khó ngặt;",
+        "Chê khen mựa ngại tiếng chê khen.",
+        "Ruộng nhiều quê tổ năm ba thửa;",
+        "Tạc tỉnh canh điền tự tại nhàn."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XIII"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-14",
+      "title": "Bảo kính cảnh giới (XIV)",
+      "number": "XIV",
+      "text": [
+        "Tài luận công danh hợp mọi bề.",
+        "Dại ngay nên thiếu kẻ khen chê.",
+        "Khách hiền nào quản quen cùng lạ;",
+        "Cơm đói nài chi hẩm liễn khê.",
+        "Yên phận cũ, chăng mừng phận khác;",
+        "Cả lòng đi, mặc nhủ lòng về.",
+        "Người cười dại khó ta cam chịu.",
+        "Đã kẻo lầm khâm liễn mất lề."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XIV"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-15",
+      "title": "Bảo kính cảnh giới (XV)",
+      "number": "XV",
+      "text": [
+        "Đồng bào cốt nhục nghĩa càng bền.",
+        "Cành bắc cành nam một cỗi nên.",
+        "Điền địa chớ tham hơn bỏ ải;",
+        "Nhân luân mựa lấy dưới làm trên.",
+        "Chân tay dầu đứt bề khôn nối;",
+        "Xống áo chẳng còn mô dễ xin!",
+        "Ở thế nhịn nhau muôn sự đẹp.",
+        "Cương nhu cũng biết hết hai bên."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XV"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-16",
+      "title": "Bảo kính cảnh giới (XVI)",
+      "number": "XVI",
+      "text": [
+        "Bởi lòng chẳng ở cửa quyền.",
+        "Há rằng quân thần chẳng phải duyên.",
+        "Nô bộc có nhiều dân có khó;",
+        "Cửa nhà càng rộng thế càng phiền.",
+        "Đem mình non nước nhàn qua tuổi;",
+        "Kết bạn thông mai ngõ phỉ nguyền.",
+        "Chúc thánh cho tầy Nghiêu Thuấn nữa,",
+        "Được về ở thú điền viên."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XVI"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-17",
+      "title": "Bảo kính cảnh giới (XVII)",
+      "number": "XVII",
+      "text": [
+        "Ăn lộc nhà quan chịu việc quan.",
+        "Chớ tham tiểu lợi phải gian nan.",
+        "Cầu hiền chí cũ mong cho được;",
+        "Bất nghĩa lòng nào mựa nỡ toan.",
+        "Giữ thuở phong lưu pha thuở khó;",
+        "Lấy khi phú quý đắp khi hàn.",
+        "Cho hay bĩ thái là lề cũ.",
+        "Nếu có nghèo thì có an."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XVII"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-18",
+      "title": "Bảo kính cảnh giới (XVIII)",
+      "number": "XVIII",
+      "text": [
+        "Có tông có tộc mựa sơ thay.",
+        "Vạn diệp thiên chi bởi một cây.",
+        "Yêu trọng người dưng là của cải;",
+        "Thương vì thân thích nghĩa chân tay.",
+        "Quan cao nhắn nhủ môn đồ nọ;",
+        "Hoạn nạn phù trì huynh đệ bay.",
+        "Phiêu bạc cùng nhau còn được cậy;",
+        "Mựa nghe sàm nịnh có lòng tây."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XVIII"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-20",
+      "title": "Bảo kính cảnh giới (XX)",
+      "number": "XX",
+      "text": [
+        "Lành người đến, dữ người duồng.",
+        "Yêu xạ vì nhân mùi có hương.",
+        "Ở ngọt thì hơn nhiều kẻ trọng;",
+        "Quá chua liền úng có ai màng.",
+        "Lòng làm lành đổi lòng làm dữ;",
+        "Tính ở nhu hơn tính ở cương.",
+        "Ngâm kíp thắm thì phai lại kíp.",
+        "Yêu nhau chẳng đã đạo thường thường."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XX"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-21",
+      "title": "Bảo kính cảnh giới (XXI)",
+      "number": "XXI",
+      "text": [
+        "Ở bầu thì dáng ắt nên tròn.",
+        "Xấu tốt đều thì rắp khuôn.",
+        "Lân cận nhà giàu no bữa cám;",
+        "Bạn bè kẻ trộm phải đau đòn.",
+        "Chơi cùng đứa dại nên bầy dại;",
+        "Kết mấy người khôn học nết khôn.",
+        "Ở đấng thấp thì nên đấng thấp.",
+        "Đen gần mực đỏ gần son."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XXI"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-22",
+      "title": "Bảo kính cảnh giới (XXII)",
+      "number": "XXII",
+      "text": [
+        "Của thết người là của còn.",
+        "Khó khăn phải đạo cháo càng ngon.",
+        "Thấy ăn chạy đến thì no dạ;",
+        "Trợ đánh bênh nhau ắt phải đòn.",
+        "Chớ lấy hại người làm ích kỷ;",
+        "Hãy năng tích đức để cho con.",
+        "Tay ai thì lại làm nuôi miệng.",
+        "Làm biếng ngồi ăn lở núi non."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XXII"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-23",
+      "title": "Bảo kính cảnh giới (XXIII)",
+      "number": "XXIII",
+      "text": [
+        "Rừng nho rộng nấn ngàn im.",
+        "Hột cải tình cờ được mũi kim.",
+        "Bể học trường văn hằng nhặt bới;",
+        "Đường danh lối lợi hiểm khôn tìm.",
+        "Chúa giàn nẻo khỏi tan con nghé;",
+        "Hòn đất hầu làm mất cái chim.",
+        "Khóm ruộng ăn ngày tháng đủ.",
+        "Bạn cùng phiến sách tiếng đàn cầm."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XXIII"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-24",
+      "title": "Bảo kính cảnh giới (XXIV)",
+      "number": "XXIV",
+      "text": [
+        "Ai trách hiềm cây, lại trách mình.",
+        "Vốn xưa một cỗi thác cùng cành.",
+        "Cành khô xếp bấy, nay nên củi;",
+        "Hột chín phơi chừ, rắp để bình.",
+        "Than lửa hoài chưng, thương vật nấu;",
+        "Củi thiêu tiếng khóc cảm thần linh.",
+        "Thế gian ai có thì cốc.",
+        "Mựa nữa cho khuây nghĩa đệ huynh."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XXIV"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-57",
+      "title": "Bảo kính cảnh giới (LVII)",
+      "number": "LVII",
+      "text": [
+        "Tài đức thì cho lại có nhân.",
+        "Tài thì kém đức một hai phần.",
+        "Thờ cha lấy thảo làm phép;",
+        "Dập chúa hằng ngay liễn cần.",
+        "Đọc sách thì thông đòi nghĩa sách;",
+        "Đem dân mựa nữa mất lòng dân.",
+        "Của chăng phải đạo làm chi nữa;",
+        "Muôn kiếp nào hề lụy đến thân."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/LVII"
     }
   ],
   "selectedPoemsLicense": "CC BY-SA, as displayed on the Wikisource source pages; attribution to Wikisource and Nguyễn Trãi required."
