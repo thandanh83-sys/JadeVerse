@@ -8417,8 +8417,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6275,
-      "sha256": "92a065ceb0806ce276a3934e51cb7f773312c5dd2764d9078aab64a910b0a4b3"
+      "bytes": 6378,
+      "sha256": "296974c26b82dd0d5e8bf8ffdbca16f738f5ddd9ec4c217487e5f3b13a98af1f"
     },
     {
       "id": "file:./moc/agent/reasoning.py",
@@ -9859,8 +9859,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 12646,
-      "sha256": "d681a25a34f856a13d6d768ca0e3cdd57175339376eb973bdf07a9ea0140fa01"
+      "bytes": 12668,
+      "sha256": "09a80ed0fd91259d6577ab072747eb61b2f5c24dec69867e38e0b307ae61c26d"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
