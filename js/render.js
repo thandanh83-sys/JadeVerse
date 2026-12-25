@@ -606,13 +606,11 @@ function formatAuthorLiteraryGenres(record) {
         )];
         const careerSection = sections.find(match =>
             /sự nghiệp|sang tac|tác phẩm/i.test(
-                String(match[1] || '').replace(/<[^>]*>/g, ' ')
+                encyclopediaPlainText(String(match[1] || ''))
             )
         );
         const workText = normalizeAuthorTag(
-            String(careerSection?.[2] || '')
-                .replace(/<[^>]*>/g, ' ')
-                .replace(/&nbsp;|&#160;/gi, ' ')
+            encyclopediaPlainText(String(careerSection?.[2] || ''))
         );
         const workRules = [
             [/\bngu ngon\b/, 'Truyện ngụ ngôn'],
