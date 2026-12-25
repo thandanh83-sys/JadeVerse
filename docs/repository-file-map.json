@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 603,
     "directoryCount": 95,
-    "referenceEdgeCount": 2002,
+    "referenceEdgeCount": 2004,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1246,8 +1246,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 18049,
-      "sha256": "df3d202a86c28751e4e742d75730ebbf7d6509f9e51ab6e39eddae309ba53f5d"
+      "bytes": 18600,
+      "sha256": "fe6a4e75d4be5fc6960f5eef07bcea578709ab90cd019bed7125244f738b1a0b"
     },
     {
       "id": "file:./SECURITY.md",
@@ -8023,8 +8023,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 27840,
-      "sha256": "3074f7dbba2645153cf132791e98075d3568cc219f5968467b87e08b2d9fdb99"
+      "bytes": 30699,
+      "sha256": "a3124fabaabd10423474f00600b9e07508f18fba745b3c075c4c922025577592"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8261,8 +8261,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5743,
-      "sha256": "c5bf69a6e8de0cb1d9c5b2b8dd508db855946f62bde3e2686d1c347e00f99b03"
+      "bytes": 6653,
+      "sha256": "912b3eb2276f7038bb8d782253749d4d805e8856ae3a05dc19d0d4a05126d891"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -20134,6 +20134,12 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/agentic-rag.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./js/runtime/moc-core.js",
       "relation": "markdown-code-path",
       "specifier": "js/runtime/moc-core.js"
@@ -20143,6 +20149,12 @@
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tests/agentic-rag.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/agentic-rag.test.mjs"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
