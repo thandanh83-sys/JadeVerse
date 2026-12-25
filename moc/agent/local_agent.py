@@ -535,7 +535,12 @@ class LocalStore:
     def hybrid_search(self, query: str, limit: int = 5):
         primary = self.index.search_bm25(
             query, limit=min(limit, self.index.MAX_PRIMARY_RECORDS))
-        related = self.index.expand_graph(
+        # Exact identity lookups must not silently broaden into sibling works.
+        # Graph expansion is reserved for non-exact retrieval intents.
+        exact_only = bool(primary) and all(
+            hit.method in {"exact-match", "title-phrase"} for hit in primary
+        )
+        related = [] if exact_only else self.index.expand_graph(
             [hit.record_id for hit in primary[:self.index.MAX_GRAPH_SEEDS]],
             max_seeds=self.index.MAX_GRAPH_SEEDS,
             max_related=self.index.MAX_RELATED_RECORDS,

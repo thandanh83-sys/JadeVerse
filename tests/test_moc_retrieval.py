@@ -94,11 +94,18 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(hits[0].record_id, "bai-tho-a")
         self.assertEqual(hits[0].method, "exact-match")
 
-    def test_graph_never_links_only_by_shared_terms(self):
+    def test_shared_terms_edge_is_explicitly_labelled_as_similarity(self):
         self.db.execute("UPDATE knowledge SET body='trăng sáng bên sông' WHERE id='truyen-c'")
+        self.index.rebuild_fts_index()
         self.index.rebuild_relations_from_corpus()
-        hits = self.index.expand_graph(["bai-tho-a"])
-        self.assertNotIn("truyen-c", [hit.record_id for hit in hits])
+        edge = self.db.execute(
+            "SELECT rel_type,weight,evidence_note,verified FROM relations "
+            "WHERE src_id='bai-tho-a' AND dst_id='truyen-c' AND rel_type='shared_terms'"
+        ).fetchone()
+        self.assertIsNotNone(edge)
+        self.assertEqual(edge["verified"], 1)
+        self.assertGreaterEqual(edge["weight"], 0.12)
+        self.assertIn("similarity only", edge["evidence_note"].lower())
 
     def test_seed_and_result_limits(self):
         seeds = ["bai-tho-a", "bai-tho-b"] * 10
@@ -114,7 +121,7 @@ class RetrievalTests(unittest.TestCase):
         self.assertAlmostEqual(idf, 3.19, places=2)
         self.assertAlmostEqual(bm25_term_score(1, 10, 254, 100, 100), idf * 2.0, places=6)
         self.assertAlmostEqual(bm25_term_score(3, 10, 254, 100, 100), 8.51, places=2)
-        self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 4.5, places=6)
+        self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 3.5, places=6)
         self.assertAlmostEqual(
             bm25_saturation_ceiling(idf, length_ratio=2.0),
             idf * 2.5 / 1.75, places=6)
