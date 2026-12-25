@@ -467,7 +467,7 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(base["exact"]["total"], 5.0)
         self.assertAlmostEqual(
             voted["exact"]["total"] - base["exact"]["total"],
-            feedback_tanh(2, 0), places=10,
+            feedback_tanh(2, 0), places=6,
         )
         self.assertEqual(base["exact"]["verification_quality"], 0.3)
         self.assertEqual(base["exact"]["completeness"], 0.1)

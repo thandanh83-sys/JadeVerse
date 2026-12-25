@@ -25,6 +25,9 @@ from .store import (
     softmax_evidence_budget,
 )
 
+# Module-level alias keeps function defaults and the v1.2 constant name explicit.
+MAX_GRAPH_SEEDS = GRAPH_MAX_SEEDS
+
 
 def normalize_vi(text: str) -> str:
     return normalize_text(text)
@@ -340,7 +343,7 @@ class MocKnowledgeIndex:
                 if similarity < self.SHARED_TERMS_JACCARD_MIN:
                     continue
                 note = (
-                    "Verified deterministic lexical overlap of title+aliases only; "
+                    "Title+aliases lexical overlap only; deterministic and verified; "
                     f"Jaccard={similarity:.6f}; intersection={intersection}; "
                     "not a literary or authorship claim."
                 )
