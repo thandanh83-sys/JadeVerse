@@ -285,3 +285,11 @@ Target: `main`, repository `thandanh83-sys/JadeVerse`.
 - GitHub Actions run `51765388249` (Live Browser E2E — GitHub Pages) completed successfully for the first retrieval implementation commit.
 - GitHub Actions run `51765388327` (Browser E2E — Mộc and public UI) failed at `browser smoke test (line 268)`: a public UI follow-up expected the prior work entity/genre to remain in context, but InputUnderstanding requested clarification between two works. This failure points to conversation-context/entity resolution before RAG synthesis; it is recorded as a separate issue and has not been changed in this RAG batch.
 - The focused `validate-runtime.yml` workflow remains manual and has not yet been executed against the new RAG commits. The latest browser E2E run triggered by the graph-hydration optimization is pending at this checkpoint update.
+
+
+### Follow-up entity retention fix — 2026-12-25
+- The public browser E2E failure reproduced a specific memory gap: the first RAG answer could include several related evidence records, while Memory stored no typed focal work ID. A later phrase such as “tác phẩm này” then had multiple candidates and was incorrectly treated as ambiguous.
+- When DataHub uniquely resolves an exact catalogue entity, RAG now records that entity as `requestContext.activeEntity` without overwriting an already-established conversational focus.
+- Memory now persists the focal entity's group and, for a later work-reference query, prefers the remembered entity only when its stored group is `tinh-hoa`. An author-focused turn cannot be misused as a remembered work.
+- Added regression coverage for exact entity retention in RAG and typed focal-work resolution in Memory, including the negative author-only case.
+- This change targets the observed follow-up failure. It has not yet been confirmed by a new completed browser E2E run or the focused RAG/DataHub workflow.
