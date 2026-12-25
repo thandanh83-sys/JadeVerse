@@ -314,7 +314,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result.evidence_ids[0], "tac-pham/work.json#work-a")
         self.assertIn("Dòng văn bản thứ nhất", result.answer)
         self.assertEqual(result.source_urls, ["https://example.org/work-a"])
-        metadata_result = self.agent.ask("customMetadata")
+        metadata_result = self.agent.ask("Tác phẩm customMetadata")
         self.assertEqual(metadata_result.evidence_ids[0], "tac-pham/work.json#work-a")
         self.assertIn("customMetadata", metadata_result.answer)
         genre = self.agent.ask("Thơ Đường Luật")
