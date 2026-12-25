@@ -33,7 +33,7 @@ jobs:
           agent = MocLocalAgent("/tmp/moc-full-data.sqlite3")
           try:
               result = agent.ingest_all("data")
-              assert result["files_read"] == result["files_found"], result
+              assert result["files_read"] + result["empty_placeholders_skipped"] == result["files_found"], result
               assert result["records_read"] > 0, result
               print(result)
           finally:
