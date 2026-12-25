@@ -35,7 +35,7 @@ export class RagEngine {
         return stripHtml(typeof value === 'string' ? value : '');
     }
 
-    async retrieve(question, { signal, invokeCapability, requestContext } = {}) {
+    async retrieve(question, { signal, invokeCapability, requestContext, queryVariants = [] } = {}) {
         if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
 
         // Production calls are delegated back to Mộc's one invocation gateway.
@@ -78,14 +78,35 @@ export class RagEngine {
             }
         }
         if (!found.length) {
-            const response = await invokeDataHub('search', [question, searchOptions], question);
-            found = Array.isArray(response) ? response : [];
+            // Multi-query retrieval uses only grounded variants supplied by the
+            // conversation resolver (original wording and an explicitly resolved
+            // entity name). The original query always runs first.
+            const variants = Array.isArray(queryVariants) ? queryVariants : [];
+            const searchQueries = [...new Set([question, ...variants]
+                .filter(value => typeof value === 'string')
+                .map(value => value.trim())
+                .filter(Boolean))].slice(0, 3);
+            const byId = new Map();
+            for (const searchQuery of searchQueries) {
+                if (signal?.aborted) {
+                    throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
+                }
+                const response = await invokeDataHub('search', [searchQuery, searchOptions], searchQuery);
+                if (!Array.isArray(response)) continue;
+                for (const record of response) {
+                    if (!record || typeof record !== 'object' || Array.isArray(record)
+                        || typeof record.id !== 'string' || !record.id.trim()) continue;
+                    if (!byId.has(record.id)) byId.set(record.id, record);
+                    else byId.set(record.id, { ...byId.get(record.id), ...record });
+                }
+            }
+            found = [...byId.values()];
         }
 
         const candidates = found.filter(record =>
             record && typeof record === 'object' && !Array.isArray(record)
             && typeof record.id === 'string' && record.id.trim()
-        ).slice(0, 5);
+        ).slice(0, 8);
 
         const records = await Promise.all(candidates.map(async record => {
             const metadata = await invokeDataHub('getMetadata', [record.id], record.id);
@@ -126,7 +147,14 @@ export class RagEngine {
                 ? context.retrievalQuery.trim()
                 : text;
             onProgress?.({ stage: 'retrieval', message: 'Đang tra cứu kho tri thức Ngọc Thanh...' });
-            const retrieved = await this.retrieve(retrievalQuery, { signal, invokeCapability, requestContext });
+            const queryVariants = [
+                text,
+                context?.targetEntity?.name,
+                context?.targetEntity?.title
+            ];
+            const retrieved = await this.retrieve(retrievalQuery, {
+                signal, invokeCapability, requestContext, queryVariants
+            });
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             if (!retrieved.records.length) {
                 return {
