@@ -539,7 +539,7 @@ class LocalStore:
             [hit.record_id for hit in primary[:self.index.MAX_GRAPH_SEEDS]],
             max_seeds=self.index.MAX_GRAPH_SEEDS,
             max_related=self.index.MAX_RELATED_RECORDS,
-            max_hops=3,
+            max_hops=self.index.MAX_GRAPH_HOPS,
         )
         primary_by_id = {hit.record_id: hit for hit in primary}
         related_by_id = {hit.record_id: hit for hit in related}

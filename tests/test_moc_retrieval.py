@@ -6,7 +6,6 @@ from pathlib import Path
 
 from moc.agent.local_agent import MocLocalAgent
 from moc.agent.retrieval import MocKnowledgeIndex, normalize_vi
-from moc.agent.ranking import verification_weight
 
 
 class RetrievalTests(unittest.TestCase):
@@ -113,9 +112,9 @@ class RetrievalTests(unittest.TestCase):
                                        bm25_saturation_ceiling)
         idf = inverse_document_frequency(254, 10)
         self.assertAlmostEqual(idf, 3.19, places=2)
-        self.assertAlmostEqual(bm25_term_score(1, 10, 254, 100, 100), idf, places=6)
-        self.assertAlmostEqual(bm25_term_score(3, 10, 254, 100, 100), 5.32, places=2)
-        self.assertAlmostEqual(bm25_saturation_ceiling(idf), 7.97, places=2)
+        self.assertAlmostEqual(bm25_term_score(1, 10, 254, 100, 100), idf * 2.0, places=6)
+        self.assertAlmostEqual(bm25_term_score(3, 10, 254, 100, 100), 8.51, places=2)
+        self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 4.5, places=6)
         self.assertAlmostEqual(
             bm25_saturation_ceiling(idf, length_ratio=2.0),
             idf * 2.5 / 1.75, places=6)
@@ -151,6 +150,109 @@ class RetrievalTests(unittest.TestCase):
         result = self.agent.ask("Phân tích Bài thơ A")
         self.assertEqual(result.intent, "analysis")
         self.assertTrue(result.reasoning_trace)
+
+    def test_fts5_and_python_fallback_have_identical_scores(self):
+        fts_hits = self.index.search_bm25("trăng sáng")
+        self.index.fts5_enabled = False
+        fallback_hits = self.index.search_bm25("trăng sáng")
+        self.assertEqual(
+            [(h.record_id, h.score) for h in fts_hits],
+            [(h.record_id, h.score) for h in fallback_hits],
+        )
+
+    def test_unknown_verification_is_zero_and_incomplete_is_tiebreaker(self):
+        from moc.agent.ranking import verification_weight
+        self.assertEqual(verification_weight(""), 0.0)
+        self.assertEqual(verification_weight("unknown"), 0.0)
+        self.assertEqual(verification_weight("incomplete_transcription_source_gap"), 0.3)
+        self.assertEqual(verification_weight("complete"), 1.0)
+
+    def test_dynamic_mass_and_locked_energy_sample(self):
+        from moc.agent.ranking import combined_score
+        sample = combined_score(0, 3, 0.7, 1, 0)
+        self.assertAlmostEqual(sample.mass, 1.6, places=8)
+        self.assertAlmostEqual(sample.energy, 14.4, places=8)
+        self.assertAlmostEqual(sample.total, 16.05, places=8)
+        with_feedback = combined_score(0, 3, 0.7, 1, 0.5)
+        self.assertAlmostEqual(with_feedback.total, 16.55, places=8)
+        no_evidence = combined_score(0, 0, 0, 0, 3)
+        self.assertEqual(no_evidence.total, 0.0)
+        self.assertEqual(no_evidence.feedback, 0.0)
+
+    def test_graph_ignores_unverified_edges_and_shortest_path_is_bounded(self):
+        self.db.execute(
+            "INSERT OR REPLACE INTO relations(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            ("bai-tho-a", "unverified_link", "truyen-c", 1.0, "unverified", 0),
+        )
+        self.assertEqual(
+            self.index.expand_graph(["bai-tho-a"], allowed_rel_types={"unverified_link"}),
+            [],
+        )
+        self.assertIsNone(
+            self.index.find_shortest_path("bai-tho-a", "truyen-c", max_hops=3)
+        )
+        self.db.execute(
+            "UPDATE relations SET verified=1 WHERE src_id=? AND dst_id=?",
+            ("bai-tho-a", "truyen-c"),
+        )
+        self.assertEqual(
+            self.index.find_shortest_path("bai-tho-a", "truyen-c", max_hops=3),
+            [("bai-tho-a", "unverified_link", "truyen-c")],
+        )
+
+    def test_graph_two_hop_decay_is_point_seven(self):
+        self.db.execute(
+            "INSERT OR REPLACE INTO relations(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            ("bai-tho-a", "test_edge", "bai-tho-b", 1.0, "verified fixture", 1),
+        )
+        self.db.execute(
+            "INSERT OR REPLACE INTO relations(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            ("bai-tho-b", "test_edge", "truyen-c", 1.0, "verified fixture", 1),
+        )
+        hits = self.index.expand_graph(
+            ["bai-tho-a"], max_hops=2, allowed_rel_types={"test_edge"}
+        )
+        self.assertEqual(len(hits), 2)
+        two_hop = next(hit for hit in hits if hit.record_id == "truyen-c")
+        self.assertEqual(two_hop.hop, 2)
+        self.assertAlmostEqual(two_hop.score, 0.7, places=6)
+
+    def test_stability_utilities_are_bounded(self):
+        from moc.agent.ranking import (
+            exponential_decay, laplace_rate, minmax_normalize,
+            reciprocal_rank_fusion, tanh_feedback,
+        )
+        self.assertGreaterEqual(exponential_decay(30, 0.1), 0.0)
+        self.assertLessEqual(exponential_decay(30, 0.1), 1.0)
+        self.assertAlmostEqual(laplace_rate(0, 0), 0.5)
+        self.assertGreater(laplace_rate(2, 0), 0.5)
+        self.assertEqual(minmax_normalize([4, 4, 4]), [0.0, 0.0, 0.0])
+        self.assertLessEqual(abs(tanh_feedback(10000)), 3.0)
+        fused = reciprocal_rank_fusion([["a", "b"], ["b", "a"]])
+        self.assertGreater(fused["a"], 0.0)
+        self.assertAlmostEqual(fused["a"], fused["b"])
+
+    def test_existing_relations_schema_is_migrated_safely(self):
+        legacy = sqlite3.connect(":memory:")
+        legacy.execute("""CREATE TABLE relations(
+            src_id TEXT NOT NULL, rel_type TEXT NOT NULL, dst_id TEXT NOT NULL,
+            weight REAL NOT NULL DEFAULT 1.0, evidence_note TEXT NOT NULL DEFAULT '',
+            PRIMARY KEY(src_id, rel_type, dst_id))""")
+        MocKnowledgeIndex(legacy)
+        columns = {
+            row[1] for row in legacy.execute("PRAGMA table_info(relations)")
+        }
+        self.assertIn("verified", columns)
+        legacy.close()
+
+    def test_jaccard_is_bounded_and_empty_safe(self):
+        from moc.agent.retrieval import jaccard_similarity
+        self.assertEqual(jaccard_similarity(set(), set()), 0.0)
+        self.assertEqual(jaccard_similarity({"a", "b"}, {"a", "b"}), 1.0)
+        self.assertAlmostEqual(jaccard_similarity({"a", "b"}, {"b", "c"}), 1 / 3)
 
 
 if __name__ == "__main__":
