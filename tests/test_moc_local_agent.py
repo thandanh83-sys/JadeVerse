@@ -129,15 +129,16 @@ class MocLocalAgentTests(unittest.TestCase):
         (genres / "tho-duong-luat.js").write_text(
             '// Static data record\nconst record = { "id": "tho-duong-luat", "name": "Thơ Đường Luật", "description": "Niêm luật và đối." };\nexport default Object.freeze(record);\n',
             encoding="utf-8")
+        (data_root / "README.md").write_text("# Hướng dẫn kho dữ liệu\\nĐây là tài liệu mô tả cấu trúc kho.", encoding="utf-8")
 
         self.agent.ingest(self.corpus)
         self.assertFalse(self.agent.store.has_directory_ingestion())
         stats = self.agent.ingest_all(data_root)
         self.assertTrue(self.agent.store.has_directory_ingestion())
-        self.assertEqual(stats["files_found"], 3)
-        self.assertEqual(stats["files_read"], 3)
-        self.assertEqual(stats["records_read"], 4)
-        self.assertEqual(stats["records_in_store"], 6)
+        self.assertEqual(stats["files_found"], 4)
+        self.assertEqual(stats["files_read"], 4)
+        self.assertEqual(stats["records_read"], 5)
+        self.assertEqual(stats["records_in_store"], 7)
         result = self.agent.ask("Tác phẩm A")
         self.assertEqual(result.evidence_ids[0], "tac-pham/work.json#work-a")
         self.assertIn("Dòng văn bản thứ nhất", result.answer)
