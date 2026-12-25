@@ -872,7 +872,12 @@ class MocKnowledgeIndex:
                 data["lev_scores"], MAX_GRAPH_SEEDS,
             )
             hops = self.detect_graph_hops(query, len(seeds))
-            graph_hits = self.expand_graph(
+            direct_identity = any(
+                score >= 5.0 for score in data["exact_scores"].values()
+            )
+            # A full ID/title lookup remains an exact evidence lookup; do not
+            # broaden it into adjacent works merely because titles overlap.
+            graph_hits = [] if direct_identity else self.expand_graph(
                 seeds, max_seeds=MAX_GRAPH_SEEDS,
                 max_related=MAX_RELATED_RECORDS, max_hops=hops,
             )
