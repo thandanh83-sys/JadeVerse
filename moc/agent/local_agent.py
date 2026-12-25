@@ -227,7 +227,7 @@ class TextComposer:
                     + " | "
                     + ("Có" if right["body"] else "Chưa có")
                 )
-                answer = "\\n".join(lines)
+                answer = "\n".join(lines)
         elif intent == "analysis":
             answer = (f"Mộc tìm thấy tác phẩm **{best['title']}**. "
                       "Kho hiện cung cấp văn bản và metadata nguồn, nhưng chưa có đủ dữ liệu phân tích "
