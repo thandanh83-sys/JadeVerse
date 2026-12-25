@@ -2,6 +2,18 @@
 
 > **Trạng thái mới nhất — 2026-12-25**
 
+## Current project state — 2026-12-25
+
+- Active branch: `main`; latest implementation fix commit: `45f811ab9eddc0ae2d4da41c96b6666d3ab20f0f`.
+- Fixed the Agentic RAG prompt assertion in `tests/agentic-rag.test.mjs`: the expected phrase now matches the actual generated prompt label (`ĐỐI TƯỢNG ĐÃ ĐỊNH DANH`). The focused workflow has **not** been rerun after this fix; do not mark the test suite as passed.
+- Auto Update Manifests succeeded for the fix commit. The Pages deployment run for that commit was cancelled; deployment is not verified by that run.
+- Validate Data succeeded on the preceding commit `488f6b949411f1de8063e495c33015f10b99152a`; it has not yet been rerun against the fix commit.
+- User's clarified model requirement: exactly one Mộc-owned LLM, initialized without pretrained weights, with learning/adaptation during product use; no external LLM, provider API, hosted inference, or secondary generative model.
+- Current implementation does **not** yet satisfy online weight adaptation. `MemoryEngine` stores conversation history/lessons, while OM-0 training currently uses an offline, provenance-reviewed corpus pipeline. No trained and independently evaluated checkpoint is present. Do not describe memory storage as model-weight learning.
+- Next engineering priorities: (1) finish Agentic RAG regression verification; (2) audit data IDs, paths, provenance and author–work–genre relations; (3) design a privacy-preserving, user-controlled local learning loop with safeguards against incorrect feedback and model drift; (4) implement checkpoint-safe incremental adaptation and independent evaluation; (5) integrate and validate the native runtime, security and UI.
+
+---
+
 ## Current implementation — bounded Agentic RAG + one-shot local generation (2026-12-25)
 
 Working branch: `main`.
