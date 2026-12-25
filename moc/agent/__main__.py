@@ -68,6 +68,30 @@ def main() -> int:
                         print(json.dumps({"feedback_saved": True, "turn_id": turn_id,
                                           "rating": command[1].lower()}, ensure_ascii=False))
                         continue
+                    if command[0].lower() == "/feedback-reset":
+                        if len(command) < 2 or command[1].lower() != "confirm":
+                            print(json.dumps({
+                                "error": "Cú pháp: /feedback-reset confirm | /feedback-reset confirm since YYYY-MM-DD HH:MM:SS"
+                            }, ensure_ascii=False))
+                            continue
+                        since = " ".join(command[3:]) if len(command) > 3 and command[2].lower() == "since" else None
+                        if len(command) > 2 and command[2].lower() != "since":
+                            print(json.dumps({"error": "Sau confirm chỉ chấp nhận từ khóa since"}, ensure_ascii=False))
+                            continue
+                        deleted = agent.reset_feedback(since)
+                        print(json.dumps({"feedback_deleted": deleted, "since": since}, ensure_ascii=False))
+                        continue
+                    if command[0].lower() == "/preference":
+                        if len(command) < 3:
+                            print(json.dumps({"error": "Cú pháp: /preference response_style concise|balanced|detailed"}, ensure_ascii=False))
+                            continue
+                        key, value = command[1].lower(), command[2].lower()
+                        if key == "response_style" and value not in {"concise", "balanced", "detailed"}:
+                            print(json.dumps({"error": "response_style phải là concise, balanced hoặc detailed"}, ensure_ascii=False))
+                            continue
+                        agent.set_preference(key, value)
+                        print(json.dumps({"preference_saved": key, "value": value}, ensure_ascii=False))
+                        continue
                     if command[0].lower() == "/stats":
                         print(json.dumps(agent.stats(), ensure_ascii=False))
                         continue

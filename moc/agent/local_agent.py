@@ -569,6 +569,15 @@ class LocalStore:
         row = self.db.execute("SELECT id FROM turns ORDER BY id DESC LIMIT 1").fetchone()
         return int(row["id"]) if row else None
 
+    def reset_feedback(self, since: str | None = None) -> int:
+        """Delete feedback globally, or roll back entries at/after an ISO timestamp."""
+        if since:
+            cursor = self.db.execute("DELETE FROM feedback WHERE created_at >= ?", (since,))
+        else:
+            cursor = self.db.execute("DELETE FROM feedback")
+        self.db.commit()
+        return int(cursor.rowcount)
+
     def add_feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
         if rating not in {"good", "bad", "neutral"}:
             raise ValueError("rating phải là good, bad hoặc neutral")
@@ -821,6 +830,12 @@ class MocLocalAgent:
             raise ValueError("Chưa có lượt hội thoại để đánh giá")
         self.store.add_feedback(turn_id, rating, note)
         return turn_id
+
+    def reset_feedback(self, since: str | None = None) -> int:
+        return self.store.reset_feedback(since)
+
+    def set_preference(self, key: str, value: str) -> None:
+        self.store.set_preference(key, value)
 
     def stats(self) -> dict[str, int]:
         return self.store.stats()

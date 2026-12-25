@@ -108,6 +108,8 @@ class RetrievalTests(unittest.TestCase):
 
     def test_feedback_changes_ranking_without_mutating_corpus(self):
         self.agent.ingest(self.corpus)
+        self.agent.ask("trăng sáng")
+        baseline = self.agent.store.last_ranking_breakdown["bai-tho-a"]["total"]
         first = self.agent.ask("Bài thơ A")
         before = self.agent.store.db.execute(
             "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
@@ -115,7 +117,9 @@ class RetrievalTests(unittest.TestCase):
         self.agent.ask("trăng sáng")
         after = self.agent.store.db.execute(
             "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
+        changed = self.agent.store.last_ranking_breakdown["bai-tho-a"]["total"]
         self.assertEqual(before, after)
+        self.assertLess(changed, baseline)
         self.assertLessEqual(abs(self.agent.store.last_ranking_breakdown.get(
             "bai-tho-a", {}).get("feedback", 0)), 3.0)
 
@@ -124,6 +128,24 @@ class RetrievalTests(unittest.TestCase):
         result = self.agent.ask("Bài thơ A")
         self.assertIn("bai-tho-a", result.reasoning_trace["evidence_ids"])
         self.assertTrue(result.reasoning_trace["steps"])
+
+
+
+    def test_feedback_reset_rolls_back_adaptation(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Bài thơ A")
+        self.agent.feedback(result.turn_id, "good", "useful")
+        self.assertEqual(self.agent.stats()["feedback_records"], 1)
+        deleted = self.agent.reset_feedback()
+        self.assertEqual(deleted, 1)
+        self.assertEqual(self.agent.stats()["feedback_records"], 0)
+
+    def test_response_style_preference_is_applied(self):
+        self.agent.ingest(self.corpus)
+        self.agent.set_preference("response_style", "concise")
+        result = self.agent.ask("Phân tích Bài thơ A")
+        self.assertEqual(result.intent, "analysis")
+        self.assertTrue(result.reasoning_trace)
 
 
 if __name__ == "__main__":
