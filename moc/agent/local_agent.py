@@ -39,7 +39,7 @@ def _plain_text(value: Any) -> str:
         text = re.sub(r"<(script|style)\\b[^>]*>.*?</\\1>", " ", value,
                       flags=re.IGNORECASE | re.DOTALL)
         text = re.sub(r"<[^>]+>", " ", text)
-        return re.sub(r"\\s+", " ", unescape(text)).strip()
+        return re.sub(r"\s+", " ", unescape(text)).strip()
     if isinstance(value, list):
         return " ".join(part for item in value if (part := _plain_text(item)))
     if isinstance(value, dict):
@@ -72,7 +72,7 @@ def _record_body(item: dict[str, Any]) -> str:
         parts = [f"{key}: {value}" for key, raw in item.items()
                  if key not in {"id", "title", "author", "name", "label"}
                  and (value := _plain_text(raw))]
-    return "\\n".join(parts)
+    return "\n".join(parts)
 
 
 @dataclass
@@ -370,9 +370,9 @@ class TextComposer:
                 if frequent:
                     answer_lines.append("Một số từ xuất hiện lặp trong dữ liệu: " + ", ".join(frequent) + ". Đây chỉ là dấu hiệu từ vựng, chưa tự nó chứng minh chủ đề.")
                 if excerpts:
-                    answer_lines.append("Trích đoạn làm căn cứ:\\n" + "\\n".join(f"- {part}" for part in excerpts))
+                    answer_lines.append("Trích đoạn làm căn cứ:\\n" + "\n".join(f"- {part}" for part in excerpts))
                 answer_lines.append("Nhận định của Mộc: tôi có thể bắt đầu phân tích từ cấu trúc và từ ngữ quan sát được; để kết luận về bối cảnh lịch sử, dụng ý tác giả hoặc giá trị nghệ thuật, cần đối chiếu thêm nguồn đáng tin cậy.")
-                answer = "\\n".join(answer_lines)
+                answer = "\n".join(answer_lines)
             else:
                 answer = (f"Tôi là Mộc. Tôi tìm thấy **{best['title']}**, nhưng bản ghi chưa có phần văn bản để phân tích. "
                           "Tôi không suy diễn nội dung từ nhan đề hoặc metadata.")
