@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "description": "Mục lục phân loại tác phẩm; mọi đường dẫn được đồng bộ từ ./danh-muc.json theo ID.",
   "generatedFrom": "./danh-muc.json",
-  "totalRecords": 129,
+  "totalRecords": 94,
   "organization": "loai_hinh > the_loai",
   "groups": [
     {
       "id": "kich-san-khau",
       "label": "Kịch & Sân khấu",
-      "count": 3,
+      "count": 2,
       "subgroups": [
         {
           "genre": "Bi kịch",
@@ -65,7 +65,7 @@
     {
       "id": "ky-khao-cuu",
       "label": "Ký & Khảo cứu",
-      "count": 8,
+      "count": 5,
       "subgroups": [
         {
           "genre": "Bút ký",
@@ -218,7 +218,7 @@
     {
       "id": "mo-rong",
       "label": "Sáng tạo mở rộng",
-      "count": 2,
+      "count": 1,
       "subgroups": [
         {
           "genre": "Văn chính luận",
@@ -263,7 +263,7 @@
     {
       "id": "thi-ca",
       "label": "Thi ca",
-      "count": 49,
+      "count": 31,
       "subgroups": [
         {
           "genre": "Đường luật",
@@ -1055,7 +1055,7 @@
     {
       "id": "van-chinh-luan",
       "label": "Văn chính luận",
-      "count": 6,
+      "count": 3,
       "subgroups": [
         {
           "genre": "Cáo",
@@ -1164,7 +1164,7 @@
     {
       "id": "van-hoc-dan-gian",
       "label": "Văn học dân gian",
-      "count": 21,
+      "count": 20,
       "subgroups": [
         {
           "genre": "Anh hùng ca",
@@ -1470,7 +1470,7 @@
     {
       "id": "van-hoc-tre-em",
       "label": "Thiếu nhi & Đồng thoại",
-      "count": 5,
+      "count": 4,
       "subgroups": [
         {
           "genre": "Đồng thoại",
@@ -1570,7 +1570,7 @@
     {
       "id": "van-xuoi",
       "label": "Văn xuôi",
-      "count": 35,
+      "count": 28,
       "subgroups": [
         {
           "genre": "Phiêu lưu",
