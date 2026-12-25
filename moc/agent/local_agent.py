@@ -321,7 +321,22 @@ class LocalStore:
         for path in sorted(paths, key=lambda p: p.as_posix()):
             relative = path.relative_to(base).as_posix()
             try:
-                raw = path.read_bytes()  # No size-based omission.
+                if path.is_symlink():
+                    raw = os.readlink(path).encode("utf-8", "surrogateescape")
+                    link_target = os.readlink(path)
+                    source_override = f"[SYMLINK] {relative} -> {link_target}"
+                elif path.is_dir():
+                    # Git submodules are tree entries rather than ordinary
+                    # files; index their gitlink commit instead of skipping.
+                    entry = subprocess.run(
+                        ["git", "-C", str(base), "ls-files", "-s", "--", relative],
+                        check=False, capture_output=True, text=True,
+                    ).stdout.strip()
+                    raw = entry.encode("utf-8")
+                    source_override = f"[GITLINK/SUBMODULE]\npath={relative}\n{entry}"
+                else:
+                    raw = path.read_bytes()  # No size-based omission.
+                    source_override = None
                 size = len(raw)
                 digest = hashlib.sha256(raw).hexdigest()
                 is_sensitive_path = bool(secret_name.search(relative))
@@ -334,6 +349,8 @@ class LocalStore:
                         f"path={relative}\nbytes={size}\nsha256={digest}"
                     )
                     file_redactions = 1
+                elif source_override is not None:
+                    clean = source_override
                 else:
                     try:
                         decoded = raw.decode("utf-8-sig")
