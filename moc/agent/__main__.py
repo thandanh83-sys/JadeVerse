@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from .local_agent import MocLocalAgent
 
@@ -23,6 +24,11 @@ def main() -> int:
 
     agent = MocLocalAgent(args.db)
     try:
+        if (not args.ingest and not args.ingest_all and not args.stats
+                and agent.stats()["knowledge_records"] == 0
+                and Path(args.data_root).is_dir()):
+            print("Mộc đang đọc kho dữ liệu lần đầu...")
+            print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
         if args.ingest:
             print(json.dumps(agent.ingest(args.corpus), ensure_ascii=False, indent=2))
         if args.ingest_all:
