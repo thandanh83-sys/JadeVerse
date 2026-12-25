@@ -24,6 +24,14 @@ python -m moc.agent --once "Thủ vĩ ngâm"
 python -m moc.agent
 \`\`\`
 
+Trong phiên tương tác:
+- `/feedback good Câu trả lời hữu ích`: gắn phản hồi với lượt hỏi gần nhất.
+- `/feedback bad Cần dẫn nguồn rõ hơn`: lưu đánh giá chưa hài lòng.
+- `/feedback neutral`: lưu đánh giá trung lập.
+- `/stats`: xem số bản ghi tri thức, lượt hội thoại, phản hồi và preference.
+
+Mỗi kết quả hỏi đáp có `turn_id`; phản hồi được liên kết với ID này. Phản hồi chỉ được lưu làm dữ liệu cải thiện, chưa tự động thay đổi luật suy luận.
+
 Mặc định SQLite nằm tại \`~/.moc/agent-memory.sqlite3\`. Dùng \`--db\` hoặc biến môi trường \`MOC_AGENT_DB\` để đổi vị trí.
 
 ## Phạm vi hiện tại
