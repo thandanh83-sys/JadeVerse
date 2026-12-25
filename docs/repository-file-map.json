@@ -8333,8 +8333,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 42700,
-      "sha256": "e1993c739ce7e4383f266d415ca45c416a79e2011ab2d3d62cfe1deab5648c79"
+      "bytes": 43521,
+      "sha256": "2d2ddac1b5ae3634aea94a8975f054423a15b8b8f2a920c88deb723c36d64437"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8361,8 +8361,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 7220,
-      "sha256": "d95d3bc03b4c9125e691fba30415b728797dd89298d4250a4293475d3a238b19"
+      "bytes": 22188,
+      "sha256": "1f1cc36cbb95150b106a14b1627f6bb793fee0c828b535472fe62258b86ed2c8"
     },
     {
       "id": "file:./moc/agent/README.md",
@@ -8375,8 +8375,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 10940,
-      "sha256": "9ef1396c7673a8d9f01f686ca520c4e8f086d306a20b8bf9dc019e9de8edd04c"
+      "bytes": 11296,
+      "sha256": "3999b27317e897ba5d4419b85b2f09470d787e76f60f34bf3c2d103fc2f88d90"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -8417,8 +8417,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3543,
-      "sha256": "f68e3f483acf5daaeeba1427c1ecf45fe819d96d5fdb11f1b275fc1ff02f47ca"
+      "bytes": 3133,
+      "sha256": "5d94bcf0a58083ec98bb713c1d21a70db975a920e347c4487ef95f38b8f22c5b"
     },
     {
       "id": "file:./moc/agent/local_agent.py",
@@ -8431,8 +8431,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 49511,
-      "sha256": "f253dce131945e6784a4ae7de3c51affff085ae49ee3dc5b2b3e987a0633a5de"
+      "bytes": 58717,
+      "sha256": "120cd3088d0a0a4f94d030094f87adf8ebe15165302ad95e97662c3b48e914ba"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8445,8 +8445,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 4218,
-      "sha256": "e904776dfc8da6b4433e5f73bacba82b30ef1f9de22589ff876f219cb385b167"
+      "bytes": 5124,
+      "sha256": "5dabaf1700e1c1b5ff1f4883364af8731cc43639da44be8c1a33e87813a18e06"
     },
     {
       "id": "file:./moc/agent/reasoning.py",
@@ -8459,8 +8459,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 2194,
-      "sha256": "c32f2086e3f7103ed32dc91a1f4094f4e4b0d4ad463dbb4525c5432f9e623192"
+      "bytes": 2275,
+      "sha256": "34dbb5dbefb8403382897bedd621ff98b7c4dfb9b763730278abf4aff254aaba"
     },
     {
       "id": "file:./moc/agent/retrieval.py",
@@ -8473,8 +8473,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 26606,
-      "sha256": "94122aafbe4680d893a1e5d4974d00ac97b08bddf39a311f64baf9acdec688f8"
+      "bytes": 40617,
+      "sha256": "cdfc249d57d92b06f2f26cc8767c983edf9b6132be45a451df5e5dabc6686049"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -8627,8 +8627,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 14838,
-      "sha256": "1ee46dfdb6c18c3981cf7df82655913d1be976eb195b5c8ed58e429fa2376a15"
+      "bytes": 27570,
+      "sha256": "9da6cbdd7047c9440910a735e2ba2bee92d6ba8a5c50cd482a7aed917e86776a"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9887,8 +9887,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 19641,
-      "sha256": "0e80021abfd808ccd70601a4ac195e489d79cb462f673baa7fce41212f791385"
+      "bytes": 22912,
+      "sha256": "ca9e856adca94a719ca8acd669363bd79ae2f7d377192e9504598fb8e5ed4709"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
@@ -9901,8 +9901,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 20667,
-      "sha256": "0966bc35f9b72cf1dfccd1a8a977d56c99ca5e4a0ee8f3a1c2fa9d8f5c0df5f2"
+      "bytes": 29063,
+      "sha256": "dc34ce515d4d882c25a12036a066e338ec09d704c2f1460bde23aa8476b0a5fa"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
