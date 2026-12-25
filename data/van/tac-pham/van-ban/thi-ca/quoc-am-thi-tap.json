@@ -11,9 +11,9 @@
   ],
   "externalTextUrl": "https://www.digitizingvietnam.com/vi/our-collections/quoc-am-thi-tap/nguyen-trai-quoc-am-thi-tap",
   "externalTextStatus": "digitized_collection_available_educational_research_access",
-  "verificationStatus": "partial_collection_24_complete_poems_saved_full_collection_not_imported",
+  "verificationStatus": "partial_collection_30_complete_poems_saved_full_collection_not_imported",
   "content": null,
-  "notes": "Nguồn số hóa cung cấp bộ sưu tập và giao diện tra cứu; điều kiện truy cập ghi rõ phục vụ giáo dục/nghiên cứu, không dùng thương mại. Không chép toàn bộ nội dung khi chưa xác định quyền tái sử dụng từng lớp phiên âm/chú giải. Đã lưu 3 bài hoàn chỉnh đầu tiên thuộc mục Bảo kính cảnh giới theo các trang Wikisource I–III. Đây chưa phải toàn bộ Quốc Âm Thi Tập (danh mục tác giả liệt kê nhiều nhóm/bài khác); giữ content=null để không đánh dấu nhầm toàn tập đã đầy đủ. Văn bản giữ cách viết theo bản Wikisource; cần tiếp tục đối chiếu dị bản Nôm và phiên âm. Bổ sung tiếp Bảo kính cảnh giới IV–VI theo các trang Wikisource tương ứng; mỗi bài gồm 8 câu theo bản phiên âm hiển thị tại nguồn. Tổng hiện lưu 6 bài hoàn chỉnh, không đại diện toàn bộ Quốc Âm Thi Tập. Bổ sung theo lô các bài Bảo kính cảnh giới VII–XVIII (trừ XIX), XX–XXIV và LVII từ bản Wikisource; tổng số bài hoàn chỉnh đã lưu hiện là 24. Các trang nguồn hiển thị giấy phép CC BY-SA; giữ đường dẫn nguồn riêng cho từng bài. Không coi đây là toàn bộ Quốc Âm Thi Tập; còn nhiều bài chưa được thu thập/đối chiếu.",
+  "notes": "Nguồn số hóa cung cấp bộ sưu tập và giao diện tra cứu; điều kiện truy cập ghi rõ phục vụ giáo dục/nghiên cứu, không dùng thương mại. Không chép toàn bộ nội dung khi chưa xác định quyền tái sử dụng từng lớp phiên âm/chú giải. Đã lưu 3 bài hoàn chỉnh đầu tiên thuộc mục Bảo kính cảnh giới theo các trang Wikisource I–III. Đây chưa phải toàn bộ Quốc Âm Thi Tập (danh mục tác giả liệt kê nhiều nhóm/bài khác); giữ content=null để không đánh dấu nhầm toàn tập đã đầy đủ. Văn bản giữ cách viết theo bản Wikisource; cần tiếp tục đối chiếu dị bản Nôm và phiên âm. Bổ sung tiếp Bảo kính cảnh giới IV–VI theo các trang Wikisource tương ứng; mỗi bài gồm 8 câu theo bản phiên âm hiển thị tại nguồn. Tổng hiện lưu 6 bài hoàn chỉnh, không đại diện toàn bộ Quốc Âm Thi Tập. Bổ sung theo lô các bài Bảo kính cảnh giới VII–XVIII (trừ XIX), XX–XXIV và LVII từ bản Wikisource; tổng số bài hoàn chỉnh đã lưu hiện là 24. Các trang nguồn hiển thị giấy phép CC BY-SA; giữ đường dẫn nguồn riêng cho từng bài. Không coi đây là toàn bộ Quốc Âm Thi Tập; còn nhiều bài chưa được thu thập/đối chiếu. Đợt bổ sung 6 bài có nguồn Wikisource: Tự thán II–IV và Bảo kính cảnh giới XXV, XXVI, XXIX. Các mục giữ nguyên chữ và dấu câu theo bản hiển thị nguồn; toàn bộ tuyển tập Quốc âm thi tập vẫn chưa đầy đủ.",
   "selectedPoems": [
     {
       "id": "bao-kinh-canh-gioi-1",
@@ -398,6 +398,102 @@
         "Muôn kiếp nào hề lụy đến thân."
       ],
       "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/LVII"
+    },
+    {
+      "id": "tu-than-nguyen-trai-ii",
+      "title": "Tự thán (II)",
+      "number": "Tự thán II",
+      "text": [
+        "Non hoang tranh vẽ chập hai ngàn.",
+        "Nước mấy dòng thanh, ngọc mấy hoàn.",
+        "Niềm cũ sinh linh đeo ắt nặng;",
+        "Cật chưng hồ hải đặt chưa an.",
+        "Những vì chúa thánh âu đời trị;",
+        "Há kể thân nhàn tiếc tuổi tàn.",
+        "Thừa chỉ ai rằng thì khó ngặt?",
+        "Túi thơ chứa hết mọi giang san."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/T%E1%BB%B1_th%C3%A1n_(Nguy%E1%BB%85n_Tr%C3%A3i)/II"
+    },
+    {
+      "id": "tu-than-nguyen-trai-iii",
+      "title": "Tự thán (III)",
+      "number": "Tự thán III",
+      "text": [
+        "Dương trường đường hiểm khúc co que,",
+        "Quê chợ bao nhiêu khách đẩy xe.",
+        "Phú quý treo sương ngọn cỏ;",
+        "Công danh gửi kiến cành hòe.",
+        "Phong lưu mòn mỏi ba đường cúc;",
+        "Ngày tháng tiêu ma một bát chè.",
+        "Chân chạy cánh bay ai mấy phận.",
+        "Thiên công nào có thuở tư che."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/T%E1%BB%B1_th%C3%A1n_(Nguy%E1%BB%85n_Tr%C3%A3i)/III"
+    },
+    {
+      "id": "tu-than-nguyen-trai-iv",
+      "title": "Tự thán (IV)",
+      "number": "Tự thán IV",
+      "text": [
+        "Non nước cùng ta đã có duyên,",
+        "Được nhàn sá dưỡng tính tự nhiên.",
+        "Trường-canh hỏi nguyệt tay dừng chén;",
+        "Pha lão chơi thu khách nổi thuyền.",
+        "Lòng chẳng mắc tham là của báu;",
+        "Người mà hết lụy ấy thân tiên.",
+        "Vua Nghiêu Thuấn, dân Nghiêu Thuấn.",
+        "Dường ấy ta đà phi thửa nguyền."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/T%E1%BB%B1_th%C3%A1n_(Nguy%E1%BB%85n_Tr%C3%A3i)/IV"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-xxv",
+      "title": "Bảo kính cảnh giới (XXV)",
+      "number": "XXV",
+      "text": [
+        "Cơn cớ nguyền cho biết sự do.",
+        "Xem mà quyết đoán lấy cương nhu.",
+        "Được thua cứ phép làm thừng mực;",
+        "Cao thấp nài nhau tựa đắn đo.",
+        "Lỗi thác sá toan nơi ủy khúc;",
+        "Hòa hưu thì khiến nọ tù mù.",
+        "Tội ai cho nấy cam danh phận;",
+        "Chớ có thân sơ mới trượng phu."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XXV"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-xxvi",
+      "title": "Bảo kính cảnh giới (XXVI)",
+      "number": "XXVI",
+      "text": [
+        "Trong tạo hóa có cơ mầu.",
+        "Hay đỗ hay dừng mới kẻo âu.",
+        "Nước biếc non xanh thuyền gối bãi;",
+        "Đêm thanh nguyệt bạc khách lên lầu.",
+        "Chén châm rượu đục ngày ngày cạn;",
+        "Túi quẩy thơ nhàn chốn chốn thâu.",
+        "Kham hạ Nghiêm Quang từ chẳng đến;",
+        "Đồng-giang được nấn một đài câu."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XXVI"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-xxix",
+      "title": "Bảo kính cảnh giới (XXIX)",
+      "number": "XXIX",
+      "text": [
+        "Chớ người trọc trọc, chớ ta thanh.",
+        "Lấy phải thì trung đạo ở kinh.",
+        "Rồi việc mới hay khuôn được thú;",
+        "Khỏi quyền đã kẻo lụy chưng danh.",
+        "Một bầu hòa biết lòng Nhan Tử;",
+        "Tám trận khôn hay chước Khổng Minh.",
+        "Sớm tối huống còn non nước cũ;",
+        "Mặc dầu thua được có ai tranh."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/XXIX"
     }
   ],
   "selectedPoemsLicense": "CC BY-SA, as displayed on the Wikisource source pages; attribution to Wikisource and Nguyễn Trãi required."
