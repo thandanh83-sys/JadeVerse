@@ -73,7 +73,12 @@ def bm25_saturation_ceiling(
 
 def verification_weight(text_status: str | None) -> float:
     status = str(text_status or "").strip().lower()
-    if status in {"complete", "verified", "verified-original"} or "verified" in status:
+    if (
+        status in {"complete", "verified", "verified-original"}
+        or status.startswith("complete_")
+        or "verified" in status
+        or "cross_checked" in status
+    ):
         return 1.0
     if "incomplete" in status or "pending" in status or "needs_review" in status:
         return 0.3
