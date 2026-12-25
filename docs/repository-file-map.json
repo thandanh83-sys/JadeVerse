@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 614,
     "directoryCount": 98,
-    "referenceEdgeCount": 2014,
+    "referenceEdgeCount": 2016,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1318,8 +1318,8 @@
         "runtime": "configuration"
       },
       "format": "ps1",
-      "bytes": 580,
-      "sha256": "9091b58f6ec325fca17bc20a3cc1fc6542a4b8bb52015170cdd6a98a2c0c5f92"
+      "bytes": 891,
+      "sha256": "0aa3d509e508e86b90bd5c29e4c326faae03871f025d5ce445eb3ed750b46ccc"
     },
     {
       "id": "file:./Start-Moc.ps1",
@@ -8095,8 +8095,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 33791,
-      "sha256": "610d683d3811b5b9214ec674540626237e40128299e7eddde4f616b9f57c006c"
+      "bytes": 35213,
+      "sha256": "d5473e9e4a194ae378bc4f3a6ecf7df99ecdf85a7de33193271a5c5520f177e8"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -20330,6 +20330,12 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./.github/workflows/moc-local-agent.yml",
+      "relation": "markdown-code-path",
+      "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./.github/workflows/validate-runtime.yml",
       "relation": "markdown-code-path",
       "specifier": ".github/workflows/validate-runtime.yml"
@@ -20381,6 +20387,12 @@
       "to": "file:./tests/rag-context-forwarding.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/rag-context-forwarding.test.mjs"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tests/test_moc_local_agent.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_local_agent.py"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
