@@ -563,6 +563,7 @@ export function createMocNativeModelAdapter(worker) {
     kind: "local",
     product: "ngoc-thanh",
     modelId: "moc-native-model",
+    contextWindow: Number.isInteger(worker.ready?.context_window) ? worker.ready.context_window : null,
     async infer({task, input, signal} = {}) {
       if (task !== "moc-response") {
         throw Object.assign(new Error("Unsupported native model task"), {code: "MOC_NATIVE_MODEL_TASK_UNSUPPORTED"});
