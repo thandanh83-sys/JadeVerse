@@ -22,6 +22,7 @@
     "./js/offline.js",
     "./js/render.js",
     "./js/router.js",
+    "./js/runtime/agentic-rag.js",
     "./js/runtime/moc-core.js",
     "./js/runtime/rag-engine.js",
     "./js/search.js",

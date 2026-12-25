@@ -29,13 +29,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 601,
+    "fileCount": 602,
     "directoryCount": 95,
-    "referenceEdgeCount": 1994,
+    "referenceEdgeCount": 1996,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 92,
+      "application-code": 93,
       "assets": 12,
       "automation": 12,
       "build-and-validation-tools": 10,
@@ -59,7 +59,7 @@
       "knowledge-substrate": 351,
       "lifecycle-governance": 12,
       "native-model-runtime": 11,
-      "native-runtime-engine": 3,
+      "native-runtime-engine": 4,
       "navigation-adapter": 1,
       "owned-capability": 43,
       "public-interface": 2,
@@ -70,7 +70,7 @@
       "verification": 78,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 601
+    "filesWithMocFootprint": 602
   },
   "directories": [
     {
@@ -1597,7 +1597,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "4b45d18b86e5b8b3f844757db2aad4b8a912a51af4f4ae467cf2f4d2a0eaf81c"
+      "sha256": "e8a9711751950d69059abeed95ca3594acc7eeb2d698729184d4c7fdc0fa58ff"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1680,8 +1680,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 24000,
-      "sha256": "61a9e0fe14e70d7ad03d932cfb14e2083a7a3ed82720af1f27325c77f8116622"
+      "bytes": 24035,
+      "sha256": "27ee8156bd03c4cc2a1daf308890f76411ac18ddbc1fa7676ed43b9cd8d3746e"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -7929,6 +7929,20 @@
       "sha256": "7e85e9c5b2449db90e0462c371cbb43bb33653a69e70964e8ddda13d2dc7582e"
     },
     {
+      "id": "file:./js/runtime/agentic-rag.js",
+      "path": "./js/runtime/agentic-rag.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "native-runtime-engine",
+        "relation": "retrieval-evidence-and-synthesis-subsystem",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 10827,
+      "sha256": "2c8fde96954469d384767cf3f86b07f326c31e2e10c43b07d2c7f0320dce830d"
+    },
+    {
       "id": "file:./js/runtime/moc-core.js",
       "path": "./js/runtime/moc-core.js",
       "category": "application-code",
@@ -7953,8 +7967,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14239,
-      "sha256": "561815cfc1ece32c9b67e9ca5307f0290480b44084cdda4895ce499bf00c5c41"
+      "bytes": 15855,
+      "sha256": "25d29ac8ecba7288e51b2e26d7edac717b35e8fd198aa37016e5ec5a4cf39cdc"
     },
     {
       "id": "file:./js/search.js",
@@ -19955,6 +19969,12 @@
       "specifier": "./utils.js"
     },
     {
+      "from": "file:./js/runtime/agentic-rag.js",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../utils.js"
+    },
+    {
       "from": "file:./js/runtime/moc-core.js",
       "to": "file:./js/ai/input-understanding.js",
       "relation": "module-import",
@@ -19995,6 +20015,12 @@
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
       "specifier": "../network/data-hub.js"
+    },
+    {
+      "from": "file:./js/runtime/rag-engine.js",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "module-import",
+      "specifier": "./agentic-rag.js"
     },
     {
       "from": "file:./js/runtime/rag-engine.js",
