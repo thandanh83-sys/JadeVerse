@@ -228,6 +228,7 @@ export class RagEngine {
             const context = typeof resolveConversationContext === 'function' ? await resolveConversationContext() : {};
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             const plan = AgenticRagPlanner.plan(text, context);
+            if (requestContext && typeof requestContext === 'object') requestContext.agenticPlan = plan;
             const retrievalQuery = plan.retrievalQuery;
             requestContext?.trace?.push?.({
                 stage: 'agentic-rag-planning',
@@ -247,6 +248,7 @@ export class RagEngine {
                 queryVariants: plan.queryVariants,
                 plan
             });
+            if (requestContext && typeof requestContext === 'object') requestContext.agenticAssessment = retrieved.assessment;
             requestContext?.trace?.push?.({
                 stage: 'agentic-rag-assessment',
                 status: retrieved.assessment?.decision || 'completed',
