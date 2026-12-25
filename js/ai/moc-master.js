@@ -2251,6 +2251,8 @@ export const MocAI = {
             || adapter.kind !== 'local'
             || adapter.product !== 'ngoc-thanh'
             || typeof adapter.modelId !== 'string' || !adapter.modelId.trim()
+            || (adapter.contextWindow !== undefined && adapter.contextWindow !== null
+                && (!Number.isInteger(adapter.contextWindow) || adapter.contextWindow < 128 || adapter.contextWindow > 131072))
             || typeof adapter.infer !== 'function') {
             return {
                 ok: false,
@@ -2259,12 +2261,12 @@ export const MocAI = {
             };
         }
         localModelRuntime = adapter;
-        return { ok: true, connected: true, modelId: adapter.modelId };
+        return { ok: true, connected: true, modelId: adapter.modelId, contextWindow: adapter.contextWindow ?? null };
     },
 
     getModelRuntimeStatus() {
         return localModelRuntime
-            ? { connected: true, kind: 'local', product: 'ngoc-thanh', modelId: localModelRuntime.modelId }
+            ? { connected: true, kind: 'local', product: 'ngoc-thanh', modelId: localModelRuntime.modelId, contextWindow: localModelRuntime.contextWindow ?? null }
             : { connected: false, kind: 'local', product: 'ngoc-thanh', modelId: null };
     },
 
