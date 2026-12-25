@@ -293,3 +293,9 @@ Target: `main`, repository `thandanh83-sys/JadeVerse`.
 - Memory now persists the focal entity's group and, for a later work-reference query, prefers the remembered entity only when its stored group is `tinh-hoa`. An author-focused turn cannot be misused as a remembered work.
 - Added regression coverage for exact entity retention in RAG and typed focal-work resolution in Memory, including the negative author-only case.
 - This change targets the observed follow-up failure. It has not yet been confirmed by a new completed browser E2E run or the focused RAG/DataHub workflow.
+
+
+### Native Core → Memory focal-entity contract — 2026-12-25
+- Native Mộc Core now returns `contextEntityId` and `contextEntityGroup` as explicit result fields, derived from the focal entity selected by its evidence/context pass.
+- Memory consumes those fields when the caller does not provide a typed `targetEntity` object. This supports follow-up resolution even when the evidence pack contains multiple related works/authors.
+- Added core and memory regression assertions for the focal-entity contract. These tests are committed but still await execution in the focused workflow.
