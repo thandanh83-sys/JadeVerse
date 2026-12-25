@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 601,
     "directoryCount": 95,
-    "referenceEdgeCount": 1989,
+    "referenceEdgeCount": 1992,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1246,8 +1246,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 17784,
-      "sha256": "8002d89fbdb01dbae692b5f46d154068945cada23fc728f4a254242b33ecfbe0"
+      "bytes": 18049,
+      "sha256": "df3d202a86c28751e4e742d75730ebbf7d6509f9e51ab6e39eddae309ba53f5d"
     },
     {
       "id": "file:./SECURITY.md",
@@ -8009,8 +8009,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 19420,
-      "sha256": "26aa2aeba10973cab2c09f239150f72eaf54f573fd2a737b0d828b459b7946c1"
+      "bytes": 20797,
+      "sha256": "d7967dffb7f00c329f3982e1412f9c97da19f640bbac917ea553b9281f882a5b"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -9942,15 +9942,27 @@
     },
     {
       "from": "file:./README.md",
-      "to": "file:./.github/workflows/validate-runtime.yml",
-      "relation": "markdown-code-path",
-      "specifier": ".github/workflows/validate-runtime.yml"
-    },
-    {
-      "from": "file:./README.md",
       "to": "file:./data/manifests/data-version.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tests/data-hub-rag-search.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/data-hub-rag-search.test.mjs"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tests/rag-context-forwarding.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/rag-context-forwarding.test.mjs"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tests/rag-optional-moc.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/rag-optional-moc.test.mjs"
     },
     {
       "from": "file:./README.md",
@@ -20043,6 +20055,12 @@
       "to": "file:./js/ai/memory-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/data-hub.js"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
