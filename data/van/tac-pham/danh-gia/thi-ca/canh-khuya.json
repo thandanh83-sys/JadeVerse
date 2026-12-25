@@ -1,0 +1,32 @@
+{
+  "id": "canh-khuya",
+  "title": "Cảnh Khuya",
+  "author": "Hồ Chí Minh",
+  "desc": "Bài thơ thất ngôn tứ tuyệt viết về cảnh đêm rừng Việt Bắc và nỗi lo việc nước của người chiến sĩ cách mạng.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thất ngôn tứ tuyệt"
+  ],
+  "era": "1947",
+  "script": "Chữ Quốc ngữ",
+  "content": "<h4>I. Hoàn cảnh sáng tác</h4><p>Bài thơ được Hồ Chí Minh sáng tác trong thời kỳ kháng chiến ở Việt Bắc. Nguồn Bảo tàng Hồ Chí Minh ghi nhận bài thơ được viết trong năm 1947.</p><h4>II. Giá trị nội dung</h4><p><b>1. Bức tranh thiên nhiên:</b> Âm thanh tiếng suối được so sánh với tiếng hát, ánh trăng đan cài với bóng cây và hoa, tạo nên không gian đêm rừng trong trẻo, có nhạc và có họa.</p><p><b>2. Tâm trạng và nhân cách:</b> Hình ảnh người chưa ngủ được lý giải bằng nỗi lo việc nước. Tình yêu thiên nhiên gắn liền với trách nhiệm đối với đất nước.</p><h4>III. Giá trị nghệ thuật</h4><p>Thể thơ thất ngôn tứ tuyệt ngắn gọn; phép so sánh, điệp từ và cấu trúc chuyển ý từ cảnh sang tình tạo nên sự hài hòa giữa chất cổ điển và tinh thần thời đại.</p>",
+  "cam_xuc": [
+    "yêu thiên nhiên",
+    "lo việc nước"
+  ],
+  "tags": [
+    "thiên nhiên",
+    "Việt Bắc",
+    "kháng chiến",
+    "tình yêu đất nước"
+  ],
+  "sourceReferences": [
+    "https://baotanghochiminh.vn/chu-tich-ho-chi-minh-viet-bai-tho-canh-rung-viet-bac-va-bai-canh-khuya.htm"
+  ],
+  "authorId": "tac-gia-ho-chi-minh",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-duong-luat"
+  ],
+  "referenceStatus": "verified"
+}
