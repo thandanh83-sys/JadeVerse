@@ -30,6 +30,28 @@ class MocLocalAgentTests(unittest.TestCase):
         self.agent.close()
         self.temp.cleanup()
 
+    def test_poem_and_collection_are_distinct_records(self):
+        self.agent.ingest(self.corpus)
+        collection_corpus = self.root / "collection.jsonl"
+        row = {
+            "id": "poem-1", "title": "Bài thơ số một",
+            "collectionId": "collection-1", "collectionTitle": "Tập thơ mẫu",
+            "author": "Tác giả", "text": ["Một bài thơ."], "textStatus": "complete"
+        }
+        collection_corpus.write_text(json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8")
+        self.agent.ingest(collection_corpus)
+        poem = self.agent.store.db.execute(
+            "SELECT record_kind, raw_json FROM knowledge WHERE id='poem-1'").fetchone()
+        collection = self.agent.store.db.execute(
+            "SELECT record_kind FROM knowledge WHERE id='collection-1'").fetchone()
+        self.assertEqual(poem["record_kind"], "poem")
+        self.assertEqual(collection["record_kind"], "poetry_collection")
+        result = self.agent.ask("Tập thơ mẫu")
+        self.assertIn("tập thơ", result.answer.lower())
+        poem_result = self.agent.ask("Bài thơ số một")
+        self.assertIn("Tác phẩm thơ", poem_result.answer)
+        self.assertIn("Tập thơ mẫu", poem_result.answer)
+
     def test_ingest_and_exact_lookup(self):
         stats = self.agent.ingest(self.corpus)
         self.assertEqual(stats["records_read"], 2)
@@ -342,28 +364,6 @@ class OutputAttestorTests(unittest.TestCase):
         self.assertTrue(attestor.verify("câu trả lời", "request-4", attestation, ["work-id-1"]))
 
 
-
-    def test_poem_and_collection_are_distinct_records(self):
-        self.agent.ingest(self.corpus)
-        collection_corpus = self.root / "collection.jsonl"
-        row = {
-            "id": "poem-1", "title": "Bài thơ số một",
-            "collectionId": "collection-1", "collectionTitle": "Tập thơ mẫu",
-            "author": "Tác giả", "text": ["Một bài thơ."], "textStatus": "complete"
-        }
-        collection_corpus.write_text(json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8")
-        self.agent.ingest(collection_corpus)
-        poem = self.agent.store.db.execute(
-            "SELECT record_kind, raw_json FROM knowledge WHERE id='poem-1'").fetchone()
-        collection = self.agent.store.db.execute(
-            "SELECT record_kind FROM knowledge WHERE id='collection-1'").fetchone()
-        self.assertEqual(poem["record_kind"], "poem")
-        self.assertEqual(collection["record_kind"], "poetry_collection")
-        result = self.agent.ask("Tập thơ mẫu")
-        self.assertIn("tập thơ", result.answer.lower())
-        poem_result = self.agent.ask("Bài thơ số một")
-        self.assertIn("Tác phẩm thơ", poem_result.answer)
-        self.assertIn("Tập thơ mẫu", poem_result.answer)
 
 
 if __name__ == "__main__":

@@ -193,10 +193,16 @@ class MocKnowledgeIndex:
                 candidate_ids = {row["id"] for row in rows}
                 if not candidate_ids:
                     candidate_ids = None
+        if candidate_ids is not None:
+            fts_hits = self._search_python(
+                q_norm, q_tokens, limit, exact_boost,
+                candidate_ids=candidate_ids, method="fts5-candidate+okapi-bm25",
+            )
+            if fts_hits:
+                return fts_hits
         return self._search_python(
             q_norm, q_tokens, limit, exact_boost,
-            candidate_ids=candidate_ids,
-            method="fts5-candidate+okapi-bm25" if candidate_ids is not None else "python-bm25",
+            candidate_ids=None, method="python-bm25",
         )
 
     def _boost(self, score: float, q_norm: str, record_id: str, title: str,

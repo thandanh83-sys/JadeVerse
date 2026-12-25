@@ -49,6 +49,29 @@ class RetrievalTests(unittest.TestCase):
     def test_normalize_vietnamese(self):
         self.assertEqual(normalize_vi("Đặng Thái Sơn"), "dang thai son")
 
+    def test_feedback_changes_ranking_without_mutating_corpus(self):
+        self.agent.ingest(self.corpus)
+        self.agent.ask("trăng sáng")
+        baseline = self.agent.store.last_ranking_breakdown["bai-tho-a"]["total"]
+        first = self.agent.ask("Bài thơ A")
+        before = self.agent.store.db.execute(
+            "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
+        self.agent.feedback(first.turn_id, "bad", "Không đúng mục tiêu")
+        self.agent.ask("trăng sáng")
+        after = self.agent.store.db.execute(
+            "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
+        changed = self.agent.store.last_ranking_breakdown["bai-tho-a"]["total"]
+        self.assertEqual(before, after)
+        self.assertLess(changed, baseline)
+        self.assertLessEqual(abs(self.agent.store.last_ranking_breakdown.get(
+            "bai-tho-a", {}).get("feedback", 0)), 3.0)
+
+    def test_reasoning_trace_preserves_exact_evidence_ids(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Bài thơ A")
+        self.assertIn("bai-tho-a", result.reasoning_trace["evidence_ids"])
+        self.assertTrue(result.reasoning_trace["steps"])
+
     def test_exact_title_is_first(self):
         hits = self.index.search_bm25("Bài thơ A")
         self.assertTrue(hits)
@@ -105,29 +128,6 @@ class RetrievalTests(unittest.TestCase):
         from moc.agent.ranking import combined_score, verification_weight
         self.assertEqual(combined_score(0, 0, 0, 1, 3).total, 0)
         self.assertEqual(verification_weight("incomplete_transcription_source_gap"), 0.3)
-
-    def test_feedback_changes_ranking_without_mutating_corpus(self):
-        self.agent.ingest(self.corpus)
-        self.agent.ask("trăng sáng")
-        baseline = self.agent.store.last_ranking_breakdown["bai-tho-a"]["total"]
-        first = self.agent.ask("Bài thơ A")
-        before = self.agent.store.db.execute(
-            "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
-        self.agent.feedback(first.turn_id, "bad", "Không đúng mục tiêu")
-        self.agent.ask("trăng sáng")
-        after = self.agent.store.db.execute(
-            "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
-        changed = self.agent.store.last_ranking_breakdown["bai-tho-a"]["total"]
-        self.assertEqual(before, after)
-        self.assertLess(changed, baseline)
-        self.assertLessEqual(abs(self.agent.store.last_ranking_breakdown.get(
-            "bai-tho-a", {}).get("feedback", 0)), 3.0)
-
-    def test_reasoning_trace_preserves_exact_evidence_ids(self):
-        self.agent.ingest(self.corpus)
-        result = self.agent.ask("Bài thơ A")
-        self.assertIn("bai-tho-a", result.reasoning_trace["evidence_ids"])
-        self.assertTrue(result.reasoning_trace["steps"])
 
 
 
