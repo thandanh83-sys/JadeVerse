@@ -12,7 +12,11 @@ def main() -> int:
     parser.add_argument("--db", help="Đường dẫn SQLite memory")
     parser.add_argument("--corpus", default="moc/knowledge/corpora/quoc-am-thi-tap.jsonl",
                         help="Đường dẫn corpus JSONL")
-    parser.add_argument("--ingest", action="store_true", help="Nạp/cập nhật corpus vào SQLite")
+    parser.add_argument("--ingest", action="store_true", help="Nạp/cập nhật corpus JSONL")
+    parser.add_argument("--ingest-all", action="store_true",
+                        help="Quét và nạp toàn bộ JSON/JSONL dưới data/")
+    parser.add_argument("--data-root", default="data",
+                        help="Thư mục dữ liệu gốc, mặc định: data")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
     parser.add_argument("--once", help="Xử lý một câu hỏi rồi thoát")
     args = parser.parse_args()
@@ -21,12 +25,14 @@ def main() -> int:
     try:
         if args.ingest:
             print(json.dumps(agent.ingest(args.corpus), ensure_ascii=False, indent=2))
+        if args.ingest_all:
+            print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
         if args.stats:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_dict(), ensure_ascii=False, indent=2))
             return 0
-        if not args.ingest and not args.stats:
+        if not args.ingest and not args.ingest_all and not args.stats:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
             for line in sys.stdin:
                 query = line.strip()
