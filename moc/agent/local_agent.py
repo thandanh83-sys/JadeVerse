@@ -12,6 +12,7 @@ import os
 import re
 import secrets
 import sqlite3
+import subprocess
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass, asdict
@@ -269,73 +270,113 @@ class LocalStore:
                 "empty_placeholders_skipped": empty_placeholders,
                 "records_read": records_read, "records_in_store": stored_count}
 
-    def ingest_repository(self, root: str | Path) -> dict[str, int]:
-        """Index supported repository text files in an isolated, non-public store.
+    def ingest_repository(self, root: str | Path = ".") -> dict[str, int]:
+        """Index every Git-tracked repository file without silently skipping any.
 
-        This index is deliberately never queried by the literary answer path.
-        Binary files, generated/vendor directories, credential files and
-        oversized files are skipped. Secret-like assignments are redacted.
+        Text files are decoded as UTF-8; binary files retain metadata, SHA-256,
+        and extractable printable strings. Secret-bearing files are represented
+        by redacted markers only. This isolated index is never used for literary
+        answers.
         """
         base = Path(root).expanduser().resolve()
         if not base.is_dir():
             raise FileNotFoundError(f"Không tìm thấy repository: {base}")
-        allowed = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
-                   ".json", ".jsonl", ".md", ".txt", ".yml", ".yaml",
-                   ".toml", ".ini", ".cfg", ".conf", ".ps1", ".sh",
-                   ".html", ".css", ".xml", ".sql", ".svg"}
-        special_text_names = {".gitignore", ".gitmodules", ".nojekyll",
-                              "version", "license", "makefile", "dockerfile"}
-        excluded_dirs = {".git", "node_modules", "vendor", "dist", "build",
-                         ".next", ".venv", "venv", "__pycache__", ".pytest_cache"}
-        excluded_names = {".env", ".env.local", ".env.production",
-                          "credentials.json", "secrets.json", "id_rsa",
-                          "id_ed25519", "known_hosts"}
-        secret_path = re.compile(
-            r"(^|/)(secrets?|credentials?|private[-_]?keys?)(/|$)|"
-            r"\.(pem|key|p12|pfx|keystore)$", re.IGNORECASE)
+
+        # Git's tracked-file manifest defines the repository payload. In a
+        # non-Git test fixture, recursively enumerate every file except .git.
+        try:
+            listing = subprocess.run(
+                ["git", "-C", str(base), "ls-files", "-z"],
+                check=True, capture_output=True,
+            ).stdout
+            paths = [base / item.decode("utf-8", "surrogateescape")
+                     for item in listing.split(b"\0") if item]
+            if not paths:
+                paths = [p for p in base.rglob("*")
+                         if p.is_file() and ".git" not in p.relative_to(base).parts]
+        except (OSError, subprocess.CalledProcessError):
+            paths = [p for p in base.rglob("*")
+                     if p.is_file() and ".git" not in p.relative_to(base).parts]
+
+        secret_name = re.compile(
+            r"(^|/)(\.env(?:\..*)?|secrets?|credentials?|private[-_]?keys?|"
+            r"id_rsa|id_ed25519)(/|$)|\.(pem|key|p12|pfx|keystore)$",
+            re.IGNORECASE,
+        )
         secret_assignment = re.compile(
             r"(?i)(\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|"
             r"refresh[_-]?token|auth[_-]?token|password|passwd|secret[_-]?key)"
-            r"\b\s*[:=]\s*)([\"']?)([A-Za-z0-9_./+=:-]{12,})")
+            r"\b\s*[:=]\s*)([\"']?)([A-Za-z0-9_./+=:-]{8,})"
+        )
         token_patterns = (
             re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
             re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
-            re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----",
-                       re.DOTALL),
+            re.compile(
+                r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----",
+                re.DOTALL,
+            ),
         )
-        found = indexed = skipped = redactions = 0
-        for path in sorted(base.rglob("*")):
-            if not path.is_file():
-                continue
+
+        indexed = redactions = binary_files = unreadable = 0
+        for path in sorted(paths, key=lambda p: p.as_posix()):
             relative = path.relative_to(base).as_posix()
-            if any(part in excluded_dirs for part in path.relative_to(base).parts):
-                continue
-            found += 1
-            if (path.name.lower() in excluded_names or secret_path.search(relative)
-                    or path.name == ".gitkeep"
-                    or (path.suffix.lower() not in allowed
-                        and path.name.lower() not in special_text_names)):
-                skipped += 1
-                continue
             try:
-                size = path.stat().st_size
-                if size > 2_000_000:
-                    skipped += 1
-                    continue
-                raw = path.read_bytes()
-                if b"\x00" in raw:
-                    skipped += 1
-                    continue
-                source = raw.decode("utf-8-sig")
-                if source.startswith("version https://git-lfs.github.com/spec/v1"):
-                    skipped += 1
-                    continue
-                clean, file_redactions = secret_assignment.subn(r"\1[REDACTED]", source)
-                for pattern in token_patterns:
-                    clean, count = pattern.subn("[REDACTED_SECRET]", clean)
+                raw = path.read_bytes()  # No size-based omission.
+                size = len(raw)
+                digest = hashlib.sha256(raw).hexdigest()
+                is_sensitive_path = bool(secret_name.search(relative))
+                is_binary = b"\x00" in raw
+                file_redactions = 0
+
+                if is_sensitive_path:
+                    clean = (
+                        f"[SENSITIVE FILE REDACTED]\n"
+                        f"path={relative}\nbytes={size}\nsha256={digest}"
+                    )
+                    file_redactions = 1
+                else:
+                    try:
+                        decoded = raw.decode("utf-8-sig")
+                        # Binary formats without NUL bytes are still detected
+                        # by decoding failure or known binary signatures below.
+                        binary_signatures = (
+                            b"PK\x03\x04", b"\x7fELF", b"MZ",
+                            b"\x89PNG", b"\xff\xd8\xff", b"GIF8",
+                            b"%PDF-", b"\x1f\x8b",
+                        )
+                        is_binary = is_binary or raw.startswith(binary_signatures)
+                        source = decoded
+                    except UnicodeError:
+                        is_binary = True
+                        source = ""
+
+                    if is_binary:
+                        binary_files += 1
+                        # Preserve printable UTF-8/ASCII runs for semantic
+                        # inspection while retaining the full-file digest.
+                        runs = re.findall(rb"[\x20-\x7e]{4,}", raw)
+                        printable = "\n".join(
+                            run.decode("utf-8", "replace") for run in runs
+                        )
+                        source = (
+                            f"[BINARY FILE: printable strings extracted]\n"
+                            f"path={relative}\nbytes={size}\nsha256={digest}\n"
+                            f"{printable}"
+                        )
+
+                    clean, count = secret_assignment.subn(r"\1[REDACTED]", source)
                     file_redactions += count
+                    for pattern in token_patterns:
+                        clean, count = pattern.subn("[REDACTED_SECRET]", clean)
+                        file_redactions += count
+
                 redactions += file_redactions
-                digest = hashlib.sha256(clean.encode("utf-8")).hexdigest()
+                content_digest = hashlib.sha256(clean.encode("utf-8")).hexdigest()
+                extension = path.suffix.lower() or (
+                    "[special]" if path.name.lower() in {
+                        "makefile", "dockerfile", "license", "readme"
+                    } else "[no-extension]"
+                )
                 self.db.execute(
                     """INSERT INTO internal_files
                        (path,extension,content,content_sha256,byte_size,redactions)
@@ -345,16 +386,34 @@ class LocalStore:
                          content_sha256=excluded.content_sha256,
                          byte_size=excluded.byte_size, redactions=excluded.redactions,
                          indexed_at=CURRENT_TIMESTAMP""",
-                    (relative, path.suffix.lower(), clean, digest, len(raw), file_redactions),
+                    (relative, extension, clean, content_digest, size, file_redactions),
                 )
                 indexed += 1
-            except (OSError, UnicodeError):
-                skipped += 1
+            except OSError as exc:
+                unreadable += 1
+                marker = f"[READ ERROR: {type(exc).__name__}: {exc}] path={relative}"
+                marker_digest = hashlib.sha256(marker.encode("utf-8")).hexdigest()
+                self.db.execute(
+                    """INSERT INTO internal_files
+                       (path,extension,content,content_sha256,byte_size,redactions)
+                       VALUES(?,?,?,?,?,?)
+                       ON CONFLICT(path) DO UPDATE SET
+                         extension=excluded.extension, content=excluded.content,
+                         content_sha256=excluded.content_sha256,
+                         byte_size=excluded.byte_size, redactions=excluded.redactions,
+                         indexed_at=CURRENT_TIMESTAMP""",
+                    (relative, path.suffix.lower(), marker, marker_digest, 0, 0),
+                )
+                indexed += 1
+
         self.db.commit()
         return {
-            "repository_files_found": found,
-            "internal_text_files_indexed": indexed,
-            "files_skipped": skipped,
+            "repository_files_found": len(paths),
+            "internal_files_indexed": indexed,
+            "text_and_binary_files_indexed": indexed,
+            "binary_files": binary_files,
+            "unreadable_files": unreadable,
+            "files_skipped": 0,
             "secret_values_redacted": redactions,
             "internal_files_in_store": self.db.execute(
                 "SELECT COUNT(*) FROM internal_files").fetchone()[0],
