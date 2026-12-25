@@ -74,21 +74,40 @@ class MocLocalAgentTests(unittest.TestCase):
         (repo_root / ".git" / "ignored.py").write_text("secret = 'not indexed'", encoding="utf-8")
         (repo_root / "secrets" / "private.py").write_text("private = 'not indexed'", encoding="utf-8")
         (repo_root / ".env").write_text("PASSWORD=supersecretvalue12345", encoding="utf-8")
+        (repo_root / "image.bin").write_bytes(b"\x00\x01BINARY-DATA-STRING")
+        (repo_root / "large.dat").write_bytes(b"LARGE-CONTENT-" * 150000)
         stats = self.agent.ingest_repository(repo_root)
-        self.assertEqual(stats["internal_text_files_indexed"], 2)
-        self.assertGreaterEqual(stats["secret_values_redacted"], 1)
+        self.assertEqual(stats["repository_files_found"], 6)
+        self.assertEqual(stats["internal_files_indexed"], 6)
+        self.assertEqual(stats["files_skipped"], 0)
+        self.assertEqual(stats["unreadable_files"], 0)
+        self.assertEqual(stats["binary_files"], 1)
+        self.assertGreaterEqual(stats["secret_values_redacted"], 2)
         core = self.agent.store.db.execute(
             "SELECT content FROM internal_files WHERE path='moc/agent/core.py'"
         ).fetchone()
         self.assertIsNotNone(core)
         self.assertIn("[REDACTED]", core["content"])
         self.assertNotIn("supersecretvalue12345", core["content"])
-        self.assertIsNone(self.agent.store.db.execute(
-            "SELECT 1 FROM internal_files WHERE path='.env'"
-        ).fetchone())
-        self.assertIsNone(self.agent.store.db.execute(
-            "SELECT 1 FROM internal_files WHERE path='secrets/private.py'"
-        ).fetchone())
+        env_row = self.agent.store.db.execute(
+            "SELECT content FROM internal_files WHERE path='.env'"
+        ).fetchone()
+        self.assertIsNotNone(env_row)
+        self.assertNotIn("supersecretvalue12345", env_row["content"])
+        private_row = self.agent.store.db.execute(
+            "SELECT content FROM internal_files WHERE path='secrets/private.py'"
+        ).fetchone()
+        self.assertIsNotNone(private_row)
+        self.assertIn("[SENSITIVE FILE REDACTED]", private_row["content"])
+        binary_row = self.agent.store.db.execute(
+            "SELECT content FROM internal_files WHERE path='image.bin'"
+        ).fetchone()
+        self.assertIsNotNone(binary_row)
+        self.assertIn("BINARY-DATA-STRING", binary_row["content"])
+        large_row = self.agent.store.db.execute(
+            "SELECT byte_size FROM internal_files WHERE path='large.dat'"
+        ).fetchone()
+        self.assertGreater(large_row["byte_size"], 2_000_000)
         self.assertIsNone(self.agent.store.db.execute(
             "SELECT 1 FROM internal_files WHERE path='.git/ignored.py'"
         ).fetchone())
