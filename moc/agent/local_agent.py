@@ -36,7 +36,7 @@ def _plain_text(value: Any) -> str:
     if value is None or isinstance(value, (bool, int, float)):
         return ""
     if isinstance(value, str):
-        text = re.sub(r"<(script|style)\\b[^>]*>.*?</\\1>", " ", value,
+        text = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", value,
                       flags=re.IGNORECASE | re.DOTALL)
         text = re.sub(r"<[^>]+>", " ", text)
         return re.sub(r"\s+", " ", unescape(text)).strip()
@@ -236,9 +236,14 @@ class LocalStore:
             return []
         rows = self.db.execute("SELECT * FROM knowledge").fetchall()
         ranked: list[tuple[float, sqlite3.Row]] = []
+        title_matches: list[tuple[float, sqlite3.Row]] = []
         for row in rows:
             title_norm = normalize(row["title"])
             id_norm = normalize(row["id"].replace("-", " "))
+            if title_norm and title_norm in query_norm:
+                title_matches.append((100.0, row))
+            elif id_norm and id_norm in query_norm:
+                title_matches.append((95.0, row))
             body_norm = normalize(row["body"] or "")
             author_norm = normalize(row["author"] or "")
             score = 0.0
@@ -253,6 +258,9 @@ class LocalStore:
             if score:
                 ranked.append((score, row))
         ranked.sort(key=lambda pair: (-pair[0], pair[1]["id"]))
+        if title_matches:
+            title_matches.sort(key=lambda pair: (-pair[0], pair[1]["id"]))
+            return [row for _, row in title_matches[:limit]]
         return [row for _, row in ranked[:limit]]
 
     def remember_turn(self, query: str, result: AgentResult) -> int:
