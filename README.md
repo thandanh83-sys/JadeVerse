@@ -131,7 +131,7 @@ Bản cây trên là tóm tắt các nhóm chức năng. Danh sách đầy đủ
 
 ### Kiểm thử JavaScript
 
-Repository dùng `node:test` và `node:assert` có sẵn trong Node.js 22; không cần `package.json`, Vitest hay dependency chỉ để chạy test. Chạy toàn bộ suite bằng các lệnh trong `.github/workflows/validate-runtime.yml`.
+Repository giữ các regression test để bảo vệ hành vi hiện có, nhưng không chạy test trong luồng khởi động Mộc. Workflow Runtime chỉ chạy thủ công và tập trung vào ba kiểm tra RAG/DataHub: `tests/data-hub-rag-search.test.mjs`, `tests/rag-context-forwarding.test.mjs` và `tests/rag-optional-moc.test.mjs`. Kiểm tra tính toàn vẹn dữ liệu vẫn được duy trì riêng; không để test coordinator hoặc audit bên ngoài chặn truy vấn người dùng.
 
 Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → MocCapabilityRegistry hoặc Native RAG`. `MasterAI` và `AIDispatcher` là bí danh tương thích của cùng object Mộc. `InputAI` là parser tương thích/diagnostic được giữ lại cho `auditAIPipeline()`; nó không quyết định route của giao diện chính. Xem [docs/ai-routing-architecture.md](docs/ai-routing-architecture.md).
 
