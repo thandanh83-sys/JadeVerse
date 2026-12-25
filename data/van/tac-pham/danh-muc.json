@@ -268,7 +268,8 @@
       "truyen-thuyet"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json"
   },
   {
     "id": "cung-oan-ngam-khuc",
@@ -299,7 +300,8 @@
       "co-tich"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json"
   },
   {
     "id": "con-co-be-ban-diem",
@@ -781,7 +783,8 @@
       "truyen-thuyet"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json"
   },
   {
     "id": "so-do",
@@ -969,7 +972,8 @@
       "co-tich"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json"
   },
   {
     "id": "thay-boi-xem-voi",

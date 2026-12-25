@@ -10,16 +10,16 @@
     "recordNodes": "All top-level JSON records with canonical IDs, including archived records and category keys."
   },
   "summary": {
-    "fileCount": 355,
+    "fileCount": 359,
     "recordCount": 235,
-    "edgeCount": 1549,
+    "edgeCount": 1561,
     "directoryCount": 1,
     "unresolvedReferenceCount": 97,
     "filesByCategory": {
       "ai-catalog": 3,
       "author-catalog": 1,
       "author-detail": 82,
-      "auxiliary": 48,
+      "auxiliary": 52,
       "classification": 4,
       "dictionary": 3,
       "directory-placeholder": 49,
@@ -1985,8 +1985,8 @@
       "path": "./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
       "category": "author-detail",
       "format": "json",
-      "bytes": 15356,
-      "sha256": "bbaf64c4a5fc934ddfb3fbafe728ea997f290a059ae1e2dfa3de98b31964ee5c",
+      "bytes": 15814,
+      "sha256": "d07574a1835c3246d29688495e9ccd9b868091ba75503d8d88f9a213df084bf0",
       "rootType": "dict",
       "topLevelKeys": [
         "archiveRelationCounts",
@@ -6043,8 +6043,8 @@
       "path": "./data/van/tac-pham/danh-muc.json",
       "category": "work-catalog",
       "format": "json",
-      "bytes": 43159,
-      "sha256": "245f3e2e1b4914f94c3703cdb47a4eeaf639f3bedf0aecf9f89f2d6a88df1cdb",
+      "bytes": 44810,
+      "sha256": "5ce0825a6e8a3550ad08c5894765bafd3eabfd0b47babbc6c45b7792eaa94969",
       "rootType": "array",
       "topLevelKeys": [],
       "recordCount": 94,
@@ -7071,6 +7071,78 @@
       "recordIds": []
     },
     {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "category": "auxiliary",
+      "format": "json",
+      "bytes": 2915,
+      "sha256": "e3738302c35d7664c593f77827c0e20ebe58fd0439d4c0999f06da73ed04bd26",
+      "rootType": "dict",
+      "topLevelKeys": [
+        "author",
+        "content",
+        "edition",
+        "id",
+        "language",
+        "notes",
+        "rightsNote",
+        "sourceReferences",
+        "textType",
+        "title",
+        "verificationStatus"
+      ],
+      "recordCount": 0,
+      "recordIds": []
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "category": "auxiliary",
+      "format": "json",
+      "bytes": 2554,
+      "sha256": "d4b37105f9297437e123ac207bdf93c2cf6ac4f39078c6c278e6732100fab650",
+      "rootType": "dict",
+      "topLevelKeys": [
+        "author",
+        "content",
+        "edition",
+        "id",
+        "language",
+        "notes",
+        "rightsNote",
+        "sourceReferences",
+        "textType",
+        "title",
+        "verificationStatus"
+      ],
+      "recordCount": 0,
+      "recordIds": []
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "category": "auxiliary",
+      "format": "json",
+      "bytes": 2926,
+      "sha256": "3854a57fa3438c26fc0e3898c35bd05d41bf6c36223fcc1cc37f2100221f61aa",
+      "rootType": "dict",
+      "topLevelKeys": [
+        "author",
+        "content",
+        "edition",
+        "id",
+        "language",
+        "notes",
+        "rightsNote",
+        "sourceReferences",
+        "textType",
+        "title",
+        "verificationStatus"
+      ],
+      "recordCount": 0,
+      "recordIds": []
+    },
+    {
       "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
       "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
       "category": "auxiliary",
@@ -7125,6 +7197,30 @@
       "format": "json",
       "bytes": 2080,
       "sha256": "0a7787d2025bb3b98dc9903ada93e33d618960c09186109ea36629bca81a856a",
+      "rootType": "dict",
+      "topLevelKeys": [
+        "author",
+        "content",
+        "edition",
+        "id",
+        "language",
+        "notes",
+        "rightsNote",
+        "sourceReferences",
+        "textType",
+        "title",
+        "verificationStatus"
+      ],
+      "recordCount": 0,
+      "recordIds": []
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
+      "category": "auxiliary",
+      "format": "json",
+      "bytes": 3365,
+      "sha256": "08733eeb3d4d16e3ccfd21c1b8ba8c1a877885d6198fb667df12d4781094b2d8",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -9735,7 +9831,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -9755,7 +9852,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -9893,6 +9991,7 @@
         "id",
         "loai_hinh",
         "referenceStatus",
+        "textRecordFile",
         "title"
       ]
     },
@@ -10008,7 +10107,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10086,6 +10186,7 @@
         "id",
         "loai_hinh",
         "referenceStatus",
+        "textRecordFile",
         "title"
       ]
     },
@@ -10106,7 +10207,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10147,7 +10249,8 @@
         "referenceStatus",
         "sourceWorkId",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10167,7 +10270,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10207,7 +10311,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10323,7 +10428,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10439,7 +10545,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10457,10 +10564,12 @@
         "genreIds",
         "id",
         "loai_hinh",
+        "recordType",
         "referenceStatus",
         "textRecordFile",
         "title",
-        "traditionalAttributionId"
+        "traditionalAttributionId",
+        "workForm"
       ]
     },
     {
@@ -10480,7 +10589,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10519,7 +10629,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10540,7 +10651,8 @@
         "referenceStatus",
         "textRecordFile",
         "title",
-        "traditionalAttributionId"
+        "traditionalAttributionId",
+        "workForm"
       ]
     },
     {
@@ -10620,7 +10732,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10640,7 +10753,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10717,7 +10831,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10756,7 +10871,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10774,9 +10890,11 @@
         "genreIds",
         "id",
         "loai_hinh",
+        "recordType",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10796,7 +10914,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -10835,6 +10954,7 @@
         "id",
         "loai_hinh",
         "referenceStatus",
+        "textRecordFile",
         "title"
       ]
     },
@@ -10855,7 +10975,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11036,7 +11157,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11056,6 +11178,7 @@
         "id",
         "loai_hinh",
         "referenceStatus",
+        "textRecordFile",
         "title"
       ]
     },
@@ -11118,7 +11241,8 @@
         "recordType",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11137,9 +11261,11 @@
         "genreIds",
         "id",
         "loai_hinh",
+        "recordType",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11160,7 +11286,8 @@
         "recordType",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11180,7 +11307,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11200,7 +11328,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11220,7 +11349,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11319,7 +11449,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11399,7 +11530,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11480,7 +11612,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -11519,7 +11652,8 @@
         "loai_hinh",
         "referenceStatus",
         "textRecordFile",
-        "title"
+        "title",
+        "workForm"
       ]
     },
     {
@@ -13189,6 +13323,24 @@
     },
     {
       "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "relation": "tracks-revision-of",
+      "field": "files"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "relation": "tracks-revision-of",
+      "field": "files"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "relation": "tracks-revision-of",
+      "field": "files"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
       "relation": "tracks-revision-of",
       "field": "files"
@@ -13202,6 +13354,12 @@
     {
       "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "relation": "tracks-revision-of",
+      "field": "files"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
       "relation": "tracks-revision-of",
       "field": "files"
     },
@@ -15181,6 +15339,24 @@
     },
     {
       "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "relation": "includes-data-asset",
+      "field": "json_data"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "relation": "includes-data-asset",
+      "field": "json_data"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "relation": "includes-data-asset",
+      "field": "json_data"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
       "relation": "includes-data-asset",
       "field": "json_data"
@@ -15194,6 +15370,12 @@
     {
       "from": "file:./data/manifests/static-assets.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "relation": "includes-data-asset",
+      "field": "json_data"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
       "relation": "includes-data-asset",
       "field": "json_data"
     },
@@ -18271,6 +18453,12 @@
     },
     {
       "from": "record:work:cay-tre-tram-dot",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "relation": "has-text-record",
+      "field": "textRecordFile"
+    },
+    {
+      "from": "record:work:cay-tre-tram-dot",
       "to": "file:./data/van/tac-pham/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
@@ -18550,6 +18738,12 @@
       "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/con-rong-chau-tien.json",
       "relation": "has-detail",
       "field": "file"
+    },
+    {
+      "from": "record:work:con-rong-chau-tien",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "relation": "has-text-record",
+      "field": "textRecordFile"
     },
     {
       "from": "record:work:con-rong-chau-tien",
@@ -19735,6 +19929,12 @@
     },
     {
       "from": "record:work:son-tinh-thuy-tinh",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "relation": "has-text-record",
+      "field": "textRecordFile"
+    },
+    {
+      "from": "record:work:son-tinh-thuy-tinh",
       "to": "file:./data/van/tac-pham/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
@@ -20086,6 +20286,12 @@
       "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/thach-sanh.json",
       "relation": "has-detail",
       "field": "file"
+    },
+    {
+      "from": "record:work:thach-sanh",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
+      "relation": "has-text-record",
+      "field": "textRecordFile"
     },
     {
       "from": "record:work:thach-sanh",
