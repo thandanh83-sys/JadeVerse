@@ -68,9 +68,21 @@ export class RagEngine {
         if (resolved?.id && resolved?.group) {
             const metadata = await invokeDataHub('getMetadata', [resolved.id], resolved.id);
             if (metadata?.data && typeof metadata.data === 'object') {
+                const resolvedTitle = metadata.data.title || metadata.data.name || '';
+                // Preserve the uniquely resolved catalogue entity as the turn's
+                // focal entity so Memory can resolve later pronouns even when
+                // the final evidence pack also contains related records.
+                if (requestContext && typeof requestContext === 'object' && !requestContext.activeEntity) {
+                    requestContext.activeEntity = {
+                        id: resolved.id,
+                        group: resolved.group,
+                        name: resolvedTitle,
+                        title: resolvedTitle
+                    };
+                }
                 found = [{
                     id: resolved.id,
-                    title: metadata.data.title || metadata.data.name || '',
+                    title: resolvedTitle,
                     author: metadata.data.author || '',
                     type: resolved.group,
                     data: metadata.data
