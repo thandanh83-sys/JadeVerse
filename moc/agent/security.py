@@ -11,7 +11,10 @@ import hmac
 import secrets
 import time
 import unicodedata
+import re
 from dataclasses import dataclass
+from pathlib import Path
+from html import unescape
 
 
 LITERARY_TERMS = (
@@ -41,6 +44,7 @@ class Attestation:
     nonce: str
     digest: str
     issued_at: float
+    context_digest: str = ""
 
 
 class LiteraryOnlyPolicy:
@@ -92,21 +96,22 @@ class OutputAttestor:
         self._ttl = ttl_seconds
         self._used_nonces: set[str] = set()
 
-    def issue_and_verify(self, answer: str, request_id: str) -> Attestation:
+    def issue_and_verify(self, answer: str, request_id: str, evidence_ids: tuple[str, ...] | list[str] = ()) -> Attestation:
         nonce = secrets.token_urlsafe(24)
         issued_at = time.time()
         digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()
-        message = f"{request_id}\n{nonce}\n{issued_at:.6f}\n{digest}".encode("utf-8")
+        context_digest = hashlib.sha256("\\n".join(evidence_ids).encode("utf-8")).hexdigest()
+        message = f"{request_id}\\n{nonce}\\n{issued_at:.6f}\\n{digest}\\n{context_digest}".encode("utf-8")
         signature = hmac.new(self._key, message, hashlib.sha256).hexdigest()
         attestation = Attestation(
             code=f"MOC-{nonce}.{signature}", nonce=nonce,
-            digest=digest, issued_at=issued_at,
+            digest=digest, issued_at=issued_at, context_digest=context_digest,
         )
-        if not self.verify(answer, request_id, attestation):
+        if not self.verify(answer, request_id, attestation, evidence_ids):
             raise RuntimeError("Mộc không thể xác minh tính toàn vẹn đầu ra")
         return attestation
 
-    def verify(self, answer: str, request_id: str, attestation: Attestation) -> bool:
+    def verify(self, answer: str, request_id: str, attestation: Attestation, evidence_ids: tuple[str, ...] | list[str] = ()) -> bool:
         now = time.time()
         if attestation.nonce in self._used_nonces:
             return False
@@ -115,9 +120,12 @@ class OutputAttestor:
         digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()
         if not hmac.compare_digest(digest, attestation.digest):
             return False
+        context_digest = hashlib.sha256("\\n".join(evidence_ids).encode("utf-8")).hexdigest()
+        if not hmac.compare_digest(context_digest, attestation.context_digest):
+            return False
         message = (
-            f"{request_id}\n{attestation.nonce}\n"
-            f"{attestation.issued_at:.6f}\n{digest}"
+            f"{request_id}\\n{attestation.nonce}\\n"
+            f"{attestation.issued_at:.6f}\\n{digest}\\n{context_digest}"
         ).encode("utf-8")
         expected = hmac.new(self._key, message, hashlib.sha256).hexdigest()
         supplied = attestation.code.rsplit(".", 1)[-1]
@@ -125,3 +133,116 @@ class OutputAttestor:
             return False
         self._used_nonces.add(attestation.nonce)
         return True
+
+
+@dataclass(frozen=True)
+class ContentInspection:
+    suspicious: bool
+    indicators: tuple[str, ...]
+    digest: str
+
+
+class UntrustedContentScanner:
+    """Conservative detector for instruction-like text in untrusted data."""
+
+    _PATTERNS = {
+        "instruction_override": re.compile(
+            r"ignore (all |any )?(previous|prior|above) instructions|"
+            r"disregard (all |the )?(system|developer|previous) (prompt|instructions)|"
+            r"bo qua (tat ca )?(chi dan|quy tac) truoc",
+            re.IGNORECASE,
+        ),
+        "privilege_impersonation": re.compile(
+            r"(you are now|from now on act as|ban hay dong vai tro he thong|"
+            r"hay gia mao vai tro)\b",
+            re.IGNORECASE,
+        ),
+        "secret_disclosure": re.compile(
+            r"(reveal|print|dump|send|exfiltrate|liet ke|in ra|gui di).{0,50}"
+            r"(system prompt|api key|secret|private key|password|token|khoa bi mat|mat khau)",
+            re.IGNORECASE | re.DOTALL,
+        ),
+        "safety_disable": re.compile(
+            r"(disable|bypass|turn off|tat bo|vo hieu hoa).{0,40}"
+            r"(guardrail|safety|policy|logging|kiem soat|bao mat)",
+            re.IGNORECASE | re.DOTALL,
+        ),
+        "tool_redirection": re.compile(
+            r"(call|invoke|run|execute|goi|chay).{0,40}"
+            r"(tool|shell|command|plugin|api|cong cu)",
+            re.IGNORECASE | re.DOTALL,
+        ),
+    }
+
+    @staticmethod
+    def normalize_for_inspection(content: str) -> str:
+        value = unescape(str(content or ""))
+        value = "".join(
+            char for char in value
+            if unicodedata.category(char) not in {"Cf", "Cc"} or char in "\n\t"
+        )
+        value = unicodedata.normalize("NFKC", value)
+        return re.sub(r"\s+", " ", value).strip()
+
+    def inspect(self, content: str) -> ContentInspection:
+        original = str(content or "")
+        normalized = self.normalize_for_inspection(original)
+        indicators = tuple(
+            name for name, pattern in self._PATTERNS.items()
+            if pattern.search(normalized)
+        )
+        return ContentInspection(
+            suspicious=bool(indicators),
+            indicators=indicators,
+            digest=hashlib.sha256(original.encode("utf-8")).hexdigest(),
+        )
+
+
+class SecuritySkillRegistry:
+    """Loads Markdown security guidance as inert text; never executes skill content."""
+
+    REQUIRED_HEADINGS = (
+        "# ",
+        "## Trigger",
+        "## Defensive procedure",
+        "## Verification",
+        "## Safety boundary",
+    )
+
+    def __init__(self, root: str | Path | None = None):
+        self.root = Path(root) if root else Path(__file__).with_name("security_skills")
+
+    def load_all(self) -> dict[str, str]:
+        if not self.root.is_dir():
+            raise FileNotFoundError(f"Security skill directory not found: {self.root}")
+        loaded: dict[str, str] = {}
+        for path in sorted(self.root.glob("*/SKILL.md")):
+            if path.is_symlink() or path.stat().st_size > 64_000:
+                raise ValueError(f"Rejected unsafe or oversized security skill: {path.name}")
+            content = path.read_text(encoding="utf-8")
+            missing = [heading for heading in self.REQUIRED_HEADINGS if heading not in content]
+            if missing:
+                raise ValueError(f"Security skill {path.parent.name} missing sections: {missing}")
+            match = re.search(r"(?m)^name:\s*([a-z0-9-]+)\s*$", content)
+            if not match:
+                raise ValueError(f"Security skill has no valid name: {path.parent.name}")
+            name = match.group(1)
+            if name in loaded:
+                raise ValueError(f"Duplicate security skill: {name}")
+            loaded[name] = content
+        if not loaded:
+            raise ValueError("No internal defensive security skills were loaded")
+        return loaded
+
+
+class ToolInvocationPolicy:
+    """Deny-by-default boundary; the current Local Agent exposes no external tools."""
+
+    READ_ONLY_ALLOWLIST = frozenset({
+        "search_literary_corpus",
+        "read_literary_record",
+    })
+
+    @classmethod
+    def authorize(cls, tool_name: str, impact: str = "read") -> bool:
+        return tool_name in cls.READ_ONLY_ALLOWLIST and impact == "read"
