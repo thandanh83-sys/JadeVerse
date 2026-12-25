@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 638,
+    "fileCount": 640,
     "directoryCount": 105,
-    "referenceEdgeCount": 2071,
+    "referenceEdgeCount": 2073,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 32,
+      "root-or-configuration": 34,
       "styles": 6,
       "tests": 81
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 30,
+      "system-configuration": 32,
       "system-maintenance": 10,
       "verification": 81,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 638
+    "filesWithMocFootprint": 640
   },
   "directories": [
     {
@@ -8403,8 +8403,36 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 36946,
-      "sha256": "c046aa14b86e57aa96951819224156433a792205618d833954a362f4a5a34a0c"
+      "bytes": 41078,
+      "sha256": "480185bb393572649ab7c4a74a9be7531953df52f0eb9d254197124510056682"
+    },
+    {
+      "id": "file:./moc/agent/ranking.py",
+      "path": "./moc/agent/ranking.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 3771,
+      "sha256": "f094b6d683b1260a6dccdf2ee003751c0bb6d1fe0854a95399bebc3af8c1fb2b"
+    },
+    {
+      "id": "file:./moc/agent/reasoning.py",
+      "path": "./moc/agent/reasoning.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 1725,
+      "sha256": "6d5652ed4d963dea42e433e84773ea37d8bde920fa678855b16defe3782c6ec4"
     },
     {
       "id": "file:./moc/agent/retrieval.py",
@@ -8417,8 +8445,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 13879,
-      "sha256": "7d903a93a2d4612b088c3ec8b96dabb1f284fba71a6206fe14f8d4f80b287536"
+      "bytes": 14467,
+      "sha256": "ce37d55bb383cccaaf4d34af33256b98b128c67bee7a58ff4638e4e4a3cbd23a"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -9831,8 +9859,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2829,
-      "sha256": "cb4b9ffd0fb1853ae676da70b82b781c23c686e021bfdffc4cc8c09767953c47"
+      "bytes": 5171,
+      "sha256": "a832a600fc841891bdb50df7bce85d5ae28e4f47193e3470174c40db0fa4be6b"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -21135,6 +21163,18 @@
       "to": "file:./moc/agent/local_agent.py",
       "relation": "python-import",
       "specifier": "moc/agent/local_agent.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/ranking.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/ranking.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/reasoning.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/reasoning.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
