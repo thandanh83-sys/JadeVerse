@@ -127,7 +127,7 @@ class MocLocalAgentTests(unittest.TestCase):
         genres = data_root / "the-loai"
         genres.mkdir()
         (genres / "tho-duong-luat.js").write_text(
-            '// Static data record\\nconst record = { "id": "tho-duong-luat", "name": "Thơ Đường Luật", "description": "Niêm luật và đối." };\\nexport default Object.freeze(record);\\n',
+            '// Static data record\nconst record = { "id": "tho-duong-luat", "name": "Thơ Đường Luật", "description": "Niêm luật và đối." };\nexport default Object.freeze(record);\n',
             encoding="utf-8")
 
         stats = self.agent.ingest_all(data_root)
