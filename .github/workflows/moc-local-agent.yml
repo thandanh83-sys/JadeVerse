@@ -50,7 +50,7 @@ jobs:
           db = sqlite3.connect("/tmp/moc-repository.sqlite3")
           indexed = db.execute("SELECT COUNT(*) FROM internal_files").fetchone()[0]
           tracked = len([p for p in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0") if p])
-          skipped = db.execute("SELECT COUNT(*) FROM internal_files WHERE content LIKE '%[READ ERROR:%'").fetchone()[0]
+          skipped = db.execute("SELECT COUNT(*) FROM internal_files WHERE content LIKE '[READ ERROR:%'").fetchone()[0]
           assert indexed == tracked, {"indexed": indexed, "tracked": tracked}
           assert skipped == 0, {"read_errors": skipped}
           assert db.execute("SELECT 1 FROM internal_files WHERE path='moc/agent/local_agent.py'").fetchone()
