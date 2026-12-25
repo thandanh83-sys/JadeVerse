@@ -181,6 +181,7 @@ test('MocAI local model gateway exposes Mộc native model through the single mo
 
 test('native adapter exposes its checkpoint context window through MocAI status', () => {
     const previous = MocAI.getModelRuntimeStatus();
+    assert.equal(previous.connected, false, 'test isolation expects no pre-attached local model');
     const adapter = createMocNativeModelAdapter({
         ready: { context_window: 2048 },
         async generate() { return { text: 'Kết quả local.' }; }
@@ -200,7 +201,6 @@ test('native adapter exposes its checkpoint context window through MocAI status'
         }).ok, false);
     } finally {
         MocAI.attachLocalModelRuntime(null);
-        if (previous.connected) MocAI.attachLocalModelRuntime(previous);
     }
 });
 
