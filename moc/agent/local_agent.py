@@ -335,7 +335,7 @@ class TextComposer:
     def compose(query: str, intent: str, records: list[sqlite3.Row]) -> AgentResult:
         if not records:
             return AgentResult(
-                answer="Mộc chưa tìm thấy bản ghi phù hợp trong kho tri thức local. "
+                answer="Tôi là Mộc. Tôi chưa tìm thấy bản ghi phù hợp trong kho tri thức local. "
                        "Điều này không chứng minh thông tin không tồn tại; cần bổ sung dữ liệu hoặc diễn đạt rõ tên đối tượng.",
                 intent=intent, evidence_ids=[], source_urls=[], confidence=0.0)
         best = records[0]
@@ -414,6 +414,8 @@ class TextComposer:
             if status.startswith("incomplete"):
                 lines.append("\nLưu ý: nguồn có chỗ khuyết; Mộc giữ nguyên dấu khuyết và không tự phục dựng.")
             answer = "\n".join(lines)
+        if not answer.startswith("Tôi là Mộc."):
+            answer = "Tôi là Mộc. " + answer
         return AgentResult(answer=answer, intent=intent, evidence_ids=ids,
                            source_urls=urls, confidence=0.95 if best["body"] else 0.65)
 
