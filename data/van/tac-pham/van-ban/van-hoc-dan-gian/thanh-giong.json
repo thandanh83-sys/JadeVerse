@@ -1,0 +1,20 @@
+{
+  "id": "thanh-giong",
+  "title": "Thánh Gióng",
+  "author": "Dân gian Việt Nam",
+  "language": "Quốc ngữ",
+  "edition": "Bản kể lại biên soạn mới cho JadeVerse dựa trên truyền thuyết Phù Đổng Thiên Vương; không phải bản phiên chép nguyên văn.",
+  "textType": "editorial-retelling",
+  "verificationStatus": "editorial-retelling-needs-review",
+  "sourceReferences": [
+    "https://vi.wikisource.org/wiki/Ph%C3%B9_%C4%90%E1%BB%95ng_Thi%C3%AAn_V%C6%B0%C6%A1ng",
+    "https://vi.wikisource.org/wiki/Vi%E1%BB%87t_Nam_s%E1%BB%AD_l%C6%B0%E1%BB%A3c/Quy%E1%BB%83n_I/Ph%E1%BA%A7n_I/Ch%C6%B0%C6%A1ng_I"
+  ],
+  "rightsNote": "Nội dung kể lại được biên soạn mới, không chép nguyên văn. Nguồn tham khảo là các văn bản Wikisource; cần giữ thông tin nguồn và kiểm tra giấy phép của dị bản khi tái sử dụng.",
+  "content": [
+    "Vào đời Hùng Vương, có một cậu bé ở làng Phù Đổng đã lên ba mà vẫn chưa biết nói, cũng chưa tự đi lại như những đứa trẻ khác. Khi sứ giả của nhà vua đi khắp nơi tìm người giúp nước chống giặc, cậu bé bỗng cất tiếng, nhờ mẹ mời sứ giả vào và xin nhà vua chuẩn bị những vật dụng cần thiết để ra trận.",
+    "Từ đó, cậu lớn nhanh khác thường. Dân làng góp gạo, góp vải giúp gia đình nuôi cậu. Khi giặc đến, cậu vươn mình thành tráng sĩ, lên ngựa và tiến ra chiến trường. Trong lúc giao chiến, vũ khí bị hỏng, tráng sĩ nhổ tre bên đường làm vật chống trả, khiến quân giặc phải rút lui.",
+    "Đất nước yên bình, tráng sĩ không nhận thưởng mà cưỡi ngựa bay về trời. Nhân dân ghi nhớ công lao, lập nơi thờ phụng và gọi người là Phù Đổng Thiên Vương. Truyền thuyết thể hiện ước vọng về sức mạnh đoàn kết và tinh thần bảo vệ quê hương."
+  ],
+  "notes": "Đây là bản kể lại truyền thuyết Thánh Gióng/Phù Đổng Thiên Vương. Một số chi tiết khác nhau giữa bản kể dân gian và các văn bản ghi chép."
+}
