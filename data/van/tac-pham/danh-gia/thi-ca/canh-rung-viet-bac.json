@@ -1,0 +1,33 @@
+{
+  "id": "canh-rung-viet-bac",
+  "title": "Cảnh Rừng Việt Bắc",
+  "author": "Hồ Chí Minh",
+  "desc": "Bài thơ tám câu khắc họa vẻ đẹp thiên nhiên và sinh hoạt ở chiến khu Việt Bắc, gửi gắm niềm tin vào ngày kháng chiến thành công.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thất ngôn bát cú"
+  ],
+  "era": "1947",
+  "script": "Chữ Quốc ngữ",
+  "content": "<h4>I. Hoàn cảnh</h4><p>Bài thơ được sáng tác trong thời kỳ kháng chiến ở Việt Bắc. Bảo tàng Hồ Chí Minh ghi nhận tác phẩm trong sự kiện năm 1947.</p><h4>II. Nội dung</h4><p>Tác phẩm dựng lên bức tranh núi rừng giàu âm thanh, màu sắc và nhịp sống. Cảnh tiếp khách, sinh hoạt và niềm mong ngày trở lại sau chiến thắng thể hiện tinh thần lạc quan giữa hoàn cảnh kháng chiến.</p><h4>III. Nghệ thuật</h4><p>Thể thơ tám câu, nhịp điệu cân xứng; ngôn ngữ giản dị, hình ảnh gần gũi và giọng điệu vui tươi tạo nên chất trữ tình cách mạng.</p>",
+  "cam_xuc": [
+    "lạc quan",
+    "yêu thiên nhiên",
+    "tin tưởng"
+  ],
+  "tags": [
+    "Việt Bắc",
+    "thiên nhiên",
+    "kháng chiến",
+    "lạc quan"
+  ],
+  "sourceReferences": [
+    "https://baotanghochiminh.vn/chu-tich-ho-chi-minh-viet-bai-tho-canh-rung-viet-bac-va-bai-canh-khuya.htm"
+  ],
+  "authorId": "tac-gia-ho-chi-minh",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-duong-luat"
+  ],
+  "referenceStatus": "verified"
+}
