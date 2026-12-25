@@ -152,7 +152,7 @@ export class RagEngine {
         const records = await Promise.all(candidates.map(record => hydrateRecord(record)));
         // Expand only the explicit relationship fields supplied by DataHub's
         // structured graph. Never infer links from matching author/title text.
-        const graphSeeds = plan?.graphExpansion === false
+        const graphSeeds = plan?.graphExpansion === false && !resolved?.id
             ? []
             : records.filter(record => ['tinh-hoa', 'ky-tai'].includes(record.type))
                 .slice(0, plan?.limits?.maxGraphSeeds || 5);
