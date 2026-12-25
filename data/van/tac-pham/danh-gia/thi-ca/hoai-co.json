@@ -1,0 +1,32 @@
+{
+  "id": "hoai-co",
+  "title": "Hoài Cổ",
+  "author": "Bà Huyện Thanh Quan",
+  "desc": "Bài thơ thất ngôn bát cú gợi nỗi hoài cổ trước biến thiên và dấu vết thời gian.",
+  "loai_hinh": "thi-ca",
+  "the_loai": [
+    "Thơ Đường luật",
+    "Thất ngôn bát cú"
+  ],
+  "era": "Thế kỷ XIX",
+  "script": "Chữ Nôm",
+  "content": "<h4>I. Nội dung</h4><p>Bài thơ suy ngẫm về sự đổi thay của cảnh vật và thế sự. Những dấu tích xưa gợi cảm thức thời gian, nỗi tiếc nhớ và tâm trạng đau đáu trước biến thiên lịch sử.</p><h4>II. Nghệ thuật</h4><p>Thể thất ngôn bát cú Đường luật; phép đối, hình ảnh cổ kính và các từ ngữ gợi thời gian tạo giọng thơ trang trọng, trầm buồn.</p>",
+  "cam_xuc": [
+    "hoài niệm",
+    "trầm buồn"
+  ],
+  "tags": [
+    "thời gian",
+    "lịch sử",
+    "hoài cổ"
+  ],
+  "sourceReferences": [
+    "https://vi.wikisource.org/wiki/Trang%3AVan_dan_bao_giam_1.pdf/64"
+  ],
+  "authorId": "tac-gia-ba-huyen-thanh-quan",
+  "categoryId": "thi-ca",
+  "genreIds": [
+    "tho-duong-luat"
+  ],
+  "referenceStatus": "verified"
+}
