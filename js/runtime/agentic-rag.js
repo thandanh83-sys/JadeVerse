@@ -18,10 +18,10 @@ const FOCUS_TERMS = Object.freeze({
 
 function safeEntity(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-    const id = typeof value.id === 'string' && value.id.trim() ? value.id.trim() : null;
+    const id = typeof value.id === 'string' && value.id.trim() ? value.id.trim().slice(0, 128) : null;
     const name = typeof value.name === 'string' && value.name.trim()
-        ? value.name.trim()
-        : (typeof value.title === 'string' && value.title.trim() ? value.title.trim() : '');
+        ? value.name.trim().slice(0, 240)
+        : (typeof value.title === 'string' && value.title.trim() ? value.title.trim().slice(0, 240) : '');
     return id || name ? { id, name } : null;
 }
 
@@ -69,10 +69,10 @@ export class AgenticRagPlanner {
             : null;
         const queries = uniqueQueries([
             retrievalQuery,
-            input,
-            entityNames[0],
             entityFocus,
-            entityNames[1]
+            input,
+            entityNames[1],
+            entityNames[0]
         ]);
 
         const graphExpansion = Boolean(
@@ -155,14 +155,15 @@ function selectEvidenceRecord(record) {
 }
 
 export function buildLocalGenerationRequest({ query, result, requestContext, plan } = {}) {
-    const evidence = (Array.isArray(result?.meta) ? result.meta : [])
-        .slice(0, MAX_EVIDENCE_RECORDS)
-        .map(selectEvidenceRecord)
-        .filter(Boolean);
-    let evidenceText = JSON.stringify(evidence);
-    if (evidenceText.length > MAX_EVIDENCE_CHARS) {
-        evidenceText = evidenceText.slice(0, MAX_EVIDENCE_CHARS);
+    const evidence = [];
+    for (const record of (Array.isArray(result?.meta) ? result.meta : []).slice(0, MAX_EVIDENCE_RECORDS)) {
+        const selected = selectEvidenceRecord(record);
+        if (!selected) continue;
+        const candidate = [...evidence, selected];
+        if (JSON.stringify(candidate).length > MAX_EVIDENCE_CHARS) break;
+        evidence.push(selected);
     }
+    const evidenceText = JSON.stringify(evidence);
     const activeEntity = safeEntity(requestContext?.activeEntity || plan?.targetEntity);
     const intent = plan?.intent || requestContext?.executionPlan?.[0]?.route || 'general';
     const baseAnswer = String(result?.answer || '').slice(0, 10000);
