@@ -8151,8 +8151,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 2765,
-      "sha256": "b4aa6d88c07c11c5b5bf857e07d48c1af6b0d2e7b90d4344ee9f67958510070e"
+      "bytes": 3187,
+      "sha256": "ee21d25bae05b75c45e0419dbc64c3d8b98a8df35b147d5a3aefc5db9c6b0c05"
     },
     {
       "id": "file:./moc/agent/local_agent.py",
@@ -8165,8 +8165,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 14339,
-      "sha256": "0fd883d7d0e066c327939409127233b093331f663d7fe1c2dcd6a25abd838adf"
+      "bytes": 21990,
+      "sha256": "d173c3f78f04f9a88cb330fadeaed82c3debf4602898bc2a5fa84c36f8a9c67f"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9425,8 +9425,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5249,
-      "sha256": "fb2b50ecdd02a64bc5e18b0f848fa1ba0ac49757ab5fcfb3c9b498fbf7e9ec6f"
+      "bytes": 6793,
+      "sha256": "24963477ec7c33791898933289c5a32b59f41793b1a9143828622fbf43bdb2a3"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
