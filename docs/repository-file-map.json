@@ -1725,7 +1725,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "3f37c67cd4a985841d8d62cb149553d4c18827d7cf7caf89d028c457de4a3f63"
+      "sha256": "57c7b35c6659fdcb6314c8a00f23c7176742cbc77134cd2eeae894b23fa148e9"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1823,7 +1823,7 @@
       },
       "format": "json",
       "bytes": 640673,
-      "sha256": "807b834c49bcfd5f744a409ed01feb3ff2da98650881503965117286e55df09e"
+      "sha256": "58ad22a89bfe8d0827b90331bc830ee3653b146941fdb727722c6248fb81cd74"
     },
     {
       "id": "file:./data/van/README.md",
@@ -1836,8 +1836,8 @@
         "runtime": "data"
       },
       "format": "md",
-      "bytes": 3492,
-      "sha256": "e4d64836573bb6e08502582879d65b846cdd34f70188bd7f5b60eed33c0f78e2"
+      "bytes": 4834,
+      "sha256": "e5f6935fe9cc15ebc432adb371d7ff536bcd3c292038b408608290d390114e3a"
     },
     {
       "id": "file:./data/van/tac-gia/danh-muc.json",
@@ -8207,8 +8207,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 78839,
-      "sha256": "4e85c1ce51a122005c8da5b14dd2ade9ea8bae7dd2e859fab3bb171c01dbac61"
+      "bytes": 78877,
+      "sha256": "c4a8b0dddfc4e6219a8764890925583a6dd81a7a18a56e2d0aaab2f9810caf71"
     },
     {
       "id": "file:./js/router.js",
