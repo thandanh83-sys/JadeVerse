@@ -24,7 +24,7 @@
 
 Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), JadeVerse chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi năng lực của Mộc đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
-Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tự khởi chạy tiến trình mô hình. Mộc là AI duy nhất của Ngọc Thanh. Mộc có native runtime mô hình cục bộ tại `moc/native/om0/`, chạy bằng Node.js và Python/PyTorch qua stdin/stdout, không dùng API suy luận từ xa. Native runtime không phải tiến trình của GitHub Pages.
+Giao diện PWA chạy bằng Vanilla JavaScript. Website trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ. Runtime Python Native Cognitive Agent tại `moc/agent/` là đường chạy local độc lập, dùng Standard Library/SQLite, không LLM, không trọng số và không API suy luận từ xa. `moc/native/om0/` là prototype Transformer cũ, không thuộc đường chạy chính và không được coi là mô hình production. GitHub Pages không thể khởi chạy tiến trình Python local; dùng `Start-Moc-Agent.ps1` để chạy Local Agent trên máy có checkout repository.
 
 ---
 
@@ -49,7 +49,7 @@ Các nhóm trao đổi nhiệm vụ và kết quả qua AI Điều phối; chỉ
 - API trích xuất: [js/network/README.md](js/network/README.md)
 - Trò chơi Văn Trí: [js/ai/capabilities/literature-games.js](js/ai/capabilities/literature-games.js)
 
-AI Trích xuất dữ liệu chỉ đọc dữ liệu qua DataHub, hỗ trợ lọc, phân trang, lấy hồ sơ theo ID và kiểm tra ID thiếu/trùng; không ghi đè dữ liệu gốc. AI Game dùng dữ liệu hợp lệ cho câu hỏi kiến thức; chế độ sáng tác phải ghi rõ văn bản mới do Mộc tạo, không gán thành trích dẫn nguồn. AI Suy luận chỉ dùng adapter mô hình cục bộ do Mộc quản lý; AI Ngôn ngữ vẫn ở trạng thái giới hạn khi chưa có engine dịch đã kiểm chứng.
+AI Trích xuất dữ liệu chỉ đọc dữ liệu qua DataHub, hỗ trợ lọc, phân trang, lấy hồ sơ theo ID và kiểm tra ID thiếu/trùng; không ghi đè dữ liệu gốc. AI Game dùng dữ liệu hợp lệ cho câu hỏi kiến thức; chế độ sáng tác phải ghi rõ văn bản mới do Mộc tạo, không gán thành trích dẫn nguồn. Năng lực suy luận của Native Cognitive Agent hiện dựa trên luật, BM25+, đồ thị quan hệ, memory và tổng hợp bằng chứng; không gọi LLM. OM-0 là prototype chưa được xác nhận là runtime production. AI Ngôn ngữ vẫn ở trạng thái giới hạn khi chưa có engine dịch đã kiểm chứng.
 
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
