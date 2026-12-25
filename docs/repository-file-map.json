@@ -29,8 +29,8 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 615,
-    "directoryCount": 98,
+    "fileCount": 624,
+    "directoryCount": 105,
     "referenceEdgeCount": 2020,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
@@ -43,7 +43,7 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 22,
+      "root-or-configuration": 31,
       "styles": 6,
       "tests": 80
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 20,
+      "system-configuration": 29,
       "system-maintenance": 10,
       "verification": 80,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 615
+    "filesWithMocFootprint": 624
   },
   "directories": [
     {
@@ -956,6 +956,76 @@
     {
       "id": "dir:./moc/agent",
       "path": "./moc/agent/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills",
+      "path": "./moc/agent/security_skills/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/detecting-indirect-prompt-injection",
+      "path": "./moc/agent/security_skills/detecting-indirect-prompt-injection/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/hardening-ci-cd-supply-chain",
+      "path": "./moc/agent/security_skills/hardening-ci-cd-supply-chain/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/protecting-secrets-and-sensitive-data",
+      "path": "./moc/agent/security_skills/protecting-secrets-and-sensitive-data/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/responding-to-security-incidents",
+      "path": "./moc/agent/security_skills/responding-to-security-incidents/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/securing-agent-tool-boundary",
+      "path": "./moc/agent/security_skills/securing-agent-tool-boundary/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/verifying-output-and-audit-integrity",
+      "path": "./moc/agent/security_skills/verifying-output-and-audit-integrity/",
       "mocFootprint": {
         "owner": "moc",
         "role": "system-configuration",
@@ -8181,6 +8251,132 @@
       "format": "py",
       "bytes": 5227,
       "sha256": "a39b6f120566f8ce0c78da344bcc2ab6799e912262d049a833108d8a3a850ff1"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
+      "path": "./moc/agent/security_skills/LICENSE-APACHE-2.0",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "0",
+      "bytes": 11255,
+      "sha256": "a941b58ef0ba43a31e24ae7ece1b743a585efed9e37792b9ca063e0798be1cbe"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/README.md",
+      "path": "./moc/agent/security_skills/README.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 1668,
+      "sha256": "d71c37f8d1c31bde58dc6723e005a12a1a55176e145aaacec8b581b77fc76e9f"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/SOURCES.md",
+      "path": "./moc/agent/security_skills/SOURCES.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 947,
+      "sha256": "ba655fae7483b6e8f6263fa1a5714505f35713180070654a6205bb6f001c1430"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/detecting-indirect-prompt-injection/SKILL.md",
+      "path": "./moc/agent/security_skills/detecting-indirect-prompt-injection/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2249,
+      "sha256": "bcfd922ca1e5b5fc167c9a0a6ac4664814c53cff7626ad72d08382e2ea2c54ad"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/hardening-ci-cd-supply-chain/SKILL.md",
+      "path": "./moc/agent/security_skills/hardening-ci-cd-supply-chain/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2022,
+      "sha256": "04b45b821364331b50b108a64939f65eef6cbf0d4dc10f33528f9b949477ebeb"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/protecting-secrets-and-sensitive-data/SKILL.md",
+      "path": "./moc/agent/security_skills/protecting-secrets-and-sensitive-data/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2073,
+      "sha256": "42c5eb733d422e3b0a87497cfd0e9308884604f6212a885cc286aa092677005f"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/responding-to-security-incidents/SKILL.md",
+      "path": "./moc/agent/security_skills/responding-to-security-incidents/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 1990,
+      "sha256": "df31bd501f8cb8f31f0bcee3093648a991c09609ad0ed0742e2a26ed852f279b"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/securing-agent-tool-boundary/SKILL.md",
+      "path": "./moc/agent/security_skills/securing-agent-tool-boundary/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2150,
+      "sha256": "051d134c463cdc39e55422e118810c9b070bcc3a1a737e22cac2a455524a1bc6"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/verifying-output-and-audit-integrity/SKILL.md",
+      "path": "./moc/agent/security_skills/verifying-output-and-audit-integrity/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 1975,
+      "sha256": "28d0de9061ca02fc150276a1953e90e27208ce212fcf74d9074ee483cb9d9179"
     },
     {
       "id": "file:./moc/knowledge/README.md",
