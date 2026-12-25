@@ -7939,8 +7939,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 28787,
-      "sha256": "28bef6e4d32e1bfe7315d037d9f5a4b506f46fa5655a7c3e68a1d60056a3bb51"
+      "bytes": 29114,
+      "sha256": "1b4eeab6db50e7c47ef6b23d34260bf48dbef35b112cbe53d3af254c4ba28a45"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
