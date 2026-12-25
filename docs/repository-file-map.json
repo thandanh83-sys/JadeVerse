@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 614,
     "directoryCount": 98,
-    "referenceEdgeCount": 2016,
+    "referenceEdgeCount": 2018,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -7689,8 +7689,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6874,
-      "sha256": "8a2d09da0a1c7db02ff33fc0df5d621a7f948b60ad723ba35e5ec6cb3a46d31d"
+      "bytes": 6829,
+      "sha256": "1f1fcd8d2be406a11ab6b158f0c7a44a3c610f0d59baba25ab9414f9fb277bb5"
     },
     {
       "id": "file:./js/ai/nlp/entity-extractor.js",
@@ -7745,8 +7745,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 36476,
-      "sha256": "e37aa7ca83bbe1553b8f7b235a83bcf74dc6646cfcaeae96bc93bc32d4271799"
+      "bytes": 36410,
+      "sha256": "b138dba30b9e3c41883ba494180b375aeef203d35c709eaa3eccdf6514dfe533"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -7801,8 +7801,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9523,
-      "sha256": "88eefb59d23c9b04827291fecf6c013e74425627b2b8f8b6a9e1d1ba57d89c13"
+      "bytes": 9515,
+      "sha256": "6caec2e84050284e9719e1de3696dc464e70ce70e781a68a6b65406bb7394d33"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -19819,6 +19819,12 @@
       "specifier": "../config.js"
     },
     {
+      "from": "file:./js/ai/nlp-tools.js",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../utils.js"
+    },
+    {
       "from": "file:./js/ai/nlp/entity-extractor.js",
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
@@ -19916,6 +19922,12 @@
     },
     {
       "from": "file:./js/ai/smart-input-parser.js",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../utils.js"
+    },
+    {
+      "from": "file:./js/ai/work-policy.js",
       "to": "file:./js/utils.js",
       "relation": "module-import",
       "specifier": "../utils.js"
