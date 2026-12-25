@@ -1,11 +1,30 @@
+import json
 import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 
+from moc.agent.local_agent import MocLocalAgent
 from moc.agent.retrieval import MocKnowledgeIndex, normalize_vi
 
 
 class RetrievalTests(unittest.TestCase):
     def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.corpus = self.root / "sample.jsonl"
+        corpus_rows = [
+            {"id": "bai-tho-a", "title": "Bài thơ A", "author": "Nguyễn Trãi",
+             "number": "1", "text": ["Câu trăng sáng bên sông"],
+             "textStatus": "complete"},
+            {"id": "bai-tho-b", "title": "Bài thơ B", "author": "Nguyễn Trãi",
+             "number": "2", "text": ["Dòng sông và trăng"],
+             "textStatus": "incomplete_transcription_source_gap"},
+        ]
+        self.corpus.write_text(
+            "\n".join(json.dumps(row, ensure_ascii=False) for row in corpus_rows) + "\n",
+            encoding="utf-8")
+        self.agent = MocLocalAgent(self.root / "agent.sqlite3")
         self.db = sqlite3.connect(":memory:")
         self.db.row_factory = sqlite3.Row
         self.db.execute("""CREATE TABLE knowledge(
@@ -24,6 +43,8 @@ class RetrievalTests(unittest.TestCase):
 
     def tearDown(self):
         self.db.close()
+        self.agent.close()
+        self.temp.cleanup()
 
     def test_normalize_vietnamese(self):
         self.assertEqual(normalize_vi("Đặng Thái Sơn"), "dang thai son")
