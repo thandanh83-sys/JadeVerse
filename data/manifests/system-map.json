@@ -6433,8 +6433,8 @@
       "path": "./data/van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json",
       "category": "auxiliary",
       "format": "json",
-      "bytes": 668,
-      "sha256": "18412dfa5b16b011528af906f15619e9b09adb029a9f0f6f4927ef026960b34a",
+      "bytes": 1346,
+      "sha256": "f7bbdd79a6632e9cb5c349fd84c4594610852d3b70a96f9a48c425ebaf414b85",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -6442,6 +6442,7 @@
         "edition",
         "id",
         "language",
+        "notes",
         "sourceReferences",
         "title",
         "verificationStatus"
@@ -6888,8 +6889,8 @@
       "path": "./data/van/tac-pham/van-ban/thi-ca/tinh-da-tu.json",
       "category": "auxiliary",
       "format": "json",
-      "bytes": 922,
-      "sha256": "7b36c1b625c66494e65e9a7c49b88fda6d17d771b34713a128adf1fccb9290d3",
+      "bytes": 1039,
+      "sha256": "a6026d8a59daa532544437c9ad0ff90ea9c31ab5d7a99cd26cb0d03e479760e6",
       "rootType": "dict",
       "topLevelKeys": [
         "author",

@@ -1597,7 +1597,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "f8b904e87881d1684978a00d6d5e14561c5b09f43e382f0c58b31dd8aa8e70da"
+      "sha256": "50cff45cd2372cf5756488bf77f3432ce023ac42f6223b292180164ca61a332d"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1694,8 +1694,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 623636,
-      "sha256": "f0909e649e1c18253e5c2b76679d94a9dfca922e6554a224c1d776b54eced49c"
+      "bytes": 623655,
+      "sha256": "bbf6802aecfe252957152f1175b1852bd87706c181319b31597ff50c167c6ea0"
     },
     {
       "id": "file:./data/van/README.md",
@@ -5054,8 +5054,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 668,
-      "sha256": "18412dfa5b16b011528af906f15619e9b09adb029a9f0f6f4927ef026960b34a"
+      "bytes": 1346,
+      "sha256": "f7bbdd79a6632e9cb5c349fd84c4594610852d3b70a96f9a48c425ebaf414b85"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/luc-van-tien.json",
@@ -5320,8 +5320,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 922,
-      "sha256": "7b36c1b625c66494e65e9a7c49b88fda6d17d771b34713a128adf1fccb9290d3"
+      "bytes": 1039,
+      "sha256": "a6026d8a59daa532544437c9ad0ff90ea9c31ab5d7a99cd26cb0d03e479760e6"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json",
