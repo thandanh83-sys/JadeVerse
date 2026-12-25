@@ -36,6 +36,7 @@ class AgentResult:
     evidence_ids: list[str]
     source_urls: list[str]
     confidence: float
+    turn_id: int | None = None
     mode: str = "native-rule-agent"
 
     def to_dict(self) -> dict[str, Any]:
@@ -145,9 +146,17 @@ class LocalStore:
         self.db.commit()
         return int(cursor.lastrowid)
 
+    def latest_turn_id(self) -> int | None:
+        row = self.db.execute("SELECT id FROM turns ORDER BY id DESC LIMIT 1").fetchone()
+        return int(row["id"]) if row else None
+
     def add_feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
         if rating not in {"good", "bad", "neutral"}:
             raise ValueError("rating phải là good, bad hoặc neutral")
+        if turn_id is not None:
+            exists = self.db.execute("SELECT 1 FROM turns WHERE id=?", (turn_id,)).fetchone()
+            if not exists:
+                raise ValueError(f"Không tìm thấy lượt hội thoại: {turn_id}")
         self.db.execute("INSERT INTO feedback(turn_id,rating,note) VALUES(?,?,?)",
                         (turn_id, rating, note[:1000]))
         self.db.commit()
@@ -272,11 +281,18 @@ class MocLocalAgent:
         intent = IntentEngine.classify(query)
         records = self.store.search(query, limit=5)
         result = TextComposer.compose(query, intent, records)
-        self.store.remember_turn(query, result)
+        result.turn_id = self.store.remember_turn(query, result)
         return result
 
     def feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
         self.store.add_feedback(turn_id, rating, note)
+
+    def feedback_latest(self, rating: str, note: str = "") -> int:
+        turn_id = self.store.latest_turn_id()
+        if turn_id is None:
+            raise ValueError("Chưa có lượt hội thoại để đánh giá")
+        self.store.add_feedback(turn_id, rating, note)
+        return turn_id
 
     def stats(self) -> dict[str, int]:
         return self.store.stats()
