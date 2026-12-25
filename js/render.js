@@ -47,6 +47,11 @@ const encodeInlineArg = value => encodeURIComponent(String(value ?? '')).replace
 
 let encyclopediaSearchSequence = 0;
 
+const WORK_FORM_LABELS = Object.freeze({"individual_poem":"Tác phẩm thơ độc lập (bài thơ)","poetry_collection":"Tập thơ","poetry_anthology":"Tuyển tập thơ","author_poetry_selection":"Tuyển chọn thơ theo tác giả","thematic_poetry_selection":"Tuyển chọn thơ theo chủ đề","long_poem_ngam_khuc":"Tác phẩm ngâm khúc dài","narrative_poem":"Truyện thơ","epic_poem":"Trường ca","poem_excerpt":"Đoạn trích từ tác phẩm thơ dài"});
+function getWorkFormLabel(record) {
+    return record && typeof record.workForm === 'string' ? (WORK_FORM_LABELS[record.workForm] || '') : '';
+}
+
 // =====================================================================
 // MODULE 1: LAZY LOAD (TỐI ƯU HIỆU NĂNG CUỘN)
 // =====================================================================
@@ -321,7 +326,7 @@ export function renderHeritage() {
                 const searchable = normalizeRouteText([
                     item.title, item.name, item.author, item.desc, item.description,
                     item.content, item.era, item.script, item.loai_hinh, item.genre,
-                    item.category, item.nationality, item.recordType,
+                    item.category, item.nationality, item.recordType, item.workForm,
                     item.authorshipStatus, item.attributionNote, item.verificationStatus,
                     item.verificationNote, asSearchText(item.the_loai), asSearchText(item.tags),
                     asSearchText(item.cam_xuc), asSearchText(item.style), asSearchText(item.aliases)
@@ -457,6 +462,8 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
     let label = '';
     let value = '';
     const notes = [];
+    const workFormLabel = getWorkFormLabel(record);
+    if (workFormLabel) notes.push({ label: 'Dạng văn bản', value: workFormLabel });
 
     if (group === 'tinh-hoa') {
         const status = typeof record.authorshipStatus === 'string'
@@ -469,6 +476,7 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
         value = formatWorkAttribution(record);
         if (record.recordType === 'collection') {
             label = 'Loại bản ghi';
+            value = workFormLabel || 'Tập hợp nhiều bài thơ';
         } else if (status === 'disputed' || status === 'unverified') {
             label = 'Thông tin quy thuộc';
         } else if (status === 'co-authored') {
