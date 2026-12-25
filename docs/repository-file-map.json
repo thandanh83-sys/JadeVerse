@@ -8009,8 +8009,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 26314,
-      "sha256": "2e08640648820ad2c5e7d1bf4d47f8d107e30fd0dd2e5d74ead2c16ba1112b0d"
+      "bytes": 26904,
+      "sha256": "bd1eb43bd7531321fc6be5bb363ec8b99238cddea3f8c020e2b19de577ff3c63"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8485,8 +8485,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8893,
-      "sha256": "4b455516adb7313d7fee40bf318b076788ab640286b9c61c2cf6f8218789abe2"
+      "bytes": 9646,
+      "sha256": "d59fd48c35023229739c7bb7063d3cfd52818a4013d873c1a1c85af65209d337"
     },
     {
       "id": "file:./tests/moc-ai-ecosystem.test.mjs",
@@ -8555,8 +8555,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4912,
-      "sha256": "6b8f56dd20444f3eeef347ed14bcf281de44105e95351602f5338fae64e629f8"
+      "bytes": 5019,
+      "sha256": "ae1dec5996da5f845ff08116aa60a3b666a3e4dff34a86a45aae0f6bc27ea9e7"
     },
     {
       "id": "file:./tests/moc-core.test.mjs",
