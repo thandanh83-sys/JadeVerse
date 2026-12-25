@@ -6552,8 +6552,8 @@
       "path": "./data/van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json",
       "category": "auxiliary",
       "format": "json",
-      "bytes": 991,
-      "sha256": "032844e7202a5dfca006fda4c59c09a6c9ed1c55a5a6a16b65cfed7d89dc018b",
+      "bytes": 1109,
+      "sha256": "eefd57f249ddeccdbd7211a28474b365b9949bd99a7f069c1691fbf5b86fb58f",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -6561,6 +6561,7 @@
         "edition",
         "id",
         "language",
+        "notes",
         "sourceReferences",
         "title",
         "verificationStatus"

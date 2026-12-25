@@ -1597,7 +1597,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "10e511ca51b5da256796d3670a1a142ed0b62212b596154f198639130af25ccf"
+      "sha256": "a7a92ec0a41ad7c6f2250449a358bab27f1153e1a8a3590d0b4ac3488f745122"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1694,8 +1694,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 623521,
-      "sha256": "c44a16915d528d9a927ea5f588178b2e84712346ea9a9cbb08095c5afed92fa7"
+      "bytes": 623539,
+      "sha256": "1324f4218c7edfa9d5e3e5493c203761175bca8d9e8af7d30f85588145cae2c6"
     },
     {
       "id": "file:./data/van/README.md",
@@ -5124,8 +5124,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 991,
-      "sha256": "032844e7202a5dfca006fda4c59c09a6c9ed1c55a5a6a16b65cfed7d89dc018b"
+      "bytes": 1109,
+      "sha256": "eefd57f249ddeccdbd7211a28474b365b9949bd99a7f069c1691fbf5b86fb58f"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/nho-dong.json",
