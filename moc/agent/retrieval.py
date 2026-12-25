@@ -769,9 +769,10 @@ class MocKnowledgeIndex:
                     visited.add(dst)
                     next_depth = depth + 1
                     weight = max(0.0, min(1.0, float(edge["weight"])))
-                    next_score = running_score * weight * (
-                        GRAPH_GAMMA ** depth
-                    )
+                    # First edge has no hop decay; every subsequent edge
+                    # contributes exactly one gamma, giving gamma^(L-1).
+                    hop_factor = 1.0 if depth == 0 else GRAPH_GAMMA
+                    next_score = running_score * weight * hop_factor
                     next_path = rel_path + [(current, edge["rel_type"], dst)]
                     next_edge_ids = edge_ids + [int(edge["edge_id"] or 0)]
                     if edge["node_type"] == "record" and dst not in seed_set:

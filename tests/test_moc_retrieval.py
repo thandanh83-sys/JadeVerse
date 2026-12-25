@@ -365,6 +365,36 @@ class RetrievalTests(unittest.TestCase):
         )
         self.assertEqual(seeds[:2], ["a","b"])
 
+    def test_v12_three_hop_decay_is_gamma_squared(self):
+        from moc.agent.store import GRAPH_GAMMA
+        self.db.execute(
+            "INSERT INTO knowledge VALUES(?,?,?,?,?,?,?,?,?,?)",
+            ("poem-d","Bài thơ D","Tác giả D","","","complete","","","","{}"),
+        )
+        self.db.execute(
+            "INSERT INTO graph_nodes(node_id,node_type,display_name) VALUES(?,?,?)",
+            ("poem-d","record","Bài thơ D"),
+        )
+        self.db.executemany(
+            "INSERT INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            [
+                ("bai-tho-a","variant_of","truyen-c",0.9,"verified",1),
+                ("truyen-c","next_poem","bai-tho-b",0.4,"verified",1),
+                ("bai-tho-b","variant_of","poem-d",0.8,"verified",1),
+            ],
+        )
+        hits = self.index.expand_graph(
+            ["bai-tho-a"], max_hops=3,
+            allowed_rel_types={"variant_of","next_poem"},
+        )
+        three_hop = next(hit for hit in hits if hit.record_id=="poem-d")
+        self.assertEqual(three_hop.hop,3)
+        self.assertAlmostEqual(
+            three_hop.score, (GRAPH_GAMMA ** 2) * 0.9 * 0.4 * 0.8,
+            places=10,
+        )
+
     def test_v12_graph_seed_never_gets_graph_score_and_path_mode(self):
         self.db.execute(
             "INSERT OR REPLACE INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
