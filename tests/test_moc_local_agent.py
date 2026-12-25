@@ -60,6 +60,41 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(stats["unique_ids"], 254)
         self.assertEqual(stats["records_in_store"], 254)
 
+    def test_repository_files_are_indexed_separately_and_secrets_are_redacted(self):
+        repo_root = self.root / "repo"
+        (repo_root / "moc" / "agent").mkdir(parents=True)
+        (repo_root / "js").mkdir()
+        (repo_root / ".git").mkdir()
+        (repo_root / "secrets").mkdir()
+        (repo_root / "moc" / "agent" / "core.py").write_text(
+            "class CoreEngine:\\n    pass\\nAPI_KEY = 'supersecretvalue12345'\\n",
+            encoding="utf-8")
+        (repo_root / "js" / "runtime.js").write_text(
+            "export const runtime = 'local';\\n", encoding="utf-8")
+        (repo_root / ".git" / "ignored.py").write_text("secret = 'not indexed'", encoding="utf-8")
+        (repo_root / "secrets" / "private.py").write_text("private = 'not indexed'", encoding="utf-8")
+        (repo_root / ".env").write_text("PASSWORD=supersecretvalue12345", encoding="utf-8")
+        stats = self.agent.ingest_repository(repo_root)
+        self.assertEqual(stats["internal_text_files_indexed"], 2)
+        self.assertGreaterEqual(stats["secret_values_redacted"], 1)
+        core = self.agent.store.db.execute(
+            "SELECT content FROM internal_files WHERE path='moc/agent/core.py'"
+        ).fetchone()
+        self.assertIsNotNone(core)
+        self.assertIn("[REDACTED]", core["content"])
+        self.assertNotIn("supersecretvalue12345", core["content"])
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM internal_files WHERE path='.env'"
+        ).fetchone())
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM internal_files WHERE path='secrets/private.py'"
+        ).fetchone())
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM internal_files WHERE path='.git/ignored.py'"
+        ).fetchone())
+        # The internal source index is not part of public literary retrieval.
+        self.assertEqual(self.agent.store.search("CoreEngine"), [])
+
     def test_feedback_and_preferences_persist(self):
         self.agent.ingest(self.corpus)
         self.agent.ask("Bài thơ A")
