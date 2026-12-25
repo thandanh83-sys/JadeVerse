@@ -11,9 +11,9 @@
   ],
   "externalTextUrl": "https://www.digitizingvietnam.com/vi/our-collections/quoc-am-thi-tap/nguyen-trai-quoc-am-thi-tap",
   "externalTextStatus": "digitized_collection_available_educational_research_access",
-  "verificationStatus": "partial_collection_three_complete_poems_saved_full_collection_not_imported",
+  "verificationStatus": "partial_collection_six_complete_poems_saved_full_collection_not_imported",
   "content": null,
-  "notes": "Nguồn số hóa cung cấp bộ sưu tập và giao diện tra cứu; điều kiện truy cập ghi rõ phục vụ giáo dục/nghiên cứu, không dùng thương mại. Không chép toàn bộ nội dung khi chưa xác định quyền tái sử dụng từng lớp phiên âm/chú giải. Đã lưu 3 bài hoàn chỉnh đầu tiên thuộc mục Bảo kính cảnh giới theo các trang Wikisource I–III. Đây chưa phải toàn bộ Quốc Âm Thi Tập (danh mục tác giả liệt kê nhiều nhóm/bài khác); giữ content=null để không đánh dấu nhầm toàn tập đã đầy đủ. Văn bản giữ cách viết theo bản Wikisource; cần tiếp tục đối chiếu dị bản Nôm và phiên âm.",
+  "notes": "Nguồn số hóa cung cấp bộ sưu tập và giao diện tra cứu; điều kiện truy cập ghi rõ phục vụ giáo dục/nghiên cứu, không dùng thương mại. Không chép toàn bộ nội dung khi chưa xác định quyền tái sử dụng từng lớp phiên âm/chú giải. Đã lưu 3 bài hoàn chỉnh đầu tiên thuộc mục Bảo kính cảnh giới theo các trang Wikisource I–III. Đây chưa phải toàn bộ Quốc Âm Thi Tập (danh mục tác giả liệt kê nhiều nhóm/bài khác); giữ content=null để không đánh dấu nhầm toàn tập đã đầy đủ. Văn bản giữ cách viết theo bản Wikisource; cần tiếp tục đối chiếu dị bản Nôm và phiên âm. Bổ sung tiếp Bảo kính cảnh giới IV–VI theo các trang Wikisource tương ứng; mỗi bài gồm 8 câu theo bản phiên âm hiển thị tại nguồn. Tổng hiện lưu 6 bài hoàn chỉnh, không đại diện toàn bộ Quốc Âm Thi Tập.",
   "selectedPoems": [
     {
       "id": "bao-kinh-canh-gioi-1",
@@ -62,6 +62,54 @@
         "Tám chín mươi thì vạn sự không."
       ],
       "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/III"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-4",
+      "title": "Bảo kính cảnh giới (IV)",
+      "number": "IV",
+      "text": [
+        "Nhân nghĩa trung cần giữ tích ninh.",
+        "Khó thì hay khéo, khốn hay hanh.",
+        "Đời Thương thánh biết cầu Y Doãn;",
+        "Nhà Hán ai ngờ được Tử Khanh?",
+        "Khi bão mới hay là cỏ cứng;",
+        "Thuở nghèo thì biết có tôi lành.",
+        "Kìa ai cây cả nhàn ngồi tựa;",
+        "Nếu có công nhiều lọ phải tranh!"
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/IV"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-5",
+      "title": "Bảo kính cảnh giới (V)",
+      "number": "V",
+      "text": [
+        "Phúc của chung thì họa của chung.",
+        "Nắm thì họa khỏi phúc về cùng.",
+        "Văn chương chép lấy, đòi câu thánh;",
+        "Sự nghiệp tua gìn, phải đạo trung.",
+        "Trừ độc trừ tham trừ bạo ngược;",
+        "Có nhân có trí có anh hùng.",
+        "Nhìn cho biết nơi dường ấy.",
+        "Chẳng thấp thì cao ắt được dùng."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/V"
+    },
+    {
+      "id": "bao-kinh-canh-gioi-6",
+      "title": "Bảo kính cảnh giới (VI)",
+      "number": "VI",
+      "text": [
+        "Lấy khi phú quý đắp cơ hàn.",
+        "Vần chuyển chẳng dừng sự thế gian.",
+        "Nếu khỏi tiểu nhân quân tử nhọc;",
+        "Dầu chăng quân tử tiểu nhân loàn.",
+        "Của nhiều sơn dã đem nhau đến;",
+        "Khó ở kinh thành thiếu kẻ han.",
+        "Hằng lấy đạo trung làm nghĩa cả.",
+        "Qua ngày qua tháng được an nhàn."
+      ],
+      "sourceUrl": "https://vi.wikisource.org/wiki/B%E1%BA%A3o_k%C3%ADnh_c%E1%BA%A3nh_gi%E1%BB%9Bi/VI"
     }
   ],
   "selectedPoemsLicense": "CC BY-SA, as displayed on the Wikisource source pages; attribution to Wikisource and Nguyễn Trãi required."
