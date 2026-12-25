@@ -2618,7 +2618,7 @@ export const MocAI = {
             // cấp đúng một lượt suy luận, kể cả khi dispatch phải chạy lại bước kiểm chứng.
             const modelStatus = this.getModelRuntimeStatus();
             const contextWindowReady = !Number.isInteger(modelStatus.contextWindow)
-                || modelStatus.contextWindow >= 1024;
+                || modelStatus.contextWindow >= 2048;
             const nonGenerativeSources = new Set([
                 'dialogue-social', 'dialogue-empathy', 'dialogue-clarification', 'out-of-domain',
                 'moc-input-out-of-domain', 'creative-boundary', 'context-update',
@@ -2712,14 +2712,14 @@ export const MocAI = {
                     }
                 }
             } else if (modelStatus.connected && Number.isInteger(modelStatus.contextWindow)
-                && modelStatus.contextWindow < 1024
+                && modelStatus.contextWindow < 2048
                 && Array.isArray(result?.meta) && result.meta.length) {
                 requestContext.trace.push({
                     stage: 'om0-generation',
                     status: 'skipped',
                     reason: 'context-window-too-small-for-grounded-prompt',
                     contextWindow: modelStatus.contextWindow,
-                    minimumContextWindow: 1024
+                    minimumContextWindow: 2048
                 });
             }
 
