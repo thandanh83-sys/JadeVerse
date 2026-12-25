@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "description": "Mục lục phân loại tác phẩm; mọi đường dẫn được đồng bộ từ ./danh-muc.json theo ID.",
   "generatedFrom": "./danh-muc.json",
-  "totalRecords": 97,
+  "totalRecords": 129,
   "organization": "loai_hinh > the_loai",
   "groups": [
     {
       "id": "kich-san-khau",
       "label": "Kịch & Sân khấu",
-      "count": 2,
+      "count": 3,
       "subgroups": [
         {
           "genre": "Bi kịch",
@@ -65,7 +65,7 @@
     {
       "id": "ky-khao-cuu",
       "label": "Ký & Khảo cứu",
-      "count": 5,
+      "count": 8,
       "subgroups": [
         {
           "genre": "Bút ký",
@@ -218,7 +218,7 @@
     {
       "id": "mo-rong",
       "label": "Sáng tạo mở rộng",
-      "count": 1,
+      "count": 2,
       "subgroups": [
         {
           "genre": "Văn chính luận",
@@ -263,7 +263,7 @@
     {
       "id": "thi-ca",
       "label": "Thi ca",
-      "count": 34,
+      "count": 49,
       "subgroups": [
         {
           "genre": "Đường luật",
@@ -407,7 +407,7 @@
         },
         {
           "genre": "Thất ngôn bát cú",
-          "count": 7,
+          "count": 5,
           "works": [
             {
               "id": "ban-den-choi-nha",
@@ -478,39 +478,12 @@
               "path": "./danh-gia/thi-ca/tu-tinh.json",
               "verificationStatus": "not-assessed",
               "textPath": "./van-ban/thi-ca/tu-tinh.json"
-            },
-            {
-              "id": "hoai-co",
-              "title": "Hoài Cổ",
-              "author": "Bà Huyện Thanh Quan",
-              "authorId": "tac-gia-ba-huyen-thanh-quan",
-              "genres": [
-                "Thơ Đường luật",
-                "Thất ngôn bát cú"
-              ],
-              "recordType": "work",
-              "path": "./danh-gia/thi-ca/hoai-co.json",
-              "verificationStatus": "verified",
-              "textPath": "./van-ban/thi-ca/hoai-co.json"
-            },
-            {
-              "id": "canh-rung-viet-bac",
-              "title": "Cảnh Rừng Việt Bắc",
-              "author": "Hồ Chí Minh",
-              "authorId": "tac-gia-ho-chi-minh",
-              "genres": [
-                "Thất ngôn bát cú"
-              ],
-              "recordType": "work",
-              "path": "./danh-gia/thi-ca/canh-rung-viet-bac.json",
-              "verificationStatus": "verified",
-              "textPath": "./van-ban/thi-ca/canh-rung-viet-bac.json"
             }
           ]
         },
         {
           "genre": "Thất ngôn tứ tuyệt",
-          "count": 3,
+          "count": 2,
           "works": [
             {
               "id": "banh-troi-nuoc",
@@ -539,19 +512,6 @@
               "path": "./danh-gia/thi-ca/nam-quoc-son-ha.json",
               "verificationStatus": "disputed",
               "textPath": "./van-ban/thi-ca/nam-quoc-son-ha.json"
-            },
-            {
-              "id": "canh-khuya",
-              "title": "Cảnh Khuya",
-              "author": "Hồ Chí Minh",
-              "authorId": "tac-gia-ho-chi-minh",
-              "genres": [
-                "Thất ngôn tứ tuyệt"
-              ],
-              "recordType": "work",
-              "path": "./danh-gia/thi-ca/canh-khuya.json",
-              "verificationStatus": "verified",
-              "textPath": "./van-ban/thi-ca/canh-khuya.json"
             }
           ]
         },
@@ -1095,7 +1055,7 @@
     {
       "id": "van-chinh-luan",
       "label": "Văn chính luận",
-      "count": 3,
+      "count": 6,
       "subgroups": [
         {
           "genre": "Cáo",
@@ -1204,7 +1164,7 @@
     {
       "id": "van-hoc-dan-gian",
       "label": "Văn học dân gian",
-      "count": 20,
+      "count": 21,
       "subgroups": [
         {
           "genre": "Anh hùng ca",
@@ -1510,7 +1470,7 @@
     {
       "id": "van-hoc-tre-em",
       "label": "Thiếu nhi & Đồng thoại",
-      "count": 4,
+      "count": 5,
       "subgroups": [
         {
           "genre": "Đồng thoại",
@@ -1610,7 +1570,7 @@
     {
       "id": "van-xuoi",
       "label": "Văn xuôi",
-      "count": 28,
+      "count": 35,
       "subgroups": [
         {
           "genre": "Phiêu lưu",
