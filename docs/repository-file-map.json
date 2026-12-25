@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 603,
     "directoryCount": 95,
-    "referenceEdgeCount": 1999,
+    "referenceEdgeCount": 2002,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1190,8 +1190,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 949,
-      "sha256": "1ff9b4529d440600df59e78680842029dbec80bec1a9169a07d4e6c051a93dd5"
+      "bytes": 1152,
+      "sha256": "d84d8a66bd493686dfa970c8c71d3cb63949d1546e5f716b7a3e84b3664ec33b"
     },
     {
       "id": "file:./.gitignore",
@@ -9940,15 +9940,33 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
       "to": "file:./js/network/data-hub.js",
       "relation": "workflow-path-literal",
       "specifier": "js/network/data-hub.js"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/runtime/agentic-rag.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "workflow-path-literal",
       "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/agentic-rag.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/agentic-rag.test.mjs"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
