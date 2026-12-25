@@ -18,26 +18,37 @@ def main() -> int:
                         help="Kiểm kê và nạp toàn bộ tệp dữ liệu được hỗ trợ dưới data/")
     parser.add_argument("--data-root", default="data",
                         help="Thư mục dữ liệu gốc, mặc định: data")
+    parser.add_argument("--ingest-repository", action="store_true",
+                        help="Đọc/index mã nguồn và tài liệu repository vào kho nội bộ tách biệt")
+    parser.add_argument("--repository-root", default=".",
+                        help="Thư mục repository gốc, mặc định: .")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
     parser.add_argument("--once", help="Xử lý một câu hỏi rồi thoát")
     args = parser.parse_args()
 
     agent = MocLocalAgent(args.db)
     try:
-        if (not args.ingest and not args.ingest_all and not args.stats
-                and Path(args.data_root).is_dir()):
-            print("Mộc đang đồng bộ toàn bộ tệp trong kho dữ liệu vào bộ nhớ local...")
+        explicit_action = (args.ingest or args.ingest_all or args.ingest_repository or args.stats)
+        if not explicit_action and Path(args.data_root).is_dir():
+            print("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học...")
             print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
+        if not explicit_action and Path(args.repository_root).is_dir():
+            print("Mộc đang đọc mã nguồn và tài liệu vào kho nội bộ tách biệt...")
+            print(json.dumps(agent.ingest_repository(args.repository_root),
+                             ensure_ascii=False, indent=2))
         if args.ingest:
             print(json.dumps(agent.ingest(args.corpus), ensure_ascii=False, indent=2))
         if args.ingest_all:
             print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
+        if args.ingest_repository:
+            print(json.dumps(agent.ingest_repository(args.repository_root),
+                             ensure_ascii=False, indent=2))
         if args.stats:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_dict(), ensure_ascii=False, indent=2))
             return 0
-        if not args.ingest and not args.ingest_all and not args.stats:
+        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
             for line in sys.stdin:
                 query = line.strip()
