@@ -9,7 +9,7 @@
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.
 - Knowledge Store: nạp JSONL vào SQLite, giữ ID, văn bản, trạng thái, nguồn, ấn bản và ghi chú quyền.
 - Retrieval: tìm kiếm từ vựng cục bộ, ưu tiên khớp ID/nhan đề, sau đó chấm điểm giao nhau giữa từ khóa.
-- Text Composer: sinh một câu trả lời trong một lượt bằng quy tắc và mẫu văn bản dựa trên bằng chứng.
+- Text Composer: sinh câu trả lời một lượt bằng quy tắc; hỗ trợ tra cứu, liệt kê, so sánh metadata hai bản ghi, và báo giới hạn khi phân tích/tóm tắt chưa đủ bằng chứng.
 - Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
 - Feedback Store: ghi nhận đánh giá để làm dữ liệu cho các vòng cải thiện quy tắc sau này.
 
