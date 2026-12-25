@@ -8361,8 +8361,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 22188,
-      "sha256": "1f1cc36cbb95150b106a14b1627f6bb793fee0c828b535472fe62258b86ed2c8"
+      "bytes": 22358,
+      "sha256": "6a24d025bbe30f84ebfbce5de97bbe9b6088b7b5618a12852d193f0873d65d7e"
     },
     {
       "id": "file:./moc/agent/README.md",
@@ -8375,8 +8375,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 11296,
-      "sha256": "3999b27317e897ba5d4419b85b2f09470d787e76f60f34bf3c2d103fc2f88d90"
+      "bytes": 11345,
+      "sha256": "08562828c5a7e02eb262a81062be442a48f55f7cd267e0525e40d98419d3231a"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -9887,8 +9887,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 23137,
-      "sha256": "c3ea1be2fcf9b0d6e752df12f1ec4133a2c2434e66ea7398345c4879bee6c69c"
+      "bytes": 22905,
+      "sha256": "04456af361d0521ffa5d5de9a2e5d8925caa74eff7e04e8f095498de948b9760"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
