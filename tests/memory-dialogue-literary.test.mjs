@@ -64,6 +64,31 @@ test('MemoryEngine resolves author and work follow-ups from saved entity IDs', (
     });
 });
 
+
+
+test('MemoryEngine prefers a typed focal work when answer evidence contains related works', () => {
+    withStorage(() => {
+        MemoryEngine.saveTurn('Nguồn nào xác nhận thông tin về Truyện Kiều?', {
+            answer: 'Truyện Kiều có các bản ghi liên quan.',
+            meta: [
+                { id: 'truyen-kieu', title: 'Truyện Kiều' },
+                { id: 'luc-van-tien', title: 'Lục Vân Tiên' },
+                { id: 'tac-gia-nguyen-du', title: 'Nguyễn Du' }
+            ]
+        }, {
+            targetEntity: { id: 'truyen-kieu', group: 'tinh-hoa', name: 'Truyện Kiều' }
+        });
+
+        const saved = MemoryEngine.getData().history[0];
+        assert.equal(saved.targetEntity, 'truyen-kieu');
+        assert.equal(saved.targetEntityGroup, 'tinh-hoa');
+        assert.equal(
+            MemoryEngine.resolveContext('Tác phẩm này thuộc thể loại nào?')?.targetEntity,
+            'truyen-kieu'
+        );
+    });
+});
+
 test('MemoryEngine refuses to bind an explicit work follow-up to an author-only turn', () => {
     withStorage(() => {
         MemoryEngine.saveTurn('Nguồn nào xác nhận thông tin về Truyện Kiều?', {
@@ -73,6 +98,8 @@ test('MemoryEngine refuses to bind an explicit work follow-up to an author-only 
                 { id: 'tac-gia-lao-tu', title: 'Lão Tử' },
                 { id: 'tac-gia-nguyen-du', title: 'Nguyễn Du' }
             ]
+        }, {
+            targetEntity: { id: 'tac-gia-nguyen-du', group: 'ky-tai', name: 'Nguyễn Du' }
         });
         assert.equal(MemoryEngine.resolveContext('Tác phẩm này thuộc thể loại nào?'), null);
     });
