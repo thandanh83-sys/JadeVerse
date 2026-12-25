@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 601,
     "directoryCount": 95,
-    "referenceEdgeCount": 1992,
+    "referenceEdgeCount": 1994,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8009,8 +8009,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 20797,
-      "sha256": "d7967dffb7f00c329f3982e1412f9c97da19f640bbac917ea553b9281f882a5b"
+      "bytes": 23073,
+      "sha256": "a1f5cf62b0af2d9575f22092d4f4c7c6c1b2ef0dd2f7ee8d94e1f2ee2e3d1456"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -9045,8 +9045,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 16013,
-      "sha256": "cb0fb752f59b9d2769bb289194406e86dfa48d86890ef2bd54460fd7939cf63a"
+      "bytes": 16064,
+      "sha256": "ed8f2f71b439f28070d384fc0f4aa2434bbe5e9bdcf675011c4d4460d0c0753d"
     },
     {
       "id": "file:./tests/rag-optional-moc.test.mjs",
@@ -20046,6 +20046,12 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "markdown-code-path",
+      "specifier": ".github/workflows/validate-runtime.yml"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./data/manifests/system-map.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/system-map.json"
@@ -20073,6 +20079,12 @@
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tests/rag-context-forwarding.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/rag-context-forwarding.test.mjs"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
