@@ -40,3 +40,15 @@ jobs:
           finally:
               agent.close()
           PY
+      - name: Index all repository text files in isolated internal store
+        run: |
+          python -m moc.agent --ingest-repository --repository-root . --db /tmp/moc-repository.sqlite3
+          python - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("/tmp/moc-repository.sqlite3")
+          count = db.execute("SELECT COUNT(*) FROM internal_files").fetchone()[0]
+          assert count > 100, count
+          assert db.execute("SELECT 1 FROM internal_files WHERE path='moc/agent/local_agent.py'").fetchone()
+          assert db.execute("SELECT 1 FROM internal_files WHERE path='js/runtime/rag-engine.js'").fetchone()
+          print({"internal_files_indexed": count})
+          PY
